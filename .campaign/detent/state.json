@@ -5840,6 +5840,21 @@
         "todo": "184b0e91"
       },
       "text": "to do, critical path first:\ntodo: finish first-read-1ms (nothing moved it for 3 h: ready for review (closing round, D166; code `Detent:d9ddc78f`; jobs 261125-055929-011192, -055908-8414ff, -055912-873598, -055916-695193, -055920-b8463c queued; pushed); to land: main changed 12 files since quest/detent/first-read-1ms branched (e.g. docs/measurements/warm-relay-agent-boot/boot.py): merge main into it (`campaign land first-read-1ms --merge-main`); listed 26 min): `campaign land first-read-1ms --merge-main`\ntodo: finish relay-mirror-idle-wake (nothing moved it for 3 h: ready for review (round 5 at Detent:e200ee50; jobs queued); to land: main changed 63 files since quest/detent/relay-mirror-idle-wake branched (e.g. CHANGELOG.md): merge main into it (`campaign land relay-mirror-idle-wake --merge-main`); new): `campaign land relay-mirror-idle-wake --merge-main`\ntodo: start split-consensus (launchable; listed 26 min): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-macos-x86-loop-kernel-wait (launchable; listed 26 min): `campaign start consensus-macos-x86-loop-kernel-wait`, or park it with a reason\ntodo: start consensus-replica-delete (launchable; listed 26 min): `campaign start consensus-replica-delete`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; listed 26 min): `campaign start consensus-transport-budgets`, or park it with a reason\ntodo: start driver-pipeline (launchable; listed 26 min): `campaign start driver-pipeline`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T08:47:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T08:47:38",
+      "by": "campaign",
+      "closed": "quota outage; see HANDOFF.md",
+      "id": "msg-452",
+      "settles": {
+        "todo": "b169189d"
+      },
+      "text": "to do, critical path first:\ntodo: resume persistent-map-adoption (nothing moved it for 63 min: resume after the quota reset (2026-11-30 05:00 UTC): A6, A9 and pins done; A5 and A1 failed at CMake configure (hashes::hashes not found, tests/detent_relay/CMakeLists.txt:73); native 1 of 219 (test_authority_restart_wake, likely pre-existing). See HANDOFF.md.; new): `campaign status persistent-map-adoption`, or park it with a reason\ntodo: finish first-read-1ms (nothing moved it for 3 h: ready for review (closing round, D166; code `Detent:d9ddc78f`; jobs 261125-055929-011192, -055908-8414ff, -055912-873598, -055916-695193, -055920-b8463c queued; pushed); to land: main changed 12 files since quest/detent/first-read-1ms branched (e.g. docs/measurements/warm-relay-agent-boot/boot.py): merge main into it (`campaign land first-read-1ms --merge-main`); listed 42 min): `campaign land first-read-1ms --merge-main`\ntodo: finish relay-mirror-idle-wake (nothing moved it for 3 h: ready for review (round 5 at Detent:e200ee50; jobs queued); to land: main changed 63 files since quest/detent/relay-mirror-idle-wake branched (e.g. CHANGELOG.md): merge main into it (`campaign land relay-mirror-idle-wake --merge-main`); listed 16 min): `campaign land relay-mirror-idle-wake --merge-main`\ntodo: start split-consensus (launchable; listed 42 min): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-macos-x86-loop-kernel-wait (launchable; listed 42 min): `campaign start consensus-macos-x86-loop-kernel-wait`, or park it with a reason\ntodo: start consensus-replica-delete (launchable; listed 42 min): `campaign start consensus-replica-delete`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; listed 42 min): `campaign start consensus-transport-budgets`, or park it with a reason\ntodo: start driver-pipeline (launchable; listed 42 min): `campaign start driver-pipeline`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
