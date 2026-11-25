@@ -5810,6 +5810,21 @@
         "todo": "5bd3f496"
       },
       "text": "to do, critical path first:\ntodo: finish consensus-inline-sync-loop (nothing moved it for 3 h: ready for review (round 3, R3-F1; jobs queued: 261125-051305-f2273d 261125-051306-10a35a 261125-051308-8a339c 261125-051310-b290d2 261125-051312-fd91ad 261125-051313-0412f3 261125-051315-1359b6 261125-051316-363c84 261125-051318-738a52; CI 45621393108); to land: criteria without evidence at 80540ca61cf5: A1-A2, A5-A6 (`campaign status consensus-inline-sync-loop` lists them); new): `campaign status consensus-inline-sync-loop`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T08:05:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T08:05:34",
+      "by": "campaign",
+      "closed": "quota at 99%: no new agents until the 11-30 reset; launch order recorded in HANDOFF.md (driver-pipeline first); first-read merges main after its round 5 review",
+      "id": "msg-450",
+      "settles": {
+        "todo": "201c00a3"
+      },
+      "text": "to do, critical path first:\ntodo: finish first-read-1ms (nothing moved it for 2 h: ready for review (closing round, D166; code `Detent:d9ddc78f`; jobs 261125-055929-011192, -055908-8414ff, -055912-873598, -055916-695193, -055920-b8463c queued; pushed); to land: main changed 12 files since quest/detent/first-read-1ms branched (e.g. docs/measurements/warm-relay-agent-boot/boot.py): merge main into it (`campaign land first-read-1ms --merge-main`); new): `campaign land first-read-1ms --merge-main`\ntodo: start split-consensus (launchable; new): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-macos-x86-loop-kernel-wait (launchable; new): `campaign start consensus-macos-x86-loop-kernel-wait`, or park it with a reason\ntodo: start consensus-replica-delete (launchable; new): `campaign start consensus-replica-delete`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; new): `campaign start consensus-transport-budgets`, or park it with a reason\ntodo: start driver-pipeline (launchable; new): `campaign start driver-pipeline`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
