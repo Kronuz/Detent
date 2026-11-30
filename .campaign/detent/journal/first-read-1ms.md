@@ -19,6 +19,12 @@ A2 running:1000 attribution (lead's ask, 2026-11-30). The cell failed twice at `
   commit, so "main" is the other commit's reader and runs this cell; 5 cells (6 pairs each) a job,
   commit and ref swapped across jobs: 261130-143821-655813 (head as branch), -143825-e39846
   (d9ddc78f as branch), -143828-97872d, -143832-70abcf. Exit is always 0 (probe, not A2).
+- History of the cell, branch arm (same reader source throughout): 261124-221106-893160 1 read at
+  1 ms+ of 1,200, medians 390-467 us, pooled p99 713 us (pass); 261125-055920-b8463c 2, 381-492 us,
+  745 us (pass); 261130-083015-562a80 24, 514-597 us, 1,095 us (fail); 261130-123616-7bb481 13,
+  421-542 us, 1,000 us (fail). The bound fails at 13 reads (p99 is the 1,188th of 1,200).
+- Host at 14:45 on 2026-11-30: `pmset -g therm` CPU_Speed_Limit = 62 (thermally throttled to 62%),
+  load 14-44. Today's medians are 20-30% above the passing days'. The A/A jobs log therm at start.
 - Merged main `Detent:9edb12b0` (persistent_map in the authority, CMakeLists.txt +1 line; no reader
   source): the final head. A2 cells rerun there once attribution is in.
 
