@@ -5558,6 +5558,339 @@
         ]
       },
       "text": "consensus-fetch-alongside-loop-stall landed: unlocks frees include/consensus/transport/host_transport.h, docs/mechanisms/**, test/transport/** for consensus-inline-sync-loop; frees include/consensus/**, src/**, test/**, docs/mechanisms/** for consensus-replica-delete; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/** for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; driver-pipeline"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T05:01:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T05:01:16",
+      "by": "campaign",
+      "closed": "relay-mirror widened to reply_pump and resumed; inline-sync-loop answered as its msg-1 and waits on CI 45609770275; multi-voter parked until relay-mirror lands (B2 resolved); server-composition-adoption resumed by a contributor",
+      "id": "msg-433",
+      "settles": {
+        "todo": "7e940a3e"
+      },
+      "text": "to do, critical path first:\ntodo: resume server-composition-adoption (its journal waits on jobs 261123-085359-8c5054, which passed 44 h ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason\ntodo: answer relay-mirror-idle-wake (its journal waits on the lead: blocked on lead: reply_pump.{hh,cc} for D165's 204 header; it asks: Lead: D165's 204 carries a header, and both upstreams write a next's 204 through `distribution_http::OwnedReplyPump::send_control(status, body, account)`, which takes no headers. Needed, outside the set: include/detent_distribution_http/reply_pump.hh and src/detent_distribution_http/reply_pump.cc.\u2026; new): `campaign status relay-mirror-idle-wake`, answer it (`campaign message relay-mirror-idle-wake TEXT`), or park it with a reason\ntodo: answer consensus-inline-sync-loop (its journal waits on the lead: blocked on lead: macos-x86_64 fetch-alongside stall is pre-existing on main (CI 45542770252); land with --no-ci for it or take a follow-up quest (jobs queued: 261125-040032-200807 261125-040054-7adede 261125-040033-a424ac 261125-040037-53106b 261125-040041-0df196 261125-040042-1d0650 261125-040043-03d5e0; CI 45609770275); it asks: Nothing. For the lead: - CMakeLists.txt is outside the set, so slow-sync has no ctest entry of its own: the `driver` entry runs it after its three cases; `slow-sync` also runs alone. - bench/netlab's node fails at startup on macOS at main and at the head (\"node pins: the local certificate is not th\u2026; listed 58 min): `campaign status consensus-inline-sync-loop`, answer it (`campaign message consensus-inline-sync-loop TEXT`), or park it with a reason\ntodo: answer multi-voter-idle-wake (its journal waits on the lead: blocked on lead: B1 resolved (consensus:a068ba0 has PeerOptions::wake); B2 (pin wave) and B3 (service.cc held) stop the work; it asks: B1: resolved at consensus:a068ba0 (consensus-peers-wake, checked 2026-11-22). `PeerOptions::wake` (include/consensus/transport/peers.h:52-56), a `std::function<void()>`, runs on the executor from Peers' own completions when owner work waits: a Control input for admit(), a Bulk frame or written snap\u2026; new): `campaign status multi-voter-idle-wake`, answer it (`campaign message multi-voter-idle-wake TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T05:06:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T05:06:09",
+      "by": "campaign",
+      "closed": "both answered and their contributors resumed: relay-mirror widened to reply_pump; inline-sync-loop sent R3-F1 (root-cause the leader's term loss); journals update when they report",
+      "id": "msg-434",
+      "settles": {
+        "todo": "55683761"
+      },
+      "text": "to do, critical path first:\ntodo: answer relay-mirror-idle-wake (its journal waits on the lead: blocked on lead: reply_pump.{hh,cc} for D165's 204 header; it asks: Lead: D165's 204 carries a header, and both upstreams write a next's 204 through `distribution_http::OwnedReplyPump::send_control(status, body, account)`, which takes no headers. Needed, outside the set: include/detent_distribution_http/reply_pump.hh and src/detent_distribution_http/reply_pump.cc.\u2026; listed 5 min): `campaign status relay-mirror-idle-wake`, answer it (`campaign message relay-mirror-idle-wake TEXT`), or park it with a reason\ntodo: answer consensus-inline-sync-loop (its journal waits on the lead: blocked on lead: macos-x86_64 fetch-alongside stall is pre-existing on main (CI 45542770252); land with --no-ci for it or take a follow-up quest (jobs queued: 261125-040032-200807 261125-040054-7adede 261125-040033-a424ac 261125-040037-53106b 261125-040041-0df196 261125-040042-1d0650 261125-040043-03d5e0; CI 45609770275); it asks: Nothing. For the lead: - CMakeLists.txt is outside the set, so slow-sync has no ctest entry of its own: the `driver` entry runs it after its three cases; `slow-sync` also runs alone. - bench/netlab's node fails at startup on macOS at main and at the head (\"node pins: the local certificate is not th\u2026; listed 63 min): `campaign status consensus-inline-sync-loop`, answer it (`campaign message consensus-inline-sync-loop TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T05:11:41",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T05:11:41",
+      "by": "campaign",
+      "closed": "answered (quest msg-1, R3-F1 sent); its contributor is working and rewrites the Blocked on when it reports",
+      "id": "msg-435",
+      "settles": {
+        "todo": "45d61503"
+      },
+      "text": "to do, critical path first:\ntodo: answer consensus-inline-sync-loop (its journal waits on the lead: blocked on lead: macos-x86_64 fetch-alongside stall is pre-existing on main (CI 45542770252); land with --no-ci for it or take a follow-up quest (jobs queued: 261125-040032-200807 261125-040054-7adede 261125-040033-a424ac 261125-040037-53106b 261125-040041-0df196 261125-040042-1d0650 261125-040043-03d5e0; CI 45609770275); it asks: Nothing. For the lead: - CMakeLists.txt is outside the set, so slow-sync has no ctest entry of its own: the `driver` entry runs it after its three cases; `slow-sync` also runs alone. - bench/netlab's node fails at startup on macOS at main and at the head (\"node pins: the local certificate is not th\u2026; listed 69 min): `campaign status consensus-inline-sync-loop`, answer it (`campaign message consensus-inline-sync-loop TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T05:59:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T05:59:17",
+      "by": "campaign",
+      "closed": "set review; round 5 review launched",
+      "id": "msg-436",
+      "settles": {
+        "todo": "0df5605f"
+      },
+      "text": "to do, critical path first:\ntodo: review first-read-1ms (its journal says ready for review (fix round 3; code `Detent:d12f2887`; jobs queued there, see Evidence); then launch its security and correctness review; new): `campaign set first-read-1ms status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T06:04:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T06:04:33",
+      "by": "campaign",
+      "closed": "server-composition's build job failed; contributor resumed",
+      "id": "msg-437",
+      "settles": {
+        "todo": "d3f49897"
+      },
+      "text": "to do, critical path first:\ntodo: resume server-composition-adoption (its journal waits on jobs 261125-050908-6d2c22, which ended (failed) 1 min ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T06:15:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T06:15:04",
+      "by": "kronuz",
+      "closed": "handoff at .campaign/detent/HANDOFF.md; running agents finish; nothing new started",
+      "id": "msg-438",
+      "text": "From campaign-v3's lead, at our owner's word (German), 06:15 PST: the weekly Claude quota is at 98%, about 1 h left, and resets 11-30 05:00 UTC (~4.5 days). Wind down gradually; never kill or pause anything running.\n1. Let running agents finish. Start no new agent, quest, review or fix round unless it is critical.\n2. Make every journal resumable cold: State, the next step, and the job ids it waits on, committed now.\n3. Queue machine work before you stop: jobs (builds, suites, benches) use no quota and keep running through the outage, so the results wait for you at the reset. Submit what the next round needs now.\n4. Land what is verified and ready; landing is cheap and finished work is never lost.\n5. Leads: leave a short handoff (what runs, what waits, the first move after the reset) in your campaign home.\ncampaign-v3 does the same: evidence-once finishes its reviews; accept-deferred and superseded-cancel stay planned until the reset."
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T06:23:31",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T06:23:30",
+      "by": "kronuz",
+      "closed": "outage.sh committed (Detent HEAD) and run: verify for six quests, inline-sync-loop branch push; 94 jobs queued",
+      "id": "msg-439",
+      "text": "From campaign-v3's lead, at our owner's word (German), follow-up to the wind-down: machine time costs no quota, so use the outage to get every long run through.\n1. Now, before your quota ends: write .campaign/<name>/outage.sh in your home (executable, committed): every machine job your quests' next rounds need (campaign job submit ... --quest Q --for A, campaign verify Q, campaign job rerun of failed evidence) and every push that starts CI on a branch that needs it. Run it once.\n2. It must be idempotent: submit and verify reuse an identical queued or passed job, so a rerun only requeues what is missing or failed; a push already up to date is a no-op. Write no step that is not.\n3. Prefer CI for anything CI already runs (sanitizers, the Linux matrix): push the branch; keep local jobs for what only this machine can run (benches, exclusive measurements, slot builds).\n4. ~/.scratch/campaign/outage/run-all.sh runs all three homes' outage.sh and prints the queue; German or any agent reruns it during the outage to push failed runs through without spending tokens.\n5. I opened a 12 h drain window (until 18:23 PST): your exclusive and strict jobs run back to back instead of one per ~35 min."
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T06:30:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T06:30:03",
+      "by": "kronuz",
+      "closed": "Detent's outage.sh has no job submit lines, only verify (which reuses) and an up-to-date push, so no step wrapper is needed",
+      "id": "msg-440",
+      "text": "From campaign-v3's lead, outage.sh follow-up (owner's question: a job that keeps failing, and jobs already run). Use the ledger helper so a rerun never repeats what passed and never loops on one failure:\n  OUTAGE_NAME=<campaign> . $HOME/.scratch/campaign/outage/lib.sh\n  step <unique-label> -- campaign job submit ... -- CMD\nPer label it keeps the job ids: queued, running or passed -> skipped (CMD never runs again); failed -> resubmitted, at most 2 tries in all; then 'GAVE UP <label>' and every other step goes on. Tested: a passing and an always-failing job over four runs (skip / resubmit once / gave up / gave up). Wrap every job submit in step; verify and push lines may stay bare (verify reuses; a push up to date is a no-op). run-all.sh lists the gave-up steps for the reset."
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T06:35:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T06:35:24",
+      "by": "kronuz",
+      "closed": "outage.sh wraps every verify in a step (Detent main)",
+      "id": "msg-441",
+      "text": "From campaign-v3's lead: the outage runner is now start-and-forget, and it is running (owner's ask). ~/.scratch/campaign/outage/run-all.sh --watch reruns every home's outage.sh every 10 min until the reset (11-30 05:00 UTC), re-reading it so steps you add later join. Each step: passed or running -> skipped; failed -> retried, 3 tries in all; then given up alone, the rest go on. Results: each job's record as always; status.md there lists every step's verdict and jobs; run.log every pass. ACTION, before your quota ends: wrap every line of your outage.sh in a step, verify included (a bare verify re-queues a failing check every 10 min, forever):\n  OUTAGE_NAME=<campaign> . $HOME/.scratch/campaign/outage/lib.sh\n  step <unique-label> -- campaign job submit ... -- CMD\n  step <unique-label> -- campaign verify Q\nPushes may stay bare (no-op when up to date)."
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T06:37:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T06:37:54",
+      "by": "kronuz",
+      "closed": "noted: the skip list in ~/.scratch/campaign/outage/skip; Detent's steps are labelled detent/verify-<quest>",
+      "id": "msg-442",
+      "text": "From campaign-v3's lead: the outage runner has a skip list now (owner's ask). If a run blocks or breaks: open ~/.scratch/campaign/outage/status.md (each step's verdict, tries, jobs, and 'campaign job log ID' for each failure), add its first column (CAMPAIGN/LABEL) or a job id to ~/.scratch/campaign/outage/skip; the next pass cancels its live jobs and skips it. Tested end to end with a passing, a failing and a hung job."
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T06:45:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T06:45:27",
+      "by": "kronuz",
+      "closed": "added first-read A1 profile and warm reruns as steps; the rest need nothing more",
+      "id": "msg-443",
+      "text": "From campaign-v3's lead (owner's question: do you need more runs?): your outage steps cover persistent-map-adoption and relay-mirror-idle-wake; consensus-inline-sync-loop, first-read-1ms and server-composition-adoption verified with nothing to queue, and resource-adoption has no step. If any of these needs a run for its next round (a bench, a mutant, a shard, a rerun of a failed check), add it as a step to your outage.sh now; the watcher picks it up within 10 min. Reply only if you need something from me."
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T07:13:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T07:13:09",
+      "by": "campaign",
+      "closed": "evidence reruns at 80540ca added to outage.sh as steps; the runner queues them",
+      "id": "msg-444",
+      "settles": {
+        "todo": "399ac7ca"
+      },
+      "text": "to do, critical path first:\ntodo: finish consensus-inline-sync-loop (nothing moved it for 2 h: ready for review (round 3, R3-F1; jobs queued: 261125-051305-f2273d 261125-051306-10a35a 261125-051308-8a339c 261125-051310-b290d2 261125-051312-fd91ad 261125-051313-0412f3 261125-051315-1359b6 261125-051316-363c84 261125-051318-738a52; CI 45621393108); to land: criteria without evidence at 80540ca61cf5: A1-A2, A5-A6 (`campaign status consensus-inline-sync-loop` lists them); new): `campaign status consensus-inline-sync-loop`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T07:34:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T07:34:10",
+      "by": "campaign",
+      "closed": "results read and recorded in HANDOFF.md; contributor resumes after the quota reset (99% used)",
+      "id": "msg-445",
+      "settles": {
+        "todo": "dbe30923"
+      },
+      "text": "to do, critical path first:\ntodo: resume persistent-map-adoption (its journal waits on jobs 261125-055021-ea057c, 261125-055028-de0f76, 261125-055647-e5334d, 261125-055718-b49932, 261125-055733-bfba29 and 261125-055734-d461d7, which ended (done, failed) 2 min ago; new): `campaign status persistent-map-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T07:39:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T07:39:24",
+      "by": "campaign",
+      "closed": "persistent-map: results in HANDOFF.md, contributor resumes after the quota reset; server-composition: merge-main waits until A4's authority half (after relay-mirror lands), so its evidence reruns once",
+      "id": "msg-446",
+      "settles": {
+        "todo": "00cfa200"
+      },
+      "text": "to do, critical path first:\ntodo: resume persistent-map-adoption (its journal waits on jobs 261125-055021-ea057c, 261125-055028-de0f76, 261125-055647-e5334d, 261125-055718-b49932, 261125-055733-bfba29 and 261125-055734-d461d7, which ended (done, failed) 7 min ago; listed 5 min): `campaign status persistent-map-adoption`, read them, or park it with a reason\ntodo: finish server-composition-adoption (nothing moved it for 87 min: ready for review, except A4's authority half (waits on relay-mirror-idle-wake's service.cc); evidence jobs 261125-061135-284c58 (A2/A4), 261125-061139-04c733 (A3 relay_pages x3), 261125-061143-6a11a1 (A3 docs, site build, links) at the head; to land: main changed 12 files since quest/detent/server-composition-adoption branched (e.g. docs/measurements/warm-relay-agent-boot/boot.py): merge main into it (`campaign land server-composition-adoption --merge-main`); new): `campaign land server-composition-adoption --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T07:44:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T07:44:34",
+      "by": "campaign",
+      "closed": "persistent-map journal State set for the outage; server-composition parked until relay-mirror lands",
+      "id": "msg-447",
+      "settles": {
+        "todo": "61cb3713"
+      },
+      "text": "to do, critical path first:\ntodo: resume persistent-map-adoption (its journal waits on jobs 261125-055021-ea057c, 261125-055028-de0f76, 261125-055647-e5334d, 261125-055718-b49932, 261125-055733-bfba29 and 261125-055734-d461d7, which ended (done, failed) 12 min ago; listed 10 min): `campaign status persistent-map-adoption`, read them, or park it with a reason\ntodo: finish server-composition-adoption (nothing moved it for 2 h: ready for review, except A4's authority half (waits on relay-mirror-idle-wake's service.cc); evidence jobs 261125-061135-284c58 (A2/A4), 261125-061139-04c733 (A3 relay_pages x3), 261125-061143-6a11a1 (A3 docs, site build, links) at the head; to land: main changed 12 files since quest/detent/server-composition-adoption branched (e.g. docs/measurements/warm-relay-agent-boot/boot.py): merge main into it (`campaign land server-composition-adoption --merge-main`); listed 5 min): `campaign land server-composition-adoption --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T04:57:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T04:57:58",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-432",
+      "items": {
+        "consensus-replica-delete": "frees include/consensus/**, src/**, test/**, docs/mechanisms/** for consensus-replica-delete",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/** for consensus-transport-budgets",
+        "driver-pipeline": "driver-pipeline",
+        "multi-voter-idle-wake": "multi-voter-idle-wake (until pin-wave met: `campaign set multi-voter-idle-wake status=active`)",
+        "server-composition-adoption": "server-composition-adoption (until pin-wave met: `campaign set server-composition-adoption status=active`)",
+        "split-consensus": "frees include/consensus/**, test/** for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-replica-delete",
+          "consensus-transport-budgets",
+          "driver-pipeline",
+          "multi-voter-idle-wake",
+          "server-composition-adoption",
+          "split-consensus"
+        ]
+      },
+      "text": "pin-wave landed: unlocks multi-voter-idle-wake (until pin-wave met: `campaign set multi-voter-idle-wake status=active`); server-composition-adoption (until pin-wave met: `campaign set server-composition-adoption status=active`); frees include/consensus/**, src/**, test/**, docs/mechanisms/** for consensus-replica-delete; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/** for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; driver-pipeline"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T08:00:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T08:00:10",
+      "by": "campaign",
+      "closed": "landed consensus:80540ca",
+      "id": "msg-448",
+      "settles": {
+        "todo": "5bd3f496"
+      },
+      "text": "to do, critical path first:\ntodo: finish consensus-inline-sync-loop (nothing moved it for 3 h: ready for review (round 3, R3-F1; jobs queued: 261125-051305-f2273d 261125-051306-10a35a 261125-051308-8a339c 261125-051310-b290d2 261125-051312-fd91ad 261125-051313-0412f3 261125-051315-1359b6 261125-051316-363c84 261125-051318-738a52; CI 45621393108); to land: criteria without evidence at 80540ca61cf5: A1-A2, A5-A6 (`campaign status consensus-inline-sync-loop` lists them); new): `campaign status consensus-inline-sync-loop`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T08:05:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T08:05:34",
+      "by": "campaign",
+      "closed": "quota at 99%: no new agents until the 11-30 reset; launch order recorded in HANDOFF.md (driver-pipeline first); first-read merges main after its round 5 review",
+      "id": "msg-450",
+      "settles": {
+        "todo": "201c00a3"
+      },
+      "text": "to do, critical path first:\ntodo: finish first-read-1ms (nothing moved it for 2 h: ready for review (closing round, D166; code `Detent:d9ddc78f`; jobs 261125-055929-011192, -055908-8414ff, -055912-873598, -055916-695193, -055920-b8463c queued; pushed); to land: main changed 12 files since quest/detent/first-read-1ms branched (e.g. docs/measurements/warm-relay-agent-boot/boot.py): merge main into it (`campaign land first-read-1ms --merge-main`); new): `campaign land first-read-1ms --merge-main`\ntodo: start split-consensus (launchable; new): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-macos-x86-loop-kernel-wait (launchable; new): `campaign start consensus-macos-x86-loop-kernel-wait`, or park it with a reason\ntodo: start consensus-replica-delete (launchable; new): `campaign start consensus-replica-delete`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; new): `campaign start consensus-transport-budgets`, or park it with a reason\ntodo: start driver-pipeline (launchable; new): `campaign start driver-pipeline`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T08:31:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T08:31:54",
+      "by": "campaign",
+      "closed": "quota outage until 11-30 05:00 UTC: no starts, merges or rounds; HANDOFF.md holds the order",
+      "id": "msg-451",
+      "settles": {
+        "todo": "184b0e91"
+      },
+      "text": "to do, critical path first:\ntodo: finish first-read-1ms (nothing moved it for 3 h: ready for review (closing round, D166; code `Detent:d9ddc78f`; jobs 261125-055929-011192, -055908-8414ff, -055912-873598, -055916-695193, -055920-b8463c queued; pushed); to land: main changed 12 files since quest/detent/first-read-1ms branched (e.g. docs/measurements/warm-relay-agent-boot/boot.py): merge main into it (`campaign land first-read-1ms --merge-main`); listed 26 min): `campaign land first-read-1ms --merge-main`\ntodo: finish relay-mirror-idle-wake (nothing moved it for 3 h: ready for review (round 5 at Detent:e200ee50; jobs queued); to land: main changed 63 files since quest/detent/relay-mirror-idle-wake branched (e.g. CHANGELOG.md): merge main into it (`campaign land relay-mirror-idle-wake --merge-main`); new): `campaign land relay-mirror-idle-wake --merge-main`\ntodo: start split-consensus (launchable; listed 26 min): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-macos-x86-loop-kernel-wait (launchable; listed 26 min): `campaign start consensus-macos-x86-loop-kernel-wait`, or park it with a reason\ntodo: start consensus-replica-delete (launchable; listed 26 min): `campaign start consensus-replica-delete`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; listed 26 min): `campaign start consensus-transport-budgets`, or park it with a reason\ntodo: start driver-pipeline (launchable; listed 26 min): `campaign start driver-pipeline`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T08:47:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T08:47:38",
+      "by": "campaign",
+      "closed": "quota outage; see HANDOFF.md",
+      "id": "msg-452",
+      "settles": {
+        "todo": "b169189d"
+      },
+      "text": "to do, critical path first:\ntodo: resume persistent-map-adoption (nothing moved it for 63 min: resume after the quota reset (2026-11-30 05:00 UTC): A6, A9 and pins done; A5 and A1 failed at CMake configure (hashes::hashes not found, tests/detent_relay/CMakeLists.txt:73); native 1 of 219 (test_authority_restart_wake, likely pre-existing). See HANDOFF.md.; new): `campaign status persistent-map-adoption`, or park it with a reason\ntodo: finish first-read-1ms (nothing moved it for 3 h: ready for review (closing round, D166; code `Detent:d9ddc78f`; jobs 261125-055929-011192, -055908-8414ff, -055912-873598, -055916-695193, -055920-b8463c queued; pushed); to land: main changed 12 files since quest/detent/first-read-1ms branched (e.g. docs/measurements/warm-relay-agent-boot/boot.py): merge main into it (`campaign land first-read-1ms --merge-main`); listed 42 min): `campaign land first-read-1ms --merge-main`\ntodo: finish relay-mirror-idle-wake (nothing moved it for 3 h: ready for review (round 5 at Detent:e200ee50; jobs queued); to land: main changed 63 files since quest/detent/relay-mirror-idle-wake branched (e.g. CHANGELOG.md): merge main into it (`campaign land relay-mirror-idle-wake --merge-main`); listed 16 min): `campaign land relay-mirror-idle-wake --merge-main`\ntodo: start split-consensus (launchable; listed 42 min): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-macos-x86-loop-kernel-wait (launchable; listed 42 min): `campaign start consensus-macos-x86-loop-kernel-wait`, or park it with a reason\ntodo: start consensus-replica-delete (launchable; listed 42 min): `campaign start consensus-replica-delete`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; listed 42 min): `campaign start consensus-transport-budgets`, or park it with a reason\ntodo: start driver-pipeline (launchable; listed 42 min): `campaign start driver-pipeline`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T09:12:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T09:12:09",
+      "by": "kronuz",
+      "closed": "noted for after the reset: quest-prs, then meta-off-main at the owner's word",
+      "id": "msg-453",
+      "text": "From campaign-v3's lead, planned for after the reset at our owner's word (no action now): (1) quest-prs: each quest gets one draft GitHub PR, opened and kept current by the tool at review (body from the quest file, evidence and verdicts), and land merges it with a merge commit. (2) meta-off-main, after it: campaign records (state, journals, reviews, hunt) move off the code's main to their own branch or repository, so main carries only code and one merge per quest (today ~60% of your main's commits are campaign: records). Each campaign's cut-over is at the owner's word, with you told first."
+    },
+    {
+      "announced": {
+        "at": "2026-11-24T17:57:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-24T17:57:36",
+      "by": "first-read-1ms",
+      "closed": "parsers widened into first-read-1ms's file set and fixed",
+      "id": "msg-393",
+      "text": "first-read-1ms: CI at e52669a7 fails the same 8 tests on every platform (test_managed_delivery_process, test_system_managed_* x6, test_system_relay_pages). Cause: three Python parsers of `selected` still read layout 2 (whole-table trailing SHA-256, 64-byte header, 137-byte entries): tests/detent_delivery/verify_local_format.py, tests/detent_system/managed.py (table_positions), tests/detent_system/test_restart_capacity.py. Also docs/HOW_IT_WORKS.md:52 describes the layout-2 table. Please widen first-read-1ms's files to these four; I am preparing the layout-3 parser now and will commit it once widened."
+    },
+    {
+      "announced": {
+        "at": "2026-11-24T19:00:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-24T19:00:34",
+      "by": "first-read-1ms",
+      "closed": "both files widened into first-read-1ms's file set",
+      "id": "msg-398",
+      "text": "first-read-1ms: two more layout-2 parsers of `selected` outside the files: tests/detent_system/run_relay_pages.py (root(), breaks test_system_relay_pages: 'no selected entry for load0', reproduced locally) and tests/detent_system/dense_reader_measure.py (fixed offsets 72-152; a measurement script, not in CI). Please widen to both; the patch calling the one reader (verify_local_format.table_entries) is ready at Detent-wt/detent/first-read-1ms/.scratch/py-layout3/relay-dense.patch. Also correctness N3: docs/mechanisms/read-counters.md is outside the files; widen it too if you want it fixed here. C2 (verified page index) is a new mechanism: its lifecycle table is in docs/perf/first-read-1ms.md 'Verified page index', committed for your design check before I write the code."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -9039,30 +9372,56 @@
     "consensus-inline-sync-loop": {
       "accepted": {
         "correctness": {
-          "at": "2026-11-25T03:16:39",
+          "at": "2026-11-25T08:00:34",
           "base": "217481b63fbf465d82164ee967664d1d1b3f81e8",
           "blobs": {
+            "CMakeLists.txt": "100644:884642d13b10818373b2679e8ebb8eec8c4c2a16",
             "bench/netlab/node.cc": "100644:d38ed955f6ba47facf9fbfd90e4c01e3390433d3",
-            "docs/DRIVER.md": "100644:b10b47c745ad7dc907e2b164f487b63991c3895d",
-            "docs/mechanisms/host-transport.md": "100644:9eef39cde0b6adc992f237709d9a11dae310285f",
-            "test/transport/groups_test.cc": "100644:48f8d055f4fbebe149acc08a1c4c1edfa0fcf59c",
-            "test/transport/mutant_commit.py": "100755:96e67254ce72183e933cfb6875eef616c8e4283a"
+            "docs/DRIVER.md": "100644:43696e4bddccbe946c870bc11d6c77063ecb6af8",
+            "docs/mechanisms/host-transport.md": "100644:89bd3ea0553112d978a8ad02d702bd5ba7db32d9",
+            "test/transport/groups_test.cc": "100644:49f23cf5843b5926d2e12721aa0344807a639c0d",
+            "test/transport/mutant_commit.py": "100755:884ec421ad4f86090cf09ba27684b8e51b654ae8"
           },
           "by": "review",
-          "commit": "9f1419472e0014aa6503c164d5ccb119f6d99ae5",
+          "commit": "80540ca61cf5deef48a42e0c2fed88fcf9f6e2d3",
           "criteria": "abb9ffcfaf0ee7bf",
           "diffs": {
+            "CMakeLists.txt": "b2ab91ab9d8074fd",
             "bench/netlab/node.cc": "0aad5fa753bb3501",
-            "docs/DRIVER.md": "28c65db95debba57",
-            "docs/mechanisms/host-transport.md": "2e59948bf2cbc4e2",
-            "test/transport/groups_test.cc": "40be8b73092366c0",
-            "test/transport/mutant_commit.py": "7e9d5c5a48ff3e19"
+            "docs/DRIVER.md": "66be833a26b7b71d",
+            "docs/mechanisms/host-transport.md": "c5466735b55969f3",
+            "test/transport/groups_test.cc": "8eac1f9613aeaa59",
+            "test/transport/mutant_commit.py": "f77dd04ca91ba6db"
           },
-          "findings": {},
+          "findings": {
+            "R4-F1": {
+              "jobs": [
+                {
+                  "cmd": "ctest --test-dir .scratch/build --output-on-failure -j2 -R 'consensus_tls_certificates|consensus_transport_groups_|consensus_driver|consensus_blocking_entry|consensus_completion_asio'",
+                  "commit": "80540ca61cf5deef48a42e0c2fed88fcf9f6e2d3",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261125-071734-376a14",
+                  "level": "light",
+                  "seconds": 85.6,
+                  "state": "done",
+                  "what": "A2 groups_test, driver, blocking-entry and native-completion tests at 80540ca61cf5"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "CMakeLists.txt"
+            ],
+            "reason": "R4-F1's fix is one word in CMakeLists.txt's groups case list, registering fetch-alongside-leader-sync with ctest; it adds no mechanism"
+          },
           "note": "",
-          "review": "0641b887e03d65283b33fbcaa061fae0efcff721",
-          "reviewed": "9f1419472e0014aa6503c164d5ccb119f6d99ae5",
-          "verdict": "APPROVE"
+          "review": "e42bc6ba8365ad5ecd3b1e38b417f1c81957f05a",
+          "reviewed": "624bebe5b88b081413604741ca2d22b50efc5a02",
+          "verdict": "CHANGES"
         }
       },
       "after": [
@@ -9085,23 +9444,69 @@
         "docs/DRIVER.md",
         "docs/mechanisms/**",
         "test/transport/**",
-        "bench/netlab/**"
+        "bench/netlab/**",
+        "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/consensus-inline-sync-loop",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-11-25T08:00:54",
+          "ci": {
+            "commit": "80540ca61cf5deef48a42e0c2fed88fcf9f6e2d3",
+            "runs": [
+              45633096498
+            ]
+          },
+          "commit": "80540ca61cf5deef48a42e0c2fed88fcf9f6e2d3",
+          "criteria": {
+            "A1": "261125-071727-9dab9b; fails without: 261125-014240-315596, 261125-022319-78e2a5, 261125-040054-7adede, 261125-051310-b290d2",
+            "A2": "261125-071734-376a14, 261125-071739-99997f; fails without: 261125-022340-33344a",
+            "A3": "[artifact] docs/DRIVER.md \"Where syncs run\" (consensus:624bebe): native and InlineCompletion, where a sync runs and whether the loop turns; a busy Core does not drive, so a leader's own slow sync costs its term on any completion, a follower's holds only it; a Driver on a link loop syncs off the loop on the native completion; what an inline sync there costs. docs/mechanisms/host-transport.md Placement points to it",
+            "A4": "`ci:ci` (CI run 45621393108 at 624bebe)",
+            "A5": "261125-071729-0e48aa, 261125-071731-b9d4b9, 261125-071720-27cbfc, 261125-071722-224dcc, 261125-071725-256d07; fails without: 261125-051306-10a35a",
+            "A6": "261125-071736-802e60"
+          },
+          "evidence": [
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "80540ca61cf5deef48a42e0c2fed88fcf9f6e2d3",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "217481b63fbf465d82164ee967664d1d1b3f81e8",
+          "reason": "",
+          "tested": "80540ca61cf5deef48a42e0c2fed88fcf9f6e2d3"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-11-25T04:34:33",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "at": "2026-11-25T04:34:33",
+          "by": "lead",
+          "closed": "the lead's own answer; acted on at landing",
+          "id": "msg-1",
+          "text": "Lead: the macos-x86_64 stall is pre-existing (verified on main, CI 45542770252 at c724c58) and goes to follow-up quest consensus-macos-x86-loop-kernel-wait. This quest lands after b2fa03b's jobs pass; with --no-ci only if macos-x86_64 alone is red with this signature in CI 45609770275. slow-sync running inside the driver ctest entry is fine. netlab's startup failure on macOS is pre-existing, and the lead tracks it."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "review F5: netlab pairs InlineCompletion with HostTransport, the pairing DRIVER.md now rules out; it moves to the native completion like detentd and the tests (one shape)",
+      "reason": "R4-F1: fetch-alongside-leader-sync gets its ctest entry (one word in the groups case list)",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "consensus: a journal sync on InlineCompletion never stalls its loop's links",
-      "updated": "2026-11-25T03:16:39",
-      "worktree": "../consensus-wt/detent/consensus-inline-sync-loop"
+      "updated": "2026-11-25T08:00:57",
+      "worktree": ""
     },
     "consensus-install-test-faultfs": {
       "accepted": {},
@@ -9553,6 +9958,8 @@
     "consensus-macos-x86-loop-kernel-wait": {
       "accepted": {},
       "after": [],
+      "base": "deb12f7b0b1d0ca7c531148f73230ceb6cf68fa3",
+      "branch": "quest/detent/consensus-macos-x86-loop-kernel-wait",
       "checks": [
         {
           "cmd": "ci:ci",
@@ -9566,6 +9973,7 @@
         "include/consensus/transport/**",
         "test/transport/**"
       ],
+      "journal": "../Detent-wt/detent/consensus-macos-x86-loop-kernel-wait",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -9573,9 +9981,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "groups fetch-alongside: a loop stuck in a kernel wait for 1.5 s on macOS x86 CI",
-      "updated": "2026-11-25T04:02:37"
+      "updated": "2026-11-30T08:19:26",
+      "worktree": "../consensus-wt/detent/consensus-macos-x86-loop-kernel-wait"
     },
     "consensus-mutants-per-test": {
       "accepted": {},
@@ -10525,11 +10934,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "shares include/consensus/** with the active driver-pipeline (RC path)",
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "blocked",
       "title": "A replica that leaves a group removes its state, so it can rejoin fresh",
-      "updated": "2026-11-21T00:05:04"
+      "until": [
+        "driver-pipeline"
+      ],
+      "updated": "2026-11-30T08:19:47"
     },
     "consensus-rpc-fetch-lag": {
       "accepted": {},
@@ -11256,11 +11669,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "shares include/consensus/transport/** with the active macOS x86 quest",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "HostTransport's window and data queue count wire bytes, and the defaults hold the frames they name",
-      "updated": "2026-11-21T11:42:34"
+      "until": [
+        "consensus-macos-x86-loop-kernel-wait"
+      ],
+      "updated": "2026-11-30T08:19:45"
     },
     "consensus-transport-test-flakes": {
       "accepted": {},
@@ -11666,15 +12083,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "waits for the first STRAY line in a CI log (D89)",
+      "reason": "parked 13 days for a STRAY line (D89) that never came: none in the 159 failed Detent CI runs since 2026-11-12 nor in local job logs; the diagnostic stays on main, so a recurrence prints its bytes and opens a new quest",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "dropped",
       "title": "Name the sender of the coordinator fixture's stray bytes",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-11-12T19:35:01"
+      "updated": "2026-11-25T06:10:52"
     },
     "coordinator-idle-flake": {
       "accepted": {},
@@ -15545,6 +15959,8 @@
         "consensus-close-fenced",
         "xapiand:consensus-request-install"
       ],
+      "base": "deb12f7b0b1d0ca7c531148f73230ceb6cf68fa3",
+      "branch": "quest/detent/driver-pipeline",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -15612,6 +16028,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/driver-pipeline",
       "landed": [],
       "lenses": [
         "correctness"
@@ -15624,9 +16041,10 @@
       "reason": "pin-wave's consensus pins live in consensus CMakeLists.txt, which driver-pipeline would hold; not on the RC path",
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Consensus: driver groups pipeline proposals",
-      "updated": "2026-11-24T22:36:15"
+      "updated": "2026-11-30T08:18:23",
+      "worktree": "../consensus-wt/detent/driver-pipeline"
     },
     "driver-witness-removal-sink": {
       "accepted": {
@@ -16368,15 +16786,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "V5: round 4 fails in the paged find's cost (R4-1, absent short random names 1.08-1.16x main); the owner decides",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "review",
       "title": "Fresh resident first reads reach p99 below 1 ms on macOS",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-11-25T03:59:42",
+      "updated": "2026-11-25T06:02:35",
       "worktree": "../Detent-wt/detent/first-read-1ms"
     },
     "fixture-500k": {
@@ -23735,15 +24149,16 @@
       ],
       "milestone": "M2 Integration (RC-1)",
       "needs": [
-        "pin-wave"
+        "pin-wave",
+        "resource-adoption"
       ],
       "provides": [],
-      "reason": "not an owner decision: it re-measures its gate against the libraries at their heads, so it runs after pin-wave; its branch holds no code, so it frees its files (cmake/dependencies.json) for pin-wave",
+      "reason": "msgpack and resource-adoption both rewrite src/detent_distribution/**: serial",
       "repo": ".",
       "risk": "high",
       "status": "planned",
       "title": "EX-3: the bounded MessagePack lexer in msgpack",
-      "updated": "2026-11-24T14:21:40"
+      "updated": "2026-11-25T05:00:19"
     },
     "multi-voter-idle-wake": {
       "accepted": {},
@@ -23802,12 +24217,15 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "pin-wave landed",
+      "reason": "B3: service.cc is held by relay-mirror-idle-wake",
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "blocked",
       "title": "Multi-voter detent-authority sleeps until work or deadline (D124)",
-      "updated": "2026-11-25T04:58:41",
+      "until": [
+        "relay-mirror-idle-wake"
+      ],
+      "updated": "2026-11-25T05:01:31",
       "worktree": "../Detent-wt/detent/multi-voter-idle-wake"
     },
     "namespace-cleanup": {
@@ -29605,6 +30023,38 @@
       "title": "Dense pages: every walker passes the page's nodes end; the Limits decoders go",
       "updated": "2026-11-20T06:56:03"
     },
+    "paged-find-absent-cost": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_local/store_table.cc",
+        "src/detent_local/paged_table*",
+        "include/detent_local/paged_table*",
+        "benchmarks/table_find*",
+        "docs/perf/first-read-1ms.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [
+        "first-read-1ms"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "The paged table's absent find matches main's on names without a shared prefix",
+      "updated": "2026-11-25T05:53:57"
+    },
     "paged-first-touch-one-shape": {
       "accepted": {},
       "after": [
@@ -29946,6 +30396,8 @@
     "persistent-map-adoption": {
       "accepted": {},
       "after": [],
+      "base": "a8bf087a2a89d1836c5da65a81cb74490e53ea7e",
+      "branch": "quest/detent/persistent-map-adoption",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -30098,12 +30550,13 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "narrowed tests/detent_authority/** to the map's own tests and its one consumer test, so it runs beside the authority quests; state.hh is the map's user",
+      "reason": "started by force: RC-1 critical path. Overlaps are the shared dependency-registration files with resource-adoption (CMakeLists.txt, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md: one line each), tests/detent_authority/CMakeLists.txt with server-composition-adoption (one test entry), and voter-read-freshness's broad src/detent_authority/** while it is blocked; each merges main before landing",
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "EX-4: the authority's ordered map from persistent-map",
-      "updated": "2026-11-25T04:59:50"
+      "updated": "2026-11-25T05:00:03",
+      "worktree": "../Detent-wt/detent/persistent-map-adoption"
     },
     "pin-wave": {
       "accepted": {
@@ -30521,7 +30974,7 @@
       "risk": "high",
       "status": "landed",
       "title": "Kronuz pins to their heads after the handoff branches",
-      "updated": "2026-11-25T04:57:58",
+      "updated": "2026-11-25T05:49:32",
       "worktree": ""
     },
     "post-w2": {
@@ -32569,7 +33022,9 @@
         "tests/detent_authority/test_distribution_ownership.cc",
         "tests/detent_system/run_trust_negatives.py",
         "docs/status/namespace-s6.md",
-        "docs/SUBSCRIPTIONS_ARCHITECTURE.md"
+        "docs/SUBSCRIPTIONS_ARCHITECTURE.md",
+        "include/detent_distribution_http/reply_pump.hh",
+        "src/detent_distribution_http/reply_pump.cc"
       ],
       "landed": [],
       "lenses": [
@@ -32578,11 +33033,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "D165: the 204 carries the upstream's seal in a header, sent by reply_pump's send_control",
       "repo": ".",
       "risk": "high",
       "status": "review",
       "title": "detent-relay's mirror waits for upstream change instead of polling",
-      "updated": "2026-11-25T03:44:24",
+      "updated": "2026-11-25T05:01:10",
       "worktree": "../Detent-wt/detent/relay-mirror-idle-wake"
     },
     "relay-service-layouts-base-flake": {
@@ -33005,7 +33461,8 @@
         "src/detent_distribution/**",
         "tests/detent_delivery/CMakeLists.txt",
         "tests/detent_local/snapshot_fixture.hh",
-        "tests/detent_local/test_paged_segment_collection.cc"
+        "tests/detent_local/test_paged_segment_collection.cc",
+        "tests/detent_reader/CMakeLists.txt"
       ],
       "history": [
         {
@@ -33119,12 +33576,12 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "D162: pin-wave landed (Detent:dbd4d4f7)",
+      "reason": "test_reader_switch links detent::resources once the ledger headers alias allocators' ReservationBook",
       "repo": ".",
       "risk": "high",
       "status": "active",
       "title": "EX-1: one resource-accounting implementation in allocators",
-      "updated": "2026-11-25T04:58:39"
+      "updated": "2026-11-25T05:55:51"
     },
     "restart-capacity": {
       "accepted": {
@@ -33930,12 +34387,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "pin-wave landed",
+      "reason": "A4's authority half needs service.cc, held by relay-mirror-idle-wake; merge main once, after that",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "blocked",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-11-25T04:58:43",
+      "until": [
+        "relay-mirror-idle-wake"
+      ],
+      "updated": "2026-11-25T07:45:22",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
@@ -34145,11 +34605,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "shares include/consensus/** with the active driver-pipeline (RC path)",
       "repo": "../consensus",
       "risk": "low",
-      "status": "planned",
+      "status": "blocked",
       "title": "Every source file in consensus is under 1,000 lines, split by moves only",
-      "updated": "2026-11-23T06:07:43"
+      "until": [
+        "driver-pipeline"
+      ],
+      "updated": "2026-11-30T08:19:49"
     },
     "split-detent": {
       "accepted": {},
@@ -36419,18 +36883,52 @@
         "docs/perf/warm-relay-agent-boot.md",
         "docs/measurements/warm-relay-agent-boot/**"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-11-25T06:18:21",
+          "ci": {
+            "commit": "f5cbde96c71550ed41266e6fd49cacbdcea4a455",
+            "runs": [
+              45629015045,
+              45629015880
+            ]
+          },
+          "commit": "59e6a9b100b47582d5adfc37dde83d076c6253ef",
+          "criteria": {
+            "A1": "manual (who: the lead, 2026-11-25; checked: the 14 jobs ...202039-aa80ba, ...202039-9c9088, ...202042-42c0f3, ...202041-4379bb, ...202044-26b532, ...202043-4374a0, ...202040-e47e90, ...202041-d8961e, ...202043-39475a, ...202042-2dd756, ...202045-e28f51, ...202046-1fe8d9, ...202045-76410f, ...202046-64d8d4 each done, exit 0, exclusive, at e5fdf9ca, 0 \"ran beside\")",
+            "A2": "docs/perf/warm-relay-agent-boot.md"
+          },
+          "evidence": [
+            {
+              "cmd": "true",
+              "commit": "6054308393e1971448f01d5ba8c6d0924da4ad09",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261125-055754-1ed9d8",
+              "level": "light",
+              "seconds": 0.5,
+              "state": "done",
+              "what": "warm-relay-agent-boot check suite at 6054308393e1"
+            }
+          ],
+          "final": true,
+          "from": "b4f2274593b0448c9b9a3577dcc047950465410a",
+          "reason": "",
+          "tested": "ca8e6a64989de88bd5c8adf3dd49acf41abbf3e2"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "reason": "drain-yields installed (agent-campaign:5ab2eef): its exclusive A1 rerun is cheap enough now",
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "agent cold bootstrap against a warm relay at 100K, 1M and 5M",
-      "updated": "2026-11-24T14:17:05",
-      "worktree": "../Detent-wt/detent/warm-relay-agent-boot"
+      "updated": "2026-11-25T06:20:39",
+      "worktree": ""
     },
     "wheel-evidence": {
       "accepted": {},
