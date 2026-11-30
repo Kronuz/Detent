@@ -77,3 +77,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 7. A6 attribution adds one-change arms to the cost bench (Detent:55cd3cd5), built with
    -Wl,-no_deduplicate so private2 keeps its own code: private2 measures code placement alone;
    cb and cmp each revert one library difference on the update path.
+
+- Lead ruling (2026-11-30), re Rulings 6: main's CMake is wrong. test_page_window links hashes::hashes unconditionally, but hashes is fetched only with completion. relay-mirror-idle-wake holds the file, so the lead adds the guard after it lands. Keep the native-configure jobs; do not touch the file.
