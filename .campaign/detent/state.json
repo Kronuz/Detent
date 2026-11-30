@@ -5891,6 +5891,38 @@
       "closed": "both files widened into first-read-1ms's file set",
       "id": "msg-398",
       "text": "first-read-1ms: two more layout-2 parsers of `selected` outside the files: tests/detent_system/run_relay_pages.py (root(), breaks test_system_relay_pages: 'no selected entry for load0', reproduced locally) and tests/detent_system/dense_reader_measure.py (fixed offsets 72-152; a measurement script, not in CI). Please widen to both; the patch calling the one reader (verify_local_format.table_entries) is ready at Detent-wt/detent/first-read-1ms/.scratch/py-layout3/relay-dense.patch. Also correctness N3: docs/mechanisms/read-counters.md is outside the files; widen it too if you want it fixed here. C2 (verified page index) is a new mechanism: its lifecycle table is in docs/perf/first-read-1ms.md 'Verified page index', committed for your design check before I write the code."
+    },
+    {
+      "announced": {
+        "at": "2026-11-25T08:00:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-25T08:00:57",
+      "by": "campaign",
+      "closed": "driver-pipeline and macos-x86 started; transport-budgets, replica-delete and split-consensus wait on them by file set",
+      "id": "msg-449",
+      "items": {
+        "consensus-macos-x86-loop-kernel-wait": "frees include/consensus/transport/**, test/transport/** for consensus-macos-x86-loop-kernel-wait",
+        "consensus-replica-delete": "frees include/consensus/**, test/**, docs/DRIVER.md, docs/mechanisms/** for consensus-replica-delete",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/** for consensus-transport-budgets",
+        "driver-pipeline": "frees CMakeLists.txt, docs/DRIVER.md for driver-pipeline",
+        "multi-voter-idle-wake": "multi-voter-idle-wake (until pin-wave met: `campaign set multi-voter-idle-wake status=active`)",
+        "server-composition-adoption": "server-composition-adoption (until pin-wave met: `campaign set server-composition-adoption status=active`)",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-macos-x86-loop-kernel-wait",
+          "consensus-replica-delete",
+          "consensus-transport-budgets",
+          "driver-pipeline",
+          "multi-voter-idle-wake",
+          "server-composition-adoption",
+          "split-consensus"
+        ]
+      },
+      "text": "consensus-inline-sync-loop landed: unlocks frees include/consensus/transport/**, test/transport/** for consensus-macos-x86-loop-kernel-wait; frees include/consensus/**, test/**, docs/DRIVER.md, docs/mechanisms/** for consensus-replica-delete; frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/** for consensus-transport-budgets; frees CMakeLists.txt, docs/DRIVER.md for driver-pipeline; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus; multi-voter-idle-wake (until pin-wave met: `campaign set multi-voter-idle-wake status=active`); server-composition-adoption (until pin-wave met: `campaign set server-composition-adoption status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
