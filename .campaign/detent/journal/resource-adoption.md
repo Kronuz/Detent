@@ -1,6 +1,6 @@
 # resource-adoption: journal
 
-State: waiting on jobs 261125-051931-4c08af
+State: waiting on jobs 261130-082035-e00abc 261130-082037-55c841
 Quest: .campaign/detent/quests/resource-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,7 +32,12 @@ quest branch is pushed; its CI run 45622927366 was still queued at 05:55.
 
 ## Next
 
-1. When 261125-051931-4c08af ends: Decision 3. Taken: cherry-pick allocators:1567b18 onto the
+0. Decision 3 rerun exclusive (lead, 2026-11-30): the strict A/B 261125-051931-4c08af failed (7 of
+   38 rows) beside 22 light holds. Split under the 10-minute exclusive bound (Detent:13c4c68e):
+   allocators' benches 261130-082035-e00abc, Detent's 261130-082037-55c841. D162 as written: no
+   row beyond the A/A noise in either half takes the body; otherwise the templates stay and the
+   table goes in `docs/perf/resource-adoption.md`. Main merged (no code changes).
+1. When the A/B ends: Decision 3. Taken: cherry-pick allocators:1567b18 onto the
    allocators quest branch; otherwise the head stays allocators:73baa46. Rerun allocators CI
    (run 45622927366: all green but macos-arm64, cancelled after 33 min with no runner), push main.
 2. Pin cascade once, at that head (lead ruling 2): completion (allocators) -> faultlab (completion)
