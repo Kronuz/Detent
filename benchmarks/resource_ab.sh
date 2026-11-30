@@ -5,8 +5,9 @@
 # (resource_ownership_bench.cc, resource_retirement_bench.cc), with A again as the A/A control.
 #   resource_ab.sh prepare OUT   light, with --ref ALLOC_A=allocators@A --ref ALLOC_B=allocators@B:
 #       builds every bench per revision (Release, this checkout's Detent for its benches).
-#   resource_ab.sh measure OUT   strict: rounds of A, B and A again (rotated); per row the median
-#       B/A and A/A ratios; a row regresses when B/A - 1 exceeds the largest A/A deviation.
+#   resource_ab.sh measure OUT [BENCH...]   exclusive: rounds of A, B and A again (rotated); per row
+#       the median B/A and A/A ratios; a row regresses when B/A - 1 exceeds the largest A/A
+#       deviation. Naming benches measures only those, so the run splits under the hold's bound.
 set -euo pipefail
 
 prepare() {
@@ -44,8 +45,9 @@ from pathlib import Path
 out = Path(sys.argv[1]).resolve()
 ROUNDS = 5
 ORDERS = [("a", "b", "again"), ("b", "again", "a"), ("again", "a", "b")]
-BENCHES = ["allocators_bench", "allocators_pool_bench", "allocators_resources_bench", "allocators_tracked_bench",
-           "detent_resource_ownership_bench", "detent_resource_retirement_bench"]
+BENCHES = sys.argv[2:] or ["allocators_bench", "allocators_pool_bench", "allocators_resources_bench",
+                           "allocators_tracked_bench", "detent_resource_ownership_bench",
+                           "detent_resource_retirement_bench"]
 
 
 def rows(bench, text):
@@ -92,6 +94,6 @@ PY
 
 case ${1:-} in
 prepare) prepare "${2:?OUT}" ;;
-measure) measure "${2:?OUT}" ;;
-*) echo "usage: $0 prepare OUT | measure OUT" >&2; exit 2 ;;
+measure) measure "${2:?OUT}" "${@:3}" ;;
+*) echo "usage: $0 prepare OUT | measure OUT [BENCH...]" >&2; exit 2 ;;
 esac
