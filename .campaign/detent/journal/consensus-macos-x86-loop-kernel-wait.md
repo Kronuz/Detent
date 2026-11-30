@@ -1,6 +1,6 @@
 # consensus-macos-x86-loop-kernel-wait: journal
 
-State: waiting on jobs 261130-083257-794f7f
+State: waiting on jobs CI 46464958589 (probe shards, consensus:56cdb5d)
 Quest: .campaign/detent/quests/consensus-macos-x86-loop-kernel-wait.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -28,11 +28,8 @@ suite that always upload them.
 
 ## Next
 
-1. Job 261130-083257-794f7f at consensus:56cdb5d (compile + both fetch-alongside cases at once);
-   when it passes, push the branch (GH_TOKEN=$(gh auth token --user Kronuz)) to start the probe.
-   261130-082713-da65e5 at 1ad446d failed: both cases used journal dir groups-fetch-alongside, so
-   running them at once failed "lock journal directory: Resource temporarily unavailable"
-   (pre-existing on main since 624bebe); fixed at 56cdb5d.
+1. Pushed consensus:56cdb5d; CI 46464958589 runs the ci matrix and 4 probe shards. Local job
+   261130-083257-794f7f passed both fetch-alongside cases at once.
 2. Read the probe shards' and the ci job's artifacts: name the frame and the why (A1).
 3. Rule A2 from that run; fix in the file set or name the Core/driver change under Blocked on.
 4. Before landing: restore ci.yml (empty diff vs main), drop or keep the LoopLags note.
