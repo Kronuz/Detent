@@ -1,6 +1,6 @@
 # persistent-map-adoption: journal
 
-State: resume after the quota reset (2026-11-30 05:00 UTC): A6, A9 and pins done; A5 and A1 failed at CMake configure (hashes::hashes not found, tests/detent_relay/CMakeLists.txt:73); native 1 of 219 (test_authority_restart_wake, likely pre-existing). See HANDOFF.md.
+State: working: A6 attribution job 261130-082910-580d15 (exclusive, queued) and restart_wake attribution 261130-082925-9f712c (light, running); A9 committed to the library (persistent-map:7817334).
 Quest: .campaign/detent/quests/persistent-map-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Waiting on the criterion jobs (ids under Evidence); then A6 analysis
-(`.scratch/pm/ab.py` over the A6 job log) and the A9 numbers into persistent-map's
-`docs/perf/costs.md` (drafted, uncommitted in ~/code/Kronuz/persistent-map).
+A6 attribution: one binary, 15 rotating rounds of six arms (private-a, private-b, library, and
+one-change arms private2 = the private tree again at other addresses, cb = library control block
+made without its allocator, cmp = library comparing with Compare{}), 100K x 200 B and 100K x 34 B
+at 1024 turns; analyse with `.scratch/pm/arms.py`.
 
 ## Next
 
-1. A6: read 261125-055021-ea057c with ab.py; attribute or bring the gap to the lead.
-2. A9: fill persistent-map docs/perf/costs.md from 261125-055028-de0f76; push its main.
-3. EX-4 row in docs/EXTRACTION_CHECKLIST.md (A7); asan/tsan from CI at the head.
+1. A6: read 261130-082910-580d15 with arms.py; attribute (fix in the library) or bring the gap.
+2. EX-4 row (A7) with the A6 outcome.
+3. At the final head: A1 and A5 with the full configure (`.scratch/pm/a1-on.sh`, `a5-on.sh`),
+   `campaign verify --for A1` gates; push; ready for review.
 
 ## Blocked on
 
