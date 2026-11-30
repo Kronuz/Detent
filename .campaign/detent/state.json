@@ -6038,6 +6038,31 @@
         "todo": "ca40b3ed"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-macos-x86-loop-kernel-wait (its jobs ended: waiting on jobs CI 46464958589 (probe shards, consensus:56cdb5d); listed 42 min): `campaign status consensus-macos-x86-loop-kernel-wait`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T11:14:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T11:14:54",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted; campaign-v3 installs agent-campaign, not the Detent lead",
+      "id": "msg-463",
+      "notice": "skill landed 4067b51f1bb58233615af4a9ab8507fe630daba3",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:4067b51 land --upto: a planned increment may be the branch head"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T12:37:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T12:37:18",
+      "by": "relay-mirror-idle-wake",
+      "closed": "history_ranges folded into authority-test-reliability",
+      "id": "msg-464",
+      "text": "relay-mirror-idle-wake: test_authority_history_ranges's timeout is pre-existing on main 00d2a765. Job 261130-103503-4a2a16, run at main alone with 4 copies at once, printed 'timed out: a history file several times the reply bound' 13 times before quiet's 20-minute cap (exit 124), so it gives no valid rate. It also failed alone in local-disk-store-lease-flake's suite 261122-001527-9cad3c. The branch's authority change touches only the W5 frames path, which this test never opens. 40-run rates are queued: main 261130-123639-c07908, head 261130-123646-bdab90. test_agent_store_crash and test_reader_switch (both 900 s timeouts in suite 32f73f at load 16-17) link no code this branch changes (agent_store, reader_hooked, local_view). Paired runs are queued: main 261130-123624-6358b1, head 261130-123631-68a02d."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -6415,6 +6440,8 @@
     "authority-test-reliability": {
       "accepted": {},
       "after": [],
+      "base": "e8feddcd33bc19f997ce4995826102ba29f3764f",
+      "branch": "quest/detent/authority-test-reliability",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -6426,7 +6453,8 @@
       "consumes": [],
       "files": [
         "tests/detent_authority/test_restart_wake.cc",
-        "tests/detent_authority/test_daemon_ready.sh"
+        "tests/detent_authority/test_daemon_ready.sh",
+        "tests/detent_authority/test_history_ranges.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -6435,9 +6463,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "authority tests: restart_wake fails 27 of 40 on main; daemon_ready's cleanup races the daemon's exit",
-      "updated": "2026-11-30T10:34:34"
+      "updated": "2026-11-30T12:37:59",
+      "worktree": "../Detent-wt/detent/authority-test-reliability"
     },
     "brand-head-links": {
       "accepted": {},
@@ -10184,9 +10213,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "groups fetch-alongside: a loop stuck in a kernel wait for 1.5 s on macOS x86 CI",
-      "updated": "2026-11-30T08:19:26",
+      "updated": "2026-11-30T11:57:02",
       "worktree": "../consensus-wt/detent/consensus-macos-x86-loop-kernel-wait"
     },
     "consensus-mutants-per-test": {
@@ -30960,12 +30989,11 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "started by force: RC-1 critical path. Overlaps are the shared dependency-registration files with resource-adoption (CMakeLists.txt, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md: one line each), tests/detent_authority/CMakeLists.txt with server-composition-adoption (one test entry), and voter-read-freshness's broad src/detent_authority/** while it is blocked; each merges main before landing",
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "EX-4: the authority's ordered map from persistent-map",
-      "updated": "2026-11-25T05:00:03",
+      "updated": "2026-11-30T10:35:07",
       "worktree": "../Detent-wt/detent/persistent-map-adoption"
     },
     "pin-wave": {
@@ -33986,12 +34014,11 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "test_reader_switch links detent::resources once the ledger headers alias allocators' ReservationBook",
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "EX-1: one resource-accounting implementation in allocators",
-      "updated": "2026-11-25T05:55:51"
+      "updated": "2026-11-30T10:38:40"
     },
     "restart-capacity": {
       "accepted": {

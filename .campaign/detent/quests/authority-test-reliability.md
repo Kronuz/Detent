@@ -11,6 +11,7 @@ Two authority tests fail without a defect in the code under test. test_restart_w
 
 - A1 restart_wake: its cause named from a failing run (a race in the test, or a real defect in the authority), and a fix with a repeat job that fails without it (a `--fails-without` job at main) and passes 100 of 100 at the fix under light load.
 - A2 daemon_ready: the script waits for the daemon's exit (its pid, bounded) before removing the directory; a repeat job passes 100 of 100.
+- A4 history_ranges: at main it times out on "a history file several times the reply bound" (job ...103503-4a2a16, 13 times before quiet's cap); its cause named and fixed without loosening the bound, with a fails-without job and 100 of 100 at the fix. Rate jobs queued by relay-mirror: main ...c07908, head ...bdab90.
 - A3 The suite passes and `ci:ci` is green at the landed commit.
 
 ## Contracts
