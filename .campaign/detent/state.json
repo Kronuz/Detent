@@ -6038,6 +6038,19 @@
         "todo": "ca40b3ed"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-macos-x86-loop-kernel-wait (its jobs ended: waiting on jobs CI 46464958589 (probe shards, consensus:56cdb5d); listed 42 min): `campaign status consensus-macos-x86-loop-kernel-wait`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T11:14:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T11:14:54",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted; campaign-v3 installs agent-campaign, not the Detent lead",
+      "id": "msg-463",
+      "notice": "skill landed 4067b51f1bb58233615af4a9ab8507fe630daba3",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:4067b51 land --upto: a planned increment may be the branch head"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
