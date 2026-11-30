@@ -31087,10 +31087,73 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-11-30T14:10:26",
+          "ci": {
+            "commit": "3309a8f06f8888501f63136447f4c43e5984d031",
+            "runs": [
+              46485597338
+            ]
+          },
+          "commit": "a336dbb99f49d23312b3b0621138e65d908773a2",
+          "criteria": {
+            "A1": "261130-083705-da65b6",
+            "A2": "[manual] persistent-map:4045cbb, CI run 45624822026: linux x86-64 gcc and clang, linux arm64 gcc, macOS arm64 and x86-64, FreeBSD, ASan+UBSan all green (TSan off by the library's single-executor design); main fast-forwarded to it",
+            "A3": "261130-103343-e0a02f, 261130-103246-65e308",
+            "A4": "261130-103343-e0a02f, 261130-103246-65e308",
+            "A5": "261130-083702-8b9256",
+            "A6": "261130-082910-580d15",
+            "A7": "[artifact] `docs/EXTRACTION_CHECKLIST.md` EX-4 row: removal, pin, byte identity, cost tables link, A6 attribution",
+            "A8": "[manual] persistent-map:2685cf8 (erase_range; oracle with erase_range, lower-bound walks, held part-advanced cursors on 16 versions, invariants after every op, exact drain turns, failure injection at every allocation/comparison/copy of set/erase/erase_range), f70aa6b (bench), 4045cbb (implicit default ctor); CI run 45624822026. Inverted-range guard removed: test fails (invariant at line 111), run locally",
+            "A9": "261130-103242-50a3ef"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "3309a8f06f8888501f63136447f4c43e5984d031",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-103343-e0a02f",
+              "level": "light",
+              "seconds": 689.4,
+              "state": "done",
+              "what": "persistent-map-adoption check native at 3309a8f06f88"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "da1d9ba0d34e0930ade76e3d8785a890d1e79e5c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-103246-65e308",
+              "level": "none",
+              "seconds": 2.9,
+              "state": "done",
+              "what": "persistent-map-adoption check pins at da1d9ba0d34e"
+            },
+            {
+              "check": "asan",
+              "ci": "ci:linux-asan-ubsan",
+              "commit": "3309a8f06f8888501f63136447f4c43e5984d031",
+              "state": "done"
+            },
+            {
+              "check": "tsan",
+              "ci": "ci:linux-tsan",
+              "commit": "3309a8f06f8888501f63136447f4c43e5984d031",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "9a9439924a7b5a9cf3b578082123151bd9b108e9",
+          "reason": "",
+          "tested": "3309a8f06f8888501f63136447f4c43e5984d031"
+        }
+      ],
       "lenses": [
         "durability"
       ],
+      "messages": [],
       "milestone": "M2 Integration (RC-1)",
       "needs": [
         "pin-wave"
@@ -31098,10 +31161,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "EX-4: the authority's ordered map from persistent-map",
-      "updated": "2026-11-30T13:17:53",
-      "worktree": "../Detent-wt/detent/persistent-map-adoption"
+      "updated": "2026-11-30T14:10:53",
+      "worktree": ""
     },
     "pin-wave": {
       "accepted": {
