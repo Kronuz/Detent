@@ -85,3 +85,5 @@ pending from fresh loads after `worker_admitted`). Both local only.
    `limit - used` hold the ticket only across one expected refusal or one operation that charges
    nothing (`test_paged_disk_store.cc` scenarios 7 and the recovery confirm), never across a retry
    that needs freed headroom, so the race's shape does not recur.
+
+- Lead ruling (2026-11-30), Blocked on 1: the drain row does not decide D162. The two allocators rows already send it to "otherwise", so the outcome is the same either way. The row stays in docs/perf/resource-adoption.md, marked as below its own A/A resolution (median 0.62, noise 0.46). Scaling the drain to more owners is a follow-up, not this quest.
