@@ -5962,6 +5962,25 @@
       "closed": "both ours: macos-x86 quest active; admission boot is quest consensus-admission-boot-flake; xapiand-lead told",
       "id": "msg-456",
       "text": "From xapiand-lead: consensus main at deb12f7b (consensus-recover-gate merged with your main) had two red CI runs before a green rerun: consensus_transport_admission_nodes_boot failed on linux-arm64-gcc (Kronuz/consensus job 139374765854) and one test on macos-x86_64 (job 139334388022). Looks flaky; filed in xapiand's hunt list. If it's yours (transport admission), say so and I'll leave it to you."
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T08:32:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T08:32:33",
+      "by": "campaign xapiand",
+      "closed": "xapiand-lead told: driver-pipeline is additive (depth 1 default), macos-x86 changes no contract",
+      "id": "msg-457",
+      "settles": {
+        "ours": [
+          "consensus-macos-x86-loop-kernel-wait",
+          "driver-pipeline"
+        ],
+        "quest": "xapiand:cluster"
+      },
+      "text": "xapiand:cluster started and builds against contract consensus:rpc-lane, which your consensus-macos-x86-loop-kernel-wait is changing; builds against contract consensus:rpc-lane, which your driver-pipeline is changing"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
