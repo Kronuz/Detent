@@ -1,6 +1,6 @@
 # resource-adoption: journal
 
-State: waiting on jobs 261130-134406-ad3428 261130-134412-b08381 261130-134415-260fba 261130-134428-134b7b 261130-134431-65b2ea and CI reruns 46500266461 46500272234
+State: waiting on jobs 261130-134412-b08381 261130-134428-134b7b 261130-134431-65b2ea, consensus CI rerun 46500272234 and Detent CI 46502850472 (macos-x86_64)
 Quest: .campaign/detent/quests/resource-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -63,7 +63,14 @@ Round 1 follow-up (lead msg, 2026-11-30):
   consensus:80540ca (main deb12f7), not by the pin bump; consensus main's own runs at deb12f7 failed 2 of
   3 (45650726768, 45662192244). Rerun; the fix belongs to consensus (a quest for the lead).
 - Mains pushed (fast-forward): allocators:51da477, completion:834bbbd, faultlab:0b7a0b0 (CI green).
-- A1 requeued: 261130-134415-260fba.
+- A1 requeued: 261130-134415-260fba passed.
+- R1 confirmed: 261130-134406-ad3428 exit 0, "DISK classes+stats identical", both traces CONSERVED,
+  and "facade gone" root 288/child 0 in 20 of 20 runs of each arm (the 640/352 line was one timing
+  outlier). Fails-without 261130-134412-b08381 at 4b6dca63 still running.
+- journal CI rerun green (macos-arm64 got a runner); journal main pushed (journal:e860d7b).
+- Detent CI at 21a06afc (run 46502850472): `ci:linux-asan-ubsan` and `ci:linux-tsan` green, every
+  job green but macos-x86_64 still running; docs run green. Local journal and doc commits are not
+  pushed so they do not cancel it.
 - N2 fixed (drain paragraph states the ruling); N4 fixed (Detent:7fb1663e: bytes fails on a part main
   does not repeat); N5 recorded in the EX-1 row; N3 footprint goes in A13's table; N1, N6 need nothing.
 
@@ -76,7 +83,7 @@ allocators `mutant/detent/resource-adoption-two-load` (allocators:4f1f2f1).
    A13/A14 table and N3's footprint (PagedStorage 72 to 80 B, OwnedBuffer 120 to 128 B, a charge 16 to
    24 B, an account two heap blocks) to the perf doc, commit (docs only), push once Detent's CI run at
    the pushed head has ended, set "ready for review".
-1. Push journal and consensus mains once reruns of 46500266461 and 46500272234 are green.
+1. Push consensus main once rerun 46500272234 is green; push Detent once run 46502850472 ends.
 2. Fill the perf doc's A7 and A13/A14 tables from 134b7b and 65b2ea.
 3. A9 [manual], A3/A11 [manual]: the lead names the hosted runs (allocators 46500245810; Detent CI at
    the pushed head).
@@ -89,12 +96,12 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-134415-260fba (grep at the head); 261130-103610-274ce2 (same grep at main 5725e42d, fails-without) |
+| A1 | 261130-134415-260fba (grep at the head, passed); 261130-103610-274ce2 (same grep at main 5725e42d, fails-without) |
 | A2 | pins gate 261130-115530-cf70bb |
 | A3 [manual] | allocators run 46500245810 at allocators:51da477 (green) |
-| A4 | native gate 261130-115529-49f5ed (217 of 218; history_ranges pre-existing, see above); `ci:linux-asan-ubsan`, `ci:linux-tsan` at the pushed head |
+| A4 | native gate 261130-115529-49f5ed (217 of 218; history_ranges pre-existing, see above); CI run 46502850472 at 21a06afc: `ci:linux-asan-ubsan`, `ci:linux-tsan` at the pushed head |
 | A5, A14 bytes | 261130-115556-cad699 (`bytes`, every part must repeat on main) |
-| A6 | 261130-115604-8d36c8 (disk ledger, retirement, storage, pmr tests, 20 repeats); 261130-115608-645ad3 (settle mutant, fails-without); allocators 261130-115642-29e0f5 (ctest, retirement 20 repeats) and 261130-103701-a00117 (two-load mutant, fails-without); R1: 261130-134406-ad3428, 261130-134412-b08381 (fails-without), 261130-115657-9bed8c (fails-without) |
+| A6 | 261130-115604-8d36c8 (disk ledger, retirement, storage, pmr tests, 20 repeats); 261130-115608-645ad3 (settle mutant, fails-without); allocators 261130-115642-29e0f5 (ctest, retirement 20 repeats) and 261130-103701-a00117 (two-load mutant, fails-without); R1: 261130-134406-ad3428 (passed), 261130-134412-b08381 (fails-without, running), 261130-115657-9bed8c (fails-without) |
 | A7 | 261130-134428-134b7b (exclusive, final head, queued) |
 | A8 [artifact] | `docs/perf/resource-adoption.md` (D162, A7, A13/A14 tables) |
 | A9 [manual] | test file gone on main (Ruling 2); the race's fix is allocators:6850f04, fails-without 261130-103701-a00117 |
