@@ -446,3 +446,101 @@ Non-blocking notes:
 - No profile of R4-1's cost, and no end-to-end measure of it through `View::listed`.
 - No local TSan: CI's linux-tsan passed at Detent:cb51340f.
 - The Python tools' layout-3 parser and ACL behavior across file systems: the security reviewer's.
+
+## Round 5
+
+Commit: Detent:d9ddc78f (Detent:005890aa adds only the journal)
+Verdict: CHANGES
+Date: 2026-11-30
+
+A reviewer started this round and handed back before a verdict while its jobs were queued; I
+finished it from its notes, scripts and those jobs, now ended. Like round 4, this ran as a subagent
+of the lead, not as a session titled `detent · reviewer first-read-1ms correctness`.
+
+Round 4's finding:
+
+- R4-1 is resolved by D166 (absent names within 1.2x main's warm `find`, present names within
+  main's) and by the A/B at the head, below. Removing the remaining absent-name cost is quest
+  paged-find-absent-cost.
+
+### Evidence I relied on
+
+- From the earlier reviewer this round: the merge Detent:80f3cf09 keeps R3-5's fix and pin-wave's
+  `FlushMode::full`, and the head builds.
+- A2, four exclusive cells at the head against main Detent:859e9d13, each `A16 PASS`:
+
+  | Cell | Job | Branch pooled p99 | Main pooled p99 | Paired median (floor) |
+  |---|---|---|---|---|
+  | stopped, 1 | 261125-055908-8414ff | 768 us | 856 us | -93 us (43) |
+  | stopped, 1,000 | 261125-055912-873598 | 620 us | 1,818 us | -703 us (71) |
+  | running, 1 | 261125-055916-695193 | 828 us | 951 us | -93 us (64) |
+  | running, 1,000 | 261125-055920-b8463c | 745 us | publisher refused | n/a |
+
+  Running 1,000 takes the bound alone, the one cell `MAIN_CANNOT_RUN` names (first-read-gate.sh
+  141); main's refusal there is its test writer's "local disk admission pressure".
+- A4, the strict A/B at the head (261125-055929-011192, 10 rounds of main, the head and the head
+  again; base Detent:859e9d13). `a4_r5.py` recomputes D166 from the job's 490 raw rows, independently
+  of the script's verdict: all 14 shape and name cells present, 10 rounds each, every one within.
+
+  | Shape | Present ratio (A/A arm) | Present diff (floor) | Absent ratio (A/A arm) | A/A median, present / absent |
+  |---|---|---|---|---|
+  | prefix-16 | 0.68 (0.71) | -59.1 (5.9) | 0.75 (0.78) | +0.6 / -2.4 |
+  | prefix-40 | 0.80 (0.81) | -32.5 (10.1) | 0.87 (0.88) | +1.3 / +1.7 |
+  | prefix-255 | 0.51 (0.51) | -140.2 (9.7) | 0.52 (0.52) | -3.0 / +1.6 |
+  | random-4 | 0.96 (0.93) | -6.0 (5.0) | 1.10 (1.07) | +2.9 / +2.1 |
+  | random-8 | 0.91 (0.92) | -11.8 (5.5) | 1.07 (1.07) | -1.9 / +0.3 |
+  | random-16 | 0.91 (0.92) | -11.1 (5.0) | 1.06 (1.06) | +1.0 / +0.3 |
+  | random-40 | 0.84 (0.83) | -24.4 (4.6) | 0.82 (0.82) | +2.4 / +2.5 |
+
+  It ran strict beside 12 light holds; the A/A arm bounds that noise: medians within -3.0 to +2.9
+  ns, ratios within 0.03 of the head's, and the head's decoded `find` (main's code) within -6.4 to
+  +3.4 ns of main's. The closest cell, random-4 absent at 1.10x, is 0.10 below the bound.
+- A1's profile at Detent:005890aa (261125-064611-83a6f9, strict): the trust walk is the top cost in
+  every cell (median 138-156 us), then `change_open` (36-41 us). Its running-1 p99 of 15.2 ms is one
+  profiled run beside 4 light holds; A2's exclusive cell is 828 us.
+- Warm core lookups at Detent:005890aa (261125-064616-3ba487, strict, 6 pairs, against
+  Detent:34fe15ad): the head's paired p50 is 70-112 ns faster in all four cases.
+- CI run 45629289288 at Detent:d9ddc78f: every job passes, linux-tsan, linux-asan-ubsan and
+  macos-x86_64 included (freebsd and headers skipped by the plan). Docs run 45629290931 passes.
+
+### What I checked myself
+
+Scripts are under `.scratch/detent/review-first-read-1ms-correctness/`; its `.purpose` lists
+round 5's.
+
+- The quest's tests at the head (261125-060537-05914c, `r5_checks.sh`, Release): test_agent_store,
+  test_local_table_pages and test_reader_core pass, and the gate's selftest passes its 10 cell
+  verdicts.
+- A4's verdict in `reader_bench_ab.sh find` on fake `table_find_bench` binaries
+  (261125-060542-5fd308, `a4_verdict_r5.sh`). W (absent 1.15x) exits 0; A (absent 1.25x) and P
+  (present +10 ns over a ~1 ns floor) exit 1. V, a head that prints no paged rows, prints "A4
+  within: present within main, absent within 1.2x" with 0 graded rows and exits 0; S, a head
+  missing paged/random-40, prints the same with 12 of 14 rows and exits 0: R5-1.
+- The design doc's Measure table (docs/perf/first-read-1ms.md 191-202) against 011192: every cell
+  of 011192 is inside D166's target, so no claim the doc makes about the target is contradicted.
+  The table's ratios come from round 4's jobs at Detent:d12f2887 (4505c8, 988a22, b0e901), with the
+  same `find` code (store_table.cc is unchanged from Detent:d12f2887 to the head), and several
+  differ from the head's: random 8 and 16 bytes absent 1.13-1.16 and 1.09-1.16 there, 1.07 and 1.06
+  at the head; present 0.97-0.99 and 0.96-1.03 there, 0.91 at the head; prefix-255 present 0.47
+  against 0.51; random-40 absent 0.77 against 0.82: R5-2.
+
+### Findings
+
+| ID | Blocking | Kind | Finding | Evidence | Fix |
+|---|---|---|---|---|---|
+| R5-1 | yes | defect | A4's verdict passes when rows are missing. It grades only the paged rows the head printed (reader_bench_ab.sh 121) and only those with a main row (137), so a head that prints no paged rows, or lacks a shape, reports "A4 within: present within main, absent within 1.2x" and exits 0 (144). D166 asks for every shape the Measure paragraph names. 011192 itself is complete (14 of 14 cells, recomputed by `a4_r5.py`), so A4's evidence holds; the verdict that states it does not. | 261125-060542-5fd308, cases V (0 rows, exit 0) and S (12 rows, exit 0); reader_bench_ab.sh 120-144 at Detent:d9ddc78f | Grade the seven shapes D166 names, present and absent, and miss (exit nonzero, naming them) any cell without both main's decoded row and the head's paged row. One option: the verdict states the shape list; another: `table_find_bench` prints its shape list and the verdict checks it against the doc's seven. The test is `a4_verdict_r5.sh` (or a selftest of the same cases): V and S exit nonzero, W 0, A and P 1. |
+| R5-2 | no | gap | The Measure table's ratios are round 4's, partly from the review's own tables (`find_shapes_r4`, three tables a width), not the final head's `table_find_bench`, whose seven shapes the same paragraph describes; random 8 and 16 bytes read 1.13-1.16x and 1.09-1.16x absent there against 1.07x and 1.06x at the head. | docs/perf/first-read-1ms.md 186-206; 261125-055929-011192 | Add 011192's ratios as the table's final-head column (or replace the `table_find_bench` shapes' rows with them), keeping the extra shapes from 988a22 and b0e901. |
+
+Non-blocking notes:
+
+- first-read-gate.md's Results (116-126) still cite round 2's cells at Detent:28a8d276; the head's
+  four cells above agree with them and could replace them.
+- A1's profile and the warm A/B ran at Detent:005890aa against Detent:34fe15ad, not the A2/A4
+  base Detent:859e9d13; same code at the head, older main.
+
+### Not run
+
+- No rerun of 011192 or of the A2 cells: they ran at this code and pass.
+- The merge's content beyond what the earlier reviewer checked (R3-5, `FlushMode::full`) and the
+  quest's tests.
+- No local TSan or ASan: CI's linux-tsan and linux-asan-ubsan passed at Detent:d9ddc78f.
