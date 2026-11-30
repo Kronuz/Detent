@@ -5,16 +5,13 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+resource-adoption's costs (docs/perf/resource-adoption.md in Detent; jobs ...134431-65b2ea and the interim ...103624-2ea935) regress beyond the A/A in four rows: account construction 1.4 ns to 63 ns, root admission +10.7 ns, depth-eight admission +12.5 ns, single-page arena +30.6 ns. D162's A/B also showed admit+release root at 1.085x and allocate_shared at 1.047x from the forced out-of-line call. Each row is attributed (where the time goes, and whether a Detent hot path pays it per operation) and, where a hot path pays it, recovered in allocators with the library's API unchanged.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 [manual] Attribution of each row, from a profile or a one-change A/B: the instructions or allocations that cost it, and the Detent paths that pay it per operation, with call counts from a real workload.
+- A2 Each row a hot path pays is within the A/A of main's pre-adoption cost, or the gap goes to the lead with numbers: `exclusive` jobs, before and after at named commits.
+- A3 allocators' tests and CI are green; Detent re-pins once and its suite passes.
 
 ## Contracts
 
