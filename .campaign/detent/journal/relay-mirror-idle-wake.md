@@ -1,6 +1,6 @@
 # relay-mirror-idle-wake: journal
 
-State: ready for review (Detent:6b96b303; suite b180f5, A1/A2 and the attribution runs queued)
+State: ready for review (Detent:63dad3f7; jobs queued: CI-fix stress and fails-without, evidence reruns, suite 5789e3)
 Quest: .campaign/detent/quests/relay-mirror-idle-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,30 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+### CI 46486003511 at bb644be3: two red jobs (both tests exist only on this branch)
+
+main has neither test_relay_hung.py nor test_http_upstream's paced, so neither failure can occur on
+main; both are this branch's. Fixed at 63dad3f7, checks unchanged (D152).
+- linux-asan-ubsan, test_relay_cut-off (4.78 s): "session open answered 400 ... a session follows
+  at least one namespace". cut_off read the follower's heads once, 2.5 s after main()'s churn;
+  under ASan the follower served none of the names yet, so the open named none. Class: a case
+  that reads a voter's state after a fixed sleep (cut_off's only such read; hung waits with
+  `converged`). Fix: wait until the follower's heads equal the leader's, then the 2.5 s rest.
+  Rates: ASan 1 + 32 runs, 4 at once, fix 360ef4; mutant rmiw7-cutoff-old (bdc2bc09, the fixed
+  sleep) 92bdfa (fails-without).
+- macos-x86_64, test_http_upstream (17.5 s): check failed at :750, paced: "A answered B 4 idle
+  waits and B synced 2 times". paced parked each wait for half B's 400 ms timeout, leaving the
+  answer a 200 ms margin; a wait that misses it fails and the mirror syncs (by design). Class:
+  tests whose park is half a short B timeout: paced only (no_park parks 0 with 2 s; late_park
+  and idle park 2 s with 4 s by design, R5-3). Fix: A bounds the park (maximum_wait_ms 200), B
+  keeps its 10 s timeout; Hooked counts failed waits and paced prints them with the last error.
+  Rates: 60 runs, 4 at once, fix 730979; mutant rmiw7-paced-old (7eb340a5) b62123 (fails-without).
+- Reruns at 63dad3f7: A3 d98ef2; stamp halves 04a7b2, b54bd9; A6 seal_window cf26b7; A1 efafa5;
+  A2 2cde7f (250 ms), 8046c0 (10 ms); test_support_ports bda7e3; suite 5789e3.
+- At 6b96b303 (passed, superseded only by the test fixes): suite b180f5, A1 09525b, A2 07a164 and
+  5b2ef0, A6 1393a3. history_ranges moved to authority-test-reliability (lead): c07908 and
+  bdab90 cancelled. Paired load runs still running: main 6358b1, head 68a02d.
 
 ### Round 6 CI: suite 4f825b and CI 46465797032 red at 082e2177
 
@@ -426,8 +450,8 @@ name gets no frame until created (frames_export.cc), so a cursor-less position w
 
 ## Next
 
-1. Read 6358b1 vs 68a02d and c07908 vs bdab90 (similar times at main and head: load); suite
-   b180f5; fill Result with A1 09525b and A2 07a164, 5b2ef0.
+1. Read the CI-fix rates (730979/b62123, 360ef4/92bdfa), 6358b1 vs 68a02d, suite 5789e3 and
+   CI at the pushed head; fill Result with A1 efafa5 and A2 2cde7f, 8046c0.
 
 ## Blocked on
 
@@ -476,12 +500,12 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-103343-09525b (6b96b303 vs main e2e9ce35), queued |
-| A2 | 261130-103347-07a164 (250 ms), 261130-103352-5b2ef0 (10 ms), queued |
-| A3 | At 6b96b303 (all passed): 261130-103326-4ff297, R6-1 stamp 50 runs 261130-103330-dc5bf0, 261130-103335-e5f89e; R6-2 test_relay_seal_missing in 4ff297, fails without 261130-084509-f17734 (rmiw6-row11-idle), 261130-084512-0e7b3c (rmiw6-row11-trailing); R6-1 fails without 261130-084556-823e4c (e200ee50), 261130-084459-e36961 (settle-off), 261130-084503-27aef7, 261130-084506-8a67ef; round 5 fails-without stand (list above); first fails-without at main 261124-033951-a94472 |
+| A1 | 261130-133121-efafa5 (63dad3f7 vs main e2e9ce35), queued |
+| A2 | 261130-133121-2cde7f (250 ms), 261130-133122-8046c0 (10 ms), queued |
+| A3 | At 63dad3f7: 261130-133119-d98ef2, R6-1 stamp 50 runs 261130-133119-04a7b2, 261130-133120-b54bd9; R4-1 probes late_park in d98ef2 (fails without at 13707337 261125-034209-d0d4dc), seal_window 261130-133120-cf26b7 (fails without at 13707337 261125-053228-f656b3); R6-2 test_relay_seal_missing in d98ef2, fails without 261130-084509-f17734, 261130-084512-0e7b3c; R6-1 fails without 261130-084556-823e4c, 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef; first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
-| A6 | [decision] D163, D164, D165 (Doing, rounds 4 and 5); late_park in 261130-103326-4ff297, fails-without at 13707337 261125-034209-d0d4dc; seal_window 261130-103338-1393a3 (passed), fails-without at 13707337 261125-053228-f656b3; A1 and A2 at the final head as above |
-| A5 | suite 261130-123658-b180f5 at the head, queued; 261130-103510-32f73f failed on two 900 s timeouts under load (Doing); (082e2177's 261130-084516-4f825b failed: test_support_ports, fixed; test_authority_history_ranges, attribution above); test_support_ports 261130-103414-5abfa3, fails without at 082e2177 261130-103429-ae8779; CI at the pushed head |
+| A6 | [decision] D163, D164, D165 |
+| A5 | suite 261130-133126-5789e3 at 63dad3f7, queued; CI fixes: test_http_upstream 261130-133039-730979, fails without 261130-133042-b62123; ASan cut-off 261130-133044-360ef4, fails without 261130-133047-92bdfa; test_support_ports 261130-133122-bda7e3, fails without at 082e2177 261130-103429-ae8779; CI at the pushed head |
 
 Jobs examined: 261124-033656-d26b03 (smoke), 261124-033951-a94472 (fails-without, older test,
 exit 8 as required), 261124-034543-d72b56 (probe, cancelled), 261124-034500-c0335d (A/A, superseded
@@ -521,6 +545,9 @@ lower, p99 +7 to +16 ms, inside the 250 ms A/A p99 spread (36 ms) but with no 10
 
 ## Rulings I made
 
+- paced's fix moves the park bound to A (maximum_wait_ms 200) rather than widening B's timeout
+  margin with a longer B timeout alone: the case still measures a 200 ms park against a 1 s
+  interval, and `syncs == 1` stands.
 - The port-lease fix sweeps Pair's free_port too (bench/idle-wakeups, in the file set): its
   daemons' ports had the reserve-and-release race the lint names, though the lint scans only
   tests/. It changes no measured path, but every Pair job reruns at 6b96b303.
