@@ -6063,6 +6063,21 @@
       "closed": "history_ranges folded into authority-test-reliability",
       "id": "msg-464",
       "text": "relay-mirror-idle-wake: test_authority_history_ranges's timeout is pre-existing on main 00d2a765. Job 261130-103503-4a2a16, run at main alone with 4 copies at once, printed 'timed out: a history file several times the reply bound' 13 times before quiet's 20-minute cap (exit 124), so it gives no valid rate. It also failed alone in local-disk-store-lease-flake's suite 261122-001527-9cad3c. The branch's authority change touches only the W5 frames path, which this test never opens. 40-run rates are queued: main 261130-123639-c07908, head 261130-123646-bdab90. test_agent_store_crash and test_reader_switch (both 900 s timeouts in suite 32f73f at load 16-17) link no code this branch changes (agent_store, reader_hooked, local_view). Paired runs are queued: main 261130-123624-6358b1, head 261130-123631-68a02d."
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T13:12:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T13:12:01",
+      "by": "campaign",
+      "closed": "answered: depth 1 keeps today's behavior; contributor applying",
+      "id": "msg-465",
+      "settles": {
+        "todo": "25f5f628"
+      },
+      "text": "to do, critical path first:\ntodo: answer driver-pipeline (its journal waits on the lead: blocked on lead: driver_close_test.cc's barrier pin (5 -> 4) is outside the file set; waiting on jobs 261130-130802-32c0c8 261130-130807-71a642 261130-130815-c3a5bd 261130-130802-70a228..261130-130805-03ed9e 261130-130805-5d168a 261130-130806-e8e089; it asks: driver_close_test.cc's reopen_barriers pins \"a request reopening without the record costs five barriers\"; at 7e9b561 it costs 4, at depth 1 (the default). The proposal issued with the recover now stages behind the new leader's first batch and rides its next one (the commit persist) instead of waiti\u2026; new): `campaign status driver-pipeline`, answer it (`campaign message driver-pipeline TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
