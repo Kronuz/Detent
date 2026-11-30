@@ -2,9 +2,26 @@
 // over the production key shape. Built by hand, not by CMake: the private header comes
 // from the baseline commit. One fresh process per sample; prints one JSON line.
 //   c++ -std=c++20 -O3 -DNDEBUG -I BASE/src/detent_authority -I PERSISTENT_MAP this.cc
-//   cost {private|library} COUNT WIDTH BATCH RETAINED TURNS
+//   cost {private|library|ARM} COUNT WIDTH BATCH RETAINED TURNS
+// With -I VARIANTS, each VARIANTS/ARM/persistent_map.h present (a one-change copy of either
+// header, e.g. made by sed) is one more arm, in its own namespace in this binary.
 #include "persistent_map.hh" // The baseline's private tree: detent::authority::detail.
 #include <persistent_map.h>
+#if __has_include(<private2/persistent_map.hh>)
+namespace private2 {
+#include <private2/persistent_map.hh>
+}
+#endif
+#if __has_include(<cb/persistent_map.h>)
+namespace cb {
+#include <cb/persistent_map.h>
+}
+#endif
+#if __has_include(<cmp/persistent_map.h>)
+namespace cmp {
+#include <cmp/persistent_map.h>
+}
+#endif
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -102,6 +119,19 @@ int main(int argc, char **argv) {
 																							  turns);
 		if (arm == "library")
 			return run<persistent_map::PersistentMap<std::string, std::uint64_t>>(keys, batch, retained, turns);
+#if __has_include(<private2/persistent_map.hh>)
+		if (arm == "private2")
+			return run<private2::detent::authority::detail::PersistentMap<std::string, std::uint64_t>>(keys, batch,
+																									   retained, turns);
+#endif
+#if __has_include(<cb/persistent_map.h>)
+		if (arm == "cb")
+			return run<cb::persistent_map::PersistentMap<std::string, std::uint64_t>>(keys, batch, retained, turns);
+#endif
+#if __has_include(<cmp/persistent_map.h>)
+		if (arm == "cmp")
+			return run<cmp::persistent_map::PersistentMap<std::string, std::uint64_t>>(keys, batch, retained, turns);
+#endif
 		throw std::invalid_argument("arm");
 	} catch (const std::exception &error) {
 		std::fprintf(stderr, "%s\n", error.what());
