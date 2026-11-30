@@ -9,19 +9,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-A6 attribution: one binary, 15 rotating rounds of six arms (private-a, private-b, library, and
-one-change arms private2 = the private tree again at other addresses, cb = library control block
-made without its allocator, cmp = library comparing with Compare{}), 100K x 200 B and 100K x 34 B
-at 1024 turns; analyse with `.scratch/pm/arms.py`.
+Final round: A6 attributed, A7 written, main merged; gate and A9 jobs queued at the final head.
 
 ## Next
 
-1. A6: read 261130-082910-580d15 with `.scratch/pm/arms.py`; attribute (fix in the library) or
-   bring the gap with numbers.
-2. restart_wake: read 261130-082925-9f712c (40 runs each at main and the head, 2+2 at once).
-3. EX-4 row (A7) with the A6 outcome; then `campaign verify --for A1` at that final head
-   (native, pins, asan, tsan); push; ready for review. A1 and A5 are scoped by --inputs
-   (src, include, tests, cmake), so a docs-only head keeps them.
+1. Lead: review (durability lens) once the queued jobs pass; take the two pre-existing test
+   races below (outside this quest's files).
 
 ## Blocked on
 
@@ -31,29 +24,45 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-083705-da65b6 (queued): grep for the tree body, public-pin fetch check, map tests; full configure. 261125-055718-b49932 failed at configure (job bug, Rulings 6) |
+| A1 | 261130-083705-da65b6: grep for the tree body, public-pin fetch check, map tests; full configure. 261125-055718-b49932 failed at configure (job bug, Rulings 6) |
 | A2 | [manual] persistent-map:4045cbb, CI run 45624822026: linux x86-64 gcc and clang, linux arm64 gcc, macOS arm64 and x86-64, FreeBSD, ASan+UBSan all green (TSan off by the library's single-executor design); main fast-forwarded to it |
 | A3 | 261125-063523-9cc50d (native 219/219 at 233499bb), 261125-055734-d461d7 (pins); rerun at the final head |
-| A4 | 261125-063523-9cc50d; asan/tsan from CI at the final head. CI 45628872757 (69cb849): linux-arm64-gcc test_authority_daemon_ready (readiness/cleanup race), macos-x86_64 (log unavailable); not yet attributed |
-| A5 | 261130-083702-8b9256 (queued): baseline a8bf087 vs head, cmp of checkpoint.bin, export-0.bin, export-1.bin; full configure. 261125-055647-e5334d failed at configure (Rulings 6) |
-| A6 | 261125-055021-ea057c (9 rounds, `.scratch/pm/ab.py`): only 100K/200 B/1024 turns stands out, update +6.90% vs pooled control median (paired +7.18%, range -12.1%..+23.9%; A/A +2.72%), permutation p=0.025 over 5 cases; the same work at 16384 turns +3.29% (p=0.23); 34 B and 1K cases within +-1.5%. Attribution 261130-082910-580d15 (queued, exclusive) |
-| A7 | <after A6> |
+| A4 | 261125-063523-9cc50d; asan/tsan from CI at the final head. CI 45628872757 (69cb849) failures attributed, both pre-existing (see CI attribution) |
+| A5 | 261130-083702-8b9256: baseline a8bf087 vs head, checkpoint 155317 B and exports 8900/83809 B, sha256 equal; full configure. 261125-055647-e5334d failed at configure (Rulings 6) |
+| A6 | Attributed to code placement, not the library. 261130-082910-580d15 (exclusive, one binary, 15 rotating rounds of six arms, `.scratch/pm/arms.py`): at 100K/200 B/1024 turns the library's update is -2.46% vs the two identical private controls (paired -3.90%, p=0.66); cb -4.19% (p=0.42), cmp -1.14% (p=0.50). private2, the private code at other addresses, moves -3.50% here and +8.71% at 34 B (paired range -25%..+103%), the size of the earlier +6.90% (261125-055021-ea057c, p=0.025 over 5 cases, so about 0.12 family-wise). Node counts, turns and sums identical across arms. Nothing to fix |
+| A7 | [artifact] `docs/EXTRACTION_CHECKLIST.md` EX-4 row: removal, pin, byte identity, cost tables link, A6 attribution |
 | A8 | [manual] persistent-map:2685cf8 (erase_range; oracle with erase_range, lower-bound walks, held part-advanced cursors on 16 versions, invariants after every op, exact drain turns, failure injection at every allocation/comparison/copy of set/erase/erase_range), f70aa6b (bench), 4045cbb (implicit default ctor); CI run 45624822026. Inverted-range guard removed: test fails (invariant at line 111), run locally |
 | A9 | 261125-055028-de0f76 (exclusive, 3 rounds, bench at 4045cbb): persistent-map:7817334 `docs/perf/costs.md` (pushed to its main), README links it |
 
 ## restart_wake attribution
 
-test_authority_restart_wake fails when a restart's start reaches 1000 ms (native 055733-bfba29:
-round 2 took 1184 ms, under ctest -j4). It failed in 8 earlier jobs of other quests before this
-quest branched (loop-idle-waits x7, split-detent x1, 2026-11-20..24) and passed in native
-063523-9cc50d at this quest's 233499bb: pre-existing on that evidence. 261130-082925-9f712c
-gives the rate at main and the head under the same load.
+Pre-existing, not this quest's. test_authority_restart_wake fails when a restart's start reaches
+1000 ms. 261130-082925-9f712c (40 runs each at main 00d2a765 and the head, 4 at once): main 27/40
+failed, head 25/40 (Fisher p=0.81); restart start median 957 vs 936 ms, p90 1116 vs 1128 ms. The
+test's 1000 ms limit sits at the median under 4-way load. It also failed in 8 jobs of other quests
+before this branch (loop-idle-waits x7, split-detent x1).
+
+## CI attribution (run 45628872757 at 69cb849)
+
+1. linux-arm64-gcc test_authority_daemon_ready: every assertion passed (its final "readiness waits
+   for a leader ... passed" line printed); the exit came from the EXIT trap's `rm -rf`: "cannot
+   remove .../daemon-data.history: Directory not empty". The script TERMs the daemonized authority
+   without waiting, so it may still write its history while rm runs. The script is unchanged from
+   main (`git diff main -- tests/detent_authority/test_daemon_ready.sh` empty): a test race,
+   outside this quest's files. Fix for the lead: wait for the daemon's exit before removing.
+2. macos-x86_64: the Test step never reported; annotation "The hosted runner lost communication
+   with the server". Runner loss, no test result; macOS x86 hangs are
+   consensus-macos-x86-loop-kernel-wait's.
 
 ## Result
 
-<When ready for review: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+The authority's private AVL is gone; `src/detent_authority/persistent_map.hh` forwards the
+three-parameter alias to `persistent_map::PersistentMap` at the public pin persistent-map:4045cbb
+(cmake/dependencies.json), keeping the owner-driven queue and default allocation. The library took
+`erase_range` (2685cf8) and an implicit default constructor (4045cbb). Checkpoint and two exports
+byte-identical (A5). Costs: persistent-map `docs/perf/costs.md` (A9); the short-update outlier is
+code placement (A6). EX-4 row in `docs/EXTRACTION_CHECKLIST.md`. Open: the two pre-existing test
+races above, and main's hashes link (lead, after relay-mirror lands).
 
 ## Rulings I made
 
