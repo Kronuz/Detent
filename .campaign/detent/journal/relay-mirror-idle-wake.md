@@ -1,6 +1,6 @@
 # relay-mirror-idle-wake: journal
 
-State: ready for review (round 6 plus the port-lease fix at Detent:6b96b303; jobs queued; history_ranges attribution pending 4a2a16 vs ac8ae7)
+State: ready for review (Detent:6b96b303; suite b180f5, A1/A2 and the attribution runs queued)
 Quest: .campaign/detent/quests/relay-mirror-idle-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,7 +30,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   12512e -> dc5bf0, f904df -> e5f89e; A6 cee1c4 -> 1393a3; A1 b01bb3 -> 09525b; A2 ec89d6 ->
   07a164, 027ae0 -> 5b2ef0 (the queued four cancelled by the rerun). Suite 32f73f.
   823e4c (until-fail at e200ee50) and the rmiw6 fails-without run fixed commits and stand.
-- Pushed bb644be3: CI 46486003511. Every job above was still queued (machine busy) at hand-off.
+- Pushed bb644be3: CI 46486003511.
+- Done at 6b96b303: A3 4ff297, stamp 50 of 50 dc5bf0 + e5f89e, A6 1393a3, test_support_ports
+  5abfa3 passed; fails without at 082e2177 ae8779 (exit 1) as required.
+- history_ranges is pre-existing: at main 00d2a765, 4a2a16 printed the same "timed out" 13 times
+  before quiet's 20 min cap (exit 124, no valid rate). ac8ae7 (200 runs at the head) cancelled
+  for the same cap. 40-run rates: main c07908, head bdab90. Lead told: msg-464.
+- Suite 32f73f at 6b96b303 failed 2 of 225: test_agent_store_crash and test_reader_switch, both
+  900 s timeouts, started together, host at load 16-17 with 51 jobs queued (lead). Neither links
+  code this branch changes (agent_store -> local_view; reader_hooked -> local_view; the branch
+  changes authority, delivery, distribution_http, relay). Same tests in 4f825b: 354 s and 345 s;
+  CI 46465797032: 6-83 s and 61-93 s. Paired runs (both at once, -j2): main 6358b1, head 68a02d.
+  test_support_ports and history_ranges passed in 32f73f. Suite rerun at the head: b180f5.
 
 ### Round 6: tests only (review round 6 CHANGES at e200ee50: R6-1, R6-2, R6-3)
 
@@ -415,8 +426,8 @@ name gets no frame until created (frames_export.cc), so a cursor-less position w
 
 ## Next
 
-1. Read the jobs at 6b96b303 (Doing, Round 6 CI): history_ranges 4a2a16 vs ac8ae7 decides its
-   attribution (pre-existing: message the lead with rates); fill Result with A1 and A2.
+1. Read 6358b1 vs 68a02d and c07908 vs bdab90 (similar times at main and head: load); suite
+   b180f5; fill Result with A1 09525b and A2 07a164, 5b2ef0.
 
 ## Blocked on
 
@@ -467,10 +478,10 @@ jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261130-103343-09525b (6b96b303 vs main e2e9ce35), queued |
 | A2 | 261130-103347-07a164 (250 ms), 261130-103352-5b2ef0 (10 ms), queued |
-| A3 | At 6b96b303: 261130-103326-4ff297, R6-1 stamp 50 runs 261130-103330-dc5bf0, 261130-103335-e5f89e; R6-2 test_relay_seal_missing in 4ff297, fails without 261130-084509-f17734 (rmiw6-row11-idle), 261130-084512-0e7b3c (rmiw6-row11-trailing); R6-1 fails without 261130-084556-823e4c (e200ee50), 261130-084459-e36961 (settle-off), 261130-084503-27aef7, 261130-084506-8a67ef; round 5 fails-without stand (list above); first fails-without at main 261124-033951-a94472 |
+| A3 | At 6b96b303 (all passed): 261130-103326-4ff297, R6-1 stamp 50 runs 261130-103330-dc5bf0, 261130-103335-e5f89e; R6-2 test_relay_seal_missing in 4ff297, fails without 261130-084509-f17734 (rmiw6-row11-idle), 261130-084512-0e7b3c (rmiw6-row11-trailing); R6-1 fails without 261130-084556-823e4c (e200ee50), 261130-084459-e36961 (settle-off), 261130-084503-27aef7, 261130-084506-8a67ef; round 5 fails-without stand (list above); first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
-| A6 | [decision] D163, D164, D165 (Doing, rounds 4 and 5); late_park in 261130-103326-4ff297, fails-without at 13707337 261125-034209-d0d4dc; seal_window 261130-103338-1393a3, fails-without at 13707337 261125-053228-f656b3; A1 and A2 at the final head as above |
-| A5 | suite 261130-103510-32f73f at 6b96b303, queued (082e2177's 261130-084516-4f825b failed: test_support_ports, fixed; test_authority_history_ranges, attribution above); test_support_ports 261130-103414-5abfa3, fails without at 082e2177 261130-103429-ae8779; CI at the pushed head |
+| A6 | [decision] D163, D164, D165 (Doing, rounds 4 and 5); late_park in 261130-103326-4ff297, fails-without at 13707337 261125-034209-d0d4dc; seal_window 261130-103338-1393a3 (passed), fails-without at 13707337 261125-053228-f656b3; A1 and A2 at the final head as above |
+| A5 | suite 261130-123658-b180f5 at the head, queued; 261130-103510-32f73f failed on two 900 s timeouts under load (Doing); (082e2177's 261130-084516-4f825b failed: test_support_ports, fixed; test_authority_history_ranges, attribution above); test_support_ports 261130-103414-5abfa3, fails without at 082e2177 261130-103429-ae8779; CI at the pushed head |
 
 Jobs examined: 261124-033656-d26b03 (smoke), 261124-033951-a94472 (fails-without, older test,
 exit 8 as required), 261124-034543-d72b56 (probe, cancelled), 261124-034500-c0335d (A/A, superseded
