@@ -106,3 +106,66 @@ exceed 1 ms at the median, main as well as the branch; the adoption adds no meas
 The run is at Detent:4b6dca63 over allocators:73baa46. The adopted head differs only in
 `ReservationBook::recount`, which only `DiskLedger::observe` calls, in the agent store's writes;
 no first read calls it.
+
+## A13/A14: costs (job 261130-103624-2ea935, interim)
+
+`resource_qualification.sh costs` under `exclusive`: five rotated rounds of main, branch and main
+again; each value is the median over rounds. A/A is `again / main`. This run is at Detent:4b6dca63;
+the landing evidence is the same job at the final head (Ruling 4), and this table is replaced from it.
+
+Footprint (bytes, blocks; 4,096 accounts with one charge each):
+
+| Row | Main | Branch | Branch/main |
+|---|---:|---:|---:|
+| account handle | 48 | 16 | 0.33 |
+| charge | 16 | 24 | 1.50 |
+| page header | 48 | 48 | 1.00 |
+| allocator header | 32 | 32 | 1.00 |
+| paged storage (arena) | 72 | 80 | 1.11 |
+| owned buffer (from the review probe) | 120 | 128 | 1.07 |
+| live heap blocks, 4,096 accounts | 4,096 | 8,192 | 2.00 |
+| live heap bytes, 4,096 accounts | 327,680 | 524,288 | 1.60 |
+| residual blocks and bytes after release | 0 | 0 | |
+
+An account is two heap blocks on the branch, the 16 B handle and the shared state that its charges
+and paged storage also hold, against one 80 B block on main. Admitted heap stays apart from RSS,
+mappings and allocator overhead in both.
+
+Hot paths (ns per operation):
+
+| Row | Main | Branch | Branch/main | A/A |
+|---|---:|---:|---:|---:|
+| account construction | 1.44 | 62.95 | **43.83** | 1.05 |
+| root admission | 15.78 | 26.44 | **1.68** | 1.03 |
+| depth-eight admission | 88.79 | 101.25 | **1.14** | 1.06 |
+| shared control | 148.22 | 146.58 | 0.99 | 1.07 |
+| overaligned PMR | 87.40 | 88.13 | 1.01 | 1.00 |
+| single-page arena | 70.46 | 101.06 | **1.43** | 1.09 |
+
+Retirement (100,000 owners, all destroyed; nothing remains):
+
+| Row | Main | Branch | Branch/main | A/A |
+|---|---:|---:|---:|---:|
+| creation, s | 0.01363 | 0.01401 | 1.03 | 1.00 |
+| release, s | 0.1104 | 0.1095 | 0.99 | 1.04 |
+| drain, s | 0.0000078 | 0.0000134 | 1.71 | 1.71 |
+| CPU, s | 0.2186 | 0.2163 | 0.99 | 1.03 |
+| fixed heap, B | 432 | 432 | 1.00 | |
+| peak, B | 8,800,352 | 8,800,352 | 1.00 | |
+
+The drain row is below its own A/A resolution, as in D162.
+
+Authority durable acknowledgment (A14 timing):
+
+| Row | Main | Branch | Branch/main | A/A |
+|---|---:|---:|---:|---:|
+| ack, ms per transaction | 2.074 | 2.060 | 0.99 | 1.00 |
+| CPU, ms per transaction | 0.0808 | 0.0807 | 1.00 | 0.99 |
+| load, ms | 643.8 | 624.0 | 0.97 | 0.99 |
+| checkpoint, ms | 179.4 | 185.5 | 1.03 | 1.34 |
+| peak RSS, B | 33,763,328 | 31,604,736 | 0.94 | 0.97 |
+
+Losing cases, beyond A/A: account construction (one heap allocation for the shared state, about
+61 ns, where main built the account in place), root admission (+10.7 ns), depth-eight admission
+(+12.5 ns) and the single-page arena (+30.6 ns), plus one extra heap block and 48 B per account.
+Acknowledgment timing and retirement are unchanged.
