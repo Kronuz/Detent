@@ -1,6 +1,6 @@
 # driver-pipeline: journal
 
-State: working
+State: waiting on jobs 261130-092011-da5270 261130-092013-7d8c6c 261130-092014-b3059c..261130-092035-f0a5cc 261130-092057-27fbc4 261130-092059-724179
 Quest: .campaign/detent/quests/driver-pipeline.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,18 +9,20 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code in consensus-wt/detent/driver-pipeline (uncommitted until the suite passes locally):
-Core stages proposals while a batch persists (core.h: staged_, take_staged, proposal_refusal,
-takes, proposals_in_flight); Worker funds the staged batch with one grown permit plus one commit
-continuation (worker.h: staged_permit_, staged_continuation_, persist_permit_);
-test/driver_pipeline_test.cc (A1 lone/three cases + `bench` mode for A3);
-docs/perf/driver-pipeline.sh (A3 runner, macOS and the Linux gate VM); docs/DRIVER.md
-"Pipelined proposals"; CHANGELOG; sim counter of proposals placed together.
+Round 1 at consensus:d9081ea, pushed (CI runs the suite and ci checks: A4). Jobs queued:
+A1 261130-092011-da5270 (driver_pipeline_test) and 261130-092013-7d8c6c (mutant: takes() ignores
+the depth; must fail); A2 twelve sim jobs 261130-092014-b3059c..261130-092033-2dd9a3 (depth 1, 4,
+16 x seeds 1-10000 in chunks of 2500, SIM_DRIVER_SEEDS=2500, 3000 steps) and TSan
+261130-092035-f0a5cc; A3 strict 261130-092057-27fbc4 (macOS) and 261130-092059-724179 (Linux VM).
+Local before commit: driver_pipeline_test 489 checks 0 failures; worker_test 96196 checks 0
+failures; driver_test, pipeline_test, consensus_test, simulation_test (default) pass. Bench smoke
+on the loaded host (load 300+): depth 1 11 commits/s (0.49/batch), depth 16 96 commits/s
+(7.38/batch); not evidence.
 
 ## Next
 
-1. Suite green locally (worker_test failed on a leader Tick flush with no continuation; fixed
-   by the batch's own continuation permit), then commit and queue A1/A2/A3/A4 jobs.
+1. On the A3 jobs: write docs/perf/driver-pipeline.md (table, commits, A/A spread), commit, rerun
+   nothing else unless the code changes; then State "ready for review".
 
 ## Blocked on
 
@@ -44,6 +46,12 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- Worker funding (found by worker_test repair fixture: a leader Tick flushing staged proposals with
+  no pack left fenced "persistence lacks preowned reservation"): the staged batch owns one Normal
+  permit regrown per joining proposal plus one Control commit continuation reserved by its first
+  proposal; a Propose never draws the event pack. The Worker answers Busy to a proposal Core's
+  `takes()` refuses, so Core never rejects for depth and the caller keeps it.
 
 - GroupOptions already carries the flow (`scheduling.flow`, consensus 2026-11-23); A1's first half
   needs no new field. Depth N is `Flow::pipeline`, one knob for appends and proposals.
