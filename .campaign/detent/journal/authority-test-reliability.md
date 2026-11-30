@@ -9,15 +9,21 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+A1 cause: probe job 261130-103905-430b4c (restart_wake at main with sleep/wake instrumentation in
+service_runtime.cc, patch in .scratch/atr/probe.patch, never committed), 24 runs 4 at once. It tells
+a 250 ms sleep that expires with its I/O already done (lost wake: authority defect) from one woken
+late by slow I/O (load: test race/bound).
+
+A2 done in fdbef4a5: the script polls the daemon pid (30 s bound) after SIGTERM, and cleanup waits
+for every pid under $root before rm. Repeat job 261130-103925-a57b84 (100 runs).
 
 ## Next
 
-1. <step>
+1. Read the probe; fix restart_wake per its cause.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
