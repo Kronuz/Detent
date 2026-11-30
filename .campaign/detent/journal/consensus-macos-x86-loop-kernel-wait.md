@@ -9,15 +9,33 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Diagnosis (A1): capture a spindump of the U-state loop on macos-15-intel.
+
+Current main deb12f7, CI 45650726768 (macos-x86_64): fetch-alongside-consensus aborted; node 2
+loop 0 (link to node 3) and node 3 loops 1 (group + link to node 1) and 3 (link to node 2) sat
+~2,000 ms in state U while journal operations took <= 198 ms and the process stalled <= 78 ms;
+the leader (node 3) lost term 1 because its group loop did not turn. The alarm's spindump ran
+(spindump-loop-lags-29276.txt) but printed no thread (none matched write/socket; it started at
+1.5 s, near the stall's end) and CI uploaded nothing. Prior art: groups-upload-loop-stall and
+consensus-fetch-oversize-abort found the same runner's link loops in U inside
+__sendto < BIO_write < SSL_write < Connection::flush, suspected m_clalloc 16 KB cluster growth,
+reproduced only in whole suites right after CI's build.
+
+Probe at consensus:1ad446d (temporary): LoopLags prints a loop in U at 250 ms (thread id, user
+stack, trap/fault address, mbuf/page counters) and starts the spindump then; ci.yml uploads
+build/spindump-* on the ci job's failure and runs 4 probe shards of CI's macos-x86_64 build +
+suite that always upload them.
 
 ## Next
 
-1. <step>
+1. Local job 261130-082713-da65e5 (compile + both fetch-alongside cases), then push the probe.
+2. Read the probe shards' and the ci job's artifacts: name the frame and the why (A1).
+3. Rule A2 from that run; fix in the file set or name the Core/driver change under Blocked on.
+4. Before landing: restore ci.yml (empty diff vs main), drop or keep the LoopLags note.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -38,4 +56,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- ci.yml is outside the file set; the lead's assignment asks for the temporary CI step. It is
+  reverted before landing (diff vs main empty). The probe shards repeat CI's exact job (build,
+  then the whole suite) because earlier probes reproduced the U stall only there.
