@@ -6415,6 +6415,8 @@
     "authority-test-reliability": {
       "accepted": {},
       "after": [],
+      "base": "e8feddcd33bc19f997ce4995826102ba29f3764f",
+      "branch": "quest/detent/authority-test-reliability",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -6435,9 +6437,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "authority tests: restart_wake fails 27 of 40 on main; daemon_ready's cleanup races the daemon's exit",
-      "updated": "2026-11-30T10:34:34"
+      "updated": "2026-11-30T10:34:47",
+      "worktree": "../Detent-wt/detent/authority-test-reliability"
     },
     "brand-head-links": {
       "accepted": {},
