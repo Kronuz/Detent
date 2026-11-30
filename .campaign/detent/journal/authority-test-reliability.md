@@ -31,7 +31,7 @@ the 4x-bound and the range checks are unchanged. Jobs: f8d220 (100 runs 4 at onc
 ## Next
 
 1. Read 7fc958; finish A1 (or write Blocked on).
-2. Queue A1 at the final head; campaign verify --for A3; push; ready for review.
+2. Queue A1 at the final head; campaign verify --for A3; ready for review. Branch pushed at fbf369b6 (CI gives A3 an early read).
 
 ## Blocked on
 
