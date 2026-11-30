@@ -165,7 +165,8 @@ Authority durable acknowledgment (A14 timing):
 | checkpoint, ms | 179.4 | 185.5 | 1.03 | 1.34 |
 | peak RSS, B | 33,763,328 | 31,604,736 | 0.94 | 0.97 |
 
-Losing cases, beyond A/A: account construction (one heap allocation for the shared state, about
-61 ns, where main built the account in place), root admission (+10.7 ns), depth-eight admission
-(+12.5 ns) and the single-page arena (+30.6 ns), plus one extra heap block and 48 B per account.
-Acknowledgment timing and retirement are unchanged.
+Losing cases, every row beyond its A/A: account construction (one heap allocation for the shared
+state, about 61 ns, where main built the account in place), root admission (+10.7 ns), depth-eight
+admission (+12.5 ns) and the single-page arena (+30.6 ns), plus one extra heap block and 48 B per
+account. They are attributed and recovered in the follow-up quest resource-admission-cost
+(Detent:cdec781f). Acknowledgment timing and retirement are unchanged.
