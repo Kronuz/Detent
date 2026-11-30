@@ -1,6 +1,6 @@
 # resource-adoption: journal
 
-State: waiting on jobs 261130-082035-e00abc 261130-082037-55c841
+State: ready for review
 Quest: .campaign/detent/quests/resource-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,63 +9,65 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Restart per D162. Worktree `../Detent-wt/detent/resource-adoption` on `quest/detent/resource-adoption`;
-state.json records no branch or worktree for this quest (its status is active, so `campaign start`
-refuses), so I added the worktree at the path `start` uses; jobs pass `--commit` explicitly. The old
-`../Detent-wt/resource-adoption` (on `phase/resource-adoption`, the same old commit) is left alone.
+Restart per D162 on `quest/detent/resource-adoption` (worktree added by hand; state.json records no
+branch, so every job passes `--commit`). Head code: Detent:4b6dca63 (merge of main 553d5b90, campaign
+files only, onto the pins Detent:d650f2b0 and the D162 record Detent:32d46936).
 
-Done: merge of main (Detent:8918a935, main's code wins); allocators quest branch
-(allocators:6850f04 fix + absorb + recount, allocators:73baa46 benches; pushed, CI 45622927366);
-Detent adoption (Detent:e4575f9a), qualification script and pin at allocators:73baa46
-(Detent:090679a0). Decision 3 candidate: allocators:1567b18 on `explore/detent/resource-adoption-outline`
-(local), A/B job 261125-051931-4c08af queued. A6 mutant commit Detent:3ed99815
-(`mutant/detent/resource-adoption-settle`, local).
+Decision 3 (D162, as written): not taken. Exclusive halves at allocators:1567b18 against
+allocators:73baa46: allocators' benches 261130-082035-e00abc "AB FAIL: 2 of 29" (admit+release root
+1.0854 against A/A noise 0.0291; allocate_shared int 1.0471 against 0.0114); Detent's
+261130-082037-55c841 "AB FAIL: 1 of 9", only the drain row (0.136 against 0.115 ns, A/A median 0.62,
+noise 0.46). The template bodies stay; allocators' head is allocators:73baa46. Table and the drain
+row's A/A: `docs/perf/resource-adoption.md`. The drain row is for the lead (Blocked on 1).
 
-Local iteration build (RelWithDebInfo, Apple clang, authority+relay+agent, allocators override at
-allocators:73baa46): 217 of 218 tests pass, `test_local_trusted_paths` skips (privileged, as on
-main) and `test_reader_switch` does not build: it includes `src/detent_local/lazy_page_access.hh`
-without linking the target that carries allocators' include path (Blocked on 1). With the one-line
-fix applied locally and reverted, it builds and passes (216 s). Not evidence: local, not a job.
+allocators CI: run 45622927366's macos-arm64 job rerun 2026-11-30 18:31 (it had been cancelled with no
+runner); every other job green at allocators:73baa46.
 
-Not pushed: Detent CI would fail on `test_reader_switch` until Blocked on 1 is ruled. The allocators
-quest branch is pushed; its CI run 45622927366 was still queued at 05:55.
+Cascade (once, lead ruling 2): completion:7df657d (allocators 73baa46) -> faultlab:15f3cfa
+(completion) -> journal:a9c2dc4 (completion, allocators, faultlab) -> consensus:8b7f6ab (completion,
+journal, faultlab; on consensus main deb12f7). Quest branches pushed; mains not pushed (each fast-
+forwards once its CI is green; the lead or the next session pushes them). Detent pins all five
+(Detent:d650f2b0); local `tools/check_pins.py`: 31 libraries, 43 shared declarations, 0 mismatches.
+
+Mutants: Detent `mutant/detent/resource-adoption-settle` (Detent:236f5e3a, 3ed99815 rebuilt on the
+head); allocators `mutant/detent/resource-adoption-two-load` (allocators:4f1f2f1, the step decides
+pending from fresh loads after `worker_admitted`). Both local only.
 
 ## Next
 
-0. Decision 3 rerun exclusive (lead, 2026-11-30): the strict A/B 261125-051931-4c08af failed (7 of
-   38 rows) beside 22 light holds. Split under the 10-minute exclusive bound (Detent:13c4c68e):
-   allocators' benches 261130-082035-e00abc, Detent's 261130-082037-55c841. D162 as written: no
-   row beyond the A/A noise in either half takes the body; otherwise the templates stay and the
-   table goes in `docs/perf/resource-adoption.md`. Main merged (no code changes). 08:31: both
-   still queued behind light holds after the one wait (600 s). Ready for the cascade: check_pins
-   at the manifest shows only completion and journal declare allocators (2 mismatches); no other
-   pinned library declares completion, faultlab, journal or consensus. The consensus quest branch
-   is reset to consensus main deb12f7 (contains 80540ca); completion, faultlab and journal quest
-   branches sit at their mains 3061516, 1ac0b17, f66c16e. Nothing pushed this round.
-1. When the A/B ends: Decision 3. Taken: cherry-pick allocators:1567b18 onto the
-   allocators quest branch; otherwise the head stays allocators:73baa46. Rerun allocators CI
-   (run 45622927366: all green but macos-arm64, cancelled after 33 min with no runner), push main.
-2. Pin cascade once, at that head (lead ruling 2): completion (allocators) -> faultlab (completion)
-   -> journal (completion, allocators, faultlab) -> consensus (completion, journal, faultlab), one
-   commit each in `~/code/Kronuz/<lib>-wt/detent/resource-adoption` (branches made at origin/main);
-   push the quest branches together, each main once its CI is green; Detent pins all five.
-3. At the final Detent head: `campaign verify` (native, pins, asan, tsan); A1 grep; A5 and A12
-   (`benchmarks/resource_qualification.sh bytes|targets`, light); A7 `first-read` and A13/A14
-   `costs` (exclusive); A6 mutant (Detent:3ed99815 rebuilt on the final head) and retirement tests;
-   A9 fails-without: allocators' `test/retirement.cc` at the old two-load step (local run: close
-   and rollback at `worker_admitted` lose the wakeup, 2 of 4). Push Detent; ready for review.
+1. When the jobs end: fill the A7, A13 and A14 tables in `docs/perf/resource-adoption.md` from
+   261130-103622-f7694b and 261130-103624-2ea935 (A8), and the Evidence rows below.
+2. Push the four library mains once their quest-branch CI is green; name allocators' run for A3/A11.
+3. A9 [manual]: the lead names the hosted macos-arm64 runs (allocators run 45622927366's rerun;
+   Detent CI at the pushed head).
 
 ## Blocked on
 
-Nothing: the lead widened the set to `tests/detent_reader/CMakeLists.txt` (Detent:cc061930) and
-ruled the cascade (msg from the lead, 2026-11-25: once, after the A/B; consensus main is right).
+1. The drain row (lead's call, D162 unchanged): `retirement drain per owner` measures about 0.1 ns per
+   owner, a few timer ticks per run; its own A/A median is 0.62 with noise 0.46, and B's median time is
+   lower than A's while the per-round ratio median is 1.48. The rule's verdict for that row carries no
+   information. It does not change Decision 3 (the two allocators rows decide it). Options: (a) keep
+   the row as is; (b) count it only when A's time is above a floor (say 10 ns per row) or scale the
+   drain to more owners so it measures microseconds. Recommendation: (b), scaling the drain, in
+   `benchmarks/resource_retirement_bench.cc` for the next A/B. Not dropped; it stays in the table.
 
 ## Evidence
 
 | Criterion | Evidence |
 |---|---|
-| A5 (dry run, not evidence) | local `resource_qualification.sh bytes`: 7 wire captures, both stores (9 and 6,003 files) and 8 authority byte counts identical to main and repeatable on main |
-| A12 (dry run, not evidence) | local `targets`: default and all-components configures fetch the same set as main; tracked memory off; only allocators' `retirement.cc` compiles; no legacy library |
+| A1 | 261130-103608-96bb6b (grep at the head, after native); 261130-103610-274ce2 (same grep at main 5725e42d, fails-without) |
+| A2 | pins gate 261130-103559-440777 |
+| A3 [manual] | allocators run 45622927366 at allocators:73baa46 (macos-arm64 rerun queued) |
+| A4 | native gate 261130-103558-794e31; `ci:linux-asan-ubsan`, `ci:linux-tsan` at the pushed head |
+| A5, A14 bytes | 261130-103619-ac28a7 (`resource_qualification.sh bytes`, BASELINE main 5725e42d) |
+| A6 | 261130-103635-720e16 (disk ledger, retirement, storage, pmr tests, 20 repeats); 261130-103649-136ad9 (settle mutant, fails-without); allocators 261130-103659-1ff671 (allocators_retirement at 73baa46, 20 repeats) and 261130-103701-a00117 (two-load mutant, fails-without) |
+| A7 | 261130-103622-f7694b (`first-read`, exclusive) |
+| A8 [artifact] | `docs/perf/resource-adoption.md` (D162 table; costs tables from A7/A13 jobs) |
+| A9 [manual] | test file gone on main (Ruling 2); the race's fix is allocators:6850f04, fails-without 261130-103701-a00117 |
+| A10 [artifact] | `docs/EXTRACTION_CHECKLIST.md` EX-1 row |
+| A12 | 261130-103621-46f2f7 (`targets`) |
+| A13, A14 timing | 261130-103624-2ea935 (`costs`, exclusive) |
+| D162 | 261130-082035-e00abc, 261130-082037-55c841 (exclusive A/B halves) |
 
 ## Result
 
