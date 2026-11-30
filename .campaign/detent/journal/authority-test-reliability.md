@@ -1,6 +1,6 @@
 # authority-test-reliability: journal
 
-State: working
+State: waiting on jobs 261130-103905-430b4c 261130-103925-a57b84
 Quest: .campaign/detent/quests/authority-test-reliability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
