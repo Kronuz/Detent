@@ -155,3 +155,108 @@ Date: 2026-11-25
 
 - netlab, on any platform. Local TSan beyond the contributor's macOS job (CI's linux-tsan stands
   for Linux). FETCH_ALONGSIDE_SLOW_SYNC on the native completion.
+
+## Round 3
+
+Commit: consensus:b2fa03b
+Verdict: CHANGES
+Date: 2026-11-25
+
+### What I checked
+
+- `git diff 9f14194 b2fa03b`: `Spindump` takes a label (default "upload", so the upload case is
+  unchanged). `LoopLags` owns one and starts it only when its first 1.5 s alarm finds that loop
+  in state U (`before[i]` is indexed per node and loop, as the probes are). `stop()` prints it
+  after the sampler joins, and `print()` returns at once when nothing started. The report only
+  runs on CI or with `GROUPS_PROBE_SPINDUMP`. host-transport.md gains 3 lines saying so. No
+  mechanism added; no bound, timeout or assertion changed.
+- CI 45609770275, macos-x86_64, fetch-alongside-consensus (log saved as `ci-45609770275-macos.log`
+  in the review's scratch directory). The group is on loop 1, and node 3 leads term 1. Node 3's
+  own loop-1 journal operation took 6,055 ms, and node 2's (a follower) took 4,709 ms. Every loop
+  turned within 148 ms, 0 peers gone, 16 of 16 exact, and the commits were timely (6,493 ms of
+  8,175 allowed). Node 3 lost term 1 at 8,251 ms. The only check that failed is `leads`
+  (groups_test.cc:2891).
+- Main's failure on that runner (45542770252 at c724c58, job 138965168031; saved as
+  `ci-main-45542770252-macos.log`) is another mode. Loops went 5,905 and 5,930 ms without turning,
+  4 peers gone, 13 of 16 exact, the host stalled 4,567 ms, and journal operations took at most
+  40 ms. That is the loop/kernel-wait problem. The b2fa03b run has none of it.
+
+### On the lead's question
+
+I agree that the term loss is not a sync on the loop: the loops turned and no link dropped.
+I disagree that it is the loop-kernel-wait quest's. It is a leader whose own group waited
+6,055 ms on its sync (DRIVER.md, Where syncs run: "its group's step waits for that IO in every
+case"), so it sent no heartbeats. The red, though, is this quest's: d2ef9a1 changed fetch-alongside's
+rule from `kept || host >= 1'000` (host = held + stalled) to `kept || stalled >= 1'000`. Under
+main's rule this run passes (6,175 >= 1,000). The new rule assumes a slow sync never costs the
+term, which holds for a follower's sync (A1's case) but not for the leader's own. I missed this
+in round 1, where I called the tightening right. Main's failure does not cover this one, so
+`--no-ci` citing both would misattribute it.
+
+### Findings
+
+| ID | Blocking | Kind | Finding | Evidence | Fix |
+|---|---|---|---|---|---|
+| R3-F1 | yes | defect | fetch-alongside's `leads = kept \|\| stalled >= 1'000` fails when the leader's own journal operation is slow: 6,055 ms on node 3 (leader) cost term 1, with loops at most 148 ms late, 0 peers gone, 16 of 16 exact and the commits timely. Main's rule passes the same numbers. | CI 45609770275 macos-x86_64; groups_test.cc:2890-2891. | Allow the term when the leader's group's longest journal operation is at least 1,000 ms (a follower's slow sync must still keep it, A1). Test: FETCH_ALONGSIDE_SLOW_SYNC applied to the leader passes at the fix and fails with today's rule (`--fails-without`); macOS CI then reruns. |
+| R3-N1 | no | nit | The diagnostics change adds no mechanism and changes no bound. | `git diff 9f14194 b2fa03b`. | None. |
+| R3-N2 | no | gap | Should a leader keep heartbeating while its own sync is out (6 s on that runner's disk)? That is Driver behavior and the owner's call, a follow-up quest. It is not consensus-macos-x86-loop-kernel-wait, whose failure mode (loops held, peers gone) did not occur here. | As above. | Owner's call. |
+
+## Round 4
+
+Commit: consensus:624bebe
+Verdict: CHANGES
+Date: 2026-11-25
+
+### Evidence I relied on
+
+- 261125-051305-f2273d (fetch-alongside-leader-sync at 624bebe). The leader's next sync is held
+  6,000 ms, and its operation took 6,024 ms. Node 1 lost term 1 at 6,214 ms. Every loop on all
+  three nodes turned within 2 ms, 0 peers gone, 16 of 16 exact, commits timely (6,158 of
+  8,045 ms). Then "no, allowed", and the case passes.
+- 261125-051306-10a35a (fails without, consensus:b8420d8 = 624bebe with only `leads` back at
+  round 2's rule, checked with `git diff`): the same numbers, "NO", the assert, exit 134. It fails
+  for the leader-sync reason alone.
+- CI 45621393108 at 624bebe: linux-tsan, asan-ubsan, freebsd, linux gcc/clang/arm64 and
+  macos-arm64 are green. Their `groups_driver` entry runs slow-sync, so A1 still holds with the
+  narrowed injection (below). macos-x86_64 was still running when I wrote this. The suite job
+  261125-051315-1359b6 was still queued (machine queue); I did not wait for it, and CI covers the
+  same ctest entries.
+
+### What I checked
+
+- Is this designed? core.h:718-720 drives on a Tick only `if (started_ && !busy())`. A busy Core
+  sends nothing on a Tick: no heartbeat, no append. ARCHITECTURE.md:9 says "while storage is
+  pending, time continues to advance", and that a matching completion drives leader replication.
+  Line 19 says "only one storage batch is outstanding". Line 65 says pending persistence prevents
+  the Tick and the Worker keeps timer debt. docs/mechanisms/deadlines.md's `busy()` row says "a
+  busy Core refuses or holds". So the documents make it designed, but by implication: none of
+  them said a leader's sync longer than the election timeout costs its term. DRIVER.md now says
+  so. That is accurate, and it is the first place it is stated.
+- A1's guarantee. `slow_sync` is unchanged: a follower's 6 s sync must keep the term, with no
+  excuse. In fetch-alongside, `leads = kept || stalled >= 1'000 || led >= 1'000`, where `led` is
+  the leader's own longest journal operation on the group's loop. A follower's slow sync (the
+  FETCH_ALONGSIDE_SLOW_SYNC knob) leaves `led` short, so it must still keep the term. Kept.
+- `SlowQueue` now holds only a Turn-lane `SyncData` completion (groups_test.cc:1093-1097), where
+  before it held any next completion. That matches "a slow sync", and CI's driver entry shows
+  slow-sync still holds its 6 s.
+- The case is not in the suite: CMakeLists.txt:371 lists `fetch-alongside-consensus` but not
+  `fetch-alongside-leader-sync`, and no other entry calls `fetch_alongside(6'000)`. CMakeLists is
+  outside the file set (R4-F1).
+
+### Findings
+
+| ID | Blocking | Kind | Finding | Evidence | Fix |
+|---|---|---|---|---|---|
+| R4-F1 | yes | gap | R3-F1's regression case, fetch-alongside-leader-sync, has no ctest entry, so neither the suite nor CI runs it. Only the job ran it once. Proof standard 2 asks for the fix's failing test in the suite. | CMakeLists.txt:371; groups_test.cc:3271-3272. | Add `fetch-alongside-leader-sync` to the ctest list (the lead widens the file set to CMakeLists.txt), or have the `fetch-alongside-consensus` entry run it after the default case, as `driver` runs slow-sync. Either is confirmed when the suite shows it passing. |
+| R3-F1 | no | defect | Closed: the leader's own slow sync excuses the term, a follower's does not. It is reproduced deterministically and has a fails-without. | 261125-051305-f2273d, 261125-051306-10a35a. | Done. |
+| R4-N1 | no | nit | `led` is the leader's longest operation over the whole case, so one slow leader sync excuses a term loss with any cause in that run. The other checks (exact fetches, timely commits) still catch a link stall. | groups_test.cc:2904-2905. | Optional: excuse only a term loss inside the slow operation's window. |
+| R4-N2 | no | gap | For the owner, before release: one leader sync longer than the 1,000 ms election timeout costs the leader its term on any completion. CI's macOS x86 runner showed 4.7-6.1 s F_FULLFSYNCs. It is designed (one persistence at a time; a busy Core does not drive) but was never stated as an availability property until this DRIVER.md text. | core.h:718-720; DRIVER.md:350-357; CI 45609770275. | Owner's call: accept and document it in the release notes, or a follow-up to let a leader heartbeat while its own persist is out. |
+
+### Not run
+
+- The suite job 261125-051315-1359b6 (queued) and CI macos-x86_64 at 624bebe (running): their
+  results are not in this round.
+
+Round 4 addendum: CI 45621393108 finished all green at 624bebe, macos-x86_64 included. That
+settles A4 at this commit. The verdict stays CHANGES for R4-F1.
+The suite job 261125-051315-1359b6 at 624bebe passed: 45 of 45.
