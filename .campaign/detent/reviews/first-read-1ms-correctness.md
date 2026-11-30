@@ -301,3 +301,246 @@ Scripts are under `.scratch/detent/review-first-read-1ms-correctness/`.
   concurrent first-touch tests.
 - The macOS x86_64 suite (R3-3).
 - The Python tools' layout-3 parser and ACL behavior across file systems: the security reviewer's.
+
+## Round 4
+
+Commit: Detent:d12f2887 (Detent:cb51340f and Detent:c5076eb0 add only the journal)
+Verdict: CHANGES
+Date: 2026-11-25
+
+From a fresh context I re-reviewed the whole mechanism under V5, not the fix diff: `PagedTable`'s
+constructor, `check`, `find` and `decode`, first-touch verification with the marks and the per-page
+offset index, the borrowed `TableEntryView` in the reader core and `generation.cc`, the A2 gate, and
+the store-file checks. This ran as a subagent of the lead, not as a session titled
+`detent · reviewer first-read-1ms correctness`.
+
+Round 3's findings:
+
+- R3-1 is fixed for `table_find_bench`'s names: the paged `find` beats main's at every width
+  (4505c8, below). C2's target still fails for absent names in tables without a long shared
+  prefix: R4-1.
+- R3-2 is fixed. `cell_pass` (first-read-gate.sh 144-154) is the one rule, used by selftest (172),
+  the refused cell (271) and the measured cell (291). L1 (261125-031144-c056ef) and L2
+  (261125-031147-bc9ddd) fail selftest, and the head passes it (261125-031236-1267a1, 10 cases).
+- R3-3 is resolved. Run 45558888521 at Detent:c75d6215 is now green, and run 45602458838 at
+  Detent:cb51340f passes every job, macos-x86_64 included.
+- R3-4 is fixed. Only `MAIN_CANNOT_RUN` (141) takes the bound alone; main refusing any other cell
+  fails it (150, 216), and selftest checks running 1 and stopped 1,000 (167-168).
+- R3-5 is fixed. DiskStore's open no longer reads `selected` through completion (disk_store.cc
+  491-494). The agent takes the profile from the table its helper read and checked (agent_store.cc
+  235-239), and `adopt` sets it (273). `table_profile` (test_agent_store.cc 233) covers taking a
+  profile, deriving under it, and refusing another.
+- R3-6 is fixed for round 2's cells (first-read-gate.md 116-126). This head's cells have not run
+  (Not run).
+
+### Evidence I relied on
+
+- C2's `find`, a strict A/B with an A/A arm (261125-031218-4505c8, 10 rounds; each arm's
+  `commit.txt` names main Detent:34fe15ad, Detent:28a8d276 or the head). `c2_r4.py` recomputes each
+  arm's median and the median paired difference against main's `StoreTable::find`, in ns:
+
+  | Names | Main | Head | Head again | Head minus main (D140 floor) | A/A median (largest) |
+  |---|---|---|---|---|---|
+  | 16 bytes, present | 189.7 | 135.9 | 137.7 | -52.8 (10.1) | -4.5 (16.3) |
+  | 16 bytes, absent | 184.9 | 146.6 | 150.3 | -36.4 (10.7) | -5.2 (58.4) |
+  | 40 bytes, present | 164.8 | 133.0 | 134.5 | -27.5 (8.9) | 3.0 (9.4) |
+  | 40 bytes, absent | 169.8 | 146.0 | 146.9 | -22.9 (11.9) | -1.0 (8.9) |
+  | 255 bytes, present | 310.0 | 147.1 | 148.4 | -162.0 (21.6) | 1.2 (15.1) |
+  | 255 bytes, absent | 301.1 | 150.2 | 154.1 | -150.9 (23.8) | -2.0 (24.9) |
+
+  The head is 0.47-0.86x main at every width, and its own decoded `find` stays within main's (-18.4
+  to +8.4 ns). Detent:28a8d276 took 185.0 and 201.8 ns at 40 bytes, so the fix is what moved it.
+- Warm core lookups (261125-031221-f08ca9, strict, 6 pairs): the head is 0.75-0.86x main at p50
+  and p99, at 1 and 8 threads, hot and scattered.
+- Tests at the head pass (261125-031135-fda3dd): test_local_table_pages with `shared_prefixes`,
+  test_agent_store with `table_profile` and `acl_grants`, and test_reader_core. P1
+  (261125-031138-e7f754) and P2 (261125-031141-283064) fail `shared_prefixes` at "each key answers
+  as the decoded table's find".
+- A1's profile ran at the head (261125-031306-9e9536, strict): the trust walk is the top cost in
+  every cell (253-286 us), then `store_table` (83-120), `change_open` (67-78) and `select_entry`
+  (52-77).
+- CI run 45602458838 at Detent:cb51340f: every job passes, linux-tsan and linux-asan-ubsan included.
+
+### What I checked myself
+
+Scripts are under `.scratch/detent/review-first-read-1ms-correctness/`; its `.purpose` lists
+round 4's.
+
+- The prefix search is correct for every table. Names compare as bytes, so if a <= x <= b and a
+  and b share the prefix Q, x starts with Q: a smaller byte inside Q, or an end inside it, puts x
+  below a, and a larger byte puts it above b. Let the pages' last names be L0 < ... < Ln-1, `shared_`
+  s (store_table.cc 277) and P their first s bytes.
+  - Every Lk starts with P, so `tail(page.last, shared_)` never underflows.
+  - The name's first s bytes against P (343-354): above, the name is above Ln-1 and not listed;
+    below (a smaller byte, or a proper prefix of P), it is below L0 and only page 0 can hold it;
+    equal, last names order past P as they do whole, so `lower_bound` over the tails is the
+    full-name one, and k equal to the page count is not listed.
+  - On page k >= 1, L(k-1) < name <= Lk, and every entry lies in (L(k-1), Lk]: `check` verifies it
+    at the first touch, or before an unmarked page is searched. The name and every entry therefore
+    start with the bytes L(k-1) and Lk share (`Page::shared`, 274), and past them the three-way
+    search orders as the whole-name one (374-386). Page 0 keeps 0, since its entries need not start
+    with P.
+  - The named shapes follow. An empty prefix is the full-name search. A prefix equal to a whole
+    name (L0 = P) has an empty tail. A name shorter than the prefix, or one that diverges inside it,
+    is not listed when above P and goes to page 0's full comparison when below. A page whose own
+    prefix is longer than the table's compares past its own.
+- An oracle of my own (`probe_prefix_find_r4.cc`, `prefix_r4.sh asan`; 261125-032716-ed2883,
+  ASan and UBSan) checks 1,402 tables. Each is encoded at the writer's page breaks (byte-equal to
+  `encode_table`), at one entry a page and at random breaks. Names of 1-4 bytes over {a, b, 0xff}
+  form every subset shape: empty, single entries, chains, one first byte, the prefixes of one name,
+  and 900 random sets. Stems of 2-252 bytes are cut at their end, end - 1, middle or start, plus
+  tails. Keys are every 0-4 byte key over {0x01, a, b, c, 0xff}, every 5-byte key over the names'
+  bytes, cuts, a byte up or down at the edges, extensions, and keys over 255 bytes.
+  - 3,657,622 lookups answer as `StoreTable::find`, marked and unmarked.
+  - 643,646 routes reach exactly the page the full-name search reaches (an unaccounted lookup's
+    `page_verifications` step).
+  - 8,446,718 lookups beside a damaged page answer as decoded, and those routed to it refuse.
+  - 0 failures; test_local_table_pages also passes in that ASan build.
+- Ten mutants of the prefix search and the contributor's P1 and P2 (`mutate_r4.py`,
+  `mutants_r4.sh`; 261125-032719-63a675, Release). The head passes both checks, and each mutant
+  fails both the suite's test_local_table_pages and my oracle:
+
+  | Mutant | Change | Suite fails at | Oracle fails at |
+  |---|---|---|---|
+  | Q1 | a name below the table prefix answers not listed | without an account each reach hashes | key `""` reaches no page; the full-name search reaches one |
+  | Q2 | a page's prefix taken with the next page's last name | first read answers its entry | key `b\xffba` not listed |
+  | Q3 | a page's prefix one byte longer | first read answers its entry | key `a\xffaa` not listed |
+  | Q4 | the table prefix from the first two pages | first read answers its entry | key `abbb` answers `\xffbbb` |
+  | Q5 | the index search is an upper bound | the last page keeps reading | key `a` not listed |
+  | Q6 | a name above the table prefix searches the last page | without an account each reach hashes | key `b\x01` hashes a page the full-name search does not reach |
+  | Q7 | a name past the last page searches the last page | without an account each reach hashes | key `a\x01` hashes a page the full-name search does not reach |
+  | Q8 | the table prefix one byte longer, within the first page's last name | first read answers its entry | key `aaba` answers `\xffaba` |
+  | Q9 | the whole name compared against the table prefix | first read answers its entry | key `a` not listed |
+  | Q10 | a name sharing the table prefix compares past it on its page, page 0 included | each key answers as the decoded table's find | key `aaaa` not listed |
+  | P1 | Detent:0693dda8: no early-out above the prefix | each key answers as the decoded table's find | key `b`, past the last page, refuses on a damaged page 0 |
+  | P2 | Detent:428e2490: every page compares past the table prefix | each key answers as the decoded table's find | key `\x01` answers `a` |
+
+- The rest of the mechanism. From Detent:28a8d276 to the head, `check`, `decode`,
+  verified_pages.hh, core.cc and generation.cc are unchanged; I re-read them, and round 3's
+  row-by-row check of the page index and of every `TableEntryView` holds. The constructor adds only
+  the two prefixes (274, 277), over last names it has already checked in order.
+- C2 on names that do not share `table_find_bench`'s prefix (`find_shapes_r4.cc` and
+  `find_shapes_r4.sh`: strict, 10 rounds of main, the head and the head again, rotating; read with
+  `c2_r4.py` and `same_binary_r4.py`). 261125-033041-988a22 took random [a-z0-9] names and
+  "tNN.sNNN." names (20 tenants of 50 services) at 16, 40 and 255 bytes; 261125-034050-b0e901 took
+  three more tables each of random names at 4, 8 and 16 bytes and of dotted names at 16. Present
+  names are within main in every case and faster within one binary, and so are absent names at
+  random 40 and 255 bytes (0.77x and 0.83x) and dotted 16. The rest is R4-1.
+
+### Findings
+
+| ID | Blocking | Kind | Finding | Evidence | Fix |
+|---|---|---|---|---|---|
+| R4-1 | yes | defect | C2's `find` misses its target, main's warm `find` cost at every width (docs/perf/first-read-1ms.md 180), for absent names in tables whose names share no long prefix. On random names of 4, 8 and 16 bytes (10 tables), an absent name takes 121-136 ns against main's `StoreTable::find` at 107-117 (1.08-1.16x). Every table's median paired difference is positive (+3.9 to +19.5 ns), the head-again arm repeats it in each (+6.8 to +16.9), 4 of the 10 exceed D140's floor, and both runs end "C2 NOT within main". In the head's own binary and process, on the same table, the paged `find` minus the decoded one (main's code, unchanged) is +4.6 to +13.8 ns in every table, positive in 8-10 of 10 rounds in each arm, so the cost is the paged path's, not the build's. Dotted names show it within one binary at 40 and 255 bytes (+6.0 to +10.8 ns), inside D140's floor across binaries. Every lookup of an unlisted namespace pays it (`View::listed`); present names are faster everywhere. `table_find_bench`'s names all share "namespace-0...", the shape the R3-1 fix favors; when s is 0 and pages share a byte or two, that fix changes almost nothing, so by the code round 3's `find` had the same cost here (not measured). Root cause not established. | jobs 261125-033041-988a22 and 261125-034050-b0e901 with `c2_r4.py` and `same_binary_r4.py`; store_table.cc 337-387 | Option a (recommended): profile absent finds on random 16-byte names, find the extra 5-14 ns and bring it within main's floor. The test is `find_shapes_r4.sh run OUT` and `find_shapes_r4.sh run OUT 10 1,2,3 4,8,16` within main, and the in-binary difference no longer positive. Option b, if the cost is the two-level search itself: the lead rules C2's target for absent names (for example within 1.2x main), and the design's Measure paragraph names the shapes measured and their ratios. Either way `table_find_bench` gains names without a shared prefix. |
+
+Non-blocking notes:
+
+- `Page` gains `shared` (8 bytes a page) in `pages_`, which stays outside the ledger like the rest
+  of that vector: under 1 KB at 1,000 namespaces.
+
+### Not run
+
+- A2 at this head: its four cells (261125-031224-b0beee, -031228-873097, -031230-95829a and
+  -031233-4a1cfb) were still queued behind other quests' exclusive jobs when I wrote this. A2 and
+  R3-6's Results rest on them.
+- No profile of R4-1's cost, and no end-to-end measure of it through `View::listed`.
+- No local TSan: CI's linux-tsan passed at Detent:cb51340f.
+- The Python tools' layout-3 parser and ACL behavior across file systems: the security reviewer's.
+
+## Round 5
+
+Commit: Detent:d9ddc78f (Detent:005890aa adds only the journal)
+Verdict: CHANGES
+Date: 2026-11-30
+
+A reviewer started this round and handed back before a verdict while its jobs were queued; I
+finished it from its notes, scripts and those jobs, now ended. Like round 4, this ran as a subagent
+of the lead, not as a session titled `detent · reviewer first-read-1ms correctness`.
+
+Round 4's finding:
+
+- R4-1 is resolved by D166 (absent names within 1.2x main's warm `find`, present names within
+  main's) and by the A/B at the head, below. Removing the remaining absent-name cost is quest
+  paged-find-absent-cost.
+
+### Evidence I relied on
+
+- From the earlier reviewer this round: the merge Detent:80f3cf09 keeps R3-5's fix and pin-wave's
+  `FlushMode::full`, and the head builds.
+- A2, four exclusive cells at the head against main Detent:859e9d13, each `A16 PASS`:
+
+  | Cell | Job | Branch pooled p99 | Main pooled p99 | Paired median (floor) |
+  |---|---|---|---|---|
+  | stopped, 1 | 261125-055908-8414ff | 768 us | 856 us | -93 us (43) |
+  | stopped, 1,000 | 261125-055912-873598 | 620 us | 1,818 us | -703 us (71) |
+  | running, 1 | 261125-055916-695193 | 828 us | 951 us | -93 us (64) |
+  | running, 1,000 | 261125-055920-b8463c | 745 us | publisher refused | n/a |
+
+  Running 1,000 takes the bound alone, the one cell `MAIN_CANNOT_RUN` names (first-read-gate.sh
+  141); main's refusal there is its test writer's "local disk admission pressure".
+- A4, the strict A/B at the head (261125-055929-011192, 10 rounds of main, the head and the head
+  again; base Detent:859e9d13). `a4_r5.py` recomputes D166 from the job's 490 raw rows, independently
+  of the script's verdict: all 14 shape and name cells present, 10 rounds each, every one within.
+
+  | Shape | Present ratio (A/A arm) | Present diff (floor) | Absent ratio (A/A arm) | A/A median, present / absent |
+  |---|---|---|---|---|
+  | prefix-16 | 0.68 (0.71) | -59.1 (5.9) | 0.75 (0.78) | +0.6 / -2.4 |
+  | prefix-40 | 0.80 (0.81) | -32.5 (10.1) | 0.87 (0.88) | +1.3 / +1.7 |
+  | prefix-255 | 0.51 (0.51) | -140.2 (9.7) | 0.52 (0.52) | -3.0 / +1.6 |
+  | random-4 | 0.96 (0.93) | -6.0 (5.0) | 1.10 (1.07) | +2.9 / +2.1 |
+  | random-8 | 0.91 (0.92) | -11.8 (5.5) | 1.07 (1.07) | -1.9 / +0.3 |
+  | random-16 | 0.91 (0.92) | -11.1 (5.0) | 1.06 (1.06) | +1.0 / +0.3 |
+  | random-40 | 0.84 (0.83) | -24.4 (4.6) | 0.82 (0.82) | +2.4 / +2.5 |
+
+  It ran strict beside 12 light holds; the A/A arm bounds that noise: medians within -3.0 to +2.9
+  ns, ratios within 0.03 of the head's, and the head's decoded `find` (main's code) within -6.4 to
+  +3.4 ns of main's. The closest cell, random-4 absent at 1.10x, is 0.10 below the bound.
+- A1's profile at Detent:005890aa (261125-064611-83a6f9, strict): the trust walk is the top cost in
+  every cell (median 138-156 us), then `change_open` (36-41 us). Its running-1 p99 of 15.2 ms is one
+  profiled run beside 4 light holds; A2's exclusive cell is 828 us.
+- Warm core lookups at Detent:005890aa (261125-064616-3ba487, strict, 6 pairs, against
+  Detent:34fe15ad): the head's paired p50 is 70-112 ns faster in all four cases.
+- CI run 45629289288 at Detent:d9ddc78f: every job passes, linux-tsan, linux-asan-ubsan and
+  macos-x86_64 included (freebsd and headers skipped by the plan). Docs run 45629290931 passes.
+
+### What I checked myself
+
+Scripts are under `.scratch/detent/review-first-read-1ms-correctness/`; its `.purpose` lists
+round 5's.
+
+- The quest's tests at the head (261125-060537-05914c, `r5_checks.sh`, Release): test_agent_store,
+  test_local_table_pages and test_reader_core pass, and the gate's selftest passes its 10 cell
+  verdicts.
+- A4's verdict in `reader_bench_ab.sh find` on fake `table_find_bench` binaries
+  (261125-060542-5fd308, `a4_verdict_r5.sh`). W (absent 1.15x) exits 0; A (absent 1.25x) and P
+  (present +10 ns over a ~1 ns floor) exit 1. V, a head that prints no paged rows, prints "A4
+  within: present within main, absent within 1.2x" with 0 graded rows and exits 0; S, a head
+  missing paged/random-40, prints the same with 12 of 14 rows and exits 0: R5-1.
+- The design doc's Measure table (docs/perf/first-read-1ms.md 191-202) against 011192: every cell
+  of 011192 is inside D166's target, so no claim the doc makes about the target is contradicted.
+  The table's ratios come from round 4's jobs at Detent:d12f2887 (4505c8, 988a22, b0e901), with the
+  same `find` code (store_table.cc is unchanged from Detent:d12f2887 to the head), and several
+  differ from the head's: random 8 and 16 bytes absent 1.13-1.16 and 1.09-1.16 there, 1.07 and 1.06
+  at the head; present 0.97-0.99 and 0.96-1.03 there, 0.91 at the head; prefix-255 present 0.47
+  against 0.51; random-40 absent 0.77 against 0.82: R5-2.
+
+### Findings
+
+| ID | Blocking | Kind | Finding | Evidence | Fix |
+|---|---|---|---|---|---|
+| R5-1 | yes | defect | A4's verdict passes when rows are missing. It grades only the paged rows the head printed (reader_bench_ab.sh 121) and only those with a main row (137), so a head that prints no paged rows, or lacks a shape, reports "A4 within: present within main, absent within 1.2x" and exits 0 (144). D166 asks for every shape the Measure paragraph names. 011192 itself is complete (14 of 14 cells, recomputed by `a4_r5.py`), so A4's evidence holds; the verdict that states it does not. | 261125-060542-5fd308, cases V (0 rows, exit 0) and S (12 rows, exit 0); reader_bench_ab.sh 120-144 at Detent:d9ddc78f | Grade the seven shapes D166 names, present and absent, and miss (exit nonzero, naming them) any cell without both main's decoded row and the head's paged row. One option: the verdict states the shape list; another: `table_find_bench` prints its shape list and the verdict checks it against the doc's seven. The test is `a4_verdict_r5.sh` (or a selftest of the same cases): V and S exit nonzero, W 0, A and P 1. |
+| R5-2 | no | gap | The Measure table's ratios are round 4's, partly from the review's own tables (`find_shapes_r4`, three tables a width), not the final head's `table_find_bench`, whose seven shapes the same paragraph describes; random 8 and 16 bytes read 1.13-1.16x and 1.09-1.16x absent there against 1.07x and 1.06x at the head. | docs/perf/first-read-1ms.md 186-206; 261125-055929-011192 | Add 011192's ratios as the table's final-head column (or replace the `table_find_bench` shapes' rows with them), keeping the extra shapes from 988a22 and b0e901. |
+
+Non-blocking notes:
+
+- first-read-gate.md's Results (116-126) still cite round 2's cells at Detent:28a8d276; the head's
+  four cells above agree with them and could replace them.
+- A1's profile and the warm A/B ran at Detent:005890aa against Detent:34fe15ad, not the A2/A4
+  base Detent:859e9d13; same code at the head, older main.
+
+### Not run
+
+- No rerun of 011192 or of the A2 cells: they ran at this code and pass.
+- The merge's content beyond what the earlier reviewer checked (R3-5, `FlushMode::full`) and the
+  quest's tests.
+- No local TSan or ASan: CI's linux-tsan and linux-asan-ubsan passed at Detent:d9ddc78f.
