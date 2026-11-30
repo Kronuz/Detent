@@ -1,6 +1,6 @@
 # resource-adoption: journal
 
-State: waiting on jobs 261130-134428-134b7b 261130-134431-65b2ea (final-head A7, A13/A14) and Detent CI 46502850472 (macos-x86_64)
+State: blocked on campaign-v3: thermal-gate install, then rerun A7 and A13/A14 with --force (Next 1); Detent CI 46502850472 macos-x86_64 rerun
 Quest: .campaign/detent/quests/resource-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -89,8 +89,12 @@ allocators `mutant/detent/resource-adoption-two-load` (allocators:4f1f2f1).
    A13/A14 table and N3's footprint (PagedStorage 72 to 80 B, OwnedBuffer 120 to 128 B, a charge 16 to
    24 B, an account two heap blocks) to the perf doc, commit (docs only), push once Detent's CI run at
    the pushed head has ended, set "ready for review".
-1. Push Detent once CI run 46502850472 ends (only macos-x86_64 left).
-2. Fill the perf doc's A7 and A13/A14 tables from 134b7b and 65b2ea.
+1. Lead (2026-11-30): final-head A7 261130-134428-134b7b and A13/A14 261130-134431-65b2ea passed but
+   ran thermally throttled (CPU_Speed_Limit 60-62); their numbers are suspect and the perf doc's
+   final tables are held. Once campaign-v3 announces thermal-gate installed, rerun both once at
+   Detent:7fb1663e with `--force`, priority 1, exclusive; fill the A7 and A13/A14 tables from those
+   runs; then "ready for review".
+2. Push Detent once CI run 46502850472 ends (the lead reran its cancelled macos-x86_64 job).
 3. A9 [manual], A3/A11 [manual]: the lead names the hosted runs (allocators 46500245810; Detent CI at
    the pushed head).
 
@@ -108,12 +112,12 @@ Nothing.
 | A4 | native gate 261130-115529-49f5ed (217 of 218; history_ranges pre-existing, see above); CI run 46502850472 at 21a06afc: `ci:linux-asan-ubsan`, `ci:linux-tsan` at the pushed head |
 | A5, A14 bytes | 261130-115556-cad699 (`bytes`, every part must repeat on main) |
 | A6 | 261130-115604-8d36c8 (disk ledger, retirement, storage, pmr tests, 20 repeats); 261130-115608-645ad3 (settle mutant, fails-without); allocators 261130-115642-29e0f5 (ctest, retirement 20 repeats) and 261130-103701-a00117 (two-load mutant, fails-without); R1: 261130-134406-ad3428 (passed), 261130-134412-b08381 (fails-without, exit 1), 261130-115657-9bed8c (fails-without) |
-| A7 | 261130-134428-134b7b (exclusive, final head, queued) |
+| A7 | rerun pending thermal-gate (Next 1); 261130-134428-134b7b passed throttled |
 | A8 [artifact] | `docs/perf/resource-adoption.md` (D162, A7, A13/A14 tables) |
 | A9 [manual] | test file gone on main (Ruling 2); the race's fix is allocators:6850f04, fails-without 261130-103701-a00117 |
 | A10 [artifact] | `docs/EXTRACTION_CHECKLIST.md` EX-1 row |
 | A12 | 261130-115600-6b85cf (`targets`) |
-| A13, A14 timing | 261130-134431-65b2ea (exclusive, final head, queued); 261130-103624-2ea935 interim |
+| A13, A14 timing | rerun pending thermal-gate (Next 1); 261130-134431-65b2ea passed throttled; 261130-103624-2ea935 interim |
 | D162 | 261130-082035-e00abc, 261130-082037-55c841 (exclusive A/B halves) |
 
 ## Result
