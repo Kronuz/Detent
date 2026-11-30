@@ -6453,7 +6453,8 @@
       "consumes": [],
       "files": [
         "tests/detent_authority/test_restart_wake.cc",
-        "tests/detent_authority/test_daemon_ready.sh"
+        "tests/detent_authority/test_daemon_ready.sh",
+        "tests/detent_authority/test_history_ranges.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -6464,7 +6465,7 @@
       "risk": "normal",
       "status": "active",
       "title": "authority tests: restart_wake fails 27 of 40 on main; daemon_ready's cleanup races the daemon's exit",
-      "updated": "2026-11-30T10:34:47",
+      "updated": "2026-11-30T12:37:59",
       "worktree": "../Detent-wt/detent/authority-test-reliability"
     },
     "brand-head-links": {
