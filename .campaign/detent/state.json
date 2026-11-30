@@ -9934,6 +9934,8 @@
     "consensus-macos-x86-loop-kernel-wait": {
       "accepted": {},
       "after": [],
+      "base": "deb12f7b0b1d0ca7c531148f73230ceb6cf68fa3",
+      "branch": "quest/detent/consensus-macos-x86-loop-kernel-wait",
       "checks": [
         {
           "cmd": "ci:ci",
@@ -9947,6 +9949,7 @@
         "include/consensus/transport/**",
         "test/transport/**"
       ],
+      "journal": "../Detent-wt/detent/consensus-macos-x86-loop-kernel-wait",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -9954,9 +9957,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "groups fetch-alongside: a loop stuck in a kernel wait for 1.5 s on macOS x86 CI",
-      "updated": "2026-11-25T04:02:37"
+      "updated": "2026-11-30T08:19:26",
+      "worktree": "../consensus-wt/detent/consensus-macos-x86-loop-kernel-wait"
     },
     "consensus-mutants-per-test": {
       "accepted": {},
