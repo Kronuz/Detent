@@ -6,9 +6,22 @@ binary=$1
 mkdir -p .scratch
 root=$(mktemp -d "$PWD/.scratch/authority-ready.XXXXXX")
 pid=
+exited() { # PID: gone, or a zombie its parent has yet to reap
+    ! kill -0 "$1" 2>/dev/null || [[ "$(ps -o stat= -p "$1" 2>/dev/null)" == Z* ]]
+}
+await_exit() { # PID SECONDS: polls until PID exits; fails once SECONDS pass
+    local i
+    for ((i = 0; i < $2 * 100; i++)); do exited "$1" && return 0; sleep 0.01; done
+    exited "$1"
+}
 cleanup() {
+    local p
     if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
-    pkill -TERM -f "$root/" 2>/dev/null || true
+    # The daemon is not this shell's child: wait for its pid, so it writes nothing under $root after rm.
+    for p in $(pgrep -f "$root/" 2>/dev/null); do
+        kill -TERM "$p" 2>/dev/null || true
+        await_exit "$p" 30 || { kill -KILL "$p" 2>/dev/null || true; await_exit "$p" 5 || true; }
+    done
     rm -rf "$root"
 }
 trap cleanup EXIT
@@ -39,7 +52,9 @@ if ! grep -Eq '"ready":true' "$root/status.txt" || ! grep -Eq '"role":2' "$root/
     exit 1
 fi
 daemon=$(sed -n -E 's/^running \(pid ([0-9]+)\)$/\1/p' "$root/status.txt")
-[[ -n "$daemon" ]] && kill -TERM "$daemon"
+[[ -n "$daemon" ]] || { echo "READINESS: no daemon pid in --status: $(cat "$root/status.txt")" >&2; exit 1; }
+kill -TERM "$daemon"
+await_exit "$daemon" 30 || { echo "READINESS: daemon $daemon still running 30 s after SIGTERM" >&2; exit 1; }
 
 # A2: from the first reachable health answer, no sample says ready without a leader.
 config foreground
