@@ -1,6 +1,6 @@
 # resource-admission-cost: journal
 
-State: blocked on lead: design check of the lifecycle table; waiting on jobs 261130-140909-b7c200 261130-140913-d63ffa
+State: waiting on jobs 261130-140909-b7c200 261130-140913-d63ffa 261130-142910-1bb661 261130-142913-efb74f 261130-142916-fdc039 261130-142919-5059d6 261130-142922-4cc3ce 261130-142925-239c75 261130-142928-b816d4 261130-142933-ddc7e6
 Quest: .campaign/detent/quests/resource-admission-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,26 +9,33 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-A1. Code worktree fast-forwarded to allocators main (allocators:51da477; it was created at the older
-allocators:a162382). Probes committed at allocators:f09112d (`bench/admission/`): `attribution.sh`
-(Detent's ownership bench at Detent:940dcffd against Detent's pre-adoption headers at Detent:553d5b90,
-this tree, and one-change variants `charge-ref.patch`, `arena-ref.patch`; `account_parts.cc`), and
-`counts.sh` (Detent:940dcffd built over allocators with `counts.patch`; per-operation counts for the
-reader's first read, warm reads, the publisher's cycle with the store's admission, a full publication,
-authority writes). Jobs: 261130-140909-b7c200 (attribution, exclusive, priority 1, 21 rounds) and
-261130-140913-d63ffa (counts, light).
+Implementation committed at allocators:95a5143 (pushed, CI on `quest/detent/resource-admission-cost`):
+`include/allocators/resources.h` (bytes-as-lifetime, intrusive handle count, ORPHAN bit; limit() note),
+`test/resources.cc` `orphans()`, `bench/admission/{sanitize.sh,ab.sh,mutants/}`. Committed before
+b7c200/d63ffa ended (both still queued behind light holds) to save wall time; it is one mechanism
+for every row, and if the counts show no hot path pays a row, that row's doc entry says so (Ruling 4).
 
-Proposed recovery (allocators:18c504f, `docs/perf/resource-admission-cost.md`): a charge's bytes keep
-its account's state alive; the top bit of `used` marks "no handles"; handles keep an intrusive count.
-Lifecycle table committed; waits on the lead's design check before code.
+Jobs:
+- A1: 261130-140909-b7c200 attribution (exclusive, p1, at f09112d); 261130-140913-d63ffa counts (light).
+- Lifetime evidence (msg-1): 261130-142910-1bb661 ASan+UBSan stress, 261130-142913-efb74f TSan stress;
+  fails-without mutants 261130-142916-fdc039 fetch-or-unchecked, 261130-142919-5059d6 leaf-first,
+  261130-142922-4cc3ce zero-byte-retains (ASan), 261130-142925-239c75 leaf-first (TSan).
+- A2: 261130-142928-b816d4 `ab.sh` exclusive p1, 15 rounds: Detent copies (553d5b90) vs
+  allocators:51da477 vs 95a5143, with A/A.
+- A3: suite 261130-142933-ddc7e6; allocators CI on the pushed branch.
+
+Local smoke (quiet light, not evidence): fix passes ASan+UBSan and TSan; all four mutant runs fail
+(fetch-or-unchecked and leaf-first: heap-use-after-free; zero-byte-retains and leaf-first under TSan:
+the live-block invariant). Informal light run of the ownership bench: root admission main 19.3,
+51da477 28.9, fix 18.8 ns; depth eight 112.1 / 127.2 / 113.5; arena 89.6 / 118.5 / 108.5; account
+construction 1.9 / 77.6 / 85.7 (the heap block stays); charge 16 / 24 / 16 B, account handle 48 / 16 / 8 B.
 
 ## Next
 
-1. Read b7c200 and d63ffa; fill the doc's A1 section (attribution table, counts per operation).
-2. After the design check: implement in `include/allocators/resources.h` (+ `storage.h`), tests in
-   `test/resources.cc` (refund after the last handle frees; concurrent last-handle against last refund),
-   each fails-without; A2 exclusive A/B at allocators:51da477 vs the fix with an A/A.
-3. A3: allocators ctest + CI on the quest branch; Detent re-pin after resource-adoption lands.
+1. Read b7c200 and d63ffa; fill `docs/perf/resource-admission-cost.md` A1 (attribution, counts per op).
+2. Read b816d4 (A2); rows still beyond A/A (expected: account construction's heap block, the arena's
+   one handle reference) go to the lead with numbers and their per-operation counts.
+3. A3: suite ddc7e6, CI green; Detent re-pins after resource-adoption lands (not mine to do now).
 
 ## Blocked on
 
@@ -68,3 +75,5 @@ local `main` ref in allocators is still at a162382; the branch differs from orig
    agent store's admission), a full publication, the authority's durable writes.
 3. `test/resources.cc` is outside the file set; msg-1 requires the stress test, and the resources test
    is where the library tests accounts, so it goes there. Existing test functions are unchanged.
+4. Implemented before the A1 jobs finished (they queue behind light holds); the mechanism is one change
+   for all rows and the counts decide only what the doc says per row, not whether the change exists.
