@@ -1,6 +1,6 @@
 # driver-pipeline: journal
 
-State: waiting on jobs 261130-092011-da5270 261130-092013-7d8c6c 261130-092014-b3059c..261130-092035-f0a5cc 261130-092057-27fbc4 261130-092059-724179
+State: blocked on lead: driver_close_test.cc's barrier pin (5 -> 4) is outside the file set; waiting on jobs 261130-130802-32c0c8 261130-130807-71a642 261130-130815-c3a5bd 261130-130802-70a228..261130-130805-03ed9e 261130-130805-5d168a 261130-130806-e8e089
 Quest: .campaign/detent/quests/driver-pipeline.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,24 +9,56 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 at consensus:d9081ea, pushed (CI runs the suite and ci checks: A4). Jobs queued:
-A1 261130-092011-da5270 (driver_pipeline_test) and 261130-092013-7d8c6c (mutant: takes() ignores
-the depth; must fail); A2 twelve sim jobs 261130-092014-b3059c..261130-092033-2dd9a3 (depth 1, 4,
-16 x seeds 1-10000 in chunks of 2500, SIM_DRIVER_SEEDS=2500, 3000 steps) and TSan
-261130-092035-f0a5cc; A3 strict 261130-092057-27fbc4 (macOS) and 261130-092059-724179 (Linux VM).
-Local before commit: driver_pipeline_test 489 checks 0 failures; worker_test 96196 checks 0
-failures; driver_test, pipeline_test, consensus_test, simulation_test (default) pass. Bench smoke
-on the loaded host (load 300+): depth 1 11 commits/s (0.49/batch), depth 16 96 commits/s
-(7.38/batch); not evidence.
+Round 2 at consensus:7e9b561, pushed (CI running: A4). Session 2 found round 1's jobs:
+- A3 strict 27fbc4 (macOS) and 724179 (VM) failed in their build: the before arm compiled
+  test/driver_pipeline_test.cc against deb12f7's include/, which lacks Core::proposals_in_flight
+  (the script's `ninja | tail -1` hid it; the VM's `set -e` without pipefail then hit `cp`).
+  Fixed in consensus:b87f953 (the bench build compiles the bench alone; the script prints the
+  ninja log's tail). Proved: `driver-pipeline.sh build-macos` under quiet light at b87f953 built
+  both arms (exit 0).
+- A2 depth 4: each chunk failed one seed (1583, 2504, 6420, 8330), all "node X has 5 appends in
+  flight at pipeline 4", then cascade. Oracle false positive: it stored each append's chain depth
+  at send time, so answered flights at the chain's head still counted (trace of 1583: flights
+  44, 47, 49, 51 out after 42 answered read as 5). The four seeds pass at deb12f7 (main never
+  sends four one-entry flights in one step). Fixed in consensus:4e0d2e8 (depth walks back
+  through unanswered flights); the four seeds pass locally at 4e0d2e8.
+- CI at d9081ea: consensus_driver_close failed on every platform (reopen_barriers: "f: the
+  request is placed: consensus call rejected"). Cause: the Worker gate became Core::takes(),
+  which did not ask whether Core would place the proposal, so a candidate persisting its vote
+  took one and refused it NotLeader instead of letting it wait. Fixed in consensus:7e9b561
+  (busy -> take only if proposal_refusal() is empty). Class: a proposal handed to a busy Core
+  that would refuse it; transitions: busy non-leader (candidate/follower), busy transferring
+  leader, busy leader with a refused command (TooLarge; uncommitted cap and LogFull go through
+  the same proposal_refusal line). Test: driver_pipeline_test `waits` (candidate, follower,
+  transfer, TooLarge; 4 failures without the fix locally; job 261130-130815-c3a5bd
+  --fails-without). driver_close then fails one check only: the pin below.
+- macos-arm64 also failed consensus_transport_admission_nodes_boot at d9081ea (only there);
+  watch the 7e9b561 run before calling it pre-existing.
+
+Jobs at 7e9b561: A1 261130-130802-32c0c8, mutant 261130-130807-71a642; A2 twelve sims
+261130-130802-70a228..261130-130805-d3146a and TSan 261130-130805-03ed9e; A3 strict --priority 1
+261130-130805-5d168a (macOS) and 261130-130806-e8e089 (VM). Superseded jobs at d9081ea/4e0d2e8
+cancelled by rerun.
 
 ## Next
 
-1. On the A3 jobs: write docs/perf/driver-pipeline.md (table, commits, A/A spread), commit, rerun
-   nothing else unless the code changes; then State "ready for review".
+1. On the lead's answer to Blocked on: option A, edit driver_close_test.cc's pin; option B,
+   takes() refuses while busy at depth 1, then rerun everything.
+2. On the A3 jobs: write docs/perf/driver-pipeline.md (table, commits, A/A spread), commit;
+   then State "ready for review" once CI and the pin are settled.
 
 ## Blocked on
 
-Nothing.
+driver_close_test.cc's reopen_barriers pins "a request reopening without the record costs five
+barriers"; at 7e9b561 it costs 4, at depth 1 (the default). The proposal issued with the recover
+now stages behind the new leader's first batch and rides its next one (the commit persist)
+instead of waiting for Core to be idle and taking its own batch: the quest's mechanism
+("commit index + staged in one batch") working at depth 1. The test is outside the file set.
+Options:
+A. (recommended) Add test/driver_close_test.cc to the file set; I change the pin to 4 with a
+   one-line reason. Keeps the saved barrier at the default depth.
+B. Depth 1 never stages while busy (exactly the old behavior); the pin stays 5, and depth 1
+   gains nothing. A3's depth-1 before/after row will show what A costs or saves.
 
 ## Evidence
 
@@ -37,7 +69,14 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261130-130802-32c0c8 (queued); fails without: 261130-130807-71a642 (queued) |
+| A2 | 261130-130802-70a228..261130-130805-d3146a, TSan 261130-130805-03ed9e (queued) |
+| A3 | 261130-130805-5d168a, 261130-130806-e8e089 (queued) |
+| A4 | CI at 7e9b561 (running); waits fix fails without: 261130-130815-c3a5bd (queued) |
+
+Examined, failed, superseded: round 1 at d9081ea: A1 da5270 passed, mutant 7d8c6c exited 1
+(as required); A2 depth 1/16 and TSan f0a5cc passed; depth 4 b483b4, 65f15e, 323153, c6d7dc
+failed (oracle, above); A3 27fbc4, 724179 failed in build (above).
 
 ## Result
 
@@ -46,6 +85,12 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- The A2 flight oracle (test/driver_simulation.cc) is the model that was wrong, not Core: Core
+  caps `peer.flights.size()` at the pipeline (core.h replicate); the oracle now counts what Core
+  counts. Not reverted to a stored depth.
+- The waits fix lives in Core::takes(), the one gate both the Worker and Core's own Propose use,
+  not in the Worker: one rule for "may this proposal enter while busy".
 
 - Worker funding (found by worker_test repair fixture: a leader Tick flushing staged proposals with
   no pack left fenced "persistence lacks preowned reservation"): the staged batch owns one Normal
