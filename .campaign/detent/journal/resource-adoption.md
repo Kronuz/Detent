@@ -33,7 +33,7 @@ Review round 1 (correctness CHANGES at Detent:4b6dca63, `.campaign/detent/review
   journal:e860d7b -> consensus:00207af, quest branches pushed, CI runs 46500245810 (allocators),
   46500251143, 46500258807, 46500266461, 46500272234 queued. Detent pins them (Detent:db8eebae);
   check_pins 0 mismatches. Mains are not pushed yet: each fast-forwards once its run is green.
-- R3: A7 table in the perf doc (Detent:c38ce077); A13/A14 from 261130-103624-2ea935.
+- R3: interim A7 table in the perf doc (Detent:c38ce077) and A13/A14 from 261130-103624-2ea935; both are refilled from the final-head runs (Ruling 4).
 - N2 fixed (drain paragraph states the ruling); N4 fixed (Detent:7fb1663e: bytes fails on a part main
   does not repeat); N5 recorded in the EX-1 row; N3 footprint goes in A13's table; N1, N6 need nothing.
 
@@ -47,8 +47,10 @@ allocators `mutant/detent/resource-adoption-two-load` (allocators:4f1f2f1).
    24 B, an account two heap blocks) to the perf doc, commit (docs only), push once Detent's CI run at
    the pushed head has ended, set "ready for review".
 1. Push each library main (allocators, completion, faultlab, journal, consensus) once its quest-branch
-   run above is green; the pins stay on exactly those revisions.
-2. A9 [manual], A3/A11 [manual]: the lead names the hosted runs (allocators 46500245810; Detent CI at
+   run above is green; the pins stay on exactly those revisions (Detent re-pins only if a main differs).
+2. At that final head: queue A7 (`first-read`) and A13/A14 (`costs`) once, exclusive (Ruling 4); fill
+   the perf doc's A7 and A13/A14 tables from them; rerun what the head change invalidates.
+3. A9 [manual], A3/A11 [manual]: the lead names the hosted runs (allocators 46500245810; Detent CI at
    the pushed head).
 
 ## Blocked on
@@ -65,12 +67,12 @@ Nothing.
 | A4 | native gate 261130-115529-49f5ed; `ci:linux-asan-ubsan`, `ci:linux-tsan` at the pushed head |
 | A5, A14 bytes | 261130-115556-cad699 (`bytes`, every part must repeat on main) |
 | A6 | 261130-115604-8d36c8 (disk ledger, retirement, storage, pmr tests, 20 repeats); 261130-115608-645ad3 (settle mutant, fails-without); allocators 261130-115642-29e0f5 (ctest, retirement 20 repeats) and 261130-103701-a00117 (two-load mutant, fails-without); R1: 261130-115634-543eda, 261130-115638-bc34a5, 261130-115657-9bed8c |
-| A7 | 261130-103622-f7694b (`first-read`, exclusive, at 4b6dca63; Ruling 4) |
+| A7 | pending: one exclusive `first-read` at the final head (Ruling 4); 261130-103622-f7694b at 4b6dca63 is not landing evidence |
 | A8 [artifact] | `docs/perf/resource-adoption.md` (D162, A7, A13/A14 tables) |
 | A9 [manual] | test file gone on main (Ruling 2); the race's fix is allocators:6850f04, fails-without 261130-103701-a00117 |
 | A10 [artifact] | `docs/EXTRACTION_CHECKLIST.md` EX-1 row |
 | A12 | 261130-115600-6b85cf (`targets`) |
-| A13, A14 timing | 261130-103624-2ea935 (`costs`, exclusive, at 4b6dca63; Ruling 4) |
+| A13, A14 timing | pending: one exclusive `costs` at the final head (Ruling 4); 261130-103624-2ea935 at 4b6dca63 feeds the interim table |
 | D162 | 261130-082035-e00abc, 261130-082037-55c841 (exclusive A/B halves) |
 
 ## Result
@@ -94,8 +96,8 @@ Nothing.
 3. R1 fix in allocators, not in Detent: `DiskLedger` cannot set `used` past `ReservationBook`, and
    `recount` is new in this quest (allocators:6850f04, not on allocators main), so no other consumer
    sees the order change. It costs a second cascade.
-4. A7 and A13/A14 stand at Detent:4b6dca63: the fix changes only `ReservationBook::recount`, called
-   only by `DiskLedger::observe` in the agent store's writes (`src/detent_local/disk_store.cc`); the
-   first-read programs, the accounting and retirement benches and the authority's durable bench never
-   call it, and the cascade's other changes are pin bumps. Rerunning both exclusive jobs is the
-   lead's call.
+4. Lead ruling (2026-11-30), replaces my Ruling 4: landing checks evidence at the landed code, so A7
+   and A13/A14 must name jobs at the final head; 4b6dca63 does not count. Not rerun now: 2ea935 runs to
+   its end for the doc table. Once every library's CI is green and the pins are final, A7 and
+   A13/A14 are queued once, exclusive, at that head, and the doc is filled from those runs; 2ea935 is
+   cancelled only if it is still queued then.
