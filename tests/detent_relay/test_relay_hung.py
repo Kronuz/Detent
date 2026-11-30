@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import test_relay_service as t  # noqa: E402
+import test_relay_service as t
 
 TIMEOUT_S = 1.0
 STALE_S = 2.5  # the timeout and one sync
@@ -121,9 +121,18 @@ def cut_off(run: t.Run) -> None:
     leader = run.leader()
     follower = (leader + 1) % 3
     port = run.http[follower]
+    # The follower serves the leader's heads, then rests past the churn's seal.
+    deadline = time.monotonic() + 60
+    while True:
+        at, target = heads(run, port, t.MIRROR), heads(run, run.http[leader], t.MIRROR)
+        if at and at == target:
+            break
+        t.check(
+            time.monotonic() < deadline,
+            f"the follower's heads {at} never reached the leader's {target}",
+        )
+        time.sleep(0.1)
     time.sleep(2.5)  # past the churn's seal, which would answer the next
-    at = heads(run, port, t.MIRROR)
-    t.check(at is not None, "the follower answered no heads")
     names = [[name, *at[name]] for name in t.NAMES if name in at]
     status, body = run.call(
         port,

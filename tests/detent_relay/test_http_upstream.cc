@@ -720,35 +720,6 @@ void failed_wait(const std::filesystem::path &root) {
 			  << ", " << syncs << " syncs\n";
 	check(upstream->skips == 1 && upstream->seen_skips == 1 && syncs == 2);
 }
-// An idle relay asks its upstream at most once an interval, however short the timeout makes each
-// parked wait (timeout 400 ms parks 200 ms; interval 1 s).
-void paced(Fixture &f, const std::filesystem::path &root) {
-	auto a = std::make_unique<RelayA>(f, root / "a", 200);
-	until([&] { return a->status().ready; }, "relay A's first sync");
-	r::HttpUpstreamOptions upstream;
-	upstream.endpoints.emplace_back(asio::ip::address_v4::loopback(), a->port());
-	upstream.hostname = "localhost";
-	upstream.token = std::string(RelayA::token);
-	upstream.tls = f.client;
-	upstream.timeout = 400ms;
-	prepare(root / "b");
-	r::MirrorServiceOptions options;
-	options.directory = root / "b";
-	options.cluster = identity('c');
-	options.namespaces = {"ns"};
-	options.interval = 1000ms;
-	r::MirrorService b(options, std::make_unique<r::HttpUpstream>(upstream),
-					   std::make_shared<d::StorageLedger>(std::size_t{1} << 30));
-	until([&] { return b.status().syncs >= 1 && a->status().parked == 1; }, "relay B's next parked at A");
-	const auto idle = a->status().idle;
-	std::this_thread::sleep_for(3000ms);
-	const auto answered = a->status().idle - idle;
-	const auto syncs = b.status().syncs;
-	std::cout << "paced: A answered B " << answered << " idle waits and B synced " << syncs
-			  << " times in all, 3 s at rest (interval 1 s, each wait 200 ms)\n";
-	// One sync, the first: opening the watch session costs none.
-	check(answered >= 2 && answered <= 4 && syncs == 1);
-}
 // B's upstream, with hooks its watcher runs once: before its next wait, or before its next wait
 // that follows an idle answer. A test orders A's seal against B's next by a hook, not by timing.
 class Hooked final : public r::Upstream {
@@ -773,9 +744,11 @@ class Hooked final : public r::Upstream {
 		bool changed = false;
 		try {
 			changed = inner_.wait(positions, seal, limit, stop);
-		} catch (...) {
+		} catch (const std::exception &error) {
 			std::lock_guard lock(mutex_);
 			idle_ = false;
+			++failures_;
+			failure_ = error.what();
 			throw;
 		}
 		std::lock_guard lock(mutex_);
@@ -790,13 +763,51 @@ class Hooked final : public r::Upstream {
 		std::lock_guard lock(mutex_);
 		rewait_ = std::move(hook);
 	}
+	// Waits that threw, and the last one's error.
+	std::pair<int, std::string> failures() {
+		std::lock_guard lock(mutex_);
+		return {failures_, failure_};
+	}
 
   private:
 	r::HttpUpstream inner_;
 	std::mutex mutex_;
 	std::function<void()> hook_, rewait_;
 	bool idle_ = false; // the last wait answered idle
+	int failures_ = 0;
+	std::string failure_;
 };
+// An idle relay asks its upstream at most once an interval, however short each parked wait (A parks
+// a next at most 200 ms; interval 1 s). B keeps the default 10 s timeout, far above the park.
+void paced(Fixture &f, const std::filesystem::path &root) {
+	auto a = std::make_unique<RelayA>(f, root / "a", 200, 0, 200);
+	until([&] { return a->status().ready; }, "relay A's first sync");
+	r::HttpUpstreamOptions upstream;
+	upstream.endpoints.emplace_back(asio::ip::address_v4::loopback(), a->port());
+	upstream.hostname = "localhost";
+	upstream.token = std::string(RelayA::token);
+	upstream.tls = f.client;
+	prepare(root / "b");
+	r::MirrorServiceOptions options;
+	options.directory = root / "b";
+	options.cluster = identity('c');
+	options.namespaces = {"ns"};
+	options.interval = 1000ms;
+	auto *hooked = new Hooked(upstream);
+	r::MirrorService b(options, std::unique_ptr<r::Upstream>(hooked),
+					   std::make_shared<d::StorageLedger>(std::size_t{1} << 30));
+	until([&] { return b.status().syncs >= 1 && a->status().parked == 1; }, "relay B's next parked at A");
+	const auto idle = a->status().idle;
+	std::this_thread::sleep_for(3000ms);
+	const auto answered = a->status().idle - idle;
+	const auto syncs = b.status().syncs;
+	const auto [failures, failure] = hooked->failures();
+	std::cout << "paced: A answered B " << answered << " idle waits and B synced " << syncs
+			  << " times in all, 3 s at rest (interval 1 s, each wait 200 ms); " << failures << " failed waits"
+			  << (failures ? " (last: " + failure + ")" : "") << "\n";
+	// One sync, the first: opening the watch session costs none.
+	check(answered >= 2 && answered <= 4 && syncs == 1);
+}
 // Waits until B serves A's seal `target`, timed from A adopting it: within 1.5 s, against B's 4 s
 // deadline.
 void seal_reaches(r::MirrorService &b, std::uint64_t target, Clock::time_point from, const char *what) {
