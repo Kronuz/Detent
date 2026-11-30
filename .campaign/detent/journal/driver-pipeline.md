@@ -1,6 +1,6 @@
 # driver-pipeline: journal
 
-State: blocked on lead: driver_close_test.cc's barrier pin (5 -> 4) is outside the file set; waiting on jobs 261130-130802-32c0c8 261130-130807-71a642 261130-130815-c3a5bd 261130-130802-70a228..261130-130805-03ed9e 261130-130805-5d168a 261130-130806-e8e089
+State: ready for review
 Quest: .campaign/detent/quests/driver-pipeline.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 2 at consensus:7e9b561, pushed (CI running: A4). Session 2 found round 1's jobs:
+Round 3 at consensus:a91992c, pushed (CI running: A4); round 2 notes below. Session 2 found round 1's jobs:
 - A3 strict 27fbc4 (macOS) and 724179 (VM) failed in their build: the before arm compiled
   test/driver_pipeline_test.cc against deb12f7's include/, which lacks Core::proposals_in_flight
   (the script's `ninja | tail -1` hid it; the VM's `set -e` without pipefail then hit `cp`).
@@ -32,33 +32,31 @@ Round 2 at consensus:7e9b561, pushed (CI running: A4). Session 2 found round 1's
   the same proposal_refusal line). Test: driver_pipeline_test `waits` (candidate, follower,
   transfer, TooLarge; 4 failures without the fix locally; job 261130-130815-c3a5bd
   --fails-without). driver_close then fails one check only: the pin below.
+- Lead ruling (round 3): depth 1 keeps today's behavior exactly; staging only above depth 1.
+  consensus:a91992c: takes() refuses any proposal while busy at depth 1; DRIVER.md and
+  CHANGELOG say depth 1 stages nothing. driver_close's reopen_barriers keeps 5 (passes
+  locally). Test: driver_pipeline_test `depth_one` (lone voter, 1/2/4 proposals at once: Core
+  stages none, 2 barriers each). The same case against deb12f7's include/ (scratch build, staged
+  probe removed): 9 checks, 0 failures, so the counts are main's. Mutant (staging at depth 1)
+  fails it ("Core stages none, not 1") and driver_close (4 barriers): job 261130-132011-9a9524.
 - macos-arm64 also failed consensus_transport_admission_nodes_boot at d9081ea (only there);
   watch the 7e9b561 run before calling it pre-existing.
 
-Jobs at 7e9b561: A1 261130-130802-32c0c8, mutant 261130-130807-71a642; A2 twelve sims
-261130-130802-70a228..261130-130805-d3146a and TSan 261130-130805-03ed9e; A3 strict --priority 1
-261130-130805-5d168a (macOS) and 261130-130806-e8e089 (VM). Superseded jobs at d9081ea/4e0d2e8
-cancelled by rerun.
+Jobs at a91992c (7e9b561's cancelled by rerun, c3a5bd cancelled: its sed no longer matches):
+A1 261130-131936-8b66fc, mutant 261130-131948-0e2771; A2 twelve sims 261130-131936-2c1fe0..
+261130-131943-b1a1a6 and TSan 261130-131941-77a776; A3 strict --priority 1 261130-131942-f53d58
+(macOS) and 261130-131944-257d1e (VM); fails-without 261130-132006-928f0b (waits: busy refusal)
+and 261130-132011-9a9524 (depth_one: staging at depth 1).
 
 ## Next
 
-1. On the lead's answer to Blocked on: option A, edit driver_close_test.cc's pin; option B,
-   takes() refuses while busy at depth 1, then rerun everything.
-2. On the A3 jobs: write docs/perf/driver-pipeline.md (table, commits, A/A spread), commit;
-   then State "ready for review" once CI and the pin are settled.
+1. On the A3 jobs (f53d58, 257d1e): write docs/perf/driver-pipeline.md (table, commits, A/A
+   spread; depth 1 before/after should match, the ruling's check), commit, push.
+2. Fold in review findings; requeue only what a code change invalidates.
 
 ## Blocked on
 
-driver_close_test.cc's reopen_barriers pins "a request reopening without the record costs five
-barriers"; at 7e9b561 it costs 4, at depth 1 (the default). The proposal issued with the recover
-now stages behind the new leader's first batch and rides its next one (the commit persist)
-instead of waiting for Core to be idle and taking its own batch: the quest's mechanism
-("commit index + staged in one batch") working at depth 1. The test is outside the file set.
-Options:
-A. (recommended) Add test/driver_close_test.cc to the file set; I change the pin to 4 with a
-   one-line reason. Keeps the saved barrier at the default depth.
-B. Depth 1 never stages while busy (exactly the old behavior); the pin stays 5, and depth 1
-   gains nothing. A3's depth-1 before/after row will show what A costs or saves.
+Nothing. (Round 2's driver_close pin question: ruled by the lead, option B; see Rulings.)
 
 ## Evidence
 
@@ -69,10 +67,10 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-130802-32c0c8 (queued); fails without: 261130-130807-71a642 (queued) |
-| A2 | 261130-130802-70a228..261130-130805-d3146a, TSan 261130-130805-03ed9e (queued) |
-| A3 | 261130-130805-5d168a, 261130-130806-e8e089 (queued) |
-| A4 | CI at 7e9b561 (running); waits fix fails without: 261130-130815-c3a5bd (queued) |
+| A1 | 261130-131936-8b66fc; fails without: 261130-131948-0e2771 |
+| A2 | 261130-131936-2c1fe0, 261130-131936-447ad1, 261130-131937-360c78, 261130-131938-7cc6b8, 261130-131938-59d81e, 261130-131939-f05193, 261130-131939-565fb1, 261130-131940-c6fcae, 261130-131940-380867, 261130-131941-f815f3, 261130-131942-5727fd, 261130-131943-b1a1a6; TSan 261130-131941-77a776 |
+| A3 | 261130-131942-f53d58 (macOS), 261130-131944-257d1e (VM), strict, priority 1; docs/perf/driver-pipeline.md once they land |
+| A4 | CI at a91992c; fails without: 261130-132006-928f0b (waits), 261130-132011-9a9524 (depth_one) |
 
 Examined, failed, superseded: round 1 at d9081ea: A1 da5270 passed, mutant 7d8c6c exited 1
 (as required); A2 depth 1/16 and TSan f0a5cc passed; depth 4 b483b4, 65f15e, 323153, c6d7dc
@@ -85,6 +83,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- Lead ruling (2026-11-30, on round 2's Blocked on): depth 1 keeps today's behavior exactly
+  (xapiand:cluster builds on consensus:rpc-lane at depth 1); staging only above depth 1;
+  reopen_barriers keeps 5; the file set is not widened. Supersedes the round 1 ruling "at depth
+  1 a proposal stages only during a batch without proposals".
 
 - The A2 flight oracle (test/driver_simulation.cc) is the model that was wrong, not Core: Core
   caps `peer.flights.size()` at the pipeline (core.h replicate); the oracle now counts what Core
