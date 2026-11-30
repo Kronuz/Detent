@@ -30,8 +30,8 @@ Round 3 at consensus:a91992c, pushed (CI running: A4); round 2 notes below. Sess
   that would refuse it; transitions: busy non-leader (candidate/follower), busy transferring
   leader, busy leader with a refused command (TooLarge; uncommitted cap and LogFull go through
   the same proposal_refusal line). Test: driver_pipeline_test `waits` (candidate, follower,
-  transfer, TooLarge; 4 failures without the fix locally; job 261130-130815-c3a5bd
-  --fails-without). driver_close then fails one check only: the pin below.
+  transfer, TooLarge; 4 failures without the fix locally; job 261130-132006-928f0b
+  --fails-without). driver_close then failed one check only: the barrier pin (ruled below).
 - Lead ruling (round 3): depth 1 keeps today's behavior exactly; staging only above depth 1.
   consensus:a91992c: takes() refuses any proposal while busy at depth 1; DRIVER.md and
   CHANGELOG say depth 1 stages nothing. driver_close's reopen_barriers keeps 5 (passes
@@ -40,7 +40,7 @@ Round 3 at consensus:a91992c, pushed (CI running: A4); round 2 notes below. Sess
   probe removed): 9 checks, 0 failures, so the counts are main's. Mutant (staging at depth 1)
   fails it ("Core stages none, not 1") and driver_close (4 barriers): job 261130-132011-9a9524.
 - macos-arm64 also failed consensus_transport_admission_nodes_boot at d9081ea (only there);
-  watch the 7e9b561 run before calling it pre-existing.
+  watch the a91992c run before calling it pre-existing.
 
 Jobs at a91992c (7e9b561's cancelled by rerun, c3a5bd cancelled: its sed no longer matches):
 A1 261130-131936-8b66fc, mutant 261130-131948-0e2771; A2 twelve sims 261130-131936-2c1fe0..
