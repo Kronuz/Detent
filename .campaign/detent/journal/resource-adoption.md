@@ -1,6 +1,6 @@
 # resource-adoption: journal
 
-State: waiting on jobs 261130-103624-2ea935 and library CI runs 46500245810 46500251143 46500258807 46500266461 46500272234 (then the final-head A7 and A13/A14, Ruling 4)
+State: waiting on jobs 261130-134406-ad3428 261130-134412-b08381 261130-134415-260fba 261130-134428-134b7b 261130-134431-65b2ea and CI reruns 46500266461 46500272234
 Quest: .campaign/detent/quests/resource-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,37 @@ Review round 1 (correctness CHANGES at Detent:4b6dca63, `.campaign/detent/review
   journal:e860d7b -> consensus:00207af, quest branches pushed, CI runs 46500245810 (allocators),
   46500251143, 46500258807, 46500266461, 46500272234 queued. Detent pins them (Detent:db8eebae);
   check_pins 0 mismatches. Mains are not pushed yet: each fast-forwards once its run is green.
-- R3: interim A7 table in the perf doc (Detent:c38ce077) and A13/A14 from 261130-103624-2ea935; both are refilled from the final-head runs (Ruling 4).
+- R3: interim A7 table (Detent:c38ce077) and A13/A14 tables (Detent:964750c7, from 2ea935) in the perf
+  doc; both are refilled from the final-head runs 261130-134428-134b7b and 261130-134431-65b2ea
+  (Ruling 4, priority 1, queued at Detent:7fb1663e before journal and consensus CI ended, since
+  neither failure can move a pin; cancel them if a pin moves). 2ea935 finished, nothing to cancel.
+  Losing cases for the lead: account construction 1.44 to 62.95 ns (the shared state is one heap
+  allocation; A/A 1.05), root admission +10.7 ns, depth-eight +12.5 ns, single-page arena +30.6 ns,
+  one extra block and 48 B per account. Ack timing and retirement unchanged.
+
+Round 1 follow-up (lead msg, 2026-11-30):
+- R1 probe 261130-115634-543eda exit 1 is the reviewer script, not a divergence: its log reads "DISK
+  classes+stats identical"; the 1,108 message-only lines are registry-vs-admission pressure (both
+  DiskPressure; status Ruling 1, review N6) and one logic_error message; `set -o pipefail` then exits 1
+  on `diff | grep | ... | sed`, the message histogram, before the end. A copy that guards those
+  pipelines and adds a 20-run "facade gone" histogram per arm (`.scratch/resource-adoption-mutants/r1-probe.sh`):
+  261130-134406-ad3428 at the fix, 261130-134412-b08381 at 4b6dca63 (fails-without). Its trace also
+  showed "facade gone" at root 640/child 352 on the branch where 4b6dca63's run read 288/0: the
+  retirement worker drops its domain reference on its own pass, so that line is timing; allocators'
+  retirement.cc is unchanged from 73baa46 to 51da477, and "after shutdown" and "final" agree.
+- Native 261130-115529-49f5ed: 217 of 218; test_authority_history_ranges "timed out: a history file
+  several times the reply bound", the same line 13 times at main 00d2a765 (261130-103503-4a2a16);
+  authority-test-reliability A4 owns it. Not fixed here.
+- journal CI 46500266461: only macos-arm64, cancelled after 1 h 21 min with no steps and no runner (no
+  runner came, as allocators' 45622927366 before); rerun. consensus CI 46500272234: linux-x86_64-gcc
+  `consensus_transport_groups_fetch-alongside-leader-sync` aborted in 0.32 s, "create journal file: No
+  such file or directory". Cause on consensus main: fetch-alongside-consensus and -leader-sync both use
+  `Cluster("fetch-alongside")`, one directory `groups-fetch-alongside`, and ctest -j ran them together;
+  #149 finished (its destructor `remove_all`s the root) 0.05 s after #150 started. Registered by
+  consensus:80540ca (main deb12f7), not by the pin bump; consensus main's own runs at deb12f7 failed 2 of
+  3 (45650726768, 45662192244). Rerun; the fix belongs to consensus (a quest for the lead).
+- Mains pushed (fast-forward): allocators:51da477, completion:834bbbd, faultlab:0b7a0b0 (CI green).
+- A1 requeued: 261130-134415-260fba.
 - N2 fixed (drain paragraph states the ruling); N4 fixed (Detent:7fb1663e: bytes fails on a part main
   does not repeat); N5 recorded in the EX-1 row; N3 footprint goes in A13's table; N1, N6 need nothing.
 
@@ -46,10 +76,8 @@ allocators `mutant/detent/resource-adoption-two-load` (allocators:4f1f2f1).
    A13/A14 table and N3's footprint (PagedStorage 72 to 80 B, OwnedBuffer 120 to 128 B, a charge 16 to
    24 B, an account two heap blocks) to the perf doc, commit (docs only), push once Detent's CI run at
    the pushed head has ended, set "ready for review".
-1. Push each library main (allocators, completion, faultlab, journal, consensus) once its quest-branch
-   run above is green; the pins stay on exactly those revisions (Detent re-pins only if a main differs).
-2. At that final head: queue A7 (`first-read`) and A13/A14 (`costs`) once, exclusive (Ruling 4); fill
-   the perf doc's A7 and A13/A14 tables from them; rerun what the head change invalidates.
+1. Push journal and consensus mains once reruns of 46500266461 and 46500272234 are green.
+2. Fill the perf doc's A7 and A13/A14 tables from 134b7b and 65b2ea.
 3. A9 [manual], A3/A11 [manual]: the lead names the hosted runs (allocators 46500245810; Detent CI at
    the pushed head).
 
@@ -61,18 +89,18 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-115553-1872aa (grep at the head, after native); 261130-103610-274ce2 (same grep at main 5725e42d, fails-without) |
+| A1 | 261130-134415-260fba (grep at the head); 261130-103610-274ce2 (same grep at main 5725e42d, fails-without) |
 | A2 | pins gate 261130-115530-cf70bb |
-| A3 [manual] | allocators run 46500245810 at allocators:51da477 (queued) |
-| A4 | native gate 261130-115529-49f5ed; `ci:linux-asan-ubsan`, `ci:linux-tsan` at the pushed head |
+| A3 [manual] | allocators run 46500245810 at allocators:51da477 (green) |
+| A4 | native gate 261130-115529-49f5ed (217 of 218; history_ranges pre-existing, see above); `ci:linux-asan-ubsan`, `ci:linux-tsan` at the pushed head |
 | A5, A14 bytes | 261130-115556-cad699 (`bytes`, every part must repeat on main) |
-| A6 | 261130-115604-8d36c8 (disk ledger, retirement, storage, pmr tests, 20 repeats); 261130-115608-645ad3 (settle mutant, fails-without); allocators 261130-115642-29e0f5 (ctest, retirement 20 repeats) and 261130-103701-a00117 (two-load mutant, fails-without); R1: 261130-115634-543eda, 261130-115638-bc34a5, 261130-115657-9bed8c |
-| A7 | pending: one exclusive `first-read` at the final head (Ruling 4); 261130-103622-f7694b at 4b6dca63 is not landing evidence |
+| A6 | 261130-115604-8d36c8 (disk ledger, retirement, storage, pmr tests, 20 repeats); 261130-115608-645ad3 (settle mutant, fails-without); allocators 261130-115642-29e0f5 (ctest, retirement 20 repeats) and 261130-103701-a00117 (two-load mutant, fails-without); R1: 261130-134406-ad3428, 261130-134412-b08381 (fails-without), 261130-115657-9bed8c (fails-without) |
+| A7 | 261130-134428-134b7b (exclusive, final head, queued) |
 | A8 [artifact] | `docs/perf/resource-adoption.md` (D162, A7, A13/A14 tables) |
 | A9 [manual] | test file gone on main (Ruling 2); the race's fix is allocators:6850f04, fails-without 261130-103701-a00117 |
 | A10 [artifact] | `docs/EXTRACTION_CHECKLIST.md` EX-1 row |
 | A12 | 261130-115600-6b85cf (`targets`) |
-| A13, A14 timing | pending: one exclusive `costs` at the final head (Ruling 4); 261130-103624-2ea935 at 4b6dca63 feeds the interim table |
+| A13, A14 timing | 261130-134431-65b2ea (exclusive, final head, queued); 261130-103624-2ea935 interim |
 | D162 | 261130-082035-e00abc, 261130-082037-55c841 (exclusive A/B halves) |
 
 ## Result
