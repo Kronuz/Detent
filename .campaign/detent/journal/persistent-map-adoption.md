@@ -1,6 +1,6 @@
 # persistent-map-adoption: journal
 
-State: waiting on jobs 261130-082910-580d15 261130-082925-9f712c 261130-083702-8b9256 261130-083705-da65b6
+State: ready for review
 Quest: .campaign/detent/quests/persistent-map-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Final round: A6 attributed, A7 written, main merged; gate and A9 jobs queued at the final head.
+Final round at da1d9ba0: A6 attributed, A7 written, main merged (campaign files only); A9 and pins queued, native reruns at ready for review, asan/tsan from CI on the pushed branch.
 
 ## Next
 
@@ -26,13 +26,13 @@ Nothing.
 |---|---|
 | A1 | 261130-083705-da65b6: grep for the tree body, public-pin fetch check, map tests; full configure. 261125-055718-b49932 failed at configure (job bug, Rulings 6) |
 | A2 | [manual] persistent-map:4045cbb, CI run 45624822026: linux x86-64 gcc and clang, linux arm64 gcc, macOS arm64 and x86-64, FreeBSD, ASan+UBSan all green (TSan off by the library's single-executor design); main fast-forwarded to it |
-| A3 | 261125-063523-9cc50d (native 219/219 at 233499bb), 261125-055734-d461d7 (pins); rerun at the final head |
+| A3 | pins 261130-103246-65e308 at da1d9ba0 (queued); native reruns at ready for review (passed 261125-063523-9cc50d, 219/219 at 233499bb) |
 | A4 | 261125-063523-9cc50d; asan/tsan from CI at the final head. CI 45628872757 (69cb849) failures attributed, both pre-existing (see CI attribution) |
 | A5 | 261130-083702-8b9256: baseline a8bf087 vs head, checkpoint 155317 B and exports 8900/83809 B, sha256 equal; full configure. 261125-055647-e5334d failed at configure (Rulings 6) |
 | A6 | Attributed to code placement, not the library. 261130-082910-580d15 (exclusive, one binary, 15 rotating rounds of six arms, `.scratch/pm/arms.py`): at 100K/200 B/1024 turns the library's update is -2.46% vs the two identical private controls (paired -3.90%, p=0.66); cb -4.19% (p=0.42), cmp -1.14% (p=0.50). private2, the private code at other addresses, moves -3.50% here and +8.71% at 34 B (paired range -25%..+103%), the size of the earlier +6.90% (261125-055021-ea057c, p=0.025 over 5 cases, so about 0.12 family-wise). Node counts, turns and sums identical across arms. Nothing to fix |
 | A7 | [artifact] `docs/EXTRACTION_CHECKLIST.md` EX-4 row: removal, pin, byte identity, cost tables link, A6 attribution |
 | A8 | [manual] persistent-map:2685cf8 (erase_range; oracle with erase_range, lower-bound walks, held part-advanced cursors on 16 versions, invariants after every op, exact drain turns, failure injection at every allocation/comparison/copy of set/erase/erase_range), f70aa6b (bench), 4045cbb (implicit default ctor); CI run 45624822026. Inverted-range guard removed: test fails (invariant at line 111), run locally |
-| A9 | 261125-055028-de0f76 (exclusive, 3 rounds, bench at 4045cbb): persistent-map:7817334 `docs/perf/costs.md` (pushed to its main), README links it |
+| A9 | 261130-103242-50a3ef at da1d9ba0 (rerun of 261125-055028-de0f76, exclusive, 3 rounds, bench at 4045cbb): persistent-map:7817334 `docs/perf/costs.md` (pushed to its main), README links it |
 
 ## restart_wake attribution
 
