@@ -1,6 +1,6 @@
 # resource-admission-cost: journal
 
-State: waiting on jobs 261130-140909-b7c200 261130-140913-d63ffa 261130-142910-1bb661 261130-142913-efb74f 261130-142916-fdc039 261130-142919-5059d6 261130-142922-4cc3ce 261130-142925-239c75 261130-142928-b816d4 261130-142933-ddc7e6
+State: waiting on jobs 261130-140909-b7c200 261130-140913-d63ffa 261130-143015-4899ff 261130-143018-6bc3cb 261130-143021-04d989 261130-143024-327fba 261130-143027-79732e 261130-143030-d10762 261130-143033-4baa7a 261130-142933-ddc7e6
 Quest: .campaign/detent/quests/resource-admission-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,12 +17,13 @@ for every row, and if the counts show no hot path pays a row, that row's doc ent
 
 Jobs:
 - A1: 261130-140909-b7c200 attribution (exclusive, p1, at f09112d); 261130-140913-d63ffa counts (light).
-- Lifetime evidence (msg-1): 261130-142910-1bb661 ASan+UBSan stress, 261130-142913-efb74f TSan stress;
-  fails-without mutants 261130-142916-fdc039 fetch-or-unchecked, 261130-142919-5059d6 leaf-first,
-  261130-142922-4cc3ce zero-byte-retains (ASan), 261130-142925-239c75 leaf-first (TSan).
-- A2: 261130-142928-b816d4 `ab.sh` exclusive p1, 15 rounds: Detent copies (553d5b90) vs
+- Lifetime evidence (msg-1): 261130-143015-4899ff ASan+UBSan stress, 261130-143018-6bc3cb TSan stress;
+  fails-without mutants 261130-143021-04d989 fetch-or-unchecked, 261130-143024-327fba leaf-first,
+  261130-143027-79732e zero-byte-retains (ASan), 261130-143030-d10762 leaf-first (TSan).
+- A2: 261130-143033-4baa7a `ab.sh` exclusive p1, 15 rounds: Detent copies (553d5b90) vs
   allocators:51da477 vs 95a5143, with A/A.
-- A3: suite 261130-142933-ddc7e6; allocators CI on the pushed branch.
+- Cancelled: 261130-142910..142928 (seven malformed submissions: the shell passed the flags as the
+  command). A3: suite 261130-142933-ddc7e6; allocators CI on the pushed branch.
 
 Local smoke (quiet light, not evidence): fix passes ASan+UBSan and TSan; all four mutant runs fail
 (fetch-or-unchecked and leaf-first: heap-use-after-free; zero-byte-retains and leaf-first under TSan:
