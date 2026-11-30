@@ -410,7 +410,7 @@ Round 6 jobs at 082e2177 (main 00d2a765 merged), queued 2026-11-30:
 - A6 probes: seal_window at the head cee1c4 (600 ms setup and loopback); fails-without at
   13707337 f656b3 and d0d4dc stand (they run the reviewed head by design).
 - A1 strict b01bb3; A2 strict 250 ms ec89d6, 10 ms 027ae0 (BASE main e2e9ce35).
-- A5 suite 4f825b (campaign verify); CI on the pushed branch.
+- A5 suite 4f825b (campaign verify); CI 46465797032 and Docs 46465796275 at 846a11ca (pushed).
 Round 5 jobs at e200ee50 all finished: A1 3344f2, A2 d5d3f0 and 00c484, suite 7a0e08 (at 4330b077)
 passed; superseded by round 6's. The reviewer's eight round-6 jobs (b2a717, bf89b7, aa41d1,
 436458, 4f85fa, 69016b, 277b35, c86219) were interrupted before their commands started and are not
@@ -446,7 +446,7 @@ jobs no journal names), and answer each message by its id (msg-N).
 | A3 | Round 6 at 082e2177: 261130-084547-cec1d2, 261130-084550-12512e, 261130-084553-f904df; fails without 261130-084556-823e4c (e200ee50), 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef, 261130-084509-f17734, 261130-084512-0e7b3c; round 5 fails-without at e200ee50-based mutants stand (list above); first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
 | A6 | [decision] D163, D164, D165 (Doing, rounds 4 and 5); R4-1 probes: late_park in test_http_upstream 261130-084547-cec1d2, fails-without at 13707337 261125-034209-d0d4dc; seal_window 261130-084558-cee1c4, fails-without at 13707337 261125-053228-f656b3; A1 and A2 at the final head as above |
-| A5 | suite 261130-084516-4f825b at 082e2177, queued; CI on the pushed branch |
+| A5 | suite 261130-084516-4f825b at 082e2177, queued; CI 46465797032 at 846a11ca (pushed) |
 
 Jobs examined: 261124-033656-d26b03 (smoke), 261124-033951-a94472 (fails-without, older test,
 exit 8 as required), 261124-034543-d72b56 (probe, cancelled), 261124-034500-c0335d (A/A, superseded
