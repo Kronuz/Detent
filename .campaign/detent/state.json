@@ -6108,6 +6108,19 @@
         "todo": "822c929b"
       },
       "text": "to do, critical path first:\ntodo: finish persistent-map-adoption (nothing moved it for 3 h: ready for review; to land: criteria without evidence at 3309a8f06f88: A1, A3-A6, A9 (`campaign status persistent-map-adoption` lists them); listed 5 min): `campaign status persistent-map-adoption`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T13:38:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T13:38:43",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted",
+      "id": "msg-468",
+      "notice": "skill installed 4067b51f1bb58233615af4a9ab8507fe630daba3",
+      "text": "campaign skill: agent-campaign:4067b51 installed here, 1 commit: agent-campaign:4067b51 land --upto: a planned increment may be the branch head"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
