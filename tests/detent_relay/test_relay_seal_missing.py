@@ -30,7 +30,9 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bench" / "idle-wakeups"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
 from pair import MIRROR, READER, Pair
+from ports import lease_ports
 
 LIMIT_S = 1.5
 REST_S = 2.5
@@ -72,10 +74,10 @@ class SealProxy:
         self.server_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.server_context.load_cert_chain(certificate, key)
         self.client_context = ssl.create_default_context(cafile=ca)
+        (self.port,) = lease_ports(1)
         self.listener = socket.socket()
-        self.listener.bind(("127.0.0.1", 0))
+        self.listener.bind(("127.0.0.1", self.port))
         self.listener.listen(64)
-        self.port = int(self.listener.getsockname()[1])
         threading.Thread(target=self.accept, daemon=True).start()
 
     def count(self, name: str) -> None:

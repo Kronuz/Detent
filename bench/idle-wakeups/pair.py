@@ -7,13 +7,16 @@ import json
 import os
 import shutil
 import signal
-import socket
 import ssl
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 from typing import Any, Self
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "support"))
+from ports import lease_ports
 
 CONTEXT = {
     "cluster": "63" + "00" * 15,
@@ -32,12 +35,6 @@ LAYOUT = {
     "alpha_num": 8,
     "alpha_den": 1,
 }
-
-
-def free_port() -> int:
-    with socket.socket() as reservation:
-        reservation.bind(("127.0.0.1", 0))
-        return int(reservation.getsockname()[1])
 
 
 def private(path: Path, value: dict[str, Any]) -> Path:
@@ -62,7 +59,7 @@ class Pair:
         self.transactions = transactions
         self.interval_ms = interval_ms
         self.children: dict[str, subprocess.Popen[bytes]] = {}
-        self.authority_port, self.relay_port = free_port(), free_port()
+        self.authority_port, self.relay_port = lease_ports(2)
         scratch = self.source / ".scratch"
         scratch.mkdir(exist_ok=True)
         self.root = Path(tempfile.mkdtemp(prefix="idle-pair-", dir=scratch))
