@@ -505,7 +505,7 @@ jobs no journal names), and answer each message by its id (msg-N).
 | A3 | At 63dad3f7: 261130-133119-d98ef2, R6-1 stamp 50 runs 261130-133119-04a7b2, 261130-133120-b54bd9; R4-1 probes late_park in d98ef2 (fails without at 13707337 261125-034209-d0d4dc), seal_window 261130-133120-cf26b7 (fails without at 13707337 261125-053228-f656b3); R6-2 test_relay_seal_missing in d98ef2, fails without 261130-084509-f17734, 261130-084512-0e7b3c; R6-1 fails without 261130-084556-823e4c, 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef; first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
 | A6 | [decision] D163, D164, D165 |
-| A5 | suite 261130-133126-5789e3 at 63dad3f7, queued; CI fixes: test_http_upstream 261130-133039-730979, fails without 261130-133042-b62123; ASan cut-off 261130-133044-360ef4, fails without 261130-133047-92bdfa; test_support_ports 261130-133122-bda7e3, fails without at 082e2177 261130-103429-ae8779; CI at the pushed head |
+| A5 | suite 261130-133126-5789e3 at 63dad3f7, queued; CI fixes: test_http_upstream 261130-133039-730979, fails without 261130-133042-b62123; ASan cut-off 261130-133044-360ef4, fails without 261130-133047-92bdfa; test_support_ports 261130-133122-bda7e3, fails without at 082e2177 261130-103429-ae8779; CI 46517704525 at 623cd1d7 (pushed) |
 
 Jobs examined: 261124-033656-d26b03 (smoke), 261124-033951-a94472 (fails-without, older test,
 exit 8 as required), 261124-034543-d72b56 (probe, cancelled), 261124-034500-c0335d (A/A, superseded
