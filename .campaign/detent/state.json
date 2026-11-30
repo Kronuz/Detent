@@ -33946,6 +33946,37 @@
       "updated": "2026-11-19T12:38:30",
       "worktree": ""
     },
+    "resource-admission-cost": {
+      "accepted": {},
+      "after": [
+        "resource-adoption"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/**",
+        "src/**",
+        "bench/**",
+        "docs/perf/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../allocators",
+      "risk": "normal",
+      "status": "planned",
+      "title": "allocators: recover the admission and account costs resource-adoption measured",
+      "updated": "2026-11-30T13:57:28"
+    },
     "resource-adoption": {
       "accepted": {},
       "after": [],
