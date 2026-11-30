@@ -11,7 +11,8 @@ sync per `maximum_wait_ms` (30 s), instead of a sync every `interval_ms`.
 
 After each good sync the mirror thread hands the watcher thread one position per mirrored name:
 the ring's head, or no cursor for a name the upstream does not hold. The watcher calls
-`Upstream::wait(positions, maximum_wait_ms, stop)`; on a change or a failure the mirror thread
+`Upstream::wait(positions, seal, limit, stop)` with the seal its last good sync read and
+`maximum_wait_ms` as the limit; on a change or a failure the mirror thread
 syncs: layouts, the files it lacks, and the entries after each head, as before.
 
 `HttpUpstream::wait` sends W5's next with `wait_ms`, the protocol's own parked read, and the
@@ -90,6 +91,7 @@ Relay B reads upstream U; B's last sync read seal s, and U's seal moves from s t
 | Opening or reopening its watch session | the open carries no stamp | as the rows above: the open costs no sync |
 | Reading a source behind the watch's (after a move) | each wait 204 at once, above s | syncs at most once an interval until its source catches up |
 | Idle at the deadline, no seal | 204 at the park, seal s | waits again; past `maximum_wait_ms` since its last sync, syncs |
+| Any (a broken source) | 204 with the seal missing or unreadable | a failed wait: drops its watch session, reads past the source and syncs |
 
 A sync comes no sooner than `interval_ms` after the previous one, and a wait is asked no sooner
 than `interval_ms` after the previous one, so a stream of changes or a short `timeout_ms` costs at
@@ -128,3 +130,9 @@ seal answer reaches B past its park (review R4-1): B syncs the seal within 1.5 s
 deadline. `no_park` has A grant no park: B syncs nothing at rest and A's seal reaches it within
 1.5 s. `test_relay_seal_shortwait` (bench/idle-wakeups/seal_window.py) does the same against an
 authority whose `subscription_limits.wait_ms` is 0 (review R5-2): 6 seals, each within 1.5 s.
+`tests/detent_relay/test_relay_seal_missing.py` puts a TLS proxy between a relay and the authority
+that drops the seal from each 204, or makes it garbage, 2^64, negative or trailed by junk (review
+R6-2): each such 204 is a failed wait, so the relay syncs at rest, and a seal reaches it within
+1.5 s. The process tests that stamp the current seal and expect no seal to land start once the
+authority owes none: its layouts seal has reached its applied index and the relay serves it
+(`Pair.settle` in bench/idle-wakeups/pair.py).

@@ -117,7 +117,11 @@ class Pair:
                 connection.request("POST", path, json.dumps(body), headers)
             response = connection.getresponse()
             answer = response.read()
-            return response.status, {name.lower(): value for name, value in response.getheaders()}, answer
+            return (
+                response.status,
+                {name.lower(): value for name, value in response.getheaders()},
+                answer,
+            )
         finally:
             connection.close()
 
@@ -165,6 +169,40 @@ class Pair:
                 return
             time.sleep(0.02)
         raise RuntimeError("the authority's history never became available")
+
+    def layouts_seal(self, port: int, token: str) -> int | None:
+        """The seal of the upstream's layouts table, or None while it serves no history. Every
+        configuration here mirrors "a"."""
+        status, body = self.call(
+            port, "/v2/history/layouts", {"namespaces": ["a"]}, token
+        )
+        return int.from_bytes(body[24:32], "little") if status == 200 else None
+
+    def settle(self, timeout: float = 30) -> int:
+        """Waits until the authority owes no seal and the relay serves its seal; returns that seal.
+        It owes none once its layouts seal reaches the index it had applied in a health snapshot
+        captured after this call began, so after every write that returned before it. D136 seals a
+        change seal_after after it, so a check that no seal lands must start here."""
+        began = time.monotonic()
+        deadline = began + timeout
+        while time.monotonic() < deadline:
+            asked = time.monotonic()
+            health = self.health(self.authority_port) or {}
+            applied, age = health.get("applied"), health.get("snapshot_age_ms")
+            fresh = (
+                applied is not None
+                and age is not None
+                and asked - (age + 1) / 1000 > began
+            )
+            seal = self.layouts_seal(self.authority_port, MIRROR) if fresh else None
+            if (
+                seal is not None
+                and seal >= applied
+                and self.layouts_seal(self.relay_port, READER) == seal
+            ):
+                return seal
+            time.sleep(0.01)
+        raise RuntimeError("the authority's seal never settled at the relay")
 
     def launch(self, name: str, command: list[str]) -> None:
         with (self.root / f"{name}.log").open("wb") as log:
