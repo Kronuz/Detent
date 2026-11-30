@@ -1,6 +1,6 @@
 # first-read-1ms: journal
 
-State: working (round 5 fix: R5-1, R5-2; code `Detent:bff38749`, main merged at `Detent:01e65e76`; jobs to come)
+State: ready for review (round 5 fixed: R5-1 confirmed by 261130-082430-3292ee, selftest 261130-082431-54c3a6; code `Detent:bff38749`, main merged `Detent:01e65e76`; pushed; CI macos-arm64 running at the head)
 Quest: .campaign/detent/quests/first-read-1ms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,6 +17,10 @@ Fix round 5 (review Round 5, CHANGES at `Detent:d9ddc78f`).
   within (0), A absent 1.25x (1), P present +10 ns (1), V no paged rows (1), S one shape missing
   from the head (1), B one row missing from main (1). Fails-without: the reviewer's probe
   261125-060542-5fd308 at `Detent:d9ddc78f` (V and S exit 0 there).
+- Confirmed at the fix: the reviewer's probe command at `Detent:ef86a4a7` is job 261130-082430-3292ee
+  (exit 0; W 0, A 1, P 1, V 1 naming all 14 cells, S 1 naming paged/random-40 present and absent);
+  `reader_bench_ab_selftest.sh` 261130-082431-54c3a6 passes. Fails-without: 261125-060542-5fd308
+  at `Detent:d9ddc78f` (V and S exit 0).
 - R5-2: the doc's Measure table takes 011192's ratios for the seven shapes (the two extra shapes
   keep 988a22 and b0e901).
 - Merged main (12 files), no rebase, clean.
@@ -285,7 +289,7 @@ decoded table's find"; L1, L2 fail selftest at their cases; the rest queued, pus
 |---|---|
 | A1 | 261124-221056-6a4db0 (strict profile, four cells, at `Detent:28a8d276`); before-profile 261124-144100-b5ba51 (replaces 134303-81190d, main's reader code): see "Profile (A1)". Suite: CI macos-arm64 at the pushed head |
 | A2 | Closing round: see above. Round 2, at `Detent:28a8d276` (gate fails on either rule): exclusive cells 261124-221058-b76dd6 stopped:1, -221101-ac8c51 stopped:1000, -221103-8b1704 running:1, -221106-893160 running:1000. C2 strict pair vs main `Detent:34fe15ad`: -221108-47be0b (find, 10 pairs), -221111-38e2a3 (warm, 6 pairs x 1 and 8 threads). Round 1 (superseded): 261124-193929-8a61ac stopped:1, -193933-aafc88 stopped:1000, -193936-891b76 running:1, -193939-7e39f4 running:1000 (exclusive, fixed gate: a cell fails at a pooled p99 of 1 ms or more; vs main `Detent:34fe15ad`, main's code). C2 pair (strict, interleaved vs main): 261124-221108-47be0b replaces 261124-193942-688ac7 (table_find_bench, 10 pairs), 261124-193945-948831 (reader_bench warm, 6 pairs x 1 and 8 threads) |
-| A4 | D166; 261125-055929-011192 (queued) |
+| A4 | D166; 261125-055929-011192 (14 of 14 cells within, recomputed in review round 5); verdict hardened (R5-1): 261130-082430-3292ee, 261130-082431-54c3a6; fails-without 261125-060542-5fd308. Jobs ran at `Detent:d9ddc78f`; the head since changes only benchmarks/reader_bench_ab.sh, its selftest, the doc and the merge of main |
 | A3 | Round 2, at `Detent:28a8d276`: test_local_table_pages and test_reader_core 261124-221148-a692ec; gate selftest -221113-4eee87, fails without: G1 -221128-cf14d1, G2 -221131-053a2a (`.scratch/mutants-r2.txt`); test_agent_store `acl_grants` -221122-a481db, fails without: A1acl -221125-540805. Round 1: 261124-193948-acb3a6 (test_local_table_pages, test_reader_core at the head). Fails-without at mutants of the head (`.scratch/mutants-final.txt`): S1 261124-194035-e14cfa, S2 -194041-ed977a, page digest -194044-f809e0, C3 M1 -193951-bcf9aa, M3 -193954-0ee7cd, M4 -193958-5b5a56, M5 -194001-fa68c0, M6 -194004-921017, M7 -194008-5f78a9, M8 -194013-93c0b9, M12 -194017-63c5aa, C2a -194022-3f543c, C2b -194026-24bc4a, C4 M9 -194031-002ccd. Suite: CI macos-arm64 at the pushed head |
 
 Cancelled at older heads (superseded): 261124-193933-aafc88, -193936-891b76, -193939-7e39f4 (A2 cells at `Detent:47216200`, gate changed); 261124-221147-3bf027 (duplicate of a692ec). Failed (R2-1, the tool's bug): 261124-193942-688ac7, -193945-948831. Examined: review r2 jobs 261124-195252-850b11, -195256-361bfa (failed, the security reviewer's first attempt; its rerun -195512-09902d and -195515-e40ef1 passed), -195304-d1e38c, -214801-af7619.
