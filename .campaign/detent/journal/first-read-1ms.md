@@ -1,6 +1,6 @@
 # first-read-1ms: journal
 
-State: ready for review (round 5 fixed: R5-1 confirmed by 261130-082430-3292ee, selftest 261130-082431-54c3a6; code `Detent:bff38749`, main merged `Detent:01e65e76`; pushed; CI macos-arm64 running at the head)
+State: waiting on jobs 261130-143821-655813 261130-143825-e39846 261130-143828-97872d 261130-143832-70abcf (A2 running:1000 attribution)
 Quest: .campaign/detent/quests/first-read-1ms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,19 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+A2 running:1000 attribution (lead's ask, 2026-11-30). The cell failed twice at `Detent:9f3bf6b8`
+(261130-083015-562a80 pooled p99 1,094,693 ns, 24 reads at 1 ms+; 261130-123616-7bb481 1,000,362 ns,
+13 reads) and passed at `Detent:d9ddc78f` (261125-055920-b8463c 745,113 ns, 2 reads).
+- The merge between them changes no compiled byte: `git ls-tree` of src, include, tests,
+  CMakeLists.txt, cmake and third_party hashes the same at both commits (d0672a24...); the diff is
+  benchmarks/reader_bench_ab*.sh and docs only. The gate script is the same file.
+- A/A within one exclusive hold: the gate's own interleaving with `--ref BASELINE` set to the other
+  commit, so "main" is the other commit's reader and runs this cell; 5 cells (6 pairs each) a job,
+  commit and ref swapped across jobs: 261130-143821-655813 (head as branch), -143825-e39846
+  (d9ddc78f as branch), -143828-97872d, -143832-70abcf. Exit is always 0 (probe, not A2).
+- Merged main `Detent:9edb12b0` (persistent_map in the authority, CMakeLists.txt +1 line; no reader
+  source): the final head. A2 cells rerun there once attribution is in.
 
 Fix round 5 (review Round 5, CHANGES at `Detent:d9ddc78f`).
 - R5-1 (blocking): `reader_bench_ab.sh find` ends with a check of the seven shapes D166 names: each
