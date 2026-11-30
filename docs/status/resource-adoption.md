@@ -31,7 +31,8 @@ Detent's copies had moved past `allocators` since the 2026-11-02 attempt. Before
 2. `ByteCharge::absorb` (Detent's `Ticket::absorb`, used by frame input, session frames and
    namespace sessions).
 3. `ReservationBook::recount(census)`: main's `DiskLedger` settles to the census a publication left
-   instead of adding a delta.
+   instead of adding a delta. A census that overflows with the reservations still replaces committed
+   use (allocators:51da477), as main's `DiskLedger::observe` did.
 
 ## Rulings
 
@@ -42,6 +43,11 @@ Detent's copies had moved past `allocators` since the 2026-11-02 attempt. Before
    fix (Detent:febdef6) have nothing to apply to. The remaining tests that admit `limit - used` hold
    the ticket across a refusal or an operation that charges nothing, never across a retry that needs
    retired headroom.
+3. A census whose sum with the live reservations overflows keeps main's behavior: `DiskLedger::observe`
+   (and `settle` with a census) takes the census as `used`, leaves the peak, and raises
+   `std::overflow_error`; every later reservation is refused against that census.
+   `ReservationBook::recount` assigns before it raises (allocators:51da477), and allocators'
+   `test/resources.cc` checks both `used` and the following refusal.
 
 ## Evidence
 

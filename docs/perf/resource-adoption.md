@@ -19,7 +19,8 @@ the per-round ratios; the A/A noise is the largest `|A'/A - 1|`; a row regresses
 ### Verdict
 
 Not taken. Two allocators rows regress beyond their A/A noise, so the template bodies stay and
-allocators stays at allocators:73baa46. The likely cause is the forced call: `noinline` puts a
+allocators keeps them (allocators:73baa46; the adopted head allocators:51da477 adds only the
+`ReservationBook::recount` order below). The likely cause is the forced call: `noinline` puts a
 call on paths the templates inlined, about 1.4 ns on the root admit and 8.8 ns on
 `allocate_shared`. It was not separately measured; removing `noinline` would undo the change itself.
 
@@ -78,9 +79,30 @@ The drain row's verdict carries no information. It measures 0.1 ns per owner, be
 so the whole drain is a few timer ticks. Its A/A disagrees with itself: the median `A'/A` is
 0.62 and the noise 0.46, so A alone moves by up to 46 percent between rounds. B's median time is
 lower than A's (0.115 against 0.136 ns) while the median of the per-round ratios is 1.48: the
-ratio is dominated by which round lands on a tick. The row stays in the table and in the rule;
-whether D162 should count it is the lead's call. It does not change the verdict: the two
-allocators rows alone take the "otherwise" branch.
+ratio is dominated by which round lands on a tick. The row is below its own A/A resolution and
+does not decide D162 (lead ruling, 2026-11-30): the two allocators rows alone take the "otherwise"
+branch. Scaling the drain to more owners is a follow-up.
 
 An earlier `strict` run of all 38 rows (job 261125-051931-4c08af, 7 regressed) ran beside 22
 light holds and is superseded by these `exclusive` halves.
+
+## A7: resident-data first reads (job 261130-103622-f7694b: PASS)
+
+`resource_qualification.sh first-read` under `exclusive`: six rotated rounds of main, branch and
+main again, 200 reads each (1,200 samples per arm). A cell passes when the median paired difference
+(branch minus main, over the six round medians) lies within the A/A band (the largest
+`again - main`). Times in microseconds.
+
+| Program | Namespaces | Median main | Median branch | p99 main | p99 branch | Under 1 ms main / branch | Paired shift | A/A band | Pass |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| first_read_core | 1 | 588.6 | 566.4 | 879.8 | 948.9 | 1196 / 1192 | -7.3 | 159.5 | yes |
+| first_read_core | 1000 | 1194.9 | 1240.1 | 2407.4 | 1972.0 | 0 / 0 | +29.3 | 164.1 | yes |
+| first_read_phases | 1 | 629.9 | 614.9 | 927.9 | 901.2 | 1193 / 1196 | -16.5 | 33.9 | yes |
+| first_read_phases | 1000 | 1242.5 | 1252.3 | 1777.1 | 1991.3 | 26 / 7 | +30.7 | 91.3 | yes |
+
+The sub-millisecond target holds at one namespace in both arms. At 1,000 namespaces both arms
+exceed 1 ms at the median, main as well as the branch; the adoption adds no measurable cost there.
+
+The run is at Detent:4b6dca63 over allocators:73baa46. The adopted head differs only in
+`ReservationBook::recount`, which only `DiskLedger::observe` calls, in the agent store's writes;
+no first read calls it.
