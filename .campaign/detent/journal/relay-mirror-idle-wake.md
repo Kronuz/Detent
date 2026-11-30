@@ -1,6 +1,6 @@
 # relay-mirror-idle-wake: journal
 
-State: ready for review (round 6 at Detent:082e2177; jobs queued)
+State: ready for review (round 6 plus the port-lease fix at Detent:6b96b303; jobs queued)
 Quest: .campaign/detent/quests/relay-mirror-idle-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,28 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+### Round 6 CI: suite 4f825b and CI 46465797032 red at 082e2177
+
+- test_support_ports (suite 4f825b; every red CI job, all seven: asan-ubsan, tsan, macos-arm64,
+  macos-x86_64, linux-x86_64-clang, linux-x86_64-gcc, linux-arm64-gcc, each 1 failure, this one):
+  introduced by this branch. Its lint refuses `.bind((host, 0))` in tests/; R6-2's
+  test_relay_seal_missing.py:76 (SealProxy's listener) matched. Class: ports a harness of this
+  quest picks by binding port 0: SealProxy's listener, and Pair's free_port (bench/idle-wakeups,
+  outside the lint's tests/ scan), which reserved and released both daemons' ports, the race
+  tests/support/ports.py closes. Fix 6b96b303: both lease from `lease_ports`; the lint unchanged
+  (D152). Fails without: test_ports.py at 082e2177 ae8779; passes at the head 5abfa3. Main's CI
+  is green on test_support_ports (45662199217 at 3673afb9); the file does not exist on main.
+- test_authority_history_ranges ("timed out: a history file several times the reply bound", 32 s
+  under the suite's -j4; 1.0-4.4 s in every CI job of 46465797032, all passing): attribution by
+  200 runs, 4 at once, at main 00d2a765 4a2a16 and at the head ac8ae7. Prior sighting on another
+  branch: local-disk-store-lease-flake's suite 261122-001527-9cad3c failed on this test alone
+  (2026-11-22, before this branch touched the authority). The branch's authority change is the
+  W5 frames path only (seal header, frames_busy); the test opens no session.
+- Superseded and rerun at 6b96b303 (Pair's ports changed): A3 cec1d2 -> 4ff297; stamp halves
+  12512e -> dc5bf0, f904df -> e5f89e; A6 cee1c4 -> 1393a3; A1 b01bb3 -> 09525b; A2 ec89d6 ->
+  07a164, 027ae0 -> 5b2ef0 (the queued four cancelled by the rerun). Suite 32f73f.
+  823e4c (until-fail at e200ee50) and the rmiw6 fails-without run fixed commits and stand.
 
 ### Round 6: tests only (review round 6 CHANGES at e200ee50: R6-1, R6-2, R6-3)
 
@@ -392,7 +414,8 @@ name gets no frame until created (frames_export.cc), so a cursor-less position w
 
 ## Next
 
-1. Read round 6's jobs (Evidence); fill Result with A1 and A2 at 082e2177.
+1. Read the jobs at 6b96b303 (Doing, Round 6 CI): history_ranges 4a2a16 vs ac8ae7 decides its
+   attribution (pre-existing: message the lead with rates); fill Result with A1 and A2.
 
 ## Blocked on
 
@@ -441,12 +464,12 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-084602-b01bb3 (082e2177 vs main e2e9ce35), queued |
-| A2 | 261130-084606-ec89d6 (250 ms), 261130-084610-027ae0 (10 ms), queued |
-| A3 | Round 6 at 082e2177: 261130-084547-cec1d2, 261130-084550-12512e, 261130-084553-f904df; fails without 261130-084556-823e4c (e200ee50), 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef, 261130-084509-f17734, 261130-084512-0e7b3c; round 5 fails-without at e200ee50-based mutants stand (list above); first fails-without at main 261124-033951-a94472 |
+| A1 | 261130-103343-09525b (6b96b303 vs main e2e9ce35), queued |
+| A2 | 261130-103347-07a164 (250 ms), 261130-103352-5b2ef0 (10 ms), queued |
+| A3 | At 6b96b303: 261130-103326-4ff297, R6-1 stamp 50 runs 261130-103330-dc5bf0, 261130-103335-e5f89e; R6-2 test_relay_seal_missing in 4ff297, fails without 261130-084509-f17734 (rmiw6-row11-idle), 261130-084512-0e7b3c (rmiw6-row11-trailing); R6-1 fails without 261130-084556-823e4c (e200ee50), 261130-084459-e36961 (settle-off), 261130-084503-27aef7, 261130-084506-8a67ef; round 5 fails-without stand (list above); first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
-| A6 | [decision] D163, D164, D165 (Doing, rounds 4 and 5); R4-1 probes: late_park in test_http_upstream 261130-084547-cec1d2, fails-without at 13707337 261125-034209-d0d4dc; seal_window 261130-084558-cee1c4, fails-without at 13707337 261125-053228-f656b3; A1 and A2 at the final head as above |
-| A5 | suite 261130-084516-4f825b at 082e2177, queued; CI 46465797032 at 846a11ca (pushed) |
+| A6 | [decision] D163, D164, D165 (Doing, rounds 4 and 5); late_park in 261130-103326-4ff297, fails-without at 13707337 261125-034209-d0d4dc; seal_window 261130-103338-1393a3, fails-without at 13707337 261125-053228-f656b3; A1 and A2 at the final head as above |
+| A5 | suite 261130-103510-32f73f at 6b96b303, queued (082e2177's 261130-084516-4f825b failed: test_support_ports, fixed; test_authority_history_ranges, attribution above); test_support_ports 261130-103414-5abfa3, fails without at 082e2177 261130-103429-ae8779; CI at the pushed head |
 
 Jobs examined: 261124-033656-d26b03 (smoke), 261124-033951-a94472 (fails-without, older test,
 exit 8 as required), 261124-034543-d72b56 (probe, cancelled), 261124-034500-c0335d (A/A, superseded
@@ -486,6 +509,9 @@ lower, p99 +7 to +16 ms, inside the 250 ms A/A p99 spread (36 ms) but with no 10
 
 ## Rulings I made
 
+- The port-lease fix sweeps Pair's free_port too (bench/idle-wakeups, in the file set): its
+  daemons' ports had the reserve-and-release race the lint names, though the lint scans only
+  tests/. It changes no measured path, but every Pair job reruns at 6b96b303.
 - R6-1: `Pair.settle` is a method the tests call, not part of `Pair.start` (the review's other
   option): A1 and A2 run head's harness against main's binaries, and at `IDLE_INTERVAL_MS` 60000
   main's relay can take a minute to serve the setup's last seal, past settle's bound. The
