@@ -1,6 +1,6 @@
 # resource-adoption: journal
 
-State: waiting on jobs 261130-103624-2ea935 (A13/A14 table, R3); review round 1 otherwise ready for review
+State: waiting on jobs 261130-103624-2ea935 and library CI runs 46500245810 46500251143 46500258807 46500266461 46500272234 (then the final-head A7 and A13/A14, Ruling 4)
 Quest: .campaign/detent/quests/resource-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
