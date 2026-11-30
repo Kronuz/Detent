@@ -72,7 +72,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 6. A1 and A5 configure with the native gate's flags (authority, relay and managed agent ON):
    with them OFF, completion is never fetched, so hashes::hashes is never made available
    (src/detent_local/CMakeLists.txt:26-27), yet tests/detent_relay/CMakeLists.txt:73 links
-   test_page_window to it unconditionally. That partial configure fails on main too; the
+   test_page_window to it unconditionally. main has the same lines (not run there); the
    CMake files are outside this quest's set, so the lead decides whether to guard it.
 7. A6 attribution adds one-change arms to the cost bench (Detent:55cd3cd5), built with
    -Wl,-no_deduplicate so private2 keeps its own code: private2 measures code placement alone;
