@@ -1,6 +1,6 @@
 # first-read-1ms: journal
 
-State: waiting on jobs 261130-143821-655813 261130-143825-e39846 261130-143828-97872d 261130-143832-70abcf (A2 running:1000 attribution)
+State: waiting on jobs 261130-143821-655813 261130-143825-e39846 261130-143828-97872d 261130-143832-70abcf (A2 running:1000 A/A, head vs d9ddc78f; 655813 built, waiting for its exclusive hold at 15:00)
 Quest: .campaign/detent/quests/first-read-1ms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -211,6 +211,8 @@ through managed; HOW_IT_WORKS gives layout-3 sizes. Checked against real layout-
 entries, a damaged and a truncated one); the eight tests rerun locally (Evidence).
 
 ## Next
+
+1. Read the four A/A jobs with `.scratch/attr/parse.py <log>`: per arm, reads at 1 ms+, medians, pooled p99, CPU_Speed_Limit. Equal arms = the host, not the merge. Then the four A2 cells at `Detent:9edb12b0` (exclusive, priority 1), cited in Evidence; push; ready for review.
 
 1. Review of the closing round at `Detent:d9ddc78f`. When 261125-055929-011192 ends, write its
    `table_find` ratios into docs/perf/first-read-1ms.md's Measure table (now from `Detent:d12f2887`
