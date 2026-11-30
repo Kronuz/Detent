@@ -152,19 +152,19 @@
   {
     "name": "completion",
     "repository": "https://github.com/Kronuz/completion.git",
-    "revision": "7df657dd2eadab29102c41adf966108163ab4560",
+    "revision": "834bbbd42b1a35cadd76f924b776d662d64bb53d",
     "source_subdir": "."
   },
   {
     "name": "journal",
     "repository": "https://github.com/Kronuz/journal.git",
-    "revision": "a9c2dc48da1308b406082703dc7536ece0f92510",
+    "revision": "e860d7b393496ea55325b4ccdc7014419fb9b188",
     "source_subdir": "."
   },
   {
     "name": "faultlab",
     "repository": "https://github.com/Kronuz/faultlab.git",
-    "revision": "15f3cfaee5498f87f7d80c44eac586f2df6bf9b5",
+    "revision": "0b7a0b0f1ae9a4c37a28eb419212f8e2b2078d90",
     "source_subdir": "."
   },
   {
@@ -176,7 +176,7 @@
   {
     "name": "consensus",
     "repository": "https://github.com/Kronuz/consensus.git",
-    "revision": "8b7f6abcfeec66c4e5df17b33a6795814d370b29",
+    "revision": "00207afbe0b64a570b55e259903179797b1e3ab7",
     "source_subdir": "."
   },
   {
@@ -212,7 +212,7 @@
   {
     "name": "allocators",
     "repository": "https://github.com/Kronuz/allocators.git",
-    "revision": "73baa4664efce5f4c6d196439113db9325bbb925",
+    "revision": "51da477219510c1aed1eb395099e644493304841",
     "source_subdir": "."
   }
 ]
