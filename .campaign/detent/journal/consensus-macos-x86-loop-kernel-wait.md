@@ -1,6 +1,6 @@
 # consensus-macos-x86-loop-kernel-wait: journal
 
-State: waiting on jobs CI 46485912167 (probe shards, consensus:64b1cd7)
+State: ready for review
 Quest: .campaign/detent/quests/consensus-macos-x86-loop-kernel-wait.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,29 +9,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Diagnosis (A1): capture a spindump of the U-state loop on macos-15-intel.
-
-Current main deb12f7, CI 45650726768 (macos-x86_64): fetch-alongside-consensus aborted; node 2
-loop 0 (link to node 3) and node 3 loops 1 (group + link to node 1) and 3 (link to node 2) sat
-~2,000 ms in state U while journal operations took <= 198 ms and the process stalled <= 78 ms;
-the leader (node 3) lost term 1 because its group loop did not turn. The alarm's spindump ran
-(spindump-loop-lags-29276.txt) but printed no thread (none matched write/socket; it started at
-1.5 s, near the stall's end) and CI uploaded nothing. Prior art: groups-upload-loop-stall and
-consensus-fetch-oversize-abort found the same runner's link loops in U inside
-__sendto < BIO_write < SSL_write < Connection::flush, suspected m_clalloc 16 KB cluster growth,
-reproduced only in whole suites right after CI's build.
-
-Probe at consensus:1ad446d (temporary): LoopLags prints a loop in U at 250 ms (thread id, user
-stack, trap/fault address, mbuf/page counters) and starts the spindump then; ci.yml uploads
-build/spindump-* on the ci job's failure and runs 4 probe shards of CI's macos-x86_64 build +
-suite that always upload them.
+Done at consensus:c61b5a6; A2 job 261130-115546-c8cd66 and CI 46500575295 (A3) queued.
 
 ## Next
 
-1. CI 46485912167 (consensus:64b1cd7): read netstat -m at the alarm (.netstat), the runner's
-   kernel (.kernel) to name the frames exactly, and the suite's before/after netstat.
-2. Rule A2 and fix: in the file set (test bound or transport buffering) or Blocked on.
-3. Before landing: restore ci.yml (empty diff vs main), drop the PROBE extras.
+1. Lead: read A2 job 261130-115546-c8cd66 and CI 46500575295 (ci:ci, macos-x86_64) at c61b5a6.
 
 ## Findings
 
@@ -56,22 +38,37 @@ every loop turning within 1 ms) kept the term in all 4 shards.
 
 Nothing.
 
-## Evidence
+CI 46485912167 (consensus:64b1cd7, probe shards with netstat -m before/after the suite): the
+stall did not recur (0 of 4); network memory 28-66 MB before the suite and 42-81 MB after, of
+the 128 MB map (nmbclusters 65536 x 2 KB); 16 KB clusters 3-5 before, 757-986 after. So the
+map never fills: in the failing run the 16 KB pool stood at 357 while it still had to grow,
+and the sends slept until the kernel's mbuf worker grew it (mbuf_sleep wakes on a free or a
+growth; xnu-11417 uipc_mbuf.c). Reproduction: 1 of 8 probe shards plus the ci job of CI
+45650726768; 0 of 100 locally, where the pool is already 10,922 clusters (446 MB).
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what), name every job you examined, failures included (`campaign brief` lists failed
-jobs no journal names), and answer each message by its id (msg-N).
+## Evidence
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | [manual] CI 46464958589 job 142011005325, artifact probe-1: spindump-loop-lags-35265.txt thread 0x14f5a, 56 samples in `__sendto < SSL_write < Connection::flush`, kernel: sendto < sosend < m_getpackets_internal < mcache_alloc (16 KB composite) < mbuf_cslab_alloc < mcache_alloc < mbuf_slab_alloc < mbuf_sleep < msleep (named against the local 24H32 x86 kernel and xnu-11417 source; offsets drift by build, so statics are placed by their file's range). Why: sosend allocates 16 KB clusters with M_WAIT whatever the socket's non-blocking mode; the pool (349/357 active) had to grow and the kernel took 3.5 s. Limits: frames not symbolicated against 24G830's KDK; the worker thread's own stack was not sampled. |
+| A2 | Ruling from runs: the protocol holds. A follower's 6,003 ms sync with every loop turning keeps the term (slow-sync, 8 of 8 probe shards); the leader's own 6,013 ms sync loses it by design (Core does not drive while persistence is out; leader-sync allowed). The failure on main is neither: the leader's group loop did not turn for 3,483 ms in the kernel while journal operations took <= 254 ms. The cause is the runner (A1): [manual] the evidence above. Fix in the bound: fetch-alongside counts a loop's uninterruptible kernel wait as the host's time (842211f). Job 261130-115546-c8cd66 (queued): fetch-alongside both cases and slow-sync at c61b5a6. No fails-without: the runner path needs none, and a U-state wait cannot be induced on demand. |
+| A3 | CI 46500575295 at consensus:c61b5a6 (queued). |
+
+Jobs examined: 261130-083257-794f7f (passed, 56cdb5d); 261130-104156-eb00f4 (cancelled,
+superseded by c8cd66); CI 46464958589 (probe-1 reproduced, ctest failed under continue-on-error);
+CI 46485912167 (0 of 4 reproduced).
 
 ## Result
 
-<When ready for review: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+consensus:842211f: LoopLags records, per loop, the longest run of U samples while it waits;
+fetch-alongside adds it to the host's time (the 2 s commit bound) and allows a term change
+when it passes the 1,000 ms election timeout, as a process stall does. In the failing run that
+gives a bound of 5,816 ms against the slowest commit's 3,847 ms, and the term change is
+allowed. consensus:c61b5a6: ci.yml equals main; the probe's capture extras are gone; LoopLags'
+U-wait line (thread, user stack, kernel entry, mbuf/page counters, a spindump on CI) stays as a
+permanent diagnostic that costs nothing unless a loop waits in the kernel. 56cdb5d stays.
+Open: the stall itself remains possible on a fresh runner (kernel behavior); a transport-side
+cap on socket buffers would cut the 16 KB demand but changes WAN throughput, so it is not done.
 
 ## Rulings I made
 
@@ -80,3 +77,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   then the whole suite) because earlier probes reproduced the U stall only there.
 - fetch-alongside-leader-sync's Cluster gets its own journal directory (56cdb5d), so ctest
   --parallel can run both cases at once.
+- A2 takes the runner path: the kernel wait is the host's, like a process stall, and the
+  fix widens fetch-alongside's bound by the measured wait instead of changing transport or Core.
+- The PROBE commits stay in history; c61b5a6 restores ci.yml and reduces the probe to the
+  U-wait line (permanent, in the file set).
