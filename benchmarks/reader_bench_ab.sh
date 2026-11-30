@@ -10,7 +10,8 @@
 #                                         earlier commit when built, the head, and the head again as an
 #                                         A/A), rotating which goes first; per shape and case, each arm's
 #                                         medians, the head's paired differences and ratios against each
-#                                         arm, and A4's verdict (D166): exits 1 when a paged case misses
+#                                         arm, and A4's verdict (D166): exits 1 when a paged case misses or
+#                                         any of the seven shapes lacks a row, present or absent
 set -euo pipefail
 
 build() {
@@ -116,7 +117,9 @@ def spread(values):
 
 # Each case of the head against each arm's same case and main's decoded find (main has no paged table).
 # A4 (D166): the paged find of a present name within main's (paired difference within the floor, D140),
-# of an absent name within 1.2x main's median.
+# of an absent name within 1.2x main's median, in every shape below: a cell without both main's row
+# and the head's paged row is a miss.
+SHAPES = ("prefix-16", "prefix-40", "prefix-255", "random-4", "random-8", "random-16", "random-40")
 missed = []
 for (code, case, field), head in sorted(rows.items()):
     if code != "head":
@@ -140,7 +143,12 @@ for (code, case, field), head in sorted(rows.items()):
         if not out_row["a4"]:
             missed.append(f"{case} {name}")
     print("table_find " + json.dumps(out_row))
-print("A4 " + ("within: present within main, absent within 1.2x" if not missed else "NOT within: " + ", ".join(missed)))
+for shape in SHAPES:
+    for field in ("present_ns", "absent_ns"):
+        for code, case in (("base", f"decoded/{shape}"), ("head", f"paged/{shape}")):
+            if (code, case, field) not in rows:
+                missed.append(f"{case} {field.removesuffix('_ns')} missing from {code}")
+print("A4 " + ("within: every shape, present within main, absent within 1.2x" if not missed else "NOT within: " + ", ".join(missed)))
 sys.exit(1 if missed else 0)
 PY
 }

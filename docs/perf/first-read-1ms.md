@@ -183,28 +183,29 @@ shared-prefix names (`namespace-` and a zero-padded number) of 16, 40 and 255 by
 shape has present names and absent ones (other names of the shape, so they fall inside pages).
 `benchmarks/reader_bench_ab.sh find` runs it as interleaved strict rounds of main, the head and the
 head again (the A/A arm), and prints each case's ratio to main and the target's verdict; `run` times
-`reader_bench` warm lookups the same way. Ratios, head paged over main decoded, medians of 10 strict
-rounds at `Detent:d12f2887` (the `find` code the final head keeps): 4505c8 is
-261125-031218-4505c8; 988a22 and b0e901 are review round 4's 261125-033041-988a22 and
-261125-034050-b0e901, which also measured random 255-byte names and `tNN.sNNN.` names:
+`reader_bench` warm lookups the same way; `reader_bench_ab_selftest.sh` checks the verdict's exits,
+a missing shape or row included. Ratios, head paged over main decoded, medians of 10 strict rounds
+at the final head against main `Detent:859e9d13`: 011192 is 261125-055929-011192; the last two rows
+are review round 4's 261125-033041-988a22 and 261125-034050-b0e901 at `Detent:d12f2887` (the `find`
+code is unchanged), which also measured random 255-byte names and `tNN.sNNN.` names:
 
 | Names | Present | Absent | Job |
 |---|---|---|---|
-| shared prefix, 16 bytes | 0.72 | 0.79 | 4505c8 |
-| shared prefix, 40 bytes | 0.81 | 0.86 | 4505c8 |
-| shared prefix, 255 bytes | 0.47 | 0.50 | 4505c8 |
-| random, 4 bytes (3 tables) | 0.94-1.03 | 1.08-1.13 | b0e901 |
-| random, 8 bytes (3 tables) | 0.97-0.99 | 1.13-1.16 | b0e901 |
-| random, 16 bytes (4 tables) | 0.96-1.03 | 1.09-1.16 | 988a22, b0e901 |
-| random, 40 bytes | 0.88 | 0.77 | 988a22 |
+| shared prefix, 16 bytes | 0.68 | 0.75 | 011192 |
+| shared prefix, 40 bytes | 0.80 | 0.87 | 011192 |
+| shared prefix, 255 bytes | 0.51 | 0.52 | 011192 |
+| random, 4 bytes | 0.96 | 1.10 | 011192 |
+| random, 8 bytes | 0.91 | 1.07 | 011192 |
+| random, 16 bytes | 0.91 | 1.06 | 011192 |
+| random, 40 bytes | 0.84 | 0.82 | 011192 |
 | random, 255 bytes | 0.84 | 0.83 | 988a22 |
 | `tNN.sNNN.`, 16 bytes (4 tables) | 0.83-0.91 | 0.99-1.05 | 988a22, b0e901 |
 | `tNN.sNNN.`, 40 and 255 bytes | 1.04, 0.96 | 1.07, 1.02 | 988a22 |
 
 Every present ratio above 1.00 is inside D140's floor. Absent names of 4 to 16 random bytes cost
-1.08-1.16x main, 4 to 20 ns, inside the 1.2x bound; the cause is not established, and removing it is
-quest paged-find-absent-cost. The strict A/B at the final head repeats every `table_find_bench` shape
-with its A/A arm (A4; the quest journal names the job).
+up to 1.10x main at the final head (1.08-1.16x in round 4's runs), a few ns, inside the 1.2x bound;
+the cause is not established, and removing it is quest paged-find-absent-cost. The A/A arm bounds
+the run's noise: medians within -3.0 to +2.9 ns, ratios within 0.03 of the head's.
 
 In the reader core, a lookup's first attach that fails, on a damaged page as for any other reason,
 is remembered for the store word (D4): namespaces already attached keep answering, and a new one
