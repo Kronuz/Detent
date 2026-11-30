@@ -36,7 +36,12 @@ quest branch is pushed; its CI run 45622927366 was still queued at 05:55.
    38 rows) beside 22 light holds. Split under the 10-minute exclusive bound (Detent:13c4c68e):
    allocators' benches 261130-082035-e00abc, Detent's 261130-082037-55c841. D162 as written: no
    row beyond the A/A noise in either half takes the body; otherwise the templates stay and the
-   table goes in `docs/perf/resource-adoption.md`. Main merged (no code changes).
+   table goes in `docs/perf/resource-adoption.md`. Main merged (no code changes). 08:31: both
+   still queued behind light holds after the one wait (600 s). Ready for the cascade: check_pins
+   at the manifest shows only completion and journal declare allocators (2 mismatches); no other
+   pinned library declares completion, faultlab, journal or consensus. The consensus quest branch
+   is reset to consensus main deb12f7 (contains 80540ca); completion, faultlab and journal quest
+   branches sit at their mains 3061516, 1ac0b17, f66c16e. Nothing pushed this round.
 1. When the A/B ends: Decision 3. Taken: cherry-pick allocators:1567b18 onto the
    allocators quest branch; otherwise the head stays allocators:73baa46. Rerun allocators CI
    (run 45622927366: all green but macos-arm64, cancelled after 33 min with no runner), push main.
