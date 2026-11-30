@@ -1,6 +1,6 @@
 # relay-mirror-idle-wake: journal
 
-State: ready for review (round 6 plus the port-lease fix at Detent:6b96b303; jobs queued)
+State: ready for review (round 6 plus the port-lease fix at Detent:6b96b303; jobs queued; history_ranges attribution pending 4a2a16 vs ac8ae7)
 Quest: .campaign/detent/quests/relay-mirror-idle-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,6 +30,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   12512e -> dc5bf0, f904df -> e5f89e; A6 cee1c4 -> 1393a3; A1 b01bb3 -> 09525b; A2 ec89d6 ->
   07a164, 027ae0 -> 5b2ef0 (the queued four cancelled by the rerun). Suite 32f73f.
   823e4c (until-fail at e200ee50) and the rmiw6 fails-without run fixed commits and stand.
+- Pushed bb644be3: CI 46486003511. Every job above was still queued (machine busy) at hand-off.
 
 ### Round 6: tests only (review round 6 CHANGES at e200ee50: R6-1, R6-2, R6-3)
 
