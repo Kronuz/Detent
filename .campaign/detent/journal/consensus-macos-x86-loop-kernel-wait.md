@@ -86,11 +86,11 @@ CI 46485912167 (0 of 4 reproduced).
 
 ## Result
 
-consensus:842211f: LoopLags records, per loop, the longest run of U samples while it waits;
-fetch-alongside adds it to the host's time (the 2 s commit bound) and allows a term change
-when it passes the 1,000 ms election timeout, as a process stall does. In the failing run that
-gives a bound of 5,816 ms against the slowest commit's 3,847 ms, and the term change is
-allowed. consensus:c61b5a6: ci.yml equals main; the probe's capture extras are gone; LoopLags'
+consensus:842211f + 466d590: LoopLags records, per loop, the longest run of U samples while it
+waits (the 1.5 s alarm skips its dump for a loop in U, so the count runs through the wait);
+fetch-alongside adds the longest such wait on a loop that carries the group to the host's time
+(the 2 s commit bound) and allows a term change when it passes the 1,000 ms election timeout.
+FETCH_ALONGSIDE_STALL forces the U read for tests. consensus:c61b5a6: ci.yml equals main; the probe's capture extras are gone; LoopLags'
 U-wait line (thread, user stack, kernel entry, mbuf/page counters, a spindump on CI) stays as a
 permanent diagnostic that costs nothing unless a loop waits in the kernel. 56cdb5d stays.
 Open: the stall itself remains possible on a fresh runner (kernel behavior); a transport-side
