@@ -16300,12 +16300,11 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "pin-wave's consensus pins live in consensus CMakeLists.txt, which driver-pipeline would hold; not on the RC path",
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Consensus: driver groups pipeline proposals",
-      "updated": "2026-11-30T08:18:23",
+      "updated": "2026-11-30T13:21:00",
       "worktree": "../consensus-wt/detent/driver-pipeline"
     },
     "driver-witness-removal-sink": {
