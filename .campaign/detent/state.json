@@ -30848,7 +30848,42 @@
       "worktree": ""
     },
     "persistent-map-adoption": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-11-30T13:17:53",
+          "base": "553d5b90a861560599ec3590536d704fdb8a996c",
+          "blobs": {
+            "CMakeLists.txt": "100644:c33f5b0c36144f386d82dada787502bd26f5106a",
+            "cmake/dependencies.json": "100644:e9cdef7388ebacc12aaa2b4335ecbc79e1ff6fa7",
+            "docs/EXTRACTION_CHECKLIST.md": "100644:aa1e32cb75055a32bf711d9c3c46557e53c1452f",
+            "src/detent_authority/CMakeLists.txt": "100644:715d6074668fc110926d31f52b434b4efa949abb",
+            "src/detent_authority/persistent_map.hh": "100644:8cf4b4a0052df56751b4305413b588e47e367693",
+            "tests/detent_authority/CMakeLists.txt": "100644:fb956b15d4dcdc8f08eab34f779099ebcaebb836",
+            "tests/detent_authority/test_namespace_positions.cc": "100644:0c1e1f25e318f39ab761e70b1003a4e5c9f3bc56",
+            "tests/detent_authority/test_persistent_map_bytes.cc": "100644:b5e6d9474f6041b675af89117c0e91375e28d98a",
+            "tests/detent_authority/test_persistent_map_cost.cc": "100644:20d12d073a7705ea307f1d42b6705db93ed794aa"
+          },
+          "by": "review",
+          "commit": "3309a8f06f8888501f63136447f4c43e5984d031",
+          "criteria": "3628bf19127a10d0",
+          "diffs": {
+            "CMakeLists.txt": "8693bba2f555b5f6",
+            "cmake/dependencies.json": "4e7067023467350f",
+            "docs/EXTRACTION_CHECKLIST.md": "12f9d37791b3eed5",
+            "src/detent_authority/CMakeLists.txt": "b26ca854c45073b6",
+            "src/detent_authority/persistent_map.hh": "d22d1dec22f2400f",
+            "tests/detent_authority/CMakeLists.txt": "4ce5245210057d59",
+            "tests/detent_authority/test_namespace_positions.cc": "37d8577a3899e3fa",
+            "tests/detent_authority/test_persistent_map_bytes.cc": "370e9c71df6464f6",
+            "tests/detent_authority/test_persistent_map_cost.cc": "984ab57d90d53d71"
+          },
+          "findings": {},
+          "note": "",
+          "review": "ab177aff92c356c6916c82e39458c85356b8b0c1",
+          "reviewed": "3309a8f06f8888501f63136447f4c43e5984d031",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "a8bf087a2a89d1836c5da65a81cb74490e53ea7e",
       "branch": "quest/detent/persistent-map-adoption",
@@ -31008,7 +31043,7 @@
       "risk": "high",
       "status": "review",
       "title": "EX-4: the authority's ordered map from persistent-map",
-      "updated": "2026-11-30T10:35:07",
+      "updated": "2026-11-30T13:17:53",
       "worktree": "../Detent-wt/detent/persistent-map-adoption"
     },
     "pin-wave": {
