@@ -4,7 +4,7 @@
 #   resource_qualification.sh prepare OUT    light, with --ref BASELINE=main: builds both trees (pinned
 #       LLVM 23.1.2, Release, DETENT_READ_COUNTERS=OFF) and their probes; one store per namespace count.
 #   resource_qualification.sh bytes OUT      light (A5, A14 bytes): captured wire payloads, the stores'
-#       files and the authority's durable bytes must be identical across the trees.
+#       files and the authority's durable bytes must repeat on main and be identical across the trees.
 #   resource_qualification.sh first-read OUT exclusive (A7): reader core and Client first reads, six
 #       rounds of main, branch and main again (rotated), 200 reads each; the median paired difference
 #       (branch minus main) must lie within the A/A band.
@@ -122,11 +122,11 @@ ok = True
 for part in main:
     stable = main[part] == again[part]
     same = main[part] == branch[part]
-    ok &= same or not stable
+    ok &= same and stable
     print("A5 " + json.dumps({"part": part, "entries": len(main[part]), "main_repeatable": stable,
                               "branch_equals_main": same,
                               **({"main": main[part], "branch": branch[part]} if part == "authority" else {})}))
-print(f"A5 {'PASS' if ok else 'FAIL'}: every repeatable byte set of the branch equals main's")
+print(f"A5 {'PASS' if ok else 'FAIL'}: every byte set is repeatable on main and the branch equals main's")
 sys.exit(0 if ok else 1)
 PY
 }
