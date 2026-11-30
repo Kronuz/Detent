@@ -5879,6 +5879,18 @@
       "closed": "parsers widened into first-read-1ms's file set and fixed",
       "id": "msg-393",
       "text": "first-read-1ms: CI at e52669a7 fails the same 8 tests on every platform (test_managed_delivery_process, test_system_managed_* x6, test_system_relay_pages). Cause: three Python parsers of `selected` still read layout 2 (whole-table trailing SHA-256, 64-byte header, 137-byte entries): tests/detent_delivery/verify_local_format.py, tests/detent_system/managed.py (table_positions), tests/detent_system/test_restart_capacity.py. Also docs/HOW_IT_WORKS.md:52 describes the layout-2 table. Please widen first-read-1ms's files to these four; I am preparing the layout-3 parser now and will commit it once widened."
+    },
+    {
+      "announced": {
+        "at": "2026-11-24T19:00:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-24T19:00:34",
+      "by": "first-read-1ms",
+      "closed": "both files widened into first-read-1ms's file set",
+      "id": "msg-398",
+      "text": "first-read-1ms: two more layout-2 parsers of `selected` outside the files: tests/detent_system/run_relay_pages.py (root(), breaks test_system_relay_pages: 'no selected entry for load0', reproduced locally) and tests/detent_system/dense_reader_measure.py (fixed offsets 72-152; a measurement script, not in CI). Please widen to both; the patch calling the one reader (verify_local_format.table_entries) is ready at Detent-wt/detent/first-read-1ms/.scratch/py-layout3/relay-dense.patch. Also correctness N3: docs/mechanisms/read-counters.md is outside the files; widen it too if you want it fixed here. C2 (verified page index) is a new mechanism: its lifecycle table is in docs/perf/first-read-1ms.md 'Verified page index', committed for your design check before I write the code."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
