@@ -1,6 +1,6 @@
 # relay-mirror-idle-wake: journal
 
-State: ready for review (round 5 at Detent:e200ee50; jobs queued)
+State: ready for review (round 6 at Detent:082e2177; jobs queued)
 Quest: .campaign/detent/quests/relay-mirror-idle-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,43 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+### Round 6: tests only (review round 6 CHANGES at e200ee50: R6-1, R6-2, R6-3)
+
+main 00d2a765 merged at a5879919 (clean; 63 files).
+- R6-1 (class: process-test steps that stamp the upstream's current seal and require that no seal
+  lands: stamp `current`, `busy` right after it, `reopened`). Cause: Pair.start returns after the
+  relay's first sync while the authority may still owe the setup's last D136 seal (seal_after 1 s).
+  Fix: `Pair.settle()` (bench/idle-wakeups/pair.py) waits for the event itself: the authority's
+  layouts seal has reached the `applied` index its health read just before, so it owes no seal,
+  and the relay serves that seal. `transitions` settles, writes "b" (a D136 seal is now owed, none
+  before it), settles again, then runs `current`; `reopened` settles first. The relay's 2.5 s
+  hold in main() is gone (settle replaces it). Check unchanged (D152). Fails without:
+  rmiw6-settle-off (the second settle dropped): `current` stamps before the owed seal lands.
+- R6-2 (class: the 204 seal parse in `HttpUpstream::wait`, each refusal branch: empty, not a
+  number, out of range, negative, trailing junk). test_relay_seal_missing.py: the reviewer's
+  bad_seal.py proxy as a ctest; modes pass, drop, garbage, overflow, negative, trailing, pass. Each
+  broken mode: >= 1 and <= (204s + 1) syncs in 2.5 s at rest, and the write's seal at the relay
+  within 1.5 s. Fails without: rmiw6-row11-idle (the reviewer's out/row11-idle.patch),
+  rmiw6-row11-trailing (the end-of-text check dropped).
+- R6-3: relay-mirror-wait.md gives `wait(positions, seal, limit, stop)`; the seal table gains the
+  broken-source row; Tests names both new checks.
+- Round 5's stamp mutants that failed at `current` before their own step (400518 wire-parked-a,
+  405c3e stamp-close-a) are remade on this head (rmiw6-wire-parked-a, rmiw6-stamp-close-a) and run
+  against the settled test.
+- Local (Release, quiet light, at 082e2177): test_relay_seal_stamp 3 of 3 (37 s each; `current`
+  parks 1505-1539 ms at both upstreams). Its first draft compared the layouts seal with health's
+  `applied` as read and failed once: the health snapshot is republished every 250 ms
+  (service_runtime.cc `publish_health`), so it showed applied 15 for ~0.2 s after the write's
+  receipt; settle now uses only a snapshot captured after it began (`snapshot_age_ms`).
+  rmiw6-settle-off failed 3 of 3, at `busy` (the owed seal 17 against stamp 15): the seal landed
+  just after `current`'s 1.5 s, inside the class. test_relay_seal_missing passed: each broken mode
+  3 syncs for 5 204s at rest, seals in 105-164 ms; pass 0 syncs, 96-156 ms. rmiw6-row11-idle fails
+  at `drop` (0 syncs, MISS), rmiw6-row11-trailing at `trailing` (0 syncs, MISS); the four other
+  modes pass under the trailing mutant, so each mutant dies at its own branch.
+- Mutants (make6.py at 082e2177, refs/mutants/rmiw6-*): settle-off 97d82445, row11-idle 7126bdfd,
+  row11-trailing 1d0efde4, wire-parked-a 9108d439, stamp-close-a 85cc6b3a.
+- Scripts: .scratch/relay-mirror-idle-wake/r6/ (submit.sh, submit2.sh, row11.sh, applied.py).
 
 ### Round 5: D165, the seal on the answer (review round 5 CHANGES at 5f601d6b: R5-1..R5-3)
 
@@ -355,13 +392,29 @@ name gets no frame until created (frames_export.cc), so a cursor-less position w
 
 ## Next
 
-1. Read round 5's jobs (Evidence); fill Result with A1 and A2 at e200ee50.
+1. Read round 6's jobs (Evidence); fill Result with A1 and A2 at 082e2177.
 
 ## Blocked on
 
 Nothing. (Lead widened reply_pump.{hh,cc} for D165's 204 header: `send_control` takes headers.)
 
 ## Evidence
+
+Round 6 jobs at 082e2177 (main 00d2a765 merged), queued 2026-11-30:
+- A3: relay and wire tests cec1d2 (test_http_upstream with late_park, test_relay_seal_missing,
+  seal_shortwait, idle, hung, cut-off, session_request, namespace_session, client_reset);
+  test_relay_seal_stamp 50 of 50 as two 25-run halves 12512e, f904df (a light job is capped at 30
+  min; 50 runs of 37 s need 31); fails without: until-fail 25 at e200ee50 823e4c (R6-1's flake,
+  3 of 20 there per the review), rmiw6-settle-off e36961, rmiw6-wire-parked-a 27aef7,
+  rmiw6-stamp-close-a 8a67ef, rmiw6-row11-idle f17734, rmiw6-row11-trailing 0e7b3c.
+- A6 probes: seal_window at the head cee1c4 (600 ms setup and loopback); fails-without at
+  13707337 f656b3 and d0d4dc stand (they run the reviewed head by design).
+- A1 strict b01bb3; A2 strict 250 ms ec89d6, 10 ms 027ae0 (BASE main e2e9ce35).
+- A5 suite 4f825b (campaign verify); CI on the pushed branch.
+Round 5 jobs at e200ee50 all finished: A1 3344f2, A2 d5d3f0 and 00c484, suite 7a0e08 (at 4330b077)
+passed; superseded by round 6's. The reviewer's eight round-6 jobs (b2a717, bf89b7, aa41d1,
+436458, 4f85fa, 69016b, 277b35, c86219) were interrupted before their commands started and are not
+retried; their probes ran locally in the review. Nothing of this quest was queued to cancel.
 
 Round 5 local (Release, quiet light, at e200ee50): 14 tests pass: test_http_upstream (no park: A
 answered 17 waits at once, B 0 syncs in 1 s, A's seal reached B in 96 ms; late park 102 ms),
@@ -388,12 +441,12 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261125-034218-badf25 (cb6ce9f2 vs main), queued; at 75021884 2bfd93 (Doing) |
-| A2 | 261125-034220-aef247 (250 ms), 261125-034223-700753 (10 ms), queued |
-| A3 | Round 4, queued at cb6ce9f2: test_http_upstream ec02e4 (fw 9f2de8, b0740b, 7f33b7, 5d9190, 7ad458, 61e2f5, c63ca4); test_relay_seal_stamp 861c71 (fw ac469a, 089cd9, 07d53b, 0fc023, 08b4e5, 509945, c4f1aa, 23cdb1, 9f1416, ed5d3e, a78366, 72fc8d, 7e84fc, 25cad1, 3fe3b8); parser e43fcd (fw 894b17); body da3edf (fw 7106ae); test_client_reset 0f3c46 (fw 788931); test_relay_idle 15fd57; test_relay_hung 2412e0; test_relay_cut-off 2c7d46; R4-1 d0d4dc, eaeb52, 62a666; first fails-without at main 261124-033951-a94472 and 261124-191402-bcf6ff |
+| A1 | 261130-084602-b01bb3 (082e2177 vs main e2e9ce35), queued |
+| A2 | 261130-084606-ec89d6 (250 ms), 261130-084610-027ae0 (10 ms), queued |
+| A3 | Round 6 at 082e2177: 261130-084547-cec1d2, 261130-084550-12512e, 261130-084553-f904df; fails without 261130-084556-823e4c (e200ee50), 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef, 261130-084509-f17734, 261130-084512-0e7b3c; round 5 fails-without at e200ee50-based mutants stand (list above); first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
-| A6 | [decision] D163 at 5f601d6b, D164 (agents' 2^64-1): the stamp is the request's `seal`, no session state (Doing, round 4); R4-1 probes: late_park in test_http_upstream 261125-034204-ec02e4, fails-without at 13707337 261125-034209-d0d4dc; seal_window 261125-034212-eaeb52, fails-without at 13707337 261125-034215-62a666; A1 badf25 and A2 aef247, 700753 at the final head, queued |
-| A5 | suite 261125-034343-bbe132 at f550d3a2 (pushed), queued; round 3 0cb2a9 superseded; CI runs 45569989196 and 45569989739 at 410fb793 (pushed); at 75021884 5f884c passed |
+| A6 | [decision] D163, D164, D165 (Doing, rounds 4 and 5); R4-1 probes: late_park in test_http_upstream 261130-084547-cec1d2, fails-without at 13707337 261125-034209-d0d4dc; seal_window 261130-084558-cee1c4, fails-without at 13707337 261125-053228-f656b3; A1 and A2 at the final head as above |
+| A5 | suite 261130-084516-4f825b at 082e2177, queued; CI on the pushed branch |
 
 Jobs examined: 261124-033656-d26b03 (smoke), 261124-033951-a94472 (fails-without, older test,
 exit 8 as required), 261124-034543-d72b56 (probe, cancelled), 261124-034500-c0335d (A/A, superseded
@@ -433,6 +486,15 @@ lower, p99 +7 to +16 ms, inside the 250 ms A/A p99 spread (36 ms) but with no 10
 
 ## Rulings I made
 
+- R6-1: `Pair.settle` is a method the tests call, not part of `Pair.start` (the review's other
+  option): A1 and A2 run head's harness against main's binaries, and at `IDLE_INTERVAL_MS` 60000
+  main's relay can take a minute to serve the setup's last seal, past settle's bound. The
+  harness's measurements stay as round 5 ran them.
+- R6-1's 50 runs are two 25-run jobs: a light job's cap is 30 min, and `--long` defers a job past
+  landing, so it proves nothing for the gate.
+- R6-2's class is the seal parse's refusal branches; garbage and negative share from_chars'
+  `invalid_argument` and overflow its `result_out_of_range`, so only the empty and trailing-junk
+  branches get their own mutants.
 - `interval_ms` stays and becomes the least time between syncs (and the backoff's base): a stream
   of changes costs at most one sync an interval, as polling did, so no config change.
 - The wait's deadline is the relay's `maximum_wait_ms` (30 s), bounded by the upstream session's
