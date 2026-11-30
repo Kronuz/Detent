@@ -1,6 +1,6 @@
 # first-read-1ms: journal
 
-State: ready for review (closing round, D166; code `Detent:d9ddc78f`; jobs 261125-055929-011192, -055908-8414ff, -055912-873598, -055916-695193, -055920-b8463c queued; pushed)
+State: working (round 5 fix: R5-1, R5-2; code `Detent:bff38749`, main merged at `Detent:01e65e76`; jobs to come)
 Quest: .campaign/detent/quests/first-read-1ms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,18 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Fix round 5 (review Round 5, CHANGES at `Detent:d9ddc78f`).
+- R5-1 (blocking): `reader_bench_ab.sh find` ends with a check of the seven shapes D166 names: each
+  needs main's decoded row and the head's paged row, present and absent; a missing one is a miss
+  naming it ("paged/random-40 absent missing from head"), exit 1. Class: every cell of the verdict
+  (14 of 14), not only the two V and S probes; `reader_bench_ab_selftest.sh` has six cases: W
+  within (0), A absent 1.25x (1), P present +10 ns (1), V no paged rows (1), S one shape missing
+  from the head (1), B one row missing from main (1). Fails-without: the reviewer's probe
+  261125-060542-5fd308 at `Detent:d9ddc78f` (V and S exit 0 there).
+- R5-2: the doc's Measure table takes 011192's ratios for the seven shapes (the two extra shapes
+  keep 988a22 and b0e901).
+- Merged main (12 files), no rebase, clean.
 
 Closing round (review round 4, CHANGES at `Detent:d12f2887`; R4-1 ruled by D166: absent names
 within 1.2x main's warm `find`, present names within main; no further optimization here).
