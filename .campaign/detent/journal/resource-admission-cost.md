@@ -32,9 +32,22 @@ Lifecycle table committed; waits on the lead's design check before code.
 
 ## Blocked on
 
-Lead: design check of the lifecycle table in `docs/perf/resource-admission-cost.md` (allocators:18c504f).
-It adds a mechanism (bytes-as-lifetime with an ORPHAN bit). One edge for the lead: a limit above
-2^63 - 1 bytes admits at most 2^63 - 1 (the bit takes the top of `used`); `limit()` is unchanged.
+Nothing. File set: the lead's msg-1 requires a stress test, which belongs in `test/resources.cc`,
+outside `include/**, src/**, bench/**, docs/perf/**`; I add it there (Ruling 3). Tool note for the lead:
+`campaign brief` lists files outside the set that came from allocators main (51da477) because the
+local `main` ref in allocators is still at a162382; the branch differs from origin/main only in my files.
+
+## Messages
+
+- msg-1 (lead design go, required evidence): taken as stated. Implementation = the lifecycle table
+  (`include/allocators/resources.h`); the 2^63-1 edge is documented beside `limit()`. Evidence plan:
+  (1) `orphans()` in `test/resources.cc`: per level 1..8 of a depth-8 chain, a charge outliving every
+  handle keeps exactly `level` states (live-block count), freed by its refund; a zero-byte charge keeps
+  none; then 64 rounds per level of 4 threads refunding and absorbing (and admitting through their own
+  shares, dropped midway) while the main thread drops the chain's last handles; live blocks back to base.
+  Run under TSan and ASan+UBSan (`bench/admission/sanitize.sh`). (2) Mutants `bench/admission/mutants/`:
+  fetch-or-unchecked, leaf-first, zero-byte-retains, each run with `--fails-without`. (3) `hierarchy()`
+  (the outlives-the-account checks) unchanged. (4) exclusive A/B, priority 1, with A/A.
 
 ## Evidence
 
@@ -53,3 +66,5 @@ It adds a mechanism (bytes-as-lifetime with an ORPHAN bit). One edge for the lea
 2. Hot paths counted: the reader's first read (core and Client), warm reads (reader_bench core and
    pinned), the publisher's cycle as `first_read_phases --publish` runs it (its deltas go through the
    agent store's admission), a full publication, the authority's durable writes.
+3. `test/resources.cc` is outside the file set; msg-1 requires the stress test, and the resources test
+   is where the library tests accounts, so it goes there. Existing test functions are unchanged.
