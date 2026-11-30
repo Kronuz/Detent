@@ -33988,12 +33988,11 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "test_reader_switch links detent::resources once the ledger headers alias allocators' ReservationBook",
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "EX-1: one resource-accounting implementation in allocators",
-      "updated": "2026-11-25T05:55:51"
+      "updated": "2026-11-30T10:38:40"
     },
     "restart-capacity": {
       "accepted": {
