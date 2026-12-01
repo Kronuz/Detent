@@ -3,8 +3,9 @@
 // may end a visit in a sleep, until that completion's wake. A step that slept whenever the applied
 // index stood still waits the 250 ms bound once per budgeted step: replaying a few transactions then
 // takes seconds, and every stop ends in one full sleep. Three restarts must each start within 1 s and
-// every stop take under 200 ms, of the owner's own time: a start excludes the storage jobs' drive time
-// (an F_FULLFSYNC takes hundreds of ms on a busy disk), and a stop begins once storage is idle.
+// every stop take under 200 ms, of the owner's own time: a start and a stop exclude the storage jobs' drive
+// time (an F_FULLFSYNC takes hundreds of ms on a busy disk); the stop's own jobs are in the snapshot the
+// stop publishes last, and it begins once storage is idle.
 #include "service.hh"
 #include "support/handler_harness.hh"
 #include <chrono>
@@ -161,12 +162,15 @@ int main() {
 		}
 		if (!storage_idle(service, Clock::now()))
 			return fail("round " + std::to_string(round) + ": storage never idle before the stop");
+		const auto idle_drive_ms = drive_ms(health(service));
 		started = Clock::now();
 		service.begin_shutdown();
 		service.drain();
-		const auto stop_ms = since(started);
+		const auto stopped_ms = since(started);
+		const auto stop_io_ms = drive_ms(health(service)) - idle_drive_ms;
+		const auto stop_ms = stopped_ms - stop_io_ms;
 		std::cout << "round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms, storage " << io_ms
-				  << " ms), stop " << stop_ms << " ms\n";
+				  << " ms), stop " << stop_ms << " ms (" << stopped_ms << " ms, storage " << stop_io_ms << " ms)\n";
 		if (round && start_ms >= 1000)
 			status = fail("round " + std::to_string(round) + " started in " + std::to_string(start_ms) + " ms");
 		if (stop_ms >= 200)
