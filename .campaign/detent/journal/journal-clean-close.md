@@ -1,6 +1,6 @@
 # journal-clean-close: journal
 
-State: waiting on jobs 261201-143554-845eeb
+State: ready for review
 Quest: .campaign/detent/quests/journal-clean-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
