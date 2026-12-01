@@ -31750,6 +31750,8 @@
     "paged-find-absent-cost": {
       "accepted": {},
       "after": [],
+      "base": "5efaad0f6444852f68d48334dfb845ba4c225aa6",
+      "branch": "quest/detent/paged-find-absent-cost",
       "checks": [
         {
           "cmd": "ci:ci",
@@ -31775,9 +31777,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "The paged table's absent find matches main's on names without a shared prefix",
-      "updated": "2026-11-25T05:53:57"
+      "updated": "2026-12-01T06:46:32",
+      "worktree": "../Detent-wt/detent/paged-find-absent-cost"
     },
     "paged-first-touch-one-shape": {
       "accepted": {},
