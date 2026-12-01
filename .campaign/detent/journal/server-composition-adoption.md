@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-132342-d02d9a 261201-132343-155f2f 261201-132346-7be2de (A5 at 44a346c3; then ready for review)
+State: waiting on job 261201-133359-7680cc (A5 suite, rebuilt; fails-without 7be2de already passed; then ready for review)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,14 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+0000000000. Round 12b: 155f2f failed the three private_config tests with the old code's refusals. Cause: the
+   fails-without job 7be2de (mutant e31850b6) builds into the same quest slot checkout (.scratch/ninja) and ran
+   between build d02d9a and the suite, so the suite ran the mutant's binaries (its log shows the same three
+   messages). No code or expectation changed. 7be2de ran all three tests (one ctest per test; each also lists
+   its *_tls_certificates dependency) and each failed: it passes as a fails-without (exit 1). The suite is
+   resubmitted with its own `--build` (7680cc), so it rebuilds after the mutant. A5 evidence: 7680cc,
+   fails-without 7be2de.
 
 0000000000. Round 12 (2026-12-01): job 702027 failed test_authority_history_large_base and test_authority_voter_hosts
    ("authority TLS key: cannot open private configuration"). Cause: both fixtures named a TLS key file `k` that does
@@ -291,7 +299,7 @@ Nothing new; the lead's rulings stand. Still true:
 |---|---|
 | A1 | docs/mechanisms/server-composition.md (the three mains' tables, deviations with owners, Descriptor budget, Private files, tests); survey 261201-064901-4740c4 |
 | A2 | 261201-091801-7d21f6, 261201-070957-7b37b2, 261201-071000-5d9554, 261201-071613-48ccfd; fails without: 261122-210411-d3d9f7, 261201-071017-b2b9ae |
-| A5 | build 261201-132342-d02d9a; set 261201-132343-155f2f; docs 261201-125601-941f91; fails without: 261201-132346-7be2de (fill with results) |
+| A5 | set 261201-133359-7680cc (rebuilds in its slot); docs 261201-125601-941f91; fails without: 261201-132346-7be2de (all three tests failed at e31850b6) |
 | A3 | 261201-091747-3518eb, 261201-091804-7a0c2a; fails without: 261201-053056-797a84, 261201-071007-2bd5b0; CI 46677509833 at 9df98c9f green; CI 46702316579, Docs 46702315661 at a8f4f896 (pending) |
 | A4 | 261201-091801-7d21f6, 261201-071000-5d9554, 261201-091807-8601f5, 261201-091813-bb9c01; fails without: 261201-053043-410763, 261201-061149-403c6c, 261201-071026-b19d4f, 261201-091810-222d40, 261201-091817-bd1b1e |
 
@@ -311,6 +319,7 @@ The authority half of A4 (`--authority` to `--config`, credentials to a secrets 
 
 ## Rulings I made
 
+- Round 12b: a mutant fails-without job shares the quest slot's build tree; a suite job that follows it carries its own --build.
 - Round 12: the two failing fixtures are fixed, the rule untouched (D152, D175): they named a nonexistent key `k`.
 - Round 11: TLS keys are checked by the one reader and then opened by path by reactor::tls (it takes a path, not
   bytes); the check-then-open window is the operator's directory, as for any configured path.
