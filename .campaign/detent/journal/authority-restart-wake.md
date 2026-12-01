@@ -1,9 +1,32 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-103951-79b5a7 (A2 100-run soak at b385ef57, exclusive: built, queued behind other exclusive holds) and 261201-113556-2e3c1c (A1 rerun at 515dbb52); then ready for review (campaign verify runs then). CI 46717354132 at b385ef57 green on attempt 2. Frames flake attribution: 261201-111456-fd0bf6 at the merge base ran out its 30 minutes with no failure printed (invalid, timeout); 261201-110351-09f633 and 110347-e1c46f ran the binary without its TLS argument (invalid); 261201-111451-d79920 cancelled (would hold the slot 30 min; a 1-in-40-CI-runs flake is not attributable with 200 local Release runs).
+State: round 4 (review R1): interval table written; fixing the counting (slices), then the test and jobs.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
+
+Round 4 (review R1 blocking at b385ef57; lead's ruling in the quest's Decisions). Counting at the fix: a sync on the owner thread counts whole; a sleep counts only while a job it waits on is in flight, in slices of 10 ms, each to its due time + 2 ms. Past that the owner was late: it ran something else (a handler, a blocking call, the OS's scheduling), which is its own time, so a reap delayed by it is never storage. A sleep with nothing in flight is one wait, unsliced (no idle wakeups).
+
+Intervals the published figures can contain (`storage_wait_ns`; `start_storage_wait_ns` is its value at the start's last snapshot):
+
+| Interval | Site | Counted at the fix | Check that bounds it |
+|---|---|---|---|
+| Owner in its own sync (journal files, format stamp, history attach: `timed_*` on the owner thread) | any owner step | whole call: the thread is in the syscall, nothing else runs on it | hooked: lower and upper vs the hook's sync union, 50 ms; cap (owner-thread syncs + drive) |
+| Asleep, journal job in flight | ready loop (start) | per slice, to due + 2 ms | hooked start upper/lower; cap; start bound 1 s |
+| Asleep, journal job in flight | replay loop (start) | same | same |
+| Asleep, journal job in flight | serving loop (in the stop's window when a write is in flight as it begins: round 0) | same | hooked stop upper/lower; cap; in-test block A |
+| Asleep, journal or history job in flight (history from `await_history`) | drain (stop) | same | hooked stop upper/lower; cap; stop bound 200 ms; in-test block B; drive_block probe |
+| Asleep, history job only, in a start | ready, replay | not counted (history not awaited) | start's union selects journal syncs + the owner's history syncs |
+| A handler on the owner thread during a counted sleep (posted work, an accept, a blocking call) | every sleep site | up to the slice's due + 2 ms (at most 12 ms per handler); excluded past it | blocks A and B: stop own time >= blocks - 50 ms, figure within 50 ms of the union minus the blocks; drive_block probe (2 s) |
+| A landed job whose reap waits on owner work or the OS's scheduling, while asleep | every sleep site | same: lateness past due + 2 ms excluded | same (block B is exactly this: posted as the job's sync ends) |
+| Wake by a raise other than the job's (stop request, a task) with a job in flight; resume delayed | every sleep site | up to the slice's due + 2 ms | as the handler row |
+| The driver's own steps in a counted sleep (1 ms polls, reap, next submit) | every sleep site | counted: microseconds each, never late; the wait's own machinery | hooked upper, 50 ms |
+| A job's non-sync primitives (Write, Create, Replace) while asleep | every sleep site | counted: storage no seam sees | cap (drive); hooked upper's 50 ms (b385ef57's x20 b1cc46: round 0 up to 134 ms start, 150 ms stop over the syncs under load; measured again at the fix) |
+| A sleep's 250 ms timer ending with a job still in flight | every sleep site | counted, per slice | cap; hooked upper (the job's syncs) |
+| Completion wake posted, resume delayed | every sleep site | not counted: `leave()` ran in the completion | - |
+| Owner works or yields with a job in flight | every loop | not counted (not asleep) | own-time bounds |
+
+Sweep (reap-delay class: owner time inside a counted sleep): the four sleep sites (ready 991, replay 1014, serving 2284, drain 2420 at b385ef57) all count through `Runtime::sleep`, so the slices cover each; the owner's syncs cannot hold a handler. The test reaches the serving site (block A) and the drain (block B) in round 0's stop; starts complete before the test holds the owner's io_context, so the ready and replay sites are covered by the shared code and the hooked upper check in every start.
 
 Round 1 (review .campaign/detent/reviews/authority-restart-wake-correctness.md, CHANGES at 752f9397). Fix 153358a7:
 - F1, class "a published figure holds owner time": start (whole-step windows) and stop (drive sums, which end when the owner reaps). The service publishes `storage_wait_ns`, the time the owner waits on storage: blocked in its own syncs (its PosixIOs and the stamp/parent syncs go through timed calls that forward to the default seam; counted only on the owner's thread) or asleep in Runtime::sleep while a job it waits on is in flight (journal always; history once the stop begins, `await_history`). `start_storage_wait_ns` fixes it at the start. No step is timed wholesale. 153358a7 first published the union of storage in flight; 261201-083349-c06172 (cancelled after 6 runs) showed starts 30-140 ms above their syncs (a job's interval ran until the owner reaped it, so owner work after completion counted), so 3857ba40 counts only the owner's own waits. The test's two-sided cross-check (figure within 50 ms of the union of the syncs it covers, start and stop) and the bounds catch owner sleeps outside and inside a storage wait: mutants S_START_SLEEP, S_START_SLEEP_IN_FLIGHT, S_STOP_SLEEP, S_STOP_SLEEP_IN_FLIGHT (.scratch/detent/authority-restart-wake-r1/).
