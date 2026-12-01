@@ -37752,9 +37752,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T13:41:34",
+      "updated": "2026-12-01T14:21:17",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
