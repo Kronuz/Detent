@@ -1,6 +1,6 @@
 # consensus-fetch-off-group-loops: journal
 
-State: waiting on jobs 261201-100531-2c73d9 261201-100534-3e2884 261201-100536-fc262e 261201-100539-c28b09 261201-100541-899ef6 261201-100600-62cc38 261201-100601-b848fb 261201-100603-c19e5c 261201-100606-5c13e4 261201-100608-effda0 261201-100610-b64683 261201-100612-866573; CI run 46710631488
+State: ready for review (A6 waits only on ci / macos-arm64 of CI run 46710631488; the lead cites ci:ci once green)
 Quest: .campaign/detent/quests/consensus-fetch-off-group-loops.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -55,8 +55,8 @@ bulk-on-group-loops with the 256 MiB cap): fetch-stall fails, gap 3,023 ms of 1,
 
 ## Next
 
-1. Read every job above whole; CI run 46710631488 (`gh run watch -i 120`).
-2. Evidence table, Result, ready for review.
+1. Lead: `gh run view 46710631488 -R Kronuz/consensus` (macos-arm64 in progress; the other 8 jobs green); `gh run watch -i 120` if watching; cite `ci:ci` on A6.
+2. Review.
 
 ## Blocked on
 
@@ -68,19 +68,21 @@ lists them outside the file set).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261201-065253-375dba (main 901b677, rpc_host fetch under sendstall: one >=16 KB send sleeps 3,000 ms, 4 runs): 4 of 4 fail; heartbeats' longest gap 3,051, 3,042, 3,048, 3,053 ms of 1,001 allowed; the Bulk sends (338 MiB) and the Control heartbeats come from one thread (host 2's loop_of_node(1)), and each long gap starts 6 ms before the 3,024 ms Bulk send; host 2's link loop's longest turn 3,026-3,037 ms; the reply built in 9-10 ms (not the reader). 261201-065257-15584f (no stall, 4 runs): 4 of 4 pass, gaps 106-113 ms, link loops' longest turn 3-10 ms (the job itself is invalid: CPU speed limit 92%, exit 124 after the runs). 261201-064415-252fc3 (10 runs beside 6 burners): 10 of 10 pass, gaps 103-120 ms. 261201-064413-899973 cancelled. CI's cause: consensus-macos-x86-loop-kernel-wait's spindump (`__sendto < BIO_write < SSL_write < Connection::flush`, sosend M_WAIT) and CI job 142340140930: host 2's link loop 8,709 ms without turning, gap 9,084 ms |
-| A2 | at consensus:f61f136, 261201-072623-5361bc: bulk-loops and fetch-stall 3 of 3 each; fetch-stall: one record held 3,000 ms in SSL_write on host 2's bulk loop (2), heartbeats' longest gap 105-106 ms of 1,001-1,003; the fetch 4,192-4,202 ms. TSan 261201-072647-56ff75: 37 of 37 (rpc_host incl. fetch, fetch-stall, bulk-loops; admission_nodes; links; hello; connection). Transport suite 261201-072241-b177db: 88 of 89, admission_nodes_flood failed (see Doing) |
-| A3 | |
-| A4 | |
-| A5 | |
-| A6 | CI run 46683141350 at consensus:94ee870 (queued) |
+| A2 | A2 at fcc8f45 (exclusive): rpc_host fetch 5 x 10 runs 261201-100600-62cc38, 261201-100601-b848fb, 261201-100603-c19e5c, 261201-100606-5c13e4, 261201-100608-effda0 all ok (50 of 50), heartbeats' gaps ~102-104 ms; fetch-stall x10 261201-100610-b64683 ok (record held 3,000 ms in SSL_write, longest gap 107 ms of 1,001); bulk-loops and flood x8 261201-100529-233c2e ok (8 of 8 each); TSan 261201-100541-899ef6: transport 37 of 37, fetch-stall x3 longest gaps 106-109 ms of 1,001. Fails without: stall test at main 901b677 (A1: 3,042-3,053 ms of 1,001, 261201-065253-375dba) and at the bulk-on-group-loops mutant 261201-100539-c28b09 (gap 3,027 ms of 1,002, exit 8), 261201-095807-3cda02 (a3871ee, 3,023 ms of 1,001); bulk-loops mutants each fail: 261201-100531-2c73d9 remove-table-late, 261201-100534-3e2884 accept-by-node, 261201-100536-fc262e remove-control-only. Earlier: 261201-072623-5361bc, 261201-072647-56ff75 at f61f136 |
+| A3 | 261201-100612-866573, exclusive ABAB, main 901b677 vs fix fcc8f45 (test/transport/fetch_bench.cc): without a send stall this host shows no gap difference (p99 13.5-16.8 ms in both arms, max <= 16.8 ms; the half election timeout is 500 ms); a 16 MiB fetch beside 256 MiB of uploads takes 767-827 ms at main, 689-706 ms at the fix. The heartbeat difference shows only under a send stall (A2: 3,042-3,053 ms at main in A1, 105-109 ms at the fix) |
+| A4 | 261201-100612-866573: fetch rate, 16 MiB median 269 MB/s main vs 257 fix; 48 MiB 260 vs 264; both within the arms' own spread, so throughput is unchanged within noise |
+| A5 | [artifact] docs consensus:fb85b05 (docs/mechanisms/, where fetch replies run and why heartbeats never wait behind them) |
+| A6 | CI run 46710631488 at consensus:fcc8f45: linux-x86_64-gcc, linux-x86_64-clang, linux-arm64-gcc, linux-tsan, linux-asan-ubsan, macos-x86_64, freebsd-x86_64 green; ci / macos-arm64 in progress (an earlier attempt was cancelled with no runner assigned); `ci:ci` to cite once green |
 
 ## Result
 
-<When ready for review.>
+Fetch replies are built and written on a dedicated bulk loop per host (`HostTransport(loops, bulk, ...)`), off the group loops that carry heartbeats and Control. At main a stalled Bulk send (SSL_write in the kernel) on host 2's group loop delayed heartbeats by the full stall (3,042-3,053 ms, A1); at the fix the same stall leaves the longest gap at 105-109 ms (A2). Without a stall the host shows no heartbeat gap difference and fetch throughput is unchanged within noise (A3, A4). Docs: consensus:fb85b05. Code: consensus:fcc8f45 (pushed). Also fixed in the file set: remove_node closes the call table at once (Rulings).
+
+For the reviewer: the stall test's uploads are capped at 256 MiB (consensus:a3871ee) after a TSan CI failure (1,290 ms gap of 1,006, run 46683141350) caused by the test's own uploader on the group loop (host 2's Control link shares loop 0 with it, and the stall no longer holds it). The bound is unchanged and the mutant still fails (261201-095807-3cda02: 3,023 ms of 1,001; at fcc8f45 261201-100539-c28b09: 3,027 ms of 1,002). Brief's "main changed 3 files" asks for merge-main before landing.
 
 ## Messages
 
-- msg-1 (lead, D173): built as ruled: `HostTransport(loops, bulk, ...)`, B >= 1, empty refused;
+- msg-1 (lead, D173; answered, nothing open): built as ruled: `HostTransport(loops, bulk, ...)`, B >= 1, empty refused;
   benches widened as named; A2's stall test is `rpc_host_test fetch-stall` with
   `--fails-without` at mutant bulk-on-group-loops.
 
