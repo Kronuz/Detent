@@ -87,7 +87,7 @@ were already building on the shared one. A measurement decides it, not whoever b
 
 ## 5. Related to Detent
 
-1. **Key files at mode 0640.** Xapiand's `tls/d1-gate` candidate accepts group read only for the process's intended service group, including privileged startup before dropping groups. Xapiand master at the audit's `7e8cccb7d` still refuses group read; the candidate rule is not its published default. Detent currently permits group read for any group on checked configuration files and has no equivalent TLS-key trust check. Adopt the [shared checker and explicit service identity](CONSOLIDATION_RESPONSE.md) rather than copy either rule locally.
+1. **Key files at mode 0640.** Xapiand's `tls/d1-gate` candidate accepts group read only for the process's intended service group, including privileged startup before dropping groups. Xapiand master at the audit's `7e8cccb7d` still refuses group read; the candidate rule is not its published default. Detent refuses any group or other access on secrets files and TLS private keys (077) and group or other write on its main configuration files (022), D175; it has no service-group exception. Adopt the [shared checker and explicit service identity](CONSOLIDATION_RESPONSE.md) rather than copy either rule locally.
 2. **Shared PKI.** `Kronuz/pki` issues certificates and prints SPKI pins. Any Detent adoption remains optional and separately qualified; it is not part of reactor.
 
 ## 6. The peer transport, revision 1 (strata `design/peer-transport`, 2026-10-17)
