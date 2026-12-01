@@ -1,6 +1,6 @@
 # consensus-replica-delete: journal
 
-State: waiting on jobs 261201-055147-e27f03 261201-055149-67cb2d 261201-055256-b922d7 261201-055259-73eaf9 261201-055302-71aca7 261201-055306-d5f12b 261201-055309-5b0ed4 261201-055312-2d03ac 261201-055315-9da267 (fixing F1, F2 at consensus:901b677; CI pushed)
+State: waiting on jobs 261201-055400-32574a 261201-055402-e4ab85 261201-055404-6b088c 261201-055405-2ce252 261201-055407-cd153a 261201-055410-2d614e 261201-055414-1576d0 (F1, F2 fixed at consensus:901b677; CI pushed)
 Quest: .campaign/detent/quests/consensus-replica-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,11 +20,16 @@ commit (unlink, its directory sync, second commit's sync and rename) -> status n
 sync_directory#2, sync#2, replace#2; each value-checked, reopen keeps nothing).
 - consensus:37e4fc2 test only (on 026a972's code): `past_commit`, `in_doubt_nospace` (and ctest
   entries). Fails-without: F1 261201-055147-e27f03 (past_commit), F2 261201-055149-67cb2d.
+  Both failed as they must: F1 only on "fails the leave with the IO error" at all 4 points
+  (status none, repeated leave and reopen checks passed); F2 only on the first leave's
+  close_in_doubt.
 - consensus:901b677 fixes F1 (and F2): `Driver::removal_error`; DRIVER.md "Refusals and
-  failures" table; CHANGELOG. Jobs: build 261201-055256-b922d7; A1 261201-055259-73eaf9 (all
-  eight non-crash cases); A2 261201-055302-71aca7 (crash, crash_released); past_commit
-  261201-055306-d5f12b; mutation points 261201-055309-5b0ed4; A3 leave-skips-delete
-  261201-055312-2d03ac; leave-no-retry 261201-055315-9da267. Pushed 901b677 for CI.
+  failures" table; CHANGELOG. Jobs: build 261201-055400-32574a; A1 261201-055402-e4ab85 (all
+  eight non-crash cases); A2 261201-055404-6b088c (crash, crash_released); past_commit
+  261201-055405-2ce252; mutation points 261201-055407-cd153a; A3 leave-skips-delete
+  261201-055410-2d614e; leave-no-retry 261201-055414-1576d0. Pushed 901b677 for CI. (The first
+  submission, 261201-055256-b922d7..261201-055315-9da267, exited 127: a zsh quoting slip in my
+  submit put the options in the command; not evidence.)
 
 Round 2 at consensus:83dd3ec (msg-1, option 1): journal pin e860d7b -> cf2bebb; leave deletes a
 released group; EWOULDBLOCK with records staged waits for their turn; EIO is close_in_doubt.
