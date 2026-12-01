@@ -1,8 +1,8 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on jobs 261201-050224-5d9ea9 (build) 261201-050226-1d85ee (A1/A2)
-261201-050228-53e14d (mutant) 261201-050242-850dea (contention) and CI run 46653061885 at
-Detent:b00d8581; blocked on lead for test_daemon_stop (B5).
+State: waiting on jobs 261201-052636-0407c0 (build) 261201-052645-e65c50 (A1/A2)
+261201-052657-977958 (mutant) 261201-052710-22de63 (contention) at Detent:667cd753; B5 waits for
+server-composition-adoption to land (msg-4).
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -68,15 +68,36 @@ the test passes 5/5 both ways here (slow F_FULLFSYNC), fails 3/3 attempts on CI'
 Cause: the idle sleep now ends at the Worker's next deadline, and X5 makes a lone voter's
 election due at once, so it elects as soon as its vote is durable. Fix is outside the file set: B5.
 
+Session 7 (2026-12-01): results at Detent:b00d8581: A1/A2 1d85ee passed; mutant 53e14d and
+contention 850dea (3 of 8 runs) failed for the wrong reason, "no input waited on a persisting
+Worker in 8 burst rounds"; CI 46653061885: linux-x86_64-clang and -gcc fail
+test_authority_daemon_stop (B5) and test_authority_multi_voter_idle (both followers 0 turns, 0
+polls after 8 rounds). Why the burst cannot do it: consensus core.h sends a peer with a flight in
+flight nothing until rpc_timeout (500 ms), so an input reaches a persisting follower only when its
+write outlasts rpc_timeout. Lead's ruling: create the condition by construction.
+Detent:667cd753: new test_authority_multi_voter_persist (tests/detent_authority/
+test_multi_voter_idle_persist.cc): three Services in one process from the idle test's
+configurations (`test_multi_voter_idle.py --persist TEST` leases the ports and writes them), the
+journal's default sync seam (sync_seams.entries[0], as authority-restart-wake's test) holds every
+sync of one follower's state files (matched by device and inode under its directory) until
+release; rpc_timeout 200, elections 2-4 s in-process. Per follower: a transaction commits on the
+other two, the follower's sync is held, the hold lasts until its /v1/health counts a retained turn
+(cap 1.5 s), then 300 ms more; checks: a sync held, peer_retained_io_turns grew, polls == 0.
+Linux runs it on storage_backend "fallback": the native ring syncs past the seam. The idle test
+drops its burst (turn and admission checks unchanged, D152). Mutant job requires all 3 runs to fail
+on the polls message.
+
 ## Next
 
-0. Read the jobs at Detent:b00d8581: 1d85ee passes (A1, A2: both followers' turns > 0, polls 0);
-   mutant 53e14d fails on `peer_retained_io_polls`, not on turns or acknowledgements; contention
-   850dea passes 8 of 8; CI 46653061885: only test_authority_daemon_stop may fail (B5), and the idle
-   test must pass on Linux and the sanitizers (followers exercised on fast disks).
-1. After the lead rules B5: fix daemon_stop as ruled, light build, daemon_stop job, suite, push.
+0. Read the jobs at Detent:667cd753: e65c50 passes both tests; mutant 977958 fails on the polls in
+   3 of 3 runs; contention 22de63 passes 8 of 8. Then push; CI must pass the persist test on Linux,
+   FreeBSD and the sanitizers (only test_authority_daemon_stop may fail, B5).
+1. When the lead says server-composition-adoption landed: merge main, do B5 option 1 (msg-4),
+   light build, daemon_stop job, suite, push.
 
-Messages: msg-1, msg-2 (lead): answered, B1-B3 resolved as ruled; main merged at Detent:24e58ef5
+Messages: msg-4 (lead, B5 ruling: option 1 after server-composition-adoption lands; R3
+accepted): acknowledged; main.cc and src/detent_cli/** untouched until the lead says it landed;
+the jobs at b00d8581 ran as they were (results above). msg-1, msg-2 (lead): answered, B1-B3 resolved as ruled; main merged at Detent:24e58ef5
 and built first (261201-014655-a6a438). msg-3 (lead, B4): done as ruled: the owner-loop change and
 the add_test are committed on the branch although both files are held; correctness is proved with
 light jobs; exclusive runs wait for the widened set and the merge.
@@ -126,6 +147,13 @@ the manifest pins 95798a0. The build job failed at configure: `completion::asio`
 None yet.
 
 ## Rulings I made
+
+- R4: the retained-input check moves from the process test's burst to an in-process test that holds
+  one follower's syncs through the journal's sync seam (lead's ruling: by construction; no
+  production switch). Files: tests/detent_authority/test_multi_voter_idle_persist.cc (in the set),
+  tests/detent_authority/CMakeLists.txt (outside the set, named here before the edit: one
+  add_executable and add_test, beside msg-3's add_test). In-process timing: rpc_timeout 200,
+  election 2000-4000, so the hold (< 1.5 s) never starts an election.
 
 - R3: the burst's proof of exercise is a counter, not a write count: /v1/health gains
   `peer_retained_io_turns` beside `peer_retained_io_polls` (same file as R2). All writes must
