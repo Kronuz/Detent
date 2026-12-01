@@ -34592,7 +34592,7 @@
     "resource-admission-cost": {
       "accepted": {
         "correctness": {
-          "at": "2026-11-30T23:52:43",
+          "at": "2026-11-30T23:55:06",
           "base": "51da477219510c1aed1eb395099e644493304841",
           "blobs": {
             "bench/admission/ab.sh": "100755:711c4ffbc7906f8bc5a4c30fa76f4c34d5e9a80a",
@@ -34614,13 +34614,13 @@
             "bench/admission/publisher_cycles.cc": "100644:30252bc18f77a3bf0c1b799af1156e41ea009919",
             "bench/admission/sanitize.sh": "100755:54dd48aa08c60804dc92451f2e2f800e820e17a9",
             "bench/admission/vm-tsan.sh": "100755:020a16a41c29b10990eef70af404791c24b09a7a",
-            "docs/perf/resource-admission-cost.md": "100644:4f5eec860079dda14edbae690e112bc0397a7807",
+            "docs/perf/resource-admission-cost.md": "100644:18716d4ee7205700fa5ae84a826afb4dfbbae47f",
             "include/allocators/resources.h": "100644:c83a910a6a14c1f1124e15622438a6013d0e0aab",
             "test/resources.cc": "100644:eeabbc7072f93da5118a7b20cc01407c6d26472b"
           },
           "by": "review",
-          "commit": "254f7ac2338c87f206543f420b8394cc7b67caef",
-          "criteria": "6571b812ba90eca2",
+          "commit": "82657e49b1de172b1444a95af3bac71982d26a5a",
+          "criteria": "94ad1b690a4b0e7d",
           "diffs": {
             "bench/admission/ab.sh": "e5de41565c0bba13",
             "bench/admission/account_parts.cc": "11aa9fe18686b803",
@@ -34641,7 +34641,7 @@
             "bench/admission/publisher_cycles.cc": "96c91e855ddb1d42",
             "bench/admission/sanitize.sh": "1c6e9300e8cf5e34",
             "bench/admission/vm-tsan.sh": "cc86083022c6e44a",
-            "docs/perf/resource-admission-cost.md": "cf989722e1377687",
+            "docs/perf/resource-admission-cost.md": "cc344180394ce2b1",
             "include/allocators/resources.h": "bb13330638041971",
             "test/resources.cc": "3886e13b7b364296"
           },
@@ -34697,7 +34697,7 @@
               "bench/admission/mutants/leaf-release.patch",
               "bench/admission/vm-tsan.sh"
             ],
-            "reason": "the new files are R1/R2 mutant patches and the VM TSan harness that runs them: tests for the findings; allocators library code unchanged since 48e2c90"
+            "reason": "the new files are R1/R2 mutant patches, the VM TSan harness and the perf doc: tests and records for the findings; allocators library code unchanged since 48e2c90"
           },
           "note": "",
           "review": "7aee61ab12241fdb7ba82910ba3b5e9c99b3d673",
@@ -34738,7 +34738,7 @@
       "risk": "normal",
       "status": "review",
       "title": "allocators: recover the admission and account costs resource-adoption measured",
-      "updated": "2026-11-30T23:52:43",
+      "updated": "2026-11-30T23:55:06",
       "worktree": "../allocators-wt/detent/resource-admission-cost"
     },
     "resource-adoption": {
