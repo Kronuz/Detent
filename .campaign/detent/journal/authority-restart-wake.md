@@ -1,18 +1,20 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-062358-3ff88f (A2 x20 -V at the head a6f4df26, until-fail; queued), 261201-063749-5811ef (campaign verify suite, A3, at the docs head d2d18270). Pushed to origin. Fails-without 261201-062401-9465ab at mutant 2f33974e (head + main's service_runtime.cc): 20 of 20 runs failed, round 2 'started in 1496-1646 ms' with 0 ms published, and round 0 stops 1061-1681 ms; the pass condition is met (exit 8). Earlier: 261201-054150-bffebb (stop fails-without at d800ec64, 20 of 20), 261201-054148-8aa841 (run 14 start 1020 ms, nothing subtracted); smoke 261201-062011-8b31d1 10 of 10 at a6f4df26. Next: read 3ff88f whole; if 20 of 20 pass, fill Evidence, mark ready for review.
+State: waiting on jobs 261201-072459-23b5cb (A2: 20 runs at the fix 05c66182, all run) and 261201-072503-e4543b (fails-without at mutant 9cb5750f = 05c66182 + main's service_runtime.cc, refs/mutants/authority-restart-wake-5); `campaign verify --for A3` held until ready for review; CI after the push. Next: read both logs whole, fill Evidence, push, ready for review.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
+
+Finding (lead): 261201-062358-3ff88f run 2, round 2 published 1546 ms of storage for 1675 ms of syncs. Diagnostic 261201-071443-715b07 (42cb5f6e, reverted in 749d23d2; 15 runs, 0 failed) logged each start sync with its thread, path and owner step: the syncs no figure covers are history's (.history seal and base files, on history's own queue worker), overlapping the journal's (history 119-188 ms summed in a round 1 start, 4-59 ms of it outside the journal's syncs); the owner sleeps on history alone 0-3 ms per start, and the start completes with the history job in flight (history drive 0 at the start's snapshot). So they belong beside the start, not to it. Fix 05c66182: the start's cross-check and its delay count only the journal's syncs (fd path outside the history directory); a stop's drain waits for both queues, so the service publishes `io_history_drive_ns` and the stop's figure adds it (class: storage the owner waits on that a figure omits; start = history excluded with the diag's evidence, stop = history included). No bound or tolerance changed.
+
+CI at 280c275b failed every Linux job (gcc, clang, arm64, ASan, TSan) on restart_wake: io_uring syncs never reach the test's seam, so round 2's start had 1 delayed sync and round 0's stop waited on a history job (seam syncs 1501 ms, journal drive 6 ms). Fix in 05c66182: on Linux the test runs `storage_backend = "fallback"`, whose worker syncs through the seam (as macOS's queue does), and the stop counts history.
 
 msg-1 answered: the lead's ruling (round 0 stop takes a delayed sync; one subtraction for starts and stops) is in the test (8d00e162), and the finding in 261201-051234-c1db66 held in every run: each writing stop (delayed syncs > 0) begins with retirement_turn io_job=1 and waits for it; every stop that begins with io_job=0 closes with no write (close_store closed=0 seq=0 base=0); checkpoint fields are 0 before every stop. So 1cd2a921 creates the condition by construction: round 0 arms the sync delay, sends one transaction on a thread, and begins the stop once its persist's first delayed sync starts; the stop waits on it, then closes the group. The assertion that round 0's stop took delayed syncs counts syncs after the persist's first. Rounds 1-3 stop once storage is idle. Diagnostics (getenv, DIAG prints, log_entries, per-sync logging, .scratch/diag.sh) removed.
 
 ## Next
 
-0. If a start fails its 1000 ms bound under load, the constructor's 20-35 syncs are outside this quest's fix: record the number as a follow-up finding (981-1022 ms), not a test change.
-
-1. Read both jobs: x20 passes; fails-without fails on the stop bound every run (read its log).
-2. Push (GH_TOKEN=$(gh auth token --user Kronuz) git push -u origin HEAD), `campaign verify authority-restart-wake` for A3, fill Evidence, ready for review.
+1. Read 23b5cb (20 of 20) and e4543b (20 of 20 fail) whole.
+2. Push, watch CI's Linux jobs (gh run watch -i 120), fill Evidence, ready for review (verify reruns then).
 
 ## Blocked on
 
