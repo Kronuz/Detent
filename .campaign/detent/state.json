@@ -11921,11 +11921,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "waits on xapiand:journal-delete-released (started 2026-12-01, contributor active; Xapiand's lead tells us when it lands); A1-A3 passed at consensus:5106335 (873280, 01f1d4, 73f27f); then a fresh contributor bumps the journal pin and adds the released-replica case",
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "blocked",
       "title": "A replica that leaves a group removes its state, so it can rejoin fresh",
-      "updated": "2026-12-01T03:30:39",
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-01T04:34:24",
       "worktree": "../consensus-wt/detent/consensus-replica-delete"
     },
     "consensus-rpc-fetch-lag": {
