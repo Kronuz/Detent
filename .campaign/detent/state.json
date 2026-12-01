@@ -16288,7 +16288,40 @@
       "worktree": ""
     },
     "driver-pipeline": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-11-30T16:10:23",
+          "base": "deb12f7b0b1d0ca7c531148f73230ceb6cf68fa3",
+          "blobs": {
+            "CHANGELOG.md": "100644:a592cdbb1ca86ae6ff863ca2953304004b24b331",
+            "CMakeLists.txt": "100644:5873966f2b07dcd390a6ac9051434f50f0cabc62",
+            "docs/DRIVER.md": "100644:b4248c91c85154230c557f0e8f838e54470e3f16",
+            "docs/perf/driver-pipeline.sh": "100755:c225f08fe4599b4fef7dc2cb65b6274d22540f38",
+            "include/consensus/core.h": "100644:01c693db0ee86f797b4356cf9f8804bdb266adf5",
+            "include/consensus/worker.h": "100644:131860d29f997b7dfc03dec547458f3029d2bab4",
+            "test/driver_pipeline_test.cc": "100644:31bd0bb5aba50a58557199c351b87108084143bb",
+            "test/driver_simulation.cc": "100644:974c077e0e84ea5e7a1c1f85d9dae5610e999d16"
+          },
+          "by": "review",
+          "commit": "a91992c6c81851e1d12d1e9ff57fc32cec43f72f",
+          "criteria": "f5e7492f18c6417d",
+          "diffs": {
+            "CHANGELOG.md": "7236f392603b8283",
+            "CMakeLists.txt": "70b3be6b3a903acd",
+            "docs/DRIVER.md": "e0ed260d62d11a20",
+            "docs/perf/driver-pipeline.sh": "9f9e03a3893fff69",
+            "include/consensus/core.h": "84ffa7afe0631219",
+            "include/consensus/worker.h": "08e779a4d5bce1d5",
+            "test/driver_pipeline_test.cc": "a960866688a680aa",
+            "test/driver_simulation.cc": "9cad43d7d13703cb"
+          },
+          "findings": {},
+          "note": "",
+          "review": "40a5eb6f6228d202f021c82a6bd3ae031cdd91cc",
+          "reviewed": "a91992c6c81851e1d12d1e9ff57fc32cec43f72f",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "consensus-worker-release",
         "consensus-close-fenced",
@@ -16377,7 +16410,7 @@
       "risk": "high",
       "status": "review",
       "title": "Consensus: driver groups pipeline proposals",
-      "updated": "2026-11-30T13:21:00",
+      "updated": "2026-11-30T16:10:23",
       "worktree": "../consensus-wt/detent/driver-pipeline"
     },
     "driver-witness-removal-sink": {
