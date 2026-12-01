@@ -7346,6 +7346,21 @@
         "todo": "4a35523d"
       },
       "text": "to do, critical path first:\ntodo: resume authority-restart-wake (nothing moved it for 64 min: round 4 fix fafbb24a (code), ce964ba5 (doc), pushed for CI; waiting on jobs (queued behind exclusive holds at 13:06) 125526-c16b86 (x5 at fafbb24a), 125849-4b729d, 125851-2ff854, 125853-bd1812, 125915-ac69a4, 125917-ad3a95, 125919-e27032, 125921-881595; then A1, 4 x 25 exclusive, verify, CI.; new): `campaign status authority-restart-wake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:53:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:53:15",
+      "by": "campaign",
+      "closed": "set review; correctness reviewer launched while the rerun jobs run",
+      "id": "msg-554",
+      "settles": {
+        "todo": "a6028be7"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-clean-close (its journal says waiting on jobs 261201-144857-b98fe5 261201-144901-064539 261201-144905-56cdaa 261201-144950-b66f9f 261201-144950-c79dde 261201-144951-84807b 261201-144951-507301 261201-144952-c50f14 261201-144952-72bfad 261201-144953-500c7c 261201-144953-7e3f51 261201-144954-264792 261201-144954-cef08e 261201-144955-b399f3 261201-144956-614c44; then launch its correctness review; new): `campaign set journal-clean-close status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
