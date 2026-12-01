@@ -12062,9 +12062,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A replica that leaves a group removes its state, so it can rejoin fresh",
-      "updated": "2026-12-01T05:23:01",
+      "updated": "2026-12-01T05:23:04",
       "worktree": "../consensus-wt/detent/consensus-replica-delete"
     },
     "consensus-rpc-fetch-lag": {
