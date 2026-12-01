@@ -11831,15 +11831,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "shares include/consensus/** with the active driver-pipeline (RC path)",
       "repo": "../consensus",
       "risk": "high",
-      "status": "blocked",
+      "status": "planned",
       "title": "A replica that leaves a group removes its state, so it can rejoin fresh",
-      "until": [
-        "driver-pipeline"
-      ],
-      "updated": "2026-11-30T08:19:47"
+      "updated": "2026-12-01T03:01:18"
     },
     "consensus-rpc-fetch-lag": {
       "accepted": {},
