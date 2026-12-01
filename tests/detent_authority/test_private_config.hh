@@ -1,7 +1,8 @@
 #pragma once
 // D175: one rule per kind of private file, checked through each daemon's own loader. A main file refuses group or
 // other write; a secrets file or a TLS private key refuses any group or other access; each refuses a second link,
-// an ACL and a final symlink. Owner checks need another account, so they are not run here.
+// a final symlink and any extended ACL, a read, write or empty (deny-only) entry alike (D179). Owner checks need
+// another account, so they are not run here; under CI the ACL cases must run.
 
 #include <cstdio>
 #include <cstdlib>
@@ -27,14 +28,21 @@ inline std::string octal(mode_t bits) {
 	return text;
 }
 
-// Grants another account write through the ACL, or removes every entry; false when this host has no ACL tool.
-inline bool acl(const std::filesystem::path &file, bool grant) {
+// The extended ACL entries each kind refuses: another account's write, read, and an entry granting nothing.
 #if defined(__APPLE__)
-	const std::string command = grant ? "chmod +a 'everyone allow write' '" + file.string() + "'"
-									  : "chmod -N '" + file.string() + "'";
+inline const std::vector<std::string> acl_entries{"everyone allow write", "everyone allow read", "everyone deny delete"};
+#else
+inline const std::vector<std::string> acl_entries{"u:nobody:rw", "u:nobody:r", "u:nobody:---"};
+#endif
+
+// Adds `entry` to the file's ACL, or removes every entry when it is empty; false when this host has no ACL tool.
+inline bool acl(const std::filesystem::path &file, const std::string &entry) {
+#if defined(__APPLE__)
+	const std::string command =
+		(entry.empty() ? "chmod -N '" : "chmod +a '" + entry + "' '") + file.string() + "'";
 #else
 	const std::string command =
-		(grant ? "setfacl -m u:nobody:rw '" : "setfacl -b '") + file.string() + "' 2>/dev/null";
+		(entry.empty() ? "setfacl -b '" : "setfacl -m '" + entry + "' '") + file.string() + "' 2>/dev/null";
 #endif
 	return std::system(command.c_str()) == 0;
 }
@@ -82,12 +90,16 @@ inline void check(Kind kind, const std::filesystem::path &file, const std::funct
 	std::filesystem::rename(target, file);
 	accepted("as a regular file again");
 
-	if (acl(file, true)) {
-		refused("with an ACL grant");
-		require(acl(file, false), "remove the ACL of " + name);
+	for (const auto &entry : acl_entries) {
+		if (!acl(file, entry)) {
+			require(!std::getenv("CI"), "the ACL case '" + entry + "' of " + name + " must run in CI");
+			std::fprintf(stderr, "private file rule: no ACL tool here, the ACL cases of %s did not run\n",
+						 name.c_str());
+			break;
+		}
+		refused("with the ACL entry '" + entry + "'");
+		require(acl(file, ""), "remove the ACL of " + name);
 		accepted("without the ACL");
-	} else {
-		std::fprintf(stderr, "private file rule: no ACL tool here, the ACL case of %s did not run\n", name.c_str());
 	}
 }
 

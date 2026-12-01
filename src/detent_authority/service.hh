@@ -58,6 +58,14 @@ struct ServiceOptions {
 	std::optional<std::chrono::milliseconds> delivery_timeout;
 };
 ServiceOptions load_service_options(const std::filesystem::path &path);
+// What --status reads from the main file: where the publisher listens and how to verify it. It never opens the
+// secrets file or a TLS key, so an operator who cannot read them can still probe.
+struct StatusTarget {
+	asio::ip::address bind = asio::ip::make_address(detent_cli::kLoopbackHost);
+	std::optional<std::string> certificate_authority; // the publisher's TLS CA, when it serves HTTPS
+	std::string name = "localhost";
+};
+StatusTarget load_status_target(const std::filesystem::path &path);
 class Service final : public http::HttpHandler {
   public:
 	explicit Service(ServiceOptions options);

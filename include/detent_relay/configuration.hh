@@ -23,6 +23,13 @@ struct HostOptions {
 	std::size_t connections = 1024;
 	ServiceLimits service_limits;
 };
-// Startup worker only; the configuration file holds private credentials.
+// Startup worker only; the configuration file names the private secrets file and TLS key.
 HostOptions load_host_options(const std::filesystem::path &);
+// What --status reads from the main file: the endpoint and how to verify it. It never opens the secrets file or the
+// TLS key, so an operator who cannot read them can still probe.
+struct StatusTarget {
+	asio::ip::tcp::endpoint endpoint{asio::ip::address_v4::loopback(), 8318};
+	std::string certificate_authority, hostname = "localhost";
+};
+StatusTarget load_status_target(const std::filesystem::path &);
 } // namespace detent::relay

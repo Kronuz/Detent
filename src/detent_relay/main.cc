@@ -106,7 +106,8 @@ int run(const std::vector<std::string> &input) {
 												   : detent_cli::default_runtime_dir(system);
 	const auto pid = directory / "relay.pid";
 	if (status) {
-		const auto options = detent::relay::load_host_options(file.path);
+		// The probe reads only the main file's endpoint and CA, never the secrets file or the key.
+		const auto options = detent::relay::load_status_target(file.path);
 		auto endpoint = options.endpoint;
 		if (endpoint.address().is_unspecified())
 			endpoint.address(endpoint.address().is_v4() ? asio::ip::address(asio::ip::address_v4::loopback())

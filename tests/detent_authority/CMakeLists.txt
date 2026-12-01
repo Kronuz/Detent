@@ -125,6 +125,12 @@ if(DETENT_BUILD_AUTHORITY)
   set_tests_properties(test_authority_daemon_sigterm PROPERTIES TIMEOUT 90)
 endif()
 
+# D175 and D179 at the one private-file reader, header only.
+add_executable(test_private_config_reader test_private_config_reader.cc)
+target_include_directories(test_private_config_reader PRIVATE ${PROJECT_SOURCE_DIR}/include)
+add_test(NAME test_private_config_reader COMMAND test_private_config_reader)
+set_tests_properties(test_private_config_reader PROPERTIES TIMEOUT 30)
+
 if(DETENT_BUILD_AUTHORITY)
   find_program(DETENT_TEST_OPENSSL openssl REQUIRED)
   add_test(NAME authority_tls_certificates COMMAND ${CMAKE_COMMAND}

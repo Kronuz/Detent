@@ -133,7 +133,25 @@ ConfiguredMirror mirror(const Value &object, const std::filesystem::path &base, 
 							reactor::tls::Role::Client);
 	return result;
 }
+// The endpoint and its verification, shared by --status and the full load.
+StatusTarget status_target(const Value &object, const std::filesystem::path &base) {
+	StatusTarget target;
+	if (object.HasMember("address"))
+		target.endpoint.address(asio::ip::make_address(text(object["address"], 253)));
+	target.endpoint.port(number(object, "port", 8318, 0, 65535));
+	if (object.HasMember("hostname"))
+		target.hostname = text(object["hostname"], 253);
+	require(target.hostname.find_first_of("\r\n") == std::string::npos, "invalid relay TLS hostname");
+	target.certificate_authority = path(field(object, "ca"), base).string();
+	return target;
+}
 } // namespace
+StatusTarget load_status_target(const std::filesystem::path &configuration) {
+	const auto object = parse(read_file(configuration, detent::internal::main_file,
+										"relay configuration ownership, permissions or size"),
+							  "invalid relay configuration JSON");
+	return status_target(object, std::filesystem::absolute(configuration).parent_path());
+}
 HostOptions load_host_options(const std::filesystem::path &configuration) {
 	const auto object = parse(read_file(configuration, detent::internal::main_file,
 										"relay configuration ownership, permissions or size"),
@@ -152,13 +170,10 @@ HostOptions load_host_options(const std::filesystem::path &configuration) {
 		limits.closes = number(value, "closes", limits.closes, 1, 65536);
 	}
 	const auto base = std::filesystem::absolute(configuration).parent_path();
-	if (object.HasMember("address"))
-		result.endpoint.address(asio::ip::make_address(text(object["address"], 253)));
-	result.endpoint.port(number(object, "port", 8318, 0, 65535));
-	if (object.HasMember("hostname"))
-		result.hostname = text(object["hostname"], 253);
-	require(result.hostname.find_first_of("\r\n") == std::string::npos, "invalid relay TLS hostname");
-	result.certificate_authority = path(field(object, "ca"), base).string();
+	auto target = status_target(object, base);
+	result.endpoint = target.endpoint;
+	result.hostname = std::move(target.hostname);
+	result.certificate_authority = std::move(target.certificate_authority);
 	result.control_bytes =
 		number(object, "control_bytes", result.control_bytes, 16 * 1024 * 1024, 1ull << 30);
 	result.baseline_bytes = number(object, "baseline_bytes", result.baseline_bytes, 1024 * 1024, 1ull << 30);

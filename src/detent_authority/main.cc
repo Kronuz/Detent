@@ -85,17 +85,16 @@ std::chrono::milliseconds duration_ms(const std::string& field, const std::strin
 	return std::chrono::milliseconds(unsigned_value(field, value, minimum, std::uint64_t(kMaxDuration.count())));
 }
 
-std::string probe_health(const std::optional<detent::authority::ServiceOptions>& authority, unsigned short port,
+std::string probe_health(const std::optional<detent::authority::StatusTarget>& target, unsigned short port,
 	const std::optional<std::string>& upstream_ca) {
-	auto address = authority ? authority->publisher_bind : asio::ip::make_address(detent_cli::kLoopbackHost);
+	auto address = target ? target->bind : asio::ip::make_address(detent_cli::kLoopbackHost);
 	if (address.is_unspecified()) address = address.is_v4()
 		? asio::ip::address(asio::ip::address_v4::loopback())
 		: asio::ip::address(asio::ip::address_v6::loopback());
 	const asio::ip::tcp::endpoint endpoint{address, port};
-	if (authority && authority->publisher_tls) {
-		return detent::transport::https_health(
-			{"", "", upstream_ca ? *upstream_ca : authority->publisher_tls->certificate_authority}, endpoint,
-			authority->publisher_name);
+	if (target && target->certificate_authority) {
+		return detent::transport::https_health({"", "", upstream_ca ? *upstream_ca : *target->certificate_authority},
+			endpoint, target->name);
 	}
 	return detent::transport::http_health(endpoint, address.to_string());
 }
@@ -222,11 +221,12 @@ int run(const std::vector<std::string>& input_args) {
 	if (!status && file.path.empty()) throw usage_error("no configuration file: pass --config FILE or create detent-authority.json");
 	auto runtime = settings.contains("--runtime-dir") ? std::filesystem::path(settings.at("--runtime-dir")) : detent_cli::default_runtime_dir(system);
 	auto pid_path = runtime / ("detent-authority-" + std::to_string(port) + ".pid");
-	std::optional<detent::authority::ServiceOptions> authority_configuration;
-	if (!file.path.empty()) authority_configuration = detent::authority::load_service_options(file.path);
 	if (status) {
+		// The probe reads only the main file's publisher address and CA, never the secrets file or a key.
+		std::optional<detent::authority::StatusTarget> target;
+		if (!file.path.empty()) target = detent::authority::load_status_target(file.path);
 		try {
-			auto body = probe_health(authority_configuration, port, value("--upstream-ca"));
+			auto body = probe_health(target, port, value("--upstream-ca"));
 			if (auto pid = detent_cli::locked_pid(pid_path)) std::printf("running (pid %d)\n", *pid);
 			std::printf("%s\n", body.c_str());
 			return 0;
@@ -235,7 +235,8 @@ int run(const std::vector<std::string>& input_args) {
 			return 1;
 		}
 	}
-	const auto& peers = authority_configuration->peers;
+	auto authority_configuration = detent::authority::load_service_options(file.path);
+	const auto& peers = authority_configuration.peers;
 	const auto fitted = detent_cli::fit_clients(max_clients, max_clients_explicit,
 		detent_cli::descriptor_reserve(reactors, peers ? peers->addresses.size() : 0));
 	max_clients = fitted.max_clients;
@@ -251,7 +252,7 @@ int run(const std::vector<std::string>& input_args) {
 		detent_logging::Session logging(logging_settings);
 		if (!fitted.warning.empty()) L_WARNING("detent-authority: {}", fitted.warning);
 		try {
-			auto authority_options = std::move(*authority_configuration);
+			auto authority_options = std::move(authority_configuration);
 			const auto authority_network_timeout = authority_options.timeout;
 			const auto authority_bind = authority_options.publisher_bind.to_string();
 			const char* authority_mode = authority_options.peers ? "fixed-voter" : "single-voter";

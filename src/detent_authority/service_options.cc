@@ -53,7 +53,25 @@ std::string read_private(const char *what, const std::filesystem::path &path, mo
 		throw std::invalid_argument(std::string(what) + ": " + error.what());
 	}
 }
+// Where the publisher listens and how a client verifies it, shared by --status and the full load.
+StatusTarget publisher(const Object &d, const std::filesystem::path &path) {
+	StatusTarget target;
+	if (d.HasMember("publisher_tls")) {
+		std::filesystem::path ca(text(field(field(d, "publisher_tls"), "ca"), 4096));
+		target.certificate_authority = (ca.is_relative() ? path.parent_path() / ca : ca).string();
+	}
+	if (d.HasMember("publisher_bind"))
+		target.bind = asio::ip::make_address(text(field(d, "publisher_bind"), 256));
+	if (d.HasMember("publisher_name"))
+		target.name = text(field(d, "publisher_name"), 253);
+	check(target.name.find_first_of(" \t\r\n") == std::string::npos, "publisher TLS name");
+	return target;
+}
 } // namespace
+StatusTarget load_status_target(const std::filesystem::path &path) {
+	return publisher(document(read_private("authority configuration", path, detent::internal::main_file), 1024 * 1024),
+					 path);
+}
 ServiceOptions load_service_options(const std::filesystem::path &path) {
 	auto bytes = read_private("authority configuration", path, detent::internal::main_file);
 	auto d = document(bytes, 1024 * 1024);
@@ -298,13 +316,11 @@ ServiceOptions load_service_options(const std::filesystem::path &path) {
 		if (d.HasMember("publisher_tls"))
 			o.publisher_tls = tls(field(d, "publisher_tls"));
 	}
-	if (d.HasMember("publisher_bind"))
-		o.publisher_bind = asio::ip::make_address(text(field(d, "publisher_bind"), 256));
+	auto target = publisher(d, path);
+	o.publisher_bind = target.bind;
+	o.publisher_name = std::move(target.name);
 	check(!o.publisher_bind.is_multicast() && (o.publisher_bind.is_loopback() || o.publisher_tls),
 		  "non-loopback publishers require TLS");
-	if (d.HasMember("publisher_name"))
-		o.publisher_name = text(field(d, "publisher_name"), 253);
-	check(o.publisher_name.find_first_of(" \t\r\n") == std::string::npos, "publisher TLS name");
 	// The credentials are secrets: one private file named by path, no group or other access.
 	const auto secrets_path = [&] {
 		std::filesystem::path named = text(field(d, "secrets"), 4096);

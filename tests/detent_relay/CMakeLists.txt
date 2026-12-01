@@ -102,6 +102,12 @@ if(TARGET detent::relay_mirror_service AND TARGET detent-authority AND TARGET de
         ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture ${case})
     set_tests_properties(test_relay_${case} PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 240)
   endforeach()
+  # D179: the authority's and the relay's --status answer with their secrets file and TLS key unreadable.
+  add_test(NAME test_status_unreadable
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_status_unreadable.py
+      $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-relay>
+      ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture)
+  set_tests_properties(test_status_unreadable PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 120)
 endif()
 
 # Dense distribution DD4: the page window and Merkle diff against the occurrence-write oracle. With
