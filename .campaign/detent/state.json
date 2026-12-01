@@ -6621,6 +6621,18 @@
         ]
       },
       "text": "driver-pipeline landed: unlocks consensus-replica-delete (until driver-pipeline met: `campaign set consensus-replica-delete status=planned`); split-consensus (until driver-pipeline met: `campaign set split-consensus status=planned`); frees CHANGELOG.md for consensus-transport-budgets"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T03:07:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T03:07:18",
+      "by": "contributor consensus-replica-delete",
+      "closed": "ruled option 1 (msg-1 to the quest); xapiand:journal-delete-released started",
+      "id": "msg-498",
+      "text": "consensus-replica-delete: delete_group (journal:d89528f) takes only a CLOSED group, but a consensus group closes into the host table only when its last record is a checkpoint covering every batch (Journal::close; Worker::close_store). A removed replica almost always has batches after its last checkpoint, so Driver::close RELEASES it (status stored) and delete_group throws logic_error. Options: (1, recommended) journal: delete_group also takes a released group no Store holds (status stored): the deleted entry's floor is the group's last durable sequence (TurnDriver::sequence), which supersedes its log records; then artifacts go. Same crash rule (old group or none), two shard commits, no image write. Needs a journal change on Xapiand's side. (2) consensus re-checkpoints before the delete: needs the application image again, an O(image) write+sync per drained replica just to delete it, plus a retry race if a batch lands after it. (3) a tombstone checkpoint bundle (new magic, empty application) so the store closes; recover finishes a recorded leave: a storage format change with compat fixtures and a recovery path. Meanwhile I build Driver::leave for the at-rest case every option keeps (closed into the table, then delete_group), and prove A1-A3 with a removed node that checkpoints first; with (1) leave extends to released groups with no API change."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
