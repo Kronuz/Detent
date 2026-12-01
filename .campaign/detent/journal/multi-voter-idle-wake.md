@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: working: owner-loop change committed (lands after authority-restart-wake and server-composition-adoption); light jobs queued
+State: waiting on jobs 261201-015147-3ecf0c 261201-015718-6c39c7 261201-015721-8d609b 261201-015723-6e2089 (lands after authority-restart-wake and server-composition-adoption)
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -34,6 +34,14 @@ Nothing. B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as th
 | A1 | <no evidence yet> |
 | A2 | <no evidence yet> |
 | A3 | <no evidence yet> |
+
+Queued at Detent:f64123ed (head) and Detent:2bdbc4b3 (test only, main's owner loop), all after
+the merge build 261201-014655-a6a438:
+- A1 base, --fails-without: 261201-015147-3ecf0c (2bdbc4b3; must fail on turns).
+- A1/A2 head: 261201-015718-6c39c7.
+- A2 mutant (no Peers wake), --fails-without: 261201-015721-8d609b.
+- A3 suite at head: 261201-015723-6e2089; CI after the push.
+Cancelled (superseded by the commit): probe 261201-015551-147f45.
 
 Probe jobs (not evidence): 261121-131854-a90774 (build, consensus a73c6e3 cascade),
 261121-131855-852b66 (check_pins at the same commit): failed, 3 mismatches, as B2 predicts:
