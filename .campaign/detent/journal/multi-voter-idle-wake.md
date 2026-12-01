@@ -56,7 +56,7 @@ mutant 261201-041301-0a6a24 failed on the counter (node 0: 102 polls, node 2: 17
 261201-041334-f10439: turns in bound and 0 polls in all 8 runs, but a4 failed the old burst rule
 (16 x 200, 14 x transport failure, 18 x 503) and b3 passed with 39 of 48. Burst rewritten at
 Detent:b00d8581: every 503 and every failed connection is retried with the same nonce or contents
-until 25 s (idempotent by D-retry semantics: same-nonce open, same-content transaction), outcomes
+until 25 s (a same-nonce open and a same-content transaction return the original outcome), outcomes
 named ("503 admission_full", "timeout", the exception's class), no 0; rounds of 48 writes repeat
 (<= 8) until each follower's new /v1/health `peer_retained_io_turns` (turns that ended with a
 retained input while the Worker persists) is nonzero, which proves the state was exercised;
@@ -70,12 +70,11 @@ election due at once, so it elects as soon as its vote is durable. Fix is outsid
 
 ## Next
 
-0. Read the three jobs at Detent:91d95f86: the mutant must fail on `peer_retained_io_polls` (not
-   on something else), the contention run must pass 8 of 8; then the suite (A3) and push.
-1. Read the light jobs (ids under Evidence): base run must fail on turns (A1), head run passes
-   (A1, A2), the no-wake mutant fails (A2), suite at head (A3).
-2. As each holder lands the lead widens the set; then merge main, light build first, and only then
-   any exclusive measurement.
+0. Read the jobs at Detent:b00d8581: 1d85ee passes (A1, A2: both followers' turns > 0, polls 0);
+   mutant 53e14d fails on `peer_retained_io_polls`, not on turns or acknowledgements; contention
+   850dea passes 8 of 8; CI 46653061885: only test_authority_daemon_stop may fail (B5), and the idle
+   test must pass on Linux and the sanitizers (followers exercised on fast disks).
+1. After the lead rules B5: fix daemon_stop as ruled, light build, daemon_stop job, suite, push.
 
 Messages: msg-1, msg-2 (lead): answered, B1-B3 resolved as ruled; main merged at Detent:24e58ef5
 and built first (261201-014655-a6a438). msg-3 (lead, B4): done as ruled: the owner-loop change and
