@@ -5,13 +5,13 @@
 // takes seconds, and every stop ends in one full sleep. Three restarts must each start within 1 s and
 // every stop take under 200 ms, of the owner's own time: a start and a stop exclude the time the storage
 // spent in syncs inside their window (an F_FULLFSYNC takes hundreds of ms on a busy disk), measured by a
-// hook on the sync seam; the stop begins once storage is idle.
+// hook on the sync seam. Round 0 begins its stop while a write's persist is delayed in storage: the
+// stop waits for it, then closes the group (manifest and directory syncs), so the stop's write is
+// exercised every run; the other rounds stop once storage is idle.
 #include "service.hh"
 #include "support/handler_harness.hh"
 #include <algorithm>
 #include <atomic>
-#include <execinfo.h>
-#include <cstdlib>
 #include <chrono>
 #include <completion/posix_sync.h>
 #include <fcntl.h>
@@ -52,9 +52,6 @@ ServiceOptions options(const std::filesystem::path &directory) {
 	o.node.configuration.local = 1;
 	o.node.configuration.voters = {1};
 	o.node.timing = {.heartbeat = 20, .rpc_timeout = 40, .election_min = 100, .election_max = 200};
-	if (const char *le = std::getenv("LE")) o.node.consensus.log_entries = std::stoul(le); // DIAG
-	if (const char *ce = std::getenv("CE")) o.node.consensus.control_entries = std::stoul(ce); // DIAG
-	// // a checkpoint is due within a round, so a stop writes the store's close record
 	o.credentials.push_back({"0123456789abcdef0123456789abcdef", "writer", {"ns"}});
 	o.timeout = std::chrono::milliseconds(3000);
 	o.seal_after = std::chrono::minutes(1); // no idle seal writes while the test waits for storage to idle
@@ -110,20 +107,11 @@ bool storage_idle(Service &service, Clock::time_point after) {
 // excluded. Replaces the journal's default sync seam, so it is set before the first service opens a file.
 std::atomic<bool> slow_syncs{false};
 std::atomic<long long> sync_calls{0}, sync_lagged{0}, sync_ns{0};
-template <class Call> auto timed(int fd, Call call) {
+template <class Call> auto timed(Call call) {
 	const auto begun = Clock::now();
 	++sync_calls;
 	if (slow_syncs.load(std::memory_order_relaxed)) {
 		++sync_lagged;
-		char path[1024] = "?";
-#ifdef __APPLE__
-		::fcntl(fd, F_GETPATH, path);
-#endif
-		std::cout << "DIAG sync fd " << fd << " " << path << '\n';
-		void *frames[24];
-		const int n = ::backtrace(frames, 24);
-		std::cout.flush();
-		::backtrace_symbols_fd(frames, n, 1);
 		std::this_thread::sleep_for(std::chrono::milliseconds(250));
 	}
 	const auto result = call();
@@ -135,18 +123,18 @@ long long synced_ms(long long from, long long window_ms) {
 	return std::min(window_ms, (sync_ns.load() - from) / 1000000);
 }
 int lagging_fsync(int fd) {
-	return timed(fd, [&] { return ::fsync(fd); });
+	return timed([&] { return ::fsync(fd); });
 }
 #ifdef __APPLE__
 int lagging_fcntl(int fd, int command) {
 	if (command == F_FULLFSYNC || command == F_BARRIERFSYNC)
-		return timed(fd, [&] { return ::fcntl(fd, command); });
+		return timed([&] { return ::fcntl(fd, command); });
 	return ::fcntl(fd, command);
 }
 #endif
 #ifdef __linux__
 int lagging_fdatasync(int fd) {
-	return timed(fd, [&] { return ::fdatasync(fd); });
+	return timed([&] { return ::fdatasync(fd); });
 }
 #endif
 void lag_syncs() {
@@ -158,6 +146,21 @@ void lag_syncs() {
 #ifdef __linux__
 	seam.fdatasync_call = &lagging_fdatasync;
 #endif
+}
+// The transaction that sets ns:key to `sequence`, on top of `revision`.
+Writer transaction(Service &service, unsigned sequence, unsigned revision) {
+	const auto n = std::to_string(sequence);
+	return call(service, "/v2/transactions",
+				"\"generation\":1,\"sequence\":" + n +
+					",\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:key\",\"value\":{\"default\":" + n +
+					"},\"expected_revision\":" + std::to_string(revision) +
+					(revision ? "" : ",\"absent_namespace_revision\":0") + "}]");
+}
+std::optional<unsigned> revision_of(const Writer &written) {
+	const auto at = written.body.find("\"revision\":");
+	if (written.code != 200 || at == std::string::npos)
+		return std::nullopt;
+	return static_cast<unsigned>(std::stoul(written.body.substr(at + 11)));
 }
 int fail(const std::string &what) {
 	std::cerr << "restart wake: " << what << '\n';
@@ -173,7 +176,7 @@ int main() {
 	std::filesystem::remove_all(directory);
 	std::filesystem::remove_all(directory.string() + ".history");
 	int status = 0;
-	unsigned revision = 0;
+	unsigned revision = 0, sequence = 0;
 	for (unsigned round = 0; round < 4; ++round) {
 		const auto ctor_sync_ns = sync_ns.load();
 		auto started = Clock::now();
@@ -200,29 +203,24 @@ int main() {
 			if (read.code != 200)
 				return fail("read after restart: " + std::to_string(read.code) + " " + read.body);
 		}
-		// Each round commits more entries for the next start to replay.
-		for (unsigned i = 0; i < 4; ++i) {
-			const auto sequence = std::to_string(round * 4 + i + 1);
-			const auto written = call(service, "/v2/transactions",
-									  "\"generation\":1,\"sequence\":" + sequence +
-										  ",\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:key\",\"value\":{\"default\":" +
-										  sequence + "},\"expected_revision\":" + std::to_string(revision) +
-										  (revision ? "" : ",\"absent_namespace_revision\":0") + "}]");
-			const auto at = written.body.find("\"revision\":");
-			if (written.code != 200 || at == std::string::npos)
-				return fail("transaction " + sequence + ": " + std::to_string(written.code) + " " + written.body);
-			revision = static_cast<unsigned>(std::stoul(written.body.substr(at + 11)));
+		// Each round commits more entries for the next start to replay. Round 0 leaves its last write
+		// to the stop; the next round sends it again (a repeat of a committed one returns its receipt).
+		for (const unsigned target = round ? 4 * (round + 1) : 3; sequence < target; ++sequence) {
+			const auto revised = revision_of(transaction(service, sequence + 1, revision));
+			if (!revised)
+				return fail("transaction " + std::to_string(sequence + 1));
+			revision = *revised;
 		}
 		if (!storage_idle(service, Clock::now()))
 			return fail("round " + std::to_string(round) + ": storage never idle before the stop");
-		{
-			const auto b = health(service);
-			std::cout << "DIAG round " << round;
-			for (const char *k : {"committed", "applied", "checkpoint_due", "checkpoint_attempts", "checkpoint_captured_boundary", "checkpoint_published_boundary"}) {
-				const auto at = b.find(std::string("\"") + k + "\":");
-				std::cout << ' ' << k << '=' << (at == std::string::npos ? "?" : b.substr(at + std::string(k).size() + 3, b.find_first_of(",}", at) - at - std::string(k).size() - 3));
-			}
-			std::cout << '\n';
+		Writer delayed;
+		std::thread delayed_write;
+		if (!round) {
+			slow_syncs = true;
+			delayed_write = std::thread([&] { delayed = transaction(service, sequence + 1, revision); });
+			const auto delayed_before = sync_lagged.load(), deadline = Clock::now() + std::chrono::seconds(10);
+			while (sync_lagged == delayed_before && Clock::now() < deadline)
+				std::this_thread::sleep_for(std::chrono::milliseconds(1));
 		}
 		const auto stop_sync_ns = sync_ns.load(), stop_lagged = sync_lagged.load();
 		started = Clock::now();
@@ -230,6 +228,13 @@ int main() {
 		service.begin_shutdown();
 		service.drain();
 		slow_syncs = false;
+		if (delayed_write.joinable()) {
+			delayed_write.join();
+			if (const auto revised = revision_of(delayed)) {
+				revision = *revised;
+				++sequence;
+			}
+		}
 		const auto stopped_ms = since(started);
 		const auto stop_io_ms = synced_ms(stop_sync_ns, stopped_ms);
 		const auto stop_ms = stopped_ms - stop_io_ms;
