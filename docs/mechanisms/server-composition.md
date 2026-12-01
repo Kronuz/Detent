@@ -1,5 +1,5 @@
-> Status: DRAFT (2026-11-21), detent-authority, detent-relay and detent-agent adopted at the quest
-> branch head, except the authority's config merge (see "Remaining"). Follows cpp-libraries `docs/server-composition.md` at
+> Status: DRAFT (2026-12-01), detent-authority, detent-relay and detent-agent adopted at the quest
+> branch head, with the deviations listed below. Follows cpp-libraries `docs/server-composition.md` at
 > cpp-libraries:0579a1a and task:f937bc2 (`lifecycle.hh`, `process.hh`).
 
 # How Detent's mains follow the server composition
@@ -15,8 +15,8 @@ a value is not a deviation, a different code path is).
 | Options | `load_config(args, "detent-authority.json", ..., role_fields)` reads the process settings from the one file (`--config`, else the platform directory); `load_service_options` reads the same file for the role's (`cluster`, `directory`, `voters`, TLS, limits), skipping the process fields, and the credentials from the private file `secrets` names (no group or other access; a link, a missing file or a credential in the main file is refused). `--authority` is gone. Environment overrides; flags override both. One name per limit, flag and key alike: `--max-clients` (1024), `--max-in-flight` (1024, per reactor), `--idle-timeout-ms` (75000), `--shutdown-timeout-ms` (35000), `--upstream-ca` (the CA `--status` verifies against, else the publisher's). A bad value exits `EX_USAGE`. |
 | Process | `run_daemon` and `ProcessLock` from task's `process.hh`, re-exported by `src/detent_cli/daemon.hh`. The lock is taken inside `run`, after the fork. |
 | Signals | `task::stop_signals`, the first object after the fork. The first SIGINT or SIGTERM stops, the second hurries, the third flushes and dies. |
-| Limits and descriptors | `max_clients` and `max_in_flight` go to http's constructor, the idle timeout and the 5 s grace to its setters. |
-| TLS | `reactor::tls::configure` for the publisher, as before. |
+| Limits and descriptors | `http::Limits` carries `max_clients`, `max_in_flight`, the idle and request timeouts and the 5 s grace. Before the fork, `detent_cli::fit_clients` calls `reactor::raise_open_files(max_clients + 64)`: an explicit `--max-clients` (flag or file) the limit cannot hold exits `EX_CONFIG`, and the default (1024) shrinks to fit with a warning on stderr. |
+| TLS | `reactor::tls::configure` for the publisher, as before (see the `server_context` deviation). |
 | Loop and components | An `asio_scheduler` on the main thread runs the lifecycle. Components in order: `AuthorityComponent` (stop: `begin_shutdown`; drain: `Service::drain`), `HttpComponent` (start: bind and log the listening line; drain: http's stop), `LeaderComponent` (start: a lone quorum waits for its own leader). |
 | `lifecycle` | `task::lifecycle(loop, signals, {shutdown_timeout, min(5 s, bound)}, ready, ...)`. `ready` is `run_daemon`'s callback: it reports readiness to a waiting parent. A stop before ready under `--daemonize` reports "stopped before startup completed"; a runtime failure before a leader reaches the parent with its cause. After the loop returns, `main` closes and destroys every scheduler's roots with every `io_context` alive (D15). A stop that leaves unfinished work exits `EX_TEMPFAIL`. |
 | Housekeeping | None in `main`. |
@@ -27,8 +27,8 @@ a value is not a deviation, a different code path is).
 | :---- | :---- | :---- |
 | The authority's owner loop keeps its own thread; `main`'s loop only runs the lifecycle | `OwnerLoop` (`include/detent/owner_loop.hh`) has no `run()`; the note's Settled 4 adds one | the owner-loop quest |
 | `LeaderComponent` waits on a 5 ms `sleep_for` | `Service` has no wake when it learns a leader (`service.cc` is loop-idle-waits' file) | loop-idle-waits: `Service::leader_known` event |
-| Bounds by setters (`HttpAsioService` takes `max_in_flight` and `max_clients` as constructor arguments) | the pinned http predates `Limits` | the http and reactor pins |
-| No descriptor check | the pinned reactor has no `raise_open_files` | the reactor pin |
+| `reactor::tls::configure`, not `server_context` (authority and relay) | `server_context` also refuses a TLS key readable by group or others and an expired certificate, and sets `strict`: a new refusal for deployed key modes (the packaged units install keys for the service group) that needs the owner's ruling | the owner's ruling on the key-mode rule |
+| The main file is bounded at 64 KiB by `load_config`, before `load_service_options` (1 MiB) | `load_config` reads the process settings first and has one bound | one bound for both readers |
 | `--upstream-ca` only feeds `--status` | the authority dials no one over client TLS (voters use `peer_tls`) | not a deviation (note, C9) |
 | `AuthorityComponent::drain` blocks the control loop | `Service::drain` is synchronous; the stop bound is enforced by http's grace and the owner waits' truthful end at `begin_shutdown` | loop-idle-waits, or an async drain |
 
@@ -39,8 +39,8 @@ a value is not a deviation, a different code path is).
 | Options | `load_config(args, "detent-relay.json", ..., role_fields)` reads the process settings (`log_level`, `verbosity`, `color`, `runtime_dir`, `max_clients`, `max_in_flight`, `idle_timeout_ms`, `shutdown_timeout_ms`) from the one file that also holds the role settings; `load_host_options` reads the role's and skips the process ones. Flags override the file. The limits have the authority's names and defaults, except `max_clients` and `max_in_flight` default to the role file's admission bound (1024). A bad value exits `EX_USAGE`. `secrets` names the one private file (no group or other access; refused otherwise) that holds `upstream_token` and the downstream `credentials`. |
 | Process | `run_daemon` and `ProcessLock` from `daemon.hh`; the lock is taken inside `run`, after the fork. |
 | Signals | `task::stop_signals`, the first object after the fork (the same one-two-three stop, hurry, flush). |
-| Limits and descriptors | `max_clients` and `max_in_flight` to http's constructor, the idle timeout and the 5 s grace to its setters. |
-| TLS | `http::tls_connection_factory` from the role file's certificate, as before. |
+| Limits and descriptors | `http::Limits` as the authority's; the same `fit_clients` budget (64 reserved) runs in `main` before the fork, the default being the role file's 1024. |
+| TLS | `http::tls_connection_factory` from the role file's certificate, as before (see the `server_context` deviation). |
 | Loop and components | The control loop (`asio_scheduler`) runs the lifecycle on the main thread; the relay's owner loop keeps its own thread. Components in order: `StateComponent` (stop: `shutdown` on the owner thread, which closes the runtime and the mirror; drain: the owner's turn found every request drained), `ListenerComponent` (start: bind; drain: http's stop, then tells the owner the listener is done), `ReadyComponent` (start: waits for the owner's turn to announce the mirror ready, or for the stop). |
 | `lifecycle` | As the authority's. A mirror failure or a turn that throws goes to `signals.fail`, which stops with that cause. A stop before ready under `--daemonize` reports "stopped before startup completed". An owner that does not drain by the bound's abandon is reported unfinished: exit `EX_TEMPFAIL`. |
 | Housekeeping | The owner's turn (requests, health, mirror readiness) keeps its own timer and wake. |
@@ -65,7 +65,8 @@ a value is not a deviation, a different code path is).
 | The relay's `ListenerComponent::drain` blocks the control loop (http's `stop` is synchronous) | as the authority's | an async http stop |
 | The relay and the authority keep their owner loop on its own thread | `OwnerLoop` has no `run()` (the note's Settled 4; `include/detent/owner_loop.hh`, held by multi-voter-idle-wake) | the owner-loop change |
 | The agent's `monitor` polls the coordinator every 20 ms | `Coordinator` has no status wake (loop-idle-waits) | a coordinator status event |
-| The relay has no `--upstream-ca` and no `raise_open_files` | the relay's upstream CA is the role file's `mirror.ca`; the pinned reactor has no `raise_open_files` | the reactor pin |
+| The relay has no `--upstream-ca` | the relay's upstream CA is the role file's `mirror.ca` | |
+| The agent's role settings (namespaces, upstreams) stay in `managed.json`, the secrets file; `detent-agent.json` holds only process settings | the agent's role file already is its private configuration (`load_managed_options`) | the owner's ruling on D125's split for the agent |
 | Process settings have no environment overrides | the relay and agent had none | |
 | `max_clients` for the relay is set by flag, file, or the role file's default | one name; the role file's range 1 to 65,536 applies | |
 
@@ -79,7 +80,9 @@ stream of rewrites, requires exit 0 within the bound, restarts it on the store i
 independent oracle accept every value. `tests/detent_authority/test_service.cc` covers the
 authority's single file and secrets rule (a secrets file with group or other access, a missing one,
 and a credential in the main file are refused) and `test_daemon.sh` shows the daemon refusing a
-group-readable one. `tests/detent_relay/test_relay_config.cc` covers the
+group-readable one, a secrets file readable through an ACL (F1) and, under `ulimit -n`, an explicit
+`--max-clients` the limit cannot hold (exit 78) and a default that shrinks; `test_relay_sigterm.py` shows the
+relay's exit 78. `tests/detent_relay/test_relay_config.cc` covers the
 single file and the secrets rule: a secrets file with group or other access, a link or no file is
 refused, a configuration others can write is refused, and the upstream token in the configuration is
 refused.

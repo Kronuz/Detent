@@ -22,10 +22,10 @@ credentials in the private file it names) and listens on port `8317` unless
 | --- | --- | --- |
 | `--port N` | `8317` | HTTP port |
 | `--reactors N` | `4` | Network reactor threads |
-| `--max-clients N` | `1024` | Open connections; raising it needs the same descriptor capacity |
+| `--max-clients N` | `1024` | Open connections. The daemon raises the open files limit to this plus 64; an explicit value the limit cannot hold exits 78, and the default shrinks to fit with a warning |
 | `--max-in-flight N` | `1024` | Admitted requests per reactor |
 | `--idle-timeout-ms MS` | `75000` | Close an idle connection after this long (`0` = never) |
-| `--shutdown-timeout-ms MS` | `35000` | Bound on finishing in-flight requests after SIGTERM |
+| `--shutdown-timeout-ms MS` | `35000` | Caps the 5 s grace for responses being written after SIGTERM; the drain itself is synchronous and ends when the requests do |
 | `--upstream-ca FILE` | the publisher's CA | CA the `--status` probe verifies against |
 | `--config PATH` | platform config dir | Use this `detent-authority.json`; required when none is there |
 | `--runtime-dir PATH` | platform runtime dir | Where pid and log files go |

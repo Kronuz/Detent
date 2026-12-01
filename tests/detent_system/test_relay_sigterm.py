@@ -144,6 +144,19 @@ def relay_configuration(
     return path
 
 
+def refuse_unfittable_clients(relay: Path, config: Path, directory: Path) -> None:
+    """An explicit --max-clients the open files limit cannot hold (plus the reserve) exits EX_CONFIG."""
+    done = subprocess.run(
+        ["sh", "-c", 'ulimit -n 100 && exec "$@"', "sh", str(relay), "--config", str(config)]
+        + ["--runtime-dir", str(directory / "limit"), "--max-clients", "1024"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert done.returncode == 78, f"exit {done.returncode}: {done.stderr}"
+    assert "open files limit" in done.stderr, done.stderr
+
+
 def main() -> int:
     authority, relay, certificates = (
         Path(argument).resolve() for argument in sys.argv[1:4]
@@ -153,6 +166,8 @@ def main() -> int:
     directory.mkdir(parents=True)
     context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
     *peers, publisher, port = lease_ports(len(NAMES) + 2)
+    relay_config = relay_configuration(certificates, directory, port, publisher)
+    refuse_unfittable_clients(relay, relay_config, directory)
     commands = {
         f"authority-{index}": [
             str(authority),
@@ -170,7 +185,7 @@ def main() -> int:
         "relay": [
             str(relay),
             "--config",
-            str(relay_configuration(certificates, directory, port, publisher)),
+            str(relay_config),
             "--runtime-dir",
             str(directory / "relay-run"),
             "--shutdown-timeout-ms",

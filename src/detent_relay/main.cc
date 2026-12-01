@@ -1,4 +1,5 @@
 #include "../detent_cli/config.hh"
+#include "../detent_cli/descriptors.hh"
 #include "../detent_cli/logging.hh"
 #include "detent_relay/configuration.hh"
 #include "detent_transport/https_client.hh"
@@ -41,7 +42,8 @@ const char *kUsage =
 	"per reactor (default: the same); --idle-timeout-ms closes an idle connection (default 75000,\n"
 	"0 = never). SIGINT or SIGTERM stops: new requests are refused, requests in flight finish and a\n"
 	"response being written gets the 5 s grace (at most the bound), within --shutdown-timeout-ms\n"
-	"(default 35000). A second signal changes nothing yet; a third flushes and dies.\n"
+	"(default 35000). A second signal hurries the stop: a drain not finished is abandoned one grace\n"
+	"(5 s) later, not at the bound. A third flushes and dies.\n"
 	"Flags override the configuration.\n";
 
 int run(const std::vector<std::string> &input) {
@@ -116,6 +118,12 @@ int run(const std::vector<std::string> &input) {
 		std::printf("%s\n", body.c_str());
 		return 0;
 	}
+	// The default is the role file's, 1024; the file's own max_clients is read here too (the same key).
+	const auto fitted = detent_cli::fit_clients(settings.max_clients.value_or(detent::relay::HostOptions{}.connections),
+												settings.max_clients.has_value());
+	if (!fitted.warning.empty())
+		std::fprintf(stderr, "detent-relay: warning: %s\n", fitted.warning.c_str());
+	settings.max_clients = fitted.max_clients;
 	settings.configuration = file.path;
 	settings.detach = detach;
 	return detent_cli::run_daemon(detach, directory / "relay.log", [&](const detent_cli::Ready &ready) {
@@ -145,6 +153,9 @@ int main(int argc, char **argv) {
 	} catch (const usage_error &error) {
 		std::fprintf(stderr, "detent-relay: %s\n", error.what());
 		return EX_USAGE;
+	} catch (const detent_cli::config_error &error) {
+		std::fprintf(stderr, "detent-relay: %s\n", error.what());
+		return EX_CONFIG;
 	} catch (const std::exception &error) {
 		std::fprintf(stderr, "detent-relay: %s\n", error.what());
 		return 1;

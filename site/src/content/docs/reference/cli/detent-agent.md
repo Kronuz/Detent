@@ -40,8 +40,8 @@ See [Managed Delivery](/Detent/guides/managed-delivery/) for `managed.json`.
 `--system --daemonize` and `--status --daemonize` are rejected.
 
 SIGINT or SIGTERM closes delivery and drains within `--shutdown-timeout-ms`, then
-exits 0 (`75` when work was left). A second signal changes nothing yet; a third
-flushes and dies.
+exits 0 (`75` when work was left). A second signal hurries the stop: a drain not
+finished is abandoned one grace (5 s) later, not at the bound. A third flushes and dies.
 
 ---
 

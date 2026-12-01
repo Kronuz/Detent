@@ -39,6 +39,17 @@ if "$binary" --config "$root/config.json" --port 0 --runtime-dir "$root/refused"
 fi
 grep -q 'authority secrets: private configuration ownership, permissions or size' "$root/refused.log"
 chmod 600 "$root/secrets.json"
+# The descriptor budget (max_clients plus a reserve of 64): an explicit --max-clients the open files limit
+# cannot hold exits EX_CONFIG (78); the default shrinks to fit and says so.
+status=0
+(ulimit -n 100; exec "$binary" --config "$root/config.json" --port 0 --runtime-dir "$root/limit" --reactors 1 --max-clients 1024) > "$root/limit.log" 2>&1 || status=$?
+[[ $status -eq 78 ]] || { echo "an unfittable --max-clients exited $status, not EX_CONFIG" >&2; cat "$root/limit.log" >&2; exit 1; }
+grep -q 'open files limit' "$root/limit.log"
+(ulimit -n 200; exec "$binary" --config "$root/config.json" --port 0 --runtime-dir "$root/shrink" --reactors 1) > "$root/shrink.log" 2>&1 &
+pid=$!
+bound_port "$root/shrink.log" "$pid" > /dev/null
+grep -q 'max_clients lowered to 136' "$root/shrink.log"
+kill "$pid"; wait "$pid" || true; pid=
 start
 for ((i=0;i<200;i++)); do
     if post /v2/open "{$identity,\"expected_generation\":0,\"nonce\":\"61000000000000000000000000000000\"}" > "$root/open.json" 2>/dev/null && grep -Eq '"status":"applied"' "$root/open.json"; then break; fi

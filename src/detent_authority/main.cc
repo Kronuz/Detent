@@ -9,6 +9,7 @@
 #include "transport/https_client.hh"
 #include "../detent_cli/config.hh"
 #include "../detent_cli/daemon.hh"
+#include "../detent_cli/descriptors.hh"
 #include "../detent_cli/logging.hh"
 #include <http_asio.h>
 #include <http_asio_tls.h>
@@ -64,10 +65,11 @@ const char* kUsage =
 	"reactor (default 1024); --idle-timeout-ms closes an idle connection (default 75000, 0 = never).\n"
 	"SIGINT or SIGTERM stops: new requests are refused, requests in flight finish and a response being\n"
 	"written gets the 5 s grace (at most the bound), within --shutdown-timeout-ms (default 35000).\n"
-	"A second signal changes nothing yet; a third flushes and dies.\n"
+	"A second signal changes nothing (the drain is synchronous, so the bound only caps the grace\n"
+	"at 5 s); a third flushes and dies.\n"
 	"\n"
 	"--status probes the local instance over plain HTTP, or over HTTPS with CA and name\n"
-	"verification when CONFIG's publisher uses TLS, and prints its pid and health.\n"
+	"verification when the configuration's publisher uses TLS, and prints its pid and health.\n"
 	"--upstream-ca names the CA the probe verifies against, instead of the publisher's.\n";
 
 std::uint64_t unsigned_value(const std::string& field, const std::string& value, std::uint64_t minimum, std::uint64_t maximum) {
@@ -211,6 +213,7 @@ int run(const std::vector<std::string>& input_args) {
 	auto port = static_cast<unsigned short>(unsigned_value("port", value("--port").value_or(std::to_string(detent_cli::kDefaultPort)), 0, 65535));
 	auto reactors = static_cast<std::size_t>(unsigned_value("reactors", value("--reactors").value_or("4"), 1, 65535));
 	auto max_clients = static_cast<std::size_t>(unsigned_value("max_clients", value("--max-clients").value_or(std::to_string(kDefaultMaxClients)), 1, 1u << 24));
+	const bool max_clients_explicit = value("--max-clients").has_value();
 	auto max_in_flight = static_cast<std::size_t>(unsigned_value("max_in_flight", value("--max-in-flight").value_or(std::to_string(kDefaultMaxInFlight)), 0, 1u << 24));
 	auto idle_timeout = value("--idle-timeout-ms") ? duration_ms("idle_timeout_ms", *value("--idle-timeout-ms"), 0) : kDefaultIdleTimeout;
 	auto shutdown_timeout = value("--shutdown-timeout-ms") ? duration_ms("shutdown_timeout_ms", *value("--shutdown-timeout-ms"), 1) : kDefaultShutdownTimeout;
@@ -232,6 +235,9 @@ int run(const std::vector<std::string>& input_args) {
 			return 1;
 		}
 	}
+	auto fitted = detent_cli::fit_clients(max_clients, max_clients_explicit);
+	max_clients = fitted.max_clients;
+	if (!fitted.warning.empty()) std::fprintf(stderr, "detent-authority: warning: %s\n", fitted.warning.c_str());
 	return detent_cli::run_daemon(detach, runtime / ("detent-authority-" + std::to_string(port) + ".log"), [&](const detent_cli::Ready& ready) {
 		detent_cli::ProcessLock process_lock(pid_path, system);
 		if (!process_lock.acquired()) { std::printf("detent-authority: already running\n"); std::fflush(stdout); return 0; }
@@ -326,6 +332,9 @@ int main(int argc, char** argv) {
 	} catch (const usage_error& e) {
 		std::fprintf(stderr, "detent-authority: %s\n", e.what());
 		return EX_USAGE;
+	} catch (const detent_cli::config_error& e) {
+		std::fprintf(stderr, "detent-authority: %s\n", e.what());
+		return EX_CONFIG;
 	} catch (const std::exception& e) {
 		std::fprintf(stderr, "detent-authority: %s\n", e.what());
 		return 1;
