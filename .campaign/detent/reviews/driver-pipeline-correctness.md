@@ -1,120 +1,105 @@
 # driver-pipeline review: correctness
 
-Commit: consensus:a91992c6c81851e1d12d1e9ff57fc32cec43f72f
+Commit: consensus:2245d5d2978e5726b078b9e2e8683c209d815f5f
 Verdict: APPROVE
-Date: 2026-11-30
+Date: 2026-12-01
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
 blocking finding's fix and its test pass the suite at the fixed commit; with only nits, an APPROVE.
 REJECT: the approach is wrong; the quest is re-planned.
 
+This is a delta review, a91992c..2245d5d. That range holds the F1, F2 and F5 fixes (tests and
+bench, consensus:00ee0c5 and 6a4af67), the merge of main (consensus:f79d32f), and the staged
+byte cap (consensus:2245d5d). The earlier review approved a91992c; its findings F1-F5 are
+reused below. F1, F2 and F5 are fixed. F3 and F4 are nits that are still open.
+
 ## Evidence I relied on
 
-- A1 261130-131936-8b66fc (driver_pipeline_test lone/three/waits/depth_one, 511 checks, 0
-  failures). Its mutant 261130-131948-0e2771 (takes() ignores the depth) exits 1.
-- A2: all twelve simulation jobs at a91992c passed (2c1fe0, 447ad1, f05193, 59d81e at depth 1;
-  7cc6b8, 380867, 360c78, c6fcae at depth 4; f815f3, 565fb1, 5727fd, b1a1a6 at depth 16; 10,000
-  seeds at each depth). TSan 261130-131941-77a776 passed: the pipeline test, 100 simulation seeds
-  at depth 4 and 100 at depth 16, and the three-node bench at depth 1 and 16, with
-  halt_on_error.
-- Must-fail: 261130-132006-928f0b (waits without the busy refusal: 4 failures) and
-  261130-132011-9a9524 (staging at depth 1: depth_one fails "Core stages none, not 1").
-- These jobs cover the depth bound, the busy-refusal fix, and the depth-1 barrier counts. I did
-  not rerun them.
+All of these jobs ran at 2245d5d. I did not rerun any of them.
+
+- A1 261130-214030-a9b6e4 passed (lone, three, waits, depth_one, staged, frame_cap).
+- A2: all twelve simulation jobs passed (depth 1, 4 and 16, 10,000 seeds at each; one depth-16
+  chunk, 261130-234542-1301f6, was still running when I wrote this). TSan 261130-214032-068503
+  passed.
+- Mutants, each failing as required:
+  - 261130-214041-f1f2b1: takes() ignores the depth.
+  - 261130-214041-32f771: waits without the busy refusal.
+  - 261130-214042-8e0ab7: staging at depth 1.
+  - 261130-214042-1e5e5a: step-down keeps the staged proposals.
+  - 261130-214051-7d0115: frame_cap without the frame bound gives 4 failures, at both the
+    64 KiB floor and 16 KiB ("not 3", "a full frame takes no more").
+- The flight-cap mutant (cap + 1) is caught at depth 16 by 261130-214042-fec8d7 (seed 5: "17
+  appends ... at pipeline 16") and at depth 4 by 261130-214043-f8d7e4 (seed 1). F2 is closed:
+  the simulation now reaches depth 16.
 
 ## What I checked myself
 
-Scripts are under `.scratch/detent/review-driver-pipeline-correctness/` in the Detent home.
+Scripts are under `.scratch/detent/review-driver-pipeline-correctness/r2/` in the Detent home.
 
-- **Q1, staged proposals across a leadership change, close and fence.** Probe
-  261130-133058-24feb7 (`staged_lifecycle.sh probe_cases.inc`) uses three voters at depth 4. One
-  batch persists with 3 proposals staged behind it. In each case below, every call completes once,
-  and no command refused with NotLeader is in the log.
-  - A higher-term VoteRequest waits in the inbox, then steps the leader down. 1 proposal is placed
-    and 3 are refused NotLeader; none of the 3 is in the log.
-  - Peers go silent (CheckQuorum): all 4 are placed by the Tick flush before the step-down.
-  - `close()` with the IO held: the close completes and all 4 are placed.
-  - EIO on the batch (lone voter): all 4 fail with `fenced`.
-- **Q1/Q6, the simulation reaches staging at step-downs.** Coverage probes
-  261130-133111-46e603 (depth 4) and 261130-133114-360e1c (depth 16), 2,500 seeds each
-  (`sim_probe.sh coverage`). They add counters and one oracle: a proposal that completes with
-  `rejected` never appears in the committed sequence.
-  - Depth 4: 16,390 staged proposals refused NotLeader at 12,226 step-downs; 529 refused when a
-    batch took them; 249,034 staged batches, 6,869 of them carrying a commit advance.
-  - Depth 16: about the same (16,575 at 12,275 step-downs).
-  - 470k rejected proposals in total; none committed. Both runs pass.
-- **Q2, depth 1 matches main on every observable sequence.** Probe 261130-133101-28ca61
-  (`depth1_trace.sh 300 1`, `--ref MAIN=deb12f7`) runs the Driver simulation with
-  `SIM_DRIVER_PIPELINE=1 SIM_DRIVER_TRACE=1` over 300 seeds. The trace of every delivery, apply,
-  fault and call outcome is byte-identical to main: 359,017 lines on each side. The summary
-  counts are identical too.
-  - Reading the code agrees. At depth 1, `takes()` is false whenever Core is busy and true
-    whenever it is idle. `proposal_refusal(b, 0, 0)` is main's check order with the same
-    expressions. Staged is empty after every step, and an idle leader has `hard_ == durable_`, so
-    the batch carries no hard state that main's would not.
-  - The Worker reserves the same Normal and Control permits, in the same order and sizes, as
-    main's Propose plan.
-- **Q6, the flight oracle after consensus:4e0d2e8.** The mutant raises Core's flight cap
-  (`peer.flights.size() >= depth + 1`).
-  - Depth 4: probe 261130-133104-f0e89d catches it ("5 appends ... in flight at pipeline 4", seed
-    496 of 1,000). The oracle is live, but it fired on only one seed in 1,000.
-  - Depth 16: probe 261130-133108-3381f0 misses it (job "failed" = oracle missed). The simulation
-    never has more than 4-5 appends in flight, so it never reaches the cap (F2).
-  - The chain walk counts exactly what Core counts. Core's flights are contiguous, are popped
-    through `matched`, and are cleared by a reject or a timeout; after a timeout reset, a new
-    flight never extends an old one, so `out` is cleared. I see no undercount path.
-- **Q3, the commit index riding a batch** (by reading; the coverage probe shows 6.8k such
-  batches pass the oracles).
-  - `advance_commit` runs only when `!busy()`. While idle, every entry in `entries_` is durable
-    and staged proposals are outside the log, so the leader's self-match (`last_index()`) is
-    durable.
-  - The candidate is fixed before `take_staged` appends, so the commit index is at most the old
-    `last_index()`. The new entries go above it in the same atomic batch.
-  - Followers learn of entries only after Persisted, through `drive`, and receive
-    `durable_.commit_index`.
-  - Nothing is exposed as committed before the leader's own persist.
-- **Q4, permit accounting** (by reading). I traced every path; each is balanced:
-  - The idle proposal: S into `persist_permit_`, C into the empty pack.
-  - A proposal joining while busy: S grows and C is reserved once.
-  - The ack flush (the pack's [hard] remains; C is dropped) and the Tick flush (C goes into the
-    pack).
-  - The lone-voter completion flush (C1 stays in the pack for the final commit persist; later
-    continuations are dropped).
-  - A take where every proposal is refused: the batch goes to the pack path, or is not persisted
-    at all.
-  - Core rejecting after the Worker reserved: `!staged()` resets both permits at the end of
-    ingest.
-  - Pressure on the continuation: the local S is released.
-  - A throw: `fail` and `release_permits`. Retirement: `release_permits`.
-  - The simulation and TSan runs reported no "preowned reservation" fence.
-- **Q5, the busy-candidate fix (consensus:7e9b561)** does not change the client contract.
-  - On main, any busy Core answers Busy at the Worker, and the Driver keeps the call.
-  - At a91992c, a busy Core takes only a proposal that `proposal_refusal` would place. Any other
-    proposal is Busy at the Worker and waits, then meets the same idle-time check as on main
-    (NotLeader, TooLarge, Busy, LogFull).
-  - The Driver's admit loop stops at the first Busy, so waiting calls keep their FIFO order.
-  - The one new client-visible case is documented. A staged proposal refused when its batch takes
-    it (a transfer started, or LogFull) gets `rejected{Busy/LogFull}` later than on main, with
-    the same reasons as on main.
+- **The cap, by reading (core.h takes(), the Worker gate in worker.h submit_retained, and the
+  Driver's admit loop in driver.h).**
+  - The cap only refuses a proposal entry into the staged batch. It never splits, drops or
+    reorders anything already staged. `take_staged`, `drop_staged` and `fence` still take or
+    refuse the whole list.
+  - A proposal the cap refuses is Busy at the Worker. The Driver keeps it, and its admit loop
+    stops at the first Busy, so later calls cannot pass it.
+  - `staged_bytes_ <= cap` guards the subtraction, so a lone oversize proposal cannot underflow
+    it and nothing joins that proposal.
+  - When Core is idle with proposals staged, `next_deadline` asks for a Tick at once, and that
+    Tick flushes them. A refused proposal therefore waits at most one Tick.
+- **Q1 and Q2: order, oversize proposals, and the bound.** Probe 261130-214551-5190b4
+  (`frame_probe.sh frame_cases.inc`, case `probe_order`) runs at depth 16 with
+  `Flow::frame_bytes` set to 16 KiB. It proposes seven commands: 100 B, 12 KiB, 12 KiB, 20 KiB,
+  100 B, 12 KiB and 100 B.
+  - After every step, the staged batch exceeds the frame only when it holds one proposal.
+  - The 20 KiB command stages alone, and nothing joins it.
+  - At most 3 proposals are staged together.
+  - All 7 are placed once each, at consecutive indices, in submission order.
+  - The same probe with the bound removed fails 4 checks (6 proposals staged, 57,544 bytes), so
+    the probe can fail.
+- **Q3: the lifecycle with proposals the cap holds back.** The same job runs four more cases.
+  One command (a) persists, one (b) is staged, and two (c, d) wait in the Driver because of the
+  cap. Every call completes, and no proposal refused NotLeader is logged or committed.
+  - Step-down: 1 placed, 3 refused NotLeader.
+  - Lost quorum: 4 placed.
+  - Close: 2 placed; the 2 calls waiting in the Driver fail with the close.
+  - EIO on the batch (lone voter): 4 failed.
+- **Coverage in the simulation.** Probes 261130-214555-01f4a1 (depth 16) and
+  261130-214557-eb9a91 (depth 4) run 1,000 seeds each, with the quest's own oracles on. Both
+  pass. On odd seeds `frame_bytes` is 1, so the cap binds there.
+  - Depth 16: the cap refused takes() 223,588 times. 10,707 staged batches held 2 or more
+    proposals, and 78,539 lone proposals were staged above the frame. Appends in flight reached
+    16, and up to 110 proposals were placed together.
+  - Depth 4: 80,815 refusals, 8,012 batches of 2 or more, 62,413 lone proposals above the frame.
+- **Q4: depth 1 against main.** Probe 261130-214553-58e478 (`depth1_trace.sh 300 1`,
+  `--ref MAIN=2357649`, current consensus main, whose include/ and simulation equal f79d32f's
+  second parent) compares the depth-1 simulation trace on each side.
+  - The traces are byte-identical: 359,017 lines each.
+  - The job fails on one summary line: refused repairs read 3,848 on main and 0 on the branch.
+    I traced this to a reporting difference, not a behavior change (F6). Every other count is
+    equal.
+  - Reading the code agrees that depth 1 is unchanged. At depth 1, a non-empty staged list
+    already makes `proposals_in_flight() >= pipeline` true, so the cap's line is unreachable.
+    `SIM_DRIVER_PIPELINE=1` builds the same `Flow{1, 4 MiB, 0}` with no follower batching and
+    no burst.
+- **Q5: frame_cap checks values.** It checks exact counts and sizes: `staged() == 2`,
+  `staged_bytes() == cap`, and `!takes(1)`, at the 64 KiB floor and at 16 KiB. It also checks
+  that every call is placed. It does not check placement order or the oversize-alone path; my
+  probe covers both (F7).
 
 ## Findings
 
 | ID | Blocking | Kind | Finding | Evidence | Fix |
 |---|---|---|---|---|---|
-| F1 | no | gap | No suite test covers the new client-visible claim that a leader stepping down refuses its staged proposals with NotLeader and never logs them, nor close and fence while proposals are staged. The simulation oracles do not check that a refused proposal never commits (`check_final` skips calls that failed). My probes show the behavior holds. | probe 24feb7; probes 46e603, 360e1c; test/driver_simulation.cc check_final | Fold `probe_cases.inc` (step-down, quorum, close, fence) into driver_pipeline_test. Add the refused-never-commits check to `check_final`; `healed` commands repeat, so exclude them. |
-| F2 | no | gap | The depth-16 simulation never reaches depth 16. Appends in flight peak at 4-5, and at most 6 proposals are placed together. A16's 10,000 seeds behave like depth 4 (the coverage counts are about equal), and a cap-plus-one flight mutant passes at depth 16. Depth 16 is shown only by A1 (lone/three fill to 16). | probes 3381f0, 360e1c | A workload knob that keeps more than 16 proposals outstanding per group at depth 16, or say in A2's write-up that 16 is checked by A1, not the simulation. |
-| F3 | no | nit | DRIVER.md's table row "the batch's completion: nothing" and the journal's "a Persisted step ... does not flush" are wrong for a lone voter. Its completion advances the commit, and that persist carries the staged proposals (the `lone` case depends on this). | core.h handle(Persisted) and advance_commit; docs/DRIVER.md Pipelined proposals | Write the row as "a lone voter's commit advance carries them; otherwise nothing". |
-| F4 | no | nit | A joining proposal reserves the grown staged permit before releasing the old one, so for a moment the group holds both. Near the store's bound this answers Pressure where the grown size alone would fit. Liveness holds: the call stays with the Driver, and a Tick flushes the batch. | worker.h submit_retained, proposal branch | Grow in place, or release before reserving with a rollback; optional. |
-| F5 | no | nit | A3's VM job 261130-131944-257d1e aborts in every arm, before included, with "journal directory requires exclusive ownership". The cause is a bench-harness or VM data-directory problem (`~/pipeline-data` reused or held), not this change. A3 has no Linux numbers yet. | job 257d1e log | The contributor reruns with a fresh `DATA` per run in the VM. |
+| F6 | no | defect | `check_final`'s new `catch (const rejected&)`, the F1 oracle, catches repairs refused with `rejected` before the `std::exception` catch that counted them. The simulation's "N refused" repairs summary now reads 0 at every depth (main: 3,848 over 300 depth-1 seeds). The traces are identical and no oracle reads the counter, so only the report is wrong. | job 58e478; test/driver_simulation.cc:912-916 | In the `rejected` catch, add `refused += c->kind == Call::repair;`. Check: rerun `depth1_trace.sh 300 1 --ref MAIN=<main>`; it prints "summaries identical". |
+| F7 | no | gap | frame_cap does not cover a proposal larger than the frame, which must stage alone, or submission order across batches the cap splits. Both hold (probe 5190b4), but the suite does not pin them. | job 5190b4; test/driver_pipeline_test.cc frame_cap | Fold `frame_cases.inc`'s `order` case into frame_cap. |
+| F8 | no | nit | DRIVER.md says "a batch then reaches each peer in one append". That is true only when the group's `rpc_bytes` and `rpc_entries` allow a whole frame. With `limits.rpc_bytes` below 64 KiB and no `frame_bytes`, a batch still leaves as several appends. | core.h takes() and replicate's `rpc_bytes` | Say "within one append frame", or cap at the smaller of the frame and `rpc_bytes`. |
+| F3 | no | nit | Carried over from the earlier review, still open: DRIVER.md's row "the batch's completion: nothing" is wrong for a lone voter, whose commit advance carries the staged proposals. | docs/DRIVER.md | As in the earlier review. |
+| F4 | no | nit | Carried over, still open: a joining proposal reserves the grown staged permit before releasing the old one. | worker.h submit_retained | Optional. |
 
 ## Not run
 
-- CI at a91992c (A4), which was still running when I wrote this.
-- A3's numbers and docs/perf/driver-pipeline.md, which are not my lens.
-- A crash model for staged proposals. They are never durable, so a crash only loses calls the
-  Driver dies with.
-- Depths above 16, and `Flow::pipeline` larger than `retained.batch_entries` plus the Worker's
-  `output_count_` headroom. I did not probe whether a step's ProposalPlaced plus take-time
-  Rejects can exceed `output_count_` there. Staged plus pending is bounded by the pipeline, so it
-  cannot at depth 16 or below.
+- CI at 2245d5d (A4). The A3 numbers are the lead's and not my lens.
+- Frames above 64 KiB with `rpc_bytes` larger than the frame.
+- A proposal larger than `retained.batch_bytes`; it is unchanged from a91992c.
 - I am a subagent, not a session of my own, so the session-title rule does not apply.
