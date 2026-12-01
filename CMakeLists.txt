@@ -73,11 +73,13 @@ include(cmake/DependencyPins.cmake)
 # RapidJSON supplies headers only; keep its legacy build disabled.
 # Compression is shared by all HTTP consumers.
 FetchContent_MakeAvailable(
+  allocators
   rapidjson
   char_classify
   strict_stox
   endian
   flat_map
+  persistent_map
   sha256
   atomic_shared_ptr
   random_lib

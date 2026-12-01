@@ -917,6 +917,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								  (session_tasks.size() - options_.subscription_requests.closes + 7) / 8) + 1;
 		for (;;) {
 			auto owner_started = Clock::now();
+			// W5 nexts this pass leaves with work (busy), and the deadlines of those parked for a change.
+			bool frames_busy = false;
+			auto frames_until = Clock::time_point::max();
 			if (wake.begin_turn())
 				rescan = true;
 			if (rescan) {
@@ -1551,6 +1554,13 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					if (out->empty())
 						out.reset();
 				};
+				// The seal each next's stamp is compared with, and every 204 carries (relay-mirror-wait.md).
+				const auto seal_at = node.sealed() ? node.sealed()->applied_index() : 0;
+				const auto idle = [&] {
+					Reply reply{204, {}};
+					reply.headers.emplace_back(distribution_http::seal_header, std::to_string(seal_at));
+					return reply;
+				};
 				for (std::size_t i = 0; i < frames_tasks.size();) {
 					auto held = frames_tasks[i];
 					auto &task = *held;
@@ -1593,6 +1603,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							complete(held, result == SessionResult::Accepted ? Reply{204, {}} : session_reply(result));
 							continue;
 						}
+						// A voter that knows no live leader may be cut off from the quorum: its nexts, parked
+						// or new, refuse as its history routes do, and the reader moves to another source.
+						if (!serving()) {
+							complete(held, {503, "{\"error\":\"not_ready\"}"});
+							continue;
+						}
 						if (!task.bound) {
 							const auto result =
 								frames_sessions->begin(task.session, task.frames_principal, now, task.compressed);
@@ -1602,6 +1618,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							}
 							task.bound = true;
 						}
+						// A seal that moves no head has no frame: a next whose stamp is below this voter's
+						// seal, parked or new, answers 204 now, and a relay syncs its layouts.
+						const bool sealed = seal_at > task.seal;
 						// Every applied entry may change an answer: a write, a seal, the enabling entry.
 						if (!framing && task.looked != node.state().applied_index()) {
 							task.looked = node.state().applied_index();
@@ -1619,15 +1638,26 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							}
 							framing.reset();
 						}
-						if (now >= task.poll_deadline) {
+						if (now >= task.poll_deadline || sealed) {
 							frames_idle.add();
-							complete(held, {204, {}});
+							complete(held, idle());
 						}
 					} catch (const std::exception &error) {
 						frames_errors.add();
 						const auto failure = frames_failure(error);
 						complete(held, {static_cast<int>(failure.status), std::string(failure.body)});
 					}
+				}
+				// A next looked at this applied index waits for the next one (a publish wakes the owner) or
+				// its deadlines; any other is visited again at once. An export is `framing`'s.
+				for (const auto &held : frames_tasks) {
+					const auto &task = *held;
+					if (task.exporting)
+						continue;
+					if (task.settled || task.looked != node.state().applied_index())
+						frames_busy = true;
+					else
+						frames_until = std::min({frames_until, task.poll_deadline, task.deadline});
 				}
 				// The cutover's enabling entry, proposed by the leader as it leads: every consumer is a W5
 				// session, which a follower answers only once positions are enabled. A durable leader waits
@@ -1687,6 +1717,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 									metadata.headers.emplace_back("X-Detent-Session", hex(slot.task->session));
 									metadata.headers.emplace_back("X-Detent-Coding",
 																  slot.task->compressed ? "zstd" : "raw");
+									metadata.headers.emplace_back(
+										distribution_http::seal_header,
+										std::to_string(node.sealed() ? node.sealed()->applied_index() : 0));
 									if (delivery.reply->start_chunked(metadata, true) != http::StreamSubmit::Accepted)
 										throw std::runtime_error("distribution stream closed");
 									delivery.started = true;
@@ -2086,7 +2119,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			const bool transient = peers || queued || !pending.empty() || !session_pending.empty() || read_count ||
 								   reading || delivering || framing || preparing || carry_task || control_count ||
 								   session_retirement->count || close_authorization->count ||
-								   session_authorization->count || !frames_tasks.empty();
+								   session_authorization->count || frames_busy;
 			const auto occupied = static_cast<std::size_t>(
 				std::count_if(session_tasks.begin(), session_tasks.end(), [](const auto &task) { return !!task; }));
 			if (!transient && rescan) {
@@ -2105,7 +2138,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				// Session expiry is a sweep of its own; an idle owner runs it whole before sleeping.
 				subscriptions->collect(options_.subscriptions.sessions, now);
 				frames_sessions->collect(now, options_.subscriptions.sessions);
-				until = std::min(last_health + std::chrono::milliseconds(250), parked_until);
+				until = std::min({last_health + std::chrono::milliseconds(250), parked_until, frames_until});
 				// A leader's own entries are due at their deadlines: the enabling entry's retry and D136's seal.
 				if (node.worker().role() == kronuz::consensus::Role::Leader &&
 					(!node.history() || node.history()->ready())) {

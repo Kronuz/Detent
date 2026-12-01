@@ -7,13 +7,16 @@ import json
 import os
 import shutil
 import signal
-import socket
 import ssl
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 from typing import Any, Self
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "support"))
+from ports import lease_ports
 
 CONTEXT = {
     "cluster": "63" + "00" * 15,
@@ -32,12 +35,6 @@ LAYOUT = {
     "alpha_num": 8,
     "alpha_den": 1,
 }
-
-
-def free_port() -> int:
-    with socket.socket() as reservation:
-        reservation.bind(("127.0.0.1", 0))
-        return int(reservation.getsockname()[1])
 
 
 def private(path: Path, value: dict[str, Any]) -> Path:
@@ -76,7 +73,7 @@ class Pair:
         self.transactions = transactions
         self.interval_ms = interval_ms
         self.children: dict[str, subprocess.Popen[bytes]] = {}
-        self.authority_port, self.relay_port = free_port(), free_port()
+        self.authority_port, self.relay_port = lease_ports(2)
         scratch = self.source / ".scratch"
         scratch.mkdir(exist_ok=True)
         self.root = Path(tempfile.mkdtemp(prefix="idle-pair-", dir=scratch))
@@ -109,6 +106,17 @@ class Pair:
         body: dict[str, Any] | None = None,
         token: str = WRITER,
     ) -> tuple[int, bytes]:
+        status, _, answer = self.exchange(port, path, body, token)
+        return status, answer
+
+    def exchange(
+        self,
+        port: int,
+        path: str,
+        body: dict[str, Any] | None = None,
+        token: str = WRITER,
+    ) -> tuple[int, dict[str, str], bytes]:
+        """call(), with the answer's headers (lowercase names)."""
         connection = self.connection(port)
         try:
             headers = {"Connection": "close"}
@@ -119,7 +127,12 @@ class Pair:
                 headers["Content-Type"] = "application/json"
                 connection.request("POST", path, json.dumps(body), headers)
             response = connection.getresponse()
-            return response.status, response.read()
+            answer = response.read()
+            return (
+                response.status,
+                {name.lower(): value for name, value in response.getheaders()},
+                answer,
+            )
         finally:
             connection.close()
 
@@ -167,6 +180,40 @@ class Pair:
                 return
             time.sleep(0.02)
         raise RuntimeError("the authority's history never became available")
+
+    def layouts_seal(self, port: int, token: str) -> int | None:
+        """The seal of the upstream's layouts table, or None while it serves no history. Every
+        configuration here mirrors "a"."""
+        status, body = self.call(
+            port, "/v2/history/layouts", {"namespaces": ["a"]}, token
+        )
+        return int.from_bytes(body[24:32], "little") if status == 200 else None
+
+    def settle(self, timeout: float = 30) -> int:
+        """Waits until the authority owes no seal and the relay serves its seal; returns that seal.
+        It owes none once its layouts seal reaches the index it had applied in a health snapshot
+        captured after this call began, so after every write that returned before it. D136 seals a
+        change seal_after after it, so a check that no seal lands must start here."""
+        began = time.monotonic()
+        deadline = began + timeout
+        while time.monotonic() < deadline:
+            asked = time.monotonic()
+            health = self.health(self.authority_port) or {}
+            applied, age = health.get("applied"), health.get("snapshot_age_ms")
+            fresh = (
+                applied is not None
+                and age is not None
+                and asked - (age + 1) / 1000 > began
+            )
+            seal = self.layouts_seal(self.authority_port, MIRROR) if fresh else None
+            if (
+                seal is not None
+                and seal >= applied
+                and self.layouts_seal(self.relay_port, READER) == seal
+            ):
+                return seal
+            time.sleep(0.01)
+        raise RuntimeError("the authority's seal never settled at the relay")
 
     def launch(self, name: str, command: list[str]) -> None:
         with (self.root / f"{name}.log").open("wb") as log:
