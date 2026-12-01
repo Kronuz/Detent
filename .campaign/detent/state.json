@@ -10322,7 +10322,56 @@
       "worktree": ""
     },
     "consensus-fetch-off-group-loops": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T12:44:28",
+          "base": "6f7d92db98b9796d79f77067ac0f9c01ea568dd0",
+          "blobs": {
+            "CHANGELOG.md": "100644:4dfab7b845e7e32abd5785807cee24eff17c0179",
+            "CMakeLists.txt": "100644:adcd1d47c497079954bb9c5a3e363467152286bb",
+            "bench/flow_bench.cc": "100644:23f40b866b1ad50a6da66265e65f99e93a0f836e",
+            "bench/netlab/node.cc": "100644:1d35e0cd5a66242c093653ad2aaad73e0f26a41c",
+            "bench/transport_idle.cc": "100644:fd8f0e5a3fea1d0d576f501e8013fd5a1c1bb6f5",
+            "docs/mechanisms/host-transport.md": "100644:09878633abe0c9dbae7bb139d5f769aec1ca6ed8",
+            "docs/mechanisms/rpc-lane.md": "100644:c47882df5e0b48cf5010ed73e18e96efe04f4097",
+            "include/consensus/transport/host_transport.h": "100644:d3f253a0b41d8a2d99d28d06a73e6f435b145759",
+            "include/consensus/transport/links.h": "100644:e36320bcbdea90292a341bcb92e57be83103ad0e",
+            "test/transport/admission_nodes_test.cc": "100644:bdd0446a279e02ca02f8ed7d7e85b9aed180e4d7",
+            "test/transport/fetch_bench.cc": "100644:67d385b6b13df517a63fee0b4b4f910a0355fa37",
+            "test/transport/fetch_bench.cmake": "100644:53167ba1b4430756f68623ced78a82ca3cda4a8b",
+            "test/transport/groups_test.cc": "100644:8652d86da85f153832f85c001843a9e53adbb400",
+            "test/transport/rpc_host_test.cc": "100644:681a50225e5ac922baa5277e96a50a7bc6f5021e",
+            "test/transport/rpc_hosts.h": "100644:5eeaf354e62615abb500d3abc163ebcd15d25939",
+            "test/transport/rpc_mutants.py": "100644:b19c94cafb54207d03496ff545bc158238e35a39"
+          },
+          "by": "review",
+          "commit": "1ce7918f8dfdb6bb5fcb74e12fae13f4b6a8b550",
+          "criteria": "93020817f9cd5c23",
+          "diffs": {
+            "CHANGELOG.md": "16b5233ba4ae585e",
+            "CMakeLists.txt": "0e4eb66184e94932",
+            "bench/flow_bench.cc": "8a615d871e48e383",
+            "bench/netlab/node.cc": "4ac6b43092e0bb79",
+            "bench/transport_idle.cc": "2909d42d9c238a6d",
+            "docs/mechanisms/host-transport.md": "2760ffe4511a390a",
+            "docs/mechanisms/rpc-lane.md": "0a6be4382d8c579c",
+            "include/consensus/transport/host_transport.h": "ec448ab2c9ad8c89",
+            "include/consensus/transport/links.h": "f7eddad5759dd015",
+            "test/transport/admission_nodes_test.cc": "273a65dfca980920",
+            "test/transport/fetch_bench.cc": "860247b7a146209b",
+            "test/transport/fetch_bench.cmake": "8d0ad8c39f15384f",
+            "test/transport/groups_test.cc": "e8724563e086738d",
+            "test/transport/rpc_host_test.cc": "24895052dec034a8",
+            "test/transport/rpc_hosts.h": "9b35e5471266fc6e",
+            "test/transport/rpc_mutants.py": "0248eaee977329e8"
+          },
+          "findings": {},
+          "note": "F3, F5 fixed in docs at consensus:ea1eb68; F1, F2 and F4 go to consensus-transport-budgets",
+          "review": "ab94b665bd686f502dba90ab3bebed53c3b166f6",
+          "reviewed": "9aac5029090bc3eeb76345f66826a1cc26d96d46",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "consensus-replica-delete"
       ],
@@ -10371,7 +10420,7 @@
       "risk": "high",
       "status": "review",
       "title": "Bulk fetch replies are served off the group loops, so a fetch beside bulk uploads never delays heartbeats",
-      "updated": "2026-12-01T12:17:17",
+      "updated": "2026-12-01T12:44:28",
       "worktree": "../consensus-wt/detent/consensus-fetch-off-group-loops"
     },
     "consensus-fetch-oversize-abort": {
