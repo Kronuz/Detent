@@ -36202,7 +36202,8 @@
         "tests/detent_authority/test_service.cc",
         "tests/detent_authority/test_voter_hosts.cc",
         "tests/detent_system/test_mixed.py",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "tests/detent_system/test_restart_capacity.py"
       ],
       "history": [
         {
@@ -36241,7 +36242,7 @@
       "risk": "normal",
       "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T01:59:24",
+      "updated": "2026-12-01T03:03:00",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
