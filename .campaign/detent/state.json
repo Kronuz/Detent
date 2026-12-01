@@ -6649,16 +6649,51 @@
         "tests/detent_authority/test_daemon_ready.sh",
         "tests/detent_authority/test_history_ranges.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-11-30T18:40:06",
+          "ci": {
+            "commit": "a63623a924eaee1189876c9a239a5639d8a0a26a",
+            "runs": [
+              46549504668,
+              46549503684
+            ]
+          },
+          "commit": "04814cef51461d1162969241ae3d5ee4f3066a6d",
+          "criteria": {
+            "A2": "261130-183250-baeb80",
+            "A3": "261130-165753-b4da26",
+            "A4": "261130-165819-f9c5ec; fails without: 261130-144136-f48170"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "a63623a924eaee1189876c9a239a5639d8a0a26a",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-165753-b4da26",
+              "level": "light",
+              "seconds": 1128.1,
+              "state": "done",
+              "what": "authority-test-reliability check suite at a63623a924ea"
+            }
+          ],
+          "final": true,
+          "from": "541b086aca80830ee398c06c17427af80c30538a",
+          "reason": "",
+          "tested": "b810a56f8800d01b6eef93a76e509af0532e301c"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "authority tests: restart_wake fails 27 of 40 on main; daemon_ready's cleanup races the daemon's exit",
-      "updated": "2026-11-30T16:58:38",
+      "updated": "2026-11-30T18:40:35",
       "worktree": "../Detent-wt/detent/authority-test-reliability"
     },
     "brand-head-links": {
