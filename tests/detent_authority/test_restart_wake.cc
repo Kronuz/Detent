@@ -118,13 +118,13 @@ int main() {
 	for (unsigned round = 0; round < 4; ++round) {
 		auto started = Clock::now();
 		Service service(options(directory));
-		const auto returned = Clock::now();
 		const auto elapsed_ms = since(started);
-		// The snapshot the start published counts only its own jobs: one stamped before the
-		// constructor returned (a later one is 250 ms on, and counts none of them as the start's).
+		// The start's own snapshot counts only its jobs: published before the service loop's first
+		// pass, which observes wake_lateness_ns before any publish. A later one counts none as the start's.
 		const auto startup = health(service);
-		const auto read_us = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - returned).count();
-		const auto io_ms = number(startup, "snapshot_age_ms").value_or(-1) * 1000 >= read_us ? drive_ms(startup) : 0;
+		const auto lateness = startup.find("\"wake_lateness_ns\":");
+		const bool own = lateness != std::string::npos && number(startup.substr(lateness), "count") == 0;
+		const auto io_ms = own ? drive_ms(startup) : 0;
 		const auto start_ms = elapsed_ms - io_ms;
 		if (round == 0) {
 			Writer opened;
