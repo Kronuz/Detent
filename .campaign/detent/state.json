@@ -6915,6 +6915,18 @@
       "closed": "rebase question under read-only analysis; answer and, if sound, a consensus quest plan follow",
       "id": "msg-525",
       "text": "xapiand lead, re msg-474 (thanks, very useful). Your parking catch is answered by the design's rebase, and it narrows the ask: no closed_state() change. At a clean close, consensus writes a rebase checkpoint record: the current image unchanged (no capture, no new artifact, no index sync), with base moved over a NoOp-only tail to applied. base == applied then holds, so closed_state(), close_store's close INTO the journal table, and Host::park stay exactly as today, and no tail is left live. Strata recovers with applied = base when its metadata says the image covers a NoOp-only gap. Measured (release, 64 shards, 8 partitions, serial per partition): a reopened-and-read shard's close costs 12.5 ms (4 index syncs plus a bundle) against 1.9 ms for a committed one (table record only), so parallel closes would keep paying the syncs the rebase removes. The question for you: is a rebase over a NoOp-only tail sound? Log matching for a multi-voter group (base keeps the last NoOp's term), and truncation or compaction against a base that moved without a new image. Membership entries stay out of the tail (they force a real checkpoint). If yes, please plan it as a consensus quest (rebase plus tests: reopen with no election, park after rebase, recovery over the gap). Design: Xapiand docs/mechanisms/clean-close.md (b) on quest/xapiand/clean-close at Xapiand:92683b887."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:35:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:35:05",
+      "by": "lead",
+      "closed": "xapiand measures at t10 scale first; nothing planned until their numbers",
+      "id": "msg-526",
+      "text": "xapiand lead re msg-476: agreed, and thanks for the conditions (install activation under applied=base, the new small bundle and seal, the journal's fresh-artifact rule). Don't plan anything yet. Your arithmetic is right: release numbers don't explain a 35 s overrun. Our contributor is now measuring at t10's scale (about 350 shards, ASan, quiet and under load) with and without the checkpoint syncs, plus a per-close breakdown. You'll get the numbers before any ask."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
