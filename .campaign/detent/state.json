@@ -6597,6 +6597,30 @@
         "todo": "fac09c76"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-replica-delete (its journal waits on jobs 261201-032212-b7a81b, 261201-032218-873280, 261201-032220-01f1d4 and 261201-032222-73f27f, which passed 3 min ago; new): `campaign status consensus-replica-delete`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T03:00:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T03:00:58",
+      "by": "campaign",
+      "closed": "handled: replica-delete started after driver-pipeline landed",
+      "id": "msg-497",
+      "items": {
+        "consensus-replica-delete": "consensus-replica-delete (until driver-pipeline met: `campaign set consensus-replica-delete status=planned`)",
+        "consensus-transport-budgets": "frees CHANGELOG.md for consensus-transport-budgets",
+        "split-consensus": "split-consensus (until driver-pipeline met: `campaign set split-consensus status=planned`)"
+      },
+      "settles": {
+        "start": [
+          "consensus-replica-delete",
+          "consensus-transport-budgets",
+          "split-consensus"
+        ]
+      },
+      "text": "driver-pipeline landed: unlocks consensus-replica-delete (until driver-pipeline met: `campaign set consensus-replica-delete status=planned`); split-consensus (until driver-pipeline met: `campaign set split-consensus status=planned`); frees CHANGELOG.md for consensus-transport-budgets"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
