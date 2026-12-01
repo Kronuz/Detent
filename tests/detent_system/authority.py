@@ -64,6 +64,11 @@ def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
     return path
 
 
+def voter_files(directory: Path) -> list[Path]:
+    """The three voters' detent-authority.json files, not their secrets files beside them."""
+    return [directory / f"authority-{index}.json" for index in range(3)]
+
+
 def credential(index: int, shared_namespace: str | None = None) -> dict[str, Any]:
     return {
         "token": f"{index + 65536:032x}",
@@ -161,7 +166,7 @@ class Authority:
                 configuration["journal_limits"] = capacity.journal
             if sys.platform.startswith("linux"):
                 configuration["storage_backend"] = "native"
-            private_authority(directory / f"authority-{index}.json", configuration)
+            private_authority(voter_files(directory)[index], configuration)
 
     def namespace(self, producer: int) -> str:
         if not 0 <= producer < self.producers:
@@ -183,7 +188,7 @@ class Authority:
                     else map(str, self.binary)
                 ),
                 "--config",
-                str(self.directory / f"authority-{index}.json"),
+                str(voter_files(self.directory)[index]),
                 "--port",
                 str(self.ports[index + 3]),
                 "--runtime-dir",
@@ -390,6 +395,9 @@ class Authority:
     async def leader(self) -> int:
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
+            if all(member.process.returncode is not None for member in self.members):
+                codes = [member.process.returncode for member in self.members]
+                raise RuntimeError(f"every authority member exited, codes {codes}")
             for index in range(3):
                 if index in self.excluded:
                     continue
