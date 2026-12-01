@@ -34531,15 +34531,11 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "A7 and A13/A14 rerun exclusive once thermal-gate is installed (host CPU_Speed_Limit 60-66 since the afternoon); everything else settled",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "active",
       "title": "EX-1: one resource-accounting implementation in allocators",
-      "until": [
-        "campaign-v3:thermal-gate"
-      ],
-      "updated": "2026-11-30T16:35:23"
+      "updated": "2026-11-30T18:54:10"
     },
     "restart-capacity": {
       "accepted": {
