@@ -16,8 +16,8 @@
 // (io_uring), whose jobs' syncs never reach the seam: the bounds hold there with no cross-check.
 // In a hooked pass round 0 begins its stop while a write's persist is delayed in storage: the stop waits
 // for it, then closes the group (manifest and directory syncs), so the stop's write is exercised every
-// run; the other rounds stop once storage is idle. Round 2's start has its first journal syncs delayed
-// over the 1 s bound, and each later start delays history's first syncs, so a start that waited for
+// run; the other rounds stop once storage is idle. Round 2's start has its first journal sync (the
+// owner's) delayed over the 1 s bound, and each later start delays history's first syncs, so a start that waited for
 // them would be over it too. Round 1 delays the first journal sync a job issues by 2 s: the start's
 // replay goes on while that job is in flight, and one that slept on it instead would end with the job
 // still in flight, its sleeps counted and the job's drive not yet published.
@@ -277,8 +277,8 @@ int restarts(const std::string &backend, bool hooked) {
 		const auto delayed_job = hooked && round == 1;
 		history_lagged = 0;
 		job_lagged = 0;
-		lag_budget = delayed_start ? 5 : 0; // 600 ms each: the owner's own syncs alone put the start over its bound
-		lag_ms = delayed_start ? 600 : 250;
+		lag_budget = delayed_start ? 1 : 0; // the start's first sync, the owner's: alone over the start's bound
+		lag_ms = delayed_start ? 1100 : 250;
 		history_lag_budget = hooked && round ? 5 : 0; // 250 ms each, for a start that waited for history
 		first_syncer.reset();
 		job_lag_budget = delayed_job ? 1 : 0; // armed until a job's sync takes it, in the start or after
