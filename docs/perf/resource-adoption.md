@@ -86,32 +86,37 @@ branch. Scaling the drain to more owners is a follow-up.
 An earlier `strict` run of all 38 rows (job 261125-051931-4c08af, 7 regressed) ran beside 22
 light holds and is superseded by these `exclusive` halves.
 
-## A7: resident-data first reads (job 261130-103622-f7694b: PASS)
+## A7: resident-data first reads (job 261130-185529-e8fcb3: PASS)
 
-`resource_qualification.sh first-read` under `exclusive`: six rotated rounds of main, branch and
-main again, 200 reads each (1,200 samples per arm). A cell passes when the median paired difference
-(branch minus main, over the six round medians) lies within the A/A band (the largest
+`resource_qualification.sh first-read` under `exclusive`, thermally gated and unthrottled, at
+Detent:ff814541 (the final head) on the x86_64 development machine: six rotated rounds of main,
+branch and main again, 200 reads each (1,200 samples per arm). A cell passes when the median paired
+difference (branch minus main, over the six round medians) lies within the A/A band (the largest
 `again - main`). Times in microseconds.
 
 | Program | Namespaces | Median main | Median branch | p99 main | p99 branch | Under 1 ms main / branch | Paired shift | A/A band | Pass |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| first_read_core | 1 | 588.6 | 566.4 | 879.8 | 948.9 | 1196 / 1192 | -7.3 | 159.5 | yes |
-| first_read_core | 1000 | 1194.9 | 1240.1 | 2407.4 | 1972.0 | 0 / 0 | +29.3 | 164.1 | yes |
-| first_read_phases | 1 | 629.9 | 614.9 | 927.9 | 901.2 | 1193 / 1196 | -16.5 | 33.9 | yes |
-| first_read_phases | 1000 | 1242.5 | 1252.3 | 1777.1 | 1991.3 | 26 / 7 | +30.7 | 91.3 | yes |
+| first_read_core | 1 | 587.0 | 569.7 | 878.4 | 912.5 | 1196 / 1193 | -15.5 | 44.5 | yes |
+| first_read_core | 1000 | 1198.8 | 1231.8 | 1701.4 | 1767.7 | 65 / 4 | +38.7 | 224.3 | yes |
+| first_read_phases | 1 | 596.5 | 609.3 | 816.9 | 1108.8 | 1196 / 1182 | +23.5 | 39.9 | yes |
+| first_read_phases | 1000 | 1174.3 | 1147.5 | 1848.3 | 1911.8 | 17 / 23 | -4.2 | 90.9 | yes |
 
 The sub-millisecond target holds at one namespace in both arms. At 1,000 namespaces both arms
 exceed 1 ms at the median, main as well as the branch; the adoption adds no measurable cost there.
+The tightest cell is first_read_phases at one namespace: the shift is +23.5 against a band of 39.9
+(59 percent of it), and the branch's p99 is 292 higher than main's. Every shift is inside its band,
+and the A/A rows move as much as the arms do (core at 1,000 namespaces: main to again, -102).
 
-The run is at Detent:4b6dca63 over allocators:73baa46. The adopted head differs only in
-`ReservationBook::recount`, which only `DiskLedger::observe` calls, in the agent store's writes;
-no first read calls it.
+The head differs from allocators:73baa46 (the A/B baseline) only in `ReservationBook::recount`,
+which only `DiskLedger::observe` calls, in the agent store's writes; no first read calls it. An
+earlier run at Detent:4b6dca63 (job 261130-103622-f7694b) passed too, and a run at Detent:7fb1663e
+(job 261130-134428-134b7b) passed while the CPU was throttled; both are superseded by this run.
 
-## A13/A14: costs (job 261130-103624-2ea935, interim)
+## A13/A14: costs (job 261130-185531-3e1b1c)
 
-`resource_qualification.sh costs` under `exclusive`: five rotated rounds of main, branch and main
-again; each value is the median over rounds. A/A is `again / main`. This run is at Detent:4b6dca63;
-the landing evidence is the same job at the final head (Ruling 4), and this table is replaced from it.
+`resource_qualification.sh costs` under `exclusive`, thermally gated and unthrottled, at
+Detent:ff814541 (the final head): five rotated rounds of main, branch and main again; each value is
+the median over rounds. A/A is `again / main`.
 
 Footprint (bytes, blocks; 4,096 accounts with one charge each):
 
@@ -122,7 +127,7 @@ Footprint (bytes, blocks; 4,096 accounts with one charge each):
 | page header | 48 | 48 | 1.00 |
 | allocator header | 32 | 32 | 1.00 |
 | paged storage (arena) | 72 | 80 | 1.11 |
-| owned buffer (from the review probe) | 120 | 128 | 1.07 |
+| owned buffer (review probe, not in this job) | 120 | 128 | 1.07 |
 | live heap blocks, 4,096 accounts | 4,096 | 8,192 | 2.00 |
 | live heap bytes, 4,096 accounts | 327,680 | 524,288 | 1.60 |
 | residual blocks and bytes after release | 0 | 0 | |
@@ -135,38 +140,46 @@ Hot paths (ns per operation):
 
 | Row | Main | Branch | Branch/main | A/A |
 |---|---:|---:|---:|---:|
-| account construction | 1.44 | 62.95 | **43.83** | 1.05 |
-| root admission | 15.78 | 26.44 | **1.68** | 1.03 |
-| depth-eight admission | 88.79 | 101.25 | **1.14** | 1.06 |
-| shared control | 148.22 | 146.58 | 0.99 | 1.07 |
-| overaligned PMR | 87.40 | 88.13 | 1.01 | 1.00 |
-| single-page arena | 70.46 | 101.06 | **1.43** | 1.09 |
+| account construction | 1.42 | 62.12 | **43.83** | 1.23 |
+| root admission | 15.49 | 24.44 | **1.58** | 1.03 |
+| depth-eight admission | 88.55 | 104.15 | **1.18** | 0.94 |
+| shared control | 146.80 | 156.03 | 1.06 | 1.02 |
+| overaligned PMR | 76.40 | 85.10 | 1.11 | 1.14 |
+| single-page arena | 67.42 | 93.28 | **1.38** | 1.05 |
+
+Account construction is +60.7 ns, one heap allocation for the shared state where main built the
+account in place; D167 accepts that cost in 23.8 to 95.2 ns (PLAN.md). The single-page arena is
+1.38 times main (D168). Overaligned PMR is +8.7 ns, but its A/A is 1.14, so it is inside the noise;
+shared control is +9.2 ns (1.06) at A/A 1.02, a small shift outside the follow-up's four rows.
 
 Retirement (100,000 owners, all destroyed; nothing remains):
 
 | Row | Main | Branch | Branch/main | A/A |
 |---|---:|---:|---:|---:|
-| creation, s | 0.01363 | 0.01401 | 1.03 | 1.00 |
-| release, s | 0.1104 | 0.1095 | 0.99 | 1.04 |
-| drain, s | 0.0000078 | 0.0000134 | 1.71 | 1.71 |
-| CPU, s | 0.2186 | 0.2163 | 0.99 | 1.03 |
+| creation, s | 0.01305 | 0.01314 | 1.01 | 1.01 |
+| release, s | 0.1026 | 0.1083 | 1.06 | 1.03 |
+| drain, s | 0.0000143 | 0.0000133 | 0.93 | 0.68 |
+| CPU, s | 0.2032 | 0.2140 | 1.05 | 1.04 |
 | fixed heap, B | 432 | 432 | 1.00 | |
 | peak, B | 8,800,352 | 8,800,352 | 1.00 | |
 
-The drain row is below its own A/A resolution, as in D162.
+The drain row is below its own A/A resolution, as in D162. Release is 5.6 percent slower on the
+branch against an A/A of 3.0 percent, and CPU 5.3 percent against 3.8 percent: about 5.7 ms of 103
+ms, 11 ms of 203 ms, at 100,000 owners; neither is attributed here.
 
 Authority durable acknowledgment (A14 timing):
 
 | Row | Main | Branch | Branch/main | A/A |
 |---|---:|---:|---:|---:|
-| ack, ms per transaction | 2.074 | 2.060 | 0.99 | 1.00 |
-| CPU, ms per transaction | 0.0808 | 0.0807 | 1.00 | 0.99 |
-| load, ms | 643.8 | 624.0 | 0.97 | 0.99 |
-| checkpoint, ms | 179.4 | 185.5 | 1.03 | 1.34 |
-| peak RSS, B | 33,763,328 | 31,604,736 | 0.94 | 0.97 |
+| ack, ms per transaction | 2.062 | 2.045 | 0.99 | 0.99 |
+| CPU, ms per transaction | 0.0839 | 0.0838 | 1.00 | 1.04 |
+| load, ms | 610.4 | 615.7 | 1.01 | 1.01 |
+| checkpoint, ms | 182.0 | 167.1 | 0.92 | 0.99 |
+| peak RSS, B | 31,010,816 | 31,215,616 | 1.01 | 1.02 |
 
-Losing cases, every row beyond its A/A: account construction (one heap allocation for the shared
-state, about 61 ns, where main built the account in place), root admission (+10.7 ns), depth-eight
-admission (+12.5 ns) and the single-page arena (+30.6 ns), plus one extra heap block and 48 B per
-account. They are attributed and recovered in the follow-up quest resource-admission-cost
-(Detent:cdec781f). Acknowledgment timing and retirement are unchanged.
+Losing cases: account construction (+60.7 ns), root admission (+8.9 ns), depth-eight admission
+(+15.6 ns) and the single-page arena (+25.9 ns), plus one extra heap block and 48 B per account
+(8,192 blocks and 524,288 B against 4,096 and 327,680 at 4,096 accounts). They are attributed and
+recovered in the follow-up quest resource-admission-cost (Detent:cdec781f). Acknowledgment timing and
+retirement are unchanged within the A/A. Earlier runs at Detent:4b6dca63 (job 261130-103624-2ea935)
+and Detent:7fb1663e (job 261130-134431-65b2ea, throttled) are superseded by this one.
