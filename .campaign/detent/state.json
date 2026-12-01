@@ -16645,11 +16645,15 @@
         "pin-wave"
       ],
       "provides": [],
+      "reason": "A1, A2 and A4 rerun light at the merged head f79d32f; A3 needs exclusive VM and macOS numbers on an unthrottled host",
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "review",
+      "status": "blocked",
       "title": "Consensus: driver groups pipeline proposals",
-      "updated": "2026-11-30T18:46:09",
+      "until": [
+        "campaign-v3:thermal-gate"
+      ],
+      "updated": "2026-11-30T18:47:15",
       "worktree": "../consensus-wt/detent/driver-pipeline"
     },
     "driver-witness-removal-sink": {
