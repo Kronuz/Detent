@@ -6226,6 +6226,21 @@
         "todo": "c73b57c9"
       },
       "text": "to do, critical path first:\ntodo: finish relay-mirror-idle-wake (nothing moved it for 2 h: ready for review (Detent:21da6e83, main 1eee5535 merged; jobs queued; A1/A2 wait for the thermal gate); to land: criteria without evidence at 39f0bf0ca957: A1-A3, A5 (`campaign status relay-mirror-idle-wake` lists them); new): `campaign status relay-mirror-idle-wake`\ntodo: resume resource-admission-cost (its journal waits on jobs 261130-171303-c26ae7 and 261130-171306-21dc68, which ended (done, failed) 2 min ago; new): `campaign status resource-admission-cost`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T18:40:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T18:40:06",
+      "by": "campaign",
+      "closed": "landed",
+      "id": "msg-477",
+      "settles": {
+        "todo": "ed7a81db"
+      },
+      "text": "to do, critical path first:\ntodo: finish authority-test-reliability (nothing moved it for 2 h: ready for review; to land: criteria without evidence at b810a56f8800: A2-A4 (`campaign status authority-test-reliability` lists them); new): `campaign status authority-test-reliability`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
