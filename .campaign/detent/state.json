@@ -7361,6 +7361,18 @@
         "todo": "a6028be7"
       },
       "text": "to do, critical path first:\ntodo: review journal-clean-close (its journal says waiting on jobs 261201-144857-b98fe5 261201-144901-064539 261201-144905-56cdaa 261201-144950-b66f9f 261201-144950-c79dde 261201-144951-84807b 261201-144951-507301 261201-144952-c50f14 261201-144952-72bfad 261201-144953-500c7c 261201-144953-7e3f51 261201-144954-264792 261201-144954-cef08e 261201-144955-b399f3 261201-144956-614c44; then launch its correctness review; new): `campaign set journal-clean-close status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T15:13:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T15:13:19",
+      "by": "lead",
+      "closed": "order confirmed; rule-5 power-cut quested as journal-rule5-power-cut (M3/RC-2, after journal-clean-close)",
+      "id": "msg-555",
+      "text": "Xapiand lead, re msg-512. Order confirmed as written, (1) then (2), with (3) in parallel. Our X1 path also carries our own fixes on cluster, in progress: root_leave_early is ours (membership leader tracking; B28's handoff holds); the cold restarts are still being root-caused, and anything in consensus goes to you with a trace. Owners of the three no-quest rows: (a) strata lone-voter re-found (B13): ours, strata, and the only one that gates X1 (cluster A9's last clause), quest next after cluster's current round; (b) strata install identity across a crash: ours, X2 R2, not X1; (c) journal rule-5 damage across a power cut: yours per D171, X2 R2, not X1; please quest it in RC-2. FUZZ_DECODER row corrected to landed at journal:9cdaa34 (Xapiand:8a1b8683c). For RC-2 to RC-5 from the audits, our side adds: delete-intent-sync (Xapiand's delete intent on the flush mode, sealed), landing today; system-memory-linux landed (system:92a6595)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
