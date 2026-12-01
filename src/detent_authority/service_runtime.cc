@@ -548,6 +548,214 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			callback(std::move(reply));
 		}
 	};
+	auto last_health = Clock::time_point{};
+	// A leader is known: this node leads, or follows one. Health reports it before has_leader() does.
+	bool leader_known = false;
+	// Last proof a follower's leader is alive: a RoleChanged naming it, or our reply to its append.
+	auto leader_contact = Clock::time_point{};
+	// A voter back from an absence of election_min or more (stopped, starved) reads the frames
+	// that waited in its sockets meanwhile: none proves a live leader, so no proof counts until
+	// election_max after its return.
+	auto returned = Clock::time_point{};
+	auto trusting = [&] {
+		return Clock::now() - returned >= std::chrono::milliseconds(options_.node.timing.election_max);
+	};
+	// A follower is ready only while that proof is within election_max, CheckQuorum's window on the
+	// leader side (D41); pre-vote keeps the leader known after it falls silent.
+	auto leader_alive = [&] {
+		return leader_known && trusting() &&
+			   (owned_node->worker().role() == kronuz::consensus::Role::Leader ||
+				Clock::now() - leader_contact <= std::chrono::milliseconds(options_.node.timing.election_max));
+	};
+	// `/v1/health` `ready`; the history routes answer only while it holds (W8).
+	auto serving = [&] { return owned_node->worker().ready() && leader_alive(); };
+	auto publish_health = [&] {
+		auto &node = *owned_node;
+		const auto export_progress = delivering && delivering->exporter
+			? delivering->exporter->snapshot_progress().value_or(distribution::SnapshotEncodingProgress{})
+			: distribution::SnapshotEncodingProgress{};
+		auto captured_at = Clock::now();
+		std::shared_ptr<const reactor::ConnectionAdmission> observer;
+		{
+			std::lock_guard lock(mutex_);
+			observer = service.connections_;
+		}
+		auto connections = observer ? observer->stats() : reactor::ConnectionStats{};
+		auto peer_occupancy = peers ? peers->occupancy() : kronuz::consensus::transport::PeerOccupancy{};
+		std::size_t requests, body_bytes, reply_bytes;
+		{
+			std::lock_guard lock(accounting_->mutex);
+			requests = accounting_->requests;
+			body_bytes = accounting_->body_bytes;
+			reply_bytes = accounting_->reply_bytes;
+		}
+#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
+		auto io_stats = queue->stats();
+		auto driver_stats = driver->stats();
+		auto primitive_durations = [](const auto &values) {
+			std::string encoded = "[";
+			for (const auto &value : values) {
+				if (encoded.size() > 1) {
+					encoded += ',';
+				}
+				encoded += duration_json(value);
+			}
+			return encoded + "]";
+		};
+		std::string storage_health =
+			",\"storage_async\":true,\"io_native_submitted\":" +
+			std::to_string(io_stats.native_submitted) +
+			",\"io_fallback_submitted\":" + std::to_string(io_stats.fallback_submitted);
+		storage_health += ",\"io_native_completed\":" + std::to_string(io_stats.native_completed) +
+						  ",\"io_fallback_completed\":" + std::to_string(io_stats.fallback_completed) +
+						  ",\"io_read_bytes\":" + std::to_string(io_stats.file_read_bytes) +
+						  ",\"io_write_bytes\":" + std::to_string(io_stats.file_write_bytes) +
+						  ",\"io_notification_errors\":" + std::to_string(io_stats.notification_errors) +
+						  ",\"io_maximum_outstanding\":" + std::to_string(io_stats.maximum_outstanding);
+		auto primitive_counts = [](const auto &counts) {
+			std::string value = "[";
+			for (auto count : counts) {
+				if (value.size() > 1)
+					value += ',';
+				value += std::to_string(count);
+			}
+			return value + "]";
+		};
+		storage_health +=
+			",\"io_native_by_primitive\":" + primitive_counts(io_stats.native_by_primitive) +
+			",\"io_fallback_by_primitive\":" + primitive_counts(io_stats.fallback_by_primitive);
+		const auto &policy = node.checkpoint_policy();
+		const auto policy_age =
+			policy.due && last_tick >= policy.due_since ? last_tick - policy.due_since : 0;
+		storage_health +=
+			",\"checkpoint_due\":" + std::string(policy.due ? "true" : "false") +
+			",\"checkpoint_due_age_ms\":" + std::to_string(policy_age) +
+			",\"checkpoint_attempts\":" + std::to_string(policy.attempts.get()) +
+			",\"checkpoint_reservation_unavailable\":" +
+			std::to_string(policy.reservation_unavailable.get()) +
+			",\"checkpoint_captured_boundary\":" + std::to_string(policy.captured_boundary) +
+			",\"checkpoint_published_boundary\":" + std::to_string(policy.published_boundary);
+		const auto append = peers ? peers->stats().append : kronuz::consensus::transport::AppendTimings{};
+		storage_health +=
+			",\"append_emit_attempts\":" + std::to_string(append.attempts.get()) +
+			",\"append_observations\":" + std::to_string(append.observations.get()) +
+			",\"append_duplicate_attempts\":" + std::to_string(append.duplicate_attempts.get()) +
+			",\"append_unmatched_responses\":" + std::to_string(append.unmatched.get()) +
+			",\"append_successful_responses\":" + std::to_string(append.successful.get()) +
+			",\"append_rejected_responses\":" + std::to_string(append.rejected.get()) +
+			",\"append_emit_to_response_ns\":" + duration_json(append.response.snapshot()) +
+			",\"append_emit_to_higher_term_response_ns\":" +
+			duration_json(append.higher_term_response.snapshot()) +
+			",\"append_observation_timeout_ns\":" + duration_json(append.timeout.snapshot()) +
+			",\"append_observation_superseded_ns\":" + duration_json(append.superseded.snapshot()) +
+			",\"append_write_failure_ns\":" + duration_json(append.write_failure.snapshot()) +
+			",\"append_disconnect_ns\":" + duration_json(append.disconnected.snapshot());
+		storage_health +=
+			",\"io_submitted_to_reaped_ns\":" + primitive_durations(driver_stats.submitted_to_reaped) +
+			",\"io_failed_submitted_to_reaped_ns\":" +
+			primitive_durations(driver_stats.failed_submitted_to_reaped) +
+			",\"io_original_drive_ns\":" + duration_json(driver_stats.original_drive);
+
+#ifdef __linux__
+		storage_health +=
+			",\"io_native_available\":" + std::string(queue->native_available() ? "true" : "false") +
+			",\"io_setup_error\":" + std::to_string(queue->setup_error()) +
+			",\"io_ring_errors\":" + std::to_string(io_stats.ring_errors);
+#endif
+#else
+		const std::string storage_health = ",\"storage_async\":false";
+#endif
+		std::string encoded =
+			std::string("{\"mode\":\"") +
+			(options_.peers ? "durable_fixed_voters" : "durable_single_voter") +
+			"\",\"connections_active\":" + std::to_string(connections.active) +
+			",\"connections_high_water\":" + std::to_string(connections.high_water) +
+			",\"connections_accepted\":" + std::to_string(connections.accepted) +
+			",\"connections_rejected\":" + std::to_string(connections.rejected) +
+			",\"duration_bucket_upper_bounds_ns\":" +
+			[] {
+				std::string bounds = "[";
+				for (auto bound : kronuz::metrics::duration_bounds_ns) {
+					if (bounds.size() > 1)
+						bounds += ',';
+					bounds += std::to_string(bound);
+				}
+				return bounds + "]";
+			}() +
+			",\"ready\":" + std::string(serving() ? "true" : "false") +
+			",\"role\":" + std::to_string(static_cast<unsigned>(owned_node->worker().role())) +
+			",\"committed\":" + std::to_string(owned_node->worker().committed()) +
+			",\"term\":" + std::to_string(owned_node->worker().term()) +
+			",\"applied\":" + std::to_string(owned_node->worker().applied_index()) +
+			",\"revision\":" + std::to_string(node.state().revision()) +
+			",\"knobs\":" + std::to_string(node.state().size()) + ",\"delivery_captures\":" +
+			std::to_string(delivering && delivering->exporter && !delivering->source_drained ? 1 : 0) +
+			",\"requests\":" + std::to_string(requests) +
+			",\"reserved_body_bytes\":" + std::to_string(body_bytes) +
+			",\"reserved_reply_bytes\":" + std::to_string(reply_bytes) +
+			",\"retired_log_bytes\":" + std::to_string(owned_node->worker().retired_log_bytes()) +
+			",\"retired_log_entries\":" + std::to_string(owned_node->worker().retired_log_entries()) +
+			",\"retired_state_values\":" + std::to_string(node.state().retired_values()) +
+			",\"retired_state_value_bytes\":" + std::to_string(node.state().retired_value_bytes()) +
+			",\"read_quota_blocked\":" +
+			std::string(reading && reading->quota_blocked ? "true" : "false") +
+			",\"read_ready_tasks\":" + std::to_string(read_count) +
+			",\"read_captures\":" + std::to_string(reading ? 1 : 0) + ",\"read_capture_logical_bytes\":" +
+			std::to_string(reading ? reading->capture.logical_bytes() : 0) +
+			",\"read_buffer_reserved_bytes\":" +
+			std::to_string(reading && reading->reservation && reading->reservation->active
+							   ? reading->reservation->bytes
+							   : 0) +
+			",\"retired_publisher_tasks\":" + std::to_string(retired_count) +
+			",\"retired_publisher_bytes\":" + std::to_string(retired_task_bytes) +
+			",\"subscription_sessions\":" + std::to_string(subscriptions->size()) +
+			",\"subscription_quorum_reads\":" + std::to_string(subscription_reads.get()) +
+			",\"subscription_exports\":" + std::to_string(subscription_exports.get()) +
+			",\"distribution_export_expired\":" + std::to_string(export_expired.get()) +
+			",\"distribution_export_disconnected\":" + std::to_string(export_disconnected.get()) +
+			",\"distribution_export_limits\":" + std::to_string(export_limits.get()) +
+			",\"distribution_export_errors\":" + std::to_string(export_errors.get()) +
+			",\"distribution_export_records\":" + std::to_string(export_progress.records) +
+			",\"distribution_export_strings\":" + std::to_string(export_progress.string_bytes) +
+			",\"distribution_export_wire\":" + std::to_string(export_progress.wire_bytes) +
+			",\"distribution_export_counted\":" + std::string(export_progress.counted ? "true" : "false") +
+			",\"subscription_idle_responses\":" + std::to_string(subscription_idle.get()) +
+			",\"frames_sessions\":" + std::to_string(frames_sessions->size()) +
+			",\"frames_answers\":" + std::to_string(frames_answers.get()) +
+			",\"frames_idle\":" + std::to_string(frames_idle.get()) +
+			",\"frames_held_back\":" + std::to_string(frames_held_back.get()) +
+			",\"frames_errors\":" + std::to_string(frames_errors.get()) +
+			",\"owner_turn_ns\":" + duration_json(owner_turn.snapshot()) +
+			",\"owner_turn_cpu_ns\":" + duration_json(owner_cpu.snapshot()) +
+			",\"owner_cpu_clock_errors\":" + std::to_string(cpu_clock_errors.get()) +
+			",\"publisher_admitted_to_ready_ns\":" +
+			duration_json(accounting_->publisher_ready.snapshot()) +
+			",\"reply_ready_to_retired_ns\":" + duration_json(accounting_->reply_retired.snapshot()) +
+			",\"wake_lateness_ns\":" + duration_json(wake_lateness.snapshot()) +
+			",\"io_job_settlement_ns\":" + duration_json(job_settlement.snapshot()) +
+			",\"io_job_fence_observed_ns\":" + duration_json(fenced_job_observed.snapshot()) +
+			storage_health + ",\"peer_incoming_bytes\":" + std::to_string(peer_occupancy.incoming_bytes) +
+			",\"peer_outgoing_bytes\":" + std::to_string(peer_occupancy.outgoing_bytes) +
+			",\"peer_incoming_high_water\":" + std::to_string(peer_occupancy.incoming_high_water) +
+			",\"peer_outgoing_high_water\":" + std::to_string(peer_occupancy.outgoing_high_water) +
+			",\"peer_connections\":" + std::to_string(peer_occupancy.connections) +
+			",\"peer_handshakes\":" + std::to_string(peer_occupancy.handshakes) +
+			",\"peer_queued_control\":" + std::to_string(peer_occupancy.queued_control) +
+			",\"peer_retained_inputs\":" + std::to_string(peer_occupancy.retained_inputs) +
+			",\"peer_decoded_to_admitted_ns\":" +
+			duration_json(peers ? peers->stats().decoded_to_admitted.snapshot()
+								: kronuz::metrics::DurationSnapshot{}) +
+			",\"peer_admitted\":" + std::to_string(peers ? peers->stats().admitted : 0) +
+			",\"peer_dropped\":" + std::to_string(peers ? peers->stats().dropped : 0) +
+			",\"checkpoint_busy\":" + (node.checkpoint_busy() ? "true" : "false") +
+			",\"fenced\":" + (owned_node->worker().fenced() ? "true" : "false") + "}";
+		{
+			std::lock_guard lock(mutex_);
+			health_ = std::move(encoded);
+			service.health_stamp_ = captured_at;
+		}
+		last_health = captured_at;
+	};
 	try {
 		// Provision the parent directory explicitly; newly created final directory
 		// receives a durable parent namespace barrier before Journal creation. History
@@ -620,213 +828,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		session_authorization.emplace(accounting_->delivery_account,
 									  options_.subscription_requests.opens +
 										  options_.subscription_requests.polls);
-		auto last_health = Clock::time_point{};
-		// A leader is known: this node leads, or follows one. Health reports it before has_leader() does.
-		bool leader_known = false;
-		// Last proof a follower's leader is alive: a RoleChanged naming it, or our reply to its append.
-		auto leader_contact = Clock::now();
-		// A voter back from an absence of election_min or more (stopped, starved) reads the frames
-		// that waited in its sockets meanwhile: none proves a live leader, so no proof counts until
-		// election_max after its return.
-		auto returned = Clock::time_point{};
-		auto trusting = [&] {
-			return Clock::now() - returned >= std::chrono::milliseconds(options_.node.timing.election_max);
-		};
-		// A follower is ready only while that proof is within election_max, CheckQuorum's window on the
-		// leader side (D41); pre-vote keeps the leader known after it falls silent.
-		auto leader_alive = [&] {
-			return leader_known && trusting() &&
-				   (node.worker().role() == kronuz::consensus::Role::Leader ||
-					Clock::now() - leader_contact <= std::chrono::milliseconds(options_.node.timing.election_max));
-		};
-		// `/v1/health` `ready`; the history routes answer only while it holds (W8).
-		auto serving = [&] { return node.worker().ready() && leader_alive(); };
-		auto publish_health = [&] {
-			const auto export_progress = delivering && delivering->exporter
-				? delivering->exporter->snapshot_progress().value_or(distribution::SnapshotEncodingProgress{})
-				: distribution::SnapshotEncodingProgress{};
-			auto captured_at = Clock::now();
-			std::shared_ptr<const reactor::ConnectionAdmission> observer;
-			{
-				std::lock_guard lock(mutex_);
-				observer = service.connections_;
-			}
-			auto connections = observer ? observer->stats() : reactor::ConnectionStats{};
-			auto peer_occupancy = peers ? peers->occupancy() : kronuz::consensus::transport::PeerOccupancy{};
-			std::size_t requests, body_bytes, reply_bytes;
-			{
-				std::lock_guard lock(accounting_->mutex);
-				requests = accounting_->requests;
-				body_bytes = accounting_->body_bytes;
-				reply_bytes = accounting_->reply_bytes;
-			}
-#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
-			auto io_stats = queue->stats();
-			auto driver_stats = driver->stats();
-			auto primitive_durations = [](const auto &values) {
-				std::string encoded = "[";
-				for (const auto &value : values) {
-					if (encoded.size() > 1) {
-						encoded += ',';
-					}
-					encoded += duration_json(value);
-				}
-				return encoded + "]";
-			};
-			std::string storage_health =
-				",\"storage_async\":true,\"io_native_submitted\":" +
-				std::to_string(io_stats.native_submitted) +
-				",\"io_fallback_submitted\":" + std::to_string(io_stats.fallback_submitted);
-			storage_health += ",\"io_native_completed\":" + std::to_string(io_stats.native_completed) +
-							  ",\"io_fallback_completed\":" + std::to_string(io_stats.fallback_completed) +
-							  ",\"io_read_bytes\":" + std::to_string(io_stats.file_read_bytes) +
-							  ",\"io_write_bytes\":" + std::to_string(io_stats.file_write_bytes) +
-							  ",\"io_notification_errors\":" + std::to_string(io_stats.notification_errors) +
-							  ",\"io_maximum_outstanding\":" + std::to_string(io_stats.maximum_outstanding);
-			auto primitive_counts = [](const auto &counts) {
-				std::string value = "[";
-				for (auto count : counts) {
-					if (value.size() > 1)
-						value += ',';
-					value += std::to_string(count);
-				}
-				return value + "]";
-			};
-			storage_health +=
-				",\"io_native_by_primitive\":" + primitive_counts(io_stats.native_by_primitive) +
-				",\"io_fallback_by_primitive\":" + primitive_counts(io_stats.fallback_by_primitive);
-			const auto &policy = node.checkpoint_policy();
-			const auto policy_age =
-				policy.due && last_tick >= policy.due_since ? last_tick - policy.due_since : 0;
-			storage_health +=
-				",\"checkpoint_due\":" + std::string(policy.due ? "true" : "false") +
-				",\"checkpoint_due_age_ms\":" + std::to_string(policy_age) +
-				",\"checkpoint_attempts\":" + std::to_string(policy.attempts.get()) +
-				",\"checkpoint_reservation_unavailable\":" +
-				std::to_string(policy.reservation_unavailable.get()) +
-				",\"checkpoint_captured_boundary\":" + std::to_string(policy.captured_boundary) +
-				",\"checkpoint_published_boundary\":" + std::to_string(policy.published_boundary);
-			const auto append = peers ? peers->stats().append : kronuz::consensus::transport::AppendTimings{};
-			storage_health +=
-				",\"append_emit_attempts\":" + std::to_string(append.attempts.get()) +
-				",\"append_observations\":" + std::to_string(append.observations.get()) +
-				",\"append_duplicate_attempts\":" + std::to_string(append.duplicate_attempts.get()) +
-				",\"append_unmatched_responses\":" + std::to_string(append.unmatched.get()) +
-				",\"append_successful_responses\":" + std::to_string(append.successful.get()) +
-				",\"append_rejected_responses\":" + std::to_string(append.rejected.get()) +
-				",\"append_emit_to_response_ns\":" + duration_json(append.response.snapshot()) +
-				",\"append_emit_to_higher_term_response_ns\":" +
-				duration_json(append.higher_term_response.snapshot()) +
-				",\"append_observation_timeout_ns\":" + duration_json(append.timeout.snapshot()) +
-				",\"append_observation_superseded_ns\":" + duration_json(append.superseded.snapshot()) +
-				",\"append_write_failure_ns\":" + duration_json(append.write_failure.snapshot()) +
-				",\"append_disconnect_ns\":" + duration_json(append.disconnected.snapshot());
-			storage_health +=
-				",\"io_submitted_to_reaped_ns\":" + primitive_durations(driver_stats.submitted_to_reaped) +
-				",\"io_failed_submitted_to_reaped_ns\":" +
-				primitive_durations(driver_stats.failed_submitted_to_reaped) +
-				",\"io_original_drive_ns\":" + duration_json(driver_stats.original_drive);
-
-#ifdef __linux__
-			storage_health +=
-				",\"io_native_available\":" + std::string(queue->native_available() ? "true" : "false") +
-				",\"io_setup_error\":" + std::to_string(queue->setup_error()) +
-				",\"io_ring_errors\":" + std::to_string(io_stats.ring_errors);
-#endif
-#else
-			const std::string storage_health = ",\"storage_async\":false";
-#endif
-			std::string encoded =
-				std::string("{\"mode\":\"") +
-				(options_.peers ? "durable_fixed_voters" : "durable_single_voter") +
-				"\",\"connections_active\":" + std::to_string(connections.active) +
-				",\"connections_high_water\":" + std::to_string(connections.high_water) +
-				",\"connections_accepted\":" + std::to_string(connections.accepted) +
-				",\"connections_rejected\":" + std::to_string(connections.rejected) +
-				",\"duration_bucket_upper_bounds_ns\":" +
-				[] {
-					std::string bounds = "[";
-					for (auto bound : kronuz::metrics::duration_bounds_ns) {
-						if (bounds.size() > 1)
-							bounds += ',';
-						bounds += std::to_string(bound);
-					}
-					return bounds + "]";
-				}() +
-				",\"ready\":" + std::string(serving() ? "true" : "false") +
-				",\"role\":" + std::to_string(static_cast<unsigned>(node.worker().role())) +
-				",\"committed\":" + std::to_string(node.worker().committed()) +
-				",\"term\":" + std::to_string(node.worker().term()) +
-				",\"applied\":" + std::to_string(node.worker().applied_index()) +
-				",\"revision\":" + std::to_string(node.state().revision()) +
-				",\"knobs\":" + std::to_string(node.state().size()) + ",\"delivery_captures\":" +
-				std::to_string(delivering && delivering->exporter && !delivering->source_drained ? 1 : 0) +
-				",\"requests\":" + std::to_string(requests) +
-				",\"reserved_body_bytes\":" + std::to_string(body_bytes) +
-				",\"reserved_reply_bytes\":" + std::to_string(reply_bytes) +
-				",\"retired_log_bytes\":" + std::to_string(node.worker().retired_log_bytes()) +
-				",\"retired_log_entries\":" + std::to_string(node.worker().retired_log_entries()) +
-				",\"retired_state_values\":" + std::to_string(node.state().retired_values()) +
-				",\"retired_state_value_bytes\":" + std::to_string(node.state().retired_value_bytes()) +
-				",\"read_quota_blocked\":" +
-				std::string(reading && reading->quota_blocked ? "true" : "false") +
-				",\"read_ready_tasks\":" + std::to_string(read_count) +
-				",\"read_captures\":" + std::to_string(reading ? 1 : 0) + ",\"read_capture_logical_bytes\":" +
-				std::to_string(reading ? reading->capture.logical_bytes() : 0) +
-				",\"read_buffer_reserved_bytes\":" +
-				std::to_string(reading && reading->reservation && reading->reservation->active
-								   ? reading->reservation->bytes
-								   : 0) +
-				",\"retired_publisher_tasks\":" + std::to_string(retired_count) +
-				",\"retired_publisher_bytes\":" + std::to_string(retired_task_bytes) +
-				",\"subscription_sessions\":" + std::to_string(subscriptions->size()) +
-				",\"subscription_quorum_reads\":" + std::to_string(subscription_reads.get()) +
-				",\"subscription_exports\":" + std::to_string(subscription_exports.get()) +
-				",\"distribution_export_expired\":" + std::to_string(export_expired.get()) +
-				",\"distribution_export_disconnected\":" + std::to_string(export_disconnected.get()) +
-				",\"distribution_export_limits\":" + std::to_string(export_limits.get()) +
-				",\"distribution_export_errors\":" + std::to_string(export_errors.get()) +
-				",\"distribution_export_records\":" + std::to_string(export_progress.records) +
-				",\"distribution_export_strings\":" + std::to_string(export_progress.string_bytes) +
-				",\"distribution_export_wire\":" + std::to_string(export_progress.wire_bytes) +
-				",\"distribution_export_counted\":" + std::string(export_progress.counted ? "true" : "false") +
-				",\"subscription_idle_responses\":" + std::to_string(subscription_idle.get()) +
-				",\"frames_sessions\":" + std::to_string(frames_sessions->size()) +
-				",\"frames_answers\":" + std::to_string(frames_answers.get()) +
-				",\"frames_idle\":" + std::to_string(frames_idle.get()) +
-				",\"frames_held_back\":" + std::to_string(frames_held_back.get()) +
-				",\"frames_errors\":" + std::to_string(frames_errors.get()) +
-				",\"owner_turn_ns\":" + duration_json(owner_turn.snapshot()) +
-				",\"owner_turn_cpu_ns\":" + duration_json(owner_cpu.snapshot()) +
-				",\"owner_cpu_clock_errors\":" + std::to_string(cpu_clock_errors.get()) +
-				",\"publisher_admitted_to_ready_ns\":" +
-				duration_json(accounting_->publisher_ready.snapshot()) +
-				",\"reply_ready_to_retired_ns\":" + duration_json(accounting_->reply_retired.snapshot()) +
-				",\"wake_lateness_ns\":" + duration_json(wake_lateness.snapshot()) +
-				",\"io_job_settlement_ns\":" + duration_json(job_settlement.snapshot()) +
-				",\"io_job_fence_observed_ns\":" + duration_json(fenced_job_observed.snapshot()) +
-				storage_health + ",\"peer_incoming_bytes\":" + std::to_string(peer_occupancy.incoming_bytes) +
-				",\"peer_outgoing_bytes\":" + std::to_string(peer_occupancy.outgoing_bytes) +
-				",\"peer_incoming_high_water\":" + std::to_string(peer_occupancy.incoming_high_water) +
-				",\"peer_outgoing_high_water\":" + std::to_string(peer_occupancy.outgoing_high_water) +
-				",\"peer_connections\":" + std::to_string(peer_occupancy.connections) +
-				",\"peer_handshakes\":" + std::to_string(peer_occupancy.handshakes) +
-				",\"peer_queued_control\":" + std::to_string(peer_occupancy.queued_control) +
-				",\"peer_retained_inputs\":" + std::to_string(peer_occupancy.retained_inputs) +
-				",\"peer_decoded_to_admitted_ns\":" +
-				duration_json(peers ? peers->stats().decoded_to_admitted.snapshot()
-									: kronuz::metrics::DurationSnapshot{}) +
-				",\"peer_admitted\":" + std::to_string(peers ? peers->stats().admitted : 0) +
-				",\"peer_dropped\":" + std::to_string(peers ? peers->stats().dropped : 0) +
-				",\"checkpoint_busy\":" + (node.checkpoint_busy() ? "true" : "false") +
-				",\"fenced\":" + (node.worker().fenced() ? "true" : "false") + "}";
-			{
-				std::lock_guard lock(mutex_);
-				health_ = std::move(encoded);
-				service.health_stamp_ = captured_at;
-			}
-			last_health = captured_at;
-		};
+		leader_contact = Clock::now();
 		// The ring is attached before replay, which refills it above the checkpoint (D6).
 		node.attach_change_recorder(history);
 		// Peers run before recovery: a history restore fetches from them before replay ends.
@@ -2291,6 +2293,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		else
 			co_await task::yield();
 	}
+	// The stop's own storage work is in the snapshot a reader sees after drain().
+	if (started && owned_node && !service.failure())
+		publish_health();
 
 	while (!pending.empty()) {
 		auto current = pending.begin();
