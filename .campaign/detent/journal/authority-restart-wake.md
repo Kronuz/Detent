@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-091149-67b45e (A2 x20 at 709c3431), 261201-090645-6f62c3 (main's runtime, c90ebbbc), 261201-090702-8f6db8, 261201-090705-1182d1 (extra in-flight sleeps), 261201-090716-f9f809 (F3 x10), 261201-091250-5df53c (the cap's fails-without); CI 46699392797 at 29d62356 (not pushed since: a push would cancel it). Done: (a) 090649-5e80af, (b) 090653-5b3fb5, (c) 090657-ff0acb each failed 5 of 5.
+State: round 3 (missed wake, ff0acb run 5): waiting on diagnostic 261201-093146-fb99ba (diag.py in .scratch/detent/authority-restart-wake-r3: each start/stop sleep, journal/history spawn, drive begin/end and callback, 40 runs at 29d62356). Also queued: 67b45e, 6f62c3, f9f809; running 5df53c. Read: 1182d1 (S_STOP_SLEEP_IN_FLIGHT) failed 5 of 5 (caught: 1208-1475 ms published for 1400-1689 ms of syncs, stops 215-232 ms); 8f6db8 (S_START_SLEEP_IN_FLIGHT) passed 5 of 5: the figure left the 500 ms sleep out (round 0 start 513-698 ms own time), which round 0's start has no bound for, so the run is a correct figure, not a catch. Cancelled: 261201-092657-87f897 (the stopped session's duplicate diagnostic), 261201-093026-d91b65 (mine, resubmitted at priority 3 as fb99ba).
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
