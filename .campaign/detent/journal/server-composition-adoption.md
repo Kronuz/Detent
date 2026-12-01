@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-144740-849a1d 261201-144750-6f5a26 261201-144753-8b2290 261201-144808-5a426a 261201-144812-73606e 261201-144815-ccb58e 261201-144819-84cd76 261201-144823-dfb080 261201-144851-07daea (round 13 at 1189b20a; CI on push)
+State: ready for review (round 14 at 1b3d2f31)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,22 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+0000000000. Round 14 (2026-12-01): set 849a1d failed one test, test_relay_service A3 ("a relay configuration
+   with voters was accepted", `detent-relay --config BAD --status`): since F9 `--status` read only the
+   address, CA and name, so it no longer refused an invalid main file. Fix 1b3d2f31: `load_status_target` of the
+   relay and the authority runs the one loader in `main_only` mode (`load_host_options(path, true)`,
+   `load_service_options(path, true)`): the whole main file parses under D125's shape (unknown fields, voters
+   on a relay, limits, heap funding, the `secrets`, key and certificate fields present), and it never opens the
+   secrets file, a TLS key or builds a TLS context (the authority's tls lambda skips the key read; the relay
+   skips credentials, the private key read and both TLS contexts; the upstream token is empty). test_relay_service
+   is unchanged (still `--status`, D152). Check: test_status_unreadable now also runs each daemon's --status on
+   a copy of its main file with `misspelled_field` (authority) or `voters` (relay) while the secrets file and key
+   are 0000, and requires a refusal; passes locally (0.9 s) at 1b3d2f31. Class: every --status path that loads
+   configuration (authority, relay; the agent's --status reads only detent-agent.json, unchanged).
+   Mutant a7 8533fed1 (branch mutant/detent/server-composition-adoption-a7, on 1b3d2f31): both
+   load_status_target calls load the whole file (main_only false), so test_status_unreadable fails at the 0000
+   secrets file. Jobs and F6, F8-F10 mapping in the Evidence table.
 
 0000000000. Round 13 (2026-12-01): D179 after review r4 (CHANGES at cd66ff74: F6, F8, F9, F10). Merged main
    (7629d64e, clean). Code a6c149ee, docs d1a87274.
