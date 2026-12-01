@@ -18,7 +18,9 @@
 // for it, then closes the group (manifest and directory syncs), so the stop's write is exercised every
 // run; the other rounds stop once storage is idle. Round 2's start has its first journal syncs delayed
 // over the 1 s bound, and each later start delays history's first syncs, so a start that waited for
-// them would be over it too.
+// them would be over it too. Round 1 delays the first journal sync a job issues by 2 s: the start's
+// replay goes on while that job is in flight, and one that slept on it instead would end with the job
+// still in flight, its sleeps counted and the job's drive not yet published.
 #include "service.hh"
 #include "support/handler_harness.hh"
 #include <algorithm>
@@ -135,7 +137,10 @@ bool storage_idle(Service &service, Clock::time_point after) {
 std::atomic<bool> slow_syncs{false};
 std::atomic<int> lag_budget{0};			// the journal's next syncs to delay, whatever slow_syncs says
 std::atomic<int> history_lag_budget{0}; // history's next syncs to delay
-std::atomic<long long> sync_lagged{0}, history_lagged{0};
+std::atomic<long long> lag_ms{250};		// what a delayed sync of the journal's budget takes longer
+std::atomic<int> job_lag_budget{0};		// the next syncs of jobs (off the start's first syncer) to delay 2 s
+std::optional<std::thread::id> first_syncer; // the thread of the start's first journal sync: the owner's
+std::atomic<long long> sync_lagged{0}, history_lagged{0}, job_lagged{0};
 std::mutex spans_mutex;
 struct SyncSpan {
 	Clock::time_point begun, ended;
@@ -178,13 +183,23 @@ template <class Select> long long synced_ms(Clock::time_point from, Clock::time_
 template <class Call> auto timed(int fd, Call call) {
 	const auto history = in_history(fd);
 	const auto begun = Clock::now();
-	bool lag = slow_syncs.load(std::memory_order_relaxed), budgeted = false;
+	bool lag = slow_syncs.load(std::memory_order_relaxed), budgeted = false, job = false;
 	auto &budget = history ? history_lag_budget : lag_budget;
 	for (int left = budget.load(); !lag && left > 0;)
 		lag = budgeted = budget.compare_exchange_weak(left, left - 1);
-	if (lag) {
+	if (!history && job_lag_budget.load()) {
+		std::lock_guard lock(spans_mutex);
+		if (!first_syncer)
+			first_syncer = std::this_thread::get_id();
+		else if (*first_syncer != std::this_thread::get_id() && job_lag_budget > 0)
+			job = job_lag_budget-- > 0;
+	}
+	if (job) {
+		++job_lagged;
+		std::this_thread::sleep_for(std::chrono::seconds(2));
+	} else if (lag) {
 		++(history && budgeted ? history_lagged : sync_lagged);
-		std::this_thread::sleep_for(std::chrono::milliseconds(250));
+		std::this_thread::sleep_for(std::chrono::milliseconds(budgeted && !history ? lag_ms.load() : 250));
 	}
 	const auto result = call();
 	const auto ended = Clock::now();
@@ -259,16 +274,22 @@ int restarts(const std::string &backend, bool hooked) {
 	unsigned revision = 0, sequence = 0;
 	for (unsigned round = 0; round < 4; ++round) {
 		const auto delayed_start = hooked && round == 2;
-		const auto start_lagged = sync_lagged.load();
+		const auto delayed_job = hooked && round == 1;
 		history_lagged = 0;
-		lag_budget = delayed_start ? 5 : 0; // 5 x 250 ms: over the start's bound with no storage subtracted
-		history_lag_budget = hooked && round ? 5 : 0; // the same, for a start that waited for history
+		job_lagged = 0;
+		lag_budget = delayed_start ? 5 : 0; // 600 ms each: the owner's own syncs alone put the start over its bound
+		lag_ms = delayed_start ? 600 : 250;
+		history_lag_budget = hooked && round ? 5 : 0; // 250 ms each, for a start that waited for history
+		first_syncer.reset();
+		job_lag_budget = delayed_job ? 1 : 0; // armed until a job's sync takes it, in the start or after
 		auto started = Clock::now();
 		Service service(options(directory, backend));
 		const auto elapsed_ms = since(started);
 		lag_budget = 0;
 		history_lag_budget = 0;
 		const auto owner = owner_thread(service);
+		if (delayed_job && first_syncer && *first_syncer != owner)
+			status = fail(name + " round 1's first journal sync was not the owner's: the job delay cannot tell them apart");
 		// The start's snapshot; the syncs it covers end when the service completed the start, which
 		// can precede the constructor's return by a wake under load.
 		const auto startup = health(service);
@@ -294,7 +315,7 @@ int restarts(const std::string &backend, bool hooked) {
 		} else {
 			// A restarted voter answers once it leads again (an election of 100 to 200 ms).
 			Writer read;
-			for (unsigned attempt = 0; attempt < 100 && read.code != 200; ++attempt) {
+			for (unsigned attempt = 0; attempt < 300 && read.code != 200; ++attempt) {
 				read = call(service, "/v2/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
 				if (read.code != 200)
 					std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -356,9 +377,12 @@ int restarts(const std::string &backend, bool hooked) {
 		// Syncs after the persist's first, within the stop: the persist's own rest and the group close.
 		if (hooked && !round && sync_lagged == stop_lagged)
 			status = fail(in_round + "'s stop wrote nothing: the test did not exercise the stop's write");
-		if (delayed_start && sync_lagged - start_lagged < 5)
-			status = fail(in_round + "'s start delayed " + std::to_string(sync_lagged - start_lagged) +
-						  " syncs: the test did not exercise the start's storage time");
+		if (delayed_start && elapsed_ms < 1000)
+			status = fail(in_round + "'s start took " + std::to_string(elapsed_ms) +
+						  " ms with its delayed syncs: the test did not exercise the start's storage time");
+		if (delayed_job && job_lagged != 1)
+			status = fail(in_round + " delayed " + std::to_string(job_lagged) + " job syncs: the test did not exercise a job in flight");
+		job_lag_budget = 0;
 		if (hooked && start_storage_ms + 50 < start_hook_ms)
 			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage for " +
 						  std::to_string(start_hook_ms) + " ms of syncs in its start");
