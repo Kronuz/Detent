@@ -32200,9 +32200,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "The paged table's absent find matches main's on names without a shared prefix",
-      "updated": "2026-12-01T07:20:51",
+      "updated": "2026-12-01T11:31:07",
       "worktree": "../Detent-wt/detent/paged-find-absent-cost"
     },
     "paged-first-touch-one-shape": {
