@@ -6525,6 +6525,21 @@
         ]
       },
       "text": "relay-mirror-idle-wake landed: unlocks multi-voter-idle-wake (until relay-mirror-idle-wake met: `campaign set multi-voter-idle-wake status=active`); server-composition-adoption (until relay-mirror-idle-wake met: `campaign set server-composition-adoption status=active`); consensus-transport-budgets (until consensus-macos-x86-loop-kernel-wait met: `campaign set consensus-transport-budgets status=planned`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T02:59:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T02:59:10",
+      "by": "campaign",
+      "closed": "read: 2 system tests fail on leader election; fresh contributor diagnosing; restart_wake failure is the known flake",
+      "id": "msg-496",
+      "settles": {
+        "todo": "acd8c6d5"
+      },
+      "text": "to do, critical path first:\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-015457-494b79, 261201-015503-a7c9b1, 261201-015506-c338f1 and 261201-015712-3c8b9a, which ended (done, failed) 4 min ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
