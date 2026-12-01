@@ -1,6 +1,6 @@
 # consensus-admission-boot-flake: journal
 
-State: waiting on jobs 261130-201507-e69bf8 (the suite); ready for review when it passes
+State: waiting on jobs 261130-201819-ac03b3 261130-201822-937e11 261130-201828-5d5149 (suite); ready for review when they pass and CI at consensus:2357649 is green
 Quest: .campaign/detent/quests/consensus-admission-boot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -43,8 +43,8 @@ jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [manual] CI run 45662192244, job 139374765854 (linux-arm64-gcc, consensus:deb12f7b), log kept at ~/.scratch/detent/admission-boot/j1.log: `node 1 refused 28 hellos; node 2 heard 0 refusals`, `node 2 hears node 1's refusal and its reason: duplicate: FAILED`, every other check ok, 1.64 s. Cause: node 2 hears a refusal only on a dial of its own (hello.md: a call node 2 binds to the link node 1's dial started ends with it, not sent again, and node 2 dials nothing); the test started both calls at once, so when node 1's dial reached node 2 first, node 2's call ended with that link and only node 1's dials repeated (28 in the 1.5 s of d's deadline at redial 50 ms). The other failed CI jobs of those days (139468752877 mutants, 139334388022 and 139198179571 groups_fetch-alongside-consensus, 142037179726 driver_close, 142153529157 groups_test compile) are other tests. |
-| A2 | fix repeats: 261130-192816-509da8 (boot, 300 of 300 under 4 busy loops), 261130-192813-1002bd (boot_crossed, 100 of 100), 261130-192815-30cb17 (0 refusals after the calls ended, 20 of 20 runs, both orders); fails without: 261130-192811-bf298e (`boot crossed hears`, the old hearing check on the crossed order, fails 20 of 20; earlier 261130-182055-058f00 at 6109e3e). Not loosened: 261130-182101-003646 failed my first stop-check at 6109e3e (an in-flight redial), fixed at 5af18c1 to settle then require exact stability. Main`s old order did not flake on macOS under load: 261130-181928-59eaca (300 of 300). |
-| A3 | CI run 46568778496 at consensus:5af18c1, all jobs green incl. linux-arm64-gcc; suite job 261130-201507-e69bf8 running |
+| A2 | AT 2357649: 261130-201822-937e11 (boot both orders, 100 under load), fails-without 261130-201819-ac03b3. At 5af18c1 (sequential `boot` and `boot_crossed` as separate entries): | fix repeats: 261130-192816-509da8 (boot, 300 of 300 under 4 busy loops), 261130-192813-1002bd (boot_crossed, 100 of 100), 261130-192815-30cb17 (0 refusals after the calls ended, 20 of 20 runs, both orders); fails without: 261130-192811-bf298e (`boot crossed hears`, the old hearing check on the crossed order, fails 20 of 20; earlier 261130-182055-058f00 at 6109e3e). Not loosened: 261130-182101-003646 failed my first stop-check at 6109e3e (an in-flight redial), fixed at 5af18c1 to settle then require exact stability. Main`s old order did not flake on macOS under load: 261130-181928-59eaca (300 of 300). |
+| A3 | CI at consensus:2357649 (pending), suite 261130-201828-5d5149 (queued); CI at 5af18c1 was green incl. linux-arm64-gcc (run 46568778496) |
 
 ## Result
 
@@ -54,6 +54,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-- Outside the file set, both needed: CMakeLists.txt registers `consensus_transport_admission_nodes_boot_crossed` (the lead asked for the crossed order as a suite case); docs/mechanisms/hello.md states that the acceptor hears no refusal from a crossed dial and names what `boot` and `boot crossed` check. Widen the set, or tell me to revert the hello.md lines.
+- Lead's ruling (msg): CMakeLists.txt reverted (driver-pipeline holds it); hello.md stays (widened). `boot` now runs the sequential order, then the crossed one, in one process (consensus:2357649); `boot crossed [hears]` runs the crossed order alone for the fails-without job. Evidence rows below at 5af18c1 for the repeats are superseded by 261130-201822-937e11 (boot, both orders, 100 under load) and 261130-201819-ac03b3 (fails-without) at 2357649.
+- (Superseded) Outside the file set, both needed: CMakeLists.txt registers `consensus_transport_admission_nodes_boot_crossed` (the lead asked for the crossed order as a suite case); docs/mechanisms/hello.md states that the acceptor hears no refusal from a crossed dial and names what `boot` and `boot crossed` check. Widen the set, or tell me to revert the hello.md lines.
 - The fix is the test's order, not the transport: hello.md already specifies that the acceptor hears nothing from a crossed dial. No check is loosened; the case now runs the two directions in turn (about 1.5 s longer).
 - `boot crossed` is a ctest entry (boot_crossed) asserting the crossed order's documented outcome (lead's message); `boot crossed hears` is the fails-without mutant of it.
