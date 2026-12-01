@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-103951-79b5a7 (A2 100-run soak at b385ef57, exclusive: built, waiting for its hold), 261201-113556-2e3c1c (A1 rerun at 515dbb52), 261201-111451-d79920 and 261201-111456-fd0bf6 (frames_service x200 at the head and at the merge base ee43c4c0). CI 46717354132 at b385ef57 green on attempt 2 (attempt 1: ASan frames_service session_busy, the dropped frames-session-busy-flake). campaign verify is held until ready for review.
+State: waiting on jobs 261201-103951-79b5a7 (A2 100-run soak at b385ef57, exclusive: built, queued behind other exclusive holds) and 261201-113556-2e3c1c (A1 rerun at 515dbb52); then ready for review (campaign verify runs then). CI 46717354132 at b385ef57 green on attempt 2. Frames flake attribution: 261201-111456-fd0bf6 at the merge base ran out its 30 minutes with no failure printed (invalid, timeout); 261201-110351-09f633 and 110347-e1c46f ran the binary without its TLS argument (invalid); 261201-111451-d79920 cancelled (would hold the slot 30 min; a 1-in-40-CI-runs flake is not attributable with 200 local Release runs).
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
