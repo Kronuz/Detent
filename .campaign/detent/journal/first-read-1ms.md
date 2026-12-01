@@ -1,6 +1,6 @@
 # first-read-1ms: journal
 
-State: waiting on jobs 261130-143821-655813 261130-143825-e39846 261130-143828-97872d 261130-143832-70abcf (A2 running:1000 A/A, head vs d9ddc78f; 655813 built, waiting for its exclusive hold at 15:00)
+State: ready for review (A2 running:1000 attributed to the host's thermal throttle, not the merge; the four A2 cells queued at `Detent:d4619271`, exclusive, thermal-gated: 261130-185448-284eb1, -185449-ed188a, -185451-d6f503, -185453-052ed0)
 Quest: .campaign/detent/quests/first-read-1ms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,6 +25,23 @@ A2 running:1000 attribution (lead's ask, 2026-11-30). The cell failed twice at `
   421-542 us, 1,000 us (fail). The bound fails at 13 reads (p99 is the 1,188th of 1,200).
 - Host at 14:45 on 2026-11-30: `pmset -g therm` CPU_Speed_Limit = 62 (thermally throttled to 62%),
   load 14-44. Today's medians are 20-30% above the passing days'. The A/A jobs log therm at start.
+- Result (CPU_Speed_Limit 100 in both jobs): the two commits' `first_read_core` and
+  `first_read_phases` are byte-identical (sha256 9df1beea..., 19eb2bb6...). 10 of 10 A/A cells pass
+  both rules. 655813 (9f3bf6b8 as branch): 9 reads at 1 ms+ of 6,000 against d9ddc78f's 5; pooled p99s
+  712-754 us against 701-743; paired differences -46 to +9 us within floors of 34-84. e39846
+  (d9ddc78f as branch): 12 against 14; 782-809 us against 706-813; -14 to +20 us within 50-70.
+  Attribution: the host (throttled to 62% during 562a80 and 7bb481), not the merge. The earlier pass
+  was not luck: on an unthrottled host the cell sits at 700-810 us, 12 reads short of the bound.
+- Cancelled, settled: 261130-143828-97872d (was running), -143832-70abcf. thermal-gate
+  (agent-campaign:e2de589) now holds strict and exclusive jobs until CPU_Speed_Limit is 100 and
+  exits them with 124 when it drops; a 124 cell is rerun, never counted.
+- A2 cells at the final head `Detent:d4619271` (main `Detent:1dc88af8` merged), vs main
+  `Detent:1dc88af8`, exclusive, priority 1, --force: stopped:1 261130-185448-284eb1, stopped:1000
+  -185449-ed188a, running:1 -185451-d6f503, running:1000 -185453-052ed0.
+- Examined, superseded or settled: 261130-083015-562a80 and -123616-7bb481 (running:1000 fails,
+  throttled host); -083016-e0ca08 (A4 failed, replaced by -103019-0fd979); -082948-03f224 (R3-1
+  find A/B timed out; R3-1 is closed by D166 and 0fd979); -103456-83518f (the security reviewer's
+  forger probe, timed out; rerun per shape as -125648-fcf168 and later).
 - Merged main `Detent:9edb12b0` (persistent_map in the authority, CMakeLists.txt +1 line; no reader
   source): the final head. A2 cells rerun there once attribution is in.
 
@@ -212,7 +229,7 @@ entries, a damaged and a truncated one); the eight tests rerun locally (Evidence
 
 ## Next
 
-1. Read the four A/A jobs with `.scratch/attr/parse.py <log>`: per arm, reads at 1 ms+, medians, pooled p99, CPU_Speed_Limit. Equal arms = the host, not the merge. Then the four A2 cells at `Detent:9edb12b0` (exclusive, priority 1), cited in Evidence; push; ready for review.
+1. The lead reads the four A2 cells at `Detent:d4619271`; a cell ending in 124 ran throttled and is rerun.
 
 1. Review of the closing round at `Detent:d9ddc78f`. When 261125-055929-011192 ends, write its
    `table_find` ratios into docs/perf/first-read-1ms.md's Measure table (now from `Detent:d12f2887`
@@ -309,9 +326,9 @@ decoded table's find"; L1, L2 fail selftest at their cases; the rest queued, pus
 | Criterion | Evidence |
 |---|---|
 | A1 | 261124-221056-6a4db0 (strict profile, four cells, at `Detent:28a8d276`); before-profile 261124-144100-b5ba51 (replaces 134303-81190d, main's reader code): see "Profile (A1)". Suite: CI macos-arm64 at the pushed head |
-| A2 | Closing round: see above. Round 2, at `Detent:28a8d276` (gate fails on either rule): exclusive cells 261124-221058-b76dd6 stopped:1, -221101-ac8c51 stopped:1000, -221103-8b1704 running:1, -221106-893160 running:1000. C2 strict pair vs main `Detent:34fe15ad`: -221108-47be0b (find, 10 pairs), -221111-38e2a3 (warm, 6 pairs x 1 and 8 threads). Round 1 (superseded): 261124-193929-8a61ac stopped:1, -193933-aafc88 stopped:1000, -193936-891b76 running:1, -193939-7e39f4 running:1000 (exclusive, fixed gate: a cell fails at a pooled p99 of 1 ms or more; vs main `Detent:34fe15ad`, main's code). C2 pair (strict, interleaved vs main): 261124-221108-47be0b replaces 261124-193942-688ac7 (table_find_bench, 10 pairs), 261124-193945-948831 (reader_bench warm, 6 pairs x 1 and 8 threads) |
-| A4 | D166; 261125-055929-011192 (14 of 14 cells within, recomputed in review round 5); verdict hardened (R5-1): 261130-082430-3292ee, 261130-082431-54c3a6; fails-without 261125-060542-5fd308. Jobs ran at `Detent:d9ddc78f`; the head since changes only benchmarks/reader_bench_ab.sh, its selftest, the doc and the merge of main |
-| A3 | Round 2, at `Detent:28a8d276`: test_local_table_pages and test_reader_core 261124-221148-a692ec; gate selftest -221113-4eee87, fails without: G1 -221128-cf14d1, G2 -221131-053a2a (`.scratch/mutants-r2.txt`); test_agent_store `acl_grants` -221122-a481db, fails without: A1acl -221125-540805. Round 1: 261124-193948-acb3a6 (test_local_table_pages, test_reader_core at the head). Fails-without at mutants of the head (`.scratch/mutants-final.txt`): S1 261124-194035-e14cfa, S2 -194041-ed977a, page digest -194044-f809e0, C3 M1 -193951-bcf9aa, M3 -193954-0ee7cd, M4 -193958-5b5a56, M5 -194001-fa68c0, M6 -194004-921017, M7 -194008-5f78a9, M8 -194013-93c0b9, M12 -194017-63c5aa, C2a -194022-3f543c, C2b -194026-24bc4a, C4 M9 -194031-002ccd. Suite: CI macos-arm64 at the pushed head |
+| A2 | Final head `Detent:d4619271`: cells 261130-185448-284eb1, -185449-ed188a, -185451-d6f503, -185453-052ed0; find 261130-082945-07ccb5; warm -083017-851f2e. Closing round: see above. Round 2, at `Detent:28a8d276` (gate fails on either rule): exclusive cells 261124-221058-b76dd6 stopped:1, -221101-ac8c51 stopped:1000, -221103-8b1704 running:1, -221106-893160 running:1000. C2 strict pair vs main `Detent:34fe15ad`: -221108-47be0b (find, 10 pairs), -221111-38e2a3 (warm, 6 pairs x 1 and 8 threads). Round 1 (superseded): 261124-193929-8a61ac stopped:1, -193933-aafc88 stopped:1000, -193936-891b76 running:1, -193939-7e39f4 running:1000 (exclusive, fixed gate: a cell fails at a pooled p99 of 1 ms or more; vs main `Detent:34fe15ad`, main's code). C2 pair (strict, interleaved vs main): 261124-221108-47be0b replaces 261124-193942-688ac7 (table_find_bench, 10 pairs), 261124-193945-948831 (reader_bench warm, 6 pairs x 1 and 8 threads) |
+| A4 | D166; 261130-103019-0fd979 at `Detent:9f3bf6b8`; 261125-055929-011192 (14 of 14 cells within, recomputed in review round 5); verdict hardened (R5-1): 261130-082430-3292ee, 261130-082431-54c3a6; fails-without 261125-060542-5fd308. Jobs ran at `Detent:d9ddc78f`; the head since changes only benchmarks/reader_bench_ab.sh, its selftest, the doc and the merge of main |
+| A3 | Final head: 261130-082946-0114ef, -082948-adffe9, -082946-a2fae0, -082947-a0614e. Round 2, at `Detent:28a8d276`: test_local_table_pages and test_reader_core 261124-221148-a692ec; gate selftest -221113-4eee87, fails without: G1 -221128-cf14d1, G2 -221131-053a2a (`.scratch/mutants-r2.txt`); test_agent_store `acl_grants` -221122-a481db, fails without: A1acl -221125-540805. Round 1: 261124-193948-acb3a6 (test_local_table_pages, test_reader_core at the head). Fails-without at mutants of the head (`.scratch/mutants-final.txt`): S1 261124-194035-e14cfa, S2 -194041-ed977a, page digest -194044-f809e0, C3 M1 -193951-bcf9aa, M3 -193954-0ee7cd, M4 -193958-5b5a56, M5 -194001-fa68c0, M6 -194004-921017, M7 -194008-5f78a9, M8 -194013-93c0b9, M12 -194017-63c5aa, C2a -194022-3f543c, C2b -194026-24bc4a, C4 M9 -194031-002ccd. Suite: CI macos-arm64 at the pushed head |
 
 Cancelled at older heads (superseded): 261124-193933-aafc88, -193936-891b76, -193939-7e39f4 (A2 cells at `Detent:47216200`, gate changed); 261124-221147-3bf027 (duplicate of a692ec). Failed (R2-1, the tool's bug): 261124-193942-688ac7, -193945-948831. Examined: review r2 jobs 261124-195252-850b11, -195256-361bfa (failed, the security reviewer's first attempt; its rerun -195512-09902d and -195515-e40ef1 passed), -195304-d1e38c, -214801-af7619.
  every job 261124-193020 to -193130 (at `Detent:e719e352`, before the view); 261124-182421-35bcef (A2 stopped:1, was running), 261124-182431-301852, -182433-9d39d1, -182435-760c57 (mutants at `Detent:244990b9`).
@@ -375,6 +392,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- R16 (A2 attribution): the A/A puts the other commit in the gate's main arm (`--ref BASELINE`), so both commits run interleaved in one hold under the gate's own code; the gate is unchanged. The A2 cells' base is the merged main `Detent:1dc88af8`.
 
 - R15 (closing round): the A/B and A2 base is main `Detent:859e9d13`, the main merged: the head
   carries pin-wave's pins, so the old base `Detent:34fe15ad` would mix the pin change into the
