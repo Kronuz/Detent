@@ -33953,15 +33953,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "A3-A6 met; A1/A2 strict reruns wait for an unthrottled host (CPU_Speed_Limit 60)",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "active",
       "title": "detent-relay's mirror waits for upstream change instead of polling",
-      "until": [
-        "campaign-v3:thermal-gate"
-      ],
-      "updated": "2026-11-30T18:35:11",
+      "updated": "2026-11-30T18:54:08",
       "worktree": "../Detent-wt/detent/relay-mirror-idle-wake"
     },
     "relay-service-layouts-base-flake": {
