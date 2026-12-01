@@ -34590,7 +34590,121 @@
       "worktree": ""
     },
     "resource-admission-cost": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-11-30T23:52:43",
+          "base": "51da477219510c1aed1eb395099e644493304841",
+          "blobs": {
+            "bench/admission/ab.sh": "100755:711c4ffbc7906f8bc5a4c30fa76f4c34d5e9a80a",
+            "bench/admission/account_parts.cc": "100644:fdcb2a0d0537594a9832fd6d5154c82e8bdae184",
+            "bench/admission/arena-ref.patch": "100644:3b68c55ccbc99ac993ddf77d4f0aa74eb0bdd16b",
+            "bench/admission/attribution.sh": "100755:da8b46bbf6fe4c1f7070324d13ad8256b1f0426a",
+            "bench/admission/charge-ref.patch": "100644:623e4313cb54e26bc79fee57d895b53e1df3df15",
+            "bench/admission/counts.patch": "100644:4f569ee9b7468ecc0f83c05b528200bcfce536fa",
+            "bench/admission/counts.sh": "100755:f2219219a2f8d954c6db2df3ae58358feb426ffa",
+            "bench/admission/mutants/ceiling-off-by-one.patch": "100644:de32e8f85dd3f1f18934ea0767f8f2fd1e2156fd",
+            "bench/admission/mutants/ceiling-unclamped.patch": "100644:30f7ed44b2ad7fe0ad8c4a9531b181e6af7bd96d",
+            "bench/admission/mutants/fetch-or-unchecked.patch": "100644:2fa6e3b5fe89659eefc6831e17b79c9f525e3ecf",
+            "bench/admission/mutants/fetchor-acquire.patch": "100644:70cd50faab5a571ae4a136ca314c796f61ba347b",
+            "bench/admission/mutants/fetchor-release.patch": "100644:da88442f2b9333a0f26b253bc35194b467abb7c5",
+            "bench/admission/mutants/handles-release.patch": "100644:4e1a521f45c97e1b3841063563f35faf0a6ef6ce",
+            "bench/admission/mutants/leaf-first.patch": "100644:3ee284d2935b678132c30ddac4620cf7916e4609",
+            "bench/admission/mutants/leaf-release.patch": "100644:488aa6362ad49d1578c9caddda2a9c6dfd81d789",
+            "bench/admission/mutants/zero-byte-retains.patch": "100644:f33735d48522ab05c5541c0e9734500e539076c3",
+            "bench/admission/publisher_cycles.cc": "100644:30252bc18f77a3bf0c1b799af1156e41ea009919",
+            "bench/admission/sanitize.sh": "100755:54dd48aa08c60804dc92451f2e2f800e820e17a9",
+            "bench/admission/vm-tsan.sh": "100755:020a16a41c29b10990eef70af404791c24b09a7a",
+            "docs/perf/resource-admission-cost.md": "100644:4f5eec860079dda14edbae690e112bc0397a7807",
+            "include/allocators/resources.h": "100644:c83a910a6a14c1f1124e15622438a6013d0e0aab",
+            "test/resources.cc": "100644:eeabbc7072f93da5118a7b20cc01407c6d26472b"
+          },
+          "by": "review",
+          "commit": "254f7ac2338c87f206543f420b8394cc7b67caef",
+          "criteria": "6571b812ba90eca2",
+          "diffs": {
+            "bench/admission/ab.sh": "e5de41565c0bba13",
+            "bench/admission/account_parts.cc": "11aa9fe18686b803",
+            "bench/admission/arena-ref.patch": "04e4ccf3a97990c1",
+            "bench/admission/attribution.sh": "598a01d6afb5f9cd",
+            "bench/admission/charge-ref.patch": "5cb5096fc3d8f45f",
+            "bench/admission/counts.patch": "6f95523994ec06d7",
+            "bench/admission/counts.sh": "dc3592cffa896387",
+            "bench/admission/mutants/ceiling-off-by-one.patch": "ea20d18076bad9d0",
+            "bench/admission/mutants/ceiling-unclamped.patch": "0d180df214db6c39",
+            "bench/admission/mutants/fetch-or-unchecked.patch": "e5372e11fefcec03",
+            "bench/admission/mutants/fetchor-acquire.patch": "47e91eb4dfa5b3b3",
+            "bench/admission/mutants/fetchor-release.patch": "afb2142c0f994097",
+            "bench/admission/mutants/handles-release.patch": "5dfd28d38dacf4b8",
+            "bench/admission/mutants/leaf-first.patch": "cd983fbe4779d152",
+            "bench/admission/mutants/leaf-release.patch": "06395fff7ada4434",
+            "bench/admission/mutants/zero-byte-retains.patch": "0f8264762b7a8014",
+            "bench/admission/publisher_cycles.cc": "96c91e855ddb1d42",
+            "bench/admission/sanitize.sh": "1c6e9300e8cf5e34",
+            "bench/admission/vm-tsan.sh": "cc86083022c6e44a",
+            "docs/perf/resource-admission-cost.md": "cf989722e1377687",
+            "include/allocators/resources.h": "bb13330638041971",
+            "test/resources.cc": "3886e13b7b364296"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "bench/admission/sanitize.sh address .scratch/mut-ceiling-unclamped ceiling-unclamped.patch",
+                  "commit": "0f963e9e5f3494f2df706d62a0074b18790809d6",
+                  "docs": [
+                    "docs/perf/resource-admission-cost.md"
+                  ],
+                  "exit": 134,
+                  "host": "kronuz",
+                  "job": "261130-194846-620009",
+                  "level": "light",
+                  "seconds": 7.3,
+                  "state": "done",
+                  "what": "R1 mutant ceiling-unclamped must fail (ASan)"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "R2": {
+              "jobs": [
+                {
+                  "cmd": "bench/admission/vm-tsan.sh",
+                  "commit": "0f963e9e5f3494f2df706d62a0074b18790809d6",
+                  "docs": [
+                    "docs/perf/resource-admission-cost.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-194859-32475a",
+                  "level": "light",
+                  "seconds": 37.3,
+                  "state": "done",
+                  "what": "R2: resources test under Linux TSan (clang 18) in the gate VM"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "bench/admission/mutants/ceiling-off-by-one.patch",
+              "bench/admission/mutants/ceiling-unclamped.patch",
+              "bench/admission/mutants/fetchor-acquire.patch",
+              "bench/admission/mutants/fetchor-release.patch",
+              "bench/admission/mutants/handles-release.patch",
+              "bench/admission/mutants/leaf-release.patch",
+              "bench/admission/vm-tsan.sh"
+            ],
+            "reason": "the new files are R1/R2 mutant patches and the VM TSan harness that runs them: tests for the findings; allocators library code unchanged since 48e2c90"
+          },
+          "note": "",
+          "review": "7aee61ab12241fdb7ba82910ba3b5e9c99b3d673",
+          "reviewed": "48e2c90a7f56bc599615a19580523f300857ed92",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "resource-adoption"
       ],
@@ -34614,7 +34728,9 @@
       ],
       "journal": "../Detent-wt/detent/resource-admission-cost",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -34622,7 +34738,7 @@
       "risk": "normal",
       "status": "review",
       "title": "allocators: recover the admission and account costs resource-adoption measured",
-      "updated": "2026-11-30T19:05:27",
+      "updated": "2026-11-30T23:52:43",
       "worktree": "../allocators-wt/detent/resource-admission-cost"
     },
     "resource-adoption": {
