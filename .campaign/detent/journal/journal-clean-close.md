@@ -1,6 +1,6 @@
 # journal-clean-close: journal
 
-State: waiting on jobs 261201-144857-b98fe5 261201-144901-064539 261201-144905-56cdaa 261201-144950-b66f9f 261201-144950-c79dde 261201-144951-84807b 261201-144951-507301 261201-144952-c50f14 261201-144952-72bfad 261201-144953-500c7c 261201-144953-7e3f51 261201-144954-264792 261201-144954-cef08e 261201-144955-b399f3 261201-144956-614c44
+State: ready for review
 Quest: .campaign/detent/quests/journal-clean-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,25 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 4: correctness review CHANGES at journal:881e0c1 (.campaign/detent/reviews/journal-clean-close-correctness.md).
+Fixed at journal:0163834:
+- F1: close_into_table builds every closed entry (settle_mark on a copy) before it swaps any in (noexcept), so a
+  throw anywhere, stat or commit, leaves each taken entry open, in doubt. Test staged_stat_eio (EIO on the second
+  group's artifact stat; both open, in doubt, unholdable; a later commit of the first group's slot writes it open;
+  restart recovers both from the log). Mutant close-before-built (swap inside the build loop, the old shape).
+- F2: close_group(Close::now) withdraws the staged close before its table close; lose() withdraws it once the loss
+  is durable; commit_closes skips a staged entry not resident, open and settled (a failed lose leaves the entry
+  lost in memory, still staged). Tests staged_then_now, staged_lose (loss and failed loss, bound set in memory via
+  Steal on shards_). Mutants now-keeps-staged, lose-keeps-staged, commit-trusts-staged.
+  Class (every transition that ends a staged group's open entry): reopen hold (staged_reopen,
+  staged_after_reopen), park (staged_park), delete (staged_delete), close now (staged_then_now), lose and failed
+  lose (staged_lose), failed table close (staged_failed, staged_stat_eio), moved log (staged_sealed). Each is a
+  row of docs/mechanisms/clean-close.md's staged-window table with its test.
+- N3: crc_fixture_test.cc header names journal-0000000000000001 as the byte-table file. N4: staged_crash faults
+  replace occurrences 1 and 2, asserts closed > 0 and open > 0 (Debug local: 60 points, 16 closed, 104 open).
+  N5: A5 row below. N1: no change. N2: ruling 11.
+Local Debug (quiet light): staged_*, failed_close, close_in_doubt, park_unheld pass.
 
 Session 3: regenerated test/fixtures/crc32c/journal (KRNZJMC2 manifest; turn-log byte-identical, unchanged) from job
 845eeb's output, header comment names the format; committed and pushed as journal:881e0c1. The fixture is test/**
@@ -47,6 +66,10 @@ crc_fixture_test and runs `--generate ~/.scratch/journal/journal-clean-close/fix
 
 ## Next
 
+1. Jobs at journal:0163834 (ids in State); then `campaign accept journal-clean-close correctness --confirm` with
+   the confirm lines under Evidence.
+
+Older (done):
 1. When 845eeb is done: replace test/fixtures/crc32c/journal with its output's journal/ (turn-log is unchanged:
    the test regenerates it byte for byte), fix the header comment's "byte-table CRC at journal dbf753f" claim
    for the journal part, commit, push.
@@ -66,7 +89,11 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A5 | [artifact] docs/mechanisms/clean-close.md (journal:0163834): the close, recovery, the staged window's table with a test per row, crash points |
+
+Jobs at journal:881e0c1 examined: suite 56cdaa, ASan b98fe5, TSan 064539, targeted b66f9f, mutants c79dde 84807b
+507301 c50f14 72bfad 500c7c 7e3f51 264792 cef08e b399f3 614c44 (all pass); review probes e5ccb1 (pass) and
+0fc65f (failed: F1, F2).
 
 ## Result
 
@@ -86,8 +113,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    A close with no closed state still needs a checkpoint covering every batch.
 4. Every manifest carries the field (owned journals too: one encoding), magics KRNZJMC1/KRNZJMC2; owned
    manifests grow 4 bytes (completion_test's byte pin 52 -> 56).
-5. Loss cannot reach a staged group (bounds are set only at the host's open; a bounded group's recover loses
-   it), so `Host::lose` withdraws nothing; the doc's table says so.
+5. (Superseded by review F2, lead's rule.) `Host::lose` withdraws a staged close once the loss is durable, as the
+   design's rule 5 says; a Store cannot reach it, but `Host::lose` and `Host::close_group` are public.
 6. commit_closes skips a staged group whose log moved past the close (staged, sealed, or sequence beyond the
    record's): a sealer left registered across the window would otherwise have an acknowledged record
    forgotten. Test staged_sealed, mutant commit-ignores-moved-log. `>` (not `!=`) so a delete's forget
@@ -102,6 +129,15 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    closed state): the closed hard state lives only in shared records, whose decoder bound stays 400. An owned
    manifest carrying one is refused as corruption (greenfield, D43).
 10. Mutant jobs run with `--fresh`: mutants.py edits the checkout in place, which would poison the shared slot.
+11. N2 (lead's ruling): a Store recovered from a superseding close, with no new batch, still needs a `closed`
+   argument to close again (logic_error otherwise); the consumer always passes its hard state. Kept.
+12. F1: any failure of a table close (park, close now, commit_closes), even before its commit, leaves each taken
+   entry open and in doubt, not merely open: one rule for every failure, matching A3 and a failed close. The disk
+   is unchanged when the failure precedes the commit, so in doubt is conservative there; it lasts until reopen.
+13. F2: the withdraw in `lose` follows the durable loss (beside `opened_`'s erase), so a failed lose leaves the
+   close staged with the entry lost in memory; commit_closes's residency check skips it (staged_lose, mutant
+   commit-trusts-staged). close_group(now) withdraws before its table close, as delete does: the close made now
+   supersedes the staged one whatever its outcome.
 
 ## Contracts
 
