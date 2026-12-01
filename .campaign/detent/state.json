@@ -6508,6 +6508,36 @@
       "updated": "2026-11-24T12:05:41",
       "worktree": "../Detent-wt/detent/authority-pages-design"
     },
+    "authority-restart-wake": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_restart_wake.cc",
+        "src/detent_authority/service_runtime.cc"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "M2",
+      "needs": [
+        "authority-test-reliability",
+        "relay-mirror-idle-wake"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "restart_wake: the stop excludes the shutdown's own write",
+      "updated": "2026-11-30T16:56:58"
+    },
     "authority-spki-pins": {
       "accepted": {},
       "after": [
