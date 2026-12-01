@@ -1,5 +1,21 @@
 # Pending library upgrades
 
+## The November pin wave, November 24
+
+All 30 Kronuz pins in `cmake/dependencies.json` move to their library's default-branch head of
+2026-11-24; faultlab enters the manifest for the authority's faultfs tests.
+
+- **What moved and what it changed:** [CHANGELOG, "Pins: the November wave"](../CHANGELOG.md) has the
+  old and new pin of every library, the library pin commit and its CI run, the sections of the
+  upgrade guide acted on (completion's required `FlushMode`, journal's MemoryIO moving to faultfs,
+  http's `Limits`), the results that changed and the owner decisions.
+- **Evidence:** [docs/perf/pin-wave.md](perf/pin-wave.md) has the syscall trace at the old and new
+  completion, the input-class diffs and the hot-path A/B with an A/A control.
+- **Procedure:** the libraries' own pins cascade to heads bottom-up first, each a pin commit on its
+  main once its CI is green: task, term-color, repr, sha256, hashes; reactor, completion, strings,
+  enum-reflection, logger; journal, http-parser; http; consensus last. Then Detent pins those heads
+  and `pin-check` compares each with every declaring library.
+
 ## M1: every Kronuz pin at its library's head, November 4
 
 All 30 Kronuz pins in `cmake/dependencies.json` equal their library's default-branch head (the manifest had 33 on 2026-11-02, all behind; legacy wave 2 dropped cluster, generation-cache and http-log with the classic distributor, and lru-cache left with the verification cache). The sections below this one describe the October qualification passes against the old pins and are history; the pins they discuss have moved.
@@ -283,6 +299,8 @@ The reviewer reports both population orders working against Detent's actual depe
 The reviewer reports six `-j3` runs passing on both baseline and replay, with no reproduced segmentation fault. Concurrent copies fail on both at `tests/detent_authority/test_distribution_ownership.cc:382`, the 45-second wall-clock guard. That loop already checks poll count and publisher completion; the deadline also imposes a host-speed bound under contention. The reported crash at 48.19 seconds suggests investigating timeout unwinding, but establishes no cause without a stack.
 
 Preserve an immutable baseline, exact concurrency command and failure log or stack before the next pin bump. Separate completion/progress correctness from an arbitrary timing threshold when fixing the test, with a generous outer hang bound. Increasing the deadline alone does not resolve an unconfirmed crash. The publisher future joins before the locals it captures are destroyed, so this source inspection does not establish a captured-local use-after-free. StoragePressure and catch-up stability findings remain open independently.
+
+2026-11-21 disposition: the catch-up group (`test_authority_distribution_poll_publisher`, `test_authority_multivoter`, `test_authority_snapshot_catchup`) ran 8 rounds under `ctest -j4` at main with no segmentation fault and no timeout; the segmentation fault has no stack and no reproduction, and its timeout causes were fixed by ci-test-flakes. It is retired with a measured zero rate. The `test_local_paged_publication_artifacts` StoragePressure failure (flakes 5 and 8) ran 0 of 200 plain and 0 of 100 under TSan after `Detent:9b85fdf6`. Flake 3 (`managed agent did not converge`, partition) is a product defect against failover gate 2, fixed by `managed-failover-isolated-leader`. Flake 4 and the silent wait in `test_managed_process.sh` are in `docs/status/http-coroutines.md`.
 
 ### Scheduler/stash refusal reporting and lazy re-arm
 

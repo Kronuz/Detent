@@ -5,13 +5,12 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-import socket
 import struct
 import time
 from collections.abc import Callable
 from pathlib import Path
 
-from authority import CONTEXT, READER_PRINCIPAL, READER_TOKEN, Authority
+from authority import CONTEXT, READER_PRINCIPAL, READER_TOKEN, Authority, lease_ports
 from capacity import CapacityProfile
 from runtime import Actor, Actors
 from writers import Writers
@@ -95,6 +94,7 @@ class ManagedCohort:
         # Actor names carry `label`, so cohorts share one Actors; `observe` sees each agent's output.
         self.label = label
         self.observe = observe
+        self.opened_at: int | None = None
 
     def relay_configuration(
         self, directory: Path, port: int, upstreams: list[dict[str, object]]
@@ -156,6 +156,7 @@ class ManagedCohort:
             }
             for offset in range(3)
         ]
+        self.opened_at = first
         self.actors.evidence.record(
             "managed_initial_source", follower=first, leader=leader
         )
@@ -164,11 +165,7 @@ class ManagedCohort:
             for index in range(self.relay_count):
                 directory = self.directory / f"relay-{index}"
                 directory.mkdir(mode=0o700)
-                with socket.socket(
-                    socket.AF_INET6 if ":" in self.authority.address else socket.AF_INET
-                ) as reservation:
-                    reservation.bind((self.authority.address, 0))
-                    port = reservation.getsockname()[1]
+                (port,) = lease_ports(1, self.authority.address)
                 relay_ports.append(port)
                 config = directory / "relay.json"
                 config.write_text(
@@ -257,8 +254,23 @@ class ManagedCohort:
                 positions[name] = max(positions[name], revision)
         return positions
 
+    async def voter_states(self) -> dict[int, str]:
+        """Each voter's role, fencing and idle sessions, for a failed convergence."""
+        states: dict[int, str] = {}
+        for index in range(3):
+            try:
+                code, health = await self.authority.request(index, "/v1/health")
+                states[index] = (
+                    f"{code} role={health.get('role')} fenced={health.get('fenced')} "
+                    f"idle={health.get('frames_idle')}"
+                )
+            except Exception as error:  # noqa: BLE001 - a diagnostic never hides the failure
+                states[index] = f"unreachable: {error!r}"
+        return states
+
     async def wait_selected(self, positions: dict[str, int]) -> None:
         """Wait until every agent's entry for each name reaches its position."""
+        began = time.monotonic()
         for index, member in enumerate(self.members):
             directory = self.directory / f"agent-{index}" / "generations"
             deadline = time.monotonic() + self.selection_timeout
@@ -279,11 +291,17 @@ class ManagedCohort:
                         if position and table.get(name, 0) < position
                     }
                     if not behind:
+                        self.actors.evidence.record(
+                            "managed_converged",
+                            index=index,
+                            seconds=time.monotonic() - began,
+                        )
                         break
                 if time.monotonic() >= deadline:
                     raise RuntimeError(
                         f"managed agent {index} did not converge: {behind} "
-                        f"of {positions}"
+                        f"of {positions}; agents opened at voter {self.opened_at}; "
+                        f"voters {await self.voter_states()}"
                     )
                 await asyncio.sleep(0.05)
 

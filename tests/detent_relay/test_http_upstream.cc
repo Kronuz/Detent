@@ -10,6 +10,8 @@
 // chain: relay B mirrors relay A over HTTPS, reading A's base several ranges long in ranges, byte for
 // byte; A answers a range from its offset, fewer bytes at the file's end. A's mirror answers late
 // (each sync pauses), so a range not lost to a timeout proves the answer woke A's owner.
+// idle: relay B waits on A for a change instead of polling: no sync between deadlines at rest, a
+// change wakes it, and A's stop and return go through the backoff (relay-mirror-idle-wake A3).
 //
 //    test_http_upstream CERTIFICATES
 #include "detent/owner_loop.hh"
@@ -20,7 +22,9 @@
 #include <asio.hpp>
 #include <asio/ssl.hpp>
 #include <atomic>
+#include <condition_variable>
 #include <cstring>
+#include <functional>
 #include <future>
 #include <http_asio.h>
 #include <http_asio_tls.h>
@@ -63,7 +67,7 @@ void prepare(const std::filesystem::path &root) {
 	check(::chmod(root.c_str(), 0700) == 0);
 }
 std::shared_ptr<kronuz::io::completion::PosixIO> io_at(const std::filesystem::path &root) {
-	return std::make_shared<kronuz::io::completion::PosixIO>(root, 0644);
+	return std::make_shared<kronuz::io::completion::PosixIO>(root, kronuz::io::completion::PosixIOOptions{kronuz::io::completion::FlushMode::full}, 0644);
 }
 d::Identity identity(char fill) {
 	d::Identity value;
@@ -423,10 +427,57 @@ void backoff(const std::filesystem::path &root) {
 			  << std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started).count()
 			  << " ms (bound " << bound_calls << "), error \"" << status.error << "\"\n";
 }
-// A voter's history for the chain: one namespace, a base of `keys` real records.
+// A voter's history for the chain: one namespace, a base of `keys` real records; publish() seals a
+// base one record longer, the change a mirror reading it adopts; reseal() seals the same base.
+// hold() stops the mirror thread inside its next sync's layouts() until release().
 class Voter final : public r::Upstream {
   public:
-	explicit Voter(std::size_t keys) {
+	explicit Voter(std::size_t keys) { rebase(keys); }
+	r::MirrorTable layouts(std::span<const std::string>) override {
+		std::this_thread::sleep_for(std::chrono::milliseconds(sync_ms.load()));
+		{
+			std::unique_lock lock(gate_);
+			if (hold_) {
+				held_in_ = true;
+				gated_.notify_all();
+				gated_.wait(lock, [&] { return !hold_; });
+				held_in_ = false;
+			}
+		}
+		std::lock_guard lock(mutex_);
+		return {0, seal_, {{"ns", identity('i'), seal_, seal_, current_.last, "policy-1", {current_}}}};
+	}
+	std::string fetch(std::string_view, const r::MirrorFile &) override {
+		std::lock_guard lock(mutex_);
+		return held_;
+	}
+	std::string frames(std::span<const r::Position>) override { return d::encode_session_frames(std::nullopt, {}); }
+	void publish() {
+		std::lock_guard lock(mutex_);
+		rebase(current_.last + 1);
+		++seal_;
+	}
+	void reseal() {
+		std::lock_guard lock(mutex_);
+		++seal_;
+	}
+	// Returns once the mirror thread is held inside a sync's layouts().
+	void hold() {
+		std::unique_lock lock(gate_);
+		hold_ = true;
+		gated_.wait(lock, [&] { return held_in_; });
+	}
+	void release() {
+		std::lock_guard lock(gate_);
+		hold_ = false;
+		gated_.notify_all();
+	}
+	std::string bytes; // the first base's
+	r::MirrorFile file;
+	std::atomic<std::chrono::milliseconds::rep> sync_ms{0}; // each sync's pause on the mirror thread
+
+  private:
+	void rebase(std::size_t keys) {
 		namespace h = detent::authority::history;
 		h::Block base{"ns", identity('i'), 0, keys, {}};
 		for (std::size_t i = 0; i < keys; ++i) {
@@ -435,18 +486,19 @@ class Voter final : public r::Upstream {
 			const detent::KnobDef definition{std::int64_t(i)};
 			base.changes.push_back({key, i + 1, detent::authority::encode_definition(definition)});
 		}
-		bytes = h::encode_base(base);
-		file = {r::MirrorFile::Kind::Base, "base-ns-" + std::to_string(keys), 0, keys, bytes.size(), sha(bytes)};
+		held_ = h::encode_base(base);
+		current_ = {r::MirrorFile::Kind::Base, "base-ns-" + std::to_string(keys), 0, keys, held_.size(), sha(held_)};
+		if (bytes.empty()) {
+			bytes = held_;
+			file = current_;
+		}
 	}
-	r::MirrorTable layouts(std::span<const std::string>) override {
-		std::this_thread::sleep_for(std::chrono::milliseconds(sync_ms.load()));
-		return {0, 2, {{"ns", identity('i'), 2, 2, file.last, "policy-1", {file}}}};
-	}
-	std::string fetch(std::string_view, const r::MirrorFile &) override { return bytes; }
-	std::string frames(std::span<const r::Position>) override { return d::encode_session_frames(std::nullopt, {}); }
-	std::string bytes;
-	r::MirrorFile file;
-	std::atomic<std::chrono::milliseconds::rep> sync_ms{0}; // each sync's pause on the mirror thread
+	std::mutex mutex_, gate_;
+	std::condition_variable gated_;
+	bool hold_ = false, held_in_ = false;
+	std::uint64_t seal_ = 2;
+	std::string held_;
+	r::MirrorFile current_;
 };
 
 // Relay A as the relay host runs it: its mirror of the voter behind ServiceRuntime and the HTTPS
@@ -455,7 +507,9 @@ class Voter final : public r::Upstream {
 // Slow syncs hold each answer on the mirror thread past the owner's round, so only its wake ends it.
 class RelayA {
   public:
-	RelayA(const Fixture &f, const std::filesystem::path &root, std::size_t keys) : voter_(new Voter(keys)) {
+	RelayA(const Fixture &f, const std::filesystem::path &root, std::size_t keys, std::uint16_t port = 0,
+		   std::uint64_t maximum_wait_ms = 30000)
+		: voter_(new Voter(keys)) {
 		bytes = voter_->bytes;
 		file = voter_->file;
 		prepare(root);
@@ -464,6 +518,7 @@ class RelayA {
 		options.cluster = identity('c');
 		options.namespaces = {"ns"};
 		options.interval = 10ms;
+		options.maximum_wait_ms = maximum_wait_ms; // the longest a next parks here
 		auto ledger = [](std::size_t limit) { return std::make_shared<d::StorageLedger>(limit); };
 		mirror_ = std::make_shared<r::MirrorService>(options, std::unique_ptr<r::Upstream>(voter_), ledger(1 << 30));
 		r::ConfiguredCredential credential;
@@ -483,11 +538,12 @@ class RelayA {
 								{(f.certificates / "one.pem").string(), (f.certificates / "one.key").string(),
 								 (f.certificates / "ca.pem").string()},
 								reactor::tls::Role::Server);
-		listener_ = std::make_unique<http::HttpAsioService>(*facade_, 1, 64, http::tls_connection_factory(tls), 64);
+		listener_ = std::make_unique<http::HttpAsioService>(
+			*facade_, 1, http::Limits{.max_clients = 64, .max_in_flight = 64, .idle_timeout = 0ms, .header_timeout = 0ms, .inactivity_timeout = 0ms}, http::Tls{tls});
 		http::AsioBindOptions bind;
 		bind.address = "127.0.0.1";
 		listener_->set_bind_options(bind);
-		listener_->start(0);
+		listener_->start(port);
 		turn_ = [this] {
 			if (owner_.wake().begin_turn() || round_)
 				runtime_->rescan();
@@ -514,6 +570,7 @@ class RelayA {
 		asio::post(owner_.io(), turn_);
 	}
 	~RelayA() {
+		voter_->release();
 		runtime_->close();
 		mirror_->close();
 		listener_->stop();
@@ -534,11 +591,26 @@ class RelayA {
 	std::uint16_t port() const { return listener_->port(); }
 	r::MirrorStatus status() const { return mirror_->status(); }
 	void slow_syncs(std::chrono::milliseconds pause) { voter_->sync_ms.store(pause.count()); }
+	void publish() { voter_->publish(); }
+	void reseal() { voter_->reseal(); }
+	void hold() { voter_->hold(); }
+	void release() { voter_->release(); }
+	// Reseals and returns once A's mirror serves the new seal (A syncs its voter every 10 ms).
+	void reseal_adopted() {
+		const auto before = status().seal;
+		reseal();
+		until_seal([&] { return status().seal > before; });
+	}
 	static constexpr std::string_view token = "0123456789abcdef0123456789abcdef";
 	std::string bytes;
 	r::MirrorFile file;
 
   private:
+	template <class Done> static void until_seal(Done done) {
+		for (const auto limit = Clock::now() + 30s; !done(); std::this_thread::sleep_for(1ms))
+			if (Clock::now() > limit)
+				throw std::runtime_error("timed out waiting for relay A's seal");
+	}
 	Voter *voter_; // owned by the mirror
 	std::shared_ptr<r::MirrorService> mirror_;
 	std::shared_ptr<r::ServiceRuntime> runtime_;
@@ -599,6 +671,345 @@ void chain(Fixture &f, const std::filesystem::path &root) {
 	check(slurp(root / "b" / r::mirror_file_name(a.file.name)) == a.bytes);
 	std::cout << "chain: B mirrored A's " << a.file.size << "-byte base in ranges of " << range << "\n";
 }
+// idle: relay B waits on A's parked next and syncs only when something changed or its wait's
+// deadline passed. Idle, it makes no sync between deadlines, where polling every 10 ms makes dozens;
+// A's change wakes it at once; with A gone it fails with the backoff, and syncs again when A returns.
+// An upstream whose first wait fails, as at a source that hangs: it counts the moves past a source
+// and the count each sync's layouts saw.
+class FailingWait final : public r::Upstream {
+  public:
+	explicit FailingWait(std::size_t keys) : voter_(keys) {}
+	r::MirrorTable layouts(std::span<const std::string> names) override {
+		seen_skips = skips.load();
+		return voter_.layouts(names);
+	}
+	std::string fetch(std::string_view name, const r::MirrorFile &file) override { return voter_.fetch(name, file); }
+	std::string frames(std::span<const r::Position> positions) override { return voter_.frames(positions); }
+	std::size_t sources() const noexcept override { return 2; }
+	void skip() override { ++skips; }
+	bool wait(std::span<const r::Position>, std::uint64_t, std::chrono::milliseconds limit,
+			  std::stop_token stop) override {
+		if (waits++ == 0)
+			throw std::runtime_error("the source hangs");
+		const auto end = Clock::now() + limit;
+		while (!stop.stop_requested() && Clock::now() < end)
+			std::this_thread::sleep_for(5ms);
+		return false;
+	}
+	std::atomic<int> waits{0}, skips{0}, seen_skips{0};
+
+  private:
+	Voter voter_;
+};
+// A failed wait moves the mirror past its source before the sync it wakes, so that sync reads the
+// next source rather than meeting the failed one again.
+void failed_wait(const std::filesystem::path &root) {
+	prepare(root);
+	r::MirrorServiceOptions options;
+	options.directory = root;
+	options.cluster = identity('c');
+	options.namespaces = {"ns"};
+	options.interval = 10ms;
+	options.maximum_wait_ms = 4000;
+	auto *upstream = new FailingWait(4);
+	r::MirrorService mirror(options, std::unique_ptr<r::Upstream>(upstream),
+							std::make_shared<d::StorageLedger>(std::size_t{1} << 30));
+	until([&] { return upstream->waits.load() >= 2; }, "the mirror waiting again after a failed wait");
+	const auto syncs = mirror.status().syncs;
+	std::cout << "failed wait: " << upstream->skips << " skip, the sync after it saw " << upstream->seen_skips
+			  << ", " << syncs << " syncs\n";
+	check(upstream->skips == 1 && upstream->seen_skips == 1 && syncs == 2);
+}
+// B's upstream, with hooks its watcher runs once: before its next wait, or before its next wait
+// that follows an idle answer. A test orders A's seal against B's next by a hook, not by timing.
+class Hooked final : public r::Upstream {
+  public:
+	explicit Hooked(r::HttpUpstreamOptions options) : inner_(std::move(options)) {}
+	r::MirrorTable layouts(std::span<const std::string> names) override { return inner_.layouts(names); }
+	std::string fetch(std::string_view name, const r::MirrorFile &file) override { return inner_.fetch(name, file); }
+	std::string frames(std::span<const r::Position> positions) override { return inner_.frames(positions); }
+	std::size_t sources() const noexcept override { return inner_.sources(); }
+	void skip() override { inner_.skip(); }
+	bool wait(std::span<const r::Position> positions, std::uint64_t seal, std::chrono::milliseconds limit,
+			  std::stop_token stop) override {
+		std::function<void()> hook;
+		{
+			std::lock_guard lock(mutex_);
+			hook = std::exchange(hook_, nullptr);
+			if (!hook && idle_)
+				hook = std::exchange(rewait_, nullptr);
+		}
+		if (hook)
+			hook();
+		bool changed = false;
+		try {
+			changed = inner_.wait(positions, seal, limit, stop);
+		} catch (const std::exception &error) {
+			std::lock_guard lock(mutex_);
+			idle_ = false;
+			++failures_;
+			failure_ = error.what();
+			throw;
+		}
+		std::lock_guard lock(mutex_);
+		idle_ = !changed;
+		return changed;
+	}
+	void before_wait(std::function<void()> hook) {
+		std::lock_guard lock(mutex_);
+		hook_ = std::move(hook);
+	}
+	void before_rewait(std::function<void()> hook) {
+		std::lock_guard lock(mutex_);
+		rewait_ = std::move(hook);
+	}
+	// Waits that threw, and the last one's error.
+	std::pair<int, std::string> failures() {
+		std::lock_guard lock(mutex_);
+		return {failures_, failure_};
+	}
+
+  private:
+	r::HttpUpstream inner_;
+	std::mutex mutex_;
+	std::function<void()> hook_, rewait_;
+	bool idle_ = false; // the last wait answered idle
+	int failures_ = 0;
+	std::string failure_;
+};
+// An idle relay asks its upstream at most once an interval, however short each parked wait (A parks
+// a next at most 200 ms; interval 1 s), and a late idle answer is idle, not a failed wait: A holds
+// one 600 ms. B keeps the default 10 s timeout, far above the park.
+void paced(Fixture &f, const std::filesystem::path &root) {
+	auto a = std::make_unique<RelayA>(f, root / "a", 200, 0, 200);
+	until([&] { return a->status().ready; }, "relay A's first sync");
+	r::HttpUpstreamOptions upstream;
+	upstream.endpoints.emplace_back(asio::ip::address_v4::loopback(), a->port());
+	upstream.hostname = "localhost";
+	upstream.token = std::string(RelayA::token);
+	upstream.tls = f.client;
+	prepare(root / "b");
+	r::MirrorServiceOptions options;
+	options.directory = root / "b";
+	options.cluster = identity('c');
+	options.namespaces = {"ns"};
+	options.interval = 1000ms;
+	auto *hooked = new Hooked(upstream);
+	r::MirrorService b(options, std::unique_ptr<r::Upstream>(hooked),
+					   std::make_shared<d::StorageLedger>(std::size_t{1} << 30));
+	until([&] { return b.status().syncs >= 1 && a->status().parked == 1; }, "relay B's next parked at A");
+	// A's mirror thread answers parked nexts; held past B's park, it answers this one 600 ms late.
+	a->hold();
+	std::this_thread::sleep_for(600ms);
+	a->release();
+	const auto idle = a->status().idle;
+	std::this_thread::sleep_for(3000ms);
+	const auto answered = a->status().idle - idle;
+	const auto syncs = b.status().syncs;
+	const auto [failures, failure] = hooked->failures();
+	std::cout << "paced: A answered B " << answered << " idle waits and B synced " << syncs
+			  << " times in all, 3 s at rest after one late answer (interval 1 s, each wait 200 ms); " << failures << " failed waits"
+			  << (failures ? " (last: " + failure + ")" : "") << "\n";
+	// One sync, the first: opening the watch session costs none.
+	check(answered >= 2 && answered <= 4 && syncs == 1);
+}
+// Waits until B serves A's seal `target`, timed from A adopting it: within 1.5 s, against B's 4 s
+// deadline.
+void seal_reaches(r::MirrorService &b, std::uint64_t target, Clock::time_point from, const char *what) {
+	until([&] { return b.status().seal >= target; }, what);
+	const auto reached = Clock::now() - from;
+	std::cout << "idle: " << what << " in " << std::chrono::duration_cast<std::chrono::milliseconds>(reached).count()
+			  << " ms\n";
+	check(reached < 1500ms);
+}
+void idle(Fixture &f, const std::filesystem::path &root) {
+	constexpr auto deadline = 4000ms;
+	auto a = std::make_unique<RelayA>(f, root / "a", 200);
+	until([&] { return a->status().ready; }, "relay A's first sync");
+	const auto port = a->port();
+	r::HttpUpstreamOptions upstream;
+	upstream.endpoints.emplace_back(asio::ip::address_v4::loopback(), port);
+	upstream.hostname = "localhost";
+	upstream.token = std::string(RelayA::token);
+	upstream.tls = f.client;
+	upstream.timeout = 4000ms; // B parks 2 s, longer than each step's 1.5 s bound
+	prepare(root / "b");
+	r::MirrorServiceOptions options;
+	options.directory = root / "b";
+	options.cluster = identity('c');
+	options.namespaces = {"ns"};
+	options.interval = 10ms;
+	options.reconnect_maximum = 400ms;
+	options.maximum_wait_ms = deadline.count();
+	auto *hooked = new Hooked(upstream);
+	// Open: A seals after B's first sync and before B's watch session opens. B's first next carries the
+	// seal that sync read, below A's, so A answers it at once and B syncs the seal.
+	const auto first = a->status().seal;
+	std::promise<Clock::time_point> opened;
+	hooked->before_wait([&] {
+		a->reseal_adopted();
+		opened.set_value(Clock::now());
+	});
+	r::MirrorService b(options, std::unique_ptr<r::Upstream>(hooked),
+					   std::make_shared<d::StorageLedger>(std::size_t{1} << 30));
+	seal_reaches(b, first + 1, opened.get_future().get(), "a seal before B's watch session opened reached B");
+	// Idle: between deadlines B syncs nothing; the idle 204 every 2 s waits again.
+	until([&] { return a->status().parked == 1; }, "B's next parked at A");
+	const auto rested = b.status().syncs;
+	std::this_thread::sleep_for(1500ms);
+	const auto idle_syncs = b.status().syncs - rested;
+	std::cout << "idle: B synced " << idle_syncs << " times in 1.5 s at rest (interval 10 ms, deadline 4 s)\n";
+	check(idle_syncs == 0);
+	// A change wakes B well before its deadline: it fetches A's new base.
+	const auto fetched = b.status().fetched_files;
+	const auto changed = Clock::now();
+	a->publish();
+	until([&] { return b.status().fetched_files > fetched; }, "relay B adopting A's change");
+	const auto woke = Clock::now() - changed;
+	std::cout << "idle: A's change reached B in " << std::chrono::duration_cast<std::chrono::milliseconds>(woke).count()
+			  << " ms\n";
+	check(woke < 1500ms);
+	// With nothing changing, B's next sync is its deadline's.
+	const auto settled = b.status().syncs;
+	const auto quiet = Clock::now();
+	until([&] { return b.status().syncs > settled; }, "relay B's deadline sync");
+	const auto waited = Clock::now() - quiet;
+	std::cout << "idle: the next sync came after " << std::chrono::duration_cast<std::chrono::milliseconds>(waited).count()
+			  << " ms\n";
+	check(waited >= deadline - 1500ms && waited < deadline + 2000ms);
+	// Parked: a seal that moves no head answers B's parked next 204 at once.
+	until([&] { return a->status().parked == 1; }, "B's next parked at A");
+	std::promise<Clock::time_point> between;
+	hooked->before_wait([&] {
+		a->reseal_adopted();
+		between.set_value(Clock::now());
+	});
+	const auto parked_seal = a->status().seal + 1;
+	const auto resealed = Clock::now();
+	a->reseal_adopted();
+	seal_reaches(b, parked_seal, resealed, "a seal while B's next was parked reached B");
+	// Stamped older: the hook seals A after B's sync read its layouts and before B's next reaches A, the
+	// window CI's sanitizers hit. A answers that next 204 at once: its stamp is below A's seal.
+	seal_reaches(b, parked_seal + 1, between.get_future().get(), "a seal between B's sync and its next reached B");
+	// Answered late: A answers B's parked next idle, then seals before B's next wait reaches it. That
+	// wait carries the same stamp, below A's seal, so A answers it at once.
+	until([&] { return a->status().parked == 1; }, "B's next parked at A");
+	std::promise<Clock::time_point> rewaited;
+	hooked->before_rewait([&] {
+		a->reseal_adopted();
+		rewaited.set_value(Clock::now());
+	});
+	seal_reaches(b, parked_seal + 2, rewaited.get_future().get(),
+				 "a seal after an idle answer, before B's wait again, reached B");
+	// A stops: B's wait fails, and B's syncs fail with the backoff (10 ms doubling to 400 ms) rather than
+	// every interval; A returns on its port and B syncs from it again.
+	const auto failures = b.status().sync_failures;
+	const auto stopped = Clock::now();
+	a.reset();
+	std::this_thread::sleep_for(1500ms);
+	const auto down = b.status();
+	const auto gone = Clock::now() - stopped;
+	const auto failed = down.sync_failures - failures;
+	std::cout << "idle: A down " << std::chrono::duration_cast<std::chrono::milliseconds>(gone).count() << " ms, B failed "
+			  << failed << " syncs: \"" << down.error << "\"\n";
+	// 20 + 40 + ... + 320 ms, then one per 400 ms.
+	check(failed >= 2 && failed <= std::uint64_t(gone / 400ms) + 6);
+	// A returns as it was, its change and seals published, so its seal is B's and not one B refuses as older.
+	a = std::make_unique<RelayA>(f, root / "a", 200, port);
+	a->publish();
+	while (a->status().seal < b.status().seal)
+		a->reseal_adopted();
+	const auto back = b.status().syncs;
+	try {
+		until([&] { return b.status().syncs > back && b.status().error.empty(); }, "relay B syncing from A again");
+	} catch (const std::runtime_error &error) {
+		throw std::runtime_error(std::string(error.what()) + ": \"" + b.status().error + "\"");
+	}
+}
+// Late park (review R4-1): A takes B's next 800 ms late, its mirror thread held in a sync, so A's
+// seal at +1.3 s answers it after B's 1 s park, counted from B's send. That 204 carries A's seal,
+// above B's stamp, so B syncs the seal within 1.5 s, not at its 10 s deadline.
+void late_park(Fixture &f, const std::filesystem::path &root) {
+	constexpr auto hold = 800ms, reseal_at = 1300ms;
+	RelayA a(f, root / "a", 200);
+	until([&] { return a.status().ready; }, "relay A's first sync");
+	r::HttpUpstreamOptions upstream;
+	upstream.endpoints.emplace_back(asio::ip::address_v4::loopback(), a.port());
+	upstream.hostname = "localhost";
+	upstream.token = std::string(RelayA::token);
+	upstream.tls = f.client;
+	upstream.timeout = 2000ms; // B parks 1 s
+	prepare(root / "b");
+	r::MirrorServiceOptions options;
+	options.directory = root / "b";
+	options.cluster = identity('c');
+	options.namespaces = {"ns"};
+	options.interval = 10ms;
+	options.maximum_wait_ms = 10000;
+	auto *hooked = new Hooked(upstream);
+	r::MirrorService b(options, std::unique_ptr<r::Upstream>(hooked),
+					   std::make_shared<d::StorageLedger>(std::size_t{1} << 30));
+	until([&] { return b.status().syncs >= 1 && a.status().parked == 1; }, "B's next parked at A");
+	std::promise<Clock::time_point> sending;
+	hooked->before_rewait([&] {
+		a.hold(); // A's mirror thread is inside a sync until released
+		sending.set_value(Clock::now());
+	});
+	const auto sent = sending.get_future().get();
+	std::this_thread::sleep_until(sent + hold);
+	a.release();
+	until([&] { return a.status().parked == 1; }, "A parking B's late next");
+	std::this_thread::sleep_until(sent + reseal_at);
+	const auto before = a.status().seal;
+	a.reseal();
+	until([&] { return a.status().seal > before; }, "A adopting the seal");
+	const auto adopted = Clock::now();
+	until([&] { return b.status().seal > before; }, "B serving the seal");
+	const auto reached = Clock::now() - adopted;
+	std::cout << "late park: A adopted the seal at +"
+			  << std::chrono::duration_cast<std::chrono::milliseconds>(adopted - sent).count()
+			  << " ms from B's send (B parks 1 s); B served it "
+			  << std::chrono::duration_cast<std::chrono::milliseconds>(reached).count() << " ms later\n";
+	check(reached < 1500ms);
+}
+// No park (review R5-2): A grants no park (its maximum_wait_ms 0), so A answers B's every next at
+// once. B tells a seal from idle by the answer's seal alone: at rest it syncs nothing, and A's seal
+// reaches it within 1.5 s.
+void no_park(Fixture &f, const std::filesystem::path &root) {
+	RelayA a(f, root / "a", 200, 0, 0);
+	until([&] { return a.status().ready; }, "relay A's first sync");
+	r::HttpUpstreamOptions upstream;
+	upstream.endpoints.emplace_back(asio::ip::address_v4::loopback(), a.port());
+	upstream.hostname = "localhost";
+	upstream.token = std::string(RelayA::token);
+	upstream.tls = f.client;
+	upstream.timeout = 2000ms;
+	prepare(root / "b");
+	r::MirrorServiceOptions options;
+	options.directory = root / "b";
+	options.cluster = identity('c');
+	options.namespaces = {"ns"};
+	options.interval = 50ms;
+	options.maximum_wait_ms = 10000;
+	r::MirrorService b(options, std::make_unique<r::HttpUpstream>(upstream),
+					   std::make_shared<d::StorageLedger>(std::size_t{1} << 30));
+	until([&] { return b.status().syncs >= 1 && a.status().idle >= 3; }, "B waiting at A");
+	const auto rested = b.status().syncs;
+	const auto answered = a.status().idle;
+	std::this_thread::sleep_for(1000ms);
+	const auto idle_syncs = b.status().syncs - rested;
+	std::cout << "no park: A answered " << a.status().idle - answered << " waits at once and B synced " << idle_syncs
+			  << " times in 1 s at rest (interval 50 ms)\n";
+	check(idle_syncs == 0);
+	const auto before = a.status().seal;
+	a.reseal_adopted();
+	const auto adopted = Clock::now();
+	until([&] { return b.status().seal > before; }, "B serving A's seal");
+	const auto reached = Clock::now() - adopted;
+	std::cout << "no park: A's seal reached B in "
+			  << std::chrono::duration_cast<std::chrono::milliseconds>(reached).count() << " ms\n";
+	check(reached < 1500ms);
+}
 } // namespace
 
 int main(int argc, char **argv) {
@@ -611,6 +1022,11 @@ int main(int argc, char **argv) {
 		resume(f);
 		backoff(scratch / "backoff");
 		chain(f, scratch / "chain");
+		idle(f, scratch / "idle");
+		failed_wait(scratch / "failed-wait");
+		paced(f, scratch / "paced");
+		late_park(f, scratch / "late-park");
+		no_park(f, scratch / "no-park");
 		if (f.server->failure)
 			std::rethrow_exception(f.server->failure);
 		std::filesystem::remove_all(scratch);

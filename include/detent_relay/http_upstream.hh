@@ -40,12 +40,20 @@ class HttpUpstream final : public Upstream {
 	// carries its positions with `wait_ms` 0. An idle answer (204) is a body with no frames. A
 	// session still retiring its previous answer (409 `session_busy`) is asked again after a wait.
 	std::string frames(std::span<const Position>) override;
+	// A next with the stamp `seal`, parked for `limit`, at most its session's bound and half the
+	// timeout, on a second W5 session at the source the other calls read last: true on frames or on
+	// a 204 whose seal (D165) is above the stamp; false on any other 204, idle. A source that answers
+	// nothing within the timeout, or a 204 with no seal, throws. Safe beside the other calls; `stop`
+	// closes its connection. Throws UpstreamUnavailable as frames() does.
+	bool wait(std::span<const Position>, std::uint64_t seal, std::chrono::milliseconds limit,
+			  std::stop_token stop) override;
 	std::size_t sources() const noexcept override;
 	void skip() override;
 	struct Stats {
 		std::uint64_t requests = 0, failures = 0, rotations = 0, sessions = 0;
 		std::uint64_t fetched_files = 0, fetched_bytes = 0;
 		std::uint64_t ranges = 0, resumed = 0; // range requests answered; fetches resumed from a prefix
+		std::uint64_t waits = 0;               // parked nexts answered
 	};
 	Stats stats() const noexcept;
 

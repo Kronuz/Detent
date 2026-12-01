@@ -3,13 +3,14 @@
 // may end a visit in a sleep, until that completion's wake. A step that slept whenever the applied
 // index stood still waits the 250 ms bound once per budgeted step: replaying a few transactions then
 // takes seconds, and every stop ends in one full sleep. Three restarts must each start within 1 s and
-// stop within 200 ms.
-
+// every stop take under 200 ms, of the owner's own time: a start excludes the storage jobs' drive time
+// (an F_FULLFSYNC takes hundreds of ms on a busy disk), and a stop begins once storage is idle.
 #include "service.hh"
 #include "support/handler_harness.hh"
 #include <chrono>
 #include <filesystem>
 #include <iostream>
+#include <optional>
 #include <thread>
 #include <unistd.h>
 
@@ -46,10 +47,59 @@ ServiceOptions options(const std::filesystem::path &directory) {
 	o.node.timing = {.heartbeat = 20, .rpc_timeout = 40, .election_min = 100, .election_max = 200};
 	o.credentials.push_back({"0123456789abcdef0123456789abcdef", "writer", {"ns"}});
 	o.timeout = std::chrono::milliseconds(3000);
+	o.seal_after = std::chrono::minutes(1); // no idle seal writes while the test waits for storage to idle
 	return o;
 }
 long long since(Clock::time_point started) {
 	return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started).count();
+}
+// The /v1/health snapshot, and the number after `"key":` in it (nothing when it has no such field).
+std::string health(Service &service) {
+	http::Request r;
+	r.method = "GET";
+	r.path = "/v1/health";
+	Writer w;
+	detent_test::run_handle(service, r, w);
+	return w.body;
+}
+std::optional<long long> number(const std::string &body, const std::string &key) {
+	const auto at = body.find("\"" + key + "\":");
+	if (at == std::string::npos)
+		return std::nullopt;
+	return std::stoll(body.substr(at + key.size() + 3));
+}
+// The storage jobs' summed drive time in a snapshot: from a job's start to its completion, so it
+// never covers an owner sleep with no job in flight, nor a wake missed after a completion.
+long long drive_ms(const std::string &body) {
+	const auto at = body.find("\"io_original_drive_ns\":");
+	return at == std::string::npos ? 0 : number(body.substr(at), "sum_ns").value_or(0) / 1000000;
+}
+long long submitted(const std::string &body) {
+	return number(body, "io_native_submitted").value_or(0) + number(body, "io_fallback_submitted").value_or(0);
+}
+long long completed(const std::string &body) {
+	return number(body, "io_native_completed").value_or(0) + number(body, "io_fallback_completed").value_or(0);
+}
+// Waits until two snapshots published after `after`, the second after the first was read, show the
+// same submissions all completed: no storage I/O in flight for a stop to wait on.
+bool storage_idle(Service &service, Clock::time_point after) {
+	std::optional<std::pair<long long, Clock::time_point>> first;
+	for (const auto deadline = Clock::now() + std::chrono::seconds(30); Clock::now() < deadline;) {
+		const auto body = health(service);
+		const auto read_at = Clock::now();
+		const auto age = number(body, "snapshot_age_ms").value_or(0);
+		const auto since_first = first ? since(first->second) : 0;
+		const bool fresh = age + 1 < since(after) && (!first || age + 1 < since_first);
+		if (fresh && submitted(body) == completed(body) && body.find("\"checkpoint_busy\":true") == std::string::npos) {
+			if (first && first->first == submitted(body))
+				return true;
+			first.emplace(submitted(body), read_at);
+		} else if (fresh) {
+			first.reset();
+		}
+		std::this_thread::sleep_for(std::chrono::milliseconds(20));
+	}
+	return false;
 }
 int fail(const std::string &what) {
 	std::cerr << "restart wake: " << what << '\n';
@@ -68,7 +118,14 @@ int main() {
 	for (unsigned round = 0; round < 4; ++round) {
 		auto started = Clock::now();
 		Service service(options(directory));
-		const auto start_ms = since(started);
+		const auto elapsed_ms = since(started);
+		// The start's own snapshot counts only its jobs: published before the service loop's first
+		// pass, which observes wake_lateness_ns before any publish. A later one counts none as the start's.
+		const auto startup = health(service);
+		const auto lateness = startup.find("\"wake_lateness_ns\":");
+		const bool own = lateness != std::string::npos && number(startup.substr(lateness), "count") == 0;
+		const auto io_ms = own ? drive_ms(startup) : 0;
+		const auto start_ms = elapsed_ms - io_ms;
 		if (round == 0) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
@@ -102,11 +159,14 @@ int main() {
 				return fail("transaction " + sequence + ": " + std::to_string(written.code) + " " + written.body);
 			revision = static_cast<unsigned>(std::stoul(written.body.substr(at + 11)));
 		}
+		if (!storage_idle(service, Clock::now()))
+			return fail("round " + std::to_string(round) + ": storage never idle before the stop");
 		started = Clock::now();
 		service.begin_shutdown();
 		service.drain();
 		const auto stop_ms = since(started);
-		std::cout << "round " << round << ": start " << start_ms << " ms, stop " << stop_ms << " ms\n";
+		std::cout << "round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms, storage " << io_ms
+				  << " ms), stop " << stop_ms << " ms\n";
 		if (round && start_ms >= 1000)
 			status = fail("round " + std::to_string(round) + " started in " + std::to_string(start_ms) + " ms");
 		if (stop_ms >= 200)

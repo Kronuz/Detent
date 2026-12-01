@@ -6,7 +6,8 @@ head + 1, raw and zstd), is byte-identical at the authority, A and B, and on A's
 also when every other W5 next answers `409 session_busy`; the answer at no cursor, read here
 without HttpUpstream, equals the probe's at every endpoint. Relay C reads past a voter that
 refuses (503) within one sync, and past one that lags behind its mirror to the current one.
-A2: A and B restart, fetch no file their mirror holds, and answer unchanged.
+A2: A and B restart, fetch no file their mirror holds, and answer unchanged. At rest the relays
+wait on their upstreams and make no sync (relay-mirror-idle-wake).
 A3: the relays refuse member routes and a `voters` configuration and link no consensus.
 A5: a voter that knows no live leader (two voters stopped) answers both history routes 503 while
 its `/v1/health` reports it not ready, and from its return when it was stopped itself (the absence
@@ -26,7 +27,6 @@ import json
 import os
 import shutil
 import signal
-import socket
 import ssl
 import subprocess
 import sys
@@ -34,6 +34,9 @@ import threading
 import time
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
+from ports import lease_ports  # noqa: E402
 
 CONTEXT = {
     "cluster": "63" + "00" * 15,
@@ -109,8 +112,9 @@ class Proxy:
                     proxy.stale += 1
                     self.answer(*proxy.first)
                     return
+                # A relay's parked next waits up to 30 s.
                 connection = http.client.HTTPSConnection(
-                    "localhost", upstream, context=context, timeout=10
+                    "localhost", upstream, context=context, timeout=45
                 )
                 try:
                     connection.request(
@@ -165,12 +169,6 @@ class Proxy:
         self.server.server_close()
 
 
-def free_port() -> int:
-    with socket.socket() as reservation:
-        reservation.bind(("127.0.0.1", 0))
-        return int(reservation.getsockname()[1])
-
-
 def private(path: Path, value: dict[str, Any]) -> Path:
     path.write_text(json.dumps(value))
     path.chmod(0o600)
@@ -190,9 +188,9 @@ class Run:
         self.directory = Path.cwd() / ".scratch" / f"relay-service-{os.getpid()}"
         self.directory.mkdir(parents=True)
         self.context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
-        self.peers = [free_port() for _ in range(3)]
-        self.http = [free_port() for _ in range(3)]
-        self.relay_ports = {name: free_port() for name in ("a", "b", "c", "d")}
+        self.peers = lease_ports(3)
+        self.http = lease_ports(3)
+        self.relay_ports = dict(zip(NAMES, lease_ports(4)))
         self.upstreams: dict[str, tuple[list[int], str]] = {}
         self.mirror_options: dict[str, dict[str, Any]] = {}
         self.children: dict[str, subprocess.Popen[bytes]] = {}
@@ -465,7 +463,7 @@ class Run:
         status, body = self.call(
             port,
             "/v2/distribution/session/next",
-            {"version": 2, "session": session, "namespaces": names, "wait_ms": 0},
+            {"version": 2, "session": session, "namespaces": names, "wait_ms": 0, "seal": 2**64 - 1},
             token,
         )
         check(status == 200, f"next at {port} answered {status}: {body[:256]!r}")
@@ -818,13 +816,6 @@ def main() -> int:
             f"byte-identical at the authority, A and B, the answer at no cursor also read directly; "
             f"heads {heads}"
         )
-        # Relay C is at the authority's seal; its only open upstream now answers an older one.
-        lagging.lagging = True
-        deadline = time.monotonic() + 30
-        while not lagging.stale and time.monotonic() < deadline:
-            time.sleep(0.05)
-        check(lagging.stale > 0, "relay C never asked the lagging voter")
-        gated.closed = False
         # W5's session contract: a next on a busy session (409 session_busy) is asked again.
         proxy = Proxy(run.certificates, run.context, run.http[run.leader()], busy=True)
         try:
@@ -839,8 +830,33 @@ def main() -> int:
         run.log(
             f"W5: {proxy.busy} nexts answered 409 session_busy; the reader asked again, answers unchanged"
         )
-
-        held = {file["name"] for file in first["authority"]["files"]}
+        # At rest each relay waits on its upstream: no sync in 2 s, where every 100 ms polled 20.
+        rested = {name: run.mirror(name)["syncs"] for name in ("a", "b", "c")}
+        time.sleep(2)
+        for name, syncs in rested.items():
+            check(
+                run.mirror(name)["syncs"] - syncs <= 1,
+                f"relay {name} synced at rest: {syncs} then {run.mirror(name)}",
+            )
+        run.log("idle: relays A, B and C made no sync in 2 s at rest")
+        # Relay C is at the authority's seal; its only open upstream now answers an older one, and
+        # a write wakes C to read it.
+        lagging.lagging = True
+        run.churn(1, 6)
+        deadline = time.monotonic() + 30
+        while not lagging.stale and time.monotonic() < deadline:
+            time.sleep(0.05)
+        check(lagging.stale > 0, "relay C never asked the lagging voter")
+        gated.closed = False
+        # A and B as they stop, past the write that woke C and its seal (seal_after, 1 s, later).
+        settled = run.converged(run.endpoints())
+        for _ in range(5):
+            time.sleep(1.5)
+            later = run.converged(run.endpoints())
+            if later == settled:
+                break
+            settled = later
+        held = {file["name"] for file in settled["authority"]["files"]}
         run.stop("relay-b")
         run.stop("relay-a")
         run.start_relay("a")
@@ -854,7 +870,7 @@ def main() -> int:
         again = {name: run.probe(*where) for name, where in run.endpoints().items()}
         for name in ("a", "b"):
             check(
-                again[name] == first[name],
+                again[name] == settled[name],
                 f"relay {name} answers differently after a restart",
             )
         # The next seals: the restarted relays follow them again, and C moves off its lagging voter.
