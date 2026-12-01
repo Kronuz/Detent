@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-125557-68543c 261201-125617-702027 261201-125601-941f91 261201-125623-26ccfc and CI (A5 at fa695597)
+State: waiting on jobs 261201-132342-d02d9a 261201-132343-155f2f 261201-132346-7be2de (A5 at 44a346c3; then ready for review)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,17 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+0000000000. Round 12 (2026-12-01): job 702027 failed test_authority_history_large_base and test_authority_voter_hosts
+   ("authority TLS key: cannot open private configuration"). Cause: both fixtures named a TLS key file `k` that does
+   not exist; since 02ff4903 the authority reads each TLS key through the private-file reader, which refuses a
+   missing file. The code is right; 44a346c3 writes a real key file at 0600 beside each fixture's configuration
+   (removed afterwards). Sweep: the other authority fixtures (test_private_config, system tests) already write real
+   keys at 0600. Jobs at 44a346c3: build d02d9a, set 155f2f (702027 rerun), fails-without 7be2de (26ccfc rerun at
+   mutant e31850b6). Docs job 941f91 (fa695597) stands: 44a346c3 touches only two test files. Findings: F5 -> D174
+   (quest history-batch-descriptors, not fixed here); F6 -> 09e53f5c (8601f5, fails-without 222d40), rules reduced
+   to one per kind at 02ff4903 (docs 941f91); F7 -> 09e53f5c (bb9c01, fails-without bd1b1e), superseded by D175 at
+   02ff4903 (test_agent_private_config, fails-without 7be2de).
 
 0000000000. Round 11 (2026-12-01): D175 (A5) and the review's round 3 findings. Merged main (d52daf30; one
    import conflict in test_restart_capacity.py, both sides kept). Code 02ff4903, fa695597 (the TLS fixture writes its
@@ -280,6 +291,7 @@ Nothing new; the lead's rulings stand. Still true:
 |---|---|
 | A1 | docs/mechanisms/server-composition.md (the three mains' tables, deviations with owners, Descriptor budget, Private files, tests); survey 261201-064901-4740c4 |
 | A2 | 261201-091801-7d21f6, 261201-070957-7b37b2, 261201-071000-5d9554, 261201-071613-48ccfd; fails without: 261122-210411-d3d9f7, 261201-071017-b2b9ae |
+| A5 | build 261201-132342-d02d9a; set 261201-132343-155f2f; docs 261201-125601-941f91; fails without: 261201-132346-7be2de (fill with results) |
 | A3 | 261201-091747-3518eb, 261201-091804-7a0c2a; fails without: 261201-053056-797a84, 261201-071007-2bd5b0; CI 46677509833 at 9df98c9f green; CI 46702316579, Docs 46702315661 at a8f4f896 (pending) |
 | A4 | 261201-091801-7d21f6, 261201-071000-5d9554, 261201-091807-8601f5, 261201-091813-bb9c01; fails without: 261201-053043-410763, 261201-061149-403c6c, 261201-071026-b19d4f, 261201-091810-222d40, 261201-091817-bd1b1e |
 
@@ -299,6 +311,7 @@ The authority half of A4 (`--authority` to `--config`, credentials to a secrets 
 
 ## Rulings I made
 
+- Round 12: the two failing fixtures are fixed, the rule untouched (D152, D175): they named a nonexistent key `k`.
 - Round 11: TLS keys are checked by the one reader and then opened by path by reactor::tls (it takes a path, not
   bytes); the check-then-open window is the operator's directory, as for any configured path.
 - Round 11: load_config keeps its 64 KiB bound after the one reader's 1 MiB (the listed deviation stays).
