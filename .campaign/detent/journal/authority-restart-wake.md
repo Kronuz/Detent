@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-054148-8aa841 (A2 x20 -V at 30bce061), 261201-054150-bffebb (A2 fails-without: main's service_runtime.cc, local ref refs/mutants/authority-restart-wake = d800ec64, until-pass:20 -V). Job 261201-053633-233750 failed at 4923e51c: round 0 published 1138 ms of storage in a 1123 ms stop (overlapping jobs sum above wall), so the cross-check tolerance is 50 ms both ways in 30bce061; its round 0 took 3 delayed syncs after the persist's first, 1133 ms of syncs, so the assertion is now 'one or more'.
+State: waiting on jobs 261201-060123-06d183 (A2 x20 -V at the head b1a5d97e, until-fail), 261201-060128-d40168 (A2 fails-without x20 at mutant 6e2a978f = head + main's service_runtime.cc, until-pass:20 -V). Earlier: 261201-054150-bffebb (fails-without for the stop at d800ec64: 20 of 20 failed on the stop), 261201-054148-8aa841 (run 14 failed a start at 1020 ms with no storage subtracted: the start has the same defect). Smoke 261201-055909-8613ec passed 3 of 3 at b1a5d97e after 261201-055526-313ceb showed published storage under the syncs' time (recover and create sync synchronously, outside the storage jobs).
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -41,4 +41,5 @@ Measured (A1 job, round 0): stop 82 ms wall, storage 89 ms, so the stop's own ti
 
 ## Rulings I made
 
-None.
+- The start publishes `start_io_drive_ns` (health): the storage jobs' drive time at the last snapshot before the start completes, plus the wall time of the synchronous start calls that sync before the loop (recover or create, the format check and stamp). Recover includes decoding the image, so a little CPU is subtracted with it (published exceeded the hook's sync time by up to ~300 ms in the smoke run, under load); the test's cross-check bounds it from below and by wall only. Files: only service_runtime.cc and the test; docs/AUTHORITY_READINESS.md (outside the set) does not list the field yet.
+- Round 2 delays the start's first 5 syncs by 250 ms (lag_budget) so a start with no subtraction is over 1000 ms; the test fails if fewer than 5 were delayed.
