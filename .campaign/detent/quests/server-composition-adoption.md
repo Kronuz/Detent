@@ -13,6 +13,7 @@ detent-authority (formerly detentd), detent-relay and detent-agent are composed 
 - A2 detent-authority, detent-relay and detent-agent start, serve and stop through the shared lifecycle; a test stops each with SIGTERM under load and sees in-flight requests finish within the shutdown bound: jobs.
 - A3 The suite and CI pass: jobs.
 - A4 One config shape (D125): each daemon reads detent-<role>.json holding process and role settings, with secrets in one private file named by path; authority.json and relay.json and agent.json are gone, and a test starts each daemon from its single file plus secrets file and refuses a secrets file with group or other access: jobs.
+- A5 D175 (owner): every main file (detent-authority.json, detent-relay.json, detent-agent.json) is read through `read_private_configuration` and refused with group or other write, two links or an ACL, for every field; secrets files and TLS private keys refused with any group or other access. A test per file kind checks each refusal and an accepted 0644 main file.
 
 ## Notes
 
@@ -22,3 +23,5 @@ Audit 2026-11-19 (J10): the cpp-libraries README links `docs/server-composition.
 - D125's secrets rule goes into cpp-libraries docs/server-composition.md's Options step for all five daemons, Xapiand included (agreed with the Xapiand lead, 2026-11-19): draft it as a follow-up commit on cpp-libraries, and the lead sends the diff to the Xapiand lead to confirm before it lands.
 - task::lifecycle landed at task:4b6a096; its R1 (post_call starvation) and R2 (flush skipped when off_loop can't start) fixes landed at task:b7e2449 (msg-111, msg-114). Adopt at or after task:3ce0f0c, which also ports daemon.cc as task/process.hh (run_daemon, ProcessLock, locked_pid) with its FD_CLOEXEC and timeout-reap fixes (msg-121). Before that: both NDEBUG layout fixes landed (task-driver-layout task:63b43bd, task-asio-layout task:fb32493), and a whole-repo sweep found no other conditional member (msg-117, msg-118).
 - Detent's daemon.cc has two startup defects (msg-119): its startup pipe fds lack FD_CLOEXEC, so a subprocess exec'd before ready() keeps the write end and a failed start reports 'timed out' instead of its error; the timeout path never waitpid()s. Adoption replaces daemon.cc with task's process.hh, which carries both fixes; a test here shows a pre-ready exec then failure reports the real error.
+
+D174 (owner, 2026-12-01): review F5 is its own quest, history-batch-descriptors; this quest lands without it. D175 (owner): one mode rule per file kind (A5).

@@ -5,32 +5,27 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+server-composition-adoption's review F5 (D174). The descriptor reserve (32 + 4 x reactors + 4 x peers, src/detent_cli/descriptors.hh) assumes 10 history files over the fixed count, but two paths hold one open file per file in a batch with no bound: the authority writes a seal's roll-ups as one group and keeps every file open until one SyncFiles (history.cc:97-142), and the relay stages every file a new layout wants until one sync (mirror.cc:225-266). A 64-namespace seal opened 64 at once (peak 90; the relay up to 85) with no connection held. After this quest each path keeps at most a fixed number of files open at once (syncing and closing in groups of that size, or a bound the reserve counts), and a daemon at its connection limit still seals and stages any batch.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test seals a 64-namespace batch (authority) and stages a 64-file layout (relay) under RLIMIT_NOFILE set to the default's limit with every allowed connection held: both complete, and the peak open descriptors (counted, not inferred) stay under the limit. It fails at main (`--fails-without`).
+- A2 [artifact] `docs/mechanisms/server-composition.md`'s Descriptor budget names the bound and where each path enforces it.
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D174 (owner): split from server-composition-adoption.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor.
+

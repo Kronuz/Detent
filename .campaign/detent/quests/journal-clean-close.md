@@ -5,32 +5,30 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+D176, Xapiand's clean close (docs/mechanisms/clean-close.md at Xapiand:fb31d5454, sections (b) journal part and (c), durability review APPROVE). Today Store::close requires a checkpoint covering every batch (journal.h:359), so a group whose only batches above its checkpoint are hard-state-only (an election's ballot) is released, not closed into the table; and every close commits its own table record, one sync per group. After this quest: (1) Store::close accepts batches above the base that hold only hard state superseded by the close, and the table entry's manifest carries the closed hard state (a format field; greenfield, no old-format reading); recovery takes the later of the checkpoint's and the record's hard state. (2) Store::close(deferred) stages the record on the host; Host::commit_closes() closes every record still staged and forgets their logs in one commit; the staged window follows the design's five rules (reopen withdraws, park skips, commit writes a staged entry open, commit_closes takes only still-staged records, delete or loss withdraws), and a failed commit_closes leaves each entry open and in doubt.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A close over hard-state-only batches closes into the table, its record holds the batches' latest hard state, and the log forgets them; a close with any log mutation above the base is still released (value tests).
+- A2 Recovery from such a record, in the same process and in a new one, and after a kill before the next batch, takes the later hard state; a mutant that takes the checkpoint's fails.
+- A3 A table of the staged window (the design's cases 1-5 plus a failed commit_closes and a crash between staging and commit), each row with a host test that checks values; mutants that skip the withdraw on reopen and that let park take a staged group are killed.
+- A4 One commit_closes over N staged closes issues one sync (counted through the sync seam), against N today.
+- A5 [artifact] The close and the staged window in journal's `docs/mechanisms/`.
+- A6 The suite, ASan, TSan and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides journal:close: Store::close over superseded hard-state batches, Store::close(deferred), Host::commit_closes(), and the manifest's closed hard state (format). consensus-lazy-noop-close consumes it; Xapiand pins it through consensus.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D176 (owner yes, 2026-12-01). Greenfield (D43): the manifest field is required, no old-format path.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Tests and behavior-preserving refactors.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor.
+
