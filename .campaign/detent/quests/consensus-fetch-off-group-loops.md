@@ -15,8 +15,10 @@ so heartbeats keep their cadence whatever fetches are in flight.
 
 - A1 The cause, named from a run at main on this macOS x86_64 host: where a fetch reply's read and write run today
   and which heartbeat waits behind it, with the gap per heartbeat before the fix.
-- A2 `consensus_transport_rpc_host_fetch` passes 50 of 50 at the fix (`exclusive`) and fails at least once in 50 at
-  main under the same load (`--fails-without`); the test's thresholds are unchanged (D152).
+- A2 `consensus_transport_rpc_host_fetch` passes 50 of 50 at the fix (`exclusive`), its thresholds unchanged
+  (D152); and a stall test (one Bulk send held 3 s in the kernel path) keeps every heartbeat gap within the
+  existing bound at the fix and fails at main (`--fails-without`): this host does not reproduce CI's stall
+  unaided (10 of 10 passed beside 6 burners, job 261201-064415-252fc3).
 - A3 Heartbeat gap during a 16 MiB fetch beside 256 MiB of Bulk uploads, before and after at named commits
   (`exclusive`), p99 and max; after stays below half the election timeout.
 - A4 Fetch throughput (MB/s for 16 MiB and 48 MiB replies) within main's A/A spread: `exclusive` before/after.
@@ -26,11 +28,12 @@ so heartbeats keep their cadence whatever fetches are in flight.
 ## Contracts
 
 Provides consensus:rpc-lane: the fetch method's frames and errors are unchanged (method 1, `fetch_bytes`,
-unknown_method); only where the reply is produced changes. Xapiand's cluster consumes rpc-lane: tell its lead.
+unknown_method); only where the reply is produced changes. The API changes: `HostTransport(loops, bulk, ...)`, and `call`, `fetch`, `hold` and the Bulk lane run on `bulk_loop_of_node(node)` (D173). Xapiand's cluster consumes rpc-lane: tell its lead.
 
 ## Decisions
 
 D170: this quest exists (owner). Lands after consensus-replica-delete (shared transport headers).
+D173: Bulk on required group-free bulk loops, `HostTransport(loops, bulk, ...)` (lead, design lens).
 
 ## May land early
 
