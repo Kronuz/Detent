@@ -39,8 +39,8 @@ if "$binary" --config "$root/config.json" --port 0 --runtime-dir "$root/refused"
 fi
 grep -q 'authority secrets: private configuration ownership, permissions or size' "$root/refused.log"
 chmod 600 "$root/secrets.json"
-# The descriptor budget (max_clients plus a reserve of 64): an explicit --max-clients the open files limit
-# cannot hold exits EX_CONFIG (78); the default shrinks to fit and says so.
+# The descriptor budget (max_clients plus a reserve of 32, 4 a reactor and 4 a peer): an explicit --max-clients
+# the open files limit cannot hold exits EX_CONFIG (78); the default shrinks to fit and says so.
 (ulimit -n 100; exec "$binary" --config "$root/config.json" --port 0 --runtime-dir "$root/limit" --reactors 1 --max-clients 1024) > "$root/limit.log" 2>&1 &
 pid=$!
 for ((i=0;i<100;i++)); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
@@ -54,8 +54,8 @@ grep -q 'open files limit' "$root/limit.log" || { echo "the refusal does not nam
 (ulimit -n 200; exec "$binary" --config "$root/config.json" --port 0 --runtime-dir "$root/shrink" --reactors 1) > "$root/shrink.log" 2>&1 &
 pid=$!
 bound_port "$root/shrink.log" "$pid" > /dev/null
-for ((i=0;i<100;i++)); do grep -q 'max_clients lowered to 136' "$root/shrink.log" && break; sleep 0.1; done
-grep -q 'max_clients lowered to 136' "$root/shrink.log" || { echo "the default --max-clients was not lowered to 136 under ulimit -n 200 (expected a warning, got none within 10 s)" >&2; cat "$root/shrink.log" >&2; exit 1; }
+for ((i=0;i<100;i++)); do grep -q 'max_clients lowered to 164' "$root/shrink.log" && break; sleep 0.1; done
+grep -q 'max_clients lowered to 164' "$root/shrink.log" || { echo "the default --max-clients was not lowered to 164 under ulimit -n 200 (expected a warning, got none within 10 s)" >&2; cat "$root/shrink.log" >&2; exit 1; }
 kill "$pid"; wait "$pid" || true; pid=
 start
 for ((i=0;i<200;i++)); do

@@ -119,9 +119,12 @@ int run(const std::vector<std::string> &input) {
 		return 0;
 	}
 	// The default is the role file's, 1024; the file's own max_clients is read here too (the same key).
+	// The relay has no peers; its upstream link is in the reserve's fixed part.
 	const auto fitted = detent_cli::fit_clients(settings.max_clients.value_or(detent::relay::HostOptions{}.connections),
-												settings.max_clients.has_value());
-	if (!fitted.warning.empty())
+												settings.max_clients.has_value(),
+												detent_cli::descriptor_reserve(settings.reactors, 0));
+	// The terminal hears the warning before the fork; the log, once it is open.
+	if (detach && !fitted.warning.empty())
 		std::fprintf(stderr, "detent-relay: warning: %s\n", fitted.warning.c_str());
 	settings.max_clients = fitted.max_clients;
 	settings.configuration = file.path;
@@ -135,6 +138,8 @@ int run(const std::vector<std::string> &input) {
 		task::stop_signals signals; // the first thread after the fork; SIGINT and SIGTERM stop
 		std::signal(SIGPIPE, SIG_IGN);
 		detent_logging::Session session(logging);
+		if (!fitted.warning.empty())
+			L_WARNING("detent-relay: {}", fitted.warning);
 		return detent::relay::run_host(settings, ready, signals);
 	});
 }

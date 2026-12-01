@@ -235,9 +235,12 @@ int run(const std::vector<std::string>& input_args) {
 			return 1;
 		}
 	}
-	auto fitted = detent_cli::fit_clients(max_clients, max_clients_explicit);
+	const auto& peers = authority_configuration->peers;
+	const auto fitted = detent_cli::fit_clients(max_clients, max_clients_explicit,
+		detent_cli::descriptor_reserve(reactors, peers ? peers->addresses.size() : 0));
 	max_clients = fitted.max_clients;
-	if (!fitted.warning.empty()) std::fprintf(stderr, "detent-authority: warning: %s\n", fitted.warning.c_str());
+	// The terminal hears the warning before the fork; the log, once it is open.
+	if (detach && !fitted.warning.empty()) std::fprintf(stderr, "detent-authority: warning: %s\n", fitted.warning.c_str());
 	return detent_cli::run_daemon(detach, runtime / ("detent-authority-" + std::to_string(port) + ".log"), [&](const detent_cli::Ready& ready) {
 		detent_cli::ProcessLock process_lock(pid_path, system);
 		if (!process_lock.acquired()) { std::printf("detent-authority: already running\n"); std::fflush(stdout); return 0; }
@@ -246,6 +249,7 @@ int run(const std::vector<std::string>& input_args) {
 		// A write to a socket whose peer has reset must fail with EPIPE, not kill the daemon.
 		std::signal(SIGPIPE, SIG_IGN);
 		detent_logging::Session logging(logging_settings);
+		if (!fitted.warning.empty()) L_WARNING("detent-authority: {}", fitted.warning);
 		try {
 			auto authority_options = std::move(*authority_configuration);
 			const auto authority_network_timeout = authority_options.timeout;
