@@ -6861,6 +6861,21 @@
         "todo": "f9d0cffa"
       },
       "text": "to do, critical path first:\ntodo: answer consensus-fetch-off-group-loops (its journal waits on the lead: blocked on lead: design check of the lifecycle table (consensus:e8dec2c docs/mechanisms/host-transport.md, Bulk loops); waiting on jobs 261201-065253-375dba 261201-065257-15584f; it asks: Lead (design lens): the shape of \"off the group loops\". Options: 1. Bulk loops, required (recommended). `HostTransport(loops, bulk, ...)`, B >= 1; a node's Bulk link, call table, fetch reader and reply on `bulk_loop_of_node(node)`; Control and groups stay on group loops. Covers the kernel wait (the\u2026; new): `campaign status consensus-fetch-off-group-loops`, answer it (`campaign message consensus-fetch-off-group-loops TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:12:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:12:57",
+      "by": "campaign",
+      "closed": "fetch-off answered (D173, msg-1; fresh contributor updates the journal); restart-wake jobs read, fresh contributor fixing the 129 ms uncovered start syncs",
+      "id": "msg-521",
+      "settles": {
+        "todo": "9b91aedc"
+      },
+      "text": "to do, critical path first:\ntodo: answer consensus-fetch-off-group-loops (its journal waits on the lead: blocked on lead: design check of the lifecycle table (consensus:e8dec2c docs/mechanisms/host-transport.md, Bulk loops); waiting on jobs 261201-065253-375dba 261201-065257-15584f; it asks: Lead (design lens): the shape of \"off the group loops\". Options: 1. Bulk loops, required (recommended). `HostTransport(loops, bulk, ...)`, B >= 1; a node's Bulk link, call table, fetch reader and reply on `bulk_loop_of_node(node)`; Control and groups stay on group loops. Covers the kernel wait (the\u2026; listed 5 min): `campaign status consensus-fetch-off-group-loops`, answer it (`campaign message consensus-fetch-off-group-loops TEXT`), or park it with a reason\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-062358-3ff88f, 261201-063749-5811ef, 261201-062401-9465ab, 261201-054150-bffebb, 261201-054148-8aa841 and 261201-062011-8b31d1, which ended (done, failed) 2 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
