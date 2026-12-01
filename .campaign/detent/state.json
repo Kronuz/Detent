@@ -13011,7 +13011,28 @@
       "worktree": "../consensus-wt/detent/consensus-simulation-asan-timeout"
     },
     "consensus-timeoutnow-reservation": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T10:03:12",
+          "base": "901b677014c095fd4e7e28388d916d35e864f4b8",
+          "blobs": {
+            "include/consensus/admission.h": "100644:1971e70597bcb221c6f21782207629d5d4b99672",
+            "test/membership_test.cc": "100644:9a995dbbedb27270e398e91307412f89dcea15a3"
+          },
+          "by": "review",
+          "commit": "3a2904cec21128c28fadc77e1fae3a3a6af15c14",
+          "criteria": "da07536ca9557618",
+          "diffs": {
+            "include/consensus/admission.h": "1b27b522603cfb48",
+            "test/membership_test.cc": "fa3f10ce541f2dcf"
+          },
+          "findings": {},
+          "note": "",
+          "review": "c7c97431ec8e4a5813d89fb467a74d48bc47577a",
+          "reviewed": "3a2904cec21128c28fadc77e1fae3a3a6af15c14",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "901b677014c095fd4e7e28388d916d35e864f4b8",
       "branch": "quest/detent/consensus-timeoutnow-reservation",
@@ -13044,7 +13065,7 @@
       "risk": "high",
       "status": "review",
       "title": "A received TimeoutNow reserves what a quorum-1 target appends, so a lone-voter handoff commits",
-      "updated": "2026-12-01T09:52:00",
+      "updated": "2026-12-01T10:03:12",
       "worktree": "../consensus-wt/detent/consensus-timeoutnow-reservation"
     },
     "consensus-transport": {
