@@ -7172,6 +7172,21 @@
         "todo": "bd8a1b3f"
       },
       "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-103951-79b5a7, 261201-113556-2e3c1c, 261201-111456-fd0bf6, 261201-110351-09f633 and 261201-111451-d79920, which ended (cancelled, done, failed, timeout) 10 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:40:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:40:27",
+      "by": "campaign",
+      "closed": "owner decided F5 (D174, split) and modes (D175, A5); contributor launched on A5; journal's owner wait is stale and the contributor rewrites it",
+      "id": "msg-541",
+      "settles": {
+        "todo": "f34c41cb"
+      },
+      "text": "to do, critical path first:\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; new): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
