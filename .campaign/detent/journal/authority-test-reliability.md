@@ -32,8 +32,8 @@ Nothing.
 |---|---|
 | A1 | moved to authority-restart-wake |
 | A2 | 261130-165501-422bb3 (100 runs at e32a1c78, --inputs; queued). Failed jobs examined: a57b84 (job script's binary path), c9e35b (test's pid source: the bug e32a1c78 fixes) |
-| A4 | 261130-144130-f8d220 (100 of 100, 4 at once, at the fix), 261130-144136-f48170 (fails-without at main) |
-| A3 | campaign verify at the final head; CI on the push |
+| A4 | 261130-165819-f9c5ec (rerun at the final head; queued), 261130-144130-f8d220 (100 of 100, 4 at once, at c481cb64), 261130-144136-f48170 (fails-without at main) |
+| A3 | 261130-165753-b4da26 (suite at the final head; queued); CI on the push at a63623a9 |
 
 Probes, not evidence: 261130-103905-430b4c and 261130-143357-7fc958 (restart_wake traces),
 261130-123932-cc9334 (history_ranges layout trace at main). bce9d7 failed (first start correction never
