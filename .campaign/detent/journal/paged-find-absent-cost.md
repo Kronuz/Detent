@@ -9,15 +9,20 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+A1: profile absent finds on random-16 without hardware counters (no Xcode, no root on this Intel
+macOS host): `table_find_bench trace` single-steps lookups with the trap flag, and
+`benchmarks/table_find_profile.py` counts instructions, branches, expected mispredictions and lines
+per find. `benchmarks/table_find_ab.sh` builds (base=main, head), profiles and runs the A/B.
 
 ## Next
 
-1. <step>
+1. Profile job (light): `table_find_ab.sh build` then `profile`.
+2. Smallest change that removes the extra cost, or the floor recorded.
+3. A2 exclusive A/B with A/A across D166 shapes; A3 verify.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
