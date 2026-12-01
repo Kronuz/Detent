@@ -763,7 +763,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"io_submitted_to_reaped_ns\":" + primitive_durations(driver_stats.submitted_to_reaped) +
 			",\"io_failed_submitted_to_reaped_ns\":" +
 			primitive_durations(driver_stats.failed_submitted_to_reaped) +
-			",\"io_original_drive_ns\":" + duration_json(driver_stats.original_drive);
+			",\"io_original_drive_ns\":" + duration_json(driver_stats.original_drive) +
+			",\"io_history_drive_ns\":" + duration_json(history_driver->stats().original_drive);
 
 #ifdef __linux__
 		storage_health +=
