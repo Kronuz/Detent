@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-045606-8739ad (checkpoint fields before each stop, 3 runs x LE 12/32/64/128)
+State: waiting on jobs 261201-050224-9c5f51 (file and stack of each delayed sync in a stop; default and 128/16)
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,6 +12,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 Lead ruled (options 1+2): test_restart_wake now times every sync in the hook and subtracts it per window (start, stop), clamped; round 0 must delay >= 1 sync in its stop. Commit 8d00e162 sets consensus.log_entries = 8, which the core rejects (job 261201-043743-df44fa: "invalid consensus limits or timing": control_entries 16 must be <= log_entries, and room is log_entries - control_entries). Diagnostic commit 34f3fb48 reads LE and CE from the environment; job 261201-043932-3c6904 runs pairs (LE,CE) = 16/2 12/2 24/2 32/4 64/16 128/16 and prints each round's stop (delayed syncs).
 
 ## Next
+
+00. Lead: no setting is deterministic (12/2 0 of 3; 32/4 1 of 3; 64/16 1 of 3; 128/16 2 of 3) and the pre-stop checkpoint state is identical in writing and non-writing runs. Find what the delayed syncs in a writing stop are for (261201-050224-9c5f51 logs each one's file and stack), then make the test produce that condition by construction, not by setting.
 
 0. Lead (msg): matrix 261201-043932-3c6904 wrote in round 0 only at 32/4 and 64/16; 24/2, 16/2, 12/2, 128/16 wrote nothing there, and the write moved to round 1 at 24/2 and 128/16: one run each does not show determinism, and the threshold (committed - base >= log_entries/2) does not explain a write at 64 in round 0 (round 0 commits far fewer than 32 entries). Diagnostic 261201-045606-8739ad prints committed, applied, checkpoint_due/attempts/captured/published before each stop; pick the setting only if the checkpoint rule explains it every time.
 
