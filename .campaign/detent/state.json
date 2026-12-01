@@ -36435,7 +36435,10 @@
         "site/src/content/docs/basics.md",
         "site/src/content/docs/guides/durable-authority.md",
         "site/src/content/docs/guides/managed-delivery.md",
-        "site/src/content/docs/operations/authority.md"
+        "site/src/content/docs/operations/authority.md",
+        "include/detent/config_trust_internal.hh",
+        "tests/docs/check_docs.py",
+        "src/detent_cli/descriptors.hh"
       ],
       "history": [
         {
@@ -36474,7 +36477,7 @@
       "risk": "normal",
       "status": "review",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T05:11:11",
+      "updated": "2026-12-01T05:34:13",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
