@@ -32204,7 +32204,36 @@
       "updated": "2026-11-20T06:56:03"
     },
     "paged-find-absent-cost": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T12:32:09",
+          "base": "5efaad0f6444852f68d48334dfb845ba4c225aa6",
+          "blobs": {
+            "benchmarks/table_find_ab.sh": "100755:8114be744d5db92b759fa9c50a50eb5e257869f2",
+            "benchmarks/table_find_bench.cc": "100644:16db214a9ebed6e86d49d1ba2482fe5a197d4714",
+            "benchmarks/table_find_profile.py": "100755:43e94b05b130683ab73174e6a0573937d5eada8d",
+            "docs/perf/first-read-1ms.md": "100644:84ddaa1a26e54eac7f39f1d859b37c87b65efdc7",
+            "src/detent_local/store_table.cc": "100644:00bd507a5e4483e2915647ae3eedf61c6446413b",
+            "tests/detent_local/test_table_pages.cc": "100644:d7650bf2c61fc0352e44c2e93400a9142bdbc1a5"
+          },
+          "by": "review",
+          "commit": "2ce79aaa35efa87d9b6898f15c4367db28b27bea",
+          "criteria": "3d93a4723713509c",
+          "diffs": {
+            "benchmarks/table_find_ab.sh": "88dd35a8b842560d",
+            "benchmarks/table_find_bench.cc": "17b2b6626308b6af",
+            "benchmarks/table_find_profile.py": "341fe3c633a6df19",
+            "docs/perf/first-read-1ms.md": "48f615152bcda6b8",
+            "src/detent_local/store_table.cc": "c02fd96810a25ffe",
+            "tests/detent_local/test_table_pages.cc": "22887a9bcafcfccc"
+          },
+          "findings": {},
+          "note": "",
+          "review": "5c108ca58cf92d872700bac5d0e89815f9440d1f",
+          "reviewed": "2ce79aaa35efa87d9b6898f15c4367db28b27bea",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "5efaad0f6444852f68d48334dfb845ba4c225aa6",
       "branch": "quest/detent/paged-find-absent-cost",
@@ -32226,7 +32255,9 @@
         "tests/detent_local/test_table_pages.cc"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [
         "first-read-1ms"
@@ -32236,7 +32267,7 @@
       "risk": "normal",
       "status": "review",
       "title": "The paged table's absent find matches main's on names without a shared prefix",
-      "updated": "2026-12-01T11:31:07",
+      "updated": "2026-12-01T12:32:09",
       "worktree": "../Detent-wt/detent/paged-find-absent-cost"
     },
     "paged-first-touch-one-shape": {
