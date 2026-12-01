@@ -6063,6 +6063,139 @@
       "closed": "history_ranges folded into authority-test-reliability",
       "id": "msg-464",
       "text": "relay-mirror-idle-wake: test_authority_history_ranges's timeout is pre-existing on main 00d2a765. Job 261130-103503-4a2a16, run at main alone with 4 copies at once, printed 'timed out: a history file several times the reply bound' 13 times before quiet's 20-minute cap (exit 124), so it gives no valid rate. It also failed alone in local-disk-store-lease-flake's suite 261122-001527-9cad3c. The branch's authority change touches only the W5 frames path, which this test never opens. 40-run rates are queued: main 261130-123639-c07908, head 261130-123646-bdab90. test_agent_store_crash and test_reader_switch (both 900 s timeouts in suite 32f73f at load 16-17) link no code this branch changes (agent_store, reader_hooked, local_view). Paired runs are queued: main 261130-123624-6358b1, head 261130-123631-68a02d."
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T13:12:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T13:12:01",
+      "by": "campaign",
+      "closed": "answered: depth 1 keeps today's behavior; contributor applying",
+      "id": "msg-465",
+      "settles": {
+        "todo": "25f5f628"
+      },
+      "text": "to do, critical path first:\ntodo: answer driver-pipeline (its journal waits on the lead: blocked on lead: driver_close_test.cc's barrier pin (5 -> 4) is outside the file set; waiting on jobs 261130-130802-32c0c8 261130-130807-71a642 261130-130815-c3a5bd 261130-130802-70a228..261130-130805-03ed9e 261130-130805-5d168a 261130-130806-e8e089; it asks: driver_close_test.cc's reopen_barriers pins \"a request reopening without the record costs five barriers\"; at 7e9b561 it costs 4, at depth 1 (the default). The proposal issued with the recover now stages behind the new leader's first batch and rides its next one (the commit persist) instead of waiti\u2026; new): `campaign status driver-pipeline`, answer it (`campaign message driver-pipeline TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T13:17:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T13:17:21",
+      "by": "campaign",
+      "closed": "persistent-map: durability accepted; cancelled CI jobs rerun; driver-pipeline answered",
+      "id": "msg-466",
+      "settles": {
+        "todo": "471eb4c7"
+      },
+      "text": "to do, critical path first:\ntodo: finish persistent-map-adoption (nothing moved it for 3 h: ready for review; to land: criteria without evidence at 3309a8f06f88: A1, A3-A6, A9 (`campaign status persistent-map-adoption` lists them); new): `campaign status persistent-map-adoption`\ntodo: answer driver-pipeline (its journal waits on the lead: blocked on lead: driver_close_test.cc's barrier pin (5 -> 4) is outside the file set; waiting on jobs 261130-130802-32c0c8 261130-130807-71a642 261130-130815-c3a5bd 261130-130802-70a228..261130-130805-03ed9e 261130-130805-5d168a 261130-130806-e8e089; it asks: driver_close_test.cc's reopen_barriers pins \"a request reopening without the record costs five barriers\"; at 7e9b561 it costs 4, at depth 1 (the default). The proposal issued with the recover now stages behind the new leader's first batch and rides its next one (the commit persist) instead of waiti\u2026; listed 5 min): `campaign status driver-pipeline`, answer it (`campaign message driver-pipeline TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T13:22:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T13:22:27",
+      "by": "campaign",
+      "closed": "9 of 9 criteria met; durability accepted; landing once the rerun CI passes (background)",
+      "id": "msg-467",
+      "settles": {
+        "todo": "822c929b"
+      },
+      "text": "to do, critical path first:\ntodo: finish persistent-map-adoption (nothing moved it for 3 h: ready for review; to land: criteria without evidence at 3309a8f06f88: A1, A3-A6, A9 (`campaign status persistent-map-adoption` lists them); listed 5 min): `campaign status persistent-map-adoption`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T13:38:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T13:38:43",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted",
+      "id": "msg-468",
+      "notice": "skill installed 4067b51f1bb58233615af4a9ab8507fe630daba3",
+      "text": "campaign skill: agent-campaign:4067b51 installed here, 1 commit: agent-campaign:4067b51 land --upto: a planned increment may be the branch head"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T13:59:31",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T13:59:31",
+      "by": "campaign",
+      "closed": "started; contributor launched (A1 attribution first)",
+      "id": "msg-469",
+      "settles": {
+        "todo": "7dd0d393"
+      },
+      "text": "to do, critical path first:\ntodo: start resource-admission-cost (launchable; new): `campaign start resource-admission-cost`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T14:15:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T14:15:16",
+      "by": "campaign",
+      "closed": "answered: design go with required evidence",
+      "id": "msg-470",
+      "settles": {
+        "todo": "2d88eec9"
+      },
+      "text": "to do, critical path first:\ntodo: answer resource-admission-cost (its journal waits on the lead: blocked on lead: design check of the lifecycle table; waiting on jobs 261130-140909-b7c200 261130-140913-d63ffa; it asks: Lead: design check of the lifecycle table in `docs/perf/resource-admission-cost.md` (allocators:18c504f). It adds a mechanism (bytes-as-lifetime with an ORPHAN bit). One edge for the lead: a limit above 2^63 - 1 bytes admits at most 2^63 - 1 (the bit takes the top of `used`); `limit()` is unchanged.; new): `campaign status resource-admission-cost`, answer it (`campaign message resource-admission-cost TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T14:31:14",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T14:31:14",
+      "by": "campaign",
+      "closed": "contributor resumed with the results",
+      "id": "msg-471",
+      "settles": {
+        "todo": "2d91cfd5"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-test-reliability (its journal waits on jobs 261130-123932-cc9334, 261130-124338-bce9d7, 261130-124348-efc585, 261130-124355-2427a3 and 261130-103925-a57b84, which ended (done, failed) 5 min ago; new): `campaign status authority-test-reliability`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T16:22:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T16:22:39",
+      "by": "campaign",
+      "closed": "contributor resumed: deterministic fails-without, CI attribution, merge main, thermal reruns",
+      "id": "msg-472",
+      "settles": {
+        "todo": "1a00e9b2"
+      },
+      "text": "to do, critical path first:\ntodo: finish relay-mirror-idle-wake (nothing moved it for 3 h: ready for review (Detent:63dad3f7; jobs queued: CI-fix stress and fails-without, evidence reruns, suite 5789e3); to land: main changed 9 files since quest/detent/relay-mirror-idle-wake branched (e.g. CMakeLists.txt): merge main into it (`campaign land relay-mirror-idle-wake --merge-main`); new): `campaign land relay-mirror-idle-wake --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T16:54:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T16:54:17",
+      "by": "campaign",
+      "closed": "contributor resumed with the results",
+      "id": "msg-473",
+      "settles": {
+        "todo": "1d5bb0c6"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-test-reliability (its journal waits on jobs 261130-143357-7fc958, 261130-144127-c9e35b, 261130-144130-f8d220 and 261130-144136-f48170, which ended (done, failed) 2 min ago; new): `campaign status authority-test-reliability`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -6374,6 +6507,36 @@
       "title": "Design: should the authority build its own trie and pages, and serve pages or records by range",
       "updated": "2026-11-24T12:05:41",
       "worktree": "../Detent-wt/detent/authority-pages-design"
+    },
+    "authority-restart-wake": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_restart_wake.cc",
+        "src/detent_authority/service_runtime.cc"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "M2",
+      "needs": [
+        "authority-test-reliability",
+        "relay-mirror-idle-wake"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "restart_wake: the stop excludes the shutdown's own write",
+      "updated": "2026-11-30T16:56:58"
     },
     "authority-spki-pins": {
       "accepted": {},
@@ -10188,7 +10351,61 @@
       "worktree": ""
     },
     "consensus-macos-x86-loop-kernel-wait": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-11-30T16:48:10",
+          "base": "deb12f7b0b1d0ca7c531148f73230ceb6cf68fa3",
+          "blobs": {
+            "test/transport/groups_test.cc": "100644:0df2d13d3dbf28489ddf3f3fceab9ad5796d4e42"
+          },
+          "by": "review",
+          "commit": "466d5907456114a00537af8ea93f2e0fccd27064",
+          "criteria": "07bdc2a70689b6bc",
+          "diffs": {
+            "test/transport/groups_test.cc": "8b52d030f1564aab"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'ctest --test-dir build --output-on-failure -R '\"'\"'tls_certificates|transport_groups_(fetch-alongside|slow-sync)'\"'\"' --parallel 2'",
+                  "commit": "466d5907456114a00537af8ea93f2e0fccd27064",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-134300-c8ac9a",
+                  "level": "light",
+                  "seconds": 15.6,
+                  "state": "done",
+                  "what": "the plain cases: fetch-alongside (both) and slow-sync pass"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'FETCH_ALONGSIDE_STALL=kernel:3500 ctest --test-dir build --output-on-failure -R '\"'\"'tls_certificates|transport_groups_fetch-alongside-consensus$'\"'\"' && FETCH_ALONGSIDE_STALL=follower-kernel:3500 ctest --test-dir build --output-on-failure -R '\"'\"'tls_certificates|transport_groups_fetch-alongside-consensus$'\"'\"''",
+                  "commit": "466d5907456114a00537af8ea93f2e0fccd27064",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-134302-574b23",
+                  "level": "light",
+                  "seconds": 21.9,
+                  "state": "done",
+                  "what": "a 3.5 s kernel wait (forced U) on the leader's and on a follower's group loop passes fetch-alongside"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "775fea2fc8a3865adab186dc5fda073f6d80e99d",
+          "reviewed": "c61b5a658180d3c0d9c991ee0b60850972ef1931",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "deb12f7b0b1d0ca7c531148f73230ceb6cf68fa3",
       "branch": "quest/detent/consensus-macos-x86-loop-kernel-wait",
@@ -10207,7 +10424,9 @@
       ],
       "journal": "../Detent-wt/detent/consensus-macos-x86-loop-kernel-wait",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -10215,7 +10434,7 @@
       "risk": "normal",
       "status": "review",
       "title": "groups fetch-alongside: a loop stuck in a kernel wait for 1.5 s on macOS x86 CI",
-      "updated": "2026-11-30T11:57:02",
+      "updated": "2026-11-30T16:48:10",
       "worktree": "../consensus-wt/detent/consensus-macos-x86-loop-kernel-wait"
     },
     "consensus-mutants-per-test": {
@@ -16185,7 +16404,40 @@
       "worktree": ""
     },
     "driver-pipeline": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-11-30T16:10:23",
+          "base": "deb12f7b0b1d0ca7c531148f73230ceb6cf68fa3",
+          "blobs": {
+            "CHANGELOG.md": "100644:a592cdbb1ca86ae6ff863ca2953304004b24b331",
+            "CMakeLists.txt": "100644:5873966f2b07dcd390a6ac9051434f50f0cabc62",
+            "docs/DRIVER.md": "100644:b4248c91c85154230c557f0e8f838e54470e3f16",
+            "docs/perf/driver-pipeline.sh": "100755:c225f08fe4599b4fef7dc2cb65b6274d22540f38",
+            "include/consensus/core.h": "100644:01c693db0ee86f797b4356cf9f8804bdb266adf5",
+            "include/consensus/worker.h": "100644:131860d29f997b7dfc03dec547458f3029d2bab4",
+            "test/driver_pipeline_test.cc": "100644:31bd0bb5aba50a58557199c351b87108084143bb",
+            "test/driver_simulation.cc": "100644:974c077e0e84ea5e7a1c1f85d9dae5610e999d16"
+          },
+          "by": "review",
+          "commit": "a91992c6c81851e1d12d1e9ff57fc32cec43f72f",
+          "criteria": "f5e7492f18c6417d",
+          "diffs": {
+            "CHANGELOG.md": "7236f392603b8283",
+            "CMakeLists.txt": "70b3be6b3a903acd",
+            "docs/DRIVER.md": "e0ed260d62d11a20",
+            "docs/perf/driver-pipeline.sh": "9f9e03a3893fff69",
+            "include/consensus/core.h": "84ffa7afe0631219",
+            "include/consensus/worker.h": "08e779a4d5bce1d5",
+            "test/driver_pipeline_test.cc": "a960866688a680aa",
+            "test/driver_simulation.cc": "9cad43d7d13703cb"
+          },
+          "findings": {},
+          "note": "",
+          "review": "40a5eb6f6228d202f021c82a6bd3ae031cdd91cc",
+          "reviewed": "a91992c6c81851e1d12d1e9ff57fc32cec43f72f",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "consensus-worker-release",
         "consensus-close-fenced",
@@ -16270,12 +16522,11 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "pin-wave's consensus pins live in consensus CMakeLists.txt, which driver-pipeline would hold; not on the RC path",
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Consensus: driver groups pipeline proposals",
-      "updated": "2026-11-30T08:18:23",
+      "updated": "2026-11-30T16:10:23",
       "worktree": "../consensus-wt/detent/driver-pipeline"
     },
     "driver-witness-removal-sink": {
@@ -30833,7 +31084,42 @@
       "worktree": ""
     },
     "persistent-map-adoption": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-11-30T13:17:53",
+          "base": "553d5b90a861560599ec3590536d704fdb8a996c",
+          "blobs": {
+            "CMakeLists.txt": "100644:c33f5b0c36144f386d82dada787502bd26f5106a",
+            "cmake/dependencies.json": "100644:e9cdef7388ebacc12aaa2b4335ecbc79e1ff6fa7",
+            "docs/EXTRACTION_CHECKLIST.md": "100644:aa1e32cb75055a32bf711d9c3c46557e53c1452f",
+            "src/detent_authority/CMakeLists.txt": "100644:715d6074668fc110926d31f52b434b4efa949abb",
+            "src/detent_authority/persistent_map.hh": "100644:8cf4b4a0052df56751b4305413b588e47e367693",
+            "tests/detent_authority/CMakeLists.txt": "100644:fb956b15d4dcdc8f08eab34f779099ebcaebb836",
+            "tests/detent_authority/test_namespace_positions.cc": "100644:0c1e1f25e318f39ab761e70b1003a4e5c9f3bc56",
+            "tests/detent_authority/test_persistent_map_bytes.cc": "100644:b5e6d9474f6041b675af89117c0e91375e28d98a",
+            "tests/detent_authority/test_persistent_map_cost.cc": "100644:20d12d073a7705ea307f1d42b6705db93ed794aa"
+          },
+          "by": "review",
+          "commit": "3309a8f06f8888501f63136447f4c43e5984d031",
+          "criteria": "3628bf19127a10d0",
+          "diffs": {
+            "CMakeLists.txt": "8693bba2f555b5f6",
+            "cmake/dependencies.json": "4e7067023467350f",
+            "docs/EXTRACTION_CHECKLIST.md": "12f9d37791b3eed5",
+            "src/detent_authority/CMakeLists.txt": "b26ca854c45073b6",
+            "src/detent_authority/persistent_map.hh": "d22d1dec22f2400f",
+            "tests/detent_authority/CMakeLists.txt": "4ce5245210057d59",
+            "tests/detent_authority/test_namespace_positions.cc": "37d8577a3899e3fa",
+            "tests/detent_authority/test_persistent_map_bytes.cc": "370e9c71df6464f6",
+            "tests/detent_authority/test_persistent_map_cost.cc": "984ab57d90d53d71"
+          },
+          "findings": {},
+          "note": "",
+          "review": "ab177aff92c356c6916c82e39458c85356b8b0c1",
+          "reviewed": "3309a8f06f8888501f63136447f4c43e5984d031",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "a8bf087a2a89d1836c5da65a81cb74490e53ea7e",
       "branch": "quest/detent/persistent-map-adoption",
@@ -30980,10 +31266,73 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-11-30T14:10:26",
+          "ci": {
+            "commit": "3309a8f06f8888501f63136447f4c43e5984d031",
+            "runs": [
+              46485597338
+            ]
+          },
+          "commit": "a336dbb99f49d23312b3b0621138e65d908773a2",
+          "criteria": {
+            "A1": "261130-083705-da65b6",
+            "A2": "[manual] persistent-map:4045cbb, CI run 45624822026: linux x86-64 gcc and clang, linux arm64 gcc, macOS arm64 and x86-64, FreeBSD, ASan+UBSan all green (TSan off by the library's single-executor design); main fast-forwarded to it",
+            "A3": "261130-103343-e0a02f, 261130-103246-65e308",
+            "A4": "261130-103343-e0a02f, 261130-103246-65e308",
+            "A5": "261130-083702-8b9256",
+            "A6": "261130-082910-580d15",
+            "A7": "[artifact] `docs/EXTRACTION_CHECKLIST.md` EX-4 row: removal, pin, byte identity, cost tables link, A6 attribution",
+            "A8": "[manual] persistent-map:2685cf8 (erase_range; oracle with erase_range, lower-bound walks, held part-advanced cursors on 16 versions, invariants after every op, exact drain turns, failure injection at every allocation/comparison/copy of set/erase/erase_range), f70aa6b (bench), 4045cbb (implicit default ctor); CI run 45624822026. Inverted-range guard removed: test fails (invariant at line 111), run locally",
+            "A9": "261130-103242-50a3ef"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "3309a8f06f8888501f63136447f4c43e5984d031",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-103343-e0a02f",
+              "level": "light",
+              "seconds": 689.4,
+              "state": "done",
+              "what": "persistent-map-adoption check native at 3309a8f06f88"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "da1d9ba0d34e0930ade76e3d8785a890d1e79e5c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-103246-65e308",
+              "level": "none",
+              "seconds": 2.9,
+              "state": "done",
+              "what": "persistent-map-adoption check pins at da1d9ba0d34e"
+            },
+            {
+              "check": "asan",
+              "ci": "ci:linux-asan-ubsan",
+              "commit": "3309a8f06f8888501f63136447f4c43e5984d031",
+              "state": "done"
+            },
+            {
+              "check": "tsan",
+              "ci": "ci:linux-tsan",
+              "commit": "3309a8f06f8888501f63136447f4c43e5984d031",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "9a9439924a7b5a9cf3b578082123151bd9b108e9",
+          "reason": "",
+          "tested": "3309a8f06f8888501f63136447f4c43e5984d031"
+        }
+      ],
       "lenses": [
         "durability"
       ],
+      "messages": [],
       "milestone": "M2 Integration (RC-1)",
       "needs": [
         "pin-wave"
@@ -30991,10 +31340,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "EX-4: the authority's ordered map from persistent-map",
-      "updated": "2026-11-30T10:35:07",
-      "worktree": "../Detent-wt/detent/persistent-map-adoption"
+      "updated": "2026-11-30T14:10:53",
+      "worktree": ""
     },
     "pin-wave": {
       "accepted": {
@@ -33854,6 +34203,42 @@
       "updated": "2026-11-19T12:38:30",
       "worktree": ""
     },
+    "resource-admission-cost": {
+      "accepted": {},
+      "after": [
+        "resource-adoption"
+      ],
+      "base": "a162382fa000458433f8089e5d7adeb83b0d5d1d",
+      "branch": "quest/detent/resource-admission-cost",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/**",
+        "src/**",
+        "bench/**",
+        "docs/perf/**",
+        "test/resources.cc"
+      ],
+      "journal": "../Detent-wt/detent/resource-admission-cost",
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../allocators",
+      "risk": "normal",
+      "status": "active",
+      "title": "allocators: recover the admission and account costs resource-adoption measured",
+      "updated": "2026-11-30T14:31:07",
+      "worktree": "../allocators-wt/detent/resource-admission-cost"
+    },
     "resource-adoption": {
       "accepted": {},
       "after": [],
@@ -34014,11 +34399,15 @@
         "pin-wave"
       ],
       "provides": [],
+      "reason": "A7 and A13/A14 rerun exclusive once thermal-gate is installed (host CPU_Speed_Limit 60-66 since the afternoon); everything else settled",
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "blocked",
       "title": "EX-1: one resource-accounting implementation in allocators",
-      "updated": "2026-11-30T10:38:40"
+      "until": [
+        "campaign-v3:thermal-gate"
+      ],
+      "updated": "2026-11-30T16:35:23"
     },
     "restart-capacity": {
       "accepted": {
@@ -37771,6 +38160,7 @@
   },
   "suite": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
   "suites": {
+    "allocators": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
     "consensus": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
     "journal": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600"
   },
