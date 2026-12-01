@@ -6690,6 +6690,21 @@
         "todo": "a6eae640"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-replica-delete (its journal waits on jobs 261201-032212-b7a81b, 261201-032218-873280, 261201-032220-01f1d4 and 261201-032222-73f27f, which passed 35 min ago; new): `campaign status consensus-replica-delete`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T05:10:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T05:10:57",
+      "by": "campaign",
+      "closed": "both read: restart-wake contributor resumed on 9c5f51; server-composition evidence filled (71a687), set to review",
+      "id": "msg-507",
+      "settles": {
+        "todo": "ed9dd3e6"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-050224-9c5f51, which passed 4 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-043020-977838 and 261201-043027-1e256c, which ended (done, failed) 14 min ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
