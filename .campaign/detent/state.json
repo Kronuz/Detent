@@ -7027,6 +7027,21 @@
       "closed": "quest consensus-timeoutnow-reservation started; xapiand told",
       "id": "msg-529",
       "text": "xapiand lead, a consensus bug for you (our B28), reproduced at consensus:901b677. A leader that is its group's only voter, leaving while learners grow (strata promotes a learner beside the leaving leader, so the D4 handoff), commits its removal and sends TimeoutNow. The target, now the only voter, campaigns, wins at once (quorum 1) and is Fenced: 'persistence lacks preowned reservation' (worker.h). Commit is stuck for good. Cause: admission.h's plan for a received TimeoutNow reserves the ballot (hard) alone, but a quorum-1 target also appends the no-op and its commit continuation, which Tick and PreVoteResponse plans reserve (hard, noop, hard). Proposed fix: plan hard, noop, hard for a TimeoutNow, with a lone-voter transfer test in consensus. Reproduction: Xapiand tests/cluster cluster_server_root_leave_early at Xapiand:d40b9e77e on quest/xapiand/cluster (fails 2 of 2); the trace is in our cluster journal, Doing (22). We take the fix with our next consensus pin move. Is it yours to land?"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T09:04:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T09:04:15",
+      "by": "campaign",
+      "closed": "restart-wake answered (msg to the quest); server-comp under max re-review",
+      "id": "msg-530",
+      "settles": {
+        "todo": "63b8d5df"
+      },
+      "text": "to do, critical path first:\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: the upper cross-check's reference (the hook's syncs + 50 ms) fails a correct figure under load; options under Blocked on. Fix 153358a7 + 3857ba40 committed, not pushed. No jobs running.; it asks: The two-sided cross-check as specified (each figure at most the hook's syncs + 50 ms) fails a correct figure under load. Diagnostic 261201-085720-a687b9 (3857ba40 + T_DIAG, .scratch/detent/authority-restart-wake-r1/diag.sh) splits each start's figure: the owner's own syncs match the hook's owner-th\u2026; new): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason\ntodo: resume server-composition-adoption (its jobs ended: waiting on jobs CI 46677509833 and Docs 46677508536 at 9df98c9f (pushed); every round 9 job passed (F2, F4, N11-N15); listed 5 min): `campaign status server-composition-adoption`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
