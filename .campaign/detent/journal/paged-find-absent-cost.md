@@ -1,6 +1,6 @@
 # paged-find-absent-cost: journal
 
-State: working
+State: waiting on jobs 261201-065335-1792b5
 Quest: .campaign/detent/quests/paged-find-absent-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
