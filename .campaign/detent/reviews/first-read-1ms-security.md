@@ -190,3 +190,93 @@ change_file.cc).
 
 My round-2 probes again, since the round-3 change touches only agent-side `slurp`. CI at
 Detent:c125fd9e. Linux and FreeBSD.
+
+## Round 4
+
+Commit: Detent:9f3bf6b8 (the security delta from Detent:28a8d276 in agent_store.hh/.cc, store_table.hh/.cc
+and disk_store.cc; the benchmark and doc changes were not reviewed)
+Verdict: APPROVE
+Date: 2026-11-30
+
+### Evidence I relied on
+
+- The suite at this code passes (A3 jobs at Detent:9f3bf6b8), including `test_local_table_pages`
+  `shared_prefixes` and `test_agent_store` `acl_grants`.
+
+### What I checked myself
+
+Scripts are in `.scratch/detent/review-first-read-1ms-security/`: `run4.sh`, `probe_prefix.cc`
+(ASan+UBSan) and `probe_store4.cc`.
+
+- **Q1, one bounded and checked read of `selected`.** `make_disk_store` no longer reads `selected`
+  itself. Its only touch is `read_generation_selection` for the D43 layout refusal, which is
+  unchanged. The profile now comes from `AgentStore`'s `slurp`, which runs `O_NOFOLLOW`, then the
+  `st_size` cap `table_bytes(2^20)` (the old cap) before any allocation, then
+  `generation_file_refusal` (owner, link, mode and ACL) on the descriptor it reads. After that,
+  `decode_table` checks the digests and structure. This closes R3.
+  - The store probe, through `GenerationWriter`'s reopen (`make_disk_store`), passed at both commits
+    with the same lines: head job 261130-103459-d3f82d and baseline job 261130-103501-7a6565 at
+    Detent:28a8d276.
+    - A `selected` with an `everyone allow write` grant refuses the open.
+    - A 1,124,073,577-byte sparse `selected` (cap + 1) refuses with a child peak RSS of 0 MB.
+- **Q2, the "another profile" refusal.** `Options::profile` is now empty only in `make_disk_store`.
+  At Detent:28a8d276 that caller passed the profile it had just decoded from the same file, so the
+  refusal could never fire there either. Every caller that names a profile (the tests) is still
+  refused on a mismatch (agent_store.cc:235). One read also removes the earlier two-read window, in
+  which `selected` could be renamed between the pre-read and the agent's read.
+  - Since SHA-256 here is unkeyed, the table's profile has the same authenticity as before: whoever
+    passes `slurp`'s owner/ACL check. A re-signed table with another `semantic_id` and every
+    capability bit set gives the same result at both commits: "invalid local generation
+    descriptor" (OBSERVED in both store jobs).
+- **Q3, `Page::shared` and `shared_`.** Both come from `shared_prefix` of two `last` names. Each
+  `last` is bounded (1..255 bytes, inside the mapping, strict index order) before the digest check,
+  so both values are at most the shorter name's length.
+  - `find` applies `tail(x, n)` only where `n <= x.size()` holds:
+    - The search key: `prefix == 0` means `name` carries all `shared_` bytes.
+    - `page.shared` on the key: by strict order, `prev.last < name <= page.last` implies `name`
+      starts with their common prefix.
+    - Entries: `check` refuses any entry not in `(prev.last, page.last]` before the page is marked
+      or searched.
+  - Differential probe 261130-103447-26934d (ASan+UBSan) covered 6 families: a 200-byte common
+    prefix; nested prefixes `a`..`a`x255; high bytes; two clusters; one 255-byte name; 254 shared
+    bytes. On every entry, every prefix, extensions, ±1 bytes and 256/300-byte keys,
+    unmarked and marked, twice, `find` equals `StoreTable::find`, with 0 sanitizer reports.
+  - Forger probe (each case re-signs both the page digest and the table digest): 3 mutations of each
+    entry's length byte, its name's first/last/every 9th byte and the padding, plus 4 of every
+    index last-name byte. That is 161,912 tables in jobs 261130-125648-fcf168,
+    261130-125652-a7be74, 261130-125656-ea4a13 and 261130-125700-e3a536. Every lookup either refused
+    or answered an entry named as asked, and every decodable forgery matched its decoded lookup.
+    Sanitizers reported nothing.
+  - Hand-built pages, job 261130-103454-389c71, all PASS:
+    - an entry shorter than the shared prefix;
+    - an entry before the previous last name;
+    - an index last name that differs from the page's last entry;
+    - an index last name shorter than the prefix;
+    - an empty entry name.
+  - The first forger job (261130-103456-83518f) hit its 30-minute bound after three PASS families,
+    so it is not evidence. The split reruns above replace it.
+- **Q4, `FlushMode::full`.** The constructor is now `PosixIO(dir, PosixIOOptions, mode)`.
+  disk_store.cc:467 passes `options.artifact_mode` in the mode position. The aggregate
+  `{FlushMode::full}` leaves `follow_root_symlink` and `allow_shared_directory` at false, the old
+  defaults.
+  - Across completion 560c288b..30615161, `open_file` (flags `O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK`,
+    `O_CREAT|O_EXCL`, the `fchmod` artifact mode, `owner.lock` 0600, the same-device check) and
+    `validate_file` are byte-identical.
+  - The constructor's trust handling is unchanged except for a new check that refuses an invalid
+    flush mode.
+  - The pin adds `IO::link` (`linkat`, no replace), which nothing in the reviewed files calls.
+  - The pin also adds an `extended_acl` inspection that fails closed (an unreadable ACL counts as
+    one).
+  - Neither adds a way to open, create or chmod a file.
+
+### Findings
+
+| ID | Blocking | Kind | Finding | Evidence | Fix |
+|---|---|---|---|---|---|
+| R3 | no | nit | Fixed: the store's profile comes from `AgentStore`'s one checked read of `selected`. | disk_store.cc:492-494; jobs 261130-103459-d3f82d, 261130-103501-7a6565 | Done |
+| R4 | no | gap | The prefix-skipping search relies on the order `check` proved before the mark. It is the same assumption as R2/N1: the mapped `selected` never changes after its rename. If an owner or root rewrites a marked page in place on Linux, an entry name shorter than `page.shared` makes `tail` wrap its size. `compare` then reads up to `page.shared + key.size()` bytes from that entry's name, where R2's read was bounded by the length byte. | store_table.cc:374-378 | None needed inside the model. Optionally, add one clause to the design's "What a marked page does not re-check". |
+
+### Not run
+
+Linux and FreeBSD. CI at Detent:9f3bf6b8 beyond the A3 jobs. The benchmark and doc changes, which
+are outside the security surface.
