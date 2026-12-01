@@ -88,7 +88,7 @@ distribution::Identity identity(const Value &value) {
 // The relay as a W8 reader: its mirror directory, the names it mirrors and the upstream it reads
 // (the authority's voters or another relay), with a credential and no consensus.
 ConfiguredMirror mirror(const Value &object, const std::filesystem::path &base, const std::string &ca,
-						const std::string &token) {
+						const std::string &token, bool main_only) {
 	fields(object, {"directory", "cluster", "namespaces", "upstreams", "hostname", "ca", "interval_ms",
 					"reconnect_maximum_ms", "timeout_ms", "compression", "sessions", "answer_bytes"});
 	ConfiguredMirror result;
@@ -127,6 +127,8 @@ ConfiguredMirror mirror(const Value &object, const std::filesystem::path &base, 
 		require(object["compression"].IsBool(), "relay mirror compression is a boolean");
 		upstream.compression = object["compression"].GetBool();
 	}
+	if (main_only)
+		return result;
 	upstream.tls = std::make_shared<asio::ssl::context>(asio::ssl::context::tls);
 	reactor::tls::configure(*upstream.tls,
 							{"", "", object.HasMember("ca") ? path(object["ca"], base).string() : ca},
@@ -147,12 +149,10 @@ StatusTarget status_target(const Value &object, const std::filesystem::path &bas
 }
 } // namespace
 StatusTarget load_status_target(const std::filesystem::path &configuration) {
-	const auto object = parse(read_file(configuration, detent::internal::main_file,
-										"relay configuration ownership, permissions or size"),
-							  "invalid relay configuration JSON");
-	return status_target(object, std::filesystem::absolute(configuration).parent_path());
+	const auto options = load_host_options(configuration, true);
+	return {options.endpoint, options.certificate_authority, options.hostname};
 }
-HostOptions load_host_options(const std::filesystem::path &configuration) {
+HostOptions load_host_options(const std::filesystem::path &configuration, bool main_only) {
 	const auto object = parse(read_file(configuration, detent::internal::main_file,
 										"relay configuration ownership, permissions or size"),
 							  "invalid relay configuration JSON");
@@ -179,17 +179,27 @@ HostOptions load_host_options(const std::filesystem::path &configuration) {
 	result.baseline_bytes = number(object, "baseline_bytes", result.baseline_bytes, 1024 * 1024, 1ull << 30);
 	result.heap_bytes = result.control_bytes + result.baseline_bytes;
 	// The secrets are one private file named by path: the upstream token and the downstream credentials.
-	const auto secrets = parse(read_file(path(field(object, "secrets"), base), detent::internal::secret_file,
-										 "relay secrets ownership, permissions or size"),
-							   "invalid relay secrets JSON");
-	fields(secrets, {"upstream_token", "credentials"});
+	// A main-only load (--status) validates the main file and opens neither the secrets file nor the TLS key.
+	rapidjson::Document secrets;
+	if (!main_only) {
+		secrets = parse(read_file(path(field(object, "secrets"), base), detent::internal::secret_file,
+								  "relay secrets ownership, permissions or size"),
+						"invalid relay secrets JSON");
+		fields(secrets, {"upstream_token", "credentials"});
+	} else
+		(void)path(field(object, "secrets"), base);
 	result.mirror = mirror(field(object, "mirror"), base, result.certificate_authority,
-						   text(field(secrets, "upstream_token"), 128));
+						   main_only ? std::string() : text(field(secrets, "upstream_token"), 128), main_only);
 	require(result.mirror.answer_bytes <= maximum_heap_bytes - result.heap_bytes,
 			"relay aggregate heap funding exceeds host limit");
 	result.heap_bytes += result.mirror.answer_bytes;
 	const auto minimum_heap = result.heap_bytes;
 	result.heap_bytes = number(object, "heap_bytes", minimum_heap, minimum_heap, maximum_heap_bytes);
+	if (main_only) {
+		(void)path(field(object, "private_key"), base);
+		(void)path(field(object, "certificate"), base);
+		return result;
+	}
 	const auto &credentials = field(secrets, "credentials");
 	require(credentials.IsArray() && !credentials.Empty() && credentials.Size() <= 10000,
 			"relay credential count");

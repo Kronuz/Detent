@@ -4,8 +4,9 @@
 
 A single-voter authority with publisher TLS runs, and a relay that mirrors it. With each daemon's secrets
 file and TLS key at mode 0000 (what a caller meets on the service account's 0600 files), its --status must
-exit 0 and report the running pid, and again once they are restored. Root reads a 0000 file, so it does not run
-as root.
+exit 0 and report the running pid, and again once they are restored; and --status on an invalid main file (an
+unknown field, a relay with voters) must still refuse, so it validates the whole main file without them. Root
+reads a 0000 file, so it does not run as root.
 """
 
 from __future__ import annotations
@@ -72,13 +73,28 @@ def answered(command: list[str], daemon: subprocess.Popen[bytes], log: Path) -> 
         time.sleep(0.2)
 
 
+def invalid_copy(command: list[str], extra: dict) -> list[str]:
+    """The command on a copy of its main file with `extra` added: an invalid file beside the real one."""
+    index = command.index("--config") + 1
+    config = Path(command[index])
+    bad = config.with_name("invalid-" + config.name)
+    write(bad, json.loads(config.read_text()) | extra, 0o644)
+    return [*command[:index], str(bad), *command[index + 1 :]]
+
+
 def unreadable(
-    name: str, command: list[str], daemon: subprocess.Popen[bytes], files: list[Path]
+    name: str,
+    command: list[str],
+    daemon: subprocess.Popen[bytes],
+    files: list[Path],
+    invalid: dict,
 ) -> None:
+    refused = invalid_copy(command, invalid)
     for path in files:
         path.chmod(0o000)
     try:
         code, text = status(command)
+        bad_code, bad_text = status(refused)
     finally:
         for path in files:
             path.chmod(0o600)
@@ -86,9 +102,13 @@ def unreadable(
         code == 0 and f"running (pid {daemon.pid})" in text,
         f"{name} --status with its secrets file and TLS key unreadable: exit {code}: {text[-300:]}",
     )
+    check(
+        bad_code != 0 and "running" not in bad_text,
+        f"{name} --status accepted an invalid main file with its secrets file and TLS key unreadable: exit {bad_code}: {bad_text[-300:]}",
+    )
     code, text = status(command)
     check(code == 0, f"{name} --status with them restored: exit {code}: {text[-300:]}")
-    print(f"{name} --status answers with its secrets file and TLS key unreadable")
+    print(f"{name} --status answers, and refuses an invalid main file, with its secrets file and TLS key unreadable")
 
 
 def main() -> int:
@@ -158,7 +178,11 @@ def main() -> int:
         ]
         answered(authority_status, authority, authority_log)
         unreadable(
-            "authority", authority_status, authority, [authority_secrets, authority_key]
+            "authority",
+            authority_status,
+            authority,
+            [authority_secrets, authority_key],
+            {"misspelled_field": 1},
         )
 
         relay_key = key(certificates, directory / "relay.key")
@@ -214,7 +238,13 @@ def main() -> int:
             str(relay_run),
         ]
         answered(relay_status, relay, relay_log)
-        unreadable("relay", relay_status, relay, [relay_secrets, relay_key])
+        unreadable(
+            "relay",
+            relay_status,
+            relay,
+            [relay_secrets, relay_key],
+            {"voters": [{"id": 1}]},
+        )
     finally:
         for daemon in reversed(daemons):
             if daemon.poll() is None:

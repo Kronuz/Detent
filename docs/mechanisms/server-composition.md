@@ -127,9 +127,11 @@ before `reactor::tls::configure` opens it by path. Certificates and CAs are publ
 checked); macOS refuses any extended ACL, an entry that only denies included; FreeBSD accepts only a
 trivial one (`acl_is_trivial_np`). The reader for generation files keeps its own ACL policy.
 
-`--status` reads only the main file, through `load_status_target` in each daemon: the address it
-probes, the CA and the name it verifies. It never opens the secrets file or a TLS key, so an
-operator needs only the main file to probe a daemon whose service account alone holds the rest.
+`--status` reads only the main file, through `load_status_target` in each daemon: it validates the
+whole file under the one config shape (`load_service_options` and `load_host_options` with
+`main_only`, so an invalid file or a relay with `voters` is refused as at startup) and takes the
+address it probes, the CA and the name it verifies. It never opens the secrets file or a TLS key, so
+an operator needs only the main file to probe a daemon whose service account alone holds the rest.
 
 `tests/docs/check_docs.py` compares the [File Permissions](../../site/src/content/docs/reference/configuration.md#file-permissions) table with the reader: a row that names a rule states
 that rule's bits, every rule has a row, and no row's mode has a bit its rule refuses. Every page it
@@ -145,7 +147,8 @@ page changes. `tests/detent_authority/test_private_config_reader.cc` drives the 
 requires every refused mode bit class, a second link, a symlink and three extended entries (another
 account's write, its read, and one that grants nothing) refused, and the passing mode accepted.
 `tests/detent_relay/test_status_unreadable.py` runs `--status` of a running authority and relay
-with the caller locked out of their secrets file and TLS key.
+with the caller locked out of their secrets file and TLS key, and requires each to refuse an invalid
+main file in that state.
 
 ## Tests
 

@@ -69,10 +69,15 @@ StatusTarget publisher(const Object &d, const std::filesystem::path &path) {
 }
 } // namespace
 StatusTarget load_status_target(const std::filesystem::path &path) {
-	return publisher(document(read_private("authority configuration", path, detent::internal::main_file), 1024 * 1024),
-					 path);
+	const auto options = load_service_options(path, true);
+	StatusTarget target;
+	if (options.publisher_tls)
+		target.certificate_authority = options.publisher_tls->certificate_authority;
+	target.bind = options.publisher_bind;
+	target.name = options.publisher_name;
+	return target;
 }
-ServiceOptions load_service_options(const std::filesystem::path &path) {
+ServiceOptions load_service_options(const std::filesystem::path &path, bool main_only) {
 	auto bytes = read_private("authority configuration", path, detent::internal::main_file);
 	auto d = document(bytes, 1024 * 1024);
 	// One file holds process and role settings (D125); main reads the process ones, this loader skips them.
@@ -254,7 +259,8 @@ ServiceOptions load_service_options(const std::filesystem::path &path) {
 			return (p.is_relative() ? path.parent_path() / p : p).string();
 		};
 		reactor::tls::Options options{resolve("certificate"), resolve("key"), resolve("ca")};
-		(void)read_private("authority TLS key", options.private_key, detent::internal::secret_file);
+		if (!main_only)
+			(void)read_private("authority TLS key", options.private_key, detent::internal::secret_file);
 		return options;
 	};
 	check(d.HasMember("node") == d.HasMember("voters"), "node and voters must be configured together");
@@ -326,6 +332,11 @@ ServiceOptions load_service_options(const std::filesystem::path &path) {
 		std::filesystem::path named = text(field(d, "secrets"), 4096);
 		return named.is_relative() ? path.parent_path() / named : named;
 	}();
+	if (main_only) {
+		(void)State(o.node.context, o.node.application);
+		validate_node_options(o.node);
+		return o;
+	}
 	auto secrets_bytes = read_private("authority secrets", secrets_path, detent::internal::secret_file);
 	auto secrets = document(secrets_bytes, 1024 * 1024);
 	fields(secrets, {"credentials"});
