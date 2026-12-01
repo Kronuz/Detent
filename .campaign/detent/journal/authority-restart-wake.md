@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-052711-7b2ac9 (A2 x20 at dc5fe518), 261201-052715-ef8064 (A2 fails-without: main's service_runtime.cc as local ref refs/mutants/authority-restart-wake = 32e3393b, until-pass:20 so it exits 0 only if every run fails). First pair 261201-052433-2f061f / 052446-1e2b4d failed to compile (one declaration of two autos), fixed in dc5fe518.
+State: waiting on jobs 261201-053633-233750 (A2 x20 at 4923e51c), 261201-053650-9833bb (A2 fails-without: main's service_runtime.cc as local ref refs/mutants/authority-restart-wake = 7a43ec41, until-pass:20, passes only if every run fails). Lead's correction applied in 4923e51c: 052711-7b2ac9 passed x20 but 052715-ef8064 passed at main (the hook's own sync time made the test compute what the fix computes), so the stop and start bounds use the service's published storage time again; the hook only cross-checks the stop figure (>= hook sync time - 20 ms, <= stop wall). Cancelled diagnostic jobs 053517-8f0690, 053521-06f269.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -8,6 +8,8 @@ Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit
 msg-1 answered: the lead's ruling (round 0 stop takes a delayed sync; one subtraction for starts and stops) is in the test (8d00e162), and the finding in 261201-051234-c1db66 held in every run: each writing stop (delayed syncs > 0) begins with retirement_turn io_job=1 and waits for it; every stop that begins with io_job=0 closes with no write (close_store closed=0 seq=0 base=0); checkpoint fields are 0 before every stop. So 1cd2a921 creates the condition by construction: round 0 arms the sync delay, sends one transaction on a thread, and begins the stop once its persist's first delayed sync starts; the stop waits on it, then closes the group. The assertion that round 0's stop took delayed syncs counts syncs after the persist's first. Rounds 1-3 stop once storage is idle. Diagnostics (getenv, DIAG prints, log_entries, per-sync logging, .scratch/diag.sh) removed.
 
 ## Next
+
+0. If a start fails its 1000 ms bound under load, the constructor's 20-35 syncs are outside this quest's fix: record the number as a follow-up finding (981-1022 ms), not a test change.
 
 1. Read both jobs: x20 passes; fails-without fails on the stop bound every run (read its log).
 2. Push (GH_TOKEN=$(gh auth token --user Kronuz) git push -u origin HEAD), `campaign verify authority-restart-wake` for A3, fill Evidence, ready for review.
