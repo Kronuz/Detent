@@ -11350,6 +11350,39 @@
       "updated": "2026-11-21T11:04:12",
       "worktree": ""
     },
+    "consensus-links-boot-tiebreak": {
+      "accepted": {},
+      "after": [
+        "consensus-fetch-off-group-loops"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/links.h",
+        "test/transport/**"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "consensus:links"
+      ],
+      "repo": "/Users/kronuz/code/Kronuz/consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A link held for another boot of the same node yields to a newcomer the boot check admits",
+      "updated": "2026-12-01T11:08:04"
+    },
     "consensus-liveness-asan-timeout": {
       "accepted": {},
       "after": [
