@@ -10,6 +10,7 @@
 #include "support/handler_harness.hh"
 #include <algorithm>
 #include <atomic>
+#include <cstdlib>
 #include <chrono>
 #include <completion/posix_sync.h>
 #include <fcntl.h>
@@ -50,7 +51,9 @@ ServiceOptions options(const std::filesystem::path &directory) {
 	o.node.configuration.local = 1;
 	o.node.configuration.voters = {1};
 	o.node.timing = {.heartbeat = 20, .rpc_timeout = 40, .election_min = 100, .election_max = 200};
-	o.node.consensus.log_entries = 8; // a checkpoint is due within a round, so a stop writes the store's close record
+	if (const char *le = std::getenv("LE")) o.node.consensus.log_entries = std::stoul(le); // DIAG
+	if (const char *ce = std::getenv("CE")) o.node.consensus.control_entries = std::stoul(ce); // DIAG
+	// // a checkpoint is due within a round, so a stop writes the store's close record
 	o.credentials.push_back({"0123456789abcdef0123456789abcdef", "writer", {"ns"}});
 	o.timeout = std::chrono::milliseconds(3000);
 	o.seal_after = std::chrono::minutes(1); // no idle seal writes while the test waits for storage to idle
