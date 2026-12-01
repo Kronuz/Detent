@@ -36447,15 +36447,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "shares include/consensus/** with the active driver-pipeline (RC path)",
       "repo": "../consensus",
       "risk": "low",
-      "status": "blocked",
+      "status": "planned",
       "title": "Every source file in consensus is under 1,000 lines, split by moves only",
-      "until": [
-        "driver-pipeline"
-      ],
-      "updated": "2026-11-30T08:19:49"
+      "updated": "2026-12-01T03:01:21"
     },
     "split-detent": {
       "accepted": {},
