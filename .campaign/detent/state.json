@@ -6819,6 +6819,21 @@
         ]
       },
       "text": "consensus-replica-delete landed: unlocks frees include/consensus/transport/host_transport.h, include/consensus/transport/fetch.h, include/consensus/transport/rpc.h, include/consensus/transport/connection.h, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-fetch-off-group-loops; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:46:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:46:12",
+      "by": "campaign",
+      "closed": "started paged-find-absent-cost",
+      "id": "msg-516",
+      "settles": {
+        "todo": "ab4e968a"
+      },
+      "text": "to do, critical path first:\ntodo: start paged-find-absent-cost (launchable; new): `campaign start paged-find-absent-cost`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
