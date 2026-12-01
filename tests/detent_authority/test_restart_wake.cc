@@ -6,13 +6,14 @@
 // every stop take under 200 ms, of the owner's own time: a start and a stop exclude the storage jobs' drive
 // time the service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk): the start's own jobs
 // as `start_io_drive_ns`, fixed when the start completes, the stop's own jobs in the snapshot the stop
-// publishes last. A hook on the sync seam cross-checks each figure: it must cover the time the syncs took
-// and stay within the window's wall time (overlapping jobs sum to a little more).
+// publishes last. A hook on the sync seam cross-checks each figure: it must cover the time the syncs took,
+// at most the window's wall time (overlapping syncs sum to more), and stay within the wall time to 50 ms.
 // Round 0 begins its stop while a write's persist is delayed in storage: the stop waits for it, then
 // closes the group (manifest and directory syncs), so the stop's write is exercised every run; the other
 // rounds stop once storage is idle. Round 2's start has its first syncs delayed over the 1 s bound.
 #include "service.hh"
 #include "support/handler_harness.hh"
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <completion/posix_sync.h>
@@ -267,13 +268,13 @@ int main() {
 		if (delayed_start && sync_lagged - start_lagged < 5)
 			status = fail("round 2's start delayed " + std::to_string(sync_lagged - start_lagged) +
 						  " syncs: the test did not exercise the start's storage time");
-		if (start_io_ms + 50 < start_hook_ms)
+		if (start_io_ms + 50 < std::min(start_hook_ms, elapsed_ms))
 			status = fail("round " + std::to_string(round) + " published " + std::to_string(start_io_ms) +
 						  " ms of storage for " + std::to_string(start_hook_ms) + " ms of syncs in its start");
 		if (start_io_ms > elapsed_ms + 50)
 			status = fail("round " + std::to_string(round) + " published " + std::to_string(start_io_ms) +
 						  " ms of storage in a " + std::to_string(elapsed_ms) + " ms start");
-		if (stop_io_ms + 50 < hook_ms)
+		if (stop_io_ms + 50 < std::min(hook_ms, stopped_ms))
 			status = fail("round " + std::to_string(round) + " published " + std::to_string(stop_io_ms) +
 						  " ms of storage for " + std::to_string(hook_ms) + " ms of syncs");
 		if (stop_io_ms > stopped_ms + 50)
