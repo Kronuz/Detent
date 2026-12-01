@@ -1,9 +1,16 @@
 # authority-restart-wake: journal
 
-State: ready for review; waiting on jobs 261201-073418-b24d0f (campaign verify, A3) and CI 46678907416 at 05d23920 (linux-x86_64-clang and linux-arm64-gcc green, restart_wake passed on both; TSan, ASan, gcc x86_64 and macOS were running). A1 rerun 0c4dbc passed.
+State: review round 1 (correctness CHANGES F1-F5): fix 153358a7 committed; waiting on jobs 261201-083349-c06172 (A2 x20 at the fix), 261201-083411-057936 (fails-without, main's runtime), 261201-083415-d98a47 (F1 sleep mutants), 261201-083418-385fcd (F3 history mutant x10).
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
+
+Round 1 (review .campaign/detent/reviews/authority-restart-wake-correctness.md, CHANGES at 752f9397). Fix 153358a7:
+- F1, class "a published figure holds owner time": start (whole-step windows) and stop (drive sums, which end when the owner reaps). The service keeps one union, `storage_wait_ns`: the owner's own syncs (its PosixIOs and the stamp/parent syncs go through timed calls that forward to the default seam; counted only on the owner's thread), the journal's jobs from dispatch to the completion callback, history's writes once the stop begins (`await_history`). `start_storage_wait_ns` fixes it at the start. No step is timed wholesale. A job's interval ends when the owner reaps it, so an owner sleep while a job is in flight lands in the figure: the test's two-sided cross-check (figure within 50 ms of the union of the syncs it covers, start and stop) fails that, and the bound fails a sleep with nothing in flight. Mutants: S_START_SLEEP, S_START_SLEEP_IN_FLIGHT, S_STOP_SLEEP, S_STOP_SLEEP_IN_FLIGHT (.scratch/detent/authority-restart-wake-r1/).
+- F4: yes, the sum could double-count: journal and history jobs run on separate queues and a stop's drain waits for both (280c275b's Linux round 0 stop had both). The figure is now their union; the test's hook is a union too.
+- F2: on Linux restart_wake runs a fallback pass (hook, delays, cross-check) and a default-backend pass (io_uring: bounds and the wall cap only).
+- F3: starts of rounds 1-3 delay history's first 5 syncs (budget cleared when the constructor returns), so a start that waits for history is over 1 s; mutant S_START_WAITS_HISTORY x10.
+- F5: doc paragraph rewritten (no "before replay").
 
 Finding (lead): 261201-062358-3ff88f run 2, round 2 published 1546 ms of storage for 1675 ms of syncs. Diagnostic 261201-071443-715b07 (42cb5f6e, reverted in 749d23d2; 15 runs, 0 failed) logged each start sync with its thread, path and owner step: the syncs no figure covers are history's (.history seal and base files, on history's own queue worker), overlapping the journal's (history 119-188 ms summed in a round 1 start, 4-59 ms of it outside the journal's syncs); the owner sleeps on history alone 0-3 ms per start, and the start completes with the history job in flight (history drive 0 at the start's snapshot). So they belong beside the start, not to it. Fix 05c66182: the start's cross-check and its delay count only the journal's syncs (fd path outside the history directory); a stop's drain waits for both queues, so the service publishes `io_history_drive_ns` and the stop's figure adds it (class: storage the owner waits on that a figure omits; start = history excluded with the diag's evidence, stop = history included). No bound or tolerance changed.
 
