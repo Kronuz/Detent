@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-125110-5d8bbe 261201-125117-c1b4d0 261201-125119-52a158 261201-125124-410cbf (A5 at 02ff4903)
+State: waiting on jobs 261201-125557-68543c 261201-125617-702027 261201-125601-941f91 261201-125623-26ccfc and CI (A5 at fa695597)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,7 +20,9 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 ## Next
 
 0000000000. Round 11 (2026-12-01): D175 (A5) and the review's round 3 findings. Merged main (d52daf30; one
-   import conflict in test_restart_capacity.py, both sides kept). Code 02ff4903.
+   import conflict in test_restart_capacity.py, both sides kept). Code 02ff4903, fa695597 (the TLS fixture writes its
+   keys at 0600: LibreSSL, macOS's /usr/bin/openssl, writes -keyout at the umask, 0644 here, which the key rule
+   refuses; the quickstart runs the same script; out of the set, recorded under Rulings).
    - Findings: F5 -> D174, its own quest history-batch-descriptors; not fixed here (history.cc, mirror.cc and the
      reserve untouched). F6 -> 09e53f5c (jobs 8601f5, fails-without 222d40), rules reduced to the one rule per kind
      at 02ff4903 (docs job 52a158; the review's check_docs_class.py at 02ff4903 locally: "0 claimed phrasings
@@ -50,9 +52,10 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
      `strict`), check_docs.py (Row is file and bits; the link, check and trusted-field rules are gone; "private
      key"/"TLS key" name the 077 rows; PRIVATE_CASES 33), configuration.md, SERVICES.md, USAGE.md, ACTORS.md,
      AUTHORITY_ARCHITECTURE.md, AUTHORITY_TRANSPORT.md, services.md, CHANGELOG.
-   - Jobs: build 5d8bbe; set c1b4d0 (A2/A4 set plus the three private_config tests, test_managed_config);
-     docs 52a158; fails-without 410cbf at mutant/detent/server-composition-adoption-a5 (71d3fb38: head's tests,
-     d52daf30's src and include; each of the three tests must fail).
+   - Jobs at fa695597: build 68543c; set 702027 (A2/A4 set plus the three private_config tests,
+     test_managed_config); docs 941f91 (52a158 passed at 02ff4903); fails-without 26ccfc at
+     mutant/detent/server-composition-adoption-a5 (e31850b6: fa695597's tests, d52daf30's src and include; each of
+     the three tests must fail). The 02ff4903 chain (5d8bbe, c1b4d0, 410cbf) was cancelled before it ran.
 
 000000000. Round 10, part (2026-12-01): F6 and F7 of the correctness re-review at 9df98c9f (F5 waits on the
    owner; history.cc, mirror.cc and the reserve untouched). Code 09e53f5c.
@@ -301,6 +304,8 @@ The authority half of A4 (`--authority` to `--config`, credentials to a secrets 
 - Round 11: load_config keeps its 64 KiB bound after the one reader's 1 MiB (the listed deviation stays).
 - Round 11: the A5 tests do not run the owner check (it needs another account); the refusal of another owner is
   the same expression as before and is stated in the header.
+- Round 11, outside the set: tests/detent_authority/tls_certificates.cmake sets each generated key to 0600 (three
+  lines), a direct consequence of D175's key rule.
 - Round 11: docs/SHARED_LIBRARY_DECISIONS.md:90 ("Detent ... has no equivalent TLS-key trust check") is a dated
   decision record outside the set; the lead may update it.
 
