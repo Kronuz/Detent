@@ -1,6 +1,6 @@
 # consensus-admission-boot-flake: journal
 
-State: waiting on jobs 261130-182055-058f00 261130-182058-37a2a7 261130-182101-003646 261130-181928-59eaca
+State: waiting on jobs 261130-192811-bf298e 261130-192813-1002bd 261130-192815-30cb17 261130-192816-509da8
 Quest: .campaign/detent/quests/consensus-admission-boot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,10 @@ crossed` (ctest `boot_crossed`, node 1's dial held, so it cannot flake) asserts:
 node 1's refusals stop (none in 300 ms past the calls), and the rest links. The sequential `boot`
 keeps the hearing check. Jobs prove it: if `boot_crossed` fails, this is a transport defect and I
 stop. Fails-without: `boot crossed hears` (the old hearing check on the crossed order) must fail.
+
+## Round 2 (lead's results at 6109e3e)
+
+058f00 (fails-without) failed as required; 37a2a7 (boot_crossed x100) passed, so the crossed order converges (A2); 59eaca (main, old order, 300 under load) passed: the flake did not reproduce, the crossed case is the deterministic proof. 003646 failed (exit 8) on my new check "node 1's refused dials stop...": 54 refused = 27 node 2's dials during c (heard 27) + 27 of node 1's own during d; node 2 established 27 = node 1's dials. Nothing in the counts says a dial outlives its call; the check read the count at d's end, when a redial in flight (started before the 1500 ms deadline) still finishes and is refused: hello.md/the pump arm a redial only while a call waits (host_transport pump/redial), so one in-flight dial is the end condition, not a defect. Fix at consensus:5af18c1: wait for the count to hold 150 ms, then require it exactly unchanged over 300 ms (no bound loosened; a dial that never stops still fails, settle capped 3 s). Job 30cb17 prints "N refusals after the calls ended" for 10 runs of each order to show N is 0 or 1; if N grows, I stop and record a transport defect.
 
 ## Next
 
