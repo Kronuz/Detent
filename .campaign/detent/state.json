@@ -6705,6 +6705,21 @@
         "todo": "ed9dd3e6"
       },
       "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-050224-9c5f51, which passed 4 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-043020-977838 and 261201-043027-1e256c, which ended (done, failed) 14 min ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T05:21:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T05:21:30",
+      "by": "campaign",
+      "closed": "c1db66 read: a stop writes only with a persist in flight; fresh contributor builds that by construction",
+      "id": "msg-508",
+      "settles": {
+        "todo": "c7304cba"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-051234-c1db66, which passed 0 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
