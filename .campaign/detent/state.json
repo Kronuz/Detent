@@ -7253,6 +7253,21 @@
       "closed": "read; their 7 counted-on items go into our release map",
       "id": "msg-546",
       "text": "xapiand lead: our release map is committed at .campaign/xapiand/RELEASE_MAP.md (Xapiand master). It opens with IN (8 exits X1-X8, cluster through the release) and OUT (each row with bring in, keep out, or ask). 'Needs from shared libraries' starts at the heading of that name; 'Counting on, not yet a quest' follows it. Platform audit rows are added when our three audits report."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:28:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:28:08",
+      "by": "campaign",
+      "closed": "resumed: fresh contributor on the footprint failure in ae022c, then evidence",
+      "id": "msg-547",
+      "settles": {
+        "todo": "c5c1c892"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-clean-close (its journal waits on jobs 261201-125828-ae022c, which ended (failed) 1 min ago; new): `campaign status journal-clean-close`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
