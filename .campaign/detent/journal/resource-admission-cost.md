@@ -1,6 +1,6 @@
 # resource-admission-cost: journal
 
-State: waiting on jobs 261130-171302-77c282 261130-171302-27ad27 261130-171302-4787a4 261130-171303-c26ae7 261130-171305-6e74b8 261130-171306-a1193f 261130-171306-a51b5e 261130-171306-21dc68
+State: waiting on jobs 261130-171303-c26ae7 261130-171306-21dc68 (and CI run 46551514210)
 Quest: .campaign/detent/quests/resource-admission-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -40,7 +40,7 @@ fetch-or-unchecked, 261130-171306-a1193f leaf-first, 261130-171306-a51b5e zero-b
    thermal-gate was not installed): `campaign job rerun 261130-140909-b7c200` (A1 attribution, at
    f09112d's harness: rerun at b8ffd96 is equivalent, attribution.sh unchanged) and
    `campaign job rerun 261130-143033-4baa7a` (A2 A/B); replace the interim tables with them.
-2. Read the light jobs above; CI green at b8ffd96 (linux-tsan) closes A3's allocators half.
+2. Read c26ae7 (D167 condition 2) and 21dc68; then State "ready for review". At 17:35 pmset read 92; CI green at b8ffd96 (linux-tsan) closes A3's allocators half.
 3. Detent re-pins after resource-adoption lands (not mine).
 
 ## Blocked on
@@ -73,7 +73,7 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
 |---|---|
 | A1 [manual] | interim 261130-140909-b7c200 (throttled), 261130-140913-d63ffa (partial: harness refusal, fixed); pending 261130-171303-c26ae7 and the thermal rerun |
 | A2 | interim 261130-143033-4baa7a (throttled; account construction beyond A/A); gap accepted under D167 (Detent:90edf5b7) if the thermal rerun confirms it within 2x of 47.6 ns and c26ae7 shows <= 3 per first read, 0 per warm read; pending the thermal rerun |
-| A3 | at 95a5143: 261130-142933-ddc7e6, -4899ff, -6bc3cb; mutants -04d989, -327fba, -79732e, -d10762; CI red (linux-tsan link, fixed in b059bf3). At b8ffd96: pending 261130-171302-77c282, -27ad27, -4787a4, mutants -6e74b8, -a1193f, -a51b5e, -21dc68, CI |
+| A3 | at 95a5143: 261130-142933-ddc7e6, -4899ff, -6bc3cb; mutants -04d989, -327fba, -79732e, -d10762; CI red (linux-tsan link, fixed in b059bf3). At b8ffd96: suite 261130-171302-77c282, ASan -27ad27, TSan -4787a4 passed; fails-without killed -6e74b8, -a1193f, -a51b5e (exit 134); pending -21dc68 (TSan leaf-first), CI run 46551514210 |
 
 ## Result
 
