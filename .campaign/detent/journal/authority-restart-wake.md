@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-035306-138891 (A2 fix x20 with the sync lag) 261201-035308-3d1925 (A2 fails-without x20, old service_runtime.cc + the same test); the A3 suite 261201-034521-2e77c4 is at the old test commit and reruns at the final head
+State: waiting on jobs 261201-042709-7d0dfe (diagnostic: restart_wake -V x6 with per-phase sync counts, 'DIAG' lines). Lead's finding: 138891 run 11 failed on a start (round 3 start 1022 ms, storage 0); rounds 1 and 3 starts sit near 1 s with the delay in the test, stops 0 ms. Cause unknown: either syncs bleed past the disarm or the start waits on a timer; the DIAG lines say which
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
