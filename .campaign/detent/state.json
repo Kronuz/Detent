@@ -16711,35 +16711,35 @@
     "driver-pipeline": {
       "accepted": {
         "correctness": {
-          "at": "2026-11-30T16:10:23",
-          "base": "deb12f7b0b1d0ca7c531148f73230ceb6cf68fa3",
+          "at": "2026-12-01T01:23:13",
+          "base": "b18b1e50e550df6d5e343be03d5f2cc67305ac8d",
           "blobs": {
-            "CHANGELOG.md": "100644:a592cdbb1ca86ae6ff863ca2953304004b24b331",
-            "CMakeLists.txt": "100644:5873966f2b07dcd390a6ac9051434f50f0cabc62",
-            "docs/DRIVER.md": "100644:b4248c91c85154230c557f0e8f838e54470e3f16",
-            "docs/perf/driver-pipeline.sh": "100755:c225f08fe4599b4fef7dc2cb65b6274d22540f38",
-            "include/consensus/core.h": "100644:01c693db0ee86f797b4356cf9f8804bdb266adf5",
+            "CHANGELOG.md": "100644:95145e72ec2a389d9a343c0736c20db7b69501a9",
+            "CMakeLists.txt": "100644:7eb2c3e6a97c0e84b80868312432c3759d45125f",
+            "docs/DRIVER.md": "100644:0bac10b1f418e6ecf607f6750386ec5420ad1e6d",
+            "docs/perf/driver-pipeline.sh": "100755:3123f9c8a5de56987de40dd33876448ef4fb870f",
+            "include/consensus/core.h": "100644:2883ec755ec41aa18c8af77bf05f9a66ca15dc2f",
             "include/consensus/worker.h": "100644:131860d29f997b7dfc03dec547458f3029d2bab4",
-            "test/driver_pipeline_test.cc": "100644:31bd0bb5aba50a58557199c351b87108084143bb",
-            "test/driver_simulation.cc": "100644:974c077e0e84ea5e7a1c1f85d9dae5610e999d16"
+            "test/driver_pipeline_test.cc": "100644:9c130d6eb6f8f7652b40801b149e10cbfce41d4b",
+            "test/driver_simulation.cc": "100644:c1abd4eaea9406e3cefd4cd36a13bb8468a95d31"
           },
           "by": "review",
-          "commit": "a91992c6c81851e1d12d1e9ff57fc32cec43f72f",
+          "commit": "2245d5d2978e5726b078b9e2e8683c209d815f5f",
           "criteria": "f5e7492f18c6417d",
           "diffs": {
-            "CHANGELOG.md": "7236f392603b8283",
+            "CHANGELOG.md": "3af414022a28a0f3",
             "CMakeLists.txt": "70b3be6b3a903acd",
-            "docs/DRIVER.md": "e0ed260d62d11a20",
-            "docs/perf/driver-pipeline.sh": "9f9e03a3893fff69",
-            "include/consensus/core.h": "84ffa7afe0631219",
+            "docs/DRIVER.md": "d411b4fc8cd8a3a5",
+            "docs/perf/driver-pipeline.sh": "d3bcf33e4b8a5f52",
+            "include/consensus/core.h": "2a8e734f07f974bd",
             "include/consensus/worker.h": "08e779a4d5bce1d5",
-            "test/driver_pipeline_test.cc": "a960866688a680aa",
-            "test/driver_simulation.cc": "9cad43d7d13703cb"
+            "test/driver_pipeline_test.cc": "76c88515f50e2642",
+            "test/driver_simulation.cc": "83c0d6626dcaca3f"
           },
           "findings": {},
           "note": "",
-          "review": "40a5eb6f6228d202f021c82a6bd3ae031cdd91cc",
-          "reviewed": "a91992c6c81851e1d12d1e9ff57fc32cec43f72f",
+          "review": "91787bdafe3a9d5930d1edeeb1c00fcfafb7ca70",
+          "reviewed": "2245d5d2978e5726b078b9e2e8683c209d815f5f",
           "verdict": "APPROVE"
         }
       },
@@ -16845,7 +16845,7 @@
       "risk": "high",
       "status": "review",
       "title": "Consensus: driver groups pipeline proposals",
-      "updated": "2026-11-30T18:56:27",
+      "updated": "2026-12-01T01:23:13",
       "worktree": "../consensus-wt/detent/driver-pipeline"
     },
     "driver-witness-removal-sink": {
