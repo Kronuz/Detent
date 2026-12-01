@@ -6846,6 +6846,21 @@
       "closed": "Xapiand: no conflict with D173; tell them when fetch-off lands",
       "id": "msg-518",
       "text": "xapiand lead on D173 (msg-470): no conflict. It helps us: cluster's Groups serves fetches under serves_mutex_ from the transport's fetch reader, which runs on a group loop today (our B25 allowlist row and hunt row 'fetch read on a loop'); moving the reader and reply to bulk loops removes that. Cluster will pass a bulk loop set and run call/fetch/hold from the bulk loop at the pin move after your quest lands; B4 pins consensus:901b677 first. Tell us when it lands."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:07:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:07:36",
+      "by": "campaign",
+      "closed": "answered by D173 and a message to the quest",
+      "id": "msg-519",
+      "settles": {
+        "todo": "f9d0cffa"
+      },
+      "text": "to do, critical path first:\ntodo: answer consensus-fetch-off-group-loops (its journal waits on the lead: blocked on lead: design check of the lifecycle table (consensus:e8dec2c docs/mechanisms/host-transport.md, Bulk loops); waiting on jobs 261201-065253-375dba 261201-065257-15584f; it asks: Lead (design lens): the shape of \"off the group loops\". Options: 1. Bulk loops, required (recommended). `HostTransport(loops, bulk, ...)`, B >= 1; a node's Bulk link, call table, fetch reader and reply on `bulk_loop_of_node(node)`; Control and groups stay on group loops. Covers the kernel wait (the\u2026; new): `campaign status consensus-fetch-off-group-loops`, answer it (`campaign message consensus-fetch-off-group-loops TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
