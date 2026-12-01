@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-043932-3c6904 (log_entries/control_entries matrix; queued behind an exclusive)
+State: waiting on jobs 261201-045606-8739ad (checkpoint fields before each stop, 3 runs x LE 12/32/64/128)
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,6 +12,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 Lead ruled (options 1+2): test_restart_wake now times every sync in the hook and subtracts it per window (start, stop), clamped; round 0 must delay >= 1 sync in its stop. Commit 8d00e162 sets consensus.log_entries = 8, which the core rejects (job 261201-043743-df44fa: "invalid consensus limits or timing": control_entries 16 must be <= log_entries, and room is log_entries - control_entries). Diagnostic commit 34f3fb48 reads LE and CE from the environment; job 261201-043932-3c6904 runs pairs (LE,CE) = 16/2 12/2 24/2 32/4 64/16 128/16 and prints each round's stop (delayed syncs).
 
 ## Next
+
+0. Lead (msg): matrix 261201-043932-3c6904 wrote in round 0 only at 32/4 and 64/16; 24/2, 16/2, 12/2, 128/16 wrote nothing there, and the write moved to round 1 at 24/2 and 128/16: one run each does not show determinism, and the threshold (committed - base >= log_entries/2) does not explain a write at 64 in round 0 (round 0 commits far fewer than 32 entries). Diagnostic 261201-045606-8739ad prints committed, applied, checkpoint_due/attempts/captured/published before each stop; pick the setting only if the checkpoint rule explains it every time.
 
 1. Read 261201-043932-3c6904: pick the smallest pair whose round 0 stop shows delayed syncs; hard-code it (drop the getenv DIAG lines and <cstdlib>), commit.
 2. One light build; submit (a) x20 --for A2 at the head; (b) the same test with main's service_runtime.cc as a local mutant ref x20 --fails-without (must fail on the stop bound every run).
