@@ -1,6 +1,6 @@
 # resource-admission-cost: journal
 
-State: ready for review (A2's single-page arena gap is with the lead; pending jobs 261130-194836-fa5c8a 261130-194836-25346c 261130-194837-43771e 261130-194841-b9e715 261130-194841-3ae92b 261130-194841-bf3d96 261130-194842-78ca7a 261130-194846-620009 261130-194850-81d5a4 261130-194859-32475a 261130-194903-14b0ce 261130-194906-a2b352 261130-194910-4ddb9d 261130-194913-3fdc6c 261130-185454-4b7f27)
+State: blocked on lead: the single-page arena's handle carries a documented guarantee (Blocked on); probe A/B 261130-195231-07dec5 queued; R1/R2 jobs pending
 Quest: .campaign/detent/quests/resource-admission-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,14 +44,29 @@ the correctness review's CHANGES (Detent:1212a05d):
 
 ## Blocked on
 
-Lead decision (A2's gap clause), single-page arena: 88.57 ns at 48e2c90 vs 67.54 ns in Detent's
-copy (+21.0 ns; 51da477 was 94.45). Paid 12 times per publisher cycle (~0.25 us), 10,099 to
-18,002 times per full publication (0.21-0.38 ms), once per Client first read; never per warm read
-or durable write. The arena holds a share of its account (one handle reference: two atomics) for
-the stated guarantee that paged storage outlives its account. Options: (a) accept, like D167;
-(b) have pages charge through the arena's one held reference without the per-arena share,
-which needs an A1 attribution of the remaining 21 ns first (4b7f27 measures the arena-ref
-variant). Recommendation: read 4b7f27 first; then (a) unless arena-ref accounts for most of it.
+Lead decision, single-page arena (ruling asked: drop the arena's handle, let the page charge carry
+the lifetime). Not implemented: the handle is not redundant under the stated contract.
+- docs/API.md: "`PagedStorage` also retains state and can continue allocating after the initiating
+  facade is gone", and `hierarchy()` in `test/resources.cc` checks exactly that: a storage built
+  from a local account, the account destroyed, then `allocate(256)`. An empty storage holds no
+  charge, so without a handle that `allocate` is a use-after-free; and once every handle is gone a
+  state is orphaned, so a second page would need admission through an orphaned state (a new
+  lifecycle-table event).
+- Keeping the guarantee costs two atomics per arena (publish at construction, retract at the end)
+  whatever anchors the pages; a single-word state (handles beside bytes in `used`) could merge the
+  retract into the last refund (one atomic) at the price of the 2^63 - 1 ceiling and a redesign.
+Options:
+  (a) Keep the guarantee and accept the gap, as D167.
+  (b) Narrow the contract to Detent's own: a `PagedStorage` refers to its account, which outlives
+      it (Detent's copies required this; Detent satisfies it). No handle, no atomics. Changes
+      API.md and replaces `hierarchy()`'s outlive check with the narrowed one; the zero-byte and
+      orphan tests are unaffected.
+  (c) (b) plus admission through an orphaned leaf by a holder of charged bytes, so a storage with
+      pages can still grow after its account: a lifecycle-table delta and a design check first.
+Numbers for the choice: probe A/B 261130-195231-07dec5 (exclusive, p1, one change: allocators:254f7ac
+vs probe 59ef82f = 254f7ac with the arena holding a plain account pointer, `arena-ref.patch`),
+which bounds what (b) recovers. Recommendation: (b) if the probe recovers most of the +21 ns, else
+(a). 4b7f27 kept: it is A1's attribution of all four rows, not only this question.
 
 Nits for the owner (review N1, N2): N1, a zero-byte charge of a freed account can `absorb` from a
 new account at the reused address (accounting stays right); N2, an unlimited account now throws
