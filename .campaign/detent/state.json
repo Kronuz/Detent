@@ -11235,6 +11235,52 @@
       "updated": "2026-11-19T19:45:09",
       "worktree": ""
     },
+    "consensus-lazy-noop-close": {
+      "accepted": {},
+      "after": [
+        "journal-clean-close",
+        "consensus-fetch-off-group-loops"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "journal:close"
+      ],
+      "files": [
+        "include/consensus/core.h",
+        "include/consensus/admission.h",
+        "include/consensus/worker.h",
+        "include/consensus/checkpoint.h",
+        "include/consensus/driver.h",
+        "include/consensus/storage.h",
+        "test/*.cc",
+        "test/*.h",
+        "docs/DRIVER.md",
+        "docs/mechanisms/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "consensus:close"
+      ],
+      "repo": "/Users/kronuz/code/Kronuz/consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A leader appends its NoOp at the first write, and a read-only group closes into the table",
+      "updated": "2026-12-01T12:38:14"
+    },
     "consensus-leaving-removal": {
       "accepted": {
         "correctness": {
