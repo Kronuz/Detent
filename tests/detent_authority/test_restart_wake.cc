@@ -4,12 +4,13 @@
 // index stood still waits the 250 ms bound once per budgeted step: replaying a few transactions then
 // takes seconds, and every stop ends in one full sleep. Three restarts must each start within 1 s and
 // every stop take under 200 ms, of the owner's own time: a start and a stop exclude the storage jobs' drive
-// time the service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk); the stop's own jobs are
-// in the snapshot the stop publishes last. A hook on the sync seam cross-checks that figure: it must cover
-// the time the syncs took and stay within the stop's wall time (overlapping jobs sum to a little more).
+// time the service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk): the start's own jobs
+// as `start_io_drive_ns`, fixed when the start completes, the stop's own jobs in the snapshot the stop
+// publishes last. A hook on the sync seam cross-checks each figure: it must cover the time the syncs took
+// and stay within the window's wall time (overlapping jobs sum to a little more).
 // Round 0 begins its stop while a write's persist is delayed in storage: the stop waits for it, then
 // closes the group (manifest and directory syncs), so the stop's write is exercised every run; the other
-// rounds stop once storage is idle.
+// rounds stop once storage is idle. Round 2's start has its first syncs delayed over the 1 s bound.
 #include "service.hh"
 #include "support/handler_harness.hh"
 #include <atomic>
@@ -113,11 +114,15 @@ bool storage_idle(Service &service, Clock::time_point after) {
 // 250 ms longer: a stop whose own write is that slow is over its bound unless its sync time is
 // excluded. Replaces the journal's default sync seam, so it is set before the first service opens a file.
 std::atomic<bool> slow_syncs{false};
+std::atomic<int> lag_budget{0}; // the next syncs to delay, whatever slow_syncs says
 std::atomic<long long> sync_calls{0}, sync_lagged{0}, sync_ns{0};
 template <class Call> auto timed(Call call) {
 	const auto begun = Clock::now();
 	++sync_calls;
-	if (slow_syncs.load(std::memory_order_relaxed)) {
+	bool lag = slow_syncs.load(std::memory_order_relaxed);
+	for (int left = lag_budget.load(); !lag && left > 0;)
+		lag = lag_budget.compare_exchange_weak(left, left - 1);
+	if (lag) {
 		++sync_lagged;
 		std::this_thread::sleep_for(std::chrono::milliseconds(250));
 	}
@@ -181,15 +186,17 @@ int main() {
 	int status = 0;
 	unsigned revision = 0, sequence = 0;
 	for (unsigned round = 0; round < 4; ++round) {
+		const auto delayed_start = round == 2;
+		const auto start_sync_ns = sync_ns.load();
+		const auto start_lagged = sync_lagged.load();
+		lag_budget = delayed_start ? 5 : 0; // 5 x 250 ms: over the start's bound with no storage subtracted
 		auto started = Clock::now();
 		Service service(options(directory));
 		const auto elapsed_ms = since(started);
-		// The start's own snapshot counts only its jobs: published before the service loop's first
-		// pass, which observes wake_lateness_ns before any publish. A later one counts none as the start's.
-		const auto startup = health(service);
-		const auto lateness = startup.find("\"wake_lateness_ns\":");
-		const bool own = lateness != std::string::npos && number(startup.substr(lateness), "count") == 0;
-		const auto start_ms = elapsed_ms - (own ? drive_ms(startup) : 0);
+		lag_budget = 0;
+		const auto start_hook_ms = (sync_ns.load() - start_sync_ns) / 1000000;
+		const auto start_io_ms = number(health(service), "start_io_drive_ns").value_or(0) / 1000000;
+		const auto start_ms = elapsed_ms - start_io_ms;
 		if (round == 0) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
@@ -250,12 +257,22 @@ int main() {
 		const auto stop_io_ms = drive_ms(health(service)) - idle_drive_ms;
 		const auto hook_ms = (sync_ns.load() - stop_sync_ns) / 1000000;
 		const auto stop_ms = stopped_ms - stop_io_ms;
-		std::cout << "round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms), stop " << stop_ms
+		std::cout << "round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms, storage " << start_io_ms
+				  << " ms, syncs " << start_hook_ms << " ms), stop " << stop_ms
 				  << " ms (" << stopped_ms << " ms, storage " << stop_io_ms << " ms, syncs " << hook_ms << " ms in "
 				  << sync_lagged - stop_lagged << " delayed)\n";
 		// Syncs after the persist's first, within the stop: the persist's own rest and the group close.
 		if (!round && sync_lagged == stop_lagged)
 			status = fail("round 0's stop wrote nothing: the test did not exercise the stop's write");
+		if (delayed_start && sync_lagged - start_lagged < 5)
+			status = fail("round 2's start delayed " + std::to_string(sync_lagged - start_lagged) +
+						  " syncs: the test did not exercise the start's storage time");
+		if (start_io_ms + 50 < start_hook_ms)
+			status = fail("round " + std::to_string(round) + " published " + std::to_string(start_io_ms) +
+						  " ms of storage for " + std::to_string(start_hook_ms) + " ms of syncs in its start");
+		if (start_io_ms > elapsed_ms + 50)
+			status = fail("round " + std::to_string(round) + " published " + std::to_string(start_io_ms) +
+						  " ms of storage in a " + std::to_string(elapsed_ms) + " ms start");
 		if (stop_io_ms + 50 < hook_ms)
 			status = fail("round " + std::to_string(round) + " published " + std::to_string(stop_io_ms) +
 						  " ms of storage for " + std::to_string(hook_ms) + " ms of syncs");
