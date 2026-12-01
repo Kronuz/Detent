@@ -23552,6 +23552,41 @@
       "updated": "2026-11-18T07:22:40",
       "worktree": "../journal-wt/detent/journal-reopen-closed"
     },
+    "journal-rule5-power-cut": {
+      "accepted": {},
+      "after": [
+        "journal-clean-close"
+      ],
+      "checks": [
+        {
+          "cmd": "ctest --test-dir build --output-on-failure",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/turn_log.h",
+        "include/journal/host.h",
+        "include/journal/host_table.h",
+        "test/**",
+        "docs/mechanisms/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "M3 Client performance (RC-2)",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/journal",
+      "risk": "high",
+      "status": "planned",
+      "title": "Rule-5 damage survives a power cut at epoch open",
+      "updated": "2026-12-01T15:13:28"
+    },
     "journal-sync-seam": {
       "accepted": {},
       "after": [
