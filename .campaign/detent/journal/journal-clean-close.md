@@ -1,6 +1,6 @@
 # journal-clean-close: journal
 
-State: waiting on jobs 261201-154554-64d62a 261201-154558-59f3c1 261201-154600-bea6e4 261201-154603-77d9b1 261201-154606-d1dfa9 261201-154609-903085 261201-154624-3d8558 261201-154624-91966c 261201-154625-265931 261201-154625-c03064 261201-154625-e654ad 261201-154626-951a24 261201-154627-ffe149 261201-154627-6aded9 261201-154628-30d9db 261201-154628-6d2065 261201-154629-d3146f 261201-154637-b35f2c 261201-154639-776b01 261201-154642-f81970
+State: waiting on jobs 261201-154624-3d8558 261201-154624-91966c 261201-154625-265931 261201-154625-c03064 261201-154625-e654ad 261201-154626-951a24 261201-154627-ffe149 261201-154627-6aded9 261201-154628-30d9db 261201-154628-6d2065 261201-154629-d3146f 261201-154637-b35f2c 261201-154639-776b01 261201-154642-f81970
 Quest: .campaign/detent/quests/journal-clean-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,6 +32,11 @@ targeted Debug 59f3c1 (b66f9f rerun, includes the new staged_ cases); new mutant
 now-keeps-staged 77d9b1, lose-keeps-staged d1dfa9, commit-trusts-staged 903085; the 11 earlier mutants rerun
 (host.h changed): 3d8558 91966c 265931 c03064 e654ad 951a24 ffe149 6aded9 30d9db 6d2065 d3146f; ASan b35f2c, TSan
 776b01, verify suite f81970 (--build/--force).
+Results (logs read whole): probe 64d62a passes at the fix (staged_then_now 4/4, settle_mark_eio 2/2: a open,
+in doubt, its hold refused EIO); targeted 59f3c1 31/31; mutants killed on their named checks: close-before-built
+bea6e4 ("each staged group is open, in doubt", "recovers from its log"), now-keeps-staged 77d9b1 ("a close made
+now withdraws"), lose-keeps-staged d1dfa9 ("the lose withdraws the staged close"), commit-trusts-staged 903085
+("commit_closes closes only the open group" and 2 more).
 Confirm lines, once they pass: F1=261201-154642-f81970 F2=261201-154642-f81970 (the suite runs staged_stat_eio,
 staged_then_now, staged_lose); probe 64d62a and mutants bea6e4 (F1), 77d9b1 d1dfa9 903085 (F2) prove each fails
 without its fix.
