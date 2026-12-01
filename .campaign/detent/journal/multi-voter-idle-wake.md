@@ -1,8 +1,9 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on jobs 261201-052636-0407c0 (build) 261201-052645-e65c50 (A1/A2)
-261201-052657-977958 (mutant) 261201-052710-22de63 (contention) at Detent:667cd753; B5 waits for
-server-composition-adoption to land (msg-4).
+State: waiting on jobs 261201-052657-977958 (mutant) 261201-052710-22de63 (contention) at
+Detent:667cd753 and CI run 46657473504 at Detent:dc9308ae (pushed); B5 waits for
+server-composition-adoption to land (msg-4). Done: build 261201-052636-0407c0 and A1/A2
+261201-052645-e65c50 passed (persist 8.6 s, idle 15.3 s).
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
