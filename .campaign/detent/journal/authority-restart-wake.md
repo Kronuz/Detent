@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-103946-85b2a6 (fails-without at mutant 148392ab: b385ef57's test, 29d62356's runtime, 10 runs), 261201-103949-b1cc46 (x20 at b385ef57), 261201-103951-79b5a7 (A2 100-run soak rerun), CI at b385ef57 (pushed); campaign verify held until ready for review. A1 rerun 261201-102002-b20d8b passed at a05ad57c (code = c4f33ea1). Cancelled 261201-102003-477053 (soak at a05ad57c, superseded by b385ef57).
+State: waiting on jobs 261201-103951-79b5a7 (A2 100-run soak at b385ef57, exclusive), 261201-110347-e1c46f (frames_service x200 at b385ef57), 261201-110351-09f633 (frames_service x200 at the merge base ee43c4c0), and CI 46717354132's ASan rerun. Done at b385ef57: fails-without 261201-103946-85b2a6 failed 10 of 10 (mutant 148392ab); x20 261201-103949-b1cc46 passed 20 of 20, all run.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -37,6 +37,8 @@ Fix c4f33ea1 (class "a start step sleeps while it has work or after its step is 
 Round 3 results (read whole): fails-without 261201-101216-a3936d (mutant 425d2718: c4f33ea1's test on 29d62356's runtime): 10 of 10 failed, each at round 1: "published 1270-1271 ms of storage in its start for 19-21 ms of the owner's syncs and the jobs' drive" (the replay slept on the held job five times to the timer and the start ended with it in flight). x20 261201-101219-4a8842 at c4f33ea1: 20 of 20 passed, all 20 run; figure minus cap at most 1 ms in every start, syncs minus figure at most 1 ms; starts' own time 1-16 ms; round 1's start now 21 ms of wall (was 214-683 ms at 29d62356: it no longer waits on the post-start append); round 2's 1229-1234 ms (two 600 ms owner syncs). 67b45e (x20 at 709c3431, superseded) had already run: 20 of 20 passed.
 
 CI 46713467064 at a05ad57c (c4f33ea1's code) failed restart_wake on all five Linux jobs (gcc, clang, arm64, ASan, TSan), one message each: "fallback round 2's start took 601-606 ms with its delayed syncs: the test did not exercise the start's storage time". A Linux restart issues one owner sync before replay (macOS two), so five 600 ms delays reached only 600 ms of the start's own waits. Round 1's job delay held on Linux (first syncer the owner, one job sync held, no failure). Fix b385ef57: round 2 delays only the start's first journal sync (the owner's, as round 1 asserts), by 1.1 s. macOS jobs passed.
+
+CI 46717354132 at b385ef57: every job passed (restart_wake on gcc, clang, arm64, TSan, macOS) except linux-asan-ubsan, where test_authority_frames_service failed: `frames status 409: {"error":"session_busy"}`, invariant at 91. It is the flake of the dropped quest frames-session-busy-flake (once on main's macOS CI, run 44559384726). Its sessions open after `/v2/open` succeeds, so the service has committed and served by then and the start's change should not reach it; jobs e1c46f (head) and 09f633 (merge base) run it 200 times each, and the failed job was rerun.
 
 ## Next
 
