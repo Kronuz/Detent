@@ -6429,6 +6429,468 @@
         ]
       },
       "text": "consensus-macos-x86-loop-kernel-wait landed: unlocks consensus-transport-budgets (until consensus-macos-x86-loop-kernel-wait met: `campaign set consensus-transport-budgets status=planned`); frees test/transport/admission_nodes_test.cc, include/consensus/transport/admission* for consensus-admission-boot-flake"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T01:45:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T01:45:36",
+      "by": "campaign",
+      "closed": "relay-mirror landed; server-composition-adoption and multi-voter-idle-wake resumed with contributors, B1-B3 answered",
+      "id": "msg-491",
+      "settles": {
+        "todo": "22a8bcb2"
+      },
+      "text": "to do, critical path first:\ntodo: finish server-composition-adoption (nothing moved it for 140 h: ready for review, except A4's authority half (waits on relay-mirror-idle-wake's service.cc); evidence jobs 261125-061135-284c58 (A2/A4), 261125-061139-04c733 (A3 relay_pages x3), 261125-061143-6a11a1 (A3 docs, site build, links) at the head; to land: main changed 77 files since quest/detent/server-composition-adoption branched (e.g. CHANGELOG.md): merge main into it (`campaign land server-composition-adoption --merge-main`); new): `campaign land server-composition-adoption --merge-main`\ntodo: answer multi-voter-idle-wake (its journal waits on the lead: blocked on lead: B1 resolved (consensus:a068ba0 has PeerOptions::wake); B2 (pin wave) and B3 (service.cc held) stop the work; it asks: B1: resolved at consensus:a068ba0 (consensus-peers-wake, checked 2026-11-22). `PeerOptions::wake` (include/consensus/transport/peers.h:52-56), a `std::function<void()>`, runs on the executor from Peers' own completions when owner work waits: a Control input for admit(), a Bulk frame or written snap\u2026; new): `campaign status multi-voter-idle-wake`, answer it (`campaign message multi-voter-idle-wake TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T01:50:48",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T01:50:48",
+      "by": "campaign",
+      "closed": "answered multi-voter-idle-wake's B1-B3 by message; contributor resumed",
+      "id": "msg-493",
+      "settles": {
+        "todo": "efb3b75f"
+      },
+      "text": "to do, critical path first:\ntodo: answer multi-voter-idle-wake (its journal waits on the lead: blocked on lead: B1 resolved (consensus:a068ba0 has PeerOptions::wake); B2 (pin wave) and B3 (service.cc held) stop the work; it asks: B1: resolved at consensus:a068ba0 (consensus-peers-wake, checked 2026-11-22). `PeerOptions::wake` (include/consensus/transport/peers.h:52-56), a `std::function<void()>`, runs on the executor from Peers' own completions when owner work waits: a Control input for admit(), a Bulk frame or written snap\u2026; listed 5 min): `campaign status multi-voter-idle-wake`, answer it (`campaign message multi-voter-idle-wake TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T01:56:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T01:56:04",
+      "by": "campaign",
+      "closed": "answered multi-voter B4 (msg-3): proceed on branch, set widens as holders land",
+      "id": "msg-494",
+      "settles": {
+        "todo": "1cac447e"
+      },
+      "text": "to do, critical path first:\ntodo: answer multi-voter-idle-wake (its journal waits on the lead: blocked on lead: file set (msg-492: service_runtime.cc, tests/detent_authority/CMakeLists.txt); A1 test at main queued; it asks: B1: resolved at consensus:a068ba0 (consensus-peers-wake, checked 2026-11-22). `PeerOptions::wake` (include/consensus/transport/peers.h:52-56), a `std::function<void()>`, runs on the executor from Peers' own completions when owner work waits: a Control input for admit(), a Bulk frame or written snap\u2026; listed 10 min): `campaign status multi-voter-idle-wake`, answer it (`campaign message multi-voter-idle-wake TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T01:50:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T01:50:18",
+      "by": "multi-voter-idle-wake",
+      "closed": "answered by msg-3: proceed on branch; set widens as holders land",
+      "id": "msg-492",
+      "text": "multi-voter-idle-wake: merged main (Detent:24e58ef5; consensus pin 00207af already carries PeerOptions::wake and Worker::next_deadline, so no pin bump is left). The change needs two files outside my set: (1) src/detent_authority/service_runtime.cc (the owner loop moved there from service.cc; held by authority-restart-wake): set peer_options->wake to OwnerWake::raise, wrap the history fetch so its done raises the wake, drop wake_by and peers from transient/in_flight, sleep until origin + worker().next_deadline(), keep a 1 ms poll only for the Peers stop drain; (2) tests/detent_authority/CMakeLists.txt (held by server-composition-adoption via tests/*/CMakeLists.txt): register test_multi_voter_idle.py with the authority_tls fixture. Please widen the file set to both, or rule an order. Meanwhile I write the test (in my set) and run it at the merge."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T02:53:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T02:53:49",
+      "by": "campaign",
+      "closed": "read; fresh contributor resumed on the suite failure (node 1 367 turns over 328)",
+      "id": "msg-495",
+      "settles": {
+        "todo": "c7416776"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261201-015147-3ecf0c, 261201-015718-6c39c7, 261201-015721-8d609b and 261201-015723-6e2089, which ended (done, failed) 1 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T01:44:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T01:44:53",
+      "by": "campaign",
+      "closed": "relay-mirror landed; dependents resumed",
+      "id": "msg-490",
+      "items": {
+        "consensus-transport-budgets": "consensus-transport-budgets (until consensus-macos-x86-loop-kernel-wait met: `campaign set consensus-transport-budgets status=planned`)",
+        "multi-voter-idle-wake": "multi-voter-idle-wake (until relay-mirror-idle-wake met: `campaign set multi-voter-idle-wake status=active`)",
+        "server-composition-adoption": "server-composition-adoption (until relay-mirror-idle-wake met: `campaign set server-composition-adoption status=active`)"
+      },
+      "settles": {
+        "start": [
+          "consensus-transport-budgets",
+          "multi-voter-idle-wake",
+          "server-composition-adoption"
+        ]
+      },
+      "text": "relay-mirror-idle-wake landed: unlocks multi-voter-idle-wake (until relay-mirror-idle-wake met: `campaign set multi-voter-idle-wake status=active`); server-composition-adoption (until relay-mirror-idle-wake met: `campaign set server-composition-adoption status=active`); consensus-transport-budgets (until consensus-macos-x86-loop-kernel-wait met: `campaign set consensus-transport-budgets status=planned`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T02:59:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T02:59:10",
+      "by": "campaign",
+      "closed": "read: 2 system tests fail on leader election; fresh contributor diagnosing; restart_wake failure is the known flake",
+      "id": "msg-496",
+      "settles": {
+        "todo": "acd8c6d5"
+      },
+      "text": "to do, critical path first:\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-015457-494b79, 261201-015503-a7c9b1, 261201-015506-c338f1 and 261201-015712-3c8b9a, which ended (done, failed) 4 min ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T03:32:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T03:32:44",
+      "by": "kronuz",
+      "closed": "noted V9: start adopts existing branches; evidence ignores cancelled/off-branch jobs; until=ci:RUN; measurements stay exclusive until strict-drains-unpinned lands",
+      "id": "msg-499",
+      "text": "From campaign-v3's lead: the owner delegated the open skill decisions to me today (campaign-v3 PLAN V9). What affects you: (1) a quest with no branch: `campaign start` on an active or review quest adopts its existing branch, no new flag; (2) wrong criterion tags: evidence will ignore cancelled jobs and jobs at commits off the branch, and a deduped job carries only its own submitter's tags, no untag command; (3) until=ci:RUN approved (with todo-ci-waiter); (4) until= naming another campaign's quest: not now, the 3-day park re-verify goes first; (5) docs waves and a reuse-audit command: declined for now. Running now: evidence-once round 7, and strict-drains-unpinned (on macOS a strict hold drains like exclusive; until it lands keep measurements exclusive). The rest follow evidence-once, since they share its files."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T04:09:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T04:09:10",
+      "by": "campaign",
+      "closed": "resumed: probe 32b63d finished; a fresh contributor continues from its data",
+      "id": "msg-500",
+      "settles": {
+        "todo": "943766cc"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (nothing moved it for 66 min: waiting on probe job 261201-030203-32b63d (attributing the suite failure's extra turns); new): `campaign status multi-voter-idle-wake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T04:28:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T04:28:45",
+      "by": "campaign",
+      "closed": "resumed: local jobs green; CI red on test_relay_seal_missing and test_support_ports, sent to the contributor",
+      "id": "msg-501",
+      "settles": {
+        "todo": "4799b03f"
+      },
+      "text": "to do, critical path first:\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-030142-a31f50, 261201-030201-599f40, 261201-030205-773611 and 261201-030225-de7127, which passed 0 min ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T04:34:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T04:34:09",
+      "by": "campaign",
+      "closed": "jobs read (A1-A3 pass); parked on xapiand:journal-delete-released",
+      "id": "msg-502",
+      "settles": {
+        "todo": "fac09c76"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-replica-delete (its journal waits on jobs 261201-032212-b7a81b, 261201-032218-873280, 261201-032220-01f1d4 and 261201-032222-73f27f, which passed 3 min ago; new): `campaign status consensus-replica-delete`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T03:00:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T03:00:58",
+      "by": "campaign",
+      "closed": "handled: replica-delete started after driver-pipeline landed",
+      "id": "msg-497",
+      "items": {
+        "consensus-replica-delete": "consensus-replica-delete (until driver-pipeline met: `campaign set consensus-replica-delete status=planned`)",
+        "consensus-transport-budgets": "frees CHANGELOG.md for consensus-transport-budgets",
+        "split-consensus": "split-consensus (until driver-pipeline met: `campaign set split-consensus status=planned`)"
+      },
+      "settles": {
+        "start": [
+          "consensus-replica-delete",
+          "consensus-transport-budgets",
+          "split-consensus"
+        ]
+      },
+      "text": "driver-pipeline landed: unlocks consensus-replica-delete (until driver-pipeline met: `campaign set consensus-replica-delete status=planned`); split-consensus (until driver-pipeline met: `campaign set split-consensus status=planned`); frees CHANGELOG.md for consensus-transport-budgets"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T03:07:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T03:07:18",
+      "by": "contributor consensus-replica-delete",
+      "closed": "ruled option 1 (msg-1 to the quest); xapiand:journal-delete-released started",
+      "id": "msg-498",
+      "text": "consensus-replica-delete: delete_group (journal:d89528f) takes only a CLOSED group, but a consensus group closes into the host table only when its last record is a checkpoint covering every batch (Journal::close; Worker::close_store). A removed replica almost always has batches after its last checkpoint, so Driver::close RELEASES it (status stored) and delete_group throws logic_error. Options: (1, recommended) journal: delete_group also takes a released group no Store holds (status stored): the deleted entry's floor is the group's last durable sequence (TurnDriver::sequence), which supersedes its log records; then artifacts go. Same crash rule (old group or none), two shard commits, no image write. Needs a journal change on Xapiand's side. (2) consensus re-checkpoints before the delete: needs the application image again, an O(image) write+sync per drained replica just to delete it, plus a retry race if a batch lands after it. (3) a tombstone checkpoint bundle (new magic, empty application) so the store closes; recover finishes a recorded leave: a storage format change with compat fixtures and a recovery path. Meanwhile I build Driver::leave for the at-rest case every option keeps (closed into the table, then delete_group), and prove A1-A3 with a removed node that checkpoints first; with (1) leave extends to released groups with no API change."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T04:39:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T04:39:18",
+      "by": "campaign",
+      "closed": "answered on the quest (lead ruling: options 1 and 2); fresh contributor launched",
+      "id": "msg-503",
+      "settles": {
+        "todo": "95579f5b"
+      },
+      "text": "to do, critical path first:\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: the stop writes only in some rounds (see Blocked on); it asks: Job 261201-042709-7d0dfe (DIAG lines, 5 runs x 4 rounds): the delay never fires in a constructor (armed 0, lagged unchanged between \"after stop\" and the next ctor): no bleed. Starts with storage 0 (227-359 ms; 981-1022 ms under load in 138891) are constructors with 20-35 syncs each (cumulative coun\u2026; new): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T04:55:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T04:55:06",
+      "by": "campaign",
+      "closed": "read all three (fix passes, mutant fails on the counter, contention failed on the burst check); fresh contributor resumed",
+      "id": "msg-504",
+      "settles": {
+        "todo": "0d361b39"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261201-041326-ff4916, 261201-041301-0a6a24 and 261201-041334-f10439, which ended (done, failed) 1 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T05:00:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T05:00:58",
+      "by": "lead",
+      "closed": "unparked consensus-replica-delete; fresh contributor bumps the journal pin to cf2bebb",
+      "id": "msg-505",
+      "text": "journal-delete-released landed at journal:cf2bebb (main). Host::delete_group now deletes a released group, not only a closed one: same crash contract (whole group or none; an open finishes a recorded delete), floor past every record of the group in the shared turn log. Refusals your consensus-replica-delete (Driver::leave) must handle: std::system_error(EWOULDBLOCK) while the group is held or has records staged or in flight (transient, retry after the turn settles); std::system_error(EIO) when the group is in doubt after a failed delete commit or the loop's turn driver has failed (the host must reopen first). logic_error is gone from this path. Doc: journal docs/mechanisms/host-delete.md, Lifecycle. consensus-replica-delete may start."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T05:05:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T05:05:44",
+      "by": "campaign",
+      "closed": "jobs read (A1-A3 passed); a fresh contributor resumed it after journal-delete-released landed",
+      "id": "msg-506",
+      "settles": {
+        "todo": "a6eae640"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-replica-delete (its journal waits on jobs 261201-032212-b7a81b, 261201-032218-873280, 261201-032220-01f1d4 and 261201-032222-73f27f, which passed 35 min ago; new): `campaign status consensus-replica-delete`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T05:10:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T05:10:57",
+      "by": "campaign",
+      "closed": "both read: restart-wake contributor resumed on 9c5f51; server-composition evidence filled (71a687), set to review",
+      "id": "msg-507",
+      "settles": {
+        "todo": "ed9dd3e6"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-050224-9c5f51, which passed 4 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-043020-977838 and 261201-043027-1e256c, which ended (done, failed) 14 min ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T05:21:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T05:21:30",
+      "by": "campaign",
+      "closed": "c1db66 read: a stop writes only with a persist in flight; fresh contributor builds that by construction",
+      "id": "msg-508",
+      "settles": {
+        "todo": "c7304cba"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-051234-c1db66, which passed 0 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T05:53:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T05:53:16",
+      "by": "campaign",
+      "closed": "both resumed: restart-wake (start fix, fresh contributor); replica-delete (review F1 fix, fresh contributor)",
+      "id": "msg-509",
+      "settles": {
+        "todo": "2ecf89fe"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-054148-8aa841, 261201-054150-bffebb and 261201-053633-233750, which ended (done, failed) 1 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: resume consensus-replica-delete (its jobs ended: waiting on jobs ci:46654970160 (CI at consensus:026a972; every campaign job passed); new): `campaign status consensus-replica-delete`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T05:58:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T05:58:38",
+      "by": "campaign",
+      "closed": "already resumed: fresh contributor extends the fix to starts (jobs read: stop fails-without 20/20; start flake at the fix)",
+      "id": "msg-510",
+      "settles": {
+        "todo": "9dcc7975"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-054148-8aa841, 261201-054150-bffebb and 261201-053633-233750, which ended (done, failed) 6 min ago; listed 5 min): `campaign status authority-restart-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:14:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:14:25",
+      "by": "campaign",
+      "closed": "read both (pass); parked until server-composition-adoption lands for B5",
+      "id": "msg-511",
+      "settles": {
+        "todo": "78f404b9"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261201-052657-977958 and 261201-052710-22de63, which passed 30 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:19:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:19:39",
+      "by": "campaign",
+      "closed": "jobs read (all pass, mutants fail correctly); CI 46661195282 failed, reading it after the GitHub rate-limit reset at 14:23 UTC",
+      "id": "msg-512",
+      "settles": {
+        "todo": "39fa452f"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-replica-delete (its journal waits on jobs 261201-055400-32574a, 261201-055402-e4ab85, 261201-055404-6b088c, 261201-055405-2ce252, 261201-055407-cd153a, 261201-055410-2d614e and 261201-055414-1576d0, which passed 21 min ago; new): `campaign status consensus-replica-delete`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:35:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:35:34",
+      "by": "campaign",
+      "closed": "jobs read; durability accepted; evidence filled; landing after A3 rerun 35c6e2",
+      "id": "msg-513",
+      "settles": {
+        "todo": "9a922954"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-replica-delete (its journal waits on jobs 261201-055400-32574a, 261201-055402-e4ab85, 261201-055404-6b088c, 261201-055405-2ce252, 261201-055407-cd153a, 261201-055410-2d614e and 261201-055414-1576d0, which passed 36 min ago; new): `campaign status consensus-replica-delete`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:36:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:36:47",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-514",
+      "items": {
+        "consensus-fetch-off-group-loops": "frees include/consensus/transport/host_transport.h, include/consensus/transport/fetch.h, include/consensus/transport/rpc.h, include/consensus/transport/connection.h, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-fetch-off-group-loops",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-fetch-off-group-loops",
+          "consensus-transport-budgets",
+          "split-consensus"
+        ]
+      },
+      "text": "consensus-replica-delete landed: unlocks frees include/consensus/transport/host_transport.h, include/consensus/transport/fetch.h, include/consensus/transport/rpc.h, include/consensus/transport/connection.h, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-fetch-off-group-loops; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:46:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:46:12",
+      "by": "campaign",
+      "closed": "started paged-find-absent-cost",
+      "id": "msg-516",
+      "settles": {
+        "todo": "ab4e968a"
+      },
+      "text": "to do, critical path first:\ntodo: start paged-find-absent-cost (launchable; new): `campaign start paged-find-absent-cost`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:05:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:05:58",
+      "by": "lead",
+      "closed": "Xapiand: no conflict with D173; tell them when fetch-off lands",
+      "id": "msg-518",
+      "text": "xapiand lead on D173 (msg-470): no conflict. It helps us: cluster's Groups serves fetches under serves_mutex_ from the transport's fetch reader, which runs on a group loop today (our B25 allowlist row and hunt row 'fetch read on a loop'); moving the reader and reply to bulk loops removes that. Cluster will pass a bulk loop set and run call/fetch/hold from the bulk loop at the pin move after your quest lands; B4 pins consensus:901b677 first. Tell us when it lands."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:07:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:07:36",
+      "by": "campaign",
+      "closed": "answered by D173 and a message to the quest",
+      "id": "msg-519",
+      "settles": {
+        "todo": "f9d0cffa"
+      },
+      "text": "to do, critical path first:\ntodo: answer consensus-fetch-off-group-loops (its journal waits on the lead: blocked on lead: design check of the lifecycle table (consensus:e8dec2c docs/mechanisms/host-transport.md, Bulk loops); waiting on jobs 261201-065253-375dba 261201-065257-15584f; it asks: Lead (design lens): the shape of \"off the group loops\". Options: 1. Bulk loops, required (recommended). `HostTransport(loops, bulk, ...)`, B >= 1; a node's Bulk link, call table, fetch reader and reply on `bulk_loop_of_node(node)`; Control and groups stay on group loops. Covers the kernel wait (the\u2026; new): `campaign status consensus-fetch-off-group-loops`, answer it (`campaign message consensus-fetch-off-group-loops TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:12:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:12:57",
+      "by": "campaign",
+      "closed": "fetch-off answered (D173, msg-1; fresh contributor updates the journal); restart-wake jobs read, fresh contributor fixing the 129 ms uncovered start syncs",
+      "id": "msg-521",
+      "settles": {
+        "todo": "9b91aedc"
+      },
+      "text": "to do, critical path first:\ntodo: answer consensus-fetch-off-group-loops (its journal waits on the lead: blocked on lead: design check of the lifecycle table (consensus:e8dec2c docs/mechanisms/host-transport.md, Bulk loops); waiting on jobs 261201-065253-375dba 261201-065257-15584f; it asks: Lead (design lens): the shape of \"off the group loops\". Options: 1. Bulk loops, required (recommended). `HostTransport(loops, bulk, ...)`, B >= 1; a node's Bulk link, call table, fetch reader and reply on `bulk_loop_of_node(node)`; Control and groups stay on group loops. Covers the kernel wait (the\u2026; listed 5 min): `campaign status consensus-fetch-off-group-loops`, answer it (`campaign message consensus-fetch-off-group-loops TEXT`), or park it with a reason\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-062358-3ff88f, 261201-063749-5811ef, 261201-062401-9465ab, 261201-054150-bffebb, 261201-054148-8aa841 and 261201-062011-8b31d1, which ended (done, failed) 2 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:18:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:18:09",
+      "by": "campaign",
+      "closed": "fetch-off answered by D173 and msg-1, its journal's Blocked on clears when the running contributor updates it; paged-find resumed with the smoke's numbers",
+      "id": "msg-522",
+      "settles": {
+        "todo": "2fabee57"
+      },
+      "text": "to do, critical path first:\ntodo: answer consensus-fetch-off-group-loops (its journal waits on the lead: blocked on lead: design check of the lifecycle table (consensus:e8dec2c docs/mechanisms/host-transport.md, Bulk loops); waiting on jobs 261201-065253-375dba 261201-065257-15584f; it asks: Lead (design lens): the shape of \"off the group loops\". Options: 1. Bulk loops, required (recommended). `HostTransport(loops, bulk, ...)`, B >= 1; a node's Bulk link, call table, fetch reader and reply on `bulk_loop_of_node(node)`; Control and groups stay on group loops. Covers the kernel wait (the\u2026; listed 11 min): `campaign status consensus-fetch-off-group-loops`, answer it (`campaign message consensus-fetch-off-group-loops TEXT`), or park it with a reason\ntodo: resume paged-find-absent-cost (its journal waits on jobs 261201-065335-1792b5, which passed 1 min ago; new): `campaign status paged-find-absent-cost`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -6512,7 +6974,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "waits for xapiand's journal-replaces-wal A8 and http-log's logger pin bump, then the owner's go to archive",
+      "reason": "D172 condition met (Xapiand's lead, 2026-12-01: journal-replaces-wal landed 2026-11-25 at Xapiand:9c3ee442a; nothing active fetches either repo). The archive call was refused to the lead's session: the owner runs gh repo archive for Kronuz/stash and Kronuz/scheduler.",
       "repo": ".",
       "risk": "low",
       "status": "blocked",
@@ -6520,7 +6982,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-11-21T21:24:20"
+      "updated": "2026-12-01T03:25:27"
     },
     "async-drivers": {
       "accepted": {},
@@ -6744,6 +7206,8 @@
     "authority-restart-wake": {
       "accepted": {},
       "after": [],
+      "base": "df78e2d7d5d061da32c30a9a112d894e159bfeb0",
+      "branch": "quest/detent/authority-restart-wake",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -6755,7 +7219,8 @@
       "consumes": [],
       "files": [
         "tests/detent_authority/test_restart_wake.cc",
-        "src/detent_authority/service_runtime.cc"
+        "src/detent_authority/service_runtime.cc",
+        "docs/AUTHORITY_READINESS.md"
       ],
       "landed": [],
       "lenses": [],
@@ -6767,9 +7232,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "restart_wake: the stop excludes the shutdown's own write",
-      "updated": "2026-11-30T16:56:58"
+      "updated": "2026-12-01T06:37:19",
+      "worktree": "../Detent-wt/detent/authority-restart-wake"
     },
     "authority-spki-pins": {
       "accepted": {},
@@ -9559,6 +10025,57 @@
       "updated": "2026-11-16T21:41:06",
       "worktree": ""
     },
+    "consensus-fetch-off-group-loops": {
+      "accepted": {},
+      "after": [
+        "consensus-replica-delete"
+      ],
+      "base": "901b677014c095fd4e7e28388d916d35e864f4b8",
+      "branch": "quest/detent/consensus-fetch-off-group-loops",
+      "checks": [
+        {
+          "cmd": "ci:macos-arm64",
+          "level": "light",
+          "minutes": 120,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/host_transport.h",
+        "include/consensus/transport/fetch.h",
+        "include/consensus/transport/rpc.h",
+        "include/consensus/transport/connection.h",
+        "test/transport/**",
+        "docs/mechanisms/**",
+        "CHANGELOG.md",
+        "bench/flow_bench.cc",
+        "bench/transport_idle.cc",
+        "bench/netlab/node.cc"
+      ],
+      "journal": "../Detent-wt/detent/consensus-fetch-off-group-loops",
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "M2 Integration (RC-1)",
+      "needs": [],
+      "provides": [
+        "consensus:rpc-lane"
+      ],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "active",
+      "title": "Bulk fetch replies are served off the group loops, so a fetch beside bulk uploads never delays heartbeats",
+      "updated": "2026-12-01T07:05:44",
+      "worktree": "../consensus-wt/detent/consensus-fetch-off-group-loops"
+    },
     "consensus-fetch-oversize-abort": {
       "accepted": {},
       "after": [],
@@ -11660,10 +12177,60 @@
       "worktree": ""
     },
     "consensus-replica-delete": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-01T06:35:42",
+          "base": "81de52e390ee18600221734daeaa5f9d0dfefa00",
+          "blobs": {
+            "CHANGELOG.md": "100644:fba90acef713488cf8a32199931dd9bc85f21793",
+            "CMakeLists.txt": "100644:2e8464c380048444204a652d32e9bf9c8498dc33",
+            "docs/DRIVER.md": "100644:165ac64b78edc14d86027c7552c335e391b83eda",
+            "include/consensus/driver.h": "100644:69579ddd532e9ac89465c0f6e88c9bfb7dfa78c4",
+            "test/driver_leave_test.cc": "100644:4966bd32ba163eb13bab3afa2c0bae5202afcd6e",
+            "test/driver_mutants.py": "100644:8fc4a75ea4954dac29c92466a6cd8a4d15b2cfe6"
+          },
+          "by": "review",
+          "commit": "901b677014c095fd4e7e28388d916d35e864f4b8",
+          "criteria": "265d8e8987ae4512",
+          "diffs": {
+            "CHANGELOG.md": "496df75c8ad04ee7",
+            "CMakeLists.txt": "702e53ac55bb5c6a",
+            "docs/DRIVER.md": "0b365808a33b328c",
+            "include/consensus/driver.h": "8a25c8140b80c1eb",
+            "test/driver_leave_test.cc": "145a0738e9fdb990",
+            "test/driver_mutants.py": "4134223c2c0021ff"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "build/consensus_driver_leave_test past_commit",
+                  "commit": "901b677014c095fd4e7e28388d916d35e864f4b8",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-055405-2ce252",
+                  "level": "light",
+                  "seconds": 0.9,
+                  "state": "done",
+                  "what": "F1: past_commit passes at the fix"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "e9da08e4d44540ce1c5743066d66a93866e7a212",
+          "reviewed": "026a97212eff27b6e33d25ac1fad0fc005fdb2ce",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
-        "xapiand:journal-group-delete"
+        "xapiand:journal-group-delete",
+        "xapiand:journal-delete-released"
       ],
+      "base": "81de52e390ee18600221734daeaa5f9d0dfefa00",
+      "branch": "quest/detent/consensus-replica-delete",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -11679,7 +12246,8 @@
         "test/**",
         "docs/DRIVER.md",
         "docs/mechanisms/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "CMakeLists.txt"
       ],
       "history": [
         {
@@ -11707,24 +12275,85 @@
           "weakened": [
             "gate check suite changed"
           ]
+        },
+        {
+          "at": "2026-12-01T06:35:35",
+          "lenses": [
+            [
+              "correctness",
+              "durability"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one reviewer carries every risk question (skill: Risk and review); the durability review (Detent:b9fb71c9) also probed rejoin safety, the refusal contract and close/leave sharing one body, the correctness questions this quest raises",
+          "voided": [
+            "durability"
+          ],
+          "weakened": [
+            "lens correctness removed"
+          ]
         }
       ],
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T06:36:44",
+          "ci": {
+            "commit": "901b677014c095fd4e7e28388d916d35e864f4b8",
+            "runs": [
+              46661195282
+            ]
+          },
+          "commit": "901b677014c095fd4e7e28388d916d35e864f4b8",
+          "criteria": {
+            "A1": "261201-055402-e4ab85; fails without: 261201-051643-43ea99, 261201-055414-1576d0",
+            "A2": "261201-055404-6b088c, 261201-055405-2ce252; fails without: 261201-055147-e27f03, 261201-055149-67cb2d",
+            "A3": "261201-063523-35c6e2; fails without: 261201-032222-73f27f, 261201-051639-3d0641, 261201-055410-2d614e",
+            "A4": "[artifact] consensus `docs/DRIVER.md` \"Leave and rejoin\" (consensus:901b677)",
+            "A5": "`ci:ci` (consensus CI run 46661195282 at 901b677, green)"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "901b677014c095fd4e7e28388d916d35e864f4b8",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "81de52e390ee18600221734daeaa5f9d0dfefa00",
+          "reason": "",
+          "tested": "901b677014c095fd4e7e28388d916d35e864f4b8"
+        }
+      ],
       "lenses": [
-        "correctness"
+        "durability"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-01T03:29:32",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "901b677014c0",
+          "at": "2026-12-01T03:29:32",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead on msg-498: option 1 taken. Asked Xapiand's lead for a journal quest making Host::delete_group also delete a released group (same signature and crash contract); this quest will land after it. Meanwhile: keep Driver::leave's signature; add the released-replica case to A1's test now (it fails until journal lands the change; mark it as waiting on that), and keep the checkpointed case passing. No checkpoint-before-delete workaround."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "shares include/consensus/** with the active driver-pipeline (RC path)",
       "repo": "../consensus",
       "risk": "high",
-      "status": "blocked",
+      "status": "landed",
       "title": "A replica that leaves a group removes its state, so it can rejoin fresh",
-      "until": [
-        "driver-pipeline"
-      ],
-      "updated": "2026-11-30T08:19:47"
+      "updated": "2026-12-01T06:36:47",
+      "worktree": ""
     },
     "consensus-rpc-fetch-lag": {
       "accepted": {},
@@ -16839,8 +17468,44 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/driver-pipeline",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T03:00:36",
+          "ci": {
+            "carried": true,
+            "commit": "dcbce07e13f4eb579c6f684888041cb3d0e2026d",
+            "runs": [
+              46615953354
+            ]
+          },
+          "commit": "81de52e390ee18600221734daeaa5f9d0dfefa00",
+          "criteria": {
+            "A1": "261201-012355-f531ca; fails without: 261130-092013-7d8c6c, 261130-131948-0e2771, 261130-162340-b1f7bf, 261130-214041-f1f2b1",
+            "A2": "261130-214042-fec8d7 (passed at 2245d5d2978e; 1 merge from main since, none touching its files; ignores docs-only docs/perf/driver-pipeline.md), 261130-214043-f8d7e4 (passed at 2245d5d2978e; 1 merge from main since, none touching its files; ignores docs-only docs/perf/driver-pipeline.md)",
+            "A3": "261201-012355-3487cf, 261201-012356-35f483; fails without: 261130-214051-7d0115",
+            "A4": "261201-021809-b7dfc9; fails without: 261130-132006-928f0b, 261130-132011-9a9524, 261130-162341-61578d, 261130-162342-83d8f6, 261130-162352-a847df, 261130-214041-32f771, 261130-214042-8e0ab7, 261130-214042-1e5e5a"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "dcbce07e13f4eb579c6f684888041cb3d0e2026d",
+              "state": "done"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "dcbce07e13f4eb579c6f684888041cb3d0e2026d",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "2357649c93e25015362d6326371d9928ebbe34c4",
+          "reason": "",
+          "tested": "81de52e390ee18600221734daeaa5f9d0dfefa00"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
@@ -16865,10 +17530,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Consensus: driver groups pipeline proposals",
-      "updated": "2026-12-01T01:23:13",
-      "worktree": "../consensus-wt/detent/driver-pipeline"
+      "updated": "2026-12-01T03:00:58",
+      "worktree": ""
     },
     "driver-witness-removal-sink": {
       "accepted": {
@@ -17523,10 +18188,10 @@
     "first-read-1ms": {
       "accepted": {
         "correctness": {
-          "at": "2026-11-30T08:29:25",
-          "base": "00d2a765441580f99a57b25fab3606e6b877b7f0",
+          "at": "2026-12-01T01:51:19",
+          "base": "9c9ddb7954019dd20a36f253f2977bc557429b2f",
           "blobs": {
-            "benchmarks/CMakeLists.txt": "100644:94530953f3369bd1ea03b0fa695ef93f7b28c767",
+            "benchmarks/CMakeLists.txt": "100644:409b9c48fde1f182fb0042aa569dc9255964335c",
             "benchmarks/reader_bench_ab.sh": "100755:6baa062ebaae9f631565aecc17957763cbb404c5",
             "benchmarks/reader_bench_ab_selftest.sh": "100755:40afb89fdcd4b4beb6f9a3976cb5c01bf17ebc08",
             "benchmarks/table_find_bench.cc": "100644:36789dd339a7df35e57f15207c078c96fe5cef5c",
@@ -17540,7 +18205,7 @@
             "include/detent_local/derived_ids.hh": "100644:f97183f2cfe012ec6c4e4010b3a23ebab89ac634",
             "include/detent_local/layout.hh": "100644:9d6833a04383fc72bade1442a77a0b4bbbf84558",
             "include/detent_local/paged_layout.hh": "100644:c354a7c55da8a14fad4b89e0411f4ea0dbf675ed",
-            "include/detent_local/store_table.hh": "100644:99e1e9527c5af119b5035094e677014f9bd7df6e",
+            "include/detent_local/store_table.hh": "100644:44630fa659e3e1bc1354a5bc5dcdc042f1a21ffc",
             "src/detent_local/agent_store.cc": "100644:a0fd3b04d5df88e8eb66c178ea2a03bb7190426a",
             "src/detent_local/disk_store.cc": "100644:7fc59834ab5bf9707640e976f3e6f6998943d9a4",
             "src/detent_local/generation.cc": "100644:4b208660a69e7d29449760a669133ef599b2a55f",
@@ -17567,10 +18232,10 @@
             "tests/detent_system/test_restart_capacity.py": "100644:127f3bc8bf7ed759f2b48793b9cc564bdbbe9c54"
           },
           "by": "review",
-          "commit": "9f3bf6b88943aa69fdb96e377f1fc477382c1092",
+          "commit": "973c1672f12838016001532d66b0a48475f62c48",
           "criteria": "3732ebd698868018",
           "diffs": {
-            "benchmarks/CMakeLists.txt": "999132fcd1df0002",
+            "benchmarks/CMakeLists.txt": "59de3f330fbdf872",
             "benchmarks/reader_bench_ab.sh": "112c455d96edbe4f",
             "benchmarks/reader_bench_ab_selftest.sh": "d9cc1b6ca8f843a9",
             "benchmarks/table_find_bench.cc": "6f16dd74a1c14b05",
@@ -17584,7 +18249,7 @@
             "include/detent_local/derived_ids.hh": "ae517347e742c0b0",
             "include/detent_local/layout.hh": "96da6285d75e660a",
             "include/detent_local/paged_layout.hh": "3a2a4a1f023a9e87",
-            "include/detent_local/store_table.hh": "5200c003c0166262",
+            "include/detent_local/store_table.hh": "3e84a2d012fff346",
             "src/detent_local/agent_store.cc": "84067260a25bcc0e",
             "src/detent_local/disk_store.cc": "8339f6fe711c5a8e",
             "src/detent_local/generation.cc": "f0ab4ad38c42747a",
@@ -17615,14 +18280,14 @@
               "jobs": [
                 {
                   "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-first-read-1ms-correctness/a4_verdict_r5.sh",
-                  "commit": "ef86a4a7561e6e2608319ec26214a47067508e4b",
+                  "commit": "973c1672f12838016001532d66b0a48475f62c48",
                   "exit": 0,
                   "host": "kronuz",
-                  "job": "261130-082430-3292ee",
+                  "job": "261201-004413-0ce02a",
                   "level": "light",
-                  "seconds": 5.9,
+                  "seconds": 5.7,
                   "state": "done",
-                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review at ef86a4a7561e"
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review at 973c1672f128"
                 }
               ],
               "kind": "defect",
@@ -17633,7 +18298,7 @@
             "paths": [
               "benchmarks/reader_bench_ab_selftest.sh"
             ],
-            "reason": "R5-1's fix is the verdict check in the bench script plus its selftest; no reader or find code changes"
+            "reason": "merge of main: benchmarks/CMakeLists.txt keeps both sides' bench targets and store_table.hh includes main's StorageLedger alias (security M1); reader_bench_ab_selftest.sh is the R3-2 gate selftest; no reader mechanism change"
           },
           "note": "",
           "review": "50b7c2636509e1b3a0fb04a5e18e8c6f0ce69ca8",
@@ -17641,10 +18306,10 @@
           "verdict": "CHANGES"
         },
         "security": {
-          "at": "2026-11-30T17:59:49",
-          "base": "1dc88af8140492822ee2745589f3126734d0b6b2",
+          "at": "2026-12-01T01:51:33",
+          "base": "9c9ddb7954019dd20a36f253f2977bc557429b2f",
           "blobs": {
-            "benchmarks/CMakeLists.txt": "100644:94530953f3369bd1ea03b0fa695ef93f7b28c767",
+            "benchmarks/CMakeLists.txt": "100644:409b9c48fde1f182fb0042aa569dc9255964335c",
             "benchmarks/reader_bench_ab.sh": "100755:6baa062ebaae9f631565aecc17957763cbb404c5",
             "benchmarks/reader_bench_ab_selftest.sh": "100755:40afb89fdcd4b4beb6f9a3976cb5c01bf17ebc08",
             "benchmarks/table_find_bench.cc": "100644:36789dd339a7df35e57f15207c078c96fe5cef5c",
@@ -17658,7 +18323,7 @@
             "include/detent_local/derived_ids.hh": "100644:f97183f2cfe012ec6c4e4010b3a23ebab89ac634",
             "include/detent_local/layout.hh": "100644:9d6833a04383fc72bade1442a77a0b4bbbf84558",
             "include/detent_local/paged_layout.hh": "100644:c354a7c55da8a14fad4b89e0411f4ea0dbf675ed",
-            "include/detent_local/store_table.hh": "100644:99e1e9527c5af119b5035094e677014f9bd7df6e",
+            "include/detent_local/store_table.hh": "100644:44630fa659e3e1bc1354a5bc5dcdc042f1a21ffc",
             "src/detent_local/agent_store.cc": "100644:a0fd3b04d5df88e8eb66c178ea2a03bb7190426a",
             "src/detent_local/disk_store.cc": "100644:7fc59834ab5bf9707640e976f3e6f6998943d9a4",
             "src/detent_local/generation.cc": "100644:4b208660a69e7d29449760a669133ef599b2a55f",
@@ -17685,10 +18350,10 @@
             "tests/detent_system/test_restart_capacity.py": "100644:127f3bc8bf7ed759f2b48793b9cc564bdbbe9c54"
           },
           "by": "review",
-          "commit": "d46192712cea4f87f95446b67580465848f9add0",
+          "commit": "973c1672f12838016001532d66b0a48475f62c48",
           "criteria": "3732ebd698868018",
           "diffs": {
-            "benchmarks/CMakeLists.txt": "999132fcd1df0002",
+            "benchmarks/CMakeLists.txt": "59de3f330fbdf872",
             "benchmarks/reader_bench_ab.sh": "112c455d96edbe4f",
             "benchmarks/reader_bench_ab_selftest.sh": "d9cc1b6ca8f843a9",
             "benchmarks/table_find_bench.cc": "6f16dd74a1c14b05",
@@ -17702,7 +18367,7 @@
             "include/detent_local/derived_ids.hh": "ae517347e742c0b0",
             "include/detent_local/layout.hh": "96da6285d75e660a",
             "include/detent_local/paged_layout.hh": "3a2a4a1f023a9e87",
-            "include/detent_local/store_table.hh": "5200c003c0166262",
+            "include/detent_local/store_table.hh": "3e84a2d012fff346",
             "src/detent_local/agent_store.cc": "84067260a25bcc0e",
             "src/detent_local/disk_store.cc": "8339f6fe711c5a8e",
             "src/detent_local/generation.cc": "f0ab4ad38c42747a",
@@ -17728,11 +18393,29 @@
             "tests/detent_system/run_relay_pages.py": "8073ab9e7e6bbe4a",
             "tests/detent_system/test_restart_capacity.py": "b47796e273b44f03"
           },
-          "findings": {},
+          "findings": {
+            "M1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/s-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null && cmake --build .scratch/s-build -j4 --target test_local_table_pages test_reader_core >/dev/null && .scratch/s-build/tests/detent_local/test_local_table_pages && cd .scratch/s-build/tests/detent_reader && ./test_reader_core'",
+                  "commit": "973c1672f12838016001532d66b0a48475f62c48",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-004414-a4954d",
+                  "level": "light",
+                  "seconds": 31.3,
+                  "state": "done",
+                  "what": "new tests at the head: test_local_table_pages (S1, C2, C3, N2, N3), test_reader_core (S2, C4) at 973c1672f128"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
           "note": "",
-          "review": "d757e50f9de075e5e2daebd703ccb9f18a61a622",
-          "reviewed": "9f3bf6b88943aa69fdb96e377f1fc477382c1092",
-          "verdict": "APPROVE"
+          "review": "15db3be8c0f4bc56d90d021ada876fed5dfa0d95",
+          "reviewed": "94764125cd073c3dbb63d3374f5922d1d614bf4f",
+          "verdict": "CHANGES"
         }
       },
       "after": [
@@ -17815,20 +18498,101 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-01T06:40:49",
+          "ci": {
+            "carried": true,
+            "commit": "973c1672f12838016001532d66b0a48475f62c48",
+            "runs": [
+              46609624356,
+              46609623508
+            ]
+          },
+          "commit": "2a3c82fcc734b7f848538e713c07225b53900282",
+          "criteria": {
+            "A1": "261201-025632-f17c21",
+            "A2": "261201-025632-c084c7, 261201-025629-5eb368, 261201-025628-4c28da, 261201-025628-e4b3a9, 261201-025630-3213f9, 261201-025630-0593bd",
+            "A3": "261201-004414-a4954d (passed at 973c1672f128; only 1 merge from main since, none touching its files), 261201-004413-e4c137 (passed at 973c1672f128; only 1 merge from main since, none touching its files), 261201-004414-8a0d47 (passed at 973c1672f128; only 1 merge from main since, none touching its files), 261201-004413-f59d00 (passed at 973c1672f128; only 1 merge from main since, none touching its files); fails without: 261124-193951-bcf9aa, 261124-193954-0ee7cd, 261124-193958-5b5a56, 261124-194001-fa68c0, 261124-194004-921017, 261124-194008-5f78a9, 261124-194013-93c0b9, 261124-194017-63c5aa, 261124-194022-3f543c, 261124-194026-24bc4a, 261124-194031-002ccd, 261124-194035-e14cfa, 261124-194041-ed977a, 261124-194044-f809e0, 261124-221125-540805, 261124-221128-cf14d1, 261124-221131-053a2a, 261125-031138-e7f754, 261125-031141-283064, 261125-031144-c056ef, 261125-031147-bc9ddd",
+            "A4": "D166; job 185630-3213f9 of 261201 (exclusive at the final head: every shape, present within main, absent within 1.2x; random-8 absent 1.13x, present 0.96x)"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "9b72474b27e5ff22f6a30df772147e1fb4d6dd25",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "72d50e71c948058ea3041b6ed21be91fd0a397ed",
+          "reason": "",
+          "tested": "110a6515a16e72454071e5cd7c0bfbe48a28bb02"
+        }
+      ],
       "lenses": [
         "security",
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-11-24T14:46:45",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "2a3c82fcc734",
+          "at": "2026-11-24T14:46:44",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead, answering msg-376 Blocked on 1-3. (1) Option a, the root fix: a first read verifies only what it reads. Do not invent a second chunk scheme: give the selected table the same first-touch verification the paged trie already has (lazy_page_access: per-page digests chained to one table digest, the bitmap marking verified pages), so one mechanism verifies pages and the table. Greenfield (D43): no old-format handling. Write that design as a short section in your design doc first (layout, what the root or publication commits to, what a first read hashes, the failure status), with a lifecycle row per event (attach, first read of an entry, a second entry in a verified chunk, a corrupt chunk, publish, close), then code it. List any file outside your set the format touches (the writer, the relay's page builder) and I'll widen for it. The review at the end adds the security lens for this. Option b is filed separately as a sha256 library quest; option c is refused. (2) Widened: tests/detent_local/test_trusted_paths.cc and tests/detent_local/test_read_counters.cc; land changes 2 and 4. (3) Widened: src/detent_testing/generation_writer.cc; raise the limit and un-skip the cell so A2 runs all four cells."
+        },
+        {
+          "announced": {
+            "at": "2026-11-24T14:47:57",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "2a3c82fcc734",
+          "at": "2026-11-24T14:47:57",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "Lead, a correction to msg-1 (1)(b): sha256 already has an AVX2 kernel for x86 cores without SHA-NI (sha256:07cdc83, 2026-11-07; 1.3x-1.6x the portable kernel per its docs/perf). Detent pins sha256 at sha256:f24692f (2026-11-03), before it, which is why you see the portable kernel; pin-wave moves the pin. No sha256 quest is needed. Measure once with a local FETCHCONTENT_SOURCE_DIR_SHA256 override at sha256 main to show what the table costs with AVX2, and record it; option a stays the fix, since the whole-table hash grows with the namespace count on any hardware."
+        },
+        {
+          "announced": {
+            "at": "2026-11-24T15:37:21",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "2a3c82fcc734",
+          "at": "2026-11-24T15:37:19",
+          "by": "lead",
+          "id": "msg-3",
+          "text": "Lead: 'Design: table pages' (Detent:aacf37cf) checked, sound. Build it with three conditions: (1) the per-page mark uses lazy_page_access's bitmap type and helpers, one mechanism; (2) state and test that one entry always fits a 4,096-byte page; (3) a value test per lifecycle row, the corrupt-page row with a fails-without that skips the page check. Widened: src/detent_reader/core.cc, docs/LOCAL_IMAGE_FORMAT.md, tests/detent_local/CMakeLists.txt, tests/detent_reader/test_reader_core.cc, tests/detent_local/test_table_pages.cc."
+        },
+        {
+          "announced": {
+            "at": "2026-11-24T19:06:59",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "2a3c82fcc734",
+          "at": "2026-11-24T19:06:58",
+          "by": "lead",
+          "id": "msg-4",
+          "text": "Lead, answering msg-398: C2 'Verified page index' checked, sound; build it with the target at main's warm find cost (not 2x), measured interleaved strict at main and the fix. Widened: tests/detent_system/run_relay_pages.py and dense_reader_measure.py, onto the one shared layout-3 reader."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Fresh resident first reads reach p99 below 1 ms on macOS",
-      "updated": "2026-11-30T17:59:49",
-      "worktree": "../Detent-wt/detent/first-read-1ms"
+      "updated": "2026-12-01T06:45:59",
+      "worktree": ""
     },
     "fixture-500k": {
       "accepted": {},
@@ -25201,7 +25965,8 @@
       "accepted": {},
       "after": [
         "restart-capacity",
-        "server-composition-adoption"
+        "server-composition-adoption",
+        "authority-restart-wake"
       ],
       "base": "5048c17d15caad0e24c2c2356c69cbdb71b50d47",
       "branch": "quest/detent/multi-voter-idle-wake",
@@ -25254,11 +26019,15 @@
         "pin-wave"
       ],
       "provides": [],
+      "reason": "jobs read: mutant 977958 fails on peer_retained_io_polls 3/3 (726-981 polls), contention 22de63 8/8 pass; B5 (test_daemon_stop: leader wait into detent_cli, handlers before the pidfile) needs main.cc and src/detent_cli/** that server-composition-adoption holds; it is in review re-check",
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "blocked",
       "title": "Multi-voter detent-authority sleeps until work or deadline (D124)",
-      "updated": "2026-12-01T01:45:08",
+      "until": [
+        "server-composition-adoption"
+      ],
+      "updated": "2026-12-01T06:14:33",
       "worktree": "../Detent-wt/detent/multi-voter-idle-wake"
     },
     "namespace-cleanup": {
@@ -29962,15 +30731,12 @@
         "legacy-h"
       ],
       "provides": [],
-      "reason": "design round 4 CHANGES (W1-W4, Detent:4744a668): W2 shows D161's premise false (a union of per-generation reports is a lower bound, not exact); fourth round in one mechanism goes to the owner (V5); not on the RC-1..5 path",
+      "reason": "owner 2026-12-01 (D171): deferred until after the release; restarts from a fresh design",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "dropped",
       "title": "knob observability OB1-OB3 in the reader core",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-11-24T15:22:33",
+      "updated": "2026-12-01T03:24:30",
       "worktree": "../Detent-wt/detent/observability-core"
     },
     "observability-design": {
@@ -31059,6 +31825,8 @@
     "paged-find-absent-cost": {
       "accepted": {},
       "after": [],
+      "base": "5efaad0f6444852f68d48334dfb845ba4c225aa6",
+      "branch": "quest/detent/paged-find-absent-cost",
       "checks": [
         {
           "cmd": "ci:ci",
@@ -31073,7 +31841,8 @@
         "src/detent_local/paged_table*",
         "include/detent_local/paged_table*",
         "benchmarks/table_find*",
-        "docs/perf/first-read-1ms.md"
+        "docs/perf/first-read-1ms.md",
+        "tests/detent_local/test_table_pages.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -31084,9 +31853,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "The paged table's absent find matches main's on names without a shared prefix",
-      "updated": "2026-11-25T05:53:57"
+      "updated": "2026-12-01T07:20:51",
+      "worktree": "../Detent-wt/detent/paged-find-absent-cost"
     },
     "paged-first-touch-one-shape": {
       "accepted": {},
@@ -36004,7 +36774,54 @@
         "site/src/content/docs/guides/durable-relay.md",
         "site/src/content/docs/guides/shell-and-agent.md",
         "site/src/content/docs/operations/logging.md",
-        "site/src/content/docs/operations/services.md"
+        "site/src/content/docs/operations/services.md",
+        "src/detent_authority/service_options.cc",
+        "tests/detent_system/authority.py",
+        "tests/detent_authority/test_daemon.sh",
+        "tests/detent_authority/test_daemon_alone.py",
+        "tests/detent_authority/test_daemon_ready.sh",
+        "tests/detent_authority/test_daemon_stop.sh",
+        "tests/detent_authority/test_dns_voters.py",
+        "tests/detent_authority/test_lost_quorum.py",
+        "tests/detent_authority/test_multivoter.py",
+        "tests/detent_system/test_restart_rebind.py",
+        "bench/idle-wakeups/seal_window.py",
+        "packaging/launchd/org.detent.detent-authority.plist",
+        "packaging/rc.d/detent_authority",
+        "packaging/systemd/detent-authority.service",
+        "docs/AUTHORITY_ARCHITECTURE.md",
+        "docs/AUTHORITY_TRANSPORT.md",
+        "docs/HOW_IT_WORKS.md",
+        "docs/SCALE_TARGETS.md",
+        "docs/RETAINED_STATE_ARCHITECTURE.md",
+        "docs/mechanisms/authority-retained-state.md",
+        "docs/mechanisms/status-probe.md",
+        "tests/docs/e2e_exceptions.txt",
+        "packaging/homebrew/detent.rb",
+        "tests/detent_authority/test_history_large_base.cc",
+        "tests/detent_authority/test_service.cc",
+        "tests/detent_authority/test_voter_hosts.cc",
+        "tests/detent_system/test_mixed.py",
+        "CHANGELOG.md",
+        "tests/detent_system/test_restart_capacity.py",
+        "tests/detent_relay/test_relay_seal_missing.py",
+        "docs/diagrams/actors-where.d2",
+        "site/src/content/docs/architecture.md",
+        "site/src/content/docs/architecture/authority.md",
+        "site/src/content/docs/architecture/how-it-works.md",
+        "site/src/content/docs/basics.md",
+        "site/src/content/docs/guides/durable-authority.md",
+        "site/src/content/docs/guides/managed-delivery.md",
+        "site/src/content/docs/operations/authority.md",
+        "include/detent/config_trust_internal.hh",
+        "tests/docs/check_docs.py",
+        "src/detent_cli/descriptors.hh",
+        "site/src/content/docs/operations/security.md",
+        "site/src/content/docs/quickstart.md",
+        "src/detent_delivery/configuration.cc",
+        "tests/detent_authority/test_descriptor_budget.py",
+        "tests/detent_delivery/test_managed_config.cc",
+        "tests/detent_system/run_relay_pages.py"
       ],
       "history": [
         {
@@ -36041,9 +36858,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T01:45:10",
+      "updated": "2026-12-01T07:22:26",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
@@ -36204,7 +37021,8 @@
         "consensus-transport-test-flakes",
         "xapiand:consensus-request-install",
         "xapiand:split-check-members",
-        "consensus-driver-flow"
+        "consensus-driver-flow",
+        "consensus-replica-delete"
       ],
       "checks": [
         {
@@ -36253,15 +37071,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "shares include/consensus/** with the active driver-pipeline (RC path)",
       "repo": "../consensus",
       "risk": "low",
-      "status": "blocked",
+      "status": "planned",
       "title": "Every source file in consensus is under 1,000 lines, split by moves only",
-      "until": [
-        "driver-pipeline"
-      ],
-      "updated": "2026-11-30T08:19:49"
+      "updated": "2026-12-01T03:01:53"
     },
     "split-detent": {
       "accepted": {},

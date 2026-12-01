@@ -2,6 +2,7 @@
 #include "detent_local/read_counters.hh"
 #include "detent/config_trust_internal.hh"
 #include "detent_local/generation.hh"
+#include "detent_local/paged_layout.hh"
 #include "detent_local/store_table.hh"
 #include "generation_mapping.hh"
 #include <array>
@@ -22,7 +23,8 @@ struct RecordTesting {
 	static void install(void (*)(std::string_view name, void *), void *) noexcept;
 };
 void record_opened(std::string_view name) noexcept;
-// Why a record descriptor fails the owner, link, mode and extent checks, or null; fills `info`.
+// Why a store file's descriptor fails the owner, link, mode, extent and ACL checks, or null; fills
+// `info`. Every file the store reads or maps passes it on the descriptor it reads.
 inline const char *generation_file_refusal(int fd, struct stat &info, uid_t owner, std::uint64_t length) {
 	return fd < 0 || ::fstat(fd, &info) != 0 ? "unreadable"
 	       : !S_ISREG(info.st_mode)           ? "not a regular file"
@@ -30,7 +32,8 @@ inline const char *generation_file_refusal(int fd, struct stat &info, uid_t owne
 	       : info.st_nlink != 1               ? "link count"
 	       : (info.st_mode & 0022)            ? "group or other write"
 	       : info.st_size < 0 || std::uint64_t(info.st_size) != length ? "size"
-	                                                                    : nullptr;
+	       : !internal::mode_only_acl(fd)     ? "ACL"
+	                                          : nullptr;
 }
 [[noreturn]] inline void refuse_generation_file(const char *refused, const struct stat &info) {
 	throw std::runtime_error(std::string("invalid local generation descriptor: ") + refused + " (links " +
@@ -68,19 +71,31 @@ inline void read_generation_record(int fd, std::span<char> bytes) {
 // when the image it names is gone, so the table moved on and the caller reads it again.
 struct Selected {
 	Descriptor descriptor;
+	// The image select_entry read: attach checks it, not reads it again.
+	std::array<char, paged::root_bytes> image{};
 };
 // The table entry `name` (D8), or the table's only entry when `name` is empty.
 std::optional<Selected> read_selected(int directory, uid_t owner, std::string_view name = {});
-// The whole table, checked as a record; nullopt when a publish renamed the next one over it since the open.
-std::optional<StoreTable> read_store_table(int directory, uid_t owner);
-// One entry of a table read by read_store_table: nullopt when the image it names is gone.
-std::optional<Selected> select_entry(int directory, uid_t owner, const StoreTable &, const TableEntry &);
+// The table, its header and index checked; nullopt when a publish renamed the next one over it since the
+// open. With an account, its verified pages are marked (PagedTable).
+std::optional<PagedTable> read_store_table(int directory, uid_t owner,
+                                           std::shared_ptr<distribution::StorageLedger> account = {});
+// One entry of a table of `profile` read by read_store_table: nullopt when the image it names is gone.
+std::optional<Selected> select_entry(int directory, uid_t owner, const distribution::Profile &profile,
+                                     const TableEntry &);
+// The walk's descriptors are only stat'ed, ACL-checked and walked from, so macOS opens them for search:
+// a read open of a directory costs about 6 times as much there (docs/perf/first-read-1ms.md).
+#ifdef __APPLE__
+inline constexpr int directory_search = O_SEARCH | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW;
+#else
+inline constexpr int directory_search = O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW;
+#endif
 inline int open_publisher_directory(const std::filesystem::path &path, uid_t owner) {
 	DETENT_COUNT(directory_trust, 1);
 	if (path.empty() || path.native().find('\0') != std::string::npos)
 		throw std::invalid_argument("invalid publisher directory path");
 	const auto absolute = path.is_absolute() ? path : std::filesystem::current_path() / path;
-	RecoveryFile current(::open("/", O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW));
+	RecoveryFile current(::open("/", directory_search));
 	struct stat anchor{};
 	if (current.fd < 0 || ::fstat(current.fd, &anchor) != 0 || anchor.st_uid != 0 ||
 	    !S_ISDIR(anchor.st_mode) || (anchor.st_mode & 0022) ||
@@ -113,13 +128,20 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 			}
 			continue;
 		}
-		struct stat entry{};
-		if (::fstatat(current.fd, part.c_str(), &entry, AT_SYMLINK_NOFOLLOW) != 0) {
+		// An open that fails is classified: an alias to resolve, a directory to open again, or a refusal.
+		RecoveryFile next(::openat(current.fd, part.c_str(), directory_search));
+		if (next.fd < 0) {
 			if (errno == ENOENT)
 				throw GenerationUnavailable("publisher directory is not available");
-			throw std::runtime_error("cannot inspect publisher directory component");
-		}
-		if (S_ISLNK(entry.st_mode)) {
+			struct stat entry{};
+			if ((errno != ENOTDIR && errno != ELOOP) || ::fstatat(current.fd, part.c_str(), &entry, AT_SYMLINK_NOFOLLOW) != 0)
+				throw std::runtime_error("cannot inspect publisher directory component");
+			if (S_ISDIR(entry.st_mode)) {
+				pending.push_front(part); // replaced by a directory since the open: open it again
+				continue;
+			}
+			if (!S_ISLNK(entry.st_mode))
+				throw std::runtime_error("publisher directory has untrusted ancestry");
 			struct stat parent{}, after{};
 			if (++links > 40 || entry.st_uid != 0 || ::fstat(current.fd, &parent) != 0 || parent.st_uid != 0)
 				throw std::runtime_error("publisher directory has an untrusted alias");
@@ -140,12 +162,8 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 			prepend(resolved);
 			continue;
 		}
-		RecoveryFile next(
-		    ::openat(current.fd, part.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW));
-		if (next.fd < 0 && errno == ENOENT)
-			throw GenerationUnavailable("publisher directory is not available");
 		struct stat held{}, named{};
-		if (next.fd < 0 || ::fstat(next.fd, &held) != 0 || !S_ISDIR(held.st_mode) ||
+		if (::fstat(next.fd, &held) != 0 || !S_ISDIR(held.st_mode) ||
 		    (held.st_uid != 0 && held.st_uid != owner) || (held.st_mode & 0022) ||
 		    !internal::acceptable_acl(next.fd, internal::AclPolicy::DenialsAllowed) ||
 		    ::fstatat(current.fd, part.c_str(), &named, AT_SYMLINK_NOFOLLOW) != 0 ||
