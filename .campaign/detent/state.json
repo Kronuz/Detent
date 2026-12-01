@@ -7486,9 +7486,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "restart_wake: the stop excludes the shutdown's own write",
-      "updated": "2026-12-01T08:20:50",
+      "updated": "2026-12-01T11:46:32",
       "worktree": "../Detent-wt/detent/authority-restart-wake"
     },
     "authority-spki-pins": {
