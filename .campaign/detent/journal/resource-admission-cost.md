@@ -1,6 +1,6 @@
 # resource-admission-cost: journal
 
-State: waiting on jobs 261130-184606-a18d16 261130-184607-a97b75 261130-184607-7a3476 261130-184608-f19f54 261130-184612-5e6895 261130-184612-3c80da 261130-184613-0902b4 261130-184613-6fc635 (and CI at 48e2c90)
+State: ready for review (remaining: thermal reruns 261130-185448-78cb05 A2, 261130-185454-4b7f27 A1; counts 261130-184606-a18d16; CI run 46563544692)
 Quest: .campaign/detent/quests/resource-admission-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,12 +36,11 @@ finished jobs are superseded by these.
 
 ## Next
 
-1. Thermal reruns, exclusive, --force, priority 1, each under 30 minutes, once campaign-v3's
-   thermal-gate is installed or `pmset -g therm` reads CPU_Speed_Limit 100 (at 17:13 it read 62 and
-   thermal-gate was not installed): `campaign job rerun 261130-140909-b7c200` (A1 attribution, at
-   f09112d's harness: rerun at b8ffd96 is equivalent, attribution.sh unchanged) and
-   `campaign job rerun 261130-143033-4baa7a` (A2 A/B); replace the interim tables with them.
-2. Read a18d16 (D167 condition 2: <= 3 accounts per first read, 0 per warm read) and the light jobs; CI at 48e2c90 green; then State "ready for review". At 18:46 pmset read 58; CI green at b8ffd96 (linux-tsan) closes A3's allocators half.
+1. Read 261130-185448-78cb05 (A2; running at 19:05 behind the thermal gate, pmset back at 66; D167 condition 1: account construction after-minus-main within
+   23.8-95.2 ns), 261130-185454-4b7f27 (A1 attribution) and 261130-184606-a18d16 (counts; D167
+   condition 2). A 124 exit means throttled: rerun it. Replace the interim tables in
+   `docs/perf/resource-admission-cost.md` with them. Either D167 condition failing goes to the lead.
+2. CI run 46563544692 at 48e2c90 green closes A3's allocators half.
 3. Detent re-pins after resource-adoption lands (not mine).
 
 ## Blocked on
@@ -72,9 +71,9 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
 
 | Criterion | Evidence |
 |---|---|
-| A1 [manual] | interim 261130-140909-b7c200 (throttled), 261130-140913-d63ffa (partial); pending 261130-184606-a18d16 and the thermal rerun |
-| A2 | interim 261130-143033-4baa7a (throttled; account construction beyond A/A); gap accepted under D167 (Detent:90edf5b7) if the thermal rerun confirms it within 2x of 47.6 ns and c26ae7 shows <= 3 per first read, 0 per warm read; pending the thermal rerun |
-| A3 | at 48e2c90: pending suite 261130-184607-a97b75, ASan -7a3476, TSan -f19f54; fails-without -5e6895, -3c80da, -0902b4, -6fc635; CI. Earlier heads: CI run 46551514210 red (fixed in 48e2c90) |
+| A1 [manual] | attribution thermal rerun 261130-185454-4b7f27 (exclusive, at f09112d: its one-change patches target the pre-fix headers); counts 261130-184606-a18d16; interim b7c200 (throttled), d63ffa (partial) |
+| A2 | thermal rerun 261130-185448-78cb05 (exclusive, 48e2c90; thermal-gate installed, pmset 100); account-construction gap accepted under D167 (Detent:90edf5b7) if it stays within 2x of 47.6 ns; interim 261130-143033-4baa7a (throttled) |
+| A3 | at 48e2c90: suite 261130-184607-a97b75, ASan -7a3476, TSan -f19f54 passed; fails-without -5e6895, -3c80da, -0902b4, -6fc635 killed (134); CI run 46563544692 pending. Earlier heads: CI run 46551514210 red (fixed in 48e2c90) |
 
 ## Result
 
@@ -95,3 +94,5 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
    not only operator new); a thread warm-up precedes the base. The checks' values are unchanged.
 7. counts.patch is regenerated per head rather than adding a counting option to the shipped
    header; the patch fails loudly when stale.
+8. A1's attribution reruns at f09112d, not the final head: it attributes the pre-fix costs, and its
+   one-change patches apply only to 51da477's headers. The A2 A/B runs at the final head.
