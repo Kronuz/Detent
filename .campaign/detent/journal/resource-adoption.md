@@ -1,6 +1,6 @@
 # resource-adoption: journal
 
-State: waiting on jobs 261130-185515-fe6450 261130-185516-2293a0 261130-185517-de92b0 261130-185519-0e359b 261130-185521-441267 261130-185523-5de6b3 261130-185525-cefb82 261130-185527-ed6b4c 261130-185529-e8fcb3 261130-185531-3e1b1c (final head ff814541)
+State: ready for review
 Quest: .campaign/detent/quests/resource-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,13 +33,8 @@ Review round 1 (correctness CHANGES at Detent:4b6dca63, `.campaign/detent/review
   journal:e860d7b -> consensus:00207af, quest branches pushed, CI runs 46500245810 (allocators),
   46500251143, 46500258807, 46500266461, 46500272234 queued. Detent pins them (Detent:db8eebae);
   check_pins 0 mismatches. Mains are not pushed yet: each fast-forwards once its run is green.
-- R3: interim A7 table (Detent:c38ce077) and A13/A14 tables (Detent:964750c7, from 2ea935) in the perf
-  doc; both are refilled from the final-head runs 261130-134428-134b7b and 261130-134431-65b2ea
-  (Ruling 4, priority 1, queued at Detent:7fb1663e before journal and consensus CI ended, since
-  neither failure can move a pin; cancel them if a pin moves). 2ea935 finished, nothing to cancel.
-  Losing cases for the lead: account construction 1.44 to 62.95 ns (the shared state is one heap
-  allocation; A/A 1.05), root admission +10.7 ns, depth-eight +12.5 ns, single-page arena +30.6 ns,
-  one extra block and 48 B per account. Ack timing and retirement unchanged.
+- R3 done: the A7 and A13/A14 tables in the perf doc come from the thermally gated final-head runs
+  261130-185529-e8fcb3 and 261130-185531-3e1b1c at Detent:ff814541; N3's footprint is in A13's table.
 
 Round 1 follow-up (lead msg, 2026-11-30):
 - R1 probe 261130-115634-543eda exit 1 is the reviewer script, not a divergence: its log reads "DISK
@@ -85,16 +80,10 @@ allocators `mutant/detent/resource-adoption-two-load` (allocators:4f1f2f1).
 
 ## Next
 
-1. Final head Detent:ff814541 (merge of main 847c0b30: persistent-map adoption EX-4 and the authority
-   test fixes; clean, check_pins 32 libraries, 0 mismatches). Main touched quest files
-   (`cmake/dependencies.json`, `docs/EXTRACTION_CHECKLIST.md`), so every criterion is requeued there:
-   native 261130-185515-fe6450, pins 261130-185516-2293a0, A1 261130-185517-de92b0, A5
-   261130-185519-0e359b, A12 261130-185521-441267, A6 261130-185523-5de6b3, settle mutant
-   261130-185525-cefb82 (Detent:3b71d832, fails-without), R1 probe 261130-185527-ed6b4c, A7
-   261130-185529-e8fcb3 and A13/A14 261130-185531-3e1b1c (exclusive, --force, priority 1,
-   thermal-gated: agent-campaign:e2de589, pmset 100). A 124 exit ran throttled: rerun, not counted.
-2. When A7 and A13/A14 end: replace the perf doc's interim A7 and A13/A14 tables from them; then
-   "ready for review".
+1. Final head Detent:ff814541: every criterion's jobs passed there (see Evidence). The perf doc's A7 and
+   A13/A14 tables are filled from 261130-185529-e8fcb3 and 261130-185531-3e1b1c.
+2. A9 [manual], A3/A11 [manual]: the lead names the hosted runs (allocators 46500245810; Detent CI at
+   the pushed head).
 
 ## Blocked on
 
@@ -110,15 +99,21 @@ Nothing.
 | A4 | native gate 261130-185515-fe6450 at the final head (49f5ed at 7fb1663e: 217 of 218, history_ranges pre-existing); CI at ff814541: `ci:linux-asan-ubsan`, `ci:linux-tsan` at the pushed head |
 | A5, A14 bytes | 261130-185519-0e359b (final head; cad699 passed at 7fb1663e) |
 | A6 | 261130-185523-5de6b3 (disk ledger, retirement, storage, pmr tests, 20 repeats); 261130-185525-cefb82 (settle mutant, fails-without); allocators 261130-115642-29e0f5 (ctest, retirement 20 repeats) and 261130-103701-a00117 (two-load mutant, fails-without); R1: 261130-185527-ed6b4c (final head), 261130-134406-ad3428 (passed at 7fb1663e), 261130-134412-b08381 (fails-without, exit 1), 261130-115657-9bed8c (fails-without) |
-| A7 | 261130-185529-e8fcb3 (final head, thermal-gated); 261130-134428-134b7b passed throttled, not counted |
+| A7 | 261130-185529-e8fcb3 (final head, thermal-gated, unthrottled: "A7 PASS", four cells within their A/A bands); 261130-134428-134b7b passed throttled, not counted |
 | A8 [artifact] | `docs/perf/resource-adoption.md` (D162, A7, A13/A14 tables) |
 | A9 [manual] | test file gone on main (Ruling 2); the race's fix is allocators:6850f04, fails-without 261130-103701-a00117 |
 | A10 [artifact] | `docs/EXTRACTION_CHECKLIST.md` EX-1 row |
 | A12 | 261130-185521-441267 (final head; 6b85cf passed at 7fb1663e) |
-| A13, A14 timing | 261130-185531-3e1b1c (final head, thermal-gated); 261130-134431-65b2ea throttled and 261130-103624-2ea935 interim, not counted |
+| A13, A14 timing | 261130-185531-3e1b1c (final head, thermal-gated, unthrottled; COST rows in the perf doc); 261130-134431-65b2ea throttled and 261130-103624-2ea935 interim, not counted |
 | D162 | 261130-082035-e00abc, 261130-082037-55c841 (exclusive A/B halves) |
 
 ## Result
+
+Final head Detent:ff814541, thermally gated reruns. `docs/perf/resource-adoption.md` holds D162, the A7
+table (four cells pass) and the A13/A14 tables (footprint with N3, hot paths, retirement, ack). Losing
+rows, recovered by resource-admission-cost: account construction +60.7 ns (1.42 to 62.12; D167 accepts
+23.8 to 95.2), root admission +8.9 ns, depth-eight +15.6 ns, single-page arena 1.38x (D168), one extra
+block and 48 B per account. Ack timing 0.99x; retirement within A/A.
 
 ## Rulings I made
 
