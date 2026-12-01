@@ -6294,6 +6294,21 @@
         "todo": "90cdaea5"
       },
       "text": "to do, critical path first:\ntodo: review relay-mirror-idle-wake (its journal says ready for review (Detent:21da6e83; A1/A2 queued unthrottled: a09b17, 4f3b80, 4293c0); then launch its correctness review; new): `campaign set relay-mirror-idle-wake status=review`\ntodo: review driver-pipeline (its journal says ready for review; then launch its correctness review; new): `campaign set driver-pipeline status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T19:27:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T19:27:23",
+      "by": "campaign",
+      "closed": "contributor resumed: 003646 fails the new refusals-stop check",
+      "id": "msg-482",
+      "settles": {
+        "todo": "87133212"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-admission-boot-flake (its journal waits on jobs 261130-182055-058f00, 261130-182058-37a2a7, 261130-182101-003646 and 261130-181928-59eaca, which ended (done, failed) 10 min ago; new): `campaign status consensus-admission-boot-flake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
