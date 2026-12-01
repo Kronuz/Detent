@@ -45,18 +45,17 @@ fetch-or-unchecked, 261130-171306-a1193f leaf-first, 261130-171306-a51b5e zero-b
 
 ## Blocked on
 
-Lead decision (A2's gap clause), account construction: 49.0 ns vs 1.39 ns (+47.6 ns, interim
-4baa7a), the state's heap block (operator new+delete of 96 B is 38.9 ns of it). Paid per first read
-1x (core) or 3x (Client), per full publication 3x, never per warm read or publisher cycle (d63ffa).
-Options: (a) accept: at most ~0.15 us per first read, zero on warm paths; (b) embed a root
-account's state in the handle when it has no shares, which changes the stated lifetime (a charge
-outliving a root account) and the API's guarantee; (c) a per-thread state freelist, a new mechanism.
-Recommendation: (a).
+Nothing. The account-construction gap went to the lead and was ruled on in D167 (see Messages).
 
 Tool note for the lead: `campaign brief` lists files outside the set that came from allocators main
 (51da477) because the local `main` ref in allocators lags origin/main.
 
 ## Messages
+
+- D167 (lead ruling, account-construction gap): taken as stated. Conditions checked when they land:
+  (1) the thermal exclusive A/B at the final head shows account construction after-minus-main in
+  23.8-95.2 ns; (2) c26ae7 shows <= 3 accounts per first read and 0 per warm read. Either failing goes
+  back to the lead. A2's row cites D167 beside the rerun's job.
 
 - msg-1 (lead design go, required evidence): taken as stated. Implementation = the lifecycle table
   (`include/allocators/resources.h`); the 2^63-1 edge is documented beside `limit()`. Evidence plan:
@@ -73,7 +72,7 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
 | Criterion | Evidence |
 |---|---|
 | A1 [manual] | interim 261130-140909-b7c200 (throttled), 261130-140913-d63ffa (partial: harness refusal, fixed); pending 261130-171303-c26ae7 and the thermal rerun |
-| A2 | interim 261130-143033-4baa7a (throttled; account construction beyond A/A, to the lead); pending the thermal rerun |
+| A2 | interim 261130-143033-4baa7a (throttled; account construction beyond A/A); gap accepted under D167 (Detent:90edf5b7) if the thermal rerun confirms it within 2x of 47.6 ns and c26ae7 shows <= 3 per first read, 0 per warm read; pending the thermal rerun |
 | A3 | at 95a5143: 261130-142933-ddc7e6, -4899ff, -6bc3cb; mutants -04d989, -327fba, -79732e, -d10762; CI red (linux-tsan link, fixed in b059bf3). At b8ffd96: pending 261130-171302-77c282, -27ad27, -4787a4, mutants -6e74b8, -a1193f, -a51b5e, -21dc68, CI |
 
 ## Result
