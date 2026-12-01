@@ -1,6 +1,6 @@
 # paged-find-absent-cost: journal
 
-State: waiting on jobs 261201-071935-b7e8e6 261201-071945-741c0f 261201-071959-dd7709
+State: waiting on jobs 261201-072027-8ef3ad 261201-071945-741c0f 261201-071959-dd7709
 Quest: .campaign/detent/quests/paged-find-absent-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,8 +24,8 @@ pages' last-name words (State::words) and touches names only where words tie.
 
 ## Next
 
-Jobs at ab885148: b7e8e6 test_local_table_pages (light; its A2 tag is a slip, it is a test,
-not A2 evidence), 741c0f A1 profile main vs E1 (light), dd7709 A2 exclusive A/B (after 741c0f).
+Jobs at ab885148: 8ef3ad test_local_table_pages (light; b7e8e6, its first submit, was cancelled: tagged A2 by a slip,
+a test is not A2 evidence), 741c0f A1 profile main vs E1 (light), dd7709 A2 exclusive A/B (after 741c0f).
 
 
 1. Light job at the E1 head: test_table_pages + profile (base=main): counts and length_errors 0.
