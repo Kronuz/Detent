@@ -45,7 +45,7 @@ asio::ip::address local_wildcard() {
 		return asio::ip::address_v6::any();
 	return asio::ip::address_v4::any();
 }
-// The configuration or the secrets file, through the one private-file reader every daemon uses.
+// The main file, the secrets file or a TLS key, through the one private-file reader every daemon uses.
 std::string read_private(const char *what, const std::filesystem::path &path, mode_t forbidden) {
 	try {
 		return detent::internal::read_private_configuration(path, forbidden);
@@ -55,7 +55,7 @@ std::string read_private(const char *what, const std::filesystem::path &path, mo
 }
 } // namespace
 ServiceOptions load_service_options(const std::filesystem::path &path) {
-	auto bytes = read_private("authority configuration", path, 0027);
+	auto bytes = read_private("authority configuration", path, detent::internal::main_file);
 	auto d = document(bytes, 1024 * 1024);
 	// One file holds process and role settings (D125); main reads the process ones, this loader skips them.
 	fields(d, {"cluster", "group", "epoch", "directory", "secrets", "node", "voters", "peer_tls",
@@ -235,7 +235,9 @@ ServiceOptions load_service_options(const std::filesystem::path &path) {
 			std::filesystem::path p(text(field(value, key), 4096));
 			return (p.is_relative() ? path.parent_path() / p : p).string();
 		};
-		return reactor::tls::Options{resolve("certificate"), resolve("key"), resolve("ca")};
+		reactor::tls::Options options{resolve("certificate"), resolve("key"), resolve("ca")};
+		(void)read_private("authority TLS key", options.private_key, detent::internal::secret_file);
+		return options;
 	};
 	check(d.HasMember("node") == d.HasMember("voters"), "node and voters must be configured together");
 	if (d.HasMember("voters")) {
@@ -308,7 +310,7 @@ ServiceOptions load_service_options(const std::filesystem::path &path) {
 		std::filesystem::path named = text(field(d, "secrets"), 4096);
 		return named.is_relative() ? path.parent_path() / named : named;
 	}();
-	auto secrets_bytes = read_private("authority secrets", secrets_path, 0077);
+	auto secrets_bytes = read_private("authority secrets", secrets_path, detent::internal::secret_file);
 	auto secrets = document(secrets_bytes, 1024 * 1024);
 	fields(secrets, {"credentials"});
 	auto &credentials = field(secrets, "credentials");

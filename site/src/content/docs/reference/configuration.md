@@ -162,23 +162,18 @@ The private managed agent configuration names the followed `namespaces` (every g
 
 | File | Owner | Mode |
 | --- | --- | --- |
-| `detent-authority.json` | root, or the service account | `0640` with the service account's group, or `0600` owned by the service account (no group write, no other access) |
-| `detent-relay.json` | root, or the service account | `0644` or `0640` owned by root, or `0600` owned by the service account (no group or other write) |
-| `detent-agent.json` | any; root or the user reading it when it sets a trusted field | any; when it sets a trusted field (the publisher user, reader validation or a reader capacity setting), no group or other write |
+| `detent-authority.json`, `detent-relay.json`, `detent-agent.json` | root, or the service account | `0644` or `0640` owned by root, or `0600` owned by the service account (no group or other write) |
 | `managed.json`, authority `secrets` file, relay `secrets` file | service account | `0600` (no group or other access, no ACL for anyone else, one link) |
+| TLS private key (of `peer_tls`, `publisher_tls` and the relay's listener) | service account | `0600` (no group or other access) |
 | Authority state | service account | `0700` |
 | System agent runtime directory | service account | `0755`, with `0644` pid and snapshot |
 | Managed generation artifacts | service account | `0644` by default for system agents |
 
-Detent reads `detent-authority.json`, `detent-relay.json`, `managed.json` and
-both `secrets` files as regular, single-link files with no ACL beyond their
-mode, owned by root or the user it runs as, and refuses any other.
-It checks `detent-agent.json` only when the file sets a trusted field, and
-then refuses a file that is not regular, that group or other can write, that
-someone other than root or the reading user owns, that carries an ACL beyond
-its mode or that is a symlink.
-It does not count that file's links. The packaged services run as the service
-account, which cannot open a root-owned `0600` file.
+Detent reads each main file, secrets file and TLS private key as a regular,
+single-link file with no ACL beyond its mode, owned by root or the user it runs
+as, and refuses any other. A main file's every field is checked alike. The
+packaged services run as the service account, which cannot open a root-owned
+`0600` file.
 
 ## Relay admission
 

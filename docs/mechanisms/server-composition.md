@@ -16,7 +16,7 @@ a value is not a deviation, a different code path is).
 | Process | `run_daemon` and `ProcessLock` from task's `process.hh`, re-exported by `src/detent_cli/daemon.hh`. The lock is taken inside `run`, after the fork. |
 | Signals | `task::stop_signals`, the first object after the fork. The first SIGINT or SIGTERM stops, the second hurries, the third flushes and dies. |
 | Limits and descriptors | `http::Limits` carries `max_clients`, `max_in_flight`, the idle and request timeouts and the 5 s grace. Before the fork, `detent_cli::fit_clients` calls `reactor::raise_open_files(max_clients + reserve)`, the reserve sized from the daemon's own descriptors (see Descriptor budget): an explicit `--max-clients` (flag or file) the limit cannot hold exits `EX_CONFIG`, and the default (1024) shrinks to fit with a warning (on stderr under `--daemonize`, and in the log), or exits `EX_CONFIG` when not one connection fits. |
-| TLS | `reactor::tls::configure` for the publisher, as before (see the `server_context` deviation). |
+| TLS | `reactor::tls::configure` for the publisher and the peers, after the one private-file reader checks each key (see Private files and the `server_context` deviation). |
 | Loop and components | An `asio_scheduler` on the main thread runs the lifecycle. Components in order: `AuthorityComponent` (stop: `begin_shutdown`; drain: `Service::drain`), `HttpComponent` (start: bind and log the listening line; drain: http's stop), `LeaderComponent` (start: a lone quorum waits for its own leader). |
 | `lifecycle` | `task::lifecycle(loop, signals, {shutdown_timeout, min(5 s, bound)}, ready, ...)`. `ready` is `run_daemon`'s callback: it reports readiness to a waiting parent. A stop before ready under `--daemonize` reports "stopped before startup completed"; a runtime failure before a leader reaches the parent with its cause. After the loop returns, `main` closes and destroys every scheduler's roots with every `io_context` alive (D15). A stop that leaves unfinished work exits `EX_TEMPFAIL`. |
 | Housekeeping | None in `main`. |
@@ -27,7 +27,7 @@ a value is not a deviation, a different code path is).
 | :---- | :---- | :---- |
 | The authority's owner loop keeps its own thread; `main`'s loop only runs the lifecycle | `OwnerLoop` (`include/detent/owner_loop.hh`) has no `run()`; the note's Settled 4 adds one | the owner-loop quest |
 | `LeaderComponent` waits on a 5 ms `sleep_for` | `Service` has no wake when it learns a leader (`service.cc` is loop-idle-waits' file) | loop-idle-waits: `Service::leader_known` event |
-| `reactor::tls::configure`, not `server_context` (authority and relay) | `server_context` also refuses a TLS key readable by group or others and an expired certificate, and sets `strict`: a new refusal for deployed key modes (the packaged units install keys for the service group) that needs the owner's ruling | the owner's ruling on the key-mode rule |
+| `reactor::tls::configure`, not `server_context` (authority and relay) | each key passes the one private-file reader first (D175), so the key rule is the note's; `server_context` also refuses an expired certificate and sets `strict` | adopting `server_context` |
 | The main file is bounded at 64 KiB by `load_config`, before `load_service_options` (1 MiB) | `load_config` reads the process settings first and has one bound | one bound for both readers |
 | `--upstream-ca` only feeds `--status` | the authority dials no one over client TLS (voters use `peer_tls`) | not a deviation (note, C9) |
 | `AuthorityComponent::drain` blocks the control loop | `Service::drain` is synchronous; the stop bound is enforced by http's grace and the owner waits' truthful end at `begin_shutdown` | loop-idle-waits, or an async drain |
@@ -40,7 +40,7 @@ a value is not a deviation, a different code path is).
 | Process | `run_daemon` and `ProcessLock` from `daemon.hh`; the lock is taken inside `run`, after the fork. |
 | Signals | `task::stop_signals`, the first object after the fork (the same one-two-three stop, hurry, flush). |
 | Limits and descriptors | `http::Limits` as the authority's; the same `fit_clients` budget runs in `main` before the fork with the relay's 2 reactors and no peers, the default being the role file's 1024. |
-| TLS | `http::tls_connection_factory` from the role file's certificate, as before (see the `server_context` deviation). |
+| TLS | `http::tls_connection_factory` from the role file's certificate, after the one private-file reader checks `private_key` (see Private files and the `server_context` deviation). |
 | Loop and components | The control loop (`asio_scheduler`) runs the lifecycle on the main thread; the relay's owner loop keeps its own thread. Components in order: `StateComponent` (stop: `shutdown` on the owner thread, which closes the runtime and the mirror; drain: the owner's turn found every request drained), `ListenerComponent` (start: bind; drain: http's stop, then tells the owner the listener is done), `ReadyComponent` (start: waits for the owner's turn to announce the mirror ready, or for the stop). |
 | `lifecycle` | As the authority's. A mirror failure or a turn that throws goes to `signals.fail`, which stops with that cause. A stop before ready under `--daemonize` reports "stopped before startup completed". An owner that does not drain by the bound's abandon is reported unfinished: exit `EX_TEMPFAIL`. |
 | Housekeeping | The owner's turn (requests, health, mirror readiness) keeps its own timer and wake. |
@@ -101,22 +101,25 @@ serves every one, and refuses one more given explicitly.
 
 ## Private files
 
-Every configuration and secrets file a daemon reads, and the check that enforces its rule. One
-reader, `detent::internal::read_private_configuration(path, forbidden)`
+Every main, secrets and TLS key file a daemon reads, and the check that enforces its rule (D175: one
+rule per kind). One reader, `detent::internal::read_private_configuration(path, forbidden)`
 (`include/detent/config_trust_internal.hh`), opens the file with `O_NOFOLLOW` and checks the
 descriptor it reads: a regular file with one link, owned by root or the effective user, none of the
-`forbidden` mode bits, no ACL beyond the mode, 1 byte to 1 MiB, unchanged while read. `load_config`
-(`src/detent_cli/config.cc`) reads each main file first for the process settings, bounded at 64 KiB.
+`forbidden` mode bits, no ACL beyond the mode, 1 byte to 1 MiB, unchanged while read. The bits are
+`main_file` (`022`) and `secret_file` (`077`) in that header. `load_config`
+(`src/detent_cli/config.cc`) reads each main file through it for the process settings, then bounds it
+at 64 KiB; every field is checked alike. Each TLS key passes the reader before `reactor::tls::configure`
+opens it by path. Certificates and CAs are public and get no check.
 
 | File | Daemon | Holds | Refused mode bits (passes) | Check |
 | :---- | :---- | :---- | :---- | :---- |
-| `detent-authority.json` | authority | process and role settings, the `secrets` path | `027`: group write, any other access (`0600`, `0640`) | `read_private_configuration(path, 0027)`, `service_options.cc:58` |
-| authority `secrets` | authority | `credentials` | `077`: any group or other access (`0600`) | `read_private_configuration(path, 0077)`, `service_options.cc:311` |
-| `detent-relay.json` | relay | process and role settings, the `secrets` path | `022`: group or other write (`0644`, `0640`, `0600`) | `read_private_configuration(path, 0022)`, `relay/configuration.cc:139` |
-| relay `secrets` | relay | `upstream_token`, `credentials` | `077` (`0600`) | `read_private_configuration(path, 077)`, `relay/configuration.cc:167` |
-| `managed.json` (`managed_path`) | agent | the role settings, the token, TLS paths | `077` (`0600`) | `read_private_configuration(path, 0077)`, `detent_delivery/configuration.cc` (`load_managed_options`) |
-| `detent-agent.json` | agent | process settings, `managed_path` | `022` when it sets a trusted field (`publisher_user`, `reader_validation`, `reader_*`); otherwise none | `load_config` only, when it sets a trusted field: a regular file, its owner, its mode, its ACL and no final symlink; links are not counted |
-| TLS keys and certificates | all | the keys named in the files above | none | `reactor::tls::configure` (the `server_context` deviation) |
+| `detent-authority.json` | authority | process and role settings, the `secrets` path | `022`: group or other write (`0644`, `0640`, `0600`) | `read_private_configuration(path, main_file)`: `load_config`, `service_options.cc` (`load_service_options`) |
+| `detent-relay.json` | relay | process and role settings, the `secrets` path | `022` (`0644`, `0640`, `0600`) | `read_private_configuration(path, main_file)`: `load_config`, `relay/configuration.cc` (`load_host_options`) |
+| `detent-agent.json` | agent | process settings, `managed_path`, the reader settings | `022` (`0644`, `0640`, `0600`) | `read_private_configuration(path, main_file)`: `load_config` |
+| authority `secrets` | authority | `credentials` | `077`: any group or other access (`0600`) | `read_private_configuration(path, secret_file)`, `service_options.cc` |
+| relay `secrets` | relay | `upstream_token`, `credentials` | `077` (`0600`) | `read_private_configuration(path, secret_file)`, `relay/configuration.cc` |
+| `managed.json` (`managed_path`) | agent | the role settings, the token, the CA path | `077` (`0600`) | `read_private_configuration(path, secret_file)`, `detent_delivery/configuration.cc` (`load_managed_options`) |
+| TLS `private_key` | authority, relay | the key of `peer_tls`, `publisher_tls` or the relay's listener | `077` (`0600`) | `read_private_configuration(path, secret_file)`, `service_options.cc` (`tls`), `relay/configuration.cc` |
 
 The ACL check is per platform: macOS refuses any extended ACL; FreeBSD accepts only a trivial one
 (`acl_is_trivial_np`); on Linux a POSIX ACL grant shows in the group bits through the mask, so the mode
@@ -125,20 +128,22 @@ check refuses it (an NFSv4 ACL on Linux is not checked).
 The packaged units (`packaging/systemd`, `rc.d`, `launchd`) run each daemon as the service account
 (`detent`, `_detent` on macOS), so every file above must also be readable by it:
 
-1. A secrets file and `managed.json`: owned by the service account, mode `0600`. A root-owned `0600`
-   file passes the owner check but the service account cannot open it.
-2. `detent-authority.json`: root-owned `0640` with the service account's group, or owned by the
-   service account at `0600`.
-3. `detent-relay.json` and `detent-agent.json`: either of those, or root-owned `0644`.
+1. A secrets file, `managed.json` and a TLS key: owned by the service account, mode `0600`. A
+   root-owned `0600` file passes the owner check but the service account cannot open it.
+2. A main file: root-owned `0644`, root-owned `0640` with the service account's group, or owned by
+   the service account at `0600`.
 
 `tests/docs/check_docs.py` reads this table and refuses a page sentence (or code block) that states
 a file's rule otherwise than its row: a mode, a `chmod` grant or an access phrase ("group-readable",
-"any user may read") with a refused bit, an ACL grant, a root owner with no group or other read, a
-link check for a file whose reader counts no links, or a check of `detent-agent.json` without its
-trusted field. A page names a row by its file cell; "private file" or "credentials file" names every
-row that refuses all group and other access. A clause that states a refusal is not read as a grant,
-and each mode takes the nearest owner the sentence gives it. `PRIVATE_CASES` holds the
+"any user may read") with a refused bit, an ACL grant, or a root owner with no group or other read.
+A page names a row by its file cell; "private file", "credentials file", "private key" or "TLS key"
+names every row that refuses all group and other access. A clause that states a refusal is not read
+as a grant, and each mode takes the nearest owner the sentence gives it. `PRIVATE_CASES` holds the
 sentences each rule must refuse or pass, and every run checks them first.
+`tests/detent_authority/test_private_config.cc`, `tests/detent_relay/test_private_config.cc` and
+`tests/detent_agent/test_private_config.cc` load each file kind through its daemon's loader and
+require each refusal (every refused mode bit class, a second link, a symlink, an ACL grant) and the
+passing mode.
 
 ## Tests
 

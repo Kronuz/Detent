@@ -49,6 +49,11 @@ if(TARGET detent::relay_config AND TARGET detent::relay_http)
   target_link_libraries(test_relay_config PRIVATE detent::relay_config)
   add_test(NAME test_relay_config COMMAND test_relay_config ${PROJECT_BINARY_DIR}/tests/detent_delivery/tls-fixture)
   set_tests_properties(test_relay_config PROPERTIES FIXTURES_REQUIRED delivery_tls TIMEOUT 30)
+
+  add_executable(test_relay_private_config test_private_config.cc)
+  target_link_libraries(test_relay_private_config PRIVATE detent::relay_config)
+  add_test(NAME test_relay_private_config COMMAND test_relay_private_config ${PROJECT_BINARY_DIR}/tests/detent_delivery/tls-fixture)
+  set_tests_properties(test_relay_private_config PROPERTIES FIXTURES_REQUIRED delivery_tls TIMEOUT 30)
 endif()
 
 # A1 and A5 over real voters: the relay chain reads S5.2's history through its layout and W6, and

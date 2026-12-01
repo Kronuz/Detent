@@ -74,8 +74,8 @@ int main(int argc, char **argv) {
 	struct stat acl_file{};
 	assert(::stat(path.c_str(), &acl_file) == 0 && (acl_file.st_mode & 0777) == 0644);
 	refused(load);
-	write(R"({"verbosity":1})");
-	assert(load().at("--verbosity") == "1");
+	write(R"({"verbosity":1})"); // every field of the main file is checked (D175)
+	refused(load);
 	const auto cleanup = ::fork();
 	assert(cleanup >= 0);
 	if (cleanup == 0) {
@@ -91,7 +91,8 @@ int main(int argc, char **argv) {
 	std::filesystem::create_symlink(path.filename(), link);
 	refused([&] { detent_agent::load_config({"--config", link.string()}); });
 	write(R"({"verbosity":1})");
-	assert(detent_agent::load_config({"--config", link.string()}).at("--verbosity") == "1");
+	refused([&] { detent_agent::load_config({"--config", link.string()}); });
+	assert(load().at("--verbosity") == "1");
 	for (const auto value : {"4294967296", "-1", "18446744073709551616"})
 		refused([&] {
 			ReaderCapacity capacity([&](const auto &flag, const char *) -> std::optional<std::string> {

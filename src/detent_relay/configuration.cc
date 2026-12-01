@@ -53,8 +53,7 @@ std::uint64_t number(const Value &object, const char *name, std::uint64_t fallba
 			"relay configuration integer out of range");
 	return value.GetUint64();
 }
-// The configuration (no group or other write) or the secrets file (no group or other access), through the one
-// private-file reader; a refusal says `what`.
+// The main file, the secrets file or the TLS key, through the one private-file reader; a refusal says `what`.
 std::string read_file(const std::filesystem::path &file, mode_t forbidden, const char *what) {
 	try {
 		return detent::internal::read_private_configuration(file, forbidden);
@@ -136,7 +135,8 @@ ConfiguredMirror mirror(const Value &object, const std::filesystem::path &base, 
 }
 } // namespace
 HostOptions load_host_options(const std::filesystem::path &configuration) {
-	const auto object = parse(read_file(configuration, 0022, "relay configuration ownership, permissions or size"),
+	const auto object = parse(read_file(configuration, detent::internal::main_file,
+										"relay configuration ownership, permissions or size"),
 							  "invalid relay configuration JSON");
 	fields(object, {"address", "port", "hostname", "certificate", "private_key", "ca", "mirror", "secrets",
 					"control_bytes", "baseline_bytes", "heap_bytes", "max_clients", "service_limits"},
@@ -164,7 +164,7 @@ HostOptions load_host_options(const std::filesystem::path &configuration) {
 	result.baseline_bytes = number(object, "baseline_bytes", result.baseline_bytes, 1024 * 1024, 1ull << 30);
 	result.heap_bytes = result.control_bytes + result.baseline_bytes;
 	// The secrets are one private file named by path: the upstream token and the downstream credentials.
-	const auto secrets = parse(read_file(path(field(object, "secrets"), base), 077,
+	const auto secrets = parse(read_file(path(field(object, "secrets"), base), detent::internal::secret_file,
 										 "relay secrets ownership, permissions or size"),
 							   "invalid relay secrets JSON");
 	fields(secrets, {"upstream_token", "credentials"});
@@ -206,10 +206,11 @@ HostOptions load_host_options(const std::filesystem::path &configuration) {
 	}
 	std::sort(result.credentials.begin(), result.credentials.end(),
 			  [](const auto &a, const auto &b) { return a.token_hash < b.token_hash; });
+	const auto private_key = path(field(object, "private_key"), base);
+	(void)read_file(private_key, detent::internal::secret_file, "relay TLS key ownership, permissions or size");
 	result.tls_context = std::make_shared<asio::ssl::context>(asio::ssl::context::tls);
 	reactor::tls::configure(*result.tls_context,
-							{path(field(object, "certificate"), base).string(),
-							 path(field(object, "private_key"), base).string(),
+							{path(field(object, "certificate"), base).string(), private_key.string(),
 							 path(field(object, "ca"), base).string()},
 							reactor::tls::Role::Server);
 	return result;

@@ -52,14 +52,14 @@ Config load_config(const std::vector<std::string>& args) {
 											{"managed_path", {"--managed", Path}},
 											{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
 											{"generation_dir", {"--generation-dir", Path}},
-											{"publisher_user", {"--publisher-user", StringOrUint64, true}},
-											{"reader_validation", {"--reader-validation", String, true}},
+											{"publisher_user", {"--publisher-user", StringOrUint64}},
+											{"reader_validation", {"--reader-validation", String}},
 										};
 	for (auto field : reader_fields) {
 		std::string suffix(field);
 		std::replace(suffix.begin(), suffix.end(), '_', '-');
 		schema.emplace("reader_" + std::string(field), detent_cli::ConfigField{
-			"--reader-" + suffix, field == "overrides" ? NonnegativeUint64 : PositiveUint64, true});
+			"--reader-" + suffix, field == "overrides" ? NonnegativeUint64 : PositiveUint64});
 	}
 	auto file = detent_cli::load_config(args, "detent-agent.json", schema);
 	auto& settings = file.values;

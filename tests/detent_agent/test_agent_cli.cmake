@@ -51,7 +51,7 @@ check(1 "unknown field: typo" get search:max_results)
 file(WRITE "${root}/config/detent/detent-agent.json" "{\"runtime_dir\":\"a\",\"runtime_dir\":\"b\"}")
 check(1 "duplicate field" get search:max_results)
 file(WRITE "${root}/config/detent/detent-agent.json" "{}")
-check(1 "cannot open file" get search:max_results --config missing-config.json)
+check(1 "cannot open private configuration" get search:max_results --config missing-config.json)
 # A configured generation directory is the source; with no generation yet there is no value but --default.
 check(1 "no durable local generation" get search:max_results --generation-dir missing)
 check(0 "99" get search:max_results --generation-dir missing --default 99)

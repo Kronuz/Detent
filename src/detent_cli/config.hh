@@ -11,7 +11,7 @@ inline constexpr int kDefaultPort = 8317;
 inline constexpr char kLoopbackHost[] = "127.0.0.1";
 using Config = std::map<std::string, std::string>;
 enum class FieldKind { String, Path, PositiveInt, NonnegativeInt, PositiveUint64, NonnegativeUint64, StringOrUint64 };
-struct ConfigField { std::string flag; FieldKind kind; bool trusted = false; };
+struct ConfigField { std::string flag; FieldKind kind; };
 using ConfigSchema = std::map<std::string, ConfigField>;
 struct ConfigFile { Config values; std::filesystem::path path; };
 

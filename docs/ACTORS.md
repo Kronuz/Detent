@@ -58,7 +58,7 @@ A **generation** is one immutable, complete copy of the knob state on disk. An a
 
 The configuration either omits `voters` (a single voter, for development) or lists a fixed, odd set of 3, 5 or 7 voters with `node` naming the local one. Membership does not change in place. Only the leader commits: it groups up to 64 producers' transactions per log entry, waits up to 5 ms to fill a group, and answers a producer once a majority has the entry on disk and the leader has applied it. Followers do not forward producer requests.
 
-**What it stores.** The `directory` from `detent-authority.json`, resolved relative to that file, holds a `manifest`, the journal and checkpoints. The authority creates the directory with mode `0700`; its parent must exist. `detent-authority.json` must be a regular file owned by the service user or root, with no access for others and no group write; the `secrets` file it names, which holds the producer credentials, allows no group or other access at all.
+**What it stores.** The `directory` from `detent-authority.json`, resolved relative to that file, holds a `manifest`, the journal and checkpoints. The authority creates the directory with mode `0700`; its parent must exist. `detent-authority.json` must be a regular file owned by the service user or root that no group or other can write; the `secrets` file it names, which holds the producer credentials, allows no group or other access at all.
 
 **When.**
 

@@ -11,6 +11,16 @@
   (launchd, rc.d, systemd, Homebrew) passes `--config`.
   ([server-composition.md](docs/mechanisms/server-composition.md))
 
+### One rule per kind of private file
+
+- Every daemon's main file (`detent-authority.json`, `detent-relay.json`, `detent-agent.json`) is read
+  through one reader and refused, whatever fields it sets, when group or other can write it, when it
+  has a second link, an ACL or a final symlink, or another owner than root or the user the daemon runs
+  as. `detent-authority.json` may now be `0644`; `detent-agent.json` gains these checks for every
+  field. Secrets files, `managed.json` and TLS private keys are refused with any group or other
+  access: a key at `0640` no longer starts the authority or the relay.
+  ([server-composition.md](docs/mechanisms/server-composition.md#private-files))
+
 ### Pins: the November wave
 
 - Every Kronuz pin in `cmake/dependencies.json` moves to its library's default-branch head of

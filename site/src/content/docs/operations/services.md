@@ -17,7 +17,7 @@ for systemd, launchd and FreeBSD rc.d in `packaging/`, installed to
 | FreeBSD | `/usr/local/etc/detent` | `/var/run/detent` | `/var/db/detent` | `/var/log/detent` |
 | macOS | `/Library/Application Support/Detent` | `/var/run/detent` | `/var/db/detent` | `/var/log/detent` |
 
-1. Configuration is root-owned and readable by the service account; each secrets file is owned by the service account, mode `0600`.
+1. Configuration is root-owned and readable by the service account; each secrets file and TLS private key is owned by the service account, mode `0600`.
 2. Service state is owned by the service account, mode `0700`.
 3. The agent's runtime directory is service-owned, mode `0755`, with a `0644`
    pid file, so every local user can check status, and only the service account

@@ -57,7 +57,7 @@ ManagedOptions load_managed_options(const std::filesystem::path &configuration,
 	// managed.json is the agent's secrets file (D125): the one private-file reader, no group or other access.
 	std::string bytes;
 	try {
-		bytes = detent::internal::read_private_configuration(configuration, 0077);
+		bytes = detent::internal::read_private_configuration(configuration, detent::internal::secret_file);
 	} catch (const std::invalid_argument &error) {
 		throw std::invalid_argument("managed secrets " + configuration.string() + ": " + error.what() +
 									"; it must be a regular single-link file of at most 1 MiB, owned by root or "

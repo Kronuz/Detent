@@ -16,6 +16,16 @@ target_link_libraries(test_reader_capacity PRIVATE detent_cli detent::local_view
 add_test(NAME test_reader_capacity COMMAND test_reader_capacity ${CMAKE_CURRENT_BINARY_DIR}/reader-capacity)
 set_tests_properties(test_reader_capacity PROPERTIES TIMEOUT 30)
 
+# The agent's main file and managed.json under the one rule per kind (D175).
+if(TARGET detent::delivery_config)
+  add_executable(test_agent_private_config test_private_config.cc
+    ../../src/detent_agent/config.cc ../../src/detent_agent/reader_capacity.cc)
+  target_link_libraries(test_agent_private_config PRIVATE detent_cli detent::local_view detent::delivery_config)
+  add_test(NAME test_agent_private_config COMMAND test_agent_private_config
+    ${PROJECT_BINARY_DIR}/tests/detent_delivery/tls-fixture)
+  set_tests_properties(test_agent_private_config PROPERTIES FIXTURES_REQUIRED delivery_tls TIMEOUT 30)
+endif()
+
 if(TARGET detent::agent_store)
   add_executable(test_agent_store test_agent_store.cc)
   target_link_libraries(test_agent_store PRIVATE detent::agent_store)

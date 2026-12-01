@@ -63,10 +63,14 @@ inline bool acceptable_acl(int fd, AclPolicy policy) {
 }
 inline bool mode_only_acl(int fd) { return acceptable_acl(fd, AclPolicy::ModeOnly); }
 
+// The mode bits each kind of private file refuses (D175): a daemon's main file refuses group or other write; a
+// secrets file or a TLS private key refuses any group or other access.
+inline constexpr mode_t main_file = 0022;
+inline constexpr mode_t secret_file = 0077;
+
 // Startup only: a single-link regular file owned by root or the effective user, with none of the mode bits in
-// `forbidden` (by default group write and all other access: a configuration; 077 for a file of secrets) and a
-// mode-only ACL, bounded to 1 MiB. Every daemon's configuration and secrets files are read through this.
-inline std::string read_private_configuration(const std::filesystem::path &path, mode_t forbidden = 0027) {
+// `forbidden` and a mode-only ACL, 1 byte to 1 MiB. Every daemon's main, secrets and TLS key files go through this.
+inline std::string read_private_configuration(const std::filesystem::path &path, mode_t forbidden) {
 	auto require = [](bool value, const char *message) {
 		if (!value)
 			throw std::invalid_argument(message);
@@ -77,7 +81,7 @@ inline std::string read_private_configuration(const std::filesystem::path &path,
 			if (descriptor >= 0)
 				::close(descriptor);
 		}
-	} file{::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)};
+	} file{::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY)};
 	require(file.descriptor >= 0, "cannot open private configuration");
 	struct stat info{};
 	require(::fstat(file.descriptor, &info) == 0 && S_ISREG(info.st_mode) &&

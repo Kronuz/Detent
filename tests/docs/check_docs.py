@@ -238,9 +238,9 @@ REMOVED = (
 # ---------------------------------------------------------------------------- private files
 
 # The private-files table of docs/mechanisms/server-composition.md is the one source: each row names a
-# file, the mode bits its reader refuses and its check. A page that gives a file a mode, an owner, an ACL
-# grant or a check its row does not is refused. The packaged units run as the service account, so a
-# root-owned file must also give group or other read.
+# file and the mode bits its reader refuses. A page that gives a file a mode, a grant or an ACL grant its
+# row refuses is refused. The packaged units run as the service account, so a root-owned file must also give
+# group or other read.
 NOTE = (
     Path(__file__).resolve().parents[2]
     / "docs"
@@ -254,9 +254,6 @@ HEADER = "| File | Daemon | Holds | Refused mode bits (passes) | Check |"
 class Row:
     file: str
     refused: int
-    condition: re.Pattern[str] | None  # the fields that make the reader check it at all
-    when: str
-    links: bool  # the reader refuses a second link
 
 
 FileNames = list[tuple[re.Pattern[str], tuple[Row, ...]]]
@@ -272,26 +269,11 @@ def private_rows(note: Path = NOTE) -> FileNames:
         sys.exit(f"{note}: no private-files table with the header {HEADER}")
     named: dict[str, list[Row]] = {}
     for line in table[2:]:
-        file, _, _, refused, check = (
-            cell.strip() for cell in line.strip("|").split("|")
-        )
-        if refused == "none":
-            continue
+        file, _, _, refused, _ = (cell.strip() for cell in line.strip("|").split("|"))
         bits = re.match(r"`(0?[0-7]{3})`", refused)
         if not bits:
             sys.exit(f"{note}: {file}: no refused mode bits in {refused!r}")
-        when = refused.partition(" when ")[2]
-        fields = [
-            re.escape(f).replace(r"\*", r"\w*")
-            for f in re.findall(r"`([a-z_*]+)`", when)
-        ]
-        row = Row(
-            file,
-            int(bits[1], 8),
-            re.compile("|".join(["trusted", *fields])) if when else None,
-            when.partition(";")[0],
-            "read_private_configuration" in check,
-        )
+        row = Row(file, int(bits[1], 8))
         words = re.sub(r"`[^`]*`|\(.*?\)", "", file).split()
         for name in re.findall(r"`([^`]+)`", file):
             key = re.escape(name)
@@ -332,16 +314,12 @@ SERVICE_OWNER = re.compile(
 ACL_GRANT = re.compile(
     r"\bsetfacl\s+-m|\bACL\b[^.;]{0,40}\bgrant|\bgrant\w*[^.;]{0,40}\bACL\b"
 )
-LINK_CHECK = re.compile(r"single-link|\bone link|link count|\bhard link|second link")
-CHECK = re.compile(
-    r"refus|reject|\bACL\b|single-link|\bone link|no group or other|no other|owned by root or"
-)
 NEGATED = re.compile(r"\b(?:no|not|without|never|nor)\b[^,.;()]{0,25}$")
 REFUSAL = re.compile(r"unreadable|cannot (?:open|read)|refus|reject")
 CLAUSE = re.compile(r"[():]|,\s+(?:and|but|while|whereas)\s+|\s+but\s+")
 THESE_FILES = re.compile(r"\b(?:these|those|the above) files\b")
 PRIVATE_FILES = re.compile(
-    r"\bprivate (?:configuration|config|file)s?\b|\bcredentials? files?\b"
+    r"\bprivate (?:configuration|config|file|key)s?\b|\bcredentials? files?\b|\bTLS keys?\b"
 )
 
 Claim = tuple[int, int, str, int]  # start, end, kind, mode bits
@@ -355,7 +333,7 @@ def mode_bits(who: str, what: str) -> int:
 
 
 def claims(part: str) -> list[Claim]:
-    """Every mode, grant, owner, ACL grant and check a part states."""
+    """Every mode, grant, owner and ACL grant a part states."""
     found: list[Claim] = [
         (m.start(), m.end(), "mode", int(m[1] or m[2], 8))
         for m in OCTAL.finditer(part)
@@ -375,8 +353,6 @@ def claims(part: str) -> list[Claim]:
         (ROOT_OWNER, "root"),
         (SERVICE_OWNER, "service"),
         (ACL_GRANT, "acl"),
-        (LINK_CHECK, "link"),
-        (CHECK, "check"),
     ):
         found += [(m.start(), m.end(), kind, 0) for m in pattern.finditer(part)]
     return found
@@ -454,31 +430,13 @@ def private_findings(text: str, names: FileNames) -> list[tuple[int, str]]:
             for claim, i in zip(stated, clause):
                 _, _, kind, bits = claim
                 start, end = spans[i]
-                local = [x for x in mentions if start <= x[0] < end] or (
-                    [] if kind in ("check", "link") else mentions
-                )
-                if not local:
-                    continue
+                local = [x for x in mentions if start <= x[0] < end] or mentions
                 nearest = min(gap(x[:2], claim[:2]) for x in local)
                 rows = {
-                    r
-                    for x in local
-                    if kind == "check" or gap(x[:2], claim[:2]) == nearest
-                    for r in x[2]
+                    r for x in local if gap(x[:2], claim[:2]) == nearest for r in x[2]
                 }
                 for row in sorted(rows, key=lambda r: r.file):
-                    unconditional = (
-                        row.condition is not None and not row.condition.search(part)
-                    )
-                    if kind == "link" and not row.links:
-                        bad.append(
-                            (line, f"{row.file}: a link check its reader does not make")
-                        )
-                    elif kind == "check" and unconditional:
-                        bad.append(
-                            (line, f"{row.file}: a check it gets only when {row.when}")
-                        )
-                    elif refusal[i] or unconditional:
+                    if refusal[i]:
                         continue
                     elif kind in ("mode", "grant") and bits & row.refused:
                         bad.append(
@@ -628,21 +586,26 @@ PRIVATE_CASES = (
         True,
         "Detent refuses a hard link; the secrets file may be world-readable, mode `0644`.",
     ),
-    (True, "Create `detent-authority.json` with mode `0644`, readable by everyone."),
+    (True, "Create `detent-authority.json` with mode `0664`."),
+    (True, "Create `detent-agent.json` with mode `0666`."),
+    (True, "Install the TLS key at mode `0640` for the service group."),
+    (True, "The relay's `private_key` may be group-readable."),
     (True, "`detent-relay.json` may be group-writable (`0664`)."),
     (
         True,
         "Grant the deploy user read access to `managed.json` with `setfacl -m u:deploy:r`.",
     ),
-    (True, "Detent reads `detent-agent.json` as a regular, single-link file."),
+    (False, "Detent reads `detent-agent.json` as a regular, single-link file."),
     (
-        True,
+        False,
         "| `detent-agent.json`, `detent-relay.json` | root | `0644` (no group or other write) |",
     ),
     (
-        True,
+        False,
         "| `detent-agent.json` | root | `0644` |\n\nDetent refuses each of these files with a second link.",
     ),
+    (False, "Create `detent-authority.json` with mode `0644`, readable by everyone."),
+    (False, "Keep each TLS private key owned by the service account at `0600`."),
     (
         False,
         "Keep `managed.json` owned by the service account at `0600`; the agent refuses group read.",
