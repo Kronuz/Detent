@@ -12193,20 +12193,64 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-replica-delete",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T06:36:44",
+          "ci": {
+            "commit": "901b677014c095fd4e7e28388d916d35e864f4b8",
+            "runs": [
+              46661195282
+            ]
+          },
+          "commit": "901b677014c095fd4e7e28388d916d35e864f4b8",
+          "criteria": {
+            "A1": "261201-055402-e4ab85; fails without: 261201-051643-43ea99, 261201-055414-1576d0",
+            "A2": "261201-055404-6b088c, 261201-055405-2ce252; fails without: 261201-055147-e27f03, 261201-055149-67cb2d",
+            "A3": "261201-063523-35c6e2; fails without: 261201-032222-73f27f, 261201-051639-3d0641, 261201-055410-2d614e",
+            "A4": "[artifact] consensus `docs/DRIVER.md` \"Leave and rejoin\" (consensus:901b677)",
+            "A5": "`ci:ci` (consensus CI run 46661195282 at 901b677, green)"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "901b677014c095fd4e7e28388d916d35e864f4b8",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "81de52e390ee18600221734daeaa5f9d0dfefa00",
+          "reason": "",
+          "tested": "901b677014c095fd4e7e28388d916d35e864f4b8"
+        }
+      ],
       "lenses": [
         "durability"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-01T03:29:32",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "901b677014c0",
+          "at": "2026-12-01T03:29:32",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead on msg-498: option 1 taken. Asked Xapiand's lead for a journal quest making Host::delete_group also delete a released group (same signature and crash contract); this quest will land after it. Meanwhile: keep Driver::leave's signature; add the released-replica case to A1's test now (it fails until journal lands the change; mark it as waiting on that), and keep the checkpointed case passing. No checkpoint-before-delete workaround."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A replica that leaves a group removes its state, so it can rejoin fresh",
-      "updated": "2026-12-01T06:35:42",
-      "worktree": "../consensus-wt/detent/consensus-replica-delete"
+      "updated": "2026-12-01T06:36:47",
+      "worktree": ""
     },
     "consensus-rpc-fetch-lag": {
       "accepted": {},
