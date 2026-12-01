@@ -11200,6 +11200,39 @@
       "updated": "2026-11-23T14:33:00",
       "worktree": ""
     },
+    "consensus-join-identity-sync": {
+      "accepted": {},
+      "after": [
+        "consensus-fetch-off-group-loops"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/admission_join.h",
+        "test/transport/admission_nodes_test.cc",
+        "test/transport/admission_mutants.py",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "Join identity files are synced as durably as the journal on every platform",
+      "updated": "2026-12-01T13:00:36"
+    },
     "consensus-late-append": {
       "accepted": {
         "correctness": {
