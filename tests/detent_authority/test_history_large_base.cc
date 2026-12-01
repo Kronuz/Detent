@@ -23,6 +23,16 @@ namespace h = detent::authority::history;
 namespace fl = kronuz::faultlab;
 
 namespace {
+// Writes the TLS private key beside `config` at 0600 and returns its file name.
+std::string key_file(const std::filesystem::path &config) {
+	const auto key = config.parent_path() / (config.stem().string() + "-key.pem");
+	{
+		std::ofstream file(key);
+		file << "key";
+	}
+	assert(::chmod(key.c_str(), 0600) == 0);
+	return key.filename().string();
+}
 // Writes the private secrets file beside `config` and returns the configuration member that names it.
 std::string secrets_member(const std::filesystem::path &config, const std::string &credentials) {
 	const auto secrets = config.parent_path() / (config.stem().string() + "-secrets.json");
@@ -38,6 +48,7 @@ ServiceOptions load() {
 	const auto config =
 		std::filesystem::current_path() / ".scratch" / ("history-large-base-" + std::to_string(::getpid()) + ".json");
 	std::filesystem::create_directories(config.parent_path());
+	const auto key = key_file(config);
 	auto voter = [](unsigned id) {
 		return "{\"id\":" + std::to_string(id) + ",\"host\":\"127.0.0." + std::to_string(id) +
 			   "\",\"port\":7001,\"certificate_sha256\":\"" + std::string(64, 'a') + "\"}";
@@ -47,8 +58,8 @@ ServiceOptions load() {
 		file << "{\"cluster\":\"63000000000000000000000000000000\",\"group\":\"67000000000000000000000000000000\","
 				"\"epoch\":\"65000000000000000000000000000000\",\"directory\":\"state\",\"node\":1,\"voters\":["
 			 << voter(1) << "," << voter(2) << "," << voter(3)
-			 << "],\"peer_tls\":{\"certificate\":\"c\",\"key\":\"k\",\"ca\":\"a\"},"
-				"\"publisher_tls\":{\"certificate\":\"c\",\"key\":\"k\",\"ca\":\"a\"},"
+			 << "],\"peer_tls\":{\"certificate\":\"c\",\"key\":\"" << key << "\",\"ca\":\"a\"},"
+				"\"publisher_tls\":{\"certificate\":\"c\",\"key\":\"" << key << "\",\"ca\":\"a\"},"
 			 << secrets_member(config, R"([{"token":"0123456789abcdef0123456789abcdef","producer":"agent","namespaces":["ns"]}])")
 			 << "}";
 	}
@@ -56,6 +67,7 @@ ServiceOptions load() {
 	auto options = load_service_options(config);
 	std::filesystem::remove(config);
 	std::filesystem::remove(config.parent_path() / (config.stem().string() + "-secrets.json"));
+	std::filesystem::remove(config.parent_path() / (config.stem().string() + "-key.pem"));
 	return options;
 }
 // One peer behind a lane of `bound` bytes each way, as consensus's fetch lane answers: a
