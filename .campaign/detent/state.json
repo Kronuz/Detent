@@ -6951,6 +6951,30 @@
       "closed": "file set widened",
       "id": "msg-523",
       "text": "consensus-fetch-off-group-loops: the stall test needs a ctest entry: CMakeLists.txt (outside the file set), one word, 'fetch-stall' added to the rpc_host case list. Please add CMakeLists.txt to the file set with links.h (msg-520)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:46:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:45:59",
+      "by": "campaign",
+      "closed": "handled: paged-find started; r3 outside files widened",
+      "id": "msg-515",
+      "items": {
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "paged-find-absent-cost": "paged-find-absent-cost",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-transport-budgets",
+          "paged-find-absent-cost",
+          "split-consensus"
+        ]
+      },
+      "text": "first-read-1ms landed: unlocks paged-find-absent-cost; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
