@@ -216,9 +216,10 @@ int main() {
 		Writer delayed;
 		std::thread delayed_write;
 		if (!round) {
+			const auto delayed_before = sync_lagged.load();
 			slow_syncs = true;
 			delayed_write = std::thread([&] { delayed = transaction(service, sequence + 1, revision); });
-			const auto delayed_before = sync_lagged.load(), deadline = Clock::now() + std::chrono::seconds(10);
+			const auto deadline = Clock::now() + std::chrono::seconds(10);
 			while (sync_lagged == delayed_before && Clock::now() < deadline)
 				std::this_thread::sleep_for(std::chrono::milliseconds(1));
 		}
