@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: ready for review (round 14 at 1b3d2f31)
+State: waiting on jobs 261201-152147-729ade 261201-152154-6ffd83 261201-152218-93ed1e 261201-152218-0a3dfa 261201-152218-12c384 (round 14 at 4feffaf7; CI on push)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -356,6 +356,10 @@ Nothing new; the lead's rulings stand. Still true:
 | A5 | build 261201-132342-d02d9a; set 261201-133359-7680cc (90 of 90 passed at 11b3078d, rebuilt in its slot); docs 261201-125601-941f91; CI 46748421723 (queued at 11b3078d); fails without: 261201-132346-7be2de (all three tests failed at e31850b6) |
 | A3 | 261201-091747-3518eb, 261201-091804-7a0c2a; fails without: 261201-053056-797a84, 261201-071007-2bd5b0; CI 46677509833 at 9df98c9f green; CI 46702316579, Docs 46702315661 at a8f4f896 (pending) |
 | A4 | 261201-091801-7d21f6, 261201-071000-5d9554, 261201-091807-8601f5, 261201-091813-bb9c01; fails without: 261201-053043-410763, 261201-061149-403c6c, 261201-071026-b19d4f, 261201-091810-222d40, 261201-091817-bd1b1e |
+| A6 | docs 261201-152218-93ed1e (rerun of 6f5a26 at 4feffaf7); fails without: 261201-144815-ccb58e, 261201-144819-84cd76, 261201-144823-dfb080 (F6 and F8) |
+| A7 | set 261201-152147-729ade (includes test_status_unreadable and test_relay_service A3, rebuilt with --build --force); fails without: 261201-152154-6ffd83 (mutant 8533fed1, after the set); F9 -> a6c149ee and 1b3d2f31 |
+| A8 | Linux reader 261201-152218-0a3dfa (rerun of 8b2290); set 729ade (macOS entries); fails without: 261201-144808-5a426a; F10 -> a6c149ee, d1a87274 |
+| F-map | F6 -> d1a87274 (docs 93ed1e; ccb58e, 84cd76); F8 -> d1a87274 (dfb080); F9 -> a6c149ee, 1b3d2f31 (729ade, 6ffd83); F10 -> a6c149ee (0a3dfa, 5a426a); F4 survey 261201-152218-12c384 (rerun of 07daea) |
 
 Note (lead): 261201-043027-1e256c and its rerun 261201-045800-72e871 passed 85 of 86; the one failure each time was test_authority_restart_wake (round 1 stopped in 203 ms; round 3 in 262 ms, bound 200 ms), main's known flake that authority-restart-wake fixes. 71a687 runs the same set without it; CI ran it green.
 
