@@ -204,8 +204,46 @@ code is unchanged), which also measured random 255-byte names and `tNN.sNNN.` na
 
 Every present ratio above 1.00 is inside D140's floor. Absent names of 4 to 16 random bytes cost
 up to 1.10x main at the final head (1.08-1.16x in round 4's runs), a few ns, inside the 1.2x bound;
-the cause is not established, and removing it is quest paged-find-absent-cost. The A/A arm bounds
-the run's noise: medians within -3.0 to +2.9 ns, ratios within 0.03 of the head's.
+the cause is the name comparison, which paged `find` spent in `memcmp` and in the page search over
+`Page` records, and the next section removes it. The A/A arm bounds the run's noise: medians within
+-3.0 to +2.9 ns, ratios within 0.03 of the head's.
+
+### Absent names (paged-find-absent-cost)
+
+Two changes in `src/detent_local/store_table.cc` decide every comparison on the names' first 8 bytes
+past the shared prefix, read as one big-endian word (`word_at`, `word_of`), and call `memcmp` only on
+a tie: the page search runs over a dense vector of the pages' last-name words, and a key shorter
+than 8 bytes is built in place without a copy. `test_local_table_pages` `word_edges` covers the
+edges (tails of 1-7 bytes, names equal for 8 bytes, bytes above 0x7f).
+
+Medians of 10 exclusive rounds, ns a `find` (paged over decoded in the same binary and round, in
+parentheses), 1,000 entries a table. Job 261201-082419-e0fe6d at `Detent:b9cc8985` against main
+`Detent:0f001263`; "first change" is `Detent:ab885148` (the page search over words). The head's
+A/A arm agrees with the head within 2.0 ns on every row.
+
+| Names | Find | Main decoded | Main paged | First change paged | Head paged |
+|---|---|---|---|---|---|
+| shared prefix, 16 bytes | present | 145.1 | 99.3 (0.69) | 61.2 (0.40) | 52.3 (0.35) |
+| shared prefix, 16 bytes | absent | 145.9 | 108.7 (0.76) | 61.3 (0.42) | 57.4 (0.39) |
+| shared prefix, 40 bytes | present | 126.5 | 99.0 (0.79) | 65.0 (0.51) | 55.5 (0.43) |
+| shared prefix, 40 bytes | absent | 129.4 | 108.6 (0.85) | 65.8 (0.51) | 59.7 (0.46) |
+| shared prefix, 255 bytes | present | 218.1 | 108.0 (0.50) | 69.0 (0.31) | 59.2 (0.27) |
+| shared prefix, 255 bytes | absent | 217.8 | 114.2 (0.52) | 67.6 (0.31) | 57.8 (0.27) |
+| random, 4 bytes | present | 96.1 | 90.8 (0.94) | 52.7 (0.54) | 43.7 (0.46) |
+| random, 4 bytes | absent | 86.8 | 93.8 (1.08) | 64.2 (0.73) | 57.0 (0.64) |
+| random, 8 bytes | present | 102.1 | 92.6 (0.90) | 47.5 (0.46) | 43.0 (0.42) |
+| random, 8 bytes | absent | 88.9 | 93.9 (1.06) | 59.8 (0.65) | 54.9 (0.62) |
+| random, 16 bytes | present | 103.8 | 95.7 (0.93) | 52.7 (0.49) | 45.6 (0.44) |
+| random, 16 bytes | absent | 90.3 | 96.0 (1.05) | 60.4 (0.67) | 56.0 (0.62) |
+| random, 40 bytes | present | 117.3 | 97.1 (0.83) | 58.5 (0.50) | 51.8 (0.44) |
+| random, 40 bytes | absent | 104.5 | 86.5 (0.83) | 62.4 (0.59) | 56.9 (0.53) |
+
+The head's paged `find` takes 43-60 ns against main's paged 87-114 ns, and costs 0.27-0.46 of main's
+decoded `find` for present names and 0.27-0.64 for absent ones, so the absent names of 4 to 16 random
+bytes that cost 1.05-1.08x main's decoded now cost 0.62-0.64x. Profile (job 261201-084510-e29bbc,
+`Detent:07fdadf6`, 100 single-stepped lookups, `length_errors` 0), paged random 16-byte names, absent:
+374.5 instructions, 18.8 cache lines, 84.7 memory operations and 1 call a `find`, against main
+paged's 646.3, 24.5, 233.4 and 11.2 (job 261201-065335-1792b5, `Detent:9f011896`, 50 lookups).
 
 In the reader core, a lookup's first attach that fails, on a damaged page as for any other reason,
 is remembered for the store word (D4): namespaces already attached keep answering, and a new one
