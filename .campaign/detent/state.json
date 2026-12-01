@@ -7123,7 +7123,8 @@
       "consumes": [],
       "files": [
         "tests/detent_authority/test_restart_wake.cc",
-        "src/detent_authority/service_runtime.cc"
+        "src/detent_authority/service_runtime.cc",
+        "docs/AUTHORITY_READINESS.md"
       ],
       "landed": [],
       "lenses": [],
@@ -7133,12 +7134,11 @@
         "relay-mirror-idle-wake"
       ],
       "provides": [],
-      "reason": "started by force: voter-read-freshness holds src/detent_authority/** but is parked with no code; it now lands after this quest and merges main when it resumes",
       "repo": ".",
       "risk": "normal",
       "status": "active",
       "title": "restart_wake: the stop excludes the shutdown's own write",
-      "updated": "2026-12-01T01:45:33",
+      "updated": "2026-12-01T06:37:19",
       "worktree": "../Detent-wt/detent/authority-restart-wake"
     },
     "authority-spki-pins": {
