@@ -1,6 +1,6 @@
 # consensus-fetch-off-group-loops: journal
 
-State: waiting on jobs 261201-100529-233c2e 261201-100531-2c73d9 261201-100534-3e2884 261201-100536-fc262e 261201-100539-c28b09 261201-100541-899ef6 261201-100600-62cc38 261201-100601-b848fb 261201-100603-c19e5c 261201-100606-5c13e4 261201-100608-effda0 261201-100610-b64683 261201-100612-866573
+State: waiting on jobs 261201-100531-2c73d9 261201-100534-3e2884 261201-100536-fc262e 261201-100539-c28b09 261201-100541-899ef6 261201-100600-62cc38 261201-100601-b848fb 261201-100603-c19e5c 261201-100606-5c13e4 261201-100608-effda0 261201-100610-b64683 261201-100612-866573; CI run 46710631488
 Quest: .campaign/detent/quests/consensus-fetch-off-group-loops.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -48,9 +48,14 @@ bulk-on-group-loops (fetch-stall), TSan 899ef6, A2 exclusive after 233c2e: 62cc3
 c19e5c 5c13e4 effda0 (fetch 5x10), b64683 (fetch-stall x10); A3/A4 866573 (main 901b677 vs
 fix, ABAB); campaign verify.
 
+233c2e at fcc8f45: flood 8 of 8 ok ("node 2 answers after each of 12 drops"); readmitted 8 of
+8 ok (first call 0, call after 0 on bulk loop 2, Bulk links 1 then 2). 3cda02 (a3871ee,
+bulk-on-group-loops with the 256 MiB cap): fetch-stall fails, gap 3,023 ms of 1,001. CI run
+46710631488 at fcc8f45.
+
 ## Next
 
-1. Read every job above whole; CI at a3871ee (`gh run watch -i 120`).
+1. Read every job above whole; CI run 46710631488 (`gh run watch -i 120`).
 2. Evidence table, Result, ready for review.
 
 ## Blocked on
