@@ -549,8 +549,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 	};
 	auto last_health = Clock::time_point{};
-	// The start's length and its storage time: the jobs' drive time and the synchronous calls that sync
-	// before the loop runs. The last snapshot before the start completes fixes both.
+	// The start's length and its storage time: the jobs' drive time and the owner's storage steps (they
+	// sync on its thread) before replay. The last snapshot before the start completes fixes both.
 	std::int64_t start_drive_ns = 0, start_sync_ns = 0, start_ns = 0;
 	const auto run_began = Clock::now();
 	auto start_sync = [&](auto &&call) {
@@ -882,9 +882,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			origin = Clock::now();
 			while (!node.worker().ready()) {
 				wake.begin_turn();
-				node.service({0, election_delay()});
-				dispatch(owned_node);
-				node.take_network_actions();
+				start_sync([&] {
+					node.service({0, election_delay()});
+					dispatch(owned_node);
+					node.take_network_actions();
+				});
 				if (node.worker().fenced()) {
 					throw std::runtime_error(fence_reason(node, "authority storage initialization fenced"));
 				}
@@ -895,8 +897,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			}
 			// Seed the first deadline before Start. Later Tick samples affect future
 			// resets and cannot randomize a deadline that is already in force.
-			node.service({0, election_delay()});
-			node.start();
+			start_sync([&] {
+				node.service({0, election_delay()});
+				node.start();
+			});
 			// Storage readiness precedes incremental committed application replay.
 			// Finish that replay before admitting live requests.
 			while (node.state().applied_index() < node.worker().committed() || node.application_work_pending()) {
