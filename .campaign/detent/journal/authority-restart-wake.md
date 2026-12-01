@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-042709-7d0dfe (diagnostic: restart_wake -V x6 with per-phase sync counts, 'DIAG' lines). Lead's finding: 138891 run 11 failed on a start (round 3 start 1022 ms, storage 0); rounds 1 and 3 starts sit near 1 s with the delay in the test, stops 0 ms. Cause unknown: either syncs bleed past the disarm or the start waits on a timer; the DIAG lines say which
+State: blocked on lead: the stop writes only in some rounds (see Blocked on)
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,15 @@ Fix at 4856209c. A1 and the 100-of-100 soak passed; the A3 suite is running (261
 
 ## Blocked on
 
-Nothing. The lead ruled A2's fails-without: option 3, a deterministic delay. Done in the test file alone (no widening): the test replaces the journal's default sync seam (`kronuz::journal::detail::sync_seams.entries[0]`, completion's posix_sync.h) with calls that sleep 250 ms while armed around the stop, so a stop that counts its own write is over 200 ms every run, and the fixed test subtracts it. The bound is untouched (D152). The fails-without commit 4adb533f (kept at refs/scratch/authority-restart-wake-mutant, local) is the fixed test at main's service_runtime.cc. If the Linux io_uring backend ignores the seam, the delay is a no-op there and the test still passes; the proof is the macOS jobs.
+Job 261201-042709-7d0dfe (DIAG lines, 5 runs x 4 rounds): the delay never fires in a constructor (armed 0, lagged unchanged between "after stop" and the next ctor): no bleed. Starts with storage 0 (227-359 ms; 981-1022 ms under load in 138891) are constructors with 20-35 syncs each (cumulative counts, ~7-10 ms per real F_FULLFSYNC): the start's recovery syncs run in the constructor, before the first loop pass, so the startup snapshot is not "own" and the test subtracts nothing. That is the start correction's gap (Detent:095ada27, `own`), not a wake bug.
+
+The stop writes in only one round per run (run 1: none; lagged 0 to 4 or 6 once): consensus `Worker::close_store` writes the store's close record only when a checkpoint covers every batch (worker.h close_store), so whether a stop writes depends on checkpoint timing. (b) therefore fails only in the runs where a stop writes (4 of 5 here), not every run.
+
+Options (my recommendation first):
+1. Test-only, in the test's file: round 0 starts with a small `consensus.log_entries` so a checkpoint is due and covers its 4 transactions, so round 0's stop writes the close record (round 0's start is not bounded). Unproven: the checkpoint ceilings (node.cc:26-83) may reject a tiny value. One diagnostic job tells.
+2. Clamp the stop's subtraction to its own window (min(storage, wall)), as the lead asked, and subtract the lagged syncs the hook itself measured: it removes the -6..-29 ms readings but does not make a stop write.
+3. Drop the hook's claim of determinism: (b) at x20 fails with near certainty (a write in 4 of 5 runs of 4 rounds is 1 - 0.2^... over 20 runs), and record it as probabilistic.
+Waiting on the lead's choice.
 
 ## Evidence
 
