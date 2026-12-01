@@ -1,6 +1,6 @@
 # authority-test-reliability: journal
 
-State: blocked on lead: A1 stop bound needs the stop's storage drive time published (service_runtime.cc); jobs 261130-165501-422bb3 (A2) and 261130-165540-be8464 (A1 attribution) queued
+State: ready for review
 Quest: .campaign/detent/quests/authority-test-reliability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,62 +9,53 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-A1 restart_wake. Cause: slow storage I/O on a loaded, thermally throttled host (CPU_Speed_Limit
-60-66), not a lost wake (probe 430b4c: every expired 250 ms sleep had its job in flight; every job
-finishing in a sleep woke it).
-- Start, fixed (4d0a3564, 095ada27): the 1 s bound applies to the start minus its storage jobs' drive
-  time (io_original_drive_ns sum from the start's own snapshot, told by wake_lateness_ns count 0).
-  Probe 7fc958 (8 runs 4 at once): starts up to 1126 ms, storage up to 1022 ms, owner time at most
-  337 ms; 6 of 24 restarts over 1 s elapsed, 0 over 1 s of owner time. bce9d7 had failed because the
-  first version never accepted the snapshot (ms age 0).
-- Stop, blocked: 3 of 32 stops in 7fc958 took 216, 217 and 358 ms. Before each, storage was idle
-  (submitted 116 = completed 116, fresh snapshot); after begin_shutdown() the shutdown issued its own
-  storage job, in flight 196-308 ms (sleeps "woken active 1->0"). Nothing published after drain()
-  carries that job's drive time: health is published only from the service loop, never in the stop's
-  drain loop.
-- be8464: 100 runs at 095ada27 to show start failures 0 and count stop failures.
+Nothing: waiting on A2 repeat 261130-165501-422bb3 and the A3 gate at the final head.
 
-A2: c9e35b failed 100 of 100 with "no daemon pid in --status": --status keys the pidfile by --port
-(the bound port) while the daemon started with --port 0 holds detent-authority-0.pid, so at main the
-stop was silently skipped and cleanup's pkill raced rm. Fixed in e32a1c78 (pid from the pidfile).
-Repeat 422bb3 queued (--inputs, counts at the final head).
-
-A4 done: c481cb64; f8d220 100 of 100 at the fix; f48170 fails-without at main.
+A1 moved to quest authority-restart-wake (lead's ruling, Detent:9a150415): its stop bound needs a
+publish_health() after the stop's drain loop in service_runtime.cc, held by other quests. Baseline
+for it, probe 261130-143357-7fc958 (8 runs 4 at once at 4d0a3564 + trace): starts up to 1126 ms,
+storage up to 1022 ms, owner time at most 337 ms; stops 216, 217, 358 ms of 32, each a storage job the
+shutdown itself issued after storage was idle (116 submitted = 116 completed), in flight 196-308 ms.
+The start correction (4d0a3564, 095ada27) stays on this branch; job be8464 cancelled.
 
 ## Next
 
-1. Lead: rule on the stop metric (Blocked on). Then queue A1 at the final head.
-2. Read 422bb3 and be8464; campaign verify --for A3.
+1. Lead: read 422bb3 (A2) and the A3 gate.
 
 ## Blocked on
 
-Lead: A1's stop bound (200 ms) cannot be held on a loaded disk without the shutdown's own storage
-write being measurable. Exact change needed in src/detent_authority/service_runtime.cc: call
-publish_health() once after the stop's drain loop ends (the `while (active || history_active ||
-(storage_flight && ...) || ...)` loop at about line 2244, before the pending tasks are completed), so a
-/v1/health read after Service::drain() carries io_original_drive_ns including the stop's jobs. The
-test then bounds stop time minus (post-drain sum_ns - pre-stop sum_ns), exactly as the start does.
-Options: (1) widen this quest's file set to service_runtime.cc for that one call (recommended: one
-line, no behavior change); (2) a separate quest; (3) keep stop elapsed-time bound and accept a
-load-dependent failure rate (3/32 in 7fc958), which D152 rules out.
+Nothing.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what), name every job you examined, failures included (`campaign brief` lists failed
-jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | moved to authority-restart-wake |
+| A2 | 261130-165501-422bb3 (100 runs at e32a1c78, --inputs; queued). Failed jobs examined: a57b84 (job script's binary path), c9e35b (test's pid source: the bug e32a1c78 fixes) |
+| A4 | 261130-144130-f8d220 (100 of 100, 4 at once, at the fix), 261130-144136-f48170 (fails-without at main) |
+| A3 | campaign verify at the final head; CI on the push |
+
+Probes, not evidence: 261130-103905-430b4c and 261130-143357-7fc958 (restart_wake traces),
+261130-123932-cc9334 (history_ranges layout trace at main). bce9d7 failed (first start correction never
+applied); efc585 and 2427a3 failed as fails-without must (A1, moved).
 
 ## Result
 
-<When ready for review: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+- A2: tests/detent_authority/test_daemon_ready.sh reads the daemon's pid from detent-authority-0.pid
+  (--status keys its pidfile by the bound port, so it never named a --port 0 daemon), stops it and
+  polls its exit (30 s bound) before rm; cleanup waits for every process under the directory.
+  Commits fdbef4a5, e32a1c78.
+- A4: tests/detent_authority/test_history_ranges.cc waits after each write for the layout at the latest
+  seal (503 until history writes it), so writes never outrun history on a slow disk. Commit c481cb64.
+- restart_wake start correction (4d0a3564, 095ada27): the 1 s start bound applies to start time minus
+  the start's storage drive time; the stop part moved with A1.
+- Open: `--status --port N` cannot find a daemon started with `--port 0` (product behavior, not changed).
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- A2 cleanup: after SIGTERM and a 30 s wait, SIGKILL then 5 s; cleanup is not a check. The explicit
+  daemon stop fails the test if the pid is missing or the daemon outlives 30 s (tighter than before:
+  a missing pid used to skip the stop silently).
+- A4: each layout wait keeps the 30 s `until`; the write loop is bounded by 200 writes (the traces
+  needed 8 to 23). The 4x reply bound and every range check are unchanged.
+- restart_wake: idle seal off (seal_after 1 min) so no seal writes during the pre-stop idle wait.
