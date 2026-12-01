@@ -115,7 +115,7 @@ descriptor it reads: a regular file with one link, owned by root or the effectiv
 | `detent-relay.json` | relay | process and role settings, the `secrets` path | `022`: group or other write (`0644`, `0640`, `0600`) | `read_private_configuration(path, 0022)`, `relay/configuration.cc:139` |
 | relay `secrets` | relay | `upstream_token`, `credentials` | `077` (`0600`) | `read_private_configuration(path, 077)`, `relay/configuration.cc:167` |
 | `managed.json` (`managed_path`) | agent | the role settings, the token, TLS paths | `077` (`0600`) | `read_private_configuration(path, 0077)`, `detent_delivery/configuration.cc` (`load_managed_options`) |
-| `detent-agent.json` | agent | process settings, `managed_path` | `022` when it sets a trusted field (`publisher_user`, `reader_validation`, `reader_*`); otherwise none | `load_config` only: owner, mode, link and ACL are checked for the trusted fields |
+| `detent-agent.json` | agent | process settings, `managed_path` | `022` when it sets a trusted field (`publisher_user`, `reader_validation`, `reader_*`); otherwise none | `load_config` only, when it sets a trusted field: a regular file, its owner, its mode, its ACL and no final symlink; links are not counted |
 | TLS keys and certificates | all | the keys named in the files above | none | `reactor::tls::configure` (the `server_context` deviation) |
 
 The ACL check is per platform: macOS refuses any extended ACL; FreeBSD accepts only a trivial one
@@ -131,8 +131,14 @@ The packaged units (`packaging/systemd`, `rc.d`, `launchd`) run each daemon as t
    service account at `0600`.
 3. `detent-relay.json` and `detent-agent.json`: either of those, or root-owned `0644`.
 
-`tests/docs/check_docs.py` refuses a page that states a weaker rule for a secrets file (world
-access, group read, `0640`/`0644`) or a root-owned `0600` file for the service.
+`tests/docs/check_docs.py` reads this table and refuses a page sentence (or code block) that states
+a file's rule otherwise than its row: a mode, a `chmod` grant or an access phrase ("group-readable",
+"any user may read") with a refused bit, an ACL grant, a root owner with no group or other read, a
+link check for a file whose reader counts no links, or a check of `detent-agent.json` without its
+trusted field. A page names a row by its file cell; "private file" or "credentials file" names every
+row that refuses all group and other access. A clause that states a refusal is not read as a grant,
+and each mode takes the nearest owner the sentence gives it. `PRIVATE_CASES` holds the
+sentences each rule must refuse or pass, and every run checks them first.
 
 ## Tests
 
