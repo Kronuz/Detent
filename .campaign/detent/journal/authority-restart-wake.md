@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: review round 1 (correctness CHANGES F1-F5): fix 153358a7 + 3857ba40; waiting on jobs 261201-084322-43bd50 (A2 x20), 261201-084324-afe73f (fails-without, main's runtime at 9c5a1409), 261201-084326-5c1249 (F1 sleep mutants x5 each), 261201-084328-916812 (F3 history mutant x10).
+State: blocked on lead: the upper cross-check's reference (the hook's syncs + 50 ms) fails a correct figure under load; options under Blocked on. Fix 153358a7 + 3857ba40 committed, not pushed. No jobs running.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -25,7 +25,12 @@ msg-1 answered: the lead's ruling (round 0 stop takes a delayed sync; one subtra
 
 ## Blocked on
 
-Nothing.
+The two-sided cross-check as specified (each figure at most the hook's syncs + 50 ms) fails a correct figure under load. Diagnostic 261201-085720-a687b9 (3857ba40 + T_DIAG, .scratch/detent/authority-restart-wake-r1/diag.sh) splits each start's figure: the owner's own syncs match the hook's owner-thread syncs to 1 ms in every round; the job waits equal the journal jobs' drive (e.g. 976 vs 976 ms) and sit 5-15 ms above the other threads' syncs on a quiet run, but run 5 (loaded) had 1678 ms of job waits for 1338 ms of syncs, its per-primitive reap times Write 9/138 ms, Create 3/62, Replace 3/138, DirectorySync 3/154: the jobs' writes, creates and renames, which no seam sees. The head job 261201-084322-43bd50 (cancelled after 15 of 20 runs) failed this way in 6 of the 6 runs its log keeps (starts 70-240 ms over, one round 0 stop 76 ms over); the bounds held in every run. The figure cannot hold owner time by construction now (the owner is blocked in a sync or asleep in Runtime::sleep with a job in flight), so the upper check has nothing owner-related left to catch beyond what the bounds catch.
+
+Options:
+1. Recommended: cap each figure at the hook's owner-thread syncs + the jobs' drive across the window + 50 ms (start: journal drive; stop: journal + history drive, so `io_history_drive_ns` returns to health). Same 50 ms, an independent reference that covers every primitive; it catches any accounting that counts time no sync or job covers. The lower check stays the syncs' union.
+2. Keep the cap at the syncs' union + 50 ms: fails under load (above), so restart_wake flakes in CI and under light holds.
+3. Drop the upper cross-check; keep the wall cap and rely on the bounds plus the mutants (sleeps outside and inside a wait) for F1.
 
 ## Evidence
 
@@ -37,7 +42,7 @@ jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261201-073356-0c4dbc (rerun of 261201-014807-050727 at 05d23920: passes; round 0 stop 1624 ms wall, 1635 ms storage, so 0 ms of the owner's own time) |
-| A2 | 261201-072459-23b5cb (05c66182: 20 of 20 passed, every run executed; starts' own time 1-17 ms, stops at most 6 ms); fails without: 261201-072503-e4543b (mutant 9cb5750f = 05c66182 + main's service_runtime.cc: 20 of 20 failed, round 2 started in 1512-2033 ms and round 0 stopped in 1066-1777 ms, 0 ms published), earlier 261201-062401-9465ab, 261201-054150-bffebb, 261201-035308-3d1925. Failed: 261201-062358-3ff88f (round 2 published 1546 ms for 1675 ms of syncs: history's syncs, fixed by 05c66182); diagnostic 261201-071443-715b07 (15 of 15 passed; per-sync log). |
+| A2 | 261201-072459-23b5cb (05c66182: 20 of 20 passed, every run executed; starts' own time 1-17 ms, stops at most 6 ms); fails without: 261201-072503-e4543b (mutant 9cb5750f = 05c66182 + main's service_runtime.cc: 20 of 20 failed, round 2 started in 1512-2033 ms and round 0 stopped in 1066-1777 ms, 0 ms published), earlier 261201-062401-9465ab, 261201-054150-bffebb, 261201-035308-3d1925. Failed: 261201-062358-3ff88f (round 2 published 1546 ms for 1675 ms of syncs: history's syncs, fixed by 05c66182); diagnostic 261201-071443-715b07 (15 of 15 passed; per-sync log). | Round 1: fails-without 261201-084324-afe73f (main's service_runtime.cc under the round 1 test, 9c5a1409: 20 of 20 failed, round 2 starts 1493-1524 ms with 0 published, round 0 stops 1079-1086 ms). Cancelled as superseded: 261201-083349-c06172 (153358a7, in-flight union: starts 30-140 ms over their syncs, owner work after a job completed counted), 261201-083411-057936, 261201-083415-d98a47, 261201-083418-385fcd, 261201-084322-43bd50, 261201-084326-5c1249, 261201-084328-916812. Diagnostic 261201-085720-a687b9 (Blocked on).
 | A3 | pending: 261201-073418-b24d0f (campaign verify at c98f9e23; 261201-063749-5811ef passed 226 of 226 at d2d18270); CI 46678907416 at 05d23920. CI 46667983789 at 280c275b failed restart_wake on every Linux job (io_uring syncs bypass the seam: fixed by the fallback backend in 05c66182). |
 
 Jobs examined: all above, failures included. No messages (msg-N) listed.
@@ -49,6 +54,9 @@ Jobs examined: all above, failures included. No messages (msg-N) listed.
 Measured (A1 job, round 0): stop 82 ms wall, storage 89 ms, so the stop's own time is about 0 ms; the old probe (7fc958) had 196-308 ms of the 216-358 ms slow stops in this write. Soak: 100 of 100 at the fix. Open: A2's fails-without, which an idle host cannot show (Blocked on).
 
 ## Rulings I made
+
+- Round 1: recover()'s image decoding is no longer counted as storage: the figure is the owner's waits only (syncs it is blocked in, sleeps with a job in flight), and timing the decode alone needs node.cc (outside the file set). A decode is CPU; leaving it out makes the start's bound stricter, never looser. If the lead wants it back, it is a timer around ImageDecoder in Node::recover.
+- Round 1: history's writes count only once a stop begins (`await_history`), as before; owner-thread syncs on history files (stamp) count in the start, and the test counts them by thread (`owner_thread` posts to the owner's io_context).
 
 - The start publishes `start_io_drive_ns` and `start_ns` (health, fixed when the start completes): the storage jobs' drive time plus the wall of the owner's storage steps that sync on its thread (format check and stamp, node construction, history attach, recover or create, the pre-ready service steps, Start); and the start's length. Replay stays the owner's own time. The published figure was under the syncs' time while recover, node construction, and the pre-ready steps ran unwrapped (jobs above); the hook's window now ends at `start_ns` (a constructor returning late under load counts the first persist's syncs, which run after the start), and the cross-check caps the syncs at the window's wall (overlapping syncs sum above it), for the stop too. Files: only service_runtime.cc and the test; Lead accepted the recover() decode counting as start storage (msg: lead on rulings); the fields are documented in docs/AUTHORITY_READINESS.md (02bf4454), added to the file set by the lead.
 - History's writes (own queue, D6): the start's cross-check and its delay leave their syncs out (the start completes with them in flight; owner waits on history alone 0-3 ms per start, job 715b07); the stop counts them (`io_history_drive_ns`, published beside `io_original_drive_ns`), since its drain waits for both queues. The history directory's fd paths identify them (F_GETPATH, /proc/self/fd).
