@@ -6633,6 +6633,21 @@
       "closed": "ruled option 1 (msg-1 to the quest); xapiand:journal-delete-released started",
       "id": "msg-498",
       "text": "consensus-replica-delete: delete_group (journal:d89528f) takes only a CLOSED group, but a consensus group closes into the host table only when its last record is a checkpoint covering every batch (Journal::close; Worker::close_store). A removed replica almost always has batches after its last checkpoint, so Driver::close RELEASES it (status stored) and delete_group throws logic_error. Options: (1, recommended) journal: delete_group also takes a released group no Store holds (status stored): the deleted entry's floor is the group's last durable sequence (TurnDriver::sequence), which supersedes its log records; then artifacts go. Same crash rule (old group or none), two shard commits, no image write. Needs a journal change on Xapiand's side. (2) consensus re-checkpoints before the delete: needs the application image again, an O(image) write+sync per drained replica just to delete it, plus a retry race if a batch lands after it. (3) a tombstone checkpoint bundle (new magic, empty application) so the store closes; recover finishes a recorded leave: a storage format change with compat fixtures and a recovery path. Meanwhile I build Driver::leave for the at-rest case every option keeps (closed into the table, then delete_group), and prove A1-A3 with a removed node that checkpoints first; with (1) leave extends to released groups with no API change."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T04:39:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T04:39:18",
+      "by": "campaign",
+      "closed": "answered on the quest (lead ruling: options 1 and 2); fresh contributor launched",
+      "id": "msg-503",
+      "settles": {
+        "todo": "95579f5b"
+      },
+      "text": "to do, critical path first:\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: the stop writes only in some rounds (see Blocked on); it asks: Job 261201-042709-7d0dfe (DIAG lines, 5 runs x 4 rounds): the delay never fires in a constructor (armed 0, lagged unchanged between \"after stop\" and the next ctor): no bleed. Starts with storage 0 (227-359 ms; 981-1022 ms under load in 138891) are constructors with 20-35 syncs each (cumulative coun\u2026; new): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
