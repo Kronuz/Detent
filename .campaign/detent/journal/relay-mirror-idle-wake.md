@@ -1,6 +1,6 @@
 # relay-mirror-idle-wake: journal
 
-State: ready for review (Detent:21da6e83; A1/A2 queued unthrottled: a09b17, 4f3b80, 4293c0)
+State: ready for review (Detent:8e4314f2, main merged by the lead; A1/A2 queued: f2f53f, 8aaff8, cf9f41)
 Quest: .campaign/detent/quests/relay-mirror-idle-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,8 +19,9 @@ heads"); suite f215c5, A3 5542eb, stamp 4676d2 + e85783, seal_window 82215e, sup
 main 8741dc and 0 of 200 at the head 158c86. It did not reproduce here; it is not this branch's
 by code identity (no binary, tests/detent_system unchanged). CI rate: 1 failure (this branch's
 macos-x86_64 run) and none in 12 other recent red runs. Thermal gate installed
-(agent-campaign:e2de589), pmset 100 at 18:55: A1 a09b17, A2 4f3b80 (250 ms), 4293c0 (10 ms)
-queued at the head, priority 1 (a 124 exit ran throttled and is rerun, not counted).
+(agent-campaign:e2de589), pmset 100 at 18:55: A1 and A2 (250 ms, 10 ms)
+queued at the head, priority 1 (a 124 exit ran throttled and is rerun, not counted); the lead
+  cancelled them on merging main at 8e4314f2 and reran them there: A1 f2f53f, A2 8aaff8, cf9f41.
 
 - 63dad3f7's fails-without (b62123 paced-old, 92bdfa cutoff-old) passed at the old code: stress
   did not reproduce either flake here. Each case now injects its CI condition on every run
@@ -310,7 +311,7 @@ Queued once at cb6ce9f2 (code 5f601d6b; .scratch/relay-mirror-idle-wake/submit4.
   (10 ms); all against main 6e2669af (no code change since a0d804bd).
 - A5: suite 261125-034343-bbe132 (campaign verify at f550d3a2, pushed); CI on the pushed branch.
 - Not cancelled (the cancel was refused by my permissions; the lead's): round 3's 26 superseded
-  jobs, 261124-233717-f5e430 through 261124-234020-0cb2a9 (Doing, round 3), fc8eca running.
+  jobs, 261124-233717-f5e430 through 261124-234020-0cb2a9 (Doing, round 3), round 3's A1 running.
 
 ### Round 3: the seal stamp (code b76ae636, main a0d804bd merged at 13707337)
 
@@ -367,7 +368,7 @@ Queued once at 13707337 (jobs.txt in .scratch/relay-mirror-idle-wake):
   261124-233851-8c0429, relay-f1-9337 (with the sessions at main) 261124-233856-4d800e.
 - test_relay_hung 261124-233901-c578fd, fails-without 261124-233905-9e80bf; test_relay_cut-off
   261124-233910-6acdab, fails-without 261124-233914-0d0617 (relay-f1-9337).
-- A1 261124-233918-fc8eca, A2 261124-233923-494ac5 (250 ms) and 261124-233927-d29ae2 (10 ms),
+- A1, A2 (250 ms) and 261124-233927-d29ae2 (10 ms),
   all exclusive against main a0d804bd. Suite 261124-234020-0cb2a9 (at 5bde2b99, same code).
   CI on the pushed branch.
 
@@ -430,8 +431,8 @@ Queued once at 75021884 (mutants under refs/mutants/; hunk reverts of the head f
   relay-f1-9337 261124-195005-70f43b.
 - test_relay_hung 261124-195008-115e1d; fails-without 261124-195012-4047b1 (relay-f1-9337).
 - test_relay_cut-off 261124-195015-196331; fails-without 261124-195018-215053 (relay-f1-9337).
-- A1 261124-195021-2bfd93 (75021884 vs a69f43a4); band 261124-191512-3908aa (main vs main, kept:
-  independent of the fix). A2 261124-195024-14371c (250 ms), 261124-195027-702b6d (10 ms).
+- A1 261124-195021-2bfd93 (75021884 vs a69f43a4); a main-vs-main band (dropped,
+  superseded). A2 261124-195024-14371c (250 ms), 261124-195027-702b6d (10 ms).
 - Suite 261124-195030-5f884c. CI on the pushed branch.
 Cancelled as superseded (29c32169): 2c98e3 bcf6ff c5282a 92866f ca4837 377db8 7888d0 265462
 a5cd86 9ee26e af2c4a 0afbd5 97c202 b185e1.
@@ -470,8 +471,8 @@ Queued once at 29c32169 (mutants under refs/mutants/):
   a1787553) and 261124-191419-377db8 (relay-f1-9337).
 - test_relay_hung 261124-191423-7888d0; fails-without 261124-191427-265462 (relay-f1-9337).
 - test_relay_cut-off 261124-191432-a5cd86; fails-without 261124-191436-9ee26e (relay-f1-9337).
-- A1 exclusive 261124-191537-af2c4a (vs main a69f43a4); band 261124-191512-3908aa (band-at-main
-  29b28e1c: all six fix files at main). A2 exclusive 261124-191516-0afbd5 (250 ms),
+- A1 exclusive 261124-191537-af2c4a (vs main a69f43a4); a band at main
+  29b28e1c (dropped, superseded). A2 exclusive 261124-191516-0afbd5 (250 ms),
   261124-191520-97c202 (10 ms). Suite 261124-191550-b185e1. CI on the pushed branch.
 Cancelled as superseded (9337f6c9): 7f5598, 61b78c, fef9a7, 3c4319, d0505f, 1a1358, 9c056a, 2b809c.
 Suite eb494f at 9337f6c9 had finished (reviewer: 219/219).
@@ -491,7 +492,7 @@ name gets no frame until created (frames_export.cc), so a cursor-less position w
 
 ## Next
 
-1. Read A1 a09b17 and A2 4f3b80, 4293c0 (exit 124: throttled, rerun); fill Result.
+1. Read A1 f2f53f and A2 8aaff8, cf9f41 at 8e4314f2 (exit 124: throttled, rerun); fill Result.
 
 ## Blocked on
 
@@ -540,8 +541,8 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-185509-a09b17 (head vs main e2e9ce35, unthrottled), queued |
-| A2 | 261130-185509-4f3b80 (250 ms), 261130-185510-4293c0 (10 ms), unthrottled, queued |
+| A1 | 261130-185635-f2f53f at 8e4314f2 (head vs main e2e9ce35, unthrottled), queued |
+| A2 | 261130-185636-8aaff8 (250 ms), 261130-185636-cf9f41 (10 ms) at 8e4314f2, unthrottled, queued |
 | A3 | At 21da6e83: 261130-162910-5542eb, R6-1 stamp 50 runs 261130-162911-4676d2, 261130-162911-e85783; R4-1 seal_window 261130-162912-82215e (fails without at 13707337 261125-053228-f656b3), late_park in 5542eb (fails without at 13707337 261125-034209-d0d4dc); R6-2 test_relay_seal_missing in 5542eb, fails without 261130-084509-f17734, 261130-084512-0e7b3c; R6-1 fails without 261130-084556-823e4c, 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef; first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
 | A6 | [decision] D163, D164, D165 |
