@@ -6567,6 +6567,21 @@
         "todo": "943766cc"
       },
       "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (nothing moved it for 66 min: waiting on probe job 261201-030203-32b63d (attributing the suite failure's extra turns); new): `campaign status multi-voter-idle-wake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T04:28:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T04:28:45",
+      "by": "campaign",
+      "closed": "resumed: local jobs green; CI red on test_relay_seal_missing and test_support_ports, sent to the contributor",
+      "id": "msg-501",
+      "settles": {
+        "todo": "4799b03f"
+      },
+      "text": "to do, critical path first:\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-030142-a31f50, 261201-030201-599f40, 261201-030205-773611 and 261201-030225-de7127, which passed 0 min ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
