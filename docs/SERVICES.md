@@ -79,7 +79,7 @@ Keep the managed credential file private (`0600` or controlled `0640`), and dist
 
 ## Durable relay service
 
-Build `detent-relay` with `DETENT_BUILD_RELAY=ON` and install the matching systemd, launchd or rc.d template. It follows foreground supervision, `--system`, `--config`, `--status`, logging and unmanaged `--daemonize` conventions. The default private configuration is `relay.json`; TLS listens on loopback port `8318` unless configured otherwise. Configure the mirror's upstream credential and the downstream namespace grants before startup; see [the relay guide](RELAY.md).
+Build `detent-relay` with `DETENT_BUILD_RELAY=ON` and install the matching systemd, launchd or rc.d template. It follows foreground supervision, `--system`, `--config`, `--status`, logging and unmanaged `--daemonize` conventions. The default private configuration is `detent-relay.json`; TLS listens on loopback port `8318` unless configured otherwise. Configure the mirror's upstream credential and the downstream namespace grants before startup; see [the relay guide](RELAY.md).
 
 The relay's mirror directory requires service ownership and mode `0700`. Readers consume the relay through authenticated TLS; application readers access their own agent generations. The relay is ready after the mirror's first sync, and it drains requests in flight before stopping the mirror thread.
 
