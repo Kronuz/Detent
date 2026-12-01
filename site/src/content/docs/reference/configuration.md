@@ -162,9 +162,8 @@ The private managed agent configuration names the followed `namespaces` (every g
 
 | File | Owner | Mode |
 | --- | --- | --- |
-| `detent-agent.json`, `detent-authority.json` | root | readable by the service account |
-| `managed.json` | root or service account | `0600`, or controlled `0640` |
-| authority `secrets` file, relay `secrets` file | root or service account | `0600` |
+| `detent-agent.json`, `detent-authority.json`, `detent-relay.json` | root | `0640`, group the service account's, or the service account `0600` |
+| `managed.json`, authority `secrets` file, relay `secrets` file | service account | `0600` (no group or other access, no ACL for anyone else, one link) |
 | Authority state | service account | `0700` |
 | System agent runtime directory | service account | `0755`, with `0644` pid and snapshot |
 | Managed generation artifacts | service account | `0644` by default for system agents |

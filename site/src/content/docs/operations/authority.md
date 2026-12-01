@@ -52,8 +52,9 @@ falls short refuses to start and names each term and the shortfall, for example
 need 72690164, short by 1 byte`. Lowering `consensus_limits` does not lower
 this requirement.
 
-The secrets file is a regular, single-link file owned by the service account or
-root with no group or other access (mode `0600`); the authority refuses to
+The secrets file is a regular, single-link file owned by the service account
+with no group or other access (mode `0600`, and no ACL for anyone else); a
+root-owned one is unreadable to the service. The authority refuses to
 start on a looser one, or on a `credentials` member in the main file. It holds
 one member, `credentials`, a list of credentials. The configuration file also
 holds the process settings (`port`, `reactors`, `max_clients`, `max_in_flight`,

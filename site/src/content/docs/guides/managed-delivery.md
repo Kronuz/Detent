@@ -45,8 +45,8 @@ principal, its policy epoch (default `1`) and the sorted namespaces.
 }
 ```
 
-Make it a regular, single-link file owned by root or the service account, with
-mode `0600` or a controlled group-readable `0640`. Optional fields `address`,
+Make it a regular, single-link file owned by the service account, with mode
+`0600`: the agent refuses a file that group or other can access. Optional fields `address`,
 `port` and `hostname` default to `127.0.0.1`, `8317` and `localhost`; the
 address must be an IP literal. Certificate verification is always on.
 

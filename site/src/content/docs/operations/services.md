@@ -17,7 +17,7 @@ for systemd, launchd and FreeBSD rc.d in `packaging/`, installed to
 | FreeBSD | `/usr/local/etc/detent` | `/var/run/detent` | `/var/db/detent` | `/var/log/detent` |
 | macOS | `/Library/Application Support/Detent` | `/var/run/detent` | `/var/db/detent` | `/var/log/detent` |
 
-1. Configuration is root-owned and readable by the service account.
+1. Configuration is root-owned and readable by the service account; each secrets file is owned by the service account, mode `0600`.
 2. Service state is owned by the service account, mode `0700`.
 3. The agent's runtime directory is service-owned, mode `0755`, with a `0644`
    pid file, so every local user can check status, and only the service account
@@ -26,7 +26,8 @@ for systemd, launchd and FreeBSD rc.d in `packaging/`, installed to
 The units pass explicit configuration files, so create them first. Create the authority configuration (see [Operations: Durable Authority](/Detent/operations/authority/): its role settings and `secrets`, the private file holding its credentials, mode `0600`) and the agent configuration:
 
 ```sh
-sudo install -m 0600 detent-authority.json authority-secrets.json /etc/detent/
+sudo install -m 0640 -o root -g detent detent-authority.json /etc/detent/
+sudo install -m 0600 -o detent -g detent authority-secrets.json /etc/detent/
 echo '{"managed_path": "/etc/detent/managed.json"}' | sudo tee /etc/detent/detent-agent.json
 ```
 
@@ -130,7 +131,7 @@ integration on each target platform.
 Managed generations are persistent state, separate from runtime files: the
 systemd template provisions `StateDirectory=detent-agent` (`/var/lib/detent-agent`,
 mode `0755`). On macOS and FreeBSD, provision `/var/db/detent-agent` owned by
-the service account. Keep `managed.json` private (`0600`) and distribute the
+the service account. Keep `managed.json` private (owned by the service account, mode `0600`) and distribute the
 public `detent-agent.json` separately.
 
 ## Durable relay

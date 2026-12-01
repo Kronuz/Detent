@@ -228,7 +228,32 @@ def load_exceptions() -> dict[tuple[str, str, str], str]:
     return listed
 
 
+REMOVED = (
+    # The authority's old flag; its credentials now sit in the `secrets` file `--config` names.
+    (re.compile(r"--authority(?![-\w])"), "the removed --authority flag"),
+    # The agent refuses a managed.json that group or other can access.
+    (re.compile(r"managed\.json.*0640|0640.*managed\.json"), "a managed.json mode of 0640"),
+)
+
+
+def removed() -> list[str]:
+    """Lines of the current docs that describe what the binaries refuse or no longer have."""
+    pages = [ROOT / "README.md", ROOT / "QUICKSTART.md", *sorted((ROOT / "docs").glob("*.md"))]
+    pages += sorted(DOCS.rglob("*.md"))
+    return [
+        f"{page.relative_to(ROOT)}:{number}: {what}"
+        for page in pages
+        if page.exists()
+        for number, line in enumerate(page.read_text().splitlines(), 1)
+        for pattern, what in REMOVED
+        if pattern.search(line)
+    ]
+
+
 def main() -> int:
+    bad = removed()
+    for line in bad:
+        print(f"REMOVED {line}")
     found = gaps()
     listed = load_exceptions()
     new = sorted(found - listed.keys())
@@ -240,7 +265,7 @@ def main() -> int:
     print(
         f"docs check: {len(found)} gaps, {len(listed)} listed, {len(new)} unlisted, {len(stale)} stale"
     )
-    return 1 if new or stale else 0
+    return 1 if new or stale or bad else 0
 
 
 if __name__ == "__main__":
