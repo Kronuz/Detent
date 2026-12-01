@@ -1,6 +1,6 @@
 # resource-adoption: journal
 
-State: waiting on jobs 261130-185515-fe6450 261130-185516-2293a0 261130-185517-de92b0 261130-185519-0e359b 261130-185521-441267 261130-185523-5de6b3 261130-185525-cefb82 261130-185527-ed6b4c 261130-185529-e8fcb3 261130-185531-3e1b1c (final head ff814541)
+State: waiting on jobs 261130-185515-fe6450 261130-185519-0e359b 261130-185521-441267 261130-185523-5de6b3 261130-185529-e8fcb3 261130-185531-3e1b1c (final head ff814541)
 Quest: .campaign/detent/quests/resource-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -93,6 +93,8 @@ allocators `mutant/detent/resource-adoption-two-load` (allocators:4f1f2f1).
    261130-185525-cefb82 (Detent:3b71d832, fails-without), R1 probe 261130-185527-ed6b4c, A7
    261130-185529-e8fcb3 and A13/A14 261130-185531-3e1b1c (exclusive, --force, priority 1,
    thermal-gated: agent-campaign:e2de589, pmset 100). A 124 exit ran throttled: rerun, not counted.
+   Done at the final head: pins 2293a0 (0), A1 de92b0 (0), settle mutant cefb82 (exit 8, killed), R1
+   probe ed6b4c (0). Pending: native, A5, A12, A6, A7 (running), A13/A14.
 2. When A7 and A13/A14 end: replace the perf doc's interim A7 and A13/A14 tables from them; then
    "ready for review".
 
