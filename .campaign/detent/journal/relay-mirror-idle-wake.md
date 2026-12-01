@@ -1,6 +1,6 @@
 # relay-mirror-idle-wake: journal
 
-State: ready for review (Detent:21da6e83, main 1eee5535 merged; jobs queued; A1/A2 wait for the thermal gate)
+State: ready for review (Detent:21da6e83; A1/A2 queued unthrottled: a09b17, 4f3b80, 4293c0)
 Quest: .campaign/detent/quests/relay-mirror-idle-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,6 +10,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 ### Deterministic fails-without, CI 46517704525, main merged (21da6e83)
+
+Results at 21da6e83, all as required: fails-without fbc40f exit 8 ("B synced 2 times ... 1 failed
+waits (last: relay upstream: deadline)", check :815) and 2b8b1b exit 8 ("the follower answered no
+heads"); suite f215c5, A3 5542eb, stamp 4676d2 + e85783, seal_window 82215e, support_ports
+811d1e passed; stress e1782d 60 of 60 (0 failed waits, 1 sync each), ASan cut-off 6b4d23 32 of
+32 (each 503 not_ready); CI 46545740679 at fa27eb7b green. test_pacing: 0 of 200 failures at
+main 8741dc and 0 of 200 at the head 158c86. It did not reproduce here; it is not this branch's
+by code identity (no binary, tests/detent_system unchanged). CI rate: 1 failure (this branch's
+macos-x86_64 run) and none in 12 other recent red runs. Thermal gate installed
+(agent-campaign:e2de589), pmset 100 at 18:55: A1 a09b17, A2 4f3b80 (250 ms), 4293c0 (10 ms)
+queued at the head, priority 1 (a 124 exit ran throttled and is rerun, not counted).
 
 - 63dad3f7's fails-without (b62123 paced-old, 92bdfa cutoff-old) passed at the old code: stress
   did not reproduce either flake here. Each case now injects its CI condition on every run
@@ -480,10 +491,7 @@ name gets no frame until created (frames_export.cc), so a cursor-less position w
 
 ## Next
 
-1. When `pmset -g therm` reads CPU_Speed_Limit 100 (or the thermal gate lands): rerun A1 efafa5,
-   A2 2cde7f and 8046c0 at the head with --force --priority 1; fill Result.
-2. Read fbc40f and 2b8b1b (must fail), the stress reruns, suite f215c5, pacing 8741dc vs 158c86,
-   and CI at the pushed head.
+1. Read A1 a09b17 and A2 4f3b80, 4293c0 (exit 124: throttled, rerun); fill Result.
 
 ## Blocked on
 
@@ -532,12 +540,12 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: rerun at the head once thermal throttling ends (efafa5 at 63dad3f7 ran throttled) |
-| A2 | pending: as A1 (2cde7f, 8046c0 at 63dad3f7 ran throttled) |
+| A1 | 261130-185509-a09b17 (head vs main e2e9ce35, unthrottled), queued |
+| A2 | 261130-185509-4f3b80 (250 ms), 261130-185510-4293c0 (10 ms), unthrottled, queued |
 | A3 | At 21da6e83: 261130-162910-5542eb, R6-1 stamp 50 runs 261130-162911-4676d2, 261130-162911-e85783; R4-1 seal_window 261130-162912-82215e (fails without at 13707337 261125-053228-f656b3), late_park in 5542eb (fails without at 13707337 261125-034209-d0d4dc); R6-2 test_relay_seal_missing in 5542eb, fails without 261130-084509-f17734, 261130-084512-0e7b3c; R6-1 fails without 261130-084556-823e4c, 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef; first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
 | A6 | [decision] D163, D164, D165 |
-| A5 | suite 261130-162918-f215c5 at 21da6e83; test_http_upstream 60 runs 261130-162913-e1782d, fails without 261130-162920-fbc40f (rmiw8-paced-old); ASan cut-off 33 runs 261130-162914-6b4d23, fails without 261130-162925-2b8b1b (rmiw8-cutoff-old); test_support_ports 261130-162913-811d1e, fails without at 082e2177 261130-103429-ae8779; CI 46545740679 at fa27eb7b (pushed) |
+| A5 | suite 261130-162918-f215c5 at 21da6e83; test_http_upstream 60 runs 261130-162913-e1782d, fails without 261130-162920-fbc40f (rmiw8-paced-old); ASan cut-off 33 runs 261130-162914-6b4d23, fails without 261130-162925-2b8b1b (rmiw8-cutoff-old); test_support_ports 261130-162913-811d1e, fails without at 082e2177 261130-103429-ae8779; CI 46545740679 at fa27eb7b green |
 
 Jobs examined: 261124-033656-d26b03 (smoke), 261124-033951-a94472 (fails-without, older test,
 exit 8 as required), 261124-034543-d72b56 (probe, cancelled), 261124-034500-c0335d (A/A, superseded
