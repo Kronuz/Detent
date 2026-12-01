@@ -3,10 +3,10 @@
 // may end a visit in a sleep, until that completion's wake. A step that slept whenever the applied
 // index stood still waits the 250 ms bound once per budgeted step: replaying a few transactions then
 // takes seconds, and every stop ends in one full sleep. Three restarts must each start within 1 s and
-// every stop take under 200 ms, of the owner's own time: a start and a stop exclude the storage time the
-// service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk), the time storage it waits on
-// was in flight: `start_storage_wait_ns`, fixed when the start completes, and the difference in
-// `storage_wait_ns` across the stop, history's writes included (its drain waits for them).
+// every stop take under 200 ms, of the owner's own time: a start and a stop exclude the time the owner
+// waited on storage, which the service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk):
+// `start_storage_wait_ns`, fixed when the start completes, and the difference in `storage_wait_ns` across
+// the stop, history's writes included (its drain waits for them).
 // Where the sync seam sees every storage sync (any backend on macOS, the fallback backend on Linux), a
 // hook on it cross-checks each figure both ways: within 50 ms of the time the syncs it covers were in
 // progress (their union), so owner time is neither left in a figure nor taken out of it. A start does
