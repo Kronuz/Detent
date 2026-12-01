@@ -37376,7 +37376,12 @@
         "src/detent_delivery/configuration.cc",
         "tests/detent_authority/test_descriptor_budget.py",
         "tests/detent_delivery/test_managed_config.cc",
-        "tests/detent_system/run_relay_pages.py"
+        "tests/detent_system/run_relay_pages.py",
+        "src/detent_authority/service_options.cc",
+        "include/detent/config_trust_internal.hh",
+        "tests/detent_agent/**",
+        "tests/detent_relay/**",
+        "tests/detent_authority/test_private_config*"
       ],
       "history": [
         {
@@ -37411,15 +37416,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "F5 (history sync groups past the descriptor reserve): owner decides split into its own quest (lead recommends) or a fourth round here; F6/F7 fixed, TSan relay_pages rerun pending",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-01T10:07:37",
+      "updated": "2026-12-01T12:38:52",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
