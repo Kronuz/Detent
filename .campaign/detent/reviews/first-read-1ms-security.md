@@ -1,8 +1,11 @@
 # first-read-1ms review: security
 
-Commit: Detent:e52669a7
+Commit: Detent:94764125cd073c3dbb63d3374f5922d1d614bf4f
 Verdict: CHANGES
-Date: 2026-11-24
+Date: 2026-12-01
+
+The header is the latest round, "Delta at 94764125" at the end. Round 1 below was at Detent:e52669a7
+(CHANGES); rounds 2-4 approved, the last at Detent:9f3bf6b8.
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
 blocking finding's fix and its test pass the suite at the fixed commit; with only nits, an APPROVE.
@@ -280,3 +283,48 @@ Scripts are in `.scratch/detent/review-first-read-1ms-security/`: `run4.sh`, `pr
 
 Linux and FreeBSD. CI at Detent:9f3bf6b8 beyond the A3 jobs. The benchmark and doc changes, which
 are outside the security surface.
+
+## Delta at 94764125
+
+Commit: Detent:94764125cd073c3dbb63d3374f5922d1d614bf4f (merge of main into the branch)
+Verdict: CHANGES
+Date: 2026-12-01
+
+### Evidence I relied on
+
+- `git diff main 94764125 --stat` lists only the quest's 40 files. Against Detent:9f3bf6b8, the
+  only quest-file changes are the journal and `benchmarks/CMakeLists.txt`. Every other change in
+  `git diff d4619271 94764125` is main's.
+- The `benchmarks/CMakeLists.txt` resolution keeps `table_find_bench` unchanged and appends main's
+  two EX-1 targets verbatim (`git show --cc 94764125`). It adds no parsing, privilege, network or
+  file access. Those benches are main's and built only with `DETENT_BUILD_BENCHMARKS`.
+- Main's `completion` bump (30615161 to 834bbbd4) changes only completion's own allocators pin.
+  So round 4's Q4 reading of `PosixIO` still holds.
+- No security test passed at this commit. The lead's 261201-003603-371d62 and
+  261201-003603-bc393a exited 127 (build), and 261201-003603-3f4888 exited 1. Their output went
+  to /dev/null, so I reran with logs.
+
+### What I checked myself
+
+Scripts are `run5.sh` and `run6.sh` in `.scratch/detent/review-first-read-1ms-security/`.
+
+- 261201-003842-832219 (`run5.sh` at this commit): the build fails. `store_table.hh:18` still
+  forward-declares `class distribution::StorageLedger`, while main's `storage.hh:7` now makes it
+  `using StorageLedger = allocators::ByteAccount`. Every unit that includes both fails, from
+  `generation_file_access.hh` on. Git merged both files with no textual conflict.
+- 261201-004028-56d82b (`run6.sh`): a private copy of this commit, with the forward declaration
+  replaced by `#include "detent_distribution/storage.hh"`. It passes `test_local_table_pages`,
+  `test_agent_store` (with `acl_grants`) and `test_reader_core`, and builds all three bench
+  targets. So that one change is enough. The marks' accounting runs on main's `ByteAccount`.
+
+### Findings
+
+| ID | Blocking | Kind | Finding | Evidence | Fix |
+|---|---|---|---|---|---|
+| M1 | yes | defect | The merge does not compile. This is a semantic conflict outside `benchmarks/CMakeLists.txt`: the quest's forward declaration of `distribution::StorageLedger` clashes with main's alias for `allocators::ByteAccount`. None of the security tests (S1, S2, R1, R3) can run, so none of the earlier evidence holds at this commit. | store_table.hh:17-19; storage.hh:7; job 261201-003842-832219 | Include `detent_distribution/storage.hh` in store_table.hh and drop the forward declaration. Fails-without: 261201-003842-832219. The fix passes in 261201-004028-56d82b on a patched copy. Rerun the security tests and CI at the fixed commit. |
+| M2 | no | nit | The lead's test jobs send build output to /dev/null, so a build failure leaves an empty log. | 261201-003603-371d62 | Keep the build log in `$JOB_OUT`. |
+
+### Not run
+
+CI at this commit (running), Linux and FreeBSD. I did not review main's own changes (resource
+adoption, persistent_map), which landed through their own reviews.

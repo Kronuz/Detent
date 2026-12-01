@@ -17675,10 +17675,10 @@
           "verdict": "CHANGES"
         },
         "security": {
-          "at": "2026-11-30T17:59:49",
-          "base": "1dc88af8140492822ee2745589f3126734d0b6b2",
+          "at": "2026-12-01T01:51:33",
+          "base": "9c9ddb7954019dd20a36f253f2977bc557429b2f",
           "blobs": {
-            "benchmarks/CMakeLists.txt": "100644:94530953f3369bd1ea03b0fa695ef93f7b28c767",
+            "benchmarks/CMakeLists.txt": "100644:409b9c48fde1f182fb0042aa569dc9255964335c",
             "benchmarks/reader_bench_ab.sh": "100755:6baa062ebaae9f631565aecc17957763cbb404c5",
             "benchmarks/reader_bench_ab_selftest.sh": "100755:40afb89fdcd4b4beb6f9a3976cb5c01bf17ebc08",
             "benchmarks/table_find_bench.cc": "100644:36789dd339a7df35e57f15207c078c96fe5cef5c",
@@ -17692,7 +17692,7 @@
             "include/detent_local/derived_ids.hh": "100644:f97183f2cfe012ec6c4e4010b3a23ebab89ac634",
             "include/detent_local/layout.hh": "100644:9d6833a04383fc72bade1442a77a0b4bbbf84558",
             "include/detent_local/paged_layout.hh": "100644:c354a7c55da8a14fad4b89e0411f4ea0dbf675ed",
-            "include/detent_local/store_table.hh": "100644:99e1e9527c5af119b5035094e677014f9bd7df6e",
+            "include/detent_local/store_table.hh": "100644:44630fa659e3e1bc1354a5bc5dcdc042f1a21ffc",
             "src/detent_local/agent_store.cc": "100644:a0fd3b04d5df88e8eb66c178ea2a03bb7190426a",
             "src/detent_local/disk_store.cc": "100644:7fc59834ab5bf9707640e976f3e6f6998943d9a4",
             "src/detent_local/generation.cc": "100644:4b208660a69e7d29449760a669133ef599b2a55f",
@@ -17719,10 +17719,10 @@
             "tests/detent_system/test_restart_capacity.py": "100644:127f3bc8bf7ed759f2b48793b9cc564bdbbe9c54"
           },
           "by": "review",
-          "commit": "d46192712cea4f87f95446b67580465848f9add0",
+          "commit": "973c1672f12838016001532d66b0a48475f62c48",
           "criteria": "3732ebd698868018",
           "diffs": {
-            "benchmarks/CMakeLists.txt": "999132fcd1df0002",
+            "benchmarks/CMakeLists.txt": "59de3f330fbdf872",
             "benchmarks/reader_bench_ab.sh": "112c455d96edbe4f",
             "benchmarks/reader_bench_ab_selftest.sh": "d9cc1b6ca8f843a9",
             "benchmarks/table_find_bench.cc": "6f16dd74a1c14b05",
@@ -17736,7 +17736,7 @@
             "include/detent_local/derived_ids.hh": "ae517347e742c0b0",
             "include/detent_local/layout.hh": "96da6285d75e660a",
             "include/detent_local/paged_layout.hh": "3a2a4a1f023a9e87",
-            "include/detent_local/store_table.hh": "5200c003c0166262",
+            "include/detent_local/store_table.hh": "3e84a2d012fff346",
             "src/detent_local/agent_store.cc": "84067260a25bcc0e",
             "src/detent_local/disk_store.cc": "8339f6fe711c5a8e",
             "src/detent_local/generation.cc": "f0ab4ad38c42747a",
@@ -17762,11 +17762,29 @@
             "tests/detent_system/run_relay_pages.py": "8073ab9e7e6bbe4a",
             "tests/detent_system/test_restart_capacity.py": "b47796e273b44f03"
           },
-          "findings": {},
+          "findings": {
+            "M1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/s-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null && cmake --build .scratch/s-build -j4 --target test_local_table_pages test_reader_core >/dev/null && .scratch/s-build/tests/detent_local/test_local_table_pages && cd .scratch/s-build/tests/detent_reader && ./test_reader_core'",
+                  "commit": "973c1672f12838016001532d66b0a48475f62c48",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-004414-a4954d",
+                  "level": "light",
+                  "seconds": 31.3,
+                  "state": "done",
+                  "what": "new tests at the head: test_local_table_pages (S1, C2, C3, N2, N3), test_reader_core (S2, C4) at 973c1672f128"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
           "note": "",
-          "review": "d757e50f9de075e5e2daebd703ccb9f18a61a622",
-          "reviewed": "9f3bf6b88943aa69fdb96e377f1fc477382c1092",
-          "verdict": "APPROVE"
+          "review": "15db3be8c0f4bc56d90d021ada876fed5dfa0d95",
+          "reviewed": "94764125cd073c3dbb63d3374f5922d1d614bf4f",
+          "verdict": "CHANGES"
         }
       },
       "after": [
@@ -17861,7 +17879,7 @@
       "risk": "high",
       "status": "review",
       "title": "Fresh resident first reads reach p99 below 1 ms on macOS",
-      "updated": "2026-12-01T01:51:19",
+      "updated": "2026-12-01T01:51:33",
       "worktree": "../Detent-wt/detent/first-read-1ms"
     },
     "fixture-500k": {
