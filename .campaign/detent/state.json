@@ -30132,15 +30132,12 @@
         "legacy-h"
       ],
       "provides": [],
-      "reason": "design round 4 CHANGES (W1-W4, Detent:4744a668): W2 shows D161's premise false (a union of per-generation reports is a lower bound, not exact); fourth round in one mechanism goes to the owner (V5); not on the RC-1..5 path",
+      "reason": "owner 2026-12-01 (D171): deferred until after the release; restarts from a fresh design",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "dropped",
       "title": "knob observability OB1-OB3 in the reader core",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-11-24T15:22:33",
+      "updated": "2026-12-01T03:24:30",
       "worktree": "../Detent-wt/detent/observability-core"
     },
     "observability-design": {
