@@ -8,7 +8,10 @@
 // stop publishes last, and it begins once storage is idle.
 #include "service.hh"
 #include "support/handler_harness.hh"
+#include <atomic>
 #include <chrono>
+#include <completion/posix_sync.h>
+#include <fcntl.h>
 #include <filesystem>
 #include <iostream>
 #include <optional>
@@ -102,6 +105,41 @@ bool storage_idle(Service &service, Clock::time_point after) {
 	}
 	return false;
 }
+// While armed, every sync the storage issues takes 250 ms longer: a stop whose own write is that slow
+// is over its bound unless its time is excluded. Replaces the journal's default sync seam, so it is
+// set before the first service opens a file.
+std::atomic<bool> slow_syncs{false};
+void lag() {
+	if (slow_syncs.load(std::memory_order_relaxed))
+		std::this_thread::sleep_for(std::chrono::milliseconds(250));
+}
+int lagging_fsync(int fd) {
+	lag();
+	return ::fsync(fd);
+}
+#ifdef __APPLE__
+int lagging_fcntl(int fd, int command) {
+	if (command == F_FULLFSYNC || command == F_BARRIERFSYNC)
+		lag();
+	return ::fcntl(fd, command);
+}
+#endif
+#ifdef __linux__
+int lagging_fdatasync(int fd) {
+	lag();
+	return ::fdatasync(fd);
+}
+#endif
+void lag_syncs() {
+	auto &seam = kronuz::journal::detail::sync_seams.entries[0];
+	seam.fsync_call = &lagging_fsync;
+#ifdef __APPLE__
+	seam.fcntl_call = &lagging_fcntl;
+#endif
+#ifdef __linux__
+	seam.fdatasync_call = &lagging_fdatasync;
+#endif
+}
 int fail(const std::string &what) {
 	std::cerr << "restart wake: " << what << '\n';
 	return 1;
@@ -109,6 +147,7 @@ int fail(const std::string &what) {
 } // namespace
 
 int main() {
+	lag_syncs();
 	const auto directory =
 		std::filesystem::current_path() / ".scratch" / ("authority-restart-wake-" + std::to_string(getpid()));
 	std::filesystem::create_directories(directory.parent_path());
@@ -164,8 +203,10 @@ int main() {
 			return fail("round " + std::to_string(round) + ": storage never idle before the stop");
 		const auto idle_drive_ms = drive_ms(health(service));
 		started = Clock::now();
+		slow_syncs = true;
 		service.begin_shutdown();
 		service.drain();
+		slow_syncs = false;
 		const auto stopped_ms = since(started);
 		const auto stop_io_ms = drive_ms(health(service)) - idle_drive_ms;
 		const auto stop_ms = stopped_ms - stop_io_ms;
