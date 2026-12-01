@@ -15,7 +15,7 @@ a value is not a deviation, a different code path is).
 | Options | `load_config(args, "detent-authority.json", ..., role_fields)` reads the process settings from the one file (`--config`, else the platform directory); `load_service_options` reads the same file for the role's (`cluster`, `directory`, `voters`, TLS, limits), skipping the process fields, and the credentials from the private file `secrets` names (no group or other access; a link, a missing file or a credential in the main file is refused). `--authority` is gone. Environment overrides; flags override both. One name per limit, flag and key alike: `--max-clients` (1024), `--max-in-flight` (1024, per reactor), `--idle-timeout-ms` (75000), `--shutdown-timeout-ms` (35000), `--upstream-ca` (the CA `--status` verifies against, else the publisher's). A bad value exits `EX_USAGE`. |
 | Process | `run_daemon` and `ProcessLock` from task's `process.hh`, re-exported by `src/detent_cli/daemon.hh`. The lock is taken inside `run`, after the fork. |
 | Signals | `task::stop_signals`, the first object after the fork. The first SIGINT or SIGTERM stops, the second hurries, the third flushes and dies. |
-| Limits and descriptors | `http::Limits` carries `max_clients`, `max_in_flight`, the idle and request timeouts and the 5 s grace. Before the fork, `detent_cli::fit_clients` calls `reactor::raise_open_files(max_clients + 64)`: an explicit `--max-clients` (flag or file) the limit cannot hold exits `EX_CONFIG`, and the default (1024) shrinks to fit with a warning on stderr. |
+| Limits and descriptors | `http::Limits` carries `max_clients`, `max_in_flight`, the idle and request timeouts and the 5 s grace. Before the fork, `detent_cli::fit_clients` calls `reactor::raise_open_files(max_clients + reserve)`, the reserve sized from the daemon's own descriptors (see Descriptor budget): an explicit `--max-clients` (flag or file) the limit cannot hold exits `EX_CONFIG`, and the default (1024) shrinks to fit with a warning (on stderr under `--daemonize`, and in the log), or exits `EX_CONFIG` when not one connection fits. |
 | TLS | `reactor::tls::configure` for the publisher, as before (see the `server_context` deviation). |
 | Loop and components | An `asio_scheduler` on the main thread runs the lifecycle. Components in order: `AuthorityComponent` (stop: `begin_shutdown`; drain: `Service::drain`), `HttpComponent` (start: bind and log the listening line; drain: http's stop), `LeaderComponent` (start: a lone quorum waits for its own leader). |
 | `lifecycle` | `task::lifecycle(loop, signals, {shutdown_timeout, min(5 s, bound)}, ready, ...)`. `ready` is `run_daemon`'s callback: it reports readiness to a waiting parent. A stop before ready under `--daemonize` reports "stopped before startup completed"; a runtime failure before a leader reaches the parent with its cause. After the loop returns, `main` closes and destroys every scheduler's roots with every `io_context` alive (D15). A stop that leaves unfinished work exits `EX_TEMPFAIL`. |
@@ -39,7 +39,7 @@ a value is not a deviation, a different code path is).
 | Options | `load_config(args, "detent-relay.json", ..., role_fields)` reads the process settings (`log_level`, `verbosity`, `color`, `runtime_dir`, `max_clients`, `max_in_flight`, `idle_timeout_ms`, `shutdown_timeout_ms`) from the one file that also holds the role settings; `load_host_options` reads the role's and skips the process ones. Flags override the file. The limits have the authority's names and defaults, except `max_clients` and `max_in_flight` default to the role file's admission bound (1024). A bad value exits `EX_USAGE`. `secrets` names the one private file (no group or other access; refused otherwise) that holds `upstream_token` and the downstream `credentials`. |
 | Process | `run_daemon` and `ProcessLock` from `daemon.hh`; the lock is taken inside `run`, after the fork. |
 | Signals | `task::stop_signals`, the first object after the fork (the same one-two-three stop, hurry, flush). |
-| Limits and descriptors | `http::Limits` as the authority's; the same `fit_clients` budget (64 reserved) runs in `main` before the fork, the default being the role file's 1024. |
+| Limits and descriptors | `http::Limits` as the authority's; the same `fit_clients` budget runs in `main` before the fork with the relay's 2 reactors and no peers, the default being the role file's 1024. |
 | TLS | `http::tls_connection_factory` from the role file's certificate, as before (see the `server_context` deviation). |
 | Loop and components | The control loop (`asio_scheduler`) runs the lifecycle on the main thread; the relay's owner loop keeps its own thread. Components in order: `StateComponent` (stop: `shutdown` on the owner thread, which closes the runtime and the mirror; drain: the owner's turn found every request drained), `ListenerComponent` (start: bind; drain: http's stop, then tells the owner the listener is done), `ReadyComponent` (start: waits for the owner's turn to announce the mirror ready, or for the stop). |
 | `lifecycle` | As the authority's. A mirror failure or a turn that throws goes to `signals.fail`, which stops with that cause. A stop before ready under `--daemonize` reports "stopped before startup completed". An owner that does not drain by the bound's abandon is reported unfinished: exit `EX_TEMPFAIL`. |
@@ -69,6 +69,35 @@ a value is not a deviation, a different code path is).
 | The agent's role settings (namespaces, upstreams) stay in `managed.json`, the secrets file; `detent-agent.json` holds only process settings | the agent's role file already is its private configuration (`load_managed_options`) | the owner's ruling on D125's split for the agent |
 | Process settings have no environment overrides | the relay and agent had none | |
 | `max_clients` for the relay is set by flag, file, or the role file's default | one name; the role file's range 1 to 65,536 applies | |
+
+## Descriptor budget
+
+A listening daemon holds one descriptor per connection beside what it opens itself. Measured on macOS
+at idle after 200 transactions (lsof, job 261201-064901-4740c4), a single-voter authority holds 25,
+34, 70 and 214 descriptors at `--reactors` 1, 4, 16 and 64, so 22 plus 3 a reactor:
+
+| What (lsof type) | Count | Each |
+| :---- | :---- | :---- |
+| Standard streams (CHR, REG) | 3 | stdin, stdout and stderr |
+| pid file (REG) | 1 | `ProcessLock` |
+| Store (DIR 3, REG 2) | 5 | the directory (twice), the history directory, `owner.lock`, the journal |
+| Listener (IPv4) | 1 | one shared acceptor (no `SO_REUSEPORT`) |
+| Loops besides the reactors (KQUEUE 6, PIPE 6) | 12 | the control loop, the owner loop and the service's other loops |
+| Each reactor (KQUEUE 1, PIPE 2) | 3 | asio's kqueue and wake pipe; on Linux epoll, eventfd and timerfd |
+| Each peer voter (IPv4) | 2 | one link in, one out |
+| Fixed voters: the peer listener (+1), the history directory twice (+1), one loop fewer (-3) | -1 | |
+
+Fixed voters fit the same terms: 3 voters hold 27, 37 and 72 at 1, 4 and 16 reactors, and 5 and 7
+voters hold 40 and 45 at 4 reactors. The relay (2 reactors) holds 22 ready and after load: 16 fixed,
+its upstream link among them.
+
+`detent_cli::descriptor_reserve(reactors, peers)` is 32 + 4 x reactors + 4 x peers: 10 over the fixed
+count for transient files (journal rotation, checkpoints, history fetches), and one over each reactor's
+and two over each peer's count. The authority passes its `--reactors` and the voters it dials; the relay
+its 2 reactors and no peers. Under an open files limit of 200 the default shrinks to 164, 152 and 104 at
+1, 4 and 16 reactors, and at 64 (reserve 288) not one connection fits, so the daemon exits `EX_CONFIG`.
+`tests/detent_authority/test_descriptor_budget.py` holds each shrunk value's connections at once and
+serves every one, and refuses one more given explicitly.
 
 ## Private files
 
