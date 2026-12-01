@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: ready for review (round 4 fix fafbb24a code, ce964ba5 doc; round 4's probes and fails-without all read, below). Next: 4 x 25 exclusive, verify.
+State: waiting on jobs 141351-4ebd9f, 141355-a941fb, 141359-4fcb85, 141402-05db86 (A1/A2, 4 x 25 exclusive at eca7e5b5), 141410-005a71 (verify suite); CI at adefdc42 (journal over ce964ba5) green: 46745185742. Round 4 probes and fails-without are all read (Evidence).
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
