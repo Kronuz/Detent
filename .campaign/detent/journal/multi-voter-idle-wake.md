@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: attributing node 1's extra turns in the suite failure (6e2089); probe job 261201-025630-35473e
+State: waiting on probe job 261201-030203-32b63d (attributing the suite failure's extra turns)
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -20,6 +20,14 @@ sleep chose, in `/v1/health` `probe`; job 261201-025630-35473e runs the test 5x 
 beside 6 CPU hogs. Hypothesis H1: while the Worker's storage job is in flight, run_one returns
 IOPending without taking a due Tick, so `next_deadline()` stays in the past and the idle sleep
 ends at once until the I/O settles: a spin whose length is the fsync's, which contention stretches.
+
+Probe 1 (261201-025630-35473e, Detent:857f1731, 10 runs, 5 beside 6 hogs): every run passed; no
+follower spun (followers 153-166 turns: one turn per Peers wake plus 42 health deadlines, ~12
+1 ms sleeps on Worker::runnable). The leader is the one near its bound: 429-612 turns of 705-745,
+and its excess is 1 ms sleeps on a retained input admit() refused (t_retained 85-289 per 10 s,
+2-3 per heartbeat round under hogs against ~1 alone). Probe 2 (Detent:ed0ae8f0) splits those by
+the Worker's state (runnable, Core persisting, storage or history I/O in flight) and counts
+streaks; job 261201-030203-32b63d runs two tests at once, 4 rounds, beside 8 hogs.
 
 ## Next
 
