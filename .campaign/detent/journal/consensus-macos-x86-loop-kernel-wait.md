@@ -78,7 +78,7 @@ growth; xnu-11417 uipc_mbuf.c). Reproduction: 1 of 8 probe shards plus the ci jo
 |---|---|
 | A1 | [manual] CI 46464958589 job 142011005325, artifact probe-1: spindump-loop-lags-35265.txt thread 0x14f5a, 56 samples in `__sendto < SSL_write < Connection::flush`, kernel: sendto < sosend < m_getpackets_internal < mcache_alloc (16 KB composite) < mbuf_cslab_alloc < mcache_alloc < mbuf_slab_alloc < mbuf_sleep < msleep (named against the local 24H32 x86 kernel and xnu-11417 source; offsets drift by build, so statics are placed by their file's range). Why: sosend allocates 16 KB clusters with M_WAIT whatever the socket's non-blocking mode; the pool (349/357 active) had to grow and the kernel took 3.5 s. Limits: frames not symbolicated against 24G830's KDK; the worker thread's own stack was not sampled. |
 | A2 | Protocol ruling as before (follower's 6 s sync keeps the term, 8 of 8 probe shards; the main failure is a group loop's kernel wait). Runner cause: A1. Jobs at 466d590: 261130-134300-c8ac9a (plain cases), 261130-134302-574b23 (forced kernel wait, leader and follower, passes), 261130-134305-735477 (fails-without, mutant 142413f), 261130-134308-ad43e9 (fails-without F2, mutant 6ab0f98), 261130-134311-3da8e2 (N1 must-fail); 261130-121230-fb7223 (review, user-space stalls killed). |
-| A3 | `campaign verify --for A3` and CI at consensus:466d590 (queued). |
+| A3 | 261130-164936-f6c70f (suite at the merged head consensus:b18b1e5); CI on the push of b18b1e5. |
 
 Jobs examined: 261130-083257-794f7f (passed, 56cdb5d); 261130-104156-eb00f4 (cancelled,
 superseded by c8cd66); CI 46464958589 (probe-1 reproduced, ctest failed under continue-on-error);
