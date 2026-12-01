@@ -5,9 +5,11 @@
 // takes seconds, and every stop ends in one full sleep. Three restarts must each start within 1 s and
 // every stop take under 200 ms, of the owner's own time: a start and a stop exclude the storage jobs' drive
 // time the service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk): the start's own jobs
-// as `start_io_drive_ns`, fixed when the start completes, the stop's own jobs in the snapshot the stop
-// publishes last. A hook on the sync seam cross-checks each figure: it must cover the time the syncs took,
-// at most the window's wall time (overlapping syncs sum to more), and stay within the wall time to 50 ms.
+// as `start_io_drive_ns`, fixed when the start completes, the stop's own jobs, history's included (its
+// drain waits for them), in the snapshot the stop publishes last. A hook on the sync seam cross-checks each
+// figure: it must cover the time the syncs took, at most the window's wall time (overlapping syncs sum to
+// more), and stay within the wall time to 50 ms. A start does not wait for history's writes, which run on
+// their own queue beside it, so its check leaves their syncs out.
 // Round 0 begins its stop while a write's persist is delayed in storage: the stop waits for it, then
 // closes the group (manifest and directory syncs), so the stop's write is exercised every run; the other
 // rounds stop once storage is idle. Round 2's start has its first syncs delayed over the 1 s bound.
@@ -16,12 +18,14 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <climits>
 #include <completion/posix_sync.h>
 #include <fcntl.h>
 #include <filesystem>
 #include <iostream>
 #include <mutex>
 #include <optional>
+#include <string_view>
 #include <thread>
 #include <vector>
 #include <unistd.h>
@@ -60,6 +64,9 @@ ServiceOptions options(const std::filesystem::path &directory) {
 	o.credentials.push_back({"0123456789abcdef0123456789abcdef", "writer", {"ns"}});
 	o.timeout = std::chrono::milliseconds(3000);
 	o.seal_after = std::chrono::minutes(1); // no idle seal writes while the test waits for storage to idle
+#ifdef __linux__
+	o.storage_backend = "fallback"; // the hook sees the fallback worker's syncs; io_uring's never reach the seam
+#endif
 	return o;
 }
 long long since(Clock::time_point started) {
@@ -80,11 +87,14 @@ std::optional<long long> number(const std::string &body, const std::string &key)
 		return std::nullopt;
 	return std::stoll(body.substr(at + key.size() + 3));
 }
-// The storage jobs' summed drive time in a snapshot: from a job's start to its completion, so it
-// never covers an owner sleep with no job in flight, nor a wake missed after a completion.
+// The storage jobs' summed drive time in a snapshot, the journal's and history's: from a job's start to
+// its completion, so it never covers an owner sleep with no job in flight, nor a wake missed after one.
 long long drive_ms(const std::string &body) {
-	const auto at = body.find("\"io_original_drive_ns\":");
-	return at == std::string::npos ? 0 : number(body.substr(at), "sum_ns").value_or(0) / 1000000;
+	long long total = 0;
+	for (const auto *field : {"\"io_original_drive_ns\":", "\"io_history_drive_ns\":"})
+		if (const auto at = body.find(field); at != std::string::npos)
+			total += number(body.substr(at), "sum_ns").value_or(0);
+	return total / 1000000;
 }
 long long submitted(const std::string &body) {
 	return number(body, "io_native_submitted").value_or(0) + number(body, "io_fallback_submitted").value_or(0);
@@ -117,24 +127,41 @@ bool storage_idle(Service &service, Clock::time_point after) {
 // 250 ms longer: a stop whose own write is that slow is over its bound unless its sync time is
 // excluded. Replaces the journal's default sync seam, so it is set before the first service opens a file.
 std::atomic<bool> slow_syncs{false};
-std::atomic<int> lag_budget{0}; // the next syncs to delay, whatever slow_syncs says
+std::atomic<int> lag_budget{0}; // the journal's next syncs to delay, whatever slow_syncs says
 std::atomic<long long> sync_calls{0}, sync_lagged{0}, sync_ns{0};
 std::mutex spans_mutex;
-std::vector<std::pair<Clock::time_point, Clock::time_point>> sync_spans; // each sync's begin and end
-// The time the syncs took within [from, to]; overlapping syncs sum to more than the window.
+struct SyncSpan {
+	Clock::time_point begun, ended;
+	bool history;
+};
+std::vector<SyncSpan> sync_spans;
+std::string history_path; // the history directory: its files' syncs are history's
+bool in_history(int fd) {
+	char path[PATH_MAX] = "";
+#ifdef __APPLE__
+	if (::fcntl(fd, F_GETPATH, path) < 0)
+		return false;
+#elif defined(__linux__)
+	if (::readlink(("/proc/self/fd/" + std::to_string(fd)).c_str(), path, sizeof(path) - 1) < 0)
+		return false;
+#endif
+	return !history_path.empty() && std::string_view(path).starts_with(history_path);
+}
+// The time the journal's syncs took within [from, to]; overlapping syncs sum to more than the window.
 long long synced_ms(Clock::time_point from, Clock::time_point to) {
 	std::lock_guard lock(spans_mutex);
 	Clock::duration total{};
-	for (const auto &[begun, ended] : sync_spans)
-		if (const auto first = std::max(begun, from), last = std::min(ended, to); first < last)
+	for (const auto &[begun, ended, history] : sync_spans)
+		if (const auto first = std::max(begun, from), last = std::min(ended, to); !history && first < last)
 			total += last - first;
 	return std::chrono::duration_cast<std::chrono::milliseconds>(total).count();
 }
-template <class Call> auto timed(Call call) {
+template <class Call> auto timed(int fd, Call call) {
+	const auto history = in_history(fd);
 	const auto begun = Clock::now();
 	++sync_calls;
 	bool lag = slow_syncs.load(std::memory_order_relaxed);
-	for (int left = lag_budget.load(); !lag && left > 0;)
+	for (int left = lag_budget.load(); !lag && !history && left > 0;)
 		lag = lag_budget.compare_exchange_weak(left, left - 1);
 	if (lag) {
 		++sync_lagged;
@@ -145,23 +172,23 @@ template <class Call> auto timed(Call call) {
 	sync_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(ended - begun).count();
 	{
 		std::lock_guard lock(spans_mutex);
-		sync_spans.emplace_back(begun, ended);
+		sync_spans.push_back({begun, ended, history});
 	}
 	return result;
 }
 int lagging_fsync(int fd) {
-	return timed([&] { return ::fsync(fd); });
+	return timed(fd, [&] { return ::fsync(fd); });
 }
 #ifdef __APPLE__
 int lagging_fcntl(int fd, int command) {
 	if (command == F_FULLFSYNC || command == F_BARRIERFSYNC)
-		return timed([&] { return ::fcntl(fd, command); });
+		return timed(fd, [&] { return ::fcntl(fd, command); });
 	return ::fcntl(fd, command);
 }
 #endif
 #ifdef __linux__
 int lagging_fdatasync(int fd) {
-	return timed([&] { return ::fdatasync(fd); });
+	return timed(fd, [&] { return ::fdatasync(fd); });
 }
 #endif
 void lag_syncs() {
@@ -202,6 +229,7 @@ int main() {
 	std::filesystem::create_directories(directory.parent_path());
 	std::filesystem::remove_all(directory);
 	std::filesystem::remove_all(directory.string() + ".history");
+	history_path = directory.string() + ".history";
 	int status = 0;
 	unsigned revision = 0, sequence = 0;
 	for (unsigned round = 0; round < 4; ++round) {
