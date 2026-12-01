@@ -1,6 +1,6 @@
 # consensus-timeoutnow-reservation: journal
 
-State: waiting on jobs 261201-091643-0077a4 261201-091645-1bfe71 261201-091648-fdd7d9 261201-091654-e36fff 261201-091726-70e79d
+State: waiting on jobs 261201-091645-1bfe71 261201-091648-fdd7d9 261201-091654-e36fff 261201-091726-70e79d
 Quest: .campaign/detent/quests/consensus-timeoutnow-reservation.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,11 +15,11 @@ with TimeoutNow planning hard, hard (no no-op).
 
 ## Next
 
-1. Read the jobs' logs whole: 0077a4 must pass (A1, A2) and print the audit's rows; 1bfe71
+1. Read the jobs' logs whole (0077a4 passed: 670 checks, 0 failures, audit rows as tabled); 1bfe71
    (tests over main's admission.h) must fail with the target Fenced 'persistence lacks preowned
    reservation' and the audit's TimeoutNow Persists 2 and 3 unfunded; fdd7d9 (mutant) must fail;
    e36fff suite; 70e79d TSan.
-2. Push the quest branch; watch CI with `gh run watch -i 120`.
+2. Pushed consensus:3a2904c; CI run 46702106425: watch with `gh run watch -i 120`.
 
 ## Blocked on
 
@@ -62,9 +62,9 @@ Under-reserved: TimeoutNow only. Fixed by planning it in PreVoteResponse's branc
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: 261201-091643-0077a4 (at the fix); fails without: 261201-091645-1bfe71 (tests over main's admission.h) |
+| A1 | 261201-091643-0077a4 passed at consensus:3a2904c (Worker target leads, commits "after" after "before" in term+1); fails without: 261201-091645-1bfe71 (tests over main's admission.h) |
 | A2 | table above; 261201-091643-0077a4 (audit rows); mutant timeoutnow-noop-dropped: 261201-091648-fdd7d9 |
-| A3 | suite 261201-091654-e36fff; TSan 261201-091726-70e79d; CI pending |
+| A3 | suite 261201-091654-e36fff; TSan 261201-091726-70e79d; CI run 46702106425 |
 
 Jobs examined:
 - Round 0 (harness bug, superseded by the rebuilt commits): 261201-091247-1b25e1 failed only
