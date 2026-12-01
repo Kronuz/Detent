@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <asio.hpp>
 #include <cctype>
+#include <cerrno>
 #include <fcntl.h>
 #include <http_owned_stream.h>
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
@@ -93,6 +94,64 @@ std::string format_stamp(unsigned format) { return "detent authority storage for
 							 ", this build expects storage format " + std::to_string(storage_format) +
 							 "; Detent keeps no compatibility, so start from an empty directory");
 }
+// The time storage the owner waits on is in flight, as one union: its own syncs and its storage jobs.
+struct StorageWait {
+	unsigned busy = 0;
+	Clock::time_point since{};
+	std::uint64_t total_ns = 0;
+	void enter() noexcept {
+		if (!busy++)
+			since = Clock::now();
+	}
+	void leave() noexcept {
+		if (!--busy)
+			total_ns += elapsed_ns(since);
+	}
+	std::uint64_t ns() const noexcept { return total_ns + (busy ? elapsed_ns(since) : 0); }
+};
+// Set on the owner's thread while its runtime runs: the syncs that thread issues are storage it waits on.
+thread_local StorageWait *owner_storage = nullptr;
+// The service's sync calls: each times itself into the owner's wait when issued on the owner's thread,
+// then makes the call the default seam names (the system's, unless a test replaced it).
+const kronuz::journal::detail::SyncSeam &default_seam() noexcept { return kronuz::journal::detail::sync_seams.entries[0]; }
+template <class Call> int owner_timed(Call call) noexcept {
+	auto *wait = owner_storage;
+	if (wait)
+		wait->enter();
+	const int result = call();
+	const int error = errno;
+	if (wait)
+		wait->leave();
+	errno = error;
+	return result;
+}
+int timed_fsync(int fd) noexcept {
+	return owner_timed([&] { return default_seam().fsync_call(fd); });
+}
+#ifdef __APPLE__
+int timed_fcntl(int fd, int command) noexcept {
+	if (command != F_FULLFSYNC && command != F_BARRIERFSYNC)
+		return default_seam().fcntl_call(fd, command);
+	return owner_timed([&] { return default_seam().fcntl_call(fd, command); });
+}
+#endif
+#ifdef __linux__
+int timed_fdatasync(int fd) noexcept {
+	return owner_timed([&] { return default_seam().fdatasync_call(fd); });
+}
+int default_writeback(int fd) noexcept { return default_seam().writeback_call(fd); }
+#endif
+// `io`, its files syncing through the service's timed calls; before it opens any file.
+template <class Pointer> Pointer timed_syncs(Pointer io) {
+#ifdef __APPLE__
+	io->replace_sync_calls(&timed_fsync, &timed_fcntl);
+#elif defined(__linux__)
+	io->replace_sync_calls(&timed_fsync, &timed_fdatasync, &default_writeback);
+#else
+	io->replace_sync_calls(&timed_fsync);
+#endif
+	return io;
+}
 // Writes the stamp durably: a temporary file, synced, renamed, and the directory synced.
 void write_format_stamp(const std::filesystem::path &history) {
 	auto path = history / format_file;
@@ -101,12 +160,12 @@ void write_format_stamp(const std::filesystem::path &history) {
 	int fd = ::open(temporary.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0600);
 	check(fd >= 0, "authority format stamp");
 	auto bytes = format_stamp(storage_format);
-	bool written = ::write(fd, bytes.data(), bytes.size()) == static_cast<ssize_t>(bytes.size()) && ::fsync(fd) == 0;
+	bool written = ::write(fd, bytes.data(), bytes.size()) == static_cast<ssize_t>(bytes.size()) && timed_fsync(fd) == 0;
 	::close(fd);
 	check(written && ::rename(temporary.c_str(), path.c_str()) == 0, "authority format stamp");
 	int directory = ::open(history.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
 	check(directory >= 0, "authority format stamp");
-	bool synced = ::fsync(directory) == 0;
+	bool synced = timed_fsync(directory) == 0;
 	::close(directory);
 	check(synced, "authority format stamp");
 }
@@ -178,6 +237,23 @@ struct Service::Runtime {
 	std::optional<Flight> storage_flight;
 	// History's writes (D6) run on their own queue, beside the journal's storage jobs.
 	bool history_active = false;
+	// Storage the owner waits on: the journal's jobs always, history's once it stops (its drain waits for
+	// them; a start or a serving pass does not), and its own syncs (owner_storage).
+	StorageWait storage;
+	bool history_awaited = false, history_counted = false;
+	void settle_history_wait() {
+		if (history_counted) {
+			history_counted = false;
+			storage.leave();
+		}
+	}
+	void await_history() {
+		history_awaited = true;
+		if (history_active && !history_counted) {
+			history_counted = true;
+			storage.enter();
+		}
+	}
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 	using Driver = kronuz::journal::AsioCompletionDriver<kronuz::journal::NativeCompletionQueue>;
 	std::shared_ptr<kronuz::journal::NativeCompletionQueue> queue, history_queue;
@@ -222,6 +298,7 @@ struct Service::Runtime {
 			}
 			storage_flight.emplace(Flight{operation, Clock::now()});
 			active = true;
+			storage.enter();
 			try {
 				task::spawn(task::scheduler_ref::of(scheduler), driver->run(operation),
 							[this, owner, operation](std::exception_ptr error) {
@@ -236,10 +313,12 @@ struct Service::Runtime {
 										operation, "authority completion driver failed");
 								}
 								active = false;
+								storage.leave();
 								wake.raise();
 							});
 			} catch (...) {
 				active = false;
+				storage.leave();
 				if (operation->in_flight())
 					std::terminate();
 				node.worker().storage_operation_failed(operation, "authority completion dispatch failed");
@@ -248,6 +327,10 @@ struct Service::Runtime {
 		}
 		if (auto operation = history_active ? nullptr : node.take_history_operation()) {
 			history_active = true;
+			if (history_awaited) {
+				history_counted = true;
+				storage.enter();
+			}
 			try {
 				task::spawn(task::scheduler_ref::of(scheduler), history_driver->run(operation),
 							[this, operation](std::exception_ptr error) {
@@ -258,10 +341,12 @@ struct Service::Runtime {
 									failure = error;
 								}
 								history_active = false;
+								settle_history_wait();
 								wake.raise();
 							});
 			} catch (...) {
 				history_active = false;
+				settle_history_wait();
 				if (operation->in_flight())
 					std::terminate();
 				throw;
@@ -322,6 +407,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		detent::OwnerWake &wake;
 		~ReleaseWake() { wake.release(); }
 	} release_wake{wake};
+	struct OwnStorage { // this thread's syncs are the owner's storage wait while run() runs
+		explicit OwnStorage(StorageWait &wait) { owner_storage = &wait; }
+		~OwnStorage() { owner_storage = nullptr; }
+	} own_storage{storage};
 	std::shared_ptr<Node> owned_node;
 	std::shared_ptr<AuthorityPeers> peers;
 	// The latest a sleep may end. A multi-voter authority polls every 1 ms: received peer frames wait in
@@ -549,15 +638,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 	};
 	auto last_health = Clock::time_point{};
-	// The start's length and its storage time: the jobs' drive time and the owner's storage steps (they
-	// sync on its thread) before replay. The last snapshot before the start completes fixes both.
-	std::int64_t start_drive_ns = 0, start_sync_ns = 0, start_ns = 0;
+	// The start's length and the storage it waited on; the last snapshot before the start completes fixes both.
+	std::uint64_t start_storage_ns = 0, start_ns = 0;
 	const auto run_began = Clock::now();
-	auto start_sync = [&](auto &&call) {
-		const auto begun = Clock::now();
-		call();
-		start_sync_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - begun).count();
-	};
 	// A leader is known: this node leads, or follows one. Health reports it before has_leader() does.
 	bool leader_known = false;
 	// Last proof a follower's leader is alive: a RoleChanged naming it, or our reply to its append.
@@ -584,6 +667,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			? delivering->exporter->snapshot_progress().value_or(distribution::SnapshotEncodingProgress{})
 			: distribution::SnapshotEncodingProgress{};
 		auto captured_at = Clock::now();
+		const auto storage_ns = storage.ns();
+		if (!started) {
+			start_storage_ns = storage_ns;
+			start_ns = elapsed_ns(run_began, captured_at);
+		}
 		std::shared_ptr<const reactor::ConnectionAdmission> observer;
 		{
 			std::lock_guard lock(mutex_);
@@ -659,18 +747,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"append_observation_superseded_ns\":" + duration_json(append.superseded.snapshot()) +
 			",\"append_write_failure_ns\":" + duration_json(append.write_failure.snapshot()) +
 			",\"append_disconnect_ns\":" + duration_json(append.disconnected.snapshot());
-		if (!started) {
-			start_drive_ns = static_cast<std::int64_t>(driver_stats.original_drive.sum_ns) + start_sync_ns;
-			start_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(captured_at - run_began).count();
-		}
-		storage_health += ",\"start_ns\":" + std::to_string(start_ns) +
-						  ",\"start_io_drive_ns\":" + std::to_string(start_drive_ns);
 		storage_health +=
 			",\"io_submitted_to_reaped_ns\":" + primitive_durations(driver_stats.submitted_to_reaped) +
 			",\"io_failed_submitted_to_reaped_ns\":" +
 			primitive_durations(driver_stats.failed_submitted_to_reaped) +
-			",\"io_original_drive_ns\":" + duration_json(driver_stats.original_drive) +
-			",\"io_history_drive_ns\":" + duration_json(history_driver->stats().original_drive);
+			",\"io_original_drive_ns\":" + duration_json(driver_stats.original_drive);
 
 #ifdef __linux__
 		storage_health +=
@@ -750,7 +831,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"wake_lateness_ns\":" + duration_json(wake_lateness.snapshot()) +
 			",\"io_job_settlement_ns\":" + duration_json(job_settlement.snapshot()) +
 			",\"io_job_fence_observed_ns\":" + duration_json(fenced_job_observed.snapshot()) +
-			storage_health + ",\"peer_incoming_bytes\":" + std::to_string(peer_occupancy.incoming_bytes) +
+			",\"storage_wait_ns\":" + std::to_string(storage_ns) + ",\"start_ns\":" + std::to_string(start_ns) +
+			",\"start_storage_wait_ns\":" + std::to_string(start_storage_ns) + storage_health + ",\"peer_incoming_bytes\":" + std::to_string(peer_occupancy.incoming_bytes) +
 			",\"peer_outgoing_bytes\":" + std::to_string(peer_occupancy.outgoing_bytes) +
 			",\"peer_incoming_high_water\":" + std::to_string(peer_occupancy.incoming_high_water) +
 			",\"peer_outgoing_high_water\":" + std::to_string(peer_occupancy.outgoing_high_water) +
@@ -793,14 +875,13 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			if (fd < 0) {
 				throw std::runtime_error("authority parent directory");
 			}
-			auto synced = ::fsync(fd);
+			auto synced = timed_fsync(fd);
 			::close(fd);
 			if (synced) {
 				throw std::runtime_error("authority directory durability");
 			}
 		}
-		bool unstamped = false;
-		start_sync([&] { unstamped = check_storage_format(options_.directory, history_directory); });
+		const bool unstamped = check_storage_format(options_.directory, history_directory);
 		auto node_options = options_.node;
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 		node_options.scheduling.async_storage = true;
@@ -809,10 +890,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			  "native completion storage is unavailable on this platform");
 #endif
 		constexpr kronuz::journal::PosixIOOptions full_flush{kronuz::journal::FlushMode::full};
-		start_sync([&] {
-			owned_node = std::make_shared<Node>(
-				std::make_unique<kronuz::journal::PosixIO>(options_.directory, full_flush), node_options);
-		});
+		owned_node = std::make_shared<Node>(
+			timed_syncs(std::make_unique<kronuz::journal::PosixIO>(options_.directory, full_flush)), node_options);
 		auto &node = *owned_node;
 		// With peers, history fetches what it lacks from them and serves them its files (D91).
 		std::optional<kronuz::consensus::transport::PeerOptions> peer_options = options_.peers;
@@ -823,16 +902,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					others.push_back(voter);
 			peer_history = std::make_shared<PeerHistory>(io.get_executor(), std::move(others), peer_options->fetches,
 														 std::chrono::milliseconds(200));
-			peer_options->reader = history_reader(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush),
+			peer_options->reader = history_reader(timed_syncs(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush)),
 												  peer_options->fetch_bytes);
-			start_sync([&] {
-				node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush),
-									peer_history->fetch());
-			});
+			node.attach_history(timed_syncs(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush)),
+								peer_history->fetch());
 		} else {
-			start_sync([&] {
-				node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush));
-			});
+			node.attach_history(timed_syncs(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush)));
 		}
 		history = std::allocate_shared<ChangeHistory>(
 			distribution::StorageAllocator<ChangeHistory>(accounting_->delivery_account),
@@ -868,7 +943,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		Clock::time_point origin;
 		try {
 			if (std::filesystem::exists(options_.directory / "manifest")) {
-				start_sync([&] { node.recover(); });
+				node.recover();
 			} else {
 				Identity id{};
 				std::random_device random;
@@ -878,16 +953,14 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				if (id == Identity{}) {
 					id[0] = 1;
 				}
-				start_sync([&] { node.create(id); });
+				node.create(id);
 			}
 			origin = Clock::now();
 			while (!node.worker().ready()) {
 				wake.begin_turn();
-				start_sync([&] {
-					node.service({0, election_delay()});
-					dispatch(owned_node);
-					node.take_network_actions();
-				});
+				node.service({0, election_delay()});
+				dispatch(owned_node);
+				node.take_network_actions();
 				if (node.worker().fenced()) {
 					throw std::runtime_error(fence_reason(node, "authority storage initialization fenced"));
 				}
@@ -898,10 +971,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			}
 			// Seed the first deadline before Start. Later Tick samples affect future
 			// resets and cannot randomize a deadline that is already in force.
-			start_sync([&] {
-				node.service({0, election_delay()});
-				node.start();
-			});
+			node.service({0, election_delay()});
+			node.start();
 			// Storage readiness precedes incremental committed application replay.
 			// Finish that replay before admitting live requests.
 			while (node.state().applied_index() < node.worker().committed() || node.application_work_pending()) {
@@ -926,7 +997,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			throw;
 		}
 		if (unstamped)
-			start_sync([&] { write_format_stamp(history_directory); });
+			write_format_stamp(history_directory);
 		publish_health();
 		ready.set_value();
 		started = true;
@@ -2205,6 +2276,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					  "\",\"fenced\":true}";
 		}
 	}
+	await_history(); // the stop's drain waits for history's writes
 	accounting_->subscription_requests->close();
 	if (framing && !framing->retiring) {
 		if (framing->task->delivery->started)

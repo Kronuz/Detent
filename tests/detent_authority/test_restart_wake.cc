@@ -3,22 +3,28 @@
 // may end a visit in a sleep, until that completion's wake. A step that slept whenever the applied
 // index stood still waits the 250 ms bound once per budgeted step: replaying a few transactions then
 // takes seconds, and every stop ends in one full sleep. Three restarts must each start within 1 s and
-// every stop take under 200 ms, of the owner's own time: a start and a stop exclude the storage jobs' drive
-// time the service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk): the start's own jobs
-// as `start_io_drive_ns`, fixed when the start completes, the stop's own jobs, history's included (its
-// drain waits for them), in the snapshot the stop publishes last. A hook on the sync seam cross-checks each
-// figure: it must cover the time the syncs took, at most the window's wall time (overlapping syncs sum to
-// more), and stay within the wall time to 50 ms. A start does not wait for history's writes, which run on
-// their own queue beside it, so its check leaves their syncs out.
-// Round 0 begins its stop while a write's persist is delayed in storage: the stop waits for it, then
-// closes the group (manifest and directory syncs), so the stop's write is exercised every run; the other
-// rounds stop once storage is idle. Round 2's start has its first syncs delayed over the 1 s bound.
+// every stop take under 200 ms, of the owner's own time: a start and a stop exclude the storage time the
+// service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk), the time storage it waits on
+// was in flight: `start_storage_wait_ns`, fixed when the start completes, and the difference in
+// `storage_wait_ns` across the stop, history's writes included (its drain waits for them).
+// Where the sync seam sees every storage sync (any backend on macOS, the fallback backend on Linux), a
+// hook on it cross-checks each figure both ways: within 50 ms of the time the syncs it covers were in
+// progress (their union), so owner time is neither left in a figure nor taken out of it. A start does
+// not wait for history's writes, which run on their own queue beside it: its check counts history's
+// syncs only when the owner's thread issued them. On Linux a second pass runs the default backend
+// (io_uring), whose jobs' syncs never reach the seam: the bounds hold there with no cross-check.
+// In a hooked pass round 0 begins its stop while a write's persist is delayed in storage: the stop waits
+// for it, then closes the group (manifest and directory syncs), so the stop's write is exercised every
+// run; the other rounds stop once storage is idle. Round 2's start has its first journal syncs delayed
+// over the 1 s bound, and each later start delays history's first syncs, so a start that waited for
+// them would be over it too.
 #include "service.hh"
 #include "support/handler_harness.hh"
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <climits>
+#include <future>
 #include <completion/posix_sync.h>
 #include <fcntl.h>
 #include <filesystem>
@@ -50,7 +56,7 @@ Writer call(Service &service, std::string path, std::string fields) {
 	}
 	return w;
 }
-ServiceOptions options(const std::filesystem::path &directory) {
+ServiceOptions options(const std::filesystem::path &directory, const std::string &backend) {
 	ServiceOptions o;
 	o.directory = directory;
 	o.node.context.cluster[0] = 'c';
@@ -64,9 +70,8 @@ ServiceOptions options(const std::filesystem::path &directory) {
 	o.credentials.push_back({"0123456789abcdef0123456789abcdef", "writer", {"ns"}});
 	o.timeout = std::chrono::milliseconds(3000);
 	o.seal_after = std::chrono::minutes(1); // no idle seal writes while the test waits for storage to idle
-#ifdef __linux__
-	o.storage_backend = "fallback"; // the hook sees the fallback worker's syncs; io_uring's never reach the seam
-#endif
+	if (!backend.empty())
+		o.storage_backend = backend;
 	return o;
 }
 long long since(Clock::time_point started) {
@@ -123,16 +128,18 @@ bool storage_idle(Service &service, Clock::time_point after) {
 	}
 	return false;
 }
-// Every sync the storage issues is counted and timed (delay included); while armed it also takes
-// 250 ms longer: a stop whose own write is that slow is over its bound unless its sync time is
+// Every sync the storage issues is recorded with its thread and timed (delay included); while armed it
+// also takes 250 ms longer: a stop whose own write is that slow is over its bound unless its sync time is
 // excluded. Replaces the journal's default sync seam, so it is set before the first service opens a file.
 std::atomic<bool> slow_syncs{false};
-std::atomic<int> lag_budget{0}; // the journal's next syncs to delay, whatever slow_syncs says
-std::atomic<long long> sync_calls{0}, sync_lagged{0}, sync_ns{0};
+std::atomic<int> lag_budget{0};			// the journal's next syncs to delay, whatever slow_syncs says
+std::atomic<int> history_lag_budget{0}; // history's next syncs to delay
+std::atomic<long long> sync_lagged{0}, history_lagged{0};
 std::mutex spans_mutex;
 struct SyncSpan {
 	Clock::time_point begun, ended;
 	bool history;
+	std::thread::id thread;
 };
 std::vector<SyncSpan> sync_spans;
 std::string history_path; // the history directory: its files' syncs are history's
@@ -147,32 +154,42 @@ bool in_history(int fd) {
 #endif
 	return !history_path.empty() && std::string_view(path).starts_with(history_path);
 }
-// The time the journal's syncs took within [from, to]; overlapping syncs sum to more than the window.
-long long synced_ms(Clock::time_point from, Clock::time_point to) {
-	std::lock_guard lock(spans_mutex);
+// The time within [from, to] that at least one selected sync was in progress: their union, as the
+// published figures count overlapping storage once.
+template <class Select> long long synced_ms(Clock::time_point from, Clock::time_point to, Select select) {
+	std::vector<std::pair<Clock::time_point, Clock::time_point>> spans;
+	{
+		std::lock_guard lock(spans_mutex);
+		for (const auto &span : sync_spans)
+			if (const auto first = std::max(span.begun, from), last = std::min(span.ended, to); first < last && select(span))
+				spans.emplace_back(first, last);
+	}
+	std::sort(spans.begin(), spans.end());
 	Clock::duration total{};
-	for (const auto &[begun, ended, history] : sync_spans)
-		if (const auto first = std::max(begun, from), last = std::min(ended, to); !history && first < last)
-			total += last - first;
+	auto reached = Clock::time_point{};
+	for (const auto &[first, last] : spans) {
+		if (last > std::max(first, reached))
+			total += last - std::max(first, reached);
+		reached = std::max(reached, last);
+	}
 	return std::chrono::duration_cast<std::chrono::milliseconds>(total).count();
 }
 template <class Call> auto timed(int fd, Call call) {
 	const auto history = in_history(fd);
 	const auto begun = Clock::now();
-	++sync_calls;
-	bool lag = slow_syncs.load(std::memory_order_relaxed);
-	for (int left = lag_budget.load(); !lag && !history && left > 0;)
-		lag = lag_budget.compare_exchange_weak(left, left - 1);
+	bool lag = slow_syncs.load(std::memory_order_relaxed), budgeted = false;
+	auto &budget = history ? history_lag_budget : lag_budget;
+	for (int left = budget.load(); !lag && left > 0;)
+		lag = budgeted = budget.compare_exchange_weak(left, left - 1);
 	if (lag) {
-		++sync_lagged;
+		++(history && budgeted ? history_lagged : sync_lagged);
 		std::this_thread::sleep_for(std::chrono::milliseconds(250));
 	}
 	const auto result = call();
 	const auto ended = Clock::now();
-	sync_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(ended - begun).count();
 	{
 		std::lock_guard lock(spans_mutex);
-		sync_spans.push_back({begun, ended, history});
+		sync_spans.push_back({begun, ended, history, std::this_thread::get_id()});
 	}
 	return result;
 }
@@ -220,12 +237,19 @@ int fail(const std::string &what) {
 	std::cerr << "restart wake: " << what << '\n';
 	return 1;
 }
-} // namespace
+// The thread the service's owner runs on: its syncs are the start's own storage waits.
+std::thread::id owner_thread(Service &service) {
+	std::promise<std::thread::id> id;
+	asio::post(service.owner().io(), [&] { id.set_value(std::this_thread::get_id()); });
+	return id.get_future().get();
+}
 
-int main() {
-	lag_syncs();
-	const auto directory =
-		std::filesystem::current_path() / ".scratch" / ("authority-restart-wake-" + std::to_string(getpid()));
+// Four restarts on `backend` ("" is the platform's default). `hooked`: the sync seam sees every storage
+// sync, so the pass delays syncs and cross-checks the published figures against them.
+int restarts(const std::string &backend, bool hooked) {
+	const auto name = backend.empty() ? std::string("default") : backend;
+	const auto directory = std::filesystem::current_path() / ".scratch" /
+						   ("authority-restart-wake-" + std::to_string(getpid()) + "-" + name);
 	std::filesystem::create_directories(directory.parent_path());
 	std::filesystem::remove_all(directory);
 	std::filesystem::remove_all(directory.string() + ".history");
@@ -233,20 +257,25 @@ int main() {
 	int status = 0;
 	unsigned revision = 0, sequence = 0;
 	for (unsigned round = 0; round < 4; ++round) {
-		const auto delayed_start = round == 2;
+		const auto delayed_start = hooked && round == 2;
 		const auto start_lagged = sync_lagged.load();
+		history_lagged = 0;
 		lag_budget = delayed_start ? 5 : 0; // 5 x 250 ms: over the start's bound with no storage subtracted
+		history_lag_budget = hooked && round ? 5 : 0; // the same, for a start that waited for history
 		auto started = Clock::now();
-		Service service(options(directory));
+		Service service(options(directory, backend));
 		const auto elapsed_ms = since(started);
 		lag_budget = 0;
+		history_lag_budget = 0;
+		const auto owner = owner_thread(service);
 		// The start's snapshot; the syncs it covers end when the service completed the start, which
 		// can precede the constructor's return by a wake under load.
 		const auto startup = health(service);
-		const auto start_io_ms = number(startup, "start_io_drive_ns").value_or(0) / 1000000;
+		const auto start_storage_ms = number(startup, "start_storage_wait_ns").value_or(0) / 1000000;
 		const auto start_wall_ms = std::min(elapsed_ms, number(startup, "start_ns").value_or(elapsed_ms * 1000000) / 1000000);
-		const auto start_hook_ms = synced_ms(started, started + std::chrono::milliseconds(start_wall_ms));
-		const auto start_ms = elapsed_ms - start_io_ms;
+		const auto start_hook_ms = synced_ms(started, started + std::chrono::milliseconds(start_wall_ms),
+											 [&](const SyncSpan &span) { return !span.history || span.thread == owner; });
+		const auto start_ms = elapsed_ms - start_storage_ms;
 		if (round == 0) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
@@ -267,8 +296,8 @@ int main() {
 			if (read.code != 200)
 				return fail("read after restart: " + std::to_string(read.code) + " " + read.body);
 		}
-		// Each round commits more entries for the next start to replay. Round 0 leaves its last write
-		// to the stop; the next round sends it again (a repeat of a committed one returns its receipt).
+		// Each round commits more entries for the next start to replay. A hooked round 0 leaves its last
+		// write to the stop; the next round sends it again (a repeat of a committed one returns its receipt).
 		for (const unsigned target = round ? 4 * (round + 1) : 3; sequence < target; ++sequence) {
 			const auto revised = revision_of(transaction(service, sequence + 1, revision));
 			if (!revised)
@@ -277,13 +306,11 @@ int main() {
 		}
 		if (!storage_idle(service, Clock::now()))
 			return fail("round " + std::to_string(round) + ": storage never idle before the stop");
-		const auto idle_drive_ms = drive_ms(health(service));
-		const auto stop_sync_ns = sync_ns.load();
+		const auto idle_storage_ns = number(health(service), "storage_wait_ns").value_or(0);
 		Writer delayed;
 		std::thread delayed_write;
-		long long stop_lagged = 0;
 		started = Clock::now();
-		if (!round) {
+		if (hooked && !round) {
 			const auto delayed_before = sync_lagged.load();
 			slow_syncs = true;
 			delayed_write = std::thread([&] { delayed = transaction(service, sequence + 1, revision); });
@@ -291,8 +318,8 @@ int main() {
 			while (sync_lagged == delayed_before && Clock::now() < deadline)
 				std::this_thread::sleep_for(std::chrono::milliseconds(1));
 		}
-		stop_lagged = sync_lagged.load();
-		slow_syncs = true;
+		const auto stop_lagged = sync_lagged.load();
+		slow_syncs = hooked;
 		service.begin_shutdown();
 		service.drain();
 		slow_syncs = false;
@@ -304,38 +331,61 @@ int main() {
 			}
 		}
 		const auto stopped_ms = since(started);
-		const auto stop_io_ms = drive_ms(health(service)) - idle_drive_ms;
-		const auto hook_ms = (sync_ns.load() - stop_sync_ns) / 1000000;
-		const auto stop_ms = stopped_ms - stop_io_ms;
-		std::cout << "round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms, storage " << start_io_ms
-				  << " ms, syncs " << start_hook_ms << " ms), stop " << stop_ms
-				  << " ms (" << stopped_ms << " ms, storage " << stop_io_ms << " ms, syncs " << hook_ms << " ms in "
-				  << sync_lagged - stop_lagged << " delayed)\n";
+		const auto stopped = health(service);
+		const auto stop_storage_ms = (number(stopped, "storage_wait_ns").value_or(0) - idle_storage_ns) / 1000000;
+		const auto hook_ms = synced_ms(started, started + std::chrono::milliseconds(stopped_ms), [](const SyncSpan &) { return true; });
+		const auto stop_ms = stopped_ms - stop_storage_ms;
+		std::cout << name << " round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms, storage "
+				  << start_storage_ms << " ms, syncs " << start_hook_ms << " ms, " << history_lagged
+				  << " history syncs delayed), stop " << stop_ms << " ms (" << stopped_ms << " ms, storage "
+				  << stop_storage_ms << " ms, syncs " << hook_ms << " ms in " << sync_lagged - stop_lagged
+				  << " delayed); jobs " << number(stopped, "io_native_submitted").value_or(0) << " native, "
+				  << number(stopped, "io_fallback_submitted").value_or(0) << " fallback\n";
+		const auto in_round = name + " round " + std::to_string(round);
 		// Syncs after the persist's first, within the stop: the persist's own rest and the group close.
-		if (!round && sync_lagged == stop_lagged)
-			status = fail("round 0's stop wrote nothing: the test did not exercise the stop's write");
+		if (hooked && !round && sync_lagged == stop_lagged)
+			status = fail(in_round + "'s stop wrote nothing: the test did not exercise the stop's write");
 		if (delayed_start && sync_lagged - start_lagged < 5)
-			status = fail("round 2's start delayed " + std::to_string(sync_lagged - start_lagged) +
+			status = fail(in_round + "'s start delayed " + std::to_string(sync_lagged - start_lagged) +
 						  " syncs: the test did not exercise the start's storage time");
-		if (start_io_ms + 50 < std::min(start_hook_ms, start_wall_ms))
-			status = fail("round " + std::to_string(round) + " published " + std::to_string(start_io_ms) +
-						  " ms of storage for " + std::to_string(start_hook_ms) + " ms of syncs in its start");
-		if (start_io_ms > start_wall_ms + 50)
-			status = fail("round " + std::to_string(round) + " published " + std::to_string(start_io_ms) +
-						  " ms of storage in a " + std::to_string(start_wall_ms) + " ms start");
-		if (stop_io_ms + 50 < std::min(hook_ms, stopped_ms))
-			status = fail("round " + std::to_string(round) + " published " + std::to_string(stop_io_ms) +
-						  " ms of storage for " + std::to_string(hook_ms) + " ms of syncs");
-		if (stop_io_ms > stopped_ms + 50)
-			status = fail("round " + std::to_string(round) + " published " + std::to_string(stop_io_ms) +
-						  " ms of storage in a " + std::to_string(stopped_ms) + " ms stop");
+		if (hooked && start_storage_ms + 50 < start_hook_ms)
+			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage for " +
+						  std::to_string(start_hook_ms) + " ms of syncs in its start");
+		if (hooked && start_storage_ms > start_hook_ms + 50)
+			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage for only " +
+						  std::to_string(start_hook_ms) + " ms of syncs in its start");
+		if (start_storage_ms > start_wall_ms + 50)
+			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage in a " +
+						  std::to_string(start_wall_ms) + " ms start");
+		if (hooked && stop_storage_ms + 50 < hook_ms)
+			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage for " +
+						  std::to_string(hook_ms) + " ms of syncs in its stop");
+		if (hooked && stop_storage_ms > hook_ms + 50)
+			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage for only " +
+						  std::to_string(hook_ms) + " ms of syncs in its stop");
+		if (stop_storage_ms > stopped_ms + 50)
+			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage in a " +
+						  std::to_string(stopped_ms) + " ms stop");
 		if (round && start_ms >= 1000)
-			status = fail("round " + std::to_string(round) + " started in " + std::to_string(start_ms) + " ms");
+			status = fail(in_round + " started in " + std::to_string(start_ms) + " ms");
 		if (stop_ms >= 200)
-			status = fail("round " + std::to_string(round) + " stopped in " + std::to_string(stop_ms) + " ms");
+			status = fail(in_round + " stopped in " + std::to_string(stop_ms) + " ms");
 	}
 	std::filesystem::remove_all(directory);
 	std::filesystem::remove_all(directory.string() + ".history");
+	return status;
+}
+} // namespace
+
+int main() {
+	lag_syncs();
+	int status = 0;
+#ifdef __linux__
+	status |= restarts("fallback", true); // its worker syncs through the seam
+	status |= restarts("", false);		  // io_uring where the kernel has it: its syncs never reach the seam
+#else
+	status |= restarts("", true);
+#endif
 	if (!status)
 		std::cout << "restart wake: starts and stops without sleeping through work\n";
 	return status;
