@@ -70,6 +70,41 @@ a value is not a deviation, a different code path is).
 | Process settings have no environment overrides | the relay and agent had none | |
 | `max_clients` for the relay is set by flag, file, or the role file's default | one name; the role file's range 1 to 65,536 applies | |
 
+## Private files
+
+Every configuration and secrets file a daemon reads, and the check that enforces its rule. One
+reader, `detent::internal::read_private_configuration(path, forbidden)`
+(`include/detent/config_trust_internal.hh`), opens the file with `O_NOFOLLOW` and checks the
+descriptor it reads: a regular file with one link, owned by root or the effective user, none of the
+`forbidden` mode bits, no ACL beyond the mode, 1 byte to 1 MiB, unchanged while read. `load_config`
+(`src/detent_cli/config.cc`) reads each main file first for the process settings, bounded at 64 KiB.
+
+| File | Daemon | Holds | Refused mode bits (passes) | Check |
+| :---- | :---- | :---- | :---- | :---- |
+| `detent-authority.json` | authority | process and role settings, the `secrets` path | `027`: group write, any other access (`0600`, `0640`) | `read_private_configuration(path, 0027)`, `service_options.cc:58` |
+| authority `secrets` | authority | `credentials` | `077`: any group or other access (`0600`) | `read_private_configuration(path, 0077)`, `service_options.cc:311` |
+| `detent-relay.json` | relay | process and role settings, the `secrets` path | `022`: group or other write (`0644`, `0640`, `0600`) | `read_private_configuration(path, 0022)`, `relay/configuration.cc:139` |
+| relay `secrets` | relay | `upstream_token`, `credentials` | `077` (`0600`) | `read_private_configuration(path, 077)`, `relay/configuration.cc:167` |
+| `managed.json` (`managed_path`) | agent | the role settings, the token, TLS paths | `077` (`0600`) | `read_private_configuration(path, 0077)`, `detent_delivery/configuration.cc` (`load_managed_options`) |
+| `detent-agent.json` | agent | process settings, `managed_path` | `022` when it sets a trusted field (`publisher_user`, `reader_validation`, `reader_*`); otherwise none | `load_config` only: owner, mode, link and ACL are checked for the trusted fields |
+| TLS keys and certificates | all | the keys named in the files above | none | `reactor::tls::configure` (the `server_context` deviation) |
+
+The ACL check is per platform: macOS refuses any extended ACL; FreeBSD accepts only a trivial one
+(`acl_is_trivial_np`); on Linux a POSIX ACL grant shows in the group bits through the mask, so the mode
+check refuses it (an NFSv4 ACL on Linux is not checked).
+
+The packaged units (`packaging/systemd`, `rc.d`, `launchd`) run each daemon as the service account
+(`detent`, `_detent` on macOS), so every file above must also be readable by it:
+
+1. A secrets file and `managed.json`: owned by the service account, mode `0600`. A root-owned `0600`
+   file passes the owner check but the service account cannot open it.
+2. `detent-authority.json`: root-owned `0640` with the service account's group, or owned by the
+   service account at `0600`.
+3. `detent-relay.json` and `detent-agent.json`: either of those, or root-owned `0644`.
+
+`tests/docs/check_docs.py` refuses a page that states a weaker rule for a secrets file (world
+access, group read, `0640`/`0644`) or a root-owned `0600` file for the service.
+
 ## Tests
 
 `tests/detent_authority/test_daemon_sigterm.sh BINARY [BOUND_MS]` starts the authority, runs eight
