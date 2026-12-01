@@ -205,6 +205,15 @@ int main() {
 		}
 		if (!storage_idle(service, Clock::now()))
 			return fail("round " + std::to_string(round) + ": storage never idle before the stop");
+		{
+			const auto b = health(service);
+			std::cout << "DIAG round " << round;
+			for (const char *k : {"committed", "applied", "checkpoint_due", "checkpoint_attempts", "checkpoint_captured_boundary", "checkpoint_published_boundary"}) {
+				const auto at = b.find(std::string("\"") + k + "\":");
+				std::cout << ' ' << k << '=' << (at == std::string::npos ? "?" : b.substr(at + std::string(k).size() + 3, b.find_first_of(",}", at) - at - std::string(k).size() - 3));
+			}
+			std::cout << '\n';
+		}
 		const auto stop_sync_ns = sync_ns.load(), stop_lagged = sync_lagged.load();
 		started = Clock::now();
 		slow_syncs = true;
