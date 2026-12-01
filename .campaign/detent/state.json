@@ -17557,10 +17557,10 @@
     "first-read-1ms": {
       "accepted": {
         "correctness": {
-          "at": "2026-11-30T08:29:25",
-          "base": "00d2a765441580f99a57b25fab3606e6b877b7f0",
+          "at": "2026-12-01T01:51:19",
+          "base": "9c9ddb7954019dd20a36f253f2977bc557429b2f",
           "blobs": {
-            "benchmarks/CMakeLists.txt": "100644:94530953f3369bd1ea03b0fa695ef93f7b28c767",
+            "benchmarks/CMakeLists.txt": "100644:409b9c48fde1f182fb0042aa569dc9255964335c",
             "benchmarks/reader_bench_ab.sh": "100755:6baa062ebaae9f631565aecc17957763cbb404c5",
             "benchmarks/reader_bench_ab_selftest.sh": "100755:40afb89fdcd4b4beb6f9a3976cb5c01bf17ebc08",
             "benchmarks/table_find_bench.cc": "100644:36789dd339a7df35e57f15207c078c96fe5cef5c",
@@ -17574,7 +17574,7 @@
             "include/detent_local/derived_ids.hh": "100644:f97183f2cfe012ec6c4e4010b3a23ebab89ac634",
             "include/detent_local/layout.hh": "100644:9d6833a04383fc72bade1442a77a0b4bbbf84558",
             "include/detent_local/paged_layout.hh": "100644:c354a7c55da8a14fad4b89e0411f4ea0dbf675ed",
-            "include/detent_local/store_table.hh": "100644:99e1e9527c5af119b5035094e677014f9bd7df6e",
+            "include/detent_local/store_table.hh": "100644:44630fa659e3e1bc1354a5bc5dcdc042f1a21ffc",
             "src/detent_local/agent_store.cc": "100644:a0fd3b04d5df88e8eb66c178ea2a03bb7190426a",
             "src/detent_local/disk_store.cc": "100644:7fc59834ab5bf9707640e976f3e6f6998943d9a4",
             "src/detent_local/generation.cc": "100644:4b208660a69e7d29449760a669133ef599b2a55f",
@@ -17601,10 +17601,10 @@
             "tests/detent_system/test_restart_capacity.py": "100644:127f3bc8bf7ed759f2b48793b9cc564bdbbe9c54"
           },
           "by": "review",
-          "commit": "9f3bf6b88943aa69fdb96e377f1fc477382c1092",
+          "commit": "973c1672f12838016001532d66b0a48475f62c48",
           "criteria": "3732ebd698868018",
           "diffs": {
-            "benchmarks/CMakeLists.txt": "999132fcd1df0002",
+            "benchmarks/CMakeLists.txt": "59de3f330fbdf872",
             "benchmarks/reader_bench_ab.sh": "112c455d96edbe4f",
             "benchmarks/reader_bench_ab_selftest.sh": "d9cc1b6ca8f843a9",
             "benchmarks/table_find_bench.cc": "6f16dd74a1c14b05",
@@ -17618,7 +17618,7 @@
             "include/detent_local/derived_ids.hh": "ae517347e742c0b0",
             "include/detent_local/layout.hh": "96da6285d75e660a",
             "include/detent_local/paged_layout.hh": "3a2a4a1f023a9e87",
-            "include/detent_local/store_table.hh": "5200c003c0166262",
+            "include/detent_local/store_table.hh": "3e84a2d012fff346",
             "src/detent_local/agent_store.cc": "84067260a25bcc0e",
             "src/detent_local/disk_store.cc": "8339f6fe711c5a8e",
             "src/detent_local/generation.cc": "f0ab4ad38c42747a",
@@ -17649,14 +17649,14 @@
               "jobs": [
                 {
                   "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-first-read-1ms-correctness/a4_verdict_r5.sh",
-                  "commit": "ef86a4a7561e6e2608319ec26214a47067508e4b",
+                  "commit": "973c1672f12838016001532d66b0a48475f62c48",
                   "exit": 0,
                   "host": "kronuz",
-                  "job": "261130-082430-3292ee",
+                  "job": "261201-004413-0ce02a",
                   "level": "light",
-                  "seconds": 5.9,
+                  "seconds": 5.7,
                   "state": "done",
-                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review at ef86a4a7561e"
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review at 973c1672f128"
                 }
               ],
               "kind": "defect",
@@ -17667,7 +17667,7 @@
             "paths": [
               "benchmarks/reader_bench_ab_selftest.sh"
             ],
-            "reason": "R5-1's fix is the verdict check in the bench script plus its selftest; no reader or find code changes"
+            "reason": "merge of main: benchmarks/CMakeLists.txt keeps both sides' bench targets and store_table.hh includes main's StorageLedger alias (security M1); reader_bench_ab_selftest.sh is the R3-2 gate selftest; no reader mechanism change"
           },
           "note": "",
           "review": "50b7c2636509e1b3a0fb04a5e18e8c6f0ce69ca8",
@@ -17861,7 +17861,7 @@
       "risk": "high",
       "status": "review",
       "title": "Fresh resident first reads reach p99 below 1 ms on macOS",
-      "updated": "2026-11-30T17:59:49",
+      "updated": "2026-12-01T01:51:19",
       "worktree": "../Detent-wt/detent/first-read-1ms"
     },
     "fixture-500k": {
