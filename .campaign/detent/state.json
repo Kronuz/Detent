@@ -12907,6 +12907,39 @@
       "updated": "2026-11-24T00:37:28",
       "worktree": "../consensus-wt/detent/consensus-simulation-asan-timeout"
     },
+    "consensus-timeoutnow-reservation": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/admission.h",
+        "test/membership_test.cc",
+        "test/liveness_test.cc",
+        "test/admission*"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "consensus:admission"
+      ],
+      "repo": "/Users/kronuz/code/Kronuz/consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A received TimeoutNow reserves what a quorum-1 target appends, so a lone-voter handoff commits",
+      "updated": "2026-12-01T08:59:56"
+    },
     "consensus-transport": {
       "accepted": {
         "security": {
