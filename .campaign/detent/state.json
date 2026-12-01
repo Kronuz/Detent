@@ -33870,12 +33870,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "D165: the 204 carries the upstream's seal in a header, sent by reply_pump's send_control",
+      "reason": "A3-A6 met; A1/A2 strict reruns wait for an unthrottled host (CPU_Speed_Limit 60)",
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "blocked",
       "title": "detent-relay's mirror waits for upstream change instead of polling",
-      "updated": "2026-11-25T05:01:10",
+      "until": [
+        "campaign-v3:thermal-gate"
+      ],
+      "updated": "2026-11-30T18:35:11",
       "worktree": "../Detent-wt/detent/relay-mirror-idle-wake"
     },
     "relay-service-layouts-base-flake": {
