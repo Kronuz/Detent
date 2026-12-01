@@ -36039,15 +36039,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "A4's authority half needs service.cc, held by relay-mirror-idle-wake; merge main once, after that",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "until": [
-        "relay-mirror-idle-wake"
-      ],
-      "updated": "2026-11-25T07:45:22",
+      "updated": "2026-12-01T01:45:10",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
