@@ -1,6 +1,6 @@
 # resource-admission-cost: journal
 
-State: waiting on jobs 261130-171303-c26ae7 261130-171306-21dc68 (and CI run 46551514210)
+State: waiting on jobs 261130-184606-a18d16 261130-184607-a97b75 261130-184607-7a3476 261130-184608-f19f54 261130-184612-5e6895 261130-184612-3c80da 261130-184613-0902b4 261130-184613-6fc635 (and CI at 48e2c90)
 Quest: .campaign/detent/quests/resource-admission-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,29 +9,30 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Head allocators:b8ffd96 (pushed; CI run on the branch). Round 2 over 95a5143:
-- b059bf3: CI linux-tsan (run 46527648468) failed to link `test/resources.cc`: TSan's static Linux
-  runtime defines operator new/delete, clashing with the test's replacement (a real defect, in the
-  test). Under TSan the live-block count now comes from `__sanitizer_install_malloc_and_free_hooks`;
-  thread creation runs once before `base` (glibc's dtv blocks stay cached with the stacks). Checks
-  unchanged. Local smoke (macOS, quiet light): plain, ASan, TSan pass; TSan leaf-first and
-  zero-byte-retains still fail on the live-block invariant. Fails-without: the CI run above;
-  passes-with: CI at b8ffd96.
-- b8ffd96: d63ffa (A1 counts) failed in the harness, not the code: the publisher cycle at 1,000
-  namespaces is refused by Detent's test writer at the adoption head ("local disk admission
-  pressure", its disk ledger; reproduced with the job's own build at allocators:f09112d, pre-fix; the
-  same refusal first-read-1ms's review found on Detent main). The cycle now runs at 1 and 300
-  namespaces (300 probed: 12 shares, ~106 admits per cycle, as at 1 and 100); a failing workload
-  prints its stderr. Every other cell of d63ffa is in the perf doc.
-- 4baa7a (A2 A/B) failed on a real result, not a defect: account construction is 49.0 ns at
-  95a5143 vs 1.39 ns in Detent's copy (the heap block the lifecycle table keeps); root, depth-eight
-  and single-page arena are within the A/A. Numbers throttled (CPU_Speed_Limit 60, A/A 18-45%).
-  Interim tables in `docs/perf/resource-admission-cost.md`.
+Head allocators:48e2c90 (pushed). Round 3 over b8ffd96:
+- f64ff4d: c26ae7 (A1 counts) failed in the harness: counts.patch targeted 51da477's resources.h
+  (2 of 3 hunks rejected). Regenerated against the intrusive-count headers, same counters at the
+  same operations (smoke: account=1 share=1 admit=1 refund=1 depth1=1 on a 3-line program). A
+  probe build option in the library was the alternative; rejected to keep probes out of the
+  shipped header (Ruling 7).
+- 48e2c90: CI at b8ffd96 (run 46551514210) was red twice, both real:
+  (a) linux-tsan (LLVM 18): race between a refund's read of the leaf and the last refund's delete.
+  The leaf subtract was release plus an acquire fence on the freeing path; LLVM 18's TSan does not
+  model standalone fences. Now acq_rel (the shape drop() uses; same lock xadd on x86). Class:
+  synchronization through a standalone fence; swept include/, src, allocators.cc: this was the only
+  one. Fails without: that CI run; passes with: CI at 48e2c90.
+  (b) linux-x86_64-gcc: `__has_feature(...)` inside `&&` does not preprocess on GCC; nested now.
+  Class: `__has_feature` in a compound #if; swept: test/pool.cc and allocators.cc already nest it.
+  Local smoke (quiet light): g++-16 plain, clang ASan and TSan pass.
+- The leaf-first mutant is regenerated for the new refund (the old one no longer applied).
+  sanitize.sh now exits 0 when a mutant does not apply, so a stale mutant reads as unkilled, never
+  as killed. Smoke: all three ASan mutants and TSan leaf-first are killed (134).
 
-Jobs at b8ffd96 (light): suite 261130-171302-77c282; ASan 261130-171302-27ad27; TSan
-261130-171302-4787a4; counts 261130-171303-c26ae7; mutants (fails-without) 261130-171305-6e74b8
-fetch-or-unchecked, 261130-171306-a1193f leaf-first, 261130-171306-a51b5e zero-byte-retains,
-261130-171306-21dc68 leaf-first (TSan). Nothing superseded left queued.
+Jobs at 48e2c90 (light): counts 261130-184606-a18d16 (p1); suite 261130-184607-a97b75; ASan
+261130-184607-7a3476; TSan 261130-184608-f19f54; fails-without 261130-184612-5e6895
+fetch-or-unchecked, 261130-184612-3c80da leaf-first, 261130-184613-0902b4 zero-byte-retains,
+261130-184613-6fc635 leaf-first (TSan). Superseded 261130-183613-aefbbb cancelled; b8ffd96's
+finished jobs are superseded by these.
 
 ## Next
 
@@ -40,7 +41,7 @@ fetch-or-unchecked, 261130-171306-a1193f leaf-first, 261130-171306-a51b5e zero-b
    thermal-gate was not installed): `campaign job rerun 261130-140909-b7c200` (A1 attribution, at
    f09112d's harness: rerun at b8ffd96 is equivalent, attribution.sh unchanged) and
    `campaign job rerun 261130-143033-4baa7a` (A2 A/B); replace the interim tables with them.
-2. Read c26ae7 (D167 condition 2) and 21dc68; then State "ready for review". At 17:35 pmset read 92; CI green at b8ffd96 (linux-tsan) closes A3's allocators half.
+2. Read a18d16 (D167 condition 2: <= 3 accounts per first read, 0 per warm read) and the light jobs; CI at 48e2c90 green; then State "ready for review". At 18:46 pmset read 58; CI green at b8ffd96 (linux-tsan) closes A3's allocators half.
 3. Detent re-pins after resource-adoption lands (not mine).
 
 ## Blocked on
@@ -71,9 +72,9 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
 
 | Criterion | Evidence |
 |---|---|
-| A1 [manual] | interim 261130-140909-b7c200 (throttled), 261130-140913-d63ffa (partial: harness refusal, fixed); pending 261130-171303-c26ae7 and the thermal rerun |
+| A1 [manual] | interim 261130-140909-b7c200 (throttled), 261130-140913-d63ffa (partial); pending 261130-184606-a18d16 and the thermal rerun |
 | A2 | interim 261130-143033-4baa7a (throttled; account construction beyond A/A); gap accepted under D167 (Detent:90edf5b7) if the thermal rerun confirms it within 2x of 47.6 ns and c26ae7 shows <= 3 per first read, 0 per warm read; pending the thermal rerun |
-| A3 | at 95a5143: 261130-142933-ddc7e6, -4899ff, -6bc3cb; mutants -04d989, -327fba, -79732e, -d10762; CI red (linux-tsan link, fixed in b059bf3). At b8ffd96: suite 261130-171302-77c282, ASan -27ad27, TSan -4787a4 passed; fails-without killed -6e74b8, -a1193f, -a51b5e (exit 134); pending -21dc68 (TSan leaf-first), CI run 46551514210 |
+| A3 | at 48e2c90: pending suite 261130-184607-a97b75, ASan -7a3476, TSan -f19f54; fails-without -5e6895, -3c80da, -0902b4, -6fc635; CI. Earlier heads: CI run 46551514210 red (fixed in 48e2c90) |
 
 ## Result
 
@@ -92,3 +93,5 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
    1,000 at the adoption head; a workload change of the probe, not of any check.
 6. Under TSan the orphan checks count blocks through the sanitizer's allocation hooks (malloc too,
    not only operator new); a thread warm-up precedes the base. The checks' values are unchanged.
+7. counts.patch is regenerated per head rather than adding a counting option to the shipped
+   header; the patch fails loudly when stale.
