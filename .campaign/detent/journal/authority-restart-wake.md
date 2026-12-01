@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: working
+State: waiting on jobs 261201-014807-050727 261201-014822-07c9de 261201-014824-2664a9
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,11 +9,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Fix committed at 4856209c: publish_health (and its leader/serving lambdas) hoisted out of the try in Service::Runtime::run; it runs once after the stop's drain loop when started and no failure. test_restart_wake reads drive_ms before begin_shutdown and after drain and subtracts the difference from the stop. Jobs: A1 once 261201-014807-050727; A2 soak 261201-014822-07c9de (exclusive, ctest until-fail:100 at the fix); A2 fails-without 261201-014824-2664a9 (same at main 39291062, exclusive).
 
 ## Next
 
-1. <step>
+1. When jobs finish: paste campaign brief's table, write Result with numbers (stop ms vs storage ms), then campaign verify --for A3 / push for CI.
 
 ## Blocked on
 
