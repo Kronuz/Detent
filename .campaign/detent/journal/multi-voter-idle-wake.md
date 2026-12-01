@@ -1,6 +1,8 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on jobs 261201-041326-ff4916 261201-041301-0a6a24 261201-041334-f10439 and the suite (fix for the retained-input poll at Detent:91d95f86)
+State: waiting on jobs 261201-050224-5d9ea9 (build) 261201-050226-1d85ee (A1/A2)
+261201-050228-53e14d (mutant) 261201-050242-850dea (contention) and CI run 46653061885 at
+Detent:b00d8581; blocked on lead for test_daemon_stop (B5).
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -49,6 +51,23 @@ Jobs at Detent:91d95f86: idle test 261201-041326-ff4916 (A1, A2); mutant --fails
 261201-041301-0a6a24 (A1); contention 261201-041334-f10439 (2 concurrent x4 beside 8 hogs, all 8
 must pass, A1). Superseded: 261201-041253-d05506 (named a target that does not exist), cancelled.
 
+Session 6 (2026-12-01): results at Detent:91d95f86: idle test 261201-041326-ff4916 passed;
+mutant 261201-041301-0a6a24 failed on the counter (node 0: 102 polls, node 2: 17); contention
+261201-041334-f10439: turns in bound and 0 polls in all 8 runs, but a4 failed the old burst rule
+(16 x 200, 14 x transport failure, 18 x 503) and b3 passed with 39 of 48. Burst rewritten at
+Detent:b00d8581: every 503 and every failed connection is retried with the same nonce or contents
+until 25 s (idempotent by D-retry semantics: same-nonce open, same-content transaction), outcomes
+named ("503 admission_full", "timeout", the exception's class), no 0; rounds of 48 writes repeat
+(<= 8) until each follower's new /v1/health `peer_retained_io_turns` (turns that ended with a
+retained input while the Worker persists) is nonzero, which proves the state was exercised;
+`peer_retained_io_polls` must be 0. Turn bounds unchanged (D152).
+test_daemon_stop (CI run 46644208266, all 7 platform jobs; main green): the lone voter's leader
+wait ends before the test's SIGSTOP lands. Probe 261201-050028-69d3a4 (this Mac): launch to
+ready 344-415 ms at the head vs 909-1586 ms with next_deadline() removed from the idle sleep;
+the test passes 5/5 both ways here (slow F_FULLFSYNC), fails 3/3 attempts on CI's fast disks.
+Cause: the idle sleep now ends at the Worker's next deadline, and X5 makes a lone voter's
+election due at once, so it elects as soon as its vote is durable. Fix is outside the file set: B5.
+
 ## Next
 
 0. Read the three jobs at Detent:91d95f86: the mutant must fail on `peer_retained_io_polls` (not
@@ -65,7 +84,22 @@ light jobs; exclusive runs wait for the widened set and the merge.
 
 ## Blocked on
 
-Nothing. B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as the holders land.
+B5 (test_daemon_stop, files outside the set): both halves of tests/detent_authority/test_daemon_stop.sh
+(SIGTERM during the leader wait; chmod 000 during the leader wait) need a lone voter's leader wait to
+stay open after "listening" long enough for the shell to act; on main it lasted ~1 s because the
+idle sleep ignored the election deadline. No configuration holds a lone voter's election (X5).
+Options:
+1. Recommended: extract main.cc's leader wait (loop + "stopped before startup completed" +
+   failure cause) into one detent_cli function over has_leader/failure/stop predicates, unit-test
+   its three exits deterministically, and keep the shell test for the signal path with the
+   handlers installed before the pidfile is written and the signal sent at the pidfile. Files:
+   src/detent_authority/main.cc, src/detent_cli/daemon.{hh,cc} or a new detent_cli file, a unit
+   test, tests/detent_authority/test_daemon_stop.sh, its CMakeLists entry.
+2. Shell only plus main.cc: handlers before the pidfile, signal at the pidfile, more attempts.
+   Still a race (pidfile to ready is tens of ms on fast disks); weaker than main's.
+3. Exclude lone voters from next_deadline(): rejected, it restores a ~1 s startup delay
+   (probe above) to keep a test window open.
+Earlier: B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as the holders land.
 
 ## Evidence
 
@@ -93,6 +127,10 @@ the manifest pins 95798a0. The build job failed at configure: `completion::asio`
 None yet.
 
 ## Rulings I made
+
+- R3: the burst's proof of exercise is a counter, not a write count: /v1/health gains
+  `peer_retained_io_turns` beside `peer_retained_io_polls` (same file as R2). All writes must
+  still be acknowledged within 25 s.
 
 - R2: the fix and its counter edit src/detent_authority/service_runtime.cc, held, under msg-3's
   ruling (owner-loop change committed although held). The condition is `busy() && active`, not
