@@ -36,6 +36,18 @@ def tool(name: str) -> str:
     return str(path) if path.exists() else (shutil.which(name) or name)
 
 
+def nop_length(code: bytes) -> int:
+    """The length of a `0f 1f /0` nop (with 0x66 and 0x2e prefixes) from its ModRM, SIB and displacement."""
+    prefixes = len(code) - len(code.lstrip(b"\x66\x2e"))
+    modrm = code[prefixes + 2]
+    mod, rm = modrm >> 6, modrm & 7
+    sib = mod != 3 and rm == 4
+    disp = 1 if mod == 1 else 4 if mod == 2 or (mod == 0 and rm == 5) else 0
+    if sib and mod == 0 and code[prefixes + 3] & 7 == 5:
+        disp = 4
+    return prefixes + 3 + sib + disp
+
+
 def decode(code: bytes) -> tuple[str, str, int]:
     """The first instruction of `code`: mnemonic, operands, length."""
     text = " ".join(f"0x{b:02x}" for b in code)
@@ -59,6 +71,8 @@ def decode(code: bytes) -> tuple[str, str, int]:
             length = 6
         elif code[0] in (0xE8, 0xE9):
             length = 5
+        elif code.lstrip(b"\x66\x2e")[:2] == b"\x0f\x1f":  # a long nop re-encodes without its zero displacement
+            length = nop_length(code)
         return parts[0], parts[1] if len(parts) > 1 else "", length
     raise ValueError(f"cannot decode {text}")
 
@@ -153,6 +167,7 @@ def profile(prefix: Path) -> None:
             following = span[i + 1][0] if i + 1 < len(span) else None
             counts["instructions"] += 1
             control = mnemonic.startswith(("j", "call", "ret"))
+            counts["length_errors"] += 0
             if not control and following is not None and following != after:
                 counts["length_errors"] += 1
                 mis_sized[where[rip], f"{mnemonic} {operands}", code[rip].hex(), length, following - rip] += 1
