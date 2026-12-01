@@ -36,20 +36,10 @@
 #include <rapidjson/writer.h>
 #include <sha256.h>
 #include <sys/stat.h>
-#include <thread>
-#include <mutex>
-#include <vector>
 #include <time.h>
 #include <unistd.h>
 
 namespace detent::authority {
-struct DiagStep { const char *label; std::chrono::steady_clock::time_point begun, ended; std::thread::id thread; };
-std::mutex diag_mutex;
-std::vector<DiagStep> diag_steps;
-void diag_step(const char *label, std::chrono::steady_clock::time_point begun) {
-	std::lock_guard lock(diag_mutex);
-	diag_steps.push_back({label, begun, std::chrono::steady_clock::now(), std::this_thread::get_id()});
-}
 namespace {
 std::optional<std::uint64_t> owner_cpu_ns() noexcept {
 #ifdef CLOCK_THREAD_CPUTIME_ID
@@ -563,10 +553,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	// sync on its thread) before replay. The last snapshot before the start completes fixes both.
 	std::int64_t start_drive_ns = 0, start_sync_ns = 0, start_ns = 0;
 	const auto run_began = Clock::now();
-	auto start_sync = [&](const char *label, auto &&call) {
+	auto start_sync = [&](auto &&call) {
 		const auto begun = Clock::now();
 		call();
-		diag_step(label, begun);
 		start_sync_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - begun).count();
 	};
 	// A leader is known: this node leads, or follows one. Health reports it before has_leader() does.
@@ -670,9 +659,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"append_observation_superseded_ns\":" + duration_json(append.superseded.snapshot()) +
 			",\"append_write_failure_ns\":" + duration_json(append.write_failure.snapshot()) +
 			",\"append_disconnect_ns\":" + duration_json(append.disconnected.snapshot());
-		storage_health += ",\"diag_driver_ns\":" + std::to_string(driver_stats.original_drive.sum_ns) +
-						  ",\"diag_history_ns\":" + std::to_string(history_driver->stats().original_drive.sum_ns) +
-						  ",\"diag_sync_ns\":" + std::to_string(start_sync_ns);
 		if (!started) {
 			start_drive_ns = static_cast<std::int64_t>(driver_stats.original_drive.sum_ns) + start_sync_ns;
 			start_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(captured_at - run_began).count();
@@ -813,7 +799,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			}
 		}
 		bool unstamped = false;
-		start_sync("format", [&] { unstamped = check_storage_format(options_.directory, history_directory); });
+		start_sync([&] { unstamped = check_storage_format(options_.directory, history_directory); });
 		auto node_options = options_.node;
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 		node_options.scheduling.async_storage = true;
@@ -822,7 +808,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			  "native completion storage is unavailable on this platform");
 #endif
 		constexpr kronuz::journal::PosixIOOptions full_flush{kronuz::journal::FlushMode::full};
-		start_sync("node", [&] {
+		start_sync([&] {
 			owned_node = std::make_shared<Node>(
 				std::make_unique<kronuz::journal::PosixIO>(options_.directory, full_flush), node_options);
 		});
@@ -838,12 +824,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 														 std::chrono::milliseconds(200));
 			peer_options->reader = history_reader(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush),
 												  peer_options->fetch_bytes);
-			start_sync("history", [&] {
+			start_sync([&] {
 				node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush),
 									peer_history->fetch());
 			});
 		} else {
-			start_sync("history", [&] {
+			start_sync([&] {
 				node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush));
 			});
 		}
@@ -881,7 +867,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		Clock::time_point origin;
 		try {
 			if (std::filesystem::exists(options_.directory / "manifest")) {
-				start_sync("recover", [&] { node.recover(); });
+				start_sync([&] { node.recover(); });
 			} else {
 				Identity id{};
 				std::random_device random;
@@ -891,12 +877,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				if (id == Identity{}) {
 					id[0] = 1;
 				}
-				start_sync("create", [&] { node.create(id); });
+				start_sync([&] { node.create(id); });
 			}
 			origin = Clock::now();
 			while (!node.worker().ready()) {
 				wake.begin_turn();
-				start_sync("ready-service", [&] {
+				start_sync([&] {
 					node.service({0, election_delay()});
 					dispatch(owned_node);
 					node.take_network_actions();
@@ -904,19 +890,14 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				if (node.worker().fenced()) {
 					throw std::runtime_error(fence_reason(node, "authority storage initialization fenced"));
 				}
-				{
-					const auto slept = Clock::now();
-					const char *label = active ? (history_active ? "ready-wait-both" : "ready-wait-journal") : (history_active ? "ready-wait-history" : "ready-wait-none");
-					if (in_flight())
-						co_await sleep(timer, wake_by(Clock::now() + storage_wait));
-					else
-						co_await task::yield();
-					diag_step(label, slept);
-				}
+				if (in_flight())
+					co_await sleep(timer, wake_by(Clock::now() + storage_wait));
+				else
+					co_await task::yield();
 			}
 			// Seed the first deadline before Start. Later Tick samples affect future
 			// resets and cannot randomize a deadline that is already in force.
-			start_sync("start", [&] {
+			start_sync([&] {
 				node.service({0, election_delay()});
 				node.start();
 			});
@@ -925,20 +906,15 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			while (node.state().applied_index() < node.worker().committed() || node.application_work_pending()) {
 				wake.begin_turn();
 				const auto applied = node.state().applied_index();
-				const auto replay_begun = Clock::now();
 				node.service({0, election_delay()});
 				dispatch(owned_node);
-				diag_step("replay-service", replay_begun);
 				if (node.worker().fenced())
 					throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
-				const auto replay_slept = Clock::now();
-				const char *replay_label = active ? (history_active ? "replay-wait-both" : "replay-wait-journal") : (history_active ? "replay-wait-history" : "replay-wait-none");
 				if (in_flight() && !node.state().reclamation_pending() && node.state().applied_index() == applied) {
 					co_await sleep(timer, wake_by(Clock::now() + storage_wait));
 				} else {
 					co_await task::yield();
 				}
-				diag_step(replay_label, replay_slept);
 			}
 			if (node.worker().fenced())
 				throw std::invalid_argument(fence_reason(node, "authority committed application/profile mismatch"));
@@ -949,7 +925,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			throw;
 		}
 		if (unstamped)
-			start_sync("stamp", [&] { write_format_stamp(history_directory); });
+			start_sync([&] { write_format_stamp(history_directory); });
 		publish_health();
 		ready.set_value();
 		started = true;
