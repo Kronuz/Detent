@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: ready for review (A5 at 11b3078d; CI 46748421723 queued at that code)
+State: ready for review (round 13, D179: A6-A8 at d1a87274)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,41 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+0000000000. Round 13 (2026-12-01): D179 after review r4 (CHANGES at cd66ff74: F6, F8, F9, F10). Merged main
+   (7629d64e, clean). Code a6c149ee, docs d1a87274.
+   - F10 / A8 (class: every file the private reader reads, on each platform). `no_extended_acl` in
+     config_trust_internal.hh: Linux refuses a descriptor whose `system.posix_acl_access` attribute exists
+     (fgetxattr; ENODATA or EOPNOTSUPP is mode-only); macOS and FreeBSD keep `mode_only_acl` (macOS already
+     refused any extended ACL, deny-only included). The reader's open and its after-read recheck both use it.
+     Tests: test_private_config.hh refuses three entries per file kind (macOS `everyone allow write`,
+     `allow read`, `deny delete`; Linux `u:nobody:rw`, `u:nobody:r`, `u:nobody:---`) and must run them when
+     `CI` is set; new test_private_config_reader drives the bare reader (header only), so it runs in a Linux
+     container (docker image detent-linux-acl:gcc13, gcc:13 plus acl, a docker volume for ext4 ACLs,
+     seccomp unconfined for std::system). Locally: fixed passes; mutant fails at `u:nobody:r` on main.json.
+   - F9 / A7 (class: every --status path that loads configuration: authority, relay; the agent's --status
+     reads only detent-agent.json). `load_status_target` per daemon reads the main file's address, CA and
+     name; it shares the parse with `load_service_options` / `load_host_options`. Test
+     tests/detent_relay/test_status_unreadable.py (registered as test_status_unreadable): a running
+     single-voter authority with publisher TLS and a relay mirroring it answer --status with their secrets
+     file and key at 0000; refuses to run as root.
+   - F6, F8 / A6. The File Permissions table in reference/configuration.md is the one place (four columns,
+     its rows naming `main_file` or `secret_file` with the bits). check_docs.py: the sentence grammar is
+     removed; `table_findings` compares the table with the header's constants; `rule_findings` refuses on
+     every scanned page any mode numeral (0NN, 0NNN, after mode/-m/umask, ls strings), `chmod` or `setfacl`
+     outside the table, and an ACL or access phrase in a paragraph naming a main, secrets or key file;
+     `RULE_LINES` exempts seven exact command lines (the quickstarts' and services' chmod/install), their
+     modes checked against their rows. `RULE_CASES` = r4's 29 F6 sentences, F8's sentence and four more;
+     each refused outside, accepted inside the section; table mutations refused. Scanned pages now also
+     CHANGELOG.md and docs/mechanisms/*.md; `workflow_findings` checks docs.yml runs on each.
+   - Pages reworded to link the table: README, QUICKSTART, CHANGELOG, ACTORS, AUTHORITY_ARCHITECTURE,
+     AUTHORITY_TRANSPORT, RELAY, SERVICES, SHARED_LIBRARY_DECISIONS (F8's line), USAGE, the note, and the
+     site's architecture/relay, durable-authority, durable-relay, managed-delivery, shell-and-agent,
+     operations/{authority,security,services}, quickstart, cli/detent-{agent,authority}. Nits: N18 (rc.d
+     name), N19 (test_daemon.sh claim), N20 (detent-agent.json row). Not done: N16, N21, N22 (CI rerun).
+   - Mutants: a7 1ddefd3c (main.cc x2 from 7629d64e), a8 3eee2562 (the header from 7629d64e), a6-pages
+     046c772d (every reworded page from 7629d64e, table kept), a6-tokens eaa9337d (round 4's tokens),
+     a6-workflow a706ab4a (docs.yml from 7629d64e).
 
 0000000000. Round 12b: 155f2f failed the three private_config tests with the old code's refusals. Cause: the
    fails-without job 7be2de (mutant e31850b6) builds into the same quest slot checkout (.scratch/ninja) and ran
@@ -319,6 +354,18 @@ The authority half of A4 (`--authority` to `--config`, credentials to a secrets 
 
 ## Rulings I made
 
+- Round 13: the Linux ACL presence check is the private reader's only (`no_extended_acl`); `mode_only_acl`
+  and the generation readers' `DenialsAllowed` keep their Linux mask policy (detent_local, not this quest;
+  a fgetxattr per open on the reader path).
+- Round 13: the closed check refuses numerals, `chmod` and `setfacl` on every scanned page, but an ACL or
+  access phrase only in a paragraph that names a main, secrets or key file: other notes (change-file,
+  reader-core, the cpp-api pages) state the generation files' ACL policy, which is not this table's.
+- Round 13: the quickstarts and services page must run `chmod`/`install -m` as written (e2e), so
+  RULE_LINES lists those seven lines exactly, each checked against its rows.
+- Round 13, outside the set (each a one-line consequence of D179): .github/workflows/docs.yml (lead named
+  it), include/detent_relay/configuration.hh and src/detent_authority/service.hh (the StatusTarget
+  declarations), docs/CONSOLIDATION_RESPONSE.md and docs/DISTRIBUTION_ARCHITECTURE.md (mode numerals),
+  tests/docs/docs_exceptions.txt (the stale `private_key` line; the table now names it).
 - Round 12b: a mutant fails-without job shares the quest slot's build tree; a suite job that follows it carries its own --build.
 - Round 12: the two failing fixtures are fixed, the rule untouched (D152, D175): they named a nonexistent key `k`.
 - Round 11: TLS keys are checked by the one reader and then opened by path by reactor::tls (it takes a path, not
