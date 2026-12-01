@@ -648,7 +648,7 @@ void word_edges() {
 		}
 		const auto encoded = bytes_of(l::encode_table(table));
 		const auto account = std::make_shared<d::StorageLedger>(std::size_t(1) << 30);
-		const l::PagedTable marked(std::vector<char>(encoded), account), unmarked(std::vector<char>(encoded));
+		const l::PagedTable marked{std::vector<char>(encoded), account}, unmarked{std::vector<char>(encoded)};
 		const auto answers = [&](const l::PagedTable &paged, const std::string &key) {
 			const auto got = paged.find(key);
 			const auto at = listed.find(key);
