@@ -13042,9 +13042,9 @@
       ],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A received TimeoutNow reserves what a quorum-1 target appends, so a lone-voter handoff commits",
-      "updated": "2026-12-01T09:00:19",
+      "updated": "2026-12-01T09:52:00",
       "worktree": "../consensus-wt/detent/consensus-timeoutnow-reservation"
     },
     "consensus-transport": {
