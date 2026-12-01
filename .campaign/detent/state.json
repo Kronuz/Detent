@@ -13111,11 +13111,45 @@
         "test/liveness_test.cc",
         "test/admission*"
       ],
-      "journal": "../Detent-wt/detent/consensus-timeoutnow-reservation",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T11:53:18",
+          "ci": {
+            "commit": "3a2904cec21128c28fadc77e1fae3a3a6af15c14",
+            "runs": [
+              46702106425
+            ]
+          },
+          "commit": "3a2904cec21128c28fadc77e1fae3a3a6af15c14",
+          "criteria": {
+            "A1": "261201-091643-0077a4; fails without: 261201-091304-d25e8c, 261201-091645-1bfe71",
+            "A2": "261201-091643-0077a4; fails without: 261201-091255-c46c9c, 261201-091648-fdd7d9",
+            "A3": "261201-091654-e36fff, 261201-091726-70e79d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "3a2904cec21128c28fadc77e1fae3a3a6af15c14",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-091654-e36fff",
+              "level": "light",
+              "seconds": 1336.9,
+              "state": "done",
+              "what": "consensus-timeoutnow-reservation check suite at 3a2904cec211"
+            }
+          ],
+          "final": true,
+          "from": "901b677014c095fd4e7e28388d916d35e864f4b8",
+          "reason": "",
+          "tested": "3a2904cec21128c28fadc77e1fae3a3a6af15c14"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [
@@ -13123,10 +13157,10 @@
       ],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A received TimeoutNow reserves what a quorum-1 target appends, so a lone-voter handoff commits",
-      "updated": "2026-12-01T10:03:12",
-      "worktree": "../consensus-wt/detent/consensus-timeoutnow-reservation"
+      "updated": "2026-12-01T11:53:24",
+      "worktree": ""
     },
     "consensus-transport": {
       "accepted": {
