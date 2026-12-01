@@ -34727,18 +34727,68 @@
         "test/resources.cc"
       ],
       "journal": "../Detent-wt/detent/resource-admission-cost",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-01T00:00:44",
+          "ci": {
+            "commit": "82657e49b1de172b1444a95af3bac71982d26a5a",
+            "runs": [
+              46602269988
+            ]
+          },
+          "commit": "82657e49b1de172b1444a95af3bac71982d26a5a",
+          "criteria": {
+            "A1": "lead (2026-11-30): attribution from one-change A/Bs at allocators:f09112d (probes over 51da477), job 185454-4b7f27: account construction is the shared state's allocation; root and depth-eight admission are the charge copy; the single-page arena gap is its account handle. Call counts from Detent's first-read workload, job 184606-a18d16 at allocators:48e2c90 (library code unchanged since): at most 3 account constructions per first read, 0 per warm read.",
+            "A2": "D167, D168; their numbers: exclusive jobs 185448-78cb05 (allocators:48e2c90, the gaps) and 185454-4b7f27 (allocators:f09112d, attribution), tables in docs/perf/resource-admission-cost.md",
+            "A3": "261130-194836-fa5c8a (passed at 0f963e9e5f34; ignores docs-only docs/perf/resource-admission-cost.md), 261130-194836-25346c (passed at 0f963e9e5f34; ignores docs-only docs/perf/resource-admission-cost.md), 261130-194837-43771e (passed at 0f963e9e5f34; ignores docs-only docs/perf/resource-admission-cost.md), 261130-194859-32475a (passed at 0f963e9e5f34; ignores docs-only docs/perf/resource-admission-cost.md); fails without: 261130-143021-04d989, 261130-143024-327fba, 261130-143027-79732e, 261130-143030-d10762, 261130-171305-6e74b8, 261130-171306-a1193f, 261130-171306-a51b5e, 261130-171306-21dc68, 261130-184612-5e6895, 261130-184612-3c80da, 261130-184613-0902b4, 261130-184613-6fc635, 261130-194841-b9e715, 261130-194841-3ae92b, 261130-194841-bf3d96, 261130-194842-78ca7a, 261130-194846-620009, 261130-194850-81d5a4, 261130-194903-14b0ce, 261130-194906-a2b352, 261130-194910-4ddb9d, 261130-194913-3fdc6c"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "0f963e9e5f3494f2df706d62a0074b18790809d6",
+              "docs": [
+                "docs/perf/resource-admission-cost.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-194836-fa5c8a",
+              "level": "light",
+              "seconds": 5.2,
+              "state": "done",
+              "what": "resource-admission-cost check suite at 0f963e9e5f34"
+            }
+          ],
+          "final": true,
+          "from": "51da477219510c1aed1eb395099e644493304841",
+          "reason": "",
+          "tested": "82657e49b1de172b1444a95af3bac71982d26a5a"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-11-30T14:15:37",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "82657e49b1de",
+          "at": "2026-11-30T14:15:37",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead design check of the lifecycle table (allocators:18c504f): go. One word decides every free (the fetch_or that finds used == 0, or the refund that leaves exactly ORPHAN), and the leaf-last refund order keeps the chain alive, so the scheme holds as stated. The 2^63-1 edge is accepted: no byte limit reaches it. State it in the ByteAccount API docs beside limit(). Required evidence, since this is lock-free lifetime code: (1) TSan on a stress test racing the last handle's destruction against refunds and absorbs, at every level of a depth-8 chain; (2) mutants that each must fail: free on fetch_or without checking the old used, ancestors refunded after the leaf, and a zero-byte charge retaining the state; (3) the existing outlives-the-account tests unchanged and passing; (4) ASan on the same stress. Numbers: exclusive at priority 1, before/after with A/A."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../allocators",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "allocators: recover the admission and account costs resource-adoption measured",
-      "updated": "2026-11-30T23:55:06",
+      "updated": "2026-12-01T00:00:47",
       "worktree": "../allocators-wt/detent/resource-admission-cost"
     },
     "resource-adoption": {
