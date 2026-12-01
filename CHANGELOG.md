@@ -130,6 +130,26 @@
   `detent-authority-<port>.pid` and `.log`, and the service files (`detent-authority.service`,
   `org.detent.detent-authority`, rc.d `detent_authority`). No alias keeps the old names.
 
+### detent-relay: the mirror waits on its upstream
+
+- An idle relay's mirror no longer syncs every `interval_ms`. After each good sync it parks one
+  W5 next (`wait_ms`, the protocol's own parked read) at its upstream on a second session, and
+  syncs on a change, a seal, a failure, or `maximum_wait_ms` (30 s) after its last sync. A wait
+  parks at most half `timeout_ms`, so a source that hangs is read past within the timeout.
+  `interval_ms` is now the least time between syncs. `Upstream::wait` is new; `HttpUpstream::Stats`
+  counts `waits` (docs/mechanisms/relay-mirror-wait.md).
+- detent-authority: a W5 next parked for a change no longer turns the owner loop every millisecond;
+  the owner sleeps until a publish or the next's deadline. A voter that knows no live leader answers
+  its nexts 503 `not_ready`, which agents and relays read as unavailable and move to their next
+  source.
+- W5 next carries a required `seal` (D163): with nothing new, the authority or a relay answers it
+  204 at once, parked or new, while its seal is above the stamp, and keeps no seal state. A relay
+  sends the seal its last sync read, so a seal that moves no head reaches it within a round trip;
+  agents send 2^64-1 (D164), and a seal never wakes them.
+- Every answer to a W5 next, 200 or 204, carries the source's seal in `X-Detent-Seal` (D165). A
+  relay syncs on a 204 whose seal is above its stamp and reads nothing from an answer's timing, so
+  an authority whose `wait_ms` is 0 still wakes it on a seal; agents ignore the header.
+
 ### Pins: workpool, no scheduler
 
 - The logger pin moves to logger:907d27f: it links `workpool::workpool` (the library formerly named
