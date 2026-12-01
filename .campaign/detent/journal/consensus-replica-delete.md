@@ -80,7 +80,7 @@ lead asked for, the leave test's target and its ctest cases; round 1 already tou
 | A2 | 261201-055404-6b088c, 261201-055405-2ce252; fails without: 261201-055147-e27f03, 261201-055149-67cb2d |
 | A3 | 261201-063523-35c6e2; fails without: 261201-055410-2d614e |
 | A4 | [artifact] consensus `docs/DRIVER.md` "Leave and rejoin" (consensus:901b677) |
-| A5 | ci:46661195282 (consensus CI at 901b677, green) |
+| A5 | `ci:ci` (consensus CI run 46661195282 at 901b677, green) |
 
 Other jobs examined: 261201-051630-737b5b (build, passed); 261201-051113-608db1 (every driver
 mutation point applies once, at 83dd3ec, passed); at 83dd3ec 261201-051052-b70ce9 (A1, failed in
