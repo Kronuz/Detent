@@ -12,7 +12,8 @@ D176, Xapiand's clean close section (b) (Xapiand:fb31d5454). Today a group opene
 - A1 The design's (b) test list, each a test that checks values: a lazy election persists only the ballot and serves reads with base == applied; a group opened in a new process and only read closes into the table holding the ballot's hard state; recovery takes the later hard state (a mutant taking the bundle's fails: it re-elects the ballot's term); a log mutation above the base is released; the D4/TimeoutNow sequence still appends the NoOp (a mutant dropping commit == last fails); a crash with commit < last takes the NoOp; ChangeMembership on a lazy leader appends the NoOp first; a learner's follower read on a lazy leader; a reopen of a lazy group's record in the same and a new process; a reopen from the table then a kill before the next ballot elects T+1 (a mutant merging only from the table fails).
 - A2 A table in the journal of every path that can append or skip the NoOp (become_leader, TimeoutNow, ChangeMembership, host request, recovery with commit < last, a read on a lazy leader), each row naming its test.
 - A3 [artifact] The lazy NoOp and the close over the ballot in consensus's `docs/mechanisms/` or `docs/DRIVER.md`.
-- A4 The suite, TSan and CI pass, with journal pinned at journal-clean-close's landed commit.
+- A4 `validate_configuration` (`worker.h`) sizes the continuation pack it checks against `control_pool` with journal's owned-manifest bound after journal-clean-close (4 bytes more per append, journal:015acdb), and a test pins the pack's exact size, failing at the old size.
+- A5 The suite, TSan and CI pass, with journal pinned at journal-clean-close's landed commit.
 
 ## Contracts
 
