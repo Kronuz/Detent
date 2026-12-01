@@ -6975,6 +6975,18 @@
         ]
       },
       "text": "first-read-1ms landed: unlocks paged-find-absent-cost; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:52:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:52:09",
+      "by": "kronuz",
+      "closed": "handled: paged-find started; r3 outside files widened",
+      "id": "msg-517",
+      "text": "server-composition-adoption r3 (contributor): files outside the set I will edit, each one change: (1) site/src/content/docs/operations/security.md: F2's line 33 (secrets 'without world access') reworded to the table; (2) src/detent_delivery/configuration.cc: N11, load_managed_options reads managed.json through read_private_configuration(path, 0077) (was the default 0027 plus the agent's lstat check, which goes); (3) tests/detent_delivery/test_managed_config.cc: N11's value test, a 0640 managed.json refused by load_managed_options; (4) new tests/detent_authority/test_descriptor_budget.py: F4's class sweep under ulimit -n 200 at --reactors 1/4/16/64 (registered in tests/detent_authority/CMakeLists.txt, in set). Also queued for your ruling in the journal, not done: the main files' rules differ (authority 027, relay 022, agent's detent-agent.json unchecked except trusted fields); I recommend one rule (022) for every main file now that none holds a secret."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
