@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on jobs 261201-015147-3ecf0c 261201-015718-6c39c7 261201-015721-8d609b 261201-015723-6e2089 (lands after authority-restart-wake and server-composition-adoption)
+State: attributing node 1's extra turns in the suite failure (6e2089); probe job 261201-025630-35473e
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -10,6 +10,16 @@ Session 3 (2026-12-01): merged main at Detent:24e58ef5 (consensus pin 00207af ca
 merge: job 261201-014655-a6a438. Test tests/detent_authority/test_multi_voter_idle.py written:
 three daemons idle 10 s; per voter, owner turns <= 2 x (admitted frames + health and heartbeat
 deadlines) + 50 (A1), and <= 5% of admitted frames wait above 16 ms (A2).
+
+Session 4 (2026-12-01): the suite at head (261201-015723-6e2089, ctest -j4 under load 48 on 16
+CPUs) failed the new test: follower node 1 took 367 turns against a bound of 328, while follower
+node 0 took 162 with the same frames (96/97) and deadlines (42). Lead's ruling: the bound stays
+(D152); find what spins. Probe commit Detent:857f1731 on branch probe/multi-voter-idle-wake-turns
+(not for landing) counts turns by the branch that ended each one and the deadline each idle
+sleep chose, in `/v1/health` `probe`; job 261201-025630-35473e runs the test 5x alone and 5x
+beside 6 CPU hogs. Hypothesis H1: while the Worker's storage job is in flight, run_one returns
+IOPending without taking a due Tick, so `next_deadline()` stays in the past and the idle sleep
+ends at once until the I/O settles: a spin whose length is the fsync's, which contention stretches.
 
 ## Next
 
