@@ -12164,15 +12164,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "shares include/consensus/transport/** with the active macOS x86 quest",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "blocked",
+      "status": "planned",
       "title": "HostTransport's window and data queue count wire bytes, and the defaults hold the frames they name",
-      "until": [
-        "consensus-macos-x86-loop-kernel-wait"
-      ],
-      "updated": "2026-11-30T08:19:45"
+      "updated": "2026-11-30T18:07:40"
     },
     "consensus-transport-test-flakes": {
       "accepted": {},
