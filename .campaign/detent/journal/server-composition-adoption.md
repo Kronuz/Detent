@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on job 261201-133359-7680cc (A5 suite, rebuilt; fails-without 7be2de already passed; then ready for review)
+State: ready for review (A5 at 11b3078d; CI 46748421723 queued at that code)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -299,7 +299,7 @@ Nothing new; the lead's rulings stand. Still true:
 |---|---|
 | A1 | docs/mechanisms/server-composition.md (the three mains' tables, deviations with owners, Descriptor budget, Private files, tests); survey 261201-064901-4740c4 |
 | A2 | 261201-091801-7d21f6, 261201-070957-7b37b2, 261201-071000-5d9554, 261201-071613-48ccfd; fails without: 261122-210411-d3d9f7, 261201-071017-b2b9ae |
-| A5 | set 261201-133359-7680cc (rebuilds in its slot); docs 261201-125601-941f91; fails without: 261201-132346-7be2de (all three tests failed at e31850b6) |
+| A5 | build 261201-132342-d02d9a; set 261201-133359-7680cc (90 of 90 passed at 11b3078d, rebuilt in its slot); docs 261201-125601-941f91; CI 46748421723 (queued at 11b3078d); fails without: 261201-132346-7be2de (all three tests failed at e31850b6) |
 | A3 | 261201-091747-3518eb, 261201-091804-7a0c2a; fails without: 261201-053056-797a84, 261201-071007-2bd5b0; CI 46677509833 at 9df98c9f green; CI 46702316579, Docs 46702315661 at a8f4f896 (pending) |
 | A4 | 261201-091801-7d21f6, 261201-071000-5d9554, 261201-091807-8601f5, 261201-091813-bb9c01; fails without: 261201-053043-410763, 261201-061149-403c6c, 261201-071026-b19d4f, 261201-091810-222d40, 261201-091817-bd1b1e |
 
