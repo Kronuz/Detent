@@ -6279,6 +6279,21 @@
       "id": "msg-480",
       "notice": "skill installed e2de58907be6bbfe7c53fc5603aa414939897336",
       "text": "campaign skill: agent-campaign:e2de589 installed here, 4 commits: agent-campaign:8ff33ea quiet: strict and exclusive holds wait out a CPU speed limit; agent-campaign:7b40121 run.py: every test reads an unthrottled CPU speed limit; agent-campaign:3fd9b58 quiet: a failed CPU speed limit read is never \"no limit\"; agent-campaign:e2de589 quiet: the counters' read and the run's verdict leave no gap"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T18:55:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T18:55:56",
+      "by": "campaign",
+      "closed": "relay-mirror re-accepted at 8e4314f2 and waiting on A1/A2 to land; driver-pipeline's correctness is already accepted, and A3 is queued unthrottled",
+      "id": "msg-481",
+      "settles": {
+        "todo": "90cdaea5"
+      },
+      "text": "to do, critical path first:\ntodo: review relay-mirror-idle-wake (its journal says ready for review (Detent:21da6e83; A1/A2 queued unthrottled: a09b17, 4f3b80, 4293c0); then launch its correctness review; new): `campaign set relay-mirror-idle-wake status=review`\ntodo: review driver-pipeline (its journal says ready for review; then launch its correctness review; new): `campaign set driver-pipeline status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
