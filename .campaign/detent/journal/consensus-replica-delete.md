@@ -1,6 +1,6 @@
 # consensus-replica-delete: journal
 
-State: waiting on jobs 261201-051040-6b5c92 261201-051052-b70ce9 261201-051055-97c4bf 261201-051100-b1d12f 261201-051106-5d184f 261201-051113-608db1
+State: waiting on jobs 261201-051630-737b5b 261201-051633-83e402 261201-051636-910a0f 261201-051639-3d0641 261201-051643-43ea99
 Quest: .campaign/detent/quests/consensus-replica-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,14 +15,20 @@ close and leave now share one call body (`closing`), which also fixes round 1's 
 `consensus_mutants_apply_driver` failed on linux-tsan, linux-asan-ubsan and linux-x86_64-gcc
 (CI run 46635811499) because leave copied close's shutdown line, so the
 `close-after-stop-links` mutation point matched twice (introduced by round 1, not pre-existing).
-Jobs: build 261201-051040-6b5c92; A1 261201-051052-b70ce9 (log, snapshot, released, not_open,
-busy, in_doubt); A2 261201-051055-97c4bf (crash, crash_released); A3 261201-051100-b1d12f
-(mutant leave-skips-delete, --fails-without on `log`); retry mutant 261201-051106-5d184f
-(leave-no-retry, --fails-without on `busy`); mutation points 261201-051113-608db1.
+At 83dd3ec: build 261201-051040-6b5c92 passed; A1 261201-051052-b70ce9 failed in `busy` only
+(the test staged a record of an evicted group, which TurnLog refuses, failing the loop's turn
+driver: the delete then said EIO; the wait before it had passed); A2 261201-051055-97c4bf passed
+(crash: 21 ops, 21 cuts, 12 old (6 closed), 9 deleted; crash_released: 15 ops, 15 cuts, 6 old, 9
+deleted); mutation points 261201-051113-608db1 passed; A3 261201-051100-b1d12f and retry mutant
+261201-051106-5d184f cancelled (superseded). CI pushed at 83dd3ec (doomed by `busy`).
+Round 2b at consensus:026a972 (test only: `busy` indexes the group again with `live()` before
+staging). Jobs: build 261201-051630-737b5b; A1 261201-051633-83e402; A2 261201-051636-910a0f;
+A3 261201-051639-3d0641 (leave-skips-delete, --fails-without on `log`); retry mutant
+261201-051643-43ea99 (leave-no-retry, --fails-without on `busy`).
 
 ## Next
 
-1. When the build passes: push (CI, A5); then wait for the tests and CI.
+1. When A1 passes at 026a972: push (CI, A5); then wait for the rest and CI.
 2. When green: paste `campaign brief`'s Evidence table, Result, State ready for review.
 
 ## Blocked on
