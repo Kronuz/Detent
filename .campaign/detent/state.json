@@ -34492,9 +34492,9 @@
       "provides": [],
       "repo": "../allocators",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "allocators: recover the admission and account costs resource-adoption measured",
-      "updated": "2026-11-30T14:31:07",
+      "updated": "2026-11-30T19:05:27",
       "worktree": "../allocators-wt/detent/resource-admission-cost"
     },
     "resource-adoption": {
