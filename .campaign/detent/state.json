@@ -34894,10 +34894,85 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-11-30T23:52:02",
+          "ci": {
+            "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+            "runs": [
+              46564649503,
+              46564650262
+            ]
+          },
+          "commit": "ae0cdd5440c4995f3be295097ccced1514b4d9f4",
+          "criteria": {
+            "A1": "261130-185517-de92b0 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md); fails without: 261130-103610-274ce2",
+            "A10": "`docs/EXTRACTION_CHECKLIST.md` EX-1 row",
+            "A11": "lead (2026-11-30): library-side acceptance is allocators' own suite and CI, run 46500245810 at allocators:51da477 (green), the commit Detent pins; mains of allocators, completion, faultlab and journal hold the pins, consensus main is past its pin",
+            "A12": "261130-185521-441267 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A13": "261130-185531-3e1b1c (measured at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A14": "261130-185531-3e1b1c (measured at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A2": "261130-185515-fe6450 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md), 261130-185516-2293a0 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A3": "allocators run 46500245810 at allocators:51da477 (green)",
+            "A4": "261130-185515-fe6450 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md), 261130-185516-2293a0 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A5": "261130-185519-0e359b (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md); fails without: 261130-115638-bc34a5",
+            "A6": "261130-185523-5de6b3 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md), 261130-185527-ed6b4c (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md); fails without: 261130-103649-136ad9, 261130-103701-a00117, 261130-115608-645ad3, 261130-115638-bc34a5, 261130-115657-9bed8c, 261130-134412-b08381, 261130-185525-cefb82",
+            "A7": "261130-185529-e8fcb3 (measured at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A8": "`docs/perf/resource-adoption.md` (D162, A7, A13/A14 tables)",
+            "A9": "lead (2026-11-30): the variant-13 test is gone on main (Detent:44e8d0c9, Ruling 2); the race is fixed in allocators:6850f04, fails-without in allocators (job 103701-a00117); hosted runs green: Detent CI 46564649503 and 46564650262 at Detent:ff814541, allocators 46500245810 at allocators:51da477"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+              "docs": [
+                "docs/perf/resource-adoption.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-185515-fe6450",
+              "level": "light",
+              "seconds": 1052.3,
+              "state": "done",
+              "what": "resource-adoption check native at ff8145415cf1"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+              "docs": [
+                "docs/perf/resource-adoption.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-185516-2293a0",
+              "level": "none",
+              "seconds": 3.6,
+              "state": "done",
+              "what": "resource-adoption check pins at ff8145415cf1"
+            },
+            {
+              "check": "asan",
+              "ci": "ci:linux-asan-ubsan",
+              "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+              "state": "done"
+            },
+            {
+              "check": "tsan",
+              "ci": "ci:linux-tsan",
+              "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "12b76b020f40f8c6f4feb58ef707a2e9e715d702",
+          "reason": "",
+          "tested": "df9c847ca7ee60cd19ecba1bcb0c465bbad7814f"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "M2 Integration (RC-1)",
       "needs": [
         "pin-wave"
@@ -34905,9 +34980,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "EX-1: one resource-accounting implementation in allocators",
-      "updated": "2026-11-30T23:49:40",
+      "updated": "2026-11-30T23:52:17",
       "worktree": "../Detent-wt/detent/resource-adoption"
     },
     "restart-capacity": {
