@@ -1,6 +1,6 @@
 # resource-admission-cost: journal
 
-State: waiting on jobs 261130-140909-b7c200 261130-140913-d63ffa 261130-143015-4899ff 261130-143018-6bc3cb 261130-143021-04d989 261130-143024-327fba 261130-143027-79732e 261130-143030-d10762 261130-143033-4baa7a 261130-142933-ddc7e6
+State: waiting on jobs 261130-171302-77c282 261130-171302-27ad27 261130-171302-4787a4 261130-171303-c26ae7 261130-171305-6e74b8 261130-171306-a1193f 261130-171306-a51b5e 261130-171306-21dc68
 Quest: .campaign/detent/quests/resource-admission-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,41 +9,52 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Implementation committed at allocators:95a5143 (pushed, CI on `quest/detent/resource-admission-cost`):
-`include/allocators/resources.h` (bytes-as-lifetime, intrusive handle count, ORPHAN bit; limit() note),
-`test/resources.cc` `orphans()`, `bench/admission/{sanitize.sh,ab.sh,mutants/}`. Committed before
-b7c200/d63ffa ended (both still queued behind light holds) to save wall time; it is one mechanism
-for every row, and if the counts show no hot path pays a row, that row's doc entry says so (Ruling 4).
+Head allocators:b8ffd96 (pushed; CI run on the branch). Round 2 over 95a5143:
+- b059bf3: CI linux-tsan (run 46527648468) failed to link `test/resources.cc`: TSan's static Linux
+  runtime defines operator new/delete, clashing with the test's replacement (a real defect, in the
+  test). Under TSan the live-block count now comes from `__sanitizer_install_malloc_and_free_hooks`;
+  thread creation runs once before `base` (glibc's dtv blocks stay cached with the stacks). Checks
+  unchanged. Local smoke (macOS, quiet light): plain, ASan, TSan pass; TSan leaf-first and
+  zero-byte-retains still fail on the live-block invariant. Fails-without: the CI run above;
+  passes-with: CI at b8ffd96.
+- b8ffd96: d63ffa (A1 counts) failed in the harness, not the code: the publisher cycle at 1,000
+  namespaces is refused by Detent's test writer at the adoption head ("local disk admission
+  pressure", its disk ledger; reproduced with the job's own build at allocators:f09112d, pre-fix; the
+  same refusal first-read-1ms's review found on Detent main). The cycle now runs at 1 and 300
+  namespaces (300 probed: 12 shares, ~106 admits per cycle, as at 1 and 100); a failing workload
+  prints its stderr. Every other cell of d63ffa is in the perf doc.
+- 4baa7a (A2 A/B) failed on a real result, not a defect: account construction is 49.0 ns at
+  95a5143 vs 1.39 ns in Detent's copy (the heap block the lifecycle table keeps); root, depth-eight
+  and single-page arena are within the A/A. Numbers throttled (CPU_Speed_Limit 60, A/A 18-45%).
+  Interim tables in `docs/perf/resource-admission-cost.md`.
 
-Jobs:
-- A1: 261130-140909-b7c200 attribution (exclusive, p1, at f09112d); 261130-140913-d63ffa counts (light).
-- Lifetime evidence (msg-1): 261130-143015-4899ff ASan+UBSan stress, 261130-143018-6bc3cb TSan stress;
-  fails-without mutants 261130-143021-04d989 fetch-or-unchecked, 261130-143024-327fba leaf-first,
-  261130-143027-79732e zero-byte-retains (ASan), 261130-143030-d10762 leaf-first (TSan).
-- A2: 261130-143033-4baa7a `ab.sh` exclusive p1, 15 rounds: Detent copies (553d5b90) vs
-  allocators:51da477 vs 95a5143, with A/A.
-- Cancelled: 261130-142910..142928 (seven malformed submissions: the shell passed the flags as the
-  command). A3: suite 261130-142933-ddc7e6; allocators CI on the pushed branch.
-
-Local smoke (quiet light, not evidence): fix passes ASan+UBSan and TSan; all four mutant runs fail
-(fetch-or-unchecked and leaf-first: heap-use-after-free; zero-byte-retains and leaf-first under TSan:
-the live-block invariant). Informal light run of the ownership bench: root admission main 19.3,
-51da477 28.9, fix 18.8 ns; depth eight 112.1 / 127.2 / 113.5; arena 89.6 / 118.5 / 108.5; account
-construction 1.9 / 77.6 / 85.7 (the heap block stays); charge 16 / 24 / 16 B, account handle 48 / 16 / 8 B.
+Jobs at b8ffd96 (light): suite 261130-171302-77c282; ASan 261130-171302-27ad27; TSan
+261130-171302-4787a4; counts 261130-171303-c26ae7; mutants (fails-without) 261130-171305-6e74b8
+fetch-or-unchecked, 261130-171306-a1193f leaf-first, 261130-171306-a51b5e zero-byte-retains,
+261130-171306-21dc68 leaf-first (TSan). Nothing superseded left queued.
 
 ## Next
 
-1. Read b7c200 and d63ffa; fill `docs/perf/resource-admission-cost.md` A1 (attribution, counts per op).
-2. Read b816d4 (A2); rows still beyond A/A (expected: account construction's heap block, the arena's
-   one handle reference) go to the lead with numbers and their per-operation counts.
-3. A3: suite ddc7e6, CI green; Detent re-pins after resource-adoption lands (not mine to do now).
+1. Thermal reruns, exclusive, --force, priority 1, each under 30 minutes, once campaign-v3's
+   thermal-gate is installed or `pmset -g therm` reads CPU_Speed_Limit 100 (at 17:13 it read 62 and
+   thermal-gate was not installed): `campaign job rerun 261130-140909-b7c200` (A1 attribution, at
+   f09112d's harness: rerun at b8ffd96 is equivalent, attribution.sh unchanged) and
+   `campaign job rerun 261130-143033-4baa7a` (A2 A/B); replace the interim tables with them.
+2. Read the light jobs above; CI green at b8ffd96 (linux-tsan) closes A3's allocators half.
+3. Detent re-pins after resource-adoption lands (not mine).
 
 ## Blocked on
 
-Nothing. File set: the lead's msg-1 requires a stress test, which belongs in `test/resources.cc`,
-outside `include/**, src/**, bench/**, docs/perf/**`; I add it there (Ruling 3). Tool note for the lead:
-`campaign brief` lists files outside the set that came from allocators main (51da477) because the
-local `main` ref in allocators is still at a162382; the branch differs from origin/main only in my files.
+Lead decision (A2's gap clause), account construction: 49.0 ns vs 1.39 ns (+47.6 ns, interim
+4baa7a), the state's heap block (operator new+delete of 96 B is 38.9 ns of it). Paid per first read
+1x (core) or 3x (Client), per full publication 3x, never per warm read or publisher cycle (d63ffa).
+Options: (a) accept: at most ~0.15 us per first read, zero on warm paths; (b) embed a root
+account's state in the handle when it has no shares, which changes the stated lifetime (a charge
+outliving a root account) and the API's guarantee; (c) a per-thread state freelist, a new mechanism.
+Recommendation: (a).
+
+Tool note for the lead: `campaign brief` lists files outside the set that came from allocators main
+(51da477) because the local `main` ref in allocators lags origin/main.
 
 ## Messages
 
@@ -61,9 +72,9 @@ local `main` ref in allocators is still at a162382; the branch differs from orig
 
 | Criterion | Evidence |
 |---|---|
-| A1 [manual] | pending 261130-140909-b7c200, 261130-140913-d63ffa |
-| A2 | none yet |
-| A3 | none yet |
+| A1 [manual] | interim 261130-140909-b7c200 (throttled), 261130-140913-d63ffa (partial: harness refusal, fixed); pending 261130-171303-c26ae7 and the thermal rerun |
+| A2 | interim 261130-143033-4baa7a (throttled; account construction beyond A/A, to the lead); pending the thermal rerun |
+| A3 | at 95a5143: 261130-142933-ddc7e6, -4899ff, -6bc3cb; mutants -04d989, -327fba, -79732e, -d10762; CI red (linux-tsan link, fixed in b059bf3). At b8ffd96: pending 261130-171302-77c282, -27ad27, -4787a4, mutants -6e74b8, -a1193f, -a51b5e, -21dc68, CI |
 
 ## Result
 
@@ -78,3 +89,7 @@ local `main` ref in allocators is still at a162382; the branch differs from orig
    is where the library tests accounts, so it goes there. Existing test functions are unchanged.
 4. Implemented before the A1 jobs finished (they queue behind light holds); the mechanism is one change
    for all rows and the counts decide only what the doc says per row, not whether the change exists.
+5. The publisher cycle count runs at 1 and 300 namespaces, not 1,000: Detent's test writer refuses
+   1,000 at the adoption head; a workload change of the probe, not of any check.
+6. Under TSan the orphan checks count blocks through the sanitizer's allocation hooks (malloc too,
+   not only operator new); a thread warm-up precedes the base. The checks' values are unchanged.
