@@ -11779,6 +11779,8 @@
       "after": [
         "xapiand:journal-group-delete"
       ],
+      "base": "81de52e390ee18600221734daeaa5f9d0dfefa00",
+      "branch": "quest/detent/consensus-replica-delete",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -11824,6 +11826,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/consensus-replica-delete",
       "landed": [],
       "lenses": [
         "correctness"
@@ -11833,9 +11836,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A replica that leaves a group removes its state, so it can rejoin fresh",
-      "updated": "2026-12-01T03:01:18"
+      "updated": "2026-12-01T03:01:59",
+      "worktree": "../consensus-wt/detent/consensus-replica-delete"
     },
     "consensus-rpc-fetch-lag": {
       "accepted": {},
