@@ -12910,6 +12910,8 @@
     "consensus-timeoutnow-reservation": {
       "accepted": {},
       "after": [],
+      "base": "901b677014c095fd4e7e28388d916d35e864f4b8",
+      "branch": "quest/detent/consensus-timeoutnow-reservation",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -12925,6 +12927,7 @@
         "test/liveness_test.cc",
         "test/admission*"
       ],
+      "journal": "../Detent-wt/detent/consensus-timeoutnow-reservation",
       "landed": [],
       "lenses": [
         "correctness"
@@ -12936,9 +12939,10 @@
       ],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A received TimeoutNow reserves what a quorum-1 target appends, so a lone-voter handoff commits",
-      "updated": "2026-12-01T08:59:56"
+      "updated": "2026-12-01T09:00:19",
+      "worktree": "../consensus-wt/detent/consensus-timeoutnow-reservation"
     },
     "consensus-transport": {
       "accepted": {
