@@ -6444,6 +6444,21 @@
         "todo": "22a8bcb2"
       },
       "text": "to do, critical path first:\ntodo: finish server-composition-adoption (nothing moved it for 140 h: ready for review, except A4's authority half (waits on relay-mirror-idle-wake's service.cc); evidence jobs 261125-061135-284c58 (A2/A4), 261125-061139-04c733 (A3 relay_pages x3), 261125-061143-6a11a1 (A3 docs, site build, links) at the head; to land: main changed 77 files since quest/detent/server-composition-adoption branched (e.g. CHANGELOG.md): merge main into it (`campaign land server-composition-adoption --merge-main`); new): `campaign land server-composition-adoption --merge-main`\ntodo: answer multi-voter-idle-wake (its journal waits on the lead: blocked on lead: B1 resolved (consensus:a068ba0 has PeerOptions::wake); B2 (pin wave) and B3 (service.cc held) stop the work; it asks: B1: resolved at consensus:a068ba0 (consensus-peers-wake, checked 2026-11-22). `PeerOptions::wake` (include/consensus/transport/peers.h:52-56), a `std::function<void()>`, runs on the executor from Peers' own completions when owner work waits: a Control input for admit(), a Bulk frame or written snap\u2026; new): `campaign status multi-voter-idle-wake`, answer it (`campaign message multi-voter-idle-wake TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T01:50:48",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T01:50:48",
+      "by": "campaign",
+      "closed": "answered multi-voter-idle-wake's B1-B3 by message; contributor resumed",
+      "id": "msg-493",
+      "settles": {
+        "todo": "efb3b75f"
+      },
+      "text": "to do, critical path first:\ntodo: answer multi-voter-idle-wake (its journal waits on the lead: blocked on lead: B1 resolved (consensus:a068ba0 has PeerOptions::wake); B2 (pin wave) and B3 (service.cc held) stop the work; it asks: B1: resolved at consensus:a068ba0 (consensus-peers-wake, checked 2026-11-22). `PeerOptions::wake` (include/consensus/transport/peers.h:52-56), a `std::function<void()>`, runs on the executor from Peers' own completions when owner work waits: a Control input for admit(), a Bulk frame or written snap\u2026; listed 5 min): `campaign status multi-voter-idle-wake`, answer it (`campaign message multi-voter-idle-wake TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
