@@ -1,6 +1,6 @@
 # consensus-replica-delete: journal
 
-State: working
+State: waiting on jobs 261201-032212-b7a81b 261201-032218-873280 261201-032220-01f1d4 261201-032222-73f27f
 Quest: .campaign/detent/quests/consensus-replica-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,16 +9,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Driver::leave(GroupId) in include/consensus/driver.h: close as close() does, then, on the loop
-in close_step right after the Store closed into the host table, journal's Host::delete_group.
-Test test/driver_leave_test.cc (3 voters on faultfs hosts; node 3 removed, checkpoints, leaves,
-is added back as learner incarnation 4 and catches up by log or by snapshot).
+Round 1 at consensus:5106335, pushed (CI: A5). Jobs: build 261201-032212-b7a81b; A1
+261201-032218-873280 (log, snapshot, refused); A2 261201-032220-01f1d4 (crash); A3
+261201-032222-73f27f (mutant leave-skips-delete, --fails-without on `log`).
+Local runs (quiet light, build/): log 53 checks, snapshot 91, refused 63, crash 1156 checks:
+21 disk operations, 21 cuts, 12 old replicas (6 closed in the table, 6 still in the log), 9
+deleted, no other outcome.
 
 ## Next
 
-1. leave + test + mutant leave-skips-delete (driver_mutants.py), DRIVER.md "Leave and rejoin".
-2. faultfs crash sweep of the leave (A2), case `crash` of driver_leave_test.
-3. Build job, then A1/A2/A3 jobs; campaign verify --for A1; push for CI (A5).
+1. When jobs and CI finish: paste `campaign brief`'s Evidence table, Result, State ready for review.
+2. If the lead takes option 1 of msg-498 (journal deletes a released group): leave drops
+   not_at_rest; `refused` becomes the released-group delete case.
 
 ## Blocked on
 
@@ -39,7 +41,11 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | job 261201-032218-873280 (queued) |
+| A2 | job 261201-032220-01f1d4 (queued) |
+| A3 | job 261201-032222-73f27f (queued) |
+| A4 | [artifact] consensus `docs/DRIVER.md` "Leave and rejoin" (consensus:5106335) |
+| A5 | CI on quest/detent/consensus-replica-delete at consensus:5106335 |
 
 ## Result
 
