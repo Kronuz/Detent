@@ -1,6 +1,6 @@
 # paged-find-absent-cost: journal
 
-State: waiting on jobs 261201-082404-b37b4b 261201-082406-e5a68e 261201-082409-b4cb81 261201-082412-790763 261201-082414-4abcda 261201-082419-e0fe6d
+State: waiting on jobs 261201-082419-e0fe6d 261201-084510-e29bbc
 Quest: .campaign/detent/quests/paged-find-absent-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,15 +24,20 @@ pages' last-name words (State::words) and touches names only where words tie.
 
 ## Next
 
-Round 2 at Detent:b9cc8985 (word_edges tests, E2 word_of, profiler names mis-sized instructions); jobs:
-b37b4b pages test Release; e5a68e pages test ASan (Debug -O1); b4cb81 mutant le and 790763 mutant tie
-(`word_edges` only, --for A3 --fails-without, commits refs/mutants/paged-find-absent-cost/{le,tie});
-4abcda A1 profile main vs head; e0fe6d A2 exclusive: main, E1 ab885148 (before), head, head A/A.
-Superseded at 46b2699a (the test did not compile: vexing parse, fixed in b9cc8985): 5a06de and
-mutant 7131fe, e35114 failed at the build; 0f3102, 6e0e21 cancelled; 5d9ce5 skipped.
+Round 2 code at Detent:b9cc8985 (E2 word_of, word_edges); profiler fix at Detent:07fdadf6. Done:
+b37b4b pages test Release (ok, 20,900 mutation cases); e5a68e the same under ASan, Debug -O1 (ok);
+mutants b4cb81 (little-endian words: key "b" answers nothing) and 790763 (no tie fallback:
+"zzzzzzzz" answers zzzzzzzz001) fail `word_edges`; 4abcda A1 profile main vs b9cc8985.
+Pending: e0fe6d A2 exclusive (main, E1 ab885148 as before, head, A/A; waiting on the machine's
+light holds, load 34); e29bbc profile rerun with long nops sized (expects length_errors 0).
 
-1. Read them whole; record numbers in docs/perf/first-read-1ms.md.
+1. Read e0fe6d whole; write the before/after table in docs/perf/first-read-1ms.md.
 2. `campaign verify paged-find-absent-cost --for A3`, push, CI (`gh run watch -i 120`), ready for review.
+
+length_errors (lead's question on 741c0f): the one error a find is `0f 1f 40 00`, a 4-byte
+`nopl 0x0(%rax)` padding the inlined lower_bound over page words; llvm-mc re-encodes it as the
+3-byte `nopl (%rax)`, so the profiler sized it 3 (4abcda prints it). A nop is no branch and has no
+memory operand: no column but length_errors changes. 07fdadf6 sizes long nops by ModRM.
 
 ## Blocked on
 
@@ -47,7 +52,12 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261201-071945-741c0f (E1), 261201-082414-4abcda (E2, b9cc8985); e29bbc pending |
+| A2 | 261201-071959-dd7709 (E1); 261201-082419-e0fe6d pending (E2) |
+| A3 | mutants 261201-082409-b4cb81, 261201-082412-790763 (fails-without); tests 261201-082404-b37b4b, ASan 261201-082406-e5a68e; verify pending |
+
+Examined and superseded: 261201-081858-5a06de, -081907-7131fe, -081912-e35114 (failed at the build,
+vexing parse at 46b2699a); -081902-0f3102, -081933-6e0e21 cancelled; -081948-5d9ce5 skipped.
 
 ## Result
 
