@@ -72,8 +72,8 @@ runtime directory.
 The file also holds the authority's role settings (`cluster`, `directory`,
 `voters`, the TLS and limit objects; see
 [Operations: Durable Authority](/Detent/operations/authority/)). `secrets`
-names the one private file (no group or other access) that holds the producer
-`credentials`; the authority refuses a looser one. Paths are relative to the
+names the one private file ([File Permissions](/Detent/reference/configuration/#file-permissions)) that holds the producer
+`credentials`; the authority refuses one that breaks its rule. Paths are relative to the
 file.
 
 ---
@@ -87,6 +87,6 @@ detent-authority --status --port 8317
 Without a configuration file, `--status` probes `127.0.0.1` over plain HTTP. With
 one (`--config PATH`, or `detent-authority.json` in the platform directory) it probes the publisher address in the configuration, and
 checks the HTTPS endpoint with CA and name verification when the publisher uses
-TLS. Either probe has a two-second deadline. A reachable instance prints its PID
+TLS. It reads only that file, never the secrets file or a TLS key. Either probe has a two-second deadline. A reachable instance prints its PID
 and the health body and exits 0; otherwise `--status` prints `not reachable`
 and exits 1.

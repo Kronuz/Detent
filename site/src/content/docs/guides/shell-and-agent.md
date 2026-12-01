@@ -110,7 +110,7 @@ kill -TERM "$(detent-agent --status --managed managed.json | awk '/^running/ {gs
 
 The agent keeps its runtime files (`agent.pid`, `agent.log`) in
 `$XDG_RUNTIME_DIR/detent`, or a private `detent-<uid>` directory under the
-system temporary directory, created with mode `0700`. Use the same
+system temporary directory ([File Permissions](/Detent/reference/configuration/#file-permissions)). Use the same
 `--runtime-dir` for `get` and `--status` if you override it.
 
 On servers, run the agent under the service manager instead; see
@@ -122,6 +122,6 @@ detent get search:max_results --system
 ```
 
 :::hint[Knob values are visible to local users]{.warning}
-Any local account that can read the generation directory can read every
-published knob. Never put secrets in knobs.
+Every published knob is visible to any local account the generation directory
+admits. Never put secrets in knobs.
 :::

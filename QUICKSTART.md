@@ -58,7 +58,7 @@ chmod 600 detent-authority.json authority-secrets.json
 detent-authority --config detent-authority.json --runtime-dir run --daemonize
 ```
 
-With no `voters`, the authority is a single voter. It listens on 127.0.0.1 port 8317 and keeps its durable store in `authority-data`. The `writer` credential may publish to the three namespaces; the `agent` credential may only read them, as principal `agent-reader`. The credentials sit in `authority-secrets.json`, which the authority refuses if others can read it.
+With no `voters`, the authority is a single voter. It listens on 127.0.0.1 port 8317 and keeps its durable store in `authority-data`. The `writer` credential publishes to the three namespaces; the `agent` credential reads them, as principal `agent-reader`. The credentials sit in `authority-secrets.json`, which the authority refuses unless it is private ([file permissions](site/src/content/docs/reference/configuration.md#file-permissions)).
 
 ## Open a publishing session
 

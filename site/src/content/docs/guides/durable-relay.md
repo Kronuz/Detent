@@ -14,9 +14,9 @@ Build with `-DDETENT_BUILD_RELAY=ON`. A relay-only build can disable the authori
 
 ## Configuration and services
 
-The default configuration is `detent-relay.json` in the standard user configuration directory. `--system` selects system locations, and `--config PATH` selects an explicit file. TLS listens on loopback port `8318` unless configured otherwise. Each configured bundle uses its own private upstream credential and durable directory; downstream credentials grant exact bundle access. See the [complete relay configuration guide](https://github.com/Kronuz/Detent/blob/main/docs/RELAY.md) for the JSON schema and initialization procedure.
+The default configuration is `detent-relay.json` in the standard user configuration directory. `--system` selects system locations, and `--config PATH` selects an explicit file. TLS listens on loopback port `8318` unless configured otherwise. Each configured bundle uses its own private upstream credential and durable directory; each downstream credential names the exact bundles it reads. See the [complete relay configuration guide](https://github.com/Kronuz/Detent/blob/main/docs/RELAY.md) for the JSON schema and initialization procedure.
 
-Run in the foreground under the supplied systemd, launchd or rc.d template. `--status` queries local health without starting a daemon; unmanaged runs also support `--daemonize`. Durable roots require service ownership and mode `0700`, with artifacts remaining `0600` in system mode. Readiness requires recovery and fresh upstream authentication for every required bundle.
+Run in the foreground under the supplied systemd, launchd or rc.d template. `--status` queries local health without starting a daemon; unmanaged runs also support `--daemonize`. Durable roots and their files take the owner and modes [File Permissions](/Detent/reference/configuration/#file-permissions) gives bundle directories. Readiness requires recovery and fresh upstream authentication for every required bundle.
 
 ## Bounded shared work
 

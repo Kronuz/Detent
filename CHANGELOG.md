@@ -7,18 +7,20 @@
 - `detent-authority --config detent-authority.json` replaces `--authority`: one JSON file holds the
   process and role settings, read through the same loader as `detent-relay` and `detent-agent`.
   Credentials move to the file its `secrets` field names; the daemon refuses to start when that
-  file is readable by group or others, or when a credential appears in the main file. Packaging
+  file breaks its rule, or when a credential appears in the main file. Packaging
   (launchd, rc.d, systemd, Homebrew) passes `--config`.
   ([server-composition.md](docs/mechanisms/server-composition.md))
 
 ### One rule per kind of private file
 
-- Every daemon's main file (`detent-authority.json`, `detent-relay.json`, `detent-agent.json`) is read
-  through one reader and refused, whatever fields it sets, when group or other can write it, when it
-  has a second link, an ACL or a final symlink, or another owner than root or the user the daemon runs
-  as. `detent-authority.json` may now be `0644`; `detent-agent.json` gains these checks for every
-  field. Secrets files, `managed.json` and TLS private keys are refused with any group or other
-  access: a key at `0640` no longer starts the authority or the relay.
+- Every daemon's main file (`detent-authority.json`, `detent-relay.json`, `detent-agent.json`), its
+  secrets file, `managed.json` and each TLS private key are read through one reader with one rule
+  per kind, stated once in the
+  [file permissions](site/src/content/docs/reference/configuration.md#file-permissions) table.
+  `detent-authority.json` takes the main-file rule, as `detent-relay.json` does; `detent-agent.json`
+  gains the checks for every field; a key shared with the service group no longer starts the
+  authority or the relay; Linux refuses an extended entry as macOS does. `--status` reads only the
+  main file.
   ([server-composition.md](docs/mechanisms/server-composition.md#private-files))
 
 ### Pins: the November wave

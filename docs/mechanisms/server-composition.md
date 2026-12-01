@@ -12,7 +12,7 @@ a value is not a deviation, a different code path is).
 
 | Step | What `main` does |
 | :---- | :---- |
-| Options | `load_config(args, "detent-authority.json", ..., role_fields)` reads the process settings from the one file (`--config`, else the platform directory); `load_service_options` reads the same file for the role's (`cluster`, `directory`, `voters`, TLS, limits), skipping the process fields, and the credentials from the private file `secrets` names (no group or other access; a link, a missing file or a credential in the main file is refused). `--authority` is gone. Environment overrides; flags override both. One name per limit, flag and key alike: `--max-clients` (1024), `--max-in-flight` (1024, per reactor), `--idle-timeout-ms` (75000), `--shutdown-timeout-ms` (35000), `--upstream-ca` (the CA `--status` verifies against, else the publisher's). A bad value exits `EX_USAGE`. |
+| Options | `load_config(args, "detent-authority.json", ..., role_fields)` reads the process settings from the one file (`--config`, else the platform directory); `load_service_options` reads the same file for the role's (`cluster`, `directory`, `voters`, TLS, limits), skipping the process fields, and the credentials from the private file `secrets` names ([File Permissions](../../site/src/content/docs/reference/configuration.md#file-permissions); a missing file or a credential in the main file is refused). `--authority` is gone. Environment overrides; flags override both. One name per limit, flag and key alike: `--max-clients` (1024), `--max-in-flight` (1024, per reactor), `--idle-timeout-ms` (75000), `--shutdown-timeout-ms` (35000), `--upstream-ca` (the CA `--status` verifies against, else the publisher's). A bad value exits `EX_USAGE`. |
 | Process | `run_daemon` and `ProcessLock` from task's `process.hh`, re-exported by `src/detent_cli/daemon.hh`. The lock is taken inside `run`, after the fork. |
 | Signals | `task::stop_signals`, the first object after the fork. The first SIGINT or SIGTERM stops, the second hurries, the third flushes and dies. |
 | Limits and descriptors | `http::Limits` carries `max_clients`, `max_in_flight`, the idle and request timeouts and the 5 s grace. Before the fork, `detent_cli::fit_clients` calls `reactor::raise_open_files(max_clients + reserve)`, the reserve sized from the daemon's own descriptors (see Descriptor budget): an explicit `--max-clients` (flag or file) the limit cannot hold exits `EX_CONFIG`, and the default (1024) shrinks to fit with a warning (on stderr under `--daemonize`, and in the log), or exits `EX_CONFIG` when not one connection fits. |
@@ -36,7 +36,7 @@ a value is not a deviation, a different code path is).
 
 | Step | What `main` does |
 | :---- | :---- |
-| Options | `load_config(args, "detent-relay.json", ..., role_fields)` reads the process settings (`log_level`, `verbosity`, `color`, `runtime_dir`, `max_clients`, `max_in_flight`, `idle_timeout_ms`, `shutdown_timeout_ms`) from the one file that also holds the role settings; `load_host_options` reads the role's and skips the process ones. Flags override the file. The limits have the authority's names and defaults, except `max_clients` and `max_in_flight` default to the role file's admission bound (1024). A bad value exits `EX_USAGE`. `secrets` names the one private file (no group or other access; refused otherwise) that holds `upstream_token` and the downstream `credentials`. |
+| Options | `load_config(args, "detent-relay.json", ..., role_fields)` reads the process settings (`log_level`, `verbosity`, `color`, `runtime_dir`, `max_clients`, `max_in_flight`, `idle_timeout_ms`, `shutdown_timeout_ms`) from the one file that also holds the role settings; `load_host_options` reads the role's and skips the process ones. Flags override the file. The limits have the authority's names and defaults, except `max_clients` and `max_in_flight` default to the role file's admission bound (1024). A bad value exits `EX_USAGE`. `secrets` names the one private file ([File Permissions](../../site/src/content/docs/reference/configuration.md#file-permissions)) that holds `upstream_token` and the downstream `credentials`. |
 | Process | `run_daemon` and `ProcessLock` from `daemon.hh`; the lock is taken inside `run`, after the fork. |
 | Signals | `task::stop_signals`, the first object after the fork (the same one-two-three stop, hurry, flush). |
 | Limits and descriptors | `http::Limits` as the authority's; the same `fit_clients` budget runs in `main` before the fork with the relay's 2 reactors and no peers, the default being the role file's 1024. |
@@ -101,49 +101,51 @@ serves every one, and refuses one more given explicitly.
 
 ## Private files
 
-Every main, secrets and TLS key file a daemon reads, and the check that enforces its rule (D175: one
-rule per kind). One reader, `detent::internal::read_private_configuration(path, forbidden)`
+Every main, secrets and TLS key file a daemon reads, and where its rule is checked (D175, D179). One
+reader, `detent::internal::read_private_configuration(path, forbidden)`
 (`include/detent/config_trust_internal.hh`), opens the file with `O_NOFOLLOW` and checks the
 descriptor it reads: a regular file with one link, owned by root or the effective user, none of the
-`forbidden` mode bits, no ACL beyond the mode, 1 byte to 1 MiB, unchanged while read. The bits are
-`main_file` (`022`) and `secret_file` (`077`) in that header. `load_config`
-(`src/detent_cli/config.cc`) reads each main file through it for the process settings, then bounds it
-at 64 KiB; every field is checked alike. Each TLS key passes the reader before `reactor::tls::configure`
-opens it by path. Certificates and CAs are public and get no check.
+`forbidden` mode bits, `no_extended_acl`, 1 byte to 1 MiB, unchanged while read. The `forbidden`
+bits are the reader's rules, `main_file` and `secret_file` in that header. The docs state each
+file's owner and mode only in the [File Permissions](../../site/src/content/docs/reference/configuration.md#file-permissions) table, whose rows name the rule each file follows.
+`load_config` (`src/detent_cli/config.cc`) reads each main file through the reader for the process
+settings, then bounds it at 64 KiB; every field is checked alike. Each TLS key passes the reader
+before `reactor::tls::configure` opens it by path. Certificates and CAs are public and get no check.
 
-| File | Daemon | Holds | Refused mode bits (passes) | Check |
+| File | Daemon | Holds | Reader rule | Check |
 | :---- | :---- | :---- | :---- | :---- |
-| `detent-authority.json` | authority | process and role settings, the `secrets` path | `022`: group or other write (`0644`, `0640`, `0600`) | `read_private_configuration(path, main_file)`: `load_config`, `service_options.cc` (`load_service_options`) |
-| `detent-relay.json` | relay | process and role settings, the `secrets` path | `022` (`0644`, `0640`, `0600`) | `read_private_configuration(path, main_file)`: `load_config`, `relay/configuration.cc` (`load_host_options`) |
-| `detent-agent.json` | agent | process settings, `managed_path`, the reader settings | `022` (`0644`, `0640`, `0600`) | `read_private_configuration(path, main_file)`: `load_config` |
-| authority `secrets` | authority | `credentials` | `077`: any group or other access (`0600`) | `read_private_configuration(path, secret_file)`, `service_options.cc` |
-| relay `secrets` | relay | `upstream_token`, `credentials` | `077` (`0600`) | `read_private_configuration(path, secret_file)`, `relay/configuration.cc` |
-| `managed.json` (`managed_path`) | agent | the role settings, the token, the CA path | `077` (`0600`) | `read_private_configuration(path, secret_file)`, `detent_delivery/configuration.cc` (`load_managed_options`) |
-| TLS `private_key` | authority, relay | the key of `peer_tls`, `publisher_tls` or the relay's listener | `077` (`0600`) | `read_private_configuration(path, secret_file)`, `service_options.cc` (`tls`), `relay/configuration.cc` |
+| `detent-authority.json` | authority | process and role settings, the `secrets` path | `main_file` | `load_config`, `service_options.cc` (`load_service_options`, `load_status_target`) |
+| `detent-relay.json` | relay | process and role settings, the `secrets` path | `main_file` | `load_config`, `relay/configuration.cc` (`load_host_options`, `load_status_target`) |
+| `detent-agent.json` | agent | process settings, `managed_path`, the reader settings | `main_file` | `load_config` |
+| authority `secrets` | authority | `credentials` | `secret_file` | `service_options.cc` |
+| relay `secrets` | relay | `upstream_token`, `credentials` | `secret_file` | `relay/configuration.cc` |
+| `managed.json` (`managed_path`) | agent | the role settings, the token, the CA path | `secret_file` | `detent_delivery/configuration.cc` (`load_managed_options`) |
+| TLS `private_key` | authority, relay | the key of `peer_tls`, `publisher_tls` or the relay's listener | `secret_file` | `service_options.cc` (`tls`), `relay/configuration.cc` |
 
-The ACL check is per platform: macOS refuses any extended ACL; FreeBSD accepts only a trivial one
-(`acl_is_trivial_np`); on Linux a POSIX ACL grant shows in the group bits through the mask, so the mode
-check refuses it (an NFSv4 ACL on Linux is not checked).
+`no_extended_acl` is one rule on every platform. Linux refuses a descriptor whose
+`system.posix_acl_access` attribute exists, whatever its entries grant (an NFSv4 ACL is not
+checked); macOS refuses any extended ACL, an entry that only denies included; FreeBSD accepts only a
+trivial one (`acl_is_trivial_np`). The reader for generation files keeps its own ACL policy.
 
-The packaged units (`packaging/systemd`, `rc.d`, `launchd`) run each daemon as the service account
-(`detent`, `_detent` on macOS), so every file above must also be readable by it:
+`--status` reads only the main file, through `load_status_target` in each daemon: the address it
+probes, the CA and the name it verifies. It never opens the secrets file or a TLS key, so an
+operator needs only the main file to probe a daemon whose service account alone holds the rest.
 
-1. A secrets file, `managed.json` and a TLS key: owned by the service account, mode `0600`. A
-   root-owned `0600` file passes the owner check but the service account cannot open it.
-2. A main file: root-owned `0644`, root-owned `0640` with the service account's group, or owned by
-   the service account at `0600`.
-
-`tests/docs/check_docs.py` reads this table and refuses a page sentence (or code block) that states
-a file's rule otherwise than its row: a mode, a `chmod` grant or an access phrase ("group-readable",
-"any user may read") with a refused bit, an ACL grant, or a root owner with no group or other read.
-A page names a row by its file cell; "private file", "credentials file", "private key" or "TLS key"
-names every row that refuses all group and other access. A clause that states a refusal is not read
-as a grant, and each mode takes the nearest owner the sentence gives it. `PRIVATE_CASES` holds the
-sentences each rule must refuse or pass, and every run checks them first.
+`tests/docs/check_docs.py` compares the [File Permissions](../../site/src/content/docs/reference/configuration.md#file-permissions) table with the reader: a row that names a rule states
+that rule's bits, every rule has a row, and no row's mode has a bit its rule refuses. Every page it
+scans (`README.md`, `QUICKSTART.md`, `CHANGELOG.md`, `docs/*.md`, `docs/mechanisms/*.md`, the site)
+states no mode numeral or mode-changing command outside that table, and a paragraph that names a
+file with a reader rule states no phrase of who else may use it either; the only exceptions are the command lines
+`RULE_LINES` lists, whose modes it checks against their rows. Every run first checks `RULE_CASES`,
+review r4's F6 sentences, each refused outside the table and accepted inside it, and that a table
+which disagrees with the reader is refused. `.github/workflows/docs.yml` runs it when any scanned
+page changes. `tests/detent_authority/test_private_config_reader.cc` drives the reader itself, and
 `tests/detent_authority/test_private_config.cc`, `tests/detent_relay/test_private_config.cc` and
-`tests/detent_agent/test_private_config.cc` load each file kind through its daemon's loader and
-require each refusal (every refused mode bit class, a second link, a symlink, an ACL grant) and the
-passing mode.
+`tests/detent_agent/test_private_config.cc` load each file kind through its daemon's loader: each
+requires every refused mode bit class, a second link, a symlink and three extended entries (another
+account's write, its read, and one that grants nothing) refused, and the passing mode accepted.
+`tests/detent_relay/test_status_unreadable.py` runs `--status` of a running authority and relay
+with the caller locked out of their secrets file and TLS key.
 
 ## Tests
 
@@ -153,11 +155,11 @@ cut short. `tests/detent_system/test_relay_sigterm.py AUTHORITY RELAY TLS_FIXTUR
 the same to a relay over TLS. `tests/detent_system/run_agent_sigterm.py` stops an agent under a
 stream of rewrites, requires exit 0 within the bound, restarts it on the store it left and has the
 independent oracle accept every value. `tests/detent_authority/test_service.cc` covers the
-authority's single file and secrets rule (a secrets file with group or other access, a missing one,
-and a credential in the main file are refused) and `test_daemon.sh` shows the daemon refusing a
-group-readable one, a secrets file readable through an ACL (F1) and, under `ulimit -n`, an explicit
-`--max-clients` the limit cannot hold (exit 78) and a default that shrinks; `test_relay_sigterm.py` shows the
+authority's single file and secrets rule (a secrets file that breaks its rule, a missing one, and a
+credential in the main file are refused) and `test_daemon.sh` shows the daemon refusing a secrets
+file that breaks its rule and, under `ulimit -n`, an explicit `--max-clients` the limit cannot hold
+(exit 78) and a default that shrinks; `test_relay_sigterm.py` shows the
 relay's exit 78. `tests/detent_relay/test_relay_config.cc` covers the
-single file and the secrets rule: a secrets file with group or other access, a link or no file is
-refused, a configuration others can write is refused, and the upstream token in the configuration is
+single file and the secrets rule: a secrets file that breaks its rule, a link or no file is refused,
+a configuration that breaks its rule is refused, and the upstream token in the configuration is
 refused.

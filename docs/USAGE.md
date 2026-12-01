@@ -127,7 +127,7 @@ Then use plain `detent get NAME` from any directory.
 
 ### Runtime files
 
-Runtime files (`agent.pid`, `agent.log`) go in `$XDG_RUNTIME_DIR/detent` when an absolute XDG runtime directory is set. Otherwise the agent uses a private `detent-<uid>` directory under the system temporary directory (`TMPDIR` when set, normally `/tmp` on Linux/FreeBSD and a per-user temporary directory on macOS). It creates the runtime directory with mode `0700`. `runtime_dir` in config or `--runtime-dir PATH` overrides it.
+Runtime files (`agent.pid`, `agent.log`) go in `$XDG_RUNTIME_DIR/detent` when an absolute XDG runtime directory is set. Otherwise the agent uses a private `detent-<uid>` directory under the system temporary directory (`TMPDIR` when set, normally `/tmp` on Linux/FreeBSD and a per-user temporary directory on macOS). It creates the runtime directory private to the user ([file permissions](../site/src/content/docs/reference/configuration.md#file-permissions)). `runtime_dir` in config or `--runtime-dir PATH` overrides it.
 
 Flags override environment variables, which override config. The optional variables are `DETENT_MANAGED_CONFIG`, `DETENT_GENERATION_DIR`, and `DETENT_RUNTIME_DIR`. Startup settings configure a new daemon; stop the running daemon to apply changed settings. Keep the same runtime directory for `get`, `status`, and `stop`.
 
@@ -158,7 +158,7 @@ The shell reader is `detent get NAME`. Both daemons run directly in the foregrou
 
 The managed profile connects the agent to the authenticated authority endpoint and publishes durable immutable generations. Select the managed profile with `detent-agent --managed managed.json --generation-dir ./agent-state`; readers use the public generation directory and never open its credential configuration.
 
-Provision `managed.json` as a regular, single-link file owned by the user the agent runs as (the service account for a system agent), with mode `0600`. The agent refuses a file that any group or other can access, by mode or ACL. It is the secrets file `detent-agent.json` names by `managed_path`. Its required fields are:
+Provision `managed.json` owned by the user the agent runs as (the service account for a system agent), as its row in [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) says; the agent refuses it otherwise. It is the secrets file `detent-agent.json` names by `managed_path`. Its required fields are:
 
 ```json
 {
@@ -186,7 +186,7 @@ A public `detent-agent.json` can select `managed_path` and `generation_dir`. A s
 
 `detent get NAME --generation-dir ./agent-state` reads the selected durable generation even while the agent is stopped. With a managed profile configured, user reads can auto-start a missing agent; `--system` leaves process startup to the service manager. A knob the generation does not hold is an error unless `--default VALUE` is given. `detent-agent --status --generation-dir ./agent-state` reports durable revision and count independently of the process status.
 
-Optional bounds default to 256 MiB managed heap, 512 MiB mapped virtual space, 1 GiB named disk space, 4,096 disk entries, and 1,024 generations. Configure them with `heap_bytes`, `mapping_bytes`, `disk_bytes`, `disk_entries`, and `disk_generations`. These accounts exclude immutable configuration/startup parsing, Asio/TLS internals, thread stacks, and operating-system memory. `retry_interval_ms` defaults to 200 and `timeout_ms` to 60,000; `compression` defaults to true. Unknown or duplicate fields are rejected. `artifact_mode` accepts decimal `384`, `416`, or `420` (octal `0600`, `0640`, or `0644`); user mode defaults to `0600`, system mode to `0644`.
+Optional bounds default to 256 MiB managed heap, 512 MiB mapped virtual space, 1 GiB named disk space, 4,096 disk entries, and 1,024 generations. Configure them with `heap_bytes`, `mapping_bytes`, `disk_bytes`, `disk_entries`, and `disk_generations`. These accounts exclude immutable configuration/startup parsing, Asio/TLS internals, thread stacks, and operating-system memory. `retry_interval_ms` defaults to 200 and `timeout_ms` to 60,000; `compression` defaults to true. Unknown or duplicate fields are rejected. `artifact_mode` accepts the decimal modes [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) lists for managed generation artifacts, with their defaults.
 
 A new cluster or a new incarnation of a namespace arrives as a full copy of that namespace; no configured identity transition exists.
 
@@ -231,8 +231,8 @@ Public `detent-agent.json` can configure `detent-agent --status` independently o
 
 Prepared reads use format-wide corpus limits and shared process resource budgets unless explicitly configured. Actual allocations and mappings require ledger admission. Explicit settings create command-owned heap, retirement and mapping resources; views close before those resources drain. The retirement runner retains its separate 1 MiB baseline budget. Full validation retains bounded defaults of 500,000 records, 4,096 namespaces, 256 MiB image bytes and 128 MiB strings unless explicitly configured.
 
-`detent-agent.json`, whatever fields it sets, must be a regular single-link file owned by root or the effective user, without group/other write permission, an extended ACL that adds access rules, or a final symlink. The loader checks the descriptor it reads and rejects a changed file extent. World-readable mode `0644` is allowed when its ACL is safe. On macOS and FreeBSD, nontrivial ACLs are refused; on Linux, the POSIX ACL effective mask is reflected in the group mode bits. Credentials belong in the separate private managed configuration.
+`detent-agent.json`, whatever fields it sets, follows its row in [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions), and the loader refuses a final symlink. The loader checks the descriptor it reads and rejects a changed file extent. Credentials belong in the separate private managed configuration.
 
 The image never supplies its own limits. Keep generation identity binding configured, and fund the reader separately when increasing daemon capacity.
 
-Linux configuration trust assumes a filesystem whose POSIX ACL grants are reflected in the mode mask. NFSv4 and rich-ACL mounts are outside this qualification. FreeBSD accepts a successfully inspected trivial ACL, or unsupported ACL retrieval when both descriptor capability queries confirm ACLs are disabled. Enabled capabilities, inspection errors and indeterminate capability results refuse trust. Native coverage includes ACL-disabled UFS and a private POSIX-ACL UFS filesystem; NFS4-enabled UFS and ZFS remain outside this qualification. macOS rejection is covered by the native regression and independent CLI probe.
+On Linux, the configuration reader reads the POSIX access ACL attribute. NFSv4 and rich-ACL mounts are outside this qualification. FreeBSD accepts a successfully inspected trivial ACL, or unsupported ACL retrieval when both descriptor capability queries confirm ACLs are disabled. Enabled capabilities, inspection errors and indeterminate capability results refuse trust. Native coverage includes ACL-disabled UFS and a private POSIX-ACL UFS filesystem; NFS4-enabled UFS and ZFS remain outside this qualification. macOS rejection is covered by the native regression and independent CLI probe.

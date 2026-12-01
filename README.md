@@ -72,7 +72,7 @@ Tests publish real generations into a store with `detent::testing::Store` (`incl
 ```cpp
 #include "detent_testing/store.hh"
 
-detent::testing::Store test_store(store);  // creates the store directory (0700)
+detent::testing::Store test_store(store);  // creates the store directory
 test_store.publish(R"({"schema_version":1,"knobs":{"search:max_results":{"default":3}}})");
 detent::Reader reader(store, ::getuid());
 ```
@@ -225,7 +225,7 @@ Most of the difference comes from RapidJSON and ordinary C++ runtime support.
 ./build/src/detent-authority --config detent-authority.json
 ```
 
-`detent-authority` listens on port `8317` unless `--port` says otherwise, and serves the authority that `detent-authority.json` describes. That one file lives in the same platform config directory as `detent-agent.json`; it holds the authority's role settings, the process settings (`port`, `reactors`, `runtime_dir` and the logging fields) and `secrets`, the path of the private file (mode `0600`) that holds the credentials. Relative paths are resolved against the config file. `--config PATH` selects another file. CLI arguments override `DETENT_AUTHORITY_*` environment variables, which override config. `detent-authority --status` reports health over plain HTTP, or over HTTPS when the authority's publisher uses TLS. See [the durable authority guide](site/src/content/docs/guides/durable-authority.md) and [the `detent-authority` reference](site/src/content/docs/reference/cli/detent-authority.md).
+`detent-authority` listens on port `8317` unless `--port` says otherwise, and serves the authority that `detent-authority.json` describes. That one file lives in the same platform config directory as `detent-agent.json`; it holds the authority's role settings, the process settings (`port`, `reactors`, `runtime_dir` and the logging fields) and `secrets`, the path of the private file ([file permissions](site/src/content/docs/reference/configuration.md#file-permissions)) that holds the credentials. Relative paths are resolved against the config file. `--config PATH` selects another file. CLI arguments override `DETENT_AUTHORITY_*` environment variables, which override config. `detent-authority --status` reports health over plain HTTP, or over HTTPS when the authority's publisher uses TLS. See [the durable authority guide](site/src/content/docs/guides/durable-authority.md) and [the `detent-authority` reference](site/src/content/docs/reference/cli/detent-authority.md).
 
 ### Running detent-agent
 

@@ -41,7 +41,7 @@ resolved against the file's own directory. Unknown fields are rejected.
 
 | Platform | User | System |
 | --- | --- | --- |
-| All | `$XDG_RUNTIME_DIR/detent`, else `$TMPDIR/detent-<uid>` (mode `0700`) | Linux `/run/detent`, BSD/macOS `/var/run/detent` |
+| All | `$XDG_RUNTIME_DIR/detent`, else `$TMPDIR/detent-<uid>` ([private](#file-permissions)) | Linux `/run/detent`, BSD/macOS `/var/run/detent` |
 
 ### Managed Agent State
 
@@ -79,7 +79,7 @@ On macOS, an absolute `XDG_*` variable overrides the native location too.
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `port` | `8317` | HTTP port |
-| `secrets` | required | The one private file (no group or other access) that holds the producer `credentials` |
+| `secrets` | required | The one private file that holds the producer `credentials` ([permissions](#file-permissions)) |
 | `reactors` | `4` | Network reactor threads |
 | `max_clients` | `1024` | Open connections; raising it needs the same descriptor capacity |
 | `max_in_flight` | `1024` | Admitted requests per reactor |
@@ -160,20 +160,32 @@ The private managed agent configuration names the followed `namespaces` (every g
 
 ## File Permissions
 
-| File | Owner | Mode |
-| --- | --- | --- |
-| `detent-authority.json`, `detent-relay.json`, `detent-agent.json` | root, or the service account | `0644` or `0640` owned by root, or `0600` owned by the service account (no group or other write) |
-| `managed.json`, authority `secrets` file, relay `secrets` file | service account | `0600` (no group or other access, no ACL for anyone else, one link) |
-| TLS private key (of `peer_tls`, `publisher_tls` and the relay's listener) | service account | `0600` (no group or other access) |
-| Authority state | service account | `0700` |
-| System agent runtime directory | service account | `0755`, with `0644` pid and snapshot |
-| Managed generation artifacts | service account | `0644` by default for system agents |
+This table is the one place the docs state a file's owner and mode; other pages
+link here. The rows with a reader rule are the files Detent checks at startup,
+and the rule is the mode bits it refuses.
 
-Detent reads each main file, secrets file and TLS private key as a regular,
-single-link file with no ACL beyond its mode, owned by root or the user it runs
-as, and refuses any other. A main file's every field is checked alike. The
-packaged services run as the service account, which cannot open a root-owned
-`0600` file.
+| File | Owner | Mode | Reader refuses |
+| --- | --- | --- | --- |
+| `detent-authority.json`, `detent-relay.json` | root with the service account's group, or the service account | `0644` or `0640` owned by root, or `0600` owned by the service account | `main_file`: `022`, group or other write |
+| `detent-agent.json` | root | `0644`: every local reader reads it | `main_file`: `022`, group or other write |
+| `managed.json`, the authority's `secrets` file, the relay's `secrets` file | service account | `0600` | `secret_file`: `077`, any group or other access |
+| TLS private key of the peers, the publisher and the relay's listener (`private_key`) | service account | `0600` | `secret_file`: `077`, any group or other access |
+| Authority state directory, the relay's mirror `directory` and bundle directories | service account | `0700`, with `0600` files | none |
+| User agent runtime directory | the user | `0700` | none |
+| System agent runtime directory | service account | `0755`, with `0644` pid and snapshot: every local user reads them | none |
+| Managed generation artifacts (`artifact_mode`) | service account | `0600` (`384`) for users; `0644` (`420`) by default for system agents, or `0640` (`416`) | none |
+| Store `owner.lock` | the store's owner | `0600` | none |
+| macOS `/var/run/detent`, `/var/db/detent`, `/var/log/detent` | `_detent` | `0755`, `0700`, `0750` | none |
+| launchd `.plist` | root | `0644` | none |
+| rc.d script | root | `0755` | none |
+
+Detent reads each file with a reader rule as a regular, single-link file owned
+by root or the user it runs as, with none of the refused bits and no extended
+ACL on any platform, an entry that only denies included; it refuses any other,
+and checks every field of a main file alike. The packaged services run as the
+service account, which cannot open a root-owned `0600` file. `--status` reads
+only the main file, never the secrets file or a TLS key: run it as an account
+that can read the main file.
 
 ## Relay admission
 
@@ -181,7 +193,7 @@ The relay configuration accepts `max_clients` (default 1,024) and `service_limit
 
 ## Relay secrets
 
-`detent-relay.json` holds no secret. Its `secrets` field names the one private file (a regular, single-link file with no group or other access; Detent refuses it otherwise) that holds the relay's secrets: `upstream_token`, the relay's credential at its upstream, and `credentials`, the downstream credentials, each with a `token`, a `principal`, an optional `policy_epoch` and `namespaces` patterns. The process settings (`log_level`, `verbosity`, `color`, `runtime_dir`, `max_clients`, `max_in_flight`, `idle_timeout_ms`, `shutdown_timeout_ms`) share the file with the role's.
+`detent-relay.json` holds no secret. Its `secrets` field names the one private file ([permissions](#file-permissions)) that holds the relay's secrets: `upstream_token`, the relay's credential at its upstream, and `credentials`, the downstream credentials, each with a `token`, a `principal`, an optional `policy_epoch` and `namespaces` patterns. The process settings (`log_level`, `verbosity`, `color`, `runtime_dir`, `max_clients`, `max_in_flight`, `idle_timeout_ms`, `shutdown_timeout_ms`) share the file with the role's.
 
 ## Relay namespace mirror
 
@@ -189,7 +201,7 @@ A relay configuration requires a `mirror` object: the relay mirrors namespace hi
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `directory` | required | The mirror's own directory, mode `0700` |
+| `directory` | required | The mirror's own directory ([permissions](#file-permissions)) |
 | `cluster` | required | The authority's cluster identity, 32 hex digits |
 | `namespaces` | required | The names mirrored, in increasing order, at most 4,096 |
 | `upstreams` | required | Up to 64 `{"address", "port"}` objects, read in turn: a failure, or an answer older than the mirror, moves to the next |

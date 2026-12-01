@@ -79,5 +79,5 @@ agent is running and 1 otherwise.
 | `agent.log` | Runtime directory | Background (`--daemonize`) logs |
 
 The runtime directory defaults to `$XDG_RUNTIME_DIR/detent`, else a private
-`detent-<uid>` directory under `$TMPDIR` (mode `0700`); system agents use
+`detent-<uid>` directory under `$TMPDIR`; system agents use
 `/run/detent` on Linux and `/var/run/detent` on BSD and macOS.

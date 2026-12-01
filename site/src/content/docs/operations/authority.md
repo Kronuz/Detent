@@ -52,10 +52,8 @@ falls short refuses to start and names each term and the shortfall, for example
 need 72690164, short by 1 byte`. Lowering `consensus_limits` does not lower
 this requirement.
 
-The secrets file is a regular, single-link file owned by the service account
-with no group or other access (mode `0600`, and no ACL for anyone else); a
-root-owned one is unreadable to the service. The authority refuses to
-start on a looser one, or on a `credentials` member in the main file. It holds
+The secrets file follows its row in [File Permissions](/Detent/reference/configuration/#file-permissions). The authority refuses to
+start on one that does not, or on a `credentials` member in the main file. It holds
 one member, `credentials`, a list of credentials. The configuration file also
 holds the process settings (`port`, `reactors`, `max_clients`, `max_in_flight`,
 `idle_timeout_ms`, `shutdown_timeout_ms`, `upstream_ca`, `runtime_dir` and the
@@ -132,4 +130,6 @@ detent-authority --status --config /etc/detent/detent-authority.json
 ```
 
 With publisher TLS, `--status` checks the HTTPS endpoint with CA and name
-verification and a two-second deadline.
+verification and a two-second deadline. It reads only the main file, never the
+secrets file or a TLS key, so any account the main file's row in
+[File Permissions](/Detent/reference/configuration/#file-permissions) admits can run it.

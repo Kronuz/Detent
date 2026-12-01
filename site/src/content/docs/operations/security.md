@@ -7,8 +7,8 @@ admission layer, and fences storage. Host-local reads trust the host.
 
 ## Host-Local Reads
 
-1. A **user** agent's runtime directory is private (`0700`).
-2. A **system** agent's snapshot is world-readable (`0644`) by design, and only
+1. A **user** agent's runtime directory is private ([File Permissions](/Detent/reference/configuration/#file-permissions)).
+2. A **system** agent's snapshot is world-readable by design, and only
    writable by the service account. Every local user can read every knob.
 3. Readers map the generation read-only and bounds-check every offset and
    length against the payload size before dereferencing.
@@ -30,10 +30,8 @@ Never put secrets in knobs.
    bytes, request slots, per-producer concurrency, handshakes and connections,
    with deadlines on headers, bodies and writes.
 4. **Secrets files** (the authority's and the relay's `secrets`, the agent's
-   `managed.json`) hold every token. Each daemon reads them only as regular,
-   single-link files owned by the user it runs as (the service account) or
-   root, with no group or other access by mode or ACL, and refuses any other.
-   Install them owned by the service account at mode `0600`.
+   `managed.json`) hold every token. Each daemon reads them only as their row
+   in [File Permissions](/Detent/reference/configuration/#file-permissions) says, and refuses any other.
 5. **Managed agents** verify the authority's certificate chain and hostname,
    and keep their token in a private file that readers never open.
 

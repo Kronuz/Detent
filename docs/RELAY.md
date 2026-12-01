@@ -12,7 +12,7 @@ Build the daemon with `-DDETENT_BUILD_RELAY=ON` (requires OpenSSL 3.0). A relay-
 
 ## Private configuration
 
-The default configuration is `detent-relay.json` in the user configuration directory, or the system configuration directory with `--system`. `--config PATH` selects another file. It holds the relay's process and role settings and no secret: a regular file owned by root or the service account that no group or other can write (`0644` is fine). `secrets` names the one private file that holds the secrets (below). Paths in both are relative to the configuration file.
+The default configuration is `detent-relay.json` in the user configuration directory, or the system configuration directory with `--system`. `--config PATH` selects another file. It holds the relay's process and role settings and no secret, with the owner and mode [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) gives it. `secrets` names the one private file that holds the secrets (below). Paths in both are relative to the configuration file.
 
 ```json
 {
@@ -35,7 +35,7 @@ The default configuration is `detent-relay.json` in the user configuration direc
 }
 ```
 
-The secrets file and the TLS key are regular single-link files owned by the user the relay runs as (the service account), mode `0600`. The relay refuses a link and a file that any group or other can access, by mode or ACL. It holds the relay's credential at its upstream and the downstream credentials:
+The secrets file and the TLS key are owned by the user the relay runs as (the service account), and the relay refuses either when it breaks its row in [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions). The secrets file holds the relay's credential at its upstream and the downstream credentials:
 
 ```json
 {
@@ -58,7 +58,7 @@ The listener requires TLS; `hostname` is the certificate name `--status` checks,
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `directory` | required | The mirror's own directory, mode `0700`; created at first start |
+| `directory` | required | The mirror's own directory ([file permissions](../site/src/content/docs/reference/configuration.md#file-permissions)); created at first start |
 | `cluster` | required | The authority's cluster identity, 32 hex digits |
 | `namespaces` | required | The names mirrored, in increasing order, at most 4,096 |
 | `upstreams` | required | Up to 64 `{"address", "port"}` objects: the authority's voters or another relay, read in turn; a failure, a `503`, or an answer older than the mirror moves to the next |
@@ -94,7 +94,7 @@ detent-relay --config detent-relay.json --status
 
 The daemon runs in the foreground. `--daemonize` provides unmanaged user operation; supervised services use foreground operation and service-manager logging. `--system --daemonize` and `--status --daemonize` are refused. `--runtime-dir PATH`, `--log-level`, `-v` and `--color` follow the other daemons. The PID file is `relay.pid`; distinct relay instances use separate runtime directories.
 
-`--status` queries `GET /v1/health` over HTTPS and never starts the daemon. The health snapshot reports `ready`, the heap's use, peak and limit, the requests in flight per lane (`opens`, `polls`, `closes`), and the mirror's counters under `mirror` (`syncs`, `sync_failures`, `entries`, `fetched_files`, `fetched_bytes`, `reused_files`, `collected_files`, `answers`, `idle`, `sessions`, `failed_namespaces`, and under `pages` the generations built `builds` (`incremental` of them over the previous head), the canonical relocations `relocations` and `build_failures`, and the answers `full_copies` and `deltas` sent as pages and `delta_records` kept as records by D6). It holds no tokens. The relay reports ready after the mirror's first sync; a mirror that stops on a logic error stops the relay. SIGTERM stops intake, drains requests in flight (a response being written gets a 5 s grace, within `shutdown_timeout_ms`, default 35,000), stops the mirror thread and exits 0, or `EX_TEMPFAIL` (75) when work was left; a second signal hurries the stop (a drain not finished is abandoned one grace, 5 s, later instead of at the bound) and a third flushes and dies. A restart resumes from the mirror on disk.
+`--status` queries `GET /v1/health` over HTTPS and never starts the daemon. It reads only the main file, never the secrets file or the TLS key, so any account the main file's row in [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) admits can run it. The health snapshot reports `ready`, the heap's use, peak and limit, the requests in flight per lane (`opens`, `polls`, `closes`), and the mirror's counters under `mirror` (`syncs`, `sync_failures`, `entries`, `fetched_files`, `fetched_bytes`, `reused_files`, `collected_files`, `answers`, `idle`, `sessions`, `failed_namespaces`, and under `pages` the generations built `builds` (`incremental` of them over the previous head), the canonical relocations `relocations` and `build_failures`, and the answers `full_copies` and `deltas` sent as pages and `delta_records` kept as records by D6). It holds no tokens. The relay reports ready after the mirror's first sync; a mirror that stops on a logic error stops the relay. SIGTERM stops intake, drains requests in flight (a response being written gets a 5 s grace, within `shutdown_timeout_ms`, default 35,000), stops the mirror thread and exits 0, or `EX_TEMPFAIL` (75) when work was left; a second signal hurries the stop (a drain not finished is abandoned one grace, 5 s, later instead of at the bound) and a third flushes and dies. A restart resumes from the mirror on disk.
 
 ## Capacity
 
@@ -111,4 +111,4 @@ Memory is admitted from one heap: `control_bytes` (64 MiB by default, 16 MiB to 
 
 ## System services
 
-Install the matching template from `packaging/systemd`, `packaging/launchd` or `packaging/rc.d`, and follow [system services](SERVICES.md) for service accounts. Keep the mirror directory below a private persistent parent: `/var/lib/detent-relay` on Linux, `/var/db/detent-relay` on macOS and FreeBSD, as an absolute path such as `/var/lib/detent-relay/mirror` (a relative path resolves beside the configuration, which the Linux unit's filesystem protection keeps read-only). The Linux unit and FreeBSD script provision the parent; for launchd, provision it with owner `_detent` and mode `0700`, and `/var/run/detent/relay` with service ownership and mode `0755`. Keep durable state outside runtime directories, which are cleared at boot. Configuration and grant changes take a restart.
+Install the matching template from `packaging/systemd`, `packaging/launchd` or `packaging/rc.d`, and follow [system services](SERVICES.md) for service accounts. Keep the mirror directory below a private persistent parent: `/var/lib/detent-relay` on Linux, `/var/db/detent-relay` on macOS and FreeBSD, as an absolute path such as `/var/lib/detent-relay/mirror` (a relative path resolves beside the configuration, which the Linux unit's filesystem protection keeps read-only). The Linux unit and FreeBSD script provision the parent; for launchd, provision it and `/var/run/detent/relay` with the owners and modes [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) gives the state and runtime directories. Keep durable state outside runtime directories, which are cleared at boot. Configuration and grant changes take a restart.

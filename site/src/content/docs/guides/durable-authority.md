@@ -35,10 +35,8 @@ It requires OpenSSL 3.0 or newer.
 ## Configure a Single Voter
 
 A single-voter authority has local-disk durability without replicated
-availability. Create a configuration file owned by root with mode `0640` and
-the service account's group, or owned by the service account with mode `0600`.
-Create the private file that holds its credentials owned by the service account,
-mode `0600`:
+availability. Create a configuration file and the private file that holds its
+credentials, each with the owner and mode [File Permissions](/Detent/reference/configuration/#file-permissions) gives it:
 
 ```json title="detent-authority.json"
 {
@@ -66,7 +64,7 @@ mode `0600`:
 2. `directory` is resolved relative to the configuration file. Its parent must
    already exist.
 3. Each credential, in the `secrets` file, binds a bearer `token` (at least 32 characters) to a
-   `producer` name and the `namespaces` it may write. Producer identity always
+   `producer` name and the `namespaces` it publishes to. Producer identity always
    comes from the credential, never from a request body.
 
 ```sh
@@ -181,6 +179,6 @@ between peers, and TLS for publishers:
 ```
 
 Every voter shares the cluster, group, epoch and voter list; each sets its own
-`node`. Keep each TLS key owned by the service account at mode `0600`: the
-authority refuses a key that any group or other can access. See [Operations: Durable Authority](/Detent/operations/authority/) for
+`node`. Keep each TLS key as its row in [File Permissions](/Detent/reference/configuration/#file-permissions) says: the
+authority refuses any other. See [Operations: Durable Authority](/Detent/operations/authority/) for
 certificates, pins, timing and the full field list.

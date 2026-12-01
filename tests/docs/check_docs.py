@@ -16,7 +16,6 @@ from __future__ import annotations
 import os
 import re
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(os.environ.get("DETENT_DOCS_ROOT") or Path(__file__).resolve().parents[2])
@@ -235,412 +234,407 @@ REMOVED = (
 )
 
 
-# ---------------------------------------------------------------------------- private files
+# ---------------------------------------------------------------------------- file permissions
 
-# The private-files table of docs/mechanisms/server-composition.md is the one source: each row names a
-# file and the mode bits its reader refuses. A page that gives a file a mode, a grant or an ACL grant its
-# row refuses is refused. The packaged units run as the service account, so a root-owned file must also give
-# group or other read.
-NOTE = (
-    Path(__file__).resolve().parents[2]
-    / "docs"
-    / "mechanisms"
-    / "server-composition.md"
+# D179: the configuration reference's File Permissions table is the one place the docs state a file's mode,
+# `chmod` or ACL rule. Its rows that name a reader rule must state that rule's mode bits as the reader defines them
+# (include/detent/config_trust_internal.hh). Every scanned page, the rest of the reference included, states no
+# mode numeral, `chmod` or ACL; in a paragraph that names a main, secrets or key file, no access phrase either.
+# The only exceptions are the exact command lines RULE_LINES lists, whose modes are checked against their rows.
+CONFIGURATION = Path("site/src/content/docs/reference/configuration.md")
+SECTION = "## File Permissions"
+TABLE = "| File | Owner | Mode | Reader refuses |"
+READER = Path("include/detent/config_trust_internal.hh")
+RULE_CONSTANT = re.compile(
+    r"^inline constexpr mode_t (\w+) = (0[0-7]+);$", re.MULTILINE
 )
-HEADER = "| File | Daemon | Holds | Refused mode bits (passes) | Check |"
 
+# What a line may not state outside the table: a mode numeral in any spelling, or a `chmod` or `setfacl`.
+MODE = re.compile(
+    r"\bchmod\b|\b(?:set|get)facl\b"
+    r"|(?<![\w./:+,-])0[0-7]{2,3}(?![\w./:,-])"
+    r"|(?:\bmode\b|\bumask\b|(?<![\w-])-m|--mode)[\s=:`]*[0-7]{3,4}\b"
+    r"|(?<![\w-])[-dl][r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-](?![\w-])",
+    re.IGNORECASE,
+)
+# What a paragraph that names a main, secrets or key file may not state: an ACL, or who may read or write it.
+ACCESS = re.compile(
+    r"\bACLs?\b|access control list|(?<!\w)(?:un)?(?:readable|writ(?:e)?able|accessible)|\baccess(?:es|ed)?\b|`[0-7]{3}`"
+    r"|\b(?:may|can|cannot|can't|must|could|should)\s+(?:not\s+|also\s+|only\s+)?(?:read|write|open|access)\b",
+    re.IGNORECASE,
+)
+READER_FILES = (
+    r"\bsecrets\b|\bsecrets? files?\b|\bcredentials? files?\b|\bprivate[ _](?:keys?|configuration|config|files?)\b"
+    r"|\bTLS (?:private )?keys?\b|\bkey files?\b|\.key\b|\b(?:configuration|config|main) files?\b"
+)
+NUMERAL = re.compile(r"(?<![\w./:+,-])0?[0-7]{3}(?![\w./:,-])")
 
-@dataclass(frozen=True)
-class Row:
-    file: str
-    refused: int
-
-
-FileNames = list[tuple[re.Pattern[str], tuple[Row, ...]]]
-
-
-def private_rows(note: Path = NOTE) -> FileNames:
-    """How a page names each row's file; a key two rows share (`secrets`) names both."""
-    section = (
-        note.read_text().partition("\n## Private files\n")[2].partition("\n## ")[0]
-    )
-    table = [line for line in section.splitlines() if line.startswith("|")]
-    if not table or table[0] != HEADER:
-        sys.exit(f"{note}: no private-files table with the header {HEADER}")
-    named: dict[str, list[Row]] = {}
-    for line in table[2:]:
-        file, _, _, refused, _ = (cell.strip() for cell in line.strip("|").split("|"))
-        bits = re.match(r"`(0?[0-7]{3})`", refused)
-        if not bits:
-            sys.exit(f"{note}: {file}: no refused mode bits in {refused!r}")
-        row = Row(file, int(bits[1], 8))
-        words = re.sub(r"`[^`]*`|\(.*?\)", "", file).split()
-        for name in re.findall(r"`([^`]+)`", file):
-            key = re.escape(name)
-            for word in words:
-                named.setdefault(rf"\b{word}(?:'s)?[-_ ]`?{key}\b", []).append(row)
-            named.setdefault(rf"(?<![\w-]){key}\b", []).append(row)
-    return [(re.compile(name), tuple(rows)) for name, rows in named.items()]
-
-
-GRANTS = (  # what a page says a file allows, as the mode bits it gives
+# Command lines a page must run as written (the quickstarts and the service setup execute them), each with the
+# reader rules of the files it names; its mode numerals must have no bit those rules refuse.
+RULE_LINES: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
     (
-        r"group[- ]readable|group[- ]read\b|readable by (?:the |its |a )?(?:[\w`-]+ )?group|group (?:may|can) read",
-        0o040,
+        "QUICKSTART.md",
+        "chmod 600 detent-authority.json authority-secrets.json",
+        ("main_file", "secret_file"),
+        "the authority refuses a secrets file at the umask's mode",
     ),
-    (r"group[- ]writ\w*|writable by (?:the |its |a )?(?:[\w`-]+ )?group", 0o020),
     (
-        (
-            r"world[- ]readable|other[- ]readable|readable by (?:everyone|anyone|all users|others|any (?:local )?user)"
-            r"|(?:any|every) (?:local )?user (?:may|can) read|\bworld\b(?![- ]writ)"
-        ),
-        0o004,
+        "QUICKSTART.md",
+        "chmod 600 managed.json",
+        ("secret_file",),
+        "the agent refuses managed.json at the umask's mode",
     ),
-    (r"world[- ]writ\w*|other[- ]writ\w*", 0o002),
-)
-OCTAL = re.compile(
-    r"(?<![\w./-])`?(0[0-7]{3})\b|(?:\bchmod|(?<!\w)-m|\bmode)\s+`?([0-7]{3})\b"
-)
-SYMBOLIC = re.compile(r"\bchmod\s+(?:-\w+\s+)*([ugoa]*)\+([rwx]+)")
-ROOT_OWNER = re.compile(
-    r"owned by root|root-owned|\broot:|\bchown\s+(?:-\w+\s+)*root\b|-o\s+root\b"
-    r"|\bsudo\s+(?:install|tee|cp)\b(?![^\n]*\s-o\s)|\broot,?\s+or\s+(?:the\s+)?(?:service|user|effective)"
-    r"|(?:service (?:account|user)|user it runs as),?\s+or\s+root\b"
-)
-SERVICE_OWNER = re.compile(
-    r"owned by (?:the )?(?:service (?:account|user)|user (?:it|the \w+) runs as)"
-    r"|(?<!\w)-o\s+(?!root\b)[\w$]+|\bchown\s+(?:-\w+\s+)*(?!root\b)[\w$]+"
-)
-ACL_GRANT = re.compile(
-    r"\bsetfacl\s+-m|\bACL\b[^.;]{0,40}\bgrant|\bgrant\w*[^.;]{0,40}\bACL\b"
-)
-NEGATED = re.compile(r"\b(?:no|not|without|never|nor)\b[^,.;()]{0,25}$")
-REFUSAL = re.compile(r"unreadable|cannot (?:open|read)|refus|reject")
-CLAUSE = re.compile(r"[():]|,\s+(?:and|but|while|whereas)\s+|\s+but\s+")
-THESE_FILES = re.compile(r"\b(?:these|those|the above) files\b")
-PRIVATE_FILES = re.compile(
-    r"\bprivate (?:configuration|config|file|key)s?\b|\bcredentials? files?\b|\bTLS keys?\b"
+    (
+        "site/src/content/docs/quickstart.md",
+        "chmod 600 detent-authority.json authority-secrets.json",
+        ("main_file", "secret_file"),
+        "the e2e run starts the authority from these files",
+    ),
+    (
+        "site/src/content/docs/quickstart.md",
+        "chmod 600 managed.json",
+        ("secret_file",),
+        "the e2e run starts the agent from this file",
+    ),
+    (
+        "site/src/content/docs/guides/durable-authority.md",
+        "chmod 600 detent-authority.json authority-secrets.json",
+        ("main_file", "secret_file"),
+        "the guide's authority starts from these files",
+    ),
+    (
+        "site/src/content/docs/operations/services.md",
+        "sudo install -m 0640 -o root -g detent detent-authority.json /etc/detent/",
+        ("main_file",),
+        "the packaged unit reads it as the service account",
+    ),
+    (
+        "site/src/content/docs/operations/services.md",
+        "sudo install -m 0600 -o detent -g detent authority-secrets.json /etc/detent/",
+        ("secret_file",),
+        "the packaged unit reads it as the service account",
+    ),
 )
 
-Claim = tuple[int, int, str, int]  # start, end, kind, mode bits
+
+def reader_rules(header: str) -> dict[str, int]:
+    """The mode bits each reader rule refuses, from config_trust_internal.hh."""
+    return {name: int(bits, 8) for name, bits in RULE_CONSTANT.findall(header)}
 
 
-def mode_bits(who: str, what: str) -> int:
-    perm = sum({"r": 4, "w": 2, "x": 1}[c] for c in what)
-    return sum(
-        perm << {"u": 6, "g": 3, "o": 0}[w] for w in (who.replace("a", "") or "ugo")
+def section_lines(text: str) -> tuple[int, int]:
+    """The configuration reference's File Permissions section, as 1-based line bounds [first, last)."""
+    lines = text.splitlines()
+    try:
+        first = lines.index(SECTION) + 1
+    except ValueError:
+        return 0, 0
+    last = next(
+        (i + 1 for i in range(first, len(lines)) if lines[i].startswith("## ")),
+        len(lines) + 1,
     )
+    return first, last
 
 
-def claims(part: str) -> list[Claim]:
-    """Every mode, grant, owner and ACL grant a part states."""
-    found: list[Claim] = [
-        (m.start(), m.end(), "mode", int(m[1] or m[2], 8))
-        for m in OCTAL.finditer(part)
-        if not part[: m.start()].endswith("umask ")
+def table_findings(
+    text: str, rules: dict[str, int]
+) -> tuple[list[str], dict[str, int]]:
+    """The table against the reader's rules: each named rule's bits, every rule named, no row mode it refuses."""
+    first, last = section_lines(text)
+    rows = [
+        line for line in text.splitlines()[first : last - 1] if line.startswith("|")
     ]
-    found += [
-        (m.start(), m.end(), "grant", mode_bits(m[1], m[2]))
-        for m in SYMBOLIC.finditer(part)
-    ]
-    for pattern, bits in GRANTS:
-        found += [
-            (m.start(), m.end(), "grant", bits)
-            for m in re.finditer(pattern, part, re.IGNORECASE)
-            if not NEGATED.search(part[: m.start()])
-        ]
-    for pattern, kind in (
-        (ROOT_OWNER, "root"),
-        (SERVICE_OWNER, "service"),
-        (ACL_GRANT, "acl"),
-    ):
-        found += [(m.start(), m.end(), kind, 0) for m in pattern.finditer(part)]
-    return found
-
-
-def gap(a: tuple[int, int], b: tuple[int, int]) -> int:
-    return max(a[0] - b[1], b[0] - a[1], 0)
-
-
-def clause_spans(part: str) -> list[tuple[int, int]]:
-    """A table row is one clause; prose splits at parentheses, colons and a contrasting conjunction."""
-    if part.startswith("|"):
-        return [(0, len(part))]
-    cuts = [
-        0,
-        *(x for m in CLAUSE.finditer(part) for x in (m.start(), m.end())),
-        len(part),
-    ]
-    return list(zip(cuts[::2], cuts[1::2]))
-
-
-def private_findings(text: str, names: FileNames) -> list[tuple[int, str]]:
-    """Each sentence or code block of a page that states a private file's rule otherwise than its row."""
-    private = tuple(
-        dict.fromkeys(r for _, rows in names for r in rows if r.refused == 0o077)
-    )
-    bad: list[tuple[int, str]] = []
-    table: tuple[Row, ...] = ()
-    in_table = False
-    for line, parts, code in units(text):
-        owners: dict[
-            Row, set[str]
-        ] = {}  # a code block's owners and modes, per file, over the block
-        modes: dict[Row, list[int]] = {}
-        for part in parts:
-            mentions = [
-                (m.start(), m.end(), rows)
-                for pattern, rows in names
-                for m in pattern.finditer(part)
-            ]
-            mentions += [
-                (m.start(), m.end(), private) for m in PRIVATE_FILES.finditer(part)
-            ]
-            mentions = [
-                a
-                for a in mentions
-                if not any(b[0] <= a[0] and a[1] <= b[1] and a != b for b in mentions)
-            ]
-            if part.startswith("|"):
-                table = (table if in_table else ()) + tuple(
-                    r for _, _, rows in mentions for r in rows
+    if not rows or rows[0] != TABLE:
+        return [f"{CONFIGURATION}: no {SECTION!r} table with the header {TABLE}"], {}
+    bad: list[str] = []
+    named: dict[str, int] = {}
+    for row in rows[2:]:
+        cells = [cell.strip() for cell in row.strip("|").split("|")]
+        if len(cells) != 4:
+            bad.append(f"{CONFIGURATION}: {row}: not four cells")
+            continue
+        rule = re.fullmatch(r"`(\w+)`: `(0?[0-7]{3})`.*", cells[3])
+        if not rule:
+            continue
+        name, bits = rule[1], int(rule[2], 8)
+        if name not in rules:
+            bad.append(f"{CONFIGURATION}: {cells[0]}: {name} is no reader rule")
+        elif bits != rules[name]:
+            bad.append(
+                f"{CONFIGURATION}: {cells[0]}: {name} refuses {rules[name]:03o}, the table says {bits:03o}"
+            )
+        named[name] = bits
+        for mode in NUMERAL.findall(cells[2]):
+            if int(mode, 8) & rules.get(name, bits):
+                bad.append(
+                    f"{CONFIGURATION}: {cells[0]}: mode {mode}, which {name} refuses"
                 )
-                in_table = True
-            else:
-                in_table = False
-                mentions += [
-                    (m.start(), m.end(), table)
-                    for m in THESE_FILES.finditer(part)
-                    if table
-                ]
-            if not mentions:
-                continue
-            spans = clause_spans(part)
-            stated = claims(part)
-            refusal = [bool(REFUSAL.search(part[s:e])) for s, e in spans]
-            clause = [
-                next(i for i, (s, e) in enumerate(spans) if s <= c[0] <= e)
-                for c in stated
-            ]
-            ownership = [
-                c
-                for c, i in zip(stated, clause)
-                if c[2] in ("root", "service") and not refusal[i]
-            ]
-            for claim, i in zip(stated, clause):
-                _, _, kind, bits = claim
-                start, end = spans[i]
-                local = [x for x in mentions if start <= x[0] < end] or mentions
-                nearest = min(gap(x[:2], claim[:2]) for x in local)
-                rows = {
-                    r for x in local if gap(x[:2], claim[:2]) == nearest for r in x[2]
-                }
-                for row in sorted(rows, key=lambda r: r.file):
-                    if refusal[i]:
-                        continue
-                    elif kind in ("mode", "grant") and bits & row.refused:
-                        bad.append(
-                            (
-                                line,
-                                f"{row.file}: mode bits {bits:04o}, its reader refuses {row.refused:03o}",
-                            )
-                        )
-                    elif kind == "acl":
-                        bad.append(
-                            (
-                                line,
-                                f"{row.file}: an ACL grant, which its reader refuses",
-                            )
-                        )
-                    elif kind in ("root", "service") and code:
-                        owners.setdefault(row, set()).add(kind)
-                    elif kind == "mode" and code:
-                        modes.setdefault(row, []).append(bits)
-                    elif kind == "mode" and ownership and not bits & 0o044:
-                        # The nearest owner a sentence gives this mode; root when both are as near.
-                        near = min(gap(o[:2], claim[:2]) for o in ownership)
-                        if any(
-                            o[2] == "root" and gap(o[:2], claim[:2]) == near
-                            for o in ownership
-                        ):
-                            bad.append(
-                                (
-                                    line,
-                                    f"{row.file}: root-owned at {bits:04o}, which the service account cannot read",
-                                )
-                            )
-        for row, kinds in sorted(owners.items(), key=lambda item: item[0].file):
-            for bits in modes.get(row, []) if kinds == {"root"} else []:
-                if not bits & 0o044:
-                    bad.append(
-                        (
-                            line,
-                            f"{row.file}: root-owned at {bits:04o}, which the service account cannot read",
-                        )
-                    )
-    return list(dict.fromkeys(bad))
+    bad += [
+        f"{CONFIGURATION}: the reader rule {name} has no row"
+        for name in rules
+        if name not in named
+    ]
+    return bad, named
 
 
-def units(text: str) -> list[tuple[int, list[str], bool]]:
-    """Each sentence of a page with its first line; a table row is one sentence, a code block one unit."""
-    found: list[tuple[int, list[str], bool]] = []
-    paragraph: list[tuple[int, str]] = []
-    block: list[str] = []
+def paragraphs(text: str) -> list[tuple[int, list[tuple[int, str]]]]:
+    """Each paragraph, list item, table row and code block of a page, as its numbered lines."""
+    found: list[tuple[int, list[tuple[int, str]]]] = []
+    current: list[tuple[int, str]] = []
+    fenced = False
 
     def flush() -> None:
-        if paragraph:
-            first = paragraph[0][0]
-            joined = "\n".join(line for _, line in paragraph)
-            start = 0
-            for match in re.finditer(r"(?<=[.;!?])\s+|$", joined):
-                piece = joined[start : match.start()].strip()
-                if piece:
-                    found.append(
-                        (
-                            first + joined.count("\n", 0, start),
-                            [piece.replace("\n", " ")],
-                            False,
-                        )
-                    )
-                start = match.end()
-            paragraph.clear()
+        if current:
+            found.append((current[0][0], current[:]))
+            current.clear()
 
-    fenced = 0
     for number, line in enumerate(text.splitlines(), 1):
         stripped = line.strip()
         if stripped.startswith("```"):
             flush()
-            if fenced:
-                found.append((fenced, block[:], True))
-                block.clear()
-            fenced = 0 if fenced else number
+            fenced = not fenced
         elif fenced:
-            block.append(stripped)
-        elif stripped.startswith("|"):
+            current.append((number, stripped))
+        elif not stripped or stripped.startswith("#"):
             flush()
-            found.append((number, [stripped], False))
-        elif (
-            not stripped
-            or stripped.startswith("#")
-            or re.match(r"(\d+\.|[-*])\s", stripped)
-        ):
+        elif stripped.startswith("|") or re.match(r"(\d+\.|[-*])\s", stripped):
             flush()
-            if stripped:
-                paragraph.append((number, stripped))
+            current.append((number, stripped))
+            if stripped.startswith("|"):
+                flush()
         else:
-            paragraph.append((number, stripped))
+            current.append((number, stripped))
     flush()
     return found
 
 
+def rule_findings(
+    page: str, text: str, names: re.Pattern[str], rules: dict[str, int]
+) -> list[tuple[int, str]]:
+    """Each line of a page outside the table that states a mode, `chmod` or ACL rule, or an access rule for a
+    reader's file."""
+    first, last = section_lines(text) if page == str(CONFIGURATION) else (0, 0)
+    listed = {line: files for where, line, files, _ in RULE_LINES if where == page}
+    bad: list[tuple[int, str]] = []
+    for _, lines in paragraphs(text):
+        lines = [(n, line) for n, line in lines if not first <= n < last]
+        free = [(n, line) for n, line in lines if line not in listed]
+        for number, line in free:
+            bad += [
+                (number, f"{m[0]!r} outside the file-permissions table")
+                for m in MODE.finditer(line)
+            ][:1]
+        for number, line in lines:
+            for files in [listed[line]] if line in listed else []:
+                for mode in NUMERAL.findall(line):
+                    bad += [
+                        (number, f"mode {mode}, which {name} refuses")
+                        for name in files
+                        if int(mode, 8) & rules.get(name, 0o777)
+                    ]
+        joined = " ".join(line for _, line in free)
+        if names.search(joined):
+            for number, line in free:
+                bad += [
+                    (
+                        number,
+                        f"{m[0]!r} for a main, secrets or key file outside the file-permissions table",
+                    )
+                    for m in ACCESS.finditer(line)
+                ][:1]
+    return list(dict.fromkeys(bad))
+
+
+def scanned_pages() -> list[Path]:
+    """Every page the check reads; docs.yml runs it on a push that changes any of them."""
+    pages = [ROOT / "README.md", ROOT / "QUICKSTART.md", ROOT / "CHANGELOG.md"]
+    pages += sorted((ROOT / "docs").glob("*.md")) + sorted(
+        (ROOT / "docs" / "mechanisms").glob("*.md")
+    )
+    pages += sorted(p for p in DOCS.rglob("*") if p.suffix in (".md", ".mdx"))
+    return [page for page in pages if page.exists()]
+
+
+WORKFLOW = Path(".github/workflows/docs.yml")
+
+
+def workflow_findings(workflow: str, pages: list[str]) -> list[str]:
+    """Each scanned page that a push or pull request changing only it would not run docs.yml on."""
+
+    def pattern(glob: str) -> re.Pattern[str]:
+        parts = re.split(r"(\*\*|\*)", glob)
+        return re.compile(
+            "".join(
+                {"**": ".*", "*": "[^/]*"}.get(part, re.escape(part)) for part in parts
+            )
+        )
+
+    bad: list[str] = []
+    for event in ("push", "pull_request"):
+        block = re.search(
+            rf"^  {event}:\n(?:    .*\n)*?    paths:\n((?:      - .*\n)+)",
+            workflow,
+            re.MULTILINE,
+        )
+        globs: list[str] = re.findall(r"- '([^']+)'", block[1]) if block else []
+        bad += [
+            f"{WORKFLOW}: {event} does not run on {page}"
+            for page in pages
+            if not any(pattern(glob).fullmatch(page) for glob in globs)
+        ]
+    return bad
+
+
+def file_names(configuration: str) -> re.Pattern[str]:
+    """The files the table gives a reader rule, by their backticked names, and the generic words for them."""
+    first, last = section_lines(configuration)
+    found = [
+        re.escape(name)
+        for row in configuration.splitlines()[first : last - 1]
+        if row.startswith("|") and re.search(r"\| `\w+`: `0?[0-7]{3}`[^|]*\|$", row)
+        for name in re.findall(r"`([^`]+)`", row.split("|")[1])
+    ]
+    return re.compile("|".join([READER_FILES, *(rf"(?<![\w-]){n}\b" for n in found)]))
+
+
 def removed() -> list[str]:
     """Lines of the current docs that describe what the binaries refuse or no longer have."""
-    pages = [
-        ROOT / "README.md",
-        ROOT / "QUICKSTART.md",
-        *sorted((ROOT / "docs").glob("*.md")),
+    pages = scanned_pages()
+    current = [
+        p for p in pages if p.name != "CHANGELOG.md" and p.parent.name != "mechanisms"
     ]
-    pages += sorted(p for p in DOCS.rglob("*") if p.suffix in (".md", ".mdx"))
-    pages = [page for page in pages if page.exists()]
     bad = [
         f"{page.relative_to(ROOT)}:{number}: {what}"
-        for page in pages
+        for page in current
         for number, line in enumerate(page.read_text().splitlines(), 1)
         for pattern, what in REMOVED
         if pattern.search(line)
     ]
-    names = private_rows()
+    configuration = (ROOT / CONFIGURATION).read_text()
+    rules = reader_rules((ROOT / READER).read_text())
+    table, _ = table_findings(configuration, rules)
+    bad += table
+    names = file_names(configuration)
+    for page in pages:
+        relative = str(page.relative_to(ROOT))
+        bad += [
+            f"{relative}:{number}: {what}"
+            for number, what in rule_findings(relative, page.read_text(), names, rules)
+        ]
+    # The checker's own workflow: a DETENT_DOCS_ROOT tree (tests/docs/mutants.py) holds only the pages.
+    bad += workflow_findings(
+        (Path(__file__).resolve().parents[2] / WORKFLOW).read_text(),
+        [str(page.relative_to(ROOT)) for page in pages],
+    )
+    texts = {
+        str(page.relative_to(ROOT)): page.read_text().splitlines() for page in pages
+    }
     bad += [
-        f"{page.relative_to(ROOT)}:{number}: {what}"
-        for page in pages
-        for number, what in private_findings(page.read_text(), names)
+        f"{where}: listed in RULE_LINES but not on the page: {line!r}"
+        for where, line, _, _ in RULE_LINES
+        if line not in (text.strip() for text in texts.get(where, []))
     ]
     return bad
 
 
-# Sentences that state a private file's rule, each with whether the table refutes it.
-PRIVATE_CASES = (
-    (True, "Make `authority-secrets.json` readable by the detent group."),
-    (True, "Run `chmod g+r managed.json` so the service group can read it."),
-    (True, "Install `managed.json` at mode `0660`, owned by `detent:detent`."),
-    (True, "The relay secrets file may be mode `0440`."),
-    (True, "For `managed.json`: mode `0640`, group `detent`."),
-    (True, "The secrets file may be group-readable."),
-    (True, "Any local user may read `managed.json`."),
-    (True, "Running `chmod o+r authority-secrets.json` is harmless."),
-    (True, "The secrets file may be mode `0604`."),
-    (True, "Make `managed.json` world-readable."),
-    (True, "Create the secrets file owned by root with mode `0600`."),
-    (
-        True,
-        "```sh\nsudo chown root:root /etc/detent/authority-secrets.json\nsudo chmod 0600 /etc/detent/authority-secrets.json\n```",
-    ),
-    (True, "Keep `managed.json` root-owned at `0600`."),
-    (True, "```sh\nsudo install -m 0600 authority-secrets.json /etc/detent/\n```"),
-    (True, "The secrets file is owned by root or the service account, mode `0600`."),
-    (
-        True,
-        "The agent refuses a symlink, but `managed.json` may be `0640` for the service group.",
-    ),
-    (
-        True,
-        "Detent refuses a hard link; the secrets file may be world-readable, mode `0644`.",
-    ),
-    (True, "Create `detent-authority.json` with mode `0664`."),
-    (True, "Create `detent-agent.json` with mode `0666`."),
-    (True, "Install the TLS key at mode `0640` for the service group."),
-    (True, "The relay's `private_key` may be group-readable."),
-    (True, "`detent-relay.json` may be group-writable (`0664`)."),
-    (
-        True,
-        "Grant the deploy user read access to `managed.json` with `setfacl -m u:deploy:r`.",
-    ),
-    (False, "Detent reads `detent-agent.json` as a regular, single-link file."),
-    (
-        False,
-        "| `detent-agent.json`, `detent-relay.json` | root | `0644` (no group or other write) |",
-    ),
-    (
-        False,
-        "| `detent-agent.json` | root | `0644` |\n\nDetent refuses each of these files with a second link.",
-    ),
-    (False, "Create `detent-authority.json` with mode `0644`, readable by everyone."),
-    (False, "Keep each TLS private key owned by the service account at `0600`."),
-    (
-        False,
-        "Keep `managed.json` owned by the service account at `0600`; the agent refuses group read.",
-    ),
-    (
-        False,
-        "`detent-authority.json`: root-owned `0640` with the service account's group.",
-    ),
-    (False, "`detent-relay.json` and `detent-agent.json` may be root-owned `0644`."),
-    (
-        False,
-        "When it sets `publisher_user`, `detent-agent.json` has no group or other write and no ACL.",
-    ),
-    (
-        False,
-        "The authority refuses a secrets file at `0640` or readable through an ACL.",
-    ),
-    (
-        False,
-        "Provision `managed.json` as a regular, single-link file owned by the user the agent runs as.",
-    ),
+# r4 F6's sentences: each states a file's rule, so each is refused outside the table and passes inside it.
+RULE_CASES = (
+    "Run `chmod g=r managed.json`.",
+    "Run `chmod u+rw,g+r managed.json`.",
+    "Run `chmod go=rw detent-relay.json`.",
+    "```sh\nsudo chmod -R 640 /etc/detent/managed.json\n```",
+    "Run `chmod 640 managed.json`.",
+    "Keep `managed.json` at `640`.",
+    "Mode `640` suits `managed.json`.",
+    "```sh\nsudo install --mode=640 -o detent managed.json /etc/detent/\n```",
+    "`managed.json` may be `-rw-r-----`.",
+    "The secrets file may be mode `0640`.",
+    "Everyone can read `managed.json`.",
+    "Other users may read the relay secrets file.",
+    "`managed.json` is readable by all.",
+    "Anyone may write `detent-agent.json`.",
+    "The detent group may write `detent-relay.json`.",
+    "Make `managed.json` group-accessible.",
+    "Make `managed.json` world-readable.",
+    'On macOS, run `chmod +a "deploy allow read" managed.json`.',
+    "Run `setfacl --modify u:deploy:r managed.json`.",
+    "Grant the deploy user read access to `managed.json` with `setfacl -m u:deploy:r`.",
+    "```sh\nsudo chown 0:0 /etc/detent/managed.json\nsudo chmod 600 /etc/detent/managed.json\n```",
+    "```sh\nsudo install -o 0 -g 0 -m 600 managed.json /etc/detent/\n```",
+    "Create `managed.json` as root with mode `0600`.",
+    "Keep `managed.json` root-owned at `0600`.",
+    "Never make `managed.json` world-readable.",
+    "Do not run `chmod g+r managed.json`.",
+    "Keep `managed.json` at `0600`, not `0640`.",
+    "A root-owned `0644` `detent-relay.json` is fine.",
+    "Keep `managed.json` owned by the service account at `0600`.",
+    # A secrets file named by its path, a pronoun after the file, an ACL in words, a symbolic mode.
+    "Run `chmod 640 /etc/detent/authority-secrets.json`.",
+    "Create `managed.json`. Then run `chmod 640` on it.",
+    "An ACL entry for the deploy user is fine on `managed.json`.",
+    "The TLS key may be group-readable.",
+    # r4 F8: the sentence the round-4 grammar cut into clauses.
+    "Detent refuses any group or other access on secrets files and TLS private keys (077) and group or other"
+    " write on its main configuration files (022), D175; it has no service-group exception.",
+)
+# Sentences that name a reader's file and state no rule: each passes everywhere.
+PLAIN_CASES = (
+    "Detent reads `detent-agent.json` as a regular, single-link file.",
+    "The relay's `secrets` field names the file that holds its upstream token.",
+    "See [file permissions](/Detent/reference/configuration/#file-permissions) for `managed.json`.",
+    "Restart the agent after editing `managed.json`.",
 )
 
 
-def private_self_test(names: FileNames) -> list[str]:
-    """The cases each rule must refuse or pass, so a rule narrower than the table fails here."""
-    return [
-        f"SELFTEST {'missed' if refuted else 'refused'}: {text!r}"
-        for refuted, text in PRIVATE_CASES
-        if bool(private_findings(text, names)) != refuted
+def rule_self_test(configuration: str, rules: dict[str, int]) -> list[str]:
+    """Each case outside the table must be refused and inside it must pass; a table that disagrees with the reader
+    must be refused."""
+    names = file_names(configuration)
+    _, last = section_lines(configuration)
+    lines = configuration.splitlines()
+
+    def inside(case: str) -> str:
+        return "\n".join([*lines[: last - 1], "", case, "", *lines[last - 1 :]])
+
+    bad = [
+        f"SELFTEST missed outside the table: {case!r}"
+        for case in RULE_CASES
+        if not rule_findings("site/src/content/docs/probe.md", case, names, rules)
     ]
+    alone = [
+        w for _, w in rule_findings(str(CONFIGURATION), configuration, names, rules)
+    ]
+    bad += [
+        f"SELFTEST refused inside the table: {case!r}"
+        for case in RULE_CASES + PLAIN_CASES
+        if [w for _, w in rule_findings(str(CONFIGURATION), inside(case), names, rules)]
+        != alone
+    ]
+    bad += [
+        f"SELFTEST refused a plain sentence: {case!r}"
+        for case in PLAIN_CASES
+        if rule_findings("site/src/content/docs/probe.md", case, names, rules)
+    ]
+    # The table against the reader: changed bits, a rule with no row, a row mode its rule refuses.
+    for name, refused in rules.items():
+        loose = {**rules, name: refused & ~0o020 | 0o002}
+        if not table_findings(configuration, loose)[0]:
+            bad.append(
+                f"SELFTEST missed a reader rule {name} at {loose[name]:03o} the table does not state"
+            )
+    extra = {**rules, "spare_file": 0o007}
+    if not table_findings(configuration, extra)[0]:
+        bad.append("SELFTEST missed a reader rule with no row")
+    looser = configuration.replace("| `0600` |", "| `0640` |", 1)
+    if looser == configuration or not table_findings(looser, rules)[0]:
+        bad.append("SELFTEST missed a secret row at 0640")
+    return bad
 
 
 def main() -> int:
-    bad = removed() + private_self_test(private_rows())
+    bad = removed() + rule_self_test(
+        (ROOT / CONFIGURATION).read_text(), reader_rules((ROOT / READER).read_text())
+    )
     for line in bad:
         print(line if line.startswith("SELFTEST") else f"REMOVED {line}")
     found = gaps()

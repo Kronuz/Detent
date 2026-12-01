@@ -58,7 +58,7 @@ A **generation** is one immutable, complete copy of the knob state on disk. An a
 
 The configuration either omits `voters` (a single voter, for development) or lists a fixed, odd set of 3, 5 or 7 voters with `node` naming the local one. Membership does not change in place. Only the leader commits: it groups up to 64 producers' transactions per log entry, waits up to 5 ms to fill a group, and answers a producer once a majority has the entry on disk and the leader has applied it. Followers do not forward producer requests.
 
-**What it stores.** The `directory` from `detent-authority.json`, resolved relative to that file, holds a `manifest`, the journal and checkpoints. The authority creates the directory with mode `0700`; its parent must exist. `detent-authority.json` must be a regular file owned by the service user or root that no group or other can write; the `secrets` file it names, which holds the producer credentials, allows no group or other access at all.
+**What it stores.** The `directory` from `detent-authority.json`, resolved relative to that file, holds a `manifest`, the journal and checkpoints. The authority creates the directory; its parent must exist. `detent-authority.json` and the `secrets` file it names, which holds the producer credentials, take the owner and mode [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) gives them.
 
 **When.**
 
@@ -75,7 +75,7 @@ The configuration either omits `voters` (a single voter, for development) or lis
 
 **How.** Upstream, each bundle's `source` file uses the [managed delivery configuration](USAGE.md#managed-authority-delivery). Relay sources always subscribe (`/v2/distribution/session/*`); an explicit `"delivery_mode": "poll"` is rejected. Downstream, the relay listens with TLS on `127.0.0.1:8318` by default and serves only `POST /v2/distribution/session/open`, `/next` and `/close`, plus `GET /v1/health`. A downstream bearer token in `credentials` grants a list of bundle indices. Each request gets either a delta from the relay's cache of recent updates (64 edges and 64 MiB per bundle by default) or a full snapshot.
 
-**What it stores.** Each bundle has its own `directory`, holding durable generations in the same format as an agent's, with mode `0700` on the directory and `0600` on its files.
+**What it stores.** Each bundle has its own `directory`, holding durable generations in the same format as an agent's, private to the service account ([file permissions](../site/src/content/docs/reference/configuration.md#file-permissions)).
 
 **When.**
 

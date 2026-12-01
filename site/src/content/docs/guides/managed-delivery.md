@@ -45,8 +45,8 @@ principal, its policy epoch (default `1`) and the sorted namespaces.
 }
 ```
 
-Make it a regular, single-link file owned by the service account, with mode
-`0600`: the agent refuses a file that group or other can access. Optional fields `address`,
+Give it the owner and mode its row in [File Permissions](/Detent/reference/configuration/#file-permissions) gives: the agent
+refuses any other. Optional fields `address`,
 `port` and `hostname` default to `127.0.0.1`, `8317` and `localhost`; the
 address must be an IP literal. Certificate verification is always on.
 
@@ -123,12 +123,12 @@ The managed agent accounts for its own memory, mappings and disk:
 | `timeout_ms` | 60,000 |
 | `compaction_interval_ms` | 60,000; zero disables; enabled range 1,000–86,400,000 |
 | `compression` | `true` |
-| `artifact_mode` | `384` (`0600`) for users, `420` (`0644`) for system agents |
+| `artifact_mode` | The user or system mode [File Permissions](/Detent/reference/configuration/#file-permissions) gives |
 
 Session reconnects use independently seeded exponential equal jitter. Authenticated idle responses and durable publication reset backoff; successful long polls and disk waits retain their existing timing. `reconnect_maximum_ms` must cover `retry_interval_ms` and cannot exceed 86,400,000.
 
-`artifact_mode` takes the decimal value `384`, `416` or `420` (octal `0600`,
-`0640` or `0644`). Unknown or duplicate fields are rejected.
+`artifact_mode` takes the decimal value of a mode [File Permissions](/Detent/reference/configuration/#file-permissions) lists
+for managed generation artifacts. Unknown or duplicate fields are rejected.
 
 ### Changing Authorities
 
