@@ -1,6 +1,6 @@
 # consensus-replica-delete: journal
 
-State: waiting on jobs 261201-051630-737b5b 261201-051633-83e402 261201-051636-910a0f 261201-051639-3d0641 261201-051643-43ea99
+State: waiting on jobs ci:46654970160 (CI at consensus:026a972; every campaign job passed)
 Quest: .campaign/detent/quests/consensus-replica-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -23,13 +23,14 @@ deleted); mutation points 261201-051113-608db1 passed; A3 261201-051100-b1d12f a
 261201-051106-5d184f cancelled (superseded). CI pushed at 83dd3ec (doomed by `busy`).
 Round 2b at consensus:026a972 (test only: `busy` indexes the group again with `live()` before
 staging). Jobs: build 261201-051630-737b5b; A1 261201-051633-83e402; A2 261201-051636-910a0f;
-A3 261201-051639-3d0641 (leave-skips-delete, --fails-without on `log`); retry mutant
-261201-051643-43ea99 (leave-no-retry, --fails-without on `busy`).
+A3 261201-051639-3d0641 (leave-skips-delete, --fails-without on `log`) with plain `log`
+261201-052208-56278e; retry mutant 261201-051643-43ea99 (leave-no-retry, --fails-without on
+`busy`). All passed; pushed 026a972, CI run 46654970160 (83dd3ec's run 46654457941 cancelled by
+the push).
 
 ## Next
 
-1. When A1 passes at 026a972: push (CI, A5); then wait for the rest and CI.
-2. When green: paste `campaign brief`'s Evidence table, Result, State ready for review.
+1. When CI 46654970160 is green: A5 row `ci:` id, State ready for review (durability review next).
 
 ## Blocked on
 
@@ -47,11 +48,18 @@ lead asked for, the leave test's target and its ctest cases; round 1 already tou
 
 | Criterion | Evidence |
 |---|---|
-| A1 | job 261201-051052-b70ce9 (queued); retry mutant 261201-051106-5d184f (queued) |
-| A2 | job 261201-051055-97c4bf (queued) |
-| A3 | job 261201-051100-b1d12f (queued) |
-| A4 | [artifact] consensus `docs/DRIVER.md` "Leave and rejoin" (consensus:83dd3ec) |
-| A5 | CI on quest/detent/consensus-replica-delete at consensus:83dd3ec (pending push) |
+| A1 | 261201-051633-83e402; fails without: 261201-051643-43ea99 |
+| A2 | 261201-051636-910a0f |
+| A3 | 261201-052208-56278e; fails without: 261201-032222-73f27f, 261201-051639-3d0641 |
+| A4 | [artifact] consensus `docs/DRIVER.md` "Leave and rejoin" (consensus:026a972) |
+| A5 | CI run 46654970160 at consensus:026a972 (running) |
+
+Other jobs examined: 261201-051630-737b5b (build, passed); 261201-051113-608db1 (every driver
+mutation point applies once, at 83dd3ec, passed); at 83dd3ec 261201-051052-b70ce9 (A1, failed in
+`busy`, test bug fixed in 026a972), 261201-051055-97c4bf (A2, passed), 261201-051040-6b5c92
+(build, passed); cancelled as superseded 261201-051100-b1d12f, 261201-051106-5d184f.
+`in_doubt` found the group gone after the restart at this disk model (the whole branch is
+checked, not reached).
 
 Round 1 jobs at consensus:5106335 (superseded): build 261201-032212-b7a81b, A1
 261201-032218-873280, A2 261201-032220-01f1d4, A3 261201-032222-73f27f, all passed; CI run
@@ -59,7 +67,15 @@ Round 1 jobs at consensus:5106335 (superseded): build 261201-032212-b7a81b, A1
 
 ## Result
 
-<When ready for review.>
+consensus:83dd3ec + 026a972 on top of round 1 (5106335):
+- journal pin e860d7b -> cf2bebb (CMakeLists.txt).
+- `Driver::leave(GroupId)` unchanged in signature; deletes a closed or released group; `not_at_rest`
+  removed. EWOULDBLOCK with the group's records staged: waits for their turn, then deletes. EIO:
+  `close_in_doubt`. Contract: consensus docs/DRIVER.md "Leave and rejoin" (Refusals table).
+- close and leave share `closing(id, leaving)`; a leave of an id not open gets a Worker-less row.
+- Crash sweep: closed leave 21 disk ops, 21 cuts: 12 old replica (6 closed), 9 deleted; released
+  leave 15 ops, 15 cuts: 6 old replica (released, recovered by value), 9 deleted; no other outcome.
+- Open: the durability review.
 
 ## Rulings I made
 
