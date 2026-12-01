@@ -6407,6 +6407,28 @@
         "todo": "e3ee8ea5"
       },
       "text": "to do, critical path first:\ntodo: finish relay-mirror-idle-wake (nothing moved it for 6 h: ready for review (Detent:8e4314f2, main merged by the lead; A1/A2 queued: f2f53f, 8aaff8, cf9f41); to land: main changed 19 files since quest/detent/relay-mirror-idle-wake branched (e.g. CMakeLists.txt): merge main into it (`campaign land relay-mirror-idle-wake --merge-main`); new): `campaign land relay-mirror-idle-wake --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T18:07:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T18:07:25",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-475",
+      "items": {
+        "consensus-admission-boot-flake": "frees test/transport/admission_nodes_test.cc, include/consensus/transport/admission* for consensus-admission-boot-flake",
+        "consensus-transport-budgets": "consensus-transport-budgets (until consensus-macos-x86-loop-kernel-wait met: `campaign set consensus-transport-budgets status=planned`)"
+      },
+      "settles": {
+        "start": [
+          "consensus-admission-boot-flake",
+          "consensus-transport-budgets"
+        ]
+      },
+      "text": "consensus-macos-x86-loop-kernel-wait landed: unlocks consensus-transport-budgets (until consensus-macos-x86-loop-kernel-wait met: `campaign set consensus-transport-budgets status=planned`); frees test/transport/admission_nodes_test.cc, include/consensus/transport/admission* for consensus-admission-boot-flake"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -34215,19 +34237,70 @@
         "include/detent_distribution_http/reply_pump.hh",
         "src/detent_distribution_http/reply_pump.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-01T01:44:40",
+          "ci": {
+            "carried": true,
+            "commit": "8e4314f2691a437f5a9222f4b9c4dd2ab00c1a0d",
+            "runs": [
+              46564807152
+            ]
+          },
+          "commit": "4f607f4e346a013fb378fb038a0164f83922b19a",
+          "criteria": {
+            "A1": "261201-003309-a2303d",
+            "A2": "261201-003308-233897, 261201-003309-7aada6",
+            "A3": "261130-162910-5542eb (passed at 285f37fc888e; only 2 merges from main since, none touching its files), 261130-162911-4676d2 (passed at 285f37fc888e; only 2 merges from main since, none touching its files), 261130-162911-e85783 (passed at 285f37fc888e; only 2 merges from main since, none touching its files); fails without: 261124-033951-a94472, 261124-194938-f72663, 261124-194942-93b926, 261124-194946-4672e0, 261124-194955-c8f24b, 261124-195002-0ce6a0, 261124-195005-70f43b, 261124-195012-4047b1, 261124-195018-215053, 261125-033913-7f33b7, 261125-033916-5d9190, 261125-033920-7ad458, 261125-033924-61e2f5, 261125-033928-c63ca4, 261125-033938-089cd9, 261125-033942-07d53b, 261125-033947-0fc023, 261125-033951-08b4e5, 261125-034000-c4f1aa, 261125-034005-23cdb1, 261125-034011-9f1416, 261125-034016-ed5d3e, 261125-034021-a78366, 261125-034026-72fc8d, 261125-034031-7e84fc, 261125-034035-25cad1, 261125-034041-3fe3b8, 261125-034049-894b17, 261125-034056-7106ae, 261125-034104-788931, 261125-034209-d0d4dc, 261125-053053-678476, 261125-053055-0d2924, 261125-053057-81831f, 261125-053100-f0b893, 261125-053102-ae0046, 261125-053104-fad576, 261125-053106-f02b41, 261125-053109-8308ae, 261125-053113-400518, 261125-053116-8c34d0, 261125-053118-c50a01, 261125-053120-d4b574, 261125-053123-415684, 261125-053125-cfc692, 261125-053128-d7f19c, 261125-053130-ad76a8, 261125-053133-4dc5df, 261125-053136-daf94a, 261125-053139-24103d, 261125-053141-436921, 261125-053144-d628fd, 261125-053146-357c4d, 261125-053149-dbab8d, 261125-053152-7b855a, 261125-053155-405c3e, 261125-053158-1cd5ec, 261125-053201-a7ed6d, 261125-053205-d223b9, 261125-053207-d64cca, 261125-053210-207b90, 261125-053213-291147, 261125-053217-75a8a9, 261125-053228-f656b3, 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef, 261130-084509-f17734, 261130-084512-0e7b3c, 261130-084556-823e4c",
+            "A4": "[artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table)",
+            "A5": "261130-162918-f215c5 (passed at 285f37fc888e; only 2 merges from main since, none touching its files), 261130-162913-811d1e (passed at 285f37fc888e; only 2 merges from main since, none touching its files), 261130-162913-e1782d (passed at 285f37fc888e; only 2 merges from main since, none touching its files), 261130-162914-6b4d23 (passed at 285f37fc888e; only 2 merges from main since, none touching its files); fails without: 261130-103429-ae8779, 261130-162920-fbc40f, 261130-162925-2b8b1b",
+            "A6": "[decision] D163, D164, D165"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "21da6e8303078d4a02363793d18bbb637626eac8",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-162918-f215c5",
+              "level": "light",
+              "seconds": 918.5,
+              "state": "done",
+              "what": "relay-mirror-idle-wake check suite at 21da6e830307"
+            }
+          ],
+          "final": true,
+          "from": "e6e389f0a411538f4ed63e15cb54231b678fb6f2",
+          "reason": "",
+          "tested": "591e98c3c306a9ae705b9ae14c1a412860fdb989"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-11-24T23:13:24",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "4f607f4e346a",
+          "at": "2026-11-24T23:13:23",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead: design check of docs/mechanisms/relay-mirror-seal-stamp.md done, option (a) approved: one stamp in the session record replaces seal_seen, was_parked and resealed. Widened namespace_sessions.{hh,cc}. V5 third round: per-transition value tests with fails-without, CI's race made deterministic, whole-mechanism re-review at max."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "detent-relay's mirror waits for upstream change instead of polling",
-      "updated": "2026-11-30T18:57:07",
-      "worktree": "../Detent-wt/detent/relay-mirror-idle-wake"
+      "updated": "2026-12-01T01:44:53",
+      "worktree": ""
     },
     "relay-service-layouts-base-flake": {
       "accepted": {},
