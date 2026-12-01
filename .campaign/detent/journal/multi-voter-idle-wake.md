@@ -1,25 +1,27 @@
 # multi-voter-idle-wake: journal
 
-State: blocked on lead: B1 resolved (consensus:a068ba0 has PeerOptions::wake); B2 (pin wave) and B3 (service.cc held) stop the work
+State: blocked on lead: file set (msg-492: service_runtime.cc, tests/detent_authority/CMakeLists.txt); A1 test at main queued
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
 
-Nothing (session 2, 2026-11-21): every step the quest needs is outside its file set or held by
-another quest (Blocked on B2, B3). No code written; nothing running.
+Session 3 (2026-12-01): merged main at Detent:24e58ef5 (consensus pin 00207af carries
+`PeerOptions::wake` and `Worker::next_deadline`: no pin bump is left). Build and suite at the
+merge: job 261201-014655-a6a438. Test tests/detent_authority/test_multi_voter_idle.py written:
+three daemons idle 10 s; per voter, owner turns <= 2 x (admitted frames + health and heartbeat
+deadlines) + 50 (A1), and <= 5% of admitted frames wait above 16 ms (A2).
 
 ## Next
 
-1. Lead: rule on B2 and B3 below (B1 is resolved).
-2. After the rulings: service.cc drops `wake_by`; the turn sleeps until min(its deadlines,
-   origin + `node.worker().next_deadline()` ms); `transient` loses `peers` and gains what Peers
-   leaves the owner (a retained input admit() refused: `occupancy().retained_inputs`, a channel
-   transfer in flight, `worker().runnable()`); the stop loop's `peers && !retiring` sleep goes too.
-   `peer_options->wake = [&wake] { wake.raise(); }` (service.cc:1826, before AuthorityPeers is
-   built at :2070); `wake_by` (:1566) and `peers` in `in_flight` (:1573) go.
-   Tests in tests/detent_authority: A1 three voters idle 10 s
-   counting `owner_turn_ns.count`; A2 a frame during an idle wait admitted within one turn, mutant
-   dropping the wake.
+1. Lead widens the file set (msg-492) to src/detent_authority/service_runtime.cc (the owner
+   loop moved there from service.cc; held by authority-restart-wake) and
+   tests/detent_authority/CMakeLists.txt (held by server-composition-adoption).
+2. Then in service_runtime.cc: `peer_options->wake = [wake] { wake.raise(); }`; the history fetch
+   wrapped so its `done` raises the wake; `wake_by` goes; `transient` drops `peers` and gains
+   retained inputs, `worker().runnable()` and a snapshot transfer in flight; the idle sleep ends
+   by origin + `worker().next_deadline()` ms; `in_flight` drops `peers` and counts outstanding
+   history fetches; the stop drain keeps a 1 ms poll for Peers only (stop() leaves no wake).
+3. Mutant patch test_multi_voter_idle_mutant_no_wake.patch (drops the wake) for A2.
 
 ## Blocked on
 
