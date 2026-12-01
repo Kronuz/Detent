@@ -7403,6 +7403,21 @@
         "todo": "6d118d85"
       },
       "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 15 min): `campaign land consensus-fetch-off-group-loops`\ntodo: resume authority-restart-wake (its jobs ended: waiting on jobs 141351-4ebd9f, 141355-a941fb, 141359-4fcb85, 141402-05db86 (A1/A2, 4 x 25 exclusive at eca7e5b5), 141410-005a71 (verify suite); CI at adefdc42 (journal over ce964ba5) green: 46745185742. Round 4 probes and fails-without are all read (Evidence).; new): `campaign status authority-restart-wake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T15:39:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T15:39:44",
+      "by": "campaign",
+      "closed": "fetch-off held on TSan load repro 85303f; clean-close review CHANGES (F1, F2), fix contributor running",
+      "id": "msg-558",
+      "settles": {
+        "todo": "a8b0ee62"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 21 min): `campaign land consensus-fetch-off-group-loops`\ntodo: resume journal-clean-close (its journal waits on jobs 261201-144857-b98fe5, 261201-144901-064539, 261201-144905-56cdaa, 261201-144950-b66f9f, 261201-144950-c79dde, 261201-144951-84807b, 261201-144951-507301, 261201-144952-c50f14, 261201-144952-72bfad, 261201-144953-500c7c, 261201-144953-7e3f51, 261201-144954-264792, 261201-144954-cef08e, 261201-144955-b399f3 and 261201-144956-614c44, which passed 35 min ago; new): `campaign status journal-clean-close`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
