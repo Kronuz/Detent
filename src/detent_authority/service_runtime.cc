@@ -95,26 +95,37 @@ std::string format_stamp(unsigned format) { return "detent authority storage for
 							 "; Detent keeps no compatibility, so start from an empty directory");
 }
 // The time the owner waits on storage: blocked in its own syncs, or asleep while storage it waits on is
-// in flight. Its work while a job runs, and a sleep with none in flight, stay its own time.
+// in flight. A sleep counts in slices, each to its due time plus `slack`: an owner that resumes later ran
+// something else meanwhile (a handler, a blocking call), which is its own time, as is its work and a sleep
+// with none in flight.
 struct StorageWait {
+	static constexpr auto slice = std::chrono::milliseconds(10), slack = std::chrono::milliseconds(2);
 	bool syncing = false, asleep = false;
 	unsigned in_flight = 0;
-	Clock::time_point since{};
+	Clock::time_point since{}, due{};
 	std::uint64_t total_ns = 0;
-	bool waiting() const noexcept { return syncing || (asleep && in_flight); }
+	std::uint64_t open_ns(Clock::time_point now) const noexcept {
+		if (syncing)
+			return elapsed_ns(since, now);
+		return asleep && in_flight ? elapsed_ns(since, std::min(now, due + slack)) : 0;
+	}
 	template <class Change> void change(Change change) noexcept {
-		const bool before = waiting();
+		const auto now = Clock::now();
+		total_ns += open_ns(now);
 		change();
-		if (!before && waiting())
-			since = Clock::now();
-		else if (before && !waiting())
-			total_ns += elapsed_ns(since);
+		since = now;
 	}
 	void sync(bool on) noexcept { change([&] { syncing = on; }); }
-	void sleep(bool on) noexcept { change([&] { asleep = on; }); }
+	void sleep(Clock::time_point until) noexcept {
+		change([&] {
+			asleep = true;
+			due = until;
+		});
+	}
+	void wake() noexcept { change([&] { asleep = false; }); }
 	void enter() noexcept { change([&] { ++in_flight; }); }
 	void leave() noexcept { change([&] { --in_flight; }); }
-	std::uint64_t ns() const noexcept { return total_ns + (waiting() ? elapsed_ns(since) : 0); }
+	std::uint64_t ns() const noexcept { return total_ns + open_ns(Clock::now()); }
 };
 // Set on the owner's thread while its runtime runs: the syncs that thread issues are storage it waits on.
 thread_local StorageWait *owner_storage = nullptr;
@@ -365,18 +376,25 @@ struct Service::Runtime {
 #endif
 	}
 	task::task<void> run(Service &service, std::promise<void> &ready);
-	// Sleeps on `timer` until `until`, or until a wake cancels the wait.
+	// Sleeps on `timer` until `until`, or until a wake cancels the wait. While storage it waits on is in
+	// flight it sleeps in slices, so a slice's lateness bounds what the storage wait counts.
 	task::task<void> sleep(asio::steady_timer &timer, Clock::time_point until) {
-		wake.arm(timer, until);
-		struct Asleep {
-			StorageWait &wait;
-			explicit Asleep(StorageWait &w) : wait(w) { wait.sleep(true); }
-			~Asleep() { wait.sleep(false); }
-		} asleep{storage};
-		const auto error = co_await task::await_asio<void(asio::error_code)>(
-			[&](auto handler) { timer.async_wait(std::move(handler)); });
-		if (error && error != asio::error::operation_aborted)
-			throw asio::system_error(error);
+		for (;;) {
+			const auto due = storage.in_flight ? std::min(until, Clock::now() + StorageWait::slice) : until;
+			wake.arm(timer, due);
+			const bool raised = timer.expiry() != due; // a raise since the turn began: it expires at once
+			struct Asleep {
+				StorageWait &wait;
+				Asleep(StorageWait &w, Clock::time_point due) : wait(w) { wait.sleep(due); }
+				~Asleep() { wait.wake(); }
+			} asleep{storage, due};
+			const auto error = co_await task::await_asio<void(asio::error_code)>(
+				[&](auto handler) { timer.async_wait(std::move(handler)); });
+			if (error && error != asio::error::operation_aborted)
+				throw asio::system_error(error);
+			if (error || raised || due == until)
+				co_return;
+		}
 	}
 };
 // The runtime's frame lives on the owner; a failure after admission fences the service.

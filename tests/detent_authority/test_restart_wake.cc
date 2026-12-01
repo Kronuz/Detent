@@ -8,19 +8,22 @@
 // `start_storage_wait_ns`, fixed when the start completes, and the difference in `storage_wait_ns` across
 // the stop, history's writes included (its drain waits for them).
 // Where the sync seam sees every storage sync (any backend on macOS, the fallback backend on Linux), a
-// hook on it checks each figure covers the time the syncs it covers were in progress (their union), to
-// 50 ms. On every backend each figure is capped at the owner's own syncs plus the jobs' drive time, to
-// 50 ms: a jobs' write, create or rename is storage no seam sees, and the cap leaves owner time out. A start does
-// not wait for history's writes, which run on their own queue beside it: its check counts history's
-// syncs only when the owner's thread issued them. On Linux a second pass runs the default backend
-// (io_uring), whose jobs' syncs never reach the seam: the bounds hold there with no cross-check.
+// hook on it checks each figure is within 50 ms of the time the syncs it covers were in progress (their
+// union), less the owner's blocks below: the owner waits on nothing else for long. On every backend each
+// figure is capped at the owner's own syncs plus the jobs' drive time, to 50 ms. A start does not wait
+// for history's writes, which run on their own queue beside it: its check counts history's syncs only
+// when the owner's thread issued them. On Linux a second pass runs the default backend (io_uring), whose
+// jobs' syncs never reach the seam: the bounds and the cap hold there, and it must have used io_uring.
 // In a hooked pass round 0 begins its stop while a write's persist is delayed in storage: the stop waits
 // for it, then closes the group (manifest and directory syncs), so the stop's write is exercised every
-// run; the other rounds stop once storage is idle. Round 2's start has its first journal sync (the
-// owner's) delayed over the 1 s bound, and each later start delays history's first syncs, so a start that waited for
-// them would be over it too. Round 1 delays the first journal sync a job issues by 2 s: the start's
-// replay goes on while that job is in flight, and one that slept on it instead would end with the job
-// still in flight, its sleeps counted and the job's drive not yet published.
+// run; the other rounds stop once storage is idle. That persist's delayed sync also blocks the owner's
+// thread twice with posted work: once as it begins, while the owner sleeps on it, and once as it ends,
+// so the job's completion waits for the owner. Both blocks are the stop's own time, never storage.
+// Round 2's start has its first journal sync (the owner's) delayed over the 1 s bound. Each later start
+// delays history's first syncs where it issues any (the round line counts them; on macOS none do), so a
+// start that waited for them would be over it too. Round 1 delays the first journal sync a job issues by
+// 2 s: the start's replay goes on while that job is in flight, and one that slept on it instead would
+// end with the job still in flight, its sleeps counted and the job's drive not yet published.
 #include "service.hh"
 #include "support/handler_harness.hh"
 #include <algorithm>
@@ -148,6 +151,21 @@ struct SyncSpan {
 	std::thread::id thread;
 };
 std::vector<SyncSpan> sync_spans;
+// The owner's blocks: work posted to its thread that holds it, which a figure must leave out.
+asio::io_context *owner_io = nullptr;
+std::thread::id owner_id;
+std::atomic<int> block_stage{0}, blocks_run{0}; // stage 1: the next delayed job sync posts the blocks
+constexpr long long block_begun_ms = 150, block_ended_ms = 300;
+std::vector<std::pair<Clock::time_point, Clock::time_point>> blocks;
+void post_block(long long ms) {
+	asio::post(*owner_io, [ms] {
+		const auto begun = Clock::now();
+		std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+		std::lock_guard lock(spans_mutex);
+		blocks.emplace_back(begun, Clock::now());
+		++blocks_run;
+	});
+}
 std::string history_path; // the history directory: its files' syncs are history's
 bool in_history(int fd) {
 	char path[PATH_MAX] = "";
@@ -160,24 +178,35 @@ bool in_history(int fd) {
 #endif
 	return !history_path.empty() && std::string_view(path).starts_with(history_path);
 }
-// The time within [from, to] that at least one selected sync was in progress: their union, as the
-// published figures count overlapping storage once.
+// The time within [from, to] that at least one selected sync was in progress and the owner was not
+// blocked: their union less the blocks, as the published figures count overlapping storage once.
 template <class Select> long long synced_ms(Clock::time_point from, Clock::time_point to, Select select) {
 	std::vector<std::pair<Clock::time_point, Clock::time_point>> spans;
-	{
-		std::lock_guard lock(spans_mutex);
-		for (const auto &span : sync_spans)
-			if (const auto first = std::max(span.begun, from), last = std::min(span.ended, to); first < last && select(span))
-				spans.emplace_back(first, last);
-	}
+	std::lock_guard lock(spans_mutex);
+	for (const auto &span : sync_spans)
+		if (const auto first = std::max(span.begun, from), last = std::min(span.ended, to); first < last && select(span))
+			spans.emplace_back(first, last);
 	std::sort(spans.begin(), spans.end());
+	std::vector<std::pair<Clock::time_point, Clock::time_point>> merged;
+	for (const auto &[first, last] : spans)
+		if (!merged.empty() && first <= merged.back().second)
+			merged.back().second = std::max(merged.back().second, last);
+		else
+			merged.emplace_back(first, last);
 	Clock::duration total{};
-	auto reached = Clock::time_point{};
-	for (const auto &[first, last] : spans) {
-		if (last > std::max(first, reached))
-			total += last - std::max(first, reached);
-		reached = std::max(reached, last);
+	for (const auto &[first, last] : merged) {
+		total += last - first;
+		for (const auto &[begun, ended] : blocks)
+			total -= std::max(Clock::duration{}, std::min(last, ended) - std::max(first, begun));
 	}
+	return std::chrono::duration_cast<std::chrono::milliseconds>(total).count();
+}
+// The owner's blocks within [from, to].
+long long blocked_ms(Clock::time_point from, Clock::time_point to) {
+	Clock::duration total{};
+	std::lock_guard lock(spans_mutex);
+	for (const auto &[begun, ended] : blocks)
+		total += std::max(Clock::duration{}, std::min(to, ended) - std::max(from, begun));
 	return std::chrono::duration_cast<std::chrono::milliseconds>(total).count();
 }
 template <class Call> auto timed(int fd, Call call) {
@@ -194,6 +223,10 @@ template <class Call> auto timed(int fd, Call call) {
 		else if (*first_syncer != std::this_thread::get_id() && job_lag_budget > 0)
 			job = job_lag_budget-- > 0;
 	}
+	int stage = 1;
+	const bool block = lag && !history && std::this_thread::get_id() != owner_id && block_stage.compare_exchange_strong(stage, 2);
+	if (block)
+		post_block(block_begun_ms);
 	if (job) {
 		++job_lagged;
 		std::this_thread::sleep_for(std::chrono::seconds(2));
@@ -201,6 +234,8 @@ template <class Call> auto timed(int fd, Call call) {
 		++(history && budgeted ? history_lagged : sync_lagged);
 		std::this_thread::sleep_for(std::chrono::milliseconds(budgeted && !history ? lag_ms.load() : 250));
 	}
+	if (block)
+		post_block(block_ended_ms);
 	const auto result = call();
 	const auto ended = Clock::now();
 	{
@@ -282,12 +317,19 @@ int restarts(const std::string &backend, bool hooked) {
 		history_lag_budget = hooked && round ? 5 : 0; // 250 ms each, for a start that waited for history
 		first_syncer.reset();
 		job_lag_budget = delayed_job ? 1 : 0; // armed until a job's sync takes it, in the start or after
+		blocks_run = 0;
+		{
+			std::lock_guard lock(spans_mutex);
+			blocks.clear();
+		}
 		auto started = Clock::now();
 		Service service(options(directory, backend));
 		const auto elapsed_ms = since(started);
 		lag_budget = 0;
 		history_lag_budget = 0;
 		const auto owner = owner_thread(service);
+		owner_io = &service.owner().io();
+		owner_id = owner;
 		if (delayed_job && first_syncer && *first_syncer != owner)
 			status = fail(name + " round 1's first journal sync was not the owner's: the job delay cannot tell them apart");
 		// The start's snapshot; the syncs it covers end when the service completed the start, which
@@ -341,6 +383,7 @@ int restarts(const std::string &backend, bool hooked) {
 		started = Clock::now();
 		if (hooked && !round) {
 			const auto delayed_before = sync_lagged.load();
+			block_stage = 1;
 			slow_syncs = true;
 			delayed_write = std::thread([&] { delayed = transaction(service, sequence + 1, revision); });
 			const auto deadline = Clock::now() + std::chrono::seconds(10);
@@ -352,6 +395,7 @@ int restarts(const std::string &backend, bool hooked) {
 		service.begin_shutdown();
 		service.drain();
 		slow_syncs = false;
+		block_stage = 0;
 		if (delayed_write.joinable()) {
 			delayed_write.join();
 			if (const auto revised = revision_of(delayed)) {
@@ -361,6 +405,7 @@ int restarts(const std::string &backend, bool hooked) {
 		}
 		const auto stopped_ms = since(started);
 		const auto stopped = health(service);
+		const auto block_ms = blocked_ms(started, started + std::chrono::milliseconds(stopped_ms));
 		const auto stop_storage_ms = (number(stopped, "storage_wait_ns").value_or(0) - idle_storage_ns) / 1000000;
 		const auto hook_ms = synced_ms(started, started + std::chrono::milliseconds(stopped_ms), [](const SyncSpan &) { return true; });
 		const auto stop_ms = stopped_ms - stop_storage_ms;
@@ -371,7 +416,7 @@ int restarts(const std::string &backend, bool hooked) {
 				  << start_storage_ms << " ms, syncs " << start_hook_ms << " ms, cap " << start_cap_ms << " ms, " << history_lagged
 				  << " history syncs delayed), stop " << stop_ms << " ms (" << stopped_ms << " ms, storage "
 				  << stop_storage_ms << " ms, syncs " << hook_ms << " ms, cap " << stop_cap_ms << " ms, " << sync_lagged - stop_lagged
-				  << " delayed); jobs " << number(stopped, "io_native_submitted").value_or(0) << " native, "
+				  << " delayed, blocks " << block_ms << " ms); jobs " << number(stopped, "io_native_submitted").value_or(0) << " native, "
 				  << number(stopped, "io_fallback_submitted").value_or(0) << " fallback\n";
 		const auto in_round = name + " round " + std::to_string(round);
 		// Syncs after the persist's first, within the stop: the persist's own rest and the group close.
@@ -383,8 +428,13 @@ int restarts(const std::string &backend, bool hooked) {
 		if (delayed_job && job_lagged != 1)
 			status = fail(in_round + " delayed " + std::to_string(job_lagged) + " job syncs: the test did not exercise a job in flight");
 		job_lag_budget = 0;
+		if (hooked && !round && blocks_run != 2)
+			status = fail(in_round + " ran " + std::to_string(blocks_run) + " of its 2 blocks: the test did not exercise owner work in a storage wait");
 		if (hooked && start_storage_ms + 50 < start_hook_ms)
 			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage for " +
+						  std::to_string(start_hook_ms) + " ms of syncs in its start");
+		if (hooked && start_storage_ms > start_hook_ms + 50)
+			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage over " +
 						  std::to_string(start_hook_ms) + " ms of syncs in its start");
 		if (start_storage_ms > start_cap_ms + 50)
 			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage in its start for " +
@@ -395,6 +445,12 @@ int restarts(const std::string &backend, bool hooked) {
 		if (hooked && stop_storage_ms + 50 < hook_ms)
 			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage for " +
 						  std::to_string(hook_ms) + " ms of syncs in its stop");
+		if (hooked && stop_storage_ms > hook_ms + 50)
+			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage over " +
+						  std::to_string(hook_ms) + " ms of syncs in its stop");
+		if (stop_ms + 50 < block_ms)
+			status = fail(in_round + "'s stop took " + std::to_string(stop_ms) + " ms of its own for " + std::to_string(block_ms) +
+						  " ms of the owner's blocks: they were published as storage");
 		if (stop_storage_ms > stop_cap_ms + 50)
 			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage in its stop for " +
 						  std::to_string(stop_cap_ms) + " ms of the owner's syncs and the jobs' drive");
@@ -403,8 +459,11 @@ int restarts(const std::string &backend, bool hooked) {
 						  std::to_string(stopped_ms) + " ms stop");
 		if (round && start_ms >= 1000)
 			status = fail(in_round + " started in " + std::to_string(start_ms) + " ms");
-		if (stop_ms >= 200)
-			status = fail(in_round + " stopped in " + std::to_string(stop_ms) + " ms");
+		if (stop_ms - block_ms >= 200)
+			status = fail(in_round + " stopped in " + std::to_string(stop_ms) + " ms, " + std::to_string(block_ms) + " ms of them the owner's blocks");
+		if (!hooked && stopped.find("\"io_native_available\":true") != std::string::npos &&
+			number(stopped, "io_native_submitted").value_or(0) == 0)
+			status = fail(in_round + " submitted nothing to io_uring, which is available: the pass did not run the default backend");
 	}
 	std::filesystem::remove_all(directory);
 	std::filesystem::remove_all(directory.string() + ".history");
