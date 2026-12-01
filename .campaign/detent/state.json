@@ -34588,7 +34588,123 @@
       "worktree": "../allocators-wt/detent/resource-admission-cost"
     },
     "resource-adoption": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-11-30T23:49:40",
+          "base": "847c0b30669a3ae0a2d80b5130c4e80adccbe277",
+          "blobs": {
+            "CMakeLists.txt": "100644:c88bb0c85faa67b8082028725f02aad023860651",
+            "benchmarks/CMakeLists.txt": "100644:54ddcb3d3570dc5383da6170ebaf1c2b1d158a1a",
+            "benchmarks/resource_ab.sh": "100755:eee1e972e5a6ea9ef894f5eb02d437aeb6184c4c",
+            "benchmarks/resource_ownership_bench.cc": "100644:c0f79d6e10c6c88cfc8148fb2df76bef8d56db6b",
+            "benchmarks/resource_qualification.sh": "100755:c97ef2e7ed135ca9fa6ea0e4fc11a8bf21bcc846",
+            "benchmarks/resource_retirement_bench.cc": "100644:746912b047b09ad3eb904eb58a2d0f6d73a848e5",
+            "cmake/dependencies.json": "100644:5297e1bbeccc717932d120880ac60b3eb0abe79f",
+            "docs/EXTRACTION_CHECKLIST.md": "100644:290b86ac5e9822e0e854c376b017584b1c08966f",
+            "docs/perf/resource-adoption.md": "100644:fbbd4a9d9ad540350ea834c7d1fb5ea7d7b44c32",
+            "docs/status/resource-adoption.md": "100644:869fd88590ee2bc3c68d232bbcfb005e9abd4aad",
+            "include/detent_distribution/allocator.hh": "100644:d0f30582146f7ae7ecf4ee49e5f6a213f6f0bff7",
+            "include/detent_distribution/buffer.hh": "100644:a0e6afab4199d2071824ea4760630fa139051476",
+            "include/detent_distribution/memory_resource.hh": "100644:8260fa0a31d48fa2da1a464f7d2161d6e2440fb6",
+            "include/detent_distribution/retirement.hh": "100644:be007be048b6b48c46c0d4666f1cea446cacd641",
+            "include/detent_distribution/storage.hh": "100644:631417c3af6480984b0b6954f3b3cdacfbad5338",
+            "include/detent_local/disk_ledger.hh": "100644:e1d32278fd743cec825b4214a3a8903231d80dcd",
+            "src/detent_distribution/CMakeLists.txt": "100644:528c9a4bc06d75898b9d6610d882f1d3cee40583",
+            "src/detent_distribution/retirement.cc": "deleted",
+            "tests/detent_reader/CMakeLists.txt": "100644:6b4b0f2208c1581117fa75fc12b616a39ab4478c"
+          },
+          "by": "review",
+          "commit": "a36f6157ae2daa7dd963af62daa3fecbdc604918",
+          "criteria": "a5c0c0ebae9a2afe",
+          "diffs": {
+            "CMakeLists.txt": "0a259978746b8339",
+            "benchmarks/CMakeLists.txt": "ac53fed3230331b3",
+            "benchmarks/resource_ab.sh": "a647f5b607dc9f7e",
+            "benchmarks/resource_ownership_bench.cc": "74de5958343fce2e",
+            "benchmarks/resource_qualification.sh": "7082398f8682c7be",
+            "benchmarks/resource_retirement_bench.cc": "b830bd62adb23c55",
+            "cmake/dependencies.json": "4131ccd17fd4d965",
+            "docs/EXTRACTION_CHECKLIST.md": "3e79d34b411d1ca7",
+            "docs/perf/resource-adoption.md": "7ef486b5dc1346d1",
+            "docs/status/resource-adoption.md": "706bdc442558b982",
+            "include/detent_distribution/allocator.hh": "5c0a31f34c140da8",
+            "include/detent_distribution/buffer.hh": "460012c892f9a9a1",
+            "include/detent_distribution/memory_resource.hh": "f42cea64f99f51db",
+            "include/detent_distribution/retirement.hh": "eac77e71b6f05afb",
+            "include/detent_distribution/storage.hh": "f710809cd26e99d3",
+            "include/detent_local/disk_ledger.hh": "e638532ac37c7530",
+            "src/detent_distribution/CMakeLists.txt": "edc5b1fb9415c9ab",
+            "src/detent_distribution/retirement.cc": "1a2c8d7264ece70f",
+            "tests/detent_reader/CMakeLists.txt": "a6cee76885f57d84"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent-wt/detent/resource-adoption/.scratch/resource-adoption-mutants/r1-probe.sh",
+                  "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+                  "docs": [
+                    "docs/perf/resource-adoption.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-185527-ed6b4c",
+                  "level": "light",
+                  "seconds": 50.9,
+                  "state": "done",
+                  "what": "R1 confirm at the final head: reviewer differential over allocators 51da477"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "R2": {
+              "jobs": [
+                {
+                  "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+                  "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+                  "docs": [
+                    "docs/perf/resource-adoption.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-185516-2293a0",
+                  "level": "none",
+                  "seconds": 3.6,
+                  "state": "done",
+                  "what": "resource-adoption check pins at ff8145415cf1"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "R3": {
+              "jobs": [
+                {
+                  "cmd": "bash benchmarks/resource_qualification.sh costs .scratch/rq",
+                  "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+                  "docs": [
+                    "docs/perf/resource-adoption.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-185531-3e1b1c",
+                  "level": "exclusive",
+                  "seconds": 225.6,
+                  "state": "done",
+                  "what": "A13/A14 costs at the final head (thermal-gated)"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "d29beafe16151cdb66502861422ddeb0018735a4",
+          "reviewed": "4b6dca6398a4c8552c071b9cb583a51a9bc6dc27",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "847c0b30669a3ae0a2d80b5130c4e80adccbe277",
       "branch": "quest/detent/resource-adoption",
@@ -34753,7 +34869,7 @@
       "risk": "high",
       "status": "review",
       "title": "EX-1: one resource-accounting implementation in allocators",
-      "updated": "2026-11-30T23:49:11",
+      "updated": "2026-11-30T23:49:40",
       "worktree": "../Detent-wt/detent/resource-adoption"
     },
     "restart-capacity": {
