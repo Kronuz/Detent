@@ -7335,12 +7335,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "hello.md documents that an acceptor hears no refusal from a crossed dial",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "admission nodes boot: a 1-in-N failure on linux-arm64-gcc CI",
-      "updated": "2026-11-30T20:17:51",
+      "updated": "2026-11-30T20:47:17",
       "worktree": "../consensus-wt/detent/consensus-admission-boot-flake"
     },
     "consensus-batch-turn-room": {
