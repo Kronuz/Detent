@@ -7,7 +7,7 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 `test_restart_wake` passes reliably: its start and stop timings exclude the authority's own storage writes, read from published health, never from a loosened bound (D152).
 
-## Criteria
+## Acceptance criteria
 
 - A1 The stop publishes a health snapshot after its drain loop (`service_runtime.cc`, after the `while (active || history_active || ...)` loop), and the test subtracts the stop's own write time as it does the start's. Probe 7fc958 (authority-test-reliability's journal) is the baseline: 3 of 32 stops took 216-358 ms, of which the shutdown's write was 196-308 ms.
 - A2 A `--fails-without` job at main fails, and a repeat job passes 100 of 100 at the fix under light load, with the host unthrottled (`pmset -g therm` reads 100, or campaign-v3's thermal-gate).
