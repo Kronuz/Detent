@@ -11,9 +11,12 @@ admitted (`peer_decoded_to_admitted_ns`), read at both ends of the window:
    starts. At most 5% of the window's frames wait above 16 ms; an owner that only wakes for its
    deadlines leaves most of them waiting tens of milliseconds.
 3. Persistence: a frame that arrives while its Worker persists waits for that write's completion,
-   which wakes the owner. A burst of concurrent writes lands appends on the followers while they
-   persist; no follower polls for such an input (`peer_retained_io_polls` stays 0), where an owner
-   that polls takes one turn per millisecond of each write.
+   which wakes the owner. Rounds of concurrent writes land appends on the followers while they
+   persist, until each follower has ended a turn with such an input (`peer_retained_io_turns`).
+   Every write is acknowledged: a 503 (admission backpressure, or an outcome unknown) or a
+   failed connection is retried with the same nonce or contents until a deadline. No follower
+   polls for such an input (`peer_retained_io_polls` stays 0), where an owner that polls takes
+   one turn per millisecond of each write.
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ import ssl
 import subprocess
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any, BinaryIO
 
@@ -48,6 +52,10 @@ PROMPT_BUCKETS = 8
 LATE_SHARE = 0.05
 BURST_PRODUCERS = 48
 BURST_CONCURRENCY = 16
+BURST_ROUNDS = 8
+BURST_SECONDS = 25.0
+BURST_TIMEOUT = 5.0
+RETRY_PAUSE = 0.05
 BURST_TOKENS = [f"{index + 65536:032x}" for index in range(BURST_PRODUCERS)]
 
 
@@ -57,9 +65,10 @@ def request(
     path: str,
     fields: dict[str, Any] | None = None,
     token: str = TOKEN,
+    timeout: float = 2,
 ) -> tuple[int, dict[str, Any]]:
     connection = http.client.HTTPSConnection(
-        "localhost", port, timeout=2, context=context
+        "localhost", port, timeout=timeout, context=context
     )
     try:
         if fields is None:
@@ -240,63 +249,108 @@ def main() -> int:
                     f"node {index}: {late} of {frames} frames waited above 16 ms"
                 )
 
-        def write(index: int) -> int:
-            port = ports[chief + 3]
-            token = BURST_TOKENS[index]
-            try:
-                status, reply = request(
-                    port,
-                    context,
+        def acknowledge(
+            index: int, path: str, fields: dict[str, Any], retried: Counter[str]
+        ) -> dict[str, Any]:
+            # A same-nonce open and a same-content transaction retry return the original outcome.
+            while True:
+                try:
+                    status, reply = request(
+                        ports[chief + 3],
+                        context,
+                        path,
+                        fields,
+                        BURST_TOKENS[index],
+                        BURST_TIMEOUT,
+                    )
+                    outcome = f"{status} {reply.get('error', '')}".strip()
+                except TimeoutError:
+                    status, outcome = 0, "timeout"
+                except (OSError, http.client.HTTPException) as error:
+                    status, outcome = 0, type(error).__name__
+                if status == 200:
+                    return reply
+                if status not in (0, 503):
+                    raise AssertionError(f"burst{index} {path}: {outcome}")
+                retried[outcome] += 1
+                if time.monotonic() >= burst_deadline:
+                    raise AssertionError(
+                        f"burst{index} {path}: not acknowledged within "
+                        f"{BURST_SECONDS:.0f} s, last {outcome}"
+                    )
+                time.sleep(RETRY_PAUSE)
+
+        generations: dict[int, int] = {}
+
+        def write(index: int, sequence: int) -> Counter[str]:
+            retried: Counter[str] = Counter()
+            if index not in generations:
+                reply = acknowledge(
+                    index,
                     "/v2/open",
                     {"expected_generation": 0, "nonce": f"{index + 1:032x}"},
-                    token,
+                    retried,
                 )
-                if status != 200:
-                    return status
-                status, _ = request(
-                    port,
-                    context,
-                    "/v2/transactions",
-                    {
-                        "generation": reply["generation"],
-                        "sequence": 1,
-                        "namespace": f"burst{index}",
-                        "operations": [
-                            {
-                                "key": f"burst{index}:key",
-                                "value": {"default": index},
-                                "expected_revision": 0,
-                                "absent_namespace_revision": 0,
-                            }
-                        ],
-                    },
-                    token,
-                )
-                return status
-            except (OSError, http.client.HTTPException):
-                return 0
+                generations[index] = reply["generation"]
+            acknowledge(
+                index,
+                "/v2/transactions",
+                {
+                    "generation": generations[index],
+                    "sequence": sequence,
+                    "namespace": f"burst{index}",
+                    "operations": [
+                        {"key": f"burst{index}:key", "value": {"default": sequence}}
+                    ],
+                },
+                retried,
+            )
+            return retried
 
-        with concurrent.futures.ThreadPoolExecutor(BURST_CONCURRENCY) as executor:
-            statuses = list(executor.map(write, range(BURST_PRODUCERS)))
-        written = statuses.count(200)
-        burst = [health(index) for index in range(3)]
-        for index in range(3):
-            if index == chief:
-                continue
-            polls = burst[index]["peer_retained_io_polls"]
+        followers = [index for index in range(3) if index != chief]
+        burst_deadline = time.monotonic() + BURST_SECONDS
+        exercised: set[int] = set()
+        rounds = 0
+        try:
+            while rounds < BURST_ROUNDS and len(exercised) < len(followers):
+                rounds += 1
+                retried: Counter[str] = Counter()
+                with concurrent.futures.ThreadPoolExecutor(
+                    BURST_CONCURRENCY
+                ) as executor:
+                    for counts in executor.map(
+                        write, range(BURST_PRODUCERS), [rounds] * BURST_PRODUCERS
+                    ):
+                        retried += counts
+                print(
+                    f"burst round {rounds}: {BURST_PRODUCERS} of {BURST_PRODUCERS} "
+                    f"writes acknowledged, retried {dict(retried) or 'none'}",
+                    flush=True,
+                )
+                time.sleep(2 * HEALTH_MS / 1000)  # the reports cover the round
+                for index in followers:
+                    if health(index)["peer_retained_io_turns"]:
+                        exercised.add(index)
+        except AssertionError as error:
+            failures.append(str(error))
+        for index in followers:
+            body = health(index)
+            turns = body["peer_retained_io_turns"]
+            polls = body["peer_retained_io_polls"]
             print(
-                f"node {index} (follower): {written} of {BURST_PRODUCERS} burst writes, "
-                f"{polls} polls for an input retained by a persisting Worker",
+                f"node {index} (follower): {turns} turns and {polls} polls with an input "
+                f"retained by a persisting Worker, after {rounds} burst rounds",
                 flush=True,
             )
+            if not turns:
+                failures.append(
+                    f"node {index}: no input waited on a persisting Worker "
+                    f"in {rounds} burst rounds"
+                )
             if polls:
                 failures.append(
                     f"node {index}: {polls} polls for an input retained by a persisting Worker"
                 )
-        if written < BURST_PRODUCERS // 2:
-            failures.append(
-                f"only {written} of {BURST_PRODUCERS} burst writes landed: {statuses}"
-            )
     finally:
         for child in children:
             child.terminate()

@@ -330,8 +330,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	constexpr auto storage_wait = std::chrono::milliseconds(250);
 	std::size_t fetching = 0; // peer history fetches not yet answered
 	auto in_flight = [&] { return active || history_active || fetching; };
-	// 1 ms polls taken while a retained peer input waited on the Worker's persistence in flight.
-	kronuz::metrics::Counter retained_io_polls;
+	// Turns that ended with a retained peer input waiting on the Worker's persistence in flight, and the
+	// 1 ms polls among them.
+	kronuz::metrics::Counter retained_io_turns, retained_io_polls;
 	std::shared_ptr<PeerHistory> peer_history;
 
 	std::map<std::uint64_t, std::vector<std::shared_ptr<Task>>> pending;
@@ -821,6 +822,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				",\"peer_handshakes\":" + std::to_string(peer_occupancy.handshakes) +
 				",\"peer_queued_control\":" + std::to_string(peer_occupancy.queued_control) +
 				",\"peer_retained_inputs\":" + std::to_string(peer_occupancy.retained_inputs) +
+				",\"peer_retained_io_turns\":" + std::to_string(retained_io_turns.get()) +
 				",\"peer_retained_io_polls\":" + std::to_string(retained_io_polls.get()) +
 				",\"peer_decoded_to_admitted_ns\":" +
 				duration_json(peers ? peers->stats().decoded_to_admitted.snapshot()
@@ -2150,8 +2152,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				continue;
 			}
 			auto until = Clock::now() + std::chrono::milliseconds(1);
-			if (transient && retained && persisting)
-				retained_io_polls.add();
+			if (retained && persisting) {
+				retained_io_turns.add();
+				if (transient)
+					retained_io_polls.add();
+			}
 			if (!transient && occupied == parked_count) {
 				// Session expiry is a sweep of its own; an idle owner runs it whole before sleeping.
 				subscriptions->collect(options_.subscriptions.sessions, now);
