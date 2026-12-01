@@ -1,27 +1,16 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-051234-c1db66 (patched-consensus diagnostic: close_store's frontier and retirement_turn's pending work per stop)
+State: waiting on jobs 261201-052433-2f061f (A2 x20 at 1cd2a921), 261201-052446-1e2b4d (A2 fails-without: main's service_runtime.cc as local ref refs/mutants/authority-restart-wake = be7ed31a, until-pass:20 so it exits 0 only if every run fails; cancelled 261201-052436-0bb022 stop-on-failure variant)
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
-
-Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
-status` reads State and the first step under Next. State is one of: working, waiting on jobs <ids>,
-ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Lead ruled (options 1+2): test_restart_wake now times every sync in the hook and subtracts it per window (start, stop), clamped; round 0 must delay >= 1 sync in its stop. Commit 8d00e162 sets consensus.log_entries = 8, which the core rejects (job 261201-043743-df44fa: "invalid consensus limits or timing": control_entries 16 must be <= log_entries, and room is log_entries - control_entries). Diagnostic commit 34f3fb48 reads LE and CE from the environment; job 261201-043932-3c6904 runs pairs (LE,CE) = 16/2 12/2 24/2 32/4 64/16 128/16 and prints each round's stop (delayed syncs).
+msg-1 answered: the lead's ruling (round 0 stop takes a delayed sync; one subtraction for starts and stops) is in the test (8d00e162), and the finding in 261201-051234-c1db66 held in every run: each writing stop (delayed syncs > 0) begins with retirement_turn io_job=1 and waits for it; every stop that begins with io_job=0 closes with no write (close_store closed=0 seq=0 base=0); checkpoint fields are 0 before every stop. So 1cd2a921 creates the condition by construction: round 0 arms the sync delay, sends one transaction on a thread, and begins the stop once its persist's first delayed sync starts; the stop waits on it, then closes the group. The assertion that round 0's stop took delayed syncs counts syncs after the persist's first. Rounds 1-3 stop once storage is idle. Diagnostics (getenv, DIAG prints, log_entries, per-sync logging, .scratch/diag.sh) removed.
 
 ## Next
 
-000. Job 261201-050224-9c5f51 read whole: a writing stop's delayed syncs are, in order, optionally the journal segment's sync (journal-...0001: fsync + F_FULLFSYNC, a batch persist in flight when the stop begins), then manifest.pending (fsync + FULLFSYNC) and the directory and owner.lock syncs: the host's group-table commit, i.e. Store::close (close_group). Checkpoint fields are 0 before the stop in every run (written or not), so close's `frontier.sequence == base_sequence` is not satisfied by a node checkpoint. 261201-051234-c1db66 builds a patched consensus (.scratch/diag.sh, in .scratch only) that prints close_store's closed/shared/fenced/seq/base and retirement_turn's pending work in each stop.
-
-00. Lead: no setting is deterministic (12/2 0 of 3; 32/4 1 of 3; 64/16 1 of 3; 128/16 2 of 3) and the pre-stop checkpoint state is identical in writing and non-writing runs. Find what the delayed syncs in a writing stop are for (261201-050224-9c5f51 logs each one's file and stack), then make the test produce that condition by construction, not by setting.
-
-0. Lead (msg): matrix 261201-043932-3c6904 wrote in round 0 only at 32/4 and 64/16; 24/2, 16/2, 12/2, 128/16 wrote nothing there, and the write moved to round 1 at 24/2 and 128/16: one run each does not show determinism, and the threshold (committed - base >= log_entries/2) does not explain a write at 64 in round 0 (round 0 commits far fewer than 32 entries). Diagnostic 261201-045606-8739ad prints committed, applied, checkpoint_due/attempts/captured/published before each stop; pick the setting only if the checkpoint rule explains it every time.
-
-1. Read 261201-043932-3c6904: pick the smallest pair whose round 0 stop shows delayed syncs; hard-code it (drop the getenv DIAG lines and <cstdlib>), commit.
-2. One light build; submit (a) x20 --for A2 at the head; (b) the same test with main's service_runtime.cc as a local mutant ref x20 --fails-without (must fail on the stop bound every run).
-3. Push, campaign verify authority-restart-wake (A3), fill Evidence, ready for review.
+1. Read both jobs: x20 passes; fails-without fails on the stop bound every run (read its log).
+2. Push (GH_TOKEN=$(gh auth token --user Kronuz) git push -u origin HEAD), `campaign verify authority-restart-wake` for A3, fill Evidence, ready for review.
 
 ## Blocked on
 
@@ -38,7 +27,7 @@ jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261201-014807-050727 (restart_wake once at the fix: passes; round 0 stop 82 ms wall, 89 ms storage, so 0 ms of the owner's own time) |
 | A2 | 261201-035306-138891 (fix x20, sync lag armed); fails-without 261201-035308-3d1925 (old runtime + the same test). Superseded, no lag in the test: soak 261201-014822-07c9de 100 of 100 at the fix; 261201-014824-2664a9 passed at main too, so it was not a fails-without. |
-| A3 | suite 261201-034521-2e77c4 (running); CI after the push |
+| A3 | `campaign verify` after the push; CI after the push |
 
 Jobs examined: all three above, failure included. No messages (msg-N) listed.
 
