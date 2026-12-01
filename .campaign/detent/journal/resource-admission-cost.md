@@ -85,7 +85,7 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
 | Criterion | Evidence |
 |---|---|
 | A1 [manual] | lead (2026-11-30): attribution from one-change A/Bs at allocators:f09112d (probes over 51da477), job 185454-4b7f27: account construction is the shared state's allocation; root and depth-eight admission are the charge copy; the single-page arena gap is its account handle. Call counts from Detent's first-read workload, job 184606-a18d16 at allocators:48e2c90 (library code unchanged since): at most 3 account constructions per first read, 0 per warm read. |
-| A2 [decision] | D167, D168; exclusive 261130-185448-78cb05 (48e2c90) and 261130-185454-4b7f27 (f09112d) |
+| A2 [decision] | D167, D168; their numbers: exclusive jobs 185448-78cb05 (allocators:48e2c90, the gaps) and 185454-4b7f27 (allocators:f09112d, attribution), tables in docs/perf/resource-admission-cost.md |
 | A3 | at 0f963e9 (code of 254f7ac), all passed: suite 261130-194836-fa5c8a, ASan -25346c, TSan (macOS) -43771e, Linux TSan (VM) -32475a; every mutant killed (fails-without): -b9e715, -3ae92b, -bf3d96, -78ca7a, ceiling -620009, -81d5a4, Linux TSan orders -14b0ce, -a2b352, -4ddb9d, -3fdc6c; CI run 46571320118 at 254f7ac green (all jobs passed; headers matrix skipped); at 48e2c90 all passed and CI run 46563544692 green |
 
 ## Result
