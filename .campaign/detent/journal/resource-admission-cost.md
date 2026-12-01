@@ -1,6 +1,6 @@
 # resource-admission-cost: journal
 
-State: ready for review (pending jobs 261130-194836-fa5c8a 261130-194836-25346c 261130-194837-43771e 261130-194841-b9e715 261130-194841-3ae92b 261130-194841-bf3d96 261130-194842-78ca7a 261130-194846-620009 261130-194850-81d5a4 261130-194859-32475a 261130-194903-14b0ce 261130-194906-a2b352 261130-194910-4ddb9d 261130-194913-3fdc6c 261130-185454-4b7f27 261130-195231-07dec5)
+State: ready for review
 Quest: .campaign/detent/quests/resource-admission-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Head allocators:254f7ac (pushed); its code is 0f963e9's (254f7ac changes only docs/perf). Round 4,
+Head allocators:82657e4 (pushed; docs only over 254f7ac); its code is 0f963e9's (254f7ac changes only docs/perf). Round 4,
 the correctness review's CHANGES (Detent:1212a05d):
 - R1 (class: the 2^63 - 1 clamp, the one bound that keeps ORPHAN out of `used`): `ceiling()` in
   `test/resources.cc` checks the values: an unlimited account takes 2^63 - 1 and refuses 1 more,
@@ -37,19 +37,19 @@ the correctness review's CHANGES (Detent:1212a05d):
 
 ## Next
 
-1. Read the pending jobs; any VM job exiting 126 is the harness: rerun it. A surviving mutant
-   stops the --after chain: report it.
-2. A1 attribution 261130-185454-4b7f27 (exclusive, f09112d): replace the interim attribution table.
-   Probe 261130-195231-07dec5: record its arena row under Blocked on (D168 follow-up).
-3. Detent re-pins after resource-adoption lands (not mine).
+1. Review: correctness accepted at allocators:254f7ac (R1 620009, R2 32475a, --fix-scope); A2 is a
+   [decision] (D167, D168).
+2. Detent re-pins after resource-adoption lands (not mine).
 
 ## Blocked on
 
-Nothing. The single-page arena keeps its handle (D168, Detent:70bf329e): the quest lands with the
-+21.0 ns gap recorded; narrowing PagedStorage's contract goes to the owner as a follow-up with probe
-261130-195231-07dec5's numbers (allocators:254f7ac vs probe 59ef82f, local branch
-`probe/detent/resource-admission-cost-arena`, never on the quest branch). Record 07dec5's arena row
-here when it ends.
+Nothing; D168's contract narrowing is the owner's, with 4b7f27 and 07dec5.
+
+D168 follow-up, probe 261130-195231-07dec5 (allocators:254f7ac vs probe 59ef82f, local branch
+`probe/detent/resource-admission-cost-arena`, never on the quest branch). It exited 1: no row cleared
+its A/A noise (0.18-0.28 ratios). Single-page arena: before/main 1.050, after (no handle)/main 1.010.
+Account construction is unchanged by the handle (59.5 vs 60.2 ns). The attribution job 4b7f27 puts
+the handle at 21.3 ns of the arena's 19.3 ns gap; narrowing `PagedStorage`'s contract is the owner's.
 
 Nits for the owner (review N1, N2): N1, a zero-byte charge of a freed account can `absorb` from a
 new account at the reused address (accounting stays right); N2, an unlimited account now throws
@@ -61,7 +61,7 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
 
 ## Messages
 
-- D168 (arena keeps its handle; gap recorded; contract narrowing to the owner): taken as stated; probe 07dec5 left queued, its result goes here.
+- D168 (arena keeps its handle; gap recorded; contract narrowing to the owner): taken as stated; probe 07dec5 ended (exit 1, no row above its A/A) and is recorded under Blocked on.
 
 - Review CHANGES (Detent:1212a05d), R1 and R2: fixed in 0f963e9 with tests and mutant jobs (Doing).
 
@@ -84,9 +84,9 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
 
 | Criterion | Evidence |
 |---|---|
-| A1 [manual] | counts 261130-184606-a18d16 (D167 condition 2 met), 261130-140913-d63ffa; attribution 261130-185454-4b7f27 pending (interim b7c200, throttled) |
-| A2 | 261130-185448-78cb05 (exclusive, 48e2c90; headers unchanged since): account construction +54.7 ns, accepted under D167 (Detent:90edf5b7), conditions 1 and 2 met (counts a18d16); single-page arena +21.0 ns, recorded under D168 (Detent:70bf329e); root and depth-eight within A/A; interim 261130-143033-4baa7a (throttled) |
-| A3 | at 0f963e9: suite 261130-194836-fa5c8a, ASan -25346c, TSan (macOS) -43771e, Linux TSan (VM) -32475a; fails-without -b9e715, -3ae92b, -bf3d96, -78ca7a, ceiling -620009, -81d5a4, Linux TSan orders -14b0ce, -a2b352, -4ddb9d, -3fdc6c (all pending), CI run 46571320118 at 254f7ac pending; at 48e2c90 all passed and CI run 46563544692 green |
+| A1 [manual] | lead (2026-11-30): attribution from one-change A/Bs at allocators:f09112d (probes over 51da477), job 185454-4b7f27: account construction is the shared state's allocation; root and depth-eight admission are the charge copy; the single-page arena gap is its account handle. Call counts from Detent's first-read workload, job 184606-a18d16 at allocators:48e2c90 (library code unchanged since): at most 3 account constructions per first read, 0 per warm read. |
+| A2 [decision] | D167, D168; exclusive 261130-185448-78cb05 (48e2c90) and 261130-185454-4b7f27 (f09112d) |
+| A3 | at 0f963e9 (code of 254f7ac), all passed: suite 261130-194836-fa5c8a, ASan -25346c, TSan (macOS) -43771e, Linux TSan (VM) -32475a; every mutant killed (fails-without): -b9e715, -3ae92b, -bf3d96, -78ca7a, ceiling -620009, -81d5a4, Linux TSan orders -14b0ce, -a2b352, -4ddb9d, -3fdc6c; CI run 46571320118 at 254f7ac green (all jobs passed; headers matrix skipped); at 48e2c90 all passed and CI run 46563544692 green |
 
 ## Result
 
