@@ -9934,6 +9934,8 @@
       "after": [
         "consensus-replica-delete"
       ],
+      "base": "901b677014c095fd4e7e28388d916d35e864f4b8",
+      "branch": "quest/detent/consensus-fetch-off-group-loops",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -9958,6 +9960,7 @@
         "docs/mechanisms/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/consensus-fetch-off-group-loops",
       "landed": [],
       "lenses": [
         "correctness"
@@ -9969,9 +9972,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Bulk fetch replies are served off the group loops, so a fetch beside bulk uploads never delays heartbeats",
-      "updated": "2026-12-01T03:24:47"
+      "updated": "2026-12-01T06:37:41",
+      "worktree": "../consensus-wt/detent/consensus-fetch-off-group-loops"
     },
     "consensus-fetch-oversize-abort": {
       "accepted": {},
