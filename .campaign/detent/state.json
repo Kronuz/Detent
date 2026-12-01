@@ -38287,7 +38287,8 @@
       "after": [
         "restart-capacity",
         "server-composition-adoption",
-        "consensus-follower-read"
+        "consensus-follower-read",
+        "authority-restart-wake"
       ],
       "base": "0edbbe35785fabf541c46051a907dbd461e49f38",
       "branch": "quest/detent/voter-read-freshness",
@@ -38336,7 +38337,7 @@
       "until": [
         "server-composition-adoption"
       ],
-      "updated": "2026-11-24T20:18:55",
+      "updated": "2026-12-01T01:45:23",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
