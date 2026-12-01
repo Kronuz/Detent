@@ -13,8 +13,9 @@ so heartbeats keep their cadence whatever fetches are in flight.
 
 ## Acceptance criteria
 
-- A1 The cause, named from a run at main on this macOS x86_64 host: where a fetch reply's read and write run today
-  and which heartbeat waits behind it, with the gap per heartbeat before the fix.
+- A1 [artifact] The cause, named in consensus `docs/mechanisms/host-transport.md` ("Bulk loops: what a kernel wait on a
+  bulk send can hold"): where a fetch reply's read and write ran and which heartbeat waited behind it, with the before
+  numbers from a run at main (the journal cites job 261201-065253-375dba: gaps 3,042-3,053 ms of 1,001).
 - A2 `consensus_transport_rpc_host_fetch` passes 50 of 50 at the fix (`exclusive`), its thresholds unchanged
   (D152); and a stall test (one Bulk send held 3 s in the kernel path) keeps every heartbeat gap within the
   existing bound at the fix and fails at main (`--fails-without`): this host does not reproduce CI's stall
