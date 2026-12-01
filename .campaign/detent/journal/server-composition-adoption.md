@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-061138-a9ceb8 (build at 2791316c), 261201-061141-12c332 (F3 case at head), 261201-061143-36da36 (A2/A4 set at head), 261201-061146-d9d0f1 (docs at head), 261201-061149-403c6c (F3 mutant aa8b734c, fails-without); review CHANGES (c9b7c5d7) F1-F3 fixed, F3 test now fails fast
+State: ready for review; review CHANGES (c9b7c5d7) F1-F3 fixed and confirmed at 2791316c, all jobs done
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -27,6 +27,12 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
    jobs at 2791316c, read each log when done: F1 (test_authority_service, fails-without 410763) = the A2/A4 set
    261201-061143-36da36; F2 (docs check, fails-without 797a84) = 261201-061146-d9d0f1; F3 = 261201-061141-12c332
    (passes at head) and 261201-061149-403c6c (must fail with the new message). Then push.
+   Results (logs read): build a9ceb8, F3 case 12c332 (authority daemon and relay sigterm pass), A2/A4 set
+   36da36 (85/85), docs d9d0f1 all exit 0 at 2791316c. Mutant 403c6c failed as it must with the new message:
+   "an unfittable --max-clients was not refused within 10 s: expected exit 78 (EX_CONFIG), the daemon is still
+   running" (relay: the same, "the relay is still running"), in 12 s, not ctest's 90 s. Confirmation per
+   finding at the head: F1 = 36da36 (includes test_authority_service; fails-without 410763); F2 = d9d0f1 (docs
+   check; fails-without 797a84); F3 = 12c332 (fails-without 403c6c, replacing e73b08).
 
 000000. Round 6 (2026-12-01). The lead widened the set; A4's authority half is written (c5fe6e28 code and tests,
    eb13be12 docs): `detent-authority.json` holds process and role settings, `secrets` names the private file with
