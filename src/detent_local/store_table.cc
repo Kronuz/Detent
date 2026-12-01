@@ -45,9 +45,12 @@ std::uint64_t word_at(const char *at, std::size_t size) noexcept {
 }
 // A name from outside the table (the key), read without passing its end.
 std::uint64_t word_of(std::string_view name) noexcept {
-	char bytes[8] = {};
-	std::memcpy(bytes, name.data(), std::min<std::size_t>(name.size(), 8));
-	return word_at(bytes, name.size());
+	if (name.size() >= 8)
+		return word_at(name.data(), 8);
+	std::uint64_t value = 0; // byte by byte: a short key's copy would call memmove
+	for (std::size_t i = 0; i < name.size(); ++i)
+		value |= std::uint64_t(std::uint8_t(name[i])) << (56 - 8 * i);
+	return value;
 }
 // `table` against `key` (whose word is `want`): the words decide unless equal. A table name is followed
 // by at least 8 readable bytes (an entry's fields, the next index record or the table digest).

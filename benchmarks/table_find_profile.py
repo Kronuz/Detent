@@ -39,8 +39,13 @@ def tool(name: str) -> str:
 def decode(code: bytes) -> tuple[str, str, int]:
     """The first instruction of `code`: mnemonic, operands, length."""
     text = " ".join(f"0x{b:02x}" for b in code)
-    out = subprocess.run([tool("llvm-mc"), "--disassemble", "-triple=x86_64-apple-darwin", "-show-encoding"],
-                         input=text, capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(
+        [tool("llvm-mc"), "--disassemble", "-triple=x86_64-apple-darwin", "-show-encoding"],
+        input=text,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
     for line in out.splitlines():
         if "encoding:" not in line:
             continue
@@ -70,7 +75,7 @@ def accesses(mnemonic: str, operands: str, regs: dict[str, int], after: int) -> 
     size = 32 if "ymm" in operands else 16 if "xmm" in operands else 0
     if not size:
         suffix = mnemonic[-1]
-        size = SIZE.get(mnemonic[4], 8) if mnemonic.startswith("movz") or mnemonic.startswith("movs") else SIZE.get(suffix, 8)
+        size = SIZE.get(mnemonic[4], 8) if mnemonic.startswith(("movz", "movs")) else SIZE.get(suffix, 8)
     out = []
     for match in MEMORY.finditer(operands):
         disp, base, index, scale = match.groups()
@@ -92,8 +97,13 @@ def accesses(mnemonic: str, operands: str, regs: dict[str, int], after: int) -> 
 def symbolize(image: str, addresses: list[int]) -> dict[int, str]:
     if not addresses:
         return {}
-    out = subprocess.run([tool("llvm-symbolizer"), f"--obj={image}", "--output-style=JSON", "--inlining"],
-                         input="\n".join(hex(a) for a in addresses), capture_output=True, text=True).stdout
+    out = subprocess.run(
+        [tool("llvm-symbolizer"), f"--obj={image}", "--output-style=JSON", "--inlining"],
+        input="\n".join(hex(a) for a in addresses),
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
     names = {}
     for line, address in zip(out.splitlines(), addresses):
         frames = json.loads(line).get("Symbol") or [{}]
@@ -108,9 +118,11 @@ def profile(prefix: Path) -> None:
     raw = Path(f"{prefix}.bin").read_bytes()
     steps = [STEP.unpack_from(raw, i) for i in range(0, len(raw), STEP.size)]
     decoded: dict[int, tuple[str, str, int]] = {}
+    code: dict[int, bytes] = {}
     for step in steps:
         if step[0] not in decoded:
             decoded[step[0]] = decode(step[17])
+            code[step[0]] = step[17]
     image, slide = meta["image"], meta["slide"]
     symbols = {int(k): v for k, v in meta["symbols"].items()}
     mine = sorted(rip for rip in decoded if symbols.get(rip, [""])[0] == image)
@@ -123,6 +135,7 @@ def profile(prefix: Path) -> None:
     per = collections.defaultdict(list)
     sites = collections.defaultdict(lambda: [0, 0])  # rip: executions, taken
     by_line = collections.Counter()
+    mis_sized = collections.Counter()  # (where, instruction, bytes, decoded length, step to the next rip)
     finds = 0
     for begin, end in meta["spans"]:
         span = steps[begin:end]
@@ -140,7 +153,9 @@ def profile(prefix: Path) -> None:
             following = span[i + 1][0] if i + 1 < len(span) else None
             counts["instructions"] += 1
             control = mnemonic.startswith(("j", "call", "ret"))
-            counts["length_errors"] += not control and following is not None and following != after
+            if not control and following is not None and following != after:
+                counts["length_errors"] += 1
+                mis_sized[where[rip], f"{mnemonic} {operands}", code[rip].hex(), length, following - rip] += 1
             by_line[where[rip]] += 1
             if mnemonic.startswith("j") and not mnemonic.startswith("jmp"):
                 taken = following != after
@@ -164,12 +179,18 @@ def profile(prefix: Path) -> None:
             per[key].append(value)
     rate = {rip: taken / runs for rip, (runs, taken) in sites.items()}
     mispredicts = sum(runs * min(rate[rip], 1 - rate[rip]) for rip, (runs, _) in sites.items()) / max(finds, 1)
-    summary = {"case": f"{meta['kind']}/{meta['shape']}", "name": "absent" if meta["absent"] else "present",
-               "finds": finds, **{k: round(statistics.mean(v), 1) for k, v in sorted(per.items())},
-               "expected_mispredicts": round(mispredicts, 2)}
+    summary = {
+        "case": f"{meta['kind']}/{meta['shape']}",
+        "name": "absent" if meta["absent"] else "present",
+        "finds": finds,
+        **{k: round(statistics.mean(v), 1) for k, v in sorted(per.items())},
+        "expected_mispredicts": round(mispredicts, 2),
+    }
     print("profile " + json.dumps(summary))
     for line, count in by_line.most_common(14):
         print(f"  {count / max(finds, 1):7.1f}  {line}")
+    for (line, instruction, raw_code, length, step), count in mis_sized.most_common(5):
+        print(f"  length_error {count / max(finds, 1):.2f}/find {line}: {instruction} [{raw_code}] {length} -> {step}")
 
 
 if __name__ == "__main__":
