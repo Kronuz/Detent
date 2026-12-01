@@ -7331,6 +7331,21 @@
       "id": "msg-552",
       "notice": "skill landed 919d7f24652279f545c51b5021fce30aab723c6d",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:919d7f2 Document strict drains, drain turns by campaign and the thermal wait"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:11:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:11:16",
+      "by": "campaign",
+      "closed": "round-4 jobs all read: fix passes, 6 fails-without fail as required; fresh contributor on A1/A2 exclusive runs, verify, CI",
+      "id": "msg-553",
+      "settles": {
+        "todo": "4a35523d"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (nothing moved it for 64 min: round 4 fix fafbb24a (code), ce964ba5 (doc), pushed for CI; waiting on jobs (queued behind exclusive holds at 13:06) 125526-c16b86 (x5 at fafbb24a), 125849-4b729d, 125851-2ff854, 125853-bd1812, 125915-ac69a4, 125917-ad3a95, 125919-e27032, 125921-881595; then A1, 4 x 25 exclusive, verify, CI.; new): `campaign status authority-restart-wake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
