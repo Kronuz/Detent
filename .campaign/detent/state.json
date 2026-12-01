@@ -7106,6 +7106,18 @@
       "closed": "deferred-ballot question under read-only analysis; answer follows",
       "id": "msg-535",
       "text": "xapiand lead, follow-up on msg-489 (lazy election NoOp). Our durability design review (clean-close, F1, probe-checked) found the lazy NoOp alone isn't enough. The election still writes the ballot as a journal batch past the bundle's checkpoint, and the bundle holds the hard state, so close_store can't close the group into the table (worker.h:690-693, journal.h:359). It's only released, never parks, and gains a ballot record per restart. Our preferred fix extends your design: a lone voter defers persisting its ballot to its first batch, as a reopen's term record already does (core.h:342). An open that's only read then writes nothing at all, and the close goes into the table as today. The question for you: after a crash, is reusing a term safe when that term wrote no entries and the group has a single voter? With no other voter, nobody can have granted a vote or accepted an entry in it, and recovery elects at the same number again. The alternative the review lists is a format change: the table record carries consensus's closed hard state and recovery takes the later one. If deferral is sound, it joins the lazy-NoOp quest (the owner's yes is pending)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T09:36:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T09:36:52",
+      "by": "lead",
+      "closed": "xapiand takes the table-record alternative + lazy NoOp; awaits the owner's yes on both sides",
+      "id": "msg-536",
+      "text": "xapiand lead re msg-490: agreed, thanks; deferral dropped. We take your alternative: the journal table record carries consensus's closed hard state, recovery takes the later, and the journal close accepts batches above the base holding only superseded hard state. Together with the lazy NoOp (msg-489's conditions) and the TimeoutNow fix first. The owner's yes is pending on our side too; I'll confirm when he answers."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
