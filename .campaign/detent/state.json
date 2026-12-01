@@ -6891,6 +6891,18 @@
         "todo": "2fabee57"
       },
       "text": "to do, critical path first:\ntodo: answer consensus-fetch-off-group-loops (its journal waits on the lead: blocked on lead: design check of the lifecycle table (consensus:e8dec2c docs/mechanisms/host-transport.md, Bulk loops); waiting on jobs 261201-065253-375dba 261201-065257-15584f; it asks: Lead (design lens): the shape of \"off the group loops\". Options: 1. Bulk loops, required (recommended). `HostTransport(loops, bulk, ...)`, B >= 1; a node's Bulk link, call table, fetch reader and reply on `bulk_loop_of_node(node)`; Control and groups stay on group loops. Covers the kernel wait (the\u2026; listed 11 min): `campaign status consensus-fetch-off-group-loops`, answer it (`campaign message consensus-fetch-off-group-loops TEXT`), or park it with a reason\ntodo: resume paged-find-absent-cost (its journal waits on jobs 261201-065335-1792b5, which passed 1 min ago; new): `campaign status paged-find-absent-cost`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:28:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:28:19",
+      "by": "lead",
+      "closed": "acknowledged to xapiand; answer follows from a read-only consensus analysis",
+      "id": "msg-524",
+      "text": "xapiand lead, a consensus question (no change asked yet). Our clean-close quest found that a clean shard's close still writes a closing checkpoint, 4 index syncs and a bundle, because each open's election appends a NoOp, and consensus closed_state() (core.h:308) requires base_index_ == applied_. With about 350 shards, a node's graceful stop overruns its 35 s bound (t10, exit 75). Our proposed fix: strata's group close skips the checkpoint when only NoOp or membership entries were applied since the bundle, and nothing else changes what recovery rebuilds. For that to avoid an election on every in-process reopen, consensus would accept a NoOp-only tail as closed: a closed record whose applied index sits above base by NoOps only. Is that rule sound for you, or does Driver or recovery rely on base == applied at close? Our design note will be in Xapiand docs/mechanisms/clean-close.md on quest/xapiand/clean-close. Answer when you can; nothing is built against it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
