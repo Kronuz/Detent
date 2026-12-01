@@ -1,6 +1,6 @@
 # journal-clean-close: journal
 
-State: waiting on jobs 261201-133238-7592bf 261201-133248-efb6c1 261201-133252-bfe78c 261201-133255-5e36dc 261201-133258-68d0ac 261201-133301-5ef5ef 261201-133305-1c8eae 261201-133308-4211d7 261201-133311-ccca13 261201-133315-e73278 261201-133318-442a18 261201-133321-a3970e 261201-133332-53fea3 261201-133336-0c3dd8 261201-133341-8d3ffb
+State: waiting on jobs 261201-143554-845eeb
 Quest: .campaign/detent/quests/journal-clean-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,11 +30,21 @@ close-keeps-carried 261201-133258-68d0ac, reopen-keeps-staged 261201-133301-5ef5
 commit-closes-each 261201-133315-e73278, footprint-counts-closed 261201-133318-442a18, owned-accepts-closed
 261201-133321-a3970e; ASan+UBSan 261201-133332-53fea3; TSan 261201-133336-0c3dd8; verify suite 261201-133341-8d3ffb.
 
+Results at journal:015acdb: targeted 7592bf passed (28/28); all 11 mutants killed by their named check
+(logs read: each FAIL line is the intended assertion). ASan 53fea3 and verify 8d3ffb failed one test,
+journal_crc_fixture ("unsupported journal manifest"): test/fixtures/crc32c/journal holds a KRNZJMF2 manifest
+(greenfield D43: refused). The fixture pins CRC-32C compatibility (every CRC checked against the bitwise
+reference), not the manifest format; precedent: the turn-log fixture was regenerated at journal:2e17407.
+TSan 0c3dd8 cancelled (superseded: same fixture). Job 261201-143554-845eeb (msg from lead) builds
+crc_fixture_test and runs `--generate ~/.scratch/journal/journal-clean-close/fixture` at 015acdb.
+
 ## Next
 
-1. Read every job above whole; fix failures.
-2. Paste `campaign brief`'s Evidence table; A5 row: docs/mechanisms/clean-close.md; CI at 015acdb.
-3. State: ready for review.
+1. When 845eeb is done: replace test/fixtures/crc32c/journal with its output's journal/ (turn-log is unchanged:
+   the test regenerates it byte for byte), fix the header comment's "byte-table CRC at journal dbf753f" claim
+   for the journal part, commit, push.
+2. Submit ASan, TSan and `campaign verify journal-clean-close --for A6` at the new head; CI on the push.
+3. Paste `campaign brief`'s Evidence table; A5 row: docs/mechanisms/clean-close.md. State: ready for review.
 
 ## Blocked on
 
