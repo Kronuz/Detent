@@ -1,6 +1,6 @@
 # resource-admission-cost: journal
 
-State: ready for review (remaining: thermal reruns 261130-185448-78cb05 A2, 261130-185454-4b7f27 A1; counts 261130-184606-a18d16; CI run 46563544692)
+State: ready for review (A2's single-page arena gap is with the lead; pending jobs 261130-194836-fa5c8a 261130-194836-25346c 261130-194837-43771e 261130-194841-b9e715 261130-194841-3ae92b 261130-194841-bf3d96 261130-194842-78ca7a 261130-194846-620009 261130-194850-81d5a4 261130-194859-32475a 261130-194903-14b0ce 261130-194906-a2b352 261130-194910-4ddb9d 261130-194913-3fdc6c 261130-185454-4b7f27)
 Quest: .campaign/detent/quests/resource-admission-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,48 +9,61 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Head allocators:48e2c90 (pushed). Round 3 over b8ffd96:
-- f64ff4d: c26ae7 (A1 counts) failed in the harness: counts.patch targeted 51da477's resources.h
-  (2 of 3 hunks rejected). Regenerated against the intrusive-count headers, same counters at the
-  same operations (smoke: account=1 share=1 admit=1 refund=1 depth1=1 on a 3-line program). A
-  probe build option in the library was the alternative; rejected to keep probes out of the
-  shipped header (Ruling 7).
-- 48e2c90: CI at b8ffd96 (run 46551514210) was red twice, both real:
-  (a) linux-tsan (LLVM 18): race between a refund's read of the leaf and the last refund's delete.
-  The leaf subtract was release plus an acquire fence on the freeing path; LLVM 18's TSan does not
-  model standalone fences. Now acq_rel (the shape drop() uses; same lock xadd on x86). Class:
-  synchronization through a standalone fence; swept include/, src, allocators.cc: this was the only
-  one. Fails without: that CI run; passes with: CI at 48e2c90.
-  (b) linux-x86_64-gcc: `__has_feature(...)` inside `&&` does not preprocess on GCC; nested now.
-  Class: `__has_feature` in a compound #if; swept: test/pool.cc and allocators.cc already nest it.
-  Local smoke (quiet light): g++-16 plain, clang ASan and TSan pass.
-- The leaf-first mutant is regenerated for the new refund (the old one no longer applied).
-  sanitize.sh now exits 0 when a mutant does not apply, so a stale mutant reads as unkilled, never
-  as killed. Smoke: all three ASan mutants and TSan leaf-first are killed (134).
-
-Jobs at 48e2c90 (light): counts 261130-184606-a18d16 (p1); suite 261130-184607-a97b75; ASan
-261130-184607-7a3476; TSan 261130-184608-f19f54; fails-without 261130-184612-5e6895
-fetch-or-unchecked, 261130-184612-3c80da leaf-first, 261130-184613-0902b4 zero-byte-retains,
-261130-184613-6fc635 leaf-first (TSan). Superseded 261130-183613-aefbbb cancelled; b8ffd96's
-finished jobs are superseded by these.
+Head allocators:254f7ac (pushed); its code is 0f963e9's (254f7ac changes only docs/perf). Round 4,
+the correctness review's CHANGES (Detent:1212a05d):
+- R1 (class: the 2^63 - 1 clamp, the one bound that keeps ORPHAN out of `used`): `ceiling()` in
+  `test/resources.cc` checks the values: an unlimited account takes 2^63 - 1 and refuses 1 more,
+  2^63 and SIZE_MAX, keeps `limit()`; limit 2^63 - 1 takes all of it; limit 2^63 refuses 2^63.
+  Mutants `ceiling-unclamped`, `ceiling-off-by-one` (bench/admission/mutants/). Local smoke: both
+  fail (134, resource invariant). Jobs: 261130-194846-620009, 261130-194850-81d5a4 (fails-without).
+- R2 (class: every free-path order: the leaf refund's acq_rel, fetch_or's acquire and release,
+  drop's handle decrement acq_rel): `orders()` in `test/resources.cc`, the reviewer's five
+  interleavings, 50 rounds. `bench/admission/vm-tsan.sh [MUTANT]` runs the test under clang 18
+  TSan in the Linux gate VM (setarch -R for the shadow mapping); harness failures exit 126, a
+  non-applying mutant exits 0, so neither reads as a kill. `sanitize.sh` notes macOS TSan's blind
+  spot. Local probe: head passes in the VM; handles-release reports a data race in operator delete
+  (exit 1). Jobs, chained with --after: head 261130-194859-32475a; fails-without leaf-release
+  261130-194903-14b0ce, fetchor-release 261130-194906-a2b352, fetchor-acquire 261130-194910-4ddb9d,
+  handles-release 261130-194913-3fdc6c.
+- Suite and macOS sanitizers at 0f963e9: 261130-194836-fa5c8a, -25346c, -43771e; earlier mutants
+  -b9e715, -3ae92b, -bf3d96, -78ca7a.
+- N1 and N2 (nits, the owner's): not changed; listed under Blocked on.
+- A1 counts 261130-184606-a18d16 passed: D167 condition 2 holds (first read: 1 account core, 3
+  Client; warm read 0; publisher cycle 0; durable write 0).
+- A2 thermal rerun 261130-185448-78cb05 (48e2c90; headers unchanged since): account construction
+  +54.7 ns, inside D167's 23.8-95.2 ns (condition 1 holds). Single-page arena +21.0 ns (1.31x),
+  beyond its A/A band (0.23): a new gap, below. Root and depth-eight within A/A. Tables in
+  `docs/perf/resource-admission-cost.md`.
 
 ## Next
 
-1. Read 261130-185448-78cb05 (A2; running at 19:05 behind the thermal gate, pmset back at 66; D167 condition 1: account construction after-minus-main within
-   23.8-95.2 ns), 261130-185454-4b7f27 (A1 attribution) and 261130-184606-a18d16 (counts; D167
-   condition 2). A 124 exit means throttled: rerun it. Replace the interim tables in
-   `docs/perf/resource-admission-cost.md` with them. Either D167 condition failing goes to the lead.
-2. CI run 46563544692 at 48e2c90 green closes A3's allocators half.
+1. Read the pending jobs; any VM job exiting 126 is the harness: rerun it. A surviving mutant
+   stops the --after chain: report it.
+2. A1 attribution 261130-185454-4b7f27 (exclusive, f09112d): replace the interim attribution table.
 3. Detent re-pins after resource-adoption lands (not mine).
 
 ## Blocked on
 
-Nothing. The account-construction gap went to the lead and was ruled on in D167 (see Messages).
+Lead decision (A2's gap clause), single-page arena: 88.57 ns at 48e2c90 vs 67.54 ns in Detent's
+copy (+21.0 ns; 51da477 was 94.45). Paid 12 times per publisher cycle (~0.25 us), 10,099 to
+18,002 times per full publication (0.21-0.38 ms), once per Client first read; never per warm read
+or durable write. The arena holds a share of its account (one handle reference: two atomics) for
+the stated guarantee that paged storage outlives its account. Options: (a) accept, like D167;
+(b) have pages charge through the arena's one held reference without the per-arena share,
+which needs an A1 attribution of the remaining 21 ns first (4b7f27 measures the arena-ref
+variant). Recommendation: read 4b7f27 first; then (a) unless arena-ref accounts for most of it.
+
+Nits for the owner (review N1, N2): N1, a zero-byte charge of a freed account can `absorb` from a
+new account at the reused address (accounting stays right); N2, an unlimited account now throws
+`ResourcePressure` for requests of 2^63 bytes or more where main threw `bad_alloc`.
+
 
 Tool note for the lead: `campaign brief` lists files outside the set that came from allocators main
 (51da477) because the local `main` ref in allocators lags origin/main.
 
 ## Messages
+
+- Review CHANGES (Detent:1212a05d), R1 and R2: fixed in 0f963e9 with tests and mutant jobs (Doing).
 
 - D167 (lead ruling, account-construction gap): taken as stated. Conditions checked when they land:
   (1) the thermal exclusive A/B at the final head shows account construction after-minus-main in
@@ -71,9 +84,9 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
 
 | Criterion | Evidence |
 |---|---|
-| A1 [manual] | attribution thermal rerun 261130-185454-4b7f27 (exclusive, at f09112d: its one-change patches target the pre-fix headers); counts 261130-184606-a18d16; interim b7c200 (throttled), d63ffa (partial) |
-| A2 | thermal rerun 261130-185448-78cb05 (exclusive, 48e2c90; thermal-gate installed, pmset 100); account-construction gap accepted under D167 (Detent:90edf5b7) if it stays within 2x of 47.6 ns; interim 261130-143033-4baa7a (throttled) |
-| A3 | at 48e2c90: suite 261130-184607-a97b75, ASan -7a3476, TSan -f19f54 passed; fails-without -5e6895, -3c80da, -0902b4, -6fc635 killed (134); CI run 46563544692 pending. Earlier heads: CI run 46551514210 red (fixed in 48e2c90) |
+| A1 [manual] | counts 261130-184606-a18d16 (D167 condition 2 met), 261130-140913-d63ffa; attribution 261130-185454-4b7f27 pending (interim b7c200, throttled) |
+| A2 | 261130-185448-78cb05 (exclusive, 48e2c90): account construction +54.7 ns, accepted under D167 (Detent:90edf5b7), condition 1 met; single-page arena +21.0 ns beyond A/A, with the lead; interim 261130-143033-4baa7a (throttled) |
+| A3 | at 0f963e9: suite 261130-194836-fa5c8a, ASan -25346c, TSan (macOS) -43771e, Linux TSan (VM) -32475a; fails-without -b9e715, -3ae92b, -bf3d96, -78ca7a, ceiling -620009, -81d5a4, Linux TSan orders -14b0ce, -a2b352, -4ddb9d, -3fdc6c (all pending), CI run 46571320118 at 254f7ac pending; at 48e2c90 all passed and CI run 46563544692 green |
 
 ## Result
 
