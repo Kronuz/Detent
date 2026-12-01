@@ -63,9 +63,10 @@ inline bool acceptable_acl(int fd, AclPolicy policy) {
 }
 inline bool mode_only_acl(int fd) { return acceptable_acl(fd, AclPolicy::ModeOnly); }
 
-// Startup only: a single-link regular file owned by root or the effective user, with no group write or
-// other access and a mode-only ACL, bounded to 1 MiB. Credential files of the agent and the relay.
-inline std::string read_private_configuration(const std::filesystem::path &path) {
+// Startup only: a single-link regular file owned by root or the effective user, with none of the mode bits in
+// `forbidden` (by default group write and all other access: a configuration; 077 for a file of secrets) and a
+// mode-only ACL, bounded to 1 MiB. Every daemon's configuration and secrets files are read through this.
+inline std::string read_private_configuration(const std::filesystem::path &path, mode_t forbidden = 0027) {
 	auto require = [](bool value, const char *message) {
 		if (!value)
 			throw std::invalid_argument(message);
@@ -77,10 +78,11 @@ inline std::string read_private_configuration(const std::filesystem::path &path)
 				::close(descriptor);
 		}
 	} file{::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)};
+	require(file.descriptor >= 0, "cannot open private configuration");
 	struct stat info{};
-	require(file.descriptor >= 0 && ::fstat(file.descriptor, &info) == 0 && S_ISREG(info.st_mode) &&
+	require(::fstat(file.descriptor, &info) == 0 && S_ISREG(info.st_mode) &&
 				(info.st_uid == 0 || info.st_uid == ::geteuid()) && info.st_nlink == 1 &&
-				!(info.st_mode & 0027) && mode_only_acl(file.descriptor) && info.st_size > 0 &&
+				!(info.st_mode & forbidden) && mode_only_acl(file.descriptor) && info.st_size > 0 &&
 				info.st_size <= 1024 * 1024,
 			"private configuration ownership, permissions or size");
 	std::string bytes(static_cast<std::size_t>(info.st_size), '\0');

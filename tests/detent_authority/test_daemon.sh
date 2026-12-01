@@ -37,7 +37,7 @@ chmod 640 "$root/secrets.json"
 if "$binary" --config "$root/config.json" --port 0 --runtime-dir "$root/refused" --reactors 1 > "$root/refused.log" 2>&1; then
     echo "a group-readable secrets file was accepted" >&2; exit 1
 fi
-grep -q 'authority secrets ownership, permissions or size' "$root/refused.log"
+grep -q 'authority secrets: private configuration ownership, permissions or size' "$root/refused.log"
 chmod 600 "$root/secrets.json"
 start
 for ((i=0;i<200;i++)); do

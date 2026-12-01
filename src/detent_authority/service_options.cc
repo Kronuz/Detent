@@ -1,5 +1,6 @@
 // load_service_options: the authority configuration file read, bounded and validated.
 #include "service_internal.hh"
+#include "detent/config_trust_internal.hh"
 #include <asio.hpp>
 #include <cctype>
 #include <fcntl.h>
@@ -44,30 +45,17 @@ asio::ip::address local_wildcard() {
 		return asio::ip::address_v6::any();
 	return asio::ip::address_v4::any();
 }
+// The configuration or the secrets file, through the one private-file reader every daemon uses.
+std::string read_private(const char *what, const std::filesystem::path &path, mode_t forbidden) {
+	try {
+		return detent::internal::read_private_configuration(path, forbidden);
+	} catch (const std::invalid_argument &error) {
+		throw std::invalid_argument(std::string(what) + ": " + error.what());
+	}
+}
 } // namespace
 ServiceOptions load_service_options(const std::filesystem::path &path) {
-	int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-	if (fd < 0) {
-		throw std::runtime_error("cannot open authority configuration");
-	}
-	struct Close {
-		int fd;
-		~Close() { ::close(fd); }
-	} close{fd};
-	struct stat status{};
-	check(::fstat(fd, &status) == 0 && S_ISREG(status.st_mode) &&
-			  (status.st_uid == geteuid() || status.st_uid == 0) && !(status.st_mode & 0007) &&
-			  !(status.st_mode & 0022) && status.st_size >= 0 && status.st_size <= 1024 * 1024,
-		  "authority configuration ownership or size");
-	std::string bytes(static_cast<std::size_t>(status.st_size), '\0');
-	std::size_t offset = 0;
-	while (offset < bytes.size()) {
-		auto n = ::read(fd, bytes.data() + offset, bytes.size() - offset);
-		if (n <= 0) {
-			throw std::runtime_error("short authority configuration");
-		}
-		offset += static_cast<std::size_t>(n);
-	}
+	auto bytes = read_private("authority configuration", path, 0027);
 	auto d = document(bytes, 1024 * 1024);
 	// One file holds process and role settings (D125); main reads the process ones, this loader skips them.
 	fields(d, {"cluster", "group", "epoch", "directory", "secrets", "node", "voters", "peer_tls",
@@ -320,20 +308,7 @@ ServiceOptions load_service_options(const std::filesystem::path &path) {
 		std::filesystem::path named = text(field(d, "secrets"), 4096);
 		return named.is_relative() ? path.parent_path() / named : named;
 	}();
-	int secrets_fd = ::open(secrets_path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-	check(secrets_fd >= 0, "cannot open authority secrets");
-	Close secrets_close{secrets_fd};
-	struct stat secrets_status{};
-	check(::fstat(secrets_fd, &secrets_status) == 0 && S_ISREG(secrets_status.st_mode) &&
-			  (secrets_status.st_uid == geteuid() || secrets_status.st_uid == 0) && secrets_status.st_nlink == 1 &&
-			  !(secrets_status.st_mode & 0077) && secrets_status.st_size > 0 && secrets_status.st_size <= 1024 * 1024,
-		  "authority secrets ownership, permissions or size");
-	std::string secrets_bytes(static_cast<std::size_t>(secrets_status.st_size), '\0');
-	for (std::size_t read = 0; read < secrets_bytes.size();) {
-		const auto n = ::read(secrets_fd, secrets_bytes.data() + read, secrets_bytes.size() - read);
-		check(n > 0, "short authority secrets");
-		read += static_cast<std::size_t>(n);
-	}
+	auto secrets_bytes = read_private("authority secrets", secrets_path, 0077);
 	auto secrets = document(secrets_bytes, 1024 * 1024);
 	fields(secrets, {"credentials"});
 	auto &credentials = field(secrets, "credentials");

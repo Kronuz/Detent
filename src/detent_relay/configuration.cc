@@ -53,38 +53,14 @@ std::uint64_t number(const Value &object, const char *name, std::uint64_t fallba
 			"relay configuration integer out of range");
 	return value.GetUint64();
 }
-// A single-link regular file owned by root or the effective user, readable and writable by no one else than
-// `forbidden` allows: the configuration (no group or other write) and the secrets file (no group or other access).
+// The configuration (no group or other write) or the secrets file (no group or other access), through the one
+// private-file reader; a refusal says `what`.
 std::string read_file(const std::filesystem::path &file, mode_t forbidden, const char *what) {
-	struct File {
-		int descriptor;
-		~File() {
-			if (descriptor >= 0)
-				::close(descriptor);
-		}
-	} opened{::open(file.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)};
-	struct stat info{};
-	require(opened.descriptor >= 0 && ::fstat(opened.descriptor, &info) == 0 && S_ISREG(info.st_mode) &&
-				(info.st_uid == 0 || info.st_uid == ::geteuid()) && info.st_nlink == 1 &&
-				!(info.st_mode & forbidden) && detent::internal::mode_only_acl(opened.descriptor) &&
-				info.st_size > 0 && info.st_size <= 1024 * 1024,
-			what);
-	std::string bytes(static_cast<std::size_t>(info.st_size), '\0');
-	std::size_t offset = 0;
-	while (offset != bytes.size()) {
-		const auto count = ::read(opened.descriptor, bytes.data() + offset, bytes.size() - offset);
-		if (count < 0 && errno == EINTR)
-			continue;
-		require(count > 0, "short relay configuration");
-		offset += count;
+	try {
+		return detent::internal::read_private_configuration(file, forbidden);
+	} catch (const std::invalid_argument &) {
+		throw std::invalid_argument(what);
 	}
-	char extra;
-	ssize_t remaining;
-	do {
-		remaining = ::read(opened.descriptor, &extra, 1);
-	} while (remaining < 0 && errno == EINTR);
-	require(remaining == 0 && detent::internal::mode_only_acl(opened.descriptor), "relay file changed while reading");
-	return bytes;
 }
 rapidjson::Document parse(const std::string &bytes, const char *what) {
 	require(bytes.find('\0') == std::string::npos && !detent::internal::nesting_depth_exceeds(bytes, 16), what);

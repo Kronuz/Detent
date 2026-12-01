@@ -1,6 +1,8 @@
 #include "service.hh"
 #include "support/handler_harness.hh"
 #include <cassert>
+#include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -164,12 +166,28 @@ int main() {
 			assert(refusal("").empty()); // rewrites the secrets at 0600
 			for (const mode_t loose : {0640, 0604, 0660, 0666}) {
 				assert(::chmod(secrets.c_str(), loose) == 0);
-				assert(reload().find("authority secrets ownership, permissions or size") != std::string::npos);
+				assert(reload().find("authority secrets: private configuration ownership, permissions or size") !=
+					   std::string::npos);
 			}
 			assert(::chmod(secrets.c_str(), 0600) == 0);
 			assert(reload().empty());
+			// Mode 0600 is not private when an ACL lets another account read the file (F1): the relay's and
+			// the agent's reader refuse it, so does this one.
+#if defined(__APPLE__)
+			const std::string grant = "chmod +a 'everyone allow read' '" + secrets.string() + "'";
+#else
+			const std::string grant = "setfacl -m u:nobody:r '" + secrets.string() + "' 2>/dev/null";
+#endif
+			if (std::system(grant.c_str()) == 0) {
+				assert(reload().find("authority secrets: private configuration ownership, permissions or size") !=
+					   std::string::npos);
+				std::filesystem::remove(secrets);
+				assert(refusal("").empty()); // writes the secrets again, without the ACL
+			} else {
+				std::fprintf(stderr, "test_service: no ACL tool here, the secrets ACL case did not run\n");
+			}
 			std::filesystem::remove(secrets);
-			assert(reload().find("cannot open authority secrets") != std::string::npos);
+			assert(reload().find("authority secrets: cannot open private configuration") != std::string::npos);
 		}
 		{
 			// A configuration without the object keeps today's envelope: the operating defaults.
