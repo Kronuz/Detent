@@ -53,8 +53,8 @@ jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261201-084510-e29bbc (head 07fdadf6, length_errors 0: random-16 absent 374.5 instructions, 18.8 lines, 84.7 memory ops, 1 call); main's 646.3 / 24.5 / 233.4 / 11.2 from 261201-065335-1792b5; superseded: 261201-071945-741c0f (E1), 261201-082414-4abcda (length_errors 1) |
-| A2 | 261201-082419-e0fe6d (exclusive, b9cc8985 vs main 0f001263; src identical to the head); E1-only 261201-071959-dd7709; table in docs/perf/first-read-1ms.md |
-| A3 | tests 261201-082404-b37b4b (Release), 261201-082406-e5a68e (ASan); mutants 261201-082409-b4cb81, 261201-082412-790763 (fails-without, word_edges); CI run 46716826166 (attempt 2 green; attempt 1's macos-arm64 cancelled with no failed step), Docs run 46716825458 at d3b99caf |
+| A2 | 261201-113104-7ca2d0 (exclusive at 2ce79aaa: head paged 39-71 ns below main paged on all 14 rows); table in docs/perf/first-read-1ms.md |
+| A3 | `ci:ci`; tests 261201-082404-b37b4b (Release), 261201-082406-e5a68e (ASan); fails without: 261201-082409-b4cb81, 261201-082412-790763 |
 
 Examined and superseded: 261201-081858-5a06de, -081907-7131fe, -081912-e35114 (failed at the build,
 vexing parse at 46b2699a); -081902-0f3102, -081933-6e0e21 cancelled; -081948-5d9ce5 skipped.
