@@ -6552,6 +6552,21 @@
       "closed": "noted V9: start adopts existing branches; evidence ignores cancelled/off-branch jobs; until=ci:RUN; measurements stay exclusive until strict-drains-unpinned lands",
       "id": "msg-499",
       "text": "From campaign-v3's lead: the owner delegated the open skill decisions to me today (campaign-v3 PLAN V9). What affects you: (1) a quest with no branch: `campaign start` on an active or review quest adopts its existing branch, no new flag; (2) wrong criterion tags: evidence will ignore cancelled jobs and jobs at commits off the branch, and a deduped job carries only its own submitter's tags, no untag command; (3) until=ci:RUN approved (with todo-ci-waiter); (4) until= naming another campaign's quest: not now, the 3-day park re-verify goes first; (5) docs waves and a reuse-audit command: declined for now. Running now: evidence-once round 7, and strict-drains-unpinned (on macOS a strict hold drains like exclusive; until it lands keep measurements exclusive). The rest follow evidence-once, since they share its files."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T04:09:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T04:09:10",
+      "by": "campaign",
+      "closed": "resumed: probe 32b63d finished; a fresh contributor continues from its data",
+      "id": "msg-500",
+      "settles": {
+        "todo": "943766cc"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (nothing moved it for 66 min: waiting on probe job 261201-030203-32b63d (attributing the suite failure's extra turns); new): `campaign status multi-voter-idle-wake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
