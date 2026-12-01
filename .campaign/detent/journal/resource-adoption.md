@@ -97,12 +97,14 @@ Nothing.
 | A2 | pins gate 261130-185516-2293a0 |
 | A3 [manual] | allocators run 46500245810 at allocators:51da477 (green) |
 | A4 | native gate 261130-185515-fe6450 at the final head (49f5ed at 7fb1663e: 217 of 218, history_ranges pre-existing); CI at ff814541: `ci:linux-asan-ubsan`, `ci:linux-tsan` at the pushed head |
-| A5, A14 bytes | 261130-185519-0e359b (final head; cad699 passed at 7fb1663e) |
+| A5 | 261130-185519-0e359b (final head; cad699 passed at 7fb1663e) |
+| A14 bytes | 261130-185519-0e359b (final head; cad699 passed at 7fb1663e) |
 | A6 | 261130-185523-5de6b3 (disk ledger, retirement, storage, pmr tests, 20 repeats); 261130-185525-cefb82 (settle mutant, fails-without); allocators 261130-115642-29e0f5 (ctest, retirement 20 repeats) and 261130-103701-a00117 (two-load mutant, fails-without); R1: 261130-185527-ed6b4c (final head), 261130-134406-ad3428 (passed at 7fb1663e), 261130-134412-b08381 (fails-without, exit 1), 261130-115657-9bed8c (fails-without) |
 | A7 | 261130-185529-e8fcb3 (final head, thermal-gated, unthrottled: "A7 PASS", four cells within their A/A bands); 261130-134428-134b7b passed throttled, not counted |
 | A8 [artifact] | `docs/perf/resource-adoption.md` (D162, A7, A13/A14 tables) |
-| A9 [manual] | test file gone on main (Ruling 2); the race's fix is allocators:6850f04, fails-without 261130-103701-a00117 |
+| A9 [manual] | lead (2026-11-30): the variant-13 test is gone on main (Detent:44e8d0c9, Ruling 2); the race is fixed in allocators:6850f04, fails-without 261130-103701-a00117; hosted runs green: Detent CI 46564649503 and 46564650262 at Detent:ff814541, allocators 46500245810 at allocators:51da477 |
 | A10 [artifact] | `docs/EXTRACTION_CHECKLIST.md` EX-1 row |
+| A11 [manual] | lead (2026-11-30): library-side acceptance is allocators' own suite and CI, run 46500245810 at allocators:51da477 (green), the commit Detent pins; mains of allocators, completion, faultlab and journal hold the pins, consensus main is past its pin |
 | A12 | 261130-185521-441267 (final head; 6b85cf passed at 7fb1663e) |
 | A13, A14 timing | 261130-185531-3e1b1c (final head, thermal-gated, unthrottled; COST rows in the perf doc); 261130-134431-65b2ea throttled and 261130-103624-2ea935 interim, not counted |
 | D162 | 261130-082035-e00abc, 261130-082037-55c841 (exclusive A/B halves) |
