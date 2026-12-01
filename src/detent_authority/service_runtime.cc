@@ -804,8 +804,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			  "native completion storage is unavailable on this platform");
 #endif
 		constexpr kronuz::journal::PosixIOOptions full_flush{kronuz::journal::FlushMode::full};
-		owned_node = std::make_shared<Node>(std::make_unique<kronuz::journal::PosixIO>(options_.directory, full_flush),
-											node_options);
+		start_sync([&] {
+			owned_node = std::make_shared<Node>(
+				std::make_unique<kronuz::journal::PosixIO>(options_.directory, full_flush), node_options);
+		});
 		auto &node = *owned_node;
 		// With peers, history fetches what it lacks from them and serves them its files (D91).
 		std::optional<kronuz::consensus::transport::PeerOptions> peer_options = options_.peers;
@@ -818,9 +820,14 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 														 std::chrono::milliseconds(200));
 			peer_options->reader = history_reader(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush),
 												  peer_options->fetch_bytes);
-			node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), peer_history->fetch());
+			start_sync([&] {
+				node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush),
+									peer_history->fetch());
+			});
 		} else {
-			node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush));
+			start_sync([&] {
+				node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush));
+			});
 		}
 		history = std::allocate_shared<ChangeHistory>(
 			distribution::StorageAllocator<ChangeHistory>(accounting_->delivery_account),
