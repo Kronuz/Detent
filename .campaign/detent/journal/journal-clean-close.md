@@ -1,6 +1,6 @@
 # journal-clean-close: journal
 
-State: working
+State: waiting on jobs 261201-125414-61eca0
 Quest: .campaign/detent/quests/journal-clean-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,16 +9,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Implementing in journal (worktree journal-wt/detent/journal-clean-close, branch quest/detent/journal-clean-close):
-`Frontier::closed` (opaque closed hard state, <= 64 bytes) encoded in every manifest (new magics
-KRNZJMC1/KRNZJMC2, field required, old KRNZJMF1/2 refused); `Store::close(closed, Close::now|deferred)`;
-`Host::close_group(..., deferred)` stages on the host; `Host::commit_closes()`; the five window rules in
-hold/park/delete_group/lose; restore accepts sequence > base only with a closed state.
+Round 1 code committed at journal:4034e83 (journal.h, host.h, store.h; host_test cases; sync_seam
+commit_closes; mutants; docs/mechanisms/clean-close.md; CHANGELOG). Job 261201-125414-61eca0: Debug build
+plus the targeted ctest (first compile of the change).
 
 ## Next
 
-1. Code + docs/mechanisms/clean-close.md, then host_test cases (A1-A3), sync_seam case (A4), mutants in test/mutants.py.
-2. Jobs: A1-A4 targeted, mutants --fails-without, campaign verify --for A6.
+1. Read 261201-125414-61eca0; fix compile/test failures.
+2. Push the branch; submit the 9 quest mutants (test/mutants.py, job passes iff killed), ASan and TSan
+   builds of the suite, `campaign verify journal-clean-close --for A6`.
+3. Fill Evidence; ready for review.
 
 ## Blocked on
 
@@ -51,3 +51,29 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    base (the host's record sequence) moves to the last record, so the log forgets the superseded batches.
 3. `Frontier::closed` travels: a reopen restages it, later checkpoints carry it (harmless under later-wins).
    A close with no closed state still needs a checkpoint covering every batch.
+4. Every manifest carries the field (owned journals too: one encoding), magics KRNZJMC1/KRNZJMC2; owned
+   manifests grow 4 bytes (completion_test's byte pin 52 -> 56).
+5. Loss cannot reach a staged group (bounds are set only at the host's open; a bounded group's recover loses
+   it), so `Host::lose` withdraws nothing; the doc's table says so.
+6. commit_closes skips a staged group whose log moved past the close (staged, sealed, or sequence beyond the
+   record's): a sealer left registered across the window would otherwise have an acknowledged record
+   forgotten. Test staged_sealed, mutant commit-ignores-moved-log. `>` (not `!=`) so a delete's forget
+   (sequence 0) is not masked: the delete's own withdraw stays testable (mutant delete-keeps-staged).
+7. commit_closes is host-wide (one commit for every loop), called with no loop running on a thread owning the
+   loops (adopt_loop), per the design's "the pool calls it once after finish()".
+8. Pre-existing: 12 mutants in test/mutants.py no longer match their source at main (wake-ignores-claim,
+   open-skips-mark, group-blind-names, reopen-from-log, damaged-keeps-absent, close-forgets-first,
+   update-keeps-change, close-restores-open, recover-twice-from-table, create-with-block, split-keeps-parent,
+   missing-shard-stale); outside this quest, reported to the lead, not fixed.
+
+## Contracts
+
+Provides journal:close (consumed by consensus-lazy-noop-close):
+- `Store::close(std::string_view closed = {}, Close mode = Close::now)`; `enum class Close { now, deferred }`
+  (host.h). Non-empty `closed` (<= `Journal::maximum_closed` = 64 bytes) supersedes the batches after the
+  checkpoint; empty needs sequence == base_sequence.
+- `Frontier::closed` (std::string): returned by `Store::recover` on every path and visible to the restore
+  callback; base_sequence stays the bundle's, sequence counts the superseded batches. The consumer merges
+  later-wins after recover returns (no restore call for a group with no checkpoint).
+- `Host::commit_closes() -> std::size_t`, `Host::closing(group)`, `Host::close_group(..., Close)`.
+- Manifest format KRNZJMC1/KRNZJMC2, field required.
