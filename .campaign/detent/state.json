@@ -12059,54 +12059,7 @@
       "worktree": ""
     },
     "consensus-replica-delete": {
-      "accepted": {
-        "durability": {
-          "at": "2026-12-01T06:35:04",
-          "base": "81de52e390ee18600221734daeaa5f9d0dfefa00",
-          "blobs": {
-            "CHANGELOG.md": "100644:fba90acef713488cf8a32199931dd9bc85f21793",
-            "CMakeLists.txt": "100644:2e8464c380048444204a652d32e9bf9c8498dc33",
-            "docs/DRIVER.md": "100644:165ac64b78edc14d86027c7552c335e391b83eda",
-            "include/consensus/driver.h": "100644:69579ddd532e9ac89465c0f6e88c9bfb7dfa78c4",
-            "test/driver_leave_test.cc": "100644:4966bd32ba163eb13bab3afa2c0bae5202afcd6e",
-            "test/driver_mutants.py": "100644:8fc4a75ea4954dac29c92466a6cd8a4d15b2cfe6"
-          },
-          "by": "review",
-          "commit": "901b677014c095fd4e7e28388d916d35e864f4b8",
-          "criteria": "265d8e8987ae4512",
-          "diffs": {
-            "CHANGELOG.md": "496df75c8ad04ee7",
-            "CMakeLists.txt": "702e53ac55bb5c6a",
-            "docs/DRIVER.md": "0b365808a33b328c",
-            "include/consensus/driver.h": "8a25c8140b80c1eb",
-            "test/driver_leave_test.cc": "145a0738e9fdb990",
-            "test/driver_mutants.py": "4134223c2c0021ff"
-          },
-          "findings": {
-            "F1": {
-              "jobs": [
-                {
-                  "cmd": "build/consensus_driver_leave_test past_commit",
-                  "commit": "901b677014c095fd4e7e28388d916d35e864f4b8",
-                  "exit": 0,
-                  "host": "kronuz",
-                  "job": "261201-055405-2ce252",
-                  "level": "light",
-                  "seconds": 0.9,
-                  "state": "done",
-                  "what": "F1: past_commit passes at the fix"
-                }
-              ],
-              "kind": "defect",
-              "reproduced": false
-            }
-          },
-          "note": "",
-          "review": "e9da08e4d44540ce1c5743066d66a93866e7a212",
-          "reviewed": "026a97212eff27b6e33d25ac1fad0fc005fdb2ce",
-          "verdict": "CHANGES"
-        }
-      },
+      "accepted": {},
       "after": [
         "xapiand:journal-group-delete",
         "xapiand:journal-delete-released"
@@ -12157,12 +12110,30 @@
           "weakened": [
             "gate check suite changed"
           ]
+        },
+        {
+          "at": "2026-12-01T06:35:35",
+          "lenses": [
+            [
+              "correctness",
+              "durability"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one reviewer carries every risk question (skill: Risk and review); the durability review (Detent:b9fb71c9) also probed rejoin safety, the refusal contract and close/leave sharing one body, the correctness questions this quest raises",
+          "voided": [
+            "durability"
+          ],
+          "weakened": [
+            "lens correctness removed"
+          ]
         }
       ],
       "journal": "../Detent-wt/detent/consensus-replica-delete",
       "landed": [],
       "lenses": [
-        "correctness",
         "durability"
       ],
       "milestone": "",
@@ -12172,7 +12143,7 @@
       "risk": "high",
       "status": "review",
       "title": "A replica that leaves a group removes its state, so it can rejoin fresh",
-      "updated": "2026-12-01T06:35:04",
+      "updated": "2026-12-01T06:35:35",
       "worktree": "../consensus-wt/detent/consensus-replica-delete"
     },
     "consensus-rpc-fetch-lag": {
