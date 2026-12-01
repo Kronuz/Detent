@@ -37715,7 +37715,13 @@
         "tests/detent_authority/tls_certificates.cmake",
         "docs/SHARED_LIBRARY_DECISIONS.md",
         "site/src/content/docs/guides/durable-authority.md",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        ".github/workflows/docs.yml",
+        "docs/CONSOLIDATION_RESPONSE.md",
+        "docs/DISTRIBUTION_ARCHITECTURE.md",
+        "include/detent_relay/configuration.hh",
+        "src/detent_authority/service.hh",
+        "tests/docs/docs_exceptions.txt"
       ],
       "history": [
         {
@@ -37754,7 +37760,7 @@
       "risk": "normal",
       "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T14:21:17",
+      "updated": "2026-12-01T14:50:27",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
