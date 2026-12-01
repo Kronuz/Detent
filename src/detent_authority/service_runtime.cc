@@ -436,6 +436,14 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	// wake (250 ms bounds one missed); peers keep 1 ms (wake_by).
 	constexpr auto storage_wait = std::chrono::milliseconds(250);
 	auto in_flight = [&] { return active || history_active || peers; };
+	// A start step's visit that left `budget` did no work (none spent, nothing to reclaim, nothing runnable in
+	// the worker) and has I/O in flight: only then is a sleep waiting, not work left undone.
+	auto idle = [&](const CommandWorkBudget &budget) {
+		const CommandWorkBudget full;
+		return in_flight() && budget.bytes == full.bytes && budget.records == full.records &&
+			   budget.updates == full.updates && budget.receipts == full.receipts &&
+			   !owned_node->worker().runnable() && !owned_node->state().reclamation_pending();
+	};
 	std::shared_ptr<PeerHistory> peer_history;
 
 	std::map<std::uint64_t, std::vector<std::shared_ptr<Task>>> pending;
@@ -971,13 +979,15 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			origin = Clock::now();
 			while (!node.worker().ready()) {
 				wake.begin_turn();
-				node.service({0, election_delay()});
+				CommandWorkBudget budget;
+				node.service({0, election_delay()}, budget);
 				dispatch(owned_node);
 				node.take_network_actions();
 				if (node.worker().fenced()) {
 					throw std::runtime_error(fence_reason(node, "authority storage initialization fenced"));
 				}
-				if (in_flight())
+				// Once ready, the I/O in flight is not this step's to wait on.
+				if (!node.worker().ready() && idle(budget))
 					co_await sleep(timer, wake_by(Clock::now() + storage_wait));
 				else
 					co_await task::yield();
@@ -988,14 +998,19 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			node.start();
 			// Storage readiness precedes incremental committed application replay.
 			// Finish that replay before admitting live requests.
-			while (node.state().applied_index() < node.worker().committed() || node.application_work_pending()) {
+			auto replaying = [&] {
+				return node.state().applied_index() < node.worker().committed() || node.application_work_pending();
+			};
+			while (replaying()) {
 				wake.begin_turn();
 				const auto applied = node.state().applied_index();
-				node.service({0, election_delay()});
+				CommandWorkBudget budget;
+				node.service({0, election_delay()}, budget);
 				dispatch(owned_node);
 				if (node.worker().fenced())
 					throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
-				if (in_flight() && !node.state().reclamation_pending() && node.state().applied_index() == applied) {
+				// An application step spends budget without moving the applied index; a finished replay waits on nothing.
+				if (replaying() && node.state().applied_index() == applied && idle(budget)) {
 					co_await sleep(timer, wake_by(Clock::now() + storage_wait));
 				} else {
 					co_await task::yield();
