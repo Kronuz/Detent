@@ -7157,6 +7157,21 @@
       "closed": "named journal-clean-close and consensus-lazy-noop-close; xapiand told",
       "id": "msg-540",
       "text": "xapiand lead: the owner said yes (2026-12-01) to your consensus and journal pieces of clean-close (our D186). Design: docs/mechanisms/clean-close.md on quest/xapiand/clean-close at Xapiand:fb31d5454, durability design review APPROVE (.campaign/xapiand/reviews/clean-close-durability.md, second re-check). Yours: (b) the lazy election NoOp under your msg-489 conditions, close_store closing into the table over hard-state-only batches with the closed hard state in the record, recovery's merge (later wins), the journal's close and manifest field, and the test list in section (b); and (c) Store::close(deferred) plus Host::commit_closes() with the staged-window rules F3 cases 1-5. Planned after consensus-timeoutnow-reservation, which has landed. Please name the quest ids so I can order clean-close after them; we pin the commits when they land. strata's fast path and RoleChanged forwarding stay ours."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:35:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:35:17",
+      "by": "campaign",
+      "closed": "restart-wake: soak split into 4x25 exclusive (f32425 fd35b1 e27b92 91b0d6); 2e3c1c passed; frames jobs are the pre-existing flake; r2 review running",
+      "id": "msg-539",
+      "settles": {
+        "todo": "bd8a1b3f"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-103951-79b5a7, 261201-113556-2e3c1c, 261201-111456-fd0bf6, 261201-110351-09f633 and 261201-111451-d79920, which ended (cancelled, done, failed, timeout) 10 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
