@@ -294,7 +294,7 @@ int main() {
 						  " ms of storage for " + std::to_string(start_hook_ms) + " ms of syncs in its start");
 		if (start_io_ms > start_wall_ms + 50)
 			status = fail("round " + std::to_string(round) + " published " + std::to_string(start_io_ms) +
-						  " ms of storage in a " + std::to_string(elapsed_ms) + " ms start");
+						  " ms of storage in a " + std::to_string(start_wall_ms) + " ms start");
 		if (stop_io_ms + 50 < std::min(hook_ms, stopped_ms))
 			status = fail("round " + std::to_string(round) + " published " + std::to_string(stop_io_ms) +
 						  " ms of storage for " + std::to_string(hook_ms) + " ms of syncs");
