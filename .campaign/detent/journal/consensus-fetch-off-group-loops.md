@@ -1,6 +1,6 @@
 # consensus-fetch-off-group-loops: journal
 
-State: waiting on jobs 261201-073458-56096a 261201-073959-db2dba 261201-074059-0ea3f2 261201-074115-e3d8f3 261201-074120-e7a0f5 261201-074124-3d3354 261201-074129-6a9d66 261201-074155-e4fc6a 261201-074201-a6a162 261201-074423-48a1ac
+State: waiting on jobs 261201-073458-56096a 261201-074059-0ea3f2 261201-074115-e3d8f3 261201-074120-e7a0f5 261201-074124-3d3354 261201-074129-6a9d66 261201-074155-e4fc6a 261201-074201-a6a162 261201-074423-48a1ac
 Quest: .campaign/detent/quests/consensus-fetch-off-group-loops.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,12 +18,14 @@ Found at consensus:88a361c: admission_nodes flood failed 8 of 8 (261201-073455-3
 answers after each of 12 drops" FAILED, echoes ending in under 25 ms). Cause, by reading: the
 bulk half of remove_node is posted, so admit's route and the next call reach the bulk loop before
 the aborted Bulk link ends, and the call takes the stale link. readmitted reproduces it
-deterministically (bulk loop held 200 ms); 261201-073959-db2dba runs it before the fix, and
-261201-074059-0ea3f2 runs flood x8 and bulk-loops x3 at the fix.
+deterministically (bulk loop held 200 ms): before the fix (consensus:936fd09, 261201-073959-db2dba)
+it fails 3 of 3, the call ending connection_aborted (4) with no new Bulk link (1, then 1).
+261201-074059-0ea3f2 runs flood x8 and bulk-loops x3 at the fix. Pushed consensus:94ee870; CI run
+46683141350.
 
 ## Next
 
-1. Read: 261201-073959-db2dba (readmitted fails before the fix), 261201-074059-0ea3f2 (flood and
+1. Read: 261201-074059-0ea3f2 (flood and
    bulk-loops at the fix), 261201-073458-56096a (flood x8 at main 901b677), the four mutants
    (e3d8f3 remove-table-late, e7a0f5 accept-by-node, 3d3354 remove-control-only, 6a9d66
    bulk-on-group-loops at fetch-stall), A2 exclusive (e4fc6a fetch x50, a6a162 fetch-stall x10),
@@ -45,7 +47,7 @@ lists them outside the file set).
 | A3 | |
 | A4 | |
 | A5 | |
-| A6 | |
+| A6 | CI run 46683141350 at consensus:94ee870 (queued) |
 
 ## Result
 
