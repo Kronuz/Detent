@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-014720-72ae8c (Ninja build at the merge a7777950), then 261201-014738-3f1659 (A2/A4), 261201-014740-0b314d (A3 relay_pages x3), 261201-014746-7888c2 (A3 docs, site, links); the authority half of A4 is blocked on the lead (file set)
+State: waiting on jobs 261201-015457-494b79 (Ninja build at c5fe6e28), then 261201-015503-a7c9b1 (A2/A4: authority, relay, agent tests), 261201-015506-c338f1 (A3: relay_pages x3), 261201-015712-3c8b9a (A3: docs, site, links at eb13be12)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,15 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+000000. Round 6 (2026-12-01). The lead widened the set; A4's authority half is written (c5fe6e28 code and tests,
+   eb13be12 docs): `detent-authority.json` holds process and role settings, `secrets` names the private file with
+   the credentials (service_options.cc, the patch applied to the split loader), `--authority` gone, main.cc
+   reads the one file through `load_config(..., role_fields)` and `load_service_options(file.path)`. Every test
+   that starts an authority writes the pair and passes `--config`. New checks: test_service.cc (secrets mode 0640/
+   0604/0660/0666 refused, missing refused, credential in the main file refused) and test_daemon.sh (the daemon
+   exits nonzero naming the group-readable secrets). Next: read the four jobs; fix what fails; paste the
+   Evidence table; set ready for review. Out-of-set edits recorded under Rulings.
 
 00000. Round 5 (2026-12-01). Committed the leftover doc renames (04b4c6d4), merged main (a7777950, clean, 391
    commits). Queued the Ninja build at the merge, then the three evidence jobs `--after` it. The authority
@@ -125,9 +134,8 @@ tables, deviations with owners, tests), plus RELAY, USAGE, SERVICES, LOGGING, AC
 SIGTERM under load: authority x20 at ddc4f263 (3c4e62, exit 0), relay x20 (68087b), agent in 8be4f9; CI
 45191385043 at ddc4f263 green on every platform and sanitizer except pin-check. D125 for relay and
 agent: detent-relay.json/detent-agent.json plus a private secrets file (group/other access refused).
-Not done: the authority half of A4 (`--authority` to `--config`), which needs service.cc.
+The authority half of A4 (`--authority` to `--config`, credentials to a secrets file) is in c5fe6e28.
 
-Not ready for review: waiting on pin-wave (task pin) and multi-voter-idle-wake (service.cc for A4's authority half).
 
 ## Rulings I made
 
@@ -146,14 +154,7 @@ Not ready for review: waiting on pin-wave (task pin) and multi-voter-idle-wake (
 - The authority's half of A4 (`--authority` to `--config`) stays out: it needs service.cc's loader (not mine) and edits tests/detent_authority/* and authority.py outside the file set; the patch under .scratch has it.
 - Kept the 5 ms leader wait as a `sleep_for` inside `LeaderComponent::start`, recorded as a deviation ending with loop-idle-waits.
 
-## Blocked on (round 5)
-
-- Authority half of A4 (`--authority` to `--config`, `credentials` to a `secrets` file): needs files outside
-  the set. Widen by: `src/detent_authority/service_options.cc` (the loader, the old patch applies there:
-  `.scratch/server-composition/d125-authority-service.patch`, rebase it onto service_options.cc),
-  `tests/detent_system/authority.py`, `tests/detent_authority/{test_daemon,test_daemon_ready,test_daemon_stop,
-  test_daemon_alone,test_dns_voters,test_multivoter,test_lost_quorum}.*`, `tests/detent_system/test_restart_rebind.py`,
-  `bench/idle-wakeups/seal_window.py`, `packaging/{systemd,launchd,rc.d,homebrew}` authority files,
-  `docs/{AUTHORITY_ARCHITECTURE,AUTHORITY_TRANSPORT,HOW_IT_WORKS,SCALE_TARGETS,RETAINED_STATE_ARCHITECTURE}.md`,
-  `docs/mechanisms/{authority-retained-state,status-probe}.md`, `tests/docs/e2e_exceptions.txt`. Recommend: widen,
-  I do it in one round. Everything else in the quest is done.
+- Round 6, outside the widened set, each a direct consequence of the loader change and one line to a few: tests/detent_authority/test_service.cc, test_voter_hosts.cc and test_history_large_base.cc (they call load_service_options with inline credentials; they now write the secrets file), tests/detent_system/test_mixed.py (reads the credentials from authority-0-secrets.json), packaging/homebrew/detent.rb (a caveat naming `--authority`). The packaging launchd, rc.d and systemd files already passed `--config detent-authority.json` and are unchanged.
+- The secrets file must be mode 0600 (no group access), as the relay's; the main file keeps the old rule (0640 allowed). A credential left in the main file is refused as an unknown field.
+- `--status` loads the role file when one is found (so it probes the configured publisher TLS); without a file it probes loopback as before. Starting without a file exits EX_USAGE.
+- CHANGELOG.md is not in the set; it needs an entry for the authority's file change (lead).
