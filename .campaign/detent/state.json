@@ -6795,6 +6795,30 @@
         "todo": "9a922954"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-replica-delete (its journal waits on jobs 261201-055400-32574a, 261201-055402-e4ab85, 261201-055404-6b088c, 261201-055405-2ce252, 261201-055407-cd153a, 261201-055410-2d614e and 261201-055414-1576d0, which passed 36 min ago; new): `campaign status consensus-replica-delete`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:36:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:36:47",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-514",
+      "items": {
+        "consensus-fetch-off-group-loops": "frees include/consensus/transport/host_transport.h, include/consensus/transport/fetch.h, include/consensus/transport/rpc.h, include/consensus/transport/connection.h, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-fetch-off-group-loops",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-fetch-off-group-loops",
+          "consensus-transport-budgets",
+          "split-consensus"
+        ]
+      },
+      "text": "consensus-replica-delete landed: unlocks frees include/consensus/transport/host_transport.h, include/consensus/transport/fetch.h, include/consensus/transport/rpc.h, include/consensus/transport/connection.h, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-fetch-off-group-loops; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -18399,20 +18423,101 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-01T06:40:49",
+          "ci": {
+            "carried": true,
+            "commit": "973c1672f12838016001532d66b0a48475f62c48",
+            "runs": [
+              46609624356,
+              46609623508
+            ]
+          },
+          "commit": "2a3c82fcc734b7f848538e713c07225b53900282",
+          "criteria": {
+            "A1": "261201-025632-f17c21",
+            "A2": "261201-025632-c084c7, 261201-025629-5eb368, 261201-025628-4c28da, 261201-025628-e4b3a9, 261201-025630-3213f9, 261201-025630-0593bd",
+            "A3": "261201-004414-a4954d (passed at 973c1672f128; only 1 merge from main since, none touching its files), 261201-004413-e4c137 (passed at 973c1672f128; only 1 merge from main since, none touching its files), 261201-004414-8a0d47 (passed at 973c1672f128; only 1 merge from main since, none touching its files), 261201-004413-f59d00 (passed at 973c1672f128; only 1 merge from main since, none touching its files); fails without: 261124-193951-bcf9aa, 261124-193954-0ee7cd, 261124-193958-5b5a56, 261124-194001-fa68c0, 261124-194004-921017, 261124-194008-5f78a9, 261124-194013-93c0b9, 261124-194017-63c5aa, 261124-194022-3f543c, 261124-194026-24bc4a, 261124-194031-002ccd, 261124-194035-e14cfa, 261124-194041-ed977a, 261124-194044-f809e0, 261124-221125-540805, 261124-221128-cf14d1, 261124-221131-053a2a, 261125-031138-e7f754, 261125-031141-283064, 261125-031144-c056ef, 261125-031147-bc9ddd",
+            "A4": "D166; job 185630-3213f9 of 261201 (exclusive at the final head: every shape, present within main, absent within 1.2x; random-8 absent 1.13x, present 0.96x)"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "9b72474b27e5ff22f6a30df772147e1fb4d6dd25",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "72d50e71c948058ea3041b6ed21be91fd0a397ed",
+          "reason": "",
+          "tested": "110a6515a16e72454071e5cd7c0bfbe48a28bb02"
+        }
+      ],
       "lenses": [
         "security",
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-11-24T14:46:45",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "2a3c82fcc734",
+          "at": "2026-11-24T14:46:44",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead, answering msg-376 Blocked on 1-3. (1) Option a, the root fix: a first read verifies only what it reads. Do not invent a second chunk scheme: give the selected table the same first-touch verification the paged trie already has (lazy_page_access: per-page digests chained to one table digest, the bitmap marking verified pages), so one mechanism verifies pages and the table. Greenfield (D43): no old-format handling. Write that design as a short section in your design doc first (layout, what the root or publication commits to, what a first read hashes, the failure status), with a lifecycle row per event (attach, first read of an entry, a second entry in a verified chunk, a corrupt chunk, publish, close), then code it. List any file outside your set the format touches (the writer, the relay's page builder) and I'll widen for it. The review at the end adds the security lens for this. Option b is filed separately as a sha256 library quest; option c is refused. (2) Widened: tests/detent_local/test_trusted_paths.cc and tests/detent_local/test_read_counters.cc; land changes 2 and 4. (3) Widened: src/detent_testing/generation_writer.cc; raise the limit and un-skip the cell so A2 runs all four cells."
+        },
+        {
+          "announced": {
+            "at": "2026-11-24T14:47:57",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "2a3c82fcc734",
+          "at": "2026-11-24T14:47:57",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "Lead, a correction to msg-1 (1)(b): sha256 already has an AVX2 kernel for x86 cores without SHA-NI (sha256:07cdc83, 2026-11-07; 1.3x-1.6x the portable kernel per its docs/perf). Detent pins sha256 at sha256:f24692f (2026-11-03), before it, which is why you see the portable kernel; pin-wave moves the pin. No sha256 quest is needed. Measure once with a local FETCHCONTENT_SOURCE_DIR_SHA256 override at sha256 main to show what the table costs with AVX2, and record it; option a stays the fix, since the whole-table hash grows with the namespace count on any hardware."
+        },
+        {
+          "announced": {
+            "at": "2026-11-24T15:37:21",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "2a3c82fcc734",
+          "at": "2026-11-24T15:37:19",
+          "by": "lead",
+          "id": "msg-3",
+          "text": "Lead: 'Design: table pages' (Detent:aacf37cf) checked, sound. Build it with three conditions: (1) the per-page mark uses lazy_page_access's bitmap type and helpers, one mechanism; (2) state and test that one entry always fits a 4,096-byte page; (3) a value test per lifecycle row, the corrupt-page row with a fails-without that skips the page check. Widened: src/detent_reader/core.cc, docs/LOCAL_IMAGE_FORMAT.md, tests/detent_local/CMakeLists.txt, tests/detent_reader/test_reader_core.cc, tests/detent_local/test_table_pages.cc."
+        },
+        {
+          "announced": {
+            "at": "2026-11-24T19:06:59",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "2a3c82fcc734",
+          "at": "2026-11-24T19:06:58",
+          "by": "lead",
+          "id": "msg-4",
+          "text": "Lead, answering msg-398: C2 'Verified page index' checked, sound; build it with the target at main's warm find cost (not 2x), measured interleaved strict at main and the fix. Widened: tests/detent_system/run_relay_pages.py and dense_reader_measure.py, onto the one shared layout-3 reader."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Fresh resident first reads reach p99 below 1 ms on macOS",
-      "updated": "2026-12-01T01:51:33",
-      "worktree": "../Detent-wt/detent/first-read-1ms"
+      "updated": "2026-12-01T06:45:59",
+      "worktree": ""
     },
     "fixture-500k": {
       "accepted": {},
