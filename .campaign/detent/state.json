@@ -6720,6 +6720,21 @@
         "todo": "c7304cba"
       },
       "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-051234-c1db66, which passed 0 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T05:53:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T05:53:16",
+      "by": "campaign",
+      "closed": "both resumed: restart-wake (start fix, fresh contributor); replica-delete (review F1 fix, fresh contributor)",
+      "id": "msg-509",
+      "settles": {
+        "todo": "2ecf89fe"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-054148-8aa841, 261201-054150-bffebb and 261201-053633-233750, which ended (done, failed) 1 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: resume consensus-replica-delete (its jobs ended: waiting on jobs ci:46654970160 (CI at consensus:026a972; every campaign job passed); new): `campaign status consensus-replica-delete`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
