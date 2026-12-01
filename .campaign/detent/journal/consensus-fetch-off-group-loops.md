@@ -1,6 +1,6 @@
 # consensus-fetch-off-group-loops: journal
 
-State: waiting on jobs 261201-073458-56096a 261201-074059-0ea3f2 261201-074115-e3d8f3 261201-074120-e7a0f5 261201-074124-3d3354 261201-074129-6a9d66 261201-074155-e4fc6a 261201-074201-a6a162 261201-074423-48a1ac
+State: working
 Quest: .campaign/detent/quests/consensus-fetch-off-group-loops.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,29 +9,42 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-D173 implemented: consensus:7731ae4 (bulk loops), consensus:292fe64 (fetch-stall registered, docs),
-consensus:f61f136 (bulk-loops: the Events table as values), consensus:88a361c (docs, CHANGELOG),
-consensus:936fd09 + consensus:d8bc4e6 (readmitted: remove_node closes the Bulk call table at
-once), consensus:94ee870 (test/transport/fetch_bench.cc for A3/A4, builds at main too).
+Resumed by a fresh contributor (the previous one's context grew too large). Lead's three
+problems, root-caused:
 
-Found at consensus:88a361c: admission_nodes flood failed 8 of 8 (261201-073455-39fbcd: "node 2
-answers after each of 12 drops" FAILED, echoes ending in under 25 ms). Cause, by reading: the
-bulk half of remove_node is posted, so admit's route and the next call reach the bulk loop before
-the aborted Bulk link ends, and the call takes the stale link. readmitted reproduces it
-deterministically (bulk loop held 200 ms): before the fix (consensus:936fd09, 261201-073959-db2dba)
-it fails 3 of 3, the call ending connection_aborted (4) with no new Bulk link (1, then 1).
-261201-074059-0ea3f2 runs flood x8 and bulk-loops x3 at the fix. Pushed consensus:94ee870; CI run
-46683141350.
+1. readmitted (0ea3f2 at d8bc4e6: call ended 5 = timed_out, Bulk links 1 then 1): the test
+   admitted node 2 without a pin. Under the pins policy NodePins::admit drops a removed node's
+   pin when none is given (node_pins.h admit: `entry.pin && (entry.removed || pin) && entry.pin
+   != pin` resets it), so current() is false and no link of node 2 is ever reserved: every dial
+   ends lost, the call waits to its deadline. The bulk loop's ordering was right. Fix
+   consensus:4c9346f: admit_node(2, address, pin_of("two")); assertion unchanged. 0ea3f2 also
+   showed flood 8 of 8 passing at the fix (f=3 counted the bulk-loops runs only; ctest prints
+   no output for a pass, hence 7 lines).
+2. A2 jobs e4fc6a/a6a162 ran nothing: `$(seq $N)` was expanded empty at submit (double quotes).
+   Resubmitted with literal counts, in parts (exclusive caps at 10 minutes).
+3. fetch_bench FAILED at main: the gap run kept 32 MiB undelivered across 4 groups, past each
+   group's 8 MiB data_queue, so frames dropped, `uploaded == total` never held and the run
+   waited out 60 s (61,245 ms). Not a check of main. consensus:ee1b665: 16 MiB in flight, reports
+   what arrived and frames dropped, exits 1 only when a fetch is not exact.
+
+Also found in CI run 46683141350 (94ee870): every job failed on bulk-loops readmitted only;
+linux-tsan also failed fetch-stall: heartbeats' longest gap 1,290 ms of 1,006, host 2's
+Control loop turned in 1,006 ms, 1,656 frames dropped, the fetch 15,999 ms. Cause: host 2's
+Control link to node 1 is on group loop 0 (loop_of_node(1) = 0 with L = 2; splitmix slot 1385),
+the uploader's loop; the stall no longer holds it, so it queued a 32 MiB burst every 200 ms for
+the whole 16 s fetch, each burst a chain of 1 MiB frames, and a heartbeat post waits one frame
+per live chain. consensus:a3871ee caps the stall test's uploads at 256 MiB (CI's case) as a
+group's window bounds them; bound and plain fetch unchanged. A5: consensus:fb85b05.
+
+Pushed consensus:a3871ee (CI). Jobs at a3871ee: d534ef (flood x8, bulk-loops x8), mutants
+c5e187 remove-table-late, 02a4e2 accept-by-node, 47332e remove-control-only, 3cda02
+bulk-on-group-loops (fetch-stall), TSan 70dc3f, A2 cedd21 706bb8 105292 b12c1f 81c086 (fetch
+5x10), 648d7d (fetch-stall x10), A3/A4 debe77 (main 901b677 vs fix, ABAB), campaign verify.
 
 ## Next
 
-1. Read: 261201-074059-0ea3f2 (flood and
-   bulk-loops at the fix), 261201-073458-56096a (flood x8 at main 901b677), the four mutants
-   (e3d8f3 remove-table-late, e7a0f5 accept-by-node, 3d3354 remove-control-only, 6a9d66
-   bulk-on-group-loops at fetch-stall), A2 exclusive (e4fc6a fetch x50, a6a162 fetch-stall x10),
-   fetch_bench smoke 48a1ac.
-2. A3/A4 exclusive with fetch_bench: main, fix, main, fix in one job (--ref MAIN=901b677).
-3. Full transport suite + groups TSan at the head; push; A6 CI.
+1. Read every job above whole; CI at a3871ee (`gh run watch -i 120`).
+2. Evidence table, Result, ready for review.
 
 ## Blocked on
 
@@ -80,3 +93,10 @@ lists them outside the file set).
 - Test harnesses (rpc_hosts.h, groups_test, admission_nodes_test) and benches run one bulk loop
   per host; `Host::at(peer)` in rpc_hosts.h runs on the bulk loop (calls), `control(peer)` on the
   Control loop (admit_node, remove_node).
+- readmitted admits node 2 at its pin (consensus:4c9346f): the test's setup, not the
+  remove_node fix, made it fail; the assertion is unchanged and remove-table-late still must
+  fail it.
+- fetch-stall stops its uploads at 256 MiB (consensus:a3871ee): an open-loop uploader that the
+  stall no longer holds outruns TSan on host 2's Control loop. The plain `fetch` case keeps its
+  unbounded uploads and D152 thresholds.
+- fetch_bench reports and exits 1 only on an inexact fetch; uploads paced to 16 MiB in flight.
