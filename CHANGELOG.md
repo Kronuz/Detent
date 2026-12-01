@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### detent-authority takes one configuration file
+
+- `detent-authority --config detent-authority.json` replaces `--authority`: one JSON file holds the
+  process and role settings, read through the same loader as `detent-relay` and `detent-agent`.
+  Credentials move to the file its `secrets` field names; the daemon refuses to start when that
+  file is readable by group or others, or when a credential appears in the main file. Packaging
+  (launchd, rc.d, systemd, Homebrew) passes `--config`.
+  ([server-composition.md](docs/mechanisms/server-composition.md))
+
 ### Pins: the November wave
 
 - Every Kronuz pin in `cmake/dependencies.json` moves to its library's default-branch head of
