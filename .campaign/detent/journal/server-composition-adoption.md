@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-015457-494b79 (Ninja build at c5fe6e28), then 261201-015503-a7c9b1 (A2/A4: authority, relay, agent tests), 261201-015506-c338f1 (A3: relay_pages x3), 261201-015712-3c8b9a (A3: docs, site, links at eb13be12)
+State: waiting on jobs 261201-030142-a31f50 (build at 021daf98), then 261201-030201-599f40 (A2/A4 tests), 261201-030205-773611 (relay_pages x3); main check 261201-030225-de7127 (relay_pages, agent_sigterm at main)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -158,3 +158,6 @@ The authority half of A4 (`--authority` to `--config`, credentials to a secrets 
 - The secrets file must be mode 0600 (no group access), as the relay's; the main file keeps the old rule (0640 allowed). A credential left in the main file is refused as an unknown field.
 - `--status` loads the role file when one is found (so it probes the configured publisher TLS); without a file it probes loopback as before. Starting without a file exits EX_USAGE.
 - CHANGELOG.md is not in the set; it needs an entry for the authority's file change (lead).
+
+- Round 7: "authority did not elect an available leader" (test_system_relay_pages, test_system_agent_sigterm) was the tests', not the loader's. `widen()` in run_relay_pages.py (also used by run_agent_sigterm.py) globbed `authority-*.json`, which also matches `authority-N-secrets.json`, and wrote `application_limits` into it; the secrets file allows only `credentials`, so all three voters exited 1 ("unknown or duplicate field", events.jsonl of the kept dirs) and the fixture waited 15 s. Fix 021daf98: `voter_files()` in authority.py names the three main files; run_relay_pages.py and test_restart_capacity.py (same glob, not in CMake, outside the set, one line) use it; `Authority.leader()` raises "every authority member exited, codes [...]" at once. Class swept: every `authority-*.json` glob and every reader of `authority-N.json`/credentials in tests, tools, bench (network.py reads only the main file's voters; test_mixed reads the secrets file; the rest write both). The failing relay_pages and agent_sigterm at c5fe6e28 are the fails-without.
+- test_authority_restart_wake (a7c9b1, stop 258 ms round 0): known flake on main, quest authority-restart-wake; not mine.
