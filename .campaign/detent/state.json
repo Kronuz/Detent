@@ -10418,9 +10418,9 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "active",
       "title": "Bulk fetch replies are served off the group loops, so a fetch beside bulk uploads never delays heartbeats",
-      "updated": "2026-12-01T12:44:28",
+      "updated": "2026-12-01T12:45:32",
       "worktree": "../consensus-wt/detent/consensus-fetch-off-group-loops"
     },
     "consensus-fetch-oversize-abort": {
