@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: ready for review (round 13, D179: A6-A8 at d1a87274)
+State: waiting on jobs 261201-144740-849a1d 261201-144750-6f5a26 261201-144753-8b2290 261201-144808-5a426a 261201-144812-73606e 261201-144815-ccb58e 261201-144819-84cd76 261201-144823-dfb080 261201-144851-07daea (round 13 at 1189b20a; CI on push)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -50,6 +50,9 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
      site's architecture/relay, durable-authority, durable-relay, managed-delivery, shell-and-agent,
      operations/{authority,security,services}, quickstart, cli/detent-{agent,authority}. Nits: N18 (rc.d
      name), N19 (test_daemon.sh claim), N20 (detent-agent.json row). Not done: N16, N21, N22 (CI rerun).
+   - Jobs at 1189b20a: set 849a1d (A2/A4/A5/A7/A8, --build); docs 6f5a26 (A3/A6); Linux reader 8b2290 (A8);
+     fails-without: A8 5a426a (Linux, a8), A7 73606e (a7, after 849a1d), A6 ccb58e (pages), 84cd76 (tokens),
+     dfb080 (workflow); A1 survey rerun 07daea. The suite gate reads CI's macos-arm64 job (verify queued none).
    - Mutants: a7 1ddefd3c (main.cc x2 from 7629d64e), a8 3eee2562 (the header from 7629d64e), a6-pages
      046c772d (every reworded page from 7629d64e, table kept), a6-tokens eaa9337d (round 4's tokens),
      a6-workflow a706ab4a (docs.yml from 7629d64e).
