@@ -12,7 +12,6 @@
 #include <future>
 #include <lifecycle.hh>
 #include <optional>
-#include <sys/stat.h>
 #include <sysexits.h>
 
 namespace detent_agent {
@@ -128,14 +127,6 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 } // namespace detail
 namespace {
 constexpr std::chrono::milliseconds kShutdownGrace{5'000};
-// The secrets file is private (D125): a regular file, not a link, that no group or other can access.
-void require_private_secrets(const std::filesystem::path &path) {
-	struct stat status{};
-	if (::lstat(path.c_str(), &status) != 0)
-		throw std::runtime_error("cannot open managed secrets " + path.string());
-	if (!S_ISREG(status.st_mode) || (status.st_mode & 0077))
-		throw std::runtime_error("managed secrets " + path.string() + " must be a regular file with no group or other access");
-}
 // The coordinator as a component. start() runs it; stop() closes it, so it refuses new work and drains;
 // drain() ends when it has, or at the stop bound's abandon.
 struct CoordinatorComponent {
@@ -188,7 +179,6 @@ static int run_managed_owned(const std::filesystem::path &configuration, const s
 	auto prepared = configured.get_future();
 	asio::post(worker, [&] {
 		try {
-			require_private_secrets(configuration);
 			configured.set_value(load_managed_options(configuration, directory, mode, system));
 		} catch (...) {
 			configured.set_exception(std::current_exception());
