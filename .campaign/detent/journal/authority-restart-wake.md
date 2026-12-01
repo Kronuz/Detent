@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: blocked on lead: the upper cross-check's reference (the hook's syncs + 50 ms) fails a correct figure under load; options under Blocked on. Fix 153358a7 + 3857ba40 committed, not pushed. No jobs running.
+State: lead ruled option 1; fix at 29d62356 pushed; waiting on jobs 261201-090641-fa65ff (A2 x20), 261201-090645-6f62c3 (fails-without, main's runtime at c90ebbbc), 261201-090649-5e80af (a), 261201-090653-5b3fb5 (b), 261201-090657-ff0acb (c), 261201-090702-8f6db8, 261201-090705-1182d1 (extra in-flight sleeps), 261201-090716-f9f809 (F3 x10); CI 46699392797.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -25,12 +25,7 @@ msg-1 answered: the lead's ruling (round 0 stop takes a delayed sync; one subtra
 
 ## Blocked on
 
-The two-sided cross-check as specified (each figure at most the hook's syncs + 50 ms) fails a correct figure under load. Diagnostic 261201-085720-a687b9 (3857ba40 + T_DIAG, .scratch/detent/authority-restart-wake-r1/diag.sh) splits each start's figure: the owner's own syncs match the hook's owner-thread syncs to 1 ms in every round; the job waits equal the journal jobs' drive (e.g. 976 vs 976 ms) and sit 5-15 ms above the other threads' syncs on a quiet run, but run 5 (loaded) had 1678 ms of job waits for 1338 ms of syncs, its per-primitive reap times Write 9/138 ms, Create 3/62, Replace 3/138, DirectorySync 3/154: the jobs' writes, creates and renames, which no seam sees. The head job 261201-084322-43bd50 (cancelled after 15 of 20 runs) failed this way in 6 of the 6 runs its log keeps (starts 70-240 ms over, one round 0 stop 76 ms over); the bounds held in every run. The figure cannot hold owner time by construction now (the owner is blocked in a sync or asleep in Runtime::sleep with a job in flight), so the upper check has nothing owner-related left to catch beyond what the bounds catch.
-
-Options:
-1. Recommended: cap each figure at the hook's owner-thread syncs + the jobs' drive across the window + 50 ms (start: journal drive; stop: journal + history drive, so `io_history_drive_ns` returns to health). Same 50 ms, an independent reference that covers every primitive; it catches any accounting that counts time no sync or job covers. The lower check stays the syncs' union.
-2. Keep the cap at the syncs' union + 50 ms: fails under load (above), so restart_wake flakes in CI and under light holds.
-3. Drop the upper cross-check; keep the wall cap and rely on the bounds plus the mutants (sleeps outside and inside a wait) for F1.
+Nothing. The lead's ruling (option 1) is in 29d62356: each figure is capped at the owner thread's syncs plus the jobs' drive, to 50 ms, on both backends; the lower check against the syncs' union stays (hooked passes).
 
 ## Evidence
 
@@ -54,6 +49,9 @@ Jobs examined: all above, failures included. No messages (msg-N) listed.
 Measured (A1 job, round 0): stop 82 ms wall, storage 89 ms, so the stop's own time is about 0 ms; the old probe (7fc958) had 196-308 ms of the 216-358 ms slow stops in this write. Soak: 100 of 100 at the fix. Open: A2's fails-without, which an idle host cannot show (Blocked on).
 
 ## Rulings I made
+
+- Round 1, the cap's drive reference: the lead asked for the jobs' drive measured on the job threads. The completion library (834bbbd) times nothing on its workers (and io_uring has no job thread), so 29d62356 uses the driver's `io_original_drive_ns`/`io_history_drive_ns`, which the owner's scheduler observes. That cannot hide owner time: the figure counts only the owner blocked in a sync or asleep in Runtime::sleep with a job in flight, so a blocking owner sleep never enters it even when it grows the drive. The lead's mutants test this: (b) S_SLEEP_PAST_JOB keeps the drive unchanged, and the extra S_START_SLEEP_IN_FLIGHT grows it. A worker-timed drive needs a completion-library change, which I'd raise as its own quest.
+- Round 1: (a) is the reviewer's S_START_SLEEP with its anchor adapted (its old anchor `node.start();\n});` no longer exists); (c) is the reviewer's S_STOP_SLEEP from its own patch.py, unchanged.
 
 - Round 1: recover()'s image decoding is no longer counted as storage: the figure is the owner's waits only (syncs it is blocked in, sleeps with a job in flight), and timing the decode alone needs node.cc (outside the file set). A decode is CPU; leaving it out makes the start's bound stricter, never looser. If the lead wants it back, it is a timer around ImageDecoder in Node::recover.
 - Round 1: history's writes count only once a stop begins (`await_history`), as before; owner-thread syncs on history files (stamp) count in the start, and the test counts them by thread (`owner_thread` posts to the owner's io_context).
