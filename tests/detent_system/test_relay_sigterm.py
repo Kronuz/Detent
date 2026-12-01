@@ -24,18 +24,15 @@ import threading
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
+from ports import lease_ports  # noqa: E402
+
 CONTEXT = {
     "cluster": "63" + "00" * 15,
     "group": "67" + "00" * 15,
     "epoch": "65" + "00" * 15,
 }
 TOKEN = "0123456789abcdef0123456789abcdef"
-
-
-def free_port() -> int:
-    with socket.socket() as reservation:
-        reservation.bind(("127.0.0.1", 0))
-        return int(reservation.getsockname()[1])
 
 
 def request(port: int, context: ssl.SSLContext) -> str:
@@ -155,8 +152,7 @@ def main() -> int:
     directory = Path.cwd() / ".scratch" / f"relay-sigterm-{time.monotonic_ns()}"
     directory.mkdir(parents=True)
     context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
-    peers = [free_port() for _ in NAMES]
-    publisher, port = free_port(), free_port()
+    *peers, publisher, port = lease_ports(len(NAMES) + 2)
     commands = {
         f"authority-{index}": [
             str(authority),
