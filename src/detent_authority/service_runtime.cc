@@ -94,20 +94,27 @@ std::string format_stamp(unsigned format) { return "detent authority storage for
 							 ", this build expects storage format " + std::to_string(storage_format) +
 							 "; Detent keeps no compatibility, so start from an empty directory");
 }
-// The time storage the owner waits on is in flight, as one union: its own syncs and its storage jobs.
+// The time the owner waits on storage: blocked in its own syncs, or asleep while storage it waits on is
+// in flight. Its work while a job runs, and a sleep with none in flight, stay its own time.
 struct StorageWait {
-	unsigned busy = 0;
+	bool syncing = false, asleep = false;
+	unsigned in_flight = 0;
 	Clock::time_point since{};
 	std::uint64_t total_ns = 0;
-	void enter() noexcept {
-		if (!busy++)
+	bool waiting() const noexcept { return syncing || (asleep && in_flight); }
+	template <class Change> void change(Change change) noexcept {
+		const bool before = waiting();
+		change();
+		if (!before && waiting())
 			since = Clock::now();
-	}
-	void leave() noexcept {
-		if (!--busy)
+		else if (before && !waiting())
 			total_ns += elapsed_ns(since);
 	}
-	std::uint64_t ns() const noexcept { return total_ns + (busy ? elapsed_ns(since) : 0); }
+	void sync(bool on) noexcept { change([&] { syncing = on; }); }
+	void sleep(bool on) noexcept { change([&] { asleep = on; }); }
+	void enter() noexcept { change([&] { ++in_flight; }); }
+	void leave() noexcept { change([&] { --in_flight; }); }
+	std::uint64_t ns() const noexcept { return total_ns + (waiting() ? elapsed_ns(since) : 0); }
 };
 // Set on the owner's thread while its runtime runs: the syncs that thread issues are storage it waits on.
 thread_local StorageWait *owner_storage = nullptr;
@@ -117,11 +124,11 @@ const kronuz::journal::detail::SyncSeam &default_seam() noexcept { return kronuz
 template <class Call> int owner_timed(Call call) noexcept {
 	auto *wait = owner_storage;
 	if (wait)
-		wait->enter();
+		wait->sync(true);
 	const int result = call();
 	const int error = errno;
 	if (wait)
-		wait->leave();
+		wait->sync(false);
 	errno = error;
 	return result;
 }
@@ -237,8 +244,8 @@ struct Service::Runtime {
 	std::optional<Flight> storage_flight;
 	// History's writes (D6) run on their own queue, beside the journal's storage jobs.
 	bool history_active = false;
-	// Storage the owner waits on: the journal's jobs always, history's once it stops (its drain waits for
-	// them; a start or a serving pass does not), and its own syncs (owner_storage).
+	// The owner's storage wait (owner_storage times its syncs): jobs it waits on are the journal's always,
+	// history's once it stops (its drain waits for them; a start or a serving pass does not).
 	StorageWait storage;
 	bool history_awaited = false, history_counted = false;
 	void settle_history_wait() {
@@ -361,6 +368,11 @@ struct Service::Runtime {
 	// Sleeps on `timer` until `until`, or until a wake cancels the wait.
 	task::task<void> sleep(asio::steady_timer &timer, Clock::time_point until) {
 		wake.arm(timer, until);
+		struct Asleep {
+			StorageWait &wait;
+			explicit Asleep(StorageWait &w) : wait(w) { wait.sleep(true); }
+			~Asleep() { wait.sleep(false); }
+		} asleep{storage};
 		const auto error = co_await task::await_asio<void(asio::error_code)>(
 			[&](auto handler) { timer.async_wait(std::move(handler)); });
 		if (error && error != asio::error::operation_aborted)
