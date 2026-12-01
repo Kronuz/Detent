@@ -5,7 +5,11 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+D170 (owner, 2026-12-01). N4: `consensus_transport_rpc_host_fetch` fails on macos-x86_64 CI in 3 of 4 runs on main
+(job 142340140930 at consensus:b18b1e5; run 46584638656): a 16 MiB fetch beside 256 MiB of group uploads on Bulk
+takes ~6 s and heartbeats gap 2.6-3.9 s, because `serve_fetch` (host_transport.h:1570) builds and writes its reply on
+the group loops that also carry heartbeats. After this quest a fetch reply is read and written off the group loops,
+so heartbeats keep their cadence whatever fetches are in flight.
 
 ## Acceptance criteria
 
@@ -18,17 +22,16 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides consensus:rpc-lane: the fetch method's frames and errors are unchanged (method 1, `fetch_bytes`,
+unknown_method); only where the reply is produced changes. Xapiand's cluster consumes rpc-lane: tell its lead.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D170: this quest exists (owner). Lands after consensus-replica-delete (shared transport headers).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
