@@ -1,6 +1,6 @@
 # journal-clean-close: journal
 
-State: waiting on jobs 261201-125414-61eca0
+State: waiting on jobs 261201-125828-ae022c
 Quest: .campaign/detent/quests/journal-clean-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,13 +9,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code committed at journal:4034e83 (journal.h, host.h, store.h; host_test cases; sync_seam
-commit_closes; mutants; docs/mechanisms/clean-close.md; CHANGELOG). Job 261201-125414-61eca0: Debug build
+Round 1 code committed at journal:a04d2bc (pushed) (journal.h, host.h, store.h; host_test cases; sync_seam
+commit_closes; mutants; docs/mechanisms/clean-close.md; CHANGELOG). Job 261201-125828-ae022c (queued; 261201-125414-61eca0 superseded, cancelled): Debug build
 plus the targeted ctest (first compile of the change).
 
 ## Next
 
-1. Read 261201-125414-61eca0; fix compile/test failures.
+1. Read 261201-125828-ae022c; fix compile/test failures.
 2. Push the branch; submit the 9 quest mutants (test/mutants.py, job passes iff killed), ASan and TSan
    builds of the suite, `campaign verify journal-clean-close --for A6`.
 3. Fill Evidence; ready for review.
@@ -75,5 +75,5 @@ Provides journal:close (consumed by consensus-lazy-noop-close):
 - `Frontier::closed` (std::string): returned by `Store::recover` on every path and visible to the restore
   callback; base_sequence stays the bundle's, sequence counts the superseded batches. The consumer merges
   later-wins after recover returns (no restore call for a group with no checkpoint).
-- `Host::commit_closes() -> std::size_t`, `Host::closing(group)`, `Host::close_group(..., Close)`.
+- `Host::commit_closes() -> std::size_t`, `Host::staged_close(group)`, `Host::close_group(..., Close)`.
 - Manifest format KRNZJMC1/KRNZJMC2, field required.
