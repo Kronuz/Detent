@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: round 4 fix fafbb24a (code), ce964ba5 (doc), pushed for CI; waiting on jobs (queued behind exclusive holds at 13:06) 125526-c16b86 (x5 at fafbb24a), 125849-4b729d, 125851-2ff854, 125853-bd1812, 125915-ac69a4, 125917-ad3a95, 125919-e27032, 125921-881595; then A1, 4 x 25 exclusive, verify, CI.
+State: ready for review (round 4 fix fafbb24a code, ce964ba5 doc; round 4's probes and fails-without all read, below). Next: 4 x 25 exclusive, verify.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -83,9 +83,11 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261201-113556-2e3c1c (rerun at 515dbb52, pending); 261201-102002-b20d8b passed at a05ad57c (c4f33ea1's code): round 0 stop 1358 ms wall, 1359 ms storage. |
-| A2 | Round 3: 261201-103949-b1cc46 (20 of 20 at b385ef57, all run); 261201-101219-4a8842 (20 of 20 at c4f33ea1); fails without: 261201-103946-85b2a6 (mutant 148392ab: b385ef57's test on 29d62356's runtime, 10 of 10 failed, round 1 published 1270-1305 ms for 19-54 ms of cap), 261201-101216-a3936d (mutant 425d2718, 10 of 10 failed). Soak 261201-103951-79b5a7 (100 runs, exclusive) pending. Earlier fails-without: 261201-090645-6f62c3 (20 of 20), 090649-5e80af, 090653-5b3fb5, 090657-ff0acb (5 of 5 each), 090705-1182d1 (5 of 5), 091250-5df53c (5 of 5), 090716-f9f809 (1 of 10: the mutant is a no-op unless history is in flight at the start's end), 035308-3d1925, 054150-bffebb, 062401-9465ab, 072503-e4543b, 084324-afe73f. 8f6db8 (S_START_SLEEP_IN_FLIGHT) passed 5 of 5: the figure was right, round 0's start has no bound. Diagnostics: 093146-fb99ba, 100113-3363d6, 100524-4d4f0d. |
-| A3 | CI 46717354132 at b385ef57: success (attempt 2); attempt 1 failed only linux-asan-ubsan's test_authority_frames_service (session_busy, the dropped frames-session-busy-flake; attribution jobs d79920/fd0bf6 pending). CI 46713467064 at a05ad57c failed restart_wake round 2 on Linux (fixed in b385ef57). campaign verify: held until ready for review. |
+| A1 | 261201-102002-b20d8b passed at a05ad57c (c4f33ea1's code): round 0 stop 1358 ms wall, 1359 ms storage; 261201-125526-c16b86 passed 5 of 5 at fafbb24a (builds, passes); the 4 x 25 exclusive jobs below at the head (pending). |
+| A2 | Round 4 (fix fafbb24a code, ce964ba5 doc): passed 261201-125526-c16b86 (x5, failed 0 of 5), 261201-125853-bd1812 (review r2 drive_block probe at the fix: 5 of 5 runs count the 2000 ms block as the stop's own time). Fails without, each read whole: 125849-4b729d (ce964ba5's test on b385ef57's runtime, mutant 63c74466: 5 of 5 failed, e.g. stop published 1616 ms over 1155 ms of syncs), 125851-2ff854 (r2 drive_block probe at b385ef57: 0 of 5 runs count the block, test passed 5 of 5, checker exits 1), 125915-ac69a4 (a: 1500 ms owner sleep after Start; starts 557-575 ms over 411-512 ms of syncs), 125917-ad3a95 (b: 500 ms owner sleep past wakes with a job in flight; starts published 111-271 ms for 172-425 ms of syncs), 125919-e27032 (c: 230 ms owner sleep after the drain; starts 349-578 ms over 290-478 ms), 261201-125921-881595 (ce964ba5's test on 29d62356's runtime, mutant 9f6cef75: 5 of 5 failed, round 1 published 1271 ms for 20 ms of syncs). Soak: the 4 x 25 exclusive jobs (pending). Earlier rounds: b1cc46, 4a8842, 85b2a6, a3936d, 6f62c3, 5e80af, 5b3fb5, ff0acb, 1182d1, 5df53c, 8f6db8 (passed 5 of 5: figure was right), 79b5a7 (timeout, superseded). |
+| A3 | CI 46745185742 at adefdc42 (head: journal-only over ce964ba5): success; Docs 46745185018 success. campaign verify: pending. Earlier: 46717354132 at b385ef57 success (attempt 2; attempt 1's session_busy in frames_service is the dropped frames-session-busy-flake), 46713467064 at a05ad57c failed restart_wake round 2 on Linux (fixed in b385ef57). |
+
+Review r2 findings and confirming jobs: drive_block (owner blocked 2000 ms in the drain): fails at b385ef57 2ff854, passes at the fix bd1812; the lost-wake, held-job CPU and ready_old probes (115824-0916cd, 123548-77b555 at b385ef57) are covered by the slice counting (c16b86 passes, the test's blocks A and B; 4b729d and 881595 fail without it).
 
 Jobs examined: all above, failures included. No messages (msg-N) listed.
 
