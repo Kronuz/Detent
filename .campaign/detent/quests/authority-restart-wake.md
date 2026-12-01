@@ -5,32 +5,14 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`test_restart_wake` passes reliably: its start and stop timings exclude the authority's own storage writes, read from published health, never from a loosened bound (D152).
 
-## Acceptance criteria
+## Criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
+- A1 The stop publishes a health snapshot after its drain loop (`service_runtime.cc`, after the `while (active || history_active || ...)` loop), and the test subtracts the stop's own write time as it does the start's. Probe 7fc958 (authority-test-reliability's journal) is the baseline: 3 of 32 stops took 216-358 ms, of which the shutdown's write was 196-308 ms.
+- A2 A `--fails-without` job at main fails, and a repeat job passes 100 of 100 at the fix under light load, with the host unthrottled (`pmset -g therm` reads 100, or campaign-v3's thermal-gate).
+- A3 The suite passes and CI is green at the landed commit.
 
-- A1 <criterion>: <evidence>
+## Context
 
-## Contracts
-
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
-
-## Decisions
-
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
-
-## May land early
-
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
-
-## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+Moved out of authority-test-reliability, whose branch carries the start correction (Detent:095ada27). Start this after relay-mirror-idle-wake lands, since it holds `service_runtime.cc`; voter-read-freshness's `src/detent_authority/**` must be narrowed before this starts if it is still parked.
