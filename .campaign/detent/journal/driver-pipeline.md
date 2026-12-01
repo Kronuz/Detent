@@ -9,6 +9,31 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
+Round 6 at consensus:2245d5d, pushed: a mechanism change (staged byte cap), so the review needs
+a delta. A3 macOS 8b2a7a at f79d32f (exclusive, unthrottled): 64 KiB depth 16 before 11 /
+after 6 / A-A 6, a regression; 4 KiB depth 16 10/59/65 (the win).
+- Cause, by one-change A/B (light, diagnosis, interleaved, 64 KiB depth 16, probe counters in
+  a scratch copy of the after arm): rpc_timeout 500 ms -> 5 s alone took after from 6/s to
+  13-15/s, and its appends from 277 carrying 277 entries to 83 carrying 204. Sixteen staged
+  64 KiB proposals left as sixteen one-entry appends (64 KiB = the pacing floor), each a
+  follower barrier; the leader takes one answer per barrier (the rest wait in its inbox), the
+  last flights outran the 500 ms RPC timeout, were resent, and each timeout reset the frame to
+  its floor. No Pressure; staging itself worked (up to 16 per batch).
+- Fix (consensus:2245d5d): takes() also caps staged bytes at one append frame
+  (Flow::frame_bytes, else the 64 KiB floor), so each batch reaches a peer in one append.
+  A/B, light, same window: 64 KiB depth 16 before 11, after 7, static cap 11, per-peer-frame
+  cap 11; 4 KiB depth 16 before 11, after 111, static 118, per-peer 77. Took the static cap.
+  Sims at 200 seeds: depth 16 still 16 appends in flight, 89 placed together; 4 and 1 pass.
+  Test: driver_pipeline_test `frame_cap` (floor and Flow::frame_bytes=16 KiB); 4 failures
+  without the cap locally, job 261130-214051-7d0115 --fails-without. DRIVER.md and CHANGELOG
+  name the frame bound.
+- Jobs at 2245d5d: light evidence 261130-214029-53b4e4..261130-214033-6850e8 (13, incl. TSan
+  068503); mutants f1f2b1 (A1), 32f771 (waits), 8e0ab7 (depth_one), 1e5e5a (staged), F2
+  flight-cap fec8d7 (16), f8d7e4 (4); A3 exclusive priority 1: 261130-214033-04e450 (macOS),
+  261130-214034-669135 (Linux VM; replaces eb610f at f79d32f, cancelled as superseded).
+  f79d32f's queued/running jobs were cancelled by the rerun.
+
+Round 5 and earlier:
 Round 5: the lead merged consensus main into the branch (consensus:f79d32f, the macOS x86 fix),
 closed msg-1 and reran the 13 light evidence jobs at f79d32f. thermal-gate is installed
 (agent-campaign:e2de589); pmset read CPU_Speed_Limit 100 at 18:54. A3 queued once at f79d32f,
@@ -85,9 +110,10 @@ and 261130-132011-9a9524 (depth_one: staging at depth 1).
 
 ## Next
 
-1. On 8b2a7a and ef5b30 (rerun any that exits 124): write docs/perf/driver-pipeline.md from
-   them (table, commits, A/A spread; depth 1 before = after is the ruling's check), commit, push.
-2. Fold in further review findings; requeue only what a change invalidates.
+1. On A3 04e450 and 669135 (rerun any exit 124, uncounted): write docs/perf/driver-pipeline.md
+   (rows, the A/B above, A/A spread; 64 KiB depth 16 at least before's 11/s, depth 1 before =
+   after), commit, push.
+2. Review delta for 2245d5d (the frame cap); fold in findings.
 
 ## Blocked on
 
@@ -102,10 +128,10 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-162325-0a66e3; fails without: 261130-162340-b1f7bf |
-| A2 | 261130-162326-ec80a2, 261130-162326-8bb731, 261130-162327-bd3413, 261130-162328-91a9c1, 261130-162328-370f3d, 261130-162329-f68899, 261130-162330-472e93, 261130-162331-acff07, 261130-162332-f2d5a8, 261130-162334-db679f, 261130-162335-e7ba89, 261130-162336-4775a6; TSan 261130-162333-1f2ca6; flight-cap mutant caught: 261130-162356-97f18c (16), 261130-162358-a8ff47 (4) |
-| A3 | 261130-185455-8b2a7a (macOS, exclusive), 261130-185456-ef5b30 (Linux VM, strict) at f79d32f; docs/perf/driver-pipeline.md once they land |
-| A4 | CI at 6a4af67; fails without: 261130-162341-61578d (waits), 261130-162342-83d8f6 (depth_one), 261130-162352-a847df (staged) |
+| A1 | rerun at 2245d5d (261130-214029-53b4e4..); fails without: 261130-214041-f1f2b1 |
+| A2 | 12 sims and TSan 261130-214032-068503 at 2245d5d (261130-214029-53b4e4..261130-214033-6850e8); flight-cap mutant caught: 261130-214042-fec8d7 (16), 261130-214043-f8d7e4 (4) |
+| A3 | 261130-214033-04e450 (macOS, exclusive), 261130-214034-669135 (Linux VM, exclusive), priority 1, at 2245d5d; 8b2a7a (f79d32f) showed the 64 KiB regression; eb610f cancelled, superseded; frame-cap fails without: 261130-214051-7d0115 |
+| A4 | CI at 2245d5d; fails without: 261130-214041-32f771 (waits), 261130-214042-8e0ab7 (depth_one), 261130-214042-1e5e5a (staged) |
 
 Examined, failed, superseded: round 1 at d9081ea: A1 da5270 passed, mutant 7d8c6c exited 1
 (as required); A2 depth 1/16 and TSan f0a5cc passed; depth 4 b483b4, 65f15e, 323153, c6d7dc
@@ -118,6 +144,10 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- The staged byte cap is one append frame at Flow::frame_bytes or the 64 KiB pacing floor, not
+  the per-peer paced frame: equal at 64 KiB (11/s) and the per-peer cap cost 4 KiB depth 16
+  a third (77 vs 118, light A/B). One constant shared with the append pacing.
 
 - F2's burst and one-entry frames apply only to SIM_DRIVER_PIPELINE above 1, not the default
   seed cycle, so depth 1 and the suite's default seeds (and their regression seeds) keep their
