@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on probe job 261201-030203-32b63d (attributing the suite failure's extra turns)
+State: waiting on jobs 261201-041326-ff4916 261201-041301-0a6a24 261201-041334-f10439 and the suite (fix for the retained-input poll at Detent:91d95f86)
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -29,8 +29,30 @@ and its excess is 1 ms sleeps on a retained input admit() refused (t_retained 85
 the Worker's state (runnable, Core persisting, storage or history I/O in flight) and counts
 streaks; job 261201-030203-32b63d runs two tests at once, 4 rounds, beside 8 hogs.
 
+Session 5 (2026-12-01): probe 2 (261201-030203-32b63d) reproduced the follower case: the job exits
+0 by design, but 2 of its 8 runs failed, both in round 2: b2 node 1 (follower) 425 turns of 328
+and a2 node 0 (follower) 448 of 328. Their excess is t_retained 267/292, of which rt_core_busy
+265/290 in one streak of 20 or more: a retained input polled at 1 ms through one slow persistence
+(Worker::busy(), Core waiting for Persisted). Healthy followers: t_retained 0-5, rt_core_busy 0.
+Leaders: rt_core_busy 73-139 in 6 of 8 runs (0 in b3, a4), rt_other 76-89 (one input per admit()
+call: a frame's own turn), rt_runnable 3-56 (Worker runnable: transient anyway). H1 (a past
+next_deadline) does not hold: s_idle_past 0-1 in every run; a busy Worker's run_one steps the
+Tick into the Core while its write is in flight.
+Cause: admit() refuses every input while Core::busy() (Worker::submit_retained), and the write in
+flight (`active`) wakes the owner on completion, so the 1 ms poll buys nothing. Fix
+Detent:91d95f86: a retained input is transient only when not `worker().busy() && active`; polls
+taken with one waiting on a persisting Worker count in /v1/health `peer_retained_io_polls`. The
+idle test adds a burst (48 producers, 16 concurrent, open + one write each) and requires each
+follower's count to be 0; mutant test_multi_voter_idle_mutant_retained_poll.patch restores the
+poll and must fail.
+Jobs at Detent:91d95f86: idle test 261201-041326-ff4916 (A1, A2); mutant --fails-without
+261201-041301-0a6a24 (A1); contention 261201-041334-f10439 (2 concurrent x4 beside 8 hogs, all 8
+must pass, A1). Superseded: 261201-041253-d05506 (named a target that does not exist), cancelled.
+
 ## Next
 
+0. Read the three jobs at Detent:91d95f86: the mutant must fail on `peer_retained_io_polls` (not
+   on something else), the contention run must pass 8 of 8; then the suite (A3) and push.
 1. Read the light jobs (ids under Evidence): base run must fail on turns (A1), head run passes
    (A1, A2), the no-wake mutant fails (A2), suite at head (A3).
 2. As each holder lands the lead widens the set; then merge main, light build first, and only then
@@ -71,6 +93,11 @@ the manifest pins 95798a0. The build job failed at configure: `completion::asio`
 None yet.
 
 ## Rulings I made
+
+- R2: the fix and its counter edit src/detent_authority/service_runtime.cc, held, under msg-3's
+  ruling (owner-loop change committed although held). The condition is `busy() && active`, not
+  any I/O in flight: only a busy Core refuses every input until a completion that wakes the owner;
+  other refusals (output, maintenance, pressure) can clear within a turn and keep the poll.
 
 - R1: the probe commit Detent:eab1d2d9 edits cmake/dependencies.json, outside the file set, because
   the assignment names the pin bump; it moves journal, completion and task with consensus because no
