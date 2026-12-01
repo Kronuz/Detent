@@ -1,6 +1,6 @@
 # resource-admission-cost: journal
 
-State: blocked on lead: the single-page arena's handle carries a documented guarantee (Blocked on); probe A/B 261130-195231-07dec5 queued; R1/R2 jobs pending
+State: ready for review (pending jobs 261130-194836-fa5c8a 261130-194836-25346c 261130-194837-43771e 261130-194841-b9e715 261130-194841-3ae92b 261130-194841-bf3d96 261130-194842-78ca7a 261130-194846-620009 261130-194850-81d5a4 261130-194859-32475a 261130-194903-14b0ce 261130-194906-a2b352 261130-194910-4ddb9d 261130-194913-3fdc6c 261130-185454-4b7f27 261130-195231-07dec5)
 Quest: .campaign/detent/quests/resource-admission-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -40,33 +40,16 @@ the correctness review's CHANGES (Detent:1212a05d):
 1. Read the pending jobs; any VM job exiting 126 is the harness: rerun it. A surviving mutant
    stops the --after chain: report it.
 2. A1 attribution 261130-185454-4b7f27 (exclusive, f09112d): replace the interim attribution table.
+   Probe 261130-195231-07dec5: record its arena row under Blocked on (D168 follow-up).
 3. Detent re-pins after resource-adoption lands (not mine).
 
 ## Blocked on
 
-Lead decision, single-page arena (ruling asked: drop the arena's handle, let the page charge carry
-the lifetime). Not implemented: the handle is not redundant under the stated contract.
-- docs/API.md: "`PagedStorage` also retains state and can continue allocating after the initiating
-  facade is gone", and `hierarchy()` in `test/resources.cc` checks exactly that: a storage built
-  from a local account, the account destroyed, then `allocate(256)`. An empty storage holds no
-  charge, so without a handle that `allocate` is a use-after-free; and once every handle is gone a
-  state is orphaned, so a second page would need admission through an orphaned state (a new
-  lifecycle-table event).
-- Keeping the guarantee costs two atomics per arena (publish at construction, retract at the end)
-  whatever anchors the pages; a single-word state (handles beside bytes in `used`) could merge the
-  retract into the last refund (one atomic) at the price of the 2^63 - 1 ceiling and a redesign.
-Options:
-  (a) Keep the guarantee and accept the gap, as D167.
-  (b) Narrow the contract to Detent's own: a `PagedStorage` refers to its account, which outlives
-      it (Detent's copies required this; Detent satisfies it). No handle, no atomics. Changes
-      API.md and replaces `hierarchy()`'s outlive check with the narrowed one; the zero-byte and
-      orphan tests are unaffected.
-  (c) (b) plus admission through an orphaned leaf by a holder of charged bytes, so a storage with
-      pages can still grow after its account: a lifecycle-table delta and a design check first.
-Numbers for the choice: probe A/B 261130-195231-07dec5 (exclusive, p1, one change: allocators:254f7ac
-vs probe 59ef82f = 254f7ac with the arena holding a plain account pointer, `arena-ref.patch`),
-which bounds what (b) recovers. Recommendation: (b) if the probe recovers most of the +21 ns, else
-(a). 4b7f27 kept: it is A1's attribution of all four rows, not only this question.
+Nothing. The single-page arena keeps its handle (D168, Detent:70bf329e): the quest lands with the
++21.0 ns gap recorded; narrowing PagedStorage's contract goes to the owner as a follow-up with probe
+261130-195231-07dec5's numbers (allocators:254f7ac vs probe 59ef82f, local branch
+`probe/detent/resource-admission-cost-arena`, never on the quest branch). Record 07dec5's arena row
+here when it ends.
 
 Nits for the owner (review N1, N2): N1, a zero-byte charge of a freed account can `absorb` from a
 new account at the reused address (accounting stays right); N2, an unlimited account now throws
@@ -77,6 +60,8 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
 (51da477) because the local `main` ref in allocators lags origin/main.
 
 ## Messages
+
+- D168 (arena keeps its handle; gap recorded; contract narrowing to the owner): taken as stated; probe 07dec5 left queued, its result goes here.
 
 - Review CHANGES (Detent:1212a05d), R1 and R2: fixed in 0f963e9 with tests and mutant jobs (Doing).
 
@@ -100,7 +85,7 @@ Tool note for the lead: `campaign brief` lists files outside the set that came f
 | Criterion | Evidence |
 |---|---|
 | A1 [manual] | counts 261130-184606-a18d16 (D167 condition 2 met), 261130-140913-d63ffa; attribution 261130-185454-4b7f27 pending (interim b7c200, throttled) |
-| A2 | 261130-185448-78cb05 (exclusive, 48e2c90): account construction +54.7 ns, accepted under D167 (Detent:90edf5b7), condition 1 met; single-page arena +21.0 ns beyond A/A, with the lead; interim 261130-143033-4baa7a (throttled) |
+| A2 | 261130-185448-78cb05 (exclusive, 48e2c90; headers unchanged since): account construction +54.7 ns, accepted under D167 (Detent:90edf5b7), conditions 1 and 2 met (counts a18d16); single-page arena +21.0 ns, recorded under D168 (Detent:70bf329e); root and depth-eight within A/A; interim 261130-143033-4baa7a (throttled) |
 | A3 | at 0f963e9: suite 261130-194836-fa5c8a, ASan -25346c, TSan (macOS) -43771e, Linux TSan (VM) -32475a; fails-without -b9e715, -3ae92b, -bf3d96, -78ca7a, ceiling -620009, -81d5a4, Linux TSan orders -14b0ce, -a2b352, -4ddb9d, -3fdc6c (all pending), CI run 46571320118 at 254f7ac pending; at 48e2c90 all passed and CI run 46563544692 green |
 
 ## Result
