@@ -31841,7 +31841,8 @@
         "src/detent_local/paged_table*",
         "include/detent_local/paged_table*",
         "benchmarks/table_find*",
-        "docs/perf/first-read-1ms.md"
+        "docs/perf/first-read-1ms.md",
+        "tests/detent_local/test_table_pages.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -31854,7 +31855,7 @@
       "risk": "normal",
       "status": "active",
       "title": "The paged table's absent find matches main's on names without a shared prefix",
-      "updated": "2026-12-01T06:46:32",
+      "updated": "2026-12-01T07:20:51",
       "worktree": "../Detent-wt/detent/paged-find-absent-cost"
     },
     "paged-first-touch-one-shape": {
