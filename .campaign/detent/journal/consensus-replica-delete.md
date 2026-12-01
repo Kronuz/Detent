@@ -1,6 +1,6 @@
 # consensus-replica-delete: journal
 
-State: waiting on jobs ci:46654970160 (CI at consensus:026a972; every campaign job passed)
+State: waiting on jobs 261201-055147-e27f03 261201-055149-67cb2d 261201-055256-b922d7 261201-055259-73eaf9 261201-055302-71aca7 261201-055306-d5f12b 261201-055309-5b0ed4 261201-055312-2d03ac 261201-055315-9da267 (fixing F1, F2 at consensus:901b677; CI pushed)
 Quest: .campaign/detent/quests/consensus-replica-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,23 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Round 3, durability review CHANGES (reviews/consensus-replica-delete-durability.md at
+consensus:026a972). F1 + F2, one mechanism: `remove`'s error mapping. Class: every way
+`Host::delete_group` can throw after `remove` called it, each classified by the host's state after
+the throw (`Driver::removal_error`): (a) refusal before IO (EWOULDBLOCK hold/staged, EIO in doubt or
+failed loop, logic_error) -> unchanged (busy, in_doubt, A1); (b) first commit fails, any errno ->
+entry in_doubt -> close_in_doubt (`in_doubt` EIO, `in_doubt_nospace` ENOSPC); (c) after the first
+commit (unlink, its directory sync, second commit's sync and rename) -> status none -> the
+`std::system_error` passes through, repeated leave completes (`past_commit`: remove#2,
+sync_directory#2, sync#2, replace#2; each value-checked, reopen keeps nothing).
+- consensus:37e4fc2 test only (on 026a972's code): `past_commit`, `in_doubt_nospace` (and ctest
+  entries). Fails-without: F1 261201-055147-e27f03 (past_commit), F2 261201-055149-67cb2d.
+- consensus:901b677 fixes F1 (and F2): `Driver::removal_error`; DRIVER.md "Refusals and
+  failures" table; CHANGELOG. Jobs: build 261201-055256-b922d7; A1 261201-055259-73eaf9 (all
+  eight non-crash cases); A2 261201-055302-71aca7 (crash, crash_released); past_commit
+  261201-055306-d5f12b; mutation points 261201-055309-5b0ed4; A3 leave-skips-delete
+  261201-055312-2d03ac; leave-no-retry 261201-055315-9da267. Pushed 901b677 for CI.
 
 Round 2 at consensus:83dd3ec (msg-1, option 1): journal pin e860d7b -> cf2bebb; leave deletes a
 released group; EWOULDBLOCK with records staged waits for their turn; EIO is close_in_doubt.
@@ -30,7 +47,13 @@ the push).
 
 ## Next
 
-1. When CI 46654970160 is green: A5 row `ci:` id, State ready for review (durability review next).
+1. When the jobs and CI at 901b677 pass: Evidence rows at 901b677, State ready for review
+   (durability re-review of F1, F2).
+2. Follow-ups (non-blocking, not done here): F3 a shutdown while leave waits leaves a Worker-less
+   row on the stopped Driver (`loop()` returns at `if (!in_flight_) co_return;` before the next
+   pump; fix: pump once more, or erase Worker-less closing rows in `shutdown`; reviewer's
+   `waiting shutdown` probe is its test; check `close` too). F4 run `crash` also under
+   `name_pick::all` and `name_pick::durable` (A2 takes one crash draw per cut).
 
 ## Blocked on
 
@@ -91,5 +114,12 @@ consensus:83dd3ec + 026a972 on top of round 1 (5106335):
 - EIO maps to the existing `close_in_doubt` (create/recover already use it for the same host
   state): no new error type. A failure after the delete's first commit passes through; a repeated
   leave completes, as the group is then `none`.
+- (F1, F2) A failed delete is classified by the host's state after the throw, never the errno:
+  entry `in_doubt` (failed first commit, any errno) -> close_in_doubt; status `none` (deleted) ->
+  the error as thrown; otherwise EIO (failed loop) -> close_in_doubt, any other error as thrown.
+  If reading the host's state throws, the errno rule decides. Public contract change for
+  `Driver::leave`: a first-commit failure with ENOSPC (or any errno) now says close_in_doubt the
+  first time, not the raw system_error; a post-commit failure says the system_error (it said
+  close_in_doubt at 026a972).
 - A leave of an id not open gets a Worker-less row (`closing`, `row`), so the open and not-open
   paths share the delete and its retry; `state` and `witness_bound` answer nothing for that row.
