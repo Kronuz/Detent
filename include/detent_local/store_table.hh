@@ -1,5 +1,6 @@
 #pragma once
 #include "detent/cursor.hh"
+#include "detent_distribution/storage.hh"
 #include "detent_local/generation.hh"
 #include <array>
 #include <cstdint>
@@ -14,9 +15,6 @@
 
 // `selected`, the agent store's namespace table (docs/status/namespace-s7.md): a pure codec that
 // readers and the store share.
-namespace detent::distribution {
-class StorageLedger;
-}
 namespace detent::local {
 namespace detail {
 class VerifiedPages;
