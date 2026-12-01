@@ -10,7 +10,7 @@ resource-adoption's costs (docs/perf/resource-adoption.md in Detent; jobs ...134
 ## Acceptance criteria
 
 - A1 [manual] Attribution of each row, from a profile or a one-change A/B: the instructions or allocations that cost it, and the Detent paths that pay it per operation, with call counts from a real workload.
-- A2 Each row a hot path pays is within the A/A of main's pre-adoption cost, or the gap goes to the lead with numbers: `exclusive` jobs, before and after at named commits.
+- A2 [decision] Each row a hot path pays is within the A/A of main's pre-adoption cost, or the gap goes to the lead with numbers: `exclusive` jobs, before and after at named commits; a row outside the A/A cites the decision that accepts its gap (D167, D168).
 - A3 allocators' tests and CI are green; Detent re-pins once and its suite passes.
 
 ## Contracts

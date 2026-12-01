@@ -6339,6 +6339,74 @@
         "todo": "e5ee443a"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-admission-boot-flake (its journal waits on jobs 261130-201819-ac03b3, 261130-201822-937e11 and 261130-201828-5d5149, which passed 4 min ago; new): `campaign status consensus-admission-boot-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T21:28:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T21:28:12",
+      "by": "campaign",
+      "closed": "landed",
+      "id": "msg-485",
+      "settles": {
+        "todo": "c8d446b5"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-admission-boot-flake (its journal waits on jobs 261130-201819-ac03b3, 261130-201822-937e11 and 261130-201828-5d5149, which passed 41 min ago; new): `campaign status consensus-admission-boot-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T23:51:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T23:51:17",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "informational: agent-campaign drain-fairness landed and installed",
+      "id": "msg-486",
+      "notice": "skill landed fcb5c0f7ce6deda1f8c33ecda92ffb3a0f37ba39",
+      "text": "campaign skill: 12 commits landed on agent-campaign's main, not installed here yet: agent-campaign:e6637b2 Let drains take turns by campaign and keep their due; agent-campaign:e707e26 Order drains by priority, keep the light stretch, age past priority; agent-campaign:70381c6 Age queued jobs to gate priority, below a landing; agent-campaign:28fc77d End the light stretch at its until; age deferred work in its band; agent-campaign:522acbe Bound staging's replay by drains added, not a ratio; agent-campaign:0ddb9c7 Merge remote-tracking branch 'origin/main' into quest/campaign-v3/drain-fairness; agent-campaign:bec9127 Clear an expired drain turn; let gate checks pass an overdue drain; agent-campaign:fcf264c Bound the gate checks' start beside a due drain by DRAIN_WAIT; agent-campaign:453617f Bound gate checks by a drain's first due, not the last drain's end; agent-campaign:9007b95 Count first_due from a manual window and from a stretch's cut; agent-campaign:cf4a503 Remove N18: gate checks wait for an overdue drain as at base; agent-campaign:fcb5c0f Restate the replay test's numbers as measured without N18"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T23:51:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T23:51:25",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "informational: agent-campaign drain-fairness landed and installed",
+      "id": "msg-487",
+      "notice": "skill installed fcb5c0f7ce6deda1f8c33ecda92ffb3a0f37ba39",
+      "text": "campaign skill: agent-campaign:fcb5c0f installed here, 12 commits: agent-campaign:e6637b2 Let drains take turns by campaign and keep their due; agent-campaign:e707e26 Order drains by priority, keep the light stretch, age past priority; agent-campaign:70381c6 Age queued jobs to gate priority, below a landing; agent-campaign:28fc77d End the light stretch at its until; age deferred work in its band; agent-campaign:522acbe Bound staging's replay by drains added, not a ratio; agent-campaign:0ddb9c7 Merge remote-tracking branch 'origin/main' into quest/campaign-v3/drain-fairness; agent-campaign:bec9127 Clear an expired drain turn; let gate checks pass an overdue drain; agent-campaign:fcf264c Bound the gate checks' start beside a due drain by DRAIN_WAIT; agent-campaign:453617f Bound gate checks by a drain's first due, not the last drain's end; agent-campaign:9007b95 Count first_due from a manual window and from a stretch's cut; agent-campaign:cf4a503 Remove N18: gate checks wait for an overdue drain as at base; agent-campaign:fcb5c0f Restate the replay test's numbers as measured without N18"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T23:51:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T23:51:32",
+      "by": "kronuz",
+      "closed": "noted: drain-fairness installed; V7 priority-2 workaround retired",
+      "id": "msg-488",
+      "text": "From campaign-v3's lead: installed agent-campaign:fcb5c0f (drain-fairness); the worker restarted on it. Scheduler changes: (1) exclusive jobs (drains) take turns by campaign inside a drain turn, then submit order within one; (2) a drain overdue when the starved rule ends a turn keeps its due: it goes when the light stretch ends, not a full DRAIN_WAIT later; (3) a built, due drain is not held back by another drain's longer build; (4) a job queued past an hour (AGE) rises to priority 1.5: above plain evidence, below gate checks and landings, so priority-0 measurements no longer starve behind priority-1 light work. Replayed on 11-30: xapiand's 1ce080 is admitted second in its turn, 18.9 min past due (it was 108 that day). Gate checks and landings still wait for an overdue drain, as before. `campaign window --for` now refuses 'light stretch' and 'drain turn' (the worker's own records). PLAN V7's priority-2 resubmission workaround is retired: submit measurements at their normal priority."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T00:32:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T00:32:35",
+      "by": "campaign",
+      "closed": "merged main at 591e98c3; evidence rerunning at the merged head",
+      "id": "msg-489",
+      "settles": {
+        "todo": "e3ee8ea5"
+      },
+      "text": "to do, critical path first:\ntodo: finish relay-mirror-idle-wake (nothing moved it for 6 h: ready for review (Detent:8e4314f2, main merged by the lead; A1/A2 queued: f2f53f, 8aaff8, cf9f41); to land: main changed 19 files since quest/detent/relay-mirror-idle-wake branched (e.g. CMakeLists.txt): merge main into it (`campaign land relay-mirror-idle-wake --merge-main`); new): `campaign land relay-mirror-idle-wake --merge-main`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -7344,18 +7412,47 @@
         "include/consensus/transport/admission*",
         "docs/mechanisms/hello.md"
       ],
-      "journal": "../Detent-wt/detent/consensus-admission-boot-flake",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-11-30T21:28:12",
+          "ci_skipped": "the only red job is macos-x86_64's consensus_transport_rpc_host_fetch (heartbeat gap 2.6-3.9 s beside 190-246 MiB of bulk uploads), which fails identically on consensus main at b18b1e5 (job 142340140930); this quest changes only test/transport/admission_nodes_test.cc and docs/mechanisms/hello.md; every other CI job is green at 2357649 and 5af18c1",
+          "commit": "2357649c93e25015362d6326371d9928ebbe34c4",
+          "criteria": {
+            "A1": "[manual] CI run 45662192244, job 139374765854 (linux-arm64-gcc, consensus:deb12f7b), log kept at ~/.scratch/detent/admission-boot/j1.log: `node 1 refused 28 hellos; node 2 heard 0 refusals`, `node 2 hears node 1's refusal and its reason: duplicate: FAILED`, every other check ok, 1.64 s. Cause: node 2 hears a refusal only on a dial of its own (hello.md: a call node 2 binds to the link node 1's dial started ends with it, not sent again, and node 2 dials nothing); the test started both calls at once, so when node 1's dial reached node 2 first, node 2's call ended with that link and only node 1's dials repeated (28 in the 1.5 s of d's deadline at redial 50 ms). The other failed CI jobs of those days (139468752877 mutants, 139334388022 and 139198179571 groups_fetch-alongside-consensus, 142037179726 driver_close, 142153529157 groups_test compile) are other tests.",
+            "A2": "261130-201822-937e11; fails without: 261130-182055-058f00, 261130-192811-bf298e, 261130-201819-ac03b3",
+            "A3": "261130-201828-5d5149"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "2357649c93e25015362d6326371d9928ebbe34c4",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-201828-5d5149",
+              "level": "light",
+              "seconds": 784.8,
+              "state": "done",
+              "what": "consensus-admission-boot-flake check suite at 2357649c93e2"
+            }
+          ],
+          "final": true,
+          "from": "b18b1e50e550df6d5e343be03d5f2cc67305ac8d",
+          "reason": "",
+          "tested": "2357649c93e25015362d6326371d9928ebbe34c4"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "admission nodes boot: a 1-in-N failure on linux-arm64-gcc CI",
-      "updated": "2026-11-30T20:47:17",
-      "worktree": "../consensus-wt/detent/consensus-admission-boot-flake"
+      "updated": "2026-11-30T21:28:15",
+      "worktree": ""
     },
     "consensus-batch-turn-room": {
       "accepted": {},
@@ -34508,7 +34605,121 @@
       "worktree": ""
     },
     "resource-admission-cost": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-11-30T23:55:06",
+          "base": "51da477219510c1aed1eb395099e644493304841",
+          "blobs": {
+            "bench/admission/ab.sh": "100755:711c4ffbc7906f8bc5a4c30fa76f4c34d5e9a80a",
+            "bench/admission/account_parts.cc": "100644:fdcb2a0d0537594a9832fd6d5154c82e8bdae184",
+            "bench/admission/arena-ref.patch": "100644:3b68c55ccbc99ac993ddf77d4f0aa74eb0bdd16b",
+            "bench/admission/attribution.sh": "100755:da8b46bbf6fe4c1f7070324d13ad8256b1f0426a",
+            "bench/admission/charge-ref.patch": "100644:623e4313cb54e26bc79fee57d895b53e1df3df15",
+            "bench/admission/counts.patch": "100644:4f569ee9b7468ecc0f83c05b528200bcfce536fa",
+            "bench/admission/counts.sh": "100755:f2219219a2f8d954c6db2df3ae58358feb426ffa",
+            "bench/admission/mutants/ceiling-off-by-one.patch": "100644:de32e8f85dd3f1f18934ea0767f8f2fd1e2156fd",
+            "bench/admission/mutants/ceiling-unclamped.patch": "100644:30f7ed44b2ad7fe0ad8c4a9531b181e6af7bd96d",
+            "bench/admission/mutants/fetch-or-unchecked.patch": "100644:2fa6e3b5fe89659eefc6831e17b79c9f525e3ecf",
+            "bench/admission/mutants/fetchor-acquire.patch": "100644:70cd50faab5a571ae4a136ca314c796f61ba347b",
+            "bench/admission/mutants/fetchor-release.patch": "100644:da88442f2b9333a0f26b253bc35194b467abb7c5",
+            "bench/admission/mutants/handles-release.patch": "100644:4e1a521f45c97e1b3841063563f35faf0a6ef6ce",
+            "bench/admission/mutants/leaf-first.patch": "100644:3ee284d2935b678132c30ddac4620cf7916e4609",
+            "bench/admission/mutants/leaf-release.patch": "100644:488aa6362ad49d1578c9caddda2a9c6dfd81d789",
+            "bench/admission/mutants/zero-byte-retains.patch": "100644:f33735d48522ab05c5541c0e9734500e539076c3",
+            "bench/admission/publisher_cycles.cc": "100644:30252bc18f77a3bf0c1b799af1156e41ea009919",
+            "bench/admission/sanitize.sh": "100755:54dd48aa08c60804dc92451f2e2f800e820e17a9",
+            "bench/admission/vm-tsan.sh": "100755:020a16a41c29b10990eef70af404791c24b09a7a",
+            "docs/perf/resource-admission-cost.md": "100644:18716d4ee7205700fa5ae84a826afb4dfbbae47f",
+            "include/allocators/resources.h": "100644:c83a910a6a14c1f1124e15622438a6013d0e0aab",
+            "test/resources.cc": "100644:eeabbc7072f93da5118a7b20cc01407c6d26472b"
+          },
+          "by": "review",
+          "commit": "82657e49b1de172b1444a95af3bac71982d26a5a",
+          "criteria": "94ad1b690a4b0e7d",
+          "diffs": {
+            "bench/admission/ab.sh": "e5de41565c0bba13",
+            "bench/admission/account_parts.cc": "11aa9fe18686b803",
+            "bench/admission/arena-ref.patch": "04e4ccf3a97990c1",
+            "bench/admission/attribution.sh": "598a01d6afb5f9cd",
+            "bench/admission/charge-ref.patch": "5cb5096fc3d8f45f",
+            "bench/admission/counts.patch": "6f95523994ec06d7",
+            "bench/admission/counts.sh": "dc3592cffa896387",
+            "bench/admission/mutants/ceiling-off-by-one.patch": "ea20d18076bad9d0",
+            "bench/admission/mutants/ceiling-unclamped.patch": "0d180df214db6c39",
+            "bench/admission/mutants/fetch-or-unchecked.patch": "e5372e11fefcec03",
+            "bench/admission/mutants/fetchor-acquire.patch": "47e91eb4dfa5b3b3",
+            "bench/admission/mutants/fetchor-release.patch": "afb2142c0f994097",
+            "bench/admission/mutants/handles-release.patch": "5dfd28d38dacf4b8",
+            "bench/admission/mutants/leaf-first.patch": "cd983fbe4779d152",
+            "bench/admission/mutants/leaf-release.patch": "06395fff7ada4434",
+            "bench/admission/mutants/zero-byte-retains.patch": "0f8264762b7a8014",
+            "bench/admission/publisher_cycles.cc": "96c91e855ddb1d42",
+            "bench/admission/sanitize.sh": "1c6e9300e8cf5e34",
+            "bench/admission/vm-tsan.sh": "cc86083022c6e44a",
+            "docs/perf/resource-admission-cost.md": "cc344180394ce2b1",
+            "include/allocators/resources.h": "bb13330638041971",
+            "test/resources.cc": "3886e13b7b364296"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "bench/admission/sanitize.sh address .scratch/mut-ceiling-unclamped ceiling-unclamped.patch",
+                  "commit": "0f963e9e5f3494f2df706d62a0074b18790809d6",
+                  "docs": [
+                    "docs/perf/resource-admission-cost.md"
+                  ],
+                  "exit": 134,
+                  "host": "kronuz",
+                  "job": "261130-194846-620009",
+                  "level": "light",
+                  "seconds": 7.3,
+                  "state": "done",
+                  "what": "R1 mutant ceiling-unclamped must fail (ASan)"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "R2": {
+              "jobs": [
+                {
+                  "cmd": "bench/admission/vm-tsan.sh",
+                  "commit": "0f963e9e5f3494f2df706d62a0074b18790809d6",
+                  "docs": [
+                    "docs/perf/resource-admission-cost.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-194859-32475a",
+                  "level": "light",
+                  "seconds": 37.3,
+                  "state": "done",
+                  "what": "R2: resources test under Linux TSan (clang 18) in the gate VM"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "bench/admission/mutants/ceiling-off-by-one.patch",
+              "bench/admission/mutants/ceiling-unclamped.patch",
+              "bench/admission/mutants/fetchor-acquire.patch",
+              "bench/admission/mutants/fetchor-release.patch",
+              "bench/admission/mutants/handles-release.patch",
+              "bench/admission/mutants/leaf-release.patch",
+              "bench/admission/vm-tsan.sh"
+            ],
+            "reason": "the new files are R1/R2 mutant patches, the VM TSan harness and the perf doc: tests and records for the findings; allocators library code unchanged since 48e2c90"
+          },
+          "note": "",
+          "review": "7aee61ab12241fdb7ba82910ba3b5e9c99b3d673",
+          "reviewed": "48e2c90a7f56bc599615a19580523f300857ed92",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "resource-adoption"
       ],
@@ -34531,21 +34742,191 @@
         "test/resources.cc"
       ],
       "journal": "../Detent-wt/detent/resource-admission-cost",
-      "landed": [],
-      "lenses": [],
+      "landed": [
+        {
+          "at": "2026-12-01T00:00:44",
+          "ci": {
+            "commit": "82657e49b1de172b1444a95af3bac71982d26a5a",
+            "runs": [
+              46602269988
+            ]
+          },
+          "commit": "82657e49b1de172b1444a95af3bac71982d26a5a",
+          "criteria": {
+            "A1": "lead (2026-11-30): attribution from one-change A/Bs at allocators:f09112d (probes over 51da477), job 185454-4b7f27: account construction is the shared state's allocation; root and depth-eight admission are the charge copy; the single-page arena gap is its account handle. Call counts from Detent's first-read workload, job 184606-a18d16 at allocators:48e2c90 (library code unchanged since): at most 3 account constructions per first read, 0 per warm read.",
+            "A2": "D167, D168; their numbers: exclusive jobs 185448-78cb05 (allocators:48e2c90, the gaps) and 185454-4b7f27 (allocators:f09112d, attribution), tables in docs/perf/resource-admission-cost.md",
+            "A3": "261130-194836-fa5c8a (passed at 0f963e9e5f34; ignores docs-only docs/perf/resource-admission-cost.md), 261130-194836-25346c (passed at 0f963e9e5f34; ignores docs-only docs/perf/resource-admission-cost.md), 261130-194837-43771e (passed at 0f963e9e5f34; ignores docs-only docs/perf/resource-admission-cost.md), 261130-194859-32475a (passed at 0f963e9e5f34; ignores docs-only docs/perf/resource-admission-cost.md); fails without: 261130-143021-04d989, 261130-143024-327fba, 261130-143027-79732e, 261130-143030-d10762, 261130-171305-6e74b8, 261130-171306-a1193f, 261130-171306-a51b5e, 261130-171306-21dc68, 261130-184612-5e6895, 261130-184612-3c80da, 261130-184613-0902b4, 261130-184613-6fc635, 261130-194841-b9e715, 261130-194841-3ae92b, 261130-194841-bf3d96, 261130-194842-78ca7a, 261130-194846-620009, 261130-194850-81d5a4, 261130-194903-14b0ce, 261130-194906-a2b352, 261130-194910-4ddb9d, 261130-194913-3fdc6c"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "0f963e9e5f3494f2df706d62a0074b18790809d6",
+              "docs": [
+                "docs/perf/resource-admission-cost.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-194836-fa5c8a",
+              "level": "light",
+              "seconds": 5.2,
+              "state": "done",
+              "what": "resource-admission-cost check suite at 0f963e9e5f34"
+            }
+          ],
+          "final": true,
+          "from": "51da477219510c1aed1eb395099e644493304841",
+          "reason": "",
+          "tested": "82657e49b1de172b1444a95af3bac71982d26a5a"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-11-30T14:15:37",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "82657e49b1de",
+          "at": "2026-11-30T14:15:37",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead design check of the lifecycle table (allocators:18c504f): go. One word decides every free (the fetch_or that finds used == 0, or the refund that leaves exactly ORPHAN), and the leaf-last refund order keeps the chain alive, so the scheme holds as stated. The 2^63-1 edge is accepted: no byte limit reaches it. State it in the ByteAccount API docs beside limit(). Required evidence, since this is lock-free lifetime code: (1) TSan on a stress test racing the last handle's destruction against refunds and absorbs, at every level of a depth-8 chain; (2) mutants that each must fail: free on fetch_or without checking the old used, ancestors refunded after the leaf, and a zero-byte charge retaining the state; (3) the existing outlives-the-account tests unchanged and passing; (4) ASan on the same stress. Numbers: exclusive at priority 1, before/after with A/A."
+        }
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../allocators",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "allocators: recover the admission and account costs resource-adoption measured",
-      "updated": "2026-11-30T19:05:27",
+      "updated": "2026-12-01T00:00:47",
       "worktree": "../allocators-wt/detent/resource-admission-cost"
     },
     "resource-adoption": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-11-30T23:49:40",
+          "base": "847c0b30669a3ae0a2d80b5130c4e80adccbe277",
+          "blobs": {
+            "CMakeLists.txt": "100644:c88bb0c85faa67b8082028725f02aad023860651",
+            "benchmarks/CMakeLists.txt": "100644:54ddcb3d3570dc5383da6170ebaf1c2b1d158a1a",
+            "benchmarks/resource_ab.sh": "100755:eee1e972e5a6ea9ef894f5eb02d437aeb6184c4c",
+            "benchmarks/resource_ownership_bench.cc": "100644:c0f79d6e10c6c88cfc8148fb2df76bef8d56db6b",
+            "benchmarks/resource_qualification.sh": "100755:c97ef2e7ed135ca9fa6ea0e4fc11a8bf21bcc846",
+            "benchmarks/resource_retirement_bench.cc": "100644:746912b047b09ad3eb904eb58a2d0f6d73a848e5",
+            "cmake/dependencies.json": "100644:5297e1bbeccc717932d120880ac60b3eb0abe79f",
+            "docs/EXTRACTION_CHECKLIST.md": "100644:290b86ac5e9822e0e854c376b017584b1c08966f",
+            "docs/perf/resource-adoption.md": "100644:fbbd4a9d9ad540350ea834c7d1fb5ea7d7b44c32",
+            "docs/status/resource-adoption.md": "100644:869fd88590ee2bc3c68d232bbcfb005e9abd4aad",
+            "include/detent_distribution/allocator.hh": "100644:d0f30582146f7ae7ecf4ee49e5f6a213f6f0bff7",
+            "include/detent_distribution/buffer.hh": "100644:a0e6afab4199d2071824ea4760630fa139051476",
+            "include/detent_distribution/memory_resource.hh": "100644:8260fa0a31d48fa2da1a464f7d2161d6e2440fb6",
+            "include/detent_distribution/retirement.hh": "100644:be007be048b6b48c46c0d4666f1cea446cacd641",
+            "include/detent_distribution/storage.hh": "100644:631417c3af6480984b0b6954f3b3cdacfbad5338",
+            "include/detent_local/disk_ledger.hh": "100644:e1d32278fd743cec825b4214a3a8903231d80dcd",
+            "src/detent_distribution/CMakeLists.txt": "100644:528c9a4bc06d75898b9d6610d882f1d3cee40583",
+            "src/detent_distribution/retirement.cc": "deleted",
+            "tests/detent_reader/CMakeLists.txt": "100644:6b4b0f2208c1581117fa75fc12b616a39ab4478c"
+          },
+          "by": "review",
+          "commit": "a36f6157ae2daa7dd963af62daa3fecbdc604918",
+          "criteria": "a5c0c0ebae9a2afe",
+          "diffs": {
+            "CMakeLists.txt": "0a259978746b8339",
+            "benchmarks/CMakeLists.txt": "ac53fed3230331b3",
+            "benchmarks/resource_ab.sh": "a647f5b607dc9f7e",
+            "benchmarks/resource_ownership_bench.cc": "74de5958343fce2e",
+            "benchmarks/resource_qualification.sh": "7082398f8682c7be",
+            "benchmarks/resource_retirement_bench.cc": "b830bd62adb23c55",
+            "cmake/dependencies.json": "4131ccd17fd4d965",
+            "docs/EXTRACTION_CHECKLIST.md": "3e79d34b411d1ca7",
+            "docs/perf/resource-adoption.md": "7ef486b5dc1346d1",
+            "docs/status/resource-adoption.md": "706bdc442558b982",
+            "include/detent_distribution/allocator.hh": "5c0a31f34c140da8",
+            "include/detent_distribution/buffer.hh": "460012c892f9a9a1",
+            "include/detent_distribution/memory_resource.hh": "f42cea64f99f51db",
+            "include/detent_distribution/retirement.hh": "eac77e71b6f05afb",
+            "include/detent_distribution/storage.hh": "f710809cd26e99d3",
+            "include/detent_local/disk_ledger.hh": "e638532ac37c7530",
+            "src/detent_distribution/CMakeLists.txt": "edc5b1fb9415c9ab",
+            "src/detent_distribution/retirement.cc": "1a2c8d7264ece70f",
+            "tests/detent_reader/CMakeLists.txt": "a6cee76885f57d84"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent-wt/detent/resource-adoption/.scratch/resource-adoption-mutants/r1-probe.sh",
+                  "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+                  "docs": [
+                    "docs/perf/resource-adoption.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-185527-ed6b4c",
+                  "level": "light",
+                  "seconds": 50.9,
+                  "state": "done",
+                  "what": "R1 confirm at the final head: reviewer differential over allocators 51da477"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "R2": {
+              "jobs": [
+                {
+                  "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+                  "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+                  "docs": [
+                    "docs/perf/resource-adoption.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-185516-2293a0",
+                  "level": "none",
+                  "seconds": 3.6,
+                  "state": "done",
+                  "what": "resource-adoption check pins at ff8145415cf1"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "R3": {
+              "jobs": [
+                {
+                  "cmd": "bash benchmarks/resource_qualification.sh costs .scratch/rq",
+                  "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+                  "docs": [
+                    "docs/perf/resource-adoption.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-185531-3e1b1c",
+                  "level": "exclusive",
+                  "seconds": 225.6,
+                  "state": "done",
+                  "what": "A13/A14 costs at the final head (thermal-gated)"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "d29beafe16151cdb66502861422ddeb0018735a4",
+          "reviewed": "4b6dca6398a4c8552c071b9cb583a51a9bc6dc27",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
+      "base": "847c0b30669a3ae0a2d80b5130c4e80adccbe277",
+      "branch": "quest/detent/resource-adoption",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -34694,10 +35075,85 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-11-30T23:52:02",
+          "ci": {
+            "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+            "runs": [
+              46564649503,
+              46564650262
+            ]
+          },
+          "commit": "ae0cdd5440c4995f3be295097ccced1514b4d9f4",
+          "criteria": {
+            "A1": "261130-185517-de92b0 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md); fails without: 261130-103610-274ce2",
+            "A10": "`docs/EXTRACTION_CHECKLIST.md` EX-1 row",
+            "A11": "lead (2026-11-30): library-side acceptance is allocators' own suite and CI, run 46500245810 at allocators:51da477 (green), the commit Detent pins; mains of allocators, completion, faultlab and journal hold the pins, consensus main is past its pin",
+            "A12": "261130-185521-441267 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A13": "261130-185531-3e1b1c (measured at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A14": "261130-185531-3e1b1c (measured at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A2": "261130-185515-fe6450 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md), 261130-185516-2293a0 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A3": "allocators run 46500245810 at allocators:51da477 (green)",
+            "A4": "261130-185515-fe6450 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md), 261130-185516-2293a0 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A5": "261130-185519-0e359b (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md); fails without: 261130-115638-bc34a5",
+            "A6": "261130-185523-5de6b3 (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md), 261130-185527-ed6b4c (passed at 40990eade179; ignores docs-only docs/perf/resource-adoption.md); fails without: 261130-103649-136ad9, 261130-103701-a00117, 261130-115608-645ad3, 261130-115638-bc34a5, 261130-115657-9bed8c, 261130-134412-b08381, 261130-185525-cefb82",
+            "A7": "261130-185529-e8fcb3 (measured at 40990eade179; ignores docs-only docs/perf/resource-adoption.md)",
+            "A8": "`docs/perf/resource-adoption.md` (D162, A7, A13/A14 tables)",
+            "A9": "lead (2026-11-30): the variant-13 test is gone on main (Detent:44e8d0c9, Ruling 2); the race is fixed in allocators:6850f04, fails-without in allocators (job 103701-a00117); hosted runs green: Detent CI 46564649503 and 46564650262 at Detent:ff814541, allocators 46500245810 at allocators:51da477"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+              "docs": [
+                "docs/perf/resource-adoption.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-185515-fe6450",
+              "level": "light",
+              "seconds": 1052.3,
+              "state": "done",
+              "what": "resource-adoption check native at ff8145415cf1"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+              "docs": [
+                "docs/perf/resource-adoption.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-185516-2293a0",
+              "level": "none",
+              "seconds": 3.6,
+              "state": "done",
+              "what": "resource-adoption check pins at ff8145415cf1"
+            },
+            {
+              "check": "asan",
+              "ci": "ci:linux-asan-ubsan",
+              "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+              "state": "done"
+            },
+            {
+              "check": "tsan",
+              "ci": "ci:linux-tsan",
+              "commit": "ff8145415cf193939da00959e22ef3a8bf04fa07",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "12b76b020f40f8c6f4feb58ef707a2e9e715d702",
+          "reason": "",
+          "tested": "df9c847ca7ee60cd19ecba1bcb0c465bbad7814f"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "M2 Integration (RC-1)",
       "needs": [
         "pin-wave"
@@ -34705,9 +35161,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "landed",
       "title": "EX-1: one resource-accounting implementation in allocators",
-      "updated": "2026-11-30T18:54:10"
+      "updated": "2026-11-30T23:52:17",
+      "worktree": "../Detent-wt/detent/resource-adoption"
     },
     "restart-capacity": {
       "accepted": {

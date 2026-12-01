@@ -88,3 +88,9 @@ endif()
 add_executable(table_find_bench table_find_bench.cc)
 target_compile_definitions(table_find_bench PRIVATE DETENT_PAGED_TABLE)
 target_link_libraries(table_find_bench PRIVATE detent::local_view)
+
+# Resource accounting hot paths (EX-1): admission, charged controls, PMR, arenas and retirement.
+add_executable(detent_resource_ownership_bench resource_ownership_bench.cc)
+target_link_libraries(detent_resource_ownership_bench PRIVATE detent::resources)
+add_executable(detent_resource_retirement_bench resource_retirement_bench.cc)
+target_link_libraries(detent_resource_retirement_bench PRIVATE detent::resources)
