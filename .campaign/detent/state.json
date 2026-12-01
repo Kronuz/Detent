@@ -19432,6 +19432,38 @@
       "title": "Digest each pack once during cold recovery",
       "updated": "2026-11-08T15:38:05"
     },
+    "history-batch-descriptors": {
+      "accepted": {},
+      "after": [
+        "server-composition-adoption"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_authority/history.cc",
+        "src/detent_relay/mirror.cc",
+        "tests/detent_authority/test_descriptor_budget.py",
+        "tests/detent_relay/**",
+        "docs/mechanisms/server-composition.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "History batches open at most a bounded number of files at once, inside the descriptor reserve",
+      "updated": "2026-12-01T12:38:06"
+    },
     "how-it-works": {
       "accepted": {},
       "after": [],
