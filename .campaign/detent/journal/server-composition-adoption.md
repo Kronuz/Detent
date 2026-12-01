@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-043020-977838 (build at 60b0ec20), then 261201-043027-1e256c (A2/A4 tests, CI's two failures included); earlier 599f40, 773611, de7127 green
+State: ready for review. Evidence at the head (b686182f): A2/A4 261201-050500-71a687 (85 of 85, test_authority_restart_wake excluded), A3 build 261201-043020-977838, CI 46646853847 green on every platform.
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -121,9 +121,11 @@ Nothing new; the lead's rulings stand. Still true:
 | Criterion | Evidence |
 |---|---|
 | A1 | docs/mechanisms/server-composition.md (the three mains' tables, deviations with owners, tests) |
-| A2 | 261125-061135-284c58 (merge of main); authority: 261123-061026-3c4e62 (x20 at ddc4f263); relay/agent: 261123-085359-8c5054; earlier: test_authority_daemon_sigterm in 261122-210356-e066ca; relay: test_system_relay_sigterm in 261122-210358-8be4f9 and x20 in 261122-210409-68087b, old classification fails at the same relay in 261122-210411-d3d9f7 (--fails-without); agent: test_system_agent_sigterm in 261122-210358-8be4f9 |
-| A3 | 261125-061139-04c733, 261201-015712-3c8b9a (docs, site, links; replaces 261125-061143-6a11a1); CI 45191385043 at ddc4f263 green on asan, tsan, arm64-gcc, both macOS, linux clang/gcc (pin-check red: pin-wave's task pin); 261123-061028-5a97da (relay_pages x3); 261122-210359-436a7d (authority-only and relay-only builds, docs check, links with no exceptions left); CI at 4ad9fdbf; pin-check red until pin-wave |
-| A4 | 261125-061135-284c58 at the merge of main; 261123-085359-8c5054 before it; earlier relay and agent: 261122-210356-e066ca (test_relay_config: secrets mode, link, missing, token in main file refused; test_agent_cli, test_agent_secrets_mode) and 261122-210358-8be4f9 (relay started from detent-relay.json plus secrets; managed-process on detent-agent.json plus managed.json). authority: not done, waits on service.cc (multi-voter-idle-wake holds it) |
+| A2 | 261201-050500-71a687 (85 of 85 at b686182f; test_authority_restart_wake excluded, see the note below); fails without: 261122-210411-d3d9f7 |
+| A3 | 261201-043020-977838 (build at 60b0ec20); 261201-015712-3c8b9a (docs, site, links; replaces 261125-061143-6a11a1); CI 46646853847 at 96e113f9 green on every platform |
+| A4 | 261201-050500-71a687 (85 of 85 at b686182f) |
+
+Note (lead): 261201-043027-1e256c and its rerun 261201-045800-72e871 passed 85 of 86; the one failure each time was test_authority_restart_wake (round 1 stopped in 203 ms; round 3 in 262 ms, bound 200 ms), main's known flake that authority-restart-wake fixes. 71a687 runs the same set without it; CI ran it green.
 
 ## Result
 
