@@ -3,11 +3,12 @@
 // may end a visit in a sleep, until that completion's wake. A step that slept whenever the applied
 // index stood still waits the 250 ms bound once per budgeted step: replaying a few transactions then
 // takes seconds, and every stop ends in one full sleep. Three restarts must each start within 1 s and
-// every stop take under 200 ms, of the owner's own time: a start and a stop exclude the storage jobs' drive
-// time (an F_FULLFSYNC takes hundreds of ms on a busy disk); the stop's own jobs are in the snapshot the
-// stop publishes last, and it begins once storage is idle.
+// every stop take under 200 ms, of the owner's own time: a start and a stop exclude the time the storage
+// spent in syncs inside their window (an F_FULLFSYNC takes hundreds of ms on a busy disk), measured by a
+// hook on the sync seam; the stop begins once storage is idle.
 #include "service.hh"
 #include "support/handler_harness.hh"
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <completion/posix_sync.h>
@@ -49,6 +50,7 @@ ServiceOptions options(const std::filesystem::path &directory) {
 	o.node.configuration.local = 1;
 	o.node.configuration.voters = {1};
 	o.node.timing = {.heartbeat = 20, .rpc_timeout = 40, .election_min = 100, .election_max = 200};
+	o.node.consensus.log_entries = 8; // a checkpoint is due within a round, so a stop writes the store's close record
 	o.credentials.push_back({"0123456789abcdef0123456789abcdef", "writer", {"ns"}});
 	o.timeout = std::chrono::milliseconds(3000);
 	o.seal_after = std::chrono::minutes(1); // no idle seal writes while the test waits for storage to idle
@@ -71,12 +73,6 @@ std::optional<long long> number(const std::string &body, const std::string &key)
 	if (at == std::string::npos)
 		return std::nullopt;
 	return std::stoll(body.substr(at + key.size() + 3));
-}
-// The storage jobs' summed drive time in a snapshot: from a job's start to its completion, so it
-// never covers an owner sleep with no job in flight, nor a wake missed after a completion.
-long long drive_ms(const std::string &body) {
-	const auto at = body.find("\"io_original_drive_ns\":");
-	return at == std::string::npos ? 0 : number(body.substr(at), "sum_ns").value_or(0) / 1000000;
 }
 long long submitted(const std::string &body) {
 	return number(body, "io_native_submitted").value_or(0) + number(body, "io_fallback_submitted").value_or(0);
@@ -105,33 +101,39 @@ bool storage_idle(Service &service, Clock::time_point after) {
 	}
 	return false;
 }
-// While armed, every sync the storage issues takes 250 ms longer: a stop whose own write is that slow
-// is over its bound unless its time is excluded. Replaces the journal's default sync seam, so it is
-// set before the first service opens a file.
+// Every sync the storage issues is counted and timed (delay included); while armed it also takes
+// 250 ms longer: a stop whose own write is that slow is over its bound unless its sync time is
+// excluded. Replaces the journal's default sync seam, so it is set before the first service opens a file.
 std::atomic<bool> slow_syncs{false};
-std::atomic<long long> sync_calls{0}, sync_lagged{0};
-void lag() {
+std::atomic<long long> sync_calls{0}, sync_lagged{0}, sync_ns{0};
+template <class Call> auto timed(Call call) {
+	const auto begun = Clock::now();
 	++sync_calls;
 	if (slow_syncs.load(std::memory_order_relaxed)) {
 		++sync_lagged;
 		std::this_thread::sleep_for(std::chrono::milliseconds(250));
 	}
+	const auto result = call();
+	sync_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - begun).count();
+	return result;
+}
+// The sync time the hook measured since `from` (a sync_ns reading), in ms, clamped to the window.
+long long synced_ms(long long from, long long window_ms) {
+	return std::min(window_ms, (sync_ns.load() - from) / 1000000);
 }
 int lagging_fsync(int fd) {
-	lag();
-	return ::fsync(fd);
+	return timed([&] { return ::fsync(fd); });
 }
 #ifdef __APPLE__
 int lagging_fcntl(int fd, int command) {
 	if (command == F_FULLFSYNC || command == F_BARRIERFSYNC)
-		lag();
+		return timed([&] { return ::fcntl(fd, command); });
 	return ::fcntl(fd, command);
 }
 #endif
 #ifdef __linux__
 int lagging_fdatasync(int fd) {
-	lag();
-	return ::fdatasync(fd);
+	return timed([&] { return ::fdatasync(fd); });
 }
 #endif
 void lag_syncs() {
@@ -160,18 +162,11 @@ int main() {
 	int status = 0;
 	unsigned revision = 0;
 	for (unsigned round = 0; round < 4; ++round) {
+		const auto ctor_sync_ns = sync_ns.load();
 		auto started = Clock::now();
 		Service service(options(directory));
 		const auto elapsed_ms = since(started);
-		std::cout << "DIAG round " << round << " ctor: syncs " << sync_calls << " lagged " << sync_lagged << " armed "
-				  << slow_syncs << '\n';
-		// The start's own snapshot counts only its jobs: published before the service loop's first
-		// pass, which observes wake_lateness_ns before any publish. A later one counts none as the start's.
-		const auto startup = health(service);
-		const auto lateness = startup.find("\"wake_lateness_ns\":");
-		const bool own = lateness != std::string::npos && number(startup.substr(lateness), "count") == 0;
-		const auto io_ms = own ? drive_ms(startup) : 0;
-		const auto start_ms = elapsed_ms - io_ms;
+		const auto start_ms = elapsed_ms - synced_ms(ctor_sync_ns, elapsed_ms);
 		if (round == 0) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
@@ -207,18 +202,20 @@ int main() {
 		}
 		if (!storage_idle(service, Clock::now()))
 			return fail("round " + std::to_string(round) + ": storage never idle before the stop");
-		const auto idle_drive_ms = drive_ms(health(service));
+		const auto stop_sync_ns = sync_ns.load(), stop_lagged = sync_lagged.load();
 		started = Clock::now();
 		slow_syncs = true;
 		service.begin_shutdown();
 		service.drain();
 		slow_syncs = false;
 		const auto stopped_ms = since(started);
-		std::cout << "DIAG round " << round << " after stop: syncs " << sync_calls << " lagged " << sync_lagged << '\n';
-		const auto stop_io_ms = drive_ms(health(service)) - idle_drive_ms;
+		const auto stop_io_ms = synced_ms(stop_sync_ns, stopped_ms);
 		const auto stop_ms = stopped_ms - stop_io_ms;
-		std::cout << "round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms, storage " << io_ms
-				  << " ms), stop " << stop_ms << " ms (" << stopped_ms << " ms, storage " << stop_io_ms << " ms)\n";
+		std::cout << "round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms), stop " << stop_ms
+				  << " ms (" << stopped_ms << " ms, " << stop_io_ms << " ms in " << sync_lagged - stop_lagged
+				  << " delayed syncs)\n";
+		if (!round && sync_lagged == stop_lagged)
+			status = fail("round 0's stop wrote nothing: the test did not exercise the stop's write");
 		if (round && start_ms >= 1000)
 			status = fail("round " + std::to_string(round) + " started in " + std::to_string(start_ms) + " ms");
 		if (stop_ms >= 200)
