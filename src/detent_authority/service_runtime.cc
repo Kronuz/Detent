@@ -549,8 +549,14 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 	};
 	auto last_health = Clock::time_point{};
-	// Storage drive time of the start's own jobs: the last snapshot before the start completes fixes it.
-	std::int64_t start_drive_ns = 0;
+	// Storage time of the start's own work: the jobs' drive time (the last snapshot before the start
+	// completes fixes it) and the synchronous calls that sync before the loop runs.
+	std::int64_t start_drive_ns = 0, start_sync_ns = 0;
+	auto start_sync = [&](auto &&call) {
+		const auto begun = Clock::now();
+		call();
+		start_sync_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - begun).count();
+	};
 	// A leader is known: this node leads, or follows one. Health reports it before has_leader() does.
 	bool leader_known = false;
 	// Last proof a follower's leader is alive: a RoleChanged naming it, or our reply to its append.
@@ -653,7 +659,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"append_write_failure_ns\":" + duration_json(append.write_failure.snapshot()) +
 			",\"append_disconnect_ns\":" + duration_json(append.disconnected.snapshot());
 		if (!started)
-			start_drive_ns = static_cast<std::int64_t>(driver_stats.original_drive.sum_ns);
+			start_drive_ns = static_cast<std::int64_t>(driver_stats.original_drive.sum_ns) + start_sync_ns;
 		storage_health += ",\"start_io_drive_ns\":" + std::to_string(start_drive_ns);
 		storage_health +=
 			",\"io_submitted_to_reaped_ns\":" + primitive_durations(driver_stats.submitted_to_reaped) +
@@ -788,7 +794,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				throw std::runtime_error("authority directory durability");
 			}
 		}
-		const bool unstamped = check_storage_format(options_.directory, history_directory);
+		bool unstamped = false;
+		start_sync([&] { unstamped = check_storage_format(options_.directory, history_directory); });
 		auto node_options = options_.node;
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 		node_options.scheduling.async_storage = true;
@@ -849,7 +856,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		Clock::time_point origin;
 		try {
 			if (std::filesystem::exists(options_.directory / "manifest")) {
-				node.recover();
+				start_sync([&] { node.recover(); });
 			} else {
 				Identity id{};
 				std::random_device random;
@@ -859,7 +866,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				if (id == Identity{}) {
 					id[0] = 1;
 				}
-				node.create(id);
+				start_sync([&] { node.create(id); });
 			}
 			origin = Clock::now();
 			while (!node.worker().ready()) {
@@ -903,7 +910,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			throw;
 		}
 		if (unstamped)
-			write_format_stamp(history_directory);
+			start_sync([&] { write_format_stamp(history_directory); });
 		publish_health();
 		ready.set_value();
 		started = true;
