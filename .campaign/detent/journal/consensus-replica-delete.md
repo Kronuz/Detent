@@ -1,6 +1,6 @@
 # consensus-replica-delete: journal
 
-State: waiting on jobs 261201-055400-32574a 261201-055402-e4ab85 261201-055404-6b088c 261201-055405-2ce252 261201-055407-cd153a 261201-055410-2d614e 261201-055414-1576d0 (F1, F2 fixed at consensus:901b677; CI pushed)
+State: ready to land. Durability review accepted at 901b677 (F1 confirmed by 2ce252); A3 rerun 35c6e2 at the head; CI 46661195282 green.
 Quest: .campaign/detent/quests/consensus-replica-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -76,11 +76,11 @@ lead asked for, the leave test's target and its ctest cases; round 1 already tou
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261201-051633-83e402; fails without: 261201-051643-43ea99 |
-| A2 | 261201-051636-910a0f |
-| A3 | 261201-052208-56278e; fails without: 261201-032222-73f27f, 261201-051639-3d0641 |
-| A4 | [artifact] consensus `docs/DRIVER.md` "Leave and rejoin" (consensus:026a972) |
-| A5 | CI run 46654970160 at consensus:026a972 (running) |
+| A1 | 261201-055402-e4ab85; fails without: 261201-055414-1576d0 |
+| A2 | 261201-055404-6b088c, 261201-055405-2ce252; fails without: 261201-055147-e27f03, 261201-055149-67cb2d |
+| A3 | 261201-063523-35c6e2; fails without: 261201-055410-2d614e |
+| A4 | [artifact] consensus `docs/DRIVER.md` "Leave and rejoin" (consensus:901b677) |
+| A5 | ci:46661195282 (consensus CI at 901b677, green) |
 
 Other jobs examined: 261201-051630-737b5b (build, passed); 261201-051113-608db1 (every driver
 mutation point applies once, at 83dd3ec, passed); at 83dd3ec 261201-051052-b70ce9 (A1, failed in
