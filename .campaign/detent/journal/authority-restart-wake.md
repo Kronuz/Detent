@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-062358-3ff88f (A2 x20 -V at the head a6f4df26, until-fail), 261201-062401-9465ab (A2 fails-without x20 at mutant 2f33974e = head + main's service_runtime.cc, until-pass:20 -V). Earlier: 261201-054150-bffebb (fails-without for the stop at d800ec64: 20 of 20 failed on the stop), 261201-054148-8aa841 (run 14 failed a start at 1020 ms, nothing subtracted), 261201-055526-313ceb, 261201-060123-06d183, 261201-060426-6f2ed7, 261201-061354-11a2b7 (failed: published storage under the syncs' time, each fixed below); smoke 261201-062011-8b31d1 10 of 10 at a6f4df26.
+State: waiting on jobs 261201-062358-3ff88f (A2 x20 -V at the head a6f4df26, until-fail; queued), 261201-063631-f1feda (campaign verify suite, A3). Pushed to origin. Fails-without 261201-062401-9465ab at mutant 2f33974e (head + main's service_runtime.cc): 20 of 20 runs failed, round 2 'started in 1496-1646 ms' with 0 ms published, and round 0 stops 1061-1681 ms; the pass condition is met (exit 8). Earlier: 261201-054150-bffebb (stop fails-without at d800ec64, 20 of 20), 261201-054148-8aa841 (run 14 start 1020 ms, nothing subtracted); smoke 261201-062011-8b31d1 10 of 10 at a6f4df26. Next: read 3ff88f whole; if 20 of 20 pass, fill Evidence, mark ready for review.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -28,8 +28,8 @@ jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261201-014807-050727 (restart_wake once at the fix: passes; round 0 stop 82 ms wall, 89 ms storage, so 0 ms of the owner's own time) |
-| A2 | 261201-035306-138891 (fix x20, sync lag armed); fails-without 261201-035308-3d1925 (old runtime + the same test). Superseded, no lag in the test: soak 261201-014822-07c9de 100 of 100 at the fix; 261201-014824-2664a9 passed at main too, so it was not a fails-without. |
-| A3 | `campaign verify` after the push; CI after the push |
+| A2 | pending: 261201-062358-3ff88f (x20 at the head); fails-without 261201-062401-9465ab (mutant 2f33974e, 20 of 20 failed on the start and stop bounds), 261201-054150-bffebb (the stop alone at d800ec64, 20 of 20); failed earlier: 261201-054148-8aa841 (a start at 1020 ms, nothing subtracted: fixed by start_io_drive_ns). |
+| A3 | pending: 261201-063631-f1feda (campaign verify); CI after the push |
 
 Jobs examined: all three above, failure included. No messages (msg-N) listed.
 
