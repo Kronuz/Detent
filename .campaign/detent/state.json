@@ -6501,6 +6501,30 @@
         "todo": "c7416776"
       },
       "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261201-015147-3ecf0c, 261201-015718-6c39c7, 261201-015721-8d609b and 261201-015723-6e2089, which ended (done, failed) 1 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T01:44:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T01:44:53",
+      "by": "campaign",
+      "closed": "relay-mirror landed; dependents resumed",
+      "id": "msg-490",
+      "items": {
+        "consensus-transport-budgets": "consensus-transport-budgets (until consensus-macos-x86-loop-kernel-wait met: `campaign set consensus-transport-budgets status=planned`)",
+        "multi-voter-idle-wake": "multi-voter-idle-wake (until relay-mirror-idle-wake met: `campaign set multi-voter-idle-wake status=active`)",
+        "server-composition-adoption": "server-composition-adoption (until relay-mirror-idle-wake met: `campaign set server-composition-adoption status=active`)"
+      },
+      "settles": {
+        "start": [
+          "consensus-transport-budgets",
+          "multi-voter-idle-wake",
+          "server-composition-adoption"
+        ]
+      },
+      "text": "relay-mirror-idle-wake landed: unlocks multi-voter-idle-wake (until relay-mirror-idle-wake met: `campaign set multi-voter-idle-wake status=active`); server-composition-adoption (until relay-mirror-idle-wake met: `campaign set server-composition-adoption status=active`); consensus-transport-budgets (until consensus-macos-x86-loop-kernel-wait met: `campaign set consensus-transport-budgets status=planned`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
