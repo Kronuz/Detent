@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-053633-233750 (A2 x20 at 4923e51c), 261201-053650-9833bb (A2 fails-without: main's service_runtime.cc as local ref refs/mutants/authority-restart-wake = 7a43ec41, until-pass:20, passes only if every run fails). Lead's correction applied in 4923e51c: 052711-7b2ac9 passed x20 but 052715-ef8064 passed at main (the hook's own sync time made the test compute what the fix computes), so the stop and start bounds use the service's published storage time again; the hook only cross-checks the stop figure (>= hook sync time - 20 ms, <= stop wall). Cancelled diagnostic jobs 053517-8f0690, 053521-06f269.
+State: waiting on jobs 261201-054148-8aa841 (A2 x20 -V at 30bce061), 261201-054150-bffebb (A2 fails-without: main's service_runtime.cc, local ref refs/mutants/authority-restart-wake = d800ec64, until-pass:20 -V). Job 261201-053633-233750 failed at 4923e51c: round 0 published 1138 ms of storage in a 1123 ms stop (overlapping jobs sum above wall), so the cross-check tolerance is 50 ms both ways in 30bce061; its round 0 took 3 delayed syncs after the persist's first, 1133 ms of syncs, so the assertion is now 'one or more'.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
