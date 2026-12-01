@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-034521-2e77c4 (A3 suite); A2 fails-without is blocked on the lead (see Blocked on)
+State: waiting on jobs 261201-035306-138891 (A2 fix x20 with the sync lag) 261201-035308-3d1925 (A2 fails-without x20, old service_runtime.cc + the same test); the A3 suite 261201-034521-2e77c4 is at the old test commit and reruns at the final head
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,11 +17,7 @@ Fix at 4856209c. A1 and the 100-of-100 soak passed; the A3 suite is running (261
 
 ## Blocked on
 
-A2's fails-without cannot pass as written. Job 261201-014824-2664a9 (plain restart_wake x100 at main 39291062, exclusive, unthrottled host) PASSED 100 of 100, so campaign marks it failed: "the test passed without the fix". The flake is load-dependent (probe 7fc958: 3 of 32 stops under a busy disk); an idle exclusive host does not reproduce it at main. Decision for the lead, options:
-1. Accept the soak at the fix plus the mechanism evidence (A1: the stop's snapshot now carries the shutdown's own write; the test subtracts it), and waive the fails-without.
-2. Add a deterministic fails-without: a job at main's src with the fixed test under an fsync load (a `dd conv=fsync` loop beside it) expecting a failure; it is probabilistic, and I cannot promise it fails.
-3. Add a test hook that slows the storage drive (a service-level delay), so the old stop fails deterministically; that changes the file set (service code/test support).
-Recommendation: 1, since the mechanism is visible in the output (round 0 stop: 82 ms wall of which 89 ms storage; the write the old test counted as the stop's).
+Nothing. The lead ruled A2's fails-without: option 3, a deterministic delay. Done in the test file alone (no widening): the test replaces the journal's default sync seam (`kronuz::journal::detail::sync_seams.entries[0]`, completion's posix_sync.h) with calls that sleep 250 ms while armed around the stop, so a stop that counts its own write is over 200 ms every run, and the fixed test subtracts it. The bound is untouched (D152). The fails-without commit 4adb533f (kept at refs/scratch/authority-restart-wake-mutant, local) is the fixed test at main's service_runtime.cc. If the Linux io_uring backend ignores the seam, the delay is a no-op there and the test still passes; the proof is the macOS jobs.
 
 ## Evidence
 
@@ -33,7 +29,7 @@ jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261201-014807-050727 (restart_wake once at the fix: passes; round 0 stop 82 ms wall, 89 ms storage, so 0 ms of the owner's own time) |
-| A2 | soak 261201-014822-07c9de passed 100 of 100 at the fix (exclusive); fails-without 261201-014824-2664a9 FAILED: the test passed 100 of 100 at main too (see Blocked on) |
+| A2 | 261201-035306-138891 (fix x20, sync lag armed); fails-without 261201-035308-3d1925 (old runtime + the same test). Superseded, no lag in the test: soak 261201-014822-07c9de 100 of 100 at the fix; 261201-014824-2664a9 passed at main too, so it was not a fails-without. |
 | A3 | suite 261201-034521-2e77c4 (running); CI after the push |
 
 Jobs examined: all three above, failure included. No messages (msg-N) listed.
