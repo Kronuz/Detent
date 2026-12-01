@@ -34747,11 +34747,15 @@
         "pin-wave"
       ],
       "provides": [],
+      "reason": "re-attach the hand-added branch through campaign start (state had no branch)",
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "blocked",
       "title": "EX-1: one resource-accounting implementation in allocators",
-      "updated": "2026-11-30T23:48:00"
+      "until": [
+        "resource-admission-cost"
+      ],
+      "updated": "2026-11-30T23:48:38"
     },
     "restart-capacity": {
       "accepted": {
