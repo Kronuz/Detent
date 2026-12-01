@@ -23,10 +23,10 @@ for systemd, launchd and FreeBSD rc.d in `packaging/`, installed to
    pid file, so every local user can check status, and only the service account
    can change it.
 
-The units pass explicit configuration files, so create them first. Create the authority and agent configurations:
+The units pass explicit configuration files, so create them first. Create the authority configuration (see [Operations: Durable Authority](/Detent/operations/authority/): its role settings and `secrets`, the private file holding its credentials, mode `0600`) and the agent configuration:
 
 ```sh
-echo '{"authority": "/etc/detent/authority.json"}' | sudo tee /etc/detent/detent-authority.json
+sudo install -m 0600 detent-authority.json authority-secrets.json /etc/detent/
 echo '{"managed_path": "/etc/detent/managed.json"}' | sudo tee /etc/detent/detent-agent.json
 ```
 

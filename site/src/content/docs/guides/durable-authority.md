@@ -36,14 +36,21 @@ It requires OpenSSL 3.0 or newer.
 
 A single-voter authority has local-disk durability without replicated
 availability. Create a configuration file owned by the service account or root,
-with mode `0600` (or a controlled group-readable `0640`):
+with mode `0600` (or a controlled group-readable `0640`), and the private file
+that holds its credentials, mode `0600`:
 
-```json title="authority.json"
+```json title="detent-authority.json"
 {
   "cluster": "63000000000000000000000000000000",
   "group": "67000000000000000000000000000000",
   "epoch": "65000000000000000000000000000000",
   "directory": "authority-data",
+  "secrets": "authority-secrets.json"
+}
+```
+
+```json title="authority-secrets.json"
+{
   "credentials": [{
     "token": "replace-with-a-random-token-at-least-32-characters",
     "producer": "publisher",
@@ -57,13 +64,13 @@ with mode `0600` (or a controlled group-readable `0640`):
    above are for illustration only.
 2. `directory` is resolved relative to the configuration file. Its parent must
    already exist.
-3. Each credential binds a bearer `token` (at least 32 characters) to a
+3. Each credential, in the `secrets` file, binds a bearer `token` (at least 32 characters) to a
    `producer` name and the `namespaces` it may write. Producer identity always
    comes from the credential, never from a request body.
 
 ```sh
-chmod 600 authority.json
-detent-authority --authority authority.json
+chmod 600 detent-authority.json authority-secrets.json
+detent-authority --config detent-authority.json
 ```
 
 It listens on `127.0.0.1:8317` by default; `--port` changes the port.
@@ -154,7 +161,7 @@ endpoint and field.
 A replicated authority uses a fixed list of three or five voters, mutual TLS
 between peers, and TLS for publishers:
 
-```json title="authority.json (node 1 of 3)"
+```json title="detent-authority.json (node 1 of 3)"
 {
   "cluster": "…", "group": "…", "epoch": "…",
   "directory": "authority-data",
@@ -168,7 +175,7 @@ between peers, and TLS for publishers:
   "publisher_tls": { "certificate": "pub.pem", "key": "pub.key", "ca": "ca.pem" },
   "publisher_bind": "10.0.0.1",
   "publisher_name": "authority-1.internal",
-  "credentials": [ … ]
+  "secrets": "authority-secrets.json"
 }
 ```
 

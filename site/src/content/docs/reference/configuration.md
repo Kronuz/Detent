@@ -79,7 +79,7 @@ On macOS, an absolute `XDG_*` variable overrides the native location too.
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `port` | `8317` | HTTP port |
-| `authority` | none | The [authority configuration](/Detent/operations/authority/) file `detent-authority` serves |
+| `secrets` | required | The one private file (no group or other access) that holds the producer `credentials` |
 | `reactors` | `4` | Network reactor threads |
 | `max_clients` | `1024` | Open connections; raising it needs the same descriptor capacity |
 | `max_in_flight` | `1024` | Admitted requests per reactor |
@@ -97,9 +97,8 @@ resource bounds.
 
 `compaction_interval_ms` defaults to 60,000. Zero disables periodic compaction; enabled values range from 1,000 to 86,400,000. Checks run between upstream exchanges, and admission pressure skips an optional attempt. Reader leases and durable collection determine when old storage can be reclaimed.
 
-## `authority.json`
-
-The authority's private configuration. See
+The same file holds the authority's role settings (`cluster`, `directory`,
+`voters`, the TLS and limit objects). See
 [Operations: Durable Authority](/Detent/operations/authority/#configuration-reference).
 
 ---
@@ -164,7 +163,8 @@ The private managed agent configuration names the followed `namespaces` (every g
 | File | Owner | Mode |
 | --- | --- | --- |
 | `detent-agent.json`, `detent-authority.json` | root | readable by the service account |
-| `managed.json`, `authority.json` | root or service account | `0600`, or controlled `0640` |
+| `managed.json` | root or service account | `0600`, or controlled `0640` |
+| authority `secrets` file, relay `secrets` file | root or service account | `0600` |
 | Authority state | service account | `0700` |
 | System agent runtime directory | service account | `0755`, with `0644` pid and snapshot |
 | Managed generation artifacts | service account | `0644` by default for system agents |

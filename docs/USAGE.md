@@ -152,7 +152,7 @@ The shell reader is `detent get NAME`. Both daemons run directly in the foregrou
 
 ## Durable authority profile
 
-`detent-authority --authority CONFIG` uses a durable store and a loopback transaction API. It runs in the foreground, accepts `--daemonize` and provides read-only `--status`. See [the authority guide](AUTHORITY_ARCHITECTURE.md) for build sources, credentials, session retries, namespace CAS and explicit migration.
+`detent-authority --config CONFIG` uses a durable store and a loopback transaction API. It runs in the foreground, accepts `--daemonize` and provides read-only `--status`. See [the authority guide](AUTHORITY_ARCHITECTURE.md) for build sources, credentials, session retries, namespace CAS and explicit migration.
 
 ### Managed authority delivery
 

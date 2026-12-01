@@ -30,7 +30,7 @@ TLS, storage and service management. For a walkthrough, start with the
 | --- | --- | --- |
 | `cluster`, `group`, `epoch` | yes | Independent nonzero 128-bit identities, 32 hex digits |
 | `directory` | yes | Storage directory, relative to the config file |
-| `credentials` | yes | Producer and reader credentials (below) |
+| `secrets` | yes | Path of the private file holding the `credentials` (below), relative to the config file |
 | `node` | with `voters` | This process's voter ID |
 | `voters` | multi-voter | 3 or 5 voters: `id`, IP `host`, `port`, `certificate_sha256` |
 | `peer_tls` | multi-voter | `certificate`, `key`, `ca` for mutual TLS between voters |
@@ -51,6 +51,14 @@ falls short refuses to start and names each term and the shortfall, for example
 + the encoded retained suffix (68491764) + the publication allowance (4096)
 need 72690164, short by 1 byte`. Lowering `consensus_limits` does not lower
 this requirement.
+
+The secrets file is a regular, single-link file owned by the service account or
+root with no group or other access (mode `0600`); the authority refuses to
+start on a looser one, or on a `credentials` member in the main file. It holds
+one member, `credentials`, a list of credentials. The configuration file also
+holds the process settings (`port`, `reactors`, `max_clients`, `max_in_flight`,
+`idle_timeout_ms`, `shutdown_timeout_ms`, `upstream_ca`, `runtime_dir` and the
+logging fields; see the [CLI reference](/Detent/reference/cli/detent-authority/)).
 
 Each credential:
 
@@ -114,12 +122,12 @@ and filesystem-level qualification on specific hardware hasn't been done.
 
 ## Service Management
 
-Run `detent-authority --authority CONFIG` in the foreground under the service manager;
+Run `detent-authority --config CONFIG` in the foreground under the service manager;
 see [System Services](/Detent/operations/services/). Use a private state
 directory owned by the service account.
 
 ```sh
-detent-authority --status --authority /etc/detent/authority.json
+detent-authority --status --config /etc/detent/detent-authority.json
 ```
 
 With publisher TLS, `--status` checks the HTTPS endpoint with CA and name

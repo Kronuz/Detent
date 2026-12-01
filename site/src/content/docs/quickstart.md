@@ -72,13 +72,8 @@ issues its own; see [Security](/Detent/operations/security/).
 ## Starting the Authority
 
 ```sh
-cat > authority.json <<EOF
+cat > authority-secrets.json <<EOF
 {
-  $IDENTITY,
-  "directory": "authority-data",
-  "publisher_tls": {
-    "certificate": "certs/one.pem", "key": "certs/one.key", "ca": "certs/ca.pem"
-  },
   "credentials": [
     { "token": "$WRITER_TOKEN", "producer": "writer",
       "namespaces": ["search", "checkout", "payments"] },
@@ -87,8 +82,18 @@ cat > authority.json <<EOF
   ]
 }
 EOF
-chmod 600 authority.json
-detent-authority --authority authority.json --runtime-dir run --daemonize
+cat > detent-authority.json <<EOF
+{
+  $IDENTITY,
+  "directory": "authority-data",
+  "publisher_tls": {
+    "certificate": "certs/one.pem", "key": "certs/one.key", "ca": "certs/ca.pem"
+  },
+  "secrets": "authority-secrets.json"
+}
+EOF
+chmod 600 detent-authority.json authority-secrets.json
+detent-authority --config detent-authority.json --runtime-dir run --daemonize
 ```
 
 <!-- e2e:begin
@@ -99,7 +104,8 @@ e2e:end -->
 With no `voters`, the authority is a single voter. It listens on 127.0.0.1
 port 8317 and keeps its durable store in `authority-data`. The `writer`
 credential may publish to the three namespaces; the `agent` credential may only
-read them, as principal `agent-reader`.
+read them, as principal `agent-reader`. The credentials sit in
+`authority-secrets.json`, which the authority refuses if others can read it.
 
 ---
 

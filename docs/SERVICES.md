@@ -10,10 +10,10 @@ Install the binaries in `/usr/local/bin` and run them under a dedicated, unprivi
 
 Configuration is root-owned and readable by the service account. State is owned by the service account with mode `0700`. Shared agent runtime is service-owned with mode `0755`; its pid file is `0644` so other users can inspect status. Any local account that can read the generation directory can read every published knob. Keep secrets out of knobs.
 
-Use `detent-agent.json` and `detent-authority.json` in the configuration directory. Templates pass explicit config files, so create them before starting services. `detent-authority.json` names the authority configuration:
+Use `detent-agent.json` and `detent-authority.json` in the configuration directory. Templates pass explicit config files, so create them before starting services. `detent-authority.json` holds the authority's process and role settings in one file and names, with `secrets`, the private file that holds its credentials:
 
 ```json
-{"authority": "/etc/detent/authority.json"}
+{"secrets": "/etc/detent/authority-secrets.json", "...": "the role settings"}
 ```
 
 The agent configuration names the private managed configuration; without it the agent exits with `no source configured`:
@@ -69,7 +69,7 @@ Both `detent-agent` and `detent-authority` run directly in the foreground. They 
 
 ## Durable authority
 
-`detent-authority --authority CONFIG` runs the authority in the foreground under the same service-manager conventions. Keep its credential configuration owned by root or the service account with mode `0600` (controlled group-readable `0640` is accepted). Provision a private state-directory parent owned by the service account and use a separate authority directory. Loopback single-voter and authenticated fixed-voter configurations are supported. [The authority guide](AUTHORITY_ARCHITECTURE.md) describes durability and retry boundaries; [authority transport](AUTHORITY_TRANSPORT.md) specifies TLS, peer identities and replicated configuration. The opt-in managed agent consumes this authenticated endpoint; see [managed delivery configuration](USAGE.md#managed-authority-delivery). The assembled managed-agent/SDK component has Architect acceptance; sustained fleet qualification remains separate.
+`detent-authority --config CONFIG` runs the authority in the foreground under the same service-manager conventions. Keep `detent-authority.json` owned by root or the service account with mode `0600` (controlled group-readable `0640` is accepted) and its secrets file, which holds the credentials, at mode `0600`: the authority refuses one that others can read. Provision a private state-directory parent owned by the service account and use a separate authority directory. Loopback single-voter and authenticated fixed-voter configurations are supported. [The authority guide](AUTHORITY_ARCHITECTURE.md) describes durability and retry boundaries; [authority transport](AUTHORITY_TRANSPORT.md) specifies TLS, peer identities and replicated configuration. The opt-in managed agent consumes this authenticated endpoint; see [managed delivery configuration](USAGE.md#managed-authority-delivery). The assembled managed-agent/SDK component has Architect acceptance; sustained fleet qualification remains separate.
 
 ### Managed agent state
 

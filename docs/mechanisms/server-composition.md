@@ -12,7 +12,7 @@ a value is not a deviation, a different code path is).
 
 | Step | What `main` does |
 | :---- | :---- |
-| Options | `load_config` reads `detent-authority.json`; environment overrides; flags override both. One name per limit, flag and key alike: `--max-clients` (1024), `--max-in-flight` (1024, per reactor), `--idle-timeout-ms` (75000), `--shutdown-timeout-ms` (35000), `--upstream-ca` (the CA `--status` verifies against, else the publisher's). A bad value exits `EX_USAGE`. |
+| Options | `load_config(args, "detent-authority.json", ..., role_fields)` reads the process settings from the one file (`--config`, else the platform directory); `load_service_options` reads the same file for the role's (`cluster`, `directory`, `voters`, TLS, limits), skipping the process fields, and the credentials from the private file `secrets` names (no group or other access; a link, a missing file or a credential in the main file is refused). `--authority` is gone. Environment overrides; flags override both. One name per limit, flag and key alike: `--max-clients` (1024), `--max-in-flight` (1024, per reactor), `--idle-timeout-ms` (75000), `--shutdown-timeout-ms` (35000), `--upstream-ca` (the CA `--status` verifies against, else the publisher's). A bad value exits `EX_USAGE`. |
 | Process | `run_daemon` and `ProcessLock` from task's `process.hh`, re-exported by `src/detent_cli/daemon.hh`. The lock is taken inside `run`, after the fork. |
 | Signals | `task::stop_signals`, the first object after the fork. The first SIGINT or SIGTERM stops, the second hurries, the third flushes and dies. |
 | Limits and descriptors | `max_clients` and `max_in_flight` go to http's constructor, the idle timeout and the 5 s grace to its setters. |
@@ -76,14 +76,10 @@ clients of health requests, sends SIGTERM, and requires exit 0 within the bound 
 cut short. `tests/detent_system/test_relay_sigterm.py AUTHORITY RELAY TLS_FIXTURE [BOUND_MS]` does
 the same to a relay over TLS. `tests/detent_system/run_agent_sigterm.py` stops an agent under a
 stream of rewrites, requires exit 0 within the bound, restarts it on the store it left and has the
-independent oracle accept every value. `tests/detent_relay/test_relay_config.cc` covers the
+independent oracle accept every value. `tests/detent_authority/test_service.cc` covers the
+authority's single file and secrets rule (a secrets file with group or other access, a missing one,
+and a credential in the main file are refused) and `test_daemon.sh` shows the daemon refusing a
+group-readable one. `tests/detent_relay/test_relay_config.cc` covers the
 single file and the secrets rule: a secrets file with group or other access, a link or no file is
 refused, a configuration others can write is refused, and the upstream token in the configuration is
 refused.
-
-## Remaining
-
-The authority's half of D125 (`detent-authority.json` carrying the role settings of `authority.json`,
-the credentials in a secrets file, `--authority` gone) changes `src/detent_authority/service.cc`
-(`load_service_options`) and every test that starts an authority. The loader's change is a patch in
-the journal's Result; it applies after multi-voter-idle-wake lands.
