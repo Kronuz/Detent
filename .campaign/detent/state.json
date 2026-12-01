@@ -33989,9 +33989,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "detent-relay's mirror waits for upstream change instead of polling",
-      "updated": "2026-11-30T18:54:08",
+      "updated": "2026-11-30T18:56:25",
       "worktree": "../Detent-wt/detent/relay-mirror-idle-wake"
     },
     "relay-service-layouts-base-flake": {
