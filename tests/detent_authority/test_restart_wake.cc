@@ -109,9 +109,13 @@ bool storage_idle(Service &service, Clock::time_point after) {
 // is over its bound unless its time is excluded. Replaces the journal's default sync seam, so it is
 // set before the first service opens a file.
 std::atomic<bool> slow_syncs{false};
+std::atomic<long long> sync_calls{0}, sync_lagged{0};
 void lag() {
-	if (slow_syncs.load(std::memory_order_relaxed))
+	++sync_calls;
+	if (slow_syncs.load(std::memory_order_relaxed)) {
+		++sync_lagged;
 		std::this_thread::sleep_for(std::chrono::milliseconds(250));
+	}
 }
 int lagging_fsync(int fd) {
 	lag();
@@ -159,6 +163,8 @@ int main() {
 		auto started = Clock::now();
 		Service service(options(directory));
 		const auto elapsed_ms = since(started);
+		std::cout << "DIAG round " << round << " ctor: syncs " << sync_calls << " lagged " << sync_lagged << " armed "
+				  << slow_syncs << '\n';
 		// The start's own snapshot counts only its jobs: published before the service loop's first
 		// pass, which observes wake_lateness_ns before any publish. A later one counts none as the start's.
 		const auto startup = health(service);
@@ -208,6 +214,7 @@ int main() {
 		service.drain();
 		slow_syncs = false;
 		const auto stopped_ms = since(started);
+		std::cout << "DIAG round " << round << " after stop: syncs " << sync_calls << " lagged " << sync_lagged << '\n';
 		const auto stop_io_ms = drive_ms(health(service)) - idle_drive_ms;
 		const auto stop_ms = stopped_ms - stop_io_ms;
 		std::cout << "round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms, storage " << io_ms
