@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: round 4 fix fafbb24a (code), ce964ba5 (doc); waiting on jobs 125526-c16b86 (x5 at fafbb24a), 125849-4b729d, 125851-2ff854, 125853-bd1812, 125915-ac69a4, 125917-ad3a95, 125919-e27032, 125921-881595; then A1, 4 x 25 exclusive, verify, CI.
+State: round 4 fix fafbb24a (code), ce964ba5 (doc), pushed for CI; waiting on jobs (queued behind exclusive holds at 13:06) 125526-c16b86 (x5 at fafbb24a), 125849-4b729d, 125851-2ff854, 125853-bd1812, 125915-ac69a4, 125917-ad3a95, 125919-e27032, 125921-881595; then A1, 4 x 25 exclusive, verify, CI.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
