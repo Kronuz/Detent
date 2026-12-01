@@ -1,6 +1,8 @@
 # server-composition-adoption review: correctness
 
-Commit: Detent:3cb2e0cee43f (3cb2e0ce, quest/detent/server-composition-adoption; re-review of the F1-F3 fixes, 11558136..3cb2e0ce)
+Commit: Detent:9df98c9f (quest/detent/server-composition-adoption; the third fix round's re-review,
+covering both mechanisms whole: private files and the descriptor budget. The code is 4b302a82's;
+9df98c9f and the branch head 52667493 change only the journal)
 Verdict: CHANGES
 Date: 2026-12-01
 
@@ -10,130 +12,148 @@ REJECT: the approach is wrong; the quest is re-planned.
 
 ## Evidence I relied on
 
-- 261201-061143-36da36: the A2/A4 set, 85 of 85 at 2791316c. The code at 3cb2e0ce is the same
-  (3cb2e0ce only adds a journal line).
-- 261201-061141-12c332 (F3 case, 3 of 3) and 261201-061146-d9d0f1 (docs check).
-- Fails-without at the pre-fix code: 261201-053043-410763 (F1, the ACL refusal assertion),
-  261201-053056-797a84 (F2, the removed `--authority` flag), 261201-061149-403c6c (F3, "expected
-  exit 78 (EX_CONFIG), the daemon is still running").
-- CI 46657229077 and 46657228128, green at b3ef23d2's code. I did not rerun the suite or CI.
+- At 4b302a82, the code of 9df98c9f: 261201-070957-7b37b2 (86 of 86 authority, relay and system
+  tests), 261201-071000-5d9554 (7 of 7: the descriptor budget, managed config, agent secrets mode and
+  daemon tests), 261201-070947-b75d8d (build and suite) and 261201-071003-dbf8a0 (docs check, site
+  build, links).
+- Fails-without, read whole:
+  1. 261201-071007-2bd5b0: exits 1 at 3cb2e0ce's pages, with nine REMOVED lines from the three
+     private-file rules.
+  2. 261201-071017-b2b9ae, at mutant 77bc5454 (the fixed 64 reserve): at `--reactors 16`,
+     connection 132 of 136 is reset.
+  3. 261201-071026-b19d4f, at mutant 7955ca46 (`managed.json` read at 0027): both N11 tests fail.
+- CI 46677509833 at 9df98c9f: success. Every Linux job (gcc, clang, arm64, asan-ubsan, tsan) and
+  both macOS jobs are green; freebsd was skipped. `test_authority_descriptor_budget` passed on Linux
+  in 0.54 s (gcc), 0.56 s (clang) and 1.13 s (tsan), and on macos-x86_64 in 2.46 s. Docs
+  46677508536 is green.
 
 ## What I checked myself
 
-The scripts are under `.scratch/detent/review-server-composition-adoption-correctness-r2/` in the
-home checkout. Each one runs as a light `--quest` job at 3cb2e0ce against the slot's build.
+The scripts are under `.scratch/detent/review-server-composition-adoption-correctness-r3/` in the
+home checkout. Each one ran as a light `--quest` job at 9df98c9f against the slot's build, on macOS.
 
-- `acl_files.sh`, job 261201-062506-41841c, passes (macOS, `chmod +a`), 9 cases:
-  1. The baseline pair starts, and so does a main file at 0640.
-  2. A 0600 secrets file with "everyone allow read" is refused: "authority secrets: private
-     configuration ownership, permissions or size". So is one with a deny-only ACL.
-  3. A 0600 main file with "everyone allow write" is refused, and so is a hard-linked main file.
-  4. `--status` with a secrets file readable through an ACL is refused.
-  5. The agent's `managed.json` at 0600 with a read ACL is refused by the private reader ("private
-     configuration ownership ..."). Without the ACL, the parser refuses it instead.
-- `descriptors.py`, jobs 261201-062812-9bdecb and 261201-064111-6f6f87, fail. This is F4.
-  1. A single-voter authority holds 25, 34, 70 and 214 descriptors at idle with `--reactors` 1, 4,
-     16 and 64: about 22 plus 3 per reactor.
-  2. Under an open files limit of 200, the default max_clients shrinks to 136:
-     - `--reactors 4`: 135 connections held, each served; 200 transactions and a read on the 136th
-       connection all applied (9bdecb).
-     - `--reactors 16`: 6 of the 135 held connections got no health answer within 3 s, with 191 to
-       200 descriptors open.
-     - `--reactors 64`: the daemon printed "max_clients lowered to 136", then exited 1 with
-       "kqueue: Too many open files".
-  3. In 6f6f87, the worker connection broke at `--reactors` 4 and 16 (BrokenPipe). That run waits
-     20 s before its transactions. 9bdecb, without that wait, applied all 200 at `--reactors 4`, so
-     the probe's idle time explains the break, not the descriptor budget. N15 has the open question.
-- `relay_descriptors.py`, job 261201-062847-066bb9, passes. It reuses `test_relay_sigterm.py`'s
-  three voters. The relay (2 fixed reactors) holds 18 descriptors at ready and 22 after load. A
-  3-voter publisher authority at the default 4 reactors holds 38. The 64 reserve covers both.
-- Read:
-  1. `config_trust_internal.hh`: `read_private_configuration` and `acceptable_acl` on every
-     platform.
-  2. Every caller of the private reader: the authority's `service_options.cc`, the relay's
-     `configuration.cc`, `detent_delivery/configuration.cc` and the agent's `managed_host.cc`.
-  3. `detent_cli/config.cc` `load_config`.
-  4. `descriptors.hh` and the reactor's `raise_open_files` at reactor:d28e5e0.
-  5. The fit call sites in both mains, `test_daemon.sh`, `test_relay_sigterm.py`, `check_docs.py`
-     and every page the fix touched.
-  6. A sweep of the owner and mode statements in README, QUICKSTART, the top-level `docs/*.md` and
-     the site.
+### Private files
 
-Answers to the named risks:
+1. The table against the code. Each row matches:
+   - `service_options.cc:58` (0027) and `:311` (0077).
+   - `relay/configuration.cc:139` (0022) and `:167` (077).
+   - `detent_delivery/configuration.cc:60` (`managed.json`, 0077).
+   - `detent_cli/config.cc:157-161,179` (`detent-agent.json`, trusted fields only).
+2. No reader of a private file is missing. Every other file the daemons open by a configured path
+   is a certificate or a CA, which is public, or a TLS private key. The keys are read with no mode or
+   owner check, as the table's last row says, by three readers:
+   - the authority's publisher (`authority/main.cc:263`);
+   - its peer transport (`service_options.cc:245` into consensus `transport/peers.h:93`);
+   - the relay's listener (`relay/configuration.cc:210`).
+   That is the open `server_context` deviation, a policy question (O1), not a defect.
+3. N11. The one reader at 0077 keeps every path the agent's `lstat` check covered: a missing file, a
+   symlink (`O_NOFOLLOW`), a non-regular file and group or other bits. It adds owner, link count, ACL
+   and size. It is the only reader of `managed.json` (`detent_delivery/configuration.cc:60`). Its
+   message is wrapped, so `test_secrets_mode.sh` still matches (5d9554).
+4. Docs, site pages, packaging and examples. I swept README, QUICKSTART, the top-level `docs/*.md`,
+   the site, `packaging/` and CHANGELOG for the file names and for 0600/0640/0644, world, root,
+   chmod, chown and `install -m`. Every statement matches the table, except `configuration.md`'s
+   claim for `detent-agent.json` (F7, shown by 261201-080000-af975f).
+   - The units run each daemon as `detent` or `_detent` and pass only `--config`.
+   - The services page installs the main file root:detent 0640, the secrets file detent:detent
+     0600, and `detent-agent.json` root 0644 through `sudo tee`.
+   - Both quickstarts `chmod 600` files the user owns.
+5. The three `check_docs.py` rules, against sentences that state the class in other words
+   (`check_docs_class.py`, 261201-075840-ef3fed). They catch the phrasings they were written from
+   and miss 11 of 15 that state the class (F6). The real tree gives no finding.
 
-1. F1. One reader now serves the authority's main and secrets files, the relay's two files and the
-   agent's `managed.json`. Its checks run on one descriptor (`O_NOFOLLOW`, `fstat`, `read`, then the
-   ACL again and EOF), so no check-then-read gap is left. Only a trusted owner (root or the
-   effective user) can change the mode mid-read.
-   - `load_config` still reads the main file first without refusing an ACL, but only for process
-     settings, and the private reader refuses it after.
-   - The agent keeps a path-based `lstat` 0077 check before the reader's 0027 (N11).
-   - On macOS, any extended ACL is refused (shown above).
-   - On FreeBSD, `acl_is_trivial_np` (NFSv4, then POSIX). Read only, not run.
-   - On Linux, `acceptable_acl` returns true by design: a named POSIX ACL entry shows in the group
-     mode bits through the mask, so a read grant on a secrets file reads as 0640 and is refused.
-     That is not a no-op. Linux NFSv4 ACLs (`nfs4_setfacl`) do not show there; that case is
-     unchecked.
-2. F2: partly fixed. The pages the first review named are right now; the same statements remain on
-   six other lines (F2).
-3. F3. The margin is justified only at a small reactor count (F4). The shrink cannot reach 0 or
-   below: `fits` is 0 when the limit is 64 or less, and that throws `config_error` (78) even for the
-   default. The agent opens no listener (no acceptor in `detent_agent`, `detent_delivery` or
-   `detent_local`), so it has no `max_clients` to fit. Both tests now fail fast with a named
-   message: a 10 s poll in `test_daemon.sh`, and `timeout=10` with an AssertionError in
-   `test_relay_sigterm.py`.
+### Descriptor budget
+
+1. Accounting against `lsof`. A single voter at 1, 4, 16 and 64 reactors holds 24, 33, 69 and 213
+   at idle, the note's 25/34/70/214 less one. With 3 and 7 voters it holds 28/37/73/217 and
+   37/45/81/225: the note's per-peer 2 and fixed-voter -1, within one.
+   - Read: one shared acceptor; a connection over max_clients is accepted, then closed, so it costs
+     one descriptor for a moment; an accept that hits EMFILE retries with backoff.
+   - Read: the pid file is one descriptor. Voter names resolve on at most 16 lookup threads
+     (consensus `transport/resolve.h:165`), one lookup per peer, so the per-peer margin covers them.
+     I did not run DNS.
+2. The boundary, `boundary.py`. The target voter runs under `ulimit -n` 200, or reserve + 100 when
+   that is more, soft and hard alike. It holds the lowered max_clients, keeps each one answering
+   through 100 transactions, and refuses an explicit K + 1 with 78.
+   - Single voter (261201-075241-70caba): max_clients is exactly limit - reserve (164/152/104/100).
+     Every connection is served. The peak is 191/187/176/315, a margin of 9/13/24/73. K + 1 exits 78
+     in all four cases.
+   - 3 and 7 voters at 1/4/16/64 reactors (261201-080626-92f5b5): 8 of 8 hold. max_clients is
+     exactly limit - reserve, every connection is served, and K + 1 exits 78. The peak leaves a
+     margin of 13/16/28/76 with 3 voters and 21/24/36/84 with 7.
+   - 70caba failed the 8 multi-voter cases. Root cause: my probe. It refreshed each held connection
+     every 10 transactions, and a 3-voter commit took about 0.45 s, so a held connection sat idle
+     past the authority's 5 s keep-alive close (N15). 92f5b5 keeps them active from a thread and
+     passes.
+3. Transients at max_clients (`transients.py`, `history_stall.py`, `log_fill.py`), single voter,
+   `--reactors 1`, limit 200, 164 connections held:
+   - A seal of 64 transactions on 64 namespaces, with layout `{seal_transactions 64, period 1,
+     carry_count 0}`, writes one history group of 64 files. Alone, the descriptor peak is 90 with no
+     connection held. Held, history stops (F5): 261201-075249-64ac19, 261201-081900-da161c. With
+     `consensus_limits.log_entries` 1024, the held run then refuses every write once the log is
+     full (261201-083014-e6957b).
+   - Journal compaction (`consensus_limits.log_entries` 64, 400 transactions on one namespace)
+     holds (261201-081927-135053). Checkpoints are published through 385 held and 381 alone, all 400
+     apply, the peak is 193 of 200, and no held connection is lost. The probe's other line, history
+     file counts, varies between identical runs: alone gave (46 seals, 69 others) in 64ac19 and
+     (40, 60) in 135053. So that line is not a finding.
+   - The seal case's second line, "applied N held, M alone", is my probe's preconditions. Round 2
+     writes each namespace again with `absent_namespace_revision` 1. A namespace first written
+     before the leader enables positions keeps its global revision as its starting position
+     (`state.cc:161-167`, `state_administrative.cc:112-114`), so for ns01 to nsK the authority
+     answers 409 with revisions 2 to K + 1, and ns00, at 1, applies. The leader enables positions
+     once its history is ready, retrying each second (`service_runtime.cc:1662-1676`), so K varies
+     between identical runs: alone 24, 56, 24 and 52, held 63, 63, 63 and 17 (64ac19, 135053,
+     af3f1b, 396a63), and applied is 128 - K in each. Held runs enabled positions later in 3 of 4,
+     but every run had them before round 2. `history_stall.py` writes fresh namespaces and applies
+     every write in both runs.
+4. The relay (`relay_boundary.py`, 261201-081244-58e2fb and 261201-083117-b1c94b). Three voters,
+   and a relay mirroring 64 namespaces under limit 200, which lowers max_clients to 160. It holds all
+   160 connections. It stops adopting layouts while they are held (F5). Its "applied" line is the
+   same precondition: setup writes each namespace once, and rounds 1 and 2 expect revisions 1 and
+   2, so enabling positions after the K-th setup write refuses 2K - 1. b1c94b refused 5 alone
+   (K = 3, all printed, all 409) and 25 held (K = 13; the five printed are 409).
+5. TLS reload: there is none. Neither daemon handles SIGHUP or calls a reload; certificates and keys
+   are read once at start. SIGHUP kills the authority at once: exit 129, no drain, no log line
+   (`hup.sh`, 261201-080712-3d5ad5). This predates the quest: there is no SIGHUP in `src/` at the
+   merge base. So there is no reload transient to budget.
+
+F1 holds. `config_trust_internal.hh` is unchanged since round 8, and `test_daemon.sh` keeps the ACL
+refusal (7b37b2). F3 holds: K + 1 exits 78 in all twelve boundary cases, and the Linux CI runs the
+budget test. N15 is in the journal at 9df98c9f as a follow-up for the lead ("either start the
+request clock at the first byte (http) or document the 5 s bound").
 
 ## Findings
 
 | ID | Blocking | Kind | Finding | Evidence | Fix |
 |---|---|---|---|---|---|
-| F1 | no (fixed) | defect | Fixed. The authority's main and secrets files, the relay's two files and the agent's `managed.json` go through `read_private_configuration(path, forbidden)`, which checks mode, owner, nlink, size and the ACL on one descriptor. | Job 261201-062506-41841c; fails-without 261201-053043-410763; `config_trust_internal.hh:69-107` | |
-| F2 | yes | defect | Partly fixed. The pages named in round 1 now state what the binaries enforce. The same statements remain elsewhere: a secrets file needs only "no world access" (the binaries refuse 0640), and private files may be root-owned at 0600, which the packaged units (`User=detent`) cannot open. The lines are listed under the table. | The `file:line` list under the table; `packaging/systemd/*.service:7`; `service_options.cc:51`; `relay/configuration.cc:167` | Reword each line as SERVICES.md now does: secrets files and `managed.json` are owned by the service account at 0600; a main file is root-owned at 0640 with the service group, or owned by the service account at 0600. Test: a `check_docs.py` rule against "without world access" and against "root or the service account" / "service account or root" on a line that names 0600. It fails without the rewording. |
-| F3 | no (fixed) | gap | Fixed as asked. Both mains call `raise_open_files(max_clients + 64)` before the fork. An explicit value that does not fit exits 78; a default shrinks with a warning. The deviation table is refreshed: the `server_context` row has its reason, and the stale rows and Status line are gone. | 261201-061141-12c332; fails-without 261201-061149-403c6c; `descriptors.hh`; `server-composition.md:18,30-31,42` | |
-| F4 | yes | defect | The reserve of 64 does not count what the daemon itself opens, which grows with `--reactors` (accepted up to 65535). Measured: about 22 plus 3 descriptors per reactor (25, 34, 70 and 214 at 1, 4, 16 and 64). Past about 13 reactors, `fit_clients` accepts a `max_clients` the limit cannot hold: at `--reactors 16` and limit 200, 6 of the 136 connections were not served. At `--reactors 64`, the daemon warned "max_clients lowered to 136" and then exited 1 on "kqueue: Too many open files", not 78. The note's contract (exit 78 when the limit cannot hold, else hold max_clients) fails on a legal configuration. The defaults (4 reactors: 34 single-voter, 38 as a 3-voter publisher; the relay's fixed 2: 22) fit. | Jobs 261201-062812-9bdecb and 261201-064111-6f6f87; `descriptors.hh:18,28`; `detent_authority/main.cc:214,238` | Size the reserve from the daemon's own use: pass the reactor count, and make the reserve a fixed part plus a per-reactor part (for example 32 + 4 x reactors), or measure the descriptors open at the call and add a per-reactor part. Fixing the rule as "64 covers up to N reactors" with a refusal above N also works. Test: in `test_daemon.sh` under `ulimit -n 200`, `--reactors 16 --max-clients 136` exits 78. It fails without the fix: the daemon starts. |
-| N1 | no (fixed) | defect | The second signal's effect is now stated per daemon (usage text, RELAY.md, the agent and authority references). | `relay/main.cc:45`, `agent/main.cc:314`, `authority/main.cc:68` | |
-| N2 | no | gap | Still open: the http drains never report unfinished work. | As round 1 | As round 1 |
-| N3 | no (fixed) | gap | The reference row for `--shutdown-timeout-ms` now says the drain is synchronous and the bound caps the grace. | `reference/cli/detent-authority.md:28` | |
-| N4 | no | gap | Still open: neither SIGTERM test asserts that a request straddling the signal finishes. | As round 1 | As round 1 |
-| N5 | no | nit | Still open: `test_daemon_sigterm.sh` times the bound in whole seconds. | `test_daemon_sigterm.sh:38,41` | As round 1 |
-| N6 | no | nit | Still open: `private_authority` is copied into four scripts. | As round 1 | As round 1 |
-| N7 | no (listed) | nit | The 64 KiB `load_config` bound beside the reader's 1 MiB is now a listed deviation. | `server-composition.md:31` | |
-| N8 | no (listed) | gap | The agent's D125 split is now a listed deviation awaiting the owner's ruling. | `server-composition.md:69` | |
-| N9 | no (fixed) | nit | The usage text says "the configuration's publisher". | `authority/main.cc:72` | |
-| N10 | no | nit | Still open: a bad `--shutdown-timeout-ms` exits 1 for the agent (`std::invalid_argument`), EX_USAGE for the others. | `agent/main.cc:109` | As round 1 |
-| N11 | no | gap | The agent checks its secrets mode in a second place. `require_private_secrets` runs a path-based `lstat` with 0077, then `load_managed_options` calls the one reader with the default 0027. The effect is the same today: the window between `lstat` and `open` needs the trusted owner. It is still two mechanisms where one exists. | `managed_host.cc:132-138,191-192`; `detent_delivery/configuration.cc:57` | Pass 0077 to `read_private_configuration` for `managed.json` and drop `require_private_secrets`. Keep `test_secrets_mode.sh`'s message by wrapping the reader's error. |
-| N12 | no | gap | The new `managed.json`/0640 rule in `check_docs.py` is line-scoped. Of round 1's three sites it would have caught only `configuration.md:166`: `managed-delivery.md:48-49` and `SERVICES.md:78` named the file on another line or in other words. The `--authority` rule is sound and scans only the top-level `docs/*.md`, so the history pages are out of scope. | `git grep` of both patterns at 11558136 | Optional: match per paragraph. |
-| N13 | no | nit | `configuration.md:165` prescribes `detent-agent.json` at root 0640 (service group) or service-owned 0600. `services.md:31` creates it with `sudo tee` (root, 0644), and SERVICES.md calls it public. The binary accepts 0644, since only `load_config` reads it. | `configuration.md:165`; `services.md:31`; `SERVICES.md:78` | Say 0644 is fine for `detent-agent.json`. |
-| N14 | no | nit | The fit warning goes to stderr before the fork, so under `--daemonize` it is not in the daemon's log. | `authority/main.cc:240`; `relay/main.cc:124` | Log it again after the fork, or say so. |
-| N15 | no | gap | Not settled, outside F1-F3. A keep-alive connection idle about 20 s was closed by the authority (BrokenPipe on the next request), against `--idle-timeout-ms` 75000. The likely cause is `request_timeout` (`authority_network_timeout`) counting across keep-alive. I did not root-cause it. | Job 261201-064111-6f6f87, `--reactors 4` case; `authority/main.cc:263-270` | Settle what bounds an idle keep-alive connection and state it in the reference. |
-
-### F2 details
-
-These lines remain after the fix:
-
-1. `site/src/content/docs/operations/security.md:33`: "Configuration files holding tokens must
-   be ... owned by root or the service account, without world access". The binaries refuse group
-   access on a secrets file (0077), so the 0640 file this allows is refused.
-2. `docs/USAGE.md:161`: `managed.json` "owned by root or the service account, with mode `0600`".
-3. `docs/RELAY.md:38`: the relay's secrets file "owned by root or the service account ... (mode
-   `0600`)".
-4. `docs/AUTHORITY_ARCHITECTURE.md:44`: `detent-authority.json` "owned by the service user or
-   root, with mode `0600`". The fix edited this line but kept that clause.
-5. `site/src/content/docs/guides/durable-authority.md:38-39`: the authority configuration "owned by
-   the service account or root, with mode `0600`".
-
-Items 2 to 5 are round 1's item 3 (`configuration.md:167`, now fixed) on other pages: a root-owned
-0600 file passes the binary's owner check, but the packaged service account cannot open it.
+| F1 | no (fixed) | defect | Still fixed. The five private files go through `read_private_configuration` on one descriptor. | 7b37b2; `config_trust_internal.hh:69-105` | |
+| F2 | no (fixed) | defect | Fixed. The nine lines are reworded, and no scanned page states a weaker rule. F6 covers the guard; F7 is a claim stronger than the code. | 2bd5b0; ef3fed (real tree: 0 findings) | |
+| F3 | no (fixed) | gap | Still fixed. | 70caba, 92f5b5 | |
+| F4 | no (fixed) | defect | Fixed. The reserve is 32 + 4 x reactors + 4 x peers. At every reactor and voter count probed, the default shrinks to exactly limit - reserve and serves every connection it allows. | 70caba, 92f5b5; fails-without b2b9ae; `descriptors.hh:18-26` | |
+| F5 | yes | defect | The reserve does not cover the history files a daemon holds open at once. The note says its 10 over the fixed count covers "journal rotation, checkpoints, history fetches" (`server-composition.md:94-95`), but two paths hold one open file per file in a batch, with no bound: the authority writes a seal's roll-ups as one group and keeps every file open until one SyncFiles (`history.cc:97-142`), and the relay stages every file a new layout wants until one sync (`mirror.cc:225-266`). With no connection held, a 64-namespace seal opened 64 at once (peak 90; the relay up to 85). At the default-shrunk max_clients the margin is about 11 (authority, `--reactors 1`) and 18 (relay). The authority created 11 of the group's 64 files and then stopped history for good, with no log line. Two more seals left no layout, and none came after 163 of the 164 connections closed. Apply goes on, but no seal becomes durable (`node.cc:165`), so checkpoints, which follow the newest durable seal (`node.cc:121-127`), stop until a restart; a restart recovered it. The log then fills. With `consensus_limits.log_entries` 1024, the held run applied 941 writes, then answered `503 outcome_unknown` to every write for the 5 s the probe retried, at applied index 1008, with checkpoint_due true and no checkpoint published. It still refused after the connections closed, and nothing was logged. Alone, 3000 of 3000 applied, with checkpoints through 2928 (e6957b). The default bound (65,536 entries or 64 MiB) only delays it. The relay fetched 0 of the 189 files it fetched alone (1 of 244 in a second run), with 8 sync failures and "Too many open files" in its log both times. By the code (not run), the packaged units have the same margin at the default 1024 connections: `raise_open_files` raises the soft limit only to max_clients + reserve (`reactor.h:727-757`), up from launchd's 256 or systemd's 1024. | da161c, e6957b, 64ac19 (seal case), 58e2fb, b1c94b; `history.cc:97-142,604,612-618`; `node.cc:121-127,165,606-615`; `mirror.cc:225-266` | Bound what a batch holds open: write and sync a group's files in chunks of at most B, closing each chunk once it is synced, and rename and publish the table after the last chunk, as now. Do the same in the relay's adoption, and count B in the reserve's fixed part. Log the stall too: `History::stall` is silent today. A reserve sized to the largest group is not viable, since a seal can roll up every namespace (4,096). If `history.cc` and `mirror.cc` belong to another quest, narrowing the note's claim and filing that quest is the lead's call. The defect stands either way. Test: `history_stall.py` (held equals alone), `log_fill.py` and `relay_boundary.py`; all three fail at 9df98c9f. |
+| F6 | yes | defect | `check_docs.py`'s private-file rules catch the phrasings they were written from, not the class the note says they refuse: "a weaker rule for a secrets file (world access, group read, 0640/0644) or a root-owned 0600 file for the service" (`server-composition.md:134-135`). Of 15 sentences stating that class, 11 pass: <br>1. "Create the secrets file owned by root with mode `0600`"; <br>2. `sudo chown root:root ...; sudo chmod 0600 ...`; <br>3. `sudo install -m 0600 authority-secrets.json /etc/detent/`, which is root-owned; <br>4. "Keep `managed.json` root-owned at `0600`"; <br>5. "readable by the detent group"; <br>6. `chmod g+r`; <br>7. modes 0660, 0440 and 0604; <br>8. "Any local user may read `managed.json`"; <br>9. `chmod o+r`. <br>The controls are caught (0640, group-readable, world-readable, `install -o root`, "root or the service account"). | ef3fed; `check_docs.py:243-272` | Either state what the rules catch, or widen them to the class. For a secrets subject: any octal mode with a nonzero group or other digit, `[go]\+[rwx]`, "readable by ... group", "any (local) user". For 0600: root as the owner (`owned by root`, `root-owned`, `chown root`, an `install` with no `-o` naming the service account). Test: `check_docs_class.py`'s cases as a unit test of `check_docs.py`; it fails at 9df98c9f. |
+| F7 | yes | defect | The configuration reference states a rule the agent does not enforce. It says "Detent reads each of these files as a regular, single-link file with no ACL beyond its mode, owned by root or the user it runs as, and refuses any other" (`configuration.md:172-173`), and its row gives `detent-agent.json` "(no group or other write)" (`:166`). `load_config` refuses that file only when it sets a trusted field, and never counts links (`config.cc:157-161,179`). Run: <br>1. With no trusted field, at 0666 and with two links: accepted. <br>2. With `publisher_user`, at 0600 and with two links: accepted. <br>3. With `publisher_user` at 0666: refused. <br>The mechanism table's row is right (`server-composition.md:118`). | af975f; `config.cc:157-161,179`; `configuration.md:166,172-173` | Say what the agent checks: `detent-agent.json` is refused only when it sets `publisher_user`, `reader_validation` or a `reader_*` field, and then for group or other write, another owner, an ACL or a final symlink, with no link count. Reading the agent's main file through the one reader would refuse configurations accepted today, so that is the owner's call (N8). |
+| O1 | no (owner's call) | gap | TLS private keys are read with no mode or owner check, by the authority's publisher, its peer transport and the relay's listener, as the table's last row says (the `server_context` deviation). | `authority/main.cc:263`; `service_options.cc:245`; `relay/configuration.cc:210` | Options: <br>1. Keep it documented, as now. <br>2. Read each key through `read_private_configuration(key, 0077)`. It would refuse group-readable keys deployed today (compare Xapiand's 0640 key ruling, `SHARED_LIBRARY_DECISIONS.md:90`). <br>3. Adopt `server_context`, which also refuses expired certificates. |
+| N2, N4, N5, N6, N10, N15 | no | as before | Recorded in the journal as follow-ups. | Journal at 9df98c9f | |
+| N7, N8 | no (listed) | as before | Listed deviations. | `server-composition.md` | |
+| N11 | no (fixed) | gap | One reader at 0077, with the agent's message kept. | 5d9554; fails-without b19d4f | |
+| N12 | no (superseded) | gap | The rules now match per sentence. Whether they match the class is F6. | ef3fed | |
+| N13, N14 | no (fixed) | nit | `configuration.md:166` and `SERVICES.md:78` say 0644 is fine. The fit warning is logged after the fork, and printed to stderr before it only when detaching. | `authority/main.cc:243,252`; `relay/main.cc:127,141` | |
+| N16 | no | gap | SIGHUP kills a daemon with no drain and no log line, so an operator who expects the usual HUP reload loses requests in flight. This predates the quest. | 3d5ad5 | Ignore SIGHUP, or stop on it as on SIGTERM. |
+| N17 | no | nit | `read_private_configuration` opens with `O_NONBLOCK` and without `O_NOCTTY` before it refuses a non-regular file, so a FIFO or a tty that a trusted owner names is opened, then refused. | `config_trust_internal.hh:80,83` | Add `O_NOCTTY`. |
+| N18 | no | nit | Outside the mechanisms, and older than the quest: the services page installs `rc.d/detent-authority` and runs `service detent-authority`, but the script is `detent_authority`. | `operations/services.md:96,99`; `packaging/rc.d/detent_authority` | |
 
 ## Not run
 
-- Linux and FreeBSD. Every probe ran on macOS. `test_service.cc`'s Linux branch (`setfacl -m
-  u:nobody:r`) exercises the mode mask, not an ACL path, and skips with a stderr line when `setfacl`
-  is absent. Whether CI's Linux image has it, I did not check (no GitHub API today).
-- Linux NFSv4 ACLs.
-- A multi-voter authority at a high reactor count, and the relay under a tight limit. The relay
-  has 2 fixed reactors and 22 descriptors, so F4 does not reach it.
-- An agent descriptor survey. It has no listener, but its mapped generations hold descriptors
-  (`detent_local/generation.cc:354,378`); whether it needs a raise of its own is outside this quest.
-- The suite and CI: I reused 36da36 and the CI runs above.
+- Linux and FreeBSD. Every probe ran on macOS. CI runs the budget test on Linux, not the
+  transients or the relay at max_clients. The FreeBSD ACL branch is read only, and CI skipped
+  freebsd.
+- DNS lookups for named voters. All probes use literal addresses.
+- F5 under the default layout policy (period 64, carry_count 2): I used a legal policy that puts 64
+  roll-ups in one group. The code puts every roll-up of a seal in one group
+  (`history_layout.cc:170,298`).
+- F5 on the packaged units at their default limits: shown by the code only.
+- The 20 held relay refusals that b1c94b does not print: classified by their count only.
+- The suite and CI: I reused 7b37b2, b75d8d and CI 46677509833.
 - This review ran as a subagent, not as a titled session of its own.
