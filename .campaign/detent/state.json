@@ -10437,20 +10437,49 @@
         "include/consensus/transport/**",
         "test/transport/**"
       ],
-      "journal": "../Detent-wt/detent/consensus-macos-x86-loop-kernel-wait",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-11-30T18:07:21",
+          "ci": {
+            "commit": "b18b1e50e550df6d5e343be03d5f2cc67305ac8d",
+            "runs": [
+              46548370242
+            ]
+          },
+          "commit": "b18b1e50e550df6d5e343be03d5f2cc67305ac8d",
+          "criteria": {
+            "A1": "[manual] CI 46464958589 job 142011005325, artifact probe-1: spindump-loop-lags-35265.txt thread 0x14f5a, 56 samples in `__sendto < SSL_write < Connection::flush`, kernel: sendto < sosend < m_getpackets_internal < mcache_alloc (16 KB composite) < mbuf_cslab_alloc < mcache_alloc < mbuf_slab_alloc < mbuf_sleep < msleep (named against the local 24H32 x86 kernel and xnu-11417 source; offsets drift by build, so statics are placed by their file's range). Why: sosend allocates 16 KB clusters with M_WAIT whatever the socket's non-blocking mode; the pool (349/357 active) had to grow and the kernel took 3.5 s. Limits: frames not symbolicated against 24G830's KDK; the worker thread's own stack was not sampled.",
+            "A2": "261130-134300-c8ac9a (passed at 466d59074561; only 1 merge from main since, none touching its files), 261130-134302-574b23 (passed at 466d59074561; only 1 merge from main since, none touching its files); fails without: 261130-134305-735477, 261130-134308-ad43e9, 261130-134311-3da8e2",
+            "A3": "261130-164936-f6c70f"
+          },
+          "evidence": [
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "b18b1e50e550df6d5e343be03d5f2cc67305ac8d",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "00207afbe0b64a570b55e259903179797b1e3ab7",
+          "reason": "",
+          "tested": "b18b1e50e550df6d5e343be03d5f2cc67305ac8d"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "groups fetch-alongside: a loop stuck in a kernel wait for 1.5 s on macOS x86 CI",
-      "updated": "2026-11-30T16:48:10",
-      "worktree": "../consensus-wt/detent/consensus-macos-x86-loop-kernel-wait"
+      "updated": "2026-11-30T18:07:25",
+      "worktree": ""
     },
     "consensus-mutants-per-test": {
       "accepted": {},
