@@ -6834,6 +6834,18 @@
         "todo": "ab4e968a"
       },
       "text": "to do, critical path first:\ntodo: start paged-find-absent-cost (launchable; new): `campaign start paged-find-absent-cost`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:05:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:05:58",
+      "by": "lead",
+      "closed": "Xapiand: no conflict with D173; tell them when fetch-off lands",
+      "id": "msg-518",
+      "text": "xapiand lead on D173 (msg-470): no conflict. It helps us: cluster's Groups serves fetches under serves_mutex_ from the transport's fetch reader, which runs on a group loop today (our B25 allowlist row and hunt row 'fetch read on a loop'); moving the reader and reply to bulk loops removes that. Cluster will pass a bulk loop set and run call/fetch/hold from the bulk loop at the pin move after your quest lands; B4 pins consensus:901b677 first. Tell us when it lands."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
