@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-070947-b75d8d 261201-070957-7b37b2 261201-071000-5d9554 261201-071003-dbf8a0 261201-071007-2bd5b0 261201-071017-b2b9ae 261201-071026-b19d4f (round 3 of the correctness review, CHANGES at 3cb2e0ce: F2, F4, N11-N15)
+State: waiting on jobs CI 46677509833 and Docs 46677508536 at 9df98c9f (pushed); every round 9 job passed (F2, F4, N11-N15)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,8 +20,17 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 ## Next
 
 00000000. Round 9 (2026-12-01), the correctness re-review's CHANGES at 3cb2e0ce (F2, F4 blocking; V5: table,
-   class sweep, code). Read each job in State; if all pass, push (GH_TOKEN=$(gh auth token --user Kronuz)
-   git push), watch CI with `gh run watch -i 120`, paste the Evidence rows, set ready for review.
+   class sweep, code). Results (logs read): build b75d8d exit 0; A2/A4 set 7b37b2 86/86 (the 85
+   plus test_authority_descriptor_budget); new tests 5d9554 7/7 (descriptor budget, managed config, agent
+   secrets mode, authority daemon at 164, relay 78); docs, site and links dbf8a0 exit 0; head verbose 48ccfd:
+   "--reactors 1/4/16: max_clients lowered to 164/152/104, every one served; 165/153/105 exits 78; --reactors
+   64: not one connection fits under 200; exit 78". Fails-without, each failed as it must: 2bd5b0 (head's
+   check_docs.py on 3cb2e0ce's docs: world x3, group read x2, root 0600 x4 lines, all five of F2's lines among
+   them); b2b9ae (F4 mutant: "--reactors 16: connection 132 of the 136 max_clients allows was not served:
+   ConnectionResetError", after 1 and 4 passed at 136); b19d4f (N11 mutant: test_managed_config "managed
+   configuration invariant" at the group-read case, test_agent_secrets_mode "mode 640: refused for another
+   reason", the mode passed). Pushed 9df98c9f. Next: `gh run watch -i 120 46677509833` and 46677508536; if
+   green, set ready for review.
    - Private files (F2, N11, N12, N13). Table first: docs/mechanisms/server-composition.md "Private files"
      (4371fb71): every file the three daemons read, the mode bits its reader refuses, the call line, and what
      the packaged service account needs. N11 (6a977ef6): one reader for managed.json, at 0077, in
@@ -189,10 +198,10 @@ Nothing new; the lead's rulings stand. Still true:
 
 | Criterion | Evidence |
 |---|---|
-| A1 | docs/mechanisms/server-composition.md (the three mains' tables, deviations with owners, Descriptor budget, Private files, tests) |
-| A2 | 261201-061143-36da36, 261201-061138-a9ceb8; fails without: 261122-210411-d3d9f7. Round 9 pending: 261201-070957-7b37b2, 261201-071000-5d9554; fails without: 261201-071017-b2b9ae |
-| A3 | 261201-061138-a9ceb8, 261201-061146-d9d0f1; fails without: 261201-053056-797a84. Round 9 pending: 261201-070947-b75d8d, 261201-071003-dbf8a0; fails without: 261201-071007-2bd5b0 |
-| A4 | 261201-061143-36da36, 261201-061138-a9ceb8, 261201-061141-12c332; fails without: 261201-053043-410763, 261201-053059-e73b08, 261201-061149-403c6c. Round 9 pending: 261201-070957-7b37b2, 261201-071000-5d9554; fails without: 261201-071026-b19d4f |
+| A1 | docs/mechanisms/server-composition.md (the three mains' tables, deviations with owners, Descriptor budget, Private files, tests); survey 261201-064901-4740c4 |
+| A2 | 261201-070957-7b37b2, 261201-071000-5d9554, 261201-071613-48ccfd; fails without: 261122-210411-d3d9f7, 261201-071017-b2b9ae |
+| A3 | 261201-070947-b75d8d, 261201-071003-dbf8a0; fails without: 261201-053056-797a84, 261201-071007-2bd5b0; CI 46677509833 (pending) |
+| A4 | 261201-070957-7b37b2, 261201-071000-5d9554; fails without: 261201-053043-410763, 261201-061149-403c6c, 261201-071026-b19d4f |
 
 Note (lead): 261201-043027-1e256c and its rerun 261201-045800-72e871 passed 85 of 86; the one failure each time was test_authority_restart_wake (round 1 stopped in 203 ms; round 3 in 262 ms, bound 200 ms), main's known flake that authority-restart-wake fixes. 71a687 runs the same set without it; CI ran it green.
 
