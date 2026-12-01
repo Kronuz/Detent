@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: blocked on lead: the stop writes only in some rounds (see Blocked on)
+State: waiting on jobs 261201-043932-3c6904 (log_entries/control_entries matrix; queued behind an exclusive)
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,23 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Fix at 4856209c. A1 and the 100-of-100 soak passed; the A3 suite is running (261201-034521-2e77c4); branch pushed for CI.
+Lead ruled (options 1+2): test_restart_wake now times every sync in the hook and subtracts it per window (start, stop), clamped; round 0 must delay >= 1 sync in its stop. Commit 8d00e162 sets consensus.log_entries = 8, which the core rejects (job 261201-043743-df44fa: "invalid consensus limits or timing": control_entries 16 must be <= log_entries, and room is log_entries - control_entries). Diagnostic commit 34f3fb48 reads LE and CE from the environment; job 261201-043932-3c6904 runs pairs (LE,CE) = 16/2 12/2 24/2 32/4 64/16 128/16 and prints each round's stop (delayed syncs).
 
 ## Next
 
-1. When 261201-034521-2e77c4 and CI finish green: set ready for review, once the lead rules on A2's fails-without.
+1. Read 261201-043932-3c6904: pick the smallest pair whose round 0 stop shows delayed syncs; hard-code it (drop the getenv DIAG lines and <cstdlib>), commit.
+2. One light build; submit (a) x20 --for A2 at the head; (b) the same test with main's service_runtime.cc as a local mutant ref x20 --fails-without (must fail on the stop bound every run).
+3. Push, campaign verify authority-restart-wake (A3), fill Evidence, ready for review.
 
 ## Blocked on
 
-Job 261201-042709-7d0dfe (DIAG lines, 5 runs x 4 rounds): the delay never fires in a constructor (armed 0, lagged unchanged between "after stop" and the next ctor): no bleed. Starts with storage 0 (227-359 ms; 981-1022 ms under load in 138891) are constructors with 20-35 syncs each (cumulative counts, ~7-10 ms per real F_FULLFSYNC): the start's recovery syncs run in the constructor, before the first loop pass, so the startup snapshot is not "own" and the test subtracts nothing. That is the start correction's gap (Detent:095ada27, `own`), not a wake bug.
-
-The stop writes in only one round per run (run 1: none; lagged 0 to 4 or 6 once): consensus `Worker::close_store` writes the store's close record only when a checkpoint covers every batch (worker.h close_store), so whether a stop writes depends on checkpoint timing. (b) therefore fails only in the runs where a stop writes (4 of 5 here), not every run.
-
-Options (my recommendation first):
-1. Test-only, in the test's file: round 0 starts with a small `consensus.log_entries` so a checkpoint is due and covers its 4 transactions, so round 0's stop writes the close record (round 0's start is not bounded). Unproven: the checkpoint ceilings (node.cc:26-83) may reject a tiny value. One diagnostic job tells.
-2. Clamp the stop's subtraction to its own window (min(storage, wall)), as the lead asked, and subtract the lagged syncs the hook itself measured: it removes the -6..-29 ms readings but does not make a stop write.
-3. Drop the hook's claim of determinism: (b) at x20 fails with near certainty (a write in 4 of 5 runs of 4 rounds is 1 - 0.2^... over 20 runs), and record it as probabilistic.
-Waiting on the lead's choice.
+Nothing.
 
 ## Evidence
 
