@@ -16954,8 +16954,44 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/driver-pipeline",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T03:00:36",
+          "ci": {
+            "carried": true,
+            "commit": "dcbce07e13f4eb579c6f684888041cb3d0e2026d",
+            "runs": [
+              46615953354
+            ]
+          },
+          "commit": "81de52e390ee18600221734daeaa5f9d0dfefa00",
+          "criteria": {
+            "A1": "261201-012355-f531ca; fails without: 261130-092013-7d8c6c, 261130-131948-0e2771, 261130-162340-b1f7bf, 261130-214041-f1f2b1",
+            "A2": "261130-214042-fec8d7 (passed at 2245d5d2978e; 1 merge from main since, none touching its files; ignores docs-only docs/perf/driver-pipeline.md), 261130-214043-f8d7e4 (passed at 2245d5d2978e; 1 merge from main since, none touching its files; ignores docs-only docs/perf/driver-pipeline.md)",
+            "A3": "261201-012355-3487cf, 261201-012356-35f483; fails without: 261130-214051-7d0115",
+            "A4": "261201-021809-b7dfc9; fails without: 261130-132006-928f0b, 261130-132011-9a9524, 261130-162341-61578d, 261130-162342-83d8f6, 261130-162352-a847df, 261130-214041-32f771, 261130-214042-8e0ab7, 261130-214042-1e5e5a"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "dcbce07e13f4eb579c6f684888041cb3d0e2026d",
+              "state": "done"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "dcbce07e13f4eb579c6f684888041cb3d0e2026d",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "2357649c93e25015362d6326371d9928ebbe34c4",
+          "reason": "",
+          "tested": "81de52e390ee18600221734daeaa5f9d0dfefa00"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
@@ -16980,10 +17016,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Consensus: driver groups pipeline proposals",
-      "updated": "2026-12-01T01:23:13",
-      "worktree": "../consensus-wt/detent/driver-pipeline"
+      "updated": "2026-12-01T03:00:58",
+      "worktree": ""
     },
     "driver-witness-removal-sink": {
       "accepted": {
