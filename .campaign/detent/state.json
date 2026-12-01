@@ -7344,18 +7344,47 @@
         "include/consensus/transport/admission*",
         "docs/mechanisms/hello.md"
       ],
-      "journal": "../Detent-wt/detent/consensus-admission-boot-flake",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-11-30T21:28:12",
+          "ci_skipped": "the only red job is macos-x86_64's consensus_transport_rpc_host_fetch (heartbeat gap 2.6-3.9 s beside 190-246 MiB of bulk uploads), which fails identically on consensus main at b18b1e5 (job 142340140930); this quest changes only test/transport/admission_nodes_test.cc and docs/mechanisms/hello.md; every other CI job is green at 2357649 and 5af18c1",
+          "commit": "2357649c93e25015362d6326371d9928ebbe34c4",
+          "criteria": {
+            "A1": "[manual] CI run 45662192244, job 139374765854 (linux-arm64-gcc, consensus:deb12f7b), log kept at ~/.scratch/detent/admission-boot/j1.log: `node 1 refused 28 hellos; node 2 heard 0 refusals`, `node 2 hears node 1's refusal and its reason: duplicate: FAILED`, every other check ok, 1.64 s. Cause: node 2 hears a refusal only on a dial of its own (hello.md: a call node 2 binds to the link node 1's dial started ends with it, not sent again, and node 2 dials nothing); the test started both calls at once, so when node 1's dial reached node 2 first, node 2's call ended with that link and only node 1's dials repeated (28 in the 1.5 s of d's deadline at redial 50 ms). The other failed CI jobs of those days (139468752877 mutants, 139334388022 and 139198179571 groups_fetch-alongside-consensus, 142037179726 driver_close, 142153529157 groups_test compile) are other tests.",
+            "A2": "261130-201822-937e11; fails without: 261130-182055-058f00, 261130-192811-bf298e, 261130-201819-ac03b3",
+            "A3": "261130-201828-5d5149"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "2357649c93e25015362d6326371d9928ebbe34c4",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261130-201828-5d5149",
+              "level": "light",
+              "seconds": 784.8,
+              "state": "done",
+              "what": "consensus-admission-boot-flake check suite at 2357649c93e2"
+            }
+          ],
+          "final": true,
+          "from": "b18b1e50e550df6d5e343be03d5f2cc67305ac8d",
+          "reason": "",
+          "tested": "2357649c93e25015362d6326371d9928ebbe34c4"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "admission nodes boot: a 1-in-N failure on linux-arm64-gcc CI",
-      "updated": "2026-11-30T20:47:17",
-      "worktree": "../consensus-wt/detent/consensus-admission-boot-flake"
+      "updated": "2026-11-30T21:28:15",
+      "worktree": ""
     },
     "consensus-batch-turn-room": {
       "accepted": {},
