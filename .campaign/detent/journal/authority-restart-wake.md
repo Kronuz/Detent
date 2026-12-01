@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-062358-3ff88f (A2 x20 -V at the head a6f4df26, until-fail; queued), 261201-063631-f1feda (campaign verify suite, A3; resubmitted at the docs head). Pushed to origin. Fails-without 261201-062401-9465ab at mutant 2f33974e (head + main's service_runtime.cc): 20 of 20 runs failed, round 2 'started in 1496-1646 ms' with 0 ms published, and round 0 stops 1061-1681 ms; the pass condition is met (exit 8). Earlier: 261201-054150-bffebb (stop fails-without at d800ec64, 20 of 20), 261201-054148-8aa841 (run 14 start 1020 ms, nothing subtracted); smoke 261201-062011-8b31d1 10 of 10 at a6f4df26. Next: read 3ff88f whole; if 20 of 20 pass, fill Evidence, mark ready for review.
+State: waiting on jobs 261201-062358-3ff88f (A2 x20 -V at the head a6f4df26, until-fail; queued), 261201-063749-5811ef (campaign verify suite, A3, at the docs head d2d18270). Pushed to origin. Fails-without 261201-062401-9465ab at mutant 2f33974e (head + main's service_runtime.cc): 20 of 20 runs failed, round 2 'started in 1496-1646 ms' with 0 ms published, and round 0 stops 1061-1681 ms; the pass condition is met (exit 8). Earlier: 261201-054150-bffebb (stop fails-without at d800ec64, 20 of 20), 261201-054148-8aa841 (run 14 start 1020 ms, nothing subtracted); smoke 261201-062011-8b31d1 10 of 10 at a6f4df26. Next: read 3ff88f whole; if 20 of 20 pass, fill Evidence, mark ready for review.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
