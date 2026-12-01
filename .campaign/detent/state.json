@@ -10306,7 +10306,61 @@
       "worktree": ""
     },
     "consensus-macos-x86-loop-kernel-wait": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-11-30T16:48:10",
+          "base": "deb12f7b0b1d0ca7c531148f73230ceb6cf68fa3",
+          "blobs": {
+            "test/transport/groups_test.cc": "100644:0df2d13d3dbf28489ddf3f3fceab9ad5796d4e42"
+          },
+          "by": "review",
+          "commit": "466d5907456114a00537af8ea93f2e0fccd27064",
+          "criteria": "07bdc2a70689b6bc",
+          "diffs": {
+            "test/transport/groups_test.cc": "8b52d030f1564aab"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'ctest --test-dir build --output-on-failure -R '\"'\"'tls_certificates|transport_groups_(fetch-alongside|slow-sync)'\"'\"' --parallel 2'",
+                  "commit": "466d5907456114a00537af8ea93f2e0fccd27064",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-134300-c8ac9a",
+                  "level": "light",
+                  "seconds": 15.6,
+                  "state": "done",
+                  "what": "the plain cases: fetch-alongside (both) and slow-sync pass"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'FETCH_ALONGSIDE_STALL=kernel:3500 ctest --test-dir build --output-on-failure -R '\"'\"'tls_certificates|transport_groups_fetch-alongside-consensus$'\"'\"' && FETCH_ALONGSIDE_STALL=follower-kernel:3500 ctest --test-dir build --output-on-failure -R '\"'\"'tls_certificates|transport_groups_fetch-alongside-consensus$'\"'\"''",
+                  "commit": "466d5907456114a00537af8ea93f2e0fccd27064",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261130-134302-574b23",
+                  "level": "light",
+                  "seconds": 21.9,
+                  "state": "done",
+                  "what": "a 3.5 s kernel wait (forced U) on the leader's and on a follower's group loop passes fetch-alongside"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "775fea2fc8a3865adab186dc5fda073f6d80e99d",
+          "reviewed": "c61b5a658180d3c0d9c991ee0b60850972ef1931",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "deb12f7b0b1d0ca7c531148f73230ceb6cf68fa3",
       "branch": "quest/detent/consensus-macos-x86-loop-kernel-wait",
@@ -10325,7 +10379,9 @@
       ],
       "journal": "../Detent-wt/detent/consensus-macos-x86-loop-kernel-wait",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -10333,7 +10389,7 @@
       "risk": "normal",
       "status": "review",
       "title": "groups fetch-alongside: a loop stuck in a kernel wait for 1.5 s on macOS x86 CI",
-      "updated": "2026-11-30T11:57:02",
+      "updated": "2026-11-30T16:48:10",
       "worktree": "../consensus-wt/detent/consensus-macos-x86-loop-kernel-wait"
     },
     "consensus-mutants-per-test": {
