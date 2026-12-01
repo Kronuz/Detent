@@ -1,6 +1,6 @@
 # consensus-timeoutnow-reservation: journal
 
-State: waiting on jobs 261201-091645-1bfe71 261201-091648-fdd7d9 261201-091654-e36fff 261201-091726-70e79d
+State: ready for review. Jobs read by the lead: fails-without 1bfe71 (7 failures, Fenced), mutant fdd7d9 killed, suite e36fff 191/191, TSan 70e79d 14/14; CI 46702106425 running.
 Quest: .campaign/detent/quests/consensus-timeoutnow-reservation.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -62,9 +62,9 @@ Under-reserved: TimeoutNow only. Fixed by planning it in PreVoteResponse's branc
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261201-091643-0077a4 passed at consensus:3a2904c (Worker target leads, commits "after" after "before" in term+1); fails without: 261201-091645-1bfe71 (tests over main's admission.h) |
-| A2 | table above; 261201-091643-0077a4 (audit rows); mutant timeoutnow-noop-dropped: 261201-091648-fdd7d9 |
-| A3 | suite 261201-091654-e36fff; TSan 261201-091726-70e79d; CI run 46702106425 |
+| A1 | 261201-091643-0077a4; fails without: 261201-091304-d25e8c, 261201-091645-1bfe71 |
+| A2 | 261201-091643-0077a4; fails without: 261201-091255-c46c9c, 261201-091648-fdd7d9 |
+| A3 | 261201-091654-e36fff, 261201-091726-70e79d; CI 46702106425 |
 
 Jobs examined:
 - Round 0 (harness bug, superseded by the rebuilt commits): 261201-091247-1b25e1 failed only
