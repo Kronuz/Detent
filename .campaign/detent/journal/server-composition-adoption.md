@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner
+State: waiting on jobs 261201-125110-5d8bbe 261201-125117-c1b4d0 261201-125119-52a158 261201-125124-410cbf (A5 at 02ff4903)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,41 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+0000000000. Round 11 (2026-12-01): D175 (A5) and the review's round 3 findings. Merged main (d52daf30; one
+   import conflict in test_restart_capacity.py, both sides kept). Code 02ff4903.
+   - Findings: F5 -> D174, its own quest history-batch-descriptors; not fixed here (history.cc, mirror.cc and the
+     reserve untouched). F6 -> 09e53f5c (jobs 8601f5, fails-without 222d40), rules reduced to the one rule per kind
+     at 02ff4903 (docs job 52a158; the review's check_docs_class.py at 02ff4903 locally: "0 claimed phrasings
+     missed"; its M1, authority main at 0644, now passes, as D175 allows). F7 -> 09e53f5c (bb9c01, fails-without
+     bd1b1e), superseded by D175 at 02ff4903: detent-agent.json is checked for every field, test
+     test_agent_private_config (fails-without 410cbf). The TSan relay_pages rerun: CI 46702316579 attempt 1 failed
+     only test_system_relay_pages on linux-tsan (98.84 s, main's known flake, quest relay-pages-tsan-flake);
+     attempt 2 green on every job; Docs 46702315661 green.
+   - A5 (class: every file a daemon reads by a configured path that is not public). Lifecycle: none (no new state).
+     `main_file` (022) and `secret_file` (077) in config_trust_internal.hh are the two masks, the default argument
+     is gone, O_NOCTTY added (N17). load_config reads through read_private_configuration(main_file) and keeps
+     its 64 KiB bound; ConfigField's `trusted` and the agent schema's flags are gone. Authority main 0027 -> 022.
+     TLS keys: the authority's `tls` lambda (peer and publisher) and the relay's `private_key` pass the reader at
+     077 before reactor::tls::configure opens them by path (check then open: the TLS library takes a path).
+     Certificates and CAs are public. Sweep of readers: authority main/secrets/keys, relay main/secrets/key, agent
+     main (load_config, also `detent get`), managed.json; managed.json names only a CA; no other daemon reads a key.
+   - Tests (one binary per daemon, shared driver tests/detent_authority/test_private_config.hh): each file kind
+     through its loader; refused at every loose mode (main: 0664, 0646, 0666; secrets and keys: 0640, 0620,
+     0610, 0604, 0602, 0601), with a second link, as a symlink, with an ACL write grant (chmod +a / setfacl;
+     stated as not run where no tool), each refusal naming its file kind, and accepted at 0644 (main) or 0600,
+     with the loaded values checked, after each restore. test_authority_private_config (main, secrets, peer key,
+     publisher key), test_relay_private_config (main, secrets, key), test_agent_private_config (detent-agent.json
+     with only `verbosity`, managed.json). Old expectations flipped: test_reader_capacity (ACL and symlink with
+     an untrusted field now refused), test_agent_cli ("cannot open private configuration").
+   - Docs: the note's Private files (table: three main rows at 022, three secrets rows and TLS `private_key` at
+     077; the packaged account list; the `server_context` deviation now only the expired-certificate refusal and
+     `strict`), check_docs.py (Row is file and bits; the link, check and trusted-field rules are gone; "private
+     key"/"TLS key" name the 077 rows; PRIVATE_CASES 33), configuration.md, SERVICES.md, USAGE.md, ACTORS.md,
+     AUTHORITY_ARCHITECTURE.md, AUTHORITY_TRANSPORT.md, services.md, CHANGELOG.
+   - Jobs: build 5d8bbe; set c1b4d0 (A2/A4 set plus the three private_config tests, test_managed_config);
+     docs 52a158; fails-without 410cbf at mutant/detent/server-composition-adoption-a5 (71d3fb38: head's tests,
+     d52daf30's src and include; each of the three tests must fail).
 
 000000000. Round 10, part (2026-12-01): F6 and F7 of the correctness re-review at 9df98c9f (F5 waits on the
    owner; history.cc, mirror.cc and the reserve untouched). Code 09e53f5c.
@@ -187,7 +222,9 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Blocked on
 
-- Lead's ruling (round 9, does not block the round): the main files' rules differ. `detent-authority.json`
+Nothing. Settled: the main files' rule (D175, below kept for the record).
+
+- Lead's ruling (round 9, settled by D175 = option (a) plus 077 for TLS keys): the main files' rules differed. `detent-authority.json`
   refuses group write and any other access (027, `service_options.cc:58`); `detent-relay.json` only group or
   other write (022, `relay/configuration.cc:139`); `detent-agent.json` is read only by `load_config`, which
   checks owner, mode (022), symlink and ACL only when the file sets a trusted field. The table and every page
@@ -258,6 +295,14 @@ The authority half of A4 (`--authority` to `--config`, credentials to a secrets 
 
 
 ## Rulings I made
+
+- Round 11: TLS keys are checked by the one reader and then opened by path by reactor::tls (it takes a path, not
+  bytes); the check-then-open window is the operator's directory, as for any configured path.
+- Round 11: load_config keeps its 64 KiB bound after the one reader's 1 MiB (the listed deviation stays).
+- Round 11: the A5 tests do not run the owner check (it needs another account); the refusal of another owner is
+  the same expression as before and is stated in the header.
+- Round 11: docs/SHARED_LIBRARY_DECISIONS.md:90 ("Detent ... has no equivalent TLS-key trust check") is a dated
+  decision record outside the set; the lead may update it.
 
 - Round 10: PRIVATE_CASES live in check_docs.py and run on every check, so CI's existing docs job runs them;
   a separate test file would need tests/docs wiring and docs.yml outside the set.
