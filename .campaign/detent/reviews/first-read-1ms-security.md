@@ -273,8 +273,8 @@ Scripts are in `.scratch/detent/review-first-read-1ms-security/`: `run4.sh`, `pr
 
 | ID | Blocking | Kind | Finding | Evidence | Fix |
 |---|---|---|---|---|---|
-| R3 | no | nit | Fixed: the store's profile comes from `AgentStore`'s one checked read of `selected`. | disk_store.cc:491-494; jobs 261130-103459-d3f82d, 261130-103501-7a6565 | Done |
-| R4 | no | gap | The prefix-skipping search relies on the order `check` proved before the mark. It is the same assumption as R2/N1: the mapped `selected` never changes after its rename. If an owner or root rewrites a marked page in place on Linux, an entry name shorter than `page.shared` makes `tail` wrap its size. `compare` then reads up to `page.shared + key.size()` bytes from that entry's name, where R2's read was bounded by the length byte. | store_table.cc:383-385 | None needed inside the model. Optionally, add one clause to the design's "What a marked page does not re-check". |
+| R3 | no | nit | Fixed: the store's profile comes from `AgentStore`'s one checked read of `selected`. | disk_store.cc:492-494; jobs 261130-103459-d3f82d, 261130-103501-7a6565 | Done |
+| R4 | no | gap | The prefix-skipping search relies on the order `check` proved before the mark. It is the same assumption as R2/N1: the mapped `selected` never changes after its rename. If an owner or root rewrites a marked page in place on Linux, an entry name shorter than `page.shared` makes `tail` wrap its size. `compare` then reads up to `page.shared + key.size()` bytes from that entry's name, where R2's read was bounded by the length byte. | store_table.cc:374-378 | None needed inside the model. Optionally, add one clause to the design's "What a marked page does not re-check". |
 
 ### Not run
 
