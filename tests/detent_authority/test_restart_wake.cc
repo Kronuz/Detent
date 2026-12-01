@@ -20,8 +20,10 @@
 #include <fcntl.h>
 #include <filesystem>
 #include <iostream>
+#include <mutex>
 #include <optional>
 #include <thread>
+#include <vector>
 #include <unistd.h>
 
 using namespace detent::authority;
@@ -117,6 +119,17 @@ bool storage_idle(Service &service, Clock::time_point after) {
 std::atomic<bool> slow_syncs{false};
 std::atomic<int> lag_budget{0}; // the next syncs to delay, whatever slow_syncs says
 std::atomic<long long> sync_calls{0}, sync_lagged{0}, sync_ns{0};
+std::mutex spans_mutex;
+std::vector<std::pair<Clock::time_point, Clock::time_point>> sync_spans; // each sync's begin and end
+// The time the syncs took within [from, to]; overlapping syncs sum to more than the window.
+long long synced_ms(Clock::time_point from, Clock::time_point to) {
+	std::lock_guard lock(spans_mutex);
+	Clock::duration total{};
+	for (const auto &[begun, ended] : sync_spans)
+		if (const auto first = std::max(begun, from), last = std::min(ended, to); first < last)
+			total += last - first;
+	return std::chrono::duration_cast<std::chrono::milliseconds>(total).count();
+}
 template <class Call> auto timed(Call call) {
 	const auto begun = Clock::now();
 	++sync_calls;
@@ -128,7 +141,12 @@ template <class Call> auto timed(Call call) {
 		std::this_thread::sleep_for(std::chrono::milliseconds(250));
 	}
 	const auto result = call();
-	sync_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - begun).count();
+	const auto ended = Clock::now();
+	sync_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(ended - begun).count();
+	{
+		std::lock_guard lock(spans_mutex);
+		sync_spans.emplace_back(begun, ended);
+	}
 	return result;
 }
 int lagging_fsync(int fd) {
@@ -188,15 +206,18 @@ int main() {
 	unsigned revision = 0, sequence = 0;
 	for (unsigned round = 0; round < 4; ++round) {
 		const auto delayed_start = round == 2;
-		const auto start_sync_ns = sync_ns.load();
 		const auto start_lagged = sync_lagged.load();
 		lag_budget = delayed_start ? 5 : 0; // 5 x 250 ms: over the start's bound with no storage subtracted
 		auto started = Clock::now();
 		Service service(options(directory));
 		const auto elapsed_ms = since(started);
 		lag_budget = 0;
-		const auto start_hook_ms = (sync_ns.load() - start_sync_ns) / 1000000;
-		const auto start_io_ms = number(health(service), "start_io_drive_ns").value_or(0) / 1000000;
+		// The start's snapshot; the syncs it covers end when the service completed the start, which
+		// can precede the constructor's return by a wake under load.
+		const auto startup = health(service);
+		const auto start_io_ms = number(startup, "start_io_drive_ns").value_or(0) / 1000000;
+		const auto start_wall_ms = std::min(elapsed_ms, number(startup, "start_ns").value_or(elapsed_ms * 1000000) / 1000000);
+		const auto start_hook_ms = synced_ms(started, started + std::chrono::milliseconds(start_wall_ms));
 		const auto start_ms = elapsed_ms - start_io_ms;
 		if (round == 0) {
 			Writer opened;
@@ -268,10 +289,10 @@ int main() {
 		if (delayed_start && sync_lagged - start_lagged < 5)
 			status = fail("round 2's start delayed " + std::to_string(sync_lagged - start_lagged) +
 						  " syncs: the test did not exercise the start's storage time");
-		if (start_io_ms + 50 < std::min(start_hook_ms, elapsed_ms))
+		if (start_io_ms + 50 < std::min(start_hook_ms, start_wall_ms))
 			status = fail("round " + std::to_string(round) + " published " + std::to_string(start_io_ms) +
 						  " ms of storage for " + std::to_string(start_hook_ms) + " ms of syncs in its start");
-		if (start_io_ms > elapsed_ms + 50)
+		if (start_io_ms > start_wall_ms + 50)
 			status = fail("round " + std::to_string(round) + " published " + std::to_string(start_io_ms) +
 						  " ms of storage in a " + std::to_string(elapsed_ms) + " ms start");
 		if (stop_io_ms + 50 < std::min(hook_ms, stopped_ms))

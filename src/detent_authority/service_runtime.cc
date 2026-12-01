@@ -549,9 +549,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 	};
 	auto last_health = Clock::time_point{};
-	// Storage time of the start's own work: the jobs' drive time (the last snapshot before the start
-	// completes fixes it) and the synchronous calls that sync before the loop runs.
-	std::int64_t start_drive_ns = 0, start_sync_ns = 0;
+	// The start's length and its storage time: the jobs' drive time and the synchronous calls that sync
+	// before the loop runs. The last snapshot before the start completes fixes both.
+	std::int64_t start_drive_ns = 0, start_sync_ns = 0, start_ns = 0;
+	const auto run_began = Clock::now();
 	auto start_sync = [&](auto &&call) {
 		const auto begun = Clock::now();
 		call();
@@ -658,9 +659,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"append_observation_superseded_ns\":" + duration_json(append.superseded.snapshot()) +
 			",\"append_write_failure_ns\":" + duration_json(append.write_failure.snapshot()) +
 			",\"append_disconnect_ns\":" + duration_json(append.disconnected.snapshot());
-		if (!started)
+		if (!started) {
 			start_drive_ns = static_cast<std::int64_t>(driver_stats.original_drive.sum_ns) + start_sync_ns;
-		storage_health += ",\"start_io_drive_ns\":" + std::to_string(start_drive_ns);
+			start_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(captured_at - run_began).count();
+		}
+		storage_health += ",\"start_ns\":" + std::to_string(start_ns) +
+						  ",\"start_io_drive_ns\":" + std::to_string(start_drive_ns);
 		storage_health +=
 			",\"io_submitted_to_reaped_ns\":" + primitive_durations(driver_stats.submitted_to_reaped) +
 			",\"io_failed_submitted_to_reaped_ns\":" +
