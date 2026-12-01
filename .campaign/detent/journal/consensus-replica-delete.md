@@ -1,6 +1,6 @@
 # consensus-replica-delete: journal
 
-State: waiting on jobs 261201-032212-b7a81b 261201-032218-873280 261201-032220-01f1d4 261201-032222-73f27f
+State: waiting on jobs 261201-051040-6b5c92 261201-051052-b70ce9 261201-051055-97c4bf 261201-051100-b1d12f 261201-051106-5d184f 261201-051113-608db1
 Quest: .campaign/detent/quests/consensus-replica-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,56 +9,65 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 at consensus:5106335, pushed (CI: A5). Jobs: build 261201-032212-b7a81b; A1
-261201-032218-873280 (log, snapshot, refused); A2 261201-032220-01f1d4 (crash); A3
-261201-032222-73f27f (mutant leave-skips-delete, --fails-without on `log`).
-Local runs (quiet light, build/): log 53 checks, snapshot 91, refused 63, crash 1156 checks:
-21 disk operations, 21 cuts, 12 old replicas (6 closed in the table, 6 still in the log), 9
-deleted, no other outcome.
+Round 2 at consensus:83dd3ec (msg-1, option 1): journal pin e860d7b -> cf2bebb; leave deletes a
+released group; EWOULDBLOCK with records staged waits for their turn; EIO is close_in_doubt.
+close and leave now share one call body (`closing`), which also fixes round 1's CI failure:
+`consensus_mutants_apply_driver` failed on linux-tsan, linux-asan-ubsan and linux-x86_64-gcc
+(CI run 46635811499) because leave copied close's shutdown line, so the
+`close-after-stop-links` mutation point matched twice (introduced by round 1, not pre-existing).
+Jobs: build 261201-051040-6b5c92; A1 261201-051052-b70ce9 (log, snapshot, released, not_open,
+busy, in_doubt); A2 261201-051055-97c4bf (crash, crash_released); A3 261201-051100-b1d12f
+(mutant leave-skips-delete, --fails-without on `log`); retry mutant 261201-051106-5d184f
+(leave-no-retry, --fails-without on `busy`); mutation points 261201-051113-608db1.
 
 ## Next
 
-1. When jobs and CI finish: paste `campaign brief`'s Evidence table, Result, State ready for review.
-2. If the lead takes option 1 of msg-498 (journal deletes a released group): leave drops
-   not_at_rest; `refused` becomes the released-group delete case.
+1. When the build passes: push (CI, A5); then wait for the tests and CI.
+2. When green: paste `campaign brief`'s Evidence table, Result, State ready for review.
 
 ## Blocked on
 
-Partly, the lead (msg-498): journal's delete_group takes only a closed group, and a consensus
-group closes into the host table only when its last record is a checkpoint covering every batch;
-a removed replica with batches after its checkpoint is released (status stored) and cannot be
-deleted. Options sent: (1, recommended) journal deletes a released group too (floor = last
-durable sequence); (2) consensus re-checkpoints the image first, O(image) per drain; (3) a
-tombstone checkpoint format. Until ruled, leave deletes a group that closed into the table and
-fails with `not_at_rest` (nothing deleted, the replica intact) otherwise.
+Nothing. Files outside the set, named to the lead: `CMakeLists.txt` (the journal pin move the
+lead asked for, the leave test's target and its ctest cases; round 1 already touched it).
+
+## Messages
+
+- msg-1 (lead: option 1, keep leave's signature, add the released case, no checkpoint-before-delete
+  workaround): done at consensus:83dd3ec after journal:cf2bebb landed. leave keeps
+  `task::task<void> leave(GroupId)`; `not_at_rest` is removed; the released case is
+  `driver_leave_test released` (A1) and `crash_released` (A2); leave takes no checkpoint.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what), name every job you examined, failures included (`campaign brief` lists failed
-jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| A1 | job 261201-032218-873280 (queued) |
-| A2 | job 261201-032220-01f1d4 (queued) |
-| A3 | job 261201-032222-73f27f (queued) |
-| A4 | [artifact] consensus `docs/DRIVER.md` "Leave and rejoin" (consensus:5106335) |
-| A5 | CI on quest/detent/consensus-replica-delete at consensus:5106335 |
+| A1 | job 261201-051052-b70ce9 (queued); retry mutant 261201-051106-5d184f (queued) |
+| A2 | job 261201-051055-97c4bf (queued) |
+| A3 | job 261201-051100-b1d12f (queued) |
+| A4 | [artifact] consensus `docs/DRIVER.md` "Leave and rejoin" (consensus:83dd3ec) |
+| A5 | CI on quest/detent/consensus-replica-delete at consensus:83dd3ec (pending push) |
+
+Round 1 jobs at consensus:5106335 (superseded): build 261201-032212-b7a81b, A1
+261201-032218-873280, A2 261201-032220-01f1d4, A3 261201-032222-73f27f, all passed; CI run
+46635811499 failed (above).
 
 ## Result
 
-<When ready for review: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+<When ready for review.>
 
 ## Rulings I made
 
-- No journal pin bump: consensus pins journal:e860d7b, which contains journal:d89528f
-  (`git merge-base --is-ancestor` checked).
 - leave is the host's assertion that this incarnation is out of the group's committed
   membership; the Driver does not check its own view: a removed replica stops hearing appends
   once its removal commits (Core::peers), so it may never see the removal itself.
-- The delete runs inside close_step on the loop, right after the Worker closed the Store into
-  the table, so nothing can reopen the id between the close and the delete.
+- The delete runs on the loop right after the Worker closed or released the Store, and the
+  group's row stays until it ends, so nothing can reopen the id between the close and the delete.
+- EWOULDBLOCK retries only while `TurnDriver::staged(id)`: the row watches
+  `TurnDriver::durable(id, sequence + 1)` (the Driver's existing turn watch) and deletes again when
+  it fires. EWOULDBLOCK from a hold (a Store outside this Driver; the Driver's own Store is gone
+  by then) is no turn, so leave fails with it rather than poll.
+- EIO maps to the existing `close_in_doubt` (create/recover already use it for the same host
+  state): no new error type. A failure after the delete's first commit passes through; a repeated
+  leave completes, as the group is then `none`.
+- A leave of an id not open gets a Worker-less row (`closing`, `row`), so the open and not-open
+  paths share the delete and its retry; `state` and `witness_bound` answer nothing for that row.
