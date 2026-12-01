@@ -46,7 +46,14 @@ def decode(code: bytes) -> tuple[str, str, int]:
             continue
         asm, encoding = line.split("# encoding:")
         parts = asm.strip().split(None, 1)
-        length = encoding.count("0x")
+        # A relative branch re-encodes with a fixup (`A` bytes, maybe a shorter form): size it by opcode.
+        length = len(encoding.strip().strip("[]").split(","))
+        if 0x70 <= code[0] <= 0x7F or code[0] == 0xEB:
+            length = 2
+        elif code[0] == 0x0F and 0x80 <= code[1] <= 0x8F:
+            length = 6
+        elif code[0] in (0xE8, 0xE9):
+            length = 5
         return parts[0], parts[1] if len(parts) > 1 else "", length
     raise ValueError(f"cannot decode {text}")
 
@@ -132,6 +139,8 @@ def profile(prefix: Path) -> None:
             after = rip + length
             following = span[i + 1][0] if i + 1 < len(span) else None
             counts["instructions"] += 1
+            control = mnemonic.startswith(("j", "call", "ret"))
+            counts["length_errors"] += not control and following is not None and following != after
             by_line[where[rip]] += 1
             if mnemonic.startswith("j") and not mnemonic.startswith("jmp"):
                 taken = following != after
