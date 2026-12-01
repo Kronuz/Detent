@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs CI 46677509833 and Docs 46677508536 at 9df98c9f (pushed); every round 9 job passed (F2, F4, N11-N15)
+State: waiting on jobs 261201-091747-3518eb 261201-091801-7d21f6 261201-091804-7a0c2a 261201-091807-8601f5 261201-091810-222d40 261201-091813-bb9c01 261201-091817-bd1b1e (round 10 part: F6, F7 at 09e53f5c); F5 waits on the owner
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,38 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+000000000. Round 10, part (2026-12-01): F6 and F7 of the correctness re-review at 9df98c9f (F5 waits on the
+   owner; history.cc, mirror.cc and the reserve untouched). Code 09e53f5c.
+   - F6 (class: a page sentence that states a private file's mode, owner, ACL or check otherwise than the
+     table's row). tests/docs/check_docs.py now parses docs/mechanisms/server-composition.md's "Private files"
+     table (header asserted; a row with no refused bits other than `none` exits) and derives per row: the
+     names a page uses (the file cell; `secrets` names both secrets rows; "private file"/"credentials file"
+     every 077 row), the refused bits, the trusted-field condition, whether links are counted. A unit (sentence,
+     table row, or a whole code block) is refused for: an octal mode, `chmod [ugoa]+rwx` or an access phrase
+     (group-readable, readable by the X group, any local user may read, world, group-/world-writable) with a
+     refused bit; an ACL grant (setfacl -m, "ACL ... grant"); a root owner (owned by root, root-owned, root:,
+     chown root, -o root, sudo install/tee/cp without -o, "root or the service ...") nearest to a mode with no
+     group or other read (a code block: root and no service owner for that file); a link check where the row
+     counts none; a check of a conditional row's file without its condition. The refusal exemption is per
+     clause (parentheses, colon, ", but/and/while"), not per sentence (E1/E2). Colons no longer split sentences
+     (G5). PRIVATE_CASES (29: the review's 19 claimed/control/outside cases, F7's 4, 6 that must pass) run on
+     every check_docs.py run (SELFTEST lines, exit 1). The old line rule for managed.json/0640 is gone (the
+     table covers it). Locally: real tree 0 findings; the review's probe catches 21 of 21 claimed, control and
+     outside cases (S1, S3: docs/mechanisms and CHANGELOG stay unscanned); head's rules on 3cb2e0ce's docs flag
+     F2's AUTHORITY_ARCHITECTURE:44, RELAY:38, USAGE:161, durable-authority:38.
+   - F7 (class: a page claiming a check the code does not make). configuration.md: detent-agent.json has its own
+     row ("any; when it sets a trusted field ..., no group or other write") and its own sentence (regular,
+     group/other write, owner, ACL, symlink; links not counted); the relay row now pairs 0644/0640 with root and
+     0600 with the service account (the new owner rule refused "root ... 0600" there). The note's table row
+     no longer claims a link check. Sweep (grep of README, QUICKSTART, CHANGELOG, docs/*.md, the site,
+     packaging for detent-agent.json with mode/link/ACL/owner/trust, and every single-link/ACL claim):
+     USAGE.md:234 already states the code; SERVICES.md:92 now says the reader fields are trusted, so the
+     agent checks that file. No other page. No loader change (owner's, N8).
+   - Jobs: build 3518eb; A2/A4 set 7d21f6; docs+site+links 7a0c2a; F6 probe at head 8601f5 (must pass) and
+     at 9df98c9f 222d40 (--fails-without); F7 probe at head bb9c01 and at 9df98c9f bd1b1e (--fails-without):
+     agent_config_trust.sh's verdicts (two links accepted with and without a trusted field, 0666 refused only
+     with one) plus head's check_docs.py on that commit's pages (`--ref FIX`).
 
 00000000. Round 9 (2026-12-01), the correctness re-review's CHANGES at 3cb2e0ce (F2, F4 blocking; V5: table,
    class sweep, code). Results (logs read): build b75d8d exit 0; A2/A4 set 7b37b2 86/86 (the 85
@@ -218,6 +250,14 @@ The authority half of A4 (`--authority` to `--config`, credentials to a secrets 
 
 
 ## Rulings I made
+
+- Round 10: PRIVATE_CASES live in check_docs.py and run on every check, so CI's existing docs job runs them;
+  a separate test file would need tests/docs wiring and docs.yml outside the set.
+- Round 10: configuration.md describes the trusted fields in words, not by key: naming `publisher_user` and
+  `reader_validation` on a config page makes their docs_exceptions.txt lines stale (outside the set). The
+  lead may name them and drop those two lines.
+- Round 10: the table (docs/mechanisms/server-composition.md) is read from the checker's own checkout, not
+  DETENT_DOCS_ROOT, so the rules are the checker's own when it checks another tree.
 
 - Round 9: reserve terms are the measured count plus a margin: fixed 22 -> 32 (journal rotation, checkpoints,
   history fetches are transient), reactor 3 -> 4, peer 2 -> 4. Linux is not measured locally; its loop is the
