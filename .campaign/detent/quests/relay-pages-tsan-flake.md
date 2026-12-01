@@ -5,32 +5,33 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+linux-tsan CI failed test_system_relay_pages twice on 2026-12-01 with "the relay did not send the delta as pages":
+on main at Detent:2a3c82fc (first-read-1ms's landing, run 46670171796, job attempt 1) and on server-composition-adoption at
+a8f4f896 (run 46702316579); both reruns passed. The four main TSan runs before first-read-1ms's landing passed, and
+first-read-1ms changed tests/detent_system/run_relay_pages.py. After this quest the cause is named (test timing under TSan or a
+relay defect) and the test passes under TSan every run.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause, from a run that reproduces it (TSan build, the relay pages run repeated), and whether
+  first-read-1ms's change to run_relay_pages.py introduced it.
+- A2 The relay pages run passes 30 of 30 under TSan at the fix and fails at least once at the reproducing commit
+  (`--fails-without`); no check loosened (D152).
+- A3 The suite and CI pass at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: a follow-up of a flake seen on main; starts after server-composition-adoption frees run_relay_pages.py.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor.
+
