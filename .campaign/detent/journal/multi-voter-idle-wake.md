@@ -23,39 +23,20 @@ deadlines) + 50 (A1), and <= 5% of admitted frames wait above 16 ms (A2).
    history fetches; the stop drain keeps a 1 ms poll for Peers only (stop() leaves no wake).
 3. Mutant patch test_multi_voter_idle_mutant_no_wake.patch (drops the wake) for A2.
 
+The draft of step 2 is .scratch/detent/multi-voter-idle-wake/owner-loop.patch (scratch, not
+committed: the file is outside the set); probe 261201-015551-147f45 runs the test with it applied.
+
+Messages: msg-1 and msg-2 (lead): answered. B1-B3 resolved as ruled; main merged at
+Detent:24e58ef5 and built first (261201-014655-a6a438); the files the change needs are named to
+the lead in msg-492.
+
 ## Blocked on
 
-B1: resolved at consensus:a068ba0 (consensus-peers-wake, checked 2026-11-22).
-`PeerOptions::wake` (include/consensus/transport/peers.h:52-56), a `std::function<void()>`,
-runs on the executor from Peers' own completions when owner work waits: a Control input for
-admit(), a Bulk frame or written snapshot frame for the channel, a Bulk session opened or lost.
-Detent sets it to `OwnerWake::raise` in service.cc; no consensus change is left.
-
-B2 (lead): the bump to a068ba0 is still a pin wave. Its CMakeLists.txt declares task 95798a0,
-completion d8b538c and journal 9e11713 (unchanged since consensus:8894776); Detent pins task
-bdafa5f, completion 560c288, journal e5f6ff1. Declared task pins disagree, checked at the pinned
-commits: journal 9e11713 declares 95798a0, completion d8b538c 18eb516, http c813531 and reactor
-ab69cf2 bdafa5f. At the heads they still disagree: completion 02ab67f and journal 8b063a1 declare
-95798a0, http 944e8cf and reactor 01db032 declare 18eb516. So check_pins fails for any task Detent
-picks until those libraries agree (pin-wave's work; planned, after reader-s6 and legacy-h).
-The cascade also breaks Detent's configure (probe 261121-131854-a90774, Detent:eab1d2d9): journal
-9e11713 sets a normal `COMPLETION_ASIO OFF` before populating completion, which shadows Detent's
-cache `COMPLETION_ASIO ON` (CMakeLists.txt:94), so `completion::asio` is not built and
-src/CMakeLists.txt:73 and src/detent_authority/CMakeLists.txt:27 fail. The fix is Detent's
-CMakeLists.txt making completion available before consensus, as consensus does standalone
-(its CMakeLists.txt:9-15). That file and cmake/dependencies.json are outside this file set.
-
-B3 (lead): the owner-loop change is src/detent_authority/service.cc (`wake_by` :1566, `in_flight`
-:1573, the PeerOptions at :1826), held by restart-capacity and server-composition-adoption; per
-the assignment, not forced. Registering the test needs tests/detent_authority/CMakeLists.txt,
-also outside the file set (tests/detent_authority/test_multi_voter_idle*).
-- (a) Recommended: order this quest after pin-wave (consensus, journal, completion, task, http,
-  reactor together, with the completion-before-consensus fix) and after restart-capacity and
-  server-composition-adoption; widen the file set to service.cc and
-  tests/detent_authority/CMakeLists.txt. The change is then about 10 lines plus the A1/A2 test.
-- (b) A consensus-only wave now as its own quest (the same six libraries at commits that agree on
-  task, plus the CMake order fix), so this quest need not wait on reader-s6 and legacy-h. Only if
-  pin-wave stays far off.
+B4 (lead, msg-492): widen the file set to src/detent_authority/service_runtime.cc (held by
+authority-restart-wake) and tests/detent_authority/CMakeLists.txt (held by
+server-composition-adoption, `tests/*/CMakeLists.txt`). Recommended: widen now; the change is
+the draft patch (about 40 lines in the owner loop) plus one add_test with FIXTURES_REQUIRED
+authority_tls. B1-B3: resolved (msg-2).
 
 ## Evidence
 
