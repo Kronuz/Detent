@@ -6181,6 +6181,21 @@
         "todo": "1a00e9b2"
       },
       "text": "to do, critical path first:\ntodo: finish relay-mirror-idle-wake (nothing moved it for 3 h: ready for review (Detent:63dad3f7; jobs queued: CI-fix stress and fails-without, evidence reruns, suite 5789e3); to land: main changed 9 files since quest/detent/relay-mirror-idle-wake branched (e.g. CMakeLists.txt): merge main into it (`campaign land relay-mirror-idle-wake --merge-main`); new): `campaign land relay-mirror-idle-wake --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-11-30T16:54:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-11-30T16:54:17",
+      "by": "campaign",
+      "closed": "contributor resumed with the results",
+      "id": "msg-473",
+      "settles": {
+        "todo": "1d5bb0c6"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-test-reliability (its journal waits on jobs 261130-143357-7fc958, 261130-144127-c9e35b, 261130-144130-f8d220 and 261130-144136-f48170, which ended (done, failed) 2 min ago; new): `campaign status authority-test-reliability`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
