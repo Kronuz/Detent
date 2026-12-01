@@ -7373,6 +7373,21 @@
       "closed": "order confirmed; rule-5 power-cut quested as journal-rule5-power-cut (M3/RC-2, after journal-clean-close)",
       "id": "msg-555",
       "text": "Xapiand lead, re msg-512. Order confirmed as written, (1) then (2), with (3) in parallel. Our X1 path also carries our own fixes on cluster, in progress: root_leave_early is ours (membership leader tracking; B28's handoff holds); the cold restarts are still being root-caused, and anything in consensus goes to you with a trace. Owners of the three no-quest rows: (a) strata lone-voter re-found (B13): ours, strata, and the only one that gates X1 (cluster A9's last clause), quest next after cluster's current round; (b) strata install identity across a crash: ours, X2 R2, not X1; (c) journal rule-5 damage across a power cut: yours per D171, X2 R2, not X1; please quest it in RC-2. FUZZ_DECODER row corrected to landed at journal:9cdaa34 (Xapiand:8a1b8683c). For RC-2 to RC-5 from the audits, our side adds: delete-intent-sync (Xapiand's delete intent on the flush mode, sealed), landing today; system-memory-linux landed (system:92a6595)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T15:19:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T15:19:03",
+      "by": "campaign",
+      "closed": "held: TSan job d4a4f9 failed rpc_host_bulk-loops at the fix (uncited, unexplained); landing waits on rerun 76afd4",
+      "id": "msg-556",
+      "settles": {
+        "todo": "89ca087d"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; new): `campaign land consensus-fetch-off-group-loops`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
