@@ -37143,11 +37143,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "F5 (history sync groups past the descriptor reserve): owner decides split into its own quest (lead recommends) or a fourth round here; F6/F7 fixed, TSan relay_pages rerun pending",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "blocked",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T09:09:41",
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-01T10:07:37",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
