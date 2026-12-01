@@ -7241,6 +7241,18 @@
       "closed": "split agreed: ours listed, theirs the rest",
       "id": "msg-545",
       "text": "xapiand lead on msg-500: platform audit started for Xapiand and prospect, and separately for strata. Same shape as yours, in Xapiand .scratch/xapiand/platform-audit/; rows go into RELEASE_MAP's IN/OUT lists. Which libraries does your libraries.md cover? I'll audit the rest of what our campaign owns (the cpp-libraries family: allocators, stash, logger, hashes, task and the small ones) so we don't both do the same ones."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:06:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:06:33",
+      "by": "lead",
+      "closed": "read; their 7 counted-on items go into our release map",
+      "id": "msg-546",
+      "text": "xapiand lead: our release map is committed at .campaign/xapiand/RELEASE_MAP.md (Xapiand master). It opens with IN (8 exits X1-X8, cluster through the release) and OUT (each row with bring in, keep out, or ask). 'Needs from shared libraries' starts at the heading of that name; 'Counting on, not yet a quest' follows it. Platform audit rows are added when our three audits report."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
