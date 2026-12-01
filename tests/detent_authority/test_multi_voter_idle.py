@@ -10,18 +10,14 @@ admitted (`peer_decoded_to_admitted_ns`), read at both ends of the window:
 2. Admission: a frame that arrives while its owner sleeps is admitted by the turn its wake
    starts. At most 5% of the window's frames wait above 16 ms; an owner that only wakes for its
    deadlines leaves most of them waiting tens of milliseconds.
-3. Persistence: a frame that arrives while its Worker persists waits for that write's completion,
-   which wakes the owner. Rounds of concurrent writes land appends on the followers while they
-   persist, until each follower has ended a turn with such an input (`peer_retained_io_turns`).
-   Every write is acknowledged: a 503 (admission backpressure, or an outcome unknown) or a
-   failed connection is retried with the same nonce or contents until a deadline. No follower
-   polls for such an input (`peer_retained_io_polls` stays 0), where an owner that polls takes
-   one turn per millisecond of each write.
+
+`--persist TEST` runs test_multi_voter_idle_persist.cc's three in-process voters on the same
+configurations instead: a follower's input that waits on its Worker's persistence waits for the
+write's wake, not a 1 ms poll.
 """
 
 from __future__ import annotations
 
-import concurrent.futures
 import hashlib
 import http.client
 import json
@@ -31,7 +27,6 @@ import ssl
 import subprocess
 import sys
 import time
-from collections import Counter
 from pathlib import Path
 from typing import Any, BinaryIO
 
@@ -50,13 +45,6 @@ HEARTBEAT_MS = 100  # the configuration's default `heartbeat`
 # The upper bound of the 16 ms bucket in kronuz::metrics::duration_bounds_ns.
 PROMPT_BUCKETS = 8
 LATE_SHARE = 0.05
-BURST_PRODUCERS = 48
-BURST_CONCURRENCY = 16
-BURST_ROUNDS = 8
-BURST_SECONDS = 25.0
-BURST_TIMEOUT = 5.0
-RETRY_PAUSE = 0.05
-BURST_TOKENS = [f"{index + 65536:032x}" for index in range(BURST_PRODUCERS)]
 
 
 def request(
@@ -86,12 +74,10 @@ def request(
         connection.close()
 
 
-def main() -> int:
-    binary = Path(sys.argv[1]).resolve()
-    certificates = Path(sys.argv[2]).resolve()
-    directory = Path.cwd() / ".scratch" / f"authority-multi-voter-idle-{os.getpid()}"
-    directory.mkdir(parents=True)
-    ports = lease_ports(6)
+def configure(
+    directory: Path, certificates: Path, ports: list[int], backend: str = ""
+) -> None:
+    """Writes node-{0,1,2}.json: three voters on `ports`, state under `directory`."""
     names = ["one", "two", "three"]
     voters = []
     for index, name in enumerate(names):
@@ -120,19 +106,34 @@ def main() -> int:
             "publisher_name": "localhost",
             "credentials": [
                 {"token": TOKEN, "producer": "writer", "namespaces": ["ns"]}
-            ]
-            + [
-                {
-                    "token": token,
-                    "producer": f"burst{index}",
-                    "namespaces": [f"burst{index}"],
-                }
-                for index, token in enumerate(BURST_TOKENS)
             ],
         }
+        if sys.platform.startswith("linux") and backend:
+            configuration["storage_backend"] = backend
         path = directory / f"node-{index}.json"
         path.write_text(json.dumps(configuration))
         path.chmod(0o600)
+
+
+def persist(test: Path, certificates: Path) -> int:
+    """Runs the in-process persistence test on three configurations and their ports."""
+    directory = Path.cwd() / ".scratch" / f"authority-multi-voter-persist-{os.getpid()}"
+    directory.mkdir(parents=True)
+    # Linux's native queue syncs in the kernel ring, past the sync seam the test holds.
+    configure(directory, certificates, lease_ports(3), "fallback")
+    status = subprocess.run([str(test), str(directory)], check=False).returncode
+    if status == 0:
+        shutil.rmtree(directory)
+    return status
+
+
+def main() -> int:
+    binary = Path(sys.argv[1]).resolve()
+    certificates = Path(sys.argv[2]).resolve()
+    directory = Path.cwd() / ".scratch" / f"authority-multi-voter-idle-{os.getpid()}"
+    directory.mkdir(parents=True)
+    ports = lease_ports(6)
+    configure(directory, certificates, ports)
     children: list[subprocess.Popen[bytes]] = []
     logs: list[BinaryIO] = []
     context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
@@ -248,109 +249,6 @@ def main() -> int:
                 failures.append(
                     f"node {index}: {late} of {frames} frames waited above 16 ms"
                 )
-
-        def acknowledge(
-            index: int, path: str, fields: dict[str, Any], retried: Counter[str]
-        ) -> dict[str, Any]:
-            # A same-nonce open and a same-content transaction retry return the original outcome.
-            while True:
-                try:
-                    status, reply = request(
-                        ports[chief + 3],
-                        context,
-                        path,
-                        fields,
-                        BURST_TOKENS[index],
-                        BURST_TIMEOUT,
-                    )
-                    outcome = f"{status} {reply.get('error', '')}".strip()
-                except TimeoutError:
-                    status, outcome = 0, "timeout"
-                except (OSError, http.client.HTTPException) as error:
-                    status, outcome = 0, type(error).__name__
-                if status == 200:
-                    return reply
-                if status not in (0, 503):
-                    raise AssertionError(f"burst{index} {path}: {outcome}")
-                retried[outcome] += 1
-                if time.monotonic() >= burst_deadline:
-                    raise AssertionError(
-                        f"burst{index} {path}: not acknowledged within "
-                        f"{BURST_SECONDS:.0f} s, last {outcome}"
-                    )
-                time.sleep(RETRY_PAUSE)
-
-        generations: dict[int, int] = {}
-
-        def write(index: int, sequence: int) -> Counter[str]:
-            retried: Counter[str] = Counter()
-            if index not in generations:
-                reply = acknowledge(
-                    index,
-                    "/v2/open",
-                    {"expected_generation": 0, "nonce": f"{index + 1:032x}"},
-                    retried,
-                )
-                generations[index] = reply["generation"]
-            acknowledge(
-                index,
-                "/v2/transactions",
-                {
-                    "generation": generations[index],
-                    "sequence": sequence,
-                    "namespace": f"burst{index}",
-                    "operations": [
-                        {"key": f"burst{index}:key", "value": {"default": sequence}}
-                    ],
-                },
-                retried,
-            )
-            return retried
-
-        followers = [index for index in range(3) if index != chief]
-        burst_deadline = time.monotonic() + BURST_SECONDS
-        exercised: set[int] = set()
-        rounds = 0
-        try:
-            while rounds < BURST_ROUNDS and len(exercised) < len(followers):
-                rounds += 1
-                retried: Counter[str] = Counter()
-                with concurrent.futures.ThreadPoolExecutor(
-                    BURST_CONCURRENCY
-                ) as executor:
-                    for counts in executor.map(
-                        write, range(BURST_PRODUCERS), [rounds] * BURST_PRODUCERS
-                    ):
-                        retried += counts
-                print(
-                    f"burst round {rounds}: {BURST_PRODUCERS} of {BURST_PRODUCERS} "
-                    f"writes acknowledged, retried {dict(retried) or 'none'}",
-                    flush=True,
-                )
-                time.sleep(2 * HEALTH_MS / 1000)  # the reports cover the round
-                for index in followers:
-                    if health(index)["peer_retained_io_turns"]:
-                        exercised.add(index)
-        except AssertionError as error:
-            failures.append(str(error))
-        for index in followers:
-            body = health(index)
-            turns = body["peer_retained_io_turns"]
-            polls = body["peer_retained_io_polls"]
-            print(
-                f"node {index} (follower): {turns} turns and {polls} polls with an input "
-                f"retained by a persisting Worker, after {rounds} burst rounds",
-                flush=True,
-            )
-            if not turns:
-                failures.append(
-                    f"node {index}: no input waited on a persisting Worker "
-                    f"in {rounds} burst rounds"
-                )
-            if polls:
-                failures.append(
-                    f"node {index}: {polls} polls for an input retained by a persisting Worker"
-                )
     finally:
         for child in children:
             child.terminate()
@@ -376,4 +274,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--persist":
+        sys.exit(persist(Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve()))
     sys.exit(main())

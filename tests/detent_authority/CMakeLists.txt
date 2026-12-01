@@ -173,6 +173,11 @@ if(DETENT_BUILD_AUTHORITY)
   # D124: three idle voters wake only for their deadlines and their peers' frames.
   add_test(NAME test_authority_multi_voter_idle COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_multi_voter_idle.py $<TARGET_FILE:detent-authority> ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture)
   set_tests_properties(test_authority_multi_voter_idle PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 60)
+  # D124: a follower's input retained while its Worker persists waits for the write's wake.
+  add_executable(test_authority_multi_voter_persist test_multi_voter_idle_persist.cc)
+  target_link_libraries(test_authority_multi_voter_persist PRIVATE detent_authority_service)
+  add_test(NAME test_authority_multi_voter_persist COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_multi_voter_idle.py --persist $<TARGET_FILE:test_authority_multi_voter_persist> ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture)
+  set_tests_properties(test_authority_multi_voter_persist PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 60)
   foreach(scenario names unresolvable)
     add_test(NAME test_authority_dns_voters_${scenario} COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_dns_voters.py $<TARGET_FILE:detent-authority> ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture ${scenario})
     set_tests_properties(test_authority_dns_voters_${scenario} PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 90)
