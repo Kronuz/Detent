@@ -9,6 +9,35 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
+Round 4 at consensus:6a4af67, pushed (CI running: A4). Correctness review APPROVEd a91992c
+(Detent:52e57bbe, reviews/driver-pipeline-correctness.md); the lead requires F1, F2, F5 before
+landing (test and harness only; the mechanism is unchanged since a91992c):
+- F1 (consensus:00ee0c5): driver_pipeline_test `staged` (the reviewer's probe_cases, hardened
+  to exact outcomes): three staged behind a persisting batch at depth 4, then step-down
+  (1 placed, 3 NotLeader, none logged or committed), lost quorum (4 placed), close (4 placed),
+  batch IO fails (4 fail); every call completes. Mutant (follower() keeps staged): 5 failures
+  locally, job 261130-162352-a847df --fails-without. The simulation's check_final also fails
+  a proposal refused with `rejected` that commits ("healed" excluded).
+- F2 (consensus:00ee0c5): SIM_DRIVER_PIPELINE=N>1 bursts 3N proposals at every 32nd and frames
+  one entry per append on odd seeds (frame_bytes 1); depth 1 unchanged. Local, 200 seeds: depth
+  16 reaches 16 appends in flight (was 4-5) and 89 proposals placed in one step, 30 s; depth 4
+  passes, 20 s. Flight-cap mutant (cap + 1) must be caught: jobs 261130-162356-97f18c (depth
+  16) and 261130-162358-a8ff47 (depth 4), each passing only if the oracle names the pipeline.
+- F5 (consensus:00ee0c5, 6a4af67): the bench failed in the VM because PosixIO refuses a
+  group-writable journal directory and the VM's umask is 002; the bench now sets umask 077.
+  `driver-pipeline.sh smoke-linux` (new: one short row per arm) under quiet light at 6a4af67
+  built both arms in the VM and ran them: before 134 commits/s, after 383 at depth 4, 16
+  proposers, 1 s, throttled host (not a measurement).
+- A3: f53d58 (macOS, a91992c) ran while the host was throttled (CPU_Speed_Limit 60-64); its
+  numbers are not used. A3 is NOT queued: the lead wants it after campaign-v3's thermal-gate
+  install (holds wait for limit 100). At 16:40 pmset read 60 and quiet has no thermal gate yet.
+
+Jobs at 6a4af67 (a91992c's all finished; reruns supersede them): A1 261130-162325-0a66e3,
+mutant 261130-162340-b1f7bf; A2 sims 261130-162326-ec80a2..261130-162336-4775a6 (12), TSan
+261130-162333-1f2ca6; must-fail 261130-162341-61578d (waits), 261130-162342-83d8f6
+(depth_one), 261130-162352-a847df (staged); F2 flight-cap 97f18c, a8ff47.
+
+Round 3 and earlier:
 Round 3 at consensus:a91992c, pushed (CI running: A4); round 2 notes below. Session 2 found round 1's jobs:
 - A3 strict 27fbc4 (macOS) and 724179 (VM) failed in their build: the before arm compiled
   test/driver_pipeline_test.cc against deb12f7's include/, which lacks Core::proposals_in_flight
@@ -50,9 +79,11 @@ and 261130-132011-9a9524 (depth_one: staging at depth 1).
 
 ## Next
 
-1. On the A3 jobs (f53d58, 257d1e): write docs/perf/driver-pipeline.md (table, commits, A/A
-   spread; depth 1 before/after should match, the ruling's check), commit, push.
-2. Fold in review findings; requeue only what a code change invalidates.
+1. When campaign-v3 announces thermal-gate (or `pmset -g therm` reads CPU_Speed_Limit 100):
+   queue A3 at the final head, strict, --priority 1, both platforms (rerun f53d58 and 257d1e
+   with `campaign job rerun`), then write docs/perf/driver-pipeline.md from them (table,
+   commits, A/A spread; depth 1 before = after is the ruling's check), commit, push.
+2. Fold in further review findings; requeue only what a change invalidates.
 
 ## Blocked on
 
@@ -67,10 +98,10 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-131936-8b66fc; fails without: 261130-131948-0e2771 |
-| A2 | 261130-131936-2c1fe0, 261130-131936-447ad1, 261130-131937-360c78, 261130-131938-7cc6b8, 261130-131938-59d81e, 261130-131939-f05193, 261130-131939-565fb1, 261130-131940-c6fcae, 261130-131940-380867, 261130-131941-f815f3, 261130-131942-5727fd, 261130-131943-b1a1a6; TSan 261130-131941-77a776 |
-| A3 | 261130-131942-f53d58 (macOS), 261130-131944-257d1e (VM), strict, priority 1; docs/perf/driver-pipeline.md once they land |
-| A4 | CI at a91992c; fails without: 261130-132006-928f0b (waits), 261130-132011-9a9524 (depth_one) |
+| A1 | 261130-162325-0a66e3; fails without: 261130-162340-b1f7bf |
+| A2 | 261130-162326-ec80a2, 261130-162326-8bb731, 261130-162327-bd3413, 261130-162328-91a9c1, 261130-162328-370f3d, 261130-162329-f68899, 261130-162330-472e93, 261130-162331-acff07, 261130-162332-f2d5a8, 261130-162334-db679f, 261130-162335-e7ba89, 261130-162336-4775a6; TSan 261130-162333-1f2ca6; flight-cap mutant caught: 261130-162356-97f18c (16), 261130-162358-a8ff47 (4) |
+| A3 | not queued: waits for the thermal gate (Next 1); VM harness proved by smoke-linux at 6a4af67 |
+| A4 | CI at 6a4af67; fails without: 261130-162341-61578d (waits), 261130-162342-83d8f6 (depth_one), 261130-162352-a847df (staged) |
 
 Examined, failed, superseded: round 1 at d9081ea: A1 da5270 passed, mutant 7d8c6c exited 1
 (as required); A2 depth 1/16 and TSan f0a5cc passed; depth 4 b483b4, 65f15e, 323153, c6d7dc
@@ -83,6 +114,10 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- F2's burst and one-entry frames apply only to SIM_DRIVER_PIPELINE above 1, not the default
+  seed cycle, so depth 1 and the suite's default seeds (and their regression seeds) keep their
+  trajectories.
 
 - Lead ruling (2026-11-30, on round 2's Blocked on): depth 1 keeps today's behavior exactly
   (xapiand:cluster builds on consensus:rpc-lane at depth 1); staging only above depth 1;
