@@ -20776,6 +20776,42 @@
       "updated": "2026-11-24T13:22:07",
       "worktree": ""
     },
+    "journal-clean-close": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/journal.h",
+        "include/journal/host.h",
+        "include/journal/host_table.h",
+        "include/journal/store.h",
+        "test/**",
+        "docs/mechanisms/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "journal:close"
+      ],
+      "repo": "/Users/kronuz/code/Kronuz/journal",
+      "risk": "high",
+      "status": "planned",
+      "title": "A close over superseded hard-state batches keeps the closed hard state in the table, and a shutdown's closes commit once",
+      "updated": "2026-12-01T12:38:10"
+    },
     "journal-close-in-doubt": {
       "accepted": {
         "correctness": {
