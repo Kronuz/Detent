@@ -36106,7 +36106,13 @@
         "docs/RETAINED_STATE_ARCHITECTURE.md",
         "docs/mechanisms/authority-retained-state.md",
         "docs/mechanisms/status-probe.md",
-        "tests/docs/e2e_exceptions.txt"
+        "tests/docs/e2e_exceptions.txt",
+        "packaging/homebrew/detent.rb",
+        "tests/detent_authority/test_history_large_base.cc",
+        "tests/detent_authority/test_service.cc",
+        "tests/detent_authority/test_voter_hosts.cc",
+        "tests/detent_system/test_mixed.py",
+        "CHANGELOG.md"
       ],
       "history": [
         {
@@ -36145,7 +36151,7 @@
       "risk": "normal",
       "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T01:50:32",
+      "updated": "2026-12-01T01:59:24",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
