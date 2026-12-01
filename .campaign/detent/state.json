@@ -7202,6 +7202,21 @@
         "todo": "3129c2e8"
       },
       "text": "to do, critical path first:\ntodo: review consensus-fetch-off-group-loops (its journal says ready for review (A6 waits only on ci / macos-arm64 of CI run 46710631488; the lead cites ci:ci once green); then launch its correctness review; new): `campaign set consensus-fetch-off-group-loops status=review`\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-103951-79b5a7, 261201-113556-2e3c1c, 261201-111456-fd0bf6, 261201-110351-09f633 and 261201-111451-d79920, which ended (cancelled, done, failed, timeout) 20 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; listed 5 min): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:51:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:51:01",
+      "by": "campaign",
+      "closed": "same as msg-541/542: both quests have running contributors who rewrite their journals",
+      "id": "msg-543",
+      "settles": {
+        "todo": "cb235d95"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-103951-79b5a7, 261201-113556-2e3c1c, 261201-111456-fd0bf6, 261201-110351-09f633 and 261201-111451-d79920, which ended (cancelled, done, failed, timeout) 25 min ago; listed 5 min): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; listed 11 min): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
