@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: round 4 (review R1): interval table written; fixing the counting (slices), then the test and jobs.
+State: round 4 fix fafbb24a (code), ce964ba5 (doc); waiting on jobs 125526-c16b86 (x5 at fafbb24a), 125849-4b729d, 125851-2ff854, 125853-bd1812, 125915-ac69a4, 125917-ad3a95, 125919-e27032, 125921-881595; then A1, 4 x 25 exclusive, verify, CI.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -25,6 +25,8 @@ Intervals the published figures can contain (`storage_wait_ns`; `start_storage_w
 | A sleep's 250 ms timer ending with a job still in flight | every sleep site | counted, per slice | cap; hooked upper (the job's syncs) |
 | Completion wake posted, resume delayed | every sleep site | not counted: `leave()` ran in the completion | - |
 | Owner works or yields with a job in flight | every loop | not counted (not asleep) | own-time bounds |
+
+Round 4 jobs (submitted): x5 at fafbb24a 125526-c16b86; fails-without: 125849-4b729d (the fix's test on b385ef57's runtime, mutant 63c74466 refs/mutants/authority-restart-wake-r4-b385), 125851-2ff854 (review r2 drive_block probe at b385ef57, checked by .scratch/detent/authority-restart-wake-r4/drive_block.sh), 125915-ac69a4 (a) S_START_SLEEP, 125917-ad3a95 (b) S_SLEEP_PAST_JOB (anchor adapted to the slice loop, r4/patch.py), 125919-e27032 (c) S_STOP_SLEEP, 125921-881595 (the fix's test on 29d62356's runtime, mutant 9f6cef75 refs/mutants/authority-restart-wake-r4-29d6: the 148392ab class); drive_block at the fix 125853-bd1812 (must pass).
 
 Sweep (reap-delay class: owner time inside a counted sleep): the four sleep sites (ready 991, replay 1014, serving 2284, drain 2420 at b385ef57) all count through `Runtime::sleep`, so the slices cover each; the owner's syncs cannot hold a handler. The test reaches the serving site (block A) and the drain (block B) in round 0's stop; starts complete before the test holds the owner's io_context, so the ready and replay sites are covered by the shared code and the hooked upper check in every start.
 
