@@ -9674,6 +9674,50 @@
       "updated": "2026-11-16T21:41:06",
       "worktree": ""
     },
+    "consensus-fetch-off-group-loops": {
+      "accepted": {},
+      "after": [
+        "consensus-replica-delete"
+      ],
+      "checks": [
+        {
+          "cmd": "ci:macos-arm64",
+          "level": "light",
+          "minutes": 120,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/host_transport.h",
+        "include/consensus/transport/fetch.h",
+        "include/consensus/transport/rpc.h",
+        "include/consensus/transport/connection.h",
+        "test/transport/**",
+        "docs/mechanisms/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "M2 Integration (RC-1)",
+      "needs": [],
+      "provides": [
+        "consensus:rpc-lane"
+      ],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "Bulk fetch replies are served off the group loops, so a fetch beside bulk uploads never delays heartbeats",
+      "updated": "2026-12-01T03:24:47"
+    },
     "consensus-fetch-oversize-abort": {
       "accepted": {},
       "after": [],
