@@ -1,6 +1,6 @@
 # paged-find-absent-cost: journal
 
-State: waiting on jobs 261201-081858-5a06de 261201-081902-0f3102 261201-081907-7131fe 261201-081912-e35114 261201-081933-6e0e21 261201-081948-5d9ce5
+State: waiting on jobs 261201-082404-b37b4b 261201-082406-e5a68e 261201-082409-b4cb81 261201-082412-790763 261201-082414-4abcda 261201-082419-e0fe6d
 Quest: .campaign/detent/quests/paged-find-absent-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,10 +24,12 @@ pages' last-name words (State::words) and touches names only where words tie.
 
 ## Next
 
-Round 2 at Detent:46b2699a (word_edges tests, E2 word_of, profiler names mis-sized instructions); jobs:
-5a06de pages test Release; 0f3102 pages test ASan (Debug -O1); 7131fe mutant le and e35114 mutant tie
+Round 2 at Detent:b9cc8985 (word_edges tests, E2 word_of, profiler names mis-sized instructions); jobs:
+b37b4b pages test Release; e5a68e pages test ASan (Debug -O1); b4cb81 mutant le and 790763 mutant tie
 (`word_edges` only, --for A3 --fails-without, commits refs/mutants/paged-find-absent-cost/{le,tie});
-6e0e21 A1 profile main vs head; 5d9ce5 A2 exclusive: main, E1 ab885148 (before), head, head A/A.
+4abcda A1 profile main vs head; e0fe6d A2 exclusive: main, E1 ab885148 (before), head, head A/A.
+Superseded at 46b2699a (the test did not compile: vexing parse, fixed in b9cc8985): 5a06de and
+mutant 7131fe, e35114 failed at the build; 0f3102, 6e0e21 cancelled; 5d9ce5 skipped.
 
 1. Read them whole; record numbers in docs/perf/first-read-1ms.md.
 2. `campaign verify paged-find-absent-cost --for A3`, push, CI (`gh run watch -i 120`), ready for review.
@@ -55,7 +57,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Messages
 
-msg-1 (lead: test cases for the word compare's edges): done in Detent:46b2699a,
+msg-1 (lead: test cases for the word compare's edges): done in Detent:b9cc8985,
 tests/detent_local/test_table_pages.cc. `shared_prefixes` adds `name + '\0'` keys. New `word_edges`,
 on a table without a prefix and one with `namespace/`: every tail of 1-7 bytes over {a,b} (prefixes
 of each other both ways), names that differ only past their first 8 bytes (100 `zzzzzzzz` + 3
@@ -63,7 +65,7 @@ digits over several pages; `mqqqqqqqq` + 1, 2, 0x80), bytes above 0x7f; keys: ea
 prefix, name + `\0`/0x01/a/c/0xff and + 8 `\0`, the last byte and the 8th byte past the prefix
 moved by one; and each page's last entry read from its index record, with last + `\0` and + 0x01.
 Each key checks find's answer against the listed entry (value) or not listed, marked and unmarked.
-Jobs: ASan 0f3102; mutants (little-endian words; no tie fallback) 7131fe, e35114.
+Jobs: ASan e5a68e; mutants (little-endian words; no tie fallback) b4cb81, 790763.
 
 ## Rulings I made
 
