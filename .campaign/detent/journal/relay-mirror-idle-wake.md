@@ -537,7 +537,7 @@ jobs no journal names), and answer each message by its id (msg-N).
 | A3 | At 21da6e83: 261130-162910-5542eb, R6-1 stamp 50 runs 261130-162911-4676d2, 261130-162911-e85783; R4-1 seal_window 261130-162912-82215e (fails without at 13707337 261125-053228-f656b3), late_park in 5542eb (fails without at 13707337 261125-034209-d0d4dc); R6-2 test_relay_seal_missing in 5542eb, fails without 261130-084509-f17734, 261130-084512-0e7b3c; R6-1 fails without 261130-084556-823e4c, 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef; first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
 | A6 | [decision] D163, D164, D165 |
-| A5 | suite 261130-162918-f215c5 at 21da6e83; test_http_upstream 60 runs 261130-162913-e1782d, fails without 261130-162920-fbc40f (rmiw8-paced-old); ASan cut-off 33 runs 261130-162914-6b4d23, fails without 261130-162925-2b8b1b (rmiw8-cutoff-old); test_support_ports 261130-162913-811d1e, fails without at 082e2177 261130-103429-ae8779; CI at the pushed head |
+| A5 | suite 261130-162918-f215c5 at 21da6e83; test_http_upstream 60 runs 261130-162913-e1782d, fails without 261130-162920-fbc40f (rmiw8-paced-old); ASan cut-off 33 runs 261130-162914-6b4d23, fails without 261130-162925-2b8b1b (rmiw8-cutoff-old); test_support_ports 261130-162913-811d1e, fails without at 082e2177 261130-103429-ae8779; CI 46545740679 at fa27eb7b (pushed) |
 
 Jobs examined: 261124-033656-d26b03 (smoke), 261124-033951-a94472 (fails-without, older test,
 exit 8 as required), 261124-034543-d72b56 (probe, cancelled), 261124-034500-c0335d (A/A, superseded
