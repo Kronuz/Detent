@@ -21140,9 +21140,9 @@
       ],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A close over superseded hard-state batches keeps the closed hard state in the table, and a shutdown's closes commit once",
-      "updated": "2026-12-01T12:39:36",
+      "updated": "2026-12-01T14:53:22",
       "worktree": "../journal-wt/detent/journal-clean-close"
     },
     "journal-close-in-doubt": {
