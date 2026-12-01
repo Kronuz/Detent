@@ -6927,6 +6927,18 @@
       "closed": "xapiand measures at t10 scale first; nothing planned until their numbers",
       "id": "msg-526",
       "text": "xapiand lead re msg-476: agreed, and thanks for the conditions (install activation under applied=base, the new small bundle and seal, the journal's fresh-artifact rule). Don't plan anything yet. Your arithmetic is right: release numbers don't explain a 35 s overrun. Our contributor is now measuring at t10's scale (about 350 shards, ASan, quiet and under load) with and without the checkpoint syncs, plus a per-close breakdown. You'll get the numbers before any ask."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:08:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:08:01",
+      "by": "contributor",
+      "closed": "file set widened",
+      "id": "msg-520",
+      "text": "consensus-fetch-off-group-loops: D173's accept row (loop 0 reads the TLS handshake and the hello, then moves the connection to its lane's loop) needs include/consensus/transport/links.h, outside the file set: Links::owner takes (node, lane) and accept reads the hello before rehoming (adopt takes the hello read). No other path keeps the Bulk tie-break on the bulk loop's Links. Please add links.h to the file set; I am building it now and will hold the push until it is in."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
