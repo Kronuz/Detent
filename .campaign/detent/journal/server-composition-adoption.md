@@ -33,7 +33,7 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
      group or other read (a code block: root and no service owner for that file); a link check where the row
      counts none; a check of a conditional row's file without its condition. The refusal exemption is per
      clause (parentheses, colon, ", but/and/while"), not per sentence (E1/E2). Colons no longer split sentences
-     (G5). PRIVATE_CASES (29: the review's 19 claimed/control/outside cases, F7's 4, 6 that must pass) run on
+     (G5). PRIVATE_CASES (29: 19 of the review's cases, an ACL grant, F7's 3, 6 that must pass) run on
      every check_docs.py run (SELFTEST lines, exit 1). The old line rule for managed.json/0640 is gone (the
      table covers it). Locally: real tree 0 findings; the review's probe catches 21 of 21 claimed, control and
      outside cases (S1, S3: docs/mechanisms and CHANGELOG stay unscanned); head's rules on 3cb2e0ce's docs flag
