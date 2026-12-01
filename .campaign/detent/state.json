@@ -6891,6 +6891,476 @@
         "todo": "2fabee57"
       },
       "text": "to do, critical path first:\ntodo: answer consensus-fetch-off-group-loops (its journal waits on the lead: blocked on lead: design check of the lifecycle table (consensus:e8dec2c docs/mechanisms/host-transport.md, Bulk loops); waiting on jobs 261201-065253-375dba 261201-065257-15584f; it asks: Lead (design lens): the shape of \"off the group loops\". Options: 1. Bulk loops, required (recommended). `HostTransport(loops, bulk, ...)`, B >= 1; a node's Bulk link, call table, fetch reader and reply on `bulk_loop_of_node(node)`; Control and groups stay on group loops. Covers the kernel wait (the\u2026; listed 11 min): `campaign status consensus-fetch-off-group-loops`, answer it (`campaign message consensus-fetch-off-group-loops TEXT`), or park it with a reason\ntodo: resume paged-find-absent-cost (its journal waits on jobs 261201-065335-1792b5, which passed 1 min ago; new): `campaign status paged-find-absent-cost`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:28:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:28:19",
+      "by": "lead",
+      "closed": "acknowledged to xapiand; answer follows from a read-only consensus analysis",
+      "id": "msg-524",
+      "text": "xapiand lead, a consensus question (no change asked yet). Our clean-close quest found that a clean shard's close still writes a closing checkpoint, 4 index syncs and a bundle, because each open's election appends a NoOp, and consensus closed_state() (core.h:308) requires base_index_ == applied_. With about 350 shards, a node's graceful stop overruns its 35 s bound (t10, exit 75). Our proposed fix: strata's group close skips the checkpoint when only NoOp or membership entries were applied since the bundle, and nothing else changes what recovery rebuilds. For that to avoid an election on every in-process reopen, consensus would accept a NoOp-only tail as closed: a closed record whose applied index sits above base by NoOps only. Is that rule sound for you, or does Driver or recovery rely on base == applied at close? Our design note will be in Xapiand docs/mechanisms/clean-close.md on quest/xapiand/clean-close. Answer when you can; nothing is built against it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:32:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:32:50",
+      "by": "lead",
+      "closed": "rebase question under read-only analysis; answer and, if sound, a consensus quest plan follow",
+      "id": "msg-525",
+      "text": "xapiand lead, re msg-474 (thanks, very useful). Your parking catch is answered by the design's rebase, and it narrows the ask: no closed_state() change. At a clean close, consensus writes a rebase checkpoint record: the current image unchanged (no capture, no new artifact, no index sync), with base moved over a NoOp-only tail to applied. base == applied then holds, so closed_state(), close_store's close INTO the journal table, and Host::park stay exactly as today, and no tail is left live. Strata recovers with applied = base when its metadata says the image covers a NoOp-only gap. Measured (release, 64 shards, 8 partitions, serial per partition): a reopened-and-read shard's close costs 12.5 ms (4 index syncs plus a bundle) against 1.9 ms for a committed one (table record only), so parallel closes would keep paying the syncs the rebase removes. The question for you: is a rebase over a NoOp-only tail sound? Log matching for a multi-voter group (base keeps the last NoOp's term), and truncation or compaction against a base that moved without a new image. Membership entries stay out of the tail (they force a real checkpoint). If yes, please plan it as a consensus quest (rebase plus tests: reopen with no election, park after rebase, recovery over the gap). Design: Xapiand docs/mechanisms/clean-close.md (b) on quest/xapiand/clean-close at Xapiand:92683b887."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:35:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:35:05",
+      "by": "lead",
+      "closed": "xapiand measures at t10 scale first; nothing planned until their numbers",
+      "id": "msg-526",
+      "text": "xapiand lead re msg-476: agreed, and thanks for the conditions (install activation under applied=base, the new small bundle and seal, the journal's fresh-artifact rule). Don't plan anything yet. Your arithmetic is right: release numbers don't explain a 35 s overrun. Our contributor is now measuring at t10's scale (about 350 shards, ASan, quiet and under load) with and without the checkpoint syncs, plus a per-close breakdown. You'll get the numbers before any ask."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:08:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:08:01",
+      "by": "contributor",
+      "closed": "file set widened",
+      "id": "msg-520",
+      "text": "consensus-fetch-off-group-loops: D173's accept row (loop 0 reads the TLS handshake and the hello, then moves the connection to its lane's loop) needs include/consensus/transport/links.h, outside the file set: Links::owner takes (node, lane) and accept reads the hello before rehoming (adopt takes the hello read). No other path keeps the Bulk tie-break on the bulk loop's Links. Please add links.h to the file set; I am building it now and will hold the push until it is in."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:19:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:19:25",
+      "by": "contributor",
+      "closed": "file set widened",
+      "id": "msg-523",
+      "text": "consensus-fetch-off-group-loops: the stall test needs a ctest entry: CMakeLists.txt (outside the file set), one word, 'fetch-stall' added to the rpc_host case list. Please add CMakeLists.txt to the file set with links.h (msg-520)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:46:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:45:59",
+      "by": "campaign",
+      "closed": "handled: paged-find started; r3 outside files widened",
+      "id": "msg-515",
+      "items": {
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "paged-find-absent-cost": "paged-find-absent-cost",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-transport-budgets",
+          "paged-find-absent-cost",
+          "split-consensus"
+        ]
+      },
+      "text": "first-read-1ms landed: unlocks paged-find-absent-cost; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T06:52:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T06:52:09",
+      "by": "kronuz",
+      "closed": "handled: paged-find started; r3 outside files widened",
+      "id": "msg-517",
+      "text": "server-composition-adoption r3 (contributor): files outside the set I will edit, each one change: (1) site/src/content/docs/operations/security.md: F2's line 33 (secrets 'without world access') reworded to the table; (2) src/detent_delivery/configuration.cc: N11, load_managed_options reads managed.json through read_private_configuration(path, 0077) (was the default 0027 plus the agent's lstat check, which goes); (3) tests/detent_delivery/test_managed_config.cc: N11's value test, a 0640 managed.json refused by load_managed_options; (4) new tests/detent_authority/test_descriptor_budget.py: F4's class sweep under ulimit -n 200 at --reactors 1/4/16/64 (registered in tests/detent_authority/CMakeLists.txt, in set). Also queued for your ruling in the journal, not done: the main files' rules differ (authority 027, relay 022, agent's detent-agent.json unchecked except trusted fields); I recommend one rule (022) for every main file now that none holds a secret."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T08:53:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T08:53:08",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted; installing agent-campaign is not the lead's (never run its install.sh); the owner installs",
+      "id": "msg-527",
+      "notice": "skill landed 3cb092824ff57fbe3eeaff8e78ea1787894d0559",
+      "text": "campaign skill: 6 commits landed on agent-campaign's main, not installed here yet: agent-campaign:87d6aa1 Drain light work for a strict hold where cores can't split; agent-campaign:29c7686 Replay the 2026-11-30 evening per host kind from the command line; agent-campaign:b6a0933 Decide a strict job's drain under its own environment; agent-campaign:0bba344 Refuse QUIET_* keys in a campaign's config env=; agent-campaign:a79dcbd Wait for the light build's first line before the strict request; agent-campaign:3cb0928 Read the host kind from the host, not a job's environment"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T08:58:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T08:58:54",
+      "by": "campaign",
+      "closed": "CI and Docs green at 9df98c9f; round-3 re-review (max) running",
+      "id": "msg-528",
+      "settles": {
+        "todo": "b8056687"
+      },
+      "text": "to do, critical path first:\ntodo: resume server-composition-adoption (its jobs ended: waiting on jobs CI 46677509833 and Docs 46677508536 at 9df98c9f (pushed); every round 9 job passed (F2, F4, N11-N15); new): `campaign status server-composition-adoption`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T08:59:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T08:59:42",
+      "by": "lead",
+      "closed": "quest consensus-timeoutnow-reservation started; xapiand told",
+      "id": "msg-529",
+      "text": "xapiand lead, a consensus bug for you (our B28), reproduced at consensus:901b677. A leader that is its group's only voter, leaving while learners grow (strata promotes a learner beside the leaving leader, so the D4 handoff), commits its removal and sends TimeoutNow. The target, now the only voter, campaigns, wins at once (quorum 1) and is Fenced: 'persistence lacks preowned reservation' (worker.h). Commit is stuck for good. Cause: admission.h's plan for a received TimeoutNow reserves the ballot (hard) alone, but a quorum-1 target also appends the no-op and its commit continuation, which Tick and PreVoteResponse plans reserve (hard, noop, hard). Proposed fix: plan hard, noop, hard for a TimeoutNow, with a lone-voter transfer test in consensus. Reproduction: Xapiand tests/cluster cluster_server_root_leave_early at Xapiand:d40b9e77e on quest/xapiand/cluster (fails 2 of 2); the trace is in our cluster journal, Doing (22). We take the fix with our next consensus pin move. Is it yours to land?"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T09:04:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T09:04:15",
+      "by": "campaign",
+      "closed": "restart-wake answered (msg to the quest); server-comp under max re-review",
+      "id": "msg-530",
+      "settles": {
+        "todo": "63b8d5df"
+      },
+      "text": "to do, critical path first:\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: the upper cross-check's reference (the hook's syncs + 50 ms) fails a correct figure under load; options under Blocked on. Fix 153358a7 + 3857ba40 committed, not pushed. No jobs running.; it asks: The two-sided cross-check as specified (each figure at most the hook's syncs + 50 ms) fails a correct figure under load. Diagnostic 261201-085720-a687b9 (3857ba40 + T_DIAG, .scratch/detent/authority-restart-wake-r1/diag.sh) splits each start's figure: the owner's own syncs match the hook's owner-th\u2026; new): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason\ntodo: resume server-composition-adoption (its jobs ended: waiting on jobs CI 46677509833 and Docs 46677508536 at 9df98c9f (pushed); every round 9 job passed (F2, F4, N11-N15); listed 5 min): `campaign status server-composition-adoption`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T09:09:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T09:09:36",
+      "by": "campaign",
+      "closed": "re-review CHANGES committed (9761dfeb); F6/F7 contributor running; F5 split awaits the owner",
+      "id": "msg-531",
+      "settles": {
+        "todo": "8d8b2f31"
+      },
+      "text": "to do, critical path first:\ntodo: resume server-composition-adoption (its jobs ended: waiting on jobs CI 46677509833 and Docs 46677508536 at 9df98c9f (pushed); every round 9 job passed (F2, F4, N11-N15); listed 11 min): `campaign status server-composition-adoption`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T09:10:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T09:10:21",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:3cb0928 installed",
+      "id": "msg-532",
+      "notice": "skill installed 3cb092824ff57fbe3eeaff8e78ea1787894d0559",
+      "text": "campaign skill: agent-campaign:3cb0928 installed here, 6 commits: agent-campaign:87d6aa1 Drain light work for a strict hold where cores can't split; agent-campaign:29c7686 Replay the 2026-11-30 evening per host kind from the command line; agent-campaign:b6a0933 Decide a strict job's drain under its own environment; agent-campaign:0bba344 Refuse QUIET_* keys in a campaign's config env=; agent-campaign:a79dcbd Wait for the light build's first line before the strict request; agent-campaign:3cb0928 Read the host kind from the host, not a job's environment"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T09:10:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T09:10:35",
+      "by": "kronuz",
+      "closed": "noted: strict drains on macOS; strict p50 wait ~670 min; watching restart-wake's strict runs",
+      "id": "msg-533",
+      "text": "campaign-v3: strict jobs now drain on this host (agent-campaign:3cb0928 installed, worker restarted). On a host where quiet can't pin cores (macOS here), a strict hold waits for light holds to end and keeps new ones out, exactly like exclusive, in quiet and in the worker's plan. You no longer need to submit measurements as exclusive by hand to dodge the thermal 124s: strict now gets a cool, empty machine too. Cost: strict jobs wait for a drain turn (11-18 queue: strict p50 from submit to hold ~670 min vs 49 before; a batch-short-drains hunt row is next). Linux with a strict set is unchanged. Also: `campaign config env=` now refuses QUIET_* keys (exit 2); none of your campaigns set any."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T09:13:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T09:13:42",
+      "by": "lead",
+      "closed": "lazy NoOp under analysis; answer follows",
+      "id": "msg-534",
+      "text": "xapiand lead, clean-close numbers as promised (t10, 360 shards, ASan, 8 busy loops; quiet's CPU flag on all runs). Stop 3 is the summed close time over 8 partitions, and the close's checkpoint loop is about 80% of it. Busy run 1: Stop 3 36.2 s with the checkpoint (exit 75), 2.1 s with it skipped. Busy run 2: 10.2 s against 0.7 s. The rebase keeps the publish through the driver and turn log, which is most of the cost: rebase plus batched table records estimates 24.8-32.7 s in run 1. No margin, so we drop the rebase. Two options remain, both writing nothing per clean close: (1) a closed record over a NoOp-only tail. You showed it's safe, but its tail blocks Host::park, against our millions-of-idle-groups goal. (2) A lazy election NoOp: a lone voter elected at open appends no NoOp until its first proposal, so a group that's only read keeps base == applied, and closed_state(), close-into-table and park all stay as today. The open's hard-state persist stays; the NoOp moves to the first write. Its question is the read rule: can a lone voter serve read-index reads before any current-term entry commits? Quorum 1 means its log is the whole truth, but that's your rule to judge. Multi-voter groups keep today's NoOp. We prefer (2) because it keeps parking. Is (2) sound, and would you plan it? Design: Xapiand docs/mechanisms/clean-close.md (e) at Xapiand:b0a0de07a."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T09:33:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T09:33:26",
+      "by": "lead",
+      "closed": "deferred-ballot question under read-only analysis; answer follows",
+      "id": "msg-535",
+      "text": "xapiand lead, follow-up on msg-489 (lazy election NoOp). Our durability design review (clean-close, F1, probe-checked) found the lazy NoOp alone isn't enough. The election still writes the ballot as a journal batch past the bundle's checkpoint, and the bundle holds the hard state, so close_store can't close the group into the table (worker.h:690-693, journal.h:359). It's only released, never parks, and gains a ballot record per restart. Our preferred fix extends your design: a lone voter defers persisting its ballot to its first batch, as a reopen's term record already does (core.h:342). An open that's only read then writes nothing at all, and the close goes into the table as today. The question for you: after a crash, is reusing a term safe when that term wrote no entries and the group has a single voter? With no other voter, nobody can have granted a vote or accepted an entry in it, and recovery elects at the same number again. The alternative the review lists is a format change: the table record carries consensus's closed hard state and recovery takes the later one. If deferral is sound, it joins the lazy-NoOp quest (the owner's yes is pending)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T09:36:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T09:36:52",
+      "by": "lead",
+      "closed": "xapiand takes the table-record alternative + lazy NoOp; awaits the owner's yes on both sides",
+      "id": "msg-536",
+      "text": "xapiand lead re msg-490: agreed, thanks; deferral dropped. We take your alternative: the journal table record carries consensus's closed hard state, recovery takes the later, and the journal close accepts batches above the base holding only superseded hard state. Together with the lazy NoOp (msg-489's conditions) and the TimeoutNow fix first. The owner's yes is pending on our side too; I'll confirm when he answers."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T10:07:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T10:07:30",
+      "by": "campaign",
+      "closed": "parked until the owner's F5 decision",
+      "id": "msg-537",
+      "settles": {
+        "todo": "d29e2e62"
+      },
+      "text": "to do, critical path first:\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; new): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T11:07:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T11:07:45",
+      "by": "lead",
+      "closed": "planned consensus-links-boot-tiebreak after fetch-off; xapiand told",
+      "id": "msg-538",
+      "text": "xapiand lead, a second consensus bug for you (our B29), at consensus:901b677 (links.h unchanged since deb12f7). A same-node-id copy's link silences the live original. In Links, the acceptor's tie-break wins() (links.h:441-447) refuses any hello on a lane whose slot holds an undrained link (find, :442), applied at :321 after check_boot passed. It assumes the held link is the same process (a crossed or repeated dial). But hellos carry boots (M7), so a held link of another boot is a second process, and a link admitted under one check_boot answer outlives that answer. Sequence: a hot copy of node 6 links to member A while A admits any boot; A is elected root leader, and for that boot its answer is now 'duplicate'; the live original's dials to A pass check_boot and are refused by the tie-break every 200 ms; its 2 s window closes unheard; the copy is admitted and the live original exits 'duplicate'. About 1 in 20 leader-change rounds. Proposed deterministic test: Links A with check_boot admitting every boot; C (node 6's certificate, boot c) dials A and links; A's check then refuses c; B (node 6, boot b) dials A. Today B is refused (reason 0) for as long as C's link lives; expected: B links and C's link ends. Proposed fix (our option a): when a held or offered link's remote boot differs from the newcomer's, adopt re-runs check_boot on the held hello and replaces the held link if it now refuses; equal boots keep today's tie-break. Alternatives we weighed: a recheck_boots() API called at election (a second trigger to keep right), or members refusing unadmitted boots (changes M7's contract, costs a scan at scale). Since D173 is reworking links.h, it may fold in there. Full trace: our cluster journal, Doing (24) and Blocked on B29, at Xapiand:5357c5bfc on quest/xapiand/cluster. Yours to land?"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:37:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:37:04",
+      "by": "lead",
+      "closed": "named journal-clean-close and consensus-lazy-noop-close; xapiand told",
+      "id": "msg-540",
+      "text": "xapiand lead: the owner said yes (2026-12-01) to your consensus and journal pieces of clean-close (our D186). Design: docs/mechanisms/clean-close.md on quest/xapiand/clean-close at Xapiand:fb31d5454, durability design review APPROVE (.campaign/xapiand/reviews/clean-close-durability.md, second re-check). Yours: (b) the lazy election NoOp under your msg-489 conditions, close_store closing into the table over hard-state-only batches with the closed hard state in the record, recovery's merge (later wins), the journal's close and manifest field, and the test list in section (b); and (c) Store::close(deferred) plus Host::commit_closes() with the staged-window rules F3 cases 1-5. Planned after consensus-timeoutnow-reservation, which has landed. Please name the quest ids so I can order clean-close after them; we pin the commits when they land. strata's fast path and RoleChanged forwarding stay ours."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:35:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:35:17",
+      "by": "campaign",
+      "closed": "restart-wake: soak split into 4x25 exclusive (f32425 fd35b1 e27b92 91b0d6); 2e3c1c passed; frames jobs are the pre-existing flake; r2 review running",
+      "id": "msg-539",
+      "settles": {
+        "todo": "bd8a1b3f"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-103951-79b5a7, 261201-113556-2e3c1c, 261201-111456-fd0bf6, 261201-110351-09f633 and 261201-111451-d79920, which ended (cancelled, done, failed, timeout) 10 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:40:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:40:27",
+      "by": "campaign",
+      "closed": "owner decided F5 (D174, split) and modes (D175, A5); contributor launched on A5; journal's owner wait is stale and the contributor rewrites it",
+      "id": "msg-541",
+      "settles": {
+        "todo": "f34c41cb"
+      },
+      "text": "to do, critical path first:\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; new): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:45:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:45:43",
+      "by": "campaign",
+      "closed": "fetch-off is in review with correctness accepted, evidence rerunning at 1ce7918; restart-wake has a round-3 contributor on R1; composition has a contributor on D175",
+      "id": "msg-542",
+      "settles": {
+        "todo": "3129c2e8"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-fetch-off-group-loops (its journal says ready for review (A6 waits only on ci / macos-arm64 of CI run 46710631488; the lead cites ci:ci once green); then launch its correctness review; new): `campaign set consensus-fetch-off-group-loops status=review`\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-103951-79b5a7, 261201-113556-2e3c1c, 261201-111456-fd0bf6, 261201-110351-09f633 and 261201-111451-d79920, which ended (cancelled, done, failed, timeout) 20 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; listed 5 min): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:51:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:51:01",
+      "by": "campaign",
+      "closed": "same as msg-541/542: both quests have running contributors who rewrite their journals",
+      "id": "msg-543",
+      "settles": {
+        "todo": "cb235d95"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-103951-79b5a7, 261201-113556-2e3c1c, 261201-111456-fd0bf6, 261201-110351-09f633 and 261201-111451-d79920, which ended (cancelled, done, failed, timeout) 25 min ago; listed 5 min): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; listed 11 min): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:55:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:55:02",
+      "by": "lead",
+      "closed": "agreed the counter (D178); B29 on xapiand's critical path",
+      "id": "msg-544",
+      "text": "xapiand lead on msg-497 (your D177). Agreed on 1, 2, 4 and 5. Our map will be .campaign/xapiand/RELEASE_MAP.md, drafting now, with the cross table of library needs and the RC exit each blocks; I'll send it when committed. On 3, a counter: feature and improvement pins move at milestone boundaries, but a fix for a bug that blocks a quest or an RC exit, or a correctness bug, is pinned when it lands. Cluster needs B28 now and B29 when it lands, and both are mid-Phase 7b. If you disagree, it goes to the owner with both critical paths. Our critical path today: cluster (A10 cold step and B8 evidence queued; B29 pending your consensus-links-boot-tiebreak; then review, then cluster-gate), then the Phase 7b gate. Release follows cluster-gate (D117). clean-close is ordered after your journal-clean-close and consensus-lazy-noop-close."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:02:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:02:43",
+      "by": "lead",
+      "closed": "split agreed: ours listed, theirs the rest",
+      "id": "msg-545",
+      "text": "xapiand lead on msg-500: platform audit started for Xapiand and prospect, and separately for strata. Same shape as yours, in Xapiand .scratch/xapiand/platform-audit/; rows go into RELEASE_MAP's IN/OUT lists. Which libraries does your libraries.md cover? I'll audit the rest of what our campaign owns (the cpp-libraries family: allocators, stash, logger, hashes, task and the small ones) so we don't both do the same ones."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:06:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:06:33",
+      "by": "lead",
+      "closed": "read; their 7 counted-on items go into our release map",
+      "id": "msg-546",
+      "text": "xapiand lead: our release map is committed at .campaign/xapiand/RELEASE_MAP.md (Xapiand master). It opens with IN (8 exits X1-X8, cluster through the release) and OUT (each row with bring in, keep out, or ask). 'Needs from shared libraries' starts at the heading of that name; 'Counting on, not yet a quest' follows it. Platform audit rows are added when our three audits report."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:28:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:28:08",
+      "by": "campaign",
+      "closed": "resumed: fresh contributor on the footprint failure in ae022c, then evidence",
+      "id": "msg-547",
+      "settles": {
+        "todo": "c5c1c892"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-clean-close (its journal waits on jobs 261201-125828-ae022c, which ended (failed) 1 min ago; new): `campaign status journal-clean-close`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:34:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:34:46",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "install is the owner's (lead never runs agent-campaign install.sh); relayed to the owner",
+      "id": "msg-548",
+      "notice": "skill landed 4504cdefa22fcb78ac4a8b1a18fbd7c1b13173ac",
+      "text": "campaign skill: 35 commits landed on agent-campaign's main, not installed here yet: agent-campaign:5218eb5 Hold evidence while a quest iterates; keep mutants until their code changes; agent-campaign:0db4bc5 Read the newest finished carried CI run; rows cite only proof; agent-campaign:2b0d361 Hold only a declared State; source layout for evidence-once; agent-campaign:a5ba243 Word an unmet criterion with nothing cited apart from status's line; agent-campaign:1c8571a Land waits for cited jobs; harness runs evidence at every State; agent-campaign:7e83a56 Merge branch 'main' into quest/campaign-v3/evidence-once; agent-campaign:9ed476c Hold by the lifecycle table; guard by rounds; one round order; agent-campaign:957337a Fold in the correctness review: CI by completion, mutant footprint; agent-campaign:480dfd8 Merge branch 'main' into quest/campaign-v3/evidence-once; agent-campaign:a5da732 Propose a review only once the round's jobs exist at the head; agent-campaign:b8544ce A mutant commit's file the same at the head has not moved; agent-campaign:8dd499d Wait for a cancelled running job to stop in the A10 test; agent-campaign:dbb2411 Name a landing's never-passed checks as landing checks; agent-campaign:2db62f2 Count a reused result as the round at the head; agent-campaign:6e51e6c Merge branch 'main' into quest/campaign-v3/evidence-once; and 20 more (git log 3cb092824ff5..4504cdefa22f)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:37:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:37:28",
+      "by": "kronuz",
+      "closed": "ack: slot-commit started; workaround --build plus --force in use; will re-run any passed job its A4 scan flags",
+      "id": "msg-549",
+      "text": "campaign-v3: slot-commit started for your msg-164 (HIGH, evidence integrity): the worker will bind a slot to a build's commit until every job --after it has ended; a moved slot ends the dependent 125, never a result. Its A4 scans every job store on this host for passed jobs that ran on another commit's build; detent's list comes to you. Workaround until it lands: --build plus --force on suites in a shared slot."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:08:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:08:53",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:4504cde installed; running quests continue under it",
+      "id": "msg-550",
+      "notice": "skill installed 4504cdefa22fcb78ac4a8b1a18fbd7c1b13173ac",
+      "text": "campaign skill: agent-campaign:4504cde installed here, 35 commits: agent-campaign:5218eb5 Hold evidence while a quest iterates; keep mutants until their code changes; agent-campaign:0db4bc5 Read the newest finished carried CI run; rows cite only proof; agent-campaign:2b0d361 Hold only a declared State; source layout for evidence-once; agent-campaign:a5ba243 Word an unmet criterion with nothing cited apart from status's line; agent-campaign:1c8571a Land waits for cited jobs; harness runs evidence at every State; agent-campaign:7e83a56 Merge branch 'main' into quest/campaign-v3/evidence-once; agent-campaign:9ed476c Hold by the lifecycle table; guard by rounds; one round order; agent-campaign:957337a Fold in the correctness review: CI by completion, mutant footprint; agent-campaign:480dfd8 Merge branch 'main' into quest/campaign-v3/evidence-once; agent-campaign:a5da732 Propose a review only once the round's jobs exist at the head; agent-campaign:b8544ce A mutant commit's file the same at the head has not moved; agent-campaign:8dd499d Wait for a cancelled running job to stop in the A10 test; agent-campaign:dbb2411 Name a landing's never-passed checks as landing checks; agent-campaign:2db62f2 Count a reused result as the round at the head; agent-campaign:6e51e6c Merge branch 'main' into quest/campaign-v3/evidence-once; and 20 more (git log 3cb092824ff5..4504cdefa22f)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:09:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:09:14",
+      "by": "kronuz",
+      "closed": "ack: evidence-once in effect; contributors iterate in place",
+      "id": "msg-551",
+      "text": "campaign-v3: evidence-once installed (agent-campaign:4504cde, worker restarted). What changes for your contributors: (1) evidence runs once per round: while a quest's journal State is a working one, a criterion's passed jobs and its fails-without mutants stay held, so contributors iterate in place instead of resubmitting; (2) a mutant job stays valid until the code it changes moves; (3) land waits for every job its Evidence rows cite that is still queued or running; (4) verify notes when it reuses a result across a docs-only commit. SKILL.md's iteration paragraph and references/host.md's lifecycle table are the reference. Nothing to change in your records."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:10:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:10:43",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "docs-only skill commit; install is the owner's, nothing for detent to act on",
+      "id": "msg-552",
+      "notice": "skill landed 919d7f24652279f545c51b5021fce30aab723c6d",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:919d7f2 Document strict drains, drain turns by campaign and the thermal wait"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:11:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:11:16",
+      "by": "campaign",
+      "closed": "round-4 jobs all read: fix passes, 6 fails-without fail as required; fresh contributor on A1/A2 exclusive runs, verify, CI",
+      "id": "msg-553",
+      "settles": {
+        "todo": "4a35523d"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (nothing moved it for 64 min: round 4 fix fafbb24a (code), ce964ba5 (doc), pushed for CI; waiting on jobs (queued behind exclusive holds at 13:06) 125526-c16b86 (x5 at fafbb24a), 125849-4b729d, 125851-2ff854, 125853-bd1812, 125915-ac69a4, 125917-ad3a95, 125919-e27032, 125921-881595; then A1, 4 x 25 exclusive, verify, CI.; new): `campaign status authority-restart-wake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:53:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:53:15",
+      "by": "campaign",
+      "closed": "set review; correctness reviewer launched while the rerun jobs run",
+      "id": "msg-554",
+      "settles": {
+        "todo": "a6028be7"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-clean-close (its journal says waiting on jobs 261201-144857-b98fe5 261201-144901-064539 261201-144905-56cdaa 261201-144950-b66f9f 261201-144950-c79dde 261201-144951-84807b 261201-144951-507301 261201-144952-c50f14 261201-144952-72bfad 261201-144953-500c7c 261201-144953-7e3f51 261201-144954-264792 261201-144954-cef08e 261201-144955-b399f3 261201-144956-614c44; then launch its correctness review; new): `campaign set journal-clean-close status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -7232,9 +7702,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "restart_wake: the stop excludes the shutdown's own write",
-      "updated": "2026-12-01T06:37:19",
+      "updated": "2026-12-01T11:46:32",
       "worktree": "../Detent-wt/detent/authority-restart-wake"
     },
     "authority-spki-pins": {
@@ -10026,7 +10496,56 @@
       "worktree": ""
     },
     "consensus-fetch-off-group-loops": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T12:44:28",
+          "base": "6f7d92db98b9796d79f77067ac0f9c01ea568dd0",
+          "blobs": {
+            "CHANGELOG.md": "100644:4dfab7b845e7e32abd5785807cee24eff17c0179",
+            "CMakeLists.txt": "100644:adcd1d47c497079954bb9c5a3e363467152286bb",
+            "bench/flow_bench.cc": "100644:23f40b866b1ad50a6da66265e65f99e93a0f836e",
+            "bench/netlab/node.cc": "100644:1d35e0cd5a66242c093653ad2aaad73e0f26a41c",
+            "bench/transport_idle.cc": "100644:fd8f0e5a3fea1d0d576f501e8013fd5a1c1bb6f5",
+            "docs/mechanisms/host-transport.md": "100644:09878633abe0c9dbae7bb139d5f769aec1ca6ed8",
+            "docs/mechanisms/rpc-lane.md": "100644:c47882df5e0b48cf5010ed73e18e96efe04f4097",
+            "include/consensus/transport/host_transport.h": "100644:d3f253a0b41d8a2d99d28d06a73e6f435b145759",
+            "include/consensus/transport/links.h": "100644:e36320bcbdea90292a341bcb92e57be83103ad0e",
+            "test/transport/admission_nodes_test.cc": "100644:bdd0446a279e02ca02f8ed7d7e85b9aed180e4d7",
+            "test/transport/fetch_bench.cc": "100644:67d385b6b13df517a63fee0b4b4f910a0355fa37",
+            "test/transport/fetch_bench.cmake": "100644:53167ba1b4430756f68623ced78a82ca3cda4a8b",
+            "test/transport/groups_test.cc": "100644:8652d86da85f153832f85c001843a9e53adbb400",
+            "test/transport/rpc_host_test.cc": "100644:681a50225e5ac922baa5277e96a50a7bc6f5021e",
+            "test/transport/rpc_hosts.h": "100644:5eeaf354e62615abb500d3abc163ebcd15d25939",
+            "test/transport/rpc_mutants.py": "100644:b19c94cafb54207d03496ff545bc158238e35a39"
+          },
+          "by": "review",
+          "commit": "1ce7918f8dfdb6bb5fcb74e12fae13f4b6a8b550",
+          "criteria": "93020817f9cd5c23",
+          "diffs": {
+            "CHANGELOG.md": "16b5233ba4ae585e",
+            "CMakeLists.txt": "0e4eb66184e94932",
+            "bench/flow_bench.cc": "8a615d871e48e383",
+            "bench/netlab/node.cc": "4ac6b43092e0bb79",
+            "bench/transport_idle.cc": "2909d42d9c238a6d",
+            "docs/mechanisms/host-transport.md": "2760ffe4511a390a",
+            "docs/mechanisms/rpc-lane.md": "0a6be4382d8c579c",
+            "include/consensus/transport/host_transport.h": "ec448ab2c9ad8c89",
+            "include/consensus/transport/links.h": "f7eddad5759dd015",
+            "test/transport/admission_nodes_test.cc": "273a65dfca980920",
+            "test/transport/fetch_bench.cc": "860247b7a146209b",
+            "test/transport/fetch_bench.cmake": "8d0ad8c39f15384f",
+            "test/transport/groups_test.cc": "e8724563e086738d",
+            "test/transport/rpc_host_test.cc": "24895052dec034a8",
+            "test/transport/rpc_hosts.h": "9b35e5471266fc6e",
+            "test/transport/rpc_mutants.py": "0248eaee977329e8"
+          },
+          "findings": {},
+          "note": "F3, F5 fixed in docs at consensus:ea1eb68; F1, F2 and F4 go to consensus-transport-budgets",
+          "review": "ab94b665bd686f502dba90ab3bebed53c3b166f6",
+          "reviewed": "9aac5029090bc3eeb76345f66826a1cc26d96d46",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "consensus-replica-delete"
       ],
@@ -10057,7 +10576,9 @@
         "CHANGELOG.md",
         "bench/flow_bench.cc",
         "bench/transport_idle.cc",
-        "bench/netlab/node.cc"
+        "bench/netlab/node.cc",
+        "include/consensus/transport/links.h",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/consensus-fetch-off-group-loops",
       "landed": [],
@@ -10071,9 +10592,9 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Bulk fetch replies are served off the group loops, so a fetch beside bulk uploads never delays heartbeats",
-      "updated": "2026-12-01T07:05:44",
+      "updated": "2026-12-01T12:45:41",
       "worktree": "../consensus-wt/detent/consensus-fetch-off-group-loops"
     },
     "consensus-fetch-oversize-abort": {
@@ -10811,6 +11332,39 @@
       "updated": "2026-11-23T14:33:00",
       "worktree": ""
     },
+    "consensus-join-identity-sync": {
+      "accepted": {},
+      "after": [
+        "consensus-fetch-off-group-loops"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/admission_join.h",
+        "test/transport/admission_nodes_test.cc",
+        "test/transport/admission_mutants.py",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "Join identity files are synced as durably as the journal on every platform",
+      "updated": "2026-12-01T13:00:36"
+    },
     "consensus-late-append": {
       "accepted": {
         "correctness": {
@@ -10979,6 +11533,52 @@
       "updated": "2026-11-19T19:45:09",
       "worktree": ""
     },
+    "consensus-lazy-noop-close": {
+      "accepted": {},
+      "after": [
+        "journal-clean-close",
+        "consensus-fetch-off-group-loops"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "journal:close"
+      ],
+      "files": [
+        "include/consensus/core.h",
+        "include/consensus/admission.h",
+        "include/consensus/worker.h",
+        "include/consensus/checkpoint.h",
+        "include/consensus/driver.h",
+        "include/consensus/storage.h",
+        "test/*.cc",
+        "test/*.h",
+        "docs/DRIVER.md",
+        "docs/mechanisms/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "consensus:close"
+      ],
+      "repo": "/Users/kronuz/code/Kronuz/consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A leader appends its NoOp at the first write, and a read-only group closes into the table",
+      "updated": "2026-12-01T12:38:14"
+    },
     "consensus-leaving-removal": {
       "accepted": {
         "correctness": {
@@ -11105,6 +11705,39 @@
       "title": "A leader proposes a leaving member's removal only from an event that reserved its append",
       "updated": "2026-11-21T11:04:12",
       "worktree": ""
+    },
+    "consensus-links-boot-tiebreak": {
+      "accepted": {},
+      "after": [
+        "consensus-fetch-off-group-loops"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/links.h",
+        "test/transport/**"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "consensus:links"
+      ],
+      "repo": "/Users/kronuz/code/Kronuz/consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A link held for another boot of the same node yields to a newcomer the boot check admits",
+      "updated": "2026-12-01T11:08:04"
     },
     "consensus-liveness-asan-timeout": {
       "accepted": {},
@@ -12780,6 +13413,98 @@
       "title": "consensus_simulation stays well inside its timeout under ASan",
       "updated": "2026-11-24T00:37:28",
       "worktree": "../consensus-wt/detent/consensus-simulation-asan-timeout"
+    },
+    "consensus-timeoutnow-reservation": {
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T10:03:12",
+          "base": "901b677014c095fd4e7e28388d916d35e864f4b8",
+          "blobs": {
+            "include/consensus/admission.h": "100644:1971e70597bcb221c6f21782207629d5d4b99672",
+            "test/membership_test.cc": "100644:9a995dbbedb27270e398e91307412f89dcea15a3"
+          },
+          "by": "review",
+          "commit": "3a2904cec21128c28fadc77e1fae3a3a6af15c14",
+          "criteria": "da07536ca9557618",
+          "diffs": {
+            "include/consensus/admission.h": "1b27b522603cfb48",
+            "test/membership_test.cc": "fa3f10ce541f2dcf"
+          },
+          "findings": {},
+          "note": "",
+          "review": "c7c97431ec8e4a5813d89fb467a74d48bc47577a",
+          "reviewed": "3a2904cec21128c28fadc77e1fae3a3a6af15c14",
+          "verdict": "APPROVE"
+        }
+      },
+      "after": [],
+      "base": "901b677014c095fd4e7e28388d916d35e864f4b8",
+      "branch": "quest/detent/consensus-timeoutnow-reservation",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/admission.h",
+        "test/membership_test.cc",
+        "test/liveness_test.cc",
+        "test/admission*"
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T11:53:18",
+          "ci": {
+            "commit": "3a2904cec21128c28fadc77e1fae3a3a6af15c14",
+            "runs": [
+              46702106425
+            ]
+          },
+          "commit": "3a2904cec21128c28fadc77e1fae3a3a6af15c14",
+          "criteria": {
+            "A1": "261201-091643-0077a4; fails without: 261201-091304-d25e8c, 261201-091645-1bfe71",
+            "A2": "261201-091643-0077a4; fails without: 261201-091255-c46c9c, 261201-091648-fdd7d9",
+            "A3": "261201-091654-e36fff, 261201-091726-70e79d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "3a2904cec21128c28fadc77e1fae3a3a6af15c14",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-091654-e36fff",
+              "level": "light",
+              "seconds": 1336.9,
+              "state": "done",
+              "what": "consensus-timeoutnow-reservation check suite at 3a2904cec211"
+            }
+          ],
+          "final": true,
+          "from": "901b677014c095fd4e7e28388d916d35e864f4b8",
+          "reason": "",
+          "tested": "3a2904cec21128c28fadc77e1fae3a3a6af15c14"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "consensus:admission"
+      ],
+      "repo": "/Users/kronuz/code/Kronuz/consensus",
+      "risk": "high",
+      "status": "landed",
+      "title": "A received TimeoutNow reserves what a quorum-1 target appends, so a lone-voter handoff commits",
+      "updated": "2026-12-01T11:53:24",
+      "worktree": ""
     },
     "consensus-transport": {
       "accepted": {
@@ -19051,6 +19776,38 @@
       "title": "Digest each pack once during cold recovery",
       "updated": "2026-11-08T15:38:05"
     },
+    "history-batch-descriptors": {
+      "accepted": {},
+      "after": [
+        "server-composition-adoption"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_authority/history.cc",
+        "src/detent_relay/mirror.cc",
+        "tests/detent_authority/test_descriptor_budget.py",
+        "tests/detent_relay/**",
+        "docs/mechanisms/server-composition.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "History batches open at most a bounded number of files at once, inside the descriptor reserve",
+      "updated": "2026-12-01T12:38:06"
+    },
     "how-it-works": {
       "accepted": {},
       "after": [],
@@ -20362,6 +21119,46 @@
       "title": "The lost bound survives a power cut during the first open",
       "updated": "2026-11-24T13:22:07",
       "worktree": ""
+    },
+    "journal-clean-close": {
+      "accepted": {},
+      "after": [],
+      "base": "cf2bebb55aa9917286e0b37bd276d3f48bc95d5e",
+      "branch": "quest/detent/journal-clean-close",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/journal.h",
+        "include/journal/host.h",
+        "include/journal/host_table.h",
+        "include/journal/store.h",
+        "test/**",
+        "docs/mechanisms/**",
+        "CHANGELOG.md"
+      ],
+      "journal": "../Detent-wt/detent/journal-clean-close",
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "journal:close"
+      ],
+      "repo": "/Users/kronuz/code/Kronuz/journal",
+      "risk": "high",
+      "status": "review",
+      "title": "A close over superseded hard-state batches keeps the closed hard state in the table, and a shutdown's closes commit once",
+      "updated": "2026-12-01T14:53:22",
+      "worktree": "../journal-wt/detent/journal-clean-close"
     },
     "journal-close-in-doubt": {
       "accepted": {
@@ -22754,6 +23551,41 @@
       "title": "journal: a closed id recovers in the live Host",
       "updated": "2026-11-18T07:22:40",
       "worktree": "../journal-wt/detent/journal-reopen-closed"
+    },
+    "journal-rule5-power-cut": {
+      "accepted": {},
+      "after": [
+        "journal-clean-close"
+      ],
+      "checks": [
+        {
+          "cmd": "ctest --test-dir build --output-on-failure",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/turn_log.h",
+        "include/journal/host.h",
+        "include/journal/host_table.h",
+        "test/**",
+        "docs/mechanisms/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "M3 Client performance (RC-2)",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/journal",
+      "risk": "high",
+      "status": "planned",
+      "title": "Rule-5 damage survives a power cut at epoch open",
+      "updated": "2026-12-01T15:13:28"
     },
     "journal-sync-seam": {
       "accepted": {},
@@ -31823,7 +32655,36 @@
       "updated": "2026-11-20T06:56:03"
     },
     "paged-find-absent-cost": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T12:32:09",
+          "base": "5efaad0f6444852f68d48334dfb845ba4c225aa6",
+          "blobs": {
+            "benchmarks/table_find_ab.sh": "100755:8114be744d5db92b759fa9c50a50eb5e257869f2",
+            "benchmarks/table_find_bench.cc": "100644:16db214a9ebed6e86d49d1ba2482fe5a197d4714",
+            "benchmarks/table_find_profile.py": "100755:43e94b05b130683ab73174e6a0573937d5eada8d",
+            "docs/perf/first-read-1ms.md": "100644:84ddaa1a26e54eac7f39f1d859b37c87b65efdc7",
+            "src/detent_local/store_table.cc": "100644:00bd507a5e4483e2915647ae3eedf61c6446413b",
+            "tests/detent_local/test_table_pages.cc": "100644:d7650bf2c61fc0352e44c2e93400a9142bdbc1a5"
+          },
+          "by": "review",
+          "commit": "2ce79aaa35efa87d9b6898f15c4367db28b27bea",
+          "criteria": "3d93a4723713509c",
+          "diffs": {
+            "benchmarks/table_find_ab.sh": "88dd35a8b842560d",
+            "benchmarks/table_find_bench.cc": "17b2b6626308b6af",
+            "benchmarks/table_find_profile.py": "341fe3c633a6df19",
+            "docs/perf/first-read-1ms.md": "48f615152bcda6b8",
+            "src/detent_local/store_table.cc": "c02fd96810a25ffe",
+            "tests/detent_local/test_table_pages.cc": "22887a9bcafcfccc"
+          },
+          "findings": {},
+          "note": "",
+          "review": "5c108ca58cf92d872700bac5d0e89815f9440d1f",
+          "reviewed": "2ce79aaa35efa87d9b6898f15c4367db28b27bea",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "5efaad0f6444852f68d48334dfb845ba4c225aa6",
       "branch": "quest/detent/paged-find-absent-cost",
@@ -31844,8 +32705,53 @@
         "docs/perf/first-read-1ms.md",
         "tests/detent_local/test_table_pages.cc"
       ],
-      "landed": [],
-      "lenses": [],
+      "landed": [
+        {
+          "at": "2026-12-01T13:49:51",
+          "ci": {
+            "commit": "d3b99caf57ff4bd51e76d069a7ed5fdd6c43fcc9",
+            "runs": [
+              46716825458,
+              46716826166
+            ]
+          },
+          "commit": "60609aeda487bca503a7ba0481129d411d50260b",
+          "criteria": {
+            "A1": "261201-084510-e29bbc (passed at 94cbbe5f1b9c; ignores docs-only docs/perf/first-read-1ms.md)",
+            "A2": "261201-113104-7ca2d0",
+            "A3": "261201-131941-dc7085; fails without: 261201-082409-b4cb81, 261201-082412-790763"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:ci",
+              "commit": "d3b99caf57ff4bd51e76d069a7ed5fdd6c43fcc9",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "ebdb11162f226c3dd3d6827eeab29d96c53444d4",
+          "reason": "",
+          "tested": "857cfc22d4fcaaca4f12d380981c936ff2348306"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-01T07:21:00",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "60609aeda487",
+          "at": "2026-12-01T07:21:00",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead: tests/detent_local/test_table_pages.cc added to the file set. Add name+'\\0' keys to shared_prefixes as proposed, plus value-checking cases for the word compare's edges: names shorter than 8 bytes past the shared prefix (1-7 bytes), names that differ only after byte 8, a key that is a prefix of a stored name and the reverse, and the last entry of a page (any 8-byte read stays inside the entry or index bytes: run that test under ASan as a light job). Each case checks find's result (present/absent and the value), not a count."
+        }
+      ],
       "milestone": "",
       "needs": [
         "first-read-1ms"
@@ -31853,10 +32759,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "The paged table's absent find matches main's on names without a shared prefix",
-      "updated": "2026-12-01T07:20:51",
-      "worktree": "../Detent-wt/detent/paged-find-absent-cost"
+      "updated": "2026-12-01T13:50:02",
+      "worktree": ""
     },
     "paged-first-touch-one-shape": {
       "accepted": {},
@@ -35068,6 +35974,35 @@
       "updated": "2026-12-01T01:44:53",
       "worktree": ""
     },
+    "relay-pages-tsan-flake": {
+      "accepted": {},
+      "after": [
+        "server-composition-adoption"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_system/run_relay_pages.py",
+        "src/detent_relay/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "test_system_relay_pages passes under TSan every run",
+      "updated": "2026-12-01T10:10:33"
+    },
     "relay-service-layouts-base-flake": {
       "accepted": {},
       "after": [],
@@ -36821,7 +37756,22 @@
         "src/detent_delivery/configuration.cc",
         "tests/detent_authority/test_descriptor_budget.py",
         "tests/detent_delivery/test_managed_config.cc",
-        "tests/detent_system/run_relay_pages.py"
+        "tests/detent_system/run_relay_pages.py",
+        "src/detent_authority/service_options.cc",
+        "include/detent/config_trust_internal.hh",
+        "tests/detent_agent/**",
+        "tests/detent_relay/**",
+        "tests/detent_authority/test_private_config*",
+        "tests/detent_authority/tls_certificates.cmake",
+        "docs/SHARED_LIBRARY_DECISIONS.md",
+        "site/src/content/docs/guides/durable-authority.md",
+        "CHANGELOG.md",
+        ".github/workflows/docs.yml",
+        "docs/CONSOLIDATION_RESPONSE.md",
+        "docs/DISTRIBUTION_ARCHITECTURE.md",
+        "include/detent_relay/configuration.hh",
+        "src/detent_authority/service.hh",
+        "tests/docs/docs_exceptions.txt"
       ],
       "history": [
         {
@@ -36858,9 +37808,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T07:22:26",
+      "updated": "2026-12-01T14:50:27",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {

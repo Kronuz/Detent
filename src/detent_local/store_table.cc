@@ -5,6 +5,8 @@
 #include "verified_pages.hh"
 #include <algorithm>
 #include <atomic>
+#include <bit>
+#include <cstring>
 #include <cerrno>
 #include <sha256.h>
 #include <system_error>
@@ -31,6 +33,30 @@ std::size_t shared_prefix(std::string_view a, std::string_view b) noexcept {
 // `name` past its first `shared` bytes.
 std::string_view tail(std::string_view name, std::size_t shared) noexcept {
 	return {name.data() + shared, name.size() - shared};
+}
+// A name's first 8 bytes, big-endian, zero past its end, read from `at` (8 bytes readable). Two names
+// whose words differ order as their words do: zero padding ends the shorter one first.
+std::uint64_t word_at(const char *at, std::size_t size) noexcept {
+	std::uint64_t value;
+	std::memcpy(&value, at, sizeof value);
+	if constexpr (std::endian::native == std::endian::little)
+		value = __builtin_bswap64(value);
+	return size >= 8 ? value : value & ~(~std::uint64_t(0) >> (8 * size));
+}
+// A name from outside the table (the key), read without passing its end.
+std::uint64_t word_of(std::string_view name) noexcept {
+	if (name.size() >= 8)
+		return word_at(name.data(), 8);
+	std::uint64_t value = 0; // byte by byte: a short key's copy would call memmove
+	for (std::size_t i = 0; i < name.size(); ++i)
+		value |= std::uint64_t(std::uint8_t(name[i])) << (56 - 8 * i);
+	return value;
+}
+// `table` against `key` (whose word is `want`): the words decide unless equal. A table name is followed
+// by at least 8 readable bytes (an entry's fields, the next index record or the table digest).
+int order(std::string_view table, std::string_view key, std::uint64_t want) noexcept {
+	const auto word = word_at(table.data(), table.size());
+	return word != want ? (word < want ? -1 : 1) : table.compare(key);
 }
 bool valid_name(std::string_view name) {
 	return !name.empty() && name.size() <= 255 && name.find('\0') == std::string_view::npos;
@@ -202,6 +228,7 @@ using Offsets = std::vector<std::atomic<std::uint16_t>, distribution::StorageAll
 struct PagedTable::State {
 	std::unique_ptr<detail::VerifiedPages> marks; // absent without an account: every reach hashes
 	std::unique_ptr<Offsets> offsets;             // page_index per page, beside the marks
+	std::vector<std::uint64_t> words;             // each page's last name's word past the table prefix
 	std::atomic<std::size_t> verified{0};
 };
 
@@ -275,6 +302,9 @@ PagedTable::PagedTable(std::vector<char> owned, Mapping mapping, std::shared_ptr
 	}
 	if (!pages_.empty())
 		shared_ = shared_prefix(pages_.front().last, pages_.back().last);
+	state_->words.reserve(pages_.size());
+	for (const auto &page : pages_)
+		state_->words.push_back(word_at(page.last.data() + shared_, page.last.size() - shared_));
 	DETENT_COUNT(bytes_hashed, at);
 	const auto sum = digest(in.first(at));
 	refuse(std::equal(sum.begin(), sum.end(), in.begin() + at), "digest");
@@ -344,14 +374,24 @@ TableEntryView PagedTable::find(std::string_view name) const {
 	if (prefix > 0)
 		return {};
 	if (prefix == 0) {
+		// The pages' words, dense, then their whole names only where a word ties the key's.
 		const auto key = tail(name, shared_);
-		k = std::size_t(std::lower_bound(pages_.begin(), pages_.end(), key,
-		                                 [this](const Page &page, std::string_view key) {
-			                                 return tail(page.last, shared_) < key;
-		                                 }) -
-		                pages_.begin());
+		const auto want = word_of(key);
+		const auto &words = state_->words;
+		const auto low = std::lower_bound(words.begin(), words.end(), want);
+		k = std::size_t(low - words.begin());
 		if (k == pages_.size())
 			return {};
+		if (*low == want) {
+			const auto high = pages_.begin() + (std::upper_bound(low, words.end(), want) - words.begin());
+			k = std::size_t(std::lower_bound(pages_.begin() + k, high, key,
+			                                 [&](const Page &page, std::string_view key) {
+				                                 return order(tail(page.last, shared_), key, want) < 0;
+			                                 }) -
+			                pages_.begin());
+			if (k == pages_.size())
+				return {};
+		}
 	}
 	const auto &page = pages_[k];
 	const std::span<const char> in(bytes_.data() + page.offset, page.size);
@@ -372,13 +412,14 @@ TableEntryView PagedTable::find(std::string_view name) const {
 	// Names compared in place past the prefix the page's entries and `name` share (it lies after the
 	// previous page's last name and at most at this page's); the match is answered in place.
 	const auto key = tail(name, page.shared);
+	const auto want = word_of(key);
 	for (std::size_t low = 0, high = count; low < high;) {
 		const auto mid = low + (high - low) / 2;
 		const TableEntryView entry(in.data() + offset(mid));
-		const auto order = tail(entry.name(), page.shared).compare(key);
-		if (order < 0)
+		const auto sign = order(tail(entry.name(), page.shared), key, want);
+		if (sign < 0)
 			low = mid + 1;
-		else if (order > 0)
+		else if (sign > 0)
 			high = mid;
 		else
 			return entry;
