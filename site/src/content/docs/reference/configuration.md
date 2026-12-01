@@ -162,14 +162,17 @@ The private managed agent configuration names the followed `namespaces` (every g
 
 | File | Owner | Mode |
 | --- | --- | --- |
-| `detent-agent.json`, `detent-authority.json`, `detent-relay.json` | root | `0640`, group the service account's, or the service account `0600` |
+| `detent-authority.json` | root, or the service account | `0640` with the service account's group, or `0600` owned by the service account (no group write, no other access) |
+| `detent-agent.json`, `detent-relay.json` | root, or the service account | `0644`, `0640` or `0600` (no group or other write) |
 | `managed.json`, authority `secrets` file, relay `secrets` file | service account | `0600` (no group or other access, no ACL for anyone else, one link) |
 | Authority state | service account | `0700` |
 | System agent runtime directory | service account | `0755`, with `0644` pid and snapshot |
 | Managed generation artifacts | service account | `0644` by default for system agents |
 
-Private configuration must be a regular, single-link file without world access
-or group/other write permission; Detent refuses it otherwise.
+Detent reads each of these files as a regular, single-link file with no ACL
+beyond its mode, owned by root or the user it runs as, and refuses any other.
+The packaged services run as the service account, which cannot open a
+root-owned `0600` file.
 
 ## Relay admission
 

@@ -232,22 +232,115 @@ REMOVED = (
     # The authority's old flag; its credentials now sit in the `secrets` file `--config` names.
     (re.compile(r"--authority(?![-\w])"), "the removed --authority flag"),
     # The agent refuses a managed.json that group or other can access.
-    (re.compile(r"managed\.json.*0640|0640.*managed\.json"), "a managed.json mode of 0640"),
+    (
+        re.compile(r"managed\.json.*0640|0640.*managed\.json"),
+        "a managed.json mode of 0640",
+    ),
 )
+
+
+# Private files (docs/mechanisms/server-composition.md#private-files): every secrets file allows no group
+# or other access, and the packaged units run as the service account, which cannot open a root-owned 0600
+# file. Each rule is (subject, wrong statement, what); a sentence that matches both is refused.
+SECRETS_FILE = re.compile(r"secrets|managed\.json|credential|token", re.IGNORECASE)
+CONFIG_FILE = re.compile(
+    r"config|secrets|managed\.json|credential|token|\.json", re.IGNORECASE
+)
+PRIVATE = (
+    (
+        CONFIG_FILE,
+        re.compile(r"\bworld\b", re.IGNORECASE),
+        "world access, which no daemon's rule names",
+    ),
+    (
+        SECRETS_FILE,
+        re.compile(
+            r"\b0?64[04]\b|group[- ]read|readable by the (service )?group",
+            re.IGNORECASE,
+        ),
+        "a secrets file readable by a group, which the daemons refuse",
+    ),
+    (
+        re.compile(
+            r"root or (the )?service (account|user)|service (account|user) or root|install\b.*-o root",
+            re.IGNORECASE,
+        ),
+        re.compile(r"\b0?600\b"),
+        "a root-owned 0600 file, which the packaged service account cannot open",
+    ),
+)
+# A sentence that states the refusal is right, not a weaker rule.
+UNREADABLE = re.compile(r"unreadable|cannot (open|read)|refus|reject", re.IGNORECASE)
+
+
+def sentences(text: str) -> list[tuple[int, str]]:
+    """Each sentence of a page with its first line; a code line or table row is one sentence."""
+    found: list[tuple[int, str]] = []
+    paragraph: list[tuple[int, str]] = []
+
+    def flush() -> None:
+        if paragraph:
+            first = paragraph[0][0]
+            joined = "\n".join(line for _, line in paragraph)
+            start = 0
+            for match in re.finditer(r"(?<=[.;:!?])\s+|$", joined):
+                piece = joined[start : match.start()].strip()
+                if piece:
+                    found.append(
+                        (first + joined.count("\n", 0, start), piece.replace("\n", " "))
+                    )
+                start = match.end()
+            paragraph.clear()
+
+    fenced = False
+    for number, line in enumerate(text.splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            flush()
+            fenced = not fenced
+        elif fenced or stripped.startswith("|"):
+            flush()
+            found.append((number, stripped))
+        elif (
+            not stripped
+            or stripped.startswith("#")
+            or re.match(r"(\d+\.|[-*])\s", stripped)
+        ):
+            flush()
+            if stripped:
+                paragraph.append((number, stripped))
+        else:
+            paragraph.append((number, stripped))
+    flush()
+    return found
 
 
 def removed() -> list[str]:
     """Lines of the current docs that describe what the binaries refuse or no longer have."""
-    pages = [ROOT / "README.md", ROOT / "QUICKSTART.md", *sorted((ROOT / "docs").glob("*.md"))]
+    pages = [
+        ROOT / "README.md",
+        ROOT / "QUICKSTART.md",
+        *sorted((ROOT / "docs").glob("*.md")),
+    ]
     pages += sorted(DOCS.rglob("*.md"))
-    return [
+    pages = [page for page in pages if page.exists()]
+    bad = [
         f"{page.relative_to(ROOT)}:{number}: {what}"
         for page in pages
-        if page.exists()
         for number, line in enumerate(page.read_text().splitlines(), 1)
         for pattern, what in REMOVED
         if pattern.search(line)
     ]
+    bad += [
+        f"{page.relative_to(ROOT)}:{number}: {what}"
+        for page in pages
+        for number, sentence in sentences(page.read_text())
+        for subject, wrong, what in PRIVATE
+        if subject.search(sentence)
+        and wrong.search(sentence)
+        and not UNREADABLE.search(sentence)
+    ]
+    return bad
 
 
 def main() -> int:

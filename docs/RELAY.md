@@ -12,7 +12,7 @@ Build the daemon with `-DDETENT_BUILD_RELAY=ON` (requires OpenSSL 3.0). A relay-
 
 ## Private configuration
 
-The default configuration is `detent-relay.json` in the user configuration directory, or the system configuration directory with `--system`. `--config PATH` selects another file. It holds the relay's process and role settings and no secret: a regular file owned by root or the service account that others cannot write. `secrets` names the one private file that holds the secrets (below). Paths in both are relative to the configuration file.
+The default configuration is `detent-relay.json` in the user configuration directory, or the system configuration directory with `--system`. `--config PATH` selects another file. It holds the relay's process and role settings and no secret: a regular file owned by root or the service account that no group or other can write (`0644` is fine). `secrets` names the one private file that holds the secrets (below). Paths in both are relative to the configuration file.
 
 ```json
 {
@@ -35,7 +35,7 @@ The default configuration is `detent-relay.json` in the user configuration direc
 }
 ```
 
-The secrets file is a regular single-link file owned by root or the service account with no group or other access (mode `0600`); symlinks are refused and the relay does not start on a file that others can read or write. It holds the relay's credential at its upstream and the downstream credentials:
+The secrets file is a regular single-link file owned by the user the relay runs as (the service account), mode `0600`. The relay refuses a link and a file that any group or other can access, by mode or ACL. It holds the relay's credential at its upstream and the downstream credentials:
 
 ```json
 {

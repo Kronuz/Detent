@@ -35,9 +35,10 @@ It requires OpenSSL 3.0 or newer.
 ## Configure a Single Voter
 
 A single-voter authority has local-disk durability without replicated
-availability. Create a configuration file owned by the service account or root,
-with mode `0600` (or a controlled group-readable `0640`), and the private file
-that holds its credentials, mode `0600`:
+availability. Create a configuration file owned by root with mode `0640` and
+the service account's group, or owned by the service account with mode `0600`.
+Create the private file that holds its credentials owned by the service account,
+mode `0600`:
 
 ```json title="detent-authority.json"
 {

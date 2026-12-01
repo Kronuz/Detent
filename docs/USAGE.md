@@ -158,7 +158,7 @@ The shell reader is `detent get NAME`. Both daemons run directly in the foregrou
 
 The managed profile connects the agent to the authenticated authority endpoint and publishes durable immutable generations. Select the managed profile with `detent-agent --managed managed.json --generation-dir ./agent-state`; readers use the public generation directory and never open its credential configuration.
 
-Provision `managed.json` as a regular, single-link file owned by root or the service account, with mode `0600`: the agent refuses a file that any group or other can access. It is the secrets file `detent-agent.json` names by `managed_path`. Its required fields are:
+Provision `managed.json` as a regular, single-link file owned by the user the agent runs as (the service account for a system agent), with mode `0600`. The agent refuses a file that any group or other can access, by mode or ACL. It is the secrets file `detent-agent.json` names by `managed_path`. Its required fields are:
 
 ```json
 {

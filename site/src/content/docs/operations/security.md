@@ -29,8 +29,11 @@ Never put secrets in knobs.
 3. **Admission** is bounded at every layer: per-request bodies, aggregate
    bytes, request slots, per-producer concurrency, handshakes and connections,
    with deadlines on headers, bodies and writes.
-4. **Configuration files** holding tokens must be regular, single-link files,
-   owned by root or the service account, without world access.
+4. **Secrets files** (the authority's and the relay's `secrets`, the agent's
+   `managed.json`) hold every token. Each daemon reads them only as regular,
+   single-link files owned by the user it runs as (the service account) or
+   root, with no group or other access by mode or ACL, and refuses any other.
+   Install them owned by the service account at mode `0600`.
 5. **Managed agents** verify the authority's certificate chain and hostname,
    and keep their token in a private file that readers never open.
 
