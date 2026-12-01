@@ -5,32 +5,34 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Xapiand's B28 (msg-529), reproduced at consensus:901b677. A leader that is its group's only voter, leaving
+while a learner is promoted beside it (the D4 handoff), commits its removal and sends TimeoutNow. The target, now
+the only voter, campaigns, wins at once (quorum 1), appends its no-op and is Fenced: 'persistence lacks preowned
+reservation' (worker.h); commit is stuck for good. Cause: admission.h's plan for a received TimeoutNow (:95)
+reserves the ballot (hard) alone, while Tick and PreVoteResponse plans reserve hard, noop, hard. After this quest
+a received TimeoutNow reserves everything an immediate win appends, and a lone-voter handoff commits.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A lone-voter transfer test (leader is the only voter, a learner promoted beside it, the leader leaves):
+  the target wins and commits a new entry, its value checked; it fails at main (`--fails-without`), Fenced.
+- A2 Every admission plan that can lead to an immediate win (quorum 1) reserves what that win appends: a table
+  in the journal of each received message and timer against what it may append, each row with a test or the
+  code line that shows it; a mutant dropping the TimeoutNow noop reservation is killed.
+- A3 The suite, TSan and CI pass at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides consensus:admission (internal). No API, frame or format change. Xapiand takes it with its next consensus pin move: tell its lead.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: planned on Xapiand's report (msg-529). CHANGELOG.md is held by consensus-fetch-off-group-loops; the lead adds this quest's line at landing if that quest still holds it.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor.
