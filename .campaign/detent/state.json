@@ -36023,7 +36023,29 @@
         "site/src/content/docs/guides/durable-relay.md",
         "site/src/content/docs/guides/shell-and-agent.md",
         "site/src/content/docs/operations/logging.md",
-        "site/src/content/docs/operations/services.md"
+        "site/src/content/docs/operations/services.md",
+        "src/detent_authority/service_options.cc",
+        "tests/detent_system/authority.py",
+        "tests/detent_authority/test_daemon.sh",
+        "tests/detent_authority/test_daemon_alone.py",
+        "tests/detent_authority/test_daemon_ready.sh",
+        "tests/detent_authority/test_daemon_stop.sh",
+        "tests/detent_authority/test_dns_voters.py",
+        "tests/detent_authority/test_lost_quorum.py",
+        "tests/detent_authority/test_multivoter.py",
+        "tests/detent_system/test_restart_rebind.py",
+        "bench/idle-wakeups/seal_window.py",
+        "packaging/launchd/org.detent.detent-authority.plist",
+        "packaging/rc.d/detent_authority",
+        "packaging/systemd/detent-authority.service",
+        "docs/AUTHORITY_ARCHITECTURE.md",
+        "docs/AUTHORITY_TRANSPORT.md",
+        "docs/HOW_IT_WORKS.md",
+        "docs/SCALE_TARGETS.md",
+        "docs/RETAINED_STATE_ARCHITECTURE.md",
+        "docs/mechanisms/authority-retained-state.md",
+        "docs/mechanisms/status-probe.md",
+        "tests/docs/e2e_exceptions.txt"
       ],
       "history": [
         {
@@ -36062,7 +36084,7 @@
       "risk": "normal",
       "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T01:45:10",
+      "updated": "2026-12-01T01:50:32",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
