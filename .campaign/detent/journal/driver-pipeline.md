@@ -9,6 +9,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
+Round 5: the lead merged consensus main into the branch (consensus:f79d32f, the macOS x86 fix),
+closed msg-1 and reran the 13 light evidence jobs at f79d32f. thermal-gate is installed
+(agent-campaign:e2de589); pmset read CPU_Speed_Limit 100 at 18:54. A3 queued once at f79d32f,
+--force, priority 1: 261130-185455-8b2a7a (macOS, exclusive) and 261130-185456-ef5b30 (Linux VM,
+strict). An exit 124 means it ran throttled: rerun it and do not count it.
+
 Round 4 at consensus:6a4af67, pushed (CI running: A4). Correctness review APPROVEd a91992c
 (Detent:52e57bbe, reviews/driver-pipeline-correctness.md); the lead requires F1, F2, F5 before
 landing (test and harness only; the mechanism is unchanged since a91992c):
@@ -79,10 +85,8 @@ and 261130-132011-9a9524 (depth_one: staging at depth 1).
 
 ## Next
 
-1. When campaign-v3 announces thermal-gate (or `pmset -g therm` reads CPU_Speed_Limit 100):
-   queue A3 at the final head, strict, --priority 1, both platforms (rerun f53d58 and 257d1e
-   with `campaign job rerun`), then write docs/perf/driver-pipeline.md from them (table,
-   commits, A/A spread; depth 1 before = after is the ruling's check), commit, push.
+1. On 8b2a7a and ef5b30 (rerun any that exits 124): write docs/perf/driver-pipeline.md from
+   them (table, commits, A/A spread; depth 1 before = after is the ruling's check), commit, push.
 2. Fold in further review findings; requeue only what a change invalidates.
 
 ## Blocked on
@@ -100,7 +104,7 @@ jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261130-162325-0a66e3; fails without: 261130-162340-b1f7bf |
 | A2 | 261130-162326-ec80a2, 261130-162326-8bb731, 261130-162327-bd3413, 261130-162328-91a9c1, 261130-162328-370f3d, 261130-162329-f68899, 261130-162330-472e93, 261130-162331-acff07, 261130-162332-f2d5a8, 261130-162334-db679f, 261130-162335-e7ba89, 261130-162336-4775a6; TSan 261130-162333-1f2ca6; flight-cap mutant caught: 261130-162356-97f18c (16), 261130-162358-a8ff47 (4) |
-| A3 | not queued: waits for the thermal gate (Next 1); VM harness proved by smoke-linux at 6a4af67 |
+| A3 | 261130-185455-8b2a7a (macOS, exclusive), 261130-185456-ef5b30 (Linux VM, strict) at f79d32f; docs/perf/driver-pipeline.md once they land |
 | A4 | CI at 6a4af67; fails without: 261130-162341-61578d (waits), 261130-162342-83d8f6 (depth_one), 261130-162352-a847df (staged) |
 
 Examined, failed, superseded: round 1 at d9081ea: A1 da5270 passed, mutant 7d8c6c exited 1
