@@ -6675,6 +6675,21 @@
       "closed": "unparked consensus-replica-delete; fresh contributor bumps the journal pin to cf2bebb",
       "id": "msg-505",
       "text": "journal-delete-released landed at journal:cf2bebb (main). Host::delete_group now deletes a released group, not only a closed one: same crash contract (whole group or none; an open finishes a recorded delete), floor past every record of the group in the shared turn log. Refusals your consensus-replica-delete (Driver::leave) must handle: std::system_error(EWOULDBLOCK) while the group is held or has records staged or in flight (transient, retry after the turn settles); std::system_error(EIO) when the group is in doubt after a failed delete commit or the loop's turn driver has failed (the host must reopen first). logic_error is gone from this path. Doc: journal docs/mechanisms/host-delete.md, Lifecycle. consensus-replica-delete may start."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T05:05:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T05:05:44",
+      "by": "campaign",
+      "closed": "jobs read (A1-A3 passed); a fresh contributor resumed it after journal-delete-released landed",
+      "id": "msg-506",
+      "settles": {
+        "todo": "a6eae640"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-replica-delete (its journal waits on jobs 261201-032212-b7a81b, 261201-032218-873280, 261201-032220-01f1d4 and 261201-032222-73f27f, which passed 35 min ago; new): `campaign status consensus-replica-delete`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
