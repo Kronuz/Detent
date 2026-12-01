@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: blocked on lead: file set (msg-492: service_runtime.cc, tests/detent_authority/CMakeLists.txt); A1 test at main queued
+State: working: owner-loop change committed (lands after authority-restart-wake and server-composition-adoption); light jobs queued
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -13,30 +13,19 @@ deadlines) + 50 (A1), and <= 5% of admitted frames wait above 16 ms (A2).
 
 ## Next
 
-1. Lead widens the file set (msg-492) to src/detent_authority/service_runtime.cc (the owner
-   loop moved there from service.cc; held by authority-restart-wake) and
-   tests/detent_authority/CMakeLists.txt (held by server-composition-adoption).
-2. Then in service_runtime.cc: `peer_options->wake = [wake] { wake.raise(); }`; the history fetch
-   wrapped so its `done` raises the wake; `wake_by` goes; `transient` drops `peers` and gains
-   retained inputs, `worker().runnable()` and a snapshot transfer in flight; the idle sleep ends
-   by origin + `worker().next_deadline()` ms; `in_flight` drops `peers` and counts outstanding
-   history fetches; the stop drain keeps a 1 ms poll for Peers only (stop() leaves no wake).
-3. Mutant patch test_multi_voter_idle_mutant_no_wake.patch (drops the wake) for A2.
+1. Read the light jobs (ids under Evidence): base run must fail on turns (A1), head run passes
+   (A1, A2), the no-wake mutant fails (A2), suite at head (A3).
+2. As each holder lands the lead widens the set; then merge main, light build first, and only then
+   any exclusive measurement.
 
-The draft of step 2 is .scratch/detent/multi-voter-idle-wake/owner-loop.patch (scratch, not
-committed: the file is outside the set); probe 261201-015551-147f45 runs the test with it applied.
-
-Messages: msg-1 and msg-2 (lead): answered. B1-B3 resolved as ruled; main merged at
-Detent:24e58ef5 and built first (261201-014655-a6a438); the files the change needs are named to
-the lead in msg-492.
+Messages: msg-1, msg-2 (lead): answered, B1-B3 resolved as ruled; main merged at Detent:24e58ef5
+and built first (261201-014655-a6a438). msg-3 (lead, B4): done as ruled: the owner-loop change and
+the add_test are committed on the branch although both files are held; correctness is proved with
+light jobs; exclusive runs wait for the widened set and the merge.
 
 ## Blocked on
 
-B4 (lead, msg-492): widen the file set to src/detent_authority/service_runtime.cc (held by
-authority-restart-wake) and tests/detent_authority/CMakeLists.txt (held by
-server-composition-adoption, `tests/*/CMakeLists.txt`). Recommended: widen now; the change is
-the draft patch (about 40 lines in the owner loop) plus one add_test with FIXTURES_REQUIRED
-authority_tls. B1-B3: resolved (msg-2).
+Nothing. B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as the holders land.
 
 ## Evidence
 

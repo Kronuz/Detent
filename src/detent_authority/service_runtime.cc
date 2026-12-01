@@ -324,17 +324,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	} release_wake{wake};
 	std::shared_ptr<Node> owned_node;
 	std::shared_ptr<AuthorityPeers> peers;
-	// The latest a sleep may end. A multi-voter authority polls every 1 ms: received peer frames wait in
-	// Peers until admit(), with no wake at consensus a197efb. Quest multi-voter-idle-wake (a consensus
-	// pin past 0acfaff and a Peers input wake) removes this branch.
-	auto wake_by = [&](Clock::time_point deadline) {
-		return peers ? std::min(deadline, Clock::now() + std::chrono::milliseconds(1)) : deadline;
-	};
 	// A start or stop step visits the node again at once: each visit advances budgeted work that no wake
-	// announces. Only while storage or history I/O is in flight does it sleep, until that completion's
-	// wake (250 ms bounds one missed); peers keep 1 ms (wake_by).
+	// announces. Only while storage or history I/O or a peer history fetch is in flight does it sleep,
+	// until that completion's wake (250 ms bounds one missed).
 	constexpr auto storage_wait = std::chrono::milliseconds(250);
-	auto in_flight = [&] { return active || history_active || peers; };
+	std::size_t fetching = 0; // peer history fetches not yet answered
+	auto in_flight = [&] { return active || history_active || fetching; };
 	std::shared_ptr<PeerHistory> peer_history;
 
 	std::map<std::uint64_t, std::vector<std::shared_ptr<Task>>> pending;
@@ -598,7 +593,18 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 														 std::chrono::milliseconds(200));
 			peer_options->reader = history_reader(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush),
 												  peer_options->fetch_bytes);
-			node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), peer_history->fetch());
+			// Frames and events Peers leaves the owner wake it, as do answered history fetches (D124).
+			peer_options->wake = [wake = wake] { wake.raise(); };
+			history::Fetch fetch = [&fetching, wake = wake, fetch = peer_history->fetch()](
+									   const std::string &name, history::Check good, history::Fetched done) {
+				++fetching;
+				fetch(name, std::move(good), [&fetching, wake, done = std::move(done)](history::Reply reply) {
+					--fetching;
+					done(std::move(reply));
+					wake.raise();
+				});
+			};
+			node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), std::move(fetch));
 		} else {
 			node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush));
 		}
@@ -864,7 +870,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					throw std::runtime_error(fence_reason(node, "authority storage initialization fenced"));
 				}
 				if (in_flight())
-					co_await sleep(timer, wake_by(Clock::now() + storage_wait));
+					co_await sleep(timer, Clock::now() + storage_wait);
 				else
 					co_await task::yield();
 			}
@@ -882,7 +888,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				if (node.worker().fenced())
 					throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
 				if (in_flight() && !node.state().reclamation_pending() && node.state().applied_index() == applied) {
-					co_await sleep(timer, wake_by(Clock::now() + storage_wait));
+					co_await sleep(timer, Clock::now() + storage_wait);
 				} else {
 					co_await task::yield();
 				}
@@ -2115,8 +2121,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				queued = !queue_.empty() || !service.subscription_queue_.empty() ||
 						 !service.subscription_close_queue_.empty() || !service.frames_queue_.empty();
 			}
-			// Work in flight that this loop advances only by visiting it again; `peers` keeps 1 ms (wake_by).
-			const bool transient = peers || queued || !pending.empty() || !session_pending.empty() || read_count ||
+			// Work in flight that this loop advances only by visiting it again, and what Peers leaves the
+			// owner without a wake: an input admit() could not hand over, or a snapshot transfer.
+			const bool transient = node.worker().runnable() ||
+								   (peers && (peers->occupancy().retained_inputs || node.channel().incoming_snapshot() ||
+											  node.channel().chunks_in_flight() || node.worker().snapshot_source())) ||
+								   queued || !pending.empty() || !session_pending.empty() || read_count ||
 								   reading || delivering || framing || preparing || carry_task || control_count ||
 								   session_retirement->count || close_authorization->count ||
 								   session_authorization->count || frames_busy;
@@ -2139,6 +2149,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				subscriptions->collect(options_.subscriptions.sessions, now);
 				frames_sessions->collect(now, options_.subscriptions.sessions);
 				until = std::min({last_health + std::chrono::milliseconds(250), parked_until, frames_until});
+				// The worker's next Tick (heartbeats, elections), in `tick`'s milliseconds since origin.
+				if (const auto deadline = node.worker().next_deadline(); deadline != std::numeric_limits<std::uint64_t>::max())
+					until = std::min(until, origin + std::chrono::milliseconds(deadline));
 				// A leader's own entries are due at their deadlines: the enabling entry's retry and D136's seal.
 				if (node.worker().role() == kronuz::consensus::Role::Leader &&
 					(!node.history() || node.history()->ready())) {
@@ -2148,7 +2161,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						until = std::min(until, std::max(*unsealed_since + options_.seal_after, sealing_at));
 				}
 			}
-			until = wake_by(until);
 			scheduled_wakeup = until;
 			slept_from = Clock::now();
 			slept_until = until;
@@ -2284,10 +2296,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			owned_node->retirement_step(budget);
 			dispatch(owned_node);
 		}
-		// Retirement with no I/O in flight yields, peers or not; peers poll at 1 ms once it is done.
+		// Retirement with no I/O in flight yields, peers or not. Stopped Peers end with no wake: their drain
+		// polls at 1 ms once retirement is done.
 		const bool retiring = owned_node && !owned_node->drained();
 		if (active || history_active || (peers && !retiring))
-			co_await sleep(timer, wake_by(Clock::now() + storage_wait));
+			co_await sleep(timer, Clock::now() + (peers && !retiring ? std::chrono::milliseconds(1) : storage_wait));
 		else
 			co_await task::yield();
 	}
