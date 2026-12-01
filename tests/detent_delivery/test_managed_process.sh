@@ -35,11 +35,13 @@ trap 'cleanup "$LINENO"' EXIT
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
 writer_token=managed-writer-test-000000000000000000000000
 reader_token=managed-reader-test-000000000000000000000000
-printf '{%s,"directory":"authority-data","publisher_tls":{"certificate":"%s/one.pem","key":"%s/one.key","ca":"%s/ca.pem"},"credentials":[{"token":"%s","producer":"writer","namespaces":["ns","other"]},{"token":"%s","producer":"agent","principal":"agent-reader","publish":false,"namespaces":["ns"]}]}\n' \
-    "$identity" "$certificates" "$certificates" "$certificates" "$writer_token" "$reader_token" > "$root/authority.json"
+printf '{%s,"directory":"authority-data","publisher_tls":{"certificate":"%s/one.pem","key":"%s/one.key","ca":"%s/ca.pem"},"secrets":"authority-secrets.json"}\n' \
+    "$identity" "$certificates" "$certificates" "$certificates" > "$root/detent-authority.json"
+printf '{"credentials":[{"token":"%s","producer":"writer","namespaces":["ns","other"]},{"token":"%s","producer":"agent","principal":"agent-reader","publish":false,"namespaces":["ns"]}]}\n' \
+    "$writer_token" "$reader_token" > "$root/authority-secrets.json"
 printf '{"cluster":"63000000000000000000000000000000","namespaces":["ns"],"token":"%s","port":0,"ca":"%s/ca.pem","retry_interval_ms":10}\n' \
     "$reader_token" "$certificates" > "$root/managed.json"
-chmod 600 "$root/authority.json" "$root/managed.json"
+chmod 600 "$root/detent-authority.json" "$root/authority-secrets.json" "$root/managed.json"
 printf '{"managed_path":"managed.json","generation_dir":"generations","runtime_dir":"run"}\n' > "$root/detent-agent.json"
 # The test's agent publishes as this user; --system reads trust it, not the service account.
 "$interpreter" -c 'import json,os,sys; p=sys.argv[1]; data=json.load(open(p)); data["publisher_user"]=str(os.geteuid()); open(p,"w").write(json.dumps(data))' "$root/detent-agent.json"
@@ -81,7 +83,7 @@ post() {
     curl -fsS --max-time 10 --cacert "$certificates/ca.pem" --resolve "localhost:$port:127.0.0.1" \
         -H "Authorization: Bearer $writer_token" -H 'Content-Type: application/json' --data "$2" "https://localhost:$port$1"
 }
-"$authority" --authority "$root/authority.json" --port 0 --runtime-dir "$root/authority-run" > "$root/authority.log" 2>&1 &
+"$authority" --config "$root/detent-authority.json" --port 0 --runtime-dir "$root/authority-run" > "$root/authority.log" 2>&1 &
 authority_pid=$!
 port=$(bound_port "$root/authority.log" "$authority_pid")
 set_port "$port" managed.json
@@ -173,9 +175,9 @@ cp "$root/managed-good.json" "$root/managed.json"
 # for it replaces its entry with the new cluster's full copy (W7).
 kill -TERM "$authority_pid"; wait "$authority_pid"; authority_pid=
 identity=${identity/63000000000000000000000000000000/64000000000000000000000000000000}
-"$interpreter" -c 'import json,sys; p=sys.argv[1]; data=json.load(open(p)); data["cluster"]="64000000000000000000000000000000"; data["directory"]="authority-data-reset"; open(p,"w").write(json.dumps(data))' "$root/authority.json"
+"$interpreter" -c 'import json,sys; p=sys.argv[1]; data=json.load(open(p)); data["cluster"]="64000000000000000000000000000000"; data["directory"]="authority-data-reset"; open(p,"w").write(json.dumps(data))' "$root/detent-authority.json"
 "$interpreter" -c 'import json,sys; p=sys.argv[1]; data=json.load(open(p)); data["cluster"]="64000000000000000000000000000000"; open(p,"w").write(json.dumps(data))' "$root/managed.json"
-"$authority" --authority "$root/authority.json" --port "$port" --runtime-dir "$root/authority-run" > "$root/authority-reset.log" 2>&1 &
+"$authority" --config "$root/detent-authority.json" --port "$port" --runtime-dir "$root/authority-run" > "$root/authority-reset.log" 2>&1 &
 authority_pid=$!
 wait_until "the restored authority to open generation 1" open_generation 62000000000000000000000000000000 reset-open
 grep -q '"generation":1' "$root/reset-open.json"

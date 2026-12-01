@@ -68,6 +68,16 @@ ServiceOptions options(const std::filesystem::path &directory) {
 	o.timeout = std::chrono::milliseconds(3000);
 	return o;
 }
+// Writes the private secrets file beside `config` and returns the configuration member that names it.
+std::string secrets_member(const std::filesystem::path &config, const std::string &credentials) {
+	const auto secrets = config.parent_path() / (config.stem().string() + "-secrets.json");
+	{
+		std::ofstream file(secrets);
+		file << "{\"credentials\":" << credentials << "}";
+	}
+	assert(::chmod(secrets.c_str(), 0600) == 0);
+	return "\"secrets\":\"" + secrets.filename().string() + "\"";
+}
 } // namespace
 int main() {
 	auto directory =
@@ -104,9 +114,10 @@ int main() {
 		for (const auto *flag : {"true", "false", "\"false\"", "0", "null"}) {
 			{
 				std::ofstream file(config);
-				file << "{" << authority << "\"directory\":\"read-only-state\",\"credentials\":[{"
-					 << "\"token\":\"0123456789abcdef0123456789abcdef\",\"producer\":\"agent\","
-					 << "\"namespaces\":[\"ns\"],\"publish\":" << flag << "}]}";
+				file << "{" << authority << "\"directory\":\"read-only-state\","
+					 << secrets_member(config, std::string(R"([{"token":"0123456789abcdef0123456789abcdef","producer":"agent",)") +
+											   R"("namespaces":["ns"],"publish":)" + flag + "}]")
+					 << "}";
 			}
 			assert(::chmod(config.c_str(), 0600) == 0);
 			bool accepted = false;
@@ -122,9 +133,9 @@ int main() {
 		auto refusal = [&](const std::string &extra, ServiceOptions *loaded = nullptr) {
 			{
 				std::ofstream file(config);
-				file << "{" << authority << "\"directory\":\"retained-state\",\"credentials\":[{"
-					 << "\"token\":\"0123456789abcdef0123456789abcdef\",\"producer\":\"agent\","
-					 << "\"namespaces\":[\"ns\"]}]" << extra << "}";
+				file << "{" << authority << "\"directory\":\"retained-state\","
+					 << secrets_member(config, R"([{"token":"0123456789abcdef0123456789abcdef","producer":"agent","namespaces":["ns"]}])")
+					 << extra << "}";
 			}
 			assert(::chmod(config.c_str(), 0600) == 0);
 			try {
@@ -135,6 +146,31 @@ int main() {
 				return std::string(error.what());
 			}
 		};
+		{
+			// The credentials live in the one private secrets file (D125): none in the main file, no
+			// group or other access to the secrets, and the file must exist.
+			const auto secrets = config.parent_path() / (config.stem().string() + "-secrets.json");
+			auto reload = [&] {
+				try {
+					(void)load_service_options(config);
+					return std::string();
+				} catch (const std::invalid_argument &error) {
+					return std::string(error.what());
+				}
+			};
+			assert(refusal("").empty());
+			assert(!refusal(R"(,"credentials":[{"token":"0123456789abcdef0123456789abcdef","producer":"agent",)"
+							R"("namespaces":["ns"]}])").empty());
+			assert(refusal("").empty()); // rewrites the secrets at 0600
+			for (const mode_t loose : {0640, 0604, 0660, 0666}) {
+				assert(::chmod(secrets.c_str(), loose) == 0);
+				assert(reload().find("authority secrets ownership, permissions or size") != std::string::npos);
+			}
+			assert(::chmod(secrets.c_str(), 0600) == 0);
+			assert(reload().empty());
+			std::filesystem::remove(secrets);
+			assert(reload().find("cannot open authority secrets") != std::string::npos);
+		}
 		{
 			// A configuration without the object keeps today's envelope: the operating defaults.
 			const kronuz::consensus::Limits defaults;
@@ -216,9 +252,9 @@ int main() {
 			 R"({"keys":10000000,"state_bytes":268435456,"image_bytes":402653184})"}) {
 			{
 				std::ofstream file(config);
-				file << "{" << authority << "\"directory\":\"capacity-state\",\"application_limits\":"
-					 << capacity << ",\"credentials\":[{\"token\":\"0123456789abcdef0123456789abcdef\","
-					 << "\"producer\":\"writer\",\"namespaces\":[\"ns\"]}]}";
+				file << "{" << authority << "\"directory\":\"capacity-state\",\"application_limits\":" << capacity << ","
+					 << secrets_member(config, R"([{"token":"0123456789abcdef0123456789abcdef","producer":"writer","namespaces":["ns"]}])")
+					 << "}";
 			}
 			assert(::chmod(config.c_str(), 0600) == 0);
 			const auto configured = load_service_options(config);
@@ -232,8 +268,9 @@ int main() {
 			file << "{" << authority << R"("directory":"large-capacity-state",
 "application_limits":{"keys":10000000,"state_bytes":1073741824,"image_bytes":1610612736},
 "journal_limits":{"hard_bytes":4294967296,"replacement_bytes":2147483648},
-"delivery_limits":{"timeout_ms":60000},
-"credentials":[{"token":"0123456789abcdef0123456789abcdef","producer":"writer","namespaces":["ns"]}]})";
+"delivery_limits":{"timeout_ms":60000},)"
+				 << secrets_member(config, R"([{"token":"0123456789abcdef0123456789abcdef","producer":"writer","namespaces":["ns"]}])")
+				 << "}";
 		}
 		assert(::chmod(config.c_str(), 0600) == 0);
 		const auto funded = load_service_options(config);
@@ -241,6 +278,7 @@ int main() {
 		assert(funded.node.application.image_bytes == 1610612736 &&
 			   funded.node.storage.replacement_pool.logical_bytes == 2147483648);
 		std::filesystem::remove(config);
+		std::filesystem::remove(config.parent_path() / (config.stem().string() + "-secrets.json"));
 	}
 	{
 		auto read_only = options(directory.string() + "-read-only");

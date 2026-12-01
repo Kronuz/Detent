@@ -15,9 +15,10 @@ cleanup() {
 trap cleanup EXIT
 source "$(dirname "$0")/../support/bound_port.sh"
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
-printf '{%s,"directory":"data","credentials":[{"token":"t000000000000000000000000000000000000000","producer":"writer","namespaces":["ns"]}]}\n' "$identity" > "$root/config.json"
-chmod 600 "$root/config.json"
-"$binary" --authority "$root/config.json" --port 0 --runtime-dir "$root/runtime" --reactors 2 \
+printf '{%s,"directory":"data","secrets":"secrets.json"}\n' "$identity" > "$root/config.json"
+printf '{"credentials":[{"token":"t000000000000000000000000000000000000000","producer":"writer","namespaces":["ns"]}]}\n' > "$root/secrets.json"
+chmod 600 "$root/config.json" "$root/secrets.json"
+"$binary" --config "$root/config.json" --port 0 --runtime-dir "$root/runtime" --reactors 2 \
     --shutdown-timeout-ms "$bound" > "$root/daemon.log" 2>&1 &
 pid=$!
 port=$(bound_port "$root/daemon.log" "$pid")

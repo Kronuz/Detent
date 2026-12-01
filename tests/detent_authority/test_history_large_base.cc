@@ -23,6 +23,16 @@ namespace h = detent::authority::history;
 namespace fl = kronuz::faultlab;
 
 namespace {
+// Writes the private secrets file beside `config` and returns the configuration member that names it.
+std::string secrets_member(const std::filesystem::path &config, const std::string &credentials) {
+	const auto secrets = config.parent_path() / (config.stem().string() + "-secrets.json");
+	{
+		std::ofstream file(secrets);
+		file << "{\"credentials\":" << credentials << "}";
+	}
+	assert(::chmod(secrets.c_str(), 0600) == 0);
+	return "\"secrets\":\"" + secrets.filename().string() + "\"";
+}
 // A three-voter configuration for node 1 with the default limits.
 ServiceOptions load() {
 	const auto config =
@@ -38,12 +48,14 @@ ServiceOptions load() {
 				"\"epoch\":\"65000000000000000000000000000000\",\"directory\":\"state\",\"node\":1,\"voters\":["
 			 << voter(1) << "," << voter(2) << "," << voter(3)
 			 << "],\"peer_tls\":{\"certificate\":\"c\",\"key\":\"k\",\"ca\":\"a\"},"
-				"\"publisher_tls\":{\"certificate\":\"c\",\"key\":\"k\",\"ca\":\"a\"},\"credentials\":[{"
-				"\"token\":\"0123456789abcdef0123456789abcdef\",\"producer\":\"agent\",\"namespaces\":[\"ns\"]}]}";
+				"\"publisher_tls\":{\"certificate\":\"c\",\"key\":\"k\",\"ca\":\"a\"},"
+			 << secrets_member(config, R"([{"token":"0123456789abcdef0123456789abcdef","producer":"agent","namespaces":["ns"]}])")
+			 << "}";
 	}
 	assert(::chmod(config.c_str(), 0600) == 0);
 	auto options = load_service_options(config);
 	std::filesystem::remove(config);
+	std::filesystem::remove(config.parent_path() / (config.stem().string() + "-secrets.json"));
 	return options;
 }
 // One peer behind a lane of `bound` bytes each way, as consensus's fetch lane answers: a

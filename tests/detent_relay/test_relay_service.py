@@ -175,6 +175,16 @@ def private(path: Path, value: dict[str, Any]) -> Path:
     return path
 
 
+def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
+    """The authority's detent-authority.json beside its one private secrets file (`secrets`, by path)."""
+    secrets = private(
+        path.with_name(f"{path.stem}-secrets.json"),
+        {"credentials": configuration["credentials"]},
+    )
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    return private(path, main | {"secrets": secrets.name})
+
+
 def private_relay(path: Path, configuration: dict[str, Any]) -> Path:
     """The relay's detent-relay.json beside its one private secrets file (`secrets`, by path)."""
     mirror = dict(configuration["mirror"])
@@ -287,12 +297,14 @@ class Run:
             }
             if sys.platform.startswith("linux"):
                 configuration["storage_backend"] = "native"
-            path = private(self.directory / f"voter-{index}.json", configuration)
+            path = private_authority(
+                self.directory / f"voter-{index}.json", configuration
+            )
             self.start(
                 f"voter-{index}",
                 [
                     str(self.authority),
-                    "--authority",
+                    "--config",
                     str(path),
                     "--port",
                     str(self.http[index]),

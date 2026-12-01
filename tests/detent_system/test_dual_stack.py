@@ -104,8 +104,11 @@ def authority_configuration(
     }
     if sys.platform.startswith("linux"):
         configuration["storage_backend"] = "native"
-    path = directory / "authority.json"
-    path.write_text(json.dumps(configuration))
+    secrets = directory / "authority-secrets.json"
+    secrets.write_text(json.dumps({"credentials": configuration.pop("credentials")}))
+    secrets.chmod(0o600)
+    path = directory / "detent-authority.json"
+    path.write_text(json.dumps(configuration | {"secrets": secrets.name}))
     path.chmod(0o600)
     return path
 
@@ -156,7 +159,7 @@ def main() -> int:
     commands = {
         "authority": [
             str(authority),
-            "--authority",
+            "--config",
             str(authority_configuration(certificates, directory, ports[:3])),
             "--port",
             str(ports[3]),

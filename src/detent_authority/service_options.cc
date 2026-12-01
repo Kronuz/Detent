@@ -69,10 +69,12 @@ ServiceOptions load_service_options(const std::filesystem::path &path) {
 		offset += static_cast<std::size_t>(n);
 	}
 	auto d = document(bytes, 1024 * 1024);
-	fields(d, {"cluster", "group", "epoch", "directory", "credentials", "node", "voters", "peer_tls",
+	// One file holds process and role settings (D125); main reads the process ones, this loader skips them.
+	fields(d, {"cluster", "group", "epoch", "directory", "secrets", "node", "voters", "peer_tls",
 			   "publisher_tls", "publisher_bind", "publisher_name", "storage_backend", "consensus_limits",
 			   "delivery_limits", "subscription_limits", "application_limits", "journal_limits",
-			   "retained_state"});
+			   "retained_state", "log_level", "verbosity", "color", "runtime_dir", "port", "reactors",
+			   "max_clients", "max_in_flight", "idle_timeout_ms", "shutdown_timeout_ms", "upstream_ca"});
 	ServiceOptions o;
 	if (d.HasMember("application_limits")) {
 		const auto &limits = field(d, "application_limits");
@@ -313,7 +315,28 @@ ServiceOptions load_service_options(const std::filesystem::path &path) {
 	if (d.HasMember("publisher_name"))
 		o.publisher_name = text(field(d, "publisher_name"), 253);
 	check(o.publisher_name.find_first_of(" \t\r\n") == std::string::npos, "publisher TLS name");
-	auto &credentials = field(d, "credentials");
+	// The credentials are secrets: one private file named by path, no group or other access.
+	const auto secrets_path = [&] {
+		std::filesystem::path named = text(field(d, "secrets"), 4096);
+		return named.is_relative() ? path.parent_path() / named : named;
+	}();
+	int secrets_fd = ::open(secrets_path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+	check(secrets_fd >= 0, "cannot open authority secrets");
+	Close secrets_close{secrets_fd};
+	struct stat secrets_status{};
+	check(::fstat(secrets_fd, &secrets_status) == 0 && S_ISREG(secrets_status.st_mode) &&
+			  (secrets_status.st_uid == geteuid() || secrets_status.st_uid == 0) && secrets_status.st_nlink == 1 &&
+			  !(secrets_status.st_mode & 0077) && secrets_status.st_size > 0 && secrets_status.st_size <= 1024 * 1024,
+		  "authority secrets ownership, permissions or size");
+	std::string secrets_bytes(static_cast<std::size_t>(secrets_status.st_size), '\0');
+	for (std::size_t read = 0; read < secrets_bytes.size();) {
+		const auto n = ::read(secrets_fd, secrets_bytes.data() + read, secrets_bytes.size() - read);
+		check(n > 0, "short authority secrets");
+		read += static_cast<std::size_t>(n);
+	}
+	auto secrets = document(secrets_bytes, 1024 * 1024);
+	fields(secrets, {"credentials"});
+	auto &credentials = field(secrets, "credentials");
 	check(credentials.IsArray() && !credentials.Empty() && credentials.Size() <= o.node.application.producers,
 		  "credential count bound");
 	std::set<std::string> tokens, producers;

@@ -15,10 +15,11 @@ source "$(dirname "$0")/../support/bound_port.sh"
 port=0
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
 token=authority-test-token-000000000000000000000000
-printf '{%s,"directory":"data","credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$identity" "$token" > "$root/config.json"
-chmod 600 "$root/config.json"
+printf '{%s,"directory":"data","secrets":"secrets.json"}\n' "$identity" > "$root/config.json"
+printf '{"credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$token" > "$root/secrets.json"
+chmod 600 "$root/config.json" "$root/secrets.json"
 start() {
-    "$binary" --authority "$root/config.json" --port "$port" --runtime-dir "$root/runtime" --reactors 1 > "$root/daemon.log" 2>&1 &
+    "$binary" --config "$root/config.json" --port "$port" --runtime-dir "$root/runtime" --reactors 1 > "$root/daemon.log" 2>&1 &
     pid=$!
     port=$(bound_port "$root/daemon.log" "$pid")
     for ((i=0;i<200;i++)); do
@@ -31,6 +32,13 @@ start() {
 post() {
     curl -fsS --max-time 10 -H "Authorization: Bearer $token" -H 'Content-Type: application/json' --data "$2" "http://127.0.0.1:$port$1"
 }
+# A secrets file with group or other access is refused, naming it, and the daemon exits nonzero.
+chmod 640 "$root/secrets.json"
+if "$binary" --config "$root/config.json" --port 0 --runtime-dir "$root/refused" --reactors 1 > "$root/refused.log" 2>&1; then
+    echo "a group-readable secrets file was accepted" >&2; exit 1
+fi
+grep -q 'authority secrets ownership, permissions or size' "$root/refused.log"
+chmod 600 "$root/secrets.json"
 start
 for ((i=0;i<200;i++)); do
     if post /v2/open "{$identity,\"expected_generation\":0,\"nonce\":\"61000000000000000000000000000000\"}" > "$root/open.json" 2>/dev/null && grep -Eq '"status":"applied"' "$root/open.json"; then break; fi
@@ -56,4 +64,4 @@ grep -Eq '"default":42' "$root/read.json"
 foreign=${identity/65000000000000000000000000000000/66000000000000000000000000000000}
 code=$(curl -sS --max-time 10 -o "$root/foreign.json" -w '%{http_code}' -H "Authorization: Bearer $token" --data "{$foreign,\"generation\":1,\"sequence\":1}" "http://127.0.0.1:$port/v2/result")
 [[ "$code" == 400 ]]
-printf 'Authority daemon ACK, kill, recovery, retry, read, status and epoch fencing passed\n'
+printf 'Authority daemon secrets mode, ACK, kill, recovery, retry, read, status and epoch fencing passed\n'

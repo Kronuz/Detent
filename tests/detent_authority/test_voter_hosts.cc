@@ -17,6 +17,16 @@ std::string voter(unsigned id, const std::string &host, unsigned port) {
 	return "{\"id\":" + std::to_string(id) + ",\"host\":\"" + host + "\",\"port\":" + std::to_string(port) +
 		   ",\"certificate_sha256\":\"" + fingerprint + "\"}";
 }
+// Writes the private secrets file beside `config` and returns the configuration member that names it.
+std::string secrets_member(const std::filesystem::path &config, const std::string &credentials) {
+	const auto secrets = config.parent_path() / (config.stem().string() + "-secrets.json");
+	{
+		std::ofstream file(secrets);
+		file << "{\"credentials\":" << credentials << "}";
+	}
+	assert(::chmod(secrets.c_str(), 0600) == 0);
+	return "\"secrets\":\"" + secrets.filename().string() + "\"";
+}
 // Loads a three-voter configuration for node 1 with these hosts; returns the refusal, or empty.
 std::string refusal(const std::string &one, const std::string &two, const std::string &three,
 					ServiceOptions *loaded = nullptr, unsigned port_two = 7002) {
@@ -26,8 +36,9 @@ std::string refusal(const std::string &one, const std::string &two, const std::s
 				"\"epoch\":\"65000000000000000000000000000000\",\"directory\":\"state\",\"node\":1,\"voters\":["
 			 << voter(1, one, 7001) << "," << voter(2, two, port_two) << "," << voter(3, three, 7003)
 			 << "],\"peer_tls\":{\"certificate\":\"c\",\"key\":\"k\",\"ca\":\"a\"},"
-				"\"publisher_tls\":{\"certificate\":\"c\",\"key\":\"k\",\"ca\":\"a\"},\"credentials\":[{"
-				"\"token\":\"0123456789abcdef0123456789abcdef\",\"producer\":\"agent\",\"namespaces\":[\"ns\"]}]}";
+				"\"publisher_tls\":{\"certificate\":\"c\",\"key\":\"k\",\"ca\":\"a\"},"
+			 << secrets_member(config, R"([{"token":"0123456789abcdef0123456789abcdef","producer":"agent","namespaces":["ns"]}])")
+			 << "}";
 	}
 	assert(::chmod(config.c_str(), 0600) == 0);
 	try {
@@ -83,5 +94,6 @@ int main() {
 	assert(refusal("a.invalid", "a.invalid", "a.invalid", nullptr, 7002).empty()); // same host, other ports
 
 	std::filesystem::remove(config);
+	std::filesystem::remove(config.parent_path() / (config.stem().string() + "-secrets.json"));
 	std::cout << "voter hosts passed\n";
 }

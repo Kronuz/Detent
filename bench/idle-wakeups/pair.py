@@ -57,6 +57,16 @@ def private_relay(path: Path, configuration: dict[str, Any]) -> Path:
     return path
 
 
+def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
+    """The authority's detent-authority.json beside its one private secrets file (`secrets`, by path)."""
+    secrets = private(
+        path.with_name(f"{path.stem}-secrets.json"),
+        {"credentials": configuration["credentials"]},
+    )
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    return private(path, main | {"secrets": secrets.name})
+
+
 class Pair:
     """Starts both processes on enter, writes `transactions` to every name, waits until the relay
     mirrors them, and stops both on exit. The relay syncs every `interval_ms` (its default 250)."""
@@ -244,8 +254,8 @@ class Pair:
             "key": str(self.certificates / "one.key"),
             "ca": self.ca,
         }
-        authority = private(
-            self.root / "authority.json",
+        authority = private_authority(
+            self.root / "detent-authority.json",
             CONTEXT
             | {
                 "directory": str(self.root / "authority-data"),
@@ -269,7 +279,7 @@ class Pair:
             "authority",
             [
                 str(self.authority),
-                "--authority",
+                "--config",
                 str(authority),
                 "--port",
                 str(self.authority_port),

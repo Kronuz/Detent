@@ -2,9 +2,9 @@
 // http::HttpAsioService and runs it through task::lifecycle (docs/mechanisms/server-composition.md).
 //
 // Usage:
-//   detent-authority --authority CONFIG [--daemonize] [--port N] [--reactors N]
-//                    [--runtime-dir PATH] [--system] [--config PATH]
-//   detent-authority --status [--authority CONFIG] [--port N]
+//   detent-authority [--config PATH] [--daemonize] [--port N] [--reactors N]
+//                    [--runtime-dir PATH] [--system]
+//   detent-authority --status [--config PATH] [--port N]
 #include "service.hh"
 #include "transport/https_client.hh"
 #include "../detent_cli/config.hh"
@@ -41,21 +41,23 @@ constexpr std::chrono::milliseconds kShutdownGrace{5'000}; // fixed
 
 const char* kUsage =
 	"Logging: --log-level LEVEL, -v/-vv, --verbosity 0..2, --color auto|always|never|truecolor|256|16\n"
-	"usage: detent-authority --authority CONFIG [--daemonize] [--runtime-dir PATH] [--config PATH]\n"
+	"usage: detent-authority [--config PATH] [--daemonize] [--runtime-dir PATH]\n"
 	"                        [--port N] [--reactors N] [--max-clients N] [--max-in-flight N]\n"
 	"                        [--idle-timeout-ms MS] [--shutdown-timeout-ms MS] [--system]\n"
-	"       detent-authority --status [--authority CONFIG] [--runtime-dir PATH] [--port N]\n"
+	"       detent-authority --status [--config PATH] [--runtime-dir PATH] [--port N]\n"
 	"                        [--upstream-ca FILE]\n"
 	"\n"
-	"detent-authority: the durable authority daemon. It serves the authority configured in\n"
-	"CONFIG (bounded namespace transactions, producer sessions, snapshot and delta\n"
-	"delivery) and replicates through Raft when CONFIG lists peers.\n"
+	"detent-authority: the durable authority daemon. It serves the authority the configuration\n"
+	"describes (bounded namespace transactions, producer sessions, snapshot and delta\n"
+	"delivery) and replicates through Raft when it lists peers.\n"
 	"\n"
 	"With no --port: port 8317 (0 binds a free port and logs it).\n"
 	"--system selects the system config and runtime directories.\n"
-	"Config: detent-authority.json in the same platform directories as detent-agent.json.\n"
-	"Fields: authority, port, reactors, max_clients, max_in_flight, idle_timeout_ms,\n"
-	"shutdown_timeout_ms, upstream_ca, runtime_dir, log_level, verbosity, color. Paths are config-relative.\n"
+	"Config: --config FILE, else detent-authority.json in the same platform directories as detent-agent.json:\n"
+	"process and role settings in one file, and `secrets`, the path of the one private file (no group or\n"
+	"other access) that holds the producer credentials. Process fields: port, reactors, max_clients,\n"
+	"max_in_flight, idle_timeout_ms, shutdown_timeout_ms, upstream_ca, runtime_dir, log_level, verbosity,\n"
+	"color. Paths are config-relative.\n"
 	"Flags override DETENT_AUTHORITY_PORT, DETENT_AUTHORITY_REACTORS, DETENT_AUTHORITY_RUNTIME_DIR, which override config.\n"
 	"\n"
 	"--max-clients bounds open connections (default 1024); --max-in-flight bounds admitted requests per\n"
@@ -155,20 +157,20 @@ int run(const std::vector<std::string>& input_args) {
 	auto args = input_args;
 	detent_cli::reject_removed_options("detent-authority", args);
 	using enum detent_cli::FieldKind;
+	// One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
 	auto file = detent_cli::load_config(args, "detent-authority.json", {
 		{"log_level", {"--log-level", String}},
 		{"verbosity", {"--verbosity", NonnegativeInt}},
 		{"color", {"--color", String}},
 		{"runtime_dir", {"--runtime-dir", Path}},
 		{"port", {"--port", NonnegativeInt}},
-		{"authority", {"--authority", Path}},
 		{"reactors", {"--reactors", PositiveInt}},
 		{"max_clients", {"--max-clients", PositiveInt}},
 		{"max_in_flight", {"--max-in-flight", NonnegativeInt}},
 		{"idle_timeout_ms", {"--idle-timeout-ms", NonnegativeInt}},
 		{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
 		{"upstream_ca", {"--upstream-ca", Path}},
-	});
+	}, true);
 	auto settings = std::move(file.values);
 	auto logging_settings = detent_logging::parse(args, settings);
 	for (const auto& [flag, env] : {
@@ -194,7 +196,7 @@ int run(const std::vector<std::string>& input_args) {
 			status = true;
 		} else if (arg == "--config") {
 			(void)next(arg); // already loaded above
-		} else if (arg == "--authority" || arg == "--port" || arg == "--reactors" || arg == "--runtime-dir" ||
+		} else if (arg == "--port" || arg == "--reactors" || arg == "--runtime-dir" ||
 			arg == "--max-clients" || arg == "--max-in-flight" || arg == "--idle-timeout-ms" ||
 			arg == "--shutdown-timeout-ms" || arg == "--upstream-ca") {
 			settings[arg] = next(arg);
@@ -214,13 +216,11 @@ int run(const std::vector<std::string>& input_args) {
 	auto shutdown_timeout = value("--shutdown-timeout-ms") ? duration_ms("shutdown_timeout_ms", *value("--shutdown-timeout-ms"), 1) : kDefaultShutdownTimeout;
 	if (system && detach) throw usage_error("system services must run in the foreground");
 	if (status && detach) throw usage_error("--status and --daemonize are mutually exclusive");
-	if (!status && !settings.contains("--authority")) throw usage_error("--authority CONFIG is required");
+	if (!status && file.path.empty()) throw usage_error("no configuration file: pass --config FILE or create detent-authority.json");
 	auto runtime = settings.contains("--runtime-dir") ? std::filesystem::path(settings.at("--runtime-dir")) : detent_cli::default_runtime_dir(system);
 	auto pid_path = runtime / ("detent-authority-" + std::to_string(port) + ".pid");
 	std::optional<detent::authority::ServiceOptions> authority_configuration;
-	if (settings.contains("--authority")) {
-		authority_configuration = detent::authority::load_service_options(settings.at("--authority"));
-	}
+	if (!file.path.empty()) authority_configuration = detent::authority::load_service_options(file.path);
 	if (status) {
 		try {
 			auto body = probe_health(authority_configuration, port, value("--upstream-ca"));
