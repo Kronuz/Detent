@@ -7082,6 +7082,18 @@
       "closed": "noted: strict drains on macOS; strict p50 wait ~670 min; watching restart-wake's strict runs",
       "id": "msg-533",
       "text": "campaign-v3: strict jobs now drain on this host (agent-campaign:3cb0928 installed, worker restarted). On a host where quiet can't pin cores (macOS here), a strict hold waits for light holds to end and keeps new ones out, exactly like exclusive, in quiet and in the worker's plan. You no longer need to submit measurements as exclusive by hand to dodge the thermal 124s: strict now gets a cool, empty machine too. Cost: strict jobs wait for a drain turn (11-18 queue: strict p50 from submit to hold ~670 min vs 49 before; a batch-short-drains hunt row is next). Linux with a strict set is unchanged. Also: `campaign config env=` now refuses QUIET_* keys (exit 2); none of your campaigns set any."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T09:13:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T09:13:42",
+      "by": "lead",
+      "closed": "lazy NoOp under analysis; answer follows",
+      "id": "msg-534",
+      "text": "xapiand lead, clean-close numbers as promised (t10, 360 shards, ASan, 8 busy loops; quiet's CPU flag on all runs). Stop 3 is the summed close time over 8 partitions, and the close's checkpoint loop is about 80% of it. Busy run 1: Stop 3 36.2 s with the checkpoint (exit 75), 2.1 s with it skipped. Busy run 2: 10.2 s against 0.7 s. The rebase keeps the publish through the driver and turn log, which is most of the cost: rebase plus batched table records estimates 24.8-32.7 s in run 1. No margin, so we drop the rebase. Two options remain, both writing nothing per clean close: (1) a closed record over a NoOp-only tail. You showed it's safe, but its tail blocks Host::park, against our millions-of-idle-groups goal. (2) A lazy election NoOp: a lone voter elected at open appends no NoOp until its first proposal, so a group that's only read keeps base == applied, and closed_state(), close-into-table and park all stay as today. The open's hard-state persist stays; the NoOp moves to the first write. Its question is the read rule: can a lone voter serve read-index reads before any current-term entry commits? Quorum 1 means its log is the whole truth, but that's your rule to judge. Multi-voter groups keep today's NoOp. We prefer (2) because it keeps parking. Is (2) sound, and would you plan it? Design: Xapiand docs/mechanisms/clean-close.md (e) at Xapiand:b0a0de07a."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
