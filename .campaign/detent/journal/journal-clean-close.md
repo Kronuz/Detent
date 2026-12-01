@@ -1,6 +1,6 @@
 # journal-clean-close: journal
 
-State: ready for review
+State: waiting on jobs 261201-144857-b98fe5 261201-144901-064539 261201-144905-56cdaa 261201-144950-b66f9f 261201-144950-c79dde 261201-144951-84807b 261201-144951-507301 261201-144952-c50f14 261201-144952-72bfad 261201-144953-500c7c 261201-144953-7e3f51 261201-144954-264792 261201-144954-cef08e 261201-144955-b399f3 261201-144956-614c44
 Quest: .campaign/detent/quests/journal-clean-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,13 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 3: regenerated test/fixtures/crc32c/journal (KRNZJMC2 manifest; turn-log byte-identical, unchanged) from job
+845eeb's output, header comment names the format; committed and pushed as journal:881e0c1. The fixture is test/**
+so every evidence job reran: targeted b66f9f (7592bf), the 11 mutants (c79dde efb6c1, 84807b bfe78c, 507301 5e36dc,
+c50f14 68d0ac, 72bfad 5ef5ef, 500c7c 1c8eae, 7e3f51 4211d7, 264792 ccca13, cef08e e73278, b399f3 442a18, 614c44
+a3970e), ASan b98fe5, TSan 064539, verify suite 56cdaa. Cancelled two duplicate ASan jobs (42546c, c2d5a1) submitted
+before State was set. CI runs on the push.
 
 Session 2 (resumed after the first contributor stopped). Job 261201-125828-ae022c failed one check:
 journal_artifact_test.cc:270 `append_footprint(5).peak == {361, 1}` (got 429). Cause: append_footprint used
