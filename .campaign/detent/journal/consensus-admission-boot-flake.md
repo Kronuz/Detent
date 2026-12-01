@@ -1,6 +1,6 @@
 # consensus-admission-boot-flake: journal
 
-State: working
+State: waiting on jobs 261130-181907-14a2a0 261130-181911-4b433b 261130-181928-59eaca
 Quest: .campaign/detent/quests/consensus-admission-boot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
