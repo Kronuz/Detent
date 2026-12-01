@@ -1,6 +1,6 @@
 # consensus-admission-boot-flake: journal
 
-State: waiting on jobs 261130-181907-14a2a0 261130-181911-4b433b 261130-181928-59eaca
+State: waiting on jobs 261130-182055-058f00 261130-182058-37a2a7 261130-182101-003646 261130-181928-59eaca
 Quest: .campaign/detent/quests/consensus-admission-boot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,11 +9,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Fix committed at consensus:1ea9998 (admission_nodes_test boot: node 2's call first and alone;
-`boot crossed` replays the old order with node 1's dial held so it lands first). Waiting on jobs:
-261130-181907-14a2a0 (crossed fails the hearing check 20/20, --fails-without), 261130-181911-4b433b
-(fix, 300 repeats under 4 busy loops), 261130-181928-59eaca (main's old order, 300 under load: does it
-flake on macOS). Then push for CI (linux-arm64) and `campaign verify`.
+Head consensus:6109e3e. Lead's question (msg: does the crossed order converge?): by the contract
+and the code, yes, and the suite now asserts it. In the crossed order node 2's call ends with the
+link node 1's refused dial started; node 1's dials repeat only while its own call d waits (redial
+50 ms, to d's 1500 ms deadline), then stop; node 2's boot change to B then links and echoes both
+ways (the case's later phases, run in both orders). Nothing is left wrong after the 1.5 s. `boot
+crossed` (ctest `boot_crossed`, node 1's dial held, so it cannot flake) asserts: node 2 hears nothing,
+node 1's refusals stop (none in 300 ms past the calls), and the rest links. The sequential `boot`
+keeps the hearing check. Jobs prove it: if `boot_crossed` fails, this is a transport defect and I
+stop. Fails-without: `boot crossed hears` (the old hearing check on the crossed order) must fail.
 
 ## Next
 
@@ -47,4 +51,4 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 - The fix is the test's order, not the transport: hello.md already specifies that the acceptor hears nothing from a crossed dial. No check is loosened; the case now runs the two directions in turn (about 1.5 s longer).
-- `boot crossed` stays in the test as the deterministic injection for the fails-without job; it is not a ctest entry.
+- `boot crossed` is a ctest entry (boot_crossed) asserting the crossed order's documented outcome (lead's message); `boot crossed hears` is the fails-without mutant of it.
