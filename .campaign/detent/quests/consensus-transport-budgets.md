@@ -12,7 +12,9 @@ msg-190 (xapiand track-c-gates): with the 25-byte frame header, HostTransportOpt
 - A1 With default options, two rpc_bytes data frames fit the window and four fit the data queue, checked by value in a test: jobs
 - A2 flow_bench gap's 2 MiB rows report no "leader dropped" over its runs (before and after at named commits): jobs
 - A3 A mutant that counts payload only fails A1: a --fails-without job
-- A4 CI passes
+- A4 A group loop's queue of Bulk frames posted to its bulk loop is bounded (fetch-off review F1): a test stalls the bulk loop and checks by value that a group's sender stops at the bound and resumes after; a mutant without the bound fails it: jobs
+- A5 The fetch-off reviewer's stress test (remove/admit churn, calls, fetches and numbered frames on both lanes, then stop(); .scratch/detent/review-consensus-fetch-off-group-loops-correctness/stress.cc) joins test/transport, release and TSan, checking every call and fetch ends exactly once and frames arrive in order (review F4): jobs
+- A6 CI passes
 
 ## Contracts
 
@@ -20,6 +22,8 @@ msg-190 (xapiand track-c-gates): with the 25-byte frame header, HostTransportOpt
 quest depending on it can start before it lands.>
 
 ## Decisions
+
+Lead: takes consensus-fetch-off-group-loops' review F1 (bound the group-to-bulk post queue), F2 (fetch-stall's comment calls its 256 MiB upload total a window) and F4 (adopt the stress probe).
 
 <Decisions made, and by whom; open questions, naming the owner or the lead.>
 

@@ -12,11 +12,13 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <memory>
 #include <sha256.h>
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <unistd.h>
 #include <vector>
@@ -398,7 +400,7 @@ void shared_prefixes() {
 		for (const auto &entry : table.entries) {
 			const auto &name = entry.name;
 			keys.push_back(name);
-			for (const char byte : {'\x01', 'a', '\xff'})
+			for (const char byte : {'\0', '\x01', 'a', '\xff'})
 				keys.push_back(name + byte);
 			for (std::size_t cut = name.size() - 1; cut + 1 > 0; cut -= 1 + cut / 4)
 				keys.push_back(name.substr(0, cut));
@@ -580,20 +582,118 @@ void cross_page() {
 		check(refuses([&] { paged.find(name_of(0)); }), "a nonzero byte in a page's padding refuses");
 	}
 }
+
+// A key for a failure message: printable bytes as they are, the others as \xNN.
+std::string shown(std::string_view key) {
+	std::string out;
+	for (const char byte : key) {
+		char hex[5];
+		std::snprintf(hex, sizeof hex, "\\x%02x", unsigned(std::uint8_t(byte)));
+		out += byte > ' ' && byte < '\x7f' ? std::string(1, byte) : std::string(hex);
+	}
+	return out;
+}
+// The word compare's edges (names order by their first 8 bytes past the shared prefix as one big-endian
+// word, whole names only where the words tie): tails of 1-7 bytes, names that differ only past their
+// first 8 bytes, keys that are a prefix or an extension of a name ('\0' bytes included), bytes above
+// 0x7f, and each page's last entry. A listed key answers its entry; any other key answers not listed.
+void word_edges() {
+	for (const std::string prefix : {"", "namespace/"}) {
+		std::vector<std::string> names;
+		for (std::size_t size = 1; size <= 7; ++size)
+			for (std::size_t bits = 0; bits < (std::size_t(1) << size); ++bits) {
+				std::string tail;
+				for (std::size_t i = 0; i < size; ++i)
+					tail.push_back((bits >> (size - 1 - i)) & 1 ? 'b' : 'a');
+				names.push_back(prefix + tail);
+			}
+		for (std::size_t i = 0; i < 100; ++i) // one word over several pages
+			names.push_back(prefix + "zzzzzzzz" + name_of(i, 3));
+		const std::initializer_list<std::string> tails{
+		    "mqqqqqqq", "mqqqqqqqq", "mqqqqqqqq1", "mqqqqqqqq2", "mqqqqqqqq\x80", "mqqqqqqqqq", "zzzzzzz", "zzzzzzzz",
+		    "zzzzzzzz\x01", "zzzzzzzz\xff", "zzzzzzzzz", "\x80", "a\x80" "b", "\xff", std::string(9, '\xff')};
+		for (const auto &tail : tails)
+			names.push_back(prefix + tail);
+		std::sort(names.begin(), names.end());
+		names.erase(std::unique(names.begin(), names.end()), names.end());
+		l::StoreTable table = table_of(0);
+		std::map<std::string, std::size_t> listed;
+		for (std::size_t i = 0; i < names.size(); ++i) {
+			l::TableEntry entry = table_of(1).entries[0];
+			entry.name = names[i];
+			entry.cursor.position = 1000 + i;
+			entry.slot = static_cast<std::uint32_t>(i);
+			entry.root[1] = static_cast<char>(i);
+			table.entries.push_back(entry);
+			listed[names[i]] = i;
+		}
+		std::vector<std::string> keys{"", std::string(1, '\0'), std::string(8, '\0'), prefix, prefix + '\0', "zzzzzzzz"};
+		for (const auto &name : names) {
+			keys.push_back(name);
+			for (const char byte : {'\0', '\x01', 'a', 'c', '\xff'})
+				keys.push_back(name + byte);
+			keys.push_back(name + std::string(8, '\0'));
+			for (std::size_t cut = 0; cut < name.size(); ++cut)
+				keys.push_back(name.substr(0, cut));
+			// One byte up or down at the end and at the 8th byte past the prefix.
+			for (const auto at : {name.size() - 1, std::min(prefix.size() + 7, name.size() - 1)})
+				for (const int step : {-1, 1}) {
+					auto changed = name;
+					const auto byte = static_cast<unsigned char>(changed[at]) + step;
+					if (byte > 0 && byte < 256) {
+						changed[at] = static_cast<char>(byte);
+						keys.push_back(changed);
+					}
+				}
+		}
+		const auto encoded = bytes_of(l::encode_table(table));
+		const auto account = std::make_shared<d::StorageLedger>(std::size_t(1) << 30);
+		const l::PagedTable marked{std::vector<char>(encoded), account}, unmarked{std::vector<char>(encoded)};
+		const auto answers = [&](const l::PagedTable &paged, const std::string &key) {
+			const auto got = paged.find(key);
+			const auto at = listed.find(key);
+			if (at != listed.end() ? got == table.entries[at->second] : !got)
+				return true;
+			std::fprintf(stderr, "key \"%s\" (%s) answers %s\n", shown(key).c_str(),
+			             at != listed.end() ? "listed" : "not listed", got ? shown(got.name()).c_str() : "nothing");
+			return false;
+		};
+		for (unsigned pass = 0; pass != 2; ++pass)
+			for (const auto &key : keys)
+				check(answers(marked, key) && (pass || answers(unmarked, key)), "each key answers its entry or nothing");
+		// Each page's last entry, named by its index record: its entry, and nothing just past it.
+		const auto pages = std::size_t(l::read_integer(std::span<const char>(encoded), 60, 4));
+		check(pages >= 8, "the table spans pages");
+		for (std::size_t k = 0, at = 72; k < pages; ++k) {
+			const std::string last(encoded.data() + at + 33, std::size_t(std::uint8_t(encoded[at + 32])));
+			at += 33 + last.size();
+			check(listed.count(last) == 1, "an index record names a listed entry");
+			for (const auto &key : {last, last + '\0', last + '\x01'})
+				check(answers(marked, key) && answers(unmarked, key), "a page's last entry answers, and nothing past it");
+		}
+	}
+}
 } // namespace
 
-int main() {
-	older_layouts();
-	attach();
-	first_reads();
-	corrupt_page();
-	publish();
-	close();
-	bound();
-	concurrent_first_touch();
-	page_index();
-	shared_prefixes();
-	mutations();
-	cross_page();
+int main(int argc, char **argv) {
+	// With arguments, only the named cases run (a mutant job runs the one it targets).
+	const std::vector<std::string_view> only(argv + 1, argv + argc);
+	const auto run = [&](std::string_view name, void (*test)()) {
+		if (only.empty() || std::find(only.begin(), only.end(), name) != only.end())
+			test();
+	};
+	run("older_layouts", older_layouts);
+	run("attach", attach);
+	run("first_reads", first_reads);
+	run("corrupt_page", corrupt_page);
+	run("publish", publish);
+	run("close", close);
+	run("bound", bound);
+	run("concurrent_first_touch", concurrent_first_touch);
+	run("page_index", page_index);
+	run("shared_prefixes", shared_prefixes);
+	run("word_edges", word_edges);
+	run("mutations", mutations);
+	run("cross_page", cross_page);
 	std::puts("table pages: ok");
 }

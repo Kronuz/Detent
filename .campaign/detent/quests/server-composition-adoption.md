@@ -14,6 +14,9 @@ detent-authority (formerly detentd), detent-relay and detent-agent are composed 
 - A3 The suite and CI pass: jobs.
 - A4 One config shape (D125): each daemon reads detent-<role>.json holding process and role settings, with secrets in one private file named by path; authority.json and relay.json and agent.json are gone, and a test starts each daemon from its single file plus secrets file and refuses a secrets file with group or other access: jobs.
 - A5 D175 (owner): every main file (detent-authority.json, detent-relay.json, detent-agent.json) is read through `read_private_configuration` and refused with group or other write, two links or an ACL, for every field; secrets files and TLS private keys refused with any group or other access. A test per file kind checks each refusal and an accepted 0644 main file.
+- A6 D179: the configuration reference holds the one table of file kinds and rules; `check_docs.py` compares it with the reader's rule table and refuses any mode numeral, `chmod` or ACL rule on a scanned page outside it; a test feeds it the r4 F6 sentence set (each refused outside the table, each accepted inside), and `docs.yml` triggers on every page the check scans.
+- A7 D179: `--status` of authority and relay succeeds as an operator who cannot read the secrets file or the TLS key (a test runs it with both at 0600 owned by another uid, or unreadable), and fails without the fix.
+- A8 D179: any extended access ACL on a main file, secrets file or TLS key is refused on Linux and macOS, a deny-only one included; a test per platform (Linux `setfacl` in CI) checks it.
 
 ## Notes
 

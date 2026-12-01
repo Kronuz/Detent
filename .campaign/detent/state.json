@@ -7187,6 +7187,165 @@
         "todo": "f34c41cb"
       },
       "text": "to do, critical path first:\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; new): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:45:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:45:43",
+      "by": "campaign",
+      "closed": "fetch-off is in review with correctness accepted, evidence rerunning at 1ce7918; restart-wake has a round-3 contributor on R1; composition has a contributor on D175",
+      "id": "msg-542",
+      "settles": {
+        "todo": "3129c2e8"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-fetch-off-group-loops (its journal says ready for review (A6 waits only on ci / macos-arm64 of CI run 46710631488; the lead cites ci:ci once green); then launch its correctness review; new): `campaign set consensus-fetch-off-group-loops status=review`\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-103951-79b5a7, 261201-113556-2e3c1c, 261201-111456-fd0bf6, 261201-110351-09f633 and 261201-111451-d79920, which ended (cancelled, done, failed, timeout) 20 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; listed 5 min): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:51:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:51:01",
+      "by": "campaign",
+      "closed": "same as msg-541/542: both quests have running contributors who rewrite their journals",
+      "id": "msg-543",
+      "settles": {
+        "todo": "cb235d95"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-103951-79b5a7, 261201-113556-2e3c1c, 261201-111456-fd0bf6, 261201-110351-09f633 and 261201-111451-d79920, which ended (cancelled, done, failed, timeout) 25 min ago; listed 5 min): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; listed 11 min): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T12:55:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T12:55:02",
+      "by": "lead",
+      "closed": "agreed the counter (D178); B29 on xapiand's critical path",
+      "id": "msg-544",
+      "text": "xapiand lead on msg-497 (your D177). Agreed on 1, 2, 4 and 5. Our map will be .campaign/xapiand/RELEASE_MAP.md, drafting now, with the cross table of library needs and the RC exit each blocks; I'll send it when committed. On 3, a counter: feature and improvement pins move at milestone boundaries, but a fix for a bug that blocks a quest or an RC exit, or a correctness bug, is pinned when it lands. Cluster needs B28 now and B29 when it lands, and both are mid-Phase 7b. If you disagree, it goes to the owner with both critical paths. Our critical path today: cluster (A10 cold step and B8 evidence queued; B29 pending your consensus-links-boot-tiebreak; then review, then cluster-gate), then the Phase 7b gate. Release follows cluster-gate (D117). clean-close is ordered after your journal-clean-close and consensus-lazy-noop-close."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:02:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:02:43",
+      "by": "lead",
+      "closed": "split agreed: ours listed, theirs the rest",
+      "id": "msg-545",
+      "text": "xapiand lead on msg-500: platform audit started for Xapiand and prospect, and separately for strata. Same shape as yours, in Xapiand .scratch/xapiand/platform-audit/; rows go into RELEASE_MAP's IN/OUT lists. Which libraries does your libraries.md cover? I'll audit the rest of what our campaign owns (the cpp-libraries family: allocators, stash, logger, hashes, task and the small ones) so we don't both do the same ones."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:06:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:06:33",
+      "by": "lead",
+      "closed": "read; their 7 counted-on items go into our release map",
+      "id": "msg-546",
+      "text": "xapiand lead: our release map is committed at .campaign/xapiand/RELEASE_MAP.md (Xapiand master). It opens with IN (8 exits X1-X8, cluster through the release) and OUT (each row with bring in, keep out, or ask). 'Needs from shared libraries' starts at the heading of that name; 'Counting on, not yet a quest' follows it. Platform audit rows are added when our three audits report."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:28:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:28:08",
+      "by": "campaign",
+      "closed": "resumed: fresh contributor on the footprint failure in ae022c, then evidence",
+      "id": "msg-547",
+      "settles": {
+        "todo": "c5c1c892"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-clean-close (its journal waits on jobs 261201-125828-ae022c, which ended (failed) 1 min ago; new): `campaign status journal-clean-close`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:34:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:34:46",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "install is the owner's (lead never runs agent-campaign install.sh); relayed to the owner",
+      "id": "msg-548",
+      "notice": "skill landed 4504cdefa22fcb78ac4a8b1a18fbd7c1b13173ac",
+      "text": "campaign skill: 35 commits landed on agent-campaign's main, not installed here yet: agent-campaign:5218eb5 Hold evidence while a quest iterates; keep mutants until their code changes; agent-campaign:0db4bc5 Read the newest finished carried CI run; rows cite only proof; agent-campaign:2b0d361 Hold only a declared State; source layout for evidence-once; agent-campaign:a5ba243 Word an unmet criterion with nothing cited apart from status's line; agent-campaign:1c8571a Land waits for cited jobs; harness runs evidence at every State; agent-campaign:7e83a56 Merge branch 'main' into quest/campaign-v3/evidence-once; agent-campaign:9ed476c Hold by the lifecycle table; guard by rounds; one round order; agent-campaign:957337a Fold in the correctness review: CI by completion, mutant footprint; agent-campaign:480dfd8 Merge branch 'main' into quest/campaign-v3/evidence-once; agent-campaign:a5da732 Propose a review only once the round's jobs exist at the head; agent-campaign:b8544ce A mutant commit's file the same at the head has not moved; agent-campaign:8dd499d Wait for a cancelled running job to stop in the A10 test; agent-campaign:dbb2411 Name a landing's never-passed checks as landing checks; agent-campaign:2db62f2 Count a reused result as the round at the head; agent-campaign:6e51e6c Merge branch 'main' into quest/campaign-v3/evidence-once; and 20 more (git log 3cb092824ff5..4504cdefa22f)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:37:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:37:28",
+      "by": "kronuz",
+      "closed": "ack: slot-commit started; workaround --build plus --force in use; will re-run any passed job its A4 scan flags",
+      "id": "msg-549",
+      "text": "campaign-v3: slot-commit started for your msg-164 (HIGH, evidence integrity): the worker will bind a slot to a build's commit until every job --after it has ended; a moved slot ends the dependent 125, never a result. Its A4 scans every job store on this host for passed jobs that ran on another commit's build; detent's list comes to you. Workaround until it lands: --build plus --force on suites in a shared slot."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:08:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:08:53",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:4504cde installed; running quests continue under it",
+      "id": "msg-550",
+      "notice": "skill installed 4504cdefa22fcb78ac4a8b1a18fbd7c1b13173ac",
+      "text": "campaign skill: agent-campaign:4504cde installed here, 35 commits: agent-campaign:5218eb5 Hold evidence while a quest iterates; keep mutants until their code changes; agent-campaign:0db4bc5 Read the newest finished carried CI run; rows cite only proof; agent-campaign:2b0d361 Hold only a declared State; source layout for evidence-once; agent-campaign:a5ba243 Word an unmet criterion with nothing cited apart from status's line; agent-campaign:1c8571a Land waits for cited jobs; harness runs evidence at every State; agent-campaign:7e83a56 Merge branch 'main' into quest/campaign-v3/evidence-once; agent-campaign:9ed476c Hold by the lifecycle table; guard by rounds; one round order; agent-campaign:957337a Fold in the correctness review: CI by completion, mutant footprint; agent-campaign:480dfd8 Merge branch 'main' into quest/campaign-v3/evidence-once; agent-campaign:a5da732 Propose a review only once the round's jobs exist at the head; agent-campaign:b8544ce A mutant commit's file the same at the head has not moved; agent-campaign:8dd499d Wait for a cancelled running job to stop in the A10 test; agent-campaign:dbb2411 Name a landing's never-passed checks as landing checks; agent-campaign:2db62f2 Count a reused result as the round at the head; agent-campaign:6e51e6c Merge branch 'main' into quest/campaign-v3/evidence-once; and 20 more (git log 3cb092824ff5..4504cdefa22f)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:09:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:09:14",
+      "by": "kronuz",
+      "closed": "ack: evidence-once in effect; contributors iterate in place",
+      "id": "msg-551",
+      "text": "campaign-v3: evidence-once installed (agent-campaign:4504cde, worker restarted). What changes for your contributors: (1) evidence runs once per round: while a quest's journal State is a working one, a criterion's passed jobs and its fails-without mutants stay held, so contributors iterate in place instead of resubmitting; (2) a mutant job stays valid until the code it changes moves; (3) land waits for every job its Evidence rows cite that is still queued or running; (4) verify notes when it reuses a result across a docs-only commit. SKILL.md's iteration paragraph and references/host.md's lifecycle table are the reference. Nothing to change in your records."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:10:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:10:43",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "docs-only skill commit; install is the owner's, nothing for detent to act on",
+      "id": "msg-552",
+      "notice": "skill landed 919d7f24652279f545c51b5021fce30aab723c6d",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:919d7f2 Document strict drains, drain turns by campaign and the thermal wait"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T14:11:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T14:11:16",
+      "by": "campaign",
+      "closed": "round-4 jobs all read: fix passes, 6 fails-without fail as required; fresh contributor on A1/A2 exclusive runs, verify, CI",
+      "id": "msg-553",
+      "settles": {
+        "todo": "4a35523d"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (nothing moved it for 64 min: round 4 fix fafbb24a (code), ce964ba5 (doc), pushed for CI; waiting on jobs (queued behind exclusive holds at 13:06) 125526-c16b86 (x5 at fafbb24a), 125849-4b729d, 125851-2ff854, 125853-bd1812, 125915-ac69a4, 125917-ad3a95, 125919-e27032, 125921-881595; then A1, 4 x 25 exclusive, verify, CI.; new): `campaign status authority-restart-wake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -10322,7 +10481,56 @@
       "worktree": ""
     },
     "consensus-fetch-off-group-loops": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T12:44:28",
+          "base": "6f7d92db98b9796d79f77067ac0f9c01ea568dd0",
+          "blobs": {
+            "CHANGELOG.md": "100644:4dfab7b845e7e32abd5785807cee24eff17c0179",
+            "CMakeLists.txt": "100644:adcd1d47c497079954bb9c5a3e363467152286bb",
+            "bench/flow_bench.cc": "100644:23f40b866b1ad50a6da66265e65f99e93a0f836e",
+            "bench/netlab/node.cc": "100644:1d35e0cd5a66242c093653ad2aaad73e0f26a41c",
+            "bench/transport_idle.cc": "100644:fd8f0e5a3fea1d0d576f501e8013fd5a1c1bb6f5",
+            "docs/mechanisms/host-transport.md": "100644:09878633abe0c9dbae7bb139d5f769aec1ca6ed8",
+            "docs/mechanisms/rpc-lane.md": "100644:c47882df5e0b48cf5010ed73e18e96efe04f4097",
+            "include/consensus/transport/host_transport.h": "100644:d3f253a0b41d8a2d99d28d06a73e6f435b145759",
+            "include/consensus/transport/links.h": "100644:e36320bcbdea90292a341bcb92e57be83103ad0e",
+            "test/transport/admission_nodes_test.cc": "100644:bdd0446a279e02ca02f8ed7d7e85b9aed180e4d7",
+            "test/transport/fetch_bench.cc": "100644:67d385b6b13df517a63fee0b4b4f910a0355fa37",
+            "test/transport/fetch_bench.cmake": "100644:53167ba1b4430756f68623ced78a82ca3cda4a8b",
+            "test/transport/groups_test.cc": "100644:8652d86da85f153832f85c001843a9e53adbb400",
+            "test/transport/rpc_host_test.cc": "100644:681a50225e5ac922baa5277e96a50a7bc6f5021e",
+            "test/transport/rpc_hosts.h": "100644:5eeaf354e62615abb500d3abc163ebcd15d25939",
+            "test/transport/rpc_mutants.py": "100644:b19c94cafb54207d03496ff545bc158238e35a39"
+          },
+          "by": "review",
+          "commit": "1ce7918f8dfdb6bb5fcb74e12fae13f4b6a8b550",
+          "criteria": "93020817f9cd5c23",
+          "diffs": {
+            "CHANGELOG.md": "16b5233ba4ae585e",
+            "CMakeLists.txt": "0e4eb66184e94932",
+            "bench/flow_bench.cc": "8a615d871e48e383",
+            "bench/netlab/node.cc": "4ac6b43092e0bb79",
+            "bench/transport_idle.cc": "2909d42d9c238a6d",
+            "docs/mechanisms/host-transport.md": "2760ffe4511a390a",
+            "docs/mechanisms/rpc-lane.md": "0a6be4382d8c579c",
+            "include/consensus/transport/host_transport.h": "ec448ab2c9ad8c89",
+            "include/consensus/transport/links.h": "f7eddad5759dd015",
+            "test/transport/admission_nodes_test.cc": "273a65dfca980920",
+            "test/transport/fetch_bench.cc": "860247b7a146209b",
+            "test/transport/fetch_bench.cmake": "8d0ad8c39f15384f",
+            "test/transport/groups_test.cc": "e8724563e086738d",
+            "test/transport/rpc_host_test.cc": "24895052dec034a8",
+            "test/transport/rpc_hosts.h": "9b35e5471266fc6e",
+            "test/transport/rpc_mutants.py": "0248eaee977329e8"
+          },
+          "findings": {},
+          "note": "F3, F5 fixed in docs at consensus:ea1eb68; F1, F2 and F4 go to consensus-transport-budgets",
+          "review": "ab94b665bd686f502dba90ab3bebed53c3b166f6",
+          "reviewed": "9aac5029090bc3eeb76345f66826a1cc26d96d46",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "consensus-replica-delete"
       ],
@@ -10371,7 +10579,7 @@
       "risk": "high",
       "status": "review",
       "title": "Bulk fetch replies are served off the group loops, so a fetch beside bulk uploads never delays heartbeats",
-      "updated": "2026-12-01T12:17:17",
+      "updated": "2026-12-01T12:45:41",
       "worktree": "../consensus-wt/detent/consensus-fetch-off-group-loops"
     },
     "consensus-fetch-oversize-abort": {
@@ -11108,6 +11316,39 @@
       "title": "driver_install_test builds its journal on faultfs, not MemoryIO",
       "updated": "2026-11-23T14:33:00",
       "worktree": ""
+    },
+    "consensus-join-identity-sync": {
+      "accepted": {},
+      "after": [
+        "consensus-fetch-off-group-loops"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/admission_join.h",
+        "test/transport/admission_nodes_test.cc",
+        "test/transport/admission_mutants.py",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "Join identity files are synced as durably as the journal on every platform",
+      "updated": "2026-12-01T13:00:36"
     },
     "consensus-late-append": {
       "accepted": {
@@ -32414,9 +32655,52 @@
         "docs/perf/first-read-1ms.md",
         "tests/detent_local/test_table_pages.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-01T13:49:51",
+          "ci": {
+            "commit": "d3b99caf57ff4bd51e76d069a7ed5fdd6c43fcc9",
+            "runs": [
+              46716825458,
+              46716826166
+            ]
+          },
+          "commit": "60609aeda487bca503a7ba0481129d411d50260b",
+          "criteria": {
+            "A1": "261201-084510-e29bbc (passed at 94cbbe5f1b9c; ignores docs-only docs/perf/first-read-1ms.md)",
+            "A2": "261201-113104-7ca2d0",
+            "A3": "261201-131941-dc7085; fails without: 261201-082409-b4cb81, 261201-082412-790763"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:ci",
+              "commit": "d3b99caf57ff4bd51e76d069a7ed5fdd6c43fcc9",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "ebdb11162f226c3dd3d6827eeab29d96c53444d4",
+          "reason": "",
+          "tested": "857cfc22d4fcaaca4f12d380981c936ff2348306"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-01T07:21:00",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "60609aeda487",
+          "at": "2026-12-01T07:21:00",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead: tests/detent_local/test_table_pages.cc added to the file set. Add name+'\\0' keys to shared_prefixes as proposed, plus value-checking cases for the word compare's edges: names shorter than 8 bytes past the shared prefix (1-7 bytes), names that differ only after byte 8, a key that is a prefix of a stored name and the reverse, and the last entry of a page (any 8-byte read stays inside the entry or index bytes: run that test under ASan as a light job). Each case checks find's result (present/absent and the value), not a count."
+        }
       ],
       "milestone": "",
       "needs": [
@@ -32425,10 +32709,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "The paged table's absent find matches main's on names without a shared prefix",
-      "updated": "2026-12-01T12:32:09",
-      "worktree": "../Detent-wt/detent/paged-find-absent-cost"
+      "updated": "2026-12-01T13:50:02",
+      "worktree": ""
     },
     "paged-first-touch-one-shape": {
       "accepted": {},
@@ -37427,7 +37711,11 @@
         "include/detent/config_trust_internal.hh",
         "tests/detent_agent/**",
         "tests/detent_relay/**",
-        "tests/detent_authority/test_private_config*"
+        "tests/detent_authority/test_private_config*",
+        "tests/detent_authority/tls_certificates.cmake",
+        "docs/SHARED_LIBRARY_DECISIONS.md",
+        "site/src/content/docs/guides/durable-authority.md",
+        "CHANGELOG.md"
       ],
       "history": [
         {
@@ -37466,7 +37754,7 @@
       "risk": "normal",
       "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T12:38:52",
+      "updated": "2026-12-01T14:21:17",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
