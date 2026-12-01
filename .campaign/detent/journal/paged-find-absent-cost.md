@@ -1,6 +1,6 @@
 # paged-find-absent-cost: journal
 
-State: waiting on jobs 261201-072027-8ef3ad 261201-071945-741c0f 261201-071959-dd7709
+State: waiting on jobs 261201-081858-5a06de 261201-081902-0f3102 261201-081907-7131fe 261201-081912-e35114 261201-081933-6e0e21 261201-081948-5d9ce5
 Quest: .campaign/detent/quests/paged-find-absent-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,15 +24,13 @@ pages' last-name words (State::words) and touches names only where words tie.
 
 ## Next
 
-Jobs at ab885148: 8ef3ad test_local_table_pages (light; b7e8e6, its first submit, was cancelled: tagged A2 by a slip,
-a test is not A2 evidence), 741c0f A1 profile main vs E1 (light), dd7709 A2 exclusive A/B (after 741c0f).
+Round 2 at Detent:46b2699a (word_edges tests, E2 word_of, profiler names mis-sized instructions); jobs:
+5a06de pages test Release; 0f3102 pages test ASan (Debug -O1); 7131fe mutant le and e35114 mutant tie
+(`word_edges` only, --for A3 --fails-without, commits refs/mutants/paged-find-absent-cost/{le,tie});
+6e0e21 A1 profile main vs head; 5d9ce5 A2 exclusive: main, E1 ab885148 (before), head, head A/A.
 
-
-1. Light job at the E1 head: test_table_pages + profile (base=main): counts and length_errors 0.
-2. Exclusive A2: `table_find_ab.sh find` base=main vs head, 10 rounds.
-3. Record A1/A2 in docs/perf/first-read-1ms.md.
-4. Ask lead: add `name + '\\0'` keys to tests/detent_local/test_table_pages.cc shared_prefixes (outside set).
-3. A2 exclusive A/B with A/A across D166 shapes; A3 verify.
+1. Read them whole; record numbers in docs/perf/first-read-1ms.md.
+2. `campaign verify paged-find-absent-cost --for A3`, push, CI (`gh run watch -i 120`), ready for review.
 
 ## Blocked on
 
@@ -55,6 +53,23 @@ jobs no journal names), and answer each message by its id (msg-N).
 and what it leaves open. Results and how it works go in the docs of the repository it changed
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
+## Messages
+
+msg-1 (lead: test cases for the word compare's edges): done in Detent:46b2699a,
+tests/detent_local/test_table_pages.cc. `shared_prefixes` adds `name + '\0'` keys. New `word_edges`,
+on a table without a prefix and one with `namespace/`: every tail of 1-7 bytes over {a,b} (prefixes
+of each other both ways), names that differ only past their first 8 bytes (100 `zzzzzzzz` + 3
+digits over several pages; `mqqqqqqqq` + 1, 2, 0x80), bytes above 0x7f; keys: each name, its every
+prefix, name + `\0`/0x01/a/c/0xff and + 8 `\0`, the last byte and the 8th byte past the prefix
+moved by one; and each page's last entry read from its index record, with last + `\0` and + 0x01.
+Each key checks find's answer against the listed entry (value) or not listed, marked and unmarked.
+Jobs: ASan 0f3102; mutants (little-endian words; no tie fallback) 7131fe, e35114.
+
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- E2 (in scope, store_table.cc): `word_of` reads a key of 8+ bytes in place and builds a shorter
+  one byte by byte. The E1 profile (741c0f) showed its variable-size copy calling memmove twice a
+  find (38 instructions of 428.5 on random-16 absent).
+- The test binary runs only the cases named on its command line (none: all), so a mutant job proves
+  the new `word_edges` cases alone fail.
+- Mutants are commits off the head, kept under refs/mutants/paged-find-absent-cost/ (not branches).
