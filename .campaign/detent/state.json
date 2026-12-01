@@ -7326,7 +7326,8 @@
       "consumes": [],
       "files": [
         "test/transport/admission_nodes_test.cc",
-        "include/consensus/transport/admission*"
+        "include/consensus/transport/admission*",
+        "docs/mechanisms/hello.md"
       ],
       "journal": "../Detent-wt/detent/consensus-admission-boot-flake",
       "landed": [],
@@ -7334,11 +7335,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "hello.md documents that an acceptor hears no refusal from a crossed dial",
       "repo": "../consensus",
       "risk": "normal",
       "status": "active",
       "title": "admission nodes boot: a 1-in-N failure on linux-arm64-gcc CI",
-      "updated": "2026-11-30T18:07:56",
+      "updated": "2026-11-30T20:17:51",
       "worktree": "../consensus-wt/detent/consensus-admission-boot-flake"
     },
     "consensus-batch-turn-room": {
