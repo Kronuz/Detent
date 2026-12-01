@@ -6939,6 +6939,18 @@
       "closed": "file set widened",
       "id": "msg-520",
       "text": "consensus-fetch-off-group-loops: D173's accept row (loop 0 reads the TLS handshake and the hello, then moves the connection to its lane's loop) needs include/consensus/transport/links.h, outside the file set: Links::owner takes (node, lane) and accept reads the hello before rehoming (adopt takes the hello read). No other path keeps the Bulk tie-break on the bulk loop's Links. Please add links.h to the file set; I am building it now and will hold the push until it is in."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T07:19:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T07:19:25",
+      "by": "contributor",
+      "closed": "file set widened",
+      "id": "msg-523",
+      "text": "consensus-fetch-off-group-loops: the stall test needs a ctest entry: CMakeLists.txt (outside the file set), one word, 'fetch-stall' added to the rpc_host case list. Please add CMakeLists.txt to the file set with links.h (msg-520)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
