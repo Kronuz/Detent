@@ -103,7 +103,9 @@ def authority_configurations(
         if sys.platform.startswith("linux"):
             configuration["storage_backend"] = "native"
         secrets = directory / f"authority-{index}-secrets.json"
-        secrets.write_text(json.dumps({"credentials": configuration.pop("credentials")}))
+        secrets.write_text(
+            json.dumps({"credentials": configuration.pop("credentials")})
+        )
         secrets.chmod(0o600)
         path = directory / f"authority-{index}.json"
         path.write_text(json.dumps(configuration | {"secrets": secrets.name}))
@@ -146,14 +148,30 @@ def relay_configuration(
 
 def refuse_unfittable_clients(relay: Path, config: Path, directory: Path) -> None:
     """An explicit --max-clients the open files limit cannot hold (plus the reserve) exits EX_CONFIG."""
-    done = subprocess.run(
-        ["sh", "-c", 'ulimit -n 100 && exec "$@"', "sh", str(relay), "--config", str(config)]
-        + ["--runtime-dir", str(directory / "limit"), "--max-clients", "1024"],
-        capture_output=True,
-        text=True,
-        timeout=30,
+    try:
+        done = subprocess.run(
+            [
+                "sh",
+                "-c",
+                'ulimit -n 100 && exec "$@"',
+                "sh",
+                str(relay),
+                "--config",
+                str(config),
+            ]
+            + ["--runtime-dir", str(directory / "limit"), "--max-clients", "1024"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        raise AssertionError(
+            "an unfittable --max-clients was not refused within 10 s: expected exit 78 (EX_CONFIG), the relay is still running"
+        ) from None
+    assert done.returncode == 78, (
+        f"exit {done.returncode}, expected 78 (EX_CONFIG): {done.stderr}"
     )
-    assert done.returncode == 78, f"exit {done.returncode}: {done.stderr}"
     assert "open files limit" in done.stderr, done.stderr
 
 
