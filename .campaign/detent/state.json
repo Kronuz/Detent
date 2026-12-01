@@ -7433,6 +7433,21 @@
         "todo": "0c60f0c2"
       },
       "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 26 min): `campaign land consensus-fetch-off-group-loops`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T15:55:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T15:55:16",
+      "by": "campaign",
+      "closed": "fetch-off held on TSan hunt 30f604; composition jobs read, all green, in review (D179 whole-mechanism reviewer at max)",
+      "id": "msg-560",
+      "settles": {
+        "todo": "a58b0c49"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 36 min): `campaign land consensus-fetch-off-group-loops`\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-152147-729ade, 261201-152154-6ffd83, 261201-152218-93ed1e, 261201-152218-0a3dfa and 261201-152218-12c384, which passed 3 min ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
