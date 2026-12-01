@@ -20825,6 +20825,8 @@
     "journal-clean-close": {
       "accepted": {},
       "after": [],
+      "base": "cf2bebb55aa9917286e0b37bd276d3f48bc95d5e",
+      "branch": "quest/detent/journal-clean-close",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -20843,6 +20845,7 @@
         "docs/mechanisms/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/journal-clean-close",
       "landed": [],
       "lenses": [
         "correctness"
@@ -20854,9 +20857,10 @@
       ],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A close over superseded hard-state batches keeps the closed hard state in the table, and a shutdown's closes commit once",
-      "updated": "2026-12-01T12:38:10"
+      "updated": "2026-12-01T12:39:36",
+      "worktree": "../journal-wt/detent/journal-clean-close"
     },
     "journal-close-in-doubt": {
       "accepted": {
