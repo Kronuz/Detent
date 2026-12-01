@@ -10093,7 +10093,9 @@
         "CHANGELOG.md",
         "bench/flow_bench.cc",
         "bench/transport_idle.cc",
-        "bench/netlab/node.cc"
+        "bench/netlab/node.cc",
+        "include/consensus/transport/links.h",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/consensus-fetch-off-group-loops",
       "landed": [],
@@ -10109,7 +10111,7 @@
       "risk": "high",
       "status": "active",
       "title": "Bulk fetch replies are served off the group loops, so a fetch beside bulk uploads never delays heartbeats",
-      "updated": "2026-12-01T07:05:44",
+      "updated": "2026-12-01T07:47:26",
       "worktree": "../consensus-wt/detent/consensus-fetch-off-group-loops"
     },
     "consensus-fetch-oversize-abort": {
