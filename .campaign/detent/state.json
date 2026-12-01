@@ -6648,6 +6648,21 @@
         "todo": "95579f5b"
       },
       "text": "to do, critical path first:\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: the stop writes only in some rounds (see Blocked on); it asks: Job 261201-042709-7d0dfe (DIAG lines, 5 runs x 4 rounds): the delay never fires in a constructor (armed 0, lagged unchanged between \"after stop\" and the next ctor): no bleed. Starts with storage 0 (227-359 ms; 981-1022 ms under load in 138891) are constructors with 20-35 syncs each (cumulative coun\u2026; new): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T04:55:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T04:55:06",
+      "by": "campaign",
+      "closed": "read all three (fix passes, mutant fails on the counter, contention failed on the burst check); fresh contributor resumed",
+      "id": "msg-504",
+      "settles": {
+        "todo": "0d361b39"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261201-041326-ff4916, 261201-041301-0a6a24 and 261201-041334-f10439, which ended (done, failed) 1 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
