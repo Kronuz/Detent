@@ -181,5 +181,6 @@ between peers, and TLS for publishers:
 ```
 
 Every voter shares the cluster, group, epoch and voter list; each sets its own
-`node`. See [Operations: Durable Authority](/Detent/operations/authority/) for
+`node`. Keep each TLS key owned by the service account at mode `0600`: the
+authority refuses a key that any group or other can access. See [Operations: Durable Authority](/Detent/operations/authority/) for
 certificates, pins, timing and the full field list.

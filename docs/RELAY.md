@@ -35,7 +35,7 @@ The default configuration is `detent-relay.json` in the user configuration direc
 }
 ```
 
-The secrets file is a regular single-link file owned by the user the relay runs as (the service account), mode `0600`. The relay refuses a link and a file that any group or other can access, by mode or ACL. It holds the relay's credential at its upstream and the downstream credentials:
+The secrets file and the TLS key are regular single-link files owned by the user the relay runs as (the service account), mode `0600`. The relay refuses a link and a file that any group or other can access, by mode or ACL. It holds the relay's credential at its upstream and the downstream credentials:
 
 ```json
 {

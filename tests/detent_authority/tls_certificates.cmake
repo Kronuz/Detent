@@ -22,3 +22,6 @@ foreach(node IN ITEMS one two three)
 endforeach()
 run_openssl(req -config request.cnf -sha256 -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=Untrusted-CA
   -keyout rogue.key -out rogue.pem -addext basicConstraints=critical,CA:TRUE)
+# A TLS private key refuses any group or other access (D175); LibreSSL writes keys at the umask's mode.
+file(GLOB keys "${OUTPUT}/*.key")
+file(CHMOD ${keys} PERMISSIONS OWNER_READ OWNER_WRITE)
