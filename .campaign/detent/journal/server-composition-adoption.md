@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-053019-8affd1 (build at b3ef23d2), 261201-053029-6b69c1 (A2/A4 set), mutants 261201-053043-410763 (F1), 261201-053056-797a84 (F2), 261201-053059-e73b08 (F3), docs rerun of 3c8b9a; review CHANGES (c9b7c5d7) fixes F1-F3 pushed
+State: waiting on jobs 261201-061138-a9ceb8 (build at 2791316c), 261201-061141-12c332 (F3 case at head), 261201-061143-36da36 (A2/A4 set at head), 261201-061146-d9d0f1 (docs at head), 261201-061149-403c6c (F3 mutant aa8b734c, fails-without); review CHANGES (c9b7c5d7) F1-F3 fixed, F3 test now fails fast
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,15 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+0000000. F3 fast-fail (2791316c): test_daemon.sh waits at most 10 s for the unfittable --max-clients to exit and
+   then names "expected exit 78 (EX_CONFIG)" and what happened (still running, or the wrong code); the shrink
+   case waits 10 s for the 'max_clients lowered to 136' warning and names it; test_relay_sigterm.py has the same
+   bounded wait (10 s, was 30). The checks are unchanged (D152). Mutant ref
+   mutant/detent/server-composition-adoption-f3b (aa8b734c = head plus dd2693e3's no-raise change). Confirming
+   jobs at 2791316c, read each log when done: F1 (test_authority_service, fails-without 410763) = the A2/A4 set
+   261201-061143-36da36; F2 (docs check, fails-without 797a84) = 261201-061146-d9d0f1; F3 = 261201-061141-12c332
+   (passes at head) and 261201-061149-403c6c (must fail with the new message). Then push.
 
 000000. Round 6 (2026-12-01). The lead widened the set; A4's authority half is written (c5fe6e28 code and tests,
    eb13be12 docs): `detent-authority.json` holds process and role settings, `secrets` names the private file with
