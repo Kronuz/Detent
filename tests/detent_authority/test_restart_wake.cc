@@ -8,8 +8,9 @@
 // `start_storage_wait_ns`, fixed when the start completes, and the difference in `storage_wait_ns` across
 // the stop, history's writes included (its drain waits for them).
 // Where the sync seam sees every storage sync (any backend on macOS, the fallback backend on Linux), a
-// hook on it cross-checks each figure both ways: within 50 ms of the time the syncs it covers were in
-// progress (their union), so owner time is neither left in a figure nor taken out of it. A start does
+// hook on it checks each figure covers the time the syncs it covers were in progress (their union), to
+// 50 ms. On every backend each figure is capped at the owner's own syncs plus the jobs' drive time, to
+// 50 ms: a jobs' write, create or rename is storage no seam sees, and the cap leaves owner time out. A start does
 // not wait for history's writes, which run on their own queue beside it: its check counts history's
 // syncs only when the owner's thread issued them. On Linux a second pass runs the default backend
 // (io_uring), whose jobs' syncs never reach the seam: the bounds hold there with no cross-check.
@@ -92,14 +93,14 @@ std::optional<long long> number(const std::string &body, const std::string &key)
 		return std::nullopt;
 	return std::stoll(body.substr(at + key.size() + 3));
 }
-// The storage jobs' summed drive time in a snapshot, the journal's and history's: from a job's start to
-// its completion, so it never covers an owner sleep with no job in flight, nor a wake missed after one.
-long long drive_ms(const std::string &body) {
-	long long total = 0;
-	for (const auto *field : {"\"io_original_drive_ns\":", "\"io_history_drive_ns\":"})
-		if (const auto at = body.find(field); at != std::string::npos)
-			total += number(body.substr(at), "sum_ns").value_or(0);
-	return total / 1000000;
+// The storage jobs' summed drive time in a snapshot, the journal's and history's (`journal_only`: the
+// journal's): from a job's start to its completion, so it never covers an owner sleep with no job in flight.
+long long drive_ms(const std::string &body, bool journal_only = false) {
+	auto sum = [&](const std::string &field) {
+		const auto at = body.find("\"" + field + "\":");
+		return at == std::string::npos ? 0 : number(body.substr(at), "sum_ns").value_or(0);
+	};
+	return (sum("io_original_drive_ns") + (journal_only ? 0 : sum("io_history_drive_ns"))) / 1000000;
 }
 long long submitted(const std::string &body) {
 	return number(body, "io_native_submitted").value_or(0) + number(body, "io_fallback_submitted").value_or(0);
@@ -276,6 +277,11 @@ int restarts(const std::string &backend, bool hooked) {
 		const auto start_hook_ms = synced_ms(started, started + std::chrono::milliseconds(start_wall_ms),
 											 [&](const SyncSpan &span) { return !span.history || span.thread == owner; });
 		const auto start_ms = elapsed_ms - start_storage_ms;
+		// The cap: the owner's own syncs (any file) and the journal jobs' drive, which a start waits on.
+		const auto start_cap_ms =
+			synced_ms(started, started + std::chrono::milliseconds(start_wall_ms),
+					  [&](const SyncSpan &span) { return span.thread == owner; }) +
+			drive_ms(startup, true);
 		if (round == 0) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
@@ -306,7 +312,9 @@ int restarts(const std::string &backend, bool hooked) {
 		}
 		if (!storage_idle(service, Clock::now()))
 			return fail("round " + std::to_string(round) + ": storage never idle before the stop");
-		const auto idle_storage_ns = number(health(service), "storage_wait_ns").value_or(0);
+		const auto idle = health(service);
+		const auto idle_storage_ns = number(idle, "storage_wait_ns").value_or(0);
+		const auto idle_drive_ms = drive_ms(idle);
 		Writer delayed;
 		std::thread delayed_write;
 		started = Clock::now();
@@ -335,10 +343,13 @@ int restarts(const std::string &backend, bool hooked) {
 		const auto stop_storage_ms = (number(stopped, "storage_wait_ns").value_or(0) - idle_storage_ns) / 1000000;
 		const auto hook_ms = synced_ms(started, started + std::chrono::milliseconds(stopped_ms), [](const SyncSpan &) { return true; });
 		const auto stop_ms = stopped_ms - stop_storage_ms;
+		const auto stop_cap_ms = synced_ms(started, started + std::chrono::milliseconds(stopped_ms),
+										   [&](const SyncSpan &span) { return span.thread == owner; }) +
+								 drive_ms(stopped) - idle_drive_ms;
 		std::cout << name << " round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms, storage "
-				  << start_storage_ms << " ms, syncs " << start_hook_ms << " ms, " << history_lagged
+				  << start_storage_ms << " ms, syncs " << start_hook_ms << " ms, cap " << start_cap_ms << " ms, " << history_lagged
 				  << " history syncs delayed), stop " << stop_ms << " ms (" << stopped_ms << " ms, storage "
-				  << stop_storage_ms << " ms, syncs " << hook_ms << " ms in " << sync_lagged - stop_lagged
+				  << stop_storage_ms << " ms, syncs " << hook_ms << " ms, cap " << stop_cap_ms << " ms, " << sync_lagged - stop_lagged
 				  << " delayed); jobs " << number(stopped, "io_native_submitted").value_or(0) << " native, "
 				  << number(stopped, "io_fallback_submitted").value_or(0) << " fallback\n";
 		const auto in_round = name + " round " + std::to_string(round);
@@ -351,18 +362,18 @@ int restarts(const std::string &backend, bool hooked) {
 		if (hooked && start_storage_ms + 50 < start_hook_ms)
 			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage for " +
 						  std::to_string(start_hook_ms) + " ms of syncs in its start");
-		if (hooked && start_storage_ms > start_hook_ms + 50)
-			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage for only " +
-						  std::to_string(start_hook_ms) + " ms of syncs in its start");
+		if (start_storage_ms > start_cap_ms + 50)
+			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage in its start for " +
+						  std::to_string(start_cap_ms) + " ms of the owner's syncs and the jobs' drive");
 		if (start_storage_ms > start_wall_ms + 50)
 			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage in a " +
 						  std::to_string(start_wall_ms) + " ms start");
 		if (hooked && stop_storage_ms + 50 < hook_ms)
 			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage for " +
 						  std::to_string(hook_ms) + " ms of syncs in its stop");
-		if (hooked && stop_storage_ms > hook_ms + 50)
-			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage for only " +
-						  std::to_string(hook_ms) + " ms of syncs in its stop");
+		if (stop_storage_ms > stop_cap_ms + 50)
+			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage in its stop for " +
+						  std::to_string(stop_cap_ms) + " ms of the owner's syncs and the jobs' drive");
 		if (stop_storage_ms > stopped_ms + 50)
 			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage in a " +
 						  std::to_string(stopped_ms) + " ms stop");
