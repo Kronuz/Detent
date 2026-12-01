@@ -5,32 +5,27 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Platform audit (D177, .scratch/detent/platform-audit/consensus-journal.md item 4), verified at consensus:6f7d92d: admission_join.h:415 and :426 make the join identity file and its directory durable with raw ::fsync, outside the journal's sync kinds. On macOS fsync leaves the data in the drive's cache (only F_FULLFSYNC flushes it), so a power cut after a join can lose a node's identity file while the journal, in its full mode, kept its records: the node restarts as a stranger to its own log. After this quest both syncs go through the same sync the journal uses for that mode (completion's), on every platform.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test through the sync seam (or faultlab's power model) shows the identity file and its directory synced with the journal's full-mode call on macOS (F_FULLFSYNC) and fdatasync/fsync on Linux, counted by value; it fails at main (`--fails-without`).
+- A2 A sweep of consensus and journal for any other raw sync outside the sync kinds, listed in the journal with each one's verdict.
+- A3 The suite, TSan and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: correctness bug from the platform audit (D177); under D178 it is pinned when it lands. Starts after consensus-fetch-off-group-loops (CHANGELOG).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor.
+
