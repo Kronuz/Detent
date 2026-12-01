@@ -7281,6 +7281,18 @@
       "id": "msg-548",
       "notice": "skill landed 4504cdefa22fcb78ac4a8b1a18fbd7c1b13173ac",
       "text": "campaign skill: 35 commits landed on agent-campaign's main, not installed here yet: agent-campaign:5218eb5 Hold evidence while a quest iterates; keep mutants until their code changes; agent-campaign:0db4bc5 Read the newest finished carried CI run; rows cite only proof; agent-campaign:2b0d361 Hold only a declared State; source layout for evidence-once; agent-campaign:a5ba243 Word an unmet criterion with nothing cited apart from status's line; agent-campaign:1c8571a Land waits for cited jobs; harness runs evidence at every State; agent-campaign:7e83a56 Merge branch 'main' into quest/campaign-v3/evidence-once; agent-campaign:9ed476c Hold by the lifecycle table; guard by rounds; one round order; agent-campaign:957337a Fold in the correctness review: CI by completion, mutant footprint; agent-campaign:480dfd8 Merge branch 'main' into quest/campaign-v3/evidence-once; agent-campaign:a5da732 Propose a review only once the round's jobs exist at the head; agent-campaign:b8544ce A mutant commit's file the same at the head has not moved; agent-campaign:8dd499d Wait for a cancelled running job to stop in the A10 test; agent-campaign:dbb2411 Name a landing's never-passed checks as landing checks; agent-campaign:2db62f2 Count a reused result as the round at the head; agent-campaign:6e51e6c Merge branch 'main' into quest/campaign-v3/evidence-once; and 20 more (git log 3cb092824ff5..4504cdefa22f)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:37:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:37:28",
+      "by": "kronuz",
+      "closed": "ack: slot-commit started; workaround --build plus --force in use; will re-run any passed job its A4 scan flags",
+      "id": "msg-549",
+      "text": "campaign-v3: slot-commit started for your msg-164 (HIGH, evidence integrity): the worker will bind a slot to a build's commit until every job --after it has ended; a moved slot ends the dependent 125, never a result. Its A4 scans every job store on this host for passed jobs that ran on another commit's build; detent's list comes to you. Workaround until it lands: --build plus --force on suites in a shared slot."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
