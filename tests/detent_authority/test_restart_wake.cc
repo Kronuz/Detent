@@ -3,14 +3,14 @@
 // may end a visit in a sleep, until that completion's wake. A step that slept whenever the applied
 // index stood still waits the 250 ms bound once per budgeted step: replaying a few transactions then
 // takes seconds, and every stop ends in one full sleep. Three restarts must each start within 1 s and
-// every stop take under 200 ms, of the owner's own time: a start and a stop exclude the time the storage
-// spent in syncs inside their window (an F_FULLFSYNC takes hundreds of ms on a busy disk), measured by a
-// hook on the sync seam. Round 0 begins its stop while a write's persist is delayed in storage: the
-// stop waits for it, then closes the group (manifest and directory syncs), so the stop's write is
-// exercised every run; the other rounds stop once storage is idle.
+// every stop take under 200 ms, of the owner's own time: a start and a stop exclude the storage jobs' drive
+// time the service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk); the stop's own jobs are
+// in the snapshot the stop publishes last. A hook on the sync seam cross-checks that figure: it must cover
+// the time the syncs took and stay within the stop's wall time. Round 0 begins its stop while a write's
+// persist is delayed in storage: the stop waits for it, then closes the group (manifest and directory
+// syncs), so the stop's write is exercised every run; the other rounds stop once storage is idle.
 #include "service.hh"
 #include "support/handler_harness.hh"
-#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <completion/posix_sync.h>
@@ -75,6 +75,12 @@ std::optional<long long> number(const std::string &body, const std::string &key)
 		return std::nullopt;
 	return std::stoll(body.substr(at + key.size() + 3));
 }
+// The storage jobs' summed drive time in a snapshot: from a job's start to its completion, so it
+// never covers an owner sleep with no job in flight, nor a wake missed after a completion.
+long long drive_ms(const std::string &body) {
+	const auto at = body.find("\"io_original_drive_ns\":");
+	return at == std::string::npos ? 0 : number(body.substr(at), "sum_ns").value_or(0) / 1000000;
+}
 long long submitted(const std::string &body) {
 	return number(body, "io_native_submitted").value_or(0) + number(body, "io_fallback_submitted").value_or(0);
 }
@@ -117,10 +123,6 @@ template <class Call> auto timed(Call call) {
 	const auto result = call();
 	sync_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - begun).count();
 	return result;
-}
-// The sync time the hook measured since `from` (a sync_ns reading), in ms, clamped to the window.
-long long synced_ms(long long from, long long window_ms) {
-	return std::min(window_ms, (sync_ns.load() - from) / 1000000);
 }
 int lagging_fsync(int fd) {
 	return timed([&] { return ::fsync(fd); });
@@ -178,11 +180,15 @@ int main() {
 	int status = 0;
 	unsigned revision = 0, sequence = 0;
 	for (unsigned round = 0; round < 4; ++round) {
-		const auto ctor_sync_ns = sync_ns.load();
 		auto started = Clock::now();
 		Service service(options(directory));
 		const auto elapsed_ms = since(started);
-		const auto start_ms = elapsed_ms - synced_ms(ctor_sync_ns, elapsed_ms);
+		// The start's own snapshot counts only its jobs: published before the service loop's first
+		// pass, which observes wake_lateness_ns before any publish. A later one counts none as the start's.
+		const auto startup = health(service);
+		const auto lateness = startup.find("\"wake_lateness_ns\":");
+		const bool own = lateness != std::string::npos && number(startup.substr(lateness), "count") == 0;
+		const auto start_ms = elapsed_ms - (own ? drive_ms(startup) : 0);
 		if (round == 0) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
@@ -213,8 +219,12 @@ int main() {
 		}
 		if (!storage_idle(service, Clock::now()))
 			return fail("round " + std::to_string(round) + ": storage never idle before the stop");
+		const auto idle_drive_ms = drive_ms(health(service));
+		const auto stop_sync_ns = sync_ns.load();
 		Writer delayed;
 		std::thread delayed_write;
+		long long stop_lagged = 0;
+		started = Clock::now();
 		if (!round) {
 			const auto delayed_before = sync_lagged.load();
 			slow_syncs = true;
@@ -223,8 +233,7 @@ int main() {
 			while (sync_lagged == delayed_before && Clock::now() < deadline)
 				std::this_thread::sleep_for(std::chrono::milliseconds(1));
 		}
-		const auto stop_sync_ns = sync_ns.load(), stop_lagged = sync_lagged.load();
-		started = Clock::now();
+		stop_lagged = sync_lagged.load();
 		slow_syncs = true;
 		service.begin_shutdown();
 		service.drain();
@@ -237,13 +246,22 @@ int main() {
 			}
 		}
 		const auto stopped_ms = since(started);
-		const auto stop_io_ms = synced_ms(stop_sync_ns, stopped_ms);
+		const auto stop_io_ms = drive_ms(health(service)) - idle_drive_ms;
+		const auto hook_ms = (sync_ns.load() - stop_sync_ns) / 1000000;
 		const auto stop_ms = stopped_ms - stop_io_ms;
 		std::cout << "round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms), stop " << stop_ms
-				  << " ms (" << stopped_ms << " ms, " << stop_io_ms << " ms in " << sync_lagged - stop_lagged
-				  << " delayed syncs)\n";
-		if (!round && sync_lagged == stop_lagged)
+				  << " ms (" << stopped_ms << " ms, storage " << stop_io_ms << " ms, syncs " << hook_ms << " ms in "
+				  << sync_lagged - stop_lagged << " delayed)\n";
+		// After the persist's first delayed sync, its own can add one more (fsync, then the full sync);
+		// the group close adds four, so three or more show the stop closed the group.
+		if (!round && sync_lagged - stop_lagged < 3)
 			status = fail("round 0's stop wrote nothing: the test did not exercise the stop's write");
+		if (stop_io_ms + 20 < hook_ms)
+			status = fail("round " + std::to_string(round) + " published " + std::to_string(stop_io_ms) +
+						  " ms of storage for " + std::to_string(hook_ms) + " ms of syncs");
+		if (stop_io_ms > stopped_ms)
+			status = fail("round " + std::to_string(round) + " published " + std::to_string(stop_io_ms) +
+						  " ms of storage in a " + std::to_string(stopped_ms) + " ms stop");
 		if (round && start_ms >= 1000)
 			status = fail("round " + std::to_string(round) + " started in " + std::to_string(start_ms) + " ms");
 		if (stop_ms >= 200)
