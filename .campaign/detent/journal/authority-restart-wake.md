@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-052433-2f061f (A2 x20 at 1cd2a921), 261201-052446-1e2b4d (A2 fails-without: main's service_runtime.cc as local ref refs/mutants/authority-restart-wake = be7ed31a, until-pass:20 so it exits 0 only if every run fails; cancelled 261201-052436-0bb022 stop-on-failure variant)
+State: waiting on jobs 261201-052711-7b2ac9 (A2 x20 at dc5fe518), 261201-052715-ef8064 (A2 fails-without: main's service_runtime.cc as local ref refs/mutants/authority-restart-wake = 32e3393b, until-pass:20 so it exits 0 only if every run fails). First pair 261201-052433-2f061f / 052446-1e2b4d failed to compile (one declaration of two autos), fixed in dc5fe518.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
