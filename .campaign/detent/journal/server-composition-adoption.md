@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: ready for review; review CHANGES (c9b7c5d7) F1-F3 fixed and confirmed at 2791316c, all jobs done
+State: waiting on jobs 261201-070947-b75d8d 261201-070957-7b37b2 261201-071000-5d9554 261201-071003-dbf8a0 261201-071007-2bd5b0 261201-071017-b2b9ae 261201-071026-b19d4f (round 3 of the correctness review, CHANGES at 3cb2e0ce: F2, F4, N11-N15)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,51 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+00000000. Round 9 (2026-12-01), the correctness re-review's CHANGES at 3cb2e0ce (F2, F4 blocking; V5: table,
+   class sweep, code). Read each job in State; if all pass, push (GH_TOKEN=$(gh auth token --user Kronuz)
+   git push), watch CI with `gh run watch -i 120`, paste the Evidence rows, set ready for review.
+   - Private files (F2, N11, N12, N13). Table first: docs/mechanisms/server-composition.md "Private files"
+     (4371fb71): every file the three daemons read, the mode bits its reader refuses, the call line, and what
+     the packaged service account needs. N11 (6a977ef6): one reader for managed.json, at 0077, in
+     `load_managed_options` (src/detent_delivery/configuration.cc); the agent's `lstat` check is gone; the
+     refusal still says "no group or other access" (test_secrets_mode.sh unchanged). Value test:
+     test_managed_config.cc refuses a group-readable managed.json at the library. Class sweep (459725a0): a
+     sentence-level scan of README, QUICKSTART, docs/*.md and the site for every config/secrets name beside an
+     owner or mode phrase (script .scratch/server-composition/r3/sweep.py, 104 lines read); reworded
+     security.md:33, USAGE.md:161, RELAY.md:15,38, AUTHORITY_ARCHITECTURE.md:44, AUTHORITY_TRANSPORT.md:49,
+     SERVICES.md:11,72,78, durable-authority.md:38, configuration.md:165,171 (N13: relay and agent main files
+     may be root 0644). Packaging units install only directories (no file modes to fix); examples/ names no
+     config file. check_docs.py rules (sentence-scoped, N12): world access for a config or secrets file; group
+     read (0640/0644/group-readable) for a secrets file; root offered beside 0600 ("root or the service
+     account", "service account or root", `install ... -o root`). A sentence stating the refusal passes.
+     Each rule fails at 3cb2e0ce's docs: job 261201-071007-2bd5b0 (--fails-without; locally: world 3 lines,
+     group read 2, root 0600 5).
+   - Descriptor budget (F4, N14). Table first (45dbdcf8), from survey job 261201-064901-4740c4 (macOS, lsof by
+     type): single voter 25/34/70/214 at --reactors 1/4/16/64 = 22 fixed + 3 a reactor (KQUEUE 1 + PIPE 2);
+     fixed voters +2 a peer (IPv4 in and out), -1 net otherwise (3 voters 27/37/72 at 1/4/16; 5 voters 40-41,
+     7 voters 44-45 at 4); relay 22 at its 2 reactors, ready and after load. Code (4b302a82):
+     `descriptor_reserve(reactors, peers)` = 32 + 4r + 4p; the authority passes --reactors and its peer count,
+     the relay its 2 reactors. Under 200: default shrinks to 164/152/104 at 1/4/16, exits 78 at 64 (reserve
+     288). N14: the warning is logged after the fork; stderr before the fork only under --daemonize.
+     test_daemon.sh's shrink value is now 164 (was 136 for reserve 64). Class sweep test:
+     tests/detent_authority/test_descriptor_budget.py (ulimit -n 200 at 1/4/16/64: default shrinks to K and
+     serves K held connections twice plus a transaction on the last, or exits 78; explicit K+1 exits 78, K
+     starts; --reactors 16 --max-clients 136 exits 78). Fails-without: mutant
+     mutant/detent/server-composition-adoption-f4 (77bc5454, head with 3cb2e0ce's descriptors.hh and mains),
+     job 261201-071017-b2b9ae.
+   - N11 fails-without: mutant mutant/detent/server-composition-adoption-n11 (7955ca46, head with 3cb2e0ce's
+     configuration.cc), job 261201-071026-b19d4f (test_managed_config and test_agent_secrets_mode must fail).
+   - N15: configured behavior. `src/detent_authority/main.cc:273` sets `.request_timeout =
+     authority_network_timeout` (`ServiceOptions::timeout`, `service.hh:57`, 5000 ms, no file key), and
+     http's `request_timeout` is absolute from the wait for a request's first byte, idle time included
+     (http:24d2416 `http_asio/response.h:70`; `connection.h:316` takes min(request deadline, now + idle)). So
+     an idle keep-alive connection to the authority closes after 5 s, and `--idle-timeout-ms` above 5000 has
+     no effect there. Follow-up for the lead (not the two mechanisms here): either start the request clock at
+     the first byte (http) or document the 5 s bound.
+   - Follow-ups, not done (outside these two mechanisms): N2 (http drains report no unfinished work), N4
+     (assert a request straddling the signal finishes), N5 (whole-second timing in test_daemon_sigterm.sh),
+     N6 (one private_authority helper), N10 (agent --shutdown-timeout-ms exits 1, not EX_USAGE), N15 above.
 
 0000000. F3 fast-fail (2791316c): test_daemon.sh waits at most 10 s for the unfittable --max-clients to exit and
    then names "expected exit 78 (EX_CONFIG)" and what happened (still running, or the wrong code); the shrink
@@ -93,6 +138,15 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Blocked on
 
+- Lead's ruling (round 9, does not block the round): the main files' rules differ. `detent-authority.json`
+  refuses group write and any other access (027, `service_options.cc:58`); `detent-relay.json` only group or
+  other write (022, `relay/configuration.cc:139`); `detent-agent.json` is read only by `load_config`, which
+  checks owner, mode (022), symlink and ACL only when the file sets a trusted field. The table and every page
+  state the rules as they are. Options: (a) one rule, 022 through `read_private_configuration`, for every
+  main file (the authority's no longer holds a secret; the agent's gains the owner, link and ACL checks for
+  every field); (b) 027 for all three; (c) keep as is. Recommend (a): one rule per kind of file, main 022 and
+  secrets 077. msg-517 to the lead names it, with the files outside the set this round edits.
+
 - msg (pin-wave ordering): the task bump cannot be reverted. main's pin task:bdafa5f predates
   task::lifecycle (task:919d232) and has neither lifecycle.hh nor process.hh; f937bc2 has both. The
   branch is built on them: `task::lifecycle` in the three mains/hosts (src/detent_authority/main.cc,
@@ -135,10 +189,10 @@ Nothing new; the lead's rulings stand. Still true:
 
 | Criterion | Evidence |
 |---|---|
-| A1 | docs/mechanisms/server-composition.md (the three mains' tables, deviations with owners, tests) |
-| A2 | 261201-050500-71a687 (85 of 85 at b686182f; test_authority_restart_wake excluded, see the note below); fails without: 261122-210411-d3d9f7 |
-| A3 | 261201-043020-977838 (build at 60b0ec20); 261201-015712-3c8b9a (docs, site, links; replaces 261125-061143-6a11a1); CI 46646853847 at 96e113f9 green on every platform |
-| A4 | 261201-050500-71a687 (85 of 85 at b686182f) |
+| A1 | docs/mechanisms/server-composition.md (the three mains' tables, deviations with owners, Descriptor budget, Private files, tests) |
+| A2 | 261201-061143-36da36, 261201-061138-a9ceb8; fails without: 261122-210411-d3d9f7. Round 9 pending: 261201-070957-7b37b2, 261201-071000-5d9554; fails without: 261201-071017-b2b9ae |
+| A3 | 261201-061138-a9ceb8, 261201-061146-d9d0f1; fails without: 261201-053056-797a84. Round 9 pending: 261201-070947-b75d8d, 261201-071003-dbf8a0; fails without: 261201-071007-2bd5b0 |
+| A4 | 261201-061143-36da36, 261201-061138-a9ceb8, 261201-061141-12c332; fails without: 261201-053043-410763, 261201-053059-e73b08, 261201-061149-403c6c. Round 9 pending: 261201-070957-7b37b2, 261201-071000-5d9554; fails without: 261201-071026-b19d4f |
 
 Note (lead): 261201-043027-1e256c and its rerun 261201-045800-72e871 passed 85 of 86; the one failure each time was test_authority_restart_wake (round 1 stopped in 203 ms; round 3 in 262 ms, bound 200 ms), main's known flake that authority-restart-wake fixes. 71a687 runs the same set without it; CI ran it green.
 
@@ -155,6 +209,16 @@ The authority half of A4 (`--authority` to `--config`, credentials to a secrets 
 
 
 ## Rulings I made
+
+- Round 9: reserve terms are the measured count plus a margin: fixed 22 -> 32 (journal rotation, checkpoints,
+  history fetches are transient), reactor 3 -> 4, peer 2 -> 4. Linux is not measured locally; its loop is the
+  same 3 (asio epoll reactor: epoll, eventfd, timerfd), and CI runs test_descriptor_budget.py on Linux.
+- Round 9: a default that cannot fit one connection exits 78 (it already did when the limit was below the
+  reserve); test_descriptor_budget.py asserts it at --reactors 64.
+- Round 9: check_docs.py keeps its line-scoped managed.json/0640 rule (D152) and adds the sentence rules.
+- Round 9, files outside the set (msg-517 named them before the edits): site/src/content/docs/operations/security.md,
+  src/detent_delivery/configuration.cc, tests/detent_delivery/test_managed_config.cc, the new
+  tests/detent_authority/test_descriptor_budget.py.
 
 - The relay SIGTERM failure was the test's: a connection closed before any response byte after the signal
   is the stop refusing an unread request (Kronuz/http's contract), not a cut response. Kept the http
