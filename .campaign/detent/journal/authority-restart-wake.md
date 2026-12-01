@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: ready for review. Waiting on 261201-073356-0c4dbc (A1 rerun at 05d23920), the held `campaign verify` suite (A3), and CI run 46678907416 at 05d23920 (Linux jobs: the fallback-backend fix is unproven until it is green).
+State: ready for review; waiting on jobs 261201-073356-0c4dbc (A1 rerun at 05d23920), 261201-073418-b24d0f (campaign verify, A3), and CI 46678907416 at 05d23920 (linux-x86_64-clang and linux-arm64-gcc already green, restart_wake passed on both; TSan, ASan, gcc x86_64 and macOS running).
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -31,7 +31,7 @@ jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261201-073356-0c4dbc (rerun of 261201-014807-050727 at 05d23920; pending) |
 | A2 | 261201-072459-23b5cb (05c66182: 20 of 20 passed, every run executed; starts' own time 1-17 ms, stops at most 6 ms); fails without: 261201-072503-e4543b (mutant 9cb5750f = 05c66182 + main's service_runtime.cc: 20 of 20 failed, round 2 started in 1512-2033 ms and round 0 stopped in 1066-1777 ms, 0 ms published), earlier 261201-062401-9465ab, 261201-054150-bffebb, 261201-035308-3d1925. Failed: 261201-062358-3ff88f (round 2 published 1546 ms for 1675 ms of syncs: history's syncs, fixed by 05c66182); diagnostic 261201-071443-715b07 (15 of 15 passed; per-sync log). |
-| A3 | pending: `campaign verify` (held until ready for review; 261201-063749-5811ef passed 226 of 226 at d2d18270); CI 46678907416 at 05d23920. CI 46667983789 at 280c275b failed restart_wake on every Linux job (io_uring syncs bypass the seam: fixed by the fallback backend in 05c66182). |
+| A3 | pending: 261201-073418-b24d0f (campaign verify at c98f9e23; 261201-063749-5811ef passed 226 of 226 at d2d18270); CI 46678907416 at 05d23920. CI 46667983789 at 280c275b failed restart_wake on every Linux job (io_uring syncs bypass the seam: fixed by the fallback backend in 05c66182). |
 
 Jobs examined: all above, failures included. No messages (msg-N) listed.
 
