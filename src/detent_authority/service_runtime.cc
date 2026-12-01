@@ -549,6 +549,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 	};
 	auto last_health = Clock::time_point{};
+	// Storage drive time of the start's own jobs: the last snapshot before the start completes fixes it.
+	std::int64_t start_drive_ns = 0;
 	// A leader is known: this node leads, or follows one. Health reports it before has_leader() does.
 	bool leader_known = false;
 	// Last proof a follower's leader is alive: a RoleChanged naming it, or our reply to its append.
@@ -650,6 +652,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"append_observation_superseded_ns\":" + duration_json(append.superseded.snapshot()) +
 			",\"append_write_failure_ns\":" + duration_json(append.write_failure.snapshot()) +
 			",\"append_disconnect_ns\":" + duration_json(append.disconnected.snapshot());
+		if (!started)
+			start_drive_ns = static_cast<std::int64_t>(driver_stats.original_drive.sum_ns);
+		storage_health += ",\"start_io_drive_ns\":" + std::to_string(start_drive_ns);
 		storage_health +=
 			",\"io_submitted_to_reaped_ns\":" + primitive_durations(driver_stats.submitted_to_reaped) +
 			",\"io_failed_submitted_to_reaped_ns\":" +
