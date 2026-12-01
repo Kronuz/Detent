@@ -15,8 +15,6 @@
 #include "support/handler_harness.hh"
 #include <algorithm>
 #include <atomic>
-#include <execinfo.h>
-#include <map>
 #include <chrono>
 #include <completion/posix_sync.h>
 #include <fcntl.h>
@@ -29,11 +27,6 @@
 #include <unistd.h>
 
 using namespace detent::authority;
-namespace detent::authority {
-struct DiagStep { const char *label; std::chrono::steady_clock::time_point begun, ended; std::thread::id thread; };
-extern std::mutex diag_mutex;
-extern std::vector<DiagStep> diag_steps;
-}
 namespace {
 using Clock = std::chrono::steady_clock;
 using Writer = detent_test::Writer;
@@ -128,8 +121,6 @@ std::atomic<int> lag_budget{0}; // the next syncs to delay, whatever slow_syncs 
 std::atomic<long long> sync_calls{0}, sync_lagged{0}, sync_ns{0};
 std::mutex spans_mutex;
 std::vector<std::pair<Clock::time_point, Clock::time_point>> sync_spans; // each sync's begin and end
-struct DiagSync { Clock::time_point begun, ended; std::thread::id thread; std::string path; void *frames[20]; int depth; bool lagged; };
-std::vector<DiagSync> diag_syncs;
 // The time the syncs took within [from, to]; overlapping syncs sum to more than the window.
 long long synced_ms(Clock::time_point from, Clock::time_point to) {
 	std::lock_guard lock(spans_mutex);
@@ -139,21 +130,12 @@ long long synced_ms(Clock::time_point from, Clock::time_point to) {
 			total += last - first;
 	return std::chrono::duration_cast<std::chrono::milliseconds>(total).count();
 }
-template <class Call> auto timed(int fd, Call call) {
+template <class Call> auto timed(Call call) {
 	const auto begun = Clock::now();
-	DiagSync d{};
-	d.depth = ::backtrace(d.frames, 20);
-	char path[1024] = "?";
-#ifdef __APPLE__
-	::fcntl(fd, F_GETPATH, path);
-#endif
-	d.path = path;
-	d.thread = std::this_thread::get_id();
 	++sync_calls;
 	bool lag = slow_syncs.load(std::memory_order_relaxed);
 	for (int left = lag_budget.load(); !lag && left > 0;)
 		lag = lag_budget.compare_exchange_weak(left, left - 1);
-	d.lagged = lag;
 	if (lag) {
 		++sync_lagged;
 		std::this_thread::sleep_for(std::chrono::milliseconds(250));
@@ -164,69 +146,24 @@ template <class Call> auto timed(int fd, Call call) {
 	{
 		std::lock_guard lock(spans_mutex);
 		sync_spans.emplace_back(begun, ended);
-		d.begun = begun;
-		d.ended = ended;
-		diag_syncs.push_back(std::move(d));
 	}
 	return result;
 }
 int lagging_fsync(int fd) {
-	return timed(fd, [&] { return ::fsync(fd); });
+	return timed([&] { return ::fsync(fd); });
 }
 #ifdef __APPLE__
 int lagging_fcntl(int fd, int command) {
 	if (command == F_FULLFSYNC || command == F_BARRIERFSYNC)
-		return timed(fd, [&] { return ::fcntl(fd, command); });
+		return timed([&] { return ::fcntl(fd, command); });
 	return ::fcntl(fd, command);
 }
 #endif
 #ifdef __linux__
 int lagging_fdatasync(int fd) {
-	return timed(fd, [&] { return ::fdatasync(fd); });
+	return timed([&] { return ::fdatasync(fd); });
 }
 #endif
-long long ms_of(Clock::duration d) { return std::chrono::duration_cast<std::chrono::microseconds>(d).count() / 1000; }
-void diag_start(unsigned round, Clock::time_point started, long long window_ms, const std::string &body) {
-	std::lock_guard lock(spans_mutex);
-	std::lock_guard steps_lock(diag_mutex);
-	std::cout << "DIAG round " << round << " window " << window_ms << " ms driver " << number(body, "diag_driver_ns").value_or(-1) / 1000000
-			  << " history " << number(body, "diag_history_ns").value_or(-1) / 1000000 << " sync " << number(body, "diag_sync_ns").value_or(-1) / 1000000
-			  << " start_ns " << number(body, "start_ns").value_or(-1) / 1000000 << '\n';
-	std::thread::id owner = diag_steps.empty() ? std::thread::id{} : diag_steps.front().thread;
-	for (const auto &step : diag_steps)
-		std::cout << "DIAG   step " << step.label << " " << ms_of(step.begun - started) << ".." << ms_of(step.ended - started)
-				  << (step.thread == owner ? "" : " OTHER-THREAD") << '\n';
-	std::map<std::thread::id, int> threads;
-	for (const auto &sync : diag_syncs) {
-		if (sync.ended < started || sync.begun > started + std::chrono::milliseconds(window_ms + 500))
-			continue;
-		const char *covered = "-";
-		for (const auto &step : diag_steps) {
-			const std::string label = step.label;
-			if (label.find("wait") != std::string::npos || label == "replay-service")
-				continue;
-			if (step.thread == sync.thread && step.begun <= sync.begun && sync.ended <= step.ended)
-				covered = step.label;
-		}
-		const char *during = "-";
-		for (const auto &step : diag_steps)
-			if (step.begun <= sync.begun && sync.begun <= step.ended)
-				during = step.label;
-		const auto t = threads.emplace(sync.thread, (int)threads.size()).first->second;
-		std::cout << "DIAG   sync " << ms_of(sync.begun - started) << ".." << ms_of(sync.ended - started) << " (" << ms_of(sync.ended - sync.begun)
-				  << " ms" << (sync.lagged ? " lagged" : "") << ") thread " << (sync.thread == owner ? std::string("owner") : std::to_string(t))
-				  << " covered-by " << covered << " during " << during << " " << sync.path << '\n';
-		if (sync.thread == owner && std::string(covered) == "-") {
-			char **symbols = ::backtrace_symbols(sync.frames, sync.depth);
-			for (int i = 0; i < sync.depth; ++i)
-				std::cout << "DIAG       " << symbols[i] << '\n';
-			std::free(symbols);
-		}
-	}
-	std::cout.flush();
-	diag_steps.clear();
-	diag_syncs.clear();
-}
 void lag_syncs() {
 	auto &seam = kronuz::journal::detail::sync_seams.entries[0];
 	seam.fsync_call = &lagging_fsync;
@@ -282,7 +219,6 @@ int main() {
 		const auto start_wall_ms = std::min(elapsed_ms, number(startup, "start_ns").value_or(elapsed_ms * 1000000) / 1000000);
 		const auto start_hook_ms = synced_ms(started, started + std::chrono::milliseconds(start_wall_ms));
 		const auto start_ms = elapsed_ms - start_io_ms;
-		diag_start(round, started, elapsed_ms, startup);
 		if (round == 0) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
