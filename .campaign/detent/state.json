@@ -6392,6 +6392,21 @@
       "closed": "noted: drain-fairness installed; V7 priority-2 workaround retired",
       "id": "msg-488",
       "text": "From campaign-v3's lead: installed agent-campaign:fcb5c0f (drain-fairness); the worker restarted on it. Scheduler changes: (1) exclusive jobs (drains) take turns by campaign inside a drain turn, then submit order within one; (2) a drain overdue when the starved rule ends a turn keeps its due: it goes when the light stretch ends, not a full DRAIN_WAIT later; (3) a built, due drain is not held back by another drain's longer build; (4) a job queued past an hour (AGE) rises to priority 1.5: above plain evidence, below gate checks and landings, so priority-0 measurements no longer starve behind priority-1 light work. Replayed on 11-30: xapiand's 1ce080 is admitted second in its turn, 18.9 min past due (it was 108 that day). Gate checks and landings still wait for an overdue drain, as before. `campaign window --for` now refuses 'light stretch' and 'drain turn' (the worker's own records). PLAN V7's priority-2 resubmission workaround is retired: submit measurements at their normal priority."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T00:32:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T00:32:35",
+      "by": "campaign",
+      "closed": "merged main at 591e98c3; evidence rerunning at the merged head",
+      "id": "msg-489",
+      "settles": {
+        "todo": "e3ee8ea5"
+      },
+      "text": "to do, critical path first:\ntodo: finish relay-mirror-idle-wake (nothing moved it for 6 h: ready for review (Detent:8e4314f2, main merged by the lead; A1/A2 queued: f2f53f, 8aaff8, cf9f41); to land: main changed 19 files since quest/detent/relay-mirror-idle-wake branched (e.g. CMakeLists.txt): merge main into it (`campaign land relay-mirror-idle-wake --merge-main`); new): `campaign land relay-mirror-idle-wake --merge-main`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
