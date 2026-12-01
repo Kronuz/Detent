@@ -51,8 +51,9 @@ if ! grep -Eq '"ready":true' "$root/status.txt" || ! grep -Eq '"role":2' "$root/
     echo "READINESS: --status after --daemonize: $(cat "$root/status.txt")" >&2
     exit 1
 fi
-daemon=$(sed -n -E 's/^running \(pid ([0-9]+)\)$/\1/p' "$root/status.txt")
-[[ -n "$daemon" ]] || { echo "READINESS: no daemon pid in --status: $(cat "$root/status.txt")" >&2; exit 1; }
+# The daemon started with --port 0 holds detent-authority-0.pid; --status keys its pidfile by the bound port.
+daemon=$(cat "$root/runtime/detent-authority-0.pid" 2>/dev/null || true)
+[[ "$daemon" =~ ^[0-9]+$ ]] || { echo "READINESS: no daemon pid in $root/runtime/detent-authority-0.pid" >&2; exit 1; }
 kill -TERM "$daemon"
 await_exit "$daemon" 30 || { echo "READINESS: daemon $daemon still running 30 s after SIGTERM" >&2; exit 1; }
 
