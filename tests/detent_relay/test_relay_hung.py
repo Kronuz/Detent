@@ -3,9 +3,10 @@
 Three detent-authority voters. CASE `hung`: a relay reads [follower, leader, other] with
 `timeout_ms` 1000; at rest, the voter holding its parked next is stopped (SIGSTOP) and the quorum
 publishes. From the publish, the relay serves the leader's heads within the timeout and one sync,
-2.5 s, where a wait parked for its whole deadline held it stale for about 27 s. CASE `cut-off`: a reader parks a next
-at a follower, and the two other voters stop; knowing no live leader, the follower answers it
-503 `not_ready` as its history routes do, where it held the next to its 30 s deadline.
+2.5 s, where a wait parked for its whole deadline held it stale for about 27 s. CASE `cut-off`: a
+follower that trailed the leader catches up; a reader parks a next at it, and the two other voters
+stop; knowing no live leader, the follower answers it 503 `not_ready` as its history routes do,
+where it held the next to its 30 s deadline.
 
     test_relay_hung.py DETENT-AUTHORITY DETENT-RELAY RELAY-PROBE CERTIFICATES hung|cut-off
 """
@@ -121,7 +122,17 @@ def cut_off(run: t.Run) -> None:
     leader = run.leader()
     follower = (leader + 1) % 3
     port = run.http[follower]
-    # The follower serves the leader's heads, then rests past the churn's seal.
+    others = [index for index in range(3) if index != follower]
+    # The follower trails: it misses a churn, then the others stop for 4 s, so it serves no heads
+    # (no live leader) until they return and it catches up. The case starts once it serves the
+    # leader's heads, then rests past the churn's seal.
+    run.pause(follower)
+    run.churn(3, 1)
+    for index in others:
+        run.pause(index)
+    run.resume(follower)
+    returning = threading.Timer(4.0, lambda: [run.resume(index) for index in others])
+    returning.start()
     deadline = time.monotonic() + 60
     while True:
         at, target = heads(run, port, t.MIRROR), heads(run, run.http[leader], t.MIRROR)
@@ -132,6 +143,7 @@ def cut_off(run: t.Run) -> None:
             f"the follower's heads {at} never reached the leader's {target}",
         )
         time.sleep(0.1)
+    returning.join()
     time.sleep(2.5)  # past the churn's seal, which would answer the next
     names = [[name, *at[name]] for name in t.NAMES if name in at]
     status, body = run.call(
@@ -185,7 +197,6 @@ def cut_off(run: t.Run) -> None:
     t.check(
         not answered, f"the follower answered the next before the cut: {answered[:1]!r}"
     )
-    others = [index for index in range(3) if index != follower]
     cut = time.monotonic()
     for index in others:
         run.pause(index)

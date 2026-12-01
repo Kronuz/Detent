@@ -778,7 +778,8 @@ class Hooked final : public r::Upstream {
 	std::string failure_;
 };
 // An idle relay asks its upstream at most once an interval, however short each parked wait (A parks
-// a next at most 200 ms; interval 1 s). B keeps the default 10 s timeout, far above the park.
+// a next at most 200 ms; interval 1 s), and a late idle answer is idle, not a failed wait: A holds
+// one 600 ms. B keeps the default 10 s timeout, far above the park.
 void paced(Fixture &f, const std::filesystem::path &root) {
 	auto a = std::make_unique<RelayA>(f, root / "a", 200, 0, 200);
 	until([&] { return a->status().ready; }, "relay A's first sync");
@@ -797,13 +798,17 @@ void paced(Fixture &f, const std::filesystem::path &root) {
 	r::MirrorService b(options, std::unique_ptr<r::Upstream>(hooked),
 					   std::make_shared<d::StorageLedger>(std::size_t{1} << 30));
 	until([&] { return b.status().syncs >= 1 && a->status().parked == 1; }, "relay B's next parked at A");
+	// A's mirror thread answers parked nexts; held past B's park, it answers this one 600 ms late.
+	a->hold();
+	std::this_thread::sleep_for(600ms);
+	a->release();
 	const auto idle = a->status().idle;
 	std::this_thread::sleep_for(3000ms);
 	const auto answered = a->status().idle - idle;
 	const auto syncs = b.status().syncs;
 	const auto [failures, failure] = hooked->failures();
 	std::cout << "paced: A answered B " << answered << " idle waits and B synced " << syncs
-			  << " times in all, 3 s at rest (interval 1 s, each wait 200 ms); " << failures << " failed waits"
+			  << " times in all, 3 s at rest after one late answer (interval 1 s, each wait 200 ms); " << failures << " failed waits"
 			  << (failures ? " (last: " + failure + ")" : "") << "\n";
 	// One sync, the first: opening the watch session costs none.
 	check(answered >= 2 && answered <= 4 && syncs == 1);
