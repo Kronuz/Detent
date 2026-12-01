@@ -1,6 +1,6 @@
 # relay-mirror-idle-wake: journal
 
-State: ready for review (Detent:63dad3f7; jobs queued: CI-fix stress and fails-without, evidence reruns, suite 5789e3)
+State: ready for review (Detent:21da6e83, main 1eee5535 merged; jobs queued; A1/A2 wait for the thermal gate)
 Quest: .campaign/detent/quests/relay-mirror-idle-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,36 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+### Deterministic fails-without, CI 46517704525, main merged (21da6e83)
+
+- 63dad3f7's fails-without (b62123 paced-old, 92bdfa cutoff-old) passed at the old code: stress
+  did not reproduce either flake here. Each case now injects its CI condition on every run
+  (80cb712c), checks unchanged (D152):
+  - cut-off: the follower misses churn(3, 1), then the other two stop for 4 s (a timer resumes
+    them), so it has no live leader contact (election_max 2 s) and serves no heads; the fixed case
+    waits until it serves the leader's heads. At the old code the 2.5 s read gets a 503, "the
+    follower answered no heads". Mutant rmiw8-cutoff-old a17c28d7 (wait loop removed, injection
+    kept): 2b8b1b.
+  - paced: once B's next parks, A's mirror thread is held 600 ms (Voter hold/release), so one
+    idle answer comes 600 ms late; B must still sync once. With B's 400 ms timeout the wait fails
+    and B syncs again. Mutant rmiw8-paced-old 2b415fff (RelayA without maximum_wait 200, B timeout
+    400 ms): fbc40f.
+- CI 46517704525 macos-x86_64: test_system_runner_runtime, test_pacing's
+  test_busy_producers_refuse_without_pending_queue, `peak` 1 != 2 (a 100 ms asyncio window with
+  two 20 ms producers). Not this branch: it runs no binary, and tests/detent_system is identical
+  at main 1eee5535 and the head (git diff: no files). No earlier failure in the other branches'
+  12 most recent red CI runs (their failed job logs scanned). Rate jobs, 200 runs, 4 at once:
+  main 8741dc, head 158c86. Lead told in the hand-off.
+- Load attribution of suite 32f73f's two 900 s timeouts: both pass at main 00d2a765 6358b1
+  (agent_store_crash 194 s, reader_switch 212 s, load 28-45) and at the head 68a02d (193 s, 156 s,
+  load 33-34): load, not the branch.
+- main 1eee5535 merged at 21da6e83 (clean). Queued there: A3 5542eb, stamp 4676d2 + e85783,
+  seal_window 82215e, support_ports 811d1e, stress test_http_upstream e1782d, ASan cut-off
+  6b4d23, suite f215c5, fails-without fbc40f, 2b8b1b.
+- A1/A2 not queued: efafa5, 2cde7f, 8046c0 ran 14:06-15:54 while CPU_Speed_Limit was 60-62
+  (lead); `pmset -g therm` still 60 at 16:29. Rerun at the head with --force --priority 1 once
+  it reads 100 or campaign-v3's thermal gate is installed.
 
 ### CI 46486003511 at bb644be3: two red jobs (both tests exist only on this branch)
 
@@ -450,8 +480,10 @@ name gets no frame until created (frames_export.cc), so a cursor-less position w
 
 ## Next
 
-1. Read the CI-fix rates (730979/b62123, 360ef4/92bdfa), 6358b1 vs 68a02d, suite 5789e3 and
-   CI at the pushed head; fill Result with A1 efafa5 and A2 2cde7f, 8046c0.
+1. When `pmset -g therm` reads CPU_Speed_Limit 100 (or the thermal gate lands): rerun A1 efafa5,
+   A2 2cde7f and 8046c0 at the head with --force --priority 1; fill Result.
+2. Read fbc40f and 2b8b1b (must fail), the stress reruns, suite f215c5, pacing 8741dc vs 158c86,
+   and CI at the pushed head.
 
 ## Blocked on
 
@@ -500,12 +532,12 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-133121-efafa5 (63dad3f7 vs main e2e9ce35), queued |
-| A2 | 261130-133121-2cde7f (250 ms), 261130-133122-8046c0 (10 ms), queued |
-| A3 | At 63dad3f7: 261130-133119-d98ef2, R6-1 stamp 50 runs 261130-133119-04a7b2, 261130-133120-b54bd9; R4-1 probes late_park in d98ef2 (fails without at 13707337 261125-034209-d0d4dc), seal_window 261130-133120-cf26b7 (fails without at 13707337 261125-053228-f656b3); R6-2 test_relay_seal_missing in d98ef2, fails without 261130-084509-f17734, 261130-084512-0e7b3c; R6-1 fails without 261130-084556-823e4c, 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef; first fails-without at main 261124-033951-a94472 |
+| A1 | pending: rerun at the head once thermal throttling ends (efafa5 at 63dad3f7 ran throttled) |
+| A2 | pending: as A1 (2cde7f, 8046c0 at 63dad3f7 ran throttled) |
+| A3 | At 21da6e83: 261130-162910-5542eb, R6-1 stamp 50 runs 261130-162911-4676d2, 261130-162911-e85783; R4-1 seal_window 261130-162912-82215e (fails without at 13707337 261125-053228-f656b3), late_park in 5542eb (fails without at 13707337 261125-034209-d0d4dc); R6-2 test_relay_seal_missing in 5542eb, fails without 261130-084509-f17734, 261130-084512-0e7b3c; R6-1 fails without 261130-084556-823e4c, 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef; first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
 | A6 | [decision] D163, D164, D165 |
-| A5 | suite 261130-133126-5789e3 at 63dad3f7, queued; CI fixes: test_http_upstream 261130-133039-730979, fails without 261130-133042-b62123; ASan cut-off 261130-133044-360ef4, fails without 261130-133047-92bdfa; test_support_ports 261130-133122-bda7e3, fails without at 082e2177 261130-103429-ae8779; CI 46517704525 at 623cd1d7 (pushed) |
+| A5 | suite 261130-162918-f215c5 at 21da6e83; test_http_upstream 60 runs 261130-162913-e1782d, fails without 261130-162920-fbc40f (rmiw8-paced-old); ASan cut-off 33 runs 261130-162914-6b4d23, fails without 261130-162925-2b8b1b (rmiw8-cutoff-old); test_support_ports 261130-162913-811d1e, fails without at 082e2177 261130-103429-ae8779; CI at the pushed head |
 
 Jobs examined: 261124-033656-d26b03 (smoke), 261124-033951-a94472 (fails-without, older test,
 exit 8 as required), 261124-034543-d72b56 (probe, cancelled), 261124-034500-c0335d (A/A, superseded
