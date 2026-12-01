@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: lead ruled option 1; fix at 29d62356 pushed; waiting on jobs 261201-090641-fa65ff (A2 x20), 261201-090645-6f62c3 (fails-without, main's runtime at c90ebbbc), 261201-090649-5e80af (a), 261201-090653-5b3fb5 (b), 261201-090657-ff0acb (c), 261201-090702-8f6db8, 261201-090705-1182d1 (extra in-flight sleeps), 261201-090716-f9f809 (F3 x10); CI 46699392797.
+State: lead ruled option 1; fix at 29d62356 pushed; waiting on jobs 261201-091149-67b45e (A2 x20 at 709c3431, rerun of 090641-fa65ff, which a second session's duplicate submit cancelled), 261201-090645-6f62c3 (fails-without, main's runtime at c90ebbbc), 261201-090649-5e80af (a), 261201-090653-5b3fb5 (b), 261201-090657-ff0acb (c), 261201-090702-8f6db8, 261201-090705-1182d1 (extra in-flight sleeps), 261201-090716-f9f809 (F3 x10), 261201-091250-5df53c (the cap's fails-without); CI 46699392797.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -18,10 +18,14 @@ CI at 280c275b failed every Linux job (gcc, clang, arm64, ASan, TSan) on restart
 
 msg-1 answered: the lead's ruling (round 0 stop takes a delayed sync; one subtraction for starts and stops) is in the test (8d00e162), and the finding in 261201-051234-c1db66 held in every run: each writing stop (delayed syncs > 0) begins with retirement_turn io_job=1 and waits for it; every stop that begins with io_job=0 closes with no write (close_store closed=0 seq=0 base=0); checkpoint fields are 0 before every stop. So 1cd2a921 creates the condition by construction: round 0 arms the sync delay, sends one transaction on a thread, and begins the stop once its persist's first delayed sync starts; the stop waits on it, then closes the group. The assertion that round 0's stop took delayed syncs counts syncs after the persist's first. Rounds 1-3 stop once storage is idle. Diagnostics (getenv, DIAG prints, log_entries, per-sync logging, .scratch/diag.sh) removed.
 
+msg-2 answered: option 1 is in 29d62356 (start cap: owner-thread syncs + journal drive; stop cap: owner-thread syncs + journal and history drive; + 50 ms; the lower check stays). (a), (b), (c) are the fails-without jobs 090649-5e80af, 090653-5b3fb5, 090657-ff0acb at mutants of 29d62356; (b) is S_SLEEP_PAST_JOB (Runtime::sleep with a journal job in flight sleeps 500 ms through wakes; the driver reaps meanwhile, so the drive is unchanged; the figure leaves the sleep out and the bounds fail it). 091250-5df53c (mutant 4fd61cf5, refs/mutants/authority-restart-wake-r2-cap) is the cap's own fails-without: the owner blocks 500 ms in a journal job's completion before settling its wait, once in the start and once in the stop, so the figure gains 500 ms the drive does not and only the cap can fail it. "Measured on the job threads": see Rulings (the drive is the driver's submit-to-reap, timed on the owner's scheduler). The decode ruling is recorded below.
+
+Session note (2026-12-01 09:10): the lead launched a second contributor session to resume this quest while this one was still finishing round 2. It committed nothing that remains (its comment-only commit was reset with `--keep`), cancelled its duplicate x20 job 091023-e3979d, and reran 090641-fa65ff as 091149-67b45e. One session should own the quest from here.
+
 ## Next
 
-1. Read 23b5cb (20 of 20) and e4543b (20 of 20 fail) whole.
-2. Push, watch CI's Linux jobs (gh run watch -i 120), fill Evidence, ready for review (verify reruns then).
+1. Read every job in State whole: 67b45e 20 of 20, each mutant N of N failed (fails-without passes).
+2. CI 46699392797 at 29d62356 (gh run watch -i 120), fill Evidence, ready for review (verify reruns then).
 
 ## Blocked on
 
