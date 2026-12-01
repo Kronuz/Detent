@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: waiting on jobs 261201-072459-23b5cb (A2: 20 runs at the fix 05c66182, all run) and 261201-072503-e4543b (fails-without at mutant 9cb5750f = 05c66182 + main's service_runtime.cc, refs/mutants/authority-restart-wake-5); `campaign verify --for A3` held until ready for review; CI after the push. Next: read both logs whole, fill Evidence, push, ready for review.
+State: ready for review. Waiting on 261201-073356-0c4dbc (A1 rerun at 05d23920), the held `campaign verify` suite (A3), and CI run 46678907416 at 05d23920 (Linux jobs: the fallback-backend fix is unproven until it is green).
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -29,11 +29,11 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261201-014807-050727 (restart_wake once at the fix: passes; round 0 stop 82 ms wall, 89 ms storage, so 0 ms of the owner's own time) |
-| A2 | pending: 261201-062358-3ff88f (x20 at the head); fails-without 261201-062401-9465ab (mutant 2f33974e, 20 of 20 failed on the start and stop bounds), 261201-054150-bffebb (the stop alone at d800ec64, 20 of 20); failed earlier: 261201-054148-8aa841 (a start at 1020 ms, nothing subtracted: fixed by start_io_drive_ns). |
-| A3 | pending: 261201-063631-f1feda (campaign verify); CI after the push |
+| A1 | 261201-073356-0c4dbc (rerun of 261201-014807-050727 at 05d23920; pending) |
+| A2 | 261201-072459-23b5cb (05c66182: 20 of 20 passed, every run executed; starts' own time 1-17 ms, stops at most 6 ms); fails without: 261201-072503-e4543b (mutant 9cb5750f = 05c66182 + main's service_runtime.cc: 20 of 20 failed, round 2 started in 1512-2033 ms and round 0 stopped in 1066-1777 ms, 0 ms published), earlier 261201-062401-9465ab, 261201-054150-bffebb, 261201-035308-3d1925. Failed: 261201-062358-3ff88f (round 2 published 1546 ms for 1675 ms of syncs: history's syncs, fixed by 05c66182); diagnostic 261201-071443-715b07 (15 of 15 passed; per-sync log). |
+| A3 | pending: `campaign verify` (held until ready for review; 261201-063749-5811ef passed 226 of 226 at d2d18270); CI 46678907416 at 05d23920. CI 46667983789 at 280c275b failed restart_wake on every Linux job (io_uring syncs bypass the seam: fixed by the fallback backend in 05c66182). |
 
-Jobs examined: all three above, failure included. No messages (msg-N) listed.
+Jobs examined: all above, failures included. No messages (msg-N) listed.
 
 ## Result
 
@@ -44,4 +44,6 @@ Measured (A1 job, round 0): stop 82 ms wall, storage 89 ms, so the stop's own ti
 ## Rulings I made
 
 - The start publishes `start_io_drive_ns` and `start_ns` (health, fixed when the start completes): the storage jobs' drive time plus the wall of the owner's storage steps that sync on its thread (format check and stamp, node construction, history attach, recover or create, the pre-ready service steps, Start); and the start's length. Replay stays the owner's own time. The published figure was under the syncs' time while recover, node construction, and the pre-ready steps ran unwrapped (jobs above); the hook's window now ends at `start_ns` (a constructor returning late under load counts the first persist's syncs, which run after the start), and the cross-check caps the syncs at the window's wall (overlapping syncs sum above it), for the stop too. Files: only service_runtime.cc and the test; Lead accepted the recover() decode counting as start storage (msg: lead on rulings); the fields are documented in docs/AUTHORITY_READINESS.md (02bf4454), added to the file set by the lead.
-- Round 2 delays the start's first 5 syncs by 250 ms (lag_budget) so a start with no subtraction is over 1000 ms; the test fails if fewer than 5 were delayed.
+- History's writes (own queue, D6): the start's cross-check and its delay leave their syncs out (the start completes with them in flight; owner waits on history alone 0-3 ms per start, job 715b07); the stop counts them (`io_history_drive_ns`, published beside `io_original_drive_ns`), since its drain waits for both queues. The history directory's fd paths identify them (F_GETPATH, /proc/self/fd).
+- On Linux the test runs `storage_backend = "fallback"`: io_uring's syncs never reach the sync seam, so the hook and the delays would see none of the journal's.
+- Round 2 delays the start's first 5 journal syncs by 250 ms (lag_budget) so a start with no subtraction is over 1000 ms; the test fails if fewer than 5 were delayed.
