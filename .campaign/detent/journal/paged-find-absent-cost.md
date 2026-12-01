@@ -1,6 +1,6 @@
 # paged-find-absent-cost: journal
 
-State: waiting on CI run 46716826166 (CI) and 46716825458 (Docs) at d3b99caf, pushed; `campaign verify --for A3` queued nothing (its gate is CI)
+State: waiting on CI run 46716826166 attempt 2 (macos-arm64 only: attempt 1 was cancelled after 21 min with no failed step; every other job passed, Docs run 46716825458 passed)
 Quest: .campaign/detent/quests/paged-find-absent-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
