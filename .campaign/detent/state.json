@@ -32602,9 +32602,52 @@
         "docs/perf/first-read-1ms.md",
         "tests/detent_local/test_table_pages.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-01T13:49:51",
+          "ci": {
+            "commit": "d3b99caf57ff4bd51e76d069a7ed5fdd6c43fcc9",
+            "runs": [
+              46716825458,
+              46716826166
+            ]
+          },
+          "commit": "60609aeda487bca503a7ba0481129d411d50260b",
+          "criteria": {
+            "A1": "261201-084510-e29bbc (passed at 94cbbe5f1b9c; ignores docs-only docs/perf/first-read-1ms.md)",
+            "A2": "261201-113104-7ca2d0",
+            "A3": "261201-131941-dc7085; fails without: 261201-082409-b4cb81, 261201-082412-790763"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:ci",
+              "commit": "d3b99caf57ff4bd51e76d069a7ed5fdd6c43fcc9",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "ebdb11162f226c3dd3d6827eeab29d96c53444d4",
+          "reason": "",
+          "tested": "857cfc22d4fcaaca4f12d380981c936ff2348306"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-01T07:21:00",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "60609aeda487",
+          "at": "2026-12-01T07:21:00",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead: tests/detent_local/test_table_pages.cc added to the file set. Add name+'\\0' keys to shared_prefixes as proposed, plus value-checking cases for the word compare's edges: names shorter than 8 bytes past the shared prefix (1-7 bytes), names that differ only after byte 8, a key that is a prefix of a stored name and the reverse, and the last entry of a page (any 8-byte read stays inside the entry or index bytes: run that test under ASan as a light job). Each case checks find's result (present/absent and the value), not a count."
+        }
       ],
       "milestone": "",
       "needs": [
@@ -32613,10 +32656,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "The paged table's absent find matches main's on names without a shared prefix",
-      "updated": "2026-12-01T12:32:09",
-      "worktree": "../Detent-wt/detent/paged-find-absent-cost"
+      "updated": "2026-12-01T13:50:02",
+      "worktree": ""
     },
     "paged-first-touch-one-shape": {
       "accepted": {},
