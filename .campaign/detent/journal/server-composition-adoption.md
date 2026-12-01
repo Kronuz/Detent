@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-091747-3518eb 261201-091801-7d21f6 261201-091804-7a0c2a 261201-091807-8601f5 261201-091810-222d40 261201-091813-bb9c01 261201-091817-bd1b1e (round 10 part: F6, F7 at 09e53f5c); F5 waits on the owner
+State: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -50,6 +50,14 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
      at 9df98c9f 222d40 (--fails-without); F7 probe at head bb9c01 and at 9df98c9f bd1b1e (--fails-without):
      agent_config_trust.sh's verdicts (two links accepted with and without a trusted field, 0666 refused only
      with one) plus head's check_docs.py on that commit's pages (`--ref FIX`).
+   - Results (logs read whole): build 3518eb exit 0; A2/A4 set 7d21f6 86/86; docs 7a0c2a "33 gaps, 33 listed, 0
+     unlisted, 0 stale" (no SELFTEST or REMOVED line), 60 pages, 0 broken links; 8601f5 "the real tree: 0
+     findings", 21/21 claimed, control and outside cases caught, "0 claimed phrasings missed"; 222d40 failed as it
+     must: "11 claimed phrasings missed: G1 G2 G3 G4 W1 W2 W3 R1 R2 R3 R4"; bb9c01: untrusted 0666 two links
+     ACCEPTED, trusted 0600 two links ACCEPTED, trusted 0666 REFUSED, page check clean; bd1b1e failed as it must:
+     same verdicts, then configuration.md:166 (agent check without its trusted field; relay root 0600) and :172
+     (agent link check; agent check without its trusted field). Pushed a8f4f896. Next: `gh run watch -i 120
+     46702316579` and 46702315661; if green, ready for re-review of F6, F7.
 
 00000000. Round 9 (2026-12-01), the correctness re-review's CHANGES at 3cb2e0ce (F2, F4 blocking; V5: table,
    class sweep, code). Results (logs read): build b75d8d exit 0; A2/A4 set 7b37b2 86/86 (the 85
@@ -231,9 +239,9 @@ Nothing new; the lead's rulings stand. Still true:
 | Criterion | Evidence |
 |---|---|
 | A1 | docs/mechanisms/server-composition.md (the three mains' tables, deviations with owners, Descriptor budget, Private files, tests); survey 261201-064901-4740c4 |
-| A2 | 261201-070957-7b37b2, 261201-071000-5d9554, 261201-071613-48ccfd; fails without: 261122-210411-d3d9f7, 261201-071017-b2b9ae |
-| A3 | 261201-070947-b75d8d, 261201-071003-dbf8a0; fails without: 261201-053056-797a84, 261201-071007-2bd5b0; CI 46677509833 (pending) |
-| A4 | 261201-070957-7b37b2, 261201-071000-5d9554; fails without: 261201-053043-410763, 261201-061149-403c6c, 261201-071026-b19d4f |
+| A2 | 261201-091801-7d21f6, 261201-070957-7b37b2, 261201-071000-5d9554, 261201-071613-48ccfd; fails without: 261122-210411-d3d9f7, 261201-071017-b2b9ae |
+| A3 | 261201-091747-3518eb, 261201-091804-7a0c2a; fails without: 261201-053056-797a84, 261201-071007-2bd5b0; CI 46677509833 at 9df98c9f green; CI 46702316579, Docs 46702315661 at a8f4f896 (pending) |
+| A4 | 261201-091801-7d21f6, 261201-071000-5d9554, 261201-091807-8601f5, 261201-091813-bb9c01; fails without: 261201-053043-410763, 261201-061149-403c6c, 261201-071026-b19d4f, 261201-091810-222d40, 261201-091817-bd1b1e |
 
 Note (lead): 261201-043027-1e256c and its rerun 261201-045800-72e871 passed 85 of 86; the one failure each time was test_authority_restart_wake (round 1 stopped in 203 ms; round 3 in 262 ms, bound 200 ms), main's known flake that authority-restart-wake fixes. 71a687 runs the same set without it; CI ran it green.
 
