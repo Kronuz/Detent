@@ -36382,7 +36382,15 @@
         "tests/detent_system/test_mixed.py",
         "CHANGELOG.md",
         "tests/detent_system/test_restart_capacity.py",
-        "tests/detent_relay/test_relay_seal_missing.py"
+        "tests/detent_relay/test_relay_seal_missing.py",
+        "docs/diagrams/actors-where.d2",
+        "site/src/content/docs/architecture.md",
+        "site/src/content/docs/architecture/authority.md",
+        "site/src/content/docs/architecture/how-it-works.md",
+        "site/src/content/docs/basics.md",
+        "site/src/content/docs/guides/durable-authority.md",
+        "site/src/content/docs/guides/managed-delivery.md",
+        "site/src/content/docs/operations/authority.md"
       ],
       "history": [
         {
@@ -36421,7 +36429,7 @@
       "risk": "normal",
       "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T04:31:40",
+      "updated": "2026-12-01T05:04:41",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
