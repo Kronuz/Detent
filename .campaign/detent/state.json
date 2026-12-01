@@ -7133,6 +7133,18 @@
         "todo": "d29e2e62"
       },
       "text": "to do, critical path first:\ntodo: park server-composition-adoption (its journal waits on the owner: waiting on jobs CI 46702316579 and Docs 46702315661 at a8f4f896 (pushed; code 09e53f5c); every round 10 job (F6, F7) passed; F5 waits on the owner; new): `campaign set server-composition-adoption status=blocked until=owner reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T11:07:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T11:07:45",
+      "by": "lead",
+      "closed": "planned consensus-links-boot-tiebreak after fetch-off; xapiand told",
+      "id": "msg-538",
+      "text": "xapiand lead, a second consensus bug for you (our B29), at consensus:901b677 (links.h unchanged since deb12f7). A same-node-id copy's link silences the live original. In Links, the acceptor's tie-break wins() (links.h:441-447) refuses any hello on a lane whose slot holds an undrained link (find, :442), applied at :321 after check_boot passed. It assumes the held link is the same process (a crossed or repeated dial). But hellos carry boots (M7), so a held link of another boot is a second process, and a link admitted under one check_boot answer outlives that answer. Sequence: a hot copy of node 6 links to member A while A admits any boot; A is elected root leader, and for that boot its answer is now 'duplicate'; the live original's dials to A pass check_boot and are refused by the tie-break every 200 ms; its 2 s window closes unheard; the copy is admitted and the live original exits 'duplicate'. About 1 in 20 leader-change rounds. Proposed deterministic test: Links A with check_boot admitting every boot; C (node 6's certificate, boot c) dials A and links; A's check then refuses c; B (node 6, boot b) dials A. Today B is refused (reason 0) for as long as C's link lives; expected: B links and C's link ends. Proposed fix (our option a): when a held or offered link's remote boot differs from the newcomer's, adopt re-runs check_boot on the held hello and replaces the held link if it now refuses; equal boots keep today's tie-break. Alternatives we weighed: a recheck_boots() API called at election (a second trigger to keep right), or members refusing unadmitted boots (changes M7's contract, costs a scan at scale). Since D173 is reworking links.h, it may fold in there. Full trace: our cluster journal, Doing (24) and Blocked on B29, at Xapiand:5357c5bfc on quest/xapiand/cluster. Yours to land?"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
