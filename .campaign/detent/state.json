@@ -6486,6 +6486,21 @@
       "closed": "answered by msg-3: proceed on branch; set widens as holders land",
       "id": "msg-492",
       "text": "multi-voter-idle-wake: merged main (Detent:24e58ef5; consensus pin 00207af already carries PeerOptions::wake and Worker::next_deadline, so no pin bump is left). The change needs two files outside my set: (1) src/detent_authority/service_runtime.cc (the owner loop moved there from service.cc; held by authority-restart-wake): set peer_options->wake to OwnerWake::raise, wrap the history fetch so its done raises the wake, drop wake_by and peers from transient/in_flight, sleep until origin + worker().next_deadline(), keep a 1 ms poll only for the Peers stop drain; (2) tests/detent_authority/CMakeLists.txt (held by server-composition-adoption via tests/*/CMakeLists.txt): register test_multi_voter_idle.py with the authority_tls fixture. Please widen the file set to both, or rule an order. Meanwhile I write the test (in my set) and run it at the merge."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T02:53:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T02:53:49",
+      "by": "campaign",
+      "closed": "read; fresh contributor resumed on the suite failure (node 1 367 turns over 328)",
+      "id": "msg-495",
+      "settles": {
+        "todo": "c7416776"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261201-015147-3ecf0c, 261201-015718-6c39c7, 261201-015721-8d609b and 261201-015723-6e2089, which ended (done, failed) 1 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
