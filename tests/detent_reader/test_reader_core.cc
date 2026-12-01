@@ -1,6 +1,7 @@
 // The reader core's C ABI and C++ header (reader.md D1, D2, D4, D7; docs/mechanisms/reader-core.md).
 #include "detent/reader.hh"
 #include "detent_local/agent_store.hh"
+#include "detent_local/generation.hh"
 #include "detent_local/store_table.hh"
 #include "detent_testing/generation_writer.hh"
 #include "change_file.hh"
@@ -19,6 +20,7 @@
 #include <iostream>
 #include <string>
 #include <fcntl.h>
+#include <spawn.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -360,6 +362,79 @@ void unreadable_table(const std::filesystem::path &root) {
 	CHECK(detent_refresh(r.handle) == DETENT_UNAVAILABLE && get(r.handle, "t:rev", DETENT_OK) == 1);
 	std::filesystem::rename(store / "held-selected", store / "selected");
 	CHECK(detent_refresh(r.handle) == DETENT_OK && get(r.handle, "t:rev", DETENT_OK) == 2);
+}
+// A damaged page of `selected` fails the namespaces it holds; those on other pages keep reading.
+void damaged_page(const std::filesystem::path &root) {
+	const auto store = root / "damaged-page";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	std::vector<std::pair<std::string, std::int64_t>> all;
+	const auto name = [](int i) { return "n" + std::string(i < 10 ? "00" : "0") + std::to_string(i); };
+	for (int i = 0; i != 100; ++i)
+		all.emplace_back(name(i) + ":k", i);
+	CHECK(writer.publish_json(knob_json(all)) == 1);
+	std::ifstream in(store / "selected", std::ios::binary);
+	std::string bytes{std::istreambuf_iterator<char>(in), {}};
+	in.close();
+	// The last byte of n060's `.read` digest: its page (the third) still decodes.
+	const auto at = bytes.rfind(name(60)) - 1;
+	CHECK(bytes[at] == 4);
+	bytes[at + detent::local::table_entry_bytes(4) - 1] ^= 1;
+	struct stat info{};
+	CHECK(::stat((store / "selected").c_str(), &info) == 0);
+	const auto temp = store / ".tmp-test-table";
+	const int fd = ::open(temp.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+	CHECK(fd >= 0 && ::write(fd, bytes.data(), bytes.size()) == ssize_t(bytes.size()) &&
+	      ::fchmod(fd, info.st_mode & 07777) == 0);
+	::close(fd);
+	std::filesystem::rename(temp, store / "selected");
+	Opened r(store);
+	CHECK(r.status == DETENT_OK);
+	CHECK(get(r.handle, "n001:k", DETENT_OK) == 1 && get(r.handle, "n099:k", DETENT_OK) == 99);
+	CHECK(get(r.handle, "n030:k", DETENT_OK) == 30);
+	// The first attach that fails is remembered for the store word (D4); attached namespaces keep answering.
+	CHECK(get(r.handle, "n060:k", DETENT_SOURCE_FAILURE) == -7 && get(r.handle, "n059:k", DETENT_SOURCE_FAILURE) == -7);
+	CHECK(get(r.handle, "n001:k", DETENT_OK) == 1 && get(r.handle, "n030:k", DETENT_OK) == 30);
+}
+// An attached namespace whose page is damaged in a later table keeps its generation, stale, while the
+// namespaces on other pages of that refresh switch; once the table is whole, it switches too.
+void damaged_attached(const std::filesystem::path &root) {
+	const auto store = root / "damaged-attached";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	const auto name = [](int i) { return "n" + std::string(i < 10 ? "00" : "0") + std::to_string(i); };
+	const auto knobs_at = [&](std::int64_t base) {
+		std::vector<std::pair<std::string, std::int64_t>> all;
+		for (int i = 0; i != 100; ++i)
+			all.emplace_back(name(i) + ":k", base + i);
+		return knob_json(all);
+	};
+	const auto replace = [&](const std::string &bytes) {
+		struct stat info{};
+		CHECK(::stat((store / "selected").c_str(), &info) == 0);
+		const auto temp = store / ".tmp-test-table";
+		const int fd = ::open(temp.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+		CHECK(fd >= 0 && ::write(fd, bytes.data(), bytes.size()) == ssize_t(bytes.size()) &&
+		      ::fchmod(fd, info.st_mode & 07777) == 0);
+		::close(fd);
+		std::filesystem::rename(temp, store / "selected");
+	};
+	CHECK(writer.publish_json(knobs_at(0)) == 1);
+	Opened r(store);
+	CHECK(r.status == DETENT_OK);
+	for (const int i : {1, 60, 70, 99})
+		CHECK(get(r.handle, name(i) + ":k", DETENT_OK) == i);
+	CHECK(writer.publish_json(knobs_at(1000)) == 2);
+	std::ifstream in(store / "selected", std::ios::binary);
+	const std::string good{std::istreambuf_iterator<char>(in), {}};
+	in.close();
+	auto bad = good;
+	const auto at = bad.rfind(name(60)) - 1; // n060's entry; its page also holds n070
+	bad[at + detent::local::table_entry_bytes(4) - 1] ^= 1;
+	replace(bad);
+	CHECK(get(r.handle, "n001:k", DETENT_OK) == 1001 && get(r.handle, "n099:k", DETENT_OK) == 1099);
+	CHECK(get(r.handle, "n060:k", DETENT_OK) == 60 && get(r.handle, "n070:k", DETENT_OK) == 70);
+	replace(good);
+	CHECK(detent_refresh(r.handle) == DETENT_OK);
+	CHECK(get(r.handle, "n060:k", DETENT_OK) == 1060 && get(r.handle, "n070:k", DETENT_OK) == 1070);
 }
 // A failure remembered by a namespace's first attach lasts until the store word moves or a
 // detent_refresh that does not fail (D4), then the next lookup attaches.
@@ -735,6 +810,97 @@ void values(const std::filesystem::path &root) {
 	std::filesystem::remove(root / "fifth.read");
 	CHECK(t::stats(r.handle).generations == 2);
 }
+#ifdef __APPLE__
+extern "C" char **environ;
+// Grants `everyone allow write` on `path` through its ACL, or removes every ACL entry (chmod +a, -N).
+void grant(const std::filesystem::path &path, bool on) {
+	std::string a = "chmod", b = on ? "+a" : "-N", c = "everyone allow write", d = path.string();
+	std::vector<char *> argv{a.data(), b.data()};
+	if (on)
+		argv.push_back(c.data());
+	argv.push_back(d.data());
+	argv.push_back(nullptr);
+	pid_t child = 0;
+	CHECK(::posix_spawn(&child, "/bin/chmod", nullptr, nullptr, argv.data(), environ) == 0);
+	int status = 0;
+	while (::waitpid(child, &status, 0) < 0)
+		CHECK(errno == EINTR);
+	CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+}
+// The store's files named `kind`: "selected", "change", a suffix such as ".image", or "" for the directory.
+std::vector<std::filesystem::path> files_of(const std::filesystem::path &store, std::string_view kind) {
+	if (kind.empty())
+		return {store};
+	std::vector<std::filesystem::path> out;
+	for (const auto &entry : std::filesystem::directory_iterator(store)) {
+		const auto name = entry.path().filename().string();
+		if (kind.front() == '.' ? name.ends_with(kind) && !name.starts_with(".tmp-") : name == kind)
+			out.push_back(entry.path());
+	}
+	CHECK(!out.empty());
+	return out;
+}
+// A file the store reads or maps with an ACL write grant is refused on the descriptor read, like a
+// group or other write bit: the reader's open and first lookup, and the recovery's open.
+void acl_grants(const std::filesystem::path &root) {
+	const auto store = root / "acl-reader", whole = root / "acl-recovery";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	detent::testing::GenerationWriter one(whole, detent::testing::GenerationWriter::Layout::OneEntry);
+	CHECK(writer.publish_json(knobs(1)) == 1 && one.publish_json(knobs(1)) == 1);
+	const auto reads = [&] {
+		Opened r(store);
+		std::int64_t out = 0;
+		return r.status == DETENT_OK && detent_get(r.handle, S("t:rev"), none, none, -7, &out) == DETENT_OK && out == 1;
+	};
+	const auto recovers = [&] {
+		try {
+			return detent::local::recover_generation(whole).descriptor().cursor.position == 1;
+		} catch (const std::exception &) {
+			return false;
+		}
+	};
+	CHECK(reads() && recovers());
+	// Each kind of file each path reads: `selected`, `.image`, `.lease` and packs by both; `change` and
+	// `.read` by the reader; `.owner` by the recovery; the directory by both (the walk and the open).
+	const struct {
+		std::string_view kind;
+		bool reader, recovery;
+	} kinds[] = {{"selected", true, true}, {".image", true, true}, {".lease", true, true}, {".pack", true, true},
+	             {"change", true, false},  {".read", true, false}, {".owner", false, true}, {"", true, true}};
+	std::string accepted;
+	for (const auto &kind : kinds) {
+		std::vector<std::filesystem::path> granted;
+		for (const auto &[path, used] : {std::pair{store, kind.reader}, std::pair{whole, kind.recovery}})
+			if (used)
+				for (auto &file : files_of(path, kind.kind))
+					granted.push_back(std::move(file));
+		for (const auto &file : granted)
+			grant(file, true);
+		const auto kind_name = kind.kind.empty() ? std::string("the directory") : std::string(kind.kind);
+		if (kind.reader && reads())
+			accepted += " reader:" + kind_name;
+		if (kind.recovery && recovers())
+			accepted += " recovery:" + kind_name;
+		for (const auto &file : granted)
+			grant(file, false);
+		CHECK(reads() && recovers());
+	}
+	if (!accepted.empty())
+		throw std::runtime_error("ACL grants accepted by" + accepted);
+	// The one helper every store file's check goes through.
+	{
+		const auto record = files_of(store, ".read").front();
+		struct stat info{};
+		CHECK(::stat(record.c_str(), &info) == 0);
+		x::RecoveryFile fd(::open(record.c_str(), O_RDONLY | O_CLOEXEC));
+		CHECK(!x::generation_file_refusal(fd.fd, info, ::getuid(), std::uint64_t(info.st_size)));
+		grant(record, true);
+		const auto refused = x::generation_file_refusal(fd.fd, info, ::getuid(), std::uint64_t(info.st_size));
+		CHECK(refused && std::string_view(refused) == "ACL");
+		grant(record, false);
+	}
+}
+#endif
 void wrapper(const std::filesystem::path &root) {
 	const auto store = root / "wrapper";
 	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
@@ -852,6 +1018,8 @@ int main() {
 	slot_reused(root);
 	readd_same_generation(root);
 	unreadable_table(root);
+	damaged_page(root);
+	damaged_attached(root);
 	refresh_memo(root);
 	replaced_change(root);
 	const auto wide = wide_store(root);
@@ -861,6 +1029,9 @@ int main() {
 	values(root);
 	wrapper(root);
 	opens(root);
+#ifdef __APPLE__
+	acl_grants(root);
+#endif
 	std::cout << "ok\n";
 	return 0;
 }

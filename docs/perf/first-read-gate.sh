@@ -6,8 +6,14 @@
 #   first-read-gate.sh prepare OUT   light, in the branch checkout with --ref BASELINE=main: builds
 #       both trees (pinned LLVM 23.1.2, Release, DETENT_READ_COUNTERS=OFF) and each tree's own store
 #       of 10,000 int knobs in 1 and in 1,000 namespaces, under OUT (the job's own path depth).
-#   first-read-gate.sh measure OUT [stopped|running]   exclusive: six main/branch pairs per cell;
-#       fails unless the branch's paired difference and pooled p99 stay within main's plus their floors.
+#   first-read-gate.sh measure OUT [STATE[:NAMESPACES]...]   exclusive: six main/branch pairs per cell;
+#       a cell fails on either rule: its pooled branch p99 at 1 ms or more (A2's bound), or, where main
+#       ran, its paired difference or pooled p99 beyond main's plus their floors (D140, D142).
+#   first-read-gate.sh selftest   cell_pass, the one rule each cell takes, on fixed numbers: each rule
+#       fails a cell alone, and main refusing a cell it runs fails it.
+#   first-read-gate.sh profile-prepare OUT   light: the branch's first_read_core with the probe's marks
+#       (docs/perf/first-read-probe.py) under OUT/probe, its sources restored after the build.
+#   first-read-gate.sh profile OUT stopped|running...   strict: each cell's phases, median and p90.
 set -euo pipefail
 llvm=/usr/local/opt/llvm/bin
 # CMake detects implicit includes under the SDK LLVM's config file names; any other sysroot leaves
@@ -37,7 +43,12 @@ prepare() {
 	cat > "$out/targets.cmake" <<EOF
 add_executable(first_read_phases "$branch/tests/detent_system/first_read_phases.cc")
 target_include_directories(first_read_phases PRIVATE "\${PROJECT_SOURCE_DIR}/src/detent_local")
-target_link_libraries(first_read_phases PRIVATE detent::local_client detent::testing_store)
+# The Client's library before legacy-h removed it; the read internals live in local_view since.
+if(TARGET detent::local_client)
+  target_link_libraries(first_read_phases PRIVATE detent::local_client detent::testing_store)
+else()
+  target_link_libraries(first_read_phases PRIVATE detent::local_view detent::testing_store)
+endif()
 if(TARGET detent::reader)
   add_executable(first_read_core "$branch/tests/detent_system/first_read_phases.cc")
   target_compile_definitions(first_read_core PRIVATE FIRST_READ_CORE=1)
@@ -47,7 +58,9 @@ EOF
 	echo "cmake_language(DEFER CALL include \"$out/targets.cmake\")" > "$out/defer.cmake"
 	for code in main branch; do
 		local src build targets=first_read_phases
-		if [ "$code" = main ]; then src=${JOB_REF_BASELINE:?--ref BASELINE=main}; else src=$branch; targets="$targets first_read_core"; fi
+		if [ "$code" = main ]; then src=${JOB_REF_BASELINE:?--ref BASELINE=main}; else src=$branch; fi
+		# A tree with the reader core reads through it; main before reader-s6 reads through its Client.
+		[ -d "$src/src/detent_reader" ] && targets="$targets first_read_core"
 		build=$src/.scratch/first-read-build
 		rm -rf "${out:?}/$code"
 		mkdir -p "$out/$code"
@@ -68,22 +81,114 @@ EOF
 	file "$out"/*/first_read_*
 }
 
+profile_prepare() {
+	local branch=$PWD out build files="src/detent_reader/core.cc src/detent_local/prepared_reader.cc src/detent_local/lazy_page_access.cc"
+	mkdir -p "$1/probe"
+	out=$(cd "$1" && pwd)
+	build=$branch/.scratch/first-read-probe-build
+	# shellcheck disable=SC2086
+	git -C "$branch" diff --quiet -- $files || { echo "profile-prepare: marked files have local changes" >&2; return 1; }
+	cat > "$out/targets.cmake" <<EOF
+add_executable(first_read_phases "$branch/tests/detent_system/first_read_phases.cc")
+target_include_directories(first_read_phases PRIVATE "\${PROJECT_SOURCE_DIR}/src/detent_local")
+target_link_libraries(first_read_phases PRIVATE detent::local_view detent::testing_store)
+add_executable(first_read_core "$branch/tests/detent_system/first_read_phases.cc")
+target_compile_definitions(first_read_core PRIVATE FIRST_READ_CORE=1)
+target_link_libraries(first_read_core PRIVATE detent::reader)
+EOF
+	echo "cmake_language(DEFER CALL include \"$out/targets.cmake\")" > "$out/defer.cmake"
+	# shellcheck disable=SC2064,SC2086
+	trap "git -C '$branch' checkout -- $files" RETURN
+	/usr/local/bin/python3 -I "$branch/docs/perf/first-read-probe.py" mark "$branch" "$out/probe/frp.hh"
+	cmake -S "$branch" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PROJECT_detent_INCLUDE="$out/defer.cmake" \
+		-DCMAKE_CXX_COMPILER="$llvm/clang++" -DCMAKE_C_COMPILER="$llvm/clang" -DCMAKE_OSX_SYSROOT="$sdk" \
+		-DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF \
+		-DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON -DDETENT_READ_COUNTERS=OFF >/dev/null
+	check "$build"
+	cmake --build "$build" -j4 --target first_read_core first_read_phases
+	cp "$build/first_read_core" "$build/first_read_phases" "$out/probe/"
+	git -C "$branch" rev-parse HEAD > "$out/probe/commit.txt"
+	for namespaces in 1 1000; do
+		rm -rf "$out/probe/store-${namespaces}ns"
+		"$out/probe/first_read_phases" --generate "$out/probe/store-${namespaces}ns" "$namespaces" "$knobs"
+	done
+}
+
+profile() {
+	local out state namespaces
+	out=$(cd "$1" && pwd)
+	for state in "${@:2}"; do
+		for namespaces in 1 1000; do
+			/usr/local/bin/python3 -I "$PWD/docs/perf/first-read-probe.py" run "$out/probe/first_read_core" \
+				"$out/probe/first_read_phases" "$out/probe/store-${namespaces}ns" "$namespaces" "$state" 200
+		done
+	done
+}
+
 measure() {
 	/usr/local/bin/python3 -I - "$@" <<'PY'
 import json, shutil, statistics, subprocess, sys
 from pathlib import Path
 
-# mode: "measure" gates D140's bound (exclusive, D142); "count" gates only that the branch never fails
-# and counts main's refusals, which do not depend on load (light).
-mode, prepared, states = sys.argv[1], Path(sys.argv[2]).resolve(), sys.argv[3:] or ["stopped", "running"]
+# mode: "measure" gates A2's bound and D140's (exclusive, D142); "count" gates only that the branch
+# never fails and counts main's refusals, which do not depend on load (light); "selftest" checks cell_pass.
+# Each argument is a state (both cells) or STATE:NAMESPACES (one cell: an exclusive job holds one).
+BOUND_NS = 1_000_000  # A2: every cell's pooled branch p99 below 1 ms
+
+
+# main's test writer admits 1,000 generations: its 1,000-namespace publisher cannot start. Only this cell
+# has A2's bound alone; main refusing any other cell fails it.
+MAIN_CANNOT_RUN = {("running", 1000)}
+
+
+def cell_pass(mode, cell, branch_p99, main=None):
+    """(pass, below, within) of one cell: A2's bound, and D140's where main ran (main = diff, floor,
+    main_p99, p99_floor): the median paired difference within the medians' floor, the pooled p99 within
+    main's plus its spread. "count" gates only that the branch never fails."""
+    below = branch_p99 < BOUND_NS
+    if main is None:
+        within = None if cell in MAIN_CANNOT_RUN else False
+    else:
+        diff, floor, main_p99, p99_floor = main
+        within = diff <= floor and branch_p99 <= main_p99 + p99_floor
+    return mode == "count" or (below and within is not False), below, within
+
+
+if sys.argv[1] == "selftest":
+    stopped, running = ("stopped", 1), ("running", 1000)
+    cases = [  # (mode, cell, branch p99, main's numbers or None when main refused, cell passes), ns
+        ("measure", stopped, 654_000, (-122_000, 51_000, 824_000, 40_000), True),
+        ("measure", stopped, 900_000, (-10_000, 51_000, 700_000, 40_000), False),  # p99 beyond main's (D140)
+        ("measure", stopped, 900_000, (60_000, 51_000, 950_000, 40_000), False),  # median beyond main's (D140)
+        ("measure", stopped, 1_050_000, (-150_000, 51_000, 1_200_000, 40_000), False),  # within main, 1 ms+ (A2)
+        ("measure", stopped, 1_000_000, (0, 51_000, 1_000_000, 40_000), False),  # the bound is strict
+        ("measure", running, 990_000, None, True),  # main cannot run this cell: the bound alone
+        ("measure", running, 1_010_000, None, False),
+        ("measure", ("running", 1), 654_000, None, False),  # main refused a cell it runs
+        ("measure", ("stopped", 1000), 654_000, None, False),
+        ("count", stopped, 1_050_000, (60_000, 51_000, 700_000, 40_000), True),  # count gates only failures
+    ]
+    for mode, cell, branch_p99, main, expected in cases:
+        passed, below, within = cell_pass(mode, cell, branch_p99, main)
+        assert passed == expected, (mode, cell, branch_p99, main, below, within)
+    print(f"selftest PASS: {len(cases)} cell verdicts")
+    sys.exit(0)
+mode, prepared, cells_wanted = sys.argv[1], Path(sys.argv[2]).resolve(), []
+for arg in sys.argv[3:] or ["stopped", "running"]:
+    state, _, count = arg.partition(":")
+    cells_wanted += [(state, int(count))] if count else [(state, 1), (state, 1000)]
 KNOBS, READS, PAIRS, WARMUP = 10000, 200, 6, 5
 KEYS = [(j * 7919) % KNOBS for j in range(40)]
 runs = prepared / "runs"
 
 
+class PublisherRefused(RuntimeError):
+    pass
+
+
 def command(code, store, namespaces, i):
     ns, key, value = f"n{i % namespaces}", f"k{i}", str(3 * i + 1)
-    if code == "branch":
+    if (prepared / code / "first_read_core").exists():
         return [prepared / code / "first_read_core", "--core", store, f"{ns}:{key}", value]
     return [prepared / code / "first_read_phases", "--client", store, ns, key, value]
 
@@ -108,7 +213,8 @@ def run(code, namespaces, publisher, index):
             agent = subprocess.Popen([prepared / code / "first_read_phases", "--publish", store, str(namespaces)],
                                      stdout=subprocess.PIPE, text=True)
             if agent.stdout.readline().strip() != "publishing":
-                raise RuntimeError(f"{code} publisher did not start")
+                # Main refusing any cell but MAIN_CANNOT_RUN's fails that cell (cell_pass).
+                raise (PublisherRefused if code == "main" else RuntimeError)(f"{code} publisher did not start")
         for path in store.rglob("*"):  # resident data
             if path.is_file():
                 path.read_bytes()
@@ -143,14 +249,36 @@ def spread(medians):
 
 runs.mkdir(exist_ok=True)
 cells, ok = [], True
-for publisher in states:
-    for namespaces in (1, 1000):
-        flip = len(cells) % 2  # main first in even cells, branch first in odd ones
+for publisher, namespaces in cells_wanted:
+        flip = namespaces == 1000  # main first for 1 namespace, branch first for 1,000
         results = []
+        refused = False
         for pair in range(PAIRS):
             for code in (("branch", "main") if flip else ("main", "branch")):
-                results.append(run(code, namespaces, publisher, pair))
+                if code == "main" and refused:
+                    continue
+                try:
+                    results.append(run(code, namespaces, publisher, pair))
+                except PublisherRefused:
+                    refused = True
+                    continue
                 print(json.dumps({k: v for k, v in results[-1].items() if k != "totals"}), flush=True)
+        if refused:
+            # A cell main refused reports the branch alone: its medians, below-1-ms counts and pooled p99.
+            branch = [r for r in results if r["code"] == "branch"]
+            pooled = sorted(t for r in branch for t in r["totals"])
+            branch_p99 = pooled[int(len(pooled) * 0.99) - 1]
+            passed, below, within = cell_pass(mode, (publisher, namespaces), branch_p99)
+            ok &= passed
+            cell = {"publisher": publisher, "namespaces": namespaces, "pass": passed, "below_1ms": below,
+                    "within_main": within, "main": "publisher refused",
+                    "branch_below_1ms": [r["below_1ms"] for r in branch],
+                    "branch_medians_ns": [r["median_ns"] for r in branch],
+                    "branch_p99_ns": [r["p99_ns"] for r in branch],
+                    "branch_pooled_p99_ns": branch_p99}
+            cells.append(cell)
+            print("A16 cell " + json.dumps(cell), flush=True)
+            continue
         arm = {code: [r for r in results if r["code"] == code] for code in ("main", "branch")}
         medians = {code: [r["median_ns"] for r in arm[code]] for code in arm}
         diffs = [b - m for b, m in zip(medians["branch"], medians["main"])]
@@ -160,11 +288,11 @@ for publisher in states:
         floor = int(max(spread(medians["main"]), spread(medians["branch"])))
         main_p99s = [r["p99_ns"] for r in arm["main"]]
         p99_floor = max(main_p99s) - min(main_p99s)
-        # D140, D142: the median paired difference within the medians' floor, and the pooled branch
-        # p99 within main's plus main's run-to-run p99 spread; 1 ms and 200/200 are reported only.
-        passed = mode == "count" or (diff <= floor and p99["branch"] <= p99["main"] + p99_floor)
+        passed, below, within = cell_pass(mode, (publisher, namespaces), p99["branch"],
+                                          (diff, floor, p99["main"], p99_floor))
         ok &= passed
-        cell = {"publisher": publisher, "namespaces": namespaces, "pass": passed,
+        cell = {"publisher": publisher, "namespaces": namespaces, "pass": passed, "below_1ms": below,
+                "within_main": within,
                 "branch_below_1ms": [r["below_1ms"] for r in arm["branch"]],
                 "main_below_1ms": [r["below_1ms"] for r in arm["main"]],
                 "main_failed": [r["failed"] for r in arm["main"]],
@@ -178,7 +306,7 @@ shutil.rmtree(runs, ignore_errors=True)
 if mode == "count":
     print(f"A16 count PASS: no branch failure; main refused {sum(sum(c['main_failed']) for c in cells)} reads in {len(cells)} cells")
 else:
-    print(f"A16 {'PASS' if ok else 'FAIL'}: paired difference and pooled branch p99 within main's plus their floors in {len(cells)} cells")
+    print(f"A16 {'PASS' if ok else 'FAIL'}: {sum(c['pass'] for c in cells)} of {len(cells)} cells pass both rules: pooled branch p99 below 1 ms (A2), and where main ran, paired difference and pooled p99 within main's plus their floors (D140)")
 sys.exit(0 if ok else 1)
 PY
 }
@@ -186,5 +314,8 @@ PY
 case ${1:-} in
 prepare) prepare "${2:?OUT}" ;;
 measure | count) measure "$1" "${2:?OUT}" "${@:3}" ;;
-*) echo "usage: $0 prepare OUT | measure OUT [stopped|running] | count OUT [stopped|running]" >&2; exit 2 ;;
+selftest) measure selftest ;;
+profile-prepare) profile_prepare "${2:?OUT}" ;;
+profile) profile "${2:?OUT}" "${@:3}" ;;
+*) echo "usage: $0 prepare OUT | measure OUT [STATE[:NAMESPACES]...] | count OUT [stopped|running] | selftest | profile-prepare OUT | profile OUT stopped|running..." >&2; exit 2 ;;
 esac
