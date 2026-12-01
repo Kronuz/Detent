@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: ready for review, except A4's authority half (waits on relay-mirror-idle-wake's service.cc); evidence jobs 261125-061135-284c58 (A2/A4), 261125-061139-04c733 (A3 relay_pages x3), 261125-061143-6a11a1 (A3 docs, site build, links) at the head
+State: waiting on jobs 261201-014720-72ae8c (Ninja build at the merge a7777950), then 261201-014738-3f1659 (A2/A4), 261201-014740-0b314d (A3 relay_pages x3), 261201-014746-7888c2 (A3 docs, site, links); the authority half of A4 is blocked on the lead (file set)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,13 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+00000. Round 5 (2026-12-01). Committed the leftover doc renames (04b4c6d4), merged main (a7777950, clean, 391
+   commits). Queued the Ninja build at the merge, then the three evidence jobs `--after` it. The authority
+   half of A4: service.cc is released, but the loader now lives in src/detent_authority/service_options.cc
+   (split by relay-mirror-idle-wake) and neither it nor tests/detent_authority/*, tests/detent_system/authority.py,
+   packaging/*authority*, bench/idle-wakeups/seal_window.py is in my file set (brief shows main.cc only), so
+   I stop there and ask the lead to widen the set (Blocked on). Next: read the jobs; if green push for CI.
 
 0000. 6d2c22 failed only test_system_managed_relay: evidence.py refused 11454 untracked files under website/ in the
    job slot (left by an earlier docs job; main renamed website/ to site/, whose .gitignore covers them). Not
@@ -138,3 +145,15 @@ Not ready for review: waiting on pin-wave (task pin) and multi-voter-idle-wake (
 - 26a96e4a: detent_cli links task::asio and drops its empty daemon.cc (cause of the CI Build failures); documented the new flags on the website reference pages.
 - The authority's half of A4 (`--authority` to `--config`) stays out: it needs service.cc's loader (not mine) and edits tests/detent_authority/* and authority.py outside the file set; the patch under .scratch has it.
 - Kept the 5 ms leader wait as a `sleep_for` inside `LeaderComponent::start`, recorded as a deviation ending with loop-idle-waits.
+
+## Blocked on (round 5)
+
+- Authority half of A4 (`--authority` to `--config`, `credentials` to a `secrets` file): needs files outside
+  the set. Widen by: `src/detent_authority/service_options.cc` (the loader, the old patch applies there:
+  `.scratch/server-composition/d125-authority-service.patch`, rebase it onto service_options.cc),
+  `tests/detent_system/authority.py`, `tests/detent_authority/{test_daemon,test_daemon_ready,test_daemon_stop,
+  test_daemon_alone,test_dns_voters,test_multivoter,test_lost_quorum}.*`, `tests/detent_system/test_restart_rebind.py`,
+  `bench/idle-wakeups/seal_window.py`, `packaging/{systemd,launchd,rc.d,homebrew}` authority files,
+  `docs/{AUTHORITY_ARCHITECTURE,AUTHORITY_TRANSPORT,HOW_IT_WORKS,SCALE_TARGETS,RETAINED_STATE_ARCHITECTURE}.md`,
+  `docs/mechanisms/{authority-retained-state,status-probe}.md`, `tests/docs/e2e_exceptions.txt`. Recommend: widen,
+  I do it in one round. Everything else in the quest is done.
