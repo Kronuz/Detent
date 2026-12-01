@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 6 at consensus:2245d5d, pushed: a mechanism change (staged byte cap), so the review needs
+Round 6 at consensus:2245d5d, pushed; A3 done, perf doc written (consensus:dcbce07): a mechanism change (staged byte cap), so the review needs
 a delta. A3 macOS 8b2a7a at f79d32f (exclusive, unthrottled): 64 KiB depth 16 before 11 /
 after 6 / A-A 6, a regression; 4 KiB depth 16 10/59/65 (the win).
 - Cause, by one-change A/B (light, diagnosis, interleaved, 64 KiB depth 16, probe counters in
@@ -110,10 +110,7 @@ and 261130-132011-9a9524 (depth_one: staging at depth 1).
 
 ## Next
 
-1. On A3 04e450 and 669135 (rerun any exit 124, uncounted): write docs/perf/driver-pipeline.md
-   (rows, the A/B above, A/A spread; 64 KiB depth 16 at least before's 11/s, depth 1 before =
-   after), commit, push.
-2. Review delta for 2245d5d (the frame cap); fold in findings.
+1. Review delta for 2245d5d (the frame cap); fold in findings.
 
 ## Blocked on
 
@@ -130,8 +127,8 @@ jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | rerun at 2245d5d (261130-214029-53b4e4..); fails without: 261130-214041-f1f2b1 |
 | A2 | 12 sims and TSan 261130-214032-068503 at 2245d5d (261130-214029-53b4e4..261130-214033-6850e8); flight-cap mutant caught: 261130-214042-fec8d7 (16), 261130-214043-f8d7e4 (4) |
-| A3 | 261130-214033-04e450 (macOS, exclusive), 261130-214034-669135 (Linux VM, exclusive), priority 1, at 2245d5d; 8b2a7a (f79d32f) showed the 64 KiB regression; eb610f cancelled, superseded; frame-cap fails without: 261130-214051-7d0115 |
-| A4 | CI at 2245d5d; fails without: 261130-214041-32f771 (waits), 261130-214042-8e0ab7 (depth_one), 261130-214042-1e5e5a (staged) |
+| A3 | docs/perf/driver-pipeline.md (consensus:dcbce07); 261130-214033-04e450 (macOS, exclusive, exit 0), 261130-214034-669135 (Linux VM, exclusive, exit 0), priority 1, at 2245d5d; Linux 4 KiB depth 16 441 -> 3311/s (A/A 2978), 64 KiB 322 -> 509 (A/A 543), depth 1 unchanged; macOS 4 KiB depth 16 10 -> 107 (A/A 60, noisy), 64 KiB 10-11 unchanged; 8b2a7a (f79d32f) showed the 64 KiB regression; eb610f cancelled, superseded; frame-cap fails without: 261130-214051-7d0115 |
+| A4 | perf doc docs/perf/driver-pipeline.md (consensus:dcbce07); CI at 2245d5d; fails without: 261130-214041-32f771 (waits), 261130-214042-8e0ab7 (depth_one), 261130-214042-1e5e5a (staged) |
 
 Examined, failed, superseded: round 1 at d9081ea: A1 da5270 passed, mutant 7d8c6c exited 1
 (as required); A2 depth 1/16 and TSan f0a5cc passed; depth 4 b483b4, 65f15e, 323153, c6d7dc
