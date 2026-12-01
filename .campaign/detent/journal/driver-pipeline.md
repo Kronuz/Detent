@@ -128,7 +128,7 @@ jobs no journal names), and answer each message by its id (msg-N).
 | A1 | rerun at 2245d5d (261130-214029-53b4e4..); fails without: 261130-214041-f1f2b1 |
 | A2 | 12 sims and TSan 261130-214032-068503 at 2245d5d (261130-214029-53b4e4..261130-214033-6850e8); flight-cap mutant caught: 261130-214042-fec8d7 (16), 261130-214043-f8d7e4 (4) |
 | A3 | docs/perf/driver-pipeline.md (consensus:dcbce07); 261130-214033-04e450 (macOS, exclusive, exit 0), 261130-214034-669135 (Linux VM, exclusive, exit 0), priority 1, at 2245d5d; Linux 4 KiB depth 16 441 -> 3311/s (A/A 2978), 64 KiB 322 -> 509 (A/A 543), depth 1 unchanged; macOS 4 KiB depth 16 10 -> 107 (A/A 60, noisy), 64 KiB 10-11 unchanged; 8b2a7a (f79d32f) showed the 64 KiB regression; eb610f cancelled, superseded; frame-cap fails without: 261130-214051-7d0115 |
-| A4 | perf doc docs/perf/driver-pipeline.md (consensus:dcbce07); CI at 2245d5d; fails without: 261130-214041-32f771 (waits), 261130-214042-8e0ab7 (depth_one), 261130-214042-1e5e5a (staged) |
+| A4 | suite check (ci:macos-arm64) and CI: run 46615953354 at consensus:dcbce07 green on every job, carried across the clean merge 81de52e; fails without: 261130-214041-32f771 (waits), 261130-214042-8e0ab7 (depth_one), 261130-214042-1e5e5a (staged) |
 
 Examined, failed, superseded: round 1 at d9081ea: A1 da5270 passed, mutant 7d8c6c exited 1
 (as required); A2 depth 1/16 and TSan f0a5cc passed; depth 4 b483b4, 65f15e, 323153, c6d7dc
