@@ -10,6 +10,7 @@
 #include "support/handler_harness.hh"
 #include <algorithm>
 #include <atomic>
+#include <execinfo.h>
 #include <cstdlib>
 #include <chrono>
 #include <completion/posix_sync.h>
@@ -109,11 +110,20 @@ bool storage_idle(Service &service, Clock::time_point after) {
 // excluded. Replaces the journal's default sync seam, so it is set before the first service opens a file.
 std::atomic<bool> slow_syncs{false};
 std::atomic<long long> sync_calls{0}, sync_lagged{0}, sync_ns{0};
-template <class Call> auto timed(Call call) {
+template <class Call> auto timed(int fd, Call call) {
 	const auto begun = Clock::now();
 	++sync_calls;
 	if (slow_syncs.load(std::memory_order_relaxed)) {
 		++sync_lagged;
+		char path[1024] = "?";
+#ifdef __APPLE__
+		::fcntl(fd, F_GETPATH, path);
+#endif
+		std::cout << "DIAG sync fd " << fd << " " << path << '\n';
+		void *frames[24];
+		const int n = ::backtrace(frames, 24);
+		std::cout.flush();
+		::backtrace_symbols_fd(frames, n, 1);
 		std::this_thread::sleep_for(std::chrono::milliseconds(250));
 	}
 	const auto result = call();
@@ -125,18 +135,18 @@ long long synced_ms(long long from, long long window_ms) {
 	return std::min(window_ms, (sync_ns.load() - from) / 1000000);
 }
 int lagging_fsync(int fd) {
-	return timed([&] { return ::fsync(fd); });
+	return timed(fd, [&] { return ::fsync(fd); });
 }
 #ifdef __APPLE__
 int lagging_fcntl(int fd, int command) {
 	if (command == F_FULLFSYNC || command == F_BARRIERFSYNC)
-		return timed([&] { return ::fcntl(fd, command); });
+		return timed(fd, [&] { return ::fcntl(fd, command); });
 	return ::fcntl(fd, command);
 }
 #endif
 #ifdef __linux__
 int lagging_fdatasync(int fd) {
-	return timed([&] { return ::fdatasync(fd); });
+	return timed(fd, [&] { return ::fdatasync(fd); });
 }
 #endif
 void lag_syncs() {
