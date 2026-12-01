@@ -13,12 +13,15 @@ so heartbeats keep their cadence whatever fetches are in flight.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause, named from a run at main on this macOS x86_64 host: where a fetch reply's read and write run today
+  and which heartbeat waits behind it, with the gap per heartbeat before the fix.
+- A2 `consensus_transport_rpc_host_fetch` passes 50 of 50 at the fix (`exclusive`) and fails at least once in 50 at
+  main under the same load (`--fails-without`); the test's thresholds are unchanged (D152).
+- A3 Heartbeat gap during a 16 MiB fetch beside 256 MiB of Bulk uploads, before and after at named commits
+  (`exclusive`), p99 and max; after stays below half the election timeout.
+- A4 Fetch throughput (MB/s for 16 MiB and 48 MiB replies) within main's A/A spread: `exclusive` before/after.
+- A5 [artifact] `docs/mechanisms/` states where fetch replies run and why heartbeats never wait behind them.
+- A6 [ci] CI is green at the landed commit, macos-x86_64 included.
 
 ## Contracts
 
@@ -35,5 +38,4 @@ None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor.
