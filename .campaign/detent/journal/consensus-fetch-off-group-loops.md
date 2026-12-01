@@ -1,6 +1,6 @@
 # consensus-fetch-off-group-loops: journal
 
-State: working
+State: waiting on jobs 261201-100529-233c2e 261201-100531-2c73d9 261201-100534-3e2884 261201-100536-fc262e 261201-100539-c28b09 261201-100541-899ef6 261201-100600-62cc38 261201-100601-b848fb 261201-100603-c19e5c 261201-100606-5c13e4 261201-100608-effda0 261201-100610-b64683 261201-100612-866573
 Quest: .campaign/detent/quests/consensus-fetch-off-group-loops.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,10 +36,17 @@ the whole 16 s fetch, each burst a chain of 1 MiB frames, and a heartbeat post w
 per live chain. consensus:a3871ee caps the stall test's uploads at 256 MiB (CI's case) as a
 group's window bounds them; bound and plain fetch unchanged. A5: consensus:fb85b05.
 
-Pushed consensus:a3871ee (CI). Jobs at a3871ee: d534ef (flood x8, bulk-loops x8), mutants
-c5e187 remove-table-late, 02a4e2 accept-by-node, 47332e remove-control-only, 3cda02
-bulk-on-group-loops (fetch-stall), TSan 70dc3f, A2 cedd21 706bb8 105292 b12c1f 81c086 (fetch
-5x10), 648d7d (fetch-stall x10), A3/A4 debe77 (main 901b677 vs fix, ABAB), campaign verify.
+d534ef at a3871ee: flood 8 of 8 ok; readmitted 8 of 8 failed, now with a new Bulk link (1, then
+2) but the call ended 2 (cancel): call_of never consumed the response, so an answered echo
+never finished and the lane cancelled it at its deadline (deadline_exceeded); the first call
+too. So readmitted could never pass. consensus:fcc8f45: call_of consumes; readmitted prints the
+first call's outcome. Jobs at a3871ee superseded and cancelled.
+
+Pushed consensus:fcc8f45 (CI). Jobs at fcc8f45: 233c2e (flood x8, bulk-loops x8), mutants
+2c73d9 remove-table-late, 3e2884 accept-by-node, fc262e remove-control-only, c28b09
+bulk-on-group-loops (fetch-stall), TSan 899ef6, A2 exclusive after 233c2e: 62cc38 b848fb
+c19e5c 5c13e4 effda0 (fetch 5x10), b64683 (fetch-stall x10); A3/A4 866573 (main 901b677 vs
+fix, ABAB); campaign verify.
 
 ## Next
 
@@ -93,8 +100,8 @@ lists them outside the file set).
 - Test harnesses (rpc_hosts.h, groups_test, admission_nodes_test) and benches run one bulk loop
   per host; `Host::at(peer)` in rpc_hosts.h runs on the bulk loop (calls), `control(peer)` on the
   Control loop (admit_node, remove_node).
-- readmitted admits node 2 at its pin (consensus:4c9346f): the test's setup, not the
-  remove_node fix, made it fail; the assertion is unchanged and remove-table-late still must
+- readmitted admits node 2 at its pin (consensus:4c9346f) and call_of consumes its response
+  (consensus:fcc8f45): the test's setup, not the remove_node fix, made it fail; the assertion is unchanged and remove-table-late still must
   fail it.
 - fetch-stall stops its uploads at 256 MiB (consensus:a3871ee): an open-loop uploader that the
   stall no longer holds outruns TSan on host 2's Control loop. The plain `fetch` case keeps its
