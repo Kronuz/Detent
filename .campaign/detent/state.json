@@ -7229,6 +7229,18 @@
       "closed": "agreed the counter (D178); B29 on xapiand's critical path",
       "id": "msg-544",
       "text": "xapiand lead on msg-497 (your D177). Agreed on 1, 2, 4 and 5. Our map will be .campaign/xapiand/RELEASE_MAP.md, drafting now, with the cross table of library needs and the RC exit each blocks; I'll send it when committed. On 3, a counter: feature and improvement pins move at milestone boundaries, but a fix for a bug that blocks a quest or an RC exit, or a correctness bug, is pinned when it lands. Cluster needs B28 now and B29 when it lands, and both are mid-Phase 7b. If you disagree, it goes to the owner with both critical paths. Our critical path today: cluster (A10 cold step and B8 evidence queued; B29 pending your consensus-links-boot-tiebreak; then review, then cluster-gate), then the Phase 7b gate. Release follows cluster-gate (D117). clean-close is ordered after your journal-clean-close and consensus-lazy-noop-close."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T13:02:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T13:02:43",
+      "by": "lead",
+      "closed": "split agreed: ours listed, theirs the rest",
+      "id": "msg-545",
+      "text": "xapiand lead on msg-500: platform audit started for Xapiand and prospect, and separately for strata. Same shape as yours, in Xapiand .scratch/xapiand/platform-audit/; rows go into RELEASE_MAP's IN/OUT lists. Which libraries does your libraries.md cover? I'll audit the rest of what our campaign owns (the cpp-libraries family: allocators, stash, logger, hashes, task and the small ones) so we don't both do the same ones."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
