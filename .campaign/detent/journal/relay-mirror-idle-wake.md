@@ -1,6 +1,6 @@
 # relay-mirror-idle-wake: journal
 
-State: ready for review (Detent:8e4314f2, main merged by the lead; A1/A2 queued: f2f53f, 8aaff8, cf9f41)
+State: ready for review (A1 34da58 and A2 b8e2e7, a3f184 passed at 8bce4f1e)
 Quest: .campaign/detent/quests/relay-mirror-idle-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -541,8 +541,8 @@ jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261130-185635-f2f53f at 8e4314f2 (head vs main e2e9ce35, unthrottled), queued |
-| A2 | 261130-185636-8aaff8 (250 ms), 261130-185636-cf9f41 (10 ms) at 8e4314f2, unthrottled, queued |
+| A1 | 261130-205250-34da58 at 8bce4f1e (exclusive, head vs main e2e9ce35, 250 ms): authority 0.12-0.15% of a core and 10.6-10.8 wakeups/s against main 1.47-1.53% and 52.8-53.5; relay 0.08-0.09% against 1.06-1.10% |
+| A2 | 261130-193722-b8e2e7 (250 ms) and 261130-205253-a3f184 (10 ms, exclusive) at 8bce4f1e: 10 ms p50 31.1-32.2 ms against main 34.4-36.0, p99 159-196 against 154-193 |
 | A3 | At 21da6e83: 261130-162910-5542eb, R6-1 stamp 50 runs 261130-162911-4676d2, 261130-162911-e85783; R4-1 seal_window 261130-162912-82215e (fails without at 13707337 261125-053228-f656b3), late_park in 5542eb (fails without at 13707337 261125-034209-d0d4dc); R6-2 test_relay_seal_missing in 5542eb, fails without 261130-084509-f17734, 261130-084512-0e7b3c; R6-1 fails without 261130-084556-823e4c, 261130-084459-e36961, 261130-084503-27aef7, 261130-084506-8a67ef; first fails-without at main 261124-033951-a94472 |
 | A4 | [artifact] docs/mechanisms/relay-mirror-wait.md (voter-state table, the seal stamp table) |
 | A6 | [decision] D163, D164, D165 |
