@@ -1,6 +1,6 @@
 # journal-clean-close: journal
 
-State: waiting on jobs 261201-125828-ae022c
+State: waiting on jobs 261201-133238-7592bf 261201-133248-efb6c1 261201-133252-bfe78c 261201-133255-5e36dc 261201-133258-68d0ac 261201-133301-5ef5ef 261201-133305-1c8eae 261201-133308-4211d7 261201-133311-ccca13 261201-133315-e73278 261201-133318-442a18 261201-133321-a3970e 261201-133332-53fea3 261201-133336-0c3dd8 261201-133341-8d3ffb
 Quest: .campaign/detent/quests/journal-clean-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,16 +9,32 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code committed at journal:a04d2bc (pushed) (journal.h, host.h, store.h; host_test cases; sync_seam
-commit_closes; mutants; docs/mechanisms/clean-close.md; CHANGELOG). Job 261201-125828-ae022c (queued; 261201-125414-61eca0 superseded, cancelled): Debug build
-plus the targeted ctest (first compile of the change).
+Session 2 (resumed after the first contributor stopped). Job 261201-125828-ae022c failed one check:
+journal_artifact_test.cc:270 `append_footprint(5).peak == {361, 1}` (got 429). Cause: append_footprint used
+`maximum_manifest_size`, the decoder's bound with 64 closed bytes, though only a shared record carries a closed
+state; 4 of the 68 bytes are legitimate (the closed-length field every manifest has), 64 an accident. Fixed at
+journal:015acdb (pushed): `maximum_owned_manifest_size` = 112 + 8 x 28 = 336 bounds append_footprint (24 + 5 +
+336 = 365), owned recovery and pending-manifest reclamation; an owned manifest with a closed state is corruption
+(new check in checkpoint_corruption). Mutants footprint-counts-closed, owned-accepts-closed; journal_test cases
+footprint_plans and checkpoint_corruption.
+
+Consumers of append_footprint: consensus worker.h:733-734 (validate_configuration sums it over a Tick's appends
+into the continuation pack checked against `control_pool`): +4 bytes per append. No test pins that pack
+(grep "cannot fund" in consensus/test, Detent tests: none on the control pack); Detent's pinned refusals
+(test_node.cc:128, test_service.cc:198) are the replacement pool, which does not use it.
+
+Jobs at journal:015acdb: targeted 261201-133238-7592bf (A1-A4); mutants close-drops-closed 261201-133248-efb6c1,
+restore-refuses-superseded 261201-133252-bfe78c, recovery-takes-checkpoint 261201-133255-5e36dc,
+close-keeps-carried 261201-133258-68d0ac, reopen-keeps-staged 261201-133301-5ef5ef, park-takes-staged
+261201-133305-1c8eae, delete-keeps-staged 261201-133308-4211d7, commit-ignores-moved-log 261201-133311-ccca13,
+commit-closes-each 261201-133315-e73278, footprint-counts-closed 261201-133318-442a18, owned-accepts-closed
+261201-133321-a3970e; ASan+UBSan 261201-133332-53fea3; TSan 261201-133336-0c3dd8; verify suite 261201-133341-8d3ffb.
 
 ## Next
 
-1. Read 261201-125828-ae022c; fix compile/test failures.
-2. Push the branch; submit the 9 quest mutants (test/mutants.py, job passes iff killed), ASan and TSan
-   builds of the suite, `campaign verify journal-clean-close --for A6`.
-3. Fill Evidence; ready for review.
+1. Read every job above whole; fix failures.
+2. Paste `campaign brief`'s Evidence table; A5 row: docs/mechanisms/clean-close.md; CI at 015acdb.
+3. State: ready for review.
 
 ## Blocked on
 
@@ -65,6 +81,10 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    open-skips-mark, group-blind-names, reopen-from-log, damaged-keeps-absent, close-forgets-first,
    update-keeps-change, close-restores-open, recover-twice-from-table, create-with-block, split-keeps-parent,
    missing-shard-stale); outside this quest, reported to the lead, not fixed.
+9. The format-only append peak (`Journal::append_footprint`) bounds an owned manifest only (336 bytes, no
+   closed state): the closed hard state lives only in shared records, whose decoder bound stays 400. An owned
+   manifest carrying one is refused as corruption (greenfield, D43).
+10. Mutant jobs run with `--fresh`: mutants.py edits the checkout in place, which would poison the shared slot.
 
 ## Contracts
 
