@@ -62,8 +62,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261202-011911-969d0d (main's snapshot_channel.h: "Accepted 0, installed 0"; cause in the journal's Cause section) |
-| A2 | first: 261201-220902-a60e4f; fails-without at main's snapshot_channel.h: 261202-011911-969d0d |
+| A1 | 261202-011929-5c6b69 (`first` at the merge, passes); fails-without 261202-011911-969d0d (main's snapshot_channel.h: "Accepted 0, installed 0"); cause in the Cause section |
+| A2 | 261202-011929-5c6b69 (`first` at the merge); fails-without 261202-011911-969d0d |
 | A3 | gone and corrupt: 261201-220904-df5221 |
 | A4 | docs/mechanisms/snapshot-channel.md (session lifetime), CHANGELOG.md line, both at consensus:4cd5f91 |
 | A5 | suite 261201-220909-75f1ca; TSan of the snapshot and install tests 261201-220920-4352b4; CI on the pushed branch |
