@@ -1,6 +1,6 @@
 # journal-flush-device: journal
 
-State: ready for review
+State: waiting on jobs 261201-184620-502a12 261201-184622-aeadf0 261201-184624-c176bc
 Quest: .campaign/detent/quests/journal-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ Verified locally only: with a scratch copy of faultlab given a stub `flush_devic
 
 ## Blocked on
 
-Lead: `faultlab::io` (`faultlab/faultfs/io.h`, `final`, used by every journal test) and `faultlab::recorder` (`recorder.h`) implement `journal::IO` and now need `flush_device()`, which completion:9dc82d7 made pure virtual; faultlab main (83fbde7) has none, so the journal suite does not compile at the new completion pin. Not in my file set.
+Nothing (resolved: faultlab 0d1d33d and completion 9ca83cc pinned in journal:eac0105). Was: Lead: `faultlab::io` (`faultlab/faultfs/io.h`, `final`, used by every journal test) and `faultlab::recorder` (`recorder.h`) implement `journal::IO` and now need `flush_device()`, which completion:9dc82d7 made pure virtual; faultlab main (83fbde7) has none, so the journal suite does not compile at the new completion pin. Not in my file set.
 Options: 1. A faultlab quest adding `io::flush_device` and `recorder::flush_device`: a recorded op that makes the shadow's cached writes durable (a crash-model flush); journal then re-pins faultlab (recommended; the crash model should know the call). 2. A stub `flush_device() override {}` in faultlab, as in my local test. Either way the journal repin follows. Also needed by every other completion consumer that uses faultlab.
 
 ## Evidence
@@ -32,9 +32,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: blocked on faultlab |
+| A1 | 261201-184620-502a12 (`journal_host_test flush_device` at journal:eac0105); fails-without 261201-184622-aeadf0 at refs/mutants/journal-flush-device-noop (journal:420d246, `Host::flush_device` does nothing) |
 | A2 | `docs/mechanisms/sync-mode.md` ("Flushing the device on demand"), `CHANGELOG.md` 2026-12-01 Added |
-| A3 | pending |
+| A3 | suite 261201-184624-c176bc; CI after the push |
 
 ## Result
 
