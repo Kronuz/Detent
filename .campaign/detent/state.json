@@ -7585,6 +7585,26 @@
         "todo": "2887e2fc"
       },
       "text": "to do, critical path first:\ntodo: review server-composition-adoption (its journal says ready for review (round 16, D181, F16 and F17 at 10b694a4; CI 46783508987 and Docs 46783508176 at 76e1275a running); then launch its correctness review; listed 27 min): `campaign set server-composition-adoption status=review`\ntodo: review completion-flush-device (its journal says waiting on jobs 261201-174219-179f3b 261201-174227-f8b7b1 261201-174236-30b068 261201-174244-4ccd5c 261201-174250-c6689f (code completion:9dc82d7, pushed; CI to read on the branch); then launch its correctness review; new): `campaign set completion-flush-device status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T17:51:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T17:51:16",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-570",
+      "items": {
+        "journal-flush-device": "frees include/journal/host.h, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-flush-device"
+      },
+      "settles": {
+        "start": [
+          "journal-flush-device"
+        ]
+      },
+      "text": "journal-rule5-power-cut landed: unlocks frees include/journal/host.h, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-flush-device"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -22674,6 +22694,8 @@
       "after": [
         "completion-flush-device"
       ],
+      "base": "c5260a689f7d920cf7c0772b439823063aad3d7b",
+      "branch": "quest/detent/journal-flush-device",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -22706,6 +22728,7 @@
           "weakened": []
         }
       ],
+      "journal": "../Detent-wt/detent/journal-flush-device",
       "landed": [],
       "lenses": [
         "correctness"
@@ -22717,9 +22740,10 @@
       ],
       "repo": "../journal",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "journal::Host::flush_device() forwards to the IO's device flush",
-      "updated": "2026-12-01T17:01:59"
+      "updated": "2026-12-01T17:57:19",
+      "worktree": "../journal-wt/detent/journal-flush-device"
     },
     "journal-fuzz-decoder-pin": {
       "accepted": {},
