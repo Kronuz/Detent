@@ -1,6 +1,6 @@
 # consensus-links-boot-tiebreak: journal
 
-State: waiting on jobs 261201-193211-04d63c 261201-193225-b004c9 261201-193226-ddc3a1 261201-193228-e98296 261201-193230-071b6e 261201-193232-752baf 261201-193234-a159a0 261201-193302-3efa45 261201-193250-9285aa
+State: waiting on jobs 261201-193225-b004c9 261201-193226-ddc3a1 261201-193228-e98296 261201-193230-071b6e 261201-193232-752baf 261201-193234-a159a0 261201-193302-3efa45 261201-193250-9285aa
 Quest: .campaign/detent/quests/consensus-links-boot-tiebreak.md (the lead's; never edit it)
 
 ## Doing
@@ -8,7 +8,9 @@ Quest: .campaign/detent/quests/consensus-links-boot-tiebreak.md (the lead's; nev
 Round 1 code done at consensus:3062ed3 (fix consensus:ecc1e8f, docs consensus:3062ed3), on
 current main consensus:82cd14e; branch pushed for CI. Jobs (all light):
 
-- 261201-193211-04d63c A1,A2: links_test every case, rpc_host boot-replaced x3, at the fix.
+- 261201-193211-04d63c A1,A2: links_test every case, rpc_host boot-replaced x3, at the fix:
+  done, exit 0; links 12 cases passed, each boot row's values as in the A2 table; boot-replaced
+  3 of 3 ok (held call outcome 4 connection_aborted on bulk loop 2, boot_refused 1).
 - 261201-193225-b004c9 A1 fails-without: boot_lapsed at consensus:561dbf8 (the fix's tree with
   links.h at main 82cd14e; no branch).
 - 261201-193226-ddc3a1, 261201-193228-e98296, 261201-193230-071b6e A2 fails-without at mutant
