@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: ready for review at Detent:4256250e (fixes F1-F3 at Detent:3b99efbf, main merged at Detent:b555c576); evidence queued after this commit.
+State: waiting on jobs 261202-051527-5b5ea6 261202-051537-d40abf 261202-051548-4b6d83 261202-051559-993d68 261202-051611-2864ed 261202-051623-3f380c 261202-051632-41453f (ready for review at Detent:60109f89, code Detent:4256250e: r1 fixes and main merged); pushed.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -155,13 +155,18 @@ Earlier: B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as th
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261202-024317-70b30b, 261202-024401-3391b5; fails without: 261202-024351-a90d00 |
-| A2 | 261202-024317-70b30b, 261202-024401-3391b5; fails without: 261202-024341-acc30c |
-| A3 | 261202-024410-d7e6d7 (suite), CI after the push; build 261202-024310-2e9c85 |
+| A1 | 261202-051537-d40abf, 261202-051623-3f380c; fails without: 261202-051559-993d68 |
+| A2 | 261202-051537-d40abf, 261202-051623-3f380c; fails without: 261202-051548-4b6d83 |
+| A3 | 261202-051632-41453f (suite), CI after the push; build 261202-051527-5b5ea6 |
 
-Chain at Detent:daf8e7e2 (merge with restart-wake), each after the one before: build 2e9c85,
-tests 70b30b (idle, persist, leader wait, daemon stop/ready/sigterm, restart_wake), mutants acc30c
-(no Peers wake) and a90d00 (retained poll), contention 3391b5, suite d7e6d7.
+Chain at Detent:60109f89 (r1 fixes), each after the one before: build 5b5ea6, tests d40abf,
+mutants 4b6d83 (no_wake) and 993d68 (retained_poll), F3 probe 2864ed, contention 3f380c, suite 41453f.
+Confirming job per finding: F1 5b5ea6 (build) and d40abf (test_authority_leader_wait); F2 d40abf
+(idle and persist start and pass); F3 4b6d83 (asserts the admission reason) and probe 2864ed (a
+startup failure is not counted: the runner exits 0 with --authority restored).
+Superseded at Detent:daf8e7e2/449aaa12 (build failed, F1; the rest skipped or failed on F2): 2e9c85,
+70b30b, acc30c, a90d00, 3391b5, d7e6d7, ce5627, ef8d17, 42a73e.
+
 Reruns at Detent:449aaa12 (status asked for them): ce5627 (of ff4916), ef8d17 (of 1d85ee),
 42a73e (of e65c50), all A1/A2 idle-test runs.
 Superseded chain at Detent:8c738e47: b33890, a34f6f, 55f3f6, 00c702, 33eb40, e46890.
