@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: ready for review (round 4, review r3 F1-F4, code Detent:df9473b4).
+State: waiting on jobs 261202-100608-7a040e 261202-100613-633f6b 261202-100618-1131d1 261202-100623-7276f6 261202-100628-60d7d2 261202-100632-40e062 261202-100637-b81a27 261202-100641-aa32b9 261202-100658-e1ba02 261202-100703-33a994, and CI (ready for review at Detent:7d9cfa92, code Detent:df9473b4); pushed.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -260,9 +260,15 @@ Earlier: B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as th
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261202-075345-36cd66, 261202-075416-d3c8a3 (contention); fails without: 261202-060745-adf7c9 (retained_poll, holds: service_runtime.cc unchanged) |
-| A2 | 261202-075345-36cd66; fails without: 261202-060741-20c0df (no_wake, holds) |
-| A3 | 261202-075423-20dbfb (suite), CI after the push; fails without: 564e8e (teardown-drain, T3), b7ee4f (fork-block, T1), b6636d (stop-message, T1 and T3-T6), e8d884 (ready-at-listening, T5, T6), 170448 (leader-failure, T7, T8) |
+| A1 | 261202-100608-7a040e, 261202-075416-d3c8a3 (contention, r3); fails without: 261202-100658-e1ba02 (retained_poll) |
+| A2 | 261202-100608-7a040e; fails without: 261202-100703-33a994 (no_wake) |
+| A3 | 261202-100641-aa32b9 (suite), CI after the push; fails without: 60d7d2 (teardown-drain, T3), 7276f6 (fork-block, T1 both signals), 1131d1 (sigint-block, T1 SIGINT), 40e062 (stop-message, T1 and T3-T6), 633f6b (ready-at-listening, T5, T6), b81a27 (leader-failure, T7, T8) |
+
+Round 4 at Detent:7d9cfa92 (code df9473b4), each job building its own commit (--build, --force).
+Confirming job per review r3 finding: F1 633f6b (ready-at-listening fails on exactly listening and
+leader) and 7a040e; F2 1131d1 (sigint-block fails on exactly "phase fork (SIGINT)") and 7a040e;
+F3, F4 (journal and docs only) aa32b9. Superseded at r3: 36cd66, 564e8e, b7ee4f, b6636d, e8d884,
+170448, 20dbfb, adf7c9, 20c0df.
 
 Round 3 at Detent:3be06438 (code 15848aae), each job building its own commit (--build, --force):
 tests 36cd66 (the phase sweep is in test_authority_daemon_stop); mutants per row, each asserting its
