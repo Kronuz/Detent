@@ -8569,9 +8569,82 @@
         "src/detent_authority/service_runtime.cc",
         "docs/AUTHORITY_READINESS.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-02T02:36:21",
+          "ci": {
+            "carried": true,
+            "commit": "cbb96ffb11f6ed6543a126f9bbec2319da70f57e",
+            "runs": [
+              46810861508,
+              46810860879
+            ]
+          },
+          "commit": "c664fd544da069f0b2c41ec38662fd304edd7a83",
+          "criteria": {
+            "A1": "261201-203441-d02317 (passed at cbb96ffb11f6; only 1 merge from main since, none touching its files)",
+            "A2": "261201-191217-61691b (passed at f6b96ff6c8cb; only 2 merges from main since, none touching its files); fails without: 261201-090649-5e80af, 261201-090653-5b3fb5, 261201-090657-ff0acb, 261201-090705-1182d1, 261201-090716-f9f809, 261201-101216-a3936d, 261201-103946-85b2a6, 261201-125915-ac69a4, 261201-125917-ad3a95, 261201-125919-e27032, 261201-161644-ffd191, 261201-161701-fe45bc, 261201-161716-ec0443, 261201-161731-6cf1dc, 261201-161749-1e9670, 261201-161805-640d15, 261201-191221-c34315",
+            "A3": "261201-203441-d02317 (passed at cbb96ffb11f6; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "cbb96ffb11f6ed6543a126f9bbec2319da70f57e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-203441-d02317",
+              "level": "light",
+              "seconds": 950.5,
+              "state": "done",
+              "what": "authority-restart-wake check suite at cbb96ffb11f6"
+            }
+          ],
+          "final": true,
+          "from": "2146f9931ce4b56621996406ada57a1962d0de49",
+          "reason": "",
+          "tested": "c664fd544da069f0b2c41ec38662fd304edd7a83"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-01T04:39:24",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "c664fd544da0",
+          "at": "2026-12-01T04:39:24",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead ruling on Blocked on (042709): options 1 and 2. (1) Round 0 is configured so a checkpoint is due at its stop (test-only); the test asserts round 0's stop took at least one delayed sync, so a run that skips the write fails. (2) One subtraction for starts and stops: the sync time the hook measured inside that window, clamped to the window (covers the constructor's 20-35 syncs). DIAG lines removed after. Bounds unchanged (D152). (b) must fail on the stop bound in every run."
+        },
+        {
+          "announced": {
+            "at": "2026-12-01T09:04:24",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "c664fd544da0",
+          "at": "2026-12-01T09:04:24",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "Lead ruling on the upper cross-check: option 1. Cap each published figure at the hook's owner-thread syncs plus the jobs' drive (measured on the job threads) plus 50 ms; the lower check stays. Show at the fix, as --fails-without jobs: (a) the review's probe.sh 5 S_START_SLEEP fails; (b) the owner sleeping 500 ms while a job it waits on is in flight, the job's drive unchanged, fails; (c) a stop-side equivalent of (a) fails. Accepted: recover()'s decode is no longer storage (stricter)."
+        },
+        {
+          "announced": {
+            "at": "2026-12-01T16:05:58",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "c664fd544da0",
+          "at": "2026-12-01T16:05:57",
+          "by": "lead",
+          "id": "msg-3",
+          "text": "Lead rulings. (1) Lifecycle table design check: passes. Counting runs only while the owner syncs, or while it sleeps within due + 2 ms AND an awaited sync is in progress (the worker -1 ends it), so scheduler delay after a sync's end can't count; that is the round-5 root cause addressed. Land the prototype (aeb995df) with its evidence: the light-load job of at least 24 runs with 0 failures (13be97), the round-4 fails-without jobs rerun at the fix, 4 x 25 exclusive, verify and CI. Also state in the table what a 65th runtime in one process gets (the start fails, the refusal message), and add a test. (2) io_uring/FreeBSD job syncs: option 1 now, one shape on every backend, documented in the docs paragraph as 'job syncs on io_uring and FreeBSD AIO are not counted; the figure is a lower bound there'. Option 3 is planned as its own quest, completion-native-sync-timing (RC-5 platform list), so Linux's default backend reports the full figure before release."
+        }
       ],
       "milestone": "M2",
       "needs": [
@@ -8581,10 +8654,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "restart_wake: the stop excludes the shutdown's own write",
-      "updated": "2026-12-01T20:33:43",
-      "worktree": "../Detent-wt/detent/authority-restart-wake"
+      "updated": "2026-12-02T02:37:51",
+      "worktree": ""
     },
     "authority-spki-pins": {
       "accepted": {},
