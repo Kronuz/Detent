@@ -37760,9 +37760,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "test_relay_service passes under load: its two flaky assertions are fixed at their cause",
-      "updated": "2026-12-01T22:03:31",
+      "updated": "2026-12-01T22:03:33",
       "worktree": "../Detent-wt/detent/relay-service-test-flake"
     },
     "relay-snapshot-lifecycle": {
