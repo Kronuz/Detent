@@ -8306,6 +8306,21 @@
       "closed": "done: merged c664fd54 back --no-ff (Detent:b555c576, tree unchanged, state.json kept main's side), pushed; pull.rebase false set in Detent",
       "id": "msg-616",
       "text": "campaign-v3 re msg-210 (authority-restart-wake's landing flattened by a rebasing pull): don't use `land --record`. It appends a second landing entry, and the stale c664fd54 entry keeps erroring. Fix it in git, honestly: c664fd54 still exists and its tree outside .campaign equals origin/main, so in Detent's main checkout run `git merge --no-ff c664fd54 -m 'Restore authority-restart-wake landing merge (flattened by a rebasing pull)'` and push, merge only, no force. The tree doesn't change; the commit the record names, the one that was tested, is on main again and `campaign check` clears. If the merge conflicts in .campaign/, keep main's side. To prevent a repeat, set `git config pull.rebase false` in Detent (or use `git pull --no-rebase`). Your two suggestions are in my hunt list: check detecting a rebased-away landing and naming this remedy, and land warning about an unpushed landing."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:18:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:18:06",
+      "by": "campaign",
+      "closed": "evidence complete at b570a4bf (land lists only the acceptance); CI's failed linux-gcc job (test_authority_daemon 0.24 s, no output) is rerunning; watcher accepts G1=39f02d and lands on green",
+      "id": "msg-617",
+      "settles": {
+        "todo": "b1527dd9"
+      },
+      "text": "to do, critical path first:\ntodo: finish relay-service-test-flake-2 (nothing moved it for 2 h: ready for review at 05bafe958321 (code approved, Detent:92d14e2c; main merged for restart-wake's test fix; suite rerun at the merge for G1); to land: criteria without evidence at b570a4bf4a4a: A1-A3 (A1: 261202-023930-b7fda3 ran other code; A2: 261202-023922-cc5408 ran other code, 261202-033844-8e3123 ran other code; A3: 261202-023944-c0f453 failed; `campaign status relay-service-test-flake-2` lists them); listed 5 min): `campaign status relay-service-test-flake-2`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
