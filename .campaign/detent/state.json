@@ -7911,6 +7911,21 @@
         "todo": "e8c617f4"
       },
       "text": "to do, critical path first:\ntodo: answer consensus-snapshot-first-flight (its journal waits on the lead: blocked on lead: CMakeLists.txt registration of test/snapshot_first_flight_test.cc (outside the file set); it asks: Nothing. CMakeLists.txt joined the file set; the ctest block is at consensus:179e777.; new): `campaign status consensus-snapshot-first-flight`, answer it (`campaign message consensus-snapshot-first-flight TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T22:14:31",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T22:14:31",
+      "by": "campaign",
+      "closed": "held: CI macos-x86_64 failed stalled-peer twice at 67c118e; main's own CI (82cd14e) is red on macos-x86_64 (fetch-alongside EAGAIN); rerunning main's job to attribute. Local stalled-peer 40/40 at fix and main",
+      "id": "msg-590",
+      "settles": {
+        "todo": "f80b7035"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-links-boot-tiebreak (the journal State is 'ready to land at consensus:67c118e once its jobs pass: 261201-202238-5f314f 261201-202239-19d139 261201-202241-b21d3c 261201-202244-13d079 261201-202245-fc2be2 261201-202247-df31a7 261201-202302-29e106 261201-202304-471047; F1=261201-202304-471047; pushed, CI at 67c118e': set State ready for review at 67c118ea8ea5; new): `campaign status consensus-links-boot-tiebreak`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
