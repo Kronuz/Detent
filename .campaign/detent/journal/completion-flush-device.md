@@ -1,6 +1,6 @@
 # completion-flush-device: journal
 
-State: ready for review (round 2: F1 fixed at completion:9ca83cc, Linux syncfs; jobs next)
+State: waiting on jobs 261201-180441-1bc14b 261201-180447-dfbf03 261201-180449-d45ba3 261201-180456-f978c9 261201-180459-1ffc9e (code completion:9ca83cc, pushed; CI to read)
 Quest: .campaign/detent/quests/completion-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -55,3 +55,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - Pure virtual (no default): a default would let a double or foreign IO silently skip the flush.
 - macOS flushes through the owner file when held, as sync_directory's full flush does; otherwise the directory.
 - The macOS plain row lives in sync_call (SyncSite::device), the one table, so the table test and mutant d2 cover it.
+
+## Round 2: review F1 (blocking), N1
+
+- F1 class: the per-platform promise of the device row (Linux, FreeBSD, macOS docs and code). Fixed: Linux `syncfs(dir fd)` through `SyncCall::syncfs` and `replace_sync_calls`' fourth argument; FreeBSD keeps the directory fsync, documented as no cache flush guaranteed on UFS; macOS documented as "after the syncs of those writes"; io.h, flush-mode.md, ARCHITECTURE.md, CHANGELOG say the same. Tests: `sync_calls_test` expects `syncfs:dir` on Linux (CI), `table_rows` pins the Linux row (every host), mutant d3 reverts it. F1=261201-180441-1bc14b (macOS suite incl. table_rows), fails-without 261201-180447-dfbf03 (plain-skip mutant completion:964b743); the Linux sync_calls and sync_seam run in CI only (local Docker aborts sync_seam and sync_primitives at main too, EPERM; sync_calls passed there with `syncfs:dir`).
+- N1: ASan rerun without `detect_leaks` (macOS rejects it): 261201-180456-f978c9; TSan 261201-180459-1ffc9e; suite 261201-180449-d45ba3.
+- N2-N5: not changed here (N4: the CHANGELOG now says every `IO` must implement it; N5 is the lead's).
