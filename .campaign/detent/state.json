@@ -13566,7 +13566,116 @@
       "updated": "2026-12-02T09:23:28"
     },
     "consensus-lazy-noop-close": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-02T10:50:54",
+          "base": "97fe97f4ce83477c71c744481f021e4947f2a761",
+          "blobs": {
+            "CHANGELOG.md": "100644:81fb0acb16974672d8a7443e4666d34a3c7c1a45",
+            "CMakeLists.txt": "100644:55c18bc3ed96e91da0a8c7535f6b3d102ab77f7c",
+            "docs/DRIVER.md": "100644:91c7e4dd8d96f57f9181c82a8d106d48fa76d837",
+            "docs/mechanisms/lazy-noop.md": "100644:e609cc8a0c48463623b438308876688d77707ed2",
+            "include/consensus/admission.h": "100644:4e438f4cc6623e3436245ad8de142f5ed7221d49",
+            "include/consensus/core.h": "100644:63e635457311b4c65af9aa06b1f42d1e0a886179",
+            "include/consensus/driver.h": "100644:718d065cdc30fa3e037f2bc217320ae24bb5fe49",
+            "include/consensus/storage.h": "100644:1ef2baa06ea0cb2b8c7ad1a60e10d31f50c6ffb0",
+            "include/consensus/types.h": "100644:a9826e7bf3ac4535aabf10d222fdc6bf95b68883",
+            "include/consensus/worker.h": "100644:f93fa01fa4281deafddd578441eb38f8e300d5b6",
+            "test/blocking_entry_test.cc": "100644:d0fab649d8dbc9e7c3b5198325110fafd670dfd6",
+            "test/completion_asio_test.cc": "100644:e7f56b6ad619eaa89a9b156fddcf476f8be9dfd0",
+            "test/consensus_test.cc": "100644:c19c6687a9765a96eace06855a43daae264629e0",
+            "test/driver_close_test.cc": "100644:3c03423b393078ef0615f673d6e132d4f6223dc1",
+            "test/driver_mutants.py": "100644:8e5744fc173511e3b7b1163455efd31ec4085e06",
+            "test/driver_test.cc": "100644:df934b4edc06a6ab0985ba703b4f4f9c14c5449f",
+            "test/lazy_noop_test.cc": "100644:dd69cd460d5709939f085ae4dc88fdfeb47b2661",
+            "test/membership_test.cc": "100644:78a08a32d7ce6027e55f4d7ea0e81e439ebdc01a",
+            "test/simulation_test.cc": "100644:3e04d514d448b49e70081739f4b0107da1c4c156",
+            "test/worker_test.cc": "100644:2a5ee44ce7ec70bd4c512ab3b463f8d5c3f4ea47"
+          },
+          "by": "review",
+          "commit": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+          "criteria": "3ce700b6639f632f",
+          "diffs": {
+            "CHANGELOG.md": "49ba8e15f0844394",
+            "CMakeLists.txt": "32cb80b6b56f2207",
+            "docs/DRIVER.md": "484c1e511f7732f4",
+            "docs/mechanisms/lazy-noop.md": "66a6d6bc4900d9a1",
+            "include/consensus/admission.h": "ab44cc284097549d",
+            "include/consensus/core.h": "7631f57d1ee5b8c8",
+            "include/consensus/driver.h": "6fee2801e2a9e8a3",
+            "include/consensus/storage.h": "ad7f1874f9fce561",
+            "include/consensus/types.h": "5aa4e59d6ca0a6b1",
+            "include/consensus/worker.h": "a1a5b68a66a06174",
+            "test/blocking_entry_test.cc": "ef4fee93b7004fdc",
+            "test/completion_asio_test.cc": "af056b4527ab65a0",
+            "test/consensus_test.cc": "ec558108d17c89c5",
+            "test/driver_close_test.cc": "9a65aad1dc8f057f",
+            "test/driver_mutants.py": "08dec7dc774dce55",
+            "test/driver_test.cc": "116e4e0e8b053fc7",
+            "test/lazy_noop_test.cc": "a7faa0b5d69d2bb7",
+            "test/membership_test.cc": "13f7c75b82f17613",
+            "test/simulation_test.cc": "3aa99083961bdf2e",
+            "test/worker_test.cc": "aa776f14dbe9a1d7"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'B=.scratch/build; set -e; $B/consensus_lazy_noop_test; for c in lazy_batch_one lazy_close lazy_kill_after_reopen lazy_created_close lazy_append_noop; do $B/consensus_driver_close_test $c; done; $B/consensus_membership_test; $B/consensus_consensus_test; $B/consensus_driver_pipeline_test'",
+                  "commit": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261202-092133-6a240f",
+                  "level": "light",
+                  "seconds": 9.9,
+                  "state": "done",
+                  "what": "A1 values: lazy_noop (batch_one, supersede), driver_close lazy cases incl. lazy_batch_one, membership, consensus, pipeline"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'B=.scratch/build; set -e; $B/consensus_lazy_noop_test; for c in lazy_batch_one lazy_close lazy_kill_after_reopen lazy_created_close lazy_append_noop; do $B/consensus_driver_close_test $c; done; $B/consensus_membership_test; $B/consensus_consensus_test; $B/consensus_driver_pipeline_test'",
+                  "commit": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261202-092133-6a240f",
+                  "level": "light",
+                  "seconds": 9.9,
+                  "state": "done",
+                  "what": "A1 values: lazy_noop (batch_one, supersede), driver_close lazy cases incl. lazy_batch_one, membership, consensus, pipeline"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261202-092207-3a1967",
+                  "level": "light",
+                  "seconds": 1258.7,
+                  "state": "done",
+                  "what": "A5 suite: whole build and ctest (60 min bound, F3)"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "c039afebf1ce35a5f1d6512fae030611184e238d",
+          "reviewed": "b15d64e84d61a06dd28d3c829633a6a389b91dd8",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "journal-clean-close",
         "consensus-fetch-off-group-loops"
@@ -13614,7 +13723,7 @@
       "risk": "high",
       "status": "review",
       "title": "A leader appends its NoOp at the first write, and a read-only group closes into the table",
-      "updated": "2026-12-02T05:42:08",
+      "updated": "2026-12-02T10:50:54",
       "worktree": "../consensus-wt/detent/consensus-lazy-noop-close"
     },
     "consensus-leaving-removal": {
