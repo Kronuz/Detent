@@ -1,6 +1,6 @@
 # consensus-lazy-noop-close: journal
 
-State: ready for review
+State: waiting on jobs 261202-054017-17865a 261202-054027-902360 261202-054029-8295b3 261202-054031-f3e099 261202-054100-68b051 261202-054036-df968f 261202-054038-3a8c87 261202-054041-4586d4 261202-054043-5a0b26 261202-054045-6dd8c1 261202-054048-b5bc43 261202-054050-d0e762 261202-054119-951a3c 261202-054122-c6fc53
 Quest: .campaign/detent/quests/consensus-lazy-noop-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -60,13 +60,15 @@ last index. "Deferred" means `Core::noop_deferred_` is set: no entry of the term
 
 ## Evidence
 
+All at consensus:b15d64e (pushed; CI runs on the push).
+
 | Criterion | Evidence |
 |---|---|
-| A1 | <no evidence yet> |
-| A2 | the table above |
-| A3 | <no evidence yet> |
-| A4 | <no evidence yet> |
-| A5 | <no evidence yet> |
+| A1 | 261202-054017-17865a (lazy_noop_test all cases; driver_close_test lazy_close, lazy_kill_after_reopen, lazy_created_close, lazy_append_noop; membership_test; consensus_test; driver_pipeline_test); mutants, each --fails-without: 261202-054029-8295b3 (lazy-any-commit, membership_test D4), 261202-054031-f3e099 (closed-bundle-only, driver_close lazy_close), 261202-054100-68b051 (closed-bundle-only, lazy_noop supersede), 261202-054036-df968f (closed-table-only, driver_close lazy_kill_after_reopen), 261202-054038-3a8c87 (ballot-close-ignores-log, driver_close lazy_created_close), 261202-054041-4586d4 (change-skips-noop, lazy_noop change_membership), 261202-054043-5a0b26 (lazy-refuses-reads, lazy_noop election), 261202-054045-6dd8c1 (lazy-index-ignores-noop, consensus_test), 261202-054048-b5bc43 (staged-counts-noop, driver_pipeline lone); suite 261202-054122-c6fc53 |
+| A2 | [artifact] the table above; each row's test runs in 261202-054017-17865a |
+| A3 | [artifact] consensus `docs/mechanisms/lazy-noop.md` (states x events, the close over the ballot, recovery's merge, crash points, mutants); CHANGELOG 2026-12-02 |
+| A4 | 261202-054027-902360 (worker_test --continuation-pack pins 1191 bytes, 3 entries); 261202-054050-d0e762 (mutant pack-pre-clean-close-bound, the 332-byte bound, --fails-without) |
+| A5 | suite 261202-054122-c6fc53; TSan 261202-054119-951a3c (lazy_noop, driver_close x3, worker, driver_pipeline, membership, consensus); CI linux-tsan on the push; journal pinned at dbd0dc4, a descendant of journal-clean-close's landed journal:0163834 |
 
 ## Result
 
