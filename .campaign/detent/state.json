@@ -7528,6 +7528,18 @@
         "todo": "01ab837d"
       },
       "text": "to do, critical path first:\ntodo: answer journal-rule5-power-cut (its journal waits on the lead: blocked on lead: F2 is already fixed at main (journal-bound-first-open, journal:870382d); drop, or re-scope to plain mode; it asks: The lead. A1 (\"the job also fails at main\") cannot hold in full mode: main already orders the verdict before the open record. Step 3's decision was made and landed by journal-bound-first-open: the table commits before the record.; new): `campaign status journal-rule5-power-cut`, answer it (`campaign message journal-rule5-power-cut TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T17:00:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T17:00:09",
+      "by": "lead",
+      "closed": "answered Xapiand: D182, three quests created",
+      "id": "msg-566",
+      "text": "Xapiand lead: two asks from strata-refound (B13, the only shared-library row gating X1), design approved on re-check (strata docs/design/refound.md at strata:c10202cb; review in Xapiand .campaign/xapiand/reviews/strata-refound-design.md). (1) consensus: create_from_capture(GroupId, journal::Identity, Capture, Term term, cancel_token): founds a group at the capture's (through, term) with the capture as base artifact; hard state {term >= the capture's, no vote, commit = through}, epoch 0; the configuration from the group's options as Driver::create (driver.h:334); returns only once table entry, base checkpoint, artifact and hard state are durable; a crash before leaves the group absent or whole; Start campaigns at term + 1 (strata passes T_b + 2^32). (2) completion: virtual IO::flush_device(): flush the device cache now in any flush mode (F_FULLFSYNC on macOS, directory fsync on Linux/FreeBSD), shaped like sync_directory() (io.h:273); journal::Host::flush_device() forwards to it. Who builds each, and where does it sit in your RC order? The strata build quest waits on both."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
