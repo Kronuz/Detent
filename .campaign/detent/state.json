@@ -11183,7 +11183,7 @@
     "consensus-fetch-off-group-loops": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-01T12:44:28",
+          "at": "2026-12-01T19:13:01",
           "base": "6f7d92db98b9796d79f77067ac0f9c01ea568dd0",
           "blobs": {
             "CHANGELOG.md": "100644:4dfab7b845e7e32abd5785807cee24eff17c0179",
@@ -11199,12 +11199,12 @@
             "test/transport/fetch_bench.cc": "100644:67d385b6b13df517a63fee0b4b4f910a0355fa37",
             "test/transport/fetch_bench.cmake": "100644:53167ba1b4430756f68623ced78a82ca3cda4a8b",
             "test/transport/groups_test.cc": "100644:8652d86da85f153832f85c001843a9e53adbb400",
-            "test/transport/rpc_host_test.cc": "100644:681a50225e5ac922baa5277e96a50a7bc6f5021e",
+            "test/transport/rpc_host_test.cc": "100644:a32987a647a45cf0d1e96365a595eff9827a3554",
             "test/transport/rpc_hosts.h": "100644:5eeaf354e62615abb500d3abc163ebcd15d25939",
             "test/transport/rpc_mutants.py": "100644:b19c94cafb54207d03496ff545bc158238e35a39"
           },
           "by": "review",
-          "commit": "1ce7918f8dfdb6bb5fcb74e12fae13f4b6a8b550",
+          "commit": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
           "criteria": "93020817f9cd5c23",
           "diffs": {
             "CHANGELOG.md": "16b5233ba4ae585e",
@@ -11220,14 +11220,14 @@
             "test/transport/fetch_bench.cc": "860247b7a146209b",
             "test/transport/fetch_bench.cmake": "8d0ad8c39f15384f",
             "test/transport/groups_test.cc": "e8724563e086738d",
-            "test/transport/rpc_host_test.cc": "24895052dec034a8",
+            "test/transport/rpc_host_test.cc": "a8f1a09908b016ab",
             "test/transport/rpc_hosts.h": "9b35e5471266fc6e",
             "test/transport/rpc_mutants.py": "0248eaee977329e8"
           },
           "findings": {},
-          "note": "F3, F5 fixed in docs at consensus:ea1eb68; F1, F2 and F4 go to consensus-transport-budgets",
-          "review": "ab94b665bd686f502dba90ab3bebed53c3b166f6",
-          "reviewed": "9aac5029090bc3eeb76345f66826a1cc26d96d46",
+          "note": "",
+          "review": "d9ee7bb6f710dc343af02f06f2bd5398160f1011",
+          "reviewed": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
           "verdict": "APPROVE"
         }
       },
@@ -11279,7 +11279,7 @@
       "risk": "high",
       "status": "review",
       "title": "Bulk fetch replies are served off the group loops, so a fetch beside bulk uploads never delays heartbeats",
-      "updated": "2026-12-01T12:45:41",
+      "updated": "2026-12-01T19:13:01",
       "worktree": "../consensus-wt/detent/consensus-fetch-off-group-loops"
     },
     "consensus-fetch-oversize-abort": {
