@@ -7983,6 +7983,21 @@
       "closed": "answered: trace matches the fixed cause; lands after links-boot-tiebreak",
       "id": "msg-594",
       "text": "B42 (Xapiand cluster, re msg-587): fresh evidence for consensus-snapshot-first-flight, at consensus 6f7d92d. Root learner traced every 100 ms (Xapiand:2d379a8bc): the learner's replica opens at 5407 ms; its Groups hands Begin 1 to Driver::transfer at 5517 ms (no frame unhosted, gated or Driver-dropped); the learner sends no frame back; Begin 2 arrives 3.0 s later (our 3 s flight) at 8509 ms, is answered at 9381 ms, installed 11987 ms. Every learner in 30+ traced runs loses exactly that first flight. Log: ~/.scratch/xapiand/b42-trace/t2/run1.log. Xapiand's own part of B42 (the journal host's first open on the learner's path) is fixed at Xapiand:a8299fc43; the 3 s workaround stays until your quest lands."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T23:49:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T23:49:12",
+      "by": "campaign",
+      "closed": "approved; A2 timed out at 46/46 passing, resubmitted as two 25-run halves (e8d123, a55a33); suite failed only test_authority_restart_wake (outside the diff), probing it (eb33df)",
+      "id": "msg-595",
+      "settles": {
+        "todo": "1ceaf805"
+      },
+      "text": "to do, critical path first:\ntodo: resume relay-service-test-flake (its journal waits on jobs 261201-220222-c866c1, 261201-220224-f2d5e1, 261201-220226-7496ef, 261201-220228-258d94 and 261201-220243-a4912c, which ended (done, failed, timeout) 27 min ago; new): `campaign status relay-service-test-flake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
