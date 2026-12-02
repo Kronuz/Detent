@@ -37650,8 +37650,24 @@
         "tests/detent_relay/test_relay_service.py",
         "src/detent_relay/**"
       ],
+      "history": [
+        {
+          "at": "2026-12-01T20:36:10",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -37659,7 +37675,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "test_relay_service passes under load: its two flaky assertions are fixed at their cause",
-      "updated": "2026-12-01T20:36:06"
+      "updated": "2026-12-01T20:36:10"
     },
     "relay-snapshot-lifecycle": {
       "accepted": {},
