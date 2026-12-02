@@ -9,31 +9,38 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Reproducing both failures with diagnostics (commit dd59515d logs each voter's role/term/committed/applied
-and the probed files around relay C's start and on failure). Job 261201-204127-cab26f: 4 parallel loops x 8.
-Hypotheses read from the code (unproven): the authority's history moves after the last write returns:
-(a) D136 idle seal (`seal_after` 1 s, service_runtime.cc:1677) when positioned changes are not a multiple of
-seal_transactions=3; (b) a follower/new leader applies the last committed seals a heartbeat later
-(heartbeat 100 ms, election 1-2 s: under load at 57/16 CPUs elections happen); layouts/file answers come
-from the voter's latest seal (service.cc history_reply), so a seal between C's layouts and file requests
-404s the file (layout_export.cc file()), and the test's `kinds` check reads the final layout too early.
+Round 1 code is done (e039c65c test, 450fa2ed relay, mutants d52af87f, f15578bd); jobs below prove it.
 
-Lead's msg (relay contract for :784): the relay's own contract answers it. docs/status/namespace-s8.md:76 says
-/v2/history/file answers 404 "only when the namespace's current layout names it"; so a 404 after the layouts
-means the voter sealed in between. NamespaceRelay::sync already retries `UpstreamMoved` (up to 3 attempts,
-re-reading layouts) for the frames half of the same race, but HttpUpstream::fetch turned the 404 into
-UpstreamUnavailable (via require()), failing the sync and counting sync_failures. Fix (commit 450fa2ed):
-fetch throws UpstreamMoved on 404. Test: test_http_upstream `moved` (a 404 once: sync reads layouts twice and
-adopts the file; a persistent 404: UpstreamMoved after 3 reads), mutant patch
-tests/detent_relay/test_http_upstream_mutant_moved_fails.patch. The test-side `positioned()` wait (ddd033cf)
-stays for :818 (no base yet: seals fewer than expected when writes precede the enabling entry); whether it
-also removes the :784 seal mid-sync stays to the repro job.
+:784 (`relay C failed a sync ... sync_failures 1`), cause confirmed by repro job 261201-204127-cab26f (28 of 32
+runs passed at dd59515d; run 5 of worker 1 failed): relay-c.log "mirror sync failed: /v2/history/file answered
+404 {not_found}", all three voters at term 1, committed 17 = applied 17 (no election). The voter sealed between
+C's layouts read and its file read; its current layout no longer names the file, and the 404 was an
+UpstreamUnavailable. Fix 450fa2ed (HttpUpstream::fetch throws UpstreamMoved on 404, the sync re-reads the
+layouts, up to its 3 attempts; the relay's contract, namespace-s8.md:76). Test: test_http_upstream `moved`.
+
+:818 (`the layouts reach only {block, section}`): the first hypothesis (ddd033cf, wait for positions before the
+first write) was backwards. Local probes at ddd033cf (build at .scratch/build, test run alone, machine at load ~9):
+- With `positioned()`: 7 of 7 runs fail :818 (no pause, and a 1.4 s sleep after one churn write at 6 points);
+  the dump shows seals exactly every 3 transactions (committed 42 = noop + enable + open + 39 writes; layout
+  files only block and section, no base).
+- Without it (`positioned()` skipped): 4 of 4 pass.
+So the test needs a base file in the layouts, and with alpha 8 (L = 2 live, cost cut at younger >= 8 live) no
+cut fires in 39 writes: the only bases in a passing run are the enabling entry's first bases (seal 0, "every
+namespace present", namespace-delivery.md D6 "Every input is replicated" 5), which exist for the namespaces
+written before the enabling entry applies. A voter enables positions once its history is ready, so the first
+write races it: writes before it give first bases (pass); enabling first gives none (fail :818). Under suite
+load the race goes the other way more often.
+Fix (e039c65c): alpha 1 (alpha_num 1, alpha_den 1) so a cost cut makes a base within the run; the
+`positioned()` wait stays so every run takes the same path. Local runs at alpha 1 with the wait: pause none and
+1.4 s pauses at churn steps 0:4, 0:7, 1:3, 1:14, 1:20: 6 of 6 pass (an idle seal, seal_after 1 s, adds a seal
+and still reaches all three kinds); alpha 2: pass; alpha 1/2: 'base','block' (no section); alpha 4 and alpha 8 with
+cap 1: fail (no base). Mutant f15578bd restores alpha 8: fails every run with the wait.
 
 ## Next
 
-0. Mid-turn: after cab26f, set State ready for review at the head, then submit A1 evidence (plain test_http_upstream --for A1, the mutant --fails-without, the loop).
-1. Read the job's failures: voter state at the failure names which hypothesis holds.
-2. Fix the cause (test wait or relay), add a probe that fails without it, loop 50 (A2), suite (A3).
+1. Submitted (State "waiting on jobs"): A1 test_http_upstream plain + fails-without (d52af87f) and
+   test_relay_service fails-without (f15578bd); A2 the 50-run loop; A3 the suite via `campaign verify`.
+2. When they pass: Result and Evidence, answer the lead; CI on the push.
 
 ## Blocked on
 
@@ -60,4 +67,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- The two mutant patches and test_http_upstream.cc are outside the file set (tests/detent_relay/test_relay_service.py,
+  src/detent_relay/**): the relay fix needs its test, and a fails-without needs the mutant beside it.
+- Alpha 1, not a looser check: the `kinds` check stays exact (D152); the layout policy that decides whether a
+  base exists is the test's own input. alpha_num 1 / alpha_den 1 is the design's stated starting alpha (T9).
+- Kept `positioned()` (ddd033cf): it removes the enable-versus-first-write race, so every run takes one path.
