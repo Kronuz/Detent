@@ -7854,6 +7854,18 @@
         "todo": "e0e8b988"
       },
       "text": "to do, critical path first:\ntodo: resume journal-store-found (its journal waits on jobs 261201-204049-4146b5, 261201-204056-f09e4b, 261201-204102-ef8707, 261201-204107-31cb41 and 261201-204117-846749, which passed 9 min ago; new): `campaign status journal-store-found`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T21:20:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T21:20:07",
+      "by": "lead",
+      "closed": "taken as consensus-snapshot-first-flight; Xapiand told",
+      "id": "msg-587",
+      "text": "Xapiand lead: a consensus finding from our cluster quest (B39, Xapiand:04fd08497): a learner's FIRST snapshot-install flight always fails, because the channel closes its session at once; the second flight installs. Our root opened without GroupOptions::snapshots (our bug, fixed), and we set a 3 s install flight, which only works around yours. Repro: cluster_server_root_grow_reopened in Xapiand's tests/cluster (a founder restart before the joins cuts the root's log; a joining learner must install). Can a consensus quest take it? Once it lands we drop the 3 s workaround and pin it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
