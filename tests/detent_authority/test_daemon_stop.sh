@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # While --daemonize waits for the node's own leader, a SIGTERM must not signal ready to the parent,
 # and a runtime failure must reach the parent as its cause, well before the 30 s startup timeout.
+# The leader wait's three exits are test_authority_leader_wait's; this is the process end to end.
 set -euo pipefail
 binary=$1
 mkdir -p .scratch
@@ -19,14 +20,19 @@ config() { # NAME: a private authority configuration with its own data directory
     printf '{"credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$token" > "$root/$1-secrets.json"
     chmod 600 "$root/$1.json" "$root/$1-secrets.json"
 }
-# start NAME: --daemonize in the background; sets parent, daemon (the pid in the pidfile) once it listens.
+# start NAME [pid]: --daemonize in the background; sets parent, daemon (the pid in the pidfile) once it
+# listens, or with "pid" as soon as the pidfile has it (a lone voter elects itself within ms of listening).
 start() {
     config "$1"
     "$binary" --config "$root/$1.json" --port 0 --runtime-dir "$root/$1-runtime" --reactors 1 --daemonize \
         > "$root/$1.out" 2> "$root/$1.err" &
     parent=$!
-    until [[ -e "$root/$1-runtime/detent-authority-0.log" ]]; do kill -0 "$parent" 2>/dev/null || break; sleep 0.02; done
-    bound_port "$root/$1-runtime/detent-authority-0.log" "$parent" > /dev/null
+    if [[ "${2:-}" == pid ]]; then
+        until [[ -s "$root/$1-runtime/detent-authority-0.pid" ]]; do kill -0 "$parent" 2>/dev/null || break; sleep 0.001; done
+    else
+        until [[ -e "$root/$1-runtime/detent-authority-0.log" ]]; do kill -0 "$parent" 2>/dev/null || break; sleep 0.02; done
+        bound_port "$root/$1-runtime/detent-authority-0.log" "$parent" > /dev/null
+    fi
     daemon=$(cat "$root/$1-runtime/detent-authority-0.pid")
 }
 # finish NAME: the parent's exit status, which must come well before the 30 s startup timeout.
@@ -39,13 +45,14 @@ finish() {
     status=0; wait "$parent" || status=$?
 }
 
-# A6: a SIGTERM during the leader wait (held stopped until the signal is pending) is not "ready".
-for ((attempt=1; attempt<=3; attempt++)); do
-    start "stop$attempt"
+# A6: a SIGTERM right at the pidfile (held stopped until the signal is pending) is not "ready".
+for ((attempt=1; attempt<=5; attempt++)); do
+    start "stop$attempt" pid
     kill -STOP "$daemon"; kill -TERM "$daemon"; kill -CONT "$daemon"
     finish "stop$attempt"
     if [[ "$status" != 0 ]]; then break; fi
 done
+if ((attempt > 5)); then attempt=5; fi
 if [[ "$status" == 0 ]] || ! grep -q 'stopped before startup completed' "$root/stop$attempt.err"; then
     echo "STARTUP: --daemonize reported ready after a SIGTERM (status $status): $(cat "$root/stop$attempt.err")" >&2
     exit 1

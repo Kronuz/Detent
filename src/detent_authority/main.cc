@@ -5,6 +5,7 @@
 //   detent-authority [--config PATH] [--daemonize] [--port N] [--reactors N]
 //                    [--runtime-dir PATH] [--system]
 //   detent-authority --status [--config PATH] [--port N]
+#include "leader_wait.hh"
 #include "service.hh"
 #include "transport/https_client.hh"
 #include "../detent_cli/config.hh"
@@ -141,12 +142,8 @@ struct LeaderComponent {
 	detent::authority::Service& authority;
 	bool lone_quorum;
 	task::task<void> start(task::cancel_token stop) {
-		while (lone_quorum && !authority.has_leader() && !stop.requested()) {
-			if (auto reason = authority.failure()) {
-				throw std::runtime_error("authority stopped before a leader was elected: " + *reason);
-			}
-			co_await task::sleep_for(std::chrono::milliseconds{5}, stop);
-		}
+		return detent::authority::wait_for_leader(
+			lone_quorum, [this] { return authority.has_leader(); }, [this] { return authority.failure(); }, stop);
 	}
 	void stop() {}
 	task::task<std::vector<std::string>> drain(const task::stop_bound&) { co_return std::vector<std::string>{}; }
@@ -243,10 +240,10 @@ int run(const std::vector<std::string>& input_args) {
 	// The terminal hears the warning before the fork; the log, once it is open.
 	if (detach && !fitted.warning.empty()) std::fprintf(stderr, "detent-authority: warning: %s\n", fitted.warning.c_str());
 	return detent_cli::run_daemon(detach, runtime / ("detent-authority-" + std::to_string(port) + ".log"), [&](const detent_cli::Ready& ready) {
+		task::stop_signals signals; // the first thread after the fork; SIGINT and SIGTERM stop, from before the pid file
 		detent_cli::ProcessLock process_lock(pid_path, system);
 		if (!process_lock.acquired()) { std::printf("detent-authority: already running\n"); std::fflush(stdout); return 0; }
 
-		task::stop_signals signals; // the first thread after the fork; SIGINT and SIGTERM stop
 		// A write to a socket whose peer has reset must fail with EPIPE, not kill the daemon.
 		std::signal(SIGPIPE, SIG_IGN);
 		detent_logging::Session logging(logging_settings);
