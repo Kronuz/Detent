@@ -8938,6 +8938,48 @@
       "updated": "2026-11-18T17:23:58",
       "worktree": ""
     },
+    "consensus-create-from-capture": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "journal"
+      ],
+      "files": [
+        "include/consensus/core.h",
+        "include/consensus/worker.h",
+        "include/consensus/checkpoint.h",
+        "include/consensus/driver.h",
+        "include/consensus/storage.h",
+        "test/*.cc",
+        "test/*.h",
+        "docs/DRIVER.md",
+        "docs/mechanisms/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "consensus:create_from_capture"
+      ],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A group can be founded from a capture, durably, at the capture's term",
+      "updated": "2026-12-01T17:01:18"
+    },
     "consensus-dns-notes": {
       "accepted": {},
       "after": [],
