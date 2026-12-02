@@ -24776,9 +24776,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A found is all-or-nothing under a plain-mode power cut",
-      "updated": "2026-12-02T06:55:38",
+      "updated": "2026-12-02T07:54:52",
       "worktree": "../journal-wt/detent/journal-found-power-atomic"
     },
     "journal-fuzz-decoder-pin": {
