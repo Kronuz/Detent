@@ -1,0 +1,13 @@
+--- a/tests/detent_relay/test_relay_service.py
++++ b/tests/detent_relay/test_relay_service.py
+@@ -622,9 +622,7 @@
+                 time.sleep(0.2)
+                 continue
+             self.answers = last
+-            if not self.unsealed(last["authority"]) and all(
+-                answer == last["authority"] for answer in last.values()
+-            ):
++            if all(answer == last["authority"] for answer in last.values()):
+                 return last
+             time.sleep(0.2)
+         differing = {
