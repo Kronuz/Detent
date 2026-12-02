@@ -11,7 +11,7 @@ Round 3: CI macos-x86_64 failed `consensus_transport_rpc_host_stalled-peer` 2 of
 - The same failure line ("the stopped calls NOT ok; pools freed: yes", 9.9-11.1 s against
   4.4-6.9 s when it passes) on main's own commits: run 45575862471 at consensus:6d710cb70 and
   run 45585508335 at consensus:217481b63 (both ancestors of main). macos-x86_64 attempts read
-  whole across the last 60 runs: 4 failures of 48, in two pairs (Nov 25, Dec 2).
+  whole across the last 60 runs: 4 failures of 46 that ran it, in two pairs (Nov 25, Dec 2).
 - stalled-peer sets no `check_boot`: `lapsed_boot` returns null before any call, and `wins` with
   a null `lapsed` is the old rule; the boot path cannot end its calls.
 - Local arm64 on efficiency cores (`taskpolicy -b`, 6-7 s a run), 10 alone and 20 four at a time:
