@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: ready for review (round 3 at Detent:15848aae: daemonize startup table, T1 and T3 fixed, phase sweep).
+State: waiting on jobs 261202-075345-36cd66 261202-075354-564e8e 261202-075356-b7ee4f 261202-075358-b6636d 261202-075400-e8d884 261202-075413-170448 261202-075416-d3c8a3 261202-075423-20dbfb, probe 261202-072923-1f5eae, and CI (ready for review at Detent:3be06438, code Detent:15848aae); pushed.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -233,9 +233,20 @@ Earlier: B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as th
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261202-060730-f5caad, 261202-060821-b16df7 (contention); fails without: 261202-060745-adf7c9 (retained_poll) |
-| A2 | 261202-060730-f5caad; fails without: 261202-060741-20c0df (no_wake) |
-| A3 | 261202-060825-e5d291 (suite), CI after the push; fails without: 261202-060758-b94dac (daemon stop) |
+| A1 | 261202-075345-36cd66, 261202-075416-d3c8a3 (contention); fails without: 261202-060745-adf7c9 (retained_poll, holds: service_runtime.cc unchanged) |
+| A2 | 261202-075345-36cd66; fails without: 261202-060741-20c0df (no_wake, holds) |
+| A3 | 261202-075423-20dbfb (suite), CI after the push; fails without: 564e8e (teardown-drain, T3), b7ee4f (fork-block, T1), b6636d (stop-message, T1 and T3-T6), e8d884 (ready-at-listening, T5, T6), 170448 (leader-failure, T7, T8) |
+
+Round 3 at Detent:3be06438 (code 15848aae), each job building its own commit (--build, --force):
+tests 36cd66 (the phase sweep is in test_authority_daemon_stop); mutants per row, each asserting its
+rows' exact lines and no other phase's: 564e8e teardown-drain (service aborts; fork, handlers, pidfile
+may), b7ee4f fork-block (fork dies by the default action), b6636d stop-message (fork..leader report
+ready, status 0), e8d884 ready-at-listening (listening and leader report ready), 170448 leader-failure
+(the restart half's parent waits 20 s); contention d3c8a3; suite 20dbfb. T9 (a stop after the ready
+decision) is checked by value in 36cd66 (status 0, the daemon exits, "shutting down"); no main.cc
+mutation separates it from a correct stop, since run_daemon reports ready whenever run returns 0.
+Probe at main 1f5eae: which rows fail at main (expected T1 fork, T2 pidfile by the default action, T3).
+Superseded at Detent:1ad99ae7 (r2): f5caad, b94dac (one-argument test), b16df7, e5d291 (failed: T3).
 
 Round 2 at Detent:1ad99ae7, each job building its own commit (--build, --force; one slot, serial):
 tests f5caad (idle, persist, leader wait, daemon stop/ready/sigterm, restart wake); mutants 20c0df
