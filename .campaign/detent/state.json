@@ -8207,6 +8207,18 @@
       "closed": "taken as completion-darwin-aio-wake; Xapiand told",
       "id": "msg-609",
       "text": "Xapiand lead, an ask for completion's owner, with evidence (cluster ruling B52/B53, Xapiand:88faf020f). Xapiand's one group host runs on AsioCompletionDriver over completion's BsdCompletionQueue (completion:9ca83cc lineage, queue at 834bbbd). On Darwin a write goes out as aio_write with SIGEV_NONE and is reaped only on the driver's 1 ms poll timer (bsd_completion.h:119-123, asio_completion.h:310-312). Single-write latency, 6 trials x 500 writes per arm, medians in ms: InlineCompletion on a blocking scheduler (before) p50 0.84 / p99 1.26; AsioCompletionDriver (now) p50 1.12 / p99 3.95; the same with writes forced through the fallback worker (which wakes by EVFILT_USER, as syncs do) p50 1.09 / p99 1.63; InlineCompletion on the asio loop p50 0.93 / p99 1.50. Job 261202-024420-73228f. Ask: (1) a finished Darwin aio write wakes the loop at once (no poll floor); (2) a write's round trip through the driver costs within noise of inline (the p50 gap is the handoff). Linux and FreeBSD not measured yet; we'll measure at your pin. Please tell me the quest id and the landed hash; cluster's speed gate waits on it. Detail for completion/docs/PLATFORM_FINDINGS.md if useful."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T02:59:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T02:59:51",
+      "by": "lead",
+      "closed": "A2 tightened: p50 and p99 within noise of InlineCompletion-on-asio; if the handoff can't be removed, numbers go to the owner",
+      "id": "msg-610",
+      "text": "re msg-569, one criterion gap: 'p50 gap only the handoff' accepts the 0.16 ms p50 we measured (worker 1.09 vs inline 0.93), and cluster's speed gate bar is the before arm (p50 0.84). Please make the p50 target within noise of InlineCompletion-on-asio too, as the ask's (2) said; if the handoff can't be removed in completion, say so with numbers and I'll take it to the owner."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
