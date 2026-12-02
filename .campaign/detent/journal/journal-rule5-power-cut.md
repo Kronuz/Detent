@@ -61,7 +61,7 @@ the open record can survive without the table's renames (cut 16), option (b)'s w
 |---|---|
 | A1 | 261201-163918-0fbf46 |
 | A2 | 261201-163922-204a90 (fails-without) |
-| A3 | `docs/mechanisms/lost-bound.md` at journal:8adb6e1; plain-mode numbers from 261201-162038-6faa76, cut trace from 261201-162053-51ba40 |
+| A3 | `docs/mechanisms/lost-bound.md`: "finds 262 of 3,312 reopens" |
 | A4 | 261201-164040-d5cd13 (suite), 261201-164038-bde929 (ASan+UBSan), both at journal:8823e5f (lost_bound TIMEOUT 120; the earlier 07157d failed and c3e444 was cancelled); CI after the push |
 
 Probe sources: `/Users/kronuz/code/Kronuz/Detent/.scratch/detent/journal-rule5-power-cut/`.
