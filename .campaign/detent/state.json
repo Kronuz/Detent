@@ -7555,6 +7555,21 @@
         "todo": "50f62030"
       },
       "text": "to do, critical path first:\ntodo: resume journal-rule5-power-cut (its journal waits on jobs 261201-163918-0fbf46, 261201-163922-204a90, 261201-164038-bde929 and 261201-164040-d5cd13, which ended (done, failed) 21 min ago; new): `campaign status journal-rule5-power-cut`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T17:19:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T17:19:12",
+      "by": "campaign",
+      "closed": "correctness accepted at 7dc1988a with F16/F17 confirmed by be1923; evidence reruns queued, landing on green",
+      "id": "msg-568",
+      "settles": {
+        "todo": "ad574886"
+      },
+      "text": "to do, critical path first:\ntodo: review server-composition-adoption (its journal says ready for review (round 16, D181, F16 and F17 at 10b694a4; CI 46783508987 and Docs 46783508176 at 76e1275a running); then launch its correctness review; new): `campaign set server-composition-adoption status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
