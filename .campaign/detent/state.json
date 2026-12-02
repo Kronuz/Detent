@@ -15246,6 +15246,8 @@
       "after": [
         "consensus-seeds-rate-flake"
       ],
+      "base": "854507bdbf5e275415024524e92f4e28fb6890c5",
+      "branch": "quest/detent/consensus-seeds-rate-flake-2",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -15275,6 +15277,7 @@
           "weakened": []
         }
       ],
+      "journal": "../Detent-wt/detent/consensus-seeds-rate-flake-2",
       "landed": [],
       "lenses": [
         "correctness"
@@ -15282,11 +15285,13 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "started by force: glob overlap only: consensus-stalled-peer-flake's include/consensus/transport/** and lazy-noop-close's globs cover no seed file either changes (their diffs: rpc_host_test.cc, host-connection.md, rpc-lane.md; core/worker/storage headers and test/*.cc)",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "seeds_rate still aborts after its fix: 21 datagrams seen for 14 sent, the gap check fails",
-      "updated": "2026-12-02T06:45:22"
+      "updated": "2026-12-02T06:45:27",
+      "worktree": "../consensus-wt/detent/consensus-seeds-rate-flake-2"
     },
     "consensus-simulation-asan-timeout": {
       "accepted": {
