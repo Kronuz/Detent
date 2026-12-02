@@ -1,6 +1,6 @@
 # relay-service-test-flake-2: journal
 
-State: waiting on jobs 261202-023922-cc5408 261202-023926-b2c311 261202-023930-b7fda3 261202-023935-55ac64 261202-023939-8e1c75 261202-023944-c0f453
+State: waiting on jobs 261202-023922-cc5408 261202-023926-b2c311 261202-023930-b7fda3 261202-024031-62c3fd 261202-023939-8e1c75 261202-023944-c0f453
 Quest: .campaign/detent/quests/relay-service-test-flake-2.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -61,9 +61,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | Cause from e8a152's log and the layout simulation (Doing). Probe at the fix 261202-023930-b7fda3; fails-without at the unsealed mutant 261202-023935-55ac64. The failing schedule end to end at the fix (knob 17): 261202-023939-8e1c75 |
+| A1 | Cause from e8a152's log and the layout simulation (Doing). Probe at the fix 261202-023930-b7fda3; fails-without at the unsealed mutant 261202-024031-62c3fd. The failing schedule end to end at the fix (knob 17): 261202-023939-8e1c75 |
 | A2 | 261202-023922-cc5408, 261202-023926-b2c311 (two 5 parallel loops x 5 = 50 runs, --build, 28 min) |
 | A3 | suite 261202-023944-c0f453; CI on the pushed branch |
+
+Other jobs: 261202-023935-55ac64 exited 127 (its log had no `.scratch` in a slot without a build: no
+result), replaced by 261202-024031-62c3fd.
 
 ## Result
 
