@@ -8362,7 +8362,22 @@
       "worktree": "../completion-wt/detent/completion-flush-device"
     },
     "completion-native-sync-timing": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T17:42:08",
+          "base": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea",
+          "blobs": {},
+          "by": "review",
+          "commit": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea",
+          "criteria": "e5255146d3ceaea8",
+          "diffs": {},
+          "findings": {},
+          "note": "",
+          "review": "bfa4f40675125a6b46e1b8955901551da325fc44",
+          "reviewed": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "authority-restart-wake"
       ],
@@ -8439,7 +8454,9 @@
           "tested": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea"
         }
       ],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "M5 Release candidate (RC-5)",
       "needs": [],
       "provides": [],
@@ -8447,7 +8464,7 @@
       "risk": "normal",
       "status": "review",
       "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T17:32:55",
+      "updated": "2026-12-01T17:42:08",
       "worktree": "../completion-wt/detent/completion-native-sync-timing"
     },
     "completion-sync-data": {
