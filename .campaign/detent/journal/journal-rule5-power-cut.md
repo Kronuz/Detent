@@ -1,6 +1,6 @@
 # journal-rule5-power-cut: journal
 
-State: waiting on jobs 261201-163918-0fbf46 261201-163922-204a90 261201-164038-bde929 261201-164040-d5cd13
+State: ready for review (journal:c5260a6; A1 0fbf46 2,156 checks 0 failures; A2 mutant 204a90 257 failures; ASan bde929 120 of 120; suite rerun by verify at c5260a6)
 Quest: .campaign/detent/quests/journal-rule5-power-cut.md (the lead's; never edit it)
 
 ## Doing
