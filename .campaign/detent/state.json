@@ -15261,8 +15261,24 @@
         "include/consensus/transport/seed*",
         "docs/mechanisms/**"
       ],
+      "history": [
+        {
+          "at": "2026-12-02T06:45:10",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -15270,7 +15286,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "seeds_rate still aborts after its fix: 21 datagrams seen for 14 sent, the gap check fails",
-      "updated": "2026-12-02T06:45:05"
+      "updated": "2026-12-02T06:45:10"
     },
     "consensus-simulation-asan-timeout": {
       "accepted": {
