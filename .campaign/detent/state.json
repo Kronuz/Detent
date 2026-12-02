@@ -7463,6 +7463,56 @@
         "todo": "914e0226"
       },
       "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 47 min): `campaign land consensus-fetch-off-group-loops`\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: design check of the lifecycle table (docs/AUTHORITY_READINESS.md, storage wait), and the io_uring/FreeBSD ruling below. Probe 261201-160304-13be97 (prototype x24, light) queued for the check's numbers.; it asks: 1. Design check of the storage wait's lifecycle table (docs/AUTHORITY_READINESS.md), per the contributor rule for a round that adds a mechanism (the sync slots and the workers' reports). The code is prototyped (aeb995df) and lands once the table passes. 2. Syncs no seam sees (io_uring's IORING_OP_F\u2026; new): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-152147-729ade, 261201-152154-6ffd83, 261201-152218-93ed1e, 261201-152218-0a3dfa and 261201-152218-12c384, which passed 13 min ago; listed 10 min): `campaign status server-composition-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T16:10:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T16:10:17",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-562",
+      "items": {
+        "journal-rule5-power-cut": "frees include/journal/host.h, include/journal/host_table.h, test/**, docs/mechanisms/**, CHANGELOG.md for journal-rule5-power-cut"
+      },
+      "settles": {
+        "start": [
+          "journal-rule5-power-cut"
+        ]
+      },
+      "text": "journal-clean-close landed: unlocks frees include/journal/host.h, include/journal/host_table.h, test/**, docs/mechanisms/**, CHANGELOG.md for journal-rule5-power-cut"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T16:10:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T16:10:40",
+      "by": "campaign",
+      "closed": "clean-close landed; rule5 and native-sync started; restart-wake answered; composition in review; fetch-off held on drain race",
+      "id": "msg-563",
+      "settles": {
+        "todo": "6dc21317"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 52 min): `campaign land consensus-fetch-off-group-loops`\ntodo: start journal-rule5-power-cut (launchable; new): `campaign start journal-rule5-power-cut`, or park it with a reason\ntodo: start completion-native-sync-timing (launchable; new): `campaign start completion-native-sync-timing`, or park it with a reason\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: design check of the lifecycle table (docs/AUTHORITY_READINESS.md, storage wait), and the io_uring/FreeBSD ruling below. Probe 261201-160304-13be97 (prototype x24, light) queued for the check's numbers.; it asks: 1. Design check of the storage wait's lifecycle table (docs/AUTHORITY_READINESS.md), per the contributor rule for a round that adds a mechanism (the sync slots and the workers' reports). The code is prototyped (aeb995df) and lands once the table passes. 2. Syncs no seam sees (io_uring's IORING_OP_F\u2026; listed 5 min): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-152147-729ade, 261201-152154-6ffd83, 261201-152218-93ed1e, 261201-152218-0a3dfa and 261201-152218-12c384, which passed 18 min ago; listed 16 min): `campaign status server-composition-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T16:16:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T16:16:10",
+      "by": "campaign",
+      "closed": "fetch-off: test-deadline fix in progress, lands after the 50-run hunt; restart-wake answered (msg-3), its contributor continues",
+      "id": "msg-564",
+      "settles": {
+        "todo": "98b54249"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 57 min): `campaign land consensus-fetch-off-group-loops`\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: design check of the lifecycle table (docs/AUTHORITY_READINESS.md, storage wait), and the io_uring/FreeBSD ruling below. Probe 261201-160304-13be97 (prototype x24, light) queued for the check's numbers.; it asks: Nothing. msg-3: design passed; io_uring/FreeBSD option 1 (docs: a lower bound there).; listed 10 min): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -8169,6 +8219,8 @@
       "after": [
         "authority-restart-wake"
       ],
+      "base": "b4600a82a8d30d4f63541d9c322a4ac5eceaee95",
+      "branch": "quest/detent/completion-native-sync-timing",
       "checks": [
         {
           "cmd": "ctest --test-dir build --output-on-failure",
@@ -8185,6 +8237,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/completion-native-sync-timing",
       "landed": [],
       "lenses": [],
       "milestone": "M5 Release candidate (RC-5)",
@@ -8192,9 +8245,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T16:06:10"
+      "updated": "2026-12-01T16:10:55",
+      "worktree": "../completion-wt/detent/completion-native-sync-timing"
     },
     "completion-sync-data": {
       "accepted": {
@@ -23813,6 +23867,8 @@
       "after": [
         "journal-clean-close"
       ],
+      "base": "0163834d0ccc105a24c60a507eab46cb5fad28f2",
+      "branch": "quest/detent/journal-rule5-power-cut",
       "checks": [
         {
           "cmd": "ctest --test-dir build --output-on-failure",
@@ -23830,6 +23886,7 @@
         "docs/mechanisms/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/journal-rule5-power-cut",
       "landed": [],
       "lenses": [
         "correctness"
@@ -23839,9 +23896,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Rule-5 damage survives a power cut at epoch open",
-      "updated": "2026-12-01T15:13:28"
+      "updated": "2026-12-01T16:10:52",
+      "worktree": "../journal-wt/detent/journal-rule5-power-cut"
     },
     "journal-sync-seam": {
       "accepted": {},
@@ -38064,9 +38122,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T15:52:30",
+      "updated": "2026-12-01T16:14:26",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
