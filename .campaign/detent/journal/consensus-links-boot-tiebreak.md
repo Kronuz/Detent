@@ -1,6 +1,6 @@
 # consensus-links-boot-tiebreak: journal
 
-State: round 3 (macos-x86_64 stalled-peer attribution) at consensus:f441e0b; waiting on CI run 46831329280
+State: ready for review at consensus:f441e0b
 Quest: .campaign/detent/quests/consensus-links-boot-tiebreak.md (the lead's; never edit it)
 
 ## Doing
@@ -17,7 +17,23 @@ Round 3: CI macos-x86_64 failed `consensus_transport_rpc_host_stalled-peer` 2 of
 - Local arm64 on efficiency cores (`taskpolicy -b`, 6-7 s a run), 10 alone and 20 four at a time:
   all pass. No local repro.
 - consensus:f441e0b prints, on failure, host 2's stall times, each held call's outcome, code and
-  end time, and both hosts' dead / stuck / failed counts. Pushed; CI run 46831329280.
+  end time, and both hosts' dead / stuck / failed counts (diagnostics; the check is unchanged).
+  CI run 46831329280 at f441e0b (links.h as at 67c118e): every job success, macos-x86_64's
+  stalled-peer passed in 4.45 s.
+
+Verdict: not this change. stalled-peer is a pre-existing macos-x86_64 flake (same line at two
+main commits, passes with this links.h), outside the boot path; the boot re-check needs
+`check_boot`, which stalled-peer never sets. Its cause is not established (no failure since the
+diagnostics landed); the next failure prints it. Likely suspect, unproven: host 2 silent 4 s
+against `dead_after` 5 s, so a >1 s kernel send wait after it wakes (the `sosend` `M_WAIT` sleep,
+3.5 s on this runner, host-transport.md) would end host 1's Bulk link dead. Reported to the lead
+as pre-existing; no links.h change for it.
+
+| macos-x86_64 stalled-peer | attempts | failed | failing durations |
+|---|---|---|---|
+| main commits and other branches, last 60 runs | 44 | 2 (6d710cb70 run 45575862471, 217481b63 run 45585508335) | 11.14 s, 9.87 s |
+| this branch at 67c118e (run 46809477108) | 2 | 2 | 10.12 s, 10.43 s |
+| this branch at f441e0b (same links.h, run 46831329280) | 1 | 0 | passed 4.45 s |
 
 
 Round 2 (correctness review F1, lead's ruling: fix in code) at consensus:67c118e. `adopt` now
@@ -35,19 +51,10 @@ Round 1 jobs read whole: 752baf and a159a0 exit 134 at `simultaneous`'s `(*o1.va
 
 ## Next
 
-1. The lead reads the round-2 jobs, accepts F1 (`--confirm F1=261201-202304-471047`), and lands.
-
-Round 2 jobs (light), at consensus:67c118e unless named:
-
-- 261201-202238-5f314f A1,A2: links_test every case, rpc_host boot-replaced x3.
-- 261201-202239-19d139 F1 fails-without: `boot_both_refused` at consensus:40a6c4b (67c118e's
-  tree with links.h at 3062ed3; no branch). 261201-202241-b21d3c: `boot_lapsed` there.
-- 261201-202244-13d079 A2 fails-without: `boot_lapsed` at mutant skip-boot-recheck
-  (consensus:f3c1185).
-- 261201-202245-fc2be2, 261201-202247-df31a7 A2 fails-without: `simultaneous` at
-  refuse-when-offered (consensus:e17f1a2), accept-when-offered (consensus:b24d225).
-- 261201-202302-29e106 A3: TSan transport ctest, ctest's exit.
-- 261201-202304-471047 A3: campaign verify suite (F1's confirm).
+1. Round 3 jobs at consensus:f441e0b (the head; only rpc_host_test's diagnostics changed): A1,A2
+   plain (links_test, boot-replaced x3), A1 fails-without at consensus:6a31a26 (f441e0b with
+   links.h at main 82cd14e, no branch), TSan transport ctest, verify suite. Ids below once queued.
+2. The lead accepts F1 with the new suite job and lands.
 
 ## Blocked on
 
