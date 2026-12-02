@@ -1,6 +1,6 @@
 # faultlab-flush-device: journal
 
-State: waiting on jobs 261201-182016-b638e0 261201-182023-b8ac8c 261201-182025-aed8ac 261201-182027-97e372
+State: ready for review
 Quest: .campaign/detent/quests/faultlab-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Code at faultlab:08dcfcb (quest branch): op::flush_device, io::flush_device, recorder::flush_device,
+Review round 1 fixed at faultlab:038223e (F1, F2; N2 done, N1 and N3 left). Round 0 code at faultlab:08dcfcb: op::flush_device, io::flush_device, recorder::flush_device,
 tests in model_test and recorder_test, docs/CHANGELOG, completion pinned at 9ca83cc. Jobs submitted
 for A1, A2, A4 (ids in Evidence).
 
