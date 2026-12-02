@@ -1,6 +1,6 @@
 # consensus-lazy-noop-close: journal
 
-State: fixing F1 F2 F3 (review correctness at consensus:b15d64e, CHANGES)
+State: ready for review
 Quest: .campaign/detent/quests/consensus-lazy-noop-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,8 @@ recovery merge, the continuation pack), Driver::append_noop, tests, docs/mechani
 
 ## Next
 
-1. Round 2 (review F1-F3): build, targeted tests, commit, then jobs: lazy_noop batch_one and
+1. Round 2 code at consensus:cdf3b31, main merged at consensus:b2c59c5 (lazy_noop_test and the
+   driver_close lazy cases pass locally). Jobs: lazy_noop batch_one and
    supersede, driver_close lazy_batch_one, the mutants lazy-ignores-batch, supersede-drops-vote
    and lazy-any-commit (its pattern moved) --fails-without, the suite at --minutes 60, TSan, CI.
 
