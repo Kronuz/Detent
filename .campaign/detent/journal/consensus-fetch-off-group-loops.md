@@ -1,6 +1,6 @@
 # consensus-fetch-off-group-loops: journal
 
-State: ready to land (drain-mid-send fix consensus:82cd14e; hunt 261201-161825-deee59 0 of 50, transport TSan 261201-161908-d688aa, CI 46777658825 green)
+State: ready for review (drain-mid-send test deadline consensus:82cd14e; hunt 261201-161825-deee59 0 of 50, transport TSan 261201-161908-d688aa, CI 46777658825 green; A3-A4 rerun at 82cd14e)
 Quest: .campaign/detent/quests/consensus-fetch-off-group-loops.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
