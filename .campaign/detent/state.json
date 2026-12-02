@@ -12728,7 +12728,9 @@
         "include/consensus/transport/admission_join.h",
         "test/transport/admission_nodes_test.cc",
         "test/transport/admission_mutants.py",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "CMakeLists.txt",
+        "docs/mechanisms/admission.md"
       ],
       "journal": "../Detent-wt/detent/consensus-join-identity-sync",
       "landed": [],
@@ -12742,7 +12744,7 @@
       "risk": "high",
       "status": "review",
       "title": "Join identity files are synced as durably as the journal on every platform",
-      "updated": "2026-12-02T02:23:30",
+      "updated": "2026-12-02T02:25:23",
       "worktree": "../consensus-wt/detent/consensus-join-identity-sync"
     },
     "consensus-late-append": {
