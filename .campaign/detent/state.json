@@ -12966,20 +12966,54 @@
         "CMakeLists.txt",
         "docs/mechanisms/admission.md"
       ],
-      "journal": "../Detent-wt/detent/consensus-join-identity-sync",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-02T03:31:49",
+          "ci": {
+            "commit": "854507bdbf5e275415024524e92f4e28fb6890c5",
+            "runs": [
+              46861769617
+            ]
+          },
+          "commit": "854507bdbf5e275415024524e92f4e28fb6890c5",
+          "criteria": {
+            "A1": "261202-030554-1fd1fc, 261202-022905-d4612b; fails without: 261202-022922-b1b41d, 261202-022931-485371",
+            "A2": "261202-030554-75ef6c",
+            "A3": "261202-022938-25517d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "854507bdbf5e275415024524e92f4e28fb6890c5",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261202-022938-25517d",
+              "level": "light",
+              "seconds": 1069.1,
+              "state": "done",
+              "what": "consensus-join-identity-sync check suite at 854507bdbf5e"
+            }
+          ],
+          "final": true,
+          "from": "61185113d55d66f5e781d5a5bbac37133f5cd3d7",
+          "reason": "",
+          "tested": "854507bdbf5e275415024524e92f4e28fb6890c5"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Join identity files are synced as durably as the journal on every platform",
-      "updated": "2026-12-02T03:31:30",
-      "worktree": "../consensus-wt/detent/consensus-join-identity-sync"
+      "updated": "2026-12-02T03:34:09",
+      "worktree": ""
     },
     "consensus-late-append": {
       "accepted": {
