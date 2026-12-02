@@ -1,6 +1,6 @@
 # consensus-fetch-off-group-loops: journal
 
-State: ready for review (A6 waits only on ci / macos-arm64 of CI run 46710631488; the lead cites ci:ci once green)
+State: blocked on lead: drain-mid-send fails at drain_deadline by contract; test-side bound or contract change (Blocked on); waiting on jobs 261201-160734-8c7a6c 261201-160741-07aa33
 Quest: .campaign/detent/quests/consensus-fetch-off-group-loops.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,41 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+### drain-mid-send under TSan (30f604 run 28, d4a4f9): root cause
+
+Not a race and not a lost chunk: the drain's own deadline aborts the echo while it is still
+moving. Interleaving (host_transport.h, consensus:1ce7918):
+
+1. Host 1's bulk loop (loop 2) is inside `SSL_write` of the echo request's first 16 KB record,
+   held 1.5 s by SendStall. `big` is already on the lane (its Call queued: `called`).
+2. The test thread calls `drain()`; it is posted to every loop and runs on loop 2 only when the
+   send returns. `start_drain` sets `drain_by = now + drain_deadline` (default 5 s), queues
+   `Drain`; `big` stays live (called), `late` ends not_processed.
+3. The echo goes on: 4 MiB up, then (echo answers once its request ends) 4 MiB down, at about
+   4.6 MB/s each way under TSan.
+4. If `big` is still live at `drain_by`, `expire_rpc` aborts the connection (line 1727, "the
+   drain's calls did not end in time"); the lane closes and `big` ends connection_aborted (4)
+   with what arrived. 4,128,768 = 63 of 64 response chunks: the abort came about one chunk
+   (~14 ms) before the end.
+
+Measured (local, instrumented probe, drained_at = the test's drain() call, deadline at about
+drained_at + 1.5 s + 5 s = 6.5 s): one run alone 3,750-4,012 ms to finish; 4 runs in parallel
+3,664-6,358 ms (40 runs; 6,269-6,358 ms in one load spike), all ok. So the margin to the
+deadline is 0.15-2.8 s and shrinks with load; 30f604 ran beside other jobs (load 12 on 16 CPUs).
+Deterministic: the same case with `drain_deadline` 1,500 ms ends 4 with 3,080,192 bytes,
+drain->finished 3,011 ms (= 1.5 s stall + 1.5 s): the failure's signature on demand.
+The mechanism (`drain_by`, abort in expire_rpc, rpc-lane.md "A drain whose calls are still
+live at drain_deadline (5 s) aborts the connection") is main's, unchanged by this quest; the
+test is new in this quest. The `shutdown` case (main's, 4 MiB echo, drain after streaming
+starts) has the same exposure with a larger margin (no stall).
+
+Attribution jobs (probe branches, local only, test-only commits): main 901b677 port
+consensus:96e2c3f (`probe/detent/drain-mid-send-at-main`, the lane on loop_of_node; main has
+no bulk loops, so the bulk-loops ctest cannot run there) and the fix consensus:c3c396a
+(`probe/detent/drain-mid-send-at-fix`, 1ce7918 + a drain-mid-send case): each runs the case
+with a 1.5 s drain_deadline x3, then 150 default runs printing drain->finished:
+261201-160734-8c7a6c (main), 261201-160741-07aa33 (fix). Counts: pending.
 
 Resumed by a fresh contributor (the previous one's context grew too large). Lead's three
 problems, root-caused:
@@ -60,8 +95,19 @@ bulk-on-group-loops with the 256 MiB cap): fetch-stall fails, gap 3,023 ms of 1,
 
 ## Blocked on
 
-Nothing (links.h and CMakeLists.txt named to the lead, msg-520 and msg-523; the brief still
-lists them outside the file set).
+Lead: drain-mid-send's check fails only when the echo outlives `drain_deadline`, which the
+code enforces as documented (D4/T8). No code defect found to fix; "fix it in code" would change
+the contract. Options:
+
+1. (Recommended) The test sets the bound it asserts against: drain-mid-send (and shutdown) open
+   host 1 with `rpc.drain_deadline = 20s` (its wait is 30 s), checks unchanged and exact
+   (outcome ok, 4 MiB, no mismatch). The deadline row stays proven by fetch-removed (300 ms
+   drain_deadline ends a fetch connection_aborted). No code or doc change.
+2. Contract change: `drain_by` renews while the drain's calls move bytes (abort only after
+   drain_deadline without progress). Fixes any slow-but-moving drain, but a peer trickling
+   bytes holds a shutdown without bound; rpc-lane.md D4/T8 and fetch-removed change. Not
+   recommended.
+3. A smaller echo (1 MiB) under the 5 s default: still a throughput bet, so no.
 
 ## Evidence
 
