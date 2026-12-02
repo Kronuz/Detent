@@ -1,6 +1,6 @@
 # faultlab-flush-device: journal
 
-State: ready for review
+State: waiting on jobs 261201-183357-7486fa 261201-183400-fffe32 261201-183337-05e14d 261201-183341-5ec097 261201-183344-7c5f2e 261201-183404-bca20d
 Quest: .campaign/detent/quests/faultlab-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,10 +32,17 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | jobs 261201-182016-b638e0 (model+faultfs at faultlab:08dcfcb), 261201-182025-aed8ac (fails-without at mutant faultlab:983bf7e) |
-| A2 | job 261201-182023-b8ac8c (recorder test) |
+| A1 | jobs 261201-183357-7486fa (model+faultfs at faultlab:038223e), 261201-183337-05e14d (fails-without: the F1/F2 tests at 08dcfcb's filesystem.h, faultlab:4d263d4 on mutant/faultlab-flush-device-r2); earlier 261201-182025-aed8ac at mutant 983bf7e |
+| A2 | job 261201-183400-fffe32 (recorder test at 038223e) |
 | A3 | docs/mechanisms/crash-model.md#device-flush, docs/api.md, CHANGELOG.md 2026-12-01 at faultlab:08dcfcb |
-| A4 | suite 261201-182027-97e372; CI after push; completion pinned at 9ca83cc |
+| A4 | suite 261201-183404-bca20d; CI after push; completion pinned at 9ca83cc |
+
+Review round 1 (correctness, CHANGES at 08dcfcb): F1=261201-183357-7486fa F2=261201-183357-7486fa
+Fix: flush_device applies the pushed names to durable_names_ in log order (F1) and no longer skips full mode (F2).
+Tests: model_test rename, remove, recreate, overwrite (F1) and "flush_device in full mode settles the pushes" (F2); they fail at 08dcfcb's filesystem.h (261201-183337-05e14d).
+Probes rerun at the fix: 261201-183341-5ec097 (control, rename, remove, recreate, overwrite), 261201-183344-7c5f2e (switch-flush).
+N1 (one device-flush routine for persisting syncs) not done: the lead's call. N2 done. N3 left.
+completion-flush-device landed at 9ca83cc, the pin; no re-pin.
 
 ## Result
 
