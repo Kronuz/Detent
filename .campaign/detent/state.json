@@ -8483,11 +8483,46 @@
         "ARCHITECTURE.md",
         "tools/mutants.py"
       ],
-      "journal": "../Detent-wt/detent/completion-flush-device",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T18:32:47",
+          "ci": {
+            "commit": "9ca83cca400ee5318f74aa480b56a4b9d4ff48ec",
+            "runs": [
+              46792325225
+            ]
+          },
+          "commit": "9ca83cca400ee5318f74aa480b56a4b9d4ff48ec",
+          "criteria": {
+            "A1": "261201-180441-1bc14b; fails without: 261201-174227-f8b7b1, 261201-180447-dfbf03",
+            "A2": "261201-180441-1bc14b",
+            "A3": "[artifact] `docs/mechanisms/flush-mode.md` (\"flush_device: a flush in any mode\"), `ARCHITECTURE.md` table row, `docs/mechanisms/sync-timing.md`, `CHANGELOG.md` 2026-12-01 Added",
+            "A4": "261201-180449-d45ba3, 261201-180459-1ffc9e, 261201-180456-f978c9"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "9ca83cca400ee5318f74aa480b56a4b9d4ff48ec",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-180449-d45ba3",
+              "level": "light",
+              "seconds": 90.1,
+              "state": "done",
+              "what": "completion-flush-device check suite at 9ca83cca400e"
+            }
+          ],
+          "final": true,
+          "from": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea",
+          "reason": "",
+          "tested": "9ca83cca400ee5318f74aa480b56a4b9d4ff48ec"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [
@@ -8495,10 +8530,10 @@
       ],
       "repo": "../completion",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "IO::flush_device() flushes the device cache now, in any flush mode",
-      "updated": "2026-12-01T18:32:33",
-      "worktree": "../completion-wt/detent/completion-flush-device"
+      "updated": "2026-12-01T18:32:55",
+      "worktree": ""
     },
     "completion-native-sync-timing": {
       "accepted": {
