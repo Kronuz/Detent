@@ -1,6 +1,6 @@
 # relay-service-test-flake: journal
 
-State: working
+State: waiting on jobs 261201-204127-cab26f
 Quest: .campaign/detent/quests/relay-service-test-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,11 +9,19 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Reproducing both failures with diagnostics (commit dd59515d logs each voter's role/term/committed/applied
+and the probed files around relay C's start and on failure). Job 261201-204127-cab26f: 4 parallel loops x 8.
+Hypotheses read from the code (unproven): the authority's history moves after the last write returns:
+(a) D136 idle seal (`seal_after` 1 s, service_runtime.cc:1677) when positioned changes are not a multiple of
+seal_transactions=3; (b) a follower/new leader applies the last committed seals a heartbeat later
+(heartbeat 100 ms, election 1-2 s: under load at 57/16 CPUs elections happen); layouts/file answers come
+from the voter's latest seal (service.cc history_reply), so a seal between C's layouts and file requests
+404s the file (layout_export.cc file()), and the test's `kinds` check reads the final layout too early.
 
 ## Next
 
-1. <step>
+1. Read the job's failures: voter state at the failure names which hypothesis holds.
+2. Fix the cause (test wait or relay), add a probe that fails without it, loop 50 (A2), suite (A3).
 
 ## Blocked on
 
