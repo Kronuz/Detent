@@ -7743,6 +7743,42 @@
         "todo": "8ba9edf4"
       },
       "text": "to do, critical path first:\ntodo: review consensus-links-boot-tiebreak (its journal says waiting on jobs 261201-193211-04d63c 261201-193225-b004c9 261201-193226-ddc3a1 261201-193228-e98296 261201-193230-071b6e 261201-193232-752baf 261201-193234-a159a0 261201-193302-3efa45 261201-193250-9285aa; then launch its correctness review; new): `campaign set consensus-links-boot-tiebreak status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T19:13:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T19:13:37",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-575",
+      "items": {
+        "consensus-create-from-capture": "frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-create-from-capture",
+        "consensus-join-identity-sync": "frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync",
+        "consensus-lazy-noop-close": "frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close",
+        "consensus-links-boot-tiebreak": "frees include/consensus/transport/links.h, test/transport/** for consensus-links-boot-tiebreak",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "detent-faultlab": "frees tests/detent_authority/test_history_large_base.cc, tests/detent_authority/CMakeLists.txt for detent-faultlab",
+        "multi-voter-idle-wake": "multi-voter-idle-wake (until server-composition-adoption met: `campaign set multi-voter-idle-wake status=active`)",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus",
+        "voter-read-freshness": "voter-read-freshness (until server-composition-adoption met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "consensus-create-from-capture",
+          "consensus-join-identity-sync",
+          "consensus-lazy-noop-close",
+          "consensus-links-boot-tiebreak",
+          "consensus-transport-budgets",
+          "detent-faultlab",
+          "multi-voter-idle-wake",
+          "split-consensus",
+          "voter-read-freshness"
+        ]
+      },
+      "text": "consensus-fetch-off-group-loops landed: unlocks frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-create-from-capture; frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync; frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close; frees include/consensus/transport/links.h, test/transport/** for consensus-links-boot-tiebreak; frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus; multi-voter-idle-wake (until server-composition-adoption met: `campaign set multi-voter-idle-wake status=active`); voter-read-freshness (until server-composition-adoption met: `campaign set voter-read-freshness status=active`); frees tests/detent_authority/test_history_large_base.cc, tests/detent_authority/CMakeLists.txt for detent-faultlab"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -23284,10 +23320,44 @@
         }
       ],
       "journal": "../Detent-wt/detent/journal-flush-device",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-01T20:12:32",
+          "ci": {
+            "commit": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa",
+            "runs": [
+              46802614924
+            ]
+          },
+          "commit": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa",
+          "criteria": {
+            "A1": "261201-192707-0de088; fails without: 261201-184622-aeadf0",
+            "A2": "`docs/mechanisms/sync-mode.md` (\"Flushing the device on demand\"), `CHANGELOG.md` 2026-12-01 Added",
+            "A3": "261201-192633-0e7231, 261201-192639-856568; fails without: 261201-200143-22073e"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-192633-0e7231",
+              "level": "light",
+              "seconds": 127.3,
+              "state": "done",
+              "what": "journal-flush-device check suite at ad42bb7935db"
+            }
+          ],
+          "final": true,
+          "from": "c5260a689f7d920cf7c0772b439823063aad3d7b",
+          "reason": "",
+          "tested": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [
@@ -23295,9 +23365,9 @@
       ],
       "repo": "../journal",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "journal::Host::flush_device() forwards to the IO's device flush",
-      "updated": "2026-12-01T20:01:08",
+      "updated": "2026-12-01T20:12:35",
       "worktree": "../journal-wt/detent/journal-flush-device"
     },
     "journal-fuzz-decoder-pin": {
