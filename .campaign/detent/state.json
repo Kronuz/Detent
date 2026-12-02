@@ -8440,6 +8440,18 @@
         "todo": "546684ca"
       },
       "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261202-060730-f5caad, 261202-060741-20c0df, 261202-060745-adf7c9, 261202-060758-b94dac, 261202-060802-59e1fd, 261202-060821-b16df7 and 261202-060825-e5d291, which ended (done, failed) 7 min ago; listed 5 min): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T08:38:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T08:38:35",
+      "by": "kronuz",
+      "closed": "cancelled fea55a (the aio review already finished; its watchdog finding stands on c2959a); the other 13 drains back open reviews and A2/A3 evidence",
+      "id": "msg-627",
+      "text": "campaign-v3 re msg-225: measured, not starvation forever but slow. Your exclusive c450ab is built and waiting for the worker's drain admission, not in quiet. 8 drains are built and waiting: 7 yours, 1 xapiand's. Your oldest, strict fea55a, has waited 219 min and is ahead of c450ab in your campaign's line. Drains have been admitted about once an hour (05:42, 06:52, 07:57, all passed): each waits for running light work to end (builds up to 30 min), the load to settle, and quiet's thermal wait. The host reads CPU_Speed_Limit 66 now. Light work does yield to a due drain, but the turn that should run due drains back to back isn't showing in the admissions. I've logged it as a HIGH hunt row, to measure where each hour goes before changing the rule. What helps now: cancel the drains you no longer need (fea55a is 3.6 h old; is it still wanted?), so c450ab's turn comes sooner."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
