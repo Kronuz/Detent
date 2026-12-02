@@ -8384,7 +8384,82 @@
       "worktree": ""
     },
     "completion-flush-device": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T18:32:14",
+          "base": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea",
+          "blobs": {
+            "AGENTS.md": "100644:0fb0b73c6864ce082534a557b2945d81277c4724",
+            "ARCHITECTURE.md": "100644:61926e5559f04af20ee154e13899a42cfee2a47e",
+            "CHANGELOG.md": "100644:0da0595bea5e4f4826d015d7a9400badf6ef2e88",
+            "docs/mechanisms/flush-mode.md": "100644:3c325634032daed454accf5b78862c8f4cf39465",
+            "docs/mechanisms/sync-timing.md": "100644:00f0eeb48ca287cc2860faaac4fac2118168a955",
+            "include/completion/io.h": "100644:96c216fa44eb02ad9bd28ca78c35863583bc50d7",
+            "include/completion/posix.h": "100644:7235d65bcd3c53d1d5478a20a6fa6a0feea077fd",
+            "include/completion/posix_sync.h": "100644:6b9400b2b233c1de3d42433ca492253c089423f6",
+            "test/allocation_test.cc": "100644:6a31035ecf07ce4be0eba34cce3e44043e956457",
+            "test/create_into_test.cc": "100644:f6648c9f0e3aea915f504d035b4a20aeb5e3ad11",
+            "test/dir_lock_test.cc": "100644:45c8c291aaafac11293761380c24e4357f45e8ce",
+            "test/dir_trust_test.cc": "100644:ba6b3491c2a8b86b63cc0f2b3db891abad2d36dd",
+            "test/image_close_test.cc": "100644:fa6a44ead9dd9852c89d4920806ba790d5f495b7",
+            "test/map_test.cc": "100644:d4f1f752a66aefdae5004bea0241cb0fb12951e5",
+            "test/owner_lock_test.cc": "100644:27ed505f194c436fff1865a09345c3f8635d0414",
+            "test/seam_support.h": "100644:9364c9eba661064297f237dbb36978c98edcbcc5",
+            "test/sync_calls_test.cc": "100644:da6aa7769f865e0516d329c6e32274a7120b7505",
+            "test/sync_primitives_test.cc": "100644:ca7f47fcb49488a8c75d5c511041c223e64f987f",
+            "test/sync_seam_test.cc": "100644:ebb7ccb98fecfe0bc1149690ea9e2ae21a6e3366",
+            "tools/mutants.py": "100644:cfc56b150a0ec5ac517f0a2366e51fe51652e076"
+          },
+          "by": "review",
+          "commit": "9ca83cca400ee5318f74aa480b56a4b9d4ff48ec",
+          "criteria": "4b694a35e1be6b34",
+          "diffs": {
+            "AGENTS.md": "83f7889b803e1b47",
+            "ARCHITECTURE.md": "03ec2891eecd28f4",
+            "CHANGELOG.md": "3d26ea9af9edd3e5",
+            "docs/mechanisms/flush-mode.md": "886f3a3493d082df",
+            "docs/mechanisms/sync-timing.md": "d8a60de96367d0c2",
+            "include/completion/io.h": "df8e091fe7aaf96b",
+            "include/completion/posix.h": "f1444d0234367709",
+            "include/completion/posix_sync.h": "dfaaa56617606dfd",
+            "test/allocation_test.cc": "c22730eca9bf61e8",
+            "test/create_into_test.cc": "71df921b82437f13",
+            "test/dir_lock_test.cc": "830756d08cc6ef3f",
+            "test/dir_trust_test.cc": "f3af3d008dee0103",
+            "test/image_close_test.cc": "d84dcef304bb4b55",
+            "test/map_test.cc": "67c6a4df8a84da75",
+            "test/owner_lock_test.cc": "d41534484960c595",
+            "test/seam_support.h": "7a0b3570b76a4934",
+            "test/sync_calls_test.cc": "132786655a8f1ea1",
+            "test/sync_primitives_test.cc": "ab135ff717d621f4",
+            "test/sync_seam_test.cc": "99c3e9bbe8ac03db",
+            "tools/mutants.py": "e515bf7c595d2fc8"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "ctest --test-dir build -R 'completion_sync_(seam|data|primitives|calls|files)' --stop-on-failure --output-on-failure",
+                  "commit": "9ca83cca400ee5318f74aa480b56a4b9d4ff48ec",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-180441-1bc14b",
+                  "level": "light",
+                  "seconds": 4.1,
+                  "state": "done",
+                  "what": "A1 A2 F1 flush_device: sync suites (macOS), table row, call recorded"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "eaa864b7168462f1dfd06a48c570bddfb8ee2992",
+          "reviewed": "9dc82d7dfce59bd8522e0a6ae9f8b9d9ba1e8294",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea",
       "branch": "quest/detent/completion-flush-device",
@@ -8419,7 +8494,7 @@
       "risk": "high",
       "status": "review",
       "title": "IO::flush_device() flushes the device cache now, in any flush mode",
-      "updated": "2026-12-01T17:46:09",
+      "updated": "2026-12-01T18:32:14",
       "worktree": "../completion-wt/detent/completion-flush-device"
     },
     "completion-native-sync-timing": {
