@@ -19467,6 +19467,41 @@
       "updated": "2026-11-18T10:19:21",
       "worktree": "../faultlab-wt/detent/faultfs-collect-linear"
     },
+    "faultlab-flush-device": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "completion:flush_device"
+      ],
+      "files": [
+        "include/faultlab/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "faultlab:flush_device"
+      ],
+      "repo": "../faultlab",
+      "risk": "normal",
+      "status": "planned",
+      "title": "faultfs and the recorder model IO::flush_device() as a crash-model op",
+      "updated": "2026-12-01T18:05:57"
+    },
     "first-read-1ms": {
       "accepted": {
         "correctness": {
