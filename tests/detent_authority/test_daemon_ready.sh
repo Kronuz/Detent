@@ -29,13 +29,14 @@ source "$(dirname "$0")/../support/bound_port.sh"
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
 token=authority-test-token-000000000000000000000000
 config() { # NAME: a private authority configuration with its own data directory
-    printf '{%s,"directory":"%s-data","credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$identity" "$1" "$token" > "$root/$1.json"
-    chmod 600 "$root/$1.json"
+    printf '{%s,"directory":"%s-data","secrets":"%s-secrets.json"}\n' "$identity" "$1" "$1" > "$root/$1.json"
+    printf '{"credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$token" > "$root/$1-secrets.json"
+    chmod 600 "$root/$1.json" "$root/$1-secrets.json"
 }
 
 # A1: the open right after --daemonize returns succeeds on its first attempt, with no retry.
 config daemon
-"$binary" --authority "$root/daemon.json" --port 0 --runtime-dir "$root/runtime" --reactors 1 --daemonize > "$root/start.txt"
+"$binary" --config "$root/daemon.json" --port 0 --runtime-dir "$root/runtime" --reactors 1 --daemonize > "$root/start.txt"
 port=$(bound_port "$root/runtime/detent-authority-0.log" $$)
 code=$(curl -sS --max-time 10 -o "$root/open.json" -w '%{http_code}' -H "Authorization: Bearer $token" \
     -H 'Content-Type: application/json' --data "{$identity,\"expected_generation\":0,\"nonce\":\"61000000000000000000000000000000\"}" \
@@ -59,7 +60,7 @@ await_exit "$daemon" 30 || { echo "READINESS: daemon $daemon still running 30 s 
 
 # A2: from the first reachable health answer, no sample says ready without a leader.
 config foreground
-"$binary" --authority "$root/foreground.json" --port 0 --runtime-dir "$root/foreground-runtime" --reactors 1 > "$root/foreground.log" 2>&1 &
+"$binary" --config "$root/foreground.json" --port 0 --runtime-dir "$root/foreground-runtime" --reactors 1 > "$root/foreground.log" 2>&1 &
 pid=$!
 port=$(bound_port "$root/foreground.log" "$pid")
 early=0

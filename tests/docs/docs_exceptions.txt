@@ -6,7 +6,6 @@ source-only config baseline_bytes -- authority/managed/agent configuration key n
 source-only config decoded_bytes -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
 source-only config definition_bytes -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
 source-only config image_limits -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
-source-only config private_key -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
 source-only config publisher_user -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
 source-only config reader_validation -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
 source-only config request_bytes -- authority/managed/agent configuration key not on a page; the configuration area quest documents it

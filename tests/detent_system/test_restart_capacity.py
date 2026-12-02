@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-from authority import Authority
+from authority import Authority, voter_files
 from managed import POSITION_AT, ManagedCohort, table_entries
 from runtime import Actors, Evidence
 from writers import Writers
@@ -43,7 +43,7 @@ def cursor(generations: Path, name: str) -> tuple[bytes, int]:
 
 def limit(directory: Path, keys: int) -> None:
     """Each voter's configuration with application_limits.keys set to `keys`."""
-    for path in sorted(directory.glob("authority-*.json")):
+    for path in voter_files(directory):
         configuration = json.loads(path.read_text())
         configuration["application_limits"] = {"keys": keys}
         path.write_text(json.dumps(configuration))

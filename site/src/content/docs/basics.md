@@ -77,7 +77,7 @@ with the uid the agent runs as and maps the generations read-only.
 
 ## Authority
 
-The durable authority, `detent-authority --authority`, is the server that publishers
+The durable authority, `detent-authority --config`, is the server that publishers
 write to. It authenticates each publisher, applies atomic, per-namespace
 transactions, commits them through durable Raft consensus, and delivers the
 result to managed agents.

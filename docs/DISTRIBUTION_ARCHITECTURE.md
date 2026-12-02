@@ -140,7 +140,7 @@ Add opaque-image preparation/publication jobs over those operations. The generic
 
 Accepted jobs retain their backend, files, owner lock, reservation and authentic-result obligation until genuine settlement. Consumer cancellation stops interest; it cannot fabricate completion, refund live debt or delete an artifact beneath an original operation. Closing rejects new admissions/jobs, reaps accepted originals and then performs bounded disposal.
 
-The created-artifact permission option defaults to `0600`; the configured system-agent profile may use `0644` for image/descriptor artifacts. Keep `owner.lock` at `0600`, reject unsupported permission bits and report successful Create only after authentic permission-setting success. Preserve confinement, no-follow opening, exclusive generation creation and a single publisher owner.
+The created-artifact permission option defaults to the user mode [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) gives; the configured system-agent profile may use the system mode for image/descriptor artifacts. Keep `owner.lock` at its row's mode, reject unsupported permission bits and report successful Create only after authentic permission-setting success. Preserve confinement, no-follow opening, exclusive generation creation and a single publisher owner.
 
 ## Immutable image, descriptor and leases
 

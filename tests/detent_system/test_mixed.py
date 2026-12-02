@@ -344,7 +344,7 @@ class MixedConfigurationTests(unittest.TestCase):
                     )
                 try:
                     self.assertEqual(authority.namespaces, ("hot",))
-                    config = json.loads((directory / "authority-0.json").read_text())
+                    config = json.loads((directory / "authority-0-secrets.json").read_text())
                     publishers = config["credentials"][:3]
                     self.assertEqual(
                         [entry["producer"] for entry in publishers],

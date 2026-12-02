@@ -13,7 +13,7 @@ detent help | --help
 or `1`. It maps the managed agent's published generation read-only and
 evaluates locally; it doesn't send a request to the agent. With neither
 `--managed` nor `--generation-dir` (or `managed_path` and `generation_dir` in
-`agent.json`), it fails with `no source configured`.
+`detent-agent.json`), it fails with `no source configured`.
 
 ---
 
@@ -24,7 +24,7 @@ evaluates locally; it doesn't send a request to the agent. With neither
 | `--hash VAL` | Hash value for rollouts (a stable user, account or host ID) |
 | `--switch VAL` | Switch value for group overrides |
 | `--default VAL` | Fallback printed if the knob can't be read; publishes nothing. It doesn't answer for a generation that fails verification |
-| `--config PATH` | Use this `agent.json` |
+| `--config PATH` | Use this `detent-agent.json` |
 | `--runtime-dir PATH` | Runtime directory holding the agent's pid and log |
 | `--system` | Attach to the system agent; never start one |
 | `--generation-dir PATH` | Read a managed agent's durable generation directory |
@@ -50,7 +50,7 @@ evaluates locally; it doesn't send a request to the agent. With neither
 5. `get` reads prepared generations only. The other reader capacity flags
    (`--reader-records` and the rest) and `--reader-validation full` are
    `detent-agent --status`'s; `get` refuses them, and ignores those settings in
-   `agent.json` and the environment.
+   `detent-agent.json` and the environment.
 6. `get` opens the name's own namespace: it reads that namespace's entry of the
    store, whichever namespaces the agent follows.
 

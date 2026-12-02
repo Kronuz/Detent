@@ -56,8 +56,8 @@ host: "One host" {
 upstream.relay -> host.agent
 ```
 
-**The authority** decides what the knobs are. It is `detent-authority --authority
-authority.json`, one process per voter: a single voter for development, or a
+**The authority** decides what the knobs are. It is `detent-authority --config
+detent-authority.json`, one process per voter: a single voter for development, or a
 fixed set of 3, 5 or 7 that replicate a Raft log and answer a producer once a
 majority has the entry on disk
 ([ACTORS.md](https://github.com/Kronuz/Detent/blob/main/docs/ACTORS.md)). It

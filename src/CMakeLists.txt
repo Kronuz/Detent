@@ -79,8 +79,12 @@ add_library(detent_logging detent_cli/logging.cc)
 target_link_libraries(detent_logging PUBLIC logger::logger)
 target_compile_definitions(detent_logging PUBLIC LOGGER_DEBUG=1)
 
-add_library(detent_cli detent_cli/config.cc detent_cli/daemon.cc)
+add_library(detent_cli detent_cli/config.cc)
 target_link_libraries(detent_cli PUBLIC detent::detent)
+# daemon.hh re-exports task's process.hh (header-only).
+if(TARGET task::asio)
+  target_link_libraries(detent_cli PUBLIC task::asio)
+endif()
 
 ########################################################################
 # detent-agent: the host-local managed agent (see README's "detent-agent"
@@ -103,7 +107,7 @@ if(DETENT_BUILD_RELAY)
   add_library(detent_relay_host detent_relay/host.cc)
   target_link_libraries(detent_relay_host PUBLIC detent::relay_http detent::relay_config PRIVATE detent_logging detent_cli reactor::tls)
   add_executable(detent-relay detent_relay/main.cc)
-  target_link_libraries(detent-relay PRIVATE detent_relay_host detent_cli detent_logging http_parser::http_parser task::asio)
+  target_link_libraries(detent-relay PRIVATE detent_relay_host detent_cli detent_logging http_parser::http_parser task::asio reactor::tls)
   install(TARGETS detent-relay RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 install(TARGETS detent-agent RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

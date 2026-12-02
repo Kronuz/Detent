@@ -35,14 +35,16 @@ trap 'cleanup "$LINENO"' EXIT
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
 writer_token=managed-writer-test-000000000000000000000000
 reader_token=managed-reader-test-000000000000000000000000
-printf '{%s,"directory":"authority-data","publisher_tls":{"certificate":"%s/one.pem","key":"%s/one.key","ca":"%s/ca.pem"},"credentials":[{"token":"%s","producer":"writer","namespaces":["ns","other"]},{"token":"%s","producer":"agent","principal":"agent-reader","publish":false,"namespaces":["ns"]}]}\n' \
-    "$identity" "$certificates" "$certificates" "$certificates" "$writer_token" "$reader_token" > "$root/authority.json"
+printf '{%s,"directory":"authority-data","publisher_tls":{"certificate":"%s/one.pem","key":"%s/one.key","ca":"%s/ca.pem"},"secrets":"authority-secrets.json"}\n' \
+    "$identity" "$certificates" "$certificates" "$certificates" > "$root/detent-authority.json"
+printf '{"credentials":[{"token":"%s","producer":"writer","namespaces":["ns","other"]},{"token":"%s","producer":"agent","principal":"agent-reader","publish":false,"namespaces":["ns"]}]}\n' \
+    "$writer_token" "$reader_token" > "$root/authority-secrets.json"
 printf '{"cluster":"63000000000000000000000000000000","namespaces":["ns"],"token":"%s","port":0,"ca":"%s/ca.pem","retry_interval_ms":10}\n' \
     "$reader_token" "$certificates" > "$root/managed.json"
-chmod 600 "$root/authority.json" "$root/managed.json"
-printf '{"managed_path":"managed.json","generation_dir":"generations","runtime_dir":"run"}\n' > "$root/agent.json"
+chmod 600 "$root/detent-authority.json" "$root/authority-secrets.json" "$root/managed.json"
+printf '{"managed_path":"managed.json","generation_dir":"generations","runtime_dir":"run"}\n' > "$root/detent-agent.json"
 # The test's agent publishes as this user; --system reads trust it, not the service account.
-"$interpreter" -c 'import json,os,sys; p=sys.argv[1]; data=json.load(open(p)); data["publisher_user"]=str(os.geteuid()); open(p,"w").write(json.dumps(data))' "$root/agent.json"
+"$interpreter" -c 'import json,os,sys; p=sys.argv[1]; data=json.load(open(p)); data["publisher_user"]=str(os.geteuid()); open(p,"w").write(json.dumps(data))' "$root/detent-agent.json"
 set_port() {
     local value=$1 name
     shift
@@ -68,12 +70,12 @@ wait_until() {
             printf '%s is not running\n' "${process%_pid}" >&2
         fi
     done
-    "$agent" --status --config "$root/agent.json" >&2 2>&1 || status=$?
+    "$agent" --status --config "$root/detent-agent.json" >&2 2>&1 || status=$?
     printf 'agent --status exit=%s\n' "$status" >&2
     return 1
 }
 process_exited() { ! kill -0 "$1" 2>/dev/null; }
-agent_status_has() { "$agent" --status --config "$root/agent.json" > "$root/$1" 2>&1 && grep -q "$2" "$root/$1"; }
+agent_status_has() { "$agent" --status --config "$root/detent-agent.json" > "$root/$1" 2>&1 && grep -q "$2" "$root/$1"; }
 open_generation() {
     post /v2/open "{$identity,\"expected_generation\":0,\"nonce\":\"$1\"}" > "$root/$2.json" 2> "$root/$2-post.log"
 }
@@ -81,7 +83,7 @@ post() {
     curl -fsS --max-time 10 --cacert "$certificates/ca.pem" --resolve "localhost:$port:127.0.0.1" \
         -H "Authorization: Bearer $writer_token" -H 'Content-Type: application/json' --data "$2" "https://localhost:$port$1"
 }
-"$authority" --authority "$root/authority.json" --port 0 --runtime-dir "$root/authority-run" > "$root/authority.log" 2>&1 &
+"$authority" --config "$root/detent-authority.json" --port 0 --runtime-dir "$root/authority-run" > "$root/authority.log" 2>&1 &
 authority_pid=$!
 port=$(bound_port "$root/authority.log" "$authority_pid")
 set_port "$port" managed.json
@@ -89,19 +91,19 @@ wait_until "the authority to open generation 1" open_generation 6100000000000000
 grep -q '"generation":1' "$root/open.json"
 post /v2/transactions "{$identity,\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":{\"default\":42},\"expected_revision\":0,\"absent_namespace_revision\":0}]}" > "$root/first.json"
 first_revision=$("$interpreter" -c 'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' "$root/first.json")
-"$agent" --config "$root/agent.json" --initialize-managed > "$root/agent.log" 2>&1 &
+"$agent" --config "$root/detent-agent.json" --initialize-managed > "$root/agent.log" 2>&1 &
 agent_pid=$!
 wait_value() {
     local actual=
     deadline=$((SECONDS + 30)); while (( SECONDS < deadline )); do
-        if actual=$("$reader" get ns:feature --default 7 --system --config "$root/agent.json" 2>"$root/reader-get.log"); then
+        if actual=$("$reader" get ns:feature --default 7 --system --config "$root/detent-agent.json" 2>"$root/reader-get.log"); then
             if [[ "$actual" == "$1" ]]; then return; fi
         fi
         if ! kill -0 "$agent_pid" 2>/dev/null; then cat "$root/agent.log"; return 1; fi
         sleep 0.02
     done
     printf 'Reader expected=%s actual=%s\n' "$1" "$actual" >&2
-    "$agent" --status --config "$root/agent.json" >&2 || true
+    "$agent" --status --config "$root/detent-agent.json" >&2 || true
     cat "$root/reader-get.log" "$root/agent.log" >&2
     return 1
 }
@@ -125,7 +127,7 @@ wait_agent_failure() {
 wait_value 42
 # Reader limits are independent of private delivery credentials.
 # detent get caps the reader's mapped bytes (D148): flag over variable over config, by value.
-"$interpreter" -c 'import json,sys; d=json.load(open(sys.argv[1])); d.pop("managed_path",None); d["reader_mapping_bytes"]=1; open(sys.argv[2],"w").write(json.dumps(d))' "$root/agent.json" "$root/reader-limits.json"
+"$interpreter" -c 'import json,sys; d=json.load(open(sys.argv[1])); d.pop("managed_path",None); d["reader_mapping_bytes"]=1; open(sys.argv[2],"w").write(json.dumps(d))' "$root/detent-agent.json" "$root/reader-limits.json"
 chmod 644 "$root/reader-limits.json"
 ! "$reader" get ns:feature --default 7 --system --config "$root/reader-limits.json" 2> "$root/reader-limits.log"
 grep -q 'detent_open: invalid_argument' "$root/reader-limits.log"
@@ -135,23 +137,23 @@ check_format "$root/generations" root
 check_format "$root/generations" mark > "$root/storage-before"
 post /v2/transactions "{$identity,\"generation\":1,\"sequence\":2,\"namespace\":\"other\",\"operations\":[{\"key\":\"other:hidden\",\"value\":{\"default\":99},\"expected_revision\":0,\"absent_namespace_revision\":0}]}" > "$root/progress.json"
 # A namespace the agent does not follow gets no entry and moves none.
-"$agent" --status --config "$root/agent.json" > "$root/progress-status.txt"
+"$agent" --status --config "$root/detent-agent.json" > "$root/progress-status.txt"
 grep -q "knob_count=1 namespace=ns$" "$root/progress-status.txt"
 ! grep -q 'namespace=other' "$root/progress-status.txt"
-[[ $("$reader" get other:hidden --system --config "$root/agent.json" --default absent) == absent ]]
+[[ $("$reader" get other:hidden --system --config "$root/detent-agent.json" --default absent) == absent ]]
 post /v2/transactions "{$identity,\"generation\":1,\"sequence\":3,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":null,\"expected_revision\":$first_revision}]}" > "$root/deleted.json"
 # Positions are the namespace's own (W1), so the deletion is found by its effect.
 wait_until "the agent to report the deleted knob (knob_count=0)" agent_status_has deleted-status.txt "knob_count=0 namespace=ns$"
 wait_value 7
 kill -KILL "$agent_pid"; wait "$agent_pid" 2>/dev/null || true; agent_pid=
-[[ $("$reader" get ns:feature --default 7 --system --config "$root/agent.json") == 7 ]]
-if "$agent" --status --config "$root/agent.json" > "$root/stopped.txt"; then exit 1; fi
+[[ $("$reader" get ns:feature --default 7 --system --config "$root/detent-agent.json") == 7 ]]
+if "$agent" --status --config "$root/detent-agent.json" > "$root/stopped.txt"; then exit 1; fi
 grep -q 'durable revision=' "$root/stopped.txt"
-if "$agent" --status --config "$root/agent.json" --reader-image-bytes 1 > "$root/reader-low-status.txt"; then exit 1; fi
+if "$agent" --status --config "$root/detent-agent.json" --reader-image-bytes 1 > "$root/reader-low-status.txt"; then exit 1; fi
 grep -q 'local generation unavailable:' "$root/reader-low-status.txt"
-if "$agent" --status --config "$root/agent.json" --reader-image-bytes 3221225472 > "$root/reader-high-status.txt"; then exit 1; fi
+if "$agent" --status --config "$root/detent-agent.json" --reader-image-bytes 3221225472 > "$root/reader-high-status.txt"; then exit 1; fi
 grep -q 'durable revision=' "$root/reader-high-status.txt"
-"$agent" --config "$root/agent.json" > "$root/agent-restart.log" 2>&1 &
+"$agent" --config "$root/detent-agent.json" > "$root/agent-restart.log" 2>&1 &
 agent_pid=$!
 wait_ready "$root/agent-restart.log"
 check_format "$root/generations" same-store "$root/storage-before"
@@ -160,10 +162,10 @@ kill -TERM "$agent_pid"; wait "$agent_pid"; agent_pid=
 cp "$root/generations/selected" "$root/selected-before"
 cp "$root/managed.json" "$root/managed-good.json"
 "$interpreter" -c 'import json,sys; p=sys.argv[1]; data=json.load(open(p)); data["token"]="invalid-reader-token-000000000000000000000"; open(p,"w").write(json.dumps(data))' "$root/managed.json"
-"$agent" --config "$root/agent.json" > "$root/agent-unauthorized.log" 2>&1 &
+"$agent" --config "$root/detent-agent.json" > "$root/agent-unauthorized.log" 2>&1 &
 agent_pid=$!
 wait_until "the agent to log a delivery failure" grep -Eq 'managed delivery failures|distribution session reset' "$root/agent-unauthorized.log"
-[[ $("$reader" get ns:feature --default 7 --system --config "$root/agent.json") == 7 ]]
+[[ $("$reader" get ns:feature --default 7 --system --config "$root/detent-agent.json") == 7 ]]
 wait_until "the agent to exit on its rejected credential" process_exited "$agent_pid"
 wait_agent_failure "$agent_pid" "$root/agent-unauthorized.log"
 agent_pid=
@@ -173,29 +175,29 @@ cp "$root/managed-good.json" "$root/managed.json"
 # for it replaces its entry with the new cluster's full copy (W7).
 kill -TERM "$authority_pid"; wait "$authority_pid"; authority_pid=
 identity=${identity/63000000000000000000000000000000/64000000000000000000000000000000}
-"$interpreter" -c 'import json,sys; p=sys.argv[1]; data=json.load(open(p)); data["cluster"]="64000000000000000000000000000000"; data["directory"]="authority-data-reset"; open(p,"w").write(json.dumps(data))' "$root/authority.json"
+"$interpreter" -c 'import json,sys; p=sys.argv[1]; data=json.load(open(p)); data["cluster"]="64000000000000000000000000000000"; data["directory"]="authority-data-reset"; open(p,"w").write(json.dumps(data))' "$root/detent-authority.json"
 "$interpreter" -c 'import json,sys; p=sys.argv[1]; data=json.load(open(p)); data["cluster"]="64000000000000000000000000000000"; open(p,"w").write(json.dumps(data))' "$root/managed.json"
-"$authority" --authority "$root/authority.json" --port "$port" --runtime-dir "$root/authority-run" > "$root/authority-reset.log" 2>&1 &
+"$authority" --config "$root/detent-authority.json" --port "$port" --runtime-dir "$root/authority-run" > "$root/authority-reset.log" 2>&1 &
 authority_pid=$!
 wait_until "the restored authority to open generation 1" open_generation 62000000000000000000000000000000 reset-open
 grep -q '"generation":1' "$root/reset-open.json"
 post /v2/transactions "{$identity,\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":{\"default\":84},\"expected_revision\":0,\"absent_namespace_revision\":0}]}" > "$root/reset-value.json"
 reset_revision=$("$interpreter" -c 'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' "$root/reset-value.json")
-"$agent" --config "$root/agent.json" > "$root/agent-reset.log" 2>&1 &
+"$agent" --config "$root/detent-agent.json" > "$root/agent-reset.log" 2>&1 &
 agent_pid=$!
 wait_ready "$root/agent-reset.log"
 wait_value 84
 check_format "$root/generations" same-store "$root/storage-before"
 kill -TERM "$agent_pid"; wait "$agent_pid"; agent_pid=
-[[ $("$reader" get ns:feature --default 7 --system --config "$root/agent.json") == 84 ]]
-"$agent" --config "$root/agent.json" > "$root/agent-reset-restart.log" 2>&1 &
+[[ $("$reader" get ns:feature --default 7 --system --config "$root/detent-agent.json") == 84 ]]
+"$agent" --config "$root/detent-agent.json" > "$root/agent-reset-restart.log" 2>&1 &
 agent_pid=$!
 wait_ready "$root/agent-reset-restart.log"
 wait_value 84
 check_format "$root/generations" same-store "$root/storage-before"
 kill -TERM "$agent_pid"; wait "$agent_pid"; agent_pid=
 # A terminal post-readiness recovery failure must reach the service manager.
-"$agent" --config "$root/agent.json" > "$root/agent-fatal.log" 2>&1 &
+"$agent" --config "$root/detent-agent.json" > "$root/agent-fatal.log" 2>&1 &
 agent_pid=$!
 wait_ready "$root/agent-fatal.log"
 mv "$root/generations" "$root/displaced-generations"

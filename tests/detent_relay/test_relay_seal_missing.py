@@ -151,7 +151,7 @@ class SealProxy:
 class Proxied(Pair):
     def launch(self, name: str, command: list[str]) -> None:
         if name == "relay":
-            path = self.root / "relay.json"
+            path = self.root / "detent-relay.json"
             configuration = json.loads(path.read_text())
             self.proxy = SealProxy(
                 self.authority_port,
