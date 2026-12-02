@@ -1,6 +1,6 @@
 # relay-service-test-flake: journal
 
-State: ready for review
+State: waiting on jobs 261201-220222-c866c1 261201-220224-f2d5e1 261201-220226-7496ef 261201-220228-258d94 261201-220243-a4912c
 Quest: .campaign/detent/quests/relay-service-test-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -38,7 +38,8 @@ cap 1: fail (no base). Mutant f15578bd restores alpha 8: fails every run with th
 
 ## Next
 
-1. Submitted (State "waiting on jobs"): A1 test_http_upstream plain + fails-without (d52af87f) and
+0. Waiting on the jobs in State; when they pass, fill Result.
+1. Submitted: A1 test_http_upstream plain + fails-without (d52af87f) and
    test_relay_service fails-without (f15578bd); A2 the 50-run loop; A3 the suite via `campaign verify`.
 2. When they pass: Result and Evidence, answer the lead; CI on the push.
 
@@ -57,7 +58,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | :784 relay defect: test_http_upstream 261201-220222-c866c1; fails-without at mutant d52af87f 261201-220224-f2d5e1. :818 test-policy cause (alpha 8 gives no base once enabling precedes the first write): fails-without at mutant f15578bd 261201-220226-7496ef (fails with "the layouts reach only"); the fixed test passes in A2. Causes: repro job 261201-204127-cab26f (:784, relay-c.log 404) and the local probes under Doing |
+| A2 | 261201-220228-258d94 (5 parallel loops x 10 = 50 runs) |
+| A3 | suite 261201-220243-a4912c; CI on the pushed branch |
+
+Other jobs: 261201-204127-cab26f failed on :784 (the 404, fixed by 450fa2ed), 28 of 32 runs passed; 261201-204748-2d6ee8 cancelled (superseded by c866c1).
 
 ## Result
 
