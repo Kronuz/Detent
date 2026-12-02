@@ -9,15 +9,30 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Harness first (may land early): bench/write_latency_probe.cc (the four arms, stage stamps),
+test/queue_wake_test.cc (A1: the queue's descriptor wakes on every finished write/read/sync, no
+timer), test/completion_stress_test.cc (A3). Then the fix: Darwin runs every primitive on the
+worker (EVFILT_USER wake); FreeBSD keeps aio + SIGEV_KEVENT; Linux untouched. Fix diff parked in
+~/.scratch/detent/completion-darwin-aio-wake/fix.patch until the harness commit exists.
 
 ## Next
 
-1. <step>
+1. Build harness at the base, commit; apply fix, commit; local suite; jobs: A1 fails-without,
+   A2 exclusive at both commits, A3 TSan, suite.
+2. A2 handoff breakdown (msg from lead: driver p50 must be within noise of inline-loop):
+   admit / to-io / io / wake / resume per arm from the probe.
+
+## Probe: what Darwin supports (macOS 15.8.1, 24H32, x86_64)
+
+~/.scratch/detent/completion-darwin-aio-wake/aio_probe.c: aio_write with SIGEV_KEVENT -> EAGAIN;
+SIGEV_THREAD -> EAGAIN; EVFILT_AIO EV_ADD -> ENOTSUP; SIGEV_NONE accepted, no kevent; SIGEV_SIGNAL
+accepted and observable by EVFILT_SIGNAL, but only with a process-wide signal disposition
+(rejected: a library may not take a signal from its host). So no kernel notification reaches a
+kqueue from Darwin AIO; the only prompt wake is EVFILT_USER from a thread that finished the IO.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
