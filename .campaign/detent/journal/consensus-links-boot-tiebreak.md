@@ -1,6 +1,6 @@
 # consensus-links-boot-tiebreak: journal
 
-State: ready for review
+State: ready to land at consensus:67c118e once its jobs pass: 261201-202238-5f314f 261201-202239-19d139 261201-202241-b21d3c 261201-202244-13d079 261201-202245-fc2be2 261201-202247-df31a7 261201-202302-29e106 261201-202304-471047; F1=261201-202304-471047; pushed, CI at 67c118e
 Quest: .campaign/detent/quests/consensus-links-boot-tiebreak.md (the lead's; never edit it)
 
 ## Doing
@@ -20,7 +20,19 @@ Round 1 jobs read whole: 752baf and a159a0 exit 134 at `simultaneous`'s `(*o1.va
 
 ## Next
 
-1. Jobs at consensus:67c118e (below); then State "ready to land" with the ids, push.
+1. The lead reads the round-2 jobs, accepts F1 (`--confirm F1=261201-202304-471047`), and lands.
+
+Round 2 jobs (light), at consensus:67c118e unless named:
+
+- 261201-202238-5f314f A1,A2: links_test every case, rpc_host boot-replaced x3.
+- 261201-202239-19d139 F1 fails-without: `boot_both_refused` at consensus:40a6c4b (67c118e's
+  tree with links.h at 3062ed3; no branch). 261201-202241-b21d3c: `boot_lapsed` there.
+- 261201-202244-13d079 A2 fails-without: `boot_lapsed` at mutant skip-boot-recheck
+  (consensus:f3c1185).
+- 261201-202245-fc2be2, 261201-202247-df31a7 A2 fails-without: `simultaneous` at
+  refuse-when-offered (consensus:e17f1a2), accept-when-offered (consensus:b24d225).
+- 261201-202302-29e106 A3: TSan transport ctest, ctest's exit.
+- 261201-202304-471047 A3: campaign verify suite (F1's confirm).
 
 ## Blocked on
 
@@ -30,9 +42,10 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending jobs |
-| A2 | pending jobs |
-| A3 | pending jobs |
+| A1 | 261201-202238-5f314f; fails without: 261201-193225-b004c9 (round 1), 261201-202241-b21d3c |
+| A2 | 261201-202238-5f314f; fails without: 261201-202239-19d139, 261201-202244-13d079, 261201-202245-fc2be2, 261201-202247-df31a7 (round 1: ddc3a1, e98296, 071b6e) |
+| A3 | 261201-202304-471047 (suite), 261201-202302-29e106 (TSan), CI at consensus:67c118e |
+| F1 | 261201-202304-471047; test `boot_both_refused`, `boot_lapsed`, `boot_crossed` call-log asserts; fails without 261201-202239-19d139 |
 
 ### A2: every pairing at the tie-break
 
@@ -43,11 +56,12 @@ reasons, frames.
 
 | Held / offered | Newcomer | Second check | Outcome | Test (values) |
 |---|---|---|---|---|
-| link c | b, check refuses c now | refuses | C's link aborted, B links; frames to/from B; C's redial hears code 7 | `links_test boot_lapsed` (A1): checked "cbc" then "cbcc", established 2, boot_refused 1 then 2, refused 0, C frames 0 |
+| link c | b, check refuses c now | refuses, then b checked again: admits | C's link aborted, B links; frames to/from B; C's redial hears code 7 | `links_test boot_lapsed` (A1): checked "cbcb" (last names the linked b) then "cbcbc", established 2, boot_refused 1 then 2, refused 0, C frames 0 |
+| link c | b, check refuses c and then b | refuses, then b checked again: refuses | B refused with code 7; C's link aborted all the same; nothing held | `links_test boot_both_refused`: checked "cbcb", established 1, boot_refused 2, refused 0, B heard {7} |
 | link c | c (same boot) | none | newcomer refused, reason 0; C kept | `links_test boot_kept` row 1: checked "cc", refused 1, boot_refused 0, newcomer heard nothing |
 | link c | b, c still admitted | admits | B refused, reason 0; C kept | `boot_kept` row 2: checked "cbc", refused 1, boot_refused 0 |
 | link c | b refused itself | none | B refused with code 7; C kept | `boot_kept` row 3: checked "cb", refused 0, boot_refused 1, B heard {7} |
-| offered dial, C's hello read | b, c refused now | refuses | B links; node 1's dial gives up on its own check; C's accepted link ends | `links_test boot_crossed` row 1: checked "cbc", refused 0, boot_refused 1, established 1 |
+| offered dial, C's hello read | b, c refused now | refuses, then b again: admits | B links; node 1's dial gives up on its own check; C's accepted link ends | `links_test boot_crossed` row 1: checked "cbcb" (last names b), refused 0, boot_refused 1, established 1 |
 | offered dial, C's hello read | b, c admitted | admits | lower node's dial wins: B refused, node 1's dial links C | `boot_crossed` row 2: checked "cbc", refused 1 |
 | offered dial, C's hello unread | b | none | lower node's dial wins: B refused | `boot_crossed` row 3: checked "bc" (no second check), refused 1 |
 | offered dial, same boot (crossed dial of one process) | | none | lower node's dial wins | `links_test simultaneous` (both boots zero, equal) |
