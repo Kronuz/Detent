@@ -1,6 +1,6 @@
 # journal-store-found: journal
 
-State: waiting on jobs 261201-204049-4146b5 261201-204056-f09e4b 261201-204102-ef8707 261201-204107-31cb41 261201-204117-846749
+State: ready for review at journal:dbd0dc4 (F1 fix)
 Quest: .campaign/detent/quests/journal-store-found.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,16 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Code at journal:cbb8475 (59f8c95 the found path; cbb8475 narrows the `Host::status` change after
-local ctest failed `journal_host_loop_handoff`: a bare `create_group` never held must stay
-`stored`). Local Debug: `ctest` 71 of 71 for host, store_found, lost_bound, placement,
-shared_store, journal; the full run before cbb8475 passed 121 of 122 (loop_handoff, fixed).
-Mutant commit journal:29779bb (`refs/mutants/journal-store-found-stages-first`, `if (!founding_)`
--> `if (true)`).
+Round 2: review F1 (durability/correctness CHANGES at journal:cbb8475) fixed at journal:dbd0dc4.
+Mutant journal:fb229ae (`refs/mutants/journal-store-found-failed-loop`: the three guards removed).
+Local Debug before commit: `store_found_test failed_loop` 30 checks 0 failures; without the guards
+18 failures (found and create accepted, reopen ENOENT); with only the create guard 14 (park parks
+the neighbor, reopen reads it `lost`). ctest -R host|store|found|shared|idle|close|delete|
+placement|seal|driver: 94 of 94.
 
 ## Next
 
-1. Jobs for A1-A3 and A5 (ids in State), push; then correctness and durability review.
+1. Jobs at journal:dbd0dc4: A1-A3, failed_loop, the review probe, the suite; fails-without at
+   the mutant; CI on the pushed branch. Then `campaign accept` both lenses with F1=<failed_loop job>.
 
 ## Blocked on
 
