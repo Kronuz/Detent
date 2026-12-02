@@ -1,8 +1,8 @@
 # consensus-snapshot-first-flight review: correctness
 
-Commit: consensus:179e777c2eaf96636ca2c1da65c33884d6b7315d (fix consensus:4cd5f91, ctest block consensus:179e777)
+Commit: consensus:61185113d55d66f5e781d5a5bbac37133f5cd3d7 (merge of main; fix consensus:4cd5f91, ctest block consensus:179e777, first approved at consensus:179e777)
 Verdict: APPROVE
-Date: 2026-12-01
+Date: 2026-12-02 (merge re-review; earlier review 2026-12-01)
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
 blocking finding's fix and its test pass the suite at the fixed commit; with only nits, an APPROVE.
@@ -107,6 +107,7 @@ Xapiand's to make (see Not run).
 | N1 | no | gap | `campaign status` lists A1 as "names no job". The cause's probe log is a local run, but 3590be's log shows the same line (`Accepted 0 ... installed 0 after 30000 ms`). | `campaign status consensus-snapshot-first-flight`; job 261201-220907-3590be | Cite 3590be in A1's evidence row, or tag A1 [manual]. |
 | N2 | no | nit | `Driver::arm` wakes a resting group at `in.active + timeout`, where `in.active` is the receive time (driver.h:899, :1249). The channel's stamp is the `run_one` tick in the same step, so the two agree. They can differ only when a Busy frame is taken on a later tick. Then the first wake is early and the fallback re-arms a whole timeout later, so the close can be up to one timeout late. This behavior is unchanged from main, and I did not probe it. | driver.h:893-900 | None for this quest. If it matters, arm from the channel's own deadline. |
 | N3 | no | nit | The CHANGELOG line runs to about 120 words: cause, mechanism and tests in one bullet. | CHANGELOG.md at 4cd5f91 | Optional: keep the fix and its effect in the bullet and leave the mechanism to docs/mechanisms/snapshot-channel.md. |
+| M1 | no | merge | Merge consensus:61185113 of main (c4d1833) resolved a CMakeLists.txt conflict. Verified: the quest's diff against its base (82cd14e..179e777) and against the new main (c4d1833..61185113) have identical changed lines, except the faultlab `foreach` line, which now reads `... driver_leave driver_found driver_pressure ... worker snapshot_first_flight`: both quest and main entries kept, in main's order. The main-side hunks (completion, journal, faultlab pins; driver_found target and ctest cases; mutant-list text) match 82cd14e..c4d1833 hunk for hunk. The 5 quest files have the same stat (+452/-3), and snapshot_channel.h and the test are unchanged 179e777..61185113 (0 diff lines). `snapshot_first_flight` still has its executable, test entries (CMakeLists.txt:143-147) and faultlab link (:337); `driver_found` has its executable and link (:337). Nothing else changed. | `git diff 179e777 61185113 -- CMakeLists.txt` vs `git diff 82cd14e c4d1833 -- CMakeLists.txt`; `.scratch/detent/review-consensus-snapshot-first-flight-merge/`; job 261202-002644-2bc78a (done, exit 0: build, then ctest `snapshot_first_flight\|driver_found\|driver_install`) | None. |
 
 ## Not run
 
@@ -119,4 +120,5 @@ Xapiand's to make (see Not run).
   queued or running (df5221, 75f1ca, 4352b4, CI 46822434185), and land waits for them.
 - Hosts other than the Driver (transport/peers.h's `channel()` host). The fix is in the channel,
   so it covers any host that ticks it. I did not check how often such hosts tick.
+- At 61185113: CI (reported passed by the lead) was not rerun by me; the build job above covers build, link and the three test groups. The full suite at the merge is not re-run here.
 - Session title: I ran as a subagent, not a named session.
