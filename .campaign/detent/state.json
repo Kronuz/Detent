@@ -28064,15 +28064,11 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "jobs read: mutant 977958 fails on peer_retained_io_polls 3/3 (726-981 polls), contention 22de63 8/8 pass; B5 (test_daemon_stop: leader wait into detent_cli, handlers before the pidfile) needs main.cc and src/detent_cli/** that server-composition-adoption holds; it is in review re-check",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "active",
       "title": "Multi-voter detent-authority sleeps until work or deadline (D124)",
-      "until": [
-        "server-composition-adoption"
-      ],
-      "updated": "2026-12-01T06:14:33",
+      "updated": "2026-12-01T19:14:16",
       "worktree": "../Detent-wt/detent/multi-voter-idle-wake"
     },
     "namespace-cleanup": {
