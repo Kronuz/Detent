@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: ready for review at 6d3fdb8a (round 5c: the stop's pre-start syncs checked as the figure awaits them; jobs next).
+State: waiting on jobs at 6d3fdb8a: A2 x24 light 261201-191217-61691b; fails-without 191221-c34315 (mutant 9e77fd1a, refs/mutants/authority-restart-wake-r5b-history); 4 x 25 exclusive 191235-a04534, 191241-0d1faa, 191246-3f6c41, 191251-b51e6c; drive_block probe 191255-d13252 (must count the block as the stop's own time); verify 191300-4cc875. At 1f305e7b the 4 x 25 finished 100 of 100 (7cac78, 1d2136, 92f5d6, 9e9ded).
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
