@@ -37733,7 +37733,9 @@
       "consumes": [],
       "files": [
         "tests/detent_relay/test_relay_service.py",
-        "src/detent_relay/**"
+        "src/detent_relay/**",
+        "tests/detent_relay/test_http_upstream.cc",
+        "tests/detent_relay/*mutant*.patch"
       ],
       "history": [
         {
@@ -37756,12 +37758,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "started by force: voter-read-freshness has no contributor running and cannot move before authority-restart-wake lands (it holds src/detent_authority/**); the flake blocks every Detent verify, so it goes first; overlap is tests/detent_relay/test_relay_service.py and src/detent_relay/**",
       "repo": ".",
       "risk": "normal",
       "status": "active",
       "title": "test_relay_service passes under load: its two flaky assertions are fixed at their cause",
-      "updated": "2026-12-01T20:36:35",
+      "updated": "2026-12-01T22:03:31",
       "worktree": "../Detent-wt/detent/relay-service-test-flake"
     },
     "relay-snapshot-lifecycle": {
