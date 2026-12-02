@@ -1,9 +1,24 @@
 # consensus-links-boot-tiebreak: journal
 
-State: ready for review at 67c118e (F1=261201-202304-471047); lead holds landing until main's macos-x86_64 CI rerun (run 46800951511) attributes the stalled-peer failure
+State: round 3 (macos-x86_64 stalled-peer attribution) at consensus:f441e0b; waiting on CI run 46831329280
 Quest: .campaign/detent/quests/consensus-links-boot-tiebreak.md (the lead's; never edit it)
 
 ## Doing
+
+Round 3: CI macos-x86_64 failed `consensus_transport_rpc_host_stalled-peer` 2 of 2 at 67c118e
+(run 46809477108). Attribution so far:
+
+- The same failure line ("the stopped calls NOT ok; pools freed: yes", 9.9-11.1 s against
+  4.4-6.9 s when it passes) on main's own commits: run 45575862471 at consensus:6d710cb70 and
+  run 45585508335 at consensus:217481b63 (both ancestors of main). macos-x86_64 attempts read
+  whole across the last 60 runs: 4 failures of 48, in two pairs (Nov 25, Dec 2).
+- stalled-peer sets no `check_boot`: `lapsed_boot` returns null before any call, and `wins` with
+  a null `lapsed` is the old rule; the boot path cannot end its calls.
+- Local arm64 on efficiency cores (`taskpolicy -b`, 6-7 s a run), 10 alone and 20 four at a time:
+  all pass. No local repro.
+- consensus:f441e0b prints, on failure, host 2's stall times, each held call's outcome, code and
+  end time, and both hosts' dead / stuck / failed counts. Pushed; CI run 46831329280.
+
 
 Round 2 (correctness review F1, lead's ruling: fix in code) at consensus:67c118e. `adopt` now
 calls `check_boot` once more on the newcomer's hello when the re-check refuses the held boot, so
