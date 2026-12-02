@@ -1,6 +1,6 @@
 # relay-service-test-flake: journal
 
-State: waiting on jobs 261201-220222-c866c1 261201-220224-f2d5e1 261201-220226-7496ef 261201-220228-258d94 261201-220243-a4912c
+State: ready for review
 Quest: .campaign/detent/quests/relay-service-test-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,12 +36,38 @@ Fix (e039c65c): alpha 1 (alpha_num 1, alpha_den 1) so a cost cut makes a base wi
 and still reaches all three kinds); alpha 2: pass; alpha 1/2: 'base','block' (no section); alpha 4 and alpha 8 with
 cap 1: fail (no base). Mutant f15578bd restores alpha 8: fails every run with the wait.
 
+Round 2 (05b3e2da, test only): A2's 5x5 job 261201-235000-e8d123 failed worker 1 run 5 at :784 again,
+sync_failures 2, another cause. Its log (slot .scratch/loop-a-1-5.log): "before C" shows terms 2 and 3,
+role 1 (candidate) on two voters, ready False on all three, 28 s in, with no voter stopped by the test:
+an unprovoked election under load (election_min 1 s). Relay A's sync failed at the same moment (503 from
+a voter). C's two sources, `gated` (closed, 503 `{"error":"not_ready"}`) and `lagging` (a proxy of the
+term-1 leader), both refused: C's syncs at 40.920 (voter's 503 with its authority hint) and 41.123
+(gated's body, after lagging refused first) fail; its third sync at 43.657 is ready.
+- The relay is to contract: a 503 moves to the next source (RELAY.md `upstreams`; relay-mirror-wait.md
+  "a refusal (503, 403): reads past that source ... a failed sync backs off"; namespace_relay.hh
+  UpstreamBehind). When every source refuses, the sync fails and counts; A5's `failing("d", 2)` relies on
+  that count. Not counting it would hide a relay that has no live source.
+- The test's "a source that refused" is `gated` alone; its precondition is a voter that answers behind
+  it. The test assumed it from "A is ready", which says nothing of the voters' state at C's start.
+- Tally of 100 runs' before/after-C diagnoses in the slot: 85 term 1, 14 term 3 (startup split votes,
+  settled), 1 in an election (this failure); no term changed between before and after C.
+Fix (test race): `start_c()` waits until every voter is ready at one term (`settled()`), makes both
+proxies of the current leader, starts C. `lagging` counts the voter's own 503 `not_ready` answers
+(`refused`); an attempt in which the voter refused is void (it tests nothing of C), and C restarts from
+an empty mirror, up to 3 attempts. The check `sync_failures == 0` stays exact (D152) on the attempt
+whose voter answered; a sync failure with the voter answering still fails it.
+Probe: RELAY_SERVICE_ELECTION_BEFORE_C=1 stops the leader 2.5 s (past election_max) after `settled()`
+and resumes it as C starts; the returned voter refuses (absence rule) through C's first syncs. Local, on
+the slot's build at 98e640a8 (src unchanged since): at the fix, attempt 1 void (refused 4,
+sync_failures 4), attempt 2 passes, the whole test passes; at mutant
+tests/detent_relay/test_relay_service_mutant_void_fails.patch (never void) it fails at :784 with
+sync_failures 4.
+
 ## Next
 
-0. Waiting on the jobs in State; when they pass, fill Result.
-1. Submitted: A1 test_http_upstream plain + fails-without (d52af87f) and
-   test_relay_service fails-without (f15578bd); A2 the 50-run loop; A3 the suite via `campaign verify`.
-2. When they pass: Result and Evidence, answer the lead; CI on the push.
+0. Round 2 evidence at 05b3e2da: A2 two 5x5 loops; A1 the probe at the fix and at the void mutant;
+   A3 `campaign verify`. Re-review of the round-2 test change.
+1. When they pass: Result and Evidence; CI on the push.
 
 ## Blocked on
 
@@ -77,3 +103,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - Alpha 1, not a looser check: the `kinds` check stays exact (D152); the layout policy that decides whether a
   base exists is the test's own input. alpha_num 1 / alpha_den 1 is the design's stated starting alpha (T9).
 - Kept `positioned()` (ddd033cf): it removes the enable-versus-first-write race, so every run takes one path.
+- Round 2: the relay counts a sync failed when every source refuses (contract, and A5 checks it), so
+  :784's second cause is the test's. An attempt of C is void on a witness (the voter's own 503 through
+  `lagging`), not on its outcome, so a failure with the voter answering is never retried away. Three
+  attempts bound it; one run in 100 met an election there.
+- The probe knob lives in the test (env RELAY_SERVICE_ELECTION_BEFORE_C, off by default): the
+  fails-without needs a voter that refuses as C starts, which no plain run makes on demand.
