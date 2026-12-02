@@ -1,6 +1,6 @@
 # faultlab-flush-device: journal
 
-State: waiting on jobs 261201-183357-7486fa 261201-183400-fffe32 261201-183337-05e14d 261201-183341-5ec097 261201-183344-7c5f2e 261201-183404-bca20d
+State: ready for review (F1/F2 fixed at faultlab:038223e, accepted; main merged at faultlab:0d1d33d, reruns at the merge)
 Quest: .campaign/detent/quests/faultlab-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
