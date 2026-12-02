@@ -39234,18 +39234,53 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-01T19:12:22",
+          "ci": {
+            "commit": "76e1275a40b159422f8e13bd2cd96e6a66f609fd",
+            "runs": [
+              46783508176,
+              46783508987
+            ]
+          },
+          "commit": "52107431ecf5f5be0042851404f3741dce02f260",
+          "criteria": {
+            "A1": "docs/mechanisms/server-composition.md:73 `## Descriptor budget`, :102 `## Private files`, :11 `## detent-authority (`src/detent_authority/main.cc`)` (the three mains' tables, `### Deviations that remain` with owners)",
+            "A2": "261201-172018-6e04f1, 261201-172019-8aa7de, 261201-172019-0f4d2c, 261201-172020-0ead88, 261201-172021-9bae89, 261201-172020-43b724, 261201-172020-ddf058, 261201-172021-c9f9a3, 261201-172021-5eeb12, 261201-172022-ab8e38, 261201-183723-16a6ec, 261201-183729-4e0e6e, 261201-183739-8b2b98; fails without: 261201-183754-2f48f0, 261201-183805-9756cf",
+            "A3": "261201-172019-f9d02b, 261201-165902-be1923, 261201-172020-43b724, 261201-172020-0ead88, 261201-172020-0f87c6; fails without: 261201-183813-76278e, 261201-183817-397748",
+            "A4": "261201-172018-6e04f1, 261201-172019-8aa7de, 261201-172019-0f4d2c, 261201-172020-0ead88, 261201-172021-9bae89, 261201-172020-43b724, 261201-172020-ddf058, 261201-165902-be1923, 261201-172021-5eeb12, 261201-172022-ab8e38; fails without: 261201-053043-410763, 261201-053059-e73b08, 261201-061149-403c6c",
+            "A5": "261201-165902-be1923, 261201-172021-5eeb12, 261201-172022-ab8e38; fails without: 261201-183827-654d40",
+            "A6": "261201-165902-be1923; fails without: 261201-165905-d1f9f4",
+            "A7": "261201-172022-ab8e38; fails without: 261201-152154-6ffd83",
+            "A8": "261201-172022-ab8e38, 261201-172021-40a4b1; fails without: 261201-144808-5a426a"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "76e1275a40b159422f8e13bd2cd96e6a66f609fd",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "acb5c88ba18e208bcf4854847d92df74c4fd6f55",
+          "reason": "",
+          "tested": "ff6c325244e722e4faaf7eebb906c4ff5246f73a"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T17:46:02",
+      "updated": "2026-12-01T19:12:45",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
