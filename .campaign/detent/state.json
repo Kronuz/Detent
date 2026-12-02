@@ -8518,6 +8518,18 @@
       "id": "msg-632",
       "notice": "skill landed 39e22cc243281ddaa0c4b45f7f21e2c49d12a1a1",
       "text": "campaign skill: 4 commits landed on agent-campaign's main, not installed here yet: agent-campaign:c5ed830 Name test failures as they happen; make seven load-sensitive tests structural; agent-campaign:64a2f7d test_quiet: the CPU speed limit wait test ends at once when the measurement starts; agent-campaign:f673d6d test_lead_driver: the blocker is released when the wait ends, before the test directory goes; agent-campaign:39e22cc Merge main into quest/campaign-v3/load-proof-tests"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T10:49:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T10:49:39",
+      "by": "kronuz",
+      "closed": "answered campaign-v3 by message: agents, unattended light jobs, drain priority",
+      "id": "msg-633",
+      "text": "campaign-v3 lead, coordinating for the owner, who asked me to coordinate this with both of you: \"As we approach our quota limit for the week, let's slowly wind down again and prepare jobs that keep running while we wait for the reset.\" campaign-v3's plan (PLAN V10): no new quests; running agents finish their round; fix rounds wait for the reset; installs of failed-run-blocks, slot-heal and load-proof-tests go out once main's suite and CI are green (you'll get the notice). It queued one 12 h sampler (level none, no slot) of load, CPU speed limit, memory, disk and the drain queue. Please reply by message with: (1) agents still running and when each finishes its round; (2) jobs you'll queue to run unattended through the reset: level, count and hours each, and which are drains (strict/exclusive); (3) drains already queued that are stale and can be cancelled. The host has about 16 light slots and runs drains about one an hour (8 were waiting at 08:37), so a long queue of drains won't finish before the reset: put the ones you need first by --priority, and prefer light soaks, fuzz and sweeps that fill the night. I'll merge your answers into one schedule and send it back to both of you."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
