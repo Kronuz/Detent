@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# While --daemonize waits for the node's own leader, a SIGTERM must not signal ready to the parent,
-# and a runtime failure must reach the parent as its cause, well before the 30 s startup timeout.
-# The leader wait's three exits are test_authority_leader_wait's; this is the process end to end.
+# --daemonize startup, every point it can end: a SIGTERM at each phase before ready reaches the parent as
+# "stopped before startup completed", one after the ready decision is a clean stop, and a runtime failure
+# reaches it as its cause, all well before the 30 s startup timeout. The leader wait's three exits are test_authority_leader_wait's.
+# Usage: test_daemon_stop.sh DETENT_AUTHORITY STOP_HOOKED_TWIN
 set -euo pipefail
 binary=$1
+hooked=$2
 mkdir -p .scratch
 root=$(mktemp -d "$PWD/.scratch/authority-stop.XXXXXX")
 cleanup() {
@@ -45,7 +47,40 @@ finish() {
     status=0; wait "$parent" || status=$?
 }
 
-# A6: a SIGTERM right at the pidfile (held stopped until the signal is pending) is not "ready".
+# Each phase, exact: the twin sends itself SIGTERM there and, once its handlers exist, waits until the
+# stop is requested. "fork" is before the handlers: the signal must stay pending until they take it.
+# Every phase runs; each wrong one prints its line, then the test fails.
+wrong=0
+for phase in fork handlers pidfile service authority listening leader ready; do
+    config "$phase"
+    DETENT_AUTHORITY_STOP_AT=$phase "$hooked" --config "$root/$phase.json" --port 0 --runtime-dir "$root/$phase-runtime" \
+        --reactors 1 --daemonize > "$root/$phase.out" 2> "$root/$phase.err" &
+    parent=$!
+    finish "$phase"
+    log="$root/$phase-runtime/detent-authority-0.log"
+    if ! grep -q "test hook: SIGTERM at $phase\$" "$log"; then
+        echo "STARTUP: phase $phase: the hook never ran (status $status): $(cat "$root/$phase.err")" >&2; wrong=1; continue
+    fi
+    if [[ "$phase" != ready ]]; then
+        if [[ "$status" == 0 ]] || ! grep -qx 'detent-authority: stopped before startup completed' "$root/$phase.err"; then
+            echo "STARTUP: phase $phase: a SIGTERM was not reported as a stop (status $status): $(cat "$root/$phase.err")" >&2
+            wrong=1
+        fi
+        continue
+    fi
+    if [[ "$status" != 0 ]]; then
+        echo "STARTUP: phase ready: the parent did not report ready (status $status): $(cat "$root/$phase.err")" >&2; wrong=1; continue
+    fi
+    daemon=$(cat "$root/$phase-runtime/detent-authority-0.pid")
+    deadline=$((SECONDS + 20))
+    while kill -0 "$daemon" 2>/dev/null && ((SECONDS < deadline)); do sleep 0.02; done
+    if kill -0 "$daemon" 2>/dev/null || ! grep -q 'detent-authority: shutting down' "$log"; then
+        echo "STARTUP: phase ready: the daemon did not stop cleanly within 20 s" >&2; wrong=1
+    fi
+done
+if ((wrong)); then exit 1; fi
+
+# The shipped binary end to end: a SIGTERM right at the pidfile (held stopped until the signal is pending).
 for ((attempt=1; attempt<=5; attempt++)); do
     start "stop$attempt" pid
     kill -STOP "$daemon"; kill -TERM "$daemon"; kill -CONT "$daemon"
@@ -53,8 +88,8 @@ for ((attempt=1; attempt<=5; attempt++)); do
     if [[ "$status" != 0 ]]; then break; fi
 done
 if ((attempt > 5)); then attempt=5; fi
-if [[ "$status" == 0 ]] || ! grep -q 'stopped before startup completed' "$root/stop$attempt.err"; then
-    echo "STARTUP: --daemonize reported ready after a SIGTERM (status $status): $(cat "$root/stop$attempt.err")" >&2
+if [[ "$status" == 0 ]] || ! grep -qx 'detent-authority: stopped before startup completed' "$root/stop$attempt.err"; then
+    echo "STARTUP: a SIGTERM at the pidfile was not reported as a stop (status $status): $(cat "$root/stop$attempt.err")" >&2
     exit 1
 fi
 
@@ -80,4 +115,4 @@ if [[ "$status" == 0 ]] || ! grep -q 'authority stopped before a leader was elec
     echo "STARTUP: a runtime failure did not reach the parent (status $status): $(cat "$root/restart.err")" >&2
     exit 1
 fi
-printf 'detent-authority --daemonize: SIGTERM and a runtime failure during the leader wait are reported, not ready\n'
+printf 'detent-authority --daemonize: a SIGTERM at every startup phase and a runtime failure in the leader wait are reported\n'
