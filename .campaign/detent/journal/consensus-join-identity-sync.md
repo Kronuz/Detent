@@ -15,6 +15,7 @@ save-no-directory-sync, the suite. Jobs from 83c8985 (`save` at four mutants, A2
 
 ## Next
 
+0. Waiting on jobs 261202-022905-d4612b 261202-022922-b1b41d 261202-022931-485371 261202-022938-25517d, and the 83c8985 ones (f5fdb4, b28552, f90ab6, 411421, 2236ae), all still queued (host load 76) when I stopped; unread.
 1. Read the jobs whole when they finish, fill the Evidence table, fold in review findings.
 
 ## Blocked on
@@ -25,9 +26,9 @@ Nothing. (CMakeLists.txt and docs/mechanisms/admission.md granted; both done.)
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261202-022009-d1c4c0 (save: counts by value through PosixIO's sync seam; macOS full: save_join_key 2 fsync + 2 F_FULLFSYNC, Joined::save 5 fsync + 3 F_FULLFSYNC; plain: 2/5 fsync, 0 F_FULLFSYNC; Linux: 2/5 fsync, 0 fdatasync); fails-without 261202-022011-f5fdb4 (save-raw-fsync), 261202-022014-b28552 (save-no-directory-sync), 261202-022025-f90ab6 (save-in-place), 261202-022029-411421 (save-key-any-mode) |
+| A1 | crash at the head 261202-022905-d4612b (faultlab, every cut, each file absent or whole by value), fails-without 261202-022922-b1b41d (save-in-place, 4965115) and 261202-022931-485371 (save-no-directory-sync, f9b8996); 261202-022009-d1c4c0 (save: counts by value through PosixIO's sync seam; macOS full: save_join_key 2 fsync + 2 F_FULLFSYNC, Joined::save 5 fsync + 3 F_FULLFSYNC; plain: 2/5 fsync, 0 F_FULLFSYNC; Linux: 2/5 fsync, 0 fdatasync); fails-without 261202-022011-f5fdb4 (save-raw-fsync), 261202-022014-b28552 (save-no-directory-sync), 261202-022025-f90ab6 (save-in-place), 261202-022029-411421 (save-key-any-mode) |
 | A2 | 261202-022121-2236ae (grep of consensus and journal include/ finds no raw sync); the sweep and verdicts below |
-| A3 | 261202-022033-b83b7a (suite); TSan and the Linux matrix in CI on the pushed branch |
+| A3 | 261202-022938-25517d suite at 854507b (supersedes 261202-022033-b83b7a at 83c8985); TSan and the Linux matrix in CI on the pushed branch |
 
 Main fails A1 trivially: the test calls the IO-taking API, which main lacks; the mutants are the
 meaningful fails-without (each reverts one piece of the fix at the branch).
