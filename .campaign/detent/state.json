@@ -14731,8 +14731,24 @@
         "include/consensus/transport/**",
         "docs/mechanisms/host-connection.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-02T00:07:13",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -14740,7 +14756,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "rpc_host stalled-peer passes on macos-x86_64: its held calls' failure found at the cause",
-      "updated": "2026-12-02T00:07:09"
+      "updated": "2026-12-02T00:07:13"
     },
     "consensus-timeoutnow-reservation": {
       "accepted": {
