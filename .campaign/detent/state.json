@@ -24175,7 +24175,34 @@
       "worktree": "../journal-wt/detent/journal-reopen-closed"
     },
     "journal-rule5-power-cut": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T17:37:38",
+          "base": "0163834d0ccc105a24c60a507eab46cb5fad28f2",
+          "blobs": {
+            "CHANGELOG.md": "100644:d4dfe6d57b13b4cfcdb8943c719595af16a0ddd7",
+            "CMakeLists.txt": "100644:9cb0ce2c0dc690b6bd3170be83e06f0c2d1fb475",
+            "docs/mechanisms/lost-bound.md": "100644:2557318ade7620b28995da6f149a747b3001a1e5",
+            "test/lost_bound_test.cc": "100644:a2e2fd3b88c03305e4b25beae8a4d636468a7f83",
+            "test/mutants.py": "100644:b1b3dbfc56bb1e8202035fff71a1f825ff8fc3f1"
+          },
+          "by": "review",
+          "commit": "c5260a689f7d920cf7c0772b439823063aad3d7b",
+          "criteria": "1c5062a9fc34a7bd",
+          "diffs": {
+            "CHANGELOG.md": "2b4b8155fcbacdb1",
+            "CMakeLists.txt": "768c0cf89a96b085",
+            "docs/mechanisms/lost-bound.md": "21f61ff24d0efeea",
+            "test/lost_bound_test.cc": "26f3f50bd9a58e62",
+            "test/mutants.py": "ed69ec78c0f1b29f"
+          },
+          "findings": {},
+          "note": "",
+          "review": "d986ff6c860abdc58d9f0dc53902276109b7ba0e",
+          "reviewed": "c5260a689f7d920cf7c0772b439823063aad3d7b",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "journal-clean-close"
       ],
@@ -24239,7 +24266,7 @@
       "risk": "high",
       "status": "review",
       "title": "Rule-5 damage survives a power cut at epoch open",
-      "updated": "2026-12-01T17:09:17",
+      "updated": "2026-12-01T17:37:38",
       "worktree": "../journal-wt/detent/journal-rule5-power-cut"
     },
     "journal-sync-seam": {
