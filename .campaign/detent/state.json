@@ -19596,7 +19596,83 @@
       "worktree": "../faultlab-wt/detent/faultfs-collect-linear"
     },
     "faultlab-flush-device": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T18:42:01",
+          "base": "83fbde73c008e15e64ea7aa73c4c3b9b94e0599c",
+          "blobs": {
+            "CHANGELOG.md": "100644:2aa223e4ea4d8cb094958912897f3492a0e14fbb",
+            "CMakeLists.txt": "100644:2a4a5eaf28c2d905a5d0124f351190bead09dfb2",
+            "docs/api.md": "100644:fc338f8f53868f6283cd3acebe070f56b269e0ea",
+            "docs/mechanisms/crash-model.md": "100644:19cf43b4013058293cc4b79524344a1d852f8469",
+            "docs/source-layout.md": "100644:c08b59731af27fe35a27b1cd700ac97d58cbc665",
+            "include/faultlab/faultfs.h": "100644:06e680d78fe26f10992db944a0b4115d20a5304d",
+            "include/faultlab/faultfs/filesystem.h": "100644:3362494e54953c24f078c856eb1e4ea4d70da9ef",
+            "include/faultlab/faultfs/io.h": "100644:837b87dd28006c5a201490031be2453de4db3c4d",
+            "include/faultlab/faultfs/types.h": "100644:02c01c3b0ad9ba4edc39b60d076892604cd51f35",
+            "include/faultlab/recorder.h": "100644:2f5c6bcc41328d14779b8f758ea7b0bf8bd587b2",
+            "test/model_test.cc": "100644:014bf9734accb570ce12db038c60ed4efa010922",
+            "test/recorder_test.cc": "100644:fee917ce990827aafcf056c8843b8546396e73e9"
+          },
+          "by": "review",
+          "commit": "038223e316f5f8cb95985964ac3d9216c219e7b2",
+          "criteria": "2df307b6b7b872b4",
+          "diffs": {
+            "CHANGELOG.md": "1bc82174e2e7b0b0",
+            "CMakeLists.txt": "0804fa2468b5b07a",
+            "docs/api.md": "fc16b0ce48ba14eb",
+            "docs/mechanisms/crash-model.md": "d41e82b0a4d1c5b4",
+            "docs/source-layout.md": "7c37f4ceed48b436",
+            "include/faultlab/faultfs.h": "c125faf86e15156a",
+            "include/faultlab/faultfs/filesystem.h": "ba7be9dc9eafc6be",
+            "include/faultlab/faultfs/io.h": "9e2eedee3d937bf7",
+            "include/faultlab/faultfs/types.h": "dedb31a332760a21",
+            "include/faultlab/recorder.h": "ba08fa936a1cddc0",
+            "test/model_test.cc": "fa9cb2c2303a871c",
+            "test/recorder_test.cc": "fa5e744a2c8fac91"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-faultlab-flush-device-correctness/run.sh control rename remove recreate overwrite",
+                  "commit": "038223e316f5f8cb95985964ac3d9216c219e7b2",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-183341-5ec097",
+                  "level": "light",
+                  "seconds": 23.5,
+                  "state": "done",
+                  "what": "reviewer probes c18040 cases at the fix"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-faultlab-flush-device-correctness/run.sh switch-flush",
+                  "commit": "038223e316f5f8cb95985964ac3d9216c219e7b2",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-183344-7c5f2e",
+                  "level": "light",
+                  "seconds": 15.5,
+                  "state": "done",
+                  "what": "reviewer probe 6010ad switch-flush at the fix"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "976a4f4ad86ed929eab4b36018fdae5858de655e",
+          "reviewed": "08dcfcb7fd28c5d2ff346361f31d9cd8a744f1a2",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "83fbde73c008e15e64ea7aa73c4c3b9b94e0599c",
       "branch": "quest/detent/faultlab-flush-device",
@@ -19647,7 +19723,7 @@
       "risk": "normal",
       "status": "review",
       "title": "faultfs and the recorder model IO::flush_device() as a crash-model op",
-      "updated": "2026-12-01T18:20:52",
+      "updated": "2026-12-01T18:42:01",
       "worktree": "../faultlab-wt/detent/faultlab-flush-device"
     },
     "first-read-1ms": {
