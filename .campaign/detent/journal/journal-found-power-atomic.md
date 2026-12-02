@@ -1,6 +1,6 @@
 # journal-found-power-atomic: journal
 
-State: ready for review
+State: ready for review (jobs queued: 8c9cea ccce53 76ccf8 dc3fe9 2cb8ae e07b55 17654b 081850 ea1953 ff3a20 4ccfae 7d0632, prefix 261202-)
 Quest: .campaign/detent/quests/journal-found-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -76,8 +76,8 @@ Four flushes per found (trace: cuts 4, 7, 24, 27 of 28).
 | A1 | strata repro 261202-065831-8c9cea (at strata:c43ae091, the pins); 261202-075225-76ccf8 (fails-without, the mutant) |
 | A2 | 261202-075223-ccce53 (`store_found_test power` at journal:6e7d1ad); fails-without 261202-075225-76ccf8 (mutant journal:9e29910) and 261202-075234-dc3fe9 (the fix's parent journal:5453ae8) |
 | A3 | [artifact] docs/mechanisms/group-lifetime.md "Founding" item 4, cut table, plain-mode table; sync-mode.md; cost: strict benches before 261202-075251-17654b (full), 261202-075253-081850 (plain) at journal:5453ae8, after 261202-075241-2cb8ae (full), 261202-075244-e07b55 (plain) at journal:6e7d1ad |
-| A4 | strata `group_refound_test crash plain` with journal at the fix: 261202-075304-ea1953; existing crash tests in the suite (A5) |
-| A5 | suite via `campaign verify --for A4,A5` (ids below once queued); CI after the push |
+| A4 | strata `group_refound_test` at strata:c43ae091 with journal at 6e7d1ad (`--ref`): `crash plain` 261202-075304-ea1953, `crash full` 261202-075359-4ccfae, the other cases 261202-075401-7d0632; existing crash tests in the suite 261202-075351-ff3a20 |
+| A5 | suite 261202-075351-ff3a20 (`campaign verify --for A4,A5`); sanitizers and the Linux matrix in CI after the push of 6e7d1ad |
 
 Local iteration (not evidence), Debug at 6e7d1ad: `power` 16,138 checks 0 failures (full alone
 792 outcomes 710 absent 82 whole; full neighbor 749/43; plain alone 720/72; plain neighbor
