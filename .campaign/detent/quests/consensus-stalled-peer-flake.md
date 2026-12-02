@@ -5,32 +5,26 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`consensus_transport_rpc_host_stalled-peer` fails on CI's macos-x86_64 about 4 of 46 attempts (pairs on 2026-11-25 and 2026-12-02; main runs 45575862471, 45585508335; quest run 46809477108 twice): 'the stopped calls NOT ok'. Never reproduced locally (arm64, efficiency cores, 30+80 runs). Suspect: a 4 s stall against a 5 s dead_after on a slow runner. consensus:f441e0b (links-boot-tiebreak) makes the test print each held call's outcome, the stall times and dead/stuck counts on failure. After this quest the cause is named and fixed (test race: fix the wait, checks stay exact, D152; transport defect: fix the transport).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The journal names the cause from a failing run's diagnostics (CI log or local repro), and a test or probe fails without the fix.
+- A2 stalled-peer passes 30 of 30 on CI's macos-x86_64 (repeated job or a CI matrix loop) at the fix.
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-02: found while landing consensus-links-boot-tiebreak; proven pre-existing (fails at main twice, same line).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, strong tier, high effort (the race is on a runner we cannot reach locally).
