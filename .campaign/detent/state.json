@@ -29970,7 +29970,8 @@
         "src/detent_authority/service_runtime.cc",
         "tests/detent_authority/CMakeLists.txt",
         "tests/detent_authority/test_daemon_stop.sh",
-        "tests/detent_authority/test_leader_wait.cc"
+        "tests/detent_authority/test_leader_wait.cc",
+        "docs/mechanisms/server-composition.md"
       ],
       "history": [
         {
@@ -30013,7 +30014,7 @@
       "risk": "high",
       "status": "review",
       "title": "Multi-voter detent-authority sleeps until work or deadline (D124)",
-      "updated": "2026-12-02T02:40:03",
+      "updated": "2026-12-02T08:05:13",
       "worktree": "../Detent-wt/detent/multi-voter-idle-wake"
     },
     "namespace-cleanup": {
