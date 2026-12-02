@@ -25159,9 +25159,9 @@
       ],
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A shared Store can found a group whose first record is its first publication",
-      "updated": "2026-12-01T20:13:01",
+      "updated": "2026-12-01T20:44:54",
       "worktree": "../journal-wt/detent/journal-store-found"
     },
     "journal-sync-seam": {
