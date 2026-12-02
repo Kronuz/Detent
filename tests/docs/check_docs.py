@@ -331,7 +331,7 @@ SPELLINGS = (
         r"(?:\bmode\b|\bumask\b|(?<![\w-])-m|--mode)[\s=:`]*[0-7]{3,4}\b", re.IGNORECASE
     ),
     re.compile(
-        r"(?<![\w-])(?:[ugoa]+[-+=][rwxXst]*|[+=][rwxXst]+)(?:,[ugoa]*[-+=][rwxXst]*)*(?![\w-])"
+        r"(?<![\w-])(?:[ugoa]*[+=][rwx]{1,3}|[ugoa]+[-+=][rwxXst]{1,4})(?:,[ugoa]*[-+=][rwxXst]{0,4})*(?![\w-])"
     ),
     re.compile(
         r"(?<![\w-])(?=-*[rwxsStT])[-dl]?[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-](?![\w-])"
@@ -829,6 +829,8 @@ RULE_CASES = (
     "Set the umask to 077.",
     "Give the group `g+r`.",
     "Give the group `go-w`.",
+    "Give the key `+r`.",
+    "Give the key `a+r`.",
     "The key is `-rw-r--r--`.",
     "The key is `rw-r--r--`.",
     "Run `chmod` first.",
@@ -862,6 +864,8 @@ PLAIN_CASES = (
     "Version 0.640 of the client reads `managed.json`.",
     "The agent keeps 1,024 sessions and 500 records for `managed.json`.",
     "Run `curl -s` against the health endpoint.",
+    "Run `ls -l` on the directory.",
+    "Run `tar -x` and `curl -w` on the file.",
 )
 
 
