@@ -1,6 +1,6 @@
 # completion-native-sync-timing: journal
 
-State: waiting on jobs 261201-162355-825da4 261201-162401-d47598 261201-162420-2f2527, CI 46778616539
+State: waiting on jobs CI 46778616539 (Linux io_uring and FreeBSD aio_fsync timing, TSan, ASan); then blocked on authority-restart-wake landing for the Detent task
 Quest: .campaign/detent/quests/completion-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -51,8 +51,9 @@ aio_fsync timing, macOS, ASan/UBSan, TSan) on the pushed branch.
 
 ## Next
 
-1. Completion seam + A1 tests; local suite (macOS), Linux in Docker; push for CI (Linux, FreeBSD).
-2. Docs: completion-seam.md's "native path does not" sentence, CHANGELOG.
+1. Read CI 46778616539 whole (linux, freebsd, tsan, asan): ring and aio_fsync timing lines pass.
+   A red ring or FreeBSD row is this round's; fix, new round.
+2. Lead: land the completion seam early ("May land early"), then the Detent task can pin it.
 3. Last task (after authority-restart-wake lands): Detent consumer: pin bump, slot_timer,
    AUTHORITY_READINESS.md one counting rule (A3), restart_wake on io_uring counts history syncs (A2).
 
@@ -71,7 +72,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261201-162355-825da4 (macOS: caller and worker call path); fails without: 261201-162401-d47598 (mutant d6f119de, "one start and one end per sync call" fails); io_uring and FreeBSD AIO: CI 46778616539, pending |
+| A2 | Detent task, after authority-restart-wake lands |
+| A3 | completion `docs/mechanisms/sync-timing.md` (at 0100d8f); Detent AUTHORITY_READINESS.md in the Detent task |
+| A4 | 261201-162420-2f2527 and suite check 261201-162644-e2a09d (macOS 25/25); CI 46778616539 (Linux, FreeBSD, TSan, ASan), pending |
+
+Other jobs: 261201-162405-a55fe2 (verify suite, cancelled before running: no build step, and the
+mutant job rebuilds the shared slot; requeued as 261201-162644-e2a09d after the head rebuild).
+Messages: none.
 
 ## Result
 
@@ -81,4 +89,13 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. One seam for timing, not a native-only hook: the timer sits in `SyncSeam` and every blocking
+   sync call reports through it too, so the consumer can drop its fsync/fcntl/fdatasync wrappers
+   and use `time_syncs` (no test seam in production).
+2. `SyncRun` flag over thread identity: a native submit and reap run on the owner's thread without
+   blocking it, so the consumer cannot classify by thread alone.
+3. Native DirectorySync on the ring is timed too (same class as Sync/SyncData: a kernel-run sync
+   that bypasses the calls); the Linux writeback hint and fstat are not syncs and stay untimed.
+4. A1's tests go in test/sync_seam_test.cc: CMakeLists.txt (where a new test file registers) is
+   outside the file set.
+5. The ring test fails without io_uring unless COMPLETION_TEST_NO_IO_URING=1, as sync_data_test.
