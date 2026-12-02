@@ -22770,7 +22770,8 @@
     "journal-flush-device": {
       "accepted": {},
       "after": [
-        "completion-flush-device"
+        "completion-flush-device",
+        "faultlab-flush-device"
       ],
       "base": "c5260a689f7d920cf7c0772b439823063aad3d7b",
       "branch": "quest/detent/journal-flush-device",
@@ -22820,7 +22821,7 @@
       "risk": "normal",
       "status": "active",
       "title": "journal::Host::flush_device() forwards to the IO's device flush",
-      "updated": "2026-12-01T17:57:19",
+      "updated": "2026-12-01T18:06:02",
       "worktree": "../journal-wt/detent/journal-flush-device"
     },
     "journal-fuzz-decoder-pin": {
