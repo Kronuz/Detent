@@ -23809,6 +23809,41 @@
       "updated": "2026-11-19T16:50:37",
       "worktree": ""
     },
+    "journal-delete-power-atomic": {
+      "accepted": {},
+      "after": [
+        "journal-found-power-atomic"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "high",
+      "status": "planned",
+      "title": "Host::delete_group never tears its shard under a plain-mode power cut",
+      "updated": "2026-12-02T07:54:55"
+    },
     "journal-double-damage": {
       "accepted": {
         "durability": {
