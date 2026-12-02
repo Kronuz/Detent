@@ -8189,6 +8189,8 @@
       "after": [
         "authority-restart-wake"
       ],
+      "base": "b4600a82a8d30d4f63541d9c322a4ac5eceaee95",
+      "branch": "quest/detent/completion-native-sync-timing",
       "checks": [
         {
           "cmd": "ctest --test-dir build --output-on-failure",
@@ -8205,6 +8207,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/completion-native-sync-timing",
       "landed": [],
       "lenses": [],
       "milestone": "M5 Release candidate (RC-5)",
@@ -8212,9 +8215,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T16:06:10"
+      "updated": "2026-12-01T16:10:55",
+      "worktree": "../completion-wt/detent/completion-native-sync-timing"
     },
     "completion-sync-data": {
       "accepted": {
