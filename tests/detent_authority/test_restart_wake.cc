@@ -24,6 +24,9 @@
 // start that waited for them would be over it too. Round 1 delays the first journal sync a job issues by
 // 2 s: the start's replay goes on while that job is in flight, and one that slept on it instead would
 // end with the job still in flight, its sleeps counted and the job's drive not yet published.
+// A stop's figure is the difference from a snapshot read before it begins, so it also holds storage after
+// that snapshot's publication: its syncs are checked from there, and the stop's own time adds them back.
+// Round 3 writes once more after that snapshot, its first journal sync 100 ms longer.
 // A process holds 64 services' sync slots: a 65th start fails with the refusal, and a destroyed
 // service's slot serves the next start.
 #include "service.hh"
@@ -379,9 +382,28 @@ int restarts(const std::string &backend, bool hooked) {
 		}
 		if (!storage_idle(service, Clock::now()))
 			return fail("round " + std::to_string(round) + ": storage never idle before the stop");
+		// The stop's figure is the difference from this snapshot: storage after its publication, before the
+		// stop begins, is in it (a job dispatched after storage_idle's snapshots), so the syncs the figure is
+		// checked against start at the publication, and the stop's own time adds that storage back.
+		const auto idle_read = Clock::now();
 		const auto idle = health(service);
+		const auto baseline = idle_read - std::chrono::milliseconds(number(idle, "snapshot_age_ms").value_or(0) + 1);
 		const auto idle_storage_ns = number(idle, "storage_wait_ns").value_or(0);
 		const auto idle_drive_ms = drive_ms(idle);
+		if (hooked && round == 3) {
+			// A write after the baseline, before the stop: its first journal sync 100 ms longer.
+			const auto lagged_before = sync_lagged.load();
+			lag_ms = 100;
+			lag_budget = 1;
+			const auto revised = revision_of(transaction(service, sequence + 1, revision));
+			lag_budget = 0;
+			if (!revised)
+				return fail("round 3's write before the stop");
+			revision = *revised;
+			++sequence;
+			if (sync_lagged == lagged_before)
+				status = fail("round 3 delayed no sync before its stop: the test did not exercise storage before the stop");
+		}
 		Writer delayed;
 		std::thread delayed_write;
 		started = Clock::now();
@@ -409,18 +431,21 @@ int restarts(const std::string &backend, bool hooked) {
 		}
 		const auto stopped_ms = since(started);
 		const auto stopped = health(service);
-		const auto block_ms = blocked_ms(started, started + std::chrono::milliseconds(stopped_ms));
+		const auto ended = started + std::chrono::milliseconds(stopped_ms);
+		const auto block_ms = blocked_ms(started, ended);
 		const auto stop_storage_ms = (number(stopped, "storage_wait_ns").value_or(0) - idle_storage_ns) / 1000000;
-		const auto hook_ms = synced_ms(started, started + std::chrono::milliseconds(stopped_ms), [](const SyncSpan &) { return true; });
-		const auto stop_ms = stopped_ms - stop_storage_ms;
-		const auto stop_cap_ms = synced_ms(started, started + std::chrono::milliseconds(stopped_ms),
-										   [&](const SyncSpan &span) { return span.thread == owner; }) +
+		const auto all = [](const SyncSpan &) { return true; };
+		const auto before_ms = synced_ms(baseline, started, all); // the figure's storage before the stop began
+		const auto hook_ms = synced_ms(baseline, ended, all);
+		const auto stop_ms = stopped_ms - (stop_storage_ms - before_ms);
+		const auto stop_cap_ms = synced_ms(baseline, ended, [&](const SyncSpan &span) { return span.thread == owner; }) +
 								 drive_ms(stopped) - idle_drive_ms;
+		const auto figure_wall_ms = std::chrono::duration_cast<std::chrono::milliseconds>(ended - baseline).count();
 		std::cout << name << " round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms, storage "
 				  << start_storage_ms << " ms, syncs " << start_hook_ms << " ms, cap " << start_cap_ms << " ms, " << history_lagged
 				  << " history syncs delayed), stop " << stop_ms << " ms (" << stopped_ms << " ms, storage "
 				  << stop_storage_ms << " ms, syncs " << hook_ms << " ms, cap " << stop_cap_ms << " ms, " << sync_lagged - stop_lagged
-				  << " delayed, blocks " << block_ms << " ms); jobs " << number(stopped, "io_native_submitted").value_or(0) << " native, "
+				  << " delayed, blocks " << block_ms << " ms, " << before_ms << " ms before it); jobs " << number(stopped, "io_native_submitted").value_or(0) << " native, "
 				  << number(stopped, "io_fallback_submitted").value_or(0) << " fallback\n";
 		const auto in_round = name + " round " + std::to_string(round);
 		// Syncs after the persist's first, within the stop: the persist's own rest and the group close.
@@ -458,9 +483,9 @@ int restarts(const std::string &backend, bool hooked) {
 		if (stop_storage_ms > stop_cap_ms + 50)
 			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage in its stop for " +
 						  std::to_string(stop_cap_ms) + " ms of the owner's syncs and the jobs' drive");
-		if (stop_storage_ms > stopped_ms + 50)
+		if (stop_storage_ms > figure_wall_ms + 50)
 			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage in a " +
-						  std::to_string(stopped_ms) + " ms stop");
+						  std::to_string(figure_wall_ms) + " ms stop and the time before it since its baseline");
 		if (round && start_ms >= 1000)
 			status = fail(in_round + " started in " + std::to_string(start_ms) + " ms");
 		if (stop_ms - block_ms >= 200)
