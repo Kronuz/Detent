@@ -7647,6 +7647,30 @@
         "todo": "19658922"
       },
       "text": "to do, critical path first:\ntodo: finish server-composition-adoption (nothing moved it for 2 h: ready for review (round 16, D181, F16 and F17 at 10b694a4; CI 46783508987 and Docs 46783508176 at 76e1275a running); to land: criteria without evidence at 7dc1988ac8c8: A1-A8 (A1: 261201-064901-4740c4 ran other code; A2: 261121-131314-98a5a7 failed, 261201-172018-6e04f1 ran other code, 261121-155458-ba8bec failed, 261201-172018-e79c80 failed, 261201-172018-5f44dd skipped, 261201-172019-a89d0f failed, 261201-172019-8aa7de ran other code, 261125-050908-6d2c22 failed, 261201-014738-3f1659 cancelled, 261201-172019-0f4d2c ran other code, 261201-172020-0ead88 ran other code, 261201-045800-72e871 failed, 261201-172021-9bae89 ran other code, 261201-172020-43b724 ran other code, 261201-172020-ddf058 ran other code, 261201-071601-db293f cancelled, 261201-172021-c9f9a3 ran other code, 261201-133334-91d431 cancelled, 261201-172021-5eeb12 ran other code, 261201-172022-ab8e38 ran other code, 261122-210411-d3d9f7: the code its mutation reverts, or its test, changed (tests/detent_system/test_relay_sigterm.py): submit a mutant of the code at 7dc1988ac8c8, 261201-071017-b2b9ae: the code its mutation reverts, or its test, changed (src/detent_authority/main.cc): submit a mutant of the code at 7dc1988ac8c8; A3: 261121-155502-a74726 failed, 261201-172018-6743f4 failed, 261201-172019-f9d02b ran other code, 261201-165902-be1923 ran other code, 261201-172020-43b724 ran other code, 261201-015506-c338f1 failed, 261201-172020-0f87c6 ran other code, 261201-133334-91d431 cancelled, 261201-053056-797a84: the code its mutation reverts, or its test, changed (tests/docs/check_docs.py): submit a mutant of the code at 7dc1988ac8c8, 261201-071007-2bd5b0: the code its mutation reverts, or its test, changed (QUICKSTART.md, README.md, tests/docs/check_docs.py): submit a mutant of the code at 7dc1988ac8c8; A4: 261201-172018-6e04f1 ran other code, 261121-155458-ba8bec failed, 261201-172018-e79c80 failed, 261201-172019-8aa7de ran other code, 261125-050908-6d2c22 failed, 261201-014738-3f1659 cancelled, 261201-172019-0f4d2c ran other code, 261201-172020-0ead88 ran other code, 261201-045800-72e871 failed, 261201-172021-9bae89 ran other code, 261201-172020-43b724 ran other code, 261201-061141-12c332 ran other code, 261201-172020-ddf058 ran other code, 261201-091804-7a0c2a ran other code, 261201-091807-8601f5 ran other code, 261201-091813-bb9c01 ran other code, 261201-133334-91d431 cancelled, 261201-172021-5eeb12 ran other code, 261201-172022-ab8e38 ran other code; A5: 261201-133334-91d431 cancelled, 261201-125601-941f91 ran other code, 261201-172021-5eeb12 ran other code, 261201-172022-ab8e38 ran other code, 261201-125124-410cbf cancelled, 261201-125603-80e8ae skipped, 261201-125623-26ccfc skipped, 261201-132346-7be2de: the code its mutation reverts, or its test, changed (include/detent/config_trust_internal.hh, src/detent_authority/service_options.cc, src/detent_relay/configuration.cc): submit a mutant of the code at 7dc1988ac8c8; A6: 261201-165902-be1923 ran other code; A7: 261201-172022-ab8e38 ran other code; A8: 261201-172022-ab8e38 ran other code, 261201-172021-40a4b1 ran other code; `campaign status server-composition-adoption` lists them); new): `campaign status server-composition-adoption`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T19:12:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T19:12:45",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-574",
+      "items": {
+        "detent-faultlab": "frees tests/detent_authority/test_history_large_base.cc, tests/detent_authority/CMakeLists.txt for detent-faultlab",
+        "multi-voter-idle-wake": "multi-voter-idle-wake (until server-composition-adoption met: `campaign set multi-voter-idle-wake status=active`)",
+        "voter-read-freshness": "voter-read-freshness (until server-composition-adoption met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "detent-faultlab",
+          "multi-voter-idle-wake",
+          "voter-read-freshness"
+        ]
+      },
+      "text": "server-composition-adoption landed: unlocks multi-voter-idle-wake (until server-composition-adoption met: `campaign set multi-voter-idle-wake status=active`); voter-read-freshness (until server-composition-adoption met: `campaign set voter-read-freshness status=active`); frees tests/detent_authority/test_history_large_base.cc, tests/detent_authority/CMakeLists.txt for detent-faultlab"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -11265,10 +11289,61 @@
         "include/consensus/transport/links.h",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/consensus-fetch-off-group-loops",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T19:13:19",
+          "ci": {
+            "commit": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+            "runs": [
+              46777658825
+            ]
+          },
+          "commit": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+          "criteria": {
+            "A1": "`docs/mechanisms/host-transport.md`: \"Bulk loops: what a kernel wait on a bulk send can hold\"",
+            "A2": "261201-161908-d688aa; fails without: 261201-074115-e3d8f3, 261201-074120-e7a0f5, 261201-074124-3d3354, 261201-074129-6a9d66, 261201-095807-3cda02, 261201-100531-2c73d9, 261201-100534-3e2884, 261201-100536-fc262e, 261201-100539-c28b09",
+            "A3": "261201-165802-5f29c9",
+            "A4": "261201-165802-5f29c9",
+            "A5": "[artifact] docs consensus:fb85b05 (docs/mechanisms/, where fetch replies run and why heartbeats never wait behind them)",
+            "A6": "CI green at 82cd14e89657"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+              "state": "done"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "6f7d92db98b9796d79f77067ac0f9c01ea568dd0",
+          "reason": "",
+          "tested": "82cd14e896579fa56bb0ba2523fce5d163833dd4"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-01T07:07:41",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "82cd14e89657",
+          "at": "2026-12-01T07:07:41",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead (design lens): option 1, D173 in PLAN.md. Bulk on required group-free bulk loops, HostTransport(loops, bulk, ...), B >= 1, empty refused. Files widened: bench/flow_bench.cc, bench/transport_idle.cc, bench/netlab/node.cc. A2 revised in the quest file (stall test with --fails-without). Xapiand's lead agrees (msg-518)."
+        }
       ],
       "milestone": "M2 Integration (RC-1)",
       "needs": [],
@@ -11277,10 +11352,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Bulk fetch replies are served off the group loops, so a fetch beside bulk uploads never delays heartbeats",
-      "updated": "2026-12-01T19:13:01",
-      "worktree": "../consensus-wt/detent/consensus-fetch-off-group-loops"
+      "updated": "2026-12-01T19:13:37",
+      "worktree": ""
     },
     "consensus-fetch-oversize-abort": {
       "accepted": {},
