@@ -9003,6 +9003,8 @@
     "completion-darwin-aio-wake": {
       "accepted": {},
       "after": [],
+      "base": "9ca83cca400ee5318f74aa480b56a4b9d4ff48ec",
+      "branch": "quest/detent/completion-darwin-aio-wake",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -9022,6 +9024,7 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/completion-darwin-aio-wake",
       "landed": [],
       "lenses": [
         "correctness"
@@ -9031,9 +9034,10 @@
       "provides": [],
       "repo": "../completion",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A finished Darwin aio write wakes the completion loop at once: no 1 ms poll floor",
-      "updated": "2026-12-02T02:58:40"
+      "updated": "2026-12-02T02:59:23",
+      "worktree": "../completion-wt/detent/completion-darwin-aio-wake"
     },
     "completion-faultfs": {
       "accepted": {},
