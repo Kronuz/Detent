@@ -1,6 +1,6 @@
 # faultlab-flush-device: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/faultlab-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Code at faultlab:08dcfcb (quest branch): op::flush_device, io::flush_device, recorder::flush_device,
+tests in model_test and recorder_test, docs/CHANGELOG, completion pinned at 9ca83cc. Jobs submitted
+for A1, A2, A4 (ids in Evidence).
 
 ## Next
 
-1. <step>
+1. When the jobs pass, push the branch; re-pin completion to main's hash when the lead gives it.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -34,10 +36,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+faultfs and the recorder implement completion's flush_device (docs/mechanisms/crash-model.md#device-flush,
+docs/api.md, CHANGELOG 2026-12-01).
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Plain mode only: flush_device settles pushed file bytes (settle_staged) and pushed directory names
+  (log entries a plain sync_directory marks `pushed`), not names no directory sync covered. Full mode
+  does nothing since every sync already flushes the device.
+- op::flush_device counts as a mutation and a sync (`syncs()`).
+- Mutant for A1: faultlab:983bf7e on branch mutant/faultlab-flush-device (flush_device a no-op in plain mode).
+- completion's PosixIO now needs an explicit FlushMode; recorder_test builds it with `full` (the shadow's default).
