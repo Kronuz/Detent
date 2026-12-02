@@ -43058,14 +43058,14 @@
       ],
       "milestone": "N1",
       "needs": [
-        "detent-refuse-old-format"
+        "multi-voter-idle-wake"
       ],
       "provides": [],
       "repo": ".",
       "risk": "high",
       "status": "active",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-02T02:39:47",
+      "updated": "2026-12-02T02:39:58",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
