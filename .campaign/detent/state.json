@@ -14398,6 +14398,42 @@
       "updated": "2026-11-24T00:37:28",
       "worktree": "../consensus-wt/detent/consensus-simulation-asan-timeout"
     },
+    "consensus-snapshot-first-flight": {
+      "accepted": {},
+      "after": [
+        "consensus-links-boot-tiebreak"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/snapshot_channel.h",
+        "include/consensus/core.h",
+        "include/consensus/driver.h",
+        "test/snapshot*",
+        "test/*snapshot*",
+        "docs/mechanisms/snapshot*.md",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A learner's first snapshot-install flight installs: the channel keeps its session open",
+      "updated": "2026-12-01T21:20:41"
+    },
     "consensus-timeoutnow-reservation": {
       "accepted": {
         "correctness": {
