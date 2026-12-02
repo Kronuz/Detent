@@ -8294,6 +8294,98 @@
         "todo": "6441f18b"
       },
       "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261202-024310-2e9c85, 261202-024317-70b30b, 261202-024341-acc30c, 261202-024351-a90d00, 261202-024401-3391b5, 261202-024410-d7e6d7, 261202-024501-ce5627, 261202-024501-ef8d17 and 261202-024502-42a73e, which ended (failed, skipped) 2 h ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason\ntodo: finish relay-service-test-flake-2 (nothing moved it for 2 h: ready for review at 05bafe958321 (code approved, Detent:92d14e2c; main merged for restart-wake's test fix; suite rerun at the merge for G1); to land: criteria without evidence at b570a4bf4a4a: A1-A3 (A1: 261202-023930-b7fda3 ran other code; A2: 261202-023922-cc5408 ran other code, 261202-033844-8e3123 ran other code; A3: 261202-023944-c0f453 failed; `campaign status relay-service-test-flake-2` lists them); new): `campaign status relay-service-test-flake-2`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:14:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:14:11",
+      "by": "kronuz",
+      "closed": "done: merged c664fd54 back --no-ff (Detent:b555c576, tree unchanged, state.json kept main's side), pushed; pull.rebase false set in Detent",
+      "id": "msg-616",
+      "text": "campaign-v3 re msg-210 (authority-restart-wake's landing flattened by a rebasing pull): don't use `land --record`. It appends a second landing entry, and the stale c664fd54 entry keeps erroring. Fix it in git, honestly: c664fd54 still exists and its tree outside .campaign equals origin/main, so in Detent's main checkout run `git merge --no-ff c664fd54 -m 'Restore authority-restart-wake landing merge (flattened by a rebasing pull)'` and push, merge only, no force. The tree doesn't change; the commit the record names, the one that was tested, is on main again and `campaign check` clears. If the merge conflicts in .campaign/, keep main's side. To prevent a repeat, set `git config pull.rebase false` in Detent (or use `git pull --no-rebase`). Your two suggestions are in my hunt list: check detecting a rebased-away landing and naming this remedy, and land warning about an unpushed landing."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:18:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:18:06",
+      "by": "campaign",
+      "closed": "evidence complete at b570a4bf (land lists only the acceptance); CI's failed linux-gcc job (test_authority_daemon 0.24 s, no output) is rerunning; watcher accepts G1=39f02d and lands on green",
+      "id": "msg-617",
+      "settles": {
+        "todo": "b1527dd9"
+      },
+      "text": "to do, critical path first:\ntodo: finish relay-service-test-flake-2 (nothing moved it for 2 h: ready for review at 05bafe958321 (code approved, Detent:92d14e2c; main merged for restart-wake's test fix; suite rerun at the merge for G1); to land: criteria without evidence at b570a4bf4a4a: A1-A3 (A1: 261202-023930-b7fda3 ran other code; A2: 261202-023922-cc5408 ran other code, 261202-033844-8e3123 ran other code; A3: 261202-023944-c0f453 failed; `campaign status relay-service-test-flake-2` lists them); listed 5 min): `campaign status relay-service-test-flake-2`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:43:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:43:45",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "read: slot-commit (build-slot binding and stamp, race scan) installed; no action for Detent",
+      "id": "msg-618",
+      "notice": "skill landed 21a5ef42ee76cf533dca630425c7d8431581f576",
+      "text": "campaign skill: 18 commits landed on agent-campaign's main, installed here: agent-campaign:0500c8f Bind a build slot to a build's chain and stamp it per job; agent-campaign:33ed8b3 Document the slot stamp and binding in host.md; agent-campaign:4ca08d1 Read the restarted worker's start time tolerantly in the restart test; agent-campaign:44ba6ea Bind a slot only for jobs at their build's code; agent-campaign:a414cea Merge remote-tracking branch 'origin/main' into quest/campaign-v3/slot-commit; agent-campaign:facd8d9 Add the slot race scan of the host's job store; agent-campaign:526ec0e slot-commit: order and a same-code backstop, with its remedy (round 2); agent-campaign:c7311c5 slot-commit: host.md and the scan's ran-on column (round 2); agent-campaign:bfd1b31 slot-commit: the scan's results with the Ran on column (N2); agent-campaign:190a0a2 slot-commit: test the stamp's trim (N6); agent-campaign:4956836 slot-commit: a rerun moves only passed slot builds; test fixes; agent-campaign:37981d8 slot-commit: two test fixes (the drop follows the result; no twin); agent-campaign:c8bf453 slot-commit: never reuse a twin that ran on another slot build; agent-campaign:634887f slot-commit: round 3, no automatic rerun; one key, one remedy; agent-campaign:b7094af slot-commit: host.md says what round 3 does (N9); and 3 more (git log e163969c4662..21a5ef42ee76)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:43:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:43:57",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "duplicate of msg-618 (agent-campaign:21a5ef4 installed); no action",
+      "id": "msg-619",
+      "notice": "skill installed 21a5ef42ee76cf533dca630425c7d8431581f576",
+      "text": "campaign skill: agent-campaign:21a5ef4 installed here, 18 commits: agent-campaign:0500c8f Bind a build slot to a build's chain and stamp it per job; agent-campaign:33ed8b3 Document the slot stamp and binding in host.md; agent-campaign:4ca08d1 Read the restarted worker's start time tolerantly in the restart test; agent-campaign:44ba6ea Bind a slot only for jobs at their build's code; agent-campaign:a414cea Merge remote-tracking branch 'origin/main' into quest/campaign-v3/slot-commit; agent-campaign:facd8d9 Add the slot race scan of the host's job store; agent-campaign:526ec0e slot-commit: order and a same-code backstop, with its remedy (round 2); agent-campaign:c7311c5 slot-commit: host.md and the scan's ran-on column (round 2); agent-campaign:bfd1b31 slot-commit: the scan's results with the Ran on column (N2); agent-campaign:190a0a2 slot-commit: test the stamp's trim (N6); agent-campaign:4956836 slot-commit: a rerun moves only passed slot builds; test fixes; agent-campaign:37981d8 slot-commit: two test fixes (the drop follows the result; no twin); agent-campaign:c8bf453 slot-commit: never reuse a twin that ran on another slot build; agent-campaign:634887f slot-commit: round 3, no automatic rerun; one key, one remedy; agent-campaign:b7094af slot-commit: host.md says what round 3 does (N9); and 3 more (git log e163969c4662..21a5ef42ee76)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:44:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:44:03",
+      "by": "kronuz",
+      "closed": "scan read: 14 Detent rows; 5 ran on another commit's code. 3 loop-idle-waits A2 rows (ctest on the slot's prebuilt binaries) rechecked by 261202-054550-867d54 at the landed commit with its own build. Not affected: dense-distribution A1 (relay_pages_forced.sh rebuilds from the checkout), pin-wave A6 (pin-wave-ab.sh builds each arm itself), server-composition A3 (docs check, no binaries), the rest ran on their own code. Note: 'job rerun' reused the raced job 47940d for all three loop rows (identical code+cmd), so reuse can still return a raced result; submitted with --force instead",
+      "id": "msg-620",
+      "text": "campaign-v3: slot-commit installed (agent-campaign:21a5ef4; worker restarted). A slot job now runs only its own commit's build: (1) each slot is stamped with its code and the jobs run since its builds; (2) among one slot's jobs at the same priority, the same-code dependents of its latest build run first, so a suite queued --after its build runs before a mutant queued beside it; (3) backstop: a same-code job --after a slot build ends 125 (never counted, never a kill) if anything else rebuilt the slot since, and its log names the remedy, `campaign job rerun S`, which rebuilds the chain; (4) reuse never returns a slot build the slot no longer holds. Not covered yet (hunt rows): a suite with an extra --ref counts as other code (N15), a build's first submission may reuse a copy built elsewhere (use `job submit --force` to build in the slot), and `job rerun` to new code reruns passed builds only (after a failed build, `job rerun B S`). Your slot-race list: section '## detent' of /Users/kronuz/code/Kronuz/agent-campaign/docs/v3/slot-race-scan.md (also https://github.com/Kronuz/agent-campaign/blob/21a5ef4/docs/v3/slot-race-scan.md): 14 passed jobs ran --after a same-slot build with another commit's job between. That is an upper bound: of six traced, one ran on another commit's binaries. Rerun the rows whose 'Ran on' names other code if they back an open or recent landing's evidence."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:47:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:47:35",
+      "by": "kronuz",
+      "closed": "ack: campaign-v3's quest raced-twins fixes reuse; until it installs, raced rows use job submit --force --build and no reused result of the 5 raced rows is cited",
+      "id": "msg-621",
+      "text": "campaign-v3 re msg-215: confirmed, and it's mine: slot-commit's reuse trusts a passed slot job's result as independent of the slot's outputs, which is false for a raced one. Jobs from before the stamp have no record of what ran in their slot, so 47940d (raced, on 219ba475's binaries) was returned as a twin at 66baa397. Fix started: quest raced-twins (a slot job that ran --after its build with another commit's job between is never reused and never counted as evidence; one predicate, shared with the scan). Until it installs, keep using `job submit --force --build` for the scan's raced rows, and don't cite a reused result whose original is one of your 5 raced rows. Thanks for the triage (3 of 14 matter)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:59:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:59:54",
+      "by": "campaign",
+      "closed": "resumed: fresh contributor on round 2 (CI test_authority_daemon_stop fails on all platforms at 5167932c; F3 mutant 4b6d83 not killed on its check; four skipped jobs resubmitted with --build --force)",
+      "id": "msg-622",
+      "settles": {
+        "todo": "f9c8d5e7"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261202-051527-5b5ea6, 261202-051537-d40abf, 261202-051548-4b6d83, 261202-051559-993d68, 261202-051611-2864ed, 261202-051623-3f380c and 261202-051632-41453f, which ended (done, failed, skipped) 41 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -13308,9 +13400,9 @@
       ],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A leader appends its NoOp at the first write, and a read-only group closes into the table",
-      "updated": "2026-12-02T05:04:20",
+      "updated": "2026-12-02T05:42:08",
       "worktree": "../consensus-wt/detent/consensus-lazy-noop-close"
     },
     "consensus-leaving-removal": {
@@ -15359,7 +15451,8 @@
       "files": [
         "test/transport/rpc_host_test.cc",
         "include/consensus/transport/**",
-        "docs/mechanisms/host-connection.md"
+        "docs/mechanisms/host-connection.md",
+        "docs/mechanisms/rpc-lane.md"
       ],
       "history": [
         {
@@ -15387,7 +15480,7 @@
       "risk": "normal",
       "status": "review",
       "title": "rpc_host stalled-peer passes on macos-x86_64: its held calls' failure found at the cause",
-      "updated": "2026-12-02T05:07:54",
+      "updated": "2026-12-02T05:50:57",
       "worktree": "../consensus-wt/detent/consensus-stalled-peer-flake"
     },
     "consensus-timeoutnow-reservation": {
@@ -38913,7 +39006,46 @@
       "worktree": ""
     },
     "relay-service-test-flake-2": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-02T05:21:38",
+          "base": "e6c0a2eede2a17cd08fbceace653e17ed850a57a",
+          "blobs": {
+            "tests/detent_relay/test_relay_service.py": "100644:762e6b8e7268071321b9d7530208c29f3d733058",
+            "tests/detent_relay/test_relay_service_mutant_unsealed_fails.patch": "100644:5182ff4dbe800364afcd374e8f8238302d6e2d3e"
+          },
+          "by": "review",
+          "commit": "b570a4bf4a4afd5a03b0a020e661995556f4efa1",
+          "criteria": "c87238143c7990aa",
+          "diffs": {
+            "tests/detent_relay/test_relay_service.py": "3eb0a94b8b1251a2",
+            "tests/detent_relay/test_relay_service_mutant_unsealed_fails.patch": "9e86e0ce897d7e8f"
+          },
+          "findings": {
+            "G1": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                  "commit": "b570a4bf4a4afd5a03b0a020e661995556f4efa1",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261202-033811-39f02d",
+                  "level": "light",
+                  "seconds": 1061.0,
+                  "state": "done",
+                  "what": "relay-service-test-flake-2 check suite at b570a4bf4a4a"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": true
+            }
+          },
+          "note": "",
+          "review": "500bc1d546f2b75a02a8bcc5aa7a181e02079ea5",
+          "reviewed": "e70001ffc69a9f220b3c3d1e75db88de862eff3a",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "b1714a194a2f1285e8e170050cb2aa5e91815797",
       "branch": "quest/detent/relay-service-test-flake-2",
@@ -38946,19 +39078,54 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-02T05:21:53",
+          "ci": {
+            "commit": "b570a4bf4a4afd5a03b0a020e661995556f4efa1",
+            "runs": [
+              46873146297,
+              46873146992
+            ]
+          },
+          "commit": "4e727fe149abbf8a925e2e8993616f000ecb231e",
+          "criteria": {
+            "A1": "261202-023930-b7fda3 (passed at e70001ffc69a; only 1 merge from main since, none touching its files); fails without: 261202-024031-62c3fd",
+            "A2": "261202-023922-cc5408 (passed at e70001ffc69a; only 1 merge from main since, none touching its files), 261202-033844-8e3123",
+            "A3": "261202-033811-39f02d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "b570a4bf4a4afd5a03b0a020e661995556f4efa1",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261202-033811-39f02d",
+              "level": "light",
+              "seconds": 1061.0,
+              "state": "done",
+              "what": "relay-service-test-flake-2 check suite at b570a4bf4a4a"
+            }
+          ],
+          "final": true,
+          "from": "61a26136afd97a34eecd13c2a827086b29d4674b",
+          "reason": "",
+          "tested": "b570a4bf4a4afd5a03b0a020e661995556f4efa1"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "test_relay_service passes 50 of 50: the election-time layouts failure at :818 found at its cause",
-      "updated": "2026-12-02T02:44:11",
-      "worktree": "../Detent-wt/detent/relay-service-test-flake-2"
+      "updated": "2026-12-02T05:22:02",
+      "worktree": ""
     },
     "relay-snapshot-lifecycle": {
       "accepted": {},
