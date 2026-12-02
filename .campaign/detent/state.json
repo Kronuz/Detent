@@ -9400,7 +9400,9 @@
     },
     "consensus-create-from-capture": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "journal-store-found"
+      ],
       "base": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
       "branch": "quest/detent/consensus-create-from-capture",
       "checks": [
@@ -9455,12 +9457,11 @@
       "provides": [
         "consensus:create_from_capture"
       ],
-      "reason": "started by force: disjoint in practice: its tests go under test/ top level, links-boot-tiebreak's under test/transport/; the glob test/*.cc only overlaps by fnmatch's * crossing /",
       "repo": "../consensus",
       "risk": "high",
       "status": "active",
       "title": "A group can be founded from a capture, durably, at the capture's term",
-      "updated": "2026-12-01T19:15:49",
+      "updated": "2026-12-01T19:23:24",
       "worktree": "../consensus-wt/detent/consensus-create-from-capture"
     },
     "consensus-dns-notes": {
