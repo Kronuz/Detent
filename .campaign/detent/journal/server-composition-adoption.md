@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: ready for review (round 16, D181, F16 and F17 at 10b694a4; CI 46783508987 and Docs 46783508176 at 76e1275a running)
+State: waiting on jobs 261201-183723-16a6ec 261201-183729-4e0e6e 261201-183739-8b2b98 261201-183754-2f48f0 261201-183805-9756cf 261201-183827-654d40 261201-183813-76278e 261201-183817-397748
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,6 +19,7 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
 
+0. Round 17 (2026-12-01, evidence only): jobs waiting; when done, read each whole (`campaign job log`), confirm the five mutants failed their tests (fails-without passes) and A2 reruns passed; a real failure goes to the lead. Mutant branches mutant/detent/server-composition-adoption-r17-{relay,budget,a5,docs-f2,docs-old}. Stray job 261201-183742-6603c0 (a mistyped probe, `true` at b77114b9) is not evidence.
 00000000000000. Round 16 (2026-12-01): D181 jobs: docs be1923 (check, site, links), fails-without d1f9f4 (mutant a142a36d: the previous check with the new cases; 21 SELFTEST misses locally), probe b83c64 (7a4ab0's script). D181 after review r6 (CHANGES at 99f9aeae: F16, F17), code 10b694a4
    (tests/docs/check_docs.py, docs/mechanisms/server-composition.md; main merged first; no C++ changed).
    - One table: `PATTERNS` (8 `Spelling`s: regex, scope, one-line `says`, `cases`, `skipped` as (sentence, why)).
@@ -405,18 +406,18 @@ Nothing new; the lead's rulings stand. Still true:
 
 ## Evidence
 
+Round 17 (evidence only, code accepted at 7dc1988a; nothing under src/, include/ or tests/ changed): one row per criterion at 7dc1988a.
+
 | Criterion | Evidence |
 |---|---|
-| A1 | docs/mechanisms/server-composition.md (the three mains' tables, deviations with owners, Descriptor budget, Private files, tests); survey 261201-064901-4740c4 |
-| A2 | 261201-091801-7d21f6, 261201-070957-7b37b2, 261201-071000-5d9554, 261201-071613-48ccfd; fails without: 261122-210411-d3d9f7, 261201-071017-b2b9ae |
-| A5 | build 261201-132342-d02d9a; set 261201-133359-7680cc (90 of 90 passed at 11b3078d, rebuilt in its slot); docs 261201-125601-941f91; CI 46748421723 (queued at 11b3078d); fails without: 261201-132346-7be2de (all three tests failed at e31850b6) |
-| A3 | 261201-091747-3518eb, 261201-091804-7a0c2a; fails without: 261201-053056-797a84, 261201-071007-2bd5b0; CI 46677509833 at 9df98c9f green; CI 46702316579, Docs 46702315661 at a8f4f896 (pending) |
-| A4 | 261201-091801-7d21f6, 261201-071000-5d9554, 261201-091807-8601f5, 261201-091813-bb9c01; fails without: 261201-053043-410763, 261201-061149-403c6c, 261201-071026-b19d4f, 261201-091810-222d40, 261201-091817-bd1b1e |
-| A6 | docs 261201-162651-a5e837 (round 15b, D180), CI 46778904821, Docs 46778904268 at 99f9aeae; probe 261201-162639-65a5eb (e080d6's sentences on the new API); fails without: 261201-162655-1bb28b (mutant 7db4114e3e18: the previous check with the new RULE_CASES), 261201-144815-ccb58e, 261201-144819-84cd76, 261201-144823-dfb080 (F6 and F8) |
-| A7 | set 261201-162435-393a01 (round 15, rebuilt with --build --force), 261201-152147-729ade (includes test_status_unreadable and test_relay_service A3, rebuilt with --build --force); fails without: 261201-152154-6ffd83 (mutant 8533fed1, after the set); F9 -> a6c149ee and 1b3d2f31 |
-| A8 | Linux reader 261201-152218-0a3dfa (rerun of 8b2290); set 729ade (macOS entries); fails without: 261201-144808-5a426a; F10 -> a6c149ee, d1a87274 |
-| F16-F17 (D181) | docs 261201-165902-be1923 (check_docs self-test, site 60 pages, 0 broken links) at 7e5cb883; probe 261201-165909-b83c64 (7a4ab0's script at the fix: 0 MISSED except the named out-of-scope `-w`; its 2 BAD F15 lines are N26's mode/owner pairing, as at 99f9aeae); fails without 261201-165905-d1f9f4 (mutant a142a36d, 21 SELFTEST misses); CI 46783508987, Docs 46783508176 |
-| F-map | F11 -> 1d570db7 (docs 261201-162651-a5e837; probe 65a5eb; fails without 261201-162655-1bb28b); F12 -> 1d570db7 (same jobs; USAGE.md:238 and server-composition.md:125-128 reworded); F14 -> 1d570db7 (READS, self-test 'a reader that gives X the other rule', same docs job); F15 -> 1d570db7 (line_findings, LINE_CASES, paragraph names over every line); F13 -> the check's header and the note say what it covers; F6 -> d1a87274 (docs 93ed1e; ccb58e, 84cd76); F8 -> d1a87274 (dfb080); F9 -> a6c149ee, 1b3d2f31 (729ade, 6ffd83); F10 -> a6c149ee (0a3dfa, 5a426a); F4 survey 261201-152218-12c384 (rerun of 07daea) |
+| A1 | docs/mechanisms/server-composition.md:73 `## Descriptor budget`, :102 `## Private files`, :11 `## detent-authority (`src/detent_authority/main.cc`)` (the three mains' tables, `### Deviations that remain` with owners) |
+| A2 | 261201-172018-6e04f1, 261201-172019-8aa7de, 261201-172019-0f4d2c, 261201-172020-0ead88, 261201-172021-9bae89, 261201-172020-ddf058, 261201-172021-c9f9a3, 261201-172021-5eeb12, 261201-172022-ab8e38, 261201-172019-f9d02b, 261201-172020-43b724 (build); SIGTERM reruns with --build --force: 261201-183723-16a6ec (relay, agent, dual-stack, managed), 261201-183729-4e0e6e (authority x20), 261201-183739-8b2b98 (relay x20); fails without: 261201-183754-2f48f0 (mutant 27644aac, relay drain does not wait), 261201-183805-9756cf (mutant be57a84b, descriptor reserve ignores reactors and peers) |
+| A3 | docs 261201-165902-be1923 and 261201-172020-0f87c6 (check, site, links), build 261201-172020-43b724, suite 261201-172022-ab8e38; CI 46783508987 and Docs 46783508176 green at 76e1275a (journal-only over 7dc1988a); fails without: 261201-183813-76278e (mutant b77114b9, docs name `--authority`), 261201-183817-397748 (mutant 22021962, README and QUICKSTART of 3cb2e0ce) |
+| A4 | 261201-172018-6e04f1, 261201-172019-8aa7de, 261201-172019-0f4d2c, 261201-172020-0ead88, 261201-172021-9bae89, 261201-172020-ddf058, 261201-172021-5eeb12, 261201-172022-ab8e38; fails without: 261201-053043-410763, 261201-053059-e73b08, 261201-061149-403c6c |
+| A5 | 261201-172021-5eeb12, 261201-172022-ab8e38 (private-file tests in both sets), docs 261201-165902-be1923; CI 46783508987; fails without: 261201-183827-654d40 (mutant b6e7c36d, main_file 0: all three tests must fail) |
+| A6 | docs 261201-165902-be1923; fails without: 261201-165905-d1f9f4 |
+| A7 | 261201-172022-ab8e38; fails without: 261201-152154-6ffd83 |
+| A8 | 261201-172022-ab8e38, 261201-172021-40a4b1; fails without: 261201-144808-5a426a |
 
 Confirm: F16=261201-165902-be1923 F17=261201-165902-be1923 (the docs job runs the self-test: PATTERNS cases, LINE_CASES, the note's list; fails-without 261201-165905-d1f9f4; probe 261201-165909-b83c64) F11=261201-162651-a5e837 F12=261201-162651-a5e837 (the docs job runs the self-test with the F11 and F12 sentences; F14 and F15 have no confirm lines).
 
