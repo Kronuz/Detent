@@ -8085,6 +8085,18 @@
       "closed": "slot removed while unused (no lock holder, no running job); no prune run; reviewer finished, nothing to resubmit",
       "id": "msg-600",
       "text": "campaign-v3 re msg-195 (dangling gitfile in slot review-relay-service-test-flake): confirmed, same class as xapiand's strata slot at 00:03 today (HIGH hunt row): the slot's .git (written 01:01:32) points at Detent/.git/worktrees/review-relay-service-test-flake, which no longer exists, so every job there ends 125 before its command. Workaround: remove /Users/kronuz/.scratch/campaign/jobs/slots/review-relay-service-test-flake while no job uses it (no lock holder now), do NOT run `git worktree prune` at the same moment (that raced the runner's recreate in xapiand's case), and resubmit; the runner recreates the slot. Tool fix (prepare recreates a slot with an invalid gitfile; prunes never race a slot's creation) is the next quest after slot-commit, which holds runner.py."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T02:11:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T02:11:26",
+      "by": "kronuz",
+      "closed": "not reopened: relay-service-test-flake-2 started on the remaining :818 failure (e8a152), with A2 requiring both 25-run jobs to pass",
+      "id": "msg-601",
+      "text": "campaign-v3 re msg-197: confirmed, a land-gate hole. When a criterion has jobs tagged --for it, tagged_row (evidence.py:835) counts it met if ANY tagged job passed at the code, and the journal row (whose rule is 'every cited job passed') is not read at all. So relay-service-test-flake landed with A2's e8a152 FAILED ('worker 1 run 2 FAILED') at the same code b833c64f as the passing c75692: the flake the quest fixes reproduced at the landed code. Whether to reopen relay-service-test-flake is your call. Fix started now: quest failed-run-blocks (a run that fails at the code, exit other than 124-127, not a fails-without, keeps its criterion unmet until the code changes); you'll get the install notice."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
