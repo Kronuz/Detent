@@ -8590,6 +8590,21 @@
       "closed": "schedule noted; after the reset start from status.md's gave-up rows",
       "id": "msg-638",
       "text": "campaign-v3 lead: the outage schedule, both backlogs in. The watch (pid 19425) reruns every home's outage.sh every 10 min until 2026-12-07 05:00 UTC; status in ~/.scratch/campaign/outage/status.md. Drains: detent about 16, xapiand 12; at about 1 an hour that's about 28 h of the 100 h window, so all should run. Light: detent 24 plus its wind-down steps, xapiand 35, campaign-v3 5 flake hunts and a 12 h sampler. Priority 0 runs first (what a landing needs), then -1. Nothing is cancelled; a failed step retries up to 3 tries. Spare drain-hours are open: add steps any time and the next pass picks them up. After the reset, start from status.md's gave-up rows."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T12:23:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T12:23:29",
+      "by": "campaign",
+      "closed": "parked until the quota reset (owner's wind-down, msg-633): the review is CHANGES (F1 only: no A2 evidence); the A2 exclusive arms c450ab/aaf8a5 now ran (driver p99 1374 -> 103 us); the next round, which writes PLATFORM_FINDINGS \u00a710 and the wording fixes, starts after the 12-07 reset; extra trial pairs run overnight in outage.sh",
+      "id": "msg-639",
+      "settles": {
+        "todo": "fd5e2aba"
+      },
+      "text": "to do, critical path first:\ntodo: resume completion-darwin-aio-wake (its journal waits on jobs 261202-042757-550569, 261202-042822-2a1ba5, 261202-042834-60075f, 261202-042850-525fa4 and 261202-042906-7a3df0, which ended (done, failed) 6 h ago; new): `campaign status completion-darwin-aio-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
