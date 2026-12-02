@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: ready for review at the head below (jobs follow in Evidence). B5 done as option 1.
+State: ready for review at Detent:8c738e47 (code Detent:5c142ab2); evidence jobs queued, ids in Evidence; pushed. Lands after authority-restart-wake.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -132,9 +132,12 @@ Earlier: B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as th
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <no evidence yet> |
-| A2 | <no evidence yet> |
-| A3 | <no evidence yet> |
+| A1 | 261201-192250-a34f6f, 261201-192331-33eb40; fails without: 261201-192323-00c702 |
+| A2 | 261201-192250-a34f6f, 261201-192331-33eb40; fails without: 261201-192314-55f3f6 |
+| A3 | 261201-192348-e46890 (suite), CI after the push; build 261201-192235-b33890 |
+
+Chain at Detent:8c738e47, each after the one before: build b33890, tests a34f6f, mutants 55f3f6 (no
+Peers wake) and 00c702 (retained poll), contention 33eb40, suite e46890.
 
 Queued at Detent:f64123ed (head) and Detent:2bdbc4b3 (test only, main's owner loop), all after
 the merge build 261201-014655-a6a438:
