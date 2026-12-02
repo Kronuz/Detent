@@ -1,6 +1,6 @@
 # consensus-snapshot-first-flight: journal
 
-State: ready for review at 179e777 (approved, Detent:29a9633d); jobs passed; lands after consensus-links-boot-tiebreak
+State: ready for review at 61185113d55d (main merged; CMakeLists.txt conflict resolved by keeping both test entries; evidence rerun at the merge)
 Quest: .campaign/detent/quests/consensus-snapshot-first-flight.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
