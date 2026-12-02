@@ -1,6 +1,6 @@
 # journal-store-found: journal
 
-State: ready for review (journal:cbb8475)
+State: waiting on jobs 261201-204049-4146b5 261201-204056-f09e4b 261201-204102-ef8707 261201-204107-31cb41 261201-204117-846749
 Quest: .campaign/detent/quests/journal-store-found.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -28,11 +28,11 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <pending> |
-| A2 | <pending> |
-| A3 | <pending> |
+| A1 | 261201-204049-4146b5 (`store_found_test whole`, journal:cbb8475) |
+| A2 | 261201-204056-f09e4b (`store_found_test cut`, journal:cbb8475); fails-without 261201-204107-31cb41 at journal:29779bb (mutant `found-stages-first`) |
+| A3 | 261201-204102-ef8707 (`store_found_test refused` and `abandoned`, journal:cbb8475) |
 | A4 | `docs/mechanisms/group-lifetime.md` "Founding: a group whose first record is its first publication" (rules, cut table); `CHANGELOG.md` 2026-12-01 Added and Changed |
-| A5 | <pending> |
+| A5 | suite 261201-204117-846749 (`campaign verify --for A5`); ASan, TSan and the Linux matrix by CI on the pushed branch (quest/detent/journal-store-found at cbb8475) |
 
 ## Result
 
