@@ -18901,7 +18901,8 @@
       "lenses": [],
       "milestone": "",
       "needs": [
-        "pin-wave"
+        "pin-wave",
+        "multi-voter-idle-wake"
       ],
       "provides": [],
       "reason": "needs Detent's completion, journal, consensus and task pins moved together; D178 moves feature pins at the M2 boundary, which rc1-integration closes",
@@ -18912,7 +18913,7 @@
       "until": [
         "rc1-integration"
       ],
-      "updated": "2026-12-01T20:18:14",
+      "updated": "2026-12-02T02:39:41",
       "worktree": "../Detent-wt/detent/detent-faultlab"
     },
     "detent-multicast-seeds": {
