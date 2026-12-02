@@ -14433,7 +14433,8 @@
         "test/snapshot*",
         "test/*snapshot*",
         "docs/mechanisms/snapshot*.md",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/consensus-snapshot-first-flight",
       "landed": [],
@@ -14443,12 +14444,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "started by force: create-from-capture is parked on journal-store-found with no contributor and no code yet on core.h/driver.h; links-boot-tiebreak overlaps only through the test/*snapshot* glob matching test/transport/, which this quest does not write; the later quest merges main",
       "repo": "../consensus",
       "risk": "high",
       "status": "active",
       "title": "A learner's first snapshot-install flight installs: the channel keeps its session open",
-      "updated": "2026-12-01T21:21:17",
+      "updated": "2026-12-01T22:07:09",
       "worktree": "../consensus-wt/detent/consensus-snapshot-first-flight"
     },
     "consensus-timeoutnow-reservation": {
