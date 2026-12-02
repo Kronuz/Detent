@@ -77,7 +77,7 @@ The storage wait's lifecycle (`StorageWait` in `service_runtime.cc`; its state i
 | Owner resumes | owner | `asleep` cleared | stops; time past due + 2 ms was never counted |
 | Stop begins (`await_history`) | owner | history's syncs become awaited | history's running syncs count from here |
 | Snapshot published | owner | reads the total plus the open interval | unchanged |
-| A job runs after a snapshot, before a stop begins | worker | its syncs count as any awaited sync | they are in the stop's difference from that snapshot: a reader that measures the stop from its own start subtracts only the storage after it |
+| A job runs after a snapshot, before a stop begins | worker | a journal job's syncs count as any awaited sync; a history job's are not awaited yet | the journal's are in the stop's difference from that snapshot, history's from the stop's beginning on: a reader that measures the stop from its own start subtracts only the storage after it |
 | Runtime destroyed | owner | releases the slot, after the queues' workers have joined | a late sync through the slot is untimed |
 
 `owner_turn_ns` measures the authority scheduling pass, including health serialization, and excludes its timer wait. It does not include separately resumed driver or peer coroutines. `wake_lateness_ns` measures resumption after the scheduled timer deadline. `peer_decoded_to_admitted_ns` ends when a retained decoded control event enters the Worker.
