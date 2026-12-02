@@ -8028,6 +8028,21 @@
         ]
       },
       "text": "journal-store-found landed: unlocks consensus-create-from-capture (until journal-store-found met: `campaign set consensus-create-from-capture status=active`); detent-faultlab (until journal-flush-device met: `campaign set detent-faultlab status=active`); frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync; frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close; frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T00:26:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T00:26:28",
+      "by": "campaign",
+      "closed": "snapshot merged main (CMakeLists conflict resolved, build at merge 2bc78a queued, lands with --push after); stalled-peer-flake started",
+      "id": "msg-597",
+      "settles": {
+        "todo": "179ee7c2"
+      },
+      "text": "to do, critical path first:\ntodo: finish consensus-snapshot-first-flight (nothing moved it for 79 min: ready for review at 179e777 (approved, Detent:29a9633d); jobs passed; lands after consensus-links-boot-tiebreak; to land: main changed 15 files since quest/detent/consensus-snapshot-first-flight branched (e.g. CHANGELOG.md): merge main into it (`campaign land consensus-snapshot-first-flight --merge-main`); new): `campaign land consensus-snapshot-first-flight --merge-main`\ntodo: start consensus-stalled-peer-flake (launchable; new): `campaign start consensus-stalled-peer-flake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
