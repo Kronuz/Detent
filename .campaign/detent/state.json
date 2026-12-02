@@ -8172,7 +8172,30 @@
       "worktree": "../Detent-wt/detent/authority-pages-design"
     },
     "authority-restart-wake": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T20:33:43",
+          "base": "3b48dd3d03bae50bcf655af9c9d1c005fa8bdb36",
+          "blobs": {
+            "docs/AUTHORITY_READINESS.md": "100644:3c4d9104d2e664e09752db2133319649ab76fc05",
+            "src/detent_authority/service_runtime.cc": "100644:15c17eca912d094f364e6c8ae6374876c50fc2ad",
+            "tests/detent_authority/test_restart_wake.cc": "100644:7f478fa5851b67c12c696f3e5f1c4ffeab8046a5"
+          },
+          "by": "review",
+          "commit": "f6b96ff6c8cb133ec32c6d4eaf001b1bcdea96a4",
+          "criteria": "43e398f5834f5fed",
+          "diffs": {
+            "docs/AUTHORITY_READINESS.md": "4a69d3467fd30283",
+            "src/detent_authority/service_runtime.cc": "73d85c5405540a39",
+            "tests/detent_authority/test_restart_wake.cc": "e1222e18f8bc6dd3"
+          },
+          "findings": {},
+          "note": "",
+          "review": "70ab43b5218f6e06d687ca15495621a1ccf80172",
+          "reviewed": "6d3fdb8a21373e88c18461e9b846509df2eecf9c",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "df78e2d7d5d061da32c30a9a112d894e159bfeb0",
       "branch": "quest/detent/authority-restart-wake",
@@ -8191,7 +8214,9 @@
         "docs/AUTHORITY_READINESS.md"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "M2",
       "needs": [
         "authority-test-reliability",
@@ -8202,7 +8227,7 @@
       "risk": "normal",
       "status": "review",
       "title": "restart_wake: the stop excludes the shutdown's own write",
-      "updated": "2026-12-01T11:46:32",
+      "updated": "2026-12-01T20:33:43",
       "worktree": "../Detent-wt/detent/authority-restart-wake"
     },
     "authority-spki-pins": {
