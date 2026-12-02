@@ -1,6 +1,6 @@
 # relay-service-test-flake: journal
 
-State: ready for review; waiting on jobs 261202-005351-c75692 261202-005355-e8a152 261202-005359-f84ad0 261202-005403-2615ac 261202-005406-e6a687
+State: ready for review; waiting on jobs 261202-005351-c75692 261202-005355-e8a152 261202-005359-f84ad0 261202-005403-2615ac 261202-005406-e6a687 261202-005433-7c2cbd
 Quest: .campaign/detent/quests/relay-service-test-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -84,7 +84,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | Round 2 (:784 second cause, election as C starts): probe at the fix 261202-005359-f84ad0; fails-without at the never-void mutant 261202-005403-2615ac. Round 1: :784 relay defect: test_http_upstream 261201-220222-c866c1; fails-without at mutant d52af87f 261201-220224-f2d5e1. :818 test-policy cause (alpha 8 gives no base once enabling precedes the first write): fails-without at mutant f15578bd 261201-220226-7496ef (fails with "the layouts reach only"); the fixed test passes in A2. Causes: repro job 261201-204127-cab26f (:784, relay-c.log 404) and the local probes under Doing |
+| A1 | Round 2 (:784 second cause, election as C starts): probe at the fix 261202-005359-f84ad0; test_http_upstream rerun 261202-005433-7c2cbd; fails-without at the never-void mutant 261202-005403-2615ac. Round 1: :784 relay defect: test_http_upstream 261201-220222-c866c1; fails-without at mutant d52af87f 261201-220224-f2d5e1. :818 test-policy cause (alpha 8 gives no base once enabling precedes the first write): fails-without at mutant f15578bd 261201-220226-7496ef (fails with "the layouts reach only"); the fixed test passes in A2. Causes: repro job 261201-204127-cab26f (:784, relay-c.log 404) and the local probes under Doing |
 | A2 | 261202-005351-c75692, 261202-005355-e8a152 (two 5 parallel loops x 5 = 50 runs, at 05b3e2da's code) |
 | A3 | suite 261202-005406-e6a687; CI on the pushed branch |
 
