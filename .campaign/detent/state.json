@@ -12577,9 +12577,9 @@
       ],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A link held for another boot of the same node yields to a newcomer the boot check admits",
-      "updated": "2026-12-01T19:37:06",
+      "updated": "2026-12-01T19:37:09",
       "worktree": "../consensus-wt/detent/consensus-links-boot-tiebreak"
     },
     "consensus-liveness-asan-timeout": {
