@@ -19709,11 +19709,46 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/faultlab-flush-device",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T18:45:35",
+          "ci": {
+            "commit": "0d1d33d663ad17e1b5c1c22dcc3072eb33fb3dc9",
+            "runs": [
+              46797125827
+            ]
+          },
+          "commit": "0d1d33d663ad17e1b5c1c22dcc3072eb33fb3dc9",
+          "criteria": {
+            "A1": "261201-184307-12efa5; fails without: 261201-183337-05e14d",
+            "A2": "261201-184308-3347ac",
+            "A3": "docs/mechanisms/crash-model.md#device-flush, docs/api.md, CHANGELOG.md 2026-12-01 at faultlab:08dcfcb",
+            "A4": "261201-184254-d8bd70"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "0d1d33d663ad17e1b5c1c22dcc3072eb33fb3dc9",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-184254-d8bd70",
+              "level": "light",
+              "seconds": 12.5,
+              "state": "done",
+              "what": "faultlab-flush-device check suite at 0d1d33d663ad"
+            }
+          ],
+          "final": true,
+          "from": "0b7a0b0f1ae9a4c37a28eb419212f8e2b2078d90",
+          "reason": "",
+          "tested": "0d1d33d663ad17e1b5c1c22dcc3072eb33fb3dc9"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [
@@ -19721,10 +19756,10 @@
       ],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "faultfs and the recorder model IO::flush_device() as a crash-model op",
-      "updated": "2026-12-01T18:42:01",
-      "worktree": "../faultlab-wt/detent/faultlab-flush-device"
+      "updated": "2026-12-01T18:45:37",
+      "worktree": ""
     },
     "first-read-1ms": {
       "accepted": {
