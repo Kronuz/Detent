@@ -5,32 +5,28 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Xapiand's B39 (Xapiand:04fd08497, msg-587): a learner's first snapshot-install flight always fails because the snapshot channel closes its session at once; the second flight installs. Xapiand sets a 3 s install flight as a workaround. After this quest the first flight installs, with any flight length, and Xapiand drops the workaround. Repro: Xapiand tests/cluster cluster_server_root_grow_reopened (a founder restart before the joins cuts the root's log; a joining learner must install).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The journal names the cause (where the channel closes the session and why), with a log or probe that shows it.
+- A2 A consensus test installs a snapshot on a learner's first flight, at the default flight length, checking the installed state by value; it fails without the fix (a fails-without job at main's code).
+- A3 A flight that genuinely fails (peer gone, channel error) still ends and retries; the test checks it by value.
+- A4 [artifact] docs/mechanisms (the snapshot mechanism) states the session's lifetime; a CHANGELOG line.
+- A5 The suite, TSan and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consensus snapshot channel behavior; Xapiand consumes it (B39).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-01: taken for Xapiand under D182's pattern (their consensus asks are built by Detent; the owner may reassign). After consensus-links-boot-tiebreak, which touches the same transport.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, strong tier, high effort; one correctness review.
