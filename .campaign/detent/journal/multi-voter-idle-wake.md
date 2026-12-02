@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: ready for review at Detent:fba92f76 (merge of main at Detent:59060dd8 with authority-restart-wake); evidence jobs queued, ids in Evidence.
+State: waiting on jobs 261202-024310-2e9c85 261202-024317-70b30b 261202-024341-acc30c 261202-024351-a90d00 261202-024401-3391b5 261202-024410-d7e6d7 (ready for review at Detent:daf8e7e2, code Detent:fba92f76, the merge with authority-restart-wake); pushed.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -140,12 +140,14 @@ Earlier: B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as th
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261201-192250-a34f6f, 261201-192331-33eb40; fails without: 261201-192323-00c702 |
-| A2 | 261201-192250-a34f6f, 261201-192331-33eb40; fails without: 261201-192314-55f3f6 |
-| A3 | 261201-192348-e46890 (suite), CI after the push; build 261201-192235-b33890 |
+| A1 | 261202-024317-70b30b, 261202-024401-3391b5; fails without: 261202-024351-a90d00 |
+| A2 | 261202-024317-70b30b, 261202-024401-3391b5; fails without: 261202-024341-acc30c |
+| A3 | 261202-024410-d7e6d7 (suite), CI after the push; build 261202-024310-2e9c85 |
 
-Chain at Detent:8c738e47, each after the one before: build b33890, tests a34f6f, mutants 55f3f6 (no
-Peers wake) and 00c702 (retained poll), contention 33eb40, suite e46890.
+Chain at Detent:daf8e7e2 (merge with restart-wake), each after the one before: build 2e9c85,
+tests 70b30b (idle, persist, leader wait, daemon stop/ready/sigterm, restart_wake), mutants acc30c
+(no Peers wake) and a90d00 (retained poll), contention 3391b5, suite d7e6d7.
+Superseded chain at Detent:8c738e47: b33890, a34f6f, 55f3f6, 00c702, 33eb40, e46890.
 
 Queued at Detent:f64123ed (head) and Detent:2bdbc4b3 (test only, main's owner loop), all after
 the merge build 261201-014655-a6a438:
