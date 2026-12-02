@@ -38495,6 +38495,8 @@
     "relay-service-test-flake-2": {
       "accepted": {},
       "after": [],
+      "base": "b1714a194a2f1285e8e170050cb2aa5e91815797",
+      "branch": "quest/detent/relay-service-test-flake-2",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -38531,11 +38533,13 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "started by force: voter-read-freshness has no contributor and cannot move before authority-restart-wake lands; the relay flake blocks every Detent verify",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_relay_service passes 50 of 50: the election-time layouts failure at :818 found at its cause",
-      "updated": "2026-12-02T02:09:20"
+      "updated": "2026-12-02T02:09:34",
+      "worktree": "../Detent-wt/detent/relay-service-test-flake-2"
     },
     "relay-snapshot-lifecycle": {
       "accepted": {},
