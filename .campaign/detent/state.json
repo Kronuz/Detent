@@ -23831,9 +23831,27 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-02T07:54:57",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            [
+              "correctness",
+              "durability"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "durability"
       ],
       "milestone": "",
       "needs": [],
@@ -23842,7 +23860,7 @@
       "risk": "high",
       "status": "planned",
       "title": "Host::delete_group never tears its shard under a plain-mode power cut",
-      "updated": "2026-12-02T07:54:55"
+      "updated": "2026-12-02T07:54:57"
     },
     "journal-double-damage": {
       "accepted": {
