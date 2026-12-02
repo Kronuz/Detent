@@ -1,6 +1,7 @@
 # consensus-fetch-off-group-loops review: correctness
 
-Commit: consensus:9aac5029090bc3eeb76345f66826a1cc26d96d46 (merge of main into fcc8f45; the merge touches no transport file)
+Commit: consensus:82cd14e896579fa56bb0ba2523fce5d163833dd4 (re-review of the test diff from 9aac502;
+the first review was at consensus:9aac5029090b, a merge of main into fcc8f45 touching no transport file)
 Verdict: APPROVE
 Date: 2026-12-01
 
@@ -70,6 +71,27 @@ The answers to the five questions:
    the bulk loop, exactly one new Bulk link. Without the pin, `NodePins::admit` drops a removed
    node's pin, so no link can form, on main too. Without consuming the response, an answered
    echo can never end. remove-table-late still fails the test for the stated reason (2c73d9).
+
+## Re-review at 82cd14e: drain_deadline in drain-mid-send and shutdown (APPROVE)
+
+Scope: `git diff 9aac502 82cd14e -- test/transport/rpc_host_test.cc` (the docs diffs in the range
+are ea1eb68 and 1ce7918, accepted at 1ce7918; they word F3 and F5). No new finding.
+
+1. **Checks exact and unchanged (D152).** The diff only passes `HostTransportOptions` with
+   `rpc.drain_deadline` to host 1's `open` (rpc_host_test.cc:798-800, 1738-1740); every
+   assertion, wait and call deadline is byte-identical.
+2. **A hang still fails.** shutdown: drain 15 s < its wait 20 s (:808) and the call's 20 s
+   (:805); drain-mid-send: drain 20 s (+1.5 s stall before `drain()` runs on the loop) < wait
+   30 s (:1761). `drain_by` is a timer deadline (host_transport.h:1686, 1727), so a stalled
+   echo is aborted before the wait ends and fails `outcome == ok`; a wedged loop fails the
+   test's own `until`.
+3. **No race hidden.** The 5 s failure is the documented deadline, not a race: attribution jobs
+   8c7a6c (main port) and 07aa33 (fix), read whole: each 1 of 150 default runs fails, identically
+   (ended 4 with 1,179,648 bytes at drain->finished 6,547-6,567 ms = 1.5 s stall + 5 s), with
+   bytes moving every 100 ms up to the abort (07aa33 log, t=5,743-6,471); drain->finished
+   2,980-6,582 ms over 154 runs at each commit. The deadline-abort row stays proven at 300 ms
+   (fetch-removed, :1347-1352). At 82cd14e: deee59 bulk-loops 0 of 50 under TSan, d688aa 37 of
+   37, CI 46777658825 green on all 9 jobs.
 
 ## Findings
 
