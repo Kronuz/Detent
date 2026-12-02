@@ -14712,6 +14712,36 @@
       "updated": "2026-12-01T22:26:25",
       "worktree": "../consensus-wt/detent/consensus-snapshot-first-flight"
     },
+    "consensus-stalled-peer-flake": {
+      "accepted": {},
+      "after": [
+        "consensus-links-boot-tiebreak"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "test/transport/rpc_host_test.cc",
+        "include/consensus/transport/**",
+        "docs/mechanisms/host-connection.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "planned",
+      "title": "rpc_host stalled-peer passes on macos-x86_64: its held calls' failure found at the cause",
+      "updated": "2026-12-02T00:07:09"
+    },
     "consensus-timeoutnow-reservation": {
       "accepted": {
         "correctness": {
