@@ -1,6 +1,6 @@
 # consensus-create-from-capture: journal
 
-State: blocked on journal-store-found (journal API)
+State: working
 Quest: .campaign/detent/quests/consensus-create-from-capture.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,60 +9,30 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Nothing: stopped at the design step. No consensus code written; branch at consensus:82cd14e.
+Round 1 code done at consensus:fd4dd95 (branch quest/detent/consensus-create-from-capture):
+consensus:f8c5382 moves the pins, consensus:fd4dd95 adds the call, test, mutant and docs.
 
 ## Next
 
-1. Wait for journal-store-found (lead chose option A, now that quest). Once it lands and consensus
-   is repinned to it, build `Driver::create_from_capture` over it (plan below), then A1-A5.
+1. Submit the round's evidence (A1-A3 jobs, A2 fails-without, verify for A5), push, wait.
 
 ## Blocked on
 
-journal-store-found (lead ruled option A, msg from the lead 2026-12-01). A2 (absent or whole) cannot hold over journal's public API at consensus's pin
-(journal:cf2bebb), which is outside this quest's file set.
+Nothing. The earlier block (journal-store-found) landed at journal:dbd0dc4.
 
-Why. A group's artifacts can be written only through a ready shared Store, and the only way to
-ready one for a new group, `Store::create`, stages the group's first record at once: a v1
-checkpoint record with no artifacts (journal:cf2bebb `include/journal/journal.h:569-578`;
-`prepare_artifact` needs `available()`, journal.h:169, 649; `ArtifactBuilder`'s constructors are
-private, artifact.h:296-302). `TurnDriver::stage` wakes `run()` (turn_driver.h:275), which writes
-it in the next turn, while the artifacts are still being written by async IO. A cut after that
-turn and before the checkpoint record's turn reopens the group `stored` with only that record,
-which `Worker::recover` opens as a fresh group at base 0, term 0 (consensus worker.h:175-179):
-strata's open (refound.md rule 3/4) then serves an empty group. Partial, and indistinguishable
-from a plain `create` cut at the same point.
+## Design (round 1)
 
-Options:
-
-- **A (recommended): a journal ask, "found".** A shared Store that takes a new incarnation's
-  hold and table entry (`create_group`) and readies for artifacts *without* staging a first
-  record; its first publication stages the group's first record, a checkpoint record covering a
-  caller-chosen batch sequence (TurnLog already admits "a new group's first record as a checkpoint
-  at any sequence", turn-seal.md). One record is the commit point: a cut before its turn leaves an
-  open entry with no record, status `none` (the "first turn never durable" path), and the next
-  `create_group` removes the orphaned artifacts (host.h `remove_artifacts`); after it, whole. Small
-  (journal.h create_shared plus a flag; host.h untouched), and a journal quest with its own crash
-  test. Consensus then passes sequence 1 so its bundle keeps `storage_sequence >= 1`, unchanged.
-- **B: consensus only, one synchronous section.** `Store::create`, synchronous artifact writes
-  (`begin_artifact`/`write_chunk`/`finish_artifact`, blocking file and directory syncs on the
-  loop), then `begin_publication`, so the first record and the checkpoint record sit together in
-  `pending_`. One turn carries both only if nothing staged ahead of them pushes the pending set past
-  `whole_room` (turn_driver.h:506 takes a fitting prefix otherwise), so the founding must wait for
-  `turns_.idle()`, which a loaded loop may not reach; it also needs consensus to accept a
-  checkpoint at storage sequence 0 (checkpoint.h:39, 84; storage.h Recovery). Not recommended:
-  blocking IO on the loop, an unbounded wait, and atomicity resting on the turn driver's internal
-  take rule.
-- **C: refuse at recovery.** A distinct initialization record marks a founding in progress, and
-  recover of a group holding only it fails with a named error. Changes strata's open rule 3 (it
-  sees `stored`, not `none`) and so the contract; not recommended.
-
-Plan once A exists (for the next contributor): Worker::create_from_capture readies the found
-Store; writes the application artifact from the capture's chunks and the bundle from a
-RecoveredState {configuration and founding membership from the options as `create` does, base
-(through, capture term), hard {term, no vote, commit through}, no entries, epoch 0}; publishes;
-the Driver call completes when the record's turn is durable, the group open and unstarted, as
-`create` leaves it. Refusals before anything is written: host status not `none`, term below the
-capture's, token requested.
+- `Worker::create_from_capture(identity, CaptureMetadata, term)`: refusals first (not shared,
+  joiner, no boundary, term below the capture's), a validation Core, then `Store::found(identity,
+  1)`. The founding runs in `turn()` past the generic census/initialization steps
+  (`founding_step`): reserve the replacement, the application chunks (the Driver offers them as
+  `checkpoint` does, on the open waiter), the bundle (`encode_checkpoint` of the founded state,
+  one chunk), publication at sequence 1; at its turn barrier `founded()` builds the Core and sets
+  `published_`. The Driver then admits Tick + Start and completes the open waiter, as `create`.
+- `Driver::create_from_capture`: `exists` when the row is opened or `host.status != none`.
+- Abandon (cancel or capture throw before publication starts): Worker fences, the Driver sets
+  `fence_seen` (no Sink Fenced, no Gone, as the Recover gate); `close_store` skips an unpublished
+  founding, so the Store's end releases the entry: status none after close.
 
 ## Evidence
 
@@ -74,11 +44,35 @@ capture's, token requested.
 | A4 | <no evidence yet> |
 | A5 | <no evidence yet> |
 
+Local iteration at consensus:fd4dd95 (not evidence): `driver_found_test found` 63 checks,
+`refused` 32, `abandoned` 44, `cut` 24 operations x 18 = 432 cuts, 422 absent, 10 whole, 0
+failures; mutant `found-by-create`: `cut` fails (a cut at operation 8 reopens base 0, term 0),
+`found` passes.
+
 ## Result
 
 None yet.
 
 ## Rulings I made
 
-- Consensus stays pinned at journal:cf2bebb; journal main's newer close work (journal:4034e83,
-  0163834: staged closes, closed hard state in the manifest) offers no founding path either.
+- Pins: journal dbd0dc4 (Store::found), completion 9ca83cc and faultlab 0d1d33d, journal's own
+  pins at dbd0dc4 (FetchContent takes the first declaration, so consensus's must match journal's).
+  Completion's IO gained `flush_device`: the test IO wrappers in driver_close_test and
+  worker_test forward it. Reactor stays at d28e5e0 (it pins no completion or journal).
+- Founding storage sequence is 1, so the bundle keeps storage_sequence >= 1 and the first batch
+  is 2, as after a created group's founding record.
+- The capture's size is unknown ahead (the contract has no cap): the application artifact's cap
+  is what the Store's replacement pool funds after its census, capped at the artifact limit; a
+  pool below the checkpoint floor fails with `checkpoint_exceeds_pool`.
+- A3's "cancelled token" is a token cancelled before the call: nothing on disk. A cancel or a
+  capture throw mid-founding (before the publication starts) leaves the group absent once the row
+  closes, its orphaned artifacts removed by the id's next found/create/leave
+  (`driver_found_test abandoned`); after the publication starts the founding finishes, as D8's
+  checkpoint row.
+- A joiner configuration (no voters) is refused: a joiner learns its membership from a leader and
+  founds nothing.
+- create_from_capture on a row this Driver already opened fails `exists` (create would wait for
+  it): the capture would otherwise be ignored.
+- The A2 mutant is the lead's "uses create": `found-by-create` replaces `Store::found` with
+  `Store::create` plus the typed initialization record, so the uncut founding still works and only
+  a cut tells.
