@@ -12723,12 +12723,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "started by force: stalled-peer-flake's include/consensus/transport/** is broad; its suspect is rpc host stall timing, not admission_join.h; the later lander merges main",
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Join identity files are synced as durably as the journal on every platform",
-      "updated": "2026-12-02T02:02:46",
+      "updated": "2026-12-02T02:23:30",
       "worktree": "../consensus-wt/detent/consensus-join-identity-sync"
     },
     "consensus-late-append": {
