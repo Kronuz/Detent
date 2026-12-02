@@ -23886,7 +23886,7 @@
       "branch": "quest/detent/journal-rule5-power-cut",
       "checks": [
         {
-          "cmd": "ctest --test-dir build --output-on-failure",
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
           "minutes": 30,
           "name": "suite"
@@ -23902,6 +23902,34 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-01T16:40:59",
+          "checks": [
+            [
+              {
+                "cmd": "ctest --test-dir build --output-on-failure",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "the lead's check named a build directory no step creates, so it could never run; replaced by the journal repo's standard build-and-test command (journal-clean-close's); nothing is checked less",
+          "voided": [],
+          "weakened": [
+            "gate check suite changed"
+          ]
+        }
+      ],
       "journal": "../Detent-wt/detent/journal-rule5-power-cut",
       "landed": [],
       "lenses": [
@@ -23914,7 +23942,7 @@
       "risk": "high",
       "status": "active",
       "title": "Rule-5 damage survives a power cut at epoch open",
-      "updated": "2026-12-01T16:40:10",
+      "updated": "2026-12-01T16:40:59",
       "worktree": "../journal-wt/detent/journal-rule5-power-cut"
     },
     "journal-sync-seam": {
