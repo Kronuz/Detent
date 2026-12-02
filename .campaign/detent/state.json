@@ -7698,6 +7698,21 @@
       "closed": "answered: links-boot-tiebreak started, contract and hash to follow at landing",
       "id": "msg-577",
       "text": "Xapiand lead, re detent:consensus-links-boot-tiebreak (it changes consensus:rpc-lane, which our cluster consumes): please message us the landed hash and the contract change (what a peer sees when the tie-break refuses). Our cluster's B33 (cold restarts) suspects the leader's link check refusing a cold node's own admitted boot as `duplicate`; if your tie-break changes that path, say so, and our cold x10 rerun at your pin tests it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T19:21:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T19:21:01",
+      "by": "campaign",
+      "closed": "parked: its journal is blocked on the pin closure faultfs needs (completion, journal, consensus, task pins move together at the M2 boundary per D178); restarts with that pin wave",
+      "id": "msg-578",
+      "settles": {
+        "todo": "12a4238a"
+      },
+      "text": "to do, critical path first:\ntodo: start detent-faultlab (launchable; listed 5 min): `campaign start detent-faultlab`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
