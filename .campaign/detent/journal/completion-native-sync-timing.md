@@ -1,6 +1,6 @@
 # completion-native-sync-timing: journal
 
-State: ready for review
+State: waiting on jobs 261201-162355-825da4 261201-162401-d47598 261201-162420-2f2527, CI 46778616539
 Quest: .campaign/detent/quests/completion-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -42,6 +42,12 @@ Round 1 of the completion side is committed at completion:0100d8f (seam, A1 test
 for fails-without: completion:d6f119de (local branch mutant/native-sync-timing-call: blocking syncs
 tell no timer). Local: macOS suite 25/25; Linux (Docker, gcc 13) sync_* and core pass, but Docker's
 kernel has no io_uring (ENOSYS), so the ring and FreeBSD timing run in CI only.
+
+Jobs (round 1): 261201-162355-825da4 A1 sync_* tests at 0100d8f; 261201-162401-d47598 A1
+fails-without at mutant d6f119de; 261201-162420-2f2527 A4 suite at 0100d8f (built; replaces verify
+job 261201-162405-a55fe2, cancelled: verify's suite runs ctest with no build step in the slot the
+mutant job rebuilds). CI run 46778616539 (Linux x86_64/arm64 incl. io_uring ring timing, FreeBSD
+aio_fsync timing, macOS, ASan/UBSan, TSan) on the pushed branch.
 
 ## Next
 
