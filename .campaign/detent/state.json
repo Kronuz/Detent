@@ -7513,6 +7513,21 @@
         "todo": "98b54249"
       },
       "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 57 min): `campaign land consensus-fetch-off-group-loops`\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: design check of the lifecycle table (docs/AUTHORITY_READINESS.md, storage wait), and the io_uring/FreeBSD ruling below. Probe 261201-160304-13be97 (prototype x24, light) queued for the check's numbers.; it asks: Nothing. msg-3: design passed; io_uring/FreeBSD option 1 (docs: a lower bound there).; listed 10 min): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T16:26:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T16:26:46",
+      "by": "campaign",
+      "closed": "answered journal-rule5-power-cut: option (c), quest re-scoped at de3ed8f3, fresh contributor running",
+      "id": "msg-565",
+      "settles": {
+        "todo": "01ab837d"
+      },
+      "text": "to do, critical path first:\ntodo: answer journal-rule5-power-cut (its journal waits on the lead: blocked on lead: F2 is already fixed at main (journal-bound-first-open, journal:870382d); drop, or re-scope to plain mode; it asks: The lead. A1 (\"the job also fails at main\") cannot hold in full mode: main already orders the verdict before the open record. Step 3's decision was made and landed by journal-bound-first-open: the table commits before the record.; new): `campaign status journal-rule5-power-cut`, answer it (`campaign message journal-rule5-power-cut TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
