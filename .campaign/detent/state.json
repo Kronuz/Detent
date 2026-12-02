@@ -8150,6 +8150,21 @@
         "todo": "31c3c9aa"
       },
       "text": "to do, critical path first:\ntodo: review consensus-join-identity-sync (its journal says ready for review; then launch its correctness review; new): `campaign set consensus-join-identity-sync status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T02:33:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T02:33:27",
+      "by": "campaign",
+      "closed": "moving: contributor is looping stalled-peer in CI's failing sequence (3rd CI run 46862317911 queued; 46854171714 failed, being read)",
+      "id": "msg-606",
+      "settles": {
+        "todo": "c2c3aee7"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-stalled-peer-flake (nothing moved it for 2 h: working; new): `campaign status consensus-stalled-peer-flake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
