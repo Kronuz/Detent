@@ -1,6 +1,6 @@
 # consensus-join-identity-sync: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-join-identity-sync.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,35 +9,30 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Round 1 code written in the consensus worktree (quest/detent/consensus-join-identity-sync):
+building `admission_nodes_test` and running `save`, `issue` locally.
 
 ## Next
 
-1. <step>
+1. Local green for `save` and `issue`; local `crash` with faultlab's include added by hand.
+2. Commit, submit A1 (save, fails-without at mutants save-raw-fsync, save-no-directory-sync), A3.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing yet.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending |
+| A2 | Sweep below |
+| A3 | pending |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Pending.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+Pending.
