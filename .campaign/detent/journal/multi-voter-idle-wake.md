@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on jobs 261202-024310-2e9c85 261202-024317-70b30b 261202-024341-acc30c 261202-024351-a90d00 261202-024401-3391b5 261202-024410-d7e6d7 (ready for review at Detent:daf8e7e2, code Detent:fba92f76, the merge with authority-restart-wake); pushed.
+State: waiting on jobs 261202-024310-2e9c85 261202-024317-70b30b 261202-024341-acc30c 261202-024351-a90d00 261202-024401-3391b5 261202-024410-d7e6d7, reruns 261202-024501-ce5627 261202-024501-ef8d17 261202-024502-42a73e (ready for review at Detent:daf8e7e2, code Detent:fba92f76, the merge with authority-restart-wake); pushed.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -147,6 +147,8 @@ Earlier: B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as th
 Chain at Detent:daf8e7e2 (merge with restart-wake), each after the one before: build 2e9c85,
 tests 70b30b (idle, persist, leader wait, daemon stop/ready/sigterm, restart_wake), mutants acc30c
 (no Peers wake) and a90d00 (retained poll), contention 3391b5, suite d7e6d7.
+Reruns at Detent:449aaa12 (status asked for them): ce5627 (of ff4916), ef8d17 (of 1d85ee),
+42a73e (of e65c50), all A1/A2 idle-test runs.
 Superseded chain at Detent:8c738e47: b33890, a34f6f, 55f3f6, 00c702, 33eb40, e46890.
 
 Queued at Detent:f64123ed (head) and Detent:2bdbc4b3 (test only, main's owner loop), all after
