@@ -1,6 +1,6 @@
 # consensus-links-boot-tiebreak: journal
 
-State: ready to land at consensus:67c118e once its jobs pass: 261201-202238-5f314f 261201-202239-19d139 261201-202241-b21d3c 261201-202244-13d079 261201-202245-fc2be2 261201-202247-df31a7 261201-202302-29e106 261201-202304-471047; F1=261201-202304-471047; pushed, CI at 67c118e
+State: ready for review at 67c118e (F1=261201-202304-471047); lead holds landing until main's macos-x86_64 CI rerun (run 46800951511) attributes the stalled-peer failure
 Quest: .campaign/detent/quests/consensus-links-boot-tiebreak.md (the lead's; never edit it)
 
 ## Doing
