@@ -7896,6 +7896,21 @@
         ]
       },
       "text": "journal-flush-device landed: unlocks journal-store-found; detent-faultlab (until journal-flush-device met: `campaign set detent-faultlab status=active`); frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync; frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close; frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T22:09:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T22:09:06",
+      "by": "campaign",
+      "closed": "answered: CMakeLists.txt joined the file set; the fresh contributor added the ctest block (consensus:179e777) and is submitting evidence",
+      "id": "msg-588",
+      "settles": {
+        "todo": "e8c617f4"
+      },
+      "text": "to do, critical path first:\ntodo: answer consensus-snapshot-first-flight (its journal waits on the lead: blocked on lead: CMakeLists.txt registration of test/snapshot_first_flight_test.cc (outside the file set); it asks: Nothing. CMakeLists.txt joined the file set; the ctest block is at consensus:179e777.; new): `campaign status consensus-snapshot-first-flight`, answer it (`campaign message consensus-snapshot-first-flight TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
