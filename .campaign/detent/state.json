@@ -12890,7 +12890,60 @@
       "worktree": ""
     },
     "consensus-join-identity-sync": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-02T03:31:30",
+          "base": "61185113d55d66f5e781d5a5bbac37133f5cd3d7",
+          "blobs": {
+            "CHANGELOG.md": "100644:3fc14a81ddf5154b26f29256a94915fd03096d5e",
+            "CMakeLists.txt": "100644:221dff9f79243aa0b9a1f8c56706a56a26d08261",
+            "docs/mechanisms/admission.md": "100644:d530338c0af0734bb48bc5855c09977b4f6fc3b6",
+            "include/consensus/transport/admission_join.h": "100644:26009805d17a1bcb325cf4642b36503c1a23da0a",
+            "test/transport/admission_mutants.py": "100755:4da5fd9bf7eb22efbe1d9dbffb1bdda761191288",
+            "test/transport/admission_nodes_test.cc": "100644:ee63d8ca2c6c0546be9def66ec250320ac9bc0b7"
+          },
+          "by": "review",
+          "commit": "854507bdbf5e275415024524e92f4e28fb6890c5",
+          "criteria": "5b61f74b0c774ad7",
+          "diffs": {
+            "CHANGELOG.md": "40bbc20988b88825",
+            "CMakeLists.txt": "4c2e8bff05eb4b55",
+            "docs/mechanisms/admission.md": "a3521385fdb0d66f",
+            "include/consensus/transport/admission_join.h": "c24333f7f4056128",
+            "test/transport/admission_mutants.py": "1675bea99f28924f",
+            "test/transport/admission_nodes_test.cc": "90fd081beb28cf1e"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'ctest --test-dir .scratch/build --output-on-failure -R \"consensus_transport_admission_nodes_crash$\"'",
+                  "commit": "854507bdbf5e275415024524e92f4e28fb6890c5",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261202-022905-d4612b",
+                  "level": "light",
+                  "seconds": 8.1,
+                  "state": "done",
+                  "what": "sh -c 'ctest --test-dir .scratch/build --output-on-failure - at 854507bdbf5e"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "CMakeLists.txt"
+            ],
+            "reason": "CMakeLists.txt only registers the crash test case and links faultlab to it: the regression test for R1; no mechanism"
+          },
+          "note": "",
+          "review": "9ea30a4d66b826c766539eee0c2a9430ac2cfe60",
+          "reviewed": "83c898571e499b1395ac491160732c7bbf2e4541",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "consensus-fetch-off-group-loops"
       ],
@@ -12925,7 +12978,7 @@
       "risk": "high",
       "status": "review",
       "title": "Join identity files are synced as durably as the journal on every platform",
-      "updated": "2026-12-02T02:25:23",
+      "updated": "2026-12-02T03:31:30",
       "worktree": "../consensus-wt/detent/consensus-join-identity-sync"
     },
     "consensus-late-append": {
