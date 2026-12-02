@@ -7605,6 +7605,21 @@
         ]
       },
       "text": "journal-rule5-power-cut landed: unlocks frees include/journal/host.h, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-flush-device"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T17:56:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T17:56:24",
+      "by": "campaign",
+      "closed": "started journal-flush-device, contributor launched",
+      "id": "msg-571",
+      "settles": {
+        "todo": "8c7804d8"
+      },
+      "text": "to do, critical path first:\ntodo: start journal-flush-device (launchable; new): `campaign start journal-flush-device`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
