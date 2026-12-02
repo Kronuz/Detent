@@ -1,6 +1,6 @@
 # journal-flush-device: journal
 
-State: working
+State: blocked on lead: faultlab has no flush_device, so journal cannot build at the completion pin
 Quest: .campaign/detent/quests/journal-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Code done in the journal worktree (commit "Add Host::flush_device"): `Host::flush_device()` and `PrefixIO::flush_device()` forward to the IO; RecordingIO counts flushes and arms a failure; `host_test flush_device` (A1); sync-mode.md section and CHANGELOG line (A2); completion pinned at 9dc82d7. Test doubles (MemoryIO, CensusIO, CountingIO, MeteredIO) got `flush_device`.
+Verified locally only: with a scratch copy of faultlab given a stub `flush_device`, `journal_host_test flush_device` passes (7 checks). No job submitted: at the repo's faultlab pin (0b7a0b0) nothing compiles.
 
 ## Next
 
-1. <step>
+1. When faultlab has `flush_device` (and the lead gives the hash), re-pin faultlab, and completion to main once landed; submit A1 (`journal_host_test flush_device`, `--fails-without` a mutant of `Host::flush_device` doing nothing) and `campaign verify` the suite.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Lead: `faultlab::io` (`faultlab/faultfs/io.h`, `final`, used by every journal test) and `faultlab::recorder` (`recorder.h`) implement `journal::IO` and now need `flush_device()`, which completion:9dc82d7 made pure virtual; faultlab main (83fbde7) has none, so the journal suite does not compile at the new completion pin. Not in my file set.
+Options: 1. A faultlab quest adding `io::flush_device` and `recorder::flush_device`: a recorded op that makes the shadow's cached writes durable (a crash-model flush); journal then re-pins faultlab (recommended; the crash model should know the call). 2. A stub `flush_device() override {}` in faultlab, as in my local test. Either way the journal repin follows. Also needed by every other completion consumer that uses faultlab.
 
 ## Evidence
 
@@ -30,7 +32,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending: blocked on faultlab |
+| A2 | `docs/mechanisms/sync-mode.md` ("Flushing the device on demand"), `CHANGELOG.md` 2026-12-01 Added |
+| A3 | pending |
 
 ## Result
 
@@ -40,4 +44,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. `PrefixIO` (the group and loop views) forwards `flush_device` too: it is an IO, and a view that threw would break callers holding one.
+2. The test checks the host performs no other name operation around a flush, and that a failed flush leaves the next call working.
