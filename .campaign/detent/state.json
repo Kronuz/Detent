@@ -24628,6 +24628,8 @@
     "journal-found-power-atomic": {
       "accepted": {},
       "after": [],
+      "base": "dbd0dc42b3cb17f688f6e86c311762096fc77ab3",
+      "branch": "quest/detent/journal-found-power-atomic",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -24662,6 +24664,7 @@
           "weakened": []
         }
       ],
+      "journal": "../Detent-wt/detent/journal-found-power-atomic",
       "landed": [],
       "lenses": [
         "correctness",
@@ -24672,9 +24675,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A found is all-or-nothing under a plain-mode power cut",
-      "updated": "2026-12-02T06:55:35"
+      "updated": "2026-12-02T06:55:38",
+      "worktree": "../journal-wt/detent/journal-found-power-atomic"
     },
     "journal-fuzz-decoder-pin": {
       "accepted": {},
