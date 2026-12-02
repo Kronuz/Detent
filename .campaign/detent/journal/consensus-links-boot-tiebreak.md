@@ -1,16 +1,27 @@
 # consensus-links-boot-tiebreak: journal
 
-State: ready for review
+State: waiting on jobs 261201-193211-04d63c 261201-193225-b004c9 261201-193226-ddc3a1 261201-193228-e98296 261201-193230-071b6e 261201-193232-752baf 261201-193234-a159a0 261201-193302-3efa45 261201-193250-9285aa
 Quest: .campaign/detent/quests/consensus-links-boot-tiebreak.md (the lead's; never edit it)
 
 ## Doing
 
 Round 1 code done at consensus:3062ed3 (fix consensus:ecc1e8f, docs consensus:3062ed3), on
-current main consensus:82cd14e. Jobs being submitted.
+current main consensus:82cd14e; branch pushed for CI. Jobs (all light):
+
+- 261201-193211-04d63c A1,A2: links_test every case, rpc_host boot-replaced x3, at the fix.
+- 261201-193225-b004c9 A1 fails-without: boot_lapsed at consensus:561dbf8 (the fix's tree with
+  links.h at main 82cd14e; no branch).
+- 261201-193226-ddc3a1, 261201-193228-e98296, 261201-193230-071b6e A2 fails-without at mutant
+  skip-boot-recheck (consensus:704b3c7): boot_lapsed, boot_crossed, rpc_host boot-replaced.
+- 261201-193232-752baf, 261201-193234-a159a0 A2 fails-without: simultaneous at the rewritten
+  mutants refuse-when-offered (consensus:0897834), accept-when-offered (consensus:204d2f0).
+- 261201-193302-3efa45 A3: TSan transport ctest (links, rpc_host, admission_nodes, hello,
+  connection), ctest's own exit. 261201-193248-a00748 cancelled: its `| tail` hid ctest's exit.
+- 261201-193250-9285aa A3: campaign verify suite.
 
 ## Next
 
-1. Read the round's jobs whole; fill Evidence; hand back for the correctness review.
+1. Read the round's jobs whole (grep every round, not tail); fill Evidence; cite CI; correctness review.
 
 ## Blocked on
 
