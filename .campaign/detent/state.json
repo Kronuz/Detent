@@ -7498,6 +7498,36 @@
         "todo": "6dc21317"
       },
       "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 52 min): `campaign land consensus-fetch-off-group-loops`\ntodo: start journal-rule5-power-cut (launchable; new): `campaign start journal-rule5-power-cut`, or park it with a reason\ntodo: start completion-native-sync-timing (launchable; new): `campaign start completion-native-sync-timing`, or park it with a reason\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: design check of the lifecycle table (docs/AUTHORITY_READINESS.md, storage wait), and the io_uring/FreeBSD ruling below. Probe 261201-160304-13be97 (prototype x24, light) queued for the check's numbers.; it asks: 1. Design check of the storage wait's lifecycle table (docs/AUTHORITY_READINESS.md), per the contributor rule for a round that adds a mechanism (the sync slots and the workers' reports). The code is prototyped (aeb995df) and lands once the table passes. 2. Syncs no seam sees (io_uring's IORING_OP_F\u2026; listed 5 min): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-152147-729ade, 261201-152154-6ffd83, 261201-152218-93ed1e, 261201-152218-0a3dfa and 261201-152218-12c384, which passed 18 min ago; listed 16 min): `campaign status server-composition-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T16:16:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T16:16:10",
+      "by": "campaign",
+      "closed": "fetch-off: test-deadline fix in progress, lands after the 50-run hunt; restart-wake answered (msg-3), its contributor continues",
+      "id": "msg-564",
+      "settles": {
+        "todo": "98b54249"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 57 min): `campaign land consensus-fetch-off-group-loops`\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: design check of the lifecycle table (docs/AUTHORITY_READINESS.md, storage wait), and the io_uring/FreeBSD ruling below. Probe 261201-160304-13be97 (prototype x24, light) queued for the check's numbers.; it asks: Nothing. msg-3: design passed; io_uring/FreeBSD option 1 (docs: a lower bound there).; listed 10 min): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T16:26:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T16:26:46",
+      "by": "campaign",
+      "closed": "answered journal-rule5-power-cut: option (c), quest re-scoped at de3ed8f3, fresh contributor running",
+      "id": "msg-565",
+      "settles": {
+        "todo": "01ab837d"
+      },
+      "text": "to do, critical path first:\ntodo: answer journal-rule5-power-cut (its journal waits on the lead: blocked on lead: F2 is already fixed at main (journal-bound-first-open, journal:870382d); drop, or re-scope to plain mode; it asks: The lead. A1 (\"the job also fails at main\") cannot hold in full mode: main already orders the verdict before the open record. Step 3's decision was made and landed by journal-bound-first-open: the table commits before the record.; new): `campaign status journal-rule5-power-cut`, answer it (`campaign message journal-rule5-power-cut TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -8208,7 +8238,7 @@
       "branch": "quest/detent/completion-native-sync-timing",
       "checks": [
         {
-          "cmd": "ctest --test-dir build --output-on-failure",
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
           "minutes": 30,
           "name": "suite"
@@ -8222,6 +8252,34 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-01T16:41:02",
+          "checks": [
+            [
+              {
+                "cmd": "ctest --test-dir build --output-on-failure",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "the lead's check named a build directory no step creates, so it could never run; replaced by the completion repo's standard build-and-test command (journal-clean-close's); nothing is checked less",
+          "voided": [],
+          "weakened": [
+            "gate check suite changed"
+          ]
+        }
+      ],
       "journal": "../Detent-wt/detent/completion-native-sync-timing",
       "landed": [],
       "lenses": [],
@@ -8232,7 +8290,7 @@
       "risk": "normal",
       "status": "active",
       "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T16:10:55",
+      "updated": "2026-12-01T16:41:02",
       "worktree": "../completion-wt/detent/completion-native-sync-timing"
     },
     "completion-sync-data": {
@@ -23856,7 +23914,7 @@
       "branch": "quest/detent/journal-rule5-power-cut",
       "checks": [
         {
-          "cmd": "ctest --test-dir build --output-on-failure",
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
           "minutes": 30,
           "name": "suite"
@@ -23869,7 +23927,36 @@
         "include/journal/host_table.h",
         "test/**",
         "docs/mechanisms/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T16:40:59",
+          "checks": [
+            [
+              {
+                "cmd": "ctest --test-dir build --output-on-failure",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "the lead's check named a build directory no step creates, so it could never run; replaced by the journal repo's standard build-and-test command (journal-clean-close's); nothing is checked less",
+          "voided": [],
+          "weakened": [
+            "gate check suite changed"
+          ]
+        }
       ],
       "journal": "../Detent-wt/detent/journal-rule5-power-cut",
       "landed": [],
@@ -23883,7 +23970,7 @@
       "risk": "high",
       "status": "active",
       "title": "Rule-5 damage survives a power cut at epoch open",
-      "updated": "2026-12-01T16:10:52",
+      "updated": "2026-12-01T16:40:59",
       "worktree": "../journal-wt/detent/journal-rule5-power-cut"
     },
     "journal-sync-seam": {
