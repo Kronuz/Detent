@@ -51,7 +51,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261202-050522-8acb49 (stalled-peer 3x at the head); 261202-050525-3e5ba0 (fails-without at mutant consensus:466a1a3, the default 5 s dead_after); cause in Doing |
-| A2 | CI run 46887534487 at consensus:d726a50 (the fix on the TEMPORARY busy-loop commit), macos-x86_64 job 143482608352: stalled-peer passed 31 of 31 (the plain entry and 30 looped beside 2-11 busy loops), 10.5-15.8 s each, every run with host 1's send held 6 s; 227 of 227 tests passed |
+| A2 | `ci:macos-x86_64` at the landed commit; the 30-run loop: CI run 46887534487 at consensus:d726a50 (the fix on the TEMPORARY busy-loop commit), macos-x86_64 job 143482608352: stalled-peer passed 31 of 31 (the plain entry and 30 looped beside 2-11 busy loops), 10.5-15.8 s each, every run with host 1's send held 6 s; 227 of 227 tests passed |
 | A3 | 261202-050530-cbe6bb (suite at the head); CI run 46895584975 at the head |
 
 Examined: CI run 46887534487's linux-tsan failed one case, bulk-loops' stop-mid-send ("host 1's
