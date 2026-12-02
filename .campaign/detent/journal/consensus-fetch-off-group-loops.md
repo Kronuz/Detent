@@ -42,7 +42,13 @@ consensus:96e2c3f (`probe/detent/drain-mid-send-at-main`, the lane on loop_of_no
 no bulk loops, so the bulk-loops ctest cannot run there) and the fix consensus:c3c396a
 (`probe/detent/drain-mid-send-at-fix`, 1ce7918 + a drain-mid-send case): each runs the case
 with a 1.5 s drain_deadline x3, then 150 default runs printing drain->finished:
-261201-160734-8c7a6c (main), 261201-160741-07aa33 (fix). Counts: pending.
+261201-160734-8c7a6c (main), 261201-160741-07aa33 (fix). Short deadline: 3 of 3 fail at
+each commit with the same signature (main: ended 4 with 3,604,480 / 3,145,728 / 3,604,480
+bytes at 3,009-3,013 ms; fix: 3,932,160 / 3,407,872 / 3,932,160 bytes at 3,018-3,020 ms).
+Default runs: first 40 at each commit ok, drain->finished 3.1-3.5 s at main; final counts in
+the jobs' "failures: N of 150" (pending at handback). The same deadline, the same abort, at
+main and at the fix: pre-existing mechanism, independent of fetch-off; the test exposing it
+is this quest's.
 
 Resumed by a fresh contributor (the previous one's context grew too large). Lead's three
 problems, root-caused:
