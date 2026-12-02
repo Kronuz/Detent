@@ -12850,6 +12850,8 @@
         "journal-clean-close",
         "consensus-fetch-off-group-loops"
       ],
+      "base": "61185113d55d66f5e781d5a5bbac37133f5cd3d7",
+      "branch": "quest/detent/consensus-lazy-noop-close",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -12875,6 +12877,7 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/consensus-lazy-noop-close",
       "landed": [],
       "lenses": [
         "correctness"
@@ -12884,11 +12887,13 @@
       "provides": [
         "consensus:close"
       ],
+      "reason": "started by force: overlap with consensus-stalled-peer-flake is only the test/*.cc glob reaching test/transport/rpc_host_test.cc; this quest writes core/driver/worker, stalled-peer writes rpc_host_test.cc and transport timing; the later lander merges main",
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A leader appends its NoOp at the first write, and a read-only group closes into the table",
-      "updated": "2026-12-01T12:38:14"
+      "updated": "2026-12-02T02:02:02",
+      "worktree": "../consensus-wt/detent/consensus-lazy-noop-close"
     },
     "consensus-leaving-removal": {
       "accepted": {
