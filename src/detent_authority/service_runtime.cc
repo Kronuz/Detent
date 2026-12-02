@@ -17,8 +17,10 @@
 #include "prepared.hh"
 #include "read_reply.hh"
 #include <algorithm>
+#include <array>
 #include <asio.hpp>
 #include <cctype>
+#include <cerrno>
 #include <fcntl.h>
 #include <http_owned_stream.h>
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
@@ -29,6 +31,7 @@
 #include <completion/posix.h>
 #include <fstream>
 #include <limits>
+#include <mutex>
 #include <metrics.hh>
 #include <random>
 #include <rapidjson/document.h>
@@ -93,6 +96,125 @@ std::string format_stamp(unsigned format) { return "detent authority storage for
 							 ", this build expects storage format " + std::to_string(storage_format) +
 							 "; Detent keeps no compatibility, so start from an empty directory");
 }
+// The time the owner waits on storage: blocked in its own syncs, or asleep while a sync it awaits runs
+// on a storage worker (the journal's always, history's once the stop awaits it). A sleep counts in slices,
+// each to its due time plus `slack`: an owner that resumes later ran something else meanwhile (a handler,
+// a blocking call), which is its own time, as is its work and a sleep with no awaited sync running (a
+// job's writes, and the workers' and the owner's scheduling between a job's steps). Workers report their
+// syncs from their threads, so the state is kept under a mutex.
+struct StorageWait {
+	static constexpr auto slice = std::chrono::milliseconds(10), slack = std::chrono::milliseconds(2);
+	enum Queue : unsigned { journal, history };
+	std::mutex mutex;
+	bool syncing = false, asleep = false, history_awaited = false;
+	unsigned syncs[2] = {}; // the workers' syncs in progress, by queue
+	Clock::time_point since{}, due{};
+	std::uint64_t total_ns = 0;
+	std::uint64_t open_ns(Clock::time_point now) const noexcept {
+		if (syncing)
+			return elapsed_ns(since, now);
+		if (!asleep || !(syncs[journal] || (history_awaited && syncs[history])))
+			return 0;
+		const auto end = std::min(now, due + slack);
+		return end > since ? elapsed_ns(since, end) : 0;
+	}
+	template <class Change> void change(Change change) noexcept {
+		std::lock_guard lock(mutex);
+		const auto now = Clock::now();
+		total_ns += open_ns(now);
+		change();
+		since = now;
+	}
+	void sync(bool on) noexcept { change([&] { syncing = on; }); }
+	void job_sync(Queue queue, bool on) noexcept { change([&] { on ? ++syncs[queue] : --syncs[queue]; }); }
+	void sleep(Clock::time_point until) noexcept {
+		change([&] {
+			asleep = true;
+			due = until;
+		});
+	}
+	void wake() noexcept { change([&] { asleep = false; }); }
+	void await_history() noexcept { change([&] { history_awaited = true; }); }
+	std::uint64_t ns() noexcept {
+		std::lock_guard lock(mutex);
+		return total_ns + open_ns(Clock::now());
+	}
+};
+// Set on the owner's thread while its runtime runs: the syncs that thread issues are the owner's own.
+thread_local StorageWait *owner_storage = nullptr;
+// The service's sync calls: each times itself into `wait` (the owner's own sync on the owner's thread, a
+// job's on a worker), then makes the call the default seam names (the system's, unless a test replaced it).
+const kronuz::journal::detail::SyncSeam &default_seam() noexcept { return kronuz::journal::detail::sync_seams.entries[0]; }
+template <class Call> int time_sync(StorageWait *wait, StorageWait::Queue queue, Call call) noexcept {
+	const bool owner = wait && wait == owner_storage;
+	if (wait)
+		owner ? wait->sync(true) : wait->job_sync(queue, true);
+	const int result = call();
+	const int error = errno;
+	if (wait)
+		owner ? wait->sync(false) : wait->job_sync(queue, false);
+	errno = error;
+	return result;
+}
+// The owner's own sync of a file outside the journal's and history's IO (the parent, the format stamp).
+int timed_fsync(int fd) noexcept {
+	return time_sync(owner_storage, StorageWait::journal, [&] { return default_seam().fsync_call(fd); });
+}
+// The wait each slot's sync calls report to: a runtime holds one slot, and its journal's and history's
+// files sync through that slot's calls, so a sync on a storage worker reaches the owner awaiting it.
+constexpr std::size_t sync_slots = 64;
+std::array<std::atomic<StorageWait *>, sync_slots> sync_sinks{};
+template <std::size_t Slot, StorageWait::Queue Queue> int slot_fsync(int fd) noexcept {
+	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fsync_call(fd); });
+}
+#ifdef __APPLE__
+template <std::size_t Slot, StorageWait::Queue Queue> int slot_fcntl(int fd, int command) noexcept {
+	if (command != F_FULLFSYNC && command != F_BARRIERFSYNC)
+		return default_seam().fcntl_call(fd, command);
+	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fcntl_call(fd, command); });
+}
+#endif
+#ifdef __linux__
+template <std::size_t Slot, StorageWait::Queue Queue> int slot_fdatasync(int fd) noexcept {
+	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fdatasync_call(fd); });
+}
+int default_writeback(int fd) noexcept { return default_seam().writeback_call(fd); }
+#endif
+template <std::size_t Slot, StorageWait::Queue Queue> void slot_syncs(kronuz::journal::PosixIO &io) {
+#ifdef __APPLE__
+	io.replace_sync_calls(&slot_fsync<Slot, Queue>, &slot_fcntl<Slot, Queue>);
+#elif defined(__linux__)
+	io.replace_sync_calls(&slot_fsync<Slot, Queue>, &slot_fdatasync<Slot, Queue>, &default_writeback);
+#else
+	io.replace_sync_calls(&slot_fsync<Slot, Queue>);
+#endif
+}
+template <StorageWait::Queue Queue, std::size_t... Slots>
+constexpr std::array<void (*)(kronuz::journal::PosixIO &), sizeof...(Slots)> slot_tables(std::index_sequence<Slots...>) {
+	return {&slot_syncs<Slots, Queue>...};
+}
+constexpr std::array<std::array<void (*)(kronuz::journal::PosixIO &), sync_slots>, 2> slot_calls{
+	slot_tables<StorageWait::journal>(std::make_index_sequence<sync_slots>{}),
+	slot_tables<StorageWait::history>(std::make_index_sequence<sync_slots>{})};
+// A runtime's slot, held from its construction until its queues' workers are gone.
+struct SyncSlot {
+	std::size_t index = 0;
+	explicit SyncSlot(StorageWait &wait) {
+		for (; index < sync_slots; ++index)
+			if (StorageWait *free = nullptr; sync_sinks[index].compare_exchange_strong(free, &wait))
+				return;
+		throw std::runtime_error("authority storage timing: more than " + std::to_string(sync_slots) +
+								 " services in one process");
+	}
+	SyncSlot(const SyncSlot &) = delete;
+	SyncSlot &operator=(const SyncSlot &) = delete;
+	~SyncSlot() { sync_sinks[index].store(nullptr, std::memory_order_release); }
+	// `io`, its files syncing through this slot's calls for `queue`; before it opens any file.
+	template <class Pointer> Pointer timed(Pointer io, StorageWait::Queue queue) const {
+		slot_calls[queue][index](*io);
+		return io;
+	}
+};
 // Writes the stamp durably: a temporary file, synced, renamed, and the directory synced.
 void write_format_stamp(const std::filesystem::path &history) {
 	auto path = history / format_file;
@@ -101,12 +223,12 @@ void write_format_stamp(const std::filesystem::path &history) {
 	int fd = ::open(temporary.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0600);
 	check(fd >= 0, "authority format stamp");
 	auto bytes = format_stamp(storage_format);
-	bool written = ::write(fd, bytes.data(), bytes.size()) == static_cast<ssize_t>(bytes.size()) && ::fsync(fd) == 0;
+	bool written = ::write(fd, bytes.data(), bytes.size()) == static_cast<ssize_t>(bytes.size()) && timed_fsync(fd) == 0;
 	::close(fd);
 	check(written && ::rename(temporary.c_str(), path.c_str()) == 0, "authority format stamp");
 	int directory = ::open(history.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
 	check(directory >= 0, "authority format stamp");
-	bool synced = ::fsync(directory) == 0;
+	bool synced = timed_fsync(directory) == 0;
 	::close(directory);
 	check(synced, "authority format stamp");
 }
@@ -178,6 +300,13 @@ struct Service::Runtime {
 	std::optional<Flight> storage_flight;
 	// History's writes (D6) run on their own queue, beside the journal's storage jobs.
 	bool history_active = false;
+	// The owner's storage wait: the syncs it awaits are the journal's always, history's once it stops (its
+	// drain waits for them; a start or a serving pass does not). The slot outlives the queues' workers.
+	StorageWait storage;
+	SyncSlot sync_slot{storage};
+	void await_history() { storage.await_history(); }
+	// A job the owner awaits is in flight: its sleeps go in slices.
+	bool awaiting() const noexcept { return active || (storage.history_awaited && history_active); }
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 	using Driver = kronuz::journal::AsioCompletionDriver<kronuz::journal::NativeCompletionQueue>;
 	std::shared_ptr<kronuz::journal::NativeCompletionQueue> queue, history_queue;
@@ -273,13 +402,25 @@ struct Service::Runtime {
 #endif
 	}
 	task::task<void> run(Service &service, std::promise<void> &ready);
-	// Sleeps on `timer` until `until`, or until a wake cancels the wait.
+	// Sleeps on `timer` until `until`, or until a wake cancels the wait. While a job it awaits is in flight
+	// it sleeps in slices, so a slice's lateness bounds what the storage wait counts.
 	task::task<void> sleep(asio::steady_timer &timer, Clock::time_point until) {
-		wake.arm(timer, until);
-		const auto error = co_await task::await_asio<void(asio::error_code)>(
-			[&](auto handler) { timer.async_wait(std::move(handler)); });
-		if (error && error != asio::error::operation_aborted)
-			throw asio::system_error(error);
+		for (;;) {
+			const auto due = awaiting() ? std::min(until, Clock::now() + StorageWait::slice) : until;
+			wake.arm(timer, due);
+			const bool raised = timer.expiry() != due; // a raise since the turn began: it expires at once
+			struct Asleep {
+				StorageWait &wait;
+				Asleep(StorageWait &w, Clock::time_point due) : wait(w) { wait.sleep(due); }
+				~Asleep() { wait.wake(); }
+			} asleep{storage, due};
+			const auto error = co_await task::await_asio<void(asio::error_code)>(
+				[&](auto handler) { timer.async_wait(std::move(handler)); });
+			if (error && error != asio::error::operation_aborted)
+				throw asio::system_error(error);
+			if (error || raised || due == until)
+				co_return;
+		}
 	}
 };
 // The runtime's frame lives on the owner; a failure after admission fences the service.
@@ -322,6 +463,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		detent::OwnerWake &wake;
 		~ReleaseWake() { wake.release(); }
 	} release_wake{wake};
+	struct OwnStorage { // this thread's syncs are the owner's storage wait while run() runs
+		explicit OwnStorage(StorageWait &wait) { owner_storage = &wait; }
+		~OwnStorage() { owner_storage = nullptr; }
+	} own_storage{storage};
 	std::shared_ptr<Node> owned_node;
 	std::shared_ptr<AuthorityPeers> peers;
 	// The latest a sleep may end. A multi-voter authority polls every 1 ms: received peer frames wait in
@@ -335,6 +480,14 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	// wake (250 ms bounds one missed); peers keep 1 ms (wake_by).
 	constexpr auto storage_wait = std::chrono::milliseconds(250);
 	auto in_flight = [&] { return active || history_active || peers; };
+	// A start step's visit that left `budget` did no work (none spent, nothing to reclaim, nothing runnable in
+	// the worker) and has I/O in flight: only then is a sleep waiting, not work left undone.
+	auto idle = [&](const CommandWorkBudget &budget) {
+		const CommandWorkBudget full;
+		return in_flight() && budget.bytes == full.bytes && budget.records == full.records &&
+			   budget.updates == full.updates && budget.receipts == full.receipts &&
+			   !owned_node->worker().runnable() && !owned_node->state().reclamation_pending();
+	};
 	std::shared_ptr<PeerHistory> peer_history;
 
 	std::map<std::uint64_t, std::vector<std::shared_ptr<Task>>> pending;
@@ -548,6 +701,224 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			callback(std::move(reply));
 		}
 	};
+	auto last_health = Clock::time_point{};
+	// The start's length and the storage it waited on; the last snapshot before the start completes fixes both.
+	std::uint64_t start_storage_ns = 0, start_ns = 0;
+	const auto run_began = Clock::now();
+	// A leader is known: this node leads, or follows one. Health reports it before has_leader() does.
+	bool leader_known = false;
+	// Last proof a follower's leader is alive: a RoleChanged naming it, or our reply to its append.
+	auto leader_contact = Clock::time_point{};
+	// A voter back from an absence of election_min or more (stopped, starved) reads the frames
+	// that waited in its sockets meanwhile: none proves a live leader, so no proof counts until
+	// election_max after its return.
+	auto returned = Clock::time_point{};
+	auto trusting = [&] {
+		return Clock::now() - returned >= std::chrono::milliseconds(options_.node.timing.election_max);
+	};
+	// A follower is ready only while that proof is within election_max, CheckQuorum's window on the
+	// leader side (D41); pre-vote keeps the leader known after it falls silent.
+	auto leader_alive = [&] {
+		return leader_known && trusting() &&
+			   (owned_node->worker().role() == kronuz::consensus::Role::Leader ||
+				Clock::now() - leader_contact <= std::chrono::milliseconds(options_.node.timing.election_max));
+	};
+	// `/v1/health` `ready`; the history routes answer only while it holds (W8).
+	auto serving = [&] { return owned_node->worker().ready() && leader_alive(); };
+	auto publish_health = [&] {
+		auto &node = *owned_node;
+		const auto export_progress = delivering && delivering->exporter
+			? delivering->exporter->snapshot_progress().value_or(distribution::SnapshotEncodingProgress{})
+			: distribution::SnapshotEncodingProgress{};
+		auto captured_at = Clock::now();
+		const auto storage_ns = storage.ns();
+		if (!started) {
+			start_storage_ns = storage_ns;
+			start_ns = elapsed_ns(run_began, captured_at);
+		}
+		std::shared_ptr<const reactor::ConnectionAdmission> observer;
+		{
+			std::lock_guard lock(mutex_);
+			observer = service.connections_;
+		}
+		auto connections = observer ? observer->stats() : reactor::ConnectionStats{};
+		auto peer_occupancy = peers ? peers->occupancy() : kronuz::consensus::transport::PeerOccupancy{};
+		std::size_t requests, body_bytes, reply_bytes;
+		{
+			std::lock_guard lock(accounting_->mutex);
+			requests = accounting_->requests;
+			body_bytes = accounting_->body_bytes;
+			reply_bytes = accounting_->reply_bytes;
+		}
+#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
+		auto io_stats = queue->stats();
+		auto driver_stats = driver->stats();
+		auto primitive_durations = [](const auto &values) {
+			std::string encoded = "[";
+			for (const auto &value : values) {
+				if (encoded.size() > 1) {
+					encoded += ',';
+				}
+				encoded += duration_json(value);
+			}
+			return encoded + "]";
+		};
+		std::string storage_health =
+			",\"storage_async\":true,\"io_native_submitted\":" +
+			std::to_string(io_stats.native_submitted) +
+			",\"io_fallback_submitted\":" + std::to_string(io_stats.fallback_submitted);
+		storage_health += ",\"io_native_completed\":" + std::to_string(io_stats.native_completed) +
+						  ",\"io_fallback_completed\":" + std::to_string(io_stats.fallback_completed) +
+						  ",\"io_read_bytes\":" + std::to_string(io_stats.file_read_bytes) +
+						  ",\"io_write_bytes\":" + std::to_string(io_stats.file_write_bytes) +
+						  ",\"io_notification_errors\":" + std::to_string(io_stats.notification_errors) +
+						  ",\"io_maximum_outstanding\":" + std::to_string(io_stats.maximum_outstanding);
+		auto primitive_counts = [](const auto &counts) {
+			std::string value = "[";
+			for (auto count : counts) {
+				if (value.size() > 1)
+					value += ',';
+				value += std::to_string(count);
+			}
+			return value + "]";
+		};
+		storage_health +=
+			",\"io_native_by_primitive\":" + primitive_counts(io_stats.native_by_primitive) +
+			",\"io_fallback_by_primitive\":" + primitive_counts(io_stats.fallback_by_primitive);
+		const auto &policy = node.checkpoint_policy();
+		const auto policy_age =
+			policy.due && last_tick >= policy.due_since ? last_tick - policy.due_since : 0;
+		storage_health +=
+			",\"checkpoint_due\":" + std::string(policy.due ? "true" : "false") +
+			",\"checkpoint_due_age_ms\":" + std::to_string(policy_age) +
+			",\"checkpoint_attempts\":" + std::to_string(policy.attempts.get()) +
+			",\"checkpoint_reservation_unavailable\":" +
+			std::to_string(policy.reservation_unavailable.get()) +
+			",\"checkpoint_captured_boundary\":" + std::to_string(policy.captured_boundary) +
+			",\"checkpoint_published_boundary\":" + std::to_string(policy.published_boundary);
+		const auto append = peers ? peers->stats().append : kronuz::consensus::transport::AppendTimings{};
+		storage_health +=
+			",\"append_emit_attempts\":" + std::to_string(append.attempts.get()) +
+			",\"append_observations\":" + std::to_string(append.observations.get()) +
+			",\"append_duplicate_attempts\":" + std::to_string(append.duplicate_attempts.get()) +
+			",\"append_unmatched_responses\":" + std::to_string(append.unmatched.get()) +
+			",\"append_successful_responses\":" + std::to_string(append.successful.get()) +
+			",\"append_rejected_responses\":" + std::to_string(append.rejected.get()) +
+			",\"append_emit_to_response_ns\":" + duration_json(append.response.snapshot()) +
+			",\"append_emit_to_higher_term_response_ns\":" +
+			duration_json(append.higher_term_response.snapshot()) +
+			",\"append_observation_timeout_ns\":" + duration_json(append.timeout.snapshot()) +
+			",\"append_observation_superseded_ns\":" + duration_json(append.superseded.snapshot()) +
+			",\"append_write_failure_ns\":" + duration_json(append.write_failure.snapshot()) +
+			",\"append_disconnect_ns\":" + duration_json(append.disconnected.snapshot());
+		storage_health +=
+			",\"io_submitted_to_reaped_ns\":" + primitive_durations(driver_stats.submitted_to_reaped) +
+			",\"io_failed_submitted_to_reaped_ns\":" +
+			primitive_durations(driver_stats.failed_submitted_to_reaped) +
+			",\"io_original_drive_ns\":" + duration_json(driver_stats.original_drive) +
+			",\"io_history_drive_ns\":" + duration_json(history_driver->stats().original_drive);
+
+#ifdef __linux__
+		storage_health +=
+			",\"io_native_available\":" + std::string(queue->native_available() ? "true" : "false") +
+			",\"io_setup_error\":" + std::to_string(queue->setup_error()) +
+			",\"io_ring_errors\":" + std::to_string(io_stats.ring_errors);
+#endif
+#else
+		const std::string storage_health = ",\"storage_async\":false";
+#endif
+		std::string encoded =
+			std::string("{\"mode\":\"") +
+			(options_.peers ? "durable_fixed_voters" : "durable_single_voter") +
+			"\",\"connections_active\":" + std::to_string(connections.active) +
+			",\"connections_high_water\":" + std::to_string(connections.high_water) +
+			",\"connections_accepted\":" + std::to_string(connections.accepted) +
+			",\"connections_rejected\":" + std::to_string(connections.rejected) +
+			",\"duration_bucket_upper_bounds_ns\":" +
+			[] {
+				std::string bounds = "[";
+				for (auto bound : kronuz::metrics::duration_bounds_ns) {
+					if (bounds.size() > 1)
+						bounds += ',';
+					bounds += std::to_string(bound);
+				}
+				return bounds + "]";
+			}() +
+			",\"ready\":" + std::string(serving() ? "true" : "false") +
+			",\"role\":" + std::to_string(static_cast<unsigned>(owned_node->worker().role())) +
+			",\"committed\":" + std::to_string(owned_node->worker().committed()) +
+			",\"term\":" + std::to_string(owned_node->worker().term()) +
+			",\"applied\":" + std::to_string(owned_node->worker().applied_index()) +
+			",\"revision\":" + std::to_string(node.state().revision()) +
+			",\"knobs\":" + std::to_string(node.state().size()) + ",\"delivery_captures\":" +
+			std::to_string(delivering && delivering->exporter && !delivering->source_drained ? 1 : 0) +
+			",\"requests\":" + std::to_string(requests) +
+			",\"reserved_body_bytes\":" + std::to_string(body_bytes) +
+			",\"reserved_reply_bytes\":" + std::to_string(reply_bytes) +
+			",\"retired_log_bytes\":" + std::to_string(owned_node->worker().retired_log_bytes()) +
+			",\"retired_log_entries\":" + std::to_string(owned_node->worker().retired_log_entries()) +
+			",\"retired_state_values\":" + std::to_string(node.state().retired_values()) +
+			",\"retired_state_value_bytes\":" + std::to_string(node.state().retired_value_bytes()) +
+			",\"read_quota_blocked\":" +
+			std::string(reading && reading->quota_blocked ? "true" : "false") +
+			",\"read_ready_tasks\":" + std::to_string(read_count) +
+			",\"read_captures\":" + std::to_string(reading ? 1 : 0) + ",\"read_capture_logical_bytes\":" +
+			std::to_string(reading ? reading->capture.logical_bytes() : 0) +
+			",\"read_buffer_reserved_bytes\":" +
+			std::to_string(reading && reading->reservation && reading->reservation->active
+							   ? reading->reservation->bytes
+							   : 0) +
+			",\"retired_publisher_tasks\":" + std::to_string(retired_count) +
+			",\"retired_publisher_bytes\":" + std::to_string(retired_task_bytes) +
+			",\"subscription_sessions\":" + std::to_string(subscriptions->size()) +
+			",\"subscription_quorum_reads\":" + std::to_string(subscription_reads.get()) +
+			",\"subscription_exports\":" + std::to_string(subscription_exports.get()) +
+			",\"distribution_export_expired\":" + std::to_string(export_expired.get()) +
+			",\"distribution_export_disconnected\":" + std::to_string(export_disconnected.get()) +
+			",\"distribution_export_limits\":" + std::to_string(export_limits.get()) +
+			",\"distribution_export_errors\":" + std::to_string(export_errors.get()) +
+			",\"distribution_export_records\":" + std::to_string(export_progress.records) +
+			",\"distribution_export_strings\":" + std::to_string(export_progress.string_bytes) +
+			",\"distribution_export_wire\":" + std::to_string(export_progress.wire_bytes) +
+			",\"distribution_export_counted\":" + std::string(export_progress.counted ? "true" : "false") +
+			",\"subscription_idle_responses\":" + std::to_string(subscription_idle.get()) +
+			",\"frames_sessions\":" + std::to_string(frames_sessions->size()) +
+			",\"frames_answers\":" + std::to_string(frames_answers.get()) +
+			",\"frames_idle\":" + std::to_string(frames_idle.get()) +
+			",\"frames_held_back\":" + std::to_string(frames_held_back.get()) +
+			",\"frames_errors\":" + std::to_string(frames_errors.get()) +
+			",\"owner_turn_ns\":" + duration_json(owner_turn.snapshot()) +
+			",\"owner_turn_cpu_ns\":" + duration_json(owner_cpu.snapshot()) +
+			",\"owner_cpu_clock_errors\":" + std::to_string(cpu_clock_errors.get()) +
+			",\"publisher_admitted_to_ready_ns\":" +
+			duration_json(accounting_->publisher_ready.snapshot()) +
+			",\"reply_ready_to_retired_ns\":" + duration_json(accounting_->reply_retired.snapshot()) +
+			",\"wake_lateness_ns\":" + duration_json(wake_lateness.snapshot()) +
+			",\"io_job_settlement_ns\":" + duration_json(job_settlement.snapshot()) +
+			",\"io_job_fence_observed_ns\":" + duration_json(fenced_job_observed.snapshot()) +
+			",\"storage_wait_ns\":" + std::to_string(storage_ns) + ",\"start_ns\":" + std::to_string(start_ns) +
+			",\"start_storage_wait_ns\":" + std::to_string(start_storage_ns) + storage_health + ",\"peer_incoming_bytes\":" + std::to_string(peer_occupancy.incoming_bytes) +
+			",\"peer_outgoing_bytes\":" + std::to_string(peer_occupancy.outgoing_bytes) +
+			",\"peer_incoming_high_water\":" + std::to_string(peer_occupancy.incoming_high_water) +
+			",\"peer_outgoing_high_water\":" + std::to_string(peer_occupancy.outgoing_high_water) +
+			",\"peer_connections\":" + std::to_string(peer_occupancy.connections) +
+			",\"peer_handshakes\":" + std::to_string(peer_occupancy.handshakes) +
+			",\"peer_queued_control\":" + std::to_string(peer_occupancy.queued_control) +
+			",\"peer_retained_inputs\":" + std::to_string(peer_occupancy.retained_inputs) +
+			",\"peer_decoded_to_admitted_ns\":" +
+			duration_json(peers ? peers->stats().decoded_to_admitted.snapshot()
+								: kronuz::metrics::DurationSnapshot{}) +
+			",\"peer_admitted\":" + std::to_string(peers ? peers->stats().admitted : 0) +
+			",\"peer_dropped\":" + std::to_string(peers ? peers->stats().dropped : 0) +
+			",\"checkpoint_busy\":" + (node.checkpoint_busy() ? "true" : "false") +
+			",\"fenced\":" + (owned_node->worker().fenced() ? "true" : "false") + "}";
+		{
+			std::lock_guard lock(mutex_);
+			health_ = std::move(encoded);
+			service.health_stamp_ = captured_at;
+		}
+		last_health = captured_at;
+	};
 	try {
 		// Provision the parent directory explicitly; newly created final directory
 		// receives a durable parent namespace barrier before Journal creation. History
@@ -569,7 +940,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			if (fd < 0) {
 				throw std::runtime_error("authority parent directory");
 			}
-			auto synced = ::fsync(fd);
+			auto synced = timed_fsync(fd);
 			::close(fd);
 			if (synced) {
 				throw std::runtime_error("authority directory durability");
@@ -584,8 +955,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			  "native completion storage is unavailable on this platform");
 #endif
 		constexpr kronuz::journal::PosixIOOptions full_flush{kronuz::journal::FlushMode::full};
-		owned_node = std::make_shared<Node>(std::make_unique<kronuz::journal::PosixIO>(options_.directory, full_flush),
-											node_options);
+		owned_node = std::make_shared<Node>(
+			sync_slot.timed(std::make_unique<kronuz::journal::PosixIO>(options_.directory, full_flush), StorageWait::journal),
+			node_options);
 		auto &node = *owned_node;
 		// With peers, history fetches what it lacks from them and serves them its files (D91).
 		std::optional<kronuz::consensus::transport::PeerOptions> peer_options = options_.peers;
@@ -596,11 +968,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					others.push_back(voter);
 			peer_history = std::make_shared<PeerHistory>(io.get_executor(), std::move(others), peer_options->fetches,
 														 std::chrono::milliseconds(200));
-			peer_options->reader = history_reader(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush),
+			peer_options->reader = history_reader(sync_slot.timed(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), StorageWait::history),
 												  peer_options->fetch_bytes);
-			node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), peer_history->fetch());
+			node.attach_history(sync_slot.timed(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), StorageWait::history),
+								peer_history->fetch());
 		} else {
-			node.attach_history(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush));
+			node.attach_history(sync_slot.timed(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), StorageWait::history));
 		}
 		history = std::allocate_shared<ChangeHistory>(
 			distribution::StorageAllocator<ChangeHistory>(accounting_->delivery_account),
@@ -620,213 +993,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		session_authorization.emplace(accounting_->delivery_account,
 									  options_.subscription_requests.opens +
 										  options_.subscription_requests.polls);
-		auto last_health = Clock::time_point{};
-		// A leader is known: this node leads, or follows one. Health reports it before has_leader() does.
-		bool leader_known = false;
-		// Last proof a follower's leader is alive: a RoleChanged naming it, or our reply to its append.
-		auto leader_contact = Clock::now();
-		// A voter back from an absence of election_min or more (stopped, starved) reads the frames
-		// that waited in its sockets meanwhile: none proves a live leader, so no proof counts until
-		// election_max after its return.
-		auto returned = Clock::time_point{};
-		auto trusting = [&] {
-			return Clock::now() - returned >= std::chrono::milliseconds(options_.node.timing.election_max);
-		};
-		// A follower is ready only while that proof is within election_max, CheckQuorum's window on the
-		// leader side (D41); pre-vote keeps the leader known after it falls silent.
-		auto leader_alive = [&] {
-			return leader_known && trusting() &&
-				   (node.worker().role() == kronuz::consensus::Role::Leader ||
-					Clock::now() - leader_contact <= std::chrono::milliseconds(options_.node.timing.election_max));
-		};
-		// `/v1/health` `ready`; the history routes answer only while it holds (W8).
-		auto serving = [&] { return node.worker().ready() && leader_alive(); };
-		auto publish_health = [&] {
-			const auto export_progress = delivering && delivering->exporter
-				? delivering->exporter->snapshot_progress().value_or(distribution::SnapshotEncodingProgress{})
-				: distribution::SnapshotEncodingProgress{};
-			auto captured_at = Clock::now();
-			std::shared_ptr<const reactor::ConnectionAdmission> observer;
-			{
-				std::lock_guard lock(mutex_);
-				observer = service.connections_;
-			}
-			auto connections = observer ? observer->stats() : reactor::ConnectionStats{};
-			auto peer_occupancy = peers ? peers->occupancy() : kronuz::consensus::transport::PeerOccupancy{};
-			std::size_t requests, body_bytes, reply_bytes;
-			{
-				std::lock_guard lock(accounting_->mutex);
-				requests = accounting_->requests;
-				body_bytes = accounting_->body_bytes;
-				reply_bytes = accounting_->reply_bytes;
-			}
-#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
-			auto io_stats = queue->stats();
-			auto driver_stats = driver->stats();
-			auto primitive_durations = [](const auto &values) {
-				std::string encoded = "[";
-				for (const auto &value : values) {
-					if (encoded.size() > 1) {
-						encoded += ',';
-					}
-					encoded += duration_json(value);
-				}
-				return encoded + "]";
-			};
-			std::string storage_health =
-				",\"storage_async\":true,\"io_native_submitted\":" +
-				std::to_string(io_stats.native_submitted) +
-				",\"io_fallback_submitted\":" + std::to_string(io_stats.fallback_submitted);
-			storage_health += ",\"io_native_completed\":" + std::to_string(io_stats.native_completed) +
-							  ",\"io_fallback_completed\":" + std::to_string(io_stats.fallback_completed) +
-							  ",\"io_read_bytes\":" + std::to_string(io_stats.file_read_bytes) +
-							  ",\"io_write_bytes\":" + std::to_string(io_stats.file_write_bytes) +
-							  ",\"io_notification_errors\":" + std::to_string(io_stats.notification_errors) +
-							  ",\"io_maximum_outstanding\":" + std::to_string(io_stats.maximum_outstanding);
-			auto primitive_counts = [](const auto &counts) {
-				std::string value = "[";
-				for (auto count : counts) {
-					if (value.size() > 1)
-						value += ',';
-					value += std::to_string(count);
-				}
-				return value + "]";
-			};
-			storage_health +=
-				",\"io_native_by_primitive\":" + primitive_counts(io_stats.native_by_primitive) +
-				",\"io_fallback_by_primitive\":" + primitive_counts(io_stats.fallback_by_primitive);
-			const auto &policy = node.checkpoint_policy();
-			const auto policy_age =
-				policy.due && last_tick >= policy.due_since ? last_tick - policy.due_since : 0;
-			storage_health +=
-				",\"checkpoint_due\":" + std::string(policy.due ? "true" : "false") +
-				",\"checkpoint_due_age_ms\":" + std::to_string(policy_age) +
-				",\"checkpoint_attempts\":" + std::to_string(policy.attempts.get()) +
-				",\"checkpoint_reservation_unavailable\":" +
-				std::to_string(policy.reservation_unavailable.get()) +
-				",\"checkpoint_captured_boundary\":" + std::to_string(policy.captured_boundary) +
-				",\"checkpoint_published_boundary\":" + std::to_string(policy.published_boundary);
-			const auto append = peers ? peers->stats().append : kronuz::consensus::transport::AppendTimings{};
-			storage_health +=
-				",\"append_emit_attempts\":" + std::to_string(append.attempts.get()) +
-				",\"append_observations\":" + std::to_string(append.observations.get()) +
-				",\"append_duplicate_attempts\":" + std::to_string(append.duplicate_attempts.get()) +
-				",\"append_unmatched_responses\":" + std::to_string(append.unmatched.get()) +
-				",\"append_successful_responses\":" + std::to_string(append.successful.get()) +
-				",\"append_rejected_responses\":" + std::to_string(append.rejected.get()) +
-				",\"append_emit_to_response_ns\":" + duration_json(append.response.snapshot()) +
-				",\"append_emit_to_higher_term_response_ns\":" +
-				duration_json(append.higher_term_response.snapshot()) +
-				",\"append_observation_timeout_ns\":" + duration_json(append.timeout.snapshot()) +
-				",\"append_observation_superseded_ns\":" + duration_json(append.superseded.snapshot()) +
-				",\"append_write_failure_ns\":" + duration_json(append.write_failure.snapshot()) +
-				",\"append_disconnect_ns\":" + duration_json(append.disconnected.snapshot());
-			storage_health +=
-				",\"io_submitted_to_reaped_ns\":" + primitive_durations(driver_stats.submitted_to_reaped) +
-				",\"io_failed_submitted_to_reaped_ns\":" +
-				primitive_durations(driver_stats.failed_submitted_to_reaped) +
-				",\"io_original_drive_ns\":" + duration_json(driver_stats.original_drive);
-
-#ifdef __linux__
-			storage_health +=
-				",\"io_native_available\":" + std::string(queue->native_available() ? "true" : "false") +
-				",\"io_setup_error\":" + std::to_string(queue->setup_error()) +
-				",\"io_ring_errors\":" + std::to_string(io_stats.ring_errors);
-#endif
-#else
-			const std::string storage_health = ",\"storage_async\":false";
-#endif
-			std::string encoded =
-				std::string("{\"mode\":\"") +
-				(options_.peers ? "durable_fixed_voters" : "durable_single_voter") +
-				"\",\"connections_active\":" + std::to_string(connections.active) +
-				",\"connections_high_water\":" + std::to_string(connections.high_water) +
-				",\"connections_accepted\":" + std::to_string(connections.accepted) +
-				",\"connections_rejected\":" + std::to_string(connections.rejected) +
-				",\"duration_bucket_upper_bounds_ns\":" +
-				[] {
-					std::string bounds = "[";
-					for (auto bound : kronuz::metrics::duration_bounds_ns) {
-						if (bounds.size() > 1)
-							bounds += ',';
-						bounds += std::to_string(bound);
-					}
-					return bounds + "]";
-				}() +
-				",\"ready\":" + std::string(serving() ? "true" : "false") +
-				",\"role\":" + std::to_string(static_cast<unsigned>(node.worker().role())) +
-				",\"committed\":" + std::to_string(node.worker().committed()) +
-				",\"term\":" + std::to_string(node.worker().term()) +
-				",\"applied\":" + std::to_string(node.worker().applied_index()) +
-				",\"revision\":" + std::to_string(node.state().revision()) +
-				",\"knobs\":" + std::to_string(node.state().size()) + ",\"delivery_captures\":" +
-				std::to_string(delivering && delivering->exporter && !delivering->source_drained ? 1 : 0) +
-				",\"requests\":" + std::to_string(requests) +
-				",\"reserved_body_bytes\":" + std::to_string(body_bytes) +
-				",\"reserved_reply_bytes\":" + std::to_string(reply_bytes) +
-				",\"retired_log_bytes\":" + std::to_string(node.worker().retired_log_bytes()) +
-				",\"retired_log_entries\":" + std::to_string(node.worker().retired_log_entries()) +
-				",\"retired_state_values\":" + std::to_string(node.state().retired_values()) +
-				",\"retired_state_value_bytes\":" + std::to_string(node.state().retired_value_bytes()) +
-				",\"read_quota_blocked\":" +
-				std::string(reading && reading->quota_blocked ? "true" : "false") +
-				",\"read_ready_tasks\":" + std::to_string(read_count) +
-				",\"read_captures\":" + std::to_string(reading ? 1 : 0) + ",\"read_capture_logical_bytes\":" +
-				std::to_string(reading ? reading->capture.logical_bytes() : 0) +
-				",\"read_buffer_reserved_bytes\":" +
-				std::to_string(reading && reading->reservation && reading->reservation->active
-								   ? reading->reservation->bytes
-								   : 0) +
-				",\"retired_publisher_tasks\":" + std::to_string(retired_count) +
-				",\"retired_publisher_bytes\":" + std::to_string(retired_task_bytes) +
-				",\"subscription_sessions\":" + std::to_string(subscriptions->size()) +
-				",\"subscription_quorum_reads\":" + std::to_string(subscription_reads.get()) +
-				",\"subscription_exports\":" + std::to_string(subscription_exports.get()) +
-				",\"distribution_export_expired\":" + std::to_string(export_expired.get()) +
-				",\"distribution_export_disconnected\":" + std::to_string(export_disconnected.get()) +
-				",\"distribution_export_limits\":" + std::to_string(export_limits.get()) +
-				",\"distribution_export_errors\":" + std::to_string(export_errors.get()) +
-				",\"distribution_export_records\":" + std::to_string(export_progress.records) +
-				",\"distribution_export_strings\":" + std::to_string(export_progress.string_bytes) +
-				",\"distribution_export_wire\":" + std::to_string(export_progress.wire_bytes) +
-				",\"distribution_export_counted\":" + std::string(export_progress.counted ? "true" : "false") +
-				",\"subscription_idle_responses\":" + std::to_string(subscription_idle.get()) +
-				",\"frames_sessions\":" + std::to_string(frames_sessions->size()) +
-				",\"frames_answers\":" + std::to_string(frames_answers.get()) +
-				",\"frames_idle\":" + std::to_string(frames_idle.get()) +
-				",\"frames_held_back\":" + std::to_string(frames_held_back.get()) +
-				",\"frames_errors\":" + std::to_string(frames_errors.get()) +
-				",\"owner_turn_ns\":" + duration_json(owner_turn.snapshot()) +
-				",\"owner_turn_cpu_ns\":" + duration_json(owner_cpu.snapshot()) +
-				",\"owner_cpu_clock_errors\":" + std::to_string(cpu_clock_errors.get()) +
-				",\"publisher_admitted_to_ready_ns\":" +
-				duration_json(accounting_->publisher_ready.snapshot()) +
-				",\"reply_ready_to_retired_ns\":" + duration_json(accounting_->reply_retired.snapshot()) +
-				",\"wake_lateness_ns\":" + duration_json(wake_lateness.snapshot()) +
-				",\"io_job_settlement_ns\":" + duration_json(job_settlement.snapshot()) +
-				",\"io_job_fence_observed_ns\":" + duration_json(fenced_job_observed.snapshot()) +
-				storage_health + ",\"peer_incoming_bytes\":" + std::to_string(peer_occupancy.incoming_bytes) +
-				",\"peer_outgoing_bytes\":" + std::to_string(peer_occupancy.outgoing_bytes) +
-				",\"peer_incoming_high_water\":" + std::to_string(peer_occupancy.incoming_high_water) +
-				",\"peer_outgoing_high_water\":" + std::to_string(peer_occupancy.outgoing_high_water) +
-				",\"peer_connections\":" + std::to_string(peer_occupancy.connections) +
-				",\"peer_handshakes\":" + std::to_string(peer_occupancy.handshakes) +
-				",\"peer_queued_control\":" + std::to_string(peer_occupancy.queued_control) +
-				",\"peer_retained_inputs\":" + std::to_string(peer_occupancy.retained_inputs) +
-				",\"peer_decoded_to_admitted_ns\":" +
-				duration_json(peers ? peers->stats().decoded_to_admitted.snapshot()
-									: kronuz::metrics::DurationSnapshot{}) +
-				",\"peer_admitted\":" + std::to_string(peers ? peers->stats().admitted : 0) +
-				",\"peer_dropped\":" + std::to_string(peers ? peers->stats().dropped : 0) +
-				",\"checkpoint_busy\":" + (node.checkpoint_busy() ? "true" : "false") +
-				",\"fenced\":" + (node.worker().fenced() ? "true" : "false") + "}";
-			{
-				std::lock_guard lock(mutex_);
-				health_ = std::move(encoded);
-				service.health_stamp_ = captured_at;
-			}
-			last_health = captured_at;
-		};
+		leader_contact = Clock::now();
 		// The ring is attached before replay, which refills it above the checkpoint (D6).
 		node.attach_change_recorder(history);
 		// Peers run before recovery: a history restore fetches from them before replay ends.
@@ -857,13 +1024,15 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			origin = Clock::now();
 			while (!node.worker().ready()) {
 				wake.begin_turn();
-				node.service({0, election_delay()});
+				CommandWorkBudget budget;
+				node.service({0, election_delay()}, budget);
 				dispatch(owned_node);
 				node.take_network_actions();
 				if (node.worker().fenced()) {
 					throw std::runtime_error(fence_reason(node, "authority storage initialization fenced"));
 				}
-				if (in_flight())
+				// Once ready, the I/O in flight is not this step's to wait on.
+				if (!node.worker().ready() && idle(budget))
 					co_await sleep(timer, wake_by(Clock::now() + storage_wait));
 				else
 					co_await task::yield();
@@ -874,14 +1043,19 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			node.start();
 			// Storage readiness precedes incremental committed application replay.
 			// Finish that replay before admitting live requests.
-			while (node.state().applied_index() < node.worker().committed() || node.application_work_pending()) {
+			auto replaying = [&] {
+				return node.state().applied_index() < node.worker().committed() || node.application_work_pending();
+			};
+			while (replaying()) {
 				wake.begin_turn();
 				const auto applied = node.state().applied_index();
-				node.service({0, election_delay()});
+				CommandWorkBudget budget;
+				node.service({0, election_delay()}, budget);
 				dispatch(owned_node);
 				if (node.worker().fenced())
 					throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
-				if (in_flight() && !node.state().reclamation_pending() && node.state().applied_index() == applied) {
+				// An application step spends budget without moving the applied index; a finished replay waits on nothing.
+				if (replaying() && node.state().applied_index() == applied && idle(budget)) {
 					co_await sleep(timer, wake_by(Clock::now() + storage_wait));
 				} else {
 					co_await task::yield();
@@ -2175,6 +2349,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					  "\",\"fenced\":true}";
 		}
 	}
+	await_history(); // the stop's drain waits for history's writes
 	accounting_->subscription_requests->close();
 	if (framing && !framing->retiring) {
 		if (framing->task->delivery->started)
@@ -2291,6 +2466,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		else
 			co_await task::yield();
 	}
+	// The stop's own storage work is in the snapshot a reader sees after drain().
+	if (started && owned_node && !service.failure())
+		publish_health();
 
 	while (!pending.empty()) {
 		auto current = pending.begin();
