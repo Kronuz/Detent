@@ -5,32 +5,27 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The completion library reports when a native Sync or SyncData primitive (io_uring's IORING_OP_FSYNC, FreeBSD's aio_fsync) starts and completes, so detent-authority's `storage_wait_ns` counts job syncs on Linux's default backend and FreeBSD as it does on the timed backends: one counting rule on every backend. Until then the figure is a documented lower bound there (authority-restart-wake round 5, lead ruling msg-3).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A completion test per backend (io_uring, FreeBSD AIO, the thread pool) checks that a native sync's reported start and end bound its real duration, by value.
+- A2 detent-authority's restart_wake test on Linux io_uring (CI) counts the history job's syncs in `storage_wait_ns`, and fails without the seam.
+- A3 [artifact] completion's `docs/mechanisms/` and Detent's AUTHORITY_READINESS.md state one counting rule with no backend exception.
+- A4 The suite, TSan and CI pass, on Linux and FreeBSD.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides a completion seam for native sync timing; detent-authority's StorageWait consumes it.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-01: option 3 of authority-restart-wake's round-5 question, after option 1 lands there.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+The completion seam, behind tests.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+T1 Implementation (strong tier, high).
