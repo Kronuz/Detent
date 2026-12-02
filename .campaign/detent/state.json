@@ -8180,6 +8180,21 @@
         "todo": "bf92ceec"
       },
       "text": "to do, critical path first:\ntodo: finish voter-read-freshness (nothing moved it for 244 h: ready for review (design ready, round 2: docs/design/voter-read-freshness.md folds in review V1-V9); to land: main changed 548 files since quest/detent/voter-read-freshness branched (e.g. .github/workflows/ci.yml): merge main into it (`campaign land voter-read-freshness --merge-main`); new): `campaign land voter-read-freshness --merge-main`\ntodo: finish multi-voter-idle-wake (nothing moved it for 7 h: ready for review at Detent:8c738e47 (code Detent:5c142ab2); evidence jobs queued, ids in Evidence; pushed. Lands after authority-restart-wake.; to land: main changed 9 files since quest/detent/multi-voter-idle-wake branched (e.g. docs/AUTHORITY_READINESS.md): merge main into it (`campaign land multi-voter-idle-wake --merge-main`); new): `campaign land multi-voter-idle-wake --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T02:44:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T02:44:11",
+      "by": "campaign",
+      "closed": "review already launched; status=review",
+      "id": "msg-608",
+      "settles": {
+        "todo": "cfec98d4"
+      },
+      "text": "to do, critical path first:\ntodo: review relay-service-test-flake-2 (its journal says waiting on jobs 261202-023922-cc5408 261202-023926-b2c311 261202-023930-b7fda3 261202-024031-62c3fd 261202-023939-8e1c75 261202-023944-c0f453; then launch its correctness review; new): `campaign set relay-service-test-flake-2 status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
