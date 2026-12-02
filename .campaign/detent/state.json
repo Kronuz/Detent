@@ -9826,12 +9826,48 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-create-from-capture",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T23:58:14",
+          "ci": {
+            "commit": "4dedd1851dbbe31952af63a85ab7070b992b26b1",
+            "runs": [
+              46830266770
+            ]
+          },
+          "commit": "4dedd1851dbbe31952af63a85ab7070b992b26b1",
+          "criteria": {
+            "A1": "261201-230820-12cf51",
+            "A2": "261201-230824-11497b; fails without: 261201-230830-893e56",
+            "A3": "261201-230826-40de43",
+            "A4": "[artifact] consensus:fd4dd95 docs/DRIVER.md \"Create from a capture\" (call, durable order, crash outcomes, refusals, early ends), contract and D8 table rows; CHANGELOG.md 2026-12-01 Added line",
+            "A5": "261201-230837-8397eb"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "4dedd1851dbbe31952af63a85ab7070b992b26b1",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-230837-8397eb",
+              "level": "light",
+              "seconds": 1606.0,
+              "state": "done",
+              "what": "consensus-create-from-capture check suite at 4dedd1851dbb"
+            }
+          ],
+          "final": true,
+          "from": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+          "reason": "",
+          "tested": "4dedd1851dbbe31952af63a85ab7070b992b26b1"
+        }
+      ],
       "lenses": [
         "correctness",
         "durability"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [
@@ -9839,10 +9875,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A group can be founded from a capture, durably, at the capture's term",
-      "updated": "2026-12-01T23:55:40",
-      "worktree": "../consensus-wt/detent/consensus-create-from-capture"
+      "updated": "2026-12-01T23:58:44",
+      "worktree": ""
     },
     "consensus-dns-notes": {
       "accepted": {},
