@@ -13263,7 +13263,8 @@
         "docs/mechanisms/**",
         "CHANGELOG.md",
         "CMakeLists.txt",
-        "test/driver_mutants.py"
+        "test/driver_mutants.py",
+        "include/consensus/types.h"
       ],
       "journal": "../Detent-wt/detent/consensus-lazy-noop-close",
       "landed": [],
@@ -13279,7 +13280,7 @@
       "risk": "high",
       "status": "active",
       "title": "A leader appends its NoOp at the first write, and a read-only group closes into the table",
-      "updated": "2026-12-02T05:03:56",
+      "updated": "2026-12-02T05:04:20",
       "worktree": "../consensus-wt/detent/consensus-lazy-noop-close"
     },
     "consensus-leaving-removal": {
