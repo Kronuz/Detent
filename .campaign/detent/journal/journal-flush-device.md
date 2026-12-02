@@ -1,6 +1,6 @@
 # journal-flush-device: journal
 
-State: blocked on faultlab-flush-device (faultlab pin)
+State: ready for review
 Quest: .campaign/detent/quests/journal-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
