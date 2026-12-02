@@ -19470,6 +19470,8 @@
     "faultlab-flush-device": {
       "accepted": {},
       "after": [],
+      "base": "83fbde73c008e15e64ea7aa73c4c3b9b94e0599c",
+      "branch": "quest/detent/faultlab-flush-device",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -19503,6 +19505,7 @@
           "weakened": []
         }
       ],
+      "journal": "../Detent-wt/detent/faultlab-flush-device",
       "landed": [],
       "lenses": [
         "correctness"
@@ -19514,9 +19517,10 @@
       ],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "faultfs and the recorder model IO::flush_device() as a crash-model op",
-      "updated": "2026-12-01T18:06:00"
+      "updated": "2026-12-01T18:06:08",
+      "worktree": "../faultlab-wt/detent/faultlab-flush-device"
     },
     "first-read-1ms": {
       "accepted": {
