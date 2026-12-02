@@ -30444,9 +30444,88 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-02T12:43:24",
+          "ci": {
+            "commit": "fe737a7cd257d681f822a918957e0a34b1031d7b",
+            "runs": [
+              46935723614,
+              46935724086
+            ]
+          },
+          "commit": "ad05c5849dbd50b69ea4e994f56e7cdb33bed87d",
+          "criteria": {
+            "A1": "261202-100608-7a040e; fails without: 261202-100658-e1ba02",
+            "A2": "261202-100608-7a040e; fails without: 261202-100703-33a994",
+            "A3": "261202-100641-aa32b9; fails without: 261202-100613-633f6b, 261202-100618-1131d1, 261202-100623-7276f6, 261202-100628-60d7d2, 261202-100632-40e062, 261202-100637-b81a27"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "fe737a7cd257d681f822a918957e0a34b1031d7b",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "dcd6ba1ab439f30655466c9b098926977f01d91f",
+          "reason": "",
+          "tested": "fe737a7cd257d681f822a918957e0a34b1031d7b"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-11-25T05:01:30",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "ad05c5849dbd",
+          "at": "2026-11-25T05:01:30",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead: B2 is resolved: pin-wave landed at Detent:dbd4d4f7. B3: src/detent_authority/service.cc is held by relay-mirror-idle-wake (in review, D165's seal header), so this quest waits until that lands, then merges main and resumes."
+        },
+        {
+          "announced": {
+            "at": "2026-12-01T01:50:56",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "ad05c5849dbd",
+          "at": "2026-12-01T01:50:56",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "Lead: B1 resolved (consensus:a068ba0, PeerOptions::wake). B2 resolved: pin-wave landed at Detent:dbd4d4f7. B3 resolved: relay-mirror-idle-wake landed at Detent:4f607f4e, service.cc released; name the source files A-criteria need and the lead widens the set. Merge main, build first, then continue."
+        },
+        {
+          "announced": {
+            "at": "2026-12-01T01:56:33",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "ad05c5849dbd",
+          "at": "2026-12-01T01:56:33",
+          "by": "lead",
+          "id": "msg-3",
+          "text": "Lead on B4/msg-492: service_runtime.cc is held by authority-restart-wake (its 100-run jobs are queued) and tests/detent_authority/CMakeLists.txt by server-composition-adoption, which edits it too; your quest already lands after server-composition. Proceed now: commit the owner-loop patch and the add_test on your branch, prove correctness with light jobs (A1 test, fails-without at main). The lead widens your set to both files as each holder lands; then merge main (build first), and only then submit exclusive measurements. Not blocked: State working."
+        },
+        {
+          "announced": {
+            "at": "2026-12-01T05:08:48",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "ad05c5849dbd",
+          "at": "2026-12-01T05:08:48",
+          "by": "lead",
+          "id": "msg-4",
+          "text": "Lead ruling on B5 (test_daemon_stop): option 1. Extract main.cc's leader wait into a detent_cli function with a unit test of its three exits, deterministic; install signal handlers before the pidfile is written; the shell test signals at the pidfile. Option 3 rejected as you said (it brings back the ~1 s start). src/detent_authority/main.cc and src/detent_cli/** are held by server-composition-adoption, which is close to landing: make this change after it lands and you merge main (the lead widens the set then), not before, to avoid a conflict over main.cc. Until then: the four jobs and CI 46653061885 at b00d8581 run as they are. R3 (peer_retained_io_turns) accepted."
+        }
       ],
       "milestone": "",
       "needs": [
@@ -30455,9 +30534,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Multi-voter detent-authority sleeps until work or deadline (D124)",
-      "updated": "2026-12-02T12:42:45",
+      "updated": "2026-12-02T12:43:25",
       "worktree": "../Detent-wt/detent/multi-voter-idle-wake"
     },
     "namespace-cleanup": {
