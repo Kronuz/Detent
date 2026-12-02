@@ -1,9 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on jobs 261201-052657-977958 (mutant) 261201-052710-22de63 (contention) at
-Detent:667cd753 and CI run 46657473504 at Detent:dc9308ae (pushed); B5 waits for
-server-composition-adoption to land (msg-4). Done: build 261201-052636-0407c0 and A1/A2
-261201-052645-e65c50 passed (persist 8.6 s, idle 15.3 s).
+State: ready for review at the head below (jobs follow in Evidence). B5 done as option 1.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -88,13 +85,22 @@ Linux runs it on storage_backend "fallback": the native ring syncs past the seam
 drops its burst (turn and admission checks unchanged, D152). Mutant job requires all 3 runs to fail
 on the polls message.
 
+Session 8 (2026-12-01): jobs 977958 (mutant) and 22de63 (contention) passed at Detent:667cd753
+(3 of 3 mutant runs failed on the polls; contention 8 of 8). CI 46657473504 at dc9308ae: only
+test_authority_daemon_stop failed (7 platforms), so the new idle and persist tests pass on Linux,
+macOS and the sanitizers. server-composition-adoption landed: merged main at Detent:18ae8eb1
+(clean). B5 option 1 (msg-4) at Detent:5c142ab2: the leader wait is
+detent::authority::wait_for_leader (src/detent_authority/leader_wait.hh); its leader, stop and
+failure exits and the other-voters case are checked by test_authority_leader_wait; main.cc builds
+its stop signals before taking the pidfile and test_daemon_stop signals as soon as the pidfile has
+the pid (5 attempts), keeping the process end to end. The failure half of the shell test is
+unchanged (chmod after listening; its exit is the unit test's). Jobs rerun at the merge.
+
 ## Next
 
-0. Read the jobs at Detent:667cd753: e65c50 passes both tests; mutant 977958 fails on the polls in
-   3 of 3 runs; contention 22de63 passes 8 of 8. Then push; CI must pass the persist test on Linux,
-   FreeBSD and the sanitizers (only test_authority_daemon_stop may fail, B5).
-1. When the lead says server-composition-adoption landed: merge main, do B5 option 1 (msg-4),
-   light build, daemon_stop job, suite, push.
+0. Read the jobs at Detent:5c142ab2 whole (Evidence); push; CI must be green incl.
+   test_authority_daemon_stop and test_authority_leader_wait.
+1. Lands after authority-restart-wake (`after`); then merge main and rerun what the merge changes.
 
 Messages: msg-4 (lead, B5 ruling: option 1 after server-composition-adoption lands; R3
 accepted): acknowledged; main.cc and src/detent_cli/** untouched until the lead says it landed;
