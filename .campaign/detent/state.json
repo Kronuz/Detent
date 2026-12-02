@@ -37996,7 +37996,35 @@
       "updated": "2026-11-23T23:48:01"
     },
     "relay-service-test-flake": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T23:49:44",
+          "base": "b3abd61fec60efe8046313c0af8f4f1b210135c0",
+          "blobs": {
+            "src/detent_relay/http_upstream.cc": "100644:182c21b8b9112da4b995d129b4db7c3e8619b419",
+            "tests/detent_relay/test_http_upstream.cc": "100644:67faf61a2a6c41a9eb8990ce8bd42822c586ee90",
+            "tests/detent_relay/test_http_upstream_mutant_moved_fails.patch": "100644:70ae284e71cb43403a66d9abb7c2efc896f1ff08",
+            "tests/detent_relay/test_relay_service.py": "100644:ae48cd8ee088f1183836e445574d6b19bf60f1bc",
+            "tests/detent_relay/test_relay_service_mutant_alpha_fails.patch": "100644:4d0db57af565d344159aca58657f3158dc2b5827"
+          },
+          "by": "review",
+          "commit": "9094f4e9c0df929928757b19f742655f9e1daf7d",
+          "criteria": "66f6627746c2553c",
+          "diffs": {
+            "": "af9fce06b937baa4",
+            "src/detent_relay/http_upstream.cc": "2ed1795451585f7a",
+            "tests/detent_relay/test_http_upstream.cc": "364163db02fd469e",
+            "tests/detent_relay/test_http_upstream_mutant_moved_fails.patch": "318e9c6f3d40f278",
+            "tests/detent_relay/test_relay_service.py": "44df3eab3c4c4b13",
+            "tests/detent_relay/test_relay_service_mutant_alpha_fails.patch": "66f7641e95a4b93d"
+          },
+          "findings": {},
+          "note": "",
+          "review": "c615c1861ab4a7ee77983d0d02503eec163ecbe1",
+          "reviewed": "9094f4e9c0df929928757b19f742655f9e1daf7d",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "f2fac544e8b5acd2abf81668342cc391025898d7",
       "branch": "quest/detent/relay-service-test-flake",
@@ -38040,7 +38068,7 @@
       "risk": "normal",
       "status": "review",
       "title": "test_relay_service passes under load: its two flaky assertions are fixed at their cause",
-      "updated": "2026-12-01T22:03:33",
+      "updated": "2026-12-01T23:49:44",
       "worktree": "../Detent-wt/detent/relay-service-test-flake"
     },
     "relay-snapshot-lifecycle": {
