@@ -1,12 +1,12 @@
 # journal-rule5-power-cut: journal
 
-State: waiting on jobs 261201-163918-0fbf46 261201-163922-204a90 261201-163925-07157d 261201-163943-c3e444
+State: waiting on jobs 261201-163918-0fbf46 261201-163922-204a90 261201-164038-bde929 261201-164040-d5cd13
 Quest: .campaign/detent/quests/journal-rule5-power-cut.md (the lead's; never edit it)
 
 ## Doing
 
 Option (c) (msg-1): coverage. Code worktree journal at quest/detent/journal-rule5-power-cut,
-journal:8adb6e1 and journal:bc4ea96 (not pushed yet; pushed once the jobs are queued).
+journal:8adb6e1, bc4ea96 and 8823e5f (lost_bound ctest TIMEOUT 120; pushed).
 
 - A1: `lost_bound_test first_open` now ends each of the first open's cuts 18 ways (16 crash seeds,
   keep-nothing-unsynced, keep-everything) and compares each reopen's status and bound to the uncut
@@ -25,9 +25,7 @@ journal:8adb6e1 and journal:bc4ea96 (not pushed yet; pushed once the jobs are qu
 
 ## Blocked on
 
-Nothing. One note for the lead: `lost_bound` has the suite's default `TIMEOUT 30` in
-CMakeLists.txt (outside this quest's file set); `first_open` takes about 20 s in Debug unloaded, so a
-loaded runner or ASan may need `TIMEOUT 120` there.
+Nothing.
 
 ## Messages
 
@@ -64,7 +62,7 @@ the open record can survive without the table's renames (cut 16), option (b)'s w
 | A1 | 261201-163918-0fbf46 |
 | A2 | 261201-163922-204a90 (fails-without) |
 | A3 | `docs/mechanisms/lost-bound.md` at journal:8adb6e1; plain-mode numbers from 261201-162038-6faa76, cut trace from 261201-162053-51ba40 |
-| A4 | 261201-163925-07157d (suite), 261201-163943-c3e444 (ASan+UBSan); CI after the push |
+| A4 | 261201-164040-d5cd13 (suite), 261201-164038-bde929 (ASan+UBSan), both at journal:8823e5f (lost_bound TIMEOUT 120; the earlier 07157d failed and c3e444 was cancelled); CI after the push |
 
 Probe sources: `/Users/kronuz/code/Kronuz/Detent/.scratch/detent/journal-rule5-power-cut/`.
 
