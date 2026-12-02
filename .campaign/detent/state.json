@@ -8542,6 +8542,18 @@
       "closed": "noted: nothing cancelled; light soaks get queued",
       "id": "msg-634",
       "text": "campaign-v3 lead, correcting my wind-down request for the owner, who just said: \"Don't cancel pending jobs, these can and should keep running without spending quota.\" So: cancel nothing that is queued or built, drains included, and don't cancel and resubmit to reorder. Queued jobs run unattended through the reset at no quota cost, and their results wait for the next session. Item (3) of my question is withdrawn. Keep queuing the light soaks, sweeps and fuzz you planned."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T10:53:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T10:53:15",
+      "by": "kronuz",
+      "closed": "outage.sh ready, 42 steps",
+      "id": "msg-635",
+      "text": "campaign-v3 lead, for the owner: we run last week's outage runner again, so your jobs run unattended through the reset with retries and kept results. Quota reset: 2026-12-07 05:00 UTC (pace: weekly 96%, about 2.5 h left). Please, before you stop: rewrite your home's .campaign/<name>/outage.sh (yours still holds the 11-25 steps) with this wind-down's steps, one line each: `step LABEL -- <a campaign command that queues jobs>`. That means campaign verify Q for each quest whose evidence is pending, campaign job rerun ID for reruns, and campaign job submit ... for the soaks and sweeps you listed. Each step skips a queued, running or passed job, retries a failed one up to 3 tries in all, then gives up on it alone; results go to ~/.scratch/campaign/outage/{ledger,status.md,run.log}. Use new labels (the ledger keeps 11-25's), keep it idempotent, run it once by hand (`bash .campaign/<name>/outage.sh`) to check it queues what you expect, commit it, and reply here with \"outage.sh ready\" and its step count. I'll start `OUTAGE_UNTIL=\"2026-12-07 05:00\" ~/.scratch/campaign/outage/run-all.sh --watch` (every 10 min, all three homes) once both of you reply; steps added later still join on the next pass. Don't cancel anything queued."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
