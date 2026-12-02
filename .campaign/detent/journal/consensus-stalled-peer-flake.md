@@ -1,6 +1,6 @@
 # consensus-stalled-peer-flake: journal
 
-State: waiting on jobs 261202-050522-8acb49 261202-050525-3e5ba0 261202-050530-cbe6bb, CI run 46887534487
+State: ready for review
 Quest: .campaign/detent/quests/consensus-stalled-peer-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,7 +10,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 Fix at consensus:d726a50; TEMPORARY loops reverted (consensus:f654c53, CMakeLists.txt is main's),
-main merged (consensus:0e740d0, the head). Jobs and CI's loop run (46887534487 at d726a50).
+main merged (consensus:0e740d0, the head, pushed; CI run 46895584975).
 
 Cause (A1). Host 1's bulk loop to node 2 held in the kernel's send (macOS x86 sosend's M_WAIT
 cluster allocation, host-transport.md, Bulk loops; 3.5-5.2 s seen on CI, run 45453078372) for
@@ -33,9 +33,7 @@ passed (46841767146 alone, 46854171714 beside fetch, 46862317911 in the failing 
 
 ## Next
 
-1. Read the jobs and CI run 46887534487 (A2: 31 stalled-peer runs on macos-x86_64 at d726a50);
-   push the head (0e740d0) once that run is done: a push to the branch cancels it. Not pushed
-   yet for that reason (12-02 05:20, the run in progress).
+1. Read A1's jobs (8acb49 at the head, 3e5ba0 the control) and CI run 46895584975 at the head.
 
 ## Blocked on
 
@@ -52,7 +50,17 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261202-050522-8acb49 (stalled-peer 3x at the head); 261202-050525-3e5ba0 (fails-without at mutant consensus:466a1a3, the default 5 s dead_after); cause in Doing |
+| A2 | CI run 46887534487 at consensus:d726a50 (the fix on the TEMPORARY busy-loop commit), macos-x86_64 job 143482608352: stalled-peer passed 31 of 31 (the plain entry and 30 looped beside 2-11 busy loops), 10.5-15.8 s each, every run with host 1's send held 6 s; 227 of 227 tests passed |
+| A3 | 261202-050530-cbe6bb (suite at the head); CI run 46895584975 at the head |
+
+Examined: CI run 46887534487's linux-tsan failed one case, bulk-loops' stop-mid-send ("host 1's
+fetch, asked again with no one to answer, ends connection_aborted: FAILED ... the fetch ended
+bytes", job 143482536099). Not attributed to this quest: the diff reaches bulk-loops only by
+moving SendStall's unchanged text above stalled-peer, and each case runs in its own process. Not
+seen in the TSan logs of the 37 failed runs of the last 150; for the lead (a pre-existing flake
+needs a job at main to prove; CI 46895584975 at the head samples it again).
+Reviewer probes seen: 261202-051418-31bdc7, 261202-051421-d37888 (both exit 0).
 
 ## Result
 
