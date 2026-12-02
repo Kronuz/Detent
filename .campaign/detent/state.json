@@ -14816,7 +14816,7 @@
     "consensus-snapshot-first-flight": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-01T22:26:25",
+          "at": "2026-12-02T01:55:48",
           "base": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
           "blobs": {
             "CHANGELOG.md": "100644:be77f210b3250bc596ff32611e64820d7c584ff4",
@@ -14878,7 +14878,7 @@
       "risk": "high",
       "status": "review",
       "title": "A learner's first snapshot-install flight installs: the channel keeps its session open",
-      "updated": "2026-12-01T22:26:25",
+      "updated": "2026-12-02T01:55:48",
       "worktree": "../consensus-wt/detent/consensus-snapshot-first-flight"
     },
     "consensus-stalled-peer-flake": {
