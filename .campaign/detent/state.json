@@ -24316,20 +24316,68 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/journal-rule5-power-cut",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T17:48:56",
+          "ci": {
+            "commit": "c5260a689f7d920cf7c0772b439823063aad3d7b",
+            "runs": [
+              46781040219
+            ]
+          },
+          "commit": "c5260a689f7d920cf7c0772b439823063aad3d7b",
+          "criteria": {
+            "A1": "261201-173752-265eb9",
+            "A2": "261201-174756-d27731; fails without: 261201-174458-345b32",
+            "A3": "`docs/mechanisms/lost-bound.md`: \"finds 262 of 3,312 reopens\"",
+            "A4": "261201-173752-f98cb0"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "c5260a689f7d920cf7c0772b439823063aad3d7b",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-170901-6264c9",
+              "level": "light",
+              "seconds": 83.2,
+              "state": "done",
+              "what": "journal-rule5-power-cut check suite at c5260a689f7d"
+            }
+          ],
+          "final": true,
+          "from": "0163834d0ccc105a24c60a507eab46cb5fad28f2",
+          "reason": "",
+          "tested": "c5260a689f7d920cf7c0772b439823063aad3d7b"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-01T16:26:51",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "c5260a689f7d",
+          "at": "2026-12-01T16:26:51",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead ruling: option (c), coverage. The quest file is re-scoped at Detent:de3ed8f3 (new A1-A4: the crash loop in journal's tests, a mutant moving the table commit after the open record, the cut table and plain-mode outcome in docs/mechanisms, then suite, ASan and CI). Not dropped: the landed fix has no test guarding its order. Not plain mode: its documented promise holds."
+        }
       ],
       "milestone": "M3 Client performance (RC-2)",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Rule-5 damage survives a power cut at epoch open",
-      "updated": "2026-12-01T17:37:38",
-      "worktree": "../journal-wt/detent/journal-rule5-power-cut"
+      "updated": "2026-12-01T17:51:16",
+      "worktree": ""
     },
     "journal-sync-seam": {
       "accepted": {},
