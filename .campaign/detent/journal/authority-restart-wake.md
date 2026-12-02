@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: ready for review. Round 5 fix 92e78ffb (aeb995df's runtime, the 65th-service test, the io_uring/FreeBSD docs); its jobs are submitted next.
+State: waiting on jobs 261201-161629-63ce60 (A2 x24 light), fails-without 161644-ffd191 (r5-7d13), 161701-fe45bc (r5-b385, was 4b729d), 161716-ec0443 (r5-29d6, was 881595), 161731-6cf1dc ((a), was ac69a4), 161749-1e9670 ((b), was ad3a95), 161805-640d15 ((c), was e27032); drive_block at the fix 162032-8739cb (161819-1a649a cancelled: its test anchor predated skip_syncs; r5/drive_block.sh uses the adapted probe); 4 x 25 exclusive 162100-c30361, 162116-99c68b, 162134-16e64d, 162142-f0257c; verify 162144-f98d15; CI on f10967ad (pushed). Fix 92e78ffb.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
