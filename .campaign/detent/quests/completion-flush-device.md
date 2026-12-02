@@ -5,32 +5,27 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`virtual void IO::flush_device()` flushes the device's write cache now, in any flush mode: `F_FULLFSYNC` on macOS, and on Linux and FreeBSD a directory fsync, shaped like `sync_directory()` (io.h:273). Every backend implements it, including the native ring and AIO ones and the test doubles. Xapiand's strata-refound (B13, gates X1), design approved at strata:c10202cb (strata `docs/design/refound.md`; review in Xapiand `.campaign/xapiand/reviews/strata-refound-design.md`); asked in msg-566.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 Each backend's test shows `flush_device()` issues the named call (F_FULLFSYNC on macOS, the directory fsync on Linux and FreeBSD) in every flush mode, plain mode included; a mutant that skips it in plain mode fails.
+- A2 It reports a failed flush as `sync_directory()` does, and the sync timer (completion-native-sync-timing) times it.
+- A3 [artifact] completion `docs/` states what it promises per platform; CHANGELOG line.
+- A4 The suite, TSan, ASan and CI (Linux io_uring, FreeBSD, macOS) pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides `completion:flush_device`, consumed by journal-flush-device and Xapiand's strata build quest.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-01 (D182): Detent builds it under D177. Starts once completion-native-sync-timing's seam lands early and its completion file set narrows.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None: public API.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, economical tier, medium effort; correctness review.

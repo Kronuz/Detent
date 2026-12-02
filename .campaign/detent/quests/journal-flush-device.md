@@ -5,32 +5,26 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`journal::Host::flush_device()` forwards to its IO's `flush_device()`. Xapiand's strata-refound (B13, gates X1), design approved at strata:c10202cb (strata `docs/design/refound.md`; review in Xapiand `.campaign/xapiand/reviews/strata-refound-design.md`); asked in msg-566.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test with a recording IO shows `Host::flush_device()` reaches `IO::flush_device()` once per call, and propagates its failure.
+- A2 [artifact] journal docs name the call; CHANGELOG line.
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes `completion:flush_device`; provides `journal:flush_device` to Xapiand's strata.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-01 (D182). After completion-flush-device and journal-rule5-power-cut (host.h).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None: public API.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, economical tier, medium effort.
