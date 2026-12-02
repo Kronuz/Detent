@@ -5,32 +5,28 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Xapiand's ask (msg-624, from strata-refound-build T2 at strata:c43ae091; pins journal:dbd0dc4, consensus:4dedd18, faultlab:0d1d33d). consensus create_from_capture over journal Store::found is not all-or-nothing under a plain-mode power cut: strata's group_refound_test 'crash plain two power distinct' (two devices, distinct ids) fails at journal cuts 53-74 of 75, at both ack levels. Cuts 53-55 leave the target id 'lost' in the host's table; cuts 56-74 leave a journal store that fences on recover ('storage fenced outside worker'). Full mode, kill, one disk and equal ids all pass. The consumed contract: a cut found leaves the host without the group or with it whole. After this quest a found is atomic under plain-mode power cuts in every mode (for example, a found's own writes flush the device in every mode, since founding is rare), and the host's table never records an id the store cannot recover. Fold in the open follow-ups: journal-store-found's unpublished founding slot, and create-from-capture's 'lost' state documented.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause named from a reproduction at the pins: which write or flush order lets a plain-mode cut land between the store's commit point and the device, at cuts 53-55 and at 56-74 (a journal-side power-cut test, two devices, distinct ids, plain mode, every cut).
+- A2 The fix: every cut of that test leaves the store without the group or with it whole, and the host's table agrees, at both ack levels; checked by value per cut. A `--fails-without` job at the fix's parent fails it.
+- A3 A plain-mode power-cut row in the found's crash table (C5) and in docs/mechanisms/; the cost of any added flush measured per found (strict, before and after) and stated.
+- A4 Full mode, kill, one disk and equal ids still pass (the existing crash tests), and strata's group_refound_test passes with journal pinned at the fix (a job with --ref).
+- A5 The suite, the sanitizers and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+journal Store::found's atomicity under power cuts in every mode (consumed by consensus create_from_capture and by Xapiand's strata). If the table side needs a consensus change, say so in the journal and the lead opens its quest.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-02: taken for Xapiand under D182's pattern. Founding is rare, so a device flush per found is acceptable if its cost is measured.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+The reproduction test, marked expected to fail.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, strong tier, high effort; one durability review (correctness lens too).
