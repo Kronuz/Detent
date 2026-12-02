@@ -5,32 +5,27 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Found by journal-found-power-atomic's power-cut sweep: in plain mode, Host::delete_group can tear its table shard, so the deleted group's old id reads `lost` (57 of 792 outcomes per plain variant, only before the found's first flush). After this quest a delete leaves the table with the group or without it, never `lost`, under a plain-mode power cut at every cut. The contributor recommends an ordering point (`order_files_and_directory`) in `Host::commit`.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A plain-mode power-cut test of delete_group at every cut, checked by value (the id present whole or absent), failing at main with the `lost` outcome.
+- A2 The fix; a `--fails-without` job at its parent; full mode and kill still pass.
+- A3 The crash table and docs/mechanisms/ name the delete's plain-mode row; any added flush or ordering cost measured per delete (strict, before and after).
+- A4 The suite, the sanitizers and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+journal Host table atomicity under power cuts (consumed by consensus and Xapiand's strata).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-02: its own quest, after journal-found-power-atomic (shared files).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+The reproduction test, marked expected to fail.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, strong tier, high effort; one durability review (correctness lens too).
