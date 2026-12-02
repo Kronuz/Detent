@@ -1,6 +1,6 @@
 # journal-found-power-atomic: journal
 
-State: waiting on jobs 261202-095325-4c0c88 095327-f78ca2 095329-ed20c7 095331-d86ad1 095333-40c11c 095335-13eefc 095347-8ea167 095349-d7ab6d 095355-7603ca 095406-9debc9 095408-76110c 095412-f360c4 093437-186a31 094932-1b6497 075251-17654b 075253-081850, CI after the push of 1f719b0
+State: ready for review (jobs queued: 261202-095325-4c0c88 095327-f78ca2 095329-ed20c7 095331-d86ad1 095333-40c11c 095335-13eefc 095347-8ea167 095349-d7ab6d 095355-7603ca 095406-9debc9 095408-76110c 095412-f360c4 093437-186a31 094932-1b6497 075251-17654b 075253-081850, CI after the push of 1f719b0)
 Quest: .campaign/detent/quests/journal-found-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
