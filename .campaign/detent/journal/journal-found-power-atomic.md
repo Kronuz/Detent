@@ -1,6 +1,6 @@
 # journal-found-power-atomic: journal
 
-State: ready for review (jobs queued: 8c9cea ccce53 76ccf8 dc3fe9 2cb8ae e07b55 17654b 081850 ea1953 ff3a20 4ccfae 7d0632, prefix 261202-)
+State: ready for review (round 2: F1-F3 of the durability review, Detent:4a4c3ce8)
 Quest: .campaign/detent/quests/journal-found-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,17 +9,29 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code done at journal:6e7d1ad (branch quest/detent/journal-found-power-atomic):
-journal:14ec322 adds `store_found_test power` (the reproduction), journal:5453ae8 adds
-`journal_found_bench` (A3's before/after), journal:6e7d1ad is the fix with docs and CHANGELOG.
-Mutant ref `refs/mutants/journal-found-power-atomic-unflushed` (journal:9e29910): 6e7d1ad's test
-over 5453ae8's `include/` (the flushes removed).
+Round 2 code done at journal:1f719b0 (branch quest/detent/journal-found-power-atomic):
+- journal:db932f4 F1: `founding_` is one set per slot, sized at construction (beside nodes_,
+  damaged_, orphans_), not per loop sized in open(). Why: a founding is a property of its
+  slot's commits, slots do not move when the host repartitions (loops do), and each slot's set
+  is touched only by its loop. Class (commit's state read while open() commits before sizing
+  per-loop vectors): dirty_ (guarded by `!dirty_.empty()`), ranges_ (publish guards
+  `ranges_.empty()`), founding_ (now per slot); nothing else per loop is read by commit.
+  Value test: journal_placement_repartition_damaged (fails at 6e7d1ad: ff3a20, 286034, ASan
+  600b00).
+- journal:68b9859 A2 one device + F3 journal side: `store_found_test power` (two devices) and
+  `power_one` (one device: strata's marker written and the device flushed before the delete, the
+  device flushed and the marker removed after the found), distinct and equal ids, a neighbor
+  batch also after the found (review N1). `delete_tear`: equal ids, plain, the delete's tear not
+  admitted; ctest WILL_FAIL until journal-delete-power-atomic. store_found: one ctest per case.
+- journal:1f719b0 docs: group-lifetime.md power table (both device layouts), delete_tear.
+Mutant ref `refs/mutants/journal-found-power-atomic-unflushed-r2` (journal:2c9f4ef): 68b9859's
+tests over 5453ae8's `include/` (the flushes removed).
 
 ## Next
 
-1. Read the jobs whole when they finish (ids under Evidence); put the bench medians into
-   group-lifetime.md "Cost" (a docs-only commit) and the Result.
-2. Correctness and durability reviews (the lead launches them).
+1. Read the jobs whole (`campaign job log -n 100000`); F2: put the bench medians and p90s into
+   group-lifetime.md "Cost" in a docs-only commit.
+2. Lead: the A4 equal-id ruling (Blocked on).
 
 ## Blocked on
 
