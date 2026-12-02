@@ -5,32 +5,26 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`test_relay_service` fails intermittently in suites on main's code: job 261201-172018-e79c80 (`the layouts reach only {'block', 'section'}`, test_relay_service.py:818) and job 261201-191300-4cc875 (`relay C failed a sync on a source that refused: ... sync_failures 1`, :784). Each is either a test race (fix the test's wait, checks stay exact, D152) or a relay defect (fix the relay). After this quest the test passes 50 of 50 under light load.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 For each assertion, the journal names the cause with a log or probe that reproduces it, and the fix addresses that cause; a test or probe fails without the fix.
+- A2 `test_relay_service` passes 50 of 50 under light load (a job looping it), at the fix.
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-01: a flaky suite test blocks every Detent landing's verify; found in server-composition-adoption's and authority-restart-wake's verifies.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, economical tier, medium effort.
