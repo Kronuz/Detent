@@ -1,6 +1,6 @@
 # consensus-snapshot-first-flight: journal
 
-State: ready for review (consensus:179e777)
+State: waiting on jobs 261201-220902-a60e4f 261201-220904-df5221 261201-220907-3590be 261201-220909-75f1ca 261201-220920-4352b4 (consensus:179e777, pushed; CI pending)
 Quest: .campaign/detent/quests/consensus-snapshot-first-flight.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -45,7 +45,7 @@ checks, 0 failures each. Each case runs in under 0.1 s.
 
 ## Next
 
-1. Jobs (round 1) at consensus:179e777; then the correctness review.
+1. Jobs (round 1) at consensus:179e777, then CI; then the correctness review.
 
 ## Blocked on
 
@@ -62,7 +62,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | Cause and probe in the Cause section above (the probe log is a local run, not a job) |
+| A2 | first: 261201-220902-a60e4f; fails-without at main's snapshot_channel.h: 261201-220907-3590be |
+| A3 | gone and corrupt: 261201-220904-df5221 |
+| A4 | docs/mechanisms/snapshot-channel.md (session lifetime), CHANGELOG.md line, both at consensus:4cd5f91 |
+| A5 | suite 261201-220909-75f1ca; TSan of the snapshot and install tests 261201-220920-4352b4; CI on the pushed branch |
 
 ## Result
 
