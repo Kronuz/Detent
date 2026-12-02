@@ -18067,11 +18067,15 @@
         "pin-wave"
       ],
       "provides": [],
+      "reason": "needs Detent's completion, journal, consensus and task pins moved together; D178 moves feature pins at the M2 boundary, which rc1-integration closes",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "blocked",
       "title": "Detent's tests onto faultfs and the recorder (faultlab step 7)",
-      "updated": "2026-12-01T20:18:11",
+      "until": [
+        "rc1-integration"
+      ],
+      "updated": "2026-12-01T20:18:14",
       "worktree": "../Detent-wt/detent/detent-faultlab"
     },
     "detent-multicast-seeds": {
