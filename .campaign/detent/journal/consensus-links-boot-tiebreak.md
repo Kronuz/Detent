@@ -1,6 +1,6 @@
 # consensus-links-boot-tiebreak: journal
 
-State: ready for review at consensus:f441e0b
+State: waiting on jobs 261201-235547-de1aa1 261201-235550-c558ba 261201-235602-379e23 261201-235605-8b4202 (ready for review at consensus:f441e0b)
 Quest: .campaign/detent/quests/consensus-links-boot-tiebreak.md (the lead's; never edit it)
 
 ## Doing
@@ -51,9 +51,12 @@ Round 1 jobs read whole: 752baf and a159a0 exit 134 at `simultaneous`'s `(*o1.va
 
 ## Next
 
-1. Round 3 jobs at consensus:f441e0b (the head; only rpc_host_test's diagnostics changed): A1,A2
-   plain (links_test, boot-replaced x3), A1 fails-without at consensus:6a31a26 (f441e0b with
-   links.h at main 82cd14e, no branch), TSan transport ctest, verify suite. Ids below once queued.
+1. Round 3 jobs at consensus:f441e0b (the head; only rpc_host_test's diagnostics changed):
+   - 261201-235547-de1aa1 A1,A2: links_test every case, rpc_host boot-replaced x3.
+   - 261201-235550-c558ba A1 fails-without: `boot_lapsed` at consensus:6a31a26 (f441e0b with
+     links.h at main 82cd14e, no branch).
+   - 261201-235602-379e23 A3: TSan transport ctest, ctest's exit.
+   - 261201-235605-8b4202 A3: campaign verify suite (F1's confirm).
 2. The lead accepts F1 with the new suite job and lands.
 
 ## Blocked on
@@ -64,10 +67,10 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261201-202238-5f314f; fails without: 261201-193225-b004c9 (round 1), 261201-202241-b21d3c |
-| A2 | 261201-202238-5f314f; fails without: 261201-202239-19d139, 261201-202244-13d079, 261201-202245-fc2be2, 261201-202247-df31a7 (round 1: ddc3a1, e98296, 071b6e) |
-| A3 | 261201-202304-471047 (suite), 261201-202302-29e106 (TSan), CI at consensus:67c118e |
-| F1 | 261201-202304-471047; test `boot_both_refused`, `boot_lapsed`, `boot_crossed` call-log asserts; fails without 261201-202239-19d139 |
+| A1 | 261201-235547-de1aa1; fails without: 261201-235550-c558ba (round 2: 261201-202241-b21d3c) |
+| A2 | 261201-235547-de1aa1; fails without: 261201-202239-19d139, 261201-202244-13d079, 261201-202245-fc2be2, 261201-202247-df31a7 (round 1: ddc3a1, e98296, 071b6e) |
+| A3 | 261201-235605-8b4202 (suite), 261201-235602-379e23 (TSan), CI run 46831329280 at consensus:f441e0b (every job success) |
+| F1 | 261201-235605-8b4202; test `boot_both_refused`, `boot_lapsed`, `boot_crossed` call-log asserts; fails without 261201-202239-19d139 |
 
 ### A2: every pairing at the tie-break
 
