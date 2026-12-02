@@ -15297,12 +15297,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "started by force: glob overlap only: consensus-stalled-peer-flake's include/consensus/transport/** and lazy-noop-close's globs cover no seed file either changes (their diffs: rpc_host_test.cc, host-connection.md, rpc-lane.md; core/worker/storage headers and test/*.cc)",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "seeds_rate still aborts after its fix: 21 datagrams seen for 14 sent, the gap check fails",
-      "updated": "2026-12-02T06:45:27",
+      "updated": "2026-12-02T07:13:41",
       "worktree": "../consensus-wt/detent/consensus-seeds-rate-flake-2"
     },
     "consensus-simulation-asan-timeout": {
