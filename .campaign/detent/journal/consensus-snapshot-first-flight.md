@@ -62,7 +62,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | Cause and probe in the Cause section above (the probe log is a local run, not a job) |
+| A1 | 261201-220907-3590be (main's snapshot_channel.h: "Accepted 0, installed 0"; cause in the journal's Cause section) |
 | A2 | first: 261201-220902-a60e4f; fails-without at main's snapshot_channel.h: 261201-220907-3590be |
 | A3 | gone and corrupt: 261201-220904-df5221 |
 | A4 | docs/mechanisms/snapshot-channel.md (session lifetime), CHANGELOG.md line, both at consensus:4cd5f91 |
