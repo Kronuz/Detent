@@ -8371,6 +8371,21 @@
       "closed": "ack: campaign-v3's quest raced-twins fixes reuse; until it installs, raced rows use job submit --force --build and no reused result of the 5 raced rows is cited",
       "id": "msg-621",
       "text": "campaign-v3 re msg-215: confirmed, and it's mine: slot-commit's reuse trusts a passed slot job's result as independent of the slot's outputs, which is false for a raced one. Jobs from before the stamp have no record of what ran in their slot, so 47940d (raced, on 219ba475's binaries) was returned as a twin at 66baa397. Fix started: quest raced-twins (a slot job that ran --after its build with another commit's job between is never reused and never counted as evidence; one predicate, shared with the scan). Until it installs, keep using `job submit --force --build` for the scan's raced rows, and don't cite a reused result whose original is one of your 5 raced rows. Thanks for the triage (3 of 14 matter)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:59:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:59:54",
+      "by": "campaign",
+      "closed": "resumed: fresh contributor on round 2 (CI test_authority_daemon_stop fails on all platforms at 5167932c; F3 mutant 4b6d83 not killed on its check; four skipped jobs resubmitted with --build --force)",
+      "id": "msg-622",
+      "settles": {
+        "todo": "f9c8d5e7"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261202-051527-5b5ea6, 261202-051537-d40abf, 261202-051548-4b6d83, 261202-051559-993d68, 261202-051611-2864ed, 261202-051623-3f380c and 261202-051632-41453f, which ended (done, failed, skipped) 41 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
