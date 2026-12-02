@@ -9,15 +9,20 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Reproducing on CI: consensus:1889e43 (TEMPORARY, reverted before review) registers 30 extra
+stalled-peer ctest entries (RESOURCE_LOCK, one at a time beside the suite); pushed, CI run pending.
+
+Hypothesis (unproven): host 1's Bulk reader ends `dead`. Host 2 sends nothing once the held calls
+are credited but its keepalive (1 s after its last frame); its bulk loop then sleeps 4 s, so host 1
+hears nothing for up to 1 s + 4 s + host 2's wake latency against a 5 s dead_after.
 
 ## Next
 
-1. <step>
+1. Read the failing run's diagnostics (dead/stuck counts, held calls' outcomes, slept/woke).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
