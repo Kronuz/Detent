@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: ready for review (round 16, D181: F16 and F17 at 10b694a4; jobs not yet submitted)
+State: waiting on jobs 261201-165902-be1923 261201-165905-d1f9f4 261201-165909-b83c64 (round 16, D181, F16 and F17 at 10b694a4; then CI and Docs on the push)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,7 +19,7 @@ secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
 
-00000000000000. Round 16 (2026-12-01): D181 after review r6 (CHANGES at 99f9aeae: F16, F17), code 10b694a4
+00000000000000. Round 16 (2026-12-01): D181 jobs: docs be1923 (check, site, links), fails-without d1f9f4 (mutant a142a36d: the previous check with the new cases; 21 SELFTEST misses locally), probe b83c64 (7a4ab0's script). D181 after review r6 (CHANGES at 99f9aeae: F16, F17), code 10b694a4
    (tests/docs/check_docs.py, docs/mechanisms/server-composition.md; main merged first; no C++ changed).
    - One table: `PATTERNS` (8 `Spelling`s: regex, scope, one-line `says`, `cases`, `skipped` as (sentence, why)).
      `claim()` is the list of `says`; the mechanism note holds it between `<!-- spellings -->` markers and every
