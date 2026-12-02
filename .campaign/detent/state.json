@@ -7926,6 +7926,21 @@
         "todo": "f80b7035"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-links-boot-tiebreak (the journal State is 'ready to land at consensus:67c118e once its jobs pass: 261201-202238-5f314f 261201-202239-19d139 261201-202241-b21d3c 261201-202244-13d079 261201-202245-fc2be2 261201-202247-df31a7 261201-202302-29e106 261201-202304-471047; F1=261201-202304-471047; pushed, CI at 67c118e': set State ready for review at 67c118ea8ea5; new): `campaign status consensus-links-boot-tiebreak`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T22:45:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T22:45:58",
+      "by": "campaign",
+      "closed": "State set; landing held on main's macos-x86_64 CI rerun attribution",
+      "id": "msg-591",
+      "settles": {
+        "todo": "c82d11bf"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-links-boot-tiebreak (the journal State is 'ready to land at consensus:67c118e once its jobs pass: 261201-202238-5f314f 261201-202239-19d139 261201-202241-b21d3c 261201-202244-13d079 261201-202245-fc2be2 261201-202247-df31a7 261201-202302-29e106 261201-202304-471047; F1=261201-202304-471047; pushed, CI at 67c118e': set State ready for review at 67c118ea8ea5; listed 32 min): `campaign status consensus-links-boot-tiebreak`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
