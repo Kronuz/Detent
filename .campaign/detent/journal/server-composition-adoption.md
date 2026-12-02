@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-162651-a5e837 261201-162655-1bb28b 261201-162639-65a5eb 261201-162435-393a01 (round 15b at 99f9aeae; CI 46778904821, Docs 46778904268)
+State: ready for review (round 16, D181: F16 and F17 at 10b694a4; jobs not yet submitted)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,31 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+00000000000000. Round 16 (2026-12-01): D181 after review r6 (CHANGES at 99f9aeae: F16, F17), code 10b694a4
+   (tests/docs/check_docs.py, docs/mechanisms/server-composition.md; main merged first; no C++ changed).
+   - One table: `PATTERNS` (8 `Spelling`s: regex, scope, one-line `says`, `cases`, `skipped` as (sentence, why)).
+     `claim()` is the list of `says`; the mechanism note holds it between `<!-- spellings -->` markers and every
+     run (`note_findings`) refuses a differing, reordered or missing list; the header comment points at the table.
+     RULE_CASES is derived from it. The self-test requires each case be refused by its own pattern, and each
+     skipped sentence to pass.
+   - F16. ls strings with a type letter (`(?=[dl]|-*[rwxsStT])`); `0O`, five-digit and `-perm -0044` modes;
+     `go=`, `+t` (symbolic: `[ugoa]*[+=][rwxXst]` or `[ugoa]+[-+=]...`); `\w*chmod\w*` (fchmodat); ACL words
+     case-insensitive with `access[\s-]+control`; a paragraph's lines are joined before matching (wrapped
+     phrases, and the bare numeral's paragraph scope is implemented: `about` = mode words or a reader file named
+     in the paragraph). The bare numeral follows a LEAD word (at, to, be, is, are, as, of, for, use, set, keep,
+     make, on, read, write, mode, permission, bits, value) or `.json:`, and is not followed by a unit; other
+     wording (and `-w` with no who) is named out of scope in `skipped`. `-perm`, `-pm` and `-m640` are the flag
+     pattern.
+   - F17. `parse_line`: a listed line must be `[sudo] chmod MODE FILE...` or `[sudo] install -m MODE [-o OWNER]
+     [-g GROUP] FILE... DIR/`; any other flag, argument, command, non-octal mode, or missing mode is refused.
+     LINE_CASES: +11 lines (`chmod g+r`, `-m640`, `--owner=`, `--mode=`, a trailing flag, `setfacl`...).
+   - All 67 refusable r6 probe sentences are cases (the 68th, `-w` alone, is skipped); 21 plain sentences joined
+     PLAIN_CASES. Probe 7a4ab0's script on the fix, run locally: 0 MISSED outside `-w`; the one plain refusal is N27's
+     "to 200" configuration value.
+   - Real tree: the paragraph-wide numeral first hit 20 lines (HTTP codes, "modes-2026", sizes); the LEAD list
+     and the unit exclusion bring it to 0 new exceptions.
+   - Not done (nits, outside D181): N24, N26 (mode/owner pairing), N27, N28 (stale exceptions), N29.
 
 000000000000. Round 15b: the lead's correction of the symbolic-mode class: `[-+=]` (dash last). The who is optional with `+` and `=` but required with `-`: with `[ugoa]*[-+=][rwx]{1,3}`, `tar -x` and `curl -w` hit 5 real lines (README.md:218, QUICKSTART.md:69, docs/LOGGING.md:46, architecture/dependencies.md:83, quickstart.md:120). Added `+r`, `a+r` refused; `ls -l`, `tar -x` and `curl -w` accepted. Code 99f9aeae; round 15's jobs f9e4fb, 9543ba, c0fb8d ended at 7faa667b and are superseded by the 15b ones.
 
@@ -410,6 +435,9 @@ The authority half of A4 (`--authority` to `--config`, credentials to a secrets 
 
 ## Rulings I made
 
+- Round 16: the bare numeral is refused only after LEAD words in a mode or reader-file paragraph, not anywhere in it:
+  anywhere hit 20 real lines (HTTP codes, sizes, a "modes-2026" path); the sentences beyond LEAD are in `skipped`.
+- Round 16: `spelling(line, named)` stays as a one-line helper (r6's probe calls it).
 - Round 13: the Linux ACL presence check is the private reader's only (`no_extended_acl`); `mode_only_acl`
   and the generation readers' `DenialsAllowed` keep their Linux mask policy (detent_local, not this quest;
   a fgetxattr per open on the reader path).
