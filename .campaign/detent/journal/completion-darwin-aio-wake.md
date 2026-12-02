@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,17 +9,19 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code: completion:bdc77ba harness (A1 wake test, A3 stress, probe), completion:342e103 the
-fix (macOS runs every primitive on the worker, EVFILT_USER wake). In the worktree, not committed
-until the local suite passes: the driver's wait is one descriptor async_wait bounded by a 1 ms
-task::deadline (wheel) instead of parallel_group(descriptor, 1 ms steady_timer), plus
-test/driver_watchdog_test.cc (every wake lost: the deadline still reaps each write).
+Round 1 code done at completion:16bbe29 (branch quest/detent/completion-darwin-aio-wake):
+- completion:bdc77ba harness: test/queue_wake_test.cc (A1), test/completion_stress_test.cc (A3),
+  bench/write_latency_probe.cc (A2), bench/aio_notify_probe.cc.
+- completion:342e103 macOS runs every primitive on the queue's worker (EVFILT_USER wake).
+- completion:26d754e the driver waits on the descriptor alone, bounded by a 1 ms task::deadline;
+  test/driver_watchdog_test.cc (every wake lost, the deadline still reaps).
+- completion:16bbe29 docs/PLATFORM_FINDINGS.md section 10.
+Local: 34/34 CTest at 26d754e (quiet light).
 
 ## Next
 
-1. Local suite + probe at the deadline driver (quiet light, queued behind load 367), commit.
-2. Jobs: A1 fails-without at completion:bdc77ba; A2 exclusive at completion:bdc77ba (before) and the
-   head (after); A3 TSan stress; campaign verify --for A1,A5. Push, State ready for review.
+1. When A2 jobs finish: replace the screen table in PLATFORM_FINDINGS section 10 with the
+   exclusive before/after rows, rerun verify.
 
 ## Handoff breakdown (lead's msg on A2: driver p50 vs inline-loop)
 
