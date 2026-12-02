@@ -9073,9 +9073,9 @@
       "provides": [],
       "repo": "../completion",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A finished Darwin aio write wakes the completion loop at once: no 1 ms poll floor",
-      "updated": "2026-12-02T02:59:23",
+      "updated": "2026-12-02T04:30:34",
       "worktree": "../completion-wt/detent/completion-darwin-aio-wake"
     },
     "completion-faultfs": {
