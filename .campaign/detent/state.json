@@ -14432,7 +14432,7 @@
       "risk": "high",
       "status": "planned",
       "title": "A learner's first snapshot-install flight installs: the channel keeps its session open",
-      "updated": "2026-12-01T21:20:41"
+      "updated": "2026-12-01T21:20:43"
     },
     "consensus-timeoutnow-reservation": {
       "accepted": {
