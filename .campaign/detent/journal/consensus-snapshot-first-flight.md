@@ -1,6 +1,6 @@
 # consensus-snapshot-first-flight: journal
 
-State: blocked on lead: CMakeLists.txt registration of test/snapshot_first_flight_test.cc (outside the file set)
+State: ready for review (consensus:179e777)
 Quest: .campaign/detent/quests/consensus-snapshot-first-flight.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -45,26 +45,11 @@ checks, 0 failures each. Each case runs in under 0.1 s.
 
 ## Next
 
-1. Once CMakeLists.txt registers the test: commit it, State "ready for review", then jobs:
-   A2 `--for A2 --fails-without` on `consensus_snapshot_first_flight_first` at the channel
-   revert; A3 `ctest -R snapshot_first_flight_(gone|corrupt)`; A1 the probe job at main's channel;
-   A5 `campaign verify --for A5` (suite, TSan) and CI after the push.
+1. Jobs (round 1) at consensus:179e777; then the correctness review.
 
 ## Blocked on
 
-The lead: the test needs a CMakeLists.txt entry, which is outside the file set. The exact
-block (after `consensus_driver_install`'s) is below; options: (1) add CMakeLists.txt to the file
-set and resume me (recommended: 7 lines, test registration only), (2) the lead commits it.
-
-```cmake
-	# A learner's install flights at the default flight length (docs/mechanisms/snapshot-channel.md).
-	add_executable(consensus_snapshot_first_flight_test test/snapshot_first_flight_test.cc)
-	target_link_libraries(consensus_snapshot_first_flight_test PRIVATE consensus::consensus faultlab::faultlab)
-	foreach(c first gone corrupt)
-		add_test(NAME consensus_snapshot_first_flight_${c} COMMAND consensus_snapshot_first_flight_test ${c})
-		set_tests_properties(consensus_snapshot_first_flight_${c} PROPERTIES TIMEOUT 120)
-	endforeach()
-```
+Nothing. CMakeLists.txt joined the file set; the ctest block is at consensus:179e777.
 
 ## Evidence
 
