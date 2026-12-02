@@ -8165,6 +8165,21 @@
         "todo": "c2c3aee7"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-stalled-peer-flake (nothing moved it for 2 h: working; new): `campaign status consensus-stalled-peer-flake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T02:38:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T02:38:49",
+      "by": "campaign",
+      "closed": "multi-voter-idle-wake: files widened (faultlab ordered behind it by needs, voter-read-freshness needs it), contributor resolving the service_runtime.cc merge conflict with restart-wake; voter-read-freshness (design approved) starts its implementation after multi-voter lands",
+      "id": "msg-607",
+      "settles": {
+        "todo": "bf92ceec"
+      },
+      "text": "to do, critical path first:\ntodo: finish voter-read-freshness (nothing moved it for 244 h: ready for review (design ready, round 2: docs/design/voter-read-freshness.md folds in review V1-V9); to land: main changed 548 files since quest/detent/voter-read-freshness branched (e.g. .github/workflows/ci.yml): merge main into it (`campaign land voter-read-freshness --merge-main`); new): `campaign land voter-read-freshness --merge-main`\ntodo: finish multi-voter-idle-wake (nothing moved it for 7 h: ready for review at Detent:8c738e47 (code Detent:5c142ab2); evidence jobs queued, ids in Evidence; pushed. Lands after authority-restart-wake.; to land: main changed 9 files since quest/detent/multi-voter-idle-wake branched (e.g. docs/AUTHORITY_READINESS.md): merge main into it (`campaign land multi-voter-idle-wake --merge-main`); new): `campaign land multi-voter-idle-wake --merge-main`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
