@@ -2,10 +2,10 @@
 # Wind-down 2026-12-02 to the 12-07 05:00 UTC reset: keeps the in-review quests' evidence and the night soaks queued.
 cd "$(dirname "$0")/../.." || exit 1
 OUTAGE_NAME=detent . "$HOME/.scratch/campaign/outage/lib.sh"
-for q in multi-voter-idle-wake consensus-lazy-noop-close journal-found-power-atomic consensus-seeds-rate-flake-2; do
+for q in multi-voter-idle-wake journal-found-power-atomic consensus-seeds-rate-flake-2; do
 	step "w1202-verify-$q" -- campaign verify "$q"
 done
-step w1202-lazy-suite60 -- campaign job rerun 261202-114630-761120 --commit b2c59c52d458 --minutes 60
+step w1202-lazy-suite60 -- campaign job rerun 261202-121127-25e9bc --commit b2c59c52d458 --minutes 60
 # multi-voter-idle-wake r4 evidence (Detent:7d9cfa92).
 for j in 100608-7a040e 100613-633f6b 100618-1131d1 100623-7276f6 100628-60d7d2 100632-40e062 100637-b81a27 100641-aa32b9 100658-e1ba02 100703-33a994; do
 	step "w1202-mv-$j" -- campaign job rerun "261202-$j"
