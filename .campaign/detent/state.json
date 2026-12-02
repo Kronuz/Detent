@@ -7824,6 +7824,48 @@
         "todo": "2fe82939"
       },
       "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-191221-c34315, which passed 62 min ago; listed 5 min): `campaign status authority-restart-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T20:44:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T20:44:47",
+      "by": "campaign",
+      "closed": "review launched at the pushed head",
+      "id": "msg-585",
+      "settles": {
+        "todo": "6b33b691"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-store-found (its journal says waiting on jobs 261201-204049-4146b5 261201-204056-f09e4b 261201-204102-ef8707 261201-204107-31cb41 261201-204117-846749; then launch its correctness and durability review; new): `campaign set journal-store-found status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T21:06:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T21:06:11",
+      "by": "campaign",
+      "closed": "resumed: a fresh contributor is fixing review F1 and reads these jobs",
+      "id": "msg-586",
+      "settles": {
+        "todo": "e0e8b988"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-store-found (its journal waits on jobs 261201-204049-4146b5, 261201-204056-f09e4b, 261201-204102-ef8707, 261201-204107-31cb41 and 261201-204117-846749, which passed 9 min ago; new): `campaign status journal-store-found`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T21:20:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T21:20:07",
+      "by": "lead",
+      "closed": "taken as consensus-snapshot-first-flight; Xapiand told",
+      "id": "msg-587",
+      "text": "Xapiand lead: a consensus finding from our cluster quest (B39, Xapiand:04fd08497): a learner's FIRST snapshot-install flight always fails, because the channel closes its session at once; the second flight installs. Our root opened without GroupOptions::snapshots (our bug, fixed), and we set a 3 s install flight, which only works around yours. Repro: cluster_server_root_grow_reopened in Xapiand's tests/cluster (a founder restart before the joins cuts the root's log; a joining learner must install). Can a consensus quest take it? Once it lands we drop the 3 s workaround and pin it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -14367,6 +14409,47 @@
       "title": "consensus_simulation stays well inside its timeout under ASan",
       "updated": "2026-11-24T00:37:28",
       "worktree": "../consensus-wt/detent/consensus-simulation-asan-timeout"
+    },
+    "consensus-snapshot-first-flight": {
+      "accepted": {},
+      "after": [
+        "consensus-links-boot-tiebreak"
+      ],
+      "base": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+      "branch": "quest/detent/consensus-snapshot-first-flight",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/snapshot_channel.h",
+        "include/consensus/core.h",
+        "include/consensus/driver.h",
+        "test/snapshot*",
+        "test/*snapshot*",
+        "docs/mechanisms/snapshot*.md",
+        "CHANGELOG.md"
+      ],
+      "journal": "../Detent-wt/detent/consensus-snapshot-first-flight",
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "reason": "started by force: create-from-capture is parked on journal-store-found with no contributor and no code yet on core.h/driver.h; links-boot-tiebreak overlaps only through the test/*snapshot* glob matching test/transport/, which this quest does not write; the later quest merges main",
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "active",
+      "title": "A learner's first snapshot-install flight installs: the channel keeps its session open",
+      "updated": "2026-12-01T21:21:17",
+      "worktree": "../consensus-wt/detent/consensus-snapshot-first-flight"
     },
     "consensus-timeoutnow-reservation": {
       "accepted": {
@@ -25159,9 +25242,9 @@
       ],
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A shared Store can found a group whose first record is its first publication",
-      "updated": "2026-12-01T20:13:01",
+      "updated": "2026-12-01T20:44:54",
       "worktree": "../journal-wt/detent/journal-store-found"
     },
     "journal-sync-seam": {
@@ -37637,6 +37720,8 @@
     "relay-service-test-flake": {
       "accepted": {},
       "after": [],
+      "base": "f2fac544e8b5acd2abf81668342cc391025898d7",
+      "branch": "quest/detent/relay-service-test-flake",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -37671,11 +37756,13 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "started by force: voter-read-freshness has no contributor running and cannot move before authority-restart-wake lands (it holds src/detent_authority/**); the flake blocks every Detent verify, so it goes first; overlap is tests/detent_relay/test_relay_service.py and src/detent_relay/**",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_relay_service passes under load: its two flaky assertions are fixed at their cause",
-      "updated": "2026-12-01T20:36:10"
+      "updated": "2026-12-01T20:36:35",
+      "worktree": "../Detent-wt/detent/relay-service-test-flake"
     },
     "relay-snapshot-lifecycle": {
       "accepted": {},
