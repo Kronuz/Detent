@@ -8425,6 +8425,21 @@
         "todo": "881cd166"
       },
       "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261202-060730-f5caad, 261202-060741-20c0df, 261202-060745-adf7c9, 261202-060758-b94dac, 261202-060802-59e1fd, 261202-060821-b16df7 and 261202-060825-e5d291, which ended (done, failed) 1 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason\ntodo: review consensus-seeds-rate-flake-2 (its journal says ready for review (jobs 261202-070749-7f052c 261202-070753-4d8865 261202-070757-d0cba5 261202-070803-4e2578 261202-070808-630ac0); then launch its correctness review; new): `campaign set consensus-seeds-rate-flake-2 status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T07:18:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T07:18:29",
+      "by": "campaign",
+      "closed": "resumed: round 3 contributor running under V5 (table of every --daemonize exit first); journal will move when it commits",
+      "id": "msg-626",
+      "settles": {
+        "todo": "546684ca"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261202-060730-f5caad, 261202-060741-20c0df, 261202-060745-adf7c9, 261202-060758-b94dac, 261202-060802-59e1fd, 261202-060821-b16df7 and 261202-060825-e5d291, which ended (done, failed) 7 min ago; listed 5 min): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
