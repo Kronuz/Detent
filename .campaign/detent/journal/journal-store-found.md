@@ -1,6 +1,6 @@
 # journal-store-found: journal
 
-State: ready for review at journal:dbd0dc4 (F1 fix)
+State: waiting on jobs 261201-211447-1e3088 261201-211450-4d80da 261201-211453-986682 261201-211455-3be56a 261201-211457-10d934 261201-211504-796dd9
 Quest: .campaign/detent/quests/journal-store-found.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -27,13 +27,18 @@ Nothing.
 
 ## Evidence
 
+At journal:dbd0dc4 (round 2, F1). Round 1 at journal:cbb8475: A1 4146b5, A2 f09e4b (fails-without
+31cb41 at journal:29779bb), A3 ef8707, A5 846749, all read whole: 9, 7,997 and 12+5 checks with 0
+failures; mutant 878 failures; suite 122 of 122.
+
 | Criterion | Evidence |
 |---|---|
-| A1 | 261201-204049-4146b5 (`store_found_test whole`, journal:cbb8475) |
-| A2 | 261201-204056-f09e4b (`store_found_test cut`, journal:cbb8475); fails-without 261201-204107-31cb41 at journal:29779bb (mutant `found-stages-first`) |
-| A3 | 261201-204102-ef8707 (`store_found_test refused` and `abandoned`, journal:cbb8475) |
-| A4 | `docs/mechanisms/group-lifetime.md` "Founding: a group whose first record is its first publication" (rules, cut table); `CHANGELOG.md` 2026-12-01 Added and Changed |
-| A5 | suite 261201-204117-846749 (`campaign verify --for A5`); ASan, TSan and the Linux matrix by CI on the pushed branch (quest/detent/journal-store-found at cbb8475) |
+| A1 | 261201-211447-1e3088 (`store_found_test whole`) |
+| A2 | 261201-211450-4d80da (`store_found_test cut`); fails-without 261201-204107-31cb41 at journal:29779bb (mutant `found-stages-first`; journal.h unchanged since) |
+| A3 | 261201-211453-986682 (`refused`, `abandoned`, `failed_loop`); fails-without 261201-211455-3be56a at journal:fb229ae (mutant `failed-loop`) |
+| A4 | `docs/mechanisms/group-lifetime.md` "The rule" item 5 and "Founding" (rules, cut table); `CHANGELOG.md` 2026-12-01 Added and Changed |
+| A5 | suite 261201-211504-796dd9; ASan, TSan and the Linux matrix by CI on the pushed branch at dbd0dc4 |
+| F1 | `failed_loop` in 261201-211453-986682; review probe rerun 261201-211457-10d934 (`run.sh failed_publication`, expect exit 0) |
 
 ## Result
 
@@ -61,3 +66,17 @@ None yet.
 5. Orphaned artifacts of an absent founding stay until the id's next `create`/`found`
    (`create_group`'s `remove_artifacts`), as for a `create` whose first turn was lost; the cut test
    checks re-founding leaves only the new two.
+6. F1's class: Host transitions that act on a failed loop's view of a group, whose failed turn's
+   records may be durable past `sequence()`. Checked each: `create_group` (create and found) and
+   `close_group` now throw EIO before writing, `park` parks nothing, `delete_group` already
+   refused. Park's case is pre-existing (park unchanged since main) and in host.h, so fixed here:
+   with only the create guard, park closed the neighbor at its checkpoint behind its failed batch
+   and the reopen read it `lost`. Left as they are: `commit_closes` (a staged close is its
+   group's last record; nothing stages after it, and `hold` withdraws it), `lose` (losing is the
+   outcome either way), `reopen_group` and `next_artifact` (in memory, or the table only, with no
+   log view), `recover` (reads; its stage throws on the failed driver).
+7. The failed-loop test and its mutant count under A3 (a refusal that leaves nothing); one mutant
+   removes all three guards; `test/mutants.py` registers `create-on-failed-loop` and
+   `park-on-failed-loop` separately.
+8. N2 documented in group-lifetime.md Founding rule 3; N4 in the CHANGELOG Changed line. N3, N5:
+   nothing; N6: the lead's (out of scope).
