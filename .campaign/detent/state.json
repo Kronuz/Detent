@@ -24645,9 +24645,27 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-02T06:55:35",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            [
+              "correctness",
+              "durability"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "durability"
       ],
       "milestone": "",
       "needs": [],
@@ -24656,7 +24674,7 @@
       "risk": "high",
       "status": "planned",
       "title": "A found is all-or-nothing under a plain-mode power cut",
-      "updated": "2026-12-02T06:55:11"
+      "updated": "2026-12-02T06:55:35"
     },
     "journal-fuzz-decoder-pin": {
       "accepted": {},
