@@ -1,6 +1,6 @@
 # relay-service-test-flake-2: journal
 
-State: waiting on jobs 261202-023922-cc5408 261202-023926-b2c311 261202-023930-b7fda3 261202-024031-62c3fd 261202-023939-8e1c75 261202-023944-c0f453
+State: ready for review at 05bafe958321 (code approved, Detent:92d14e2c; main merged for restart-wake's test fix; suite rerun at the merge for G1)
 Quest: .campaign/detent/quests/relay-service-test-flake-2.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
