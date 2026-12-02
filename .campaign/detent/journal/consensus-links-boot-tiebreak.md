@@ -1,29 +1,26 @@
 # consensus-links-boot-tiebreak: journal
 
-State: waiting on jobs 261201-193225-b004c9 261201-193226-ddc3a1 261201-193228-e98296 261201-193230-071b6e 261201-193232-752baf 261201-193234-a159a0 261201-193302-3efa45 261201-193250-9285aa
+State: ready for review
 Quest: .campaign/detent/quests/consensus-links-boot-tiebreak.md (the lead's; never edit it)
 
 ## Doing
 
-Round 1 code done at consensus:3062ed3 (fix consensus:ecc1e8f, docs consensus:3062ed3), on
-current main consensus:82cd14e; branch pushed for CI. Jobs (all light):
+Round 2 (correctness review F1, lead's ruling: fix in code) at consensus:67c118e. `adopt` now
+calls `check_boot` once more on the newcomer's hello when the re-check refuses the held boot, so
+the last call names the boot that links; if that call refuses, the newcomer is refused with its
+code and the held link is aborted all the same (R7). hello.md states the contract;
+host-connection.md's table has the third check. links_test asserts the call log and its last
+call: `boot_lapsed` 'cbcb' (then 'cbcbc' on c's refused redial), `boot_crossed` row 1 'cbcb', new
+`boot_both_refused` 'cbcb' (b refused, heard {7}, c's link ended, nothing held, boot_refused 2).
+Local run under `quiet light` passed every boot case and `simultaneous`.
 
-- 261201-193211-04d63c A1,A2: links_test every case, rpc_host boot-replaced x3, at the fix:
-  done, exit 0; links 12 cases passed, each boot row's values as in the A2 table; boot-replaced
-  3 of 3 ok (held call outcome 4 connection_aborted on bulk loop 2, boot_refused 1).
-- 261201-193225-b004c9 A1 fails-without: boot_lapsed at consensus:561dbf8 (the fix's tree with
-  links.h at main 82cd14e; no branch).
-- 261201-193226-ddc3a1, 261201-193228-e98296, 261201-193230-071b6e A2 fails-without at mutant
-  skip-boot-recheck (consensus:704b3c7): boot_lapsed, boot_crossed, rpc_host boot-replaced.
-- 261201-193232-752baf, 261201-193234-a159a0 A2 fails-without: simultaneous at the rewritten
-  mutants refuse-when-offered (consensus:0897834), accept-when-offered (consensus:204d2f0).
-- 261201-193302-3efa45 A3: TSan transport ctest (links, rpc_host, admission_nodes, hello,
-  connection), ctest's own exit. 261201-193248-a00748 cancelled: its `| tail` hid ctest's exit.
-- 261201-193250-9285aa A3: campaign verify suite.
+Round 1 jobs read whole: 752baf and a159a0 exit 134 at `simultaneous`'s `(*o1.value &&
+!*o2.value)` (the right assert); TSan 3efa45 exit 0, 37 of 37, no ThreadSanitizer report; CI run
+46803397863 at 3062ed3: every job success but macos-x86_64 still running (superseded by the push).
 
 ## Next
 
-1. Read the round's jobs whole (grep every round, not tail); fill Evidence; cite CI; correctness review.
+1. Jobs at consensus:67c118e (below); then State "ready to land" with the ids, push.
 
 ## Blocked on
 
@@ -106,11 +103,23 @@ link's hello, when the newcomer passes its own check and carries another boot th
   on the lead's instruction to write the contract in consensus docs/mechanisms.
 - R5. `rpc_host_test boot-replaced` runs inside the existing ctest entry `bulk-loops` (also alone
   by name): a new ctest entry needs CMakeLists.txt, outside the file set.
+- R7. F1 both-refused (the newcomer's last check refuses it after the re-check refused the held
+  boot): the newcomer is refused with the code, and a still-held lapsed link is aborted anyway
+  (boot_refused counts both); an offered dial is left to its own check. Keeping the held link
+  would leave the last call naming the refused newcomer while a refused boot stays linked.
+  Scope: the contract covers a hello that links; a refused newcomer's own call stays last while
+  another boot stays linked (boot_kept row 3, a refused redial, as before), and concurrent hellos
+  of one peer or other lanes interleave calls. hello.md says so and points at `on_established`.
 - R6. Mutants `refuse-when-offered` and `accept-when-offered` follow `wins`'s new return line.
   Pre-existing and left alone: mutant `no-hand-off` searches `owner(peer)`, which links.h no longer
   has (`owner(peer, remote->lane)`), so it cannot be written at main either.
 
 ## Messages
+
+- F1 (correctness review, consensus:3062ed3): fixed at consensus:67c118e, the lead's ruling (code,
+  not only text). Relay addition for Xapiand: the order in hello.md "The boot check"; a refused
+  hello still leaves its own boot last (membership_node.cc:331-335 keeps that one), so the robust
+  source of the linked boot is `Link::remote.boot` at `on_established`.
 
 - msg-577 (Xapiand lead, via the lead): answered above under "Contract change for Xapiand"; the
   same contract is in consensus docs/mechanisms/host-connection.md. The landed hash follows at
