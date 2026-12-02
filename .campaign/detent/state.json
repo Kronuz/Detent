@@ -7713,6 +7713,21 @@
         "todo": "12a4238a"
       },
       "text": "to do, critical path first:\ntodo: start detent-faultlab (launchable; listed 5 min): `campaign start detent-faultlab`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T19:26:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T19:26:00",
+      "by": "campaign",
+      "closed": "review launches after authority-restart-wake lands and main is merged: the quest changes service_runtime.cc, which restart-wake holds, so a review now would see code the merge changes",
+      "id": "msg-579",
+      "settles": {
+        "todo": "9b7d7561"
+      },
+      "text": "to do, critical path first:\ntodo: review multi-voter-idle-wake (its journal says ready for review at Detent:8c738e47 (code Detent:5c142ab2); evidence jobs queued, ids in Evidence; pushed. Lands after authority-restart-wake.; then launch its correctness review; new): `campaign set multi-voter-idle-wake status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
