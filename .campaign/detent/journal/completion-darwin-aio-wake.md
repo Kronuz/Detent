@@ -9,18 +9,40 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Harness first (may land early): bench/write_latency_probe.cc (the four arms, stage stamps),
-test/queue_wake_test.cc (A1: the queue's descriptor wakes on every finished write/read/sync, no
-timer), test/completion_stress_test.cc (A3). Then the fix: Darwin runs every primitive on the
-worker (EVFILT_USER wake); FreeBSD keeps aio + SIGEV_KEVENT; Linux untouched. Fix diff parked in
-~/.scratch/detent/completion-darwin-aio-wake/fix.patch until the harness commit exists.
+Round 1 code: completion:bdc77ba harness (A1 wake test, A3 stress, probe), completion:342e103 the
+fix (macOS runs every primitive on the worker, EVFILT_USER wake). In the worktree, not committed
+until the local suite passes: the driver's wait is one descriptor async_wait bounded by a 1 ms
+task::deadline (wheel) instead of parallel_group(descriptor, 1 ms steady_timer), plus
+test/driver_watchdog_test.cc (every wake lost: the deadline still reaps each write).
 
 ## Next
 
-1. Build harness at the base, commit; apply fix, commit; local suite; jobs: A1 fails-without,
-   A2 exclusive at both commits, A3 TSan, suite.
-2. A2 handoff breakdown (msg from lead: driver p50 must be within noise of inline-loop):
-   admit / to-io / io / wake / resume per arm from the probe.
+1. Local suite + probe at the deadline driver (quiet light, queued behind load 367), commit.
+2. Jobs: A1 fails-without at completion:bdc77ba; A2 exclusive at completion:bdc77ba (before) and the
+   head (after); A3 TSan stress; campaign verify --for A1,A5. Push, State ready for review.
+
+## Handoff breakdown (lead's msg on A2: driver p50 vs inline-loop)
+
+bench/write_latency_probe.cc stamps each write: admit (start to submitted()), to-io (submitted() to
+the file call on the worker), io, wake (file call end to complete() on the loop), resume. Screens
+at quiet light on a loaded host (not evidence; exclusive jobs follow), 4 KiB appends, 500 us gap,
+3 trials x 300, medians in us:
+
+| arm | p50 | to-io | io | wake |
+|---|---|---|---|---|
+| inline-loop | 46-52 | 0.4 | 44-49 | 0.3 |
+| worker, driver as on main (parallel_group + steady_timer) | 99-114 | 12-13 | 45-49 | 39-50 |
+| worker, descriptor-only wait (H1, no watchdog) | 84-88 | 12-14 | 49-50 | 19.5-20.3 |
+| worker, descriptor wait + task::deadline (H2, adopted) | 86-86 | 13-14 | 47-49 | 20.3-21.0 |
+| handoff floor (semaphore to a thread, EVFILT_USER back, no asio) | 71 | 10-11 | 44 | 15 |
+
+Where the gap to inline goes: the worker's wake from its semaphore (~11-13 us) and the loop's wake
+from kevent (~15 us floor) are two thread wakes, inherent in handing IO to another thread; the
+driver's own wait added ~20-30 us more (the operation group waits for the cancelled timer's
+handler to run before resuming), which H2 removes. Remaining driver overhead over the floor:
+~5 us. Inline pays none of these, so the driver stays ~25-35 us above inline-loop at p50; at
+Xapiand's scale (0.93 ms p50) that is ~3%. Removing the two wakes would need the loop or the
+worker to spin (loop CPU for latency); not done, for the lead to take to the owner.
 
 ## Probe: what Darwin supports (macOS 15.8.1, 24H32, x86_64)
 
