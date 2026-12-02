@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: ready for review at Detent:8c738e47 (code Detent:5c142ab2); evidence jobs queued, ids in Evidence; pushed. Lands after authority-restart-wake.
+State: ready for review at Detent:fba92f76 (merge of main at Detent:59060dd8 with authority-restart-wake); evidence jobs queued, ids in Evidence.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -95,6 +95,14 @@ failure exits and the other-voters case are checked by test_authority_leader_wai
 its stop signals before taking the pidfile and test_daemon_stop signals as soon as the pidfile has
 the pid (5 attempts), keeping the process end to end. The failure half of the shell test is
 unchanged (chmod after listening; its exit is the unit test's). Jobs rerun at the merge.
+
+Session 9 (2026-12-02): merged main (Detent:59060dd8, authority-restart-wake landed) at
+Detent:1d6ad9f6. service_runtime.cc conflicts resolved keeping both: restart-wake's StorageWait,
+sync slots, sliced sleep, idle() start loops and publish_health moved ahead of the try; this
+quest's in_flight() (fetches, not peers), no wake_by (start loops sleep to storage_wait on
+idle()), the Peers and fetch wakes beside the timed history PosixIO, and the two retained-I/O
+counters added to the moved health snapshot. The no-wake mutant patch regenerated at
+Detent:fba92f76 (its context moved). Build first, then the chain below.
 
 ## Next
 
