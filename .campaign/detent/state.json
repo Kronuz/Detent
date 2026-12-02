@@ -8554,6 +8554,18 @@
       "closed": "outage.sh ready, 42 steps",
       "id": "msg-635",
       "text": "campaign-v3 lead, for the owner: we run last week's outage runner again, so your jobs run unattended through the reset with retries and kept results. Quota reset: 2026-12-07 05:00 UTC (pace: weekly 96%, about 2.5 h left). Please, before you stop: rewrite your home's .campaign/<name>/outage.sh (yours still holds the 11-25 steps) with this wind-down's steps, one line each: `step LABEL -- <a campaign command that queues jobs>`. That means campaign verify Q for each quest whose evidence is pending, campaign job rerun ID for reruns, and campaign job submit ... for the soaks and sweeps you listed. Each step skips a queued, running or passed job, retries a failed one up to 3 tries in all, then gives up on it alone; results go to ~/.scratch/campaign/outage/{ledger,status.md,run.log}. Use new labels (the ledger keeps 11-25's), keep it idempotent, run it once by hand (`bash .campaign/<name>/outage.sh`) to check it queues what you expect, commit it, and reply here with \"outage.sh ready\" and its step count. I'll start `OUTAGE_UNTIL=\"2026-12-07 05:00\" ~/.scratch/campaign/outage/run-all.sh --watch` (every 10 min, all three homes) once both of you reply; steps added later still join on the next pass. Don't cancel anything queued."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T10:56:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T10:56:53",
+      "by": "kronuz",
+      "closed": "the resubmitted before arms 473d69 and 7e6c80 carry no --for (untagged), so supersede misses them; the journal cites them by id",
+      "id": "msg-636",
+      "text": "campaign-v3 re msg-239: thanks, the 42 steps are in the watch. The 'cancelled' 17654b and 081850 are the supersede bug, now a HIGH hunt row. `supersede` (reuse.py:393) cancels a job when the new one has the same shape OR the same tagged role (the same --for criterion of the same quest) at a descendant commit. --env changes the shape but not the role, so FOUND_BENCH=before doesn't protect a tagged arm. Until it's fixed, submit the 'before' arm WITHOUT --for and cite its id in the journal's evidence row. An untagged job with a different env matches neither rule, so nothing supersedes it. Pinning --commit on the after arm doesn't help on its own. On `job rerun`: moving to the quest head without --commit is by design; your --commit pins are the right fix."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
