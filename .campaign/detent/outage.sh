@@ -31,3 +31,29 @@ step w1202-aio-after -- campaign job rerun 261202-063617-c450ab --commit 56b18aa
 # Night soaks (light, --long).
 step w1202-soak-seeds-forged -- campaign job rerun 261202-105159-05781e
 step w1202-soak-daemon-stop -- campaign job rerun 261202-105201-0bc207
+
+# ---- Backlog (msg-637): machine work that never had host time. No --quest; repeats get RUN=i.
+LLVM='-DCMAKE_C_COMPILER=/usr/local/opt/llvm/bin/clang -DCMAKE_CXX_COMPILER=/usr/local/opt/llvm/bin/clang++'
+# Decides D184 (2): is the macOS completion handoff gap within trial spread? 3 more exclusive pairs, before and after.
+A2B='cmake -S . -B build-ab -G Ninja -DCMAKE_BUILD_TYPE=Release -DCOMPLETION_BUILD_BENCH=ON -DCOMPLETION_ASIO=ON >/dev/null && cmake --build build-ab -j4 --target completion_write_latency_probe && build-ab/completion_write_latency_probe build-ab/probe-state 6 500 500 4096'
+for i in 1 2 3; do
+	step "w1202-bk-aio-before-$i" -- campaign job submit --repo ../completion --commit bdc77baa3549 --level exclusive --minutes 10 --priority 0 --force --env AB_ARM=before --env RUN=$i --what "D184(2) handoff gap: write latency before (bdc77ba), trial $i of 3 more" -- sh -c "$A2B"
+	step "w1202-bk-aio-after-$i" -- campaign job submit --repo ../completion --commit 56b18aa --level exclusive --minutes 10 --priority 0 --force --env AB_ARM=after --env RUN=$i --what "D184(2) handoff gap: write latency after (56b18aa), trial $i of 3 more" -- sh -c "$A2B"
+done
+# Fuzz on main (deferred): finds decoder and framing defects before RC; each 25 min of libFuzzer under ASan+UBSan.
+fz() { # repo flag target corpus env label
+	step "w1202-bk-fuzz-$6" -- campaign job submit --repo "../$1" --level light --minutes 30 --priority -1 --force --env "$5" --what "backlog fuzz $1 $3 ($6): a crash is a defect to file" -- sh -c "cmake -S . -B build-fuzz -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo $LLVM -D$2=ON >/dev/null && ninja -C build-fuzz $3 && OUT=\$HOME/.scratch/detent/fuzz-$6 && mkdir -p \$OUT/corpus && { cp $4/* \$OUT/corpus/ 2>/dev/null || true; } && build-fuzz/$3 -fork=2 -max_total_time=1500 -timeout=10 -rss_limit_mb=2048 -artifact_prefix=\$OUT/ \$OUT/corpus"
+}
+for i in 1 2 3; do
+	fz consensus CONSENSUS_FUZZ consensus_fuzz_decoders fuzz/corpus/decoders RUN=$i decoders-$i
+	fz consensus CONSENSUS_FUZZ consensus_fuzz_rpc fuzz/corpus/rpc RUN=$i rpc-$i
+	fz consensus CONSENSUS_FUZZ consensus_fuzz_seeds fuzz/seeds_corpus RUN=$i seeds-$i
+	fz journal JOURNAL_FUZZ journal_fuzz fuzz/corpus RUN=$i turnlog-$i
+	fz journal JOURNAL_FUZZ journal_fuzz_framing fuzz/corpus RUN=$i framing-$i
+done
+# Flake hunts on main (deferred): each suite 3 times; any failure is a flake to file with its job id.
+for i in 1 2 3; do
+	step "w1202-bk-suite-consensus-$i" -- campaign job submit --repo ../consensus --level light --minutes 60 --priority -1 --force --env RUN=$i --what "backlog flake hunt: consensus suite on main, run $i of 3" -- sh -c 'cmake -S . -B .scratch/flake -G Ninja -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build .scratch/flake -j4 && ctest --test-dir .scratch/flake --output-on-failure -j4'
+	step "w1202-bk-suite-journal-$i" -- campaign job submit --repo ../journal --level light --minutes 60 --priority -1 --force --env RUN=$i --what "backlog flake hunt: journal suite on main, run $i of 3" -- sh -c 'cmake -S . -B .scratch/flake -G Ninja -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build .scratch/flake -j4 && ctest --test-dir .scratch/flake --output-on-failure -j4'
+	step "w1202-bk-suite-detent-$i" -- campaign job submit --level light --minutes 90 --priority -1 --force --env RUN=$i --what "backlog flake hunt: Detent suite on main, run $i of 3" -- sh -c 'cmake -S . -B .scratch/flake -G Ninja -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build .scratch/flake -j4 && ctest --test-dir .scratch/flake --output-on-failure -j4'
+done
