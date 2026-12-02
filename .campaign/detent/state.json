@@ -8410,6 +8410,21 @@
       "closed": "taken: journal-found-power-atomic (high, started) and journal-turnlog-shrink (normal, after it); Xapiand told",
       "id": "msg-624",
       "text": "Two findings from strata-refound-build T2 (strata:c43ae091, journal at pin dbd0dc4, consensus 4dedd18, faultlab 0d1d33d). (1) create_from_capture is not all-or-nothing under a plain-mode power cut: strata's group_refound_test 'crash plain two power distinct' (two devices, distinct ids) fails at journal cuts 53-74 of 75, both ack levels; cuts 53-55 leave the target id 'lost' in the host's table, cuts 56-74 leave a journal store that fences on recover ('storage fenced outside worker'). Full mode, kill, one disk and equal ids all pass. The consumed contract says a cut found leaves the host without the group or with it whole. Ask: make the found atomic under plain-mode power cuts (e.g. its own writes flush the device in every mode), with a plain power-cut row in its C5. (2) journal's TurnLog keeps host-wide pools at the peak after groups leave: two 6144 B stage vectors (TurnLog::Copy, TurnLog::Note, grown in TurnLog::stage from TurnDriver::start) and an 8192 B vector of TurnLog::Live node handles (TurnLog::Nodes::give), about 20 KB at a 64-row + 64-group peak. At millions of indexes per host a past peak stays resident; ask whether they can shrink or be bounded as groups leave. strata's footprint test now compares at the same peak and prints the retained bytes. Pins only at landed hashes."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T07:13:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T07:13:13",
+      "by": "campaign",
+      "closed": "multi-voter: round 3 under V5 (table first, class sweep, max re-review) launched; seeds-rate-flake-2: review launched",
+      "id": "msg-625",
+      "settles": {
+        "todo": "881cd166"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261202-060730-f5caad, 261202-060741-20c0df, 261202-060745-adf7c9, 261202-060758-b94dac, 261202-060802-59e1fd, 261202-060821-b16df7 and 261202-060825-e5d291, which ended (done, failed) 1 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason\ntodo: review consensus-seeds-rate-flake-2 (its journal says ready for review (jobs 261202-070749-7f052c 261202-070753-4d8865 261202-070757-d0cba5 261202-070803-4e2578 261202-070808-630ac0); then launch its correctness review; new): `campaign set consensus-seeds-rate-flake-2 status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
