@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-152147-729ade 261201-152154-6ffd83 261201-152218-93ed1e 261201-152218-0a3dfa 261201-152218-12c384 (round 14 at 4feffaf7; CI on push)
+State: ready for review (round 15 at 1d570db7: D180, F11, F12, F14, F15)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,35 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+00000000000. Round 15 (2026-12-01): D180 after review r5 (CHANGES at 1e18f721: F11-F15), code 1d570db7
+   (tests/docs/check_docs.py, tests/docs/rule_exceptions.txt, docs/USAGE.md, docs/mechanisms/server-composition.md).
+   No C++ changed; the suite set reruns with --build --force because jobs share the build directory.
+   - F11, F12. Every scanned line, headings included (`paragraphs()` keeps them), outside the File Permissions
+     section and rule_exceptions.txt, is refused when it holds: a leading-zero numeral or `0o` one before any
+     punctuation; a bare 3-4 digit one after at/to/be/is/as/of on a line that says mode or permission or names a
+     reader's file; a symbolic mode (`[ugoa]+[-+=][rwxXst]*` lists, or `+x`/`=r`); a 9 or 10 character `ls`
+     string; `*chmod`, `*facl`, `chacl`; ACL, ACE, access control list or entry. The paragraph scoping of the
+     ACL words is gone. The WHO_MAY phrases (was ACCESS) still apply only in a paragraph that names a file (F13).
+     RULE_CASES: r4's 33 + F6's F8 sentence kept exact, r5's 12 + 6, and 13 for the spellings (65); headings
+     that end the table's section are HEADING_CASES (refused outside only). A numeral check on listed lines moved
+     to line_findings.
+   - F14. READS lists each call of `main_file`/`secret_file` in src/ (8) with the table row it belongs to;
+     `reader_reads` takes the rule from the call and fails when a call is missing or one is unlisted;
+     `table_findings` requires each file's row to carry its reader's rule (and every ruled row a reader). Self-test:
+     each READS entry given the other rule must be refused; the probe's moved-`managed.json` table is refused.
+   - F15 (1). RULE_LINES entries are (page, line, why); `line_findings` takes each file name's reader entry
+     from READS, then the row's modes (must be among the Mode cell's, and not a refused bit) and owner (`-o`
+     root or 0 needs "root" in the Owner cell, any other the "service account"); a file with no row, or a line
+     with no file, is refused. LINE_CASES holds 7 refused lines. (2): every line of a paragraph, listed or not,
+     counts for the names match.
+   - Pages: USAGE.md:238 and server-composition.md:125-128 link to the table; 17 other lines (generation readers'
+     ACL policy, four counts) are in rule_exceptions.txt with reasons, each an exact line, stale when it leaves.
+     The note's check paragraph and the check's header say the check covers only its listed spellings (D180).
+   - Probe: .scratch/detent/server-composition-adoption/probe_r5.py is e080d6's script on the new API (its
+     harness called rule_findings(page, text, names, rules)): 0 numeral/ACL sentences missed; the 6 F13 phrases and
+     the owner sentence it lists are not refused (review matter, D180).
+   - Mutant 316059322721: the previous check with the new RULE_CASES; 27 SELFTEST misses locally.
 
 0000000000. Round 14 (2026-12-01): set 849a1d failed one test, test_relay_service A3 ("a relay configuration
    with voters was accepted", `detent-relay --config BAD --status`): since F9 `--status` read only the
