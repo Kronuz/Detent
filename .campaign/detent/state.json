@@ -9727,9 +9727,9 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A group can be founded from a capture, durably, at the capture's term",
-      "updated": "2026-12-01T22:09:50",
+      "updated": "2026-12-01T23:12:56",
       "worktree": "../consensus-wt/detent/consensus-create-from-capture"
     },
     "consensus-dns-notes": {
