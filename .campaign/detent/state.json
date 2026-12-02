@@ -14487,9 +14487,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A learner's first snapshot-install flight installs: the channel keeps its session open",
-      "updated": "2026-12-01T22:07:09",
+      "updated": "2026-12-01T22:10:21",
       "worktree": "../consensus-wt/detent/consensus-snapshot-first-flight"
     },
     "consensus-timeoutnow-reservation": {
