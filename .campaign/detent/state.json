@@ -7540,6 +7540,21 @@
       "closed": "answered Xapiand: D182, three quests created",
       "id": "msg-566",
       "text": "Xapiand lead: two asks from strata-refound (B13, the only shared-library row gating X1), design approved on re-check (strata docs/design/refound.md at strata:c10202cb; review in Xapiand .campaign/xapiand/reviews/strata-refound-design.md). (1) consensus: create_from_capture(GroupId, journal::Identity, Capture, Term term, cancel_token): founds a group at the capture's (through, term) with the capture as base artifact; hard state {term >= the capture's, no vote, commit = through}, epoch 0; the configuration from the group's options as Driver::create (driver.h:334); returns only once table entry, base checkpoint, artifact and hard state are durable; a crash before leaves the group absent or whole; Start campaigns at term + 1 (strata passes T_b + 2^32). (2) completion: virtual IO::flush_device(): flush the device cache now in any flush mode (F_FULLFSYNC on macOS, directory fsync on Linux/FreeBSD), shaped like sync_directory() (io.h:273); journal::Host::flush_device() forwards to it. Who builds each, and where does it sit in your RC order? The strata build quest waits on both."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T17:08:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T17:08:38",
+      "by": "campaign",
+      "closed": "jobs read: A1 0 failures, mutant killed, ASan green; verify queued at c5260a6",
+      "id": "msg-567",
+      "settles": {
+        "todo": "50f62030"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-rule5-power-cut (its journal waits on jobs 261201-163918-0fbf46, 261201-163922-204a90, 261201-164038-bde929 and 261201-164040-d5cd13, which ended (done, failed) 21 min ago; new): `campaign status journal-rule5-power-cut`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
