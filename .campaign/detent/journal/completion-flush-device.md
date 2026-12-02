@@ -1,6 +1,6 @@
 # completion-flush-device: journal
 
-State: ready for review (code at completion:9dc82d7; local macOS suite 25/25 passed; jobs next)
+State: waiting on jobs 261201-174219-179f3b 261201-174227-f8b7b1 261201-174236-30b068 261201-174244-4ccd5c 261201-174250-c6689f (code completion:9dc82d7, pushed; CI to read on the branch)
 Quest: .campaign/detent/quests/completion-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,9 @@ tools/mutants.py. Docs: flush-mode.md, ARCHITECTURE.md table, sync-timing.md, AG
 
 ## Next
 
-1. Commit, submit jobs (suite, TSan, ASan, fails-without d1), push, wait for CI (io_uring, FreeBSD, macOS).
+1. Read the jobs: A1/A2 sync suites 261201-174219-179f3b, fails-without (mutant d1 at completion:2437d38, ref refs/mutants/flush-device-d1) 261201-174227-f8b7b1, suite 261201-174236-30b068, ASan 261201-174244-4ccd5c, TSan 261201-174250-c6689f.
+2. Read CI on quest/detent/completion-flush-device (Linux io_uring, FreeBSD, macOS); fix with a test per finding.
+3. Ask for the correctness review.
 
 ## Blocked on
 
@@ -34,7 +36,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | jobs 261201-174219-179f3b (sync suites, both modes), fails-without 261201-174227-f8b7b1 |
+| A2 | 261201-174219-179f3b: `flush_device_refusal` (errno surfaces), `timing_flush_device` (call pair) |
+| A3 | [artifact] `docs/mechanisms/flush-mode.md` ("flush_device: a flush in any mode"), `ARCHITECTURE.md` table row, `docs/mechanisms/sync-timing.md`, `CHANGELOG.md` 2026-12-01 Added |
+| A4 | suite 261201-174236-30b068, ASan 261201-174244-4ccd5c, TSan 261201-174250-c6689f; CI pending |
 
 ## Result
 
