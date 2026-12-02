@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# --daemonize startup, every point it can end: a SIGTERM at each phase before ready reaches the parent as
-# "stopped before startup completed", one after the ready decision is a clean stop, and a runtime failure
-# reaches it as its cause, all well before the 30 s startup timeout. The leader wait's three exits are test_authority_leader_wait's.
-# Usage: test_daemon_stop.sh DETENT_AUTHORITY STOP_HOOKED_TWIN
+# --daemonize startup, every point it can end: a SIGTERM at each phase before ready, and a SIGINT at the fork,
+# reach the parent as "stopped before startup completed", one after the ready decision is a clean stop, and a
+# runtime failure reaches it as its cause, all well before the 30 s startup timeout. The leader wait's three
+# exits are test_authority_leader_wait's.
+# Usage: test_daemon_stop.sh DETENT_AUTHORITY STOP_HOOKED_TWIN PYTHON
 set -euo pipefail
 binary=$1
 hooked=$2
+python=$3
 mkdir -p .scratch
 root=$(mktemp -d "$PWD/.scratch/authority-stop.XXXXXX")
 cleanup() {
@@ -47,35 +49,46 @@ finish() {
     status=0; wait "$parent" || status=$?
 }
 
-# Each phase, exact: the twin sends itself SIGTERM there and, once its handlers exist, waits until the
-# stop is requested. "fork" is before the handlers: the signal must stay pending until they take it.
-# Every phase runs; each wrong one prints its line, then the test fails.
+# Each row, exact: the twin sends itself the signal at the phase and, once its handlers exist, waits until
+# the stop is requested. "fork" is before the handlers: the signal must stay pending until they take it.
+# The twin starts with SIGINT at its default action (a script's `&` starts it ignored), as from a terminal.
+# Every row runs; each wrong one prints its line, then the test fails.
 wrong=0
-for phase in fork handlers pidfile service authority listening leader ready; do
-    config "$phase"
-    DETENT_AUTHORITY_STOP_AT=$phase "$hooked" --config "$root/$phase.json" --port 0 --runtime-dir "$root/$phase-runtime" \
-        --reactors 1 --daemonize > "$root/$phase.out" 2> "$root/$phase.err" &
+for row in fork handlers pidfile service authority listening leader ready fork:INT; do
+    phase=${row%%:*}; signal=TERM; name=$phase; label="phase $phase"
+    if [[ "$row" == *:* ]]; then signal=${row#*:}; name=$phase-$signal; label="phase $phase (SIG$signal)"; fi
+    config "$name"
+    DETENT_AUTHORITY_STOP_AT=$phase DETENT_AUTHORITY_STOP_SIGNAL=$signal "$python" -c \
+        'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execv(sys.argv[1], sys.argv[1:])' \
+        "$hooked" --config "$root/$name.json" --port 0 --runtime-dir "$root/$name-runtime" \
+        --reactors 1 --daemonize > "$root/$name.out" 2> "$root/$name.err" &
     parent=$!
-    finish "$phase"
-    log="$root/$phase-runtime/detent-authority-0.log"
-    if ! grep -q "test hook: SIGTERM at $phase\$" "$log"; then
-        echo "STARTUP: phase $phase: the hook never ran (status $status): $(cat "$root/$phase.err")" >&2; wrong=1; continue
+    finish "$name"
+    log="$root/$name-runtime/detent-authority-0.log"
+    # The parent may return before the hook writes its line (a wrong early ready): wait for it, bounded.
+    hook="test hook: SIG$signal at $phase\$"
+    deadline=$((SECONDS + 20))
+    until grep -q "$hook" "$log" 2>/dev/null || ! pgrep -f "$root/$name.json" > /dev/null || ((SECONDS >= deadline)); do
+        sleep 0.02
+    done
+    if ! grep -q "$hook" "$log" 2>/dev/null; then
+        echo "STARTUP: $label: the hook never ran (status $status): $(cat "$root/$name.err")" >&2; wrong=1; continue
     fi
     if [[ "$phase" != ready ]]; then
-        if [[ "$status" == 0 ]] || ! grep -qx 'detent-authority: stopped before startup completed' "$root/$phase.err"; then
-            echo "STARTUP: phase $phase: a SIGTERM was not reported as a stop (status $status): $(cat "$root/$phase.err")" >&2
+        if [[ "$status" == 0 ]] || ! grep -qx 'detent-authority: stopped before startup completed' "$root/$name.err"; then
+            echo "STARTUP: $label: a SIG$signal was not reported as a stop (status $status): $(cat "$root/$name.err")" >&2
             wrong=1
         fi
         continue
     fi
     if [[ "$status" != 0 ]]; then
-        echo "STARTUP: phase ready: the parent did not report ready (status $status): $(cat "$root/$phase.err")" >&2; wrong=1; continue
+        echo "STARTUP: $label: the parent did not report ready (status $status): $(cat "$root/$name.err")" >&2; wrong=1; continue
     fi
-    daemon=$(cat "$root/$phase-runtime/detent-authority-0.pid")
+    daemon=$(cat "$root/$name-runtime/detent-authority-0.pid")
     deadline=$((SECONDS + 20))
     while kill -0 "$daemon" 2>/dev/null && ((SECONDS < deadline)); do sleep 0.02; done
     if kill -0 "$daemon" 2>/dev/null || ! grep -q 'detent-authority: shutting down' "$log"; then
-        echo "STARTUP: phase ready: the daemon did not stop cleanly within 20 s" >&2; wrong=1
+        echo "STARTUP: $label: the daemon did not stop cleanly within 20 s" >&2; wrong=1
     fi
 done
 if ((wrong)); then exit 1; fi
@@ -115,4 +128,4 @@ if [[ "$status" == 0 ]] || ! grep -q 'authority stopped before a leader was elec
     echo "STARTUP: a runtime failure did not reach the parent (status $status): $(cat "$root/restart.err")" >&2
     exit 1
 fi
-printf 'detent-authority --daemonize: a SIGTERM at every startup phase and a runtime failure in the leader wait are reported\n'
+printf 'detent-authority --daemonize: a SIGTERM at every startup phase, a SIGINT at the fork and a runtime failure in the leader wait are reported\n'

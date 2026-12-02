@@ -62,17 +62,20 @@ void block_stops_in_child() {
 
 #ifdef DETENT_AUTHORITY_STOP_HOOK
 // Test-only twin (tests/detent_authority/CMakeLists.txt): DETENT_AUTHORITY_STOP_AT=PHASE sends this
-// process SIGTERM at that startup phase; once the handlers exist it returns after the stop is requested.
+// process SIGTERM (SIGINT with DETENT_AUTHORITY_STOP_SIGNAL=INT) at that startup phase; once the
+// handlers exist it returns after the stop is requested.
 const task::stop_source* hooked_stop = nullptr;
 bool stop_sent = false;
 void stop_at(const char* phase, const task::stop_source* handlers = nullptr) {
 	if (handlers) hooked_stop = handlers;
 	const char* want = std::getenv("DETENT_AUTHORITY_STOP_AT");
 	if (!stop_sent && want && std::string_view(want) == phase) {
-		std::fprintf(stderr, "detent-authority: test hook: SIGTERM at %s\n", phase);
+		const char* name = std::getenv("DETENT_AUTHORITY_STOP_SIGNAL");
+		const bool interrupt = name && std::string_view(name) == "INT";
+		std::fprintf(stderr, "detent-authority: test hook: %s at %s\n", interrupt ? "SIGINT" : "SIGTERM", phase);
 		std::fflush(stderr);
 		stop_sent = true;
-		::kill(::getpid(), SIGTERM);
+		::kill(::getpid(), interrupt ? SIGINT : SIGTERM);
 	}
 	while (stop_sent && hooked_stop && !hooked_stop->stop().requested()) {
 		std::this_thread::sleep_for(std::chrono::milliseconds{1});
