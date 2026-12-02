@@ -9710,7 +9710,8 @@
         "docs/DRIVER.md",
         "docs/mechanisms/**",
         "CHANGELOG.md",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "test/driver_mutants.py"
       ],
       "history": [
         {
@@ -9744,7 +9745,7 @@
       "risk": "high",
       "status": "review",
       "title": "A group can be founded from a capture, durably, at the capture's term",
-      "updated": "2026-12-01T23:12:56",
+      "updated": "2026-12-01T23:20:01",
       "worktree": "../consensus-wt/detent/consensus-create-from-capture"
     },
     "consensus-dns-notes": {
