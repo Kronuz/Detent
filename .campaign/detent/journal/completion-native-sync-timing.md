@@ -1,6 +1,6 @@
 # completion-native-sync-timing: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/completion-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -38,8 +38,10 @@ PosixIO::sync_timer(), PosixFile::sync_timer()   // what a native queue reports 
 
 ## Doing
 
-Implementing the completion side (posix_sync.h, posix.h, posix_file.h, linux_completion.h,
-bsd_completion.h) and A1's tests in test/sync_seam_test.cc.
+Round 1 of the completion side is committed at completion:0100d8f (seam, A1 tests, docs). Mutant
+for fails-without: completion:d6f119de (local branch mutant/native-sync-timing-call: blocking syncs
+tell no timer). Local: macOS suite 25/25; Linux (Docker, gcc 13) sync_* and core pass, but Docker's
+kernel has no io_uring (ENOSYS), so the ring and FreeBSD timing run in CI only.
 
 ## Next
 
