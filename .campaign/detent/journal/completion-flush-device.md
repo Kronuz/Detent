@@ -1,6 +1,6 @@
 # completion-flush-device: journal
 
-State: waiting on jobs 261201-174219-179f3b 261201-174227-f8b7b1 261201-174236-30b068 261201-174244-4ccd5c 261201-174250-c6689f (code completion:9dc82d7, pushed; CI to read on the branch)
+State: ready for review (round 2: F1 fixed at completion:9ca83cc, Linux syncfs; jobs next)
 Quest: .campaign/detent/quests/completion-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
