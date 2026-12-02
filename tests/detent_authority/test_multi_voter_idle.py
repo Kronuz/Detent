@@ -220,7 +220,6 @@ def main() -> int:
         after = [health(index) for index in range(3)]
         # Each report is up to one health interval old: the window spans at most this long.
         window = time.monotonic() - started + 2 * HEALTH_MS / 1000
-        assert leader() == chief, "leadership moved during the idle window"
         for index in range(3):
             turns = (
                 after[index]["owner_turn_ns"]["count"]
@@ -255,6 +254,9 @@ def main() -> int:
                 failures.append(
                     f"node {index}: {late} of {frames} frames waited above 16 ms"
                 )
+        # After the per-voter checks, so a run that loses its leader still reports its admissions.
+        if leader() != chief:
+            failures.append("leadership moved during the idle window")
     finally:
         for child in children:
             child.terminate()

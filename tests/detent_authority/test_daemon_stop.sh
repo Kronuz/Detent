@@ -15,8 +15,8 @@ trap cleanup EXIT
 source "$(dirname "$0")/../support/bound_port.sh"
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
 token=authority-test-token-000000000000000000000000
-config() { # NAME: a private authority configuration with its own data directory
-    printf '{%s,"directory":"%s-data","secrets":"%s-secrets.json"}\n' "$identity" "$root/$1" "$1" > "$root/$1.json"
+config() { # NAME [DATA]: a private authority configuration; its data directory is DATA's, by default its own
+    printf '{%s,"directory":"%s-data","secrets":"%s-secrets.json"}\n' "$identity" "$root/${2:-$1}" "$1" > "$root/$1.json"
     printf '{"credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$token" > "$root/$1-secrets.json"
     chmod 600 "$root/$1.json" "$root/$1-secrets.json"
 }
@@ -39,7 +39,7 @@ start() {
 finish() {
     local deadline=$((SECONDS + 20))
     while state=$(ps -o stat= -p "$parent" 2>/dev/null) && [[ -n "$state" && "$state" != Z* ]]; do
-        if ((SECONDS >= deadline)); then echo "STARTUP: the parent was still waiting after 20 s: $(cat "$root/$1.err")" >&2; exit 1; fi
+        if ((SECONDS >= deadline)); then echo "STARTUP: $1: the parent was still waiting after 20 s: $(cat "$root/$1.err")" >&2; exit 1; fi
         sleep 0.05
     done
     status=0; wait "$parent" || status=$?
@@ -58,12 +58,26 @@ if [[ "$status" == 0 ]] || ! grep -q 'stopped before startup completed' "$root/s
     exit 1
 fi
 
-# A6: a runtime failure after admission and before a leader is reported to the parent with its cause.
+# A6: a runtime failure after admission and before a leader is reported to the parent with its cause. The
+# node restarts on its own journal with the directory read-only: the journal opens, and the worker fences on
+# its first write there (the manifest's rename), before it can elect itself.
 start failure
-chmod 000 "$root/failure-data"
 finish failure
-if [[ "$status" == 0 ]] || ! grep -q 'authority stopped before a leader was elected' "$root/failure.err"; then
-    echo "STARTUP: a runtime failure did not reach the parent (status $status): $(cat "$root/failure.err")" >&2
+if [[ "$status" != 0 ]]; then echo "STARTUP: the first start failed (status $status): $(cat "$root/failure.err")" >&2; exit 1; fi
+kill -TERM "$daemon"
+deadline=$((SECONDS + 20))
+while kill -0 "$daemon" 2>/dev/null; do
+    if ((SECONDS >= deadline)); then echo "STARTUP: the first daemon was still running after 20 s" >&2; exit 1; fi
+    sleep 0.02
+done
+chmod 500 "$root/failure-data"
+config restart failure
+"$binary" --config "$root/restart.json" --port 0 --runtime-dir "$root/restart-runtime" --reactors 1 --daemonize \
+    > "$root/restart.out" 2> "$root/restart.err" &
+parent=$!
+finish restart
+if [[ "$status" == 0 ]] || ! grep -q 'authority stopped before a leader was elected' "$root/restart.err"; then
+    echo "STARTUP: a runtime failure did not reach the parent (status $status): $(cat "$root/restart.err")" >&2
     exit 1
 fi
 printf 'detent-authority --daemonize: SIGTERM and a runtime failure during the leader wait are reported, not ready\n'
