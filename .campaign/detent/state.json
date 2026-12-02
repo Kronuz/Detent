@@ -14403,6 +14403,8 @@
       "after": [
         "consensus-links-boot-tiebreak"
       ],
+      "base": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+      "branch": "quest/detent/consensus-snapshot-first-flight",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -14421,6 +14423,7 @@
         "docs/mechanisms/snapshot*.md",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/consensus-snapshot-first-flight",
       "landed": [],
       "lenses": [
         "correctness"
@@ -14428,11 +14431,13 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "started by force: create-from-capture is parked on journal-store-found with no contributor and no code yet on core.h/driver.h; links-boot-tiebreak overlaps only through the test/*snapshot* glob matching test/transport/, which this quest does not write; the later quest merges main",
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A learner's first snapshot-install flight installs: the channel keeps its session open",
-      "updated": "2026-12-01T21:20:43"
+      "updated": "2026-12-01T21:21:17",
+      "worktree": "../consensus-wt/detent/consensus-snapshot-first-flight"
     },
     "consensus-timeoutnow-reservation": {
       "accepted": {
