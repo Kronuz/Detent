@@ -24,6 +24,8 @@
 // start that waited for them would be over it too. Round 1 delays the first journal sync a job issues by
 // 2 s: the start's replay goes on while that job is in flight, and one that slept on it instead would
 // end with the job still in flight, its sleeps counted and the job's drive not yet published.
+// A process holds 64 services' sync slots: a 65th start fails with the refusal, and a destroyed
+// service's slot serves the next start.
 #include "service.hh"
 #include "support/handler_harness.hh"
 #include <algorithm>
@@ -35,6 +37,7 @@
 #include <fcntl.h>
 #include <filesystem>
 #include <iostream>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string_view>
@@ -144,6 +147,7 @@ std::atomic<long long> lag_ms{250};		// what a delayed sync of the journal's bud
 std::atomic<int> job_lag_budget{0};		// the next syncs of jobs (off the start's first syncer) to delay 2 s
 std::optional<std::thread::id> first_syncer; // the thread of the start's first journal sync: the owner's
 std::atomic<long long> sync_lagged{0}, history_lagged{0}, job_lagged{0};
+std::atomic<bool> skip_syncs{false}; // the slot test's services: their durability is not under test
 std::mutex spans_mutex;
 struct SyncSpan {
 	Clock::time_point begun, ended;
@@ -236,7 +240,7 @@ template <class Call> auto timed(int fd, Call call) {
 	}
 	if (block)
 		post_block(block_ended_ms);
-	const auto result = call();
+	const auto result = skip_syncs ? 0 : call();
 	const auto ended = Clock::now();
 	{
 		std::lock_guard lock(spans_mutex);
@@ -469,6 +473,37 @@ int restarts(const std::string &backend, bool hooked) {
 	std::filesystem::remove_all(directory.string() + ".history");
 	return status;
 }
+// A process holds 64 runtimes' sync slots: the 65th start fails with the refusal, and a destroyed
+// service's slot serves the next start.
+int slot_limit() {
+	const auto root = std::filesystem::current_path() / ".scratch" / ("authority-restart-wake-" + std::to_string(getpid()) + "-slots");
+	std::filesystem::remove_all(root);
+	std::filesystem::create_directories(root);
+	auto start = [&](unsigned index) { return std::make_unique<Service>(options(root / std::to_string(index), "")); };
+	int status = 0;
+	skip_syncs = true;
+	{
+		std::vector<std::unique_ptr<Service>> services;
+		for (unsigned index = 0; index < 64; ++index)
+			services.push_back(start(index));
+		try {
+			start(64);
+			status = fail("a 65th service started: its syncs had no slot to report to");
+		} catch (const std::exception &error) {
+			if (std::string_view(error.what()) != "authority storage timing: more than 64 services in one process")
+				status = fail(std::string("the 65th service failed with another error: ") + error.what());
+		}
+		services.pop_back();
+		try {
+			services.push_back(start(65));
+		} catch (const std::exception &error) {
+			status = fail(std::string("a destroyed service's slot was not freed: ") + error.what());
+		}
+	}
+	skip_syncs = false;
+	std::filesystem::remove_all(root);
+	return status;
+}
 } // namespace
 
 int main() {
@@ -480,6 +515,7 @@ int main() {
 #else
 	status |= restarts("", true);
 #endif
+	status |= slot_limit();
 	if (!status)
 		std::cout << "restart wake: starts and stops without sleeping through work\n";
 	return status;

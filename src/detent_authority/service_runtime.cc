@@ -17,6 +17,7 @@
 #include "prepared.hh"
 #include "read_reply.hh"
 #include <algorithm>
+#include <array>
 #include <asio.hpp>
 #include <cctype>
 #include <cerrno>
@@ -30,6 +31,7 @@
 #include <completion/posix.h>
 #include <fstream>
 #include <limits>
+#include <mutex>
 #include <metrics.hh>
 #include <random>
 #include <rapidjson/document.h>
@@ -94,28 +96,37 @@ std::string format_stamp(unsigned format) { return "detent authority storage for
 							 ", this build expects storage format " + std::to_string(storage_format) +
 							 "; Detent keeps no compatibility, so start from an empty directory");
 }
-// The time the owner waits on storage: blocked in its own syncs, or asleep while storage it waits on is
-// in flight. A sleep counts in slices, each to its due time plus `slack`: an owner that resumes later ran
-// something else meanwhile (a handler, a blocking call), which is its own time, as is its work and a sleep
-// with none in flight.
+// The time the owner waits on storage: blocked in its own syncs, or asleep while a sync it awaits runs
+// on a storage worker (the journal's always, history's once the stop awaits it). A sleep counts in slices,
+// each to its due time plus `slack`: an owner that resumes later ran something else meanwhile (a handler,
+// a blocking call), which is its own time, as is its work and a sleep with no awaited sync running (a
+// job's writes, and the workers' and the owner's scheduling between a job's steps). Workers report their
+// syncs from their threads, so the state is kept under a mutex.
 struct StorageWait {
 	static constexpr auto slice = std::chrono::milliseconds(10), slack = std::chrono::milliseconds(2);
-	bool syncing = false, asleep = false;
-	unsigned in_flight = 0;
+	enum Queue : unsigned { journal, history };
+	std::mutex mutex;
+	bool syncing = false, asleep = false, history_awaited = false;
+	unsigned syncs[2] = {}; // the workers' syncs in progress, by queue
 	Clock::time_point since{}, due{};
 	std::uint64_t total_ns = 0;
 	std::uint64_t open_ns(Clock::time_point now) const noexcept {
 		if (syncing)
 			return elapsed_ns(since, now);
-		return asleep && in_flight ? elapsed_ns(since, std::min(now, due + slack)) : 0;
+		if (!asleep || !(syncs[journal] || (history_awaited && syncs[history])))
+			return 0;
+		const auto end = std::min(now, due + slack);
+		return end > since ? elapsed_ns(since, end) : 0;
 	}
 	template <class Change> void change(Change change) noexcept {
+		std::lock_guard lock(mutex);
 		const auto now = Clock::now();
 		total_ns += open_ns(now);
 		change();
 		since = now;
 	}
 	void sync(bool on) noexcept { change([&] { syncing = on; }); }
+	void job_sync(Queue queue, bool on) noexcept { change([&] { on ? ++syncs[queue] : --syncs[queue]; }); }
 	void sleep(Clock::time_point until) noexcept {
 		change([&] {
 			asleep = true;
@@ -123,53 +134,87 @@ struct StorageWait {
 		});
 	}
 	void wake() noexcept { change([&] { asleep = false; }); }
-	void enter() noexcept { change([&] { ++in_flight; }); }
-	void leave() noexcept { change([&] { --in_flight; }); }
-	std::uint64_t ns() const noexcept { return total_ns + open_ns(Clock::now()); }
+	void await_history() noexcept { change([&] { history_awaited = true; }); }
+	std::uint64_t ns() noexcept {
+		std::lock_guard lock(mutex);
+		return total_ns + open_ns(Clock::now());
+	}
 };
-// Set on the owner's thread while its runtime runs: the syncs that thread issues are storage it waits on.
+// Set on the owner's thread while its runtime runs: the syncs that thread issues are the owner's own.
 thread_local StorageWait *owner_storage = nullptr;
-// The service's sync calls: each times itself into the owner's wait when issued on the owner's thread,
-// then makes the call the default seam names (the system's, unless a test replaced it).
+// The service's sync calls: each times itself into `wait` (the owner's own sync on the owner's thread, a
+// job's on a worker), then makes the call the default seam names (the system's, unless a test replaced it).
 const kronuz::journal::detail::SyncSeam &default_seam() noexcept { return kronuz::journal::detail::sync_seams.entries[0]; }
-template <class Call> int owner_timed(Call call) noexcept {
-	auto *wait = owner_storage;
+template <class Call> int time_sync(StorageWait *wait, StorageWait::Queue queue, Call call) noexcept {
+	const bool owner = wait && wait == owner_storage;
 	if (wait)
-		wait->sync(true);
+		owner ? wait->sync(true) : wait->job_sync(queue, true);
 	const int result = call();
 	const int error = errno;
 	if (wait)
-		wait->sync(false);
+		owner ? wait->sync(false) : wait->job_sync(queue, false);
 	errno = error;
 	return result;
 }
+// The owner's own sync of a file outside the journal's and history's IO (the parent, the format stamp).
 int timed_fsync(int fd) noexcept {
-	return owner_timed([&] { return default_seam().fsync_call(fd); });
+	return time_sync(owner_storage, StorageWait::journal, [&] { return default_seam().fsync_call(fd); });
+}
+// The wait each slot's sync calls report to: a runtime holds one slot, and its journal's and history's
+// files sync through that slot's calls, so a sync on a storage worker reaches the owner awaiting it.
+constexpr std::size_t sync_slots = 64;
+std::array<std::atomic<StorageWait *>, sync_slots> sync_sinks{};
+template <std::size_t Slot, StorageWait::Queue Queue> int slot_fsync(int fd) noexcept {
+	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fsync_call(fd); });
 }
 #ifdef __APPLE__
-int timed_fcntl(int fd, int command) noexcept {
+template <std::size_t Slot, StorageWait::Queue Queue> int slot_fcntl(int fd, int command) noexcept {
 	if (command != F_FULLFSYNC && command != F_BARRIERFSYNC)
 		return default_seam().fcntl_call(fd, command);
-	return owner_timed([&] { return default_seam().fcntl_call(fd, command); });
+	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fcntl_call(fd, command); });
 }
 #endif
 #ifdef __linux__
-int timed_fdatasync(int fd) noexcept {
-	return owner_timed([&] { return default_seam().fdatasync_call(fd); });
+template <std::size_t Slot, StorageWait::Queue Queue> int slot_fdatasync(int fd) noexcept {
+	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fdatasync_call(fd); });
 }
 int default_writeback(int fd) noexcept { return default_seam().writeback_call(fd); }
 #endif
-// `io`, its files syncing through the service's timed calls; before it opens any file.
-template <class Pointer> Pointer timed_syncs(Pointer io) {
+template <std::size_t Slot, StorageWait::Queue Queue> void slot_syncs(kronuz::journal::PosixIO &io) {
 #ifdef __APPLE__
-	io->replace_sync_calls(&timed_fsync, &timed_fcntl);
+	io.replace_sync_calls(&slot_fsync<Slot, Queue>, &slot_fcntl<Slot, Queue>);
 #elif defined(__linux__)
-	io->replace_sync_calls(&timed_fsync, &timed_fdatasync, &default_writeback);
+	io.replace_sync_calls(&slot_fsync<Slot, Queue>, &slot_fdatasync<Slot, Queue>, &default_writeback);
 #else
-	io->replace_sync_calls(&timed_fsync);
+	io.replace_sync_calls(&slot_fsync<Slot, Queue>);
 #endif
-	return io;
 }
+template <StorageWait::Queue Queue, std::size_t... Slots>
+constexpr std::array<void (*)(kronuz::journal::PosixIO &), sizeof...(Slots)> slot_tables(std::index_sequence<Slots...>) {
+	return {&slot_syncs<Slots, Queue>...};
+}
+constexpr std::array<std::array<void (*)(kronuz::journal::PosixIO &), sync_slots>, 2> slot_calls{
+	slot_tables<StorageWait::journal>(std::make_index_sequence<sync_slots>{}),
+	slot_tables<StorageWait::history>(std::make_index_sequence<sync_slots>{})};
+// A runtime's slot, held from its construction until its queues' workers are gone.
+struct SyncSlot {
+	std::size_t index = 0;
+	explicit SyncSlot(StorageWait &wait) {
+		for (; index < sync_slots; ++index)
+			if (StorageWait *free = nullptr; sync_sinks[index].compare_exchange_strong(free, &wait))
+				return;
+		throw std::runtime_error("authority storage timing: more than " + std::to_string(sync_slots) +
+								 " services in one process");
+	}
+	SyncSlot(const SyncSlot &) = delete;
+	SyncSlot &operator=(const SyncSlot &) = delete;
+	~SyncSlot() { sync_sinks[index].store(nullptr, std::memory_order_release); }
+	// `io`, its files syncing through this slot's calls for `queue`; before it opens any file.
+	template <class Pointer> Pointer timed(Pointer io, StorageWait::Queue queue) const {
+		slot_calls[queue][index](*io);
+		return io;
+	}
+};
 // Writes the stamp durably: a temporary file, synced, renamed, and the directory synced.
 void write_format_stamp(const std::filesystem::path &history) {
 	auto path = history / format_file;
@@ -255,23 +300,13 @@ struct Service::Runtime {
 	std::optional<Flight> storage_flight;
 	// History's writes (D6) run on their own queue, beside the journal's storage jobs.
 	bool history_active = false;
-	// The owner's storage wait (owner_storage times its syncs): jobs it waits on are the journal's always,
-	// history's once it stops (its drain waits for them; a start or a serving pass does not).
+	// The owner's storage wait: the syncs it awaits are the journal's always, history's once it stops (its
+	// drain waits for them; a start or a serving pass does not). The slot outlives the queues' workers.
 	StorageWait storage;
-	bool history_awaited = false, history_counted = false;
-	void settle_history_wait() {
-		if (history_counted) {
-			history_counted = false;
-			storage.leave();
-		}
-	}
-	void await_history() {
-		history_awaited = true;
-		if (history_active && !history_counted) {
-			history_counted = true;
-			storage.enter();
-		}
-	}
+	SyncSlot sync_slot{storage};
+	void await_history() { storage.await_history(); }
+	// A job the owner awaits is in flight: its sleeps go in slices.
+	bool awaiting() const noexcept { return active || (storage.history_awaited && history_active); }
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 	using Driver = kronuz::journal::AsioCompletionDriver<kronuz::journal::NativeCompletionQueue>;
 	std::shared_ptr<kronuz::journal::NativeCompletionQueue> queue, history_queue;
@@ -316,7 +351,6 @@ struct Service::Runtime {
 			}
 			storage_flight.emplace(Flight{operation, Clock::now()});
 			active = true;
-			storage.enter();
 			try {
 				task::spawn(task::scheduler_ref::of(scheduler), driver->run(operation),
 							[this, owner, operation](std::exception_ptr error) {
@@ -331,12 +365,10 @@ struct Service::Runtime {
 										operation, "authority completion driver failed");
 								}
 								active = false;
-								storage.leave();
 								wake.raise();
 							});
 			} catch (...) {
 				active = false;
-				storage.leave();
 				if (operation->in_flight())
 					std::terminate();
 				node.worker().storage_operation_failed(operation, "authority completion dispatch failed");
@@ -345,10 +377,6 @@ struct Service::Runtime {
 		}
 		if (auto operation = history_active ? nullptr : node.take_history_operation()) {
 			history_active = true;
-			if (history_awaited) {
-				history_counted = true;
-				storage.enter();
-			}
 			try {
 				task::spawn(task::scheduler_ref::of(scheduler), history_driver->run(operation),
 							[this, operation](std::exception_ptr error) {
@@ -359,12 +387,10 @@ struct Service::Runtime {
 									failure = error;
 								}
 								history_active = false;
-								settle_history_wait();
 								wake.raise();
 							});
 			} catch (...) {
 				history_active = false;
-				settle_history_wait();
 				if (operation->in_flight())
 					std::terminate();
 				throw;
@@ -376,11 +402,11 @@ struct Service::Runtime {
 #endif
 	}
 	task::task<void> run(Service &service, std::promise<void> &ready);
-	// Sleeps on `timer` until `until`, or until a wake cancels the wait. While storage it waits on is in
-	// flight it sleeps in slices, so a slice's lateness bounds what the storage wait counts.
+	// Sleeps on `timer` until `until`, or until a wake cancels the wait. While a job it awaits is in flight
+	// it sleeps in slices, so a slice's lateness bounds what the storage wait counts.
 	task::task<void> sleep(asio::steady_timer &timer, Clock::time_point until) {
 		for (;;) {
-			const auto due = storage.in_flight ? std::min(until, Clock::now() + StorageWait::slice) : until;
+			const auto due = awaiting() ? std::min(until, Clock::now() + StorageWait::slice) : until;
 			wake.arm(timer, due);
 			const bool raised = timer.expiry() != due; // a raise since the turn began: it expires at once
 			struct Asleep {
@@ -930,7 +956,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 #endif
 		constexpr kronuz::journal::PosixIOOptions full_flush{kronuz::journal::FlushMode::full};
 		owned_node = std::make_shared<Node>(
-			timed_syncs(std::make_unique<kronuz::journal::PosixIO>(options_.directory, full_flush)), node_options);
+			sync_slot.timed(std::make_unique<kronuz::journal::PosixIO>(options_.directory, full_flush), StorageWait::journal),
+			node_options);
 		auto &node = *owned_node;
 		// With peers, history fetches what it lacks from them and serves them its files (D91).
 		std::optional<kronuz::consensus::transport::PeerOptions> peer_options = options_.peers;
@@ -941,12 +968,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					others.push_back(voter);
 			peer_history = std::make_shared<PeerHistory>(io.get_executor(), std::move(others), peer_options->fetches,
 														 std::chrono::milliseconds(200));
-			peer_options->reader = history_reader(timed_syncs(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush)),
+			peer_options->reader = history_reader(sync_slot.timed(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), StorageWait::history),
 												  peer_options->fetch_bytes);
-			node.attach_history(timed_syncs(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush)),
+			node.attach_history(sync_slot.timed(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), StorageWait::history),
 								peer_history->fetch());
 		} else {
-			node.attach_history(timed_syncs(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush)));
+			node.attach_history(sync_slot.timed(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), StorageWait::history));
 		}
 		history = std::allocate_shared<ChangeHistory>(
 			distribution::StorageAllocator<ChangeHistory>(accounting_->delivery_account),
