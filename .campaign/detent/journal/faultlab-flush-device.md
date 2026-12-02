@@ -1,6 +1,6 @@
 # faultlab-flush-device: journal
 
-State: ready for review
+State: waiting on jobs 261201-182016-b638e0 261201-182023-b8ac8c 261201-182025-aed8ac 261201-182027-97e372
 Quest: .campaign/detent/quests/faultlab-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,7 +32,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | jobs 261201-182016-b638e0 (model+faultfs at faultlab:08dcfcb), 261201-182025-aed8ac (fails-without at mutant faultlab:983bf7e) |
+| A2 | job 261201-182023-b8ac8c (recorder test) |
+| A3 | docs/mechanisms/crash-model.md#device-flush, docs/api.md, CHANGELOG.md 2026-12-01 at faultlab:08dcfcb |
+| A4 | suite 261201-182027-97e372; CI after push; completion pinned at 9ca83cc |
 
 ## Result
 
