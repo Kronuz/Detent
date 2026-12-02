@@ -1,6 +1,6 @@
 # journal-rule5-power-cut: journal
 
-State: ready for review
+State: waiting on jobs 261201-163918-0fbf46 261201-163922-204a90 261201-163925-07157d 261201-163943-c3e444
 Quest: .campaign/detent/quests/journal-rule5-power-cut.md (the lead's; never edit it)
 
 ## Doing
@@ -61,10 +61,10 @@ the open record can survive without the table's renames (cut 16), option (b)'s w
 
 | Criterion | Evidence |
 |---|---|
-| A1 | job ids below |
-| A2 | job ids below |
+| A1 | 261201-163918-0fbf46 |
+| A2 | 261201-163922-204a90 (fails-without) |
 | A3 | `docs/mechanisms/lost-bound.md` at journal:8adb6e1; plain-mode numbers from 261201-162038-6faa76, cut trace from 261201-162053-51ba40 |
-| A4 | job ids below |
+| A4 | 261201-163925-07157d (suite), 261201-163943-c3e444 (ASan+UBSan); CI after the push |
 
 Probe sources: `/Users/kronuz/code/Kronuz/Detent/.scratch/detent/journal-rule5-power-cut/`.
 
