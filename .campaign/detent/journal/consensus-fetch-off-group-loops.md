@@ -1,6 +1,6 @@
 # consensus-fetch-off-group-loops: journal
 
-State: blocked on lead: drain-mid-send fails at drain_deadline by contract; test-side bound or contract change (Blocked on); waiting on jobs 261201-160734-8c7a6c 261201-160741-07aa33
+State: ready to land (drain-mid-send fix consensus:82cd14e; waiting on jobs 261201-161825-deee59 261201-161908-d688aa, CI run 46777658825; attribution 261201-160734-8c7a6c 261201-160741-07aa33)
 Quest: .campaign/detent/quests/consensus-fetch-off-group-loops.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,22 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+### drain-mid-send: lead's ruling (option 1), done
+
+consensus:82cd14e (pushed): drain-mid-send opens host 1 with `rpc.drain_deadline = 20s` (its
+wait is 30 s), shutdown with 15 s (its wait and its call's deadline are 20 s); one-line comment
+each; every check unchanged and exact (D152). Measured against the 5 s default (abort at about
+drain() + 1.5 s stall + 5 s = 6.5 s): drain() to the echo's end 3.6-6.36 s locally (1 to 4
+runs at once), 3.1-6.5 s in the attribution jobs (first 40 runs each, main and fix alike).
+Local at 82cd14e under TSan: shutdown ok, bulk-loops ok (drain-mid-send echo ended 0 with
+4,194,304 bytes).
+
+Jobs at 82cd14e: 261201-161825-deee59 (30f604's bulk-loops x50 under TSan, 0 failures
+required), then 261201-161908-d688aa (d4a4f9's TSan transport ctest and fetch-stall x3). CI run
+46777658825. A2's exclusive jobs need no rerun: only test setup in rpc_host_test.cc changed
+(drain-mid-send and shutdown), no transport code. 150-run counts of 8c7a6c (main) and 07aa33
+(fix): pending at handback, read "failures: N of 150" in each log.
 
 ### drain-mid-send under TSan (30f604 run 28, d4a4f9): root cause
 
@@ -101,7 +117,7 @@ bulk-on-group-loops with the 256 MiB cap): fetch-stall fails, gap 3,023 ms of 1,
 
 ## Blocked on
 
-Lead: drain-mid-send's check fails only when the echo outlives `drain_deadline`, which the
+Nothing (ruled: option 1, done in consensus:82cd14e). Was: drain-mid-send's check fails only when the echo outlives `drain_deadline`, which the
 code enforces as documented (D4/T8). No code defect found to fix; "fix it in code" would change
 the contract. Options:
 
@@ -141,6 +157,9 @@ For the reviewer: the stall test's uploads are capped at 256 MiB (consensus:a387
   `--fails-without` at mutant bulk-on-group-loops.
 
 ## Rulings I made
+
+- shutdown takes 15 s, not 20 s: its echo's own deadline and its wait are 20 s, so the drain
+  deadline stays under both (lead: "in shutdown if it shares the shape, under the test's wait").
 
 - remove_node's bulk half closes the call table at once (close_rpc) instead of at the aborted
   link's end: with the half posted, a call queued behind it otherwise took the stale link.
