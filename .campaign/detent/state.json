@@ -8478,7 +8478,10 @@
         "src/**",
         "test/**",
         "docs/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "AGENTS.md",
+        "ARCHITECTURE.md",
+        "tools/mutants.py"
       ],
       "journal": "../Detent-wt/detent/completion-flush-device",
       "landed": [],
@@ -8494,7 +8497,7 @@
       "risk": "high",
       "status": "review",
       "title": "IO::flush_device() flushes the device cache now, in any flush mode",
-      "updated": "2026-12-01T18:32:14",
+      "updated": "2026-12-01T18:32:33",
       "worktree": "../completion-wt/detent/completion-flush-device"
     },
     "completion-native-sync-timing": {
