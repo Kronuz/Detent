@@ -5,32 +5,27 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus-seeds-rate-flake landed (consensus:5341bd3) and bounded the gap by the measured host lag, but `consensus_transport_seeds_rate` still aborts: in 10 of the last 60 failed consensus CI runs, on main (46872116991) and on branches that do not touch seeds. Latest, macos-arm64 in run 46895584975: `Assertion failed: (gap >= 90ms && gap <= 150ms + lagged), seeds_test.cc:576`, with 'rate: 21 datagrams in 1.5 s, 14 sent, the host's lag 13 ms'. More datagrams seen than sent and a 13 ms lag point past scheduling: find which bound fails and why (a duplicate or a datagram from another source counted, a gap measured between the wrong pair, or the rate limit itself sending early). Fix at the cause; the check is never loosened (D152), and the lower bound (the rate limit) stays exact.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A table in the journal of every failed run found (run, platform, the printed line, which bound failed), then a reproduction at main that fails with the printed line, and the cause named.
+- A2 The fix: the reproduction passes; a `--fails-without` job at the fix's parent fails it; a mutant that sends sooner than 90 ms still fails the check.
+- A3 50 runs beside 4 burners pass (strict jobs).
+- A4 The suite passes and CI is green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None changed, unless the cause is in the seed source: then its rate contract is stated in docs/mechanisms/.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-02: the second quest on this check (the first, consensus-seeds-rate-flake, landed); a third round goes table-first per V5.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Not applicable.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, strong tier, high effort; one correctness review.
