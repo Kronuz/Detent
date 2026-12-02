@@ -10,6 +10,8 @@
 // chain: relay B mirrors relay A over HTTPS, reading A's base several ranges long in ranges, byte for
 // byte; A answers a range from its offset, fewer bytes at the file's end. A's mirror answers late
 // (each sync pauses), so a range not lost to a timeout proves the answer woke A's owner.
+// moved: a seal between a sync's layouts and its file request (the voter answers 404, as the layout no
+// longer names the file) makes the sync read the layouts again, up to its attempts, not fail it.
 // idle: relay B waits on A for a change instead of polling: no sync between deadlines at rest, a
 // change wakes it, and A's stop and return go through the backoff (relay-mirror-idle-wake A3).
 //
@@ -17,6 +19,7 @@
 #include "detent/owner_loop.hh"
 #include "detent_relay/http_upstream.hh"
 #include "detent_relay/mirror_service.hh"
+#include "detent_relay/namespace_relay.hh"
 #include "detent_relay/service.hh"
 #include "history_format.hh"
 #include <asio.hpp>
@@ -124,6 +127,11 @@ class FileServer {
 		std::lock_guard lock(mutex_);
 		down_at_ = silent_at_ = -1;
 	}
+	// The next `count` file requests answer 404 not_found: the layout moved on.
+	void moved(unsigned count) {
+		std::lock_guard lock(mutex_);
+		moved_ = count;
+	}
 	std::exception_ptr failure;
 
   private:
@@ -154,6 +162,10 @@ class FileServer {
 		std::lock_guard lock(mutex_);
 		if (!header.starts_with("POST /v2/history/file "))
 			return {reply("404 Not Found", "application/json", "{\"error\":\"unknown_endpoint\"}"), SIZE_MAX};
+		if (moved_) {
+			--moved_;
+			return {reply("404 Not Found", "application/json", "{\"error\":\"not_found\"}"), SIZE_MAX};
+		}
 		if (down_at_ >= 0 && answered_ >= unsigned(down_at_))
 			return {reply("503 Service Unavailable", "application/json", "{\"error\":\"not_ready\"}"), SIZE_MAX};
 		rapidjson::Document json;
@@ -212,7 +224,7 @@ class FileServer {
 	std::string blob_;
 	std::vector<Served> served_;
 	std::vector<std::uint64_t> cut_;
-	unsigned answered_ = 0;
+	unsigned answered_ = 0, moved_ = 0;
 	int cut_at_ = -1, damaged_at_ = -1, down_at_ = -1, silent_at_ = -1;
 	std::atomic<bool> stop_{false};
 	std::jthread thread_;
@@ -500,6 +512,54 @@ class Voter final : public r::Upstream {
 	std::string held_;
 	r::MirrorFile current_;
 };
+
+// A voter that holds one file in its layout, which a seal between the layouts and the fetch moves on
+// from (the server's 404); it counts the layouts the sync read.
+class Resealing final : public r::Upstream {
+  public:
+	Resealing(r::HttpUpstream &http, r::MirrorFile file) : http_(http), file_(std::move(file)) {}
+	r::MirrorTable layouts(std::span<const std::string>) override {
+		++reads;
+		return {0, 10, {{"ns", identity('i'), 10, 1, 10, "policy", {file_}}}};
+	}
+	std::string fetch(std::string_view name_space, const r::MirrorFile &file) override {
+		return http_.fetch(name_space, file);
+	}
+	std::string frames(std::span<const r::Position>) override { return d::encode_session_frames(std::nullopt, {}); }
+	unsigned reads = 0;
+
+  private:
+	r::HttpUpstream &http_;
+	r::MirrorFile file_;
+};
+
+void moved(Fixture &f, const std::filesystem::path &root) {
+	const auto bytes = blob(bound / 2, "moved");
+	const std::vector<std::string> names{"ns"};
+	f.server->serving(bytes);
+	auto http = f.upstream(bound);
+	// One 404, then the file: the second read of the layouts adopts it.
+	{
+		f.server->moved(1);
+		Resealing voter(http, file_of(bytes));
+		prepare(root / "once");
+		r::NamespaceRelay relay(io_at(root / "once"), identity('c'), voter);
+		const auto stats = relay.sync(names);
+		check(voter.reads == 2 && stats.files.fetched_files == 1);
+		check(slurp(root / "once" / r::mirror_file_name(name)) == bytes);
+	}
+	// A voter that keeps answering 404 fails the sync after its attempts, as moved.
+	{
+		f.server->moved(100);
+		Resealing voter(http, file_of(bytes));
+		prepare(root / "always");
+		r::NamespaceRelay relay(io_at(root / "always"), identity('c'), voter);
+		refuses<r::UpstreamMoved>([&] { relay.sync(names); });
+		check(voter.reads == 3);
+		f.server->moved(0);
+	}
+	std::cout << "moved: a 404 after the layouts read them again, and retried 3 attempts at most\n";
+}
 
 // Relay A as the relay host runs it: its mirror of the voter behind ServiceRuntime and the HTTPS
 // listener, the runtime stepped on its owner loop in the host's turn shape, torn down in the host's
@@ -1020,6 +1080,7 @@ int main(int argc, char **argv) {
 		Fixture f(argv[1]);
 		exact(f, scratch / "exact");
 		resume(f);
+		moved(f, scratch / "moved");
 		backoff(scratch / "backoff");
 		chain(f, scratch / "chain");
 		idle(f, scratch / "idle");
