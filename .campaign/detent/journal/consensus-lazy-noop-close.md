@@ -1,6 +1,6 @@
 # consensus-lazy-noop-close: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-lazy-noop-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,11 +18,14 @@ recovery merge, the continuation pack), Driver::append_noop, tests, docs/mechani
 
 ## Next
 
-1. Local suite at consensus:18439d6 (running), merge main, then jobs (A1 cases, mutants, verify
-   A5), push.
+1. Jobs at consensus:b15d64e (A1 cases, mutants, A4 pin, TSan, verify A1/A5); read each whole.
 
 Session 2 (2026-12-02): resumed; the uncommitted fixture and bound fixes reviewed and committed
-as consensus:18439d6; built clean.
+as consensus:18439d6. Local suite at 18439d6 (light, Release): 200 of 201 passed;
+consensus_consensus segfaulted (a use-after-free in the new compacted_index_exhaustion lines),
+fixed at consensus:6a2770d (ASan debug run: 40016 checks, 0 failures). Main merged at
+consensus:b15d64e (CHANGELOG conflict: one 2026-12-02 section); rebuilt, the consensus, lazy_noop,
+driver_close, driver_pipeline, membership tests pass.
 
 ## Blocked on
 
@@ -71,6 +74,9 @@ last index. "Deferred" means `Core::noop_deferred_` is set: no entry of the term
 
 ## Rulings I made
 
+- compacted_index_exhaustion at base max - 3: the deferred NoOp and one command fit (max - 2,
+  max - 1, the last representable index), so the case checks that batch; max - 2 keeps the
+  refusal that `lazy-index-ignores-noop` breaks.
 - The deferred NoOp shares the first write's batch (two barriers, as an open group's write); it
   counts toward the log caps and batch_entries, not the uncommitted bound.
 - ChangeMembership on a lazy leader appends the NoOp and answers NotReady (D3(a) stays literal);
