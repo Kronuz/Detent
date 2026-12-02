@@ -38107,9 +38107,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "active",
       "title": "detentd and detent-relay adopt the server composition note (task::lifecycle)",
-      "updated": "2026-12-01T15:52:30",
+      "updated": "2026-12-01T16:14:26",
       "worktree": "../Detent-wt/detent/server-composition-adoption"
     },
     "service-shape": {
