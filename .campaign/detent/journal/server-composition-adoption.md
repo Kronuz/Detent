@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-165902-be1923 261201-165905-d1f9f4 261201-165909-b83c64 (round 16, D181, F16 and F17 at 10b694a4; then CI and Docs on the push)
+State: ready for review (round 16, D181, F16 and F17 at 10b694a4; CI 46783508987 and Docs 46783508176 at 76e1275a running)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -415,9 +415,10 @@ Nothing new; the lead's rulings stand. Still true:
 | A6 | docs 261201-162651-a5e837 (round 15b, D180), CI 46778904821, Docs 46778904268 at 99f9aeae; probe 261201-162639-65a5eb (e080d6's sentences on the new API); fails without: 261201-162655-1bb28b (mutant 7db4114e3e18: the previous check with the new RULE_CASES), 261201-144815-ccb58e, 261201-144819-84cd76, 261201-144823-dfb080 (F6 and F8) |
 | A7 | set 261201-162435-393a01 (round 15, rebuilt with --build --force), 261201-152147-729ade (includes test_status_unreadable and test_relay_service A3, rebuilt with --build --force); fails without: 261201-152154-6ffd83 (mutant 8533fed1, after the set); F9 -> a6c149ee and 1b3d2f31 |
 | A8 | Linux reader 261201-152218-0a3dfa (rerun of 8b2290); set 729ade (macOS entries); fails without: 261201-144808-5a426a; F10 -> a6c149ee, d1a87274 |
+| F16-F17 (D181) | docs 261201-165902-be1923 (check_docs self-test, site 60 pages, 0 broken links) at 7e5cb883; probe 261201-165909-b83c64 (7a4ab0's script at the fix: 0 MISSED except the named out-of-scope `-w`; its 2 BAD F15 lines are N26's mode/owner pairing, as at 99f9aeae); fails without 261201-165905-d1f9f4 (mutant a142a36d, 21 SELFTEST misses); CI 46783508987, Docs 46783508176 |
 | F-map | F11 -> 1d570db7 (docs 261201-162651-a5e837; probe 65a5eb; fails without 261201-162655-1bb28b); F12 -> 1d570db7 (same jobs; USAGE.md:238 and server-composition.md:125-128 reworded); F14 -> 1d570db7 (READS, self-test 'a reader that gives X the other rule', same docs job); F15 -> 1d570db7 (line_findings, LINE_CASES, paragraph names over every line); F13 -> the check's header and the note say what it covers; F6 -> d1a87274 (docs 93ed1e; ccb58e, 84cd76); F8 -> d1a87274 (dfb080); F9 -> a6c149ee, 1b3d2f31 (729ade, 6ffd83); F10 -> a6c149ee (0a3dfa, 5a426a); F4 survey 261201-152218-12c384 (rerun of 07daea) |
 
-Confirm: F11=261201-162651-a5e837 F12=261201-162651-a5e837 (the docs job runs the self-test with the F11 and F12 sentences; F14 and F15 have no confirm lines).
+Confirm: F16=261201-165902-be1923 F17=261201-165902-be1923 (the docs job runs the self-test: PATTERNS cases, LINE_CASES, the note's list; fails-without 261201-165905-d1f9f4; probe 261201-165909-b83c64) F11=261201-162651-a5e837 F12=261201-162651-a5e837 (the docs job runs the self-test with the F11 and F12 sentences; F14 and F15 have no confirm lines).
 
 Note (lead): 261201-043027-1e256c and its rerun 261201-045800-72e871 passed 85 of 86; the one failure each time was test_authority_restart_wake (round 1 stopped in 203 ms; round 3 in 262 ms, bound 200 ms), main's known flake that authority-restart-wake fixes. 71a687 runs the same set without it; CI ran it green.
 
