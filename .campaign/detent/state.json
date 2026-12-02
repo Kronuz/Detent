@@ -7956,6 +7956,21 @@
         "todo": "e1972849"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-snapshot-first-flight (its journal waits on jobs 261201-220902-a60e4f, 261201-220904-df5221, 261201-220907-3590be, 261201-220909-75f1ca and 261201-220920-4352b4, which passed 12 min ago; new): `campaign status consensus-snapshot-first-flight`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T23:12:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T23:12:51",
+      "by": "campaign",
+      "closed": "review launched",
+      "id": "msg-593",
+      "settles": {
+        "todo": "ee1c6349"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-create-from-capture (its journal says waiting on jobs 261201-230820-12cf51 261201-230824-11497b 261201-230826-40de43 261201-230830-893e56 261201-230837-8397eb; then launch its correctness and durability review; new): `campaign set consensus-create-from-capture status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
