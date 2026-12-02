@@ -1,6 +1,6 @@
 # consensus-stalled-peer-flake: journal
 
-State: ready for review
+State: waiting on jobs 261202-050522-8acb49 261202-050525-3e5ba0 261202-050530-cbe6bb, CI run 46887534487
 Quest: .campaign/detent/quests/consensus-stalled-peer-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
