@@ -5,6 +5,7 @@
 //   detent-authority [--config PATH] [--daemonize] [--port N] [--reactors N]
 //                    [--runtime-dir PATH] [--system]
 //   detent-authority --status [--config PATH] [--port N]
+#include "leader_wait.hh"
 #include "service.hh"
 #include "transport/https_client.hh"
 #include "../detent_cli/config.hh"
@@ -15,6 +16,7 @@
 #include <http_asio_tls.h>
 #include <lifecycle.hh>
 #include <task_asio.hh>
+#include <pthread.h>
 #include <sysexits.h>
 #include <unistd.h>
 
@@ -28,6 +30,8 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -39,6 +43,47 @@ constexpr std::size_t kDefaultMaxClients = 1024, kDefaultMaxInFlight = 1024;
 constexpr std::chrono::milliseconds kDefaultIdleTimeout{75'000}, kDefaultShutdownTimeout{35'000};
 constexpr std::chrono::milliseconds kMaxDuration{std::chrono::hours(24 * 365)};
 constexpr std::chrono::milliseconds kShutdownGrace{5'000}; // fixed
+
+// run_daemon's child starts with SIGINT and SIGTERM blocked until stop_signals holds them, so a stop
+// before its handlers stays pending and is reported; the parent's mask is unchanged.
+bool block_stops_after_fork = false;
+sigset_t stop_set() {
+	sigset_t set;
+	sigemptyset(&set);
+	sigaddset(&set, SIGINT);
+	sigaddset(&set, SIGTERM);
+	return set;
+}
+void block_stops_in_child() {
+	if (!block_stops_after_fork) return;
+	const sigset_t set = stop_set();
+	::pthread_sigmask(SIG_BLOCK, &set, nullptr);
+}
+
+#ifdef DETENT_AUTHORITY_STOP_HOOK
+// Test-only twin (tests/detent_authority/CMakeLists.txt): DETENT_AUTHORITY_STOP_AT=PHASE sends this
+// process SIGTERM (SIGINT with DETENT_AUTHORITY_STOP_SIGNAL=INT) at that startup phase; once the
+// handlers exist it returns after the stop is requested.
+const task::stop_source* hooked_stop = nullptr;
+bool stop_sent = false;
+void stop_at(const char* phase, const task::stop_source* handlers = nullptr) {
+	if (handlers) hooked_stop = handlers;
+	const char* want = std::getenv("DETENT_AUTHORITY_STOP_AT");
+	if (!stop_sent && want && std::string_view(want) == phase) {
+		const char* name = std::getenv("DETENT_AUTHORITY_STOP_SIGNAL");
+		const bool interrupt = name && std::string_view(name) == "INT";
+		std::fprintf(stderr, "detent-authority: test hook: %s at %s\n", interrupt ? "SIGINT" : "SIGTERM", phase);
+		std::fflush(stderr);
+		stop_sent = true;
+		::kill(::getpid(), interrupt ? SIGINT : SIGTERM);
+	}
+	while (stop_sent && hooked_stop && !hooked_stop->stop().requested()) {
+		std::this_thread::sleep_for(std::chrono::milliseconds{1});
+	}
+}
+#else
+void stop_at(const char*, const task::stop_source* = nullptr) {}
+#endif
 
 const char* kUsage =
 	"Logging: --log-level LEVEL, -v/-vv, --verbosity 0..2, --color auto|always|never|truecolor|256|16\n"
@@ -104,7 +149,10 @@ std::string probe_health(const std::optional<detent::authority::StatusTarget>& t
 // and left the owner's loop.
 struct AuthorityComponent {
 	detent::authority::Service& authority;
-	task::task<void> start(task::cancel_token) { co_return; }
+	task::task<void> start(task::cancel_token) {
+		stop_at("authority");
+		co_return;
+	}
 	void stop() { authority.begin_shutdown(); }
 	task::task<std::vector<std::string>> drain(const task::stop_bound&) {
 		authority.drain();
@@ -141,12 +189,9 @@ struct LeaderComponent {
 	detent::authority::Service& authority;
 	bool lone_quorum;
 	task::task<void> start(task::cancel_token stop) {
-		while (lone_quorum && !authority.has_leader() && !stop.requested()) {
-			if (auto reason = authority.failure()) {
-				throw std::runtime_error("authority stopped before a leader was elected: " + *reason);
-			}
-			co_await task::sleep_for(std::chrono::milliseconds{5}, stop);
-		}
+		stop_at("leader");
+		return detent::authority::wait_for_leader(
+			lone_quorum, [this] { return authority.has_leader(); }, [this] { return authority.failure(); }, stop);
 	}
 	void stop() {}
 	task::task<std::vector<std::string>> drain(const task::stop_bound&) { co_return std::vector<std::string>{}; }
@@ -242,11 +287,21 @@ int run(const std::vector<std::string>& input_args) {
 	max_clients = fitted.max_clients;
 	// The terminal hears the warning before the fork; the log, once it is open.
 	if (detach && !fitted.warning.empty()) std::fprintf(stderr, "detent-authority: warning: %s\n", fitted.warning.c_str());
+	if (detach) {
+		block_stops_after_fork = true;
+		if (::pthread_atfork(nullptr, nullptr, block_stops_in_child)) throw std::runtime_error("pthread_atfork failed");
+	}
 	return detent_cli::run_daemon(detach, runtime / ("detent-authority-" + std::to_string(port) + ".log"), [&](const detent_cli::Ready& ready) {
+		stop_at("fork");
+		task::stop_signals signals; // the first thread after the fork; SIGINT and SIGTERM stop, from before the pid file
+		block_stops_after_fork = false;
+		const sigset_t stops = stop_set();
+		::pthread_sigmask(SIG_UNBLOCK, &stops, nullptr); // a stop pending since the fork reaches the handler
+		stop_at("handlers", &signals);
 		detent_cli::ProcessLock process_lock(pid_path, system);
 		if (!process_lock.acquired()) { std::printf("detent-authority: already running\n"); std::fflush(stdout); return 0; }
+		stop_at("pidfile");
 
-		task::stop_signals signals; // the first thread after the fork; SIGINT and SIGTERM stop
 		// A write to a socket whose peer has reset must fail with EPIPE, not kill the daemon.
 		std::signal(SIGPIPE, SIG_IGN);
 		detent_logging::Session logging(logging_settings);
@@ -288,12 +343,18 @@ int run(const std::vector<std::string>& input_args) {
 			HttpComponent http_component{service, port, [&] {
 				L_INFO("detent-authority: durable {} authority listening with {} on {}:{}", authority_mode,
 					publisher_https ? "HTTPS" : "HTTP", authority_bind, service.port());
+				stop_at("listening");
 			}};
 			LeaderComponent leader_component{authority, lone_quorum};
 			const task::stop_timing timing{shutdown_timeout, std::min<std::chrono::nanoseconds>(kShutdownGrace, shutdown_timeout)};
 			task::stopped result;
+			stop_at("service");
+			const auto reported_ready = [&] {
+				stop_at("ready");
+				ready();
+			};
 			task::spawn(task::scheduler_ref::of(loop),
-				task::lifecycle(loop, signals, timing, ready, authority_component, http_component, leader_component),
+				task::lifecycle(loop, signals, timing, reported_ready, authority_component, http_component, leader_component),
 				[&](std::exception_ptr error, std::optional<task::stopped> stopped) {
 					result = stopped ? std::move(*stopped) : task::stopped{error};
 					io.stop();
@@ -304,6 +365,8 @@ int run(const std::vector<std::string>& input_args) {
 			// roots of every scheduler with every io_context alive; destruction follows in reverse.
 			L_NOTICE("detent-authority: shutting down");
 			for (const auto& line : result.unfinished) L_WARNING("detent-authority: unfinished: {}", line);
+			// The runtime runs from construction, so it is drained here even when the lifecycle started no component.
+			authority.drain();
 			authority.owner().stop();
 			service.close();
 			authority.owner().close();
