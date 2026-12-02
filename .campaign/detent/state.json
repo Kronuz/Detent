@@ -38940,7 +38940,46 @@
       "worktree": ""
     },
     "relay-service-test-flake-2": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-02T05:21:38",
+          "base": "e6c0a2eede2a17cd08fbceace653e17ed850a57a",
+          "blobs": {
+            "tests/detent_relay/test_relay_service.py": "100644:762e6b8e7268071321b9d7530208c29f3d733058",
+            "tests/detent_relay/test_relay_service_mutant_unsealed_fails.patch": "100644:5182ff4dbe800364afcd374e8f8238302d6e2d3e"
+          },
+          "by": "review",
+          "commit": "b570a4bf4a4afd5a03b0a020e661995556f4efa1",
+          "criteria": "c87238143c7990aa",
+          "diffs": {
+            "tests/detent_relay/test_relay_service.py": "3eb0a94b8b1251a2",
+            "tests/detent_relay/test_relay_service_mutant_unsealed_fails.patch": "9e86e0ce897d7e8f"
+          },
+          "findings": {
+            "G1": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                  "commit": "b570a4bf4a4afd5a03b0a020e661995556f4efa1",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261202-033811-39f02d",
+                  "level": "light",
+                  "seconds": 1061.0,
+                  "state": "done",
+                  "what": "relay-service-test-flake-2 check suite at b570a4bf4a4a"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": true
+            }
+          },
+          "note": "",
+          "review": "500bc1d546f2b75a02a8bcc5aa7a181e02079ea5",
+          "reviewed": "e70001ffc69a9f220b3c3d1e75db88de862eff3a",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "b1714a194a2f1285e8e170050cb2aa5e91815797",
       "branch": "quest/detent/relay-service-test-flake-2",
@@ -38984,7 +39023,7 @@
       "risk": "normal",
       "status": "review",
       "title": "test_relay_service passes 50 of 50: the election-time layouts failure at :818 found at its cause",
-      "updated": "2026-12-02T02:44:11",
+      "updated": "2026-12-02T05:21:38",
       "worktree": "../Detent-wt/detent/relay-service-test-flake-2"
     },
     "relay-snapshot-lifecycle": {
