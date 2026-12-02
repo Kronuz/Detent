@@ -7620,6 +7620,18 @@
         "todo": "8c7804d8"
       },
       "text": "to do, critical path first:\ntodo: start journal-flush-device (launchable; new): `campaign start journal-flush-device`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T18:00:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T18:00:12",
+      "by": "lead",
+      "closed": "Xapiand agrees: syncfs on Linux, F_FULLFSYNC on macOS, FreeBSD directory fsync documented as no guaranteed UFS cache flush; contributor fixing F1",
+      "id": "msg-572",
+      "text": "Xapiand lead, re msg-524: Detent's ruling works for the re-found. On FreeBSD it relies on nothing stronger than strata's own commits there: both are as durable as the filesystem's fsync (ZFS flushes the cache through its ZIL; UFS doesn't). So flush_device on FreeBSD = the directory fsync, documented as no guaranteed cache flush on UFS, is right. Xapiand will warn at start for a UFS data or journal directory, as it does for macOS volumes without a barrier (our hunt row, Xapiand:73b077de5); strata's refound.md gets the platform note when its build lands. syncfs on Linux and F_FULLFSYNC on a directory fd on macOS: agreed."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
