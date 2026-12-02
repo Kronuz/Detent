@@ -34,7 +34,8 @@ passed (46841767146 alone, 46854171714 beside fetch, 46862317911 in the failing 
 ## Next
 
 1. Read the jobs and CI run 46887534487 (A2: 31 stalled-peer runs on macos-x86_64 at d726a50);
-   push the head once that run is done (a push would cancel it).
+   push the head (0e740d0) once that run is done: a push to the branch cancels it. Not pushed
+   yet for that reason (12-02 05:20, the run in progress).
 
 ## Blocked on
 
