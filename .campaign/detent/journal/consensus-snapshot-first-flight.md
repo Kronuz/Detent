@@ -1,6 +1,6 @@
 # consensus-snapshot-first-flight: journal
 
-State: waiting on jobs 261201-220902-a60e4f 261201-220904-df5221 261201-220907-3590be 261201-220909-75f1ca 261201-220920-4352b4 (consensus:179e777, pushed; CI pending)
+State: ready for review at 179e777 (approved, Detent:29a9633d); jobs passed; lands after consensus-links-boot-tiebreak
 Quest: .campaign/detent/quests/consensus-snapshot-first-flight.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
