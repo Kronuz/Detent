@@ -31,7 +31,7 @@ as pre-existing; no links.h change for it.
 
 | macos-x86_64 stalled-peer | attempts | failed | failing durations |
 |---|---|---|---|
-| main commits and other branches, last 60 runs | 44 | 2 (6d710cb70 run 45575862471, 217481b63 run 45585508335) | 11.14 s, 9.87 s |
+| main commits and other branches, last 60 runs (3 attempts ended before it ran) | 43 | 2 (6d710cb70 run 45575862471, 217481b63 run 45585508335) | 11.14 s, 9.87 s |
 | this branch at 67c118e (run 46809477108) | 2 | 2 | 10.12 s, 10.43 s |
 | this branch at f441e0b (same links.h, run 46831329280) | 1 | 0 | passed 4.45 s |
 
