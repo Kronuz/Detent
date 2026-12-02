@@ -13828,11 +13828,47 @@
         "test/driver_mutants.py",
         "include/consensus/types.h"
       ],
-      "journal": "../Detent-wt/detent/consensus-lazy-noop-close",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-02T13:19:04",
+          "ci": {
+            "commit": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+            "runs": [
+              46933037549
+            ]
+          },
+          "commit": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+          "criteria": {
+            "A1": "261202-105124-a6addb, 261202-124724-bcfcba, 261202-092133-6a240f; fails without: 261202-092138-0fc6f2, 261202-092143-452f9f, 261202-092147-5fe78d, 261202-092151-30f8be, 261202-092155-4ae298",
+            "A2": "[artifact] the table above; each row's test runs in 261202-054017-17865a",
+            "A3": "[artifact] consensus `docs/mechanisms/lazy-noop.md` (states x events, the close over the ballot, recovery's merge, crash points, mutants); CHANGELOG 2026-12-02",
+            "A4": "261202-105124-89e742; fails without: 261202-105125-91cbc3",
+            "A5": "261202-092212-ec64dc, 261202-124724-bcfcba, 261202-092207-3a1967"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261202-124724-bcfcba",
+              "level": "light",
+              "seconds": 1694.5,
+              "state": "done",
+              "what": "consensus-lazy-noop-close check suite at b2c59c52d458"
+            }
+          ],
+          "final": true,
+          "from": "97fe97f4ce83477c71c744481f021e4947f2a761",
+          "reason": "",
+          "tested": "b2c59c52d4586ecb2fd2354e23a957de52d5c238"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [
@@ -13840,10 +13876,10 @@
       ],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A leader appends its NoOp at the first write, and a read-only group closes into the table",
-      "updated": "2026-12-02T10:50:54",
-      "worktree": "../consensus-wt/detent/consensus-lazy-noop-close"
+      "updated": "2026-12-02T13:19:31",
+      "worktree": ""
     },
     "consensus-leaving-removal": {
       "accepted": {
