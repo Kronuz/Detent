@@ -25031,6 +25031,8 @@
     "journal-store-found": {
       "accepted": {},
       "after": [],
+      "base": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa",
+      "branch": "quest/detent/journal-store-found",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -25067,6 +25069,7 @@
           "weakened": []
         }
       ],
+      "journal": "../Detent-wt/detent/journal-store-found",
       "landed": [],
       "lenses": [
         "correctness",
@@ -25081,9 +25084,10 @@
       ],
       "repo": "../journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A shared Store can found a group whose first record is its first publication",
-      "updated": "2026-12-01T19:23:52"
+      "updated": "2026-12-01T20:13:01",
+      "worktree": "../journal-wt/detent/journal-store-found"
     },
     "journal-sync-seam": {
       "accepted": {},
