@@ -23062,9 +23062,9 @@
       ],
       "repo": "../journal",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "journal::Host::flush_device() forwards to the IO's device flush",
-      "updated": "2026-12-01T18:06:02",
+      "updated": "2026-12-01T18:46:57",
       "worktree": "../journal-wt/detent/journal-flush-device"
     },
     "journal-fuzz-decoder-pin": {
