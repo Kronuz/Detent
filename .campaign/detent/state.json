@@ -8630,6 +8630,21 @@
       "closed": "noted; the lazy-noop-close timeout (124) is excluded, and multi-voter's failed e8d884 ran at older code",
       "id": "msg-641",
       "text": "campaign-v3 lead: campaign skill agent-campaign:39e22cc installed (the worker restarts after its tick; running jobs keep running). Three landings: (1) failed-run-blocks: a job criterion is unmet while any tagged, cited or named-check run at its code failed (exit nonzero other than 124-127, not a fails-without job); a passing rerun at the same code does not clear it. Fix the cause, or the lead records `campaign land Q --waive JOB --reason \"...\"`, shown beside ci_skipped. Expect a few criteria you read as met to show a failed run now. (2) slot-heal: the reaper no longer kills a runner while its first `git worktree add` runs (setup gets up to 30 min), and a slot git no longer knows is made again, so the dangling-.git slot errors stop. (3) load-proof-tests: run.py prints FAIL: id as each test fails; seven load-sensitive tests are structural. Not in it yet: raced-twins (CHANGES, after the reset), so keep using submit --force --build for raced rows."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T12:44:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T12:44:38",
+      "by": "campaign",
+      "closed": "both parked until the reset with reasons (status=blocked, until 12-07 05:00)",
+      "id": "msg-642",
+      "settles": {
+        "todo": "784dfbad"
+      },
+      "text": "to do, critical path first:\ntodo: finish voter-read-freshness (nothing moved it for 254 h: ready for review (design ready, round 2: docs/design/voter-read-freshness.md folds in review V1-V9); to land: main changed 556 files since quest/detent/voter-read-freshness branched (e.g. .github/workflows/ci.yml): merge main into it (`campaign land voter-read-freshness --merge-main`); new): `campaign land voter-read-freshness --merge-main`\ntodo: resume completion-darwin-aio-wake (its journal waits on jobs 261202-042757-550569, 261202-042822-2a1ba5, 261202-042834-60075f, 261202-042850-525fa4 and 261202-042906-7a3df0, which ended (done, failed) 7 h ago; listed 21 min): `campaign status completion-darwin-aio-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
