@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on jobs 261202-075345-36cd66 261202-075354-564e8e 261202-075356-b7ee4f 261202-075358-b6636d 261202-075400-e8d884 261202-075413-170448 261202-075416-d3c8a3 261202-075423-20dbfb, probe 261202-072923-1f5eae, and CI (ready for review at Detent:3be06438, code Detent:15848aae); pushed.
+State: ready for review (round 4, review r3 F1-F4, code Detent:df9473b4).
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -161,7 +161,7 @@ The parent (task run_daemon) prints "R" as status 0; "E<what>" as status 1 with 
 |---|---|---|---|---|---|
 | T1 fork to handlers | SIGTERM/SIGINT | default action: killed, pid not yet published | 1, "daemon exited without reporting readiness" | 1, "stopped before startup completed" | same, and the window runs past the pidfile (T2) |
 | T2 pidfile to handlers | SIGTERM | empty on the branch: handlers precede the pidfile (R6) | - | - | main: default action with the pid published; 1, "exited without reporting readiness" |
-| T3 handlers/pidfile to first component start (Service and http constructed) | SIGTERM | stop requested; lifecycle starts and drains nothing; teardown destroys the suspended runtime: std::terminate, SIGABRT | 1, "daemon exited without reporting readiness" | 1, "stopped before startup completed" | same teardown (unchanged by the branch); main's window opens at its handler |
+| T3 handlers/pidfile to first component start (Service and http constructed) | SIGTERM | stop requested; lifecycle starts and drains nothing; teardown destroys the suspended runtime: std::terminate, SIGABRT | 1, "daemon exited without reporting readiness" | 1, "stopped before startup completed" | right: the same teardown order, but its runtime has no storage I/O in flight that early (b73425, 36 of 36 stops); this branch's prompt election makes the abort reachable (review F4) |
 | T4 authority started, http not | SIGTERM | lifecycle drains authority only; http never started | 1, "stopped before startup completed" (to verify) | same | same |
 | T5 listening to the leader wait | SIGTERM | authority and http drained, leader not started | 1, "stopped before startup completed" | same | same (main's old signal point) |
 | T6 leader wait | SIGTERM | wait_for_leader returns at the stop; all drained | 1, "stopped before startup completed" | same | same |
@@ -170,9 +170,19 @@ The parent (task run_daemon) prints "R" as status 0; "E<what>" as status 1 with 
 | T9 leader known to ready() | SIGTERM after the lifecycle's ready check | ready() writes "R", then stops | 0 | 0, and the daemon stops cleanly | same |
 | T10 before T6, any phase | startup failure (Service ctor throws: storage init or recovery fenced, config) | "E<cause>" | 1, the cause | same | same |
 | T11 any phase | SIGKILL, or a third stop signal (flush then SIG_DFL, by design) | killed | 1, "daemon exited without reporting readiness" | the same: the daemon cannot speak; the wait status is discarded by task's run_daemon (outside Detent) | same |
+| T12 fork to leader; ready | a second stop signal | stop at fork through leader; at ready 0, then a clean stop; before the handlers several merge into one pending stop | as head | same | - |
+| T13 any phase | SIGHUP, or another signal with no handler (SIGQUIT, SIGUSR1/2, SIGALRM) | default action; after ready dies without teardown | EOF | owner's call (review N7) | same |
+| T14 fork, handlers, pidfile; service on | SIGPIPE | default action before main.cc's SIG_IGN; ignored from service on (ready, serves, a later SIGTERM stops cleanly) | EOF; then 0 | same | same |
+| T15 listening | http bind fails (port in use) | teardown, no abort | 1, "bind: Address already in use" | same | same |
+| T16 pidfile | pidfile held by a running daemon | "already running" to the shared log; the first daemon serves on | 0, nothing printed | owner's call (review N8) | same |
+| T17 any phase | the parent is killed | goes on to ready; the "R" write fails (EPIPE), logs "report daemon readiness: Broken pipe", tears down, exits | parent 143 | same: nobody is left to serve | same |
+| T18 any phase | startup over 30 s | killed: SIGTERM, then SIGKILL 1 s later | 1, "daemon startup timed out" | same (task's) | same |
+| T19 Service constructor (journal open, recovery) | a stop signal | taken once the constructor returns, then T3; past 30 s, T18 | as T3 or T18 | same | same |
 
-Wrong rows: T1 (pre-existing), T2 (main only, fixed by R6), T3 (pre-existing on main; R6 made the test
-land in it). T11 is not a Detent defect (follow-up for task: report the child's wait status).
+Wrong rows: T1 (pre-existing), T2 (main only, fixed by R6), T3 (introduced by this branch: the
+quest's runtime puts storage I/O in flight within ms of the constructor, on main's latent teardown
+order; main is right in 36 of 36 runs, b73425, and the head without the drain aborts 32 of 36,
+9f511f; round 3's drain fixes it). T12-T19 from the review (F3) are right at the head. T11 is not a Detent defect (follow-up for task: report the child's wait status).
 Fixes: T3, teardown drains the authority before it stops its owner, whether or not the lifecycle started
 the authority component (its runtime runs from construction; drain is idempotent). T1, run_daemon's
 child starts with SIGINT and SIGTERM blocked (a pthread_atfork child handler armed only around
@@ -196,6 +206,23 @@ is serving); the earlier rows reach the same transition (the lifecycle starts no
 runtime just started. The class is that one transition, so its mutant requires service and allows the
 earlier three. Main probe: 261202-072923-1f5eae (probe branch probe/multi-voter-idle-wake-stop-main,
 Detent:ee83c989 = main cfd2dc87 + the hooks, twin and sweep, no fixes).
+
+Session 13 (2026-12-02), review r3 (CHANGES, .campaign/detent/reviews/multi-voter-idle-wake-correctness.md)
+at code Detent:df9473b4; no product code changed (only the twin's hook):
+- F1: the sweep waited for nothing before grepping the hook's line, so e8d884 (ready at listening) also
+  failed the ready row. Class: every row's hook check after a parent that returns early. Fix: one
+  bounded wait (20 s, ends once no process of the row is alive) before every row's check.
+  Fails-without: ready-at-listening, rerun, must fail on exactly listening and leader.
+- F2: no SIGINT row. Fix: hook signal from DETENT_AUTHORITY_STOP_SIGNAL; every row starts the twin
+  through Python with SIGINT at SIG_DFL; row fork:INT ("phase fork (SIGINT)"). Fails-without:
+  sigint-block (327c95's mutation), must fail on exactly that row. Class: the stop_set's two signals
+  at the one window before the handlers; SIGTERM's is fork-block's row, SIGINT's this one.
+- F3: T12-T19 in the table above and in docs/mechanisms/server-composition.md (with N6).
+- F4: T3 attribution corrected above and in R8/R9; the doc states the drain's reason, no history.
+- Local, quiet light: the sweep passed 3 of 3; sigint-block and ready-at-listening each failed on
+  exactly their rows.
+Every daemon-stop mutant asserts its exact set of STARTUP lines, so all five are rerun with the
+new SIGINT row, plus sigint-block.
 
 ## Next
 
@@ -290,8 +317,15 @@ None yet.
 
 ## Rulings I made
 
-- R8: the round-3 table lives in this journal, as assigned; its home in the repository would be
-  docs/mechanisms/server-composition.md, outside the file set (named for the lead, not edited).
+- R9 (review r3): F1, the sweep waits up to 20 s for the hook's log line (ending early once no
+  process of the row is alive) before calling it missing, so a wrong early ready cannot also fail
+  a later row. F2, the hook takes DETENT_AUTHORITY_STOP_SIGNAL=INT, every row launches the twin
+  through Python with SIGINT at SIG_DFL (bash's `&` starts it ignored; Python is the test
+  dependency CMake already finds), and row fork:INT pins T1's SIGINT half. Nits N1-N10 not taken:
+  N3, N7, N8 are follow-ups or owner calls named in the review.
+
+- R8: the round-3 table lives in this journal and, since main 9a3e3916 put it in the file set, in
+  docs/mechanisms/server-composition.md ("Where a `--daemonize` startup ends", T1-T19).
   T11 (SIGKILL or a third signal: the parent cannot name a cause) is a task follow-up: run_daemon
   discards the child's wait status; not edited (another repository).
 
