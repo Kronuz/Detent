@@ -21255,7 +21255,92 @@
       "worktree": ""
     },
     "journal-clean-close": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T16:10:01",
+          "base": "cf2bebb55aa9917286e0b37bd276d3f48bc95d5e",
+          "blobs": {
+            "CHANGELOG.md": "100644:8ca40814e9a91571e7717e8ad05fa35dd24c51ab",
+            "docs/mechanisms/clean-close.md": "100644:36c3e439be3e33496460b4e574abd02c57293c3c",
+            "docs/mechanisms/group-lifetime.md": "100644:04c7d9c252ef7277d2cb4ca24c4b9bdab6747929",
+            "include/journal/host.h": "100644:dbf1ae68232a9006dabef14beeaadd87055c09a2",
+            "include/journal/journal.h": "100644:253987135c8861e9866df31c0c9ac816d6ced7fc",
+            "include/journal/store.h": "100644:fdd568c0f692dca4675302b5566d6c8600ef604c",
+            "test/completion_test.cc": "100644:4624276f10c2f8ecd7a11dac9d91860cb9f58976",
+            "test/crc_fixture_test.cc": "100644:5c2b713c12fad8d7f389ed4b7619ed36e1753042",
+            "test/fixtures/crc32c/journal/artifact-306eccbd7677c77340e314c8b35f80a4": "100644:77b11983764cdbf0e4b8a29f0c6a68c3162bcaa3",
+            "test/fixtures/crc32c/journal/artifact-b94dfcf8f8fcf458d96772fe0b0776ea": "100644:4a0fb896ddcdecf27b5777dbd3c1bd7c14d5f2e0",
+            "test/fixtures/crc32c/journal/generation-4d2a6654c32bbd36553ba326b76970ca": "100644:9f46f32ddcc797ba24278e802d9fef59b2c31360",
+            "test/fixtures/crc32c/journal/manifest": "100644:c668e76eefe75de986d09cc3a921db027e00c8f8",
+            "test/host_support.h": "100644:fae9ec2cc64682119228db5c9ca2f14996bdcf34",
+            "test/host_test.cc": "100644:62b3a7d4778d8ce2d78e08b23d4e926f35d0c587",
+            "test/journal_artifact_test.cc": "100644:69d408dcd38a334ff048ffcb295b474338150bfe",
+            "test/journal_test.cc": "100644:2f9a8a741979a57035f3a534d7318159d592fd6d",
+            "test/mutants.py": "100644:913619da9c3000c148be0c15a80187306bde1908",
+            "test/sync_seam_test.cc": "100644:a57517aca060f34fb64ac0fb0100fbfbdab7c1bc"
+          },
+          "by": "review",
+          "commit": "0163834d0ccc105a24c60a507eab46cb5fad28f2",
+          "criteria": "3902c4a1983ce92e",
+          "diffs": {
+            "": "cf124d3df81c7d7c",
+            "CHANGELOG.md": "912e36a9982ca243",
+            "docs/mechanisms/clean-close.md": "7df2184d00029c91",
+            "docs/mechanisms/group-lifetime.md": "33a8874bfb574669",
+            "include/journal/host.h": "d02d1cfcd02e34a9",
+            "include/journal/journal.h": "c9992234cb15d4cf",
+            "include/journal/store.h": "819352896129dac0",
+            "test/completion_test.cc": "ffe216434e641f0f",
+            "test/crc_fixture_test.cc": "fc94c65491834f29",
+            "test/host_support.h": "043149d964dc7f95",
+            "test/host_test.cc": "9d36bf6ed07ef7fb",
+            "test/journal_artifact_test.cc": "acc924099f122a63",
+            "test/journal_test.cc": "f23e41da34a602ae",
+            "test/mutants.py": "11de58cf10d8990e",
+            "test/sync_seam_test.cc": "1111ba4bb6e2e2c8"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-journal-clean-close-correctness/run2.sh staged_then_now settle_mark_eio",
+                  "commit": "0163834d0ccc105a24c60a507eab46cb5fad28f2",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-154554-64d62a",
+                  "level": "light",
+                  "seconds": 103.0,
+                  "state": "done",
+                  "what": "review correctness: commit_closes after a close made now; settle_mark EIO mid-commit (probe) at 0163834d0ccc"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-journal-clean-close-correctness/run2.sh staged_then_now settle_mark_eio",
+                  "commit": "0163834d0ccc105a24c60a507eab46cb5fad28f2",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-154554-64d62a",
+                  "level": "light",
+                  "seconds": 103.0,
+                  "state": "done",
+                  "what": "review correctness: commit_closes after a close made now; settle_mark EIO mid-commit (probe) at 0163834d0ccc"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
+          "note": "",
+          "review": "c6a9f134057246be6ae28b4bd0ada1146d054007",
+          "reviewed": "881e0c187182f04b0fee885fa9fd2981435ab69f",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "cf2bebb55aa9917286e0b37bd276d3f48bc95d5e",
       "branch": "quest/detent/journal-clean-close",
@@ -21291,7 +21376,7 @@
       "risk": "high",
       "status": "review",
       "title": "A close over superseded hard-state batches keeps the closed hard state in the table, and a shutdown's closes commit once",
-      "updated": "2026-12-01T14:53:22",
+      "updated": "2026-12-01T16:10:01",
       "worktree": "../journal-wt/detent/journal-clean-close"
     },
     "journal-close-in-doubt": {
