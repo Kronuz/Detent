@@ -38492,6 +38492,35 @@
       "updated": "2026-12-02T02:08:41",
       "worktree": ""
     },
+    "relay-service-test-flake-2": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_relay/test_relay_service.py",
+        "src/detent_relay/**",
+        "tests/detent_relay/test_http_upstream.cc",
+        "tests/detent_relay/*mutant*.patch"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "test_relay_service passes 50 of 50: the election-time layouts failure at :818 found at its cause",
+      "updated": "2026-12-02T02:09:17"
+    },
     "relay-snapshot-lifecycle": {
       "accepted": {},
       "after": [],
