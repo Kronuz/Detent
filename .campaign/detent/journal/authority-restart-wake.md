@@ -1,9 +1,56 @@
 # authority-restart-wake: journal
 
-State: ready for review. All jobs passed at eca7e5b5 (4 x 25 exclusive = 100 of 100, verify 005a71); main merged at ea1f73ef (clean), pushed; CI run 46771855395 (queued, on the merged tree) pending. Watch: round 0's hooked upper check failed 2 of 12 local light runs of the merged tree under load 9.5 (64 ms over 50).
+State: blocked on lead: design check of the lifecycle table (docs/AUTHORITY_READINESS.md, storage wait), and the io_uring/FreeBSD ruling below. Probe 261201-160304-13be97 (prototype x24, light) queued for the check's numbers.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
+
+Round 5 (lead, after the merged tree failed 2 of 12 light runs: round 0's stop 64 ms over the hooked upper check). Table first (V5).
+
+Diag 261201-154802-66c609 (HEAD 7d135a5a + .scratch/detent/authority-restart-wake-r5/diag.py: each Runtime::sleep slice's begin, due, resume and counted wait; the test splits each window against the hook's syncs; table.py): 16 runs under light load (load 10-26), 5 of 16 failed, all on the hooked upper check (round 0: starts +59 to +81 ms, stops +54 to +74 ms). Windows with job waits (rounds 1-3 starts are the owner's own syncs only, figure = hook within 1 ms, left out); all times ms:
+
+| Run | Load | Window | Syncs (hook) | Published | Owner syncs | Slices | Late >2 ms | Outside syncs before due | Outside syncs in slack | In blocks | Overshoot sum / max | Seam-sync candidate (vs hook) | Failed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 25.91 | r0 start | 220 | 226 (+6) | 159.4 | 8 | 0 | 5.4 | 0.0 | 0.0 | 0.5 / 0.2 | 220.5 (+0.5) |  |
+| 1 | 25.91 | r0 stop | 657 | 689 (+32) | 0.0 | 75 | 3 | 2.0 | 22.4 | 9.6 | 617.1 / 299.1 | 657.1 (+0.1) |  |
+| 2 | 23.32 | r0 start | 171 | 176 (+5) | 107.9 | 8 | 0 | 4.5 | 0.0 | 0.0 | 0.6 / 0.2 | 171.9 (+0.9) |  |
+| 2 | 23.32 | r0 stop | 666 | 680 (+14) | 0.0 | 88 | 3 | 2.4 | 26.2 | 10.4 | 624.4 / 299.8 | 664.9 (-1.1) |  |
+| 3 | 21.61 | r0 start | 192 | 197 (+5) | 125.4 | 9 | 0 | 5.2 | 0.0 | 0.0 | 1.0 / 0.2 | 192.1 (+0.1) |  |
+| 3 | 21.61 | r0 stop | 631 | 669 (+38) | 0.0 | 68 | 3 | 1.9 | 7.2 | 13.1 | 608.2 / 295.0 | 631.3 (+0.3) |  |
+| 4 | 19.66 | r0 start | 192 | 198 (+6) | 130.7 | 8 | 0 | 6.0 | 0.0 | 0.0 | 0.4 / 0.1 | 192.5 (+0.5) |  |
+| 4 | 19.66 | r0 stop | 643 | 671 (+28) | 0.0 | 70 | 3 | 1.9 | 19.1 | 4.7 | 613.6 / 302.9 | 642.9 (-0.1) |  |
+| 5 | 18.18 | r0 start | 171 | 176 (+5) | 108.2 | 8 | 0 | 5.5 | 0.0 | 0.0 | 0.6 / 0.2 | 171.2 (+0.2) |  |
+| 5 | 18.18 | r0 stop | 651 | 688 (+37) | 0.0 | 69 | 3 | 1.6 | 27.1 | 10.9 | 624.5 / 300.9 | 650.9 (-0.1) |  |
+| 6 | 16.90 | r0 start | 169 | 175 (+6) | 107.4 | 8 | 0 | 5.9 | 0.0 | 0.0 | 0.9 / 0.3 | 169.7 (+0.7) |  |
+| 6 | 16.90 | r0 stop | 1255 | 1329 (+74) | 0.0 | 153 | 3 | 56.1 | 4.6 | 13.2 | 627.7 / 293.0 | 1255.5 (+0.5) | fails upper |
+| 6 | 16.90 | r1 start | 39 | 40 (+1) | 39.8 | 0 | 0 | 0.0 | 0.0 | 0.0 | 0.0 / 0.0 | 39.8 (+0.8) |  |
+| 6 | 16.90 | r2 stop | 1707 | 1737 (+30) | 0.0 | 172 | 1 | 16.6 | 0.2 | 0.0 | 32.5 / 8.9 | 1700.5 (-6.5) |  |
+| 7 | 14.57 | r0 start | 322 | 402 (+80) | 184.7 | 23 | 0 | 79.1 | 0.7 | 0.0 | 3.4 / 0.3 | 322.4 (+0.4) | fails upper |
+| 7 | 14.57 | r0 stop | 1198 | 1270 (+72) | 0.0 | 138 | 3 | 58.1 | 33.9 | 12.2 | 629.5 / 297.3 | 1198.0 (+0.0) | fails upper |
+| 7 | 14.57 | r1 stop | 1675 | 1714 (+39) | 0.0 | 169 | 0 | 11.5 | 0.2 | 0.0 | 23.3 / 0.3 | 1675.4 (+0.4) |  |
+| 8 | 12.82 | r0 start | 310 | 391 (+81) | 186.1 | 22 | 0 | 79.8 | 1.3 | 0.0 | 3.1 / 0.3 | 310.6 (+0.6) | fails upper |
+| 8 | 12.82 | r0 stop | 1237 | 1291 (+54) | 0.0 | 130 | 3 | 39.0 | 26.6 | 6.8 | 639.9 / 303.7 | 1236.9 (-0.1) | fails upper |
+| 9 | 10.65 | r0 start | 358 | 417 (+59) | 204.2 | 22 | 0 | 57.6 | 0.9 | 0.0 | 3.4 / 0.4 | 358.6 (+0.6) | fails upper |
+| 9 | 10.65 | r0 stop | 667 | 685 (+18) | 0.0 | 85 | 3 | 1.9 | 27.3 | 9.5 | 630.6 / 304.3 | 667.1 (+0.1) |  |
+| 10 | 10.33 | r0 start | 187 | 193 (+6) | 126.2 | 8 | 0 | 5.9 | 0.0 | 0.0 | 0.8 / 0.3 | 187.1 (+0.1) |  |
+| 10 | 10.33 | r0 stop | 676 | 689 (+13) | 0.0 | 98 | 3 | 1.8 | 31.7 | 7.6 | 635.7 / 305.0 | 675.7 (-0.3) |  |
+| 11 | 10.58 | r0 start | 163 | 168 (+5) | 102.5 | 8 | 0 | 5.0 | 0.0 | 0.0 | 0.4 / 0.1 | 163.8 (+0.8) |  |
+| 11 | 10.58 | r0 stop | 628 | 694 (+66) | 0.0 | 86 | 3 | 29.1 | 33.7 | 13.0 | 620.8 / 301.1 | 627.8 (-0.2) | fails upper |
+| 12 | 10.66 | r0 start | 271 | 294 (+23) | 139.5 | 17 | 0 | 22.5 | 0.3 | 0.0 | 2.0 / 0.4 | 271.5 (+0.5) |  |
+| 12 | 10.66 | r0 stop | 1175 | 1191 (+16) | 0.0 | 130 | 3 | 4.8 | 21.1 | 11.1 | 632.0 / 300.1 | 1175.5 (+0.5) |  |
+| 13 | 12.58 | r0 start | 274 | 298 (+24) | 141.2 | 17 | 0 | 22.7 | 0.2 | 0.0 | 1.7 / 0.3 | 274.9 (+0.9) |  |
+| 13 | 12.58 | r0 stop | 1182 | 1200 (+18) | 0.0 | 131 | 3 | 5.9 | 29.5 | 12.3 | 632.3 / 300.3 | 1182.0 (-0.0) |  |
+| 14 | 12.70 | r0 start | 256 | 279 (+23) | 159.4 | 13 | 0 | 21.8 | 0.2 | 0.0 | 1.5 / 0.3 | 256.9 (+0.9) |  |
+| 14 | 12.70 | r0 stop | 663 | 682 (+19) | 0.0 | 86 | 3 | 1.9 | 23.3 | 13.9 | 618.9 / 295.8 | 662.4 (-0.6) |  |
+| 15 | 11.62 | r0 start | 180 | 186 (+6) | 118.9 | 8 | 0 | 5.7 | 0.0 | 0.0 | 0.8 / 0.3 | 180.9 (+0.9) |  |
+| 15 | 11.62 | r0 stop | 1168 | 1183 (+15) | 0.0 | 121 | 3 | 3.7 | 23.7 | 10.5 | 627.9 / 297.5 | 1167.9 (-0.1) |  |
+| 16 | 11.89 | r0 start | 171 | 175 (+4) | 110.6 | 8 | 0 | 3.7 | 0.0 | 0.0 | 0.9 / 0.3 | 171.9 (+0.9) |  |
+| 16 | 11.89 | r0 stop | 661 | 672 (+11) | 0.0 | 85 | 4 | 2.2 | 25.6 | 5.7 | 629.8 / 299.2 | 659.2 (-1.8) |  |
+| 16 | 11.89 | r2 start | 1129 | 1130 (+1) | 1130.0 | 0 | 0 | 0.0 | 0.0 | 0.0 | 0.0 / 0.0 | 1130.0 (+1.0) |  |
+
+Read (whole log): the excess is in-flight time with no sync running while the owner sleeps on time ("outside syncs before due": up to 80 ms in a start, 58 ms in a stop; the failing windows are exactly the large ones). That is a job's other steps and the gaps between them: its writes and creates, the worker's wake after a submit, the 1 ms AIO completion polls and the owner's wake to reap, each stretched by the host's scheduling under load. Sleep overshoot is not the cause: lateness past due + 2 ms is already excluded (late > 2 ms only at the test's two blocks, max 305 ms), and the 2 ms allowance adds 0-34 ms of non-sync time per stop ("outside syncs in slack"), within syncs otherwise. Counting the owner's sleeps only while an awaited sync runs (the candidate column, computed from the same records) lands within 1.8 ms of the hook in every window, -6.5 ms once (round 2's stop of run 6: owner lateness during a sync, the lower side).
+
+Design (lifecycle table committed in docs/AUTHORITY_READINESS.md): the figure counts the owner's own syncs whole, and its sleeps only while an awaited sync runs on a worker (the journal's always, history's once the stop awaits it), within each slice's due + 2 ms. Workers report their syncs through a per-runtime sync slot: the service's sync calls are one function set per slot (64 slots, a template table), so a sync on a queue's worker reaches its owner; the wait's state is under a mutex. `in_flight`, enter/leave and the history_counted bookkeeping go: the runtime slices a sleep while an awaited job is in flight (`active`, or history's when awaited). Prototype aeb995df (refs/mutants/authority-restart-wake-r5-proto, runtime only, test unchanged): 7 local light runs at load 12-15, 0 failed; round 0 stops figure - hook +6 to +27 ms, which is the slices' allowance inside the test's two blocks (in-blocks 5-14 ms) and the 2 ms slack; starts +1. The round-4 mutants apply to it except (b) S_SLEEP_PAST_JOB, whose anchor (`storage.in_flight` in the slice loop) becomes `awaiting()`: its rerun adapts the anchor, as round 4 did.
 
 Round 4 (review R1 blocking at b385ef57; lead's ruling in the quest's Decisions). Counting at the fix: a sync on the owner thread counts whole; a sleep counts only while a job it waits on is in flight, in slices of 10 ms, each to its due time + 2 ms. Past that the owner was late: it ran something else (a handler, a blocking call, the OS's scheduling), which is its own time, so a reap delayed by it is never storage. A sleep with nothing in flight is one wait, unsliced (no idle wakeups).
 
@@ -67,12 +114,16 @@ CI 46717354132 at b385ef57: every job passed (restart_wake on gcc, clang, arm64,
 
 ## Next
 
-1. Read every job in State whole: 67b45e 20 of 20, each mutant N of N failed (fails-without passes).
-2. CI 46699392797 at 29d62356 (gh run watch -i 120), fill Evidence, ready for review (verify reruns then).
+1. After the design check: commit the runtime (aeb995df's, as ruled on io_uring), and the docs if the ruling changes them. State "ready for review", then the jobs: light x24 plain test (A2), the round-4 fails-without reruns at the fix (4b729d and 881595 as mutants: the fix's test on b385ef57's and 29d62356's runtimes on the merged tree; (a) ac69a4, (b) ad3a95 with the adapted anchor, (c) e27032 at the fix; the drive_block probe at the fix, must pass, beside 2ff854 at b385ef57), a fails-without for this round (the fix's test on 7d135a5a's runtime, x24 light: fails under load, 5 of 16 in 66c609), 4 x 25 exclusive, verify with --build --force, push, CI.
 
 ## Blocked on
 
-Nothing. The lead's ruling (option 1) is in 29d62356: each figure is capped at the owner thread's syncs plus the jobs' drive, to 50 ms, on both backends; the lower check against the syncs' union stays (hooked passes).
+1. Design check of the storage wait's lifecycle table (docs/AUTHORITY_READINESS.md), per the contributor rule for a round that adds a mechanism (the sync slots and the workers' reports). The code is prototyped (aeb995df) and lands once the table passes.
+2. Syncs no seam sees (io_uring's IORING_OP_FSYNC; FreeBSD's aio_fsync). The design counts only timed syncs, so on those backends a job's syncs become the owner's own time and `storage_wait_ns` is its own syncs only: user-visible on Linux's default backend. Options:
+   1. Accept and document it (in the docs paragraph): the io_uring pass's start and stop bounds get stricter, never looser; one shape on every backend.
+   2. Count a native Sync/SyncData primitive's submit-to-reap span while asleep, through a queue decorator the driver runs on: io_uring and FreeBSD job syncs count again, with one reap wake each of scheduling in them; two counting rules.
+   3. A completion-library seam that reports native primitives' completion times: exact everywhere, a completion change, its own quest.
+   Recommendation: 1 now, 3 as a follow-up if the figure must cover io_uring's job syncs.
 
 ## Evidence
 
