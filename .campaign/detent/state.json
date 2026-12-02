@@ -9076,7 +9076,10 @@
         "docs/PLATFORM_FINDINGS.md",
         "docs/mechanisms/**",
         "CHANGELOG.md",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "README.md",
+        "ARCHITECTURE.md",
+        "AGENTS.md"
       ],
       "journal": "../Detent-wt/detent/completion-darwin-aio-wake",
       "landed": [],
@@ -9090,7 +9093,7 @@
       "risk": "high",
       "status": "review",
       "title": "A finished Darwin aio write wakes the completion loop at once: no 1 ms poll floor",
-      "updated": "2026-12-02T04:30:34",
+      "updated": "2026-12-02T04:31:13",
       "worktree": "../completion-wt/detent/completion-darwin-aio-wake"
     },
     "completion-faultfs": {
