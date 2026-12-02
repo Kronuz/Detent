@@ -14816,29 +14816,29 @@
     "consensus-snapshot-first-flight": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-02T01:55:48",
-          "base": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+          "at": "2026-12-02T01:58:03",
+          "base": "c4d1833c9fe2fd47dad1cbf5ec6ba81e1ecd9caf",
           "blobs": {
-            "CHANGELOG.md": "100644:be77f210b3250bc596ff32611e64820d7c584ff4",
-            "CMakeLists.txt": "100644:d90aac2257f0a55a71276c6132737e04dd1adbc2",
+            "CHANGELOG.md": "100644:c83453d4ce716ede509b09ab60e98eb4ac4c9fd8",
+            "CMakeLists.txt": "100644:1b955e143c232eeef9b5cabda2aafb0d7937c975",
             "docs/mechanisms/snapshot-channel.md": "100644:c06cebcd4269f4d09d0541d9b1d7359c7d954172",
             "include/consensus/snapshot_channel.h": "100644:1da71a3ec9d924e9ab5af67a96117f7cee8a5782",
             "test/snapshot_first_flight_test.cc": "100644:6c6c3f29d79c33208a723c9a75fd8d206ab28313"
           },
           "by": "review",
-          "commit": "179e777c2eaf96636ca2c1da65c33884d6b7315d",
+          "commit": "61185113d55d66f5e781d5a5bbac37133f5cd3d7",
           "criteria": "4a388a991a9ca2e1",
           "diffs": {
             "CHANGELOG.md": "8f49e49d059ac0f6",
-            "CMakeLists.txt": "57c3b2e303333567",
+            "CMakeLists.txt": "2e9043d46da79c49",
             "docs/mechanisms/snapshot-channel.md": "9fec6d40f7cd8ac3",
             "include/consensus/snapshot_channel.h": "83ee150e853c7a01",
             "test/snapshot_first_flight_test.cc": "47799ccaf9df5121"
           },
           "findings": {},
           "note": "",
-          "review": "7d7fdf54516d15339cff3dfb299ae281c189b442",
-          "reviewed": "179e777c2eaf96636ca2c1da65c33884d6b7315d",
+          "review": "977521c4526fb03b3ce1dc208c8fb2027cd155cb",
+          "reviewed": "61185113d55d66f5e781d5a5bbac37133f5cd3d7",
           "verdict": "APPROVE"
         }
       },
@@ -14878,7 +14878,7 @@
       "risk": "high",
       "status": "review",
       "title": "A learner's first snapshot-install flight installs: the channel keeps its session open",
-      "updated": "2026-12-02T01:55:48",
+      "updated": "2026-12-02T01:58:03",
       "worktree": "../consensus-wt/detent/consensus-snapshot-first-flight"
     },
     "consensus-stalled-peer-flake": {
