@@ -1,6 +1,6 @@
 # journal-store-found: journal
 
-State: working
+State: ready for review (journal:cbb8475)
 Quest: .campaign/detent/quests/journal-store-found.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,16 +9,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Code at journal:59f8c95 (branch quest/detent/journal-store-found): `Store::found(identity,
-sequence)` / `Journal::found`, the `founding_` refusals, `Host::status` change, `store_found_test`
-(cases whole, cut, refused, abandoned, trace), mutant `found-stages-first`, docs and CHANGELOG.
-Local Debug: whole 9, refused 12, abandoned 5, cut 7,997 checks, 0 failures (6 s); mutant applied
-by hand: cut 878 failures. Local full ctest running (status change regression check).
+Code at journal:cbb8475 (59f8c95 the found path; cbb8475 narrows the `Host::status` change after
+local ctest failed `journal_host_loop_handoff`: a bare `create_group` never held must stay
+`stored`). Local Debug: `ctest` 71 of 71 for host, store_found, lost_bound, placement,
+shared_store, journal; the full run before cbb8475 passed 121 of 122 (loop_handoff, fixed).
+Mutant commit journal:29779bb (`refs/mutants/journal-store-found-stages-first`, `if (!founding_)`
+-> `if (true)`).
 
 ## Next
 
-1. Local ctest passes, then submit A1-A3 jobs, the A2 fails-without at the mutant commit, and
-   `campaign verify --for A5`; push.
+1. Jobs for A1-A3 and A5 (ids in State), push; then correctness and durability review.
 
 ## Blocked on
 
@@ -48,11 +48,12 @@ None yet.
    `std::logic_error("a founded group's first record is its first publication")` before staging;
    neither fences, so the founding can still publish. The flag clears when `enqueue_turn` stages
    the checkpoint (the only record staged while founding).
-3. `Host::status`: an open entry counts `opened_` only while a Store holds it (`holding`). Without
-   it a founding released before its publication read `stored` until the loop's next `hold()`
-   settled it, so a status check (consensus's "status not none" refusal) refused a retry, and a
-   status-driven opener tried `recover`. Only an entry with no record, no manifest and no holder
-   changes (to `none`, what a reopen reports); a bare `create_group` with nothing staged too.
+3. `Host::status`: a group in `opened_` whose hold ended and that `settle` has not yet taken
+   (`Host::released`, under the holds' mutex) does not count. Without it a founding released
+   before its publication read `stored` until the loop's next `hold()` settled it, so a status
+   check (consensus's "status not none" refusal) refused a retry, and a status-driven opener tried
+   `recover`. Only a released group with no record and no manifest changes (to `none`, what a
+   reopen reports); a created group never held (`loop_handoff`) still reads `stored`.
 4. The cut loop drives the loop's turns between steps (as `run()` would) and puts a neighbor's
    batch turn between the artifacts, so a stages-first mutant's empty record reaches the disk before
    the publication; without that the mutant's two records share one turn and survive.
