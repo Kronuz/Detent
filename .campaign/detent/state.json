@@ -7483,6 +7483,21 @@
         ]
       },
       "text": "journal-clean-close landed: unlocks frees include/journal/host.h, include/journal/host_table.h, test/**, docs/mechanisms/**, CHANGELOG.md for journal-rule5-power-cut"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T16:10:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T16:10:40",
+      "by": "campaign",
+      "closed": "clean-close landed; rule5 and native-sync started; restart-wake answered; composition in review; fetch-off held on drain race",
+      "id": "msg-563",
+      "settles": {
+        "todo": "6dc21317"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 52 min): `campaign land consensus-fetch-off-group-loops`\ntodo: start journal-rule5-power-cut (launchable; new): `campaign start journal-rule5-power-cut`, or park it with a reason\ntodo: start completion-native-sync-timing (launchable; new): `campaign start completion-native-sync-timing`, or park it with a reason\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: design check of the lifecycle table (docs/AUTHORITY_READINESS.md, storage wait), and the io_uring/FreeBSD ruling below. Probe 261201-160304-13be97 (prototype x24, light) queued for the check's numbers.; it asks: 1. Design check of the storage wait's lifecycle table (docs/AUTHORITY_READINESS.md), per the contributor rule for a round that adds a mechanism (the sync slots and the workers' reports). The code is prototyped (aeb995df) and lands once the table passes. 2. Syncs no seam sees (io_uring's IORING_OP_F\u2026; listed 5 min): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-152147-729ade, 261201-152154-6ffd83, 261201-152218-93ed1e, 261201-152218-0a3dfa and 261201-152218-12c384, which passed 18 min ago; listed 16 min): `campaign status server-composition-adoption`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
