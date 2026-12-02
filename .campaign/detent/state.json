@@ -8149,6 +8149,38 @@
       "updated": "2026-11-18T01:58:31",
       "worktree": ""
     },
+    "completion-native-sync-timing": {
+      "accepted": {},
+      "after": [
+        "authority-restart-wake"
+      ],
+      "checks": [
+        {
+          "cmd": "ctest --test-dir build --output-on-failure",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "M5 Release candidate (RC-5)",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/completion",
+      "risk": "normal",
+      "status": "planned",
+      "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
+      "updated": "2026-12-01T16:06:10"
+    },
     "completion-sync-data": {
       "accepted": {
         "correctness": {
