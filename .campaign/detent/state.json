@@ -7448,6 +7448,21 @@
         "todo": "a58b0c49"
       },
       "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 36 min): `campaign land consensus-fetch-off-group-loops`\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-152147-729ade, 261201-152154-6ffd83, 261201-152218-93ed1e, 261201-152218-0a3dfa and 261201-152218-12c384, which passed 3 min ago; new): `campaign status server-composition-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T16:05:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T16:05:38",
+      "by": "campaign",
+      "closed": "fetch-off: drain-mid-send race found 1/50, contributor on it; restart-wake answered (msg-3); composition in review",
+      "id": "msg-561",
+      "settles": {
+        "todo": "914e0226"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-fetch-off-group-loops (nothing keeps it from landing; listed 47 min): `campaign land consensus-fetch-off-group-loops`\ntodo: answer authority-restart-wake (its journal waits on the lead: blocked on lead: design check of the lifecycle table (docs/AUTHORITY_READINESS.md, storage wait), and the io_uring/FreeBSD ruling below. Probe 261201-160304-13be97 (prototype x24, light) queued for the check's numbers.; it asks: 1. Design check of the storage wait's lifecycle table (docs/AUTHORITY_READINESS.md), per the contributor rule for a round that adds a mechanism (the sync slots and the workers' reports). The code is prototyped (aeb995df) and lands once the table passes. 2. Syncs no seam sees (io_uring's IORING_OP_F\u2026; new): `campaign status authority-restart-wake`, answer it (`campaign message authority-restart-wake TEXT`), or park it with a reason\ntodo: resume server-composition-adoption (its journal waits on jobs 261201-152147-729ade, 261201-152154-6ffd83, 261201-152218-93ed1e, 261201-152218-0a3dfa and 261201-152218-12c384, which passed 13 min ago; listed 10 min): `campaign status server-composition-adoption`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
