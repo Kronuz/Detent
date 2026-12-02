@@ -41634,15 +41634,11 @@
         "detent-refuse-old-format"
       ],
       "provides": [],
-      "reason": "blocked on server-composition-adoption and has no code yet; releases tests/detent_authority/** so pin-wave can link faultlab; restored when it resumes",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "active",
       "title": "Voters serve history only after a leader-confirmed read",
-      "until": [
-        "server-composition-adoption"
-      ],
-      "updated": "2026-12-01T01:45:23",
+      "updated": "2026-12-01T19:14:20",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
