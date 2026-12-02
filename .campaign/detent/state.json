@@ -9538,11 +9538,15 @@
       "provides": [
         "consensus:create_from_capture"
       ],
+      "reason": "needs journal's found path (option 1); journal-store-found is in progress with a strong contributor",
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "blocked",
       "title": "A group can be founded from a capture, durably, at the capture's term",
-      "updated": "2026-12-01T19:23:24",
+      "until": [
+        "journal-store-found"
+      ],
+      "updated": "2026-12-01T20:28:52",
       "worktree": "../consensus-wt/detent/consensus-create-from-capture"
     },
     "consensus-dns-notes": {
