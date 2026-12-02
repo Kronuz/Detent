@@ -1,6 +1,6 @@
 # consensus-lazy-noop-close: journal
 
-State: waiting on jobs 261202-054017-17865a 261202-054027-902360 261202-054029-8295b3 261202-054031-f3e099 261202-054100-68b051 261202-054036-df968f 261202-054038-3a8c87 261202-054041-4586d4 261202-054043-5a0b26 261202-054045-6dd8c1 261202-054048-b5bc43 261202-054050-d0e762 261202-054119-951a3c 261202-054122-c6fc53
+State: fixing F1 F2 F3 (review correctness at consensus:b15d64e, CHANGES)
 Quest: .campaign/detent/quests/consensus-lazy-noop-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,23 @@ recovery merge, the continuation pack), Driver::append_noop, tests, docs/mechani
 
 ## Next
 
-1. Jobs at consensus:b15d64e (A1 cases, mutants, A4 pin, TSan, verify A1/A5); read each whole.
+1. Round 2 (review F1-F3): build, targeted tests, commit, then jobs: lazy_noop batch_one and
+   supersede, driver_close lazy_batch_one, the mutants lazy-ignores-batch, supersede-drops-vote
+   and lazy-any-commit (its pattern moved) --fails-without, the suite at --minutes 60, TSan, CI.
+
+Session 3 (2026-12-02): resumed after the correctness review (Detent:2deaf3e1, CHANGES).
+- F1: condition (1) gains `retained.batch_entries >= 2` (`Core::defers_noop`, used by
+  become_leader and reopen). The accounting stays: the NoOp takes a slot in the first write's
+  batch, which never refuses the first write once a batch holds two. Class swept (every bound
+  that counts the deferred NoOp, does it refuse a first write an elected NoOp would admit?):
+  takes' batch_entries (the bug; fixed by the condition), the Worker's staged permit (sized
+  staged + 1 + NoOp <= batch_entries by takes), the index bound and the log caps (refuse only
+  where an elected NoOp leaves no room: same answer), pipeline depth and uncommitted bound (do
+  not count it). Tests: lazy_noop_test batch_one, driver_close_test lazy_batch_one; mutant
+  lazy-ignores-batch.
+- F2: lazy_noop_test supersede gains the unvoted-bundle checks; mutant supersede-drops-vote.
+- F3: suite rerun at --minutes 60.
+- N1 taken: reads_at_commit's unreachable disjunct dropped (lazy-refuses-reads pattern moved).
 
 Session 2 (2026-12-02): resumed; the uncommitted fixture and bound fixes reviewed and committed
 as consensus:18439d6. Local suite at 18439d6 (light, Release): 200 of 201 passed;
@@ -42,8 +58,8 @@ Nothing. The lead added `test/driver_mutants.py` and `include/consensus/types.h`
 
 ## A2: every path that appends or skips the NoOp
 
-Condition (1): the elected node is the lone voter (`lone_voter()`) and its durable commit is its
-last index. "Deferred" means `Core::noop_deferred_` is set: no entry of the term in the log.
+Condition (1) (`Core::defers_noop`): the elected node is the lone voter (`lone_voter()`), its
+durable commit is its last index, and a batch holds two entries (`retained.batch_entries >= 2`). "Deferred" means `Core::noop_deferred_` is set: no entry of the term in the log.
 
 | # | Path | NoOp | Test |
 |---|---|---|---|
@@ -57,6 +73,7 @@ last index. "Deferred" means `Core::noop_deferred_` is set: no entry of the term
 | 8 | A read on a lazy leader (local, or a learner's forwarded read) | stays deferred; admitted while no earlier-term entry sits above commit | `lazy_noop_test election`, `lazy_noop_test learner_read` |
 | 9 | A reopen of a lazy leader's closed record (same process) | stays deferred (resumes the term); refused as stale unless condition (1) holds in the record | `lazy_noop_test reopen`, `driver_close_test lazy_close` |
 | 10 | Leadership lost while deferred (follower()) | cleared | `lazy_noop_test several_voters` |
+| 11 | `become_leader` or reopen with condition (1) but `retained.batch_entries` 1 (the NoOp cannot ride with a write) | appended at election; a lazy record reopens stale | `lazy_noop_test batch_one`, `driver_close_test lazy_batch_one` (mutant `lazy-ignores-batch`) |
 
 ## Evidence
 
@@ -75,6 +92,14 @@ All at consensus:b15d64e (pushed; CI runs on the push).
 <pending>
 
 ## Rulings I made
+
+- F1: at one entry per batch the NoOp cannot share a write's batch, so condition (1) requires
+  `batch_entries >= 2` rather than placing the NoOp alone at the first write: a NoOp-only flush
+  would need a permit no Propose or Tick plan holds (Worker::ingest's staged/pack split), and a
+  partial flush would leave staged proposals without a permit. Such a group elects as before the
+  quest (NoOp at election), so it is released, not closed, when only read.
+- N1 taken (reads_at_commit's `log_term(commit + 1) == hard_.term` was unreachable). N2, N3 left
+  as documented trade-offs (owner's call).
 
 - compacted_index_exhaustion at base max - 3: the deferred NoOp and one command fit (max - 2,
   max - 1, the last representable index), so the case checks that batch; max - 2 keeps the
