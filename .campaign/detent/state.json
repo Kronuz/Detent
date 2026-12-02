@@ -7998,6 +7998,36 @@
         "todo": "1ceaf805"
       },
       "text": "to do, critical path first:\ntodo: resume relay-service-test-flake (its journal waits on jobs 261201-220222-c866c1, 261201-220224-f2d5e1, 261201-220226-7496ef, 261201-220228-258d94 and 261201-220243-a4912c, which ended (done, failed, timeout) 27 min ago; new): `campaign status relay-service-test-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T22:09:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T22:09:23",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-589",
+      "items": {
+        "consensus-create-from-capture": "consensus-create-from-capture (until journal-store-found met: `campaign set consensus-create-from-capture status=active`)",
+        "consensus-join-identity-sync": "frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync",
+        "consensus-lazy-noop-close": "frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "detent-faultlab": "detent-faultlab (until journal-flush-device met: `campaign set detent-faultlab status=active`)",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-create-from-capture",
+          "consensus-join-identity-sync",
+          "consensus-lazy-noop-close",
+          "consensus-transport-budgets",
+          "detent-faultlab",
+          "split-consensus"
+        ]
+      },
+      "text": "journal-store-found landed: unlocks consensus-create-from-capture (until journal-store-found met: `campaign set consensus-create-from-capture status=active`); detent-faultlab (until journal-flush-device met: `campaign set detent-faultlab status=active`); frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync; frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close; frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -12999,11 +13029,46 @@
         "docs/mechanisms/host-connection.md",
         "docs/mechanisms/hello.md"
       ],
-      "journal": "../Detent-wt/detent/consensus-links-boot-tiebreak",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-02T00:26:01",
+          "ci": {
+            "carried": true,
+            "commit": "f441e0bfc76ee157552eb8785216a2ef5c695224",
+            "runs": [
+              46831329280
+            ]
+          },
+          "commit": "c4d1833c9fe2fd47dad1cbf5ec6ba81e1ecd9caf",
+          "criteria": {
+            "A1": "261201-235547-de1aa1 (passed at f441e0bfc76e; only 1 merge from main since, none touching its files); fails without: 261201-235550-c558ba",
+            "A2": "261201-235547-de1aa1 (passed at f441e0bfc76e; only 1 merge from main since, none touching its files); fails without: 261201-193226-ddc3a1, 261201-193228-e98296, 261201-193230-071b6e, 261201-193232-752baf, 261201-193234-a159a0, 261201-202239-19d139, 261201-202241-b21d3c, 261201-202244-13d079, 261201-202245-fc2be2, 261201-202247-df31a7",
+            "A3": "261201-235605-8b4202 (passed at f441e0bfc76e; only 1 merge from main since, none touching its files), 261201-235602-379e23 (passed at f441e0bfc76e; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "f441e0bfc76ee157552eb8785216a2ef5c695224",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-235605-8b4202",
+              "level": "light",
+              "seconds": 1439.4,
+              "state": "done",
+              "what": "consensus-links-boot-tiebreak check suite at f441e0bfc76e"
+            }
+          ],
+          "final": true,
+          "from": "4dedd1851dbbe31952af63a85ab7070b992b26b1",
+          "reason": "",
+          "tested": "c4d1833c9fe2fd47dad1cbf5ec6ba81e1ecd9caf"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [
@@ -13011,10 +13076,10 @@
       ],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A link held for another boot of the same node yields to a newcomer the boot check admits",
-      "updated": "2026-12-02T00:25:52",
-      "worktree": "../consensus-wt/detent/consensus-links-boot-tiebreak"
+      "updated": "2026-12-02T00:26:06",
+      "worktree": ""
     },
     "consensus-liveness-asan-timeout": {
       "accepted": {},
