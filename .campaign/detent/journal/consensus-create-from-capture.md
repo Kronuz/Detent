@@ -1,6 +1,6 @@
 # consensus-create-from-capture: journal
 
-State: blocked on lead: journal has no way to found a group whose first durable record is its checkpoint (Blocked on)
+State: blocked on journal-store-found (journal API)
 Quest: .campaign/detent/quests/consensus-create-from-capture.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,12 +13,12 @@ Nothing: stopped at the design step. No consensus code written; branch at consen
 
 ## Next
 
-1. Lead rules on Blocked on (recommend option A, a journal ask). With A landed and consensus
-   repinned to it, build `Driver::create_from_capture` over it (plan below), then A1-A5.
+1. Wait for journal-store-found (lead chose option A, now that quest). Once it lands and consensus
+   is repinned to it, build `Driver::create_from_capture` over it (plan below), then A1-A5.
 
 ## Blocked on
 
-The lead: A2 (absent or whole) cannot hold over journal's public API at consensus's pin
+journal-store-found (lead ruled option A, msg from the lead 2026-12-01). A2 (absent or whole) cannot hold over journal's public API at consensus's pin
 (journal:cf2bebb), which is outside this quest's file set.
 
 Why. A group's artifacts can be written only through a ready shared Store, and the only way to
