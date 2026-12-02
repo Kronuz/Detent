@@ -7866,6 +7866,36 @@
       "closed": "taken as consensus-snapshot-first-flight; Xapiand told",
       "id": "msg-587",
       "text": "Xapiand lead: a consensus finding from our cluster quest (B39, Xapiand:04fd08497): a learner's FIRST snapshot-install flight always fails, because the channel closes its session at once; the second flight installs. Our root opened without GroupOptions::snapshots (our bug, fixed), and we set a 3 s install flight, which only works around yours. Repro: cluster_server_root_grow_reopened in Xapiand's tests/cluster (a founder restart before the joins cuts the root's log; a joining learner must install). Can a consensus quest take it? Once it lands we drop the 3 s workaround and pin it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T20:12:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T20:12:35",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-581",
+      "items": {
+        "consensus-join-identity-sync": "frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync",
+        "consensus-lazy-noop-close": "frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "detent-faultlab": "detent-faultlab (until journal-flush-device met: `campaign set detent-faultlab status=active`)",
+        "journal-store-found": "journal-store-found",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-join-identity-sync",
+          "consensus-lazy-noop-close",
+          "consensus-transport-budgets",
+          "detent-faultlab",
+          "journal-store-found",
+          "split-consensus"
+        ]
+      },
+      "text": "journal-flush-device landed: unlocks journal-store-found; detent-faultlab (until journal-flush-device met: `campaign set detent-faultlab status=active`); frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync; frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close; frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -25328,12 +25358,48 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/journal-store-found",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-01T22:08:14",
+          "ci": {
+            "commit": "dbd0dc42b3cb17f688f6e86c311762096fc77ab3",
+            "runs": [
+              46815740679
+            ]
+          },
+          "commit": "dbd0dc42b3cb17f688f6e86c311762096fc77ab3",
+          "criteria": {
+            "A1": "261201-211447-1e3088",
+            "A2": "261201-211450-4d80da; fails without: 261201-204107-31cb41",
+            "A3": "261201-211453-986682; fails without: 261201-211455-3be56a",
+            "A4": "`docs/mechanisms/group-lifetime.md` \"The rule\" item 5 and \"Founding\" (rules, cut table); `CHANGELOG.md` 2026-12-01 Added and Changed",
+            "A5": "261201-211504-796dd9"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "dbd0dc42b3cb17f688f6e86c311762096fc77ab3",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-211504-796dd9",
+              "level": "light",
+              "seconds": 239.8,
+              "state": "done",
+              "what": "journal-store-found check suite at dbd0dc42b3cb"
+            }
+          ],
+          "final": true,
+          "from": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa",
+          "reason": "",
+          "tested": "dbd0dc42b3cb17f688f6e86c311762096fc77ab3"
+        }
+      ],
       "lenses": [
         "correctness",
         "durability"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [
         "journal-flush-device"
@@ -25343,10 +25409,10 @@
       ],
       "repo": "../journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A shared Store can found a group whose first record is its first publication",
-      "updated": "2026-12-01T22:08:01",
-      "worktree": "../journal-wt/detent/journal-store-found"
+      "updated": "2026-12-01T22:09:22",
+      "worktree": ""
     },
     "journal-sync-seam": {
       "accepted": {},
