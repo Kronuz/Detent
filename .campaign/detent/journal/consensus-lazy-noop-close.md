@@ -22,7 +22,12 @@ recovery merge, the continuation pack), Driver::append_noop, tests, docs/mechani
 
 ## Blocked on
 
-Nothing.
+- File set: the host's request needs an `AppendNoOp{request}` event in
+  `include/consensus/types.h` (the Event variant), outside the quest's file set. I added it
+  (one struct, one variant member); please add types.h to the file set, or rule the host's
+  request out (then `Driver::append_noop`, the admission row and row 7 go, and ChangeMembership
+  and the first write remain the only appenders). Recommendation: keep it; Xapiand's design
+  lists the host's request as path (3).
 
 ## A2: every path that appends or skips the NoOp
 
@@ -58,5 +63,11 @@ last index. "Deferred" means `Core::noop_deferred_` is set: no entry of the term
 
 ## Rulings I made
 
+- The deferred NoOp shares the first write's batch (two barriers, as an open group's write); it
+  counts toward the log caps and batch_entries, not the uncommitted bound.
+- ChangeMembership on a lazy leader appends the NoOp and answers NotReady (D3(a) stays literal);
+  the retry passes once it commits.
+- A close over the ballot needs no log change after the checkpoint (the Worker tracks
+  `log_sequence_`), so a created group never checkpointed is released, not closed.
 - A4's pin: consensus main pins journal dbd0dc4, a descendant of journal-clean-close's landed
   commit journal:0163834 (and of journal:015acdb, the owned-manifest bound); no pin move needed.
