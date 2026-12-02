@@ -1,6 +1,6 @@
 # consensus-create-from-capture: journal
 
-State: ready for review
+State: waiting on jobs 261201-230820-12cf51 261201-230824-11497b 261201-230826-40de43 261201-230830-893e56 261201-230837-8397eb
 Quest: .campaign/detent/quests/consensus-create-from-capture.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,7 +15,8 @@ consensus:4dedd18 retunes worker_test's scarce pools for the pin.
 
 ## Next
 
-1. Submit the round's evidence (A1-A3 jobs, A2 fails-without, verify for A5), push, wait.
+1. Wait for the round's jobs and CI at consensus:4dedd18 (pushed); then the durability and
+   correctness reviews (the lead launches them).
 
 ## Blocked on
 
@@ -39,11 +40,11 @@ Nothing. The earlier block (journal-store-found) landed at journal:dbd0dc4.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <no evidence yet> |
-| A2 | <no evidence yet> |
-| A3 | <no evidence yet> |
-| A4 | <no evidence yet> |
-| A5 | <no evidence yet> |
+| A1 | job 261201-230820-12cf51 (`driver_found_test found`) |
+| A2 | job 261201-230824-11497b (`driver_found_test cut`); fails-without 261201-230830-893e56 (mutant `found-by-create`) |
+| A3 | job 261201-230826-40de43 (`driver_found_test refused` and `abandoned`) |
+| A4 | [artifact] consensus:fd4dd95 docs/DRIVER.md "Create from a capture" (call, durable order, crash outcomes, refusals, early ends), contract and D8 table rows; CHANGELOG.md 2026-12-01 Added line |
+| A5 | suite job 261201-230837-8397eb; TSan, ASan and the Linux matrix in CI at consensus:4dedd18 (pushed) |
 
 Local iteration at consensus:fd4dd95 (not evidence): `driver_found_test found` 63 checks,
 `refused` 32, `abandoned` 44, `cut` 24 operations x 18 = 432 cuts, 422 absent, 10 whole, 0
