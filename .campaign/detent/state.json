@@ -17999,12 +17999,15 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "not an owner decision: it re-measures its gate against the libraries at their heads, so it runs after pin-wave; its branch holds no code, so it frees its files (cmake/dependencies.json) for pin-wave",
+      "reason": "its journal is blocked on a pin closure (completion, journal, consensus, task) faultfs needs; completion and faultlab moved today, journal moves with journal-flush-device, then the lead re-checks and resumes it",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "Detent's tests onto faultfs and the recorder (faultlab step 7)",
-      "updated": "2026-11-24T14:21:49",
+      "until": [
+        "journal-flush-device"
+      ],
+      "updated": "2026-12-01T19:24:12",
       "worktree": "../Detent-wt/detent/detent-faultlab"
     },
     "detent-multicast-seeds": {
