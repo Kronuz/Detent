@@ -8238,7 +8238,7 @@
       "branch": "quest/detent/completion-native-sync-timing",
       "checks": [
         {
-          "cmd": "ctest --test-dir build --output-on-failure",
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
           "minutes": 30,
           "name": "suite"
@@ -8252,6 +8252,34 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-01T16:41:02",
+          "checks": [
+            [
+              {
+                "cmd": "ctest --test-dir build --output-on-failure",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "the lead's check named a build directory no step creates, so it could never run; replaced by the completion repo's standard build-and-test command (journal-clean-close's); nothing is checked less",
+          "voided": [],
+          "weakened": [
+            "gate check suite changed"
+          ]
+        }
+      ],
       "journal": "../Detent-wt/detent/completion-native-sync-timing",
       "landed": [],
       "lenses": [],
@@ -8262,7 +8290,7 @@
       "risk": "normal",
       "status": "active",
       "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T16:10:55",
+      "updated": "2026-12-01T16:41:02",
       "worktree": "../completion-wt/detent/completion-native-sync-timing"
     },
     "completion-sync-data": {
