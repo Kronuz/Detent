@@ -7839,6 +7839,21 @@
         "todo": "6b33b691"
       },
       "text": "to do, critical path first:\ntodo: review journal-store-found (its journal says waiting on jobs 261201-204049-4146b5 261201-204056-f09e4b 261201-204102-ef8707 261201-204107-31cb41 261201-204117-846749; then launch its correctness and durability review; new): `campaign set journal-store-found status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T21:06:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T21:06:11",
+      "by": "campaign",
+      "closed": "resumed: a fresh contributor is fixing review F1 and reads these jobs",
+      "id": "msg-586",
+      "settles": {
+        "todo": "e0e8b988"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-store-found (its journal waits on jobs 261201-204049-4146b5, 261201-204056-f09e4b, 261201-204102-ef8707, 261201-204107-31cb41 and 261201-204117-846749, which passed 9 min ago; new): `campaign status journal-store-found`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
