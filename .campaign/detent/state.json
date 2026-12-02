@@ -7824,6 +7824,21 @@
         "todo": "2fe82939"
       },
       "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-191221-c34315, which passed 62 min ago; listed 5 min): `campaign status authority-restart-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T20:44:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T20:44:47",
+      "by": "campaign",
+      "closed": "review launched at the pushed head",
+      "id": "msg-585",
+      "settles": {
+        "todo": "6b33b691"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-store-found (its journal says waiting on jobs 261201-204049-4146b5 261201-204056-f09e4b 261201-204102-ef8707 261201-204107-31cb41 261201-204117-846749; then launch its correctness and durability review; new): `campaign set journal-store-found status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
