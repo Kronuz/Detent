@@ -1,6 +1,6 @@
 # relay-service-test-flake: journal
 
-State: ready for review
+State: ready for review; waiting on jobs 261202-005351-c75692 261202-005355-e8a152 261202-005359-f84ad0 261202-005403-2615ac 261202-005406-e6a687
 Quest: .campaign/detent/quests/relay-service-test-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -84,11 +84,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | :784 relay defect: test_http_upstream 261201-220222-c866c1; fails-without at mutant d52af87f 261201-220224-f2d5e1. :818 test-policy cause (alpha 8 gives no base once enabling precedes the first write): fails-without at mutant f15578bd 261201-220226-7496ef (fails with "the layouts reach only"); the fixed test passes in A2. Causes: repro job 261201-204127-cab26f (:784, relay-c.log 404) and the local probes under Doing |
-| A2 | 261201-220228-258d94 (5 parallel loops x 10 = 50 runs) |
-| A3 | suite 261201-220243-a4912c; CI on the pushed branch |
+| A1 | Round 2 (:784 second cause, election as C starts): probe at the fix 261202-005359-f84ad0; fails-without at the never-void mutant 261202-005403-2615ac. Round 1: :784 relay defect: test_http_upstream 261201-220222-c866c1; fails-without at mutant d52af87f 261201-220224-f2d5e1. :818 test-policy cause (alpha 8 gives no base once enabling precedes the first write): fails-without at mutant f15578bd 261201-220226-7496ef (fails with "the layouts reach only"); the fixed test passes in A2. Causes: repro job 261201-204127-cab26f (:784, relay-c.log 404) and the local probes under Doing |
+| A2 | 261202-005351-c75692, 261202-005355-e8a152 (two 5 parallel loops x 5 = 50 runs, at 05b3e2da's code) |
+| A3 | suite 261202-005406-e6a687; CI on the pushed branch |
 
-Other jobs: 261201-204127-cab26f failed on :784 (the 404, fixed by 450fa2ed), 28 of 32 runs passed; 261201-204748-2d6ee8 cancelled (superseded by c866c1).
+Other jobs: 261201-235000-e8d123 failed 1 of 25 at :784 (an election as C started; fixed by 05b3e2da), 261201-235003-a55a33 passed 25 of 25, both at 98e640a8; 261201-220228-258d94 timed out (46 of 46 completed passed); 261201-220243-a4912c failed only test_authority_restart_wake (outside this diff, review G2). 261201-204127-cab26f failed on :784 (the 404, fixed by 450fa2ed), 28 of 32 runs passed; 261201-204748-2d6ee8 cancelled (superseded by c866c1).
 
 ## Result
 
