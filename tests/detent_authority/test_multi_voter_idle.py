@@ -77,7 +77,7 @@ def request(
 def configure(
     directory: Path, certificates: Path, ports: list[int], backend: str = ""
 ) -> None:
-    """Writes node-{0,1,2}.json: three voters on `ports`, state under `directory`."""
+    """Writes node-{0,1,2}.json and their secrets: three voters on `ports`, state under `directory`."""
     names = ["one", "two", "three"]
     voters = []
     for index, name in enumerate(names):
@@ -110,8 +110,14 @@ def configure(
         }
         if sys.platform.startswith("linux") and backend:
             configuration["storage_backend"] = backend
+        # Credentials live in a private secrets file beside the configuration (D175).
         path = directory / f"node-{index}.json"
-        path.write_text(json.dumps(configuration))
+        secrets = directory / f"node-{index}-secrets.json"
+        secrets.write_text(
+            json.dumps({"credentials": configuration.pop("credentials")})
+        )
+        secrets.chmod(0o600)
+        path.write_text(json.dumps(configuration | {"secrets": secrets.name}))
         path.chmod(0o600)
 
 
@@ -178,7 +184,7 @@ def main() -> int:
                 subprocess.Popen(
                     [
                         str(binary),
-                        "--authority",
+                        "--config",
                         str(directory / f"node-{index}.json"),
                         "--port",
                         str(ports[index + 3]),
