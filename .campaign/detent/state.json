@@ -7728,6 +7728,21 @@
         "todo": "9b7d7561"
       },
       "text": "to do, critical path first:\ntodo: review multi-voter-idle-wake (its journal says ready for review at Detent:8c738e47 (code Detent:5c142ab2); evidence jobs queued, ids in Evidence; pushed. Lands after authority-restart-wake.; then launch its correctness review; new): `campaign set multi-voter-idle-wake status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T19:36:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T19:36:34",
+      "by": "campaign",
+      "closed": "its contributor has not handed back yet; the review launches on its report with the B33 contract for Xapiand",
+      "id": "msg-580",
+      "settles": {
+        "todo": "8ba9edf4"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-links-boot-tiebreak (its journal says waiting on jobs 261201-193211-04d63c 261201-193225-b004c9 261201-193226-ddc3a1 261201-193228-e98296 261201-193230-071b6e 261201-193232-752baf 261201-193234-a159a0 261201-193302-3efa45 261201-193250-9285aa; then launch its correctness review; new): `campaign set consensus-links-boot-tiebreak status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
