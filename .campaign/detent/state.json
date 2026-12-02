@@ -38444,19 +38444,53 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-02T02:08:33",
+          "ci": {
+            "commit": "724ffd1120a1213069850483ba3383f05f25716c",
+            "runs": [
+              46845684845
+            ]
+          },
+          "commit": "deb6bc3ba22f5a5b0bf2d1416e3f94387d3044fe",
+          "criteria": {
+            "A1": "261202-005433-7c2cbd, 261202-005359-f84ad0; fails without: 261201-220224-f2d5e1, 261202-005403-2615ac",
+            "A2": "261202-005351-c75692",
+            "A3": "261202-005406-e6a687"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "b833c64f0328fde8bd521ac68dc5c3024253beb0",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261202-005406-e6a687",
+              "level": "light",
+              "seconds": 712.0,
+              "state": "done",
+              "what": "relay-service-test-flake check suite at b833c64f0328"
+            }
+          ],
+          "final": true,
+          "from": "378ba4e61ada4e9f431a7b723d2c07406ac1277b",
+          "reason": "",
+          "tested": "697b2b7f171a6a5e3064a76ef153b0929f6eb0ba"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "test_relay_service passes under load: its two flaky assertions are fixed at their cause",
-      "updated": "2026-12-02T01:40:03",
-      "worktree": "../Detent-wt/detent/relay-service-test-flake"
+      "updated": "2026-12-02T02:08:41",
+      "worktree": ""
     },
     "relay-snapshot-lifecycle": {
       "accepted": {},
