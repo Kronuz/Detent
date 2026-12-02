@@ -1,6 +1,6 @@
 # relay-service-test-flake: journal
 
-State: waiting on jobs 261201-204127-cab26f
+State: waiting on jobs 261201-204127-cab26f 261201-204748-2d6ee8
 Quest: .campaign/detent/quests/relay-service-test-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,8 +18,20 @@ seal_transactions=3; (b) a follower/new leader applies the last committed seals 
 from the voter's latest seal (service.cc history_reply), so a seal between C's layouts and file requests
 404s the file (layout_export.cc file()), and the test's `kinds` check reads the final layout too early.
 
+Lead's msg (relay contract for :784): the relay's own contract answers it. docs/status/namespace-s8.md:76 says
+/v2/history/file answers 404 "only when the namespace's current layout names it"; so a 404 after the layouts
+means the voter sealed in between. NamespaceRelay::sync already retries `UpstreamMoved` (up to 3 attempts,
+re-reading layouts) for the frames half of the same race, but HttpUpstream::fetch turned the 404 into
+UpstreamUnavailable (via require()), failing the sync and counting sync_failures. Fix (commit 450fa2ed):
+fetch throws UpstreamMoved on 404. Test: test_http_upstream `moved` (a 404 once: sync reads layouts twice and
+adopts the file; a persistent 404: UpstreamMoved after 3 reads), mutant patch
+tests/detent_relay/test_http_upstream_mutant_moved_fails.patch. The test-side `positioned()` wait (ddd033cf)
+stays for :818 (no base yet: seals fewer than expected when writes precede the enabling entry); whether it
+also removes the :784 seal mid-sync stays to the repro job.
+
 ## Next
 
+0. Mid-turn: after cab26f, set State ready for review at the head, then submit A1 evidence (plain test_http_upstream --for A1, the mutant --fails-without, the loop).
 1. Read the job's failures: voter state at the failure names which hypothesis holds.
 2. Fix the cause (test wait or relay), add a probe that fails without it, loop 50 (A2), suite (A3).
 
