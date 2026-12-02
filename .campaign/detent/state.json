@@ -24874,9 +24874,27 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-01T19:23:45",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            [
+              "correctness",
+              "durability"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "durability"
       ],
       "milestone": "",
       "needs": [],
@@ -24887,7 +24905,7 @@
       "risk": "high",
       "status": "planned",
       "title": "A shared Store can found a group whose first record is its first publication",
-      "updated": "2026-12-01T19:23:15"
+      "updated": "2026-12-01T19:23:45"
     },
     "journal-sync-seam": {
       "accepted": {},
