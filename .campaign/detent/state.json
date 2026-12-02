@@ -15241,6 +15241,37 @@
       "updated": "2026-11-24T10:01:27",
       "worktree": ""
     },
+    "consensus-seeds-rate-flake-2": {
+      "accepted": {},
+      "after": [
+        "consensus-seeds-rate-flake"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "test/transport/seeds_test.cc",
+        "src/transport/seed*",
+        "include/consensus/transport/seed*",
+        "docs/mechanisms/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "planned",
+      "title": "seeds_rate still aborts after its fix: 21 datagrams seen for 14 sent, the gap check fails",
+      "updated": "2026-12-02T06:45:05"
+    },
     "consensus-simulation-asan-timeout": {
       "accepted": {
         "correctness": {
