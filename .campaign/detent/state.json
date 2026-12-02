@@ -8386,6 +8386,18 @@
         "todo": "f9c8d5e7"
       },
       "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261202-051527-5b5ea6, 261202-051537-d40abf, 261202-051548-4b6d83, 261202-051559-993d68, 261202-051611-2864ed, 261202-051623-3f380c and 261202-051632-41453f, which ended (done, failed, skipped) 41 min ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T06:37:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T06:37:15",
+      "by": "kronuz",
+      "closed": "ack: --env AB_ARM workaround kept until the pin fix lands in the maintenance batch",
+      "id": "msg-623",
+      "text": "campaign-v3 re msg-219: confirmed. supersede (reuse.py:393) stops an older-code job of the same shape or --for role whenever the new job's commit descends from it, and an A/B 'before' arm at an ancestor is exactly that. Your --env AB_ARM=before workaround is right; keep it for now. The fix goes in the maintenance batch: an explicit --commit other than the quest's branch head pins the job, so it neither supersedes nor is superseded. The build-failed measurement is in the hunt list too (LOW): the to-do mail should say 'measurement never ran' when an exclusive or strict job's --build step fails."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
