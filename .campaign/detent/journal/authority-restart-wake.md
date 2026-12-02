@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: ready for review. Round 5 head 1f305e7b: the slots (92e78ffb) and the stop checked from its baseline snapshot (1f305e7b); jobs next.
+State: waiting on jobs at 1f305e7b: A2 x24 light 261201-162658-d7385a; fails-without 162702-e83ecb (r5-unaligned); diag x16 light 162706-7131ea (stop residual max, for the table); 4 x 25 exclusive 162708-7cac78, 162711-1d2136, 162713-92f5d6, 162716-9e9ded; verify 162718-e9b796; drive_block 162751-997b83 (8739cb cancelled, other code). Fails-without at 92e78ffb's mutants: 161644-ffd191, 161701-fe45bc, 161716-ec0443, 161731-6cf1dc, 161749-1e9670, 161805-640d15. CI on the pushed head.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
