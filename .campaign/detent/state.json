@@ -8279,6 +8279,21 @@
         "todo": "03b5a07a"
       },
       "text": "to do, critical path first:\ntodo: review consensus-stalled-peer-flake (its journal says waiting on jobs 261202-050522-8acb49 261202-050525-3e5ba0 261202-050530-cbe6bb, CI run 46887534487; then launch its correctness review; new): `campaign set consensus-stalled-peer-flake status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:12:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:12:49",
+      "by": "campaign",
+      "closed": "multi-voter: review CHANGES F1-F3 relayed to its contributor (resumed); relay-2: approved, suite green, CI's lone failure (test_authority_daemon, 0.24 s, no output, linux gcc only) is rerunning, watcher lands on green",
+      "id": "msg-615",
+      "settles": {
+        "todo": "6441f18b"
+      },
+      "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261202-024310-2e9c85, 261202-024317-70b30b, 261202-024341-acc30c, 261202-024351-a90d00, 261202-024401-3391b5, 261202-024410-d7e6d7, 261202-024501-ce5627, 261202-024501-ef8d17 and 261202-024502-42a73e, which ended (failed, skipped) 2 h ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason\ntodo: finish relay-service-test-flake-2 (nothing moved it for 2 h: ready for review at 05bafe958321 (code approved, Detent:92d14e2c; main merged for restart-wake's test fix; suite rerun at the merge for G1); to land: criteria without evidence at b570a4bf4a4a: A1-A3 (A1: 261202-023930-b7fda3 ran other code; A2: 261202-023922-cc5408 ran other code, 261202-033844-8e3123 ran other code; A3: 261202-023944-c0f453 failed; `campaign status relay-service-test-flake-2` lists them); new): `campaign status relay-service-test-flake-2`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
