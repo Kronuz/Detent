@@ -14,6 +14,7 @@ Xapiand's ask (msg-609, cluster ruling B52/B53, Xapiand:88faf020f). On Darwin, B
 - A3 No lost or double completion: a stress test of concurrent writes, syncs and cancels checks every completion arrives once, under TSan.
 - A4 [artifact] docs/PLATFORM_FINDINGS.md and the mechanism doc state how Darwin completions wake the loop; a CHANGELOG line.
 - A5 The suite and CI pass (Linux and FreeBSD behavior unchanged).
+- A6 The shared driver wait (completion:26d754e: one descriptor wait bounded by a task::deadline, replacing parallel_group plus steady_timer) is measured where it also runs: single-write latency p50 and p99, 6 trials x 500, AsioCompletionDriver against InlineCompletion on the asio loop, before (main) and after, on the local Linux VM (io_uring, ext4) and the local FreeBSD VM (POSIX AIO, SIGEV_KEVENT), each a `QUIET_VM=<pid> quiet strict` job. After is no worse than before on either; the numbers, labeled as VM numbers, go in docs/PLATFORM_FINDINGS.md.
 
 ## Contracts
 
