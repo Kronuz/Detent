@@ -1,6 +1,6 @@
 # consensus-create-from-capture: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-create-from-capture.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,8 +9,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code done at consensus:fd4dd95 (branch quest/detent/consensus-create-from-capture):
-consensus:f8c5382 moves the pins, consensus:fd4dd95 adds the call, test, mutant and docs.
+Round 1 code done at consensus:4dedd18 (branch quest/detent/consensus-create-from-capture):
+consensus:f8c5382 moves the pins, consensus:fd4dd95 adds the call, test, mutant and docs,
+consensus:4dedd18 retunes worker_test's scarce pools for the pin.
 
 ## Next
 
@@ -57,6 +58,10 @@ None yet.
 
 - Pins: journal dbd0dc4 (Store::found), completion 9ca83cc and faultlab 0d1d33d, journal's own
   pins at dbd0dc4 (FetchContent takes the first declaration, so consensus's must match journal's).
+  The pin grows each journal manifest by 4 bytes (closed hard state length), so worker_test
+  partial_control_pack's exact pools move from {1343 hard, 1179 control} to {1359, 1191}, the
+  least where its four conditions hold (scratch probe over both; consensus:4dedd18). Local suite
+  at consensus:fd4dd95 + that fix: 197/197.
   Completion's IO gained `flush_device`: the test IO wrappers in driver_close_test and
   worker_test forward it. Reactor stays at d28e5e0 (it pins no completion or journal).
 - Founding storage sequence is 1, so the bundle keeps storage_sequence >= 1 and the first batch
