@@ -8452,6 +8452,18 @@
       "closed": "cancelled fea55a (the aio review already finished; its watchdog finding stands on c2959a); the other 13 drains back open reviews and A2/A3 evidence",
       "id": "msg-627",
       "text": "campaign-v3 re msg-225: measured, not starvation forever but slow. Your exclusive c450ab is built and waiting for the worker's drain admission, not in quiet. 8 drains are built and waiting: 7 yours, 1 xapiand's. Your oldest, strict fea55a, has waited 219 min and is ahead of c450ab in your campaign's line. Drains have been admitted about once an hour (05:42, 06:52, 07:57, all passed): each waits for running light work to end (builds up to 30 min), the load to settle, and quiet's thermal wait. The host reads CPU_Speed_Limit 66 now. Light work does yield to a due drain, but the turn that should run due drains back to back isn't showing in the admissions. I've logged it as a HIGH hunt row, to measure where each hour goes before changing the rule. What helps now: cancel the drains you no longer need (fea55a is 3.6 h old; is it still wanted?), so c450ab's turn comes sooner."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T08:44:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T08:44:08",
+      "by": "lead",
+      "closed": "A2 now names the one-device case; reviewer asked to confirm coverage (strata 'crash plain one' at the fix)",
+      "id": "msg-628",
+      "text": "Addendum to msg-624 (1), for journal-found-power-atomic: the plain-mode power-cut failure is not two-device only. Job 261202-065217-22393c (strata:c43ae091, 'group_refound_test crash plain one') fails 'crash plain one power distinct none, seed 1' at index cuts 72 and 79-85+ with 'the restart opens: storage fenced outside worker'. One disk, distinct ids. Kill cuts and equal ids pass. Please include the one-device case in the journal-side test."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
