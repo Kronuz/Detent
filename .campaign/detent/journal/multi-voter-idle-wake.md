@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on jobs 261202-024310-2e9c85 261202-024317-70b30b 261202-024341-acc30c 261202-024351-a90d00 261202-024401-3391b5 261202-024410-d7e6d7, reruns 261202-024501-ce5627 261202-024501-ef8d17 261202-024502-42a73e (ready for review at Detent:daf8e7e2, code Detent:fba92f76, the merge with authority-restart-wake); pushed.
+State: ready for review at Detent:4256250e (fixes F1-F3 at Detent:3b99efbf, main merged at Detent:b555c576); evidence queued after this commit.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -103,6 +103,21 @@ quest's in_flight() (fetches, not peers), no wake_by (start loops sleep to stora
 idle()), the Peers and fetch wakes beside the timed history PosixIO, and the two retained-I/O
 counters added to the moved health snapshot. The no-wake mutant patch regenerated at
 Detent:fba92f76 (its context moved). Build first, then the chain below.
+
+Session 10 (2026-12-02): review r1 CHANGES at Detent:daf8e7e2
+(.campaign/detent/reviews/multi-voter-idle-wake-correctness.md; runtime approved). Fixes at
+Detent:3b99efbf: F1, test_authority_leader_wait links task::asio (the build failed on every
+platform, 2e9c85). F2, the idle test writes credentials to a private secrets file (D175) and starts
+the daemon with --config (main removed --authority); the persist test loads the same files. F3,
+tests/detent_authority/test_multi_voter_idle_mutant.sh runs either mutant and exits 1 only when every
+run failed on the mutant's own check (no_wake: "frames waited above 16 ms"; retained_poll: "polls for
+an input retained by a persisting Worker") with no startup failure; both mutant jobs run it. N4: the
+retained-poll patch regenerated. Then main merged again at Detent:4256250e (main was rewritten:
+restart-wake's landing merge restored at b555c576); MAP.md and state.json are main's, so the branch
+differs from main only in the file set and this journal (lead's msg on docs/AUTHORITY_READINESS.md and
+test_restart_wake.cc: both identical to main's, they came from the old merge base).
+Not done (non-blocking): N1 (persist does not bound the post-release wait), N5 (no multi-voter stop
+timing test).
 
 ## Next
 
