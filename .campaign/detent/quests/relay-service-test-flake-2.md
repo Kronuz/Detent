@@ -5,32 +5,26 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+relay-service-test-flake landed (Detent:deb6bc3b) with its 404 retry, alpha 1 and the election void, but its A2 loop was 49 of 50: job 261202-005355-e8a152 failed worker 1 run 2 at :818 `the layouts reach only {'base', 'block'}`, during an election (layouts answered 503 not_ready and with an authority hint at 01:57:15-16). The land gate accepted the row with one passing job (tool bug reported to campaign-v3). After this quest the cause is named and fixed and the loop passes 50 of 50.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The journal names :818's cause in e8a152's run from its logs, and a test or probe fails without the fix (a test race: fix the wait, checks exact, D152; a relay or authority defect: fix the product).
+- A2 test_relay_service passes 50 of 50 under light load: two jobs of 5 parallel loops x 5, both passing.
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-02: follow-up of relay-service-test-flake, whose A2 landed at 49 of 50.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, strong tier, high effort.
