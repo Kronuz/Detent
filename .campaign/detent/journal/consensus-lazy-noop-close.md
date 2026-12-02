@@ -18,11 +18,14 @@ recovery merge, the continuation pack), Driver::append_noop, tests, docs/mechani
 
 ## Next
 
-1. Code and tests per the table; build and run under `quiet light`.
+1. Full suite green locally, merge main, then jobs (A1 cases, mutants, verify A5), push.
 
 ## Blocked on
 
-- File set: the host's request needs an `AppendNoOp{request}` event in
+- File set: `test/driver_mutants.py` (the quest's mutants: lazy-any-commit, closed-bundle-only,
+  closed-table-only, ballot-close-ignores-log, change-skips-noop, lazy-refuses-reads,
+  pack-pre-clean-close-bound) and `include/consensus/types.h` are outside it; both are edited.
+  Please add them. And: the host's request needs an `AppendNoOp{request}` event in
   `include/consensus/types.h` (the Event variant), outside the quest's file set. I added it
   (one struct, one variant member); please add types.h to the file set, or rule the host's
   request out (then `Driver::append_noop`, the admission row and row 7 go, and ChangeMembership
@@ -38,7 +41,7 @@ last index. "Deferred" means `Core::noop_deferred_` is set: no entry of the term
 |---|---|---|---|
 | 1 | `become_leader`, condition (1) holds (a Tick's campaign, a pre-vote quorum, a lone voter's TimeoutNow) | deferred; RoleChanged at once, after the ballot is durable | `lazy_noop_test election` |
 | 2 | `become_leader`, several voters (VoteResponse quorum) | appended at election, as before | `lazy_noop_test several_voters` |
-| 3 | `become_leader` after TimeoutNow, the D4 sequence (the target's commit lags its last) | appended at election | `membership_test lazy_noop_d4` (mutant `lazy-any-commit` drops commit == last) |
+| 3 | `become_leader` after TimeoutNow, the D4 sequence (the target's commit lags its last) | appended at election | `membership_test` `lone_voter_handoff_cores` (mutant `lazy-any-commit` drops commit == last) |
 | 4 | `become_leader` after recovery with commit < last (crash after a lazy leader's first entry persisted, before its commit did) | appended at election | `lazy_noop_test crash_commit_below_last` |
 | 5 | The first proposal on a lazy leader (`take_staged`, from Propose or a Tick's flush) | placed ahead of the first accepted command, same batch | `lazy_noop_test first_write` |
 | 6 | `ChangeMembership` on a lazy leader | appended; the change answers NotReady and passes once the NoOp commits | `lazy_noop_test change_membership` |
@@ -69,5 +72,14 @@ last index. "Deferred" means `Core::noop_deferred_` is set: no entry of the term
   the retry passes once it commits.
 - A close over the ballot needs no log change after the checkpoint (the Worker tracks
   `log_sequence_`), so a created group never checkpointed is released, not closed.
+- `Driver::change_membership` on a lazy leader rejects NotReady once (the NoOp appended) and
+  passes on retry: a change re-run inside Core after the NoOp commits would be a Persist no
+  admission pack funds. Hosts that change right after an election call `append_noop` first;
+  `can_change_membership()` stays false until the NoOp commits (documented in lazy-noop.md).
+- Existing fixtures that need an entry of the term (worker_test, consensus_test,
+  completion_asio_test, blocking_entry_test, driver_test) request the NoOp; tests that counted
+  the election's barriers (driver_close reopen_barriers, simulation closing) count 3, not 5.
+- `take_staged` returns proposals, not entries: counting the NoOp put depth-1 pipelines at 2 in
+  flight (driver_pipeline_test lone depth 1 and fence caught it).
 - A4's pin: consensus main pins journal dbd0dc4, a descendant of journal-clean-close's landed
   commit journal:0163834 (and of journal:015acdb, the owned-manifest bound); no pin move needed.
