@@ -30313,7 +30313,83 @@
       "updated": "2026-11-25T05:00:19"
     },
     "multi-voter-idle-wake": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-02T12:42:45",
+          "base": "5f5f82fd0c1a4de589b83ef23caa517e51eb5602",
+          "blobs": {
+            "docs/mechanisms/server-composition.md": "100644:df6dcc304a9465a38d6d732b98952e7659b7c819",
+            "src/detent_authority/leader_wait.hh": "100644:c09af709de496a1cbdf3b3046b4826ea0354839a",
+            "src/detent_authority/main.cc": "100644:ee96a3a72ac86857b120fa94ba07fdaa83b67ed9",
+            "src/detent_authority/service_runtime.cc": "100644:2e702d46a6d46906cb44a365d9f1209914e7ae03",
+            "tests/detent_authority/CMakeLists.txt": "100644:34ad43d340509fc1b83d45c2d12eec9dedb3e249",
+            "tests/detent_authority/test_daemon_stop.sh": "100755:312345fdaa8ccbfa45dbf9fb87480ab47b10ffaa",
+            "tests/detent_authority/test_leader_wait.cc": "100644:7ca5a8b7563c36cc6fcd1bea16f56cf2651cdd25",
+            "tests/detent_authority/test_multi_voter_idle.py": "100644:ca2f65a1eb4af180d04d275980760b10bd6d80c7",
+            "tests/detent_authority/test_multi_voter_idle_mutant.sh": "100755:8431daea9cf04e68317599bc3cb0385dec8b260e",
+            "tests/detent_authority/test_multi_voter_idle_mutant_no_wake.patch": "100644:0b2098a59d9eb197ed1cd4feeb8371dbebd11968",
+            "tests/detent_authority/test_multi_voter_idle_mutant_retained_poll.patch": "100644:346e01b9f407f256fb44d0fbed0e2ab9b177d968",
+            "tests/detent_authority/test_multi_voter_idle_persist.cc": "100644:d8d611b3b2129cf9584a24ffc0d11b87fde551a5"
+          },
+          "by": "review",
+          "commit": "fe737a7cd257d681f822a918957e0a34b1031d7b",
+          "criteria": "2f511c0592f23cfa",
+          "diffs": {
+            "docs/mechanisms/server-composition.md": "5aa338d3336189df",
+            "src/detent_authority/leader_wait.hh": "43ebde587b8851e2",
+            "src/detent_authority/main.cc": "ceaeb64ff87ea1f9",
+            "src/detent_authority/service_runtime.cc": "3ef43cee6fdd6d0a",
+            "tests/detent_authority/CMakeLists.txt": "59a06b13069ceb1e",
+            "tests/detent_authority/test_daemon_stop.sh": "de3614a661ba298b",
+            "tests/detent_authority/test_leader_wait.cc": "b85682a66efb1cbd",
+            "tests/detent_authority/test_multi_voter_idle.py": "cb736a39e8190c98",
+            "tests/detent_authority/test_multi_voter_idle_mutant.sh": "ef1c2e8cd7c7a39c",
+            "tests/detent_authority/test_multi_voter_idle_mutant_no_wake.patch": "9edba95e9947f9fc",
+            "tests/detent_authority/test_multi_voter_idle_mutant_retained_poll.patch": "323ab29b5aca2653",
+            "tests/detent_authority/test_multi_voter_idle_persist.cc": "c1a01c1babdf8031"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'F=src/detent_authority/main.cc; perl -i -ne '\"'\"'s/^(\\t+)stop_at\\(\"listening\"\\);$/$1stop_at(\"listening\");\\n$1ready();/; print'\"'\"' $F; [ \"$(grep -cF '\"'\"'ready();'\"'\"' $F)\" = 2 ] || { git checkout -- $F; echo \"mutation did not apply\"; exit 0; }; cmake --build .scratch/build -j4 --target detent-authority detent-authority-stop-hooked >/dev/null || { git checkout -- $F; echo \"mutant build failed\"; exit 0; }; bash tests/detent_authority/test_daemon_stop.sh .scratch/build/src/detent-authority .scratch/build/tests/detent_authority/detent-authority-stop-hooked \"$(command -v python3)\" > .scratch/mutant-ready-at-listening.out 2>&1; s=$?; cat .scratch/mutant-ready-at-listening.out; git checkout -- $F; cmake --build .scratch/build -j4 --target detent-authority detent-authority-stop-hooked >/dev/null; ok=1; grep -qF \"STARTUP: phase listening: a SIGTERM was not reported as a stop (status 0)\" .scratch/mutant-ready-at-listening.out || { echo \"missing: STARTUP: phase listening: a SIGTERM was not reported as a stop (status 0)\"; ok=0; }; grep -qF \"STARTUP: phase leader: a SIGTERM was not reported as a stop (status 0)\" .scratch/mutant-ready-at-listening.out || { echo \"missing: STARTUP: phase leader: a SIGTERM was not reported as a stop (status 0)\"; ok=0; }; [ \"$(grep -c \"^STARTUP:\" .scratch/mutant-ready-at-listening.out)\" = 2 ] || { echo \"other rows failed\"; ok=0; }; if [ $s -ne 0 ] && [ $ok = 1 ]; then echo \"mutant ready-at-listening failed on exactly its rows\"; exit 1; fi; echo \"mutant ready-at-listening: not failed on exactly its rows (status $s)\"; exit 0'",
+                  "commit": "7d9cfa92334ed523452466bdb183b8dc5773ac05",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261202-100613-633f6b",
+                  "level": "light",
+                  "seconds": 112.7,
+                  "state": "done",
+                  "what": "r4 daemon stop mutant ready-at-listening, asserted on its exact rows"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'F=src/detent_authority/main.cc; perl -i -ne '\"'\"'print unless /^\\tsigaddset\\(&set, SIGINT\\);$/'\"'\"' $F; [ \"$(grep -cF '\"'\"'sigaddset(&set, SIGINT)'\"'\"' $F)\" = 0 ] || { git checkout -- $F; echo \"mutation did not apply\"; exit 0; }; cmake --build .scratch/build -j4 --target detent-authority detent-authority-stop-hooked >/dev/null || { git checkout -- $F; echo \"mutant build failed\"; exit 0; }; bash tests/detent_authority/test_daemon_stop.sh .scratch/build/src/detent-authority .scratch/build/tests/detent_authority/detent-authority-stop-hooked \"$(command -v python3)\" > .scratch/mutant-sigint-block.out 2>&1; s=$?; cat .scratch/mutant-sigint-block.out; git checkout -- $F; cmake --build .scratch/build -j4 --target detent-authority detent-authority-stop-hooked >/dev/null; ok=1; grep -qF \"STARTUP: phase fork (SIGINT): a SIGINT was not reported as a stop (status 1): detent-authority: daemon exited without reporting readiness\" .scratch/mutant-sigint-block.out || { echo \"missing: STARTUP: phase fork (SIGINT): a SIGINT was not reported as a stop (status 1): detent-authority: daemon exited without reporting readiness\"; ok=0; }; [ \"$(grep -c \"^STARTUP:\" .scratch/mutant-sigint-block.out)\" = 1 ] || { echo \"other rows failed\"; ok=0; }; if [ $s -ne 0 ] && [ $ok = 1 ]; then echo \"mutant sigint-block failed on exactly its rows\"; exit 1; fi; echo \"mutant sigint-block: not failed on exactly its rows (status $s)\"; exit 0'",
+                  "commit": "7d9cfa92334ed523452466bdb183b8dc5773ac05",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261202-100618-1131d1",
+                  "level": "light",
+                  "seconds": 124.6,
+                  "state": "done",
+                  "what": "r4 daemon stop mutant sigint-block, asserted on its exact rows"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "6f530bfc04b02c9931f12e3f9e7ba754ef63d3db",
+          "reviewed": "6f988acd967358e13bfaeba98e9c10fc6830da7a",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "restart-capacity",
         "server-composition-adoption",
@@ -30381,7 +30457,7 @@
       "risk": "high",
       "status": "review",
       "title": "Multi-voter detent-authority sleeps until work or deadline (D124)",
-      "updated": "2026-12-02T08:05:13",
+      "updated": "2026-12-02T12:42:45",
       "worktree": "../Detent-wt/detent/multi-voter-idle-wake"
     },
     "namespace-cleanup": {
