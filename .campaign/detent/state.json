@@ -7794,6 +7794,21 @@
         "todo": "4f722a32"
       },
       "text": "to do, critical path first:\ntodo: unpark detent-faultlab (until journal-flush-device met; new): `campaign set detent-faultlab status=active`, or park it again with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T20:28:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T20:28:43",
+      "by": "campaign",
+      "closed": "restart-wake: c34315 (fails-without) is done; its correctness re-review is running and decides landing. create-from-capture parked until journal-store-found",
+      "id": "msg-583",
+      "settles": {
+        "todo": "4d2a7cea"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake (its journal waits on jobs 261201-191221-c34315, which passed 57 min ago; new): `campaign status authority-restart-wake`, read them, or park it with a reason\ntodo: resume consensus-create-from-capture (nothing moved it for 64 min: blocked on journal-store-found (journal API); new): `campaign status consensus-create-from-capture`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
