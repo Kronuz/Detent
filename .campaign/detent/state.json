@@ -27217,8 +27217,24 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-02T06:55:16",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -27226,7 +27242,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-02T06:55:14"
+      "updated": "2026-12-02T06:55:16"
     },
     "legacy-h": {
       "accepted": {
