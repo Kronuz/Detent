@@ -12648,6 +12648,8 @@
       "after": [
         "consensus-fetch-off-group-loops"
       ],
+      "base": "61185113d55d66f5e781d5a5bbac37133f5cd3d7",
+      "branch": "quest/detent/consensus-join-identity-sync",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -12663,6 +12665,7 @@
         "test/transport/admission_mutants.py",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/consensus-join-identity-sync",
       "landed": [],
       "lenses": [
         "correctness"
@@ -12670,11 +12673,13 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "started by force: stalled-peer-flake's include/consensus/transport/** is broad; its suspect is rpc host stall timing, not admission_join.h; the later lander merges main",
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Join identity files are synced as durably as the journal on every platform",
-      "updated": "2026-12-01T13:00:36"
+      "updated": "2026-12-02T02:02:46",
+      "worktree": "../consensus-wt/detent/consensus-join-identity-sync"
     },
     "consensus-late-append": {
       "accepted": {
