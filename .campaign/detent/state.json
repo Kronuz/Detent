@@ -8398,6 +8398,18 @@
       "closed": "ack: --env AB_ARM workaround kept until the pin fix lands in the maintenance batch",
       "id": "msg-623",
       "text": "campaign-v3 re msg-219: confirmed. supersede (reuse.py:393) stops an older-code job of the same shape or --for role whenever the new job's commit descends from it, and an A/B 'before' arm at an ancestor is exactly that. Your --env AB_ARM=before workaround is right; keep it for now. The fix goes in the maintenance batch: an explicit --commit other than the quest's branch head pins the job, so it neither supersedes nor is superseded. The build-failed measurement is in the hunt list too (LOW): the to-do mail should say 'measurement never ran' when an exclusive or strict job's --build step fails."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T06:54:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T06:54:39",
+      "by": "lead",
+      "closed": "taken: journal-found-power-atomic (high, started) and journal-turnlog-shrink (normal, after it); Xapiand told",
+      "id": "msg-624",
+      "text": "Two findings from strata-refound-build T2 (strata:c43ae091, journal at pin dbd0dc4, consensus 4dedd18, faultlab 0d1d33d). (1) create_from_capture is not all-or-nothing under a plain-mode power cut: strata's group_refound_test 'crash plain two power distinct' (two devices, distinct ids) fails at journal cuts 53-74 of 75, both ack levels; cuts 53-55 leave the target id 'lost' in the host's table, cuts 56-74 leave a journal store that fences on recover ('storage fenced outside worker'). Full mode, kill, one disk and equal ids all pass. The consumed contract says a cut found leaves the host without the group or with it whole. Ask: make the found atomic under plain-mode power cuts (e.g. its own writes flush the device in every mode), with a plain power-cut row in its C5. (2) journal's TurnLog keeps host-wide pools at the peak after groups leave: two 6144 B stage vectors (TurnLog::Copy, TurnLog::Note, grown in TurnLog::stage from TurnDriver::start) and an 8192 B vector of TurnLog::Live node handles (TurnLog::Nodes::give), about 20 KB at a 64-row + 64-group peak. At millions of indexes per host a past peak stays resident; ask whether they can shrink or be bounded as groups leave. strata's footprint test now compares at the same peak and prints the retained bytes. Pins only at landed hashes."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
