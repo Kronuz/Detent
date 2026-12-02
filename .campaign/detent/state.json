@@ -18067,15 +18067,11 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "its journal is blocked on a pin closure (completion, journal, consensus, task) faultfs needs; completion and faultlab moved today, journal moves with journal-flush-device, then the lead re-checks and resumes it",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "active",
       "title": "Detent's tests onto faultfs and the recorder (faultlab step 7)",
-      "until": [
-        "journal-flush-device"
-      ],
-      "updated": "2026-12-01T19:24:12",
+      "updated": "2026-12-01T20:18:11",
       "worktree": "../Detent-wt/detent/detent-faultlab"
     },
     "detent-multicast-seeds": {
