@@ -39,7 +39,7 @@ Lead: two files outside my set.
 | Criterion | Evidence |
 |---|---|
 | A1 | 261202-022009-d1c4c0 (save: counts by value through PosixIO's sync seam; macOS full: save_join_key 2 fsync + 2 F_FULLFSYNC, Joined::save 5 fsync + 3 F_FULLFSYNC; plain: 2/5 fsync, 0 F_FULLFSYNC; Linux: 2/5 fsync, 0 fdatasync); fails-without 261202-022011-f5fdb4 (save-raw-fsync), 261202-022014-b28552 (save-no-directory-sync), 261202-022025-f90ab6 (save-in-place), 261202-022029-411421 (save-key-any-mode) |
-| A2 | Sweep below (consensus:6118511, journal:dbd0dc4) |
+| A2 | 261202-022121-2236ae (grep of consensus and journal include/ finds no raw sync); the sweep and verdicts below |
 | A3 | 261202-022033-b83b7a (suite); TSan and the Linux matrix in CI on the pushed branch |
 
 Main fails A1 trivially: the test calls the IO-taking API, which main lacks; the mutants are the
