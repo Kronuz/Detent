@@ -31,6 +31,17 @@ from test_multivoter import CONTEXT, TOKEN, request, settled
 NAMES = ["one", "two", "three"]
 
 
+def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
+    """The authority's detent-authority.json beside its one private secrets file (`secrets`, by path)."""
+    secrets = path.with_name(f"{path.stem}-secrets.json")
+    secrets.write_text(json.dumps({"credentials": configuration["credentials"]}))
+    secrets.chmod(0o600)
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    path.write_text(json.dumps(main | {"secrets": secrets.name}))
+    path.chmod(0o600)
+    return path
+
+
 def configure(
     certificates: Path, directory: Path, hosts: list[str]
 ) -> tuple[list[int], list[Path]]:
@@ -67,9 +78,7 @@ def configure(
         }
         if sys.platform.startswith("linux"):
             configuration["storage_backend"] = "native"
-        path = directory / f"node-{index}.json"
-        path.write_text(json.dumps(configuration))
-        path.chmod(0o600)
+        path = private_authority(directory / f"node-{index}.json", configuration)
         configurations.append(path)
     return ports, configurations
 
@@ -125,7 +134,7 @@ def run(
                 subprocess.Popen(
                     [
                         str(binary),
-                        "--authority",
+                        "--config",
                         str(path),
                         "--port",
                         str(ports[index + 3]),

@@ -61,7 +61,7 @@ class Server(ThreadingHTTPServer):
 
 def serve(arguments: list[str]) -> int:
     configuration = json.loads(
-        Path(arguments[arguments.index("--authority") + 1]).read_text()
+        Path(arguments[arguments.index("--config") + 1]).read_text()
     )
     port = int(arguments[arguments.index("--port") + 1])
     print(f"stand-in: interpreter up at {time.time():.3f}", flush=True)

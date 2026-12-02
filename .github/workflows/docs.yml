@@ -9,6 +9,11 @@ on:
       - 'include/**'
       - 'cmake/**'
       - 'CMakeLists.txt'
+      - 'README.md'
+      - 'QUICKSTART.md'
+      - 'CHANGELOG.md'
+      - 'docs/*.md'
+      - 'docs/mechanisms/*.md'
       - 'docs/dev/docs-e2e.md'
       - '.github/workflows/docs.yml'
   pull_request:
@@ -19,6 +24,11 @@ on:
       - 'include/**'
       - 'cmake/**'
       - 'CMakeLists.txt'
+      - 'README.md'
+      - 'QUICKSTART.md'
+      - 'CHANGELOG.md'
+      - 'docs/*.md'
+      - 'docs/mechanisms/*.md'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 permissions:

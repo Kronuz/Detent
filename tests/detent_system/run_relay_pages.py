@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from authority import Authority
+from authority import Authority, voter_files
 from managed import ManagedCohort
 from runtime import Actors, Evidence
 from writers import Writers
@@ -121,7 +121,7 @@ def widen(directory: Path) -> None:
     """Each voter takes BATCH operations a transaction (seeding 100K keys 128 at a time takes
     minutes), and keeps history above the cut up to 4 times the copy (alpha 1, cap 4, against 1/8
     and 2), so the clustered rewrite stays a delta rather than moving the cut past the agent's base."""
-    for path in sorted(directory.glob("authority-*.json")):
+    for path in voter_files(directory):
         configuration = json.loads(path.read_text())
         configuration["application_limits"] = {
             "mutations": BATCH,

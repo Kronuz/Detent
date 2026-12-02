@@ -15,8 +15,8 @@ Each role has one name in this page, and the names match the code.
 | Term | Means | Binary |
 | --- | --- | --- |
 | Producer | A service that writes knob changes to the authority | Yours; any HTTPS client |
-| Authority | The replicated source of truth, made of voters | `detent-authority --authority` |
-| Voter | One member of the authority, on its own machine and disk | `detent-authority --authority` |
+| Authority | The replicated source of truth, made of voters | `detent-authority --config` |
+| Voter | One member of the authority, on its own machine and disk | `detent-authority --config` |
 | Relay | Optional fan-out between the authority and agents | `detent-relay` |
 | Agent | The per-host process that writes local generations | `detent-agent` |
 | Client | An application process reading knobs in memory | Your app, through `detent::Reader` or a binding |
@@ -30,14 +30,14 @@ A **generation** is one immutable, complete copy of the knob state on disk. An a
 | Actor | Runs on | Binary | CMake option | Configuration | Durable state | Source |
 | --- | --- | --- | --- | --- | --- | --- |
 | Producer | Anywhere that reaches the authority | Yours | None | Yours | Its unacknowledged requests | None |
-| Authority | Three machines, one voter each | `detent-authority` | `DETENT_BUILD_AUTHORITY=ON` (the default) | `authority.json`, passed with `--authority` | The `directory` named in `authority.json` | `src/detent_authority/`, `src/detent_authority/main.cc` |
-| Relay | Between the authority and agent hosts | `detent-relay` | `DETENT_BUILD_RELAY=ON` | `relay.json` | One directory per bundle | `src/detent_relay/` |
-| Agent | Every application host | `detent-agent` | Always built; managed delivery needs `DETENT_BUILD_MANAGED_AGENT=ON` | `agent.json` (public), `managed.json` (private) | `generation_dir` | `src/detent_agent/`, `src/detent_delivery/`, `src/detent_local/` |
-| Client | Every application host, beside the agent | Your app; `detent` for `detent get` | Always built | The store directory and publisher uid in code; `agent.json` for `detent get` | None | `src/detent_reader/`, `src/detent_local/` |
+| Authority | Three machines, one voter each | `detent-authority` | `DETENT_BUILD_AUTHORITY=ON` (the default) | `detent-authority.json` and its private secrets file | The `directory` named in `detent-authority.json` | `src/detent_authority/`, `src/detent_authority/main.cc` |
+| Relay | Between the authority and agent hosts | `detent-relay` | `DETENT_BUILD_RELAY=ON` | `detent-relay.json` | One directory per bundle | `src/detent_relay/` |
+| Agent | Every application host | `detent-agent` | Always built; managed delivery needs `DETENT_BUILD_MANAGED_AGENT=ON` | `detent-agent.json` (public), `managed.json` (private) | `generation_dir` | `src/detent_agent/`, `src/detent_delivery/`, `src/detent_local/` |
+| Client | Every application host, beside the agent | Your app; `detent` for `detent get` | Always built | The store directory and publisher uid in code; `detent-agent.json` for `detent get` | None | `src/detent_reader/`, `src/detent_local/` |
 
 ## Producer
 
-**What.** A producer writes knob changes. Detent ships no producer binary: it is your service, a deployment tool or `curl`, holding a bearer token from the authority's `credentials` list.
+**What.** A producer writes knob changes. Detent ships no producer binary: it is your service, a deployment tool or `curl`, holding a bearer token from the authority's secrets file (`credentials`).
 
 **How.** Every request is an HTTPS `POST` with `Authorization: Bearer TOKEN` and the authority identity (`cluster`, `group`, `epoch`) in its JSON body. The producer opens a session with `POST /v2/open`, writes with `POST /v2/transactions` and ends with `POST /v2/close`. A transaction changes keys in one namespace atomically; it carries the session `generation`, a contiguous `sequence` and its `operations`. `POST /v2/read` and `POST /v2/result` give quorum reads and look up a past outcome. A credential with `"publish": false` gets `403` from the three write endpoints. The [authority API](../site/src/content/docs/reference/http-api/authority.md) lists the fields.
 
@@ -51,14 +51,14 @@ A **generation** is one immutable, complete copy of the knob state on disk. An a
 
 **What.** The authority is the source of truth. It orders transactions, assigns revisions, keeps the state durable on a majority of voters, and serves snapshots and deltas to relays and agents.
 
-**How.** One `detent-authority --authority authority.json` process per voter. Each voter has two listeners:
+**How.** One `detent-authority --config detent-authority.json` process per voter. Each voter has two listeners:
 
 1. The producer listener, on `publisher_bind` (loopback by default) and `--port` (8317 by default). It serves `/v2/open`, `/v2/close`, `/v2/transactions`, `/v2/read`, `/v2/result`, `POST /v2/distribution` (one-shot poll), `POST /v2/distribution/session/open`, `/next` and `/close` (long-poll subscription), and `GET /v1/health`.
 2. The peer listener, on this voter's `host` and `port` from the `voters` list. Voters replicate over mutually authenticated TLS (`peer_tls`), and each voter pins every peer's certificate by its SHA-256 fingerprint.
 
 The configuration either omits `voters` (a single voter, for development) or lists a fixed, odd set of 3, 5 or 7 voters with `node` naming the local one. Membership does not change in place. Only the leader commits: it groups up to 64 producers' transactions per log entry, waits up to 5 ms to fill a group, and answers a producer once a majority has the entry on disk and the leader has applied it. Followers do not forward producer requests.
 
-**What it stores.** The `directory` from `authority.json`, resolved relative to that file, holds a `manifest`, the journal and checkpoints. The authority creates the directory with mode `0700`; its parent must exist. `authority.json` must be a regular file owned by the service user or root, with no access for others and no group write.
+**What it stores.** The `directory` from `detent-authority.json`, resolved relative to that file, holds a `manifest`, the journal and checkpoints. The authority creates the directory; its parent must exist. `detent-authority.json` and the `secrets` file it names, which holds the producer credentials, take the owner and mode [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) gives them.
 
 **When.**
 
@@ -67,7 +67,7 @@ The configuration either omits `voters` (a single voter, for development) or lis
 3. Steady state: the leader commits groups of transactions; checkpoints start once the retained log reaches half its configured limits, and old journal segments go after a checkpoint is published.
 4. A voter that falls behind catches up from the leader's log, or from a snapshot when the log has been compacted.
 
-**Where.** The authority tier: one machine per voter, each with its own disk. `DETENT_BUILD_AUTHORITY` (on by default) builds `detent-authority`. `authority.json` has no default location: pass `--authority PATH`, or set `"authority"` in `detent-authority.json`. The PID file is `detent-authority-<port>.pid` in the runtime directory. See [authority architecture](AUTHORITY_ARCHITECTURE.md) and [authority transport](AUTHORITY_TRANSPORT.md).
+**Where.** The authority tier: one machine per voter, each with its own disk. `DETENT_BUILD_AUTHORITY` (on by default) builds `detent-authority`. `detent-authority.json` is looked up in the platform configuration directory; `--config PATH` selects another file. The PID file is `detent-authority-<port>.pid` in the runtime directory. See [authority architecture](AUTHORITY_ARCHITECTURE.md) and [authority transport](AUTHORITY_TRANSPORT.md).
 
 ## Relay
 
@@ -75,7 +75,7 @@ The configuration either omits `voters` (a single voter, for development) or lis
 
 **How.** Upstream, each bundle's `source` file uses the [managed delivery configuration](USAGE.md#managed-authority-delivery). Relay sources always subscribe (`/v2/distribution/session/*`); an explicit `"delivery_mode": "poll"` is rejected. Downstream, the relay listens with TLS on `127.0.0.1:8318` by default and serves only `POST /v2/distribution/session/open`, `/next` and `/close`, plus `GET /v1/health`. A downstream bearer token in `credentials` grants a list of bundle indices. Each request gets either a delta from the relay's cache of recent updates (64 edges and 64 MiB per bundle by default) or a full snapshot.
 
-**What it stores.** Each bundle has its own `directory`, holding durable generations in the same format as an agent's, with mode `0700` on the directory and `0600` on its files.
+**What it stores.** Each bundle has its own `directory`, holding durable generations in the same format as an agent's, private to the service account ([file permissions](../site/src/content/docs/reference/configuration.md#file-permissions)).
 
 **When.**
 
@@ -84,7 +84,7 @@ The configuration either omits `voters` (a single voter, for development) or lis
 3. Steady state: each upstream update becomes a new durable generation and a cache entry. A cache miss or gap produces a snapshot for the agent.
 4. Restart: the relay resumes from each bundle's last durable selection.
 
-**Where.** Between the authority and the agent hosts. Build with `-DDETENT_BUILD_RELAY=ON` (off by default; requires OpenSSL 3.0). The configuration is `relay.json` in the user configuration directory, or the system one with `--system`; unlike `agent.json` and `detent-authority.json`, there is no fallback from the user directory to the system directory. System bundle directories go under `/var/lib/detent-relay` (Linux) or `/var/db/detent-relay` (macOS, FreeBSD). The PID file is `relay.pid` in the runtime directory. See [the relay guide](RELAY.md).
+**Where.** Between the authority and the agent hosts. Build with `-DDETENT_BUILD_RELAY=ON` (off by default; requires OpenSSL 3.0). The configuration is `detent-relay.json` in the user configuration directory, or the system one with `--system`; unlike `detent-agent.json` and `detent-authority.json`, there is no fallback from the user directory to the system directory. System bundle directories go under `/var/lib/detent-relay` (Linux) or `/var/db/detent-relay` (macOS, FreeBSD). The PID file is `relay.pid` in the runtime directory. See [the relay guide](RELAY.md).
 
 ## Agent
 
@@ -118,7 +118,7 @@ See [the local image format](LOCAL_IMAGE_FORMAT.md).
 4. Restart: it resumes from the cursor of its selected generation. The upstream sends a delta when its retained history covers that cursor, and a full snapshot otherwise.
 5. Upstream down: it keeps the last selection and retries with backoff.
 
-**Where.** Every application host. `detent-agent` is always built; `--managed` needs `DETENT_BUILD_MANAGED_AGENT=ON`, which is the default. The public `agent.json` (in `~/.config/detent` on Linux and FreeBSD, `~/Library/Application Support/Detent` on macOS, or the system directory with `--system`) can name `managed_path` and `generation_dir`. The private `managed.json` holds the token and has no default path. `generation_dir` defaults to `agent` under the user state directory, or `/var/lib/detent-agent` (Linux) and `/var/db/detent-agent` (macOS, FreeBSD) for system services. `agent.pid` and `agent.log` live in the runtime directory.
+**Where.** Every application host. `detent-agent` is always built; `--managed` needs `DETENT_BUILD_MANAGED_AGENT=ON`, which is the default. The public `detent-agent.json` (in `~/.config/detent` on Linux and FreeBSD, `~/Library/Application Support/Detent` on macOS, or the system directory with `--system`) can name `managed_path` and `generation_dir`. The private `managed.json` holds the token and has no default path. `generation_dir` defaults to `agent` under the user state directory, or `/var/lib/detent-agent` (Linux) and `/var/db/detent-agent` (macOS, FreeBSD) for system services. `agent.pid` and `agent.log` live in the runtime directory.
 
 Without `--managed` (or `managed_path`), `detent-agent` exits with `no source configured`.
 
@@ -187,4 +187,4 @@ cmake --build build -j
 | State | `$XDG_STATE_HOME/detent`, else `~/.local/state/detent` | `~/Library/Application Support/Detent/state` | `/var/lib/detent`; macOS and FreeBSD `/var/db/detent` |
 | Runtime (PID, log) | `$XDG_RUNTIME_DIR/detent`, else `detent-<uid>` in the temporary directory | Same | `/run/detent`; macOS and FreeBSD `/var/run/detent` |
 
-`agent.json` and `detent-authority.json` are looked up in the user configuration directory first and in the system one when the user file is absent. Keep durable directories out of the runtime directory, which is cleared at boot. [System services](SERVICES.md) covers service accounts and the systemd, launchd and rc.d templates.
+`detent-agent.json` and `detent-authority.json` are looked up in the user configuration directory first and in the system one when the user file is absent. Keep durable directories out of the runtime directory, which is cleared at boot. [System services](SERVICES.md) covers service accounts and the systemd, launchd and rc.d templates.

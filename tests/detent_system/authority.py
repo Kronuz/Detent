@@ -53,6 +53,22 @@ class HostLag:
         self._thread.join()
 
 
+def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
+    """The authority's detent-authority.json beside its one private secrets file (`secrets`, by path)."""
+    secrets = path.with_name(f"{path.stem}-secrets.json")
+    secrets.write_text(json.dumps({"credentials": configuration["credentials"]}))
+    secrets.chmod(0o600)
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    path.write_text(json.dumps(main | {"secrets": secrets.name}))
+    path.chmod(0o600)
+    return path
+
+
+def voter_files(directory: Path) -> list[Path]:
+    """The three voters' detent-authority.json files, not their secrets files beside them."""
+    return [directory / f"authority-{index}.json" for index in range(3)]
+
+
 def credential(index: int, shared_namespace: str | None = None) -> dict[str, Any]:
     return {
         "token": f"{index + 65536:032x}",
@@ -150,9 +166,7 @@ class Authority:
                 configuration["journal_limits"] = capacity.journal
             if sys.platform.startswith("linux"):
                 configuration["storage_backend"] = "native"
-            path = directory / f"authority-{index}.json"
-            path.write_text(json.dumps(configuration))
-            path.chmod(0o600)
+            private_authority(voter_files(directory)[index], configuration)
 
     def namespace(self, producer: int) -> str:
         if not 0 <= producer < self.producers:
@@ -173,8 +187,8 @@ class Authority:
                     if isinstance(self.binary, Path)
                     else map(str, self.binary)
                 ),
-                "--authority",
-                str(self.directory / f"authority-{index}.json"),
+                "--config",
+                str(voter_files(self.directory)[index]),
                 "--port",
                 str(self.ports[index + 3]),
                 "--runtime-dir",
@@ -381,6 +395,9 @@ class Authority:
     async def leader(self) -> int:
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
+            if all(member.process.returncode is not None for member in self.members):
+                codes = [member.process.returncode for member in self.members]
+                raise RuntimeError(f"every authority member exited, codes {codes}")
             for index in range(3):
                 if index in self.excluded:
                     continue

@@ -49,6 +49,11 @@ if(TARGET detent::relay_config AND TARGET detent::relay_http)
   target_link_libraries(test_relay_config PRIVATE detent::relay_config)
   add_test(NAME test_relay_config COMMAND test_relay_config ${PROJECT_BINARY_DIR}/tests/detent_delivery/tls-fixture)
   set_tests_properties(test_relay_config PROPERTIES FIXTURES_REQUIRED delivery_tls TIMEOUT 30)
+
+  add_executable(test_relay_private_config test_private_config.cc)
+  target_link_libraries(test_relay_private_config PRIVATE detent::relay_config)
+  add_test(NAME test_relay_private_config COMMAND test_relay_private_config ${PROJECT_BINARY_DIR}/tests/detent_delivery/tls-fixture)
+  set_tests_properties(test_relay_private_config PROPERTIES FIXTURES_REQUIRED delivery_tls TIMEOUT 30)
 endif()
 
 # A1 and A5 over real voters: the relay chain reads S5.2's history through its layout and W6, and
@@ -97,6 +102,12 @@ if(TARGET detent::relay_mirror_service AND TARGET detent-authority AND TARGET de
         ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture ${case})
     set_tests_properties(test_relay_${case} PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 240)
   endforeach()
+  # D179: the authority's and the relay's --status answer with their secrets file and TLS key unreadable.
+  add_test(NAME test_status_unreadable
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_status_unreadable.py
+      $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-relay>
+      ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture)
+  set_tests_properties(test_status_unreadable PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 120)
 endif()
 
 # Dense distribution DD4: the page window and Merkle diff against the occurrence-write oracle. With

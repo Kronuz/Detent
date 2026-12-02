@@ -2,7 +2,10 @@
 #include "detent/config_trust_internal.hh"
 #include "detent/json_schema_internal.hh"
 #include "detent/scope.hh"
+#include <fcntl.h>
 #include <rapidjson/document.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <reactor_tls.h>
 #include <set>
 #include <sha256.h>
@@ -15,12 +18,18 @@ void require(bool value, const char *message) {
 	if (!value)
 		throw std::invalid_argument(message);
 }
-void fields(const Value &object, std::initializer_list<std::string_view> allowed) {
+constexpr std::initializer_list<std::string_view> process_fields = {
+	"log_level", "verbosity", "color", "runtime_dir", "max_in_flight", "idle_timeout_ms", "shutdown_timeout_ms"};
+// The process settings the daemon's main reads from the same file (detent_cli::load_config); at the top
+// level this loader accepts and skips them, so one file carries both and a misspelled name of either is refused.
+void fields(const Value &object, std::initializer_list<std::string_view> allowed, bool top = false) {
 	require(object.IsObject(), "relay configuration requires an object");
 	std::set<std::string_view> seen;
 	for (auto it = object.MemberBegin(); it != object.MemberEnd(); ++it) {
 		std::string_view name(it->name.GetString(), it->name.GetStringLength());
-		require(seen.insert(name).second && std::find(allowed.begin(), allowed.end(), name) != allowed.end(),
+		require(seen.insert(name).second &&
+					(std::find(allowed.begin(), allowed.end(), name) != allowed.end() ||
+					 (top && std::find(process_fields.begin(), process_fields.end(), name) != process_fields.end())),
 				"unknown or duplicate relay configuration field");
 	}
 }
@@ -44,6 +53,21 @@ std::uint64_t number(const Value &object, const char *name, std::uint64_t fallba
 			"relay configuration integer out of range");
 	return value.GetUint64();
 }
+// The main file, the secrets file or the TLS key, through the one private-file reader; a refusal says `what`.
+std::string read_file(const std::filesystem::path &file, mode_t forbidden, const char *what) {
+	try {
+		return detent::internal::read_private_configuration(file, forbidden);
+	} catch (const std::invalid_argument &) {
+		throw std::invalid_argument(what);
+	}
+}
+rapidjson::Document parse(const std::string &bytes, const char *what) {
+	require(bytes.find('\0') == std::string::npos && !detent::internal::nesting_depth_exceeds(bytes, 16), what);
+	rapidjson::Document object;
+	object.Parse<rapidjson::kParseIterativeFlag | rapidjson::kParseValidateEncodingFlag>(bytes.data(), bytes.size());
+	require(!object.HasParseError(), what);
+	return object;
+}
 std::filesystem::path path(const Value &value, const std::filesystem::path &base) {
 	auto result = std::filesystem::path(text(value));
 	return (result.is_absolute() ? result : base / result).lexically_normal();
@@ -63,8 +87,9 @@ distribution::Identity identity(const Value &value) {
 }
 // The relay as a W8 reader: its mirror directory, the names it mirrors and the upstream it reads
 // (the authority's voters or another relay), with a credential and no consensus.
-ConfiguredMirror mirror(const Value &object, const std::filesystem::path &base, const std::string &ca) {
-	fields(object, {"directory", "cluster", "namespaces", "upstreams", "hostname", "ca", "token", "interval_ms",
+ConfiguredMirror mirror(const Value &object, const std::filesystem::path &base, const std::string &ca,
+						const std::string &token, bool main_only) {
+	fields(object, {"directory", "cluster", "namespaces", "upstreams", "hostname", "ca", "interval_ms",
 					"reconnect_maximum_ms", "timeout_ms", "compression", "sessions", "answer_bytes"});
 	ConfiguredMirror result;
 	auto &service = result.service;
@@ -95,32 +120,47 @@ ConfiguredMirror mirror(const Value &object, const std::filesystem::path &base, 
 	}
 	upstream.hostname = object.HasMember("hostname") ? text(object["hostname"], 253) : "localhost";
 	require(upstream.hostname.find_first_of("\r\n") == std::string::npos, "invalid relay upstream hostname");
-	upstream.token = text(field(object, "token"), 128);
+	upstream.token = token;
 	require(upstream.token.find_first_of("\r\n") == std::string::npos, "invalid relay upstream token");
 	upstream.timeout = std::chrono::milliseconds(number(object, "timeout_ms", 10000, 1, 600000));
 	if (object.HasMember("compression")) {
 		require(object["compression"].IsBool(), "relay mirror compression is a boolean");
 		upstream.compression = object["compression"].GetBool();
 	}
+	if (main_only)
+		return result;
 	upstream.tls = std::make_shared<asio::ssl::context>(asio::ssl::context::tls);
 	reactor::tls::configure(*upstream.tls,
 							{"", "", object.HasMember("ca") ? path(object["ca"], base).string() : ca},
 							reactor::tls::Role::Client);
 	return result;
 }
+// The endpoint and its verification, shared by --status and the full load.
+StatusTarget status_target(const Value &object, const std::filesystem::path &base) {
+	StatusTarget target;
+	if (object.HasMember("address"))
+		target.endpoint.address(asio::ip::make_address(text(object["address"], 253)));
+	target.endpoint.port(number(object, "port", 8318, 0, 65535));
+	if (object.HasMember("hostname"))
+		target.hostname = text(object["hostname"], 253);
+	require(target.hostname.find_first_of("\r\n") == std::string::npos, "invalid relay TLS hostname");
+	target.certificate_authority = path(field(object, "ca"), base).string();
+	return target;
+}
 } // namespace
-HostOptions load_host_options(const std::filesystem::path &configuration) {
-	auto bytes = detent::internal::read_private_configuration(configuration);
-	require(bytes.find('\0') == std::string::npos && !detent::internal::nesting_depth_exceeds(bytes, 16),
-			"relay configuration JSON bound");
-	rapidjson::Document object;
-	object.Parse<rapidjson::kParseIterativeFlag | rapidjson::kParseValidateEncodingFlag>(bytes.data(),
-																						 bytes.size());
-	require(!object.HasParseError(), "invalid relay configuration JSON");
-	fields(object, {"address", "port", "hostname", "certificate", "private_key", "ca", "mirror", "credentials",
-					"control_bytes", "baseline_bytes", "heap_bytes", "connections", "service_limits"});
+StatusTarget load_status_target(const std::filesystem::path &configuration) {
+	const auto options = load_host_options(configuration, true);
+	return {options.endpoint, options.certificate_authority, options.hostname};
+}
+HostOptions load_host_options(const std::filesystem::path &configuration, bool main_only) {
+	const auto object = parse(read_file(configuration, detent::internal::main_file,
+										"relay configuration ownership, permissions or size"),
+							  "invalid relay configuration JSON");
+	fields(object, {"address", "port", "hostname", "certificate", "private_key", "ca", "mirror", "secrets",
+					"control_bytes", "baseline_bytes", "heap_bytes", "max_clients", "service_limits"},
+		   true);
 	HostOptions result;
-	result.connections = number(object, "connections", result.connections, 1, 65536);
+	result.connections = number(object, "max_clients", result.connections, 1, 65536);
 	if (object.HasMember("service_limits")) {
 		const auto &value = object["service_limits"];
 		fields(value, {"opens", "polls", "closes"});
@@ -130,24 +170,37 @@ HostOptions load_host_options(const std::filesystem::path &configuration) {
 		limits.closes = number(value, "closes", limits.closes, 1, 65536);
 	}
 	const auto base = std::filesystem::absolute(configuration).parent_path();
-	if (object.HasMember("address"))
-		result.endpoint.address(asio::ip::make_address(text(object["address"], 253)));
-	result.endpoint.port(number(object, "port", 8318, 0, 65535));
-	if (object.HasMember("hostname"))
-		result.hostname = text(object["hostname"], 253);
-	require(result.hostname.find_first_of("\r\n") == std::string::npos, "invalid relay TLS hostname");
-	result.certificate_authority = path(field(object, "ca"), base).string();
+	auto target = status_target(object, base);
+	result.endpoint = target.endpoint;
+	result.hostname = std::move(target.hostname);
+	result.certificate_authority = std::move(target.certificate_authority);
 	result.control_bytes =
 		number(object, "control_bytes", result.control_bytes, 16 * 1024 * 1024, 1ull << 30);
 	result.baseline_bytes = number(object, "baseline_bytes", result.baseline_bytes, 1024 * 1024, 1ull << 30);
 	result.heap_bytes = result.control_bytes + result.baseline_bytes;
-	result.mirror = mirror(field(object, "mirror"), base, result.certificate_authority);
+	// The secrets are one private file named by path: the upstream token and the downstream credentials.
+	// A main-only load (--status) validates the main file and opens neither the secrets file nor the TLS key.
+	rapidjson::Document secrets;
+	if (!main_only) {
+		secrets = parse(read_file(path(field(object, "secrets"), base), detent::internal::secret_file,
+								  "relay secrets ownership, permissions or size"),
+						"invalid relay secrets JSON");
+		fields(secrets, {"upstream_token", "credentials"});
+	} else
+		(void)path(field(object, "secrets"), base);
+	result.mirror = mirror(field(object, "mirror"), base, result.certificate_authority,
+						   main_only ? std::string() : text(field(secrets, "upstream_token"), 128), main_only);
 	require(result.mirror.answer_bytes <= maximum_heap_bytes - result.heap_bytes,
 			"relay aggregate heap funding exceeds host limit");
 	result.heap_bytes += result.mirror.answer_bytes;
 	const auto minimum_heap = result.heap_bytes;
 	result.heap_bytes = number(object, "heap_bytes", minimum_heap, minimum_heap, maximum_heap_bytes);
-	const auto &credentials = field(object, "credentials");
+	if (main_only) {
+		(void)path(field(object, "private_key"), base);
+		(void)path(field(object, "certificate"), base);
+		return result;
+	}
+	const auto &credentials = field(secrets, "credentials");
 	require(credentials.IsArray() && !credentials.Empty() && credentials.Size() <= 10000,
 			"relay credential count");
 	std::set<std::array<unsigned char, 32>> tokens;
@@ -178,10 +231,11 @@ HostOptions load_host_options(const std::filesystem::path &configuration) {
 	}
 	std::sort(result.credentials.begin(), result.credentials.end(),
 			  [](const auto &a, const auto &b) { return a.token_hash < b.token_hash; });
+	const auto private_key = path(field(object, "private_key"), base);
+	(void)read_file(private_key, detent::internal::secret_file, "relay TLS key ownership, permissions or size");
 	result.tls_context = std::make_shared<asio::ssl::context>(asio::ssl::context::tls);
 	reactor::tls::configure(*result.tls_context,
-							{path(field(object, "certificate"), base).string(),
-							 path(field(object, "private_key"), base).string(),
+							{path(field(object, "certificate"), base).string(), private_key.string(),
 							 path(field(object, "ca"), base).string()},
 							reactor::tls::Role::Server);
 	return result;

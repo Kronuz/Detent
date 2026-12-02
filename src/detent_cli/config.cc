@@ -8,10 +8,6 @@
 #include <cstdlib>
 #include <unistd.h>
 #include <filesystem>
-#include <cerrno>
-#include <cstdint>
-#include <fcntl.h>
-#include <sys/stat.h>
 #include <stdexcept>
 #include <string_view>
 
@@ -124,41 +120,22 @@ void reject_removed_options(const std::string& program, const std::vector<std::s
 	}
 }
 
-ConfigFile load_config(const std::vector<std::string>& args, const std::string& filename, const ConfigSchema& schema) {
+ConfigFile load_config(const std::vector<std::string>& args, const std::string& filename, const ConfigSchema& schema,
+	bool role_fields) {
 	bool explicit_path = false;
 	auto path = config_path(args, filename, explicit_path);
 	if (!explicit_path && !std::filesystem::exists(path)) return {};
 	auto fail = [&](const std::string& message) -> void {
 		throw std::runtime_error("config " + path.string() + ": " + message);
 	};
-	struct File {
-		int fd;
-		~File() { if (fd >= 0) ::close(fd); }
-	} file{::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOFOLLOW)};
-	const bool no_symlink = file.fd >= 0;
-	// FreeBSD reports EMLINK for a final O_NOFOLLOW symlink.
-	if (file.fd < 0 && (errno == ELOOP || errno == EMLINK))
-		file.fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NONBLOCK);
-	if (file.fd < 0) fail("cannot open file");
-	struct stat before{}, after{};
-	const bool inspected = ::fstat(file.fd, &before) == 0;
-	std::string bytes(64 * 1024 + 1, '\0');
-	std::size_t used = 0;
-	while (used != bytes.size()) {
-		const auto n = ::read(file.fd, bytes.data() + used, bytes.size() - used);
-		if (n < 0 && errno == EINTR) continue;
-		if (n < 0) fail("cannot read file");
-		if (!n) break;
-		used += static_cast<std::size_t>(n);
+	// Every field of a daemon's main file is trusted: the one private-file reader, no group or other write.
+	std::string bytes;
+	try {
+		bytes = detent::internal::read_private_configuration(path, detent::internal::main_file);
+	} catch (const std::invalid_argument& error) {
+		fail(error.what());
 	}
-	bytes.resize(used);
 	if (bytes.size() > 64 * 1024) fail("file exceeds 64 KiB");
-	const bool trusted = no_symlink && inspected && detent::internal::mode_only_acl(file.fd) &&
-		::fstat(file.fd, &after) == 0 && detent::internal::mode_only_acl(file.fd) &&
-		S_ISREG(before.st_mode) && (before.st_uid == 0 || before.st_uid == ::geteuid()) &&
-		!(before.st_mode & 0022) && !(after.st_mode & 0022) &&
-		after.st_uid == before.st_uid && before.st_size == after.st_size &&
-		before.st_size >= 0 && static_cast<std::uint64_t>(before.st_size) == bytes.size();
 	if (detent::internal::nesting_depth_exceeds(bytes, 16)) fail("JSON nesting exceeds limit");
 	rapidjson::Document doc;
 	doc.Parse<rapidjson::kParseIterativeFlag | rapidjson::kParseValidateEncodingFlag>(bytes.data(), bytes.size());
@@ -169,12 +146,12 @@ ConfigFile load_config(const std::vector<std::string>& args, const std::string& 
 		std::string key(it->name.GetString(), it->name.GetStringLength());
 		auto field = schema.find(key);
 		if (field == schema.end()) {
+			if (role_fields) continue;
 			for (const auto& removed : kRemoved)
 				if (removed.field == key && filename == std::string(removed.program) + ".json")
 					fail(std::string(removed.field) + " was removed: " + std::string(removed.reason));
 			fail("unknown field: " + key);
 		}
-		if (field->second.trusted && !trusted) fail("setting requires a trusted regular configuration file");
 		const auto& flag = field->second.flag;
 		if (settings.contains(flag)) fail("duplicate field: " + key);
 		std::string value;

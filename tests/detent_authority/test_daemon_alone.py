@@ -17,9 +17,21 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
 from ports import lease_ports  # noqa: E402
+
+
+def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
+    """The authority's detent-authority.json beside its one private secrets file (`secrets`, by path)."""
+    secrets = path.with_name(f"{path.stem}-secrets.json")
+    secrets.write_text(json.dumps({"credentials": configuration["credentials"]}))
+    secrets.chmod(0o600)
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    path.write_text(json.dumps(main | {"secrets": secrets.name}))
+    path.chmod(0o600)
+    return path
 
 
 def main() -> None:
@@ -61,23 +73,19 @@ def main() -> None:
     }
     if sys.platform.startswith("linux"):
         configuration["storage_backend"] = "native"
-    path = directory / "node.json"
-    path.write_text(json.dumps(configuration))
-    path.chmod(0o600)
+    path = private_authority(directory / "node.json", configuration)
     common = [
         str(binary),
-        "--authority",
+        "--config",
         str(path),
         "--port",
         str(ports[3]),
         "--runtime-dir",
         str(directory / "runtime"),
     ]
-    single = directory / "single.json"
-    single.write_text(json.dumps(configuration | {"voters": voters[:1]}))
-    single.chmod(0o600)
+    single = private_authority(directory / "single.json", configuration | {"voters": voters[:1]})
     refused = subprocess.run(
-        [*common[:1], "--authority", str(single), "--port", "0", "--runtime-dir", str(directory / "single")],
+        [*common[:1], "--config", str(single), "--port", "0", "--runtime-dir", str(directory / "single")],
         capture_output=True,
         text=True,
         timeout=25,
