@@ -1,6 +1,6 @@
 # journal-store-found: journal
 
-State: waiting on jobs 261201-211447-1e3088 261201-211450-4d80da 261201-211453-986682 261201-211455-3be56a 261201-211457-10d934 261201-211504-796dd9
+State: waiting on jobs 261201-211453-986682 261201-211455-3be56a 261201-211457-10d934 (queued on the shared slot); ready to land once they pass
 Quest: .campaign/detent/quests/journal-store-found.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,8 +18,8 @@ placement|seal|driver: 94 of 94.
 
 ## Next
 
-1. Jobs at journal:dbd0dc4: A1-A3, failed_loop, the review probe, the suite; fails-without at
-   the mutant; CI on the pushed branch. Then `campaign accept` both lenses with F1=<failed_loop job>.
+1. Read 986682, 3be56a, 10d934 whole when they finish; then State "ready to land" and
+   `campaign accept journal-store-found {durability,correctness} --confirm F1=261201-211453-986682`.
 
 ## Blocked on
 
@@ -33,11 +33,11 @@ failures; mutant 878 failures; suite 122 of 122.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261201-211447-1e3088 (`store_found_test whole`) |
-| A2 | 261201-211450-4d80da (`store_found_test cut`); fails-without 261201-204107-31cb41 at journal:29779bb (mutant `found-stages-first`; journal.h unchanged since) |
+| A1 | 261201-211447-1e3088 (`store_found_test whole`: 9 checks, 0 failures) |
+| A2 | 261201-211450-4d80da (`store_found_test cut`: 1,386 outcomes, 1,306 absent, 80 whole, 7,997 checks, 0 failures); fails-without 261201-204107-31cb41 at journal:29779bb (mutant `found-stages-first`; journal.h unchanged since) |
 | A3 | 261201-211453-986682 (`refused`, `abandoned`, `failed_loop`); fails-without 261201-211455-3be56a at journal:fb229ae (mutant `failed-loop`) |
 | A4 | `docs/mechanisms/group-lifetime.md` "The rule" item 5 and "Founding" (rules, cut table); `CHANGELOG.md` 2026-12-01 Added and Changed |
-| A5 | suite 261201-211504-796dd9; ASan, TSan and the Linux matrix by CI on the pushed branch at dbd0dc4 |
+| A5 | suite 261201-211504-796dd9 (Release ctest 122 of 122); CI run 46815740679 at dbd0dc4: success (ASan, TSan, Linux matrix) |
 | F1 | `failed_loop` in 261201-211453-986682; review probe rerun 261201-211457-10d934 (`run.sh failed_publication`, expect exit 0) |
 
 ## Result
