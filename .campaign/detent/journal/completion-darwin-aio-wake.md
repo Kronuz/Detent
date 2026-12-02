@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: ready for review
+State: waiting on jobs 261202-042757-550569 261202-042822-2a1ba5 261202-042834-60075f 261202-042850-525fa4 261202-042906-7a3df0
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -56,20 +56,26 @@ kqueue from Darwin AIO; the only prompt wake is EVFILT_USER from a thread that f
 
 ## Blocked on
 
-Nothing.
+Lead, two items:
+1. The owner's call (lead's A2 note): the driver stays ~25-35 us above InlineCompletion on the
+   loop at p50 (two thread wakes; see "Handoff breakdown"). Removing it means spinning the loop
+   or the worker (CPU for latency). Recommendation: do not spin; at Xapiand's 0.93 ms p50 the
+   residue is ~3%, and the exclusive A2 rows will say whether it is inside the trial spread.
+2. Three docs outside my file set still say macOS AIO is "polled": README.md lines 12-13
+   ("POSIX AIO on FreeBSD and macOS"), ARCHITECTURE.md line 3 ("macOS (polled)"), AGENTS.md
+   line 18 ("macOS polled"). Widen the file set or fix them at landing.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261202-042834-60075f (fails-without: queue_wake_test at completion:bdc77ba, before the fix); suite 261202-042906-7a3df0 at the head (completion_queue_wake passes) |
+| A2 | 261202-042757-550569 (before, exclusive, completion:bdc77ba); 261202-042822-2a1ba5 (after, exclusive, completion:16bbe29); docs/PLATFORM_FINDINGS.md section 10 |
+| A3 | 261202-042850-525fa4 (TSan: completion_stress 200 rounds, driver_watchdog, queue_wake, asio_seam) |
+| A4 | [artifact] docs/PLATFORM_FINDINGS.md section 10; docs/mechanisms/completion-wake.md; CHANGELOG.md 2026-12-02 |
+| A5 | suite 261202-042906-7a3df0; Linux and FreeBSD in CI on the pushed branch |
+
+Lead's A2 note (sent directly, no msg id): answered under "Handoff breakdown" and "Blocked on" 1.
 
 ## Result
 
@@ -79,4 +85,16 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. Darwin uses the worker for every primitive rather than SIGEV_SIGNAL: the only AIO
+   notification Darwin delivers to a kqueue needs a process-wide signal disposition.
+2. The driver's wait changed on every platform (asio_completion.h is shared): one descriptor
+   async_wait under a task::deadline in place of parallel_group + steady_timer. Semantics kept:
+   1 ms watchdog (now up to one wheel tick late), a failed descriptor wait falls back to 1 ms
+   polling (task::sleep_for instead of the steady_timer). Linux/FreeBSD gain the same ~20 us.
+3. needs_native_polling() stays on BsdCompletionQueue, returning false everywhere (no callers in
+   ~/code/Kronuz; linux_completion.h is outside my file set, so removing it from both is a
+   follow-up).
+4. A1 is queue-level (poll(2) on the descriptor, no timer at all); the driver's watchdog path has
+   its own test (driver_watchdog_test, every wake lost).
+5. PosixIO in the new tests and probe uses FlushMode::plain: the latency probe syncs nothing; the
+   stress test's syncs need not flush the drive cache.
