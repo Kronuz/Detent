@@ -5,32 +5,27 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+completion's `IO::flush_device()` (completion-flush-device, pure virtual) is implemented by faultlab's faultfs `io` and its `recorder`, as an op the crash model knows: faults can be injected on it like `sync_directory`, and in plain flush mode a device flush makes every write already synced through this filesystem durable (what a crash keeps after it), while in full mode it changes nothing. Journal's and every downstream suite then compile against completion's new IO.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 faultfs tests: a fault on `flush_device` fails the call like `sync_directory`'s; in plain mode, a write synced before `flush_device` survives a crash after it and one synced after it may not; full mode unchanged. A test fails without the model (mutant: flush_device a no-op in plain mode).
+- A2 The recorder records and replays `flush_device` against real and shadow IO.
+- A3 [artifact] faultlab docs name the op and its crash semantics; CHANGELOG line.
+- A4 The suite and CI pass, completion pinned at completion-flush-device's head (re-pinned to completion main when it lands).
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes `completion:flush_device`; provides `faultlab:flush_device` to journal-flush-device and every faultlab user (consensus, strata).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-01 (D182): `flush_device` stays pure virtual, since a default (e.g. calling `sync_directory`) would let a wrapping IO such as strata's counted_io silently drop the device flush. Every IO implementer adds it when it re-pins completion: faultlab here, journal in journal-flush-device, consensus at its next pin, strata and Xapiand on their side.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, economical tier, medium effort.
