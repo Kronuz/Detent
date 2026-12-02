@@ -9,30 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 at consensus:83c8985, pushed (CI runs the sanitizers). Jobs queued: 261202-022009-d1c4c0
-(A1 save + issue), fails-without 261202-022011-f5fdb4 (save-raw-fsync), 261202-022014-b28552
-(save-no-directory-sync), 261202-022025-f90ab6 (save-in-place), 261202-022029-411421
-(save-key-any-mode); suite 261202-022033-b83b7a (A3).
+Round 1 at consensus:854507b (83c8985 plus the CMake link of faultlab, the `crash` case and the
+doc). Jobs at the head: A1 `crash` and its fails-without at mutants save-in-place and
+save-no-directory-sync, the suite. Jobs from 83c8985 (`save` at four mutants, A2 grep) still queued.
 
 ## Next
 
-1. When the lead grants CMakeLists.txt and docs/mechanisms/admission.md (Blocked on): link faultlab
-   to the admission test, register case `crash`, drop its `__has_include` guard, update the
-   doc's save paragraph, and run `crash` as an A1 job.
+1. Read the jobs whole when they finish, fill the Evidence table, fold in review findings.
 
 ## Blocked on
 
-Lead: two files outside my set.
-
-1. `CMakeLists.txt`: `faultlab::faultlab` on `consensus_transport_admission_nodes_test` and `crash`
-   in its case list (two words). The faultlab crash case is written and passes locally (faultlab's
-   include added by hand, uncommitted): macOS full and Linux, save_join_key 6 mutations x 32
-   seeds, Joined::save 17 x 32, every file absent or whole, certificate last, all new once returned;
-   the control, macOS plain, tears a returned save's file in 11 crashes. Until linked it compiles
-   to a stub and is not in ctest. Options: grant me the file (recommended), or the lead adds the
-   two words.
-2. `docs/mechanisms/admission.md` (Joining, the `Joined::save(directory)` paragraph): now stale;
-   the new signature and sequence are in CHANGELOG.md. Grant it, or the lead edits it.
+Nothing. (CMakeLists.txt and docs/mechanisms/admission.md granted; both done.)
 
 ## Evidence
 
@@ -62,7 +49,7 @@ meaningful fails-without (each reverts one piece of the fix at the branch).
 (`join_detail::publish`): stage every file, sync them as one batch, rename all but the
 certificate, sync the directory, rename the certificate, sync the directory. `joined_files(dir)`
 gives the paths. Tests: `test/transport/admission_nodes_test.cc` cases `save` (seam counts,
-modes, kills) and `crash` (faultlab; pending the CMake link). CHANGELOG.md 2026-12-02.
+modes, kills) and `crash` (faultlab, linked). CHANGELOG.md 2026-12-02.
 
 ## Rulings I made
 
