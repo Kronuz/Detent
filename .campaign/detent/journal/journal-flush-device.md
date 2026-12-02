@@ -1,6 +1,6 @@
 # journal-flush-device: journal
 
-State: blocked on lead: faultlab has no flush_device, so journal cannot build at the completion pin
+State: blocked on faultlab-flush-device (faultlab pin)
 Quest: .campaign/detent/quests/journal-flush-device.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
