@@ -8464,6 +8464,19 @@
       "closed": "A2 now names the one-device case; reviewer asked to confirm coverage (strata 'crash plain one' at the fix)",
       "id": "msg-628",
       "text": "Addendum to msg-624 (1), for journal-found-power-atomic: the plain-mode power-cut failure is not two-device only. Job 261202-065217-22393c (strata:c43ae091, 'group_refound_test crash plain one') fails 'crash plain one power distinct none, seed 1' at index cuts 72 and 79-85+ with 'the restart opens: storage fenced outside worker'. One disk, distinct ids. Kill cuts and equal ids pass. Please include the one-device case in the journal-side test."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T08:53:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T08:53:06",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "read: failed-run-blocks landed (closes the land-gate hole from msg-197); not installed here yet, no action",
+      "id": "msg-629",
+      "notice": "skill landed ab333ef9cfb0948126df25452266d6ea1ec03703",
+      "text": "campaign skill: 5 commits landed on agent-campaign's main, not installed here yet: agent-campaign:0b7d140 Keep a criterion unmet while a run failed at its code; agent-campaign:35cf569 Merge branch 'main' into quest/campaign-v3/failed-run-blocks; agent-campaign:96c030b Rule the waiver, reruns and named checks for failed runs; agent-campaign:048785f Place a failed run where the same job's pass would count; agent-campaign:ab333ef Merge branch 'main' into quest/campaign-v3/failed-run-blocks"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
