@@ -25187,7 +25187,58 @@
       "worktree": ""
     },
     "journal-store-found": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-01T22:07:48",
+          "base": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa",
+          "blobs": {
+            "CHANGELOG.md": "100644:5ee72e217bac7e80dedcfe6c3991c6ba2d94594a",
+            "CMakeLists.txt": "100644:4859644b2cda991ad590d80788ec161d392b4686",
+            "docs/mechanisms/group-lifetime.md": "100644:25c9f01e5cdd042268ab650c6947be4874bceec2",
+            "include/journal/host.h": "100644:66ed8ccbb269c61e30bb4fae02354ccdbab98572",
+            "include/journal/journal.h": "100644:6cc802cca4b2576eb156fd84b1ae0ffe06f0c471",
+            "include/journal/store.h": "100644:5cc76346425f654b81e70148e81ffb0486c89c22",
+            "test/mutants.py": "100644:75d5c8f7ce11caf4a0fc0ffa6a25ada97575ca38",
+            "test/store_found_test.cc": "100644:704a9e67e14d0fd48e2dbc4fe084b767a51a5510"
+          },
+          "by": "review",
+          "commit": "dbd0dc42b3cb17f688f6e86c311762096fc77ab3",
+          "criteria": "03b43f68b23de8e3",
+          "diffs": {
+            "CHANGELOG.md": "e701127b94a64361",
+            "CMakeLists.txt": "d1b77837611ee4da",
+            "docs/mechanisms/group-lifetime.md": "23575e43b2f0dfb7",
+            "include/journal/host.h": "bcec5d64260014b1",
+            "include/journal/journal.h": "6b185903d34fedb1",
+            "include/journal/store.h": "b29ceec768884216",
+            "test/mutants.py": "9c8e35f4b41d8966",
+            "test/store_found_test.cc": "d3ecee45a39247d1"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'build/journal_store_found_test refused && build/journal_store_found_test abandoned && build/journal_store_found_test failed_loop'",
+                  "commit": "dbd0dc42b3cb17f688f6e86c311762096fc77ab3",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-211453-986682",
+                  "level": "light",
+                  "seconds": 0.9,
+                  "state": "done",
+                  "what": "store_found refused + abandoned + failed_loop at dbd0dc4 (Debug)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "e69e19eea581c69e0a34705006ee53965db2a179",
+          "reviewed": "cbb84755dd845a725d93ec0a8bf088cffa9687ed",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa",
       "branch": "quest/detent/journal-store-found",
@@ -25244,7 +25295,7 @@
       "risk": "high",
       "status": "review",
       "title": "A shared Store can found a group whose first record is its first publication",
-      "updated": "2026-12-01T20:44:54",
+      "updated": "2026-12-01T22:07:48",
       "worktree": "../journal-wt/detent/journal-store-found"
     },
     "journal-sync-seam": {
