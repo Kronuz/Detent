@@ -38510,8 +38510,24 @@
         "tests/detent_relay/test_http_upstream.cc",
         "tests/detent_relay/*mutant*.patch"
       ],
+      "history": [
+        {
+          "at": "2026-12-02T02:09:20",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -38519,7 +38535,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "test_relay_service passes 50 of 50: the election-time layouts failure at :818 found at its cause",
-      "updated": "2026-12-02T02:09:17"
+      "updated": "2026-12-02T02:09:20"
     },
     "relay-snapshot-lifecycle": {
       "accepted": {},
