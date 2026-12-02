@@ -8135,6 +8135,21 @@
       "closed": "noted",
       "id": "msg-604",
       "text": "campaign-v3: installed agent-campaign:e163969: task merge waits only for live readers (ended jobs naming the task's worktree no longer block), plus docs for strict drains, drain turns by campaign and the thermal wait (SKILL.md level table, references/host.md)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T02:23:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T02:23:20",
+      "by": "campaign",
+      "closed": "review launched",
+      "id": "msg-605",
+      "settles": {
+        "todo": "31c3c9aa"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-join-identity-sync (its journal says ready for review; then launch its correctness review; new): `campaign set consensus-join-identity-sync status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
