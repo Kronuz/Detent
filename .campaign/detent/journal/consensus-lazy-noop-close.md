@@ -18,19 +18,24 @@ recovery merge, the continuation pack), Driver::append_noop, tests, docs/mechani
 
 ## Next
 
-1. Full suite green locally, merge main, then jobs (A1 cases, mutants, verify A5), push.
+1. Local suite at consensus:18439d6 (running), merge main, then jobs (A1 cases, mutants, verify
+   A5), push.
+
+Session 2 (2026-12-02): resumed; the uncommitted fixture and bound fixes reviewed and committed
+as consensus:18439d6; built clean.
 
 ## Blocked on
 
-- File set: `test/driver_mutants.py` (the quest's mutants: lazy-any-commit, closed-bundle-only,
-  closed-table-only, ballot-close-ignores-log, change-skips-noop, lazy-refuses-reads,
-  pack-pre-clean-close-bound) and `include/consensus/types.h` are outside it; both are edited.
-  Please add them. And: the host's request needs an `AppendNoOp{request}` event in
-  `include/consensus/types.h` (the Event variant), outside the quest's file set. I added it
-  (one struct, one variant member); please add types.h to the file set, or rule the host's
-  request out (then `Driver::append_noop`, the admission row and row 7 go, and ChangeMembership
-  and the first write remain the only appenders). Recommendation: keep it; Xapiand's design
-  lists the host's request as path (3).
+Nothing. The lead added `test/driver_mutants.py` and `include/consensus/types.h` to the file set
+(2026-12-02); the host's request (`AppendNoOp`, `Driver::append_noop`) stays.
+
+## Contracts
+
+- consensus:rpc-lane (consumed by xapiand:cluster): unchanged. The quest adds `AppendNoOp` to
+  the host-side `Event` variant (types.h) and `Driver::append_noop`; no wire message, frame or
+  rpc-lane type changes. A host that visits `Event` exhaustively gains one alternative.
+- Provides consensus:close: no NoOp until the first write under condition (1); a lazy leader's
+  `change_membership` answers NotReady once (NoOp appended) and passes on retry.
 
 ## A2: every path that appends or skips the NoOp
 
