@@ -20,7 +20,12 @@ consensus:4dedd18 retunes worker_test's scarce pools for the pin.
 
 ## Blocked on
 
-Nothing. The earlier block (journal-store-found) landed at journal:dbd0dc4.
+Lead, file set: consensus:fd4dd95 adds one entry (`found-by-create`, 7 lines) to
+`test/driver_mutants.py`, outside the quest's file set (`test/*.cc`, `test/*.h`). It is the
+repository's one place for Driver/Worker mutants, which the CMake mutant hook applies; the A2
+fails-without needs it. Options: (a, recommended) add `test/driver_mutants.py` to the file set;
+(b) a one-off mutant applied by sed in the job's build command, outside the repo's mutant list.
+The earlier block (journal-store-found) landed at journal:dbd0dc4.
 
 ## Design (round 1)
 
