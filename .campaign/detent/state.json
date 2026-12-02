@@ -7871,8 +7871,24 @@
         "CMakeLists.txt",
         "cmake/**"
       ],
+      "history": [
+        {
+          "at": "2026-12-01T17:32:35",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "M5 Release candidate (RC-5)",
       "needs": [],
       "provides": [],
@@ -7880,7 +7896,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "storage_wait_ns counts native job syncs on Linux io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T17:32:29"
+      "updated": "2026-12-01T17:32:35"
     },
     "authority-pages-design": {
       "accepted": {},
