@@ -15596,20 +15596,57 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-stalled-peer-flake",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-02T07:32:12",
+          "ci": {
+            "commit": "97fe97f4ce83477c71c744481f021e4947f2a761",
+            "runs": [
+              46906191315
+            ]
+          },
+          "commit": "97fe97f4ce83477c71c744481f021e4947f2a761",
+          "criteria": {
+            "A1": "261202-050522-8acb49 (passed at 0e740d0ac3dd; ignores docs-only docs/mechanisms/rpc-lane.md); fails without: 261202-050525-3e5ba0",
+            "A2": "`ci:macos-x86_64` at the landed commit; the 30-run loop: CI run 46887534487 at consensus:d726a50 (the fix on the TEMPORARY busy-loop commit), macos-x86_64 job 143482608352: stalled-peer passed 31 of 31 (the plain entry and 30 looped beside 2-11 busy loops), 10.5-15.8 s each, every run with host 1's send held 6 s; 227 of 227 tests passed",
+            "A3": "261202-050530-cbe6bb (passed at 0e740d0ac3dd; ignores docs-only docs/mechanisms/rpc-lane.md)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "0e740d0ac3dd1cfbcc27438034172aedd4e2dfb9",
+              "docs": [
+                "docs/mechanisms/rpc-lane.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261202-050530-cbe6bb",
+              "level": "light",
+              "seconds": 1671.3,
+              "state": "done",
+              "what": "consensus-stalled-peer-flake check suite at 0e740d0ac3dd"
+            }
+          ],
+          "final": true,
+          "from": "854507bdbf5e275415024524e92f4e28fb6890c5",
+          "reason": "",
+          "tested": "97fe97f4ce83477c71c744481f021e4947f2a761"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "rpc_host stalled-peer passes on macos-x86_64: its held calls' failure found at the cause",
-      "updated": "2026-12-02T07:31:52",
-      "worktree": "../consensus-wt/detent/consensus-stalled-peer-flake"
+      "updated": "2026-12-02T07:32:19",
+      "worktree": ""
     },
     "consensus-timeoutnow-reservation": {
       "accepted": {
