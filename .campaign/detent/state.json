@@ -28178,9 +28178,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Multi-voter detent-authority sleeps until work or deadline (D124)",
-      "updated": "2026-12-01T19:14:16",
+      "updated": "2026-12-01T19:26:06",
       "worktree": "../Detent-wt/detent/multi-voter-idle-wake"
     },
     "namespace-cleanup": {
