@@ -16,3 +16,7 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 ## Context
 
 Moved out of authority-test-reliability, whose branch carries the start correction (Detent:095ada27). Start this after relay-mirror-idle-wake lands, since it holds `service_runtime.cc`; voter-read-freshness's `src/detent_authority/**` must be narrowed before this starts if it is still parked.
+
+## Decisions
+
+Lead ruling on round-2 review R1 (2026-12-01; third round in the storage-wait mechanism, so V5 applies): the published storage wait counts only intervals the owner spends in its own syncs or asleep in the wait itself; a handler that runs between sleeps is owner time, never storage. Fix the counting, not the bound: in hooked passes the test checks each figure against the hook's owner-thread syncs plus 50 ms (upper and lower), and the reviewer's drive_block probe (`PROBE_BLOCK_MS=2000`) must fail at b385ef57 and pass at the fix. Table first: the journal lists every interval the figure can contain (each sync kind, each sleep site in start, ready, stop drain) with the check that bounds it; then a sweep of every sleep site for the same reap-delay class. R4: the Linux default pass asserts it used io_uring (`io_native_submitted > 0`). R2 (ready-loop forcing test) and R3 (macOS history delays never fire) are accepted as stated in the review. The 100-run soak runs as 4 x 25 exclusive at the fixed commit.

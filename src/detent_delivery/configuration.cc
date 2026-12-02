@@ -54,7 +54,15 @@ template <std::size_t N> std::array<char, N> identity(const Value &value) {
 ManagedOptions load_managed_options(const std::filesystem::path &configuration,
 									const std::filesystem::path &directory, detent::local::StoreOpenMode mode,
 									bool system) {
-	auto bytes = detent::internal::read_private_configuration(configuration);
+	// managed.json is the agent's secrets file (D125): the one private-file reader, no group or other access.
+	std::string bytes;
+	try {
+		bytes = detent::internal::read_private_configuration(configuration, detent::internal::secret_file);
+	} catch (const std::invalid_argument &error) {
+		throw std::invalid_argument("managed secrets " + configuration.string() + ": " + error.what() +
+									"; it must be a regular single-link file of at most 1 MiB, owned by root or "
+									"the effective user, with no group or other access");
+	}
 	require(bytes.find('\0') == std::string::npos && !detent::internal::nesting_depth_exceeds(bytes, 16),
 			"managed configuration JSON bound");
 	rapidjson::Document object;

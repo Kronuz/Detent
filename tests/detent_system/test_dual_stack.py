@@ -104,8 +104,11 @@ def authority_configuration(
     }
     if sys.platform.startswith("linux"):
         configuration["storage_backend"] = "native"
-    path = directory / "authority.json"
-    path.write_text(json.dumps(configuration))
+    secrets = directory / "authority-secrets.json"
+    secrets.write_text(json.dumps({"credentials": configuration.pop("credentials")}))
+    secrets.chmod(0o600)
+    path = directory / "detent-authority.json"
+    path.write_text(json.dumps(configuration | {"secrets": secrets.name}))
     path.chmod(0o600)
     return path
 
@@ -123,16 +126,20 @@ def relay_configuration(certificates: Path, directory: Path, port: int) -> Path:
             "cluster": CONTEXT["cluster"],
             "namespaces": ["ns"],
             "upstreams": [{"address": "::1", "port": lease_ports(1, "::")[0]}],
-            "token": TOKEN,
             "timeout_ms": 2000,
         },
+        "secrets": "relay-secrets.json",
+    }
+    secrets = {
+        "upstream_token": TOKEN,
         "credentials": [
             {"token": "cd" * 16, "principal": "reader", "namespaces": ["ns"]}
         ],
     }
-    path = directory / "relay.json"
+    (directory / "relay-secrets.json").write_text(json.dumps(secrets))
+    (directory / "relay-secrets.json").chmod(0o600)
+    path = directory / "detent-relay.json"
     path.write_text(json.dumps(configuration))
-    path.chmod(0o600)
     return path
 
 
@@ -152,7 +159,7 @@ def main() -> int:
     commands = {
         "authority": [
             str(authority),
-            "--authority",
+            "--config",
             str(authority_configuration(certificates, directory, ports[:3])),
             "--port",
             str(ports[3]),

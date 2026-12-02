@@ -17,24 +17,23 @@ for systemd, launchd and FreeBSD rc.d in `packaging/`, installed to
 | FreeBSD | `/usr/local/etc/detent` | `/var/run/detent` | `/var/db/detent` | `/var/log/detent` |
 | macOS | `/Library/Application Support/Detent` | `/var/run/detent` | `/var/db/detent` | `/var/log/detent` |
 
-1. Configuration is root-owned and readable by the service account.
-2. Service state is owned by the service account, mode `0700`.
-3. The agent's runtime directory is service-owned, mode `0755`, with a `0644`
-   pid file, so every local user can check status, and only the service account
-   can change it.
+Configuration, secrets and key files, service state and the agent's runtime
+directory take the owners and modes [File Permissions](/Detent/reference/configuration/#file-permissions) gives them: every local
+user can check the agent's status, and only the service account changes it.
 
-The units pass explicit configuration files, so create them first. Create the authority and agent configurations:
+The units pass explicit configuration files, so create them first. Create the authority configuration (see [Operations: Durable Authority](/Detent/operations/authority/): its role settings and `secrets`, the private file holding its credentials) and the agent configuration:
 
 ```sh
-echo '{"authority": "/etc/detent/authority.json"}' | sudo tee /etc/detent/detent-authority.json
-echo '{"managed_path": "/etc/detent/managed.json"}' | sudo tee /etc/detent/agent.json
+sudo install -m 0640 -o root -g detent detent-authority.json /etc/detent/
+sudo install -m 0600 -o detent -g detent authority-secrets.json /etc/detent/
+echo '{"managed_path": "/etc/detent/managed.json"}' | sudo tee /etc/detent/detent-agent.json
 ```
 
 The agent exits with `no source configured` unless `managed_path` (or
 `--managed`) names the private [managed configuration](/Detent/guides/managed-delivery/).
 
 :::hint[Knobs are not secrets]{.warning}
-Anything published through a system agent is readable by every local account that can read its generation directory.
+Anything published through a system agent is visible to every local account its generation directory admits.
 Never put credentials, tokens or personal data in knobs.
 :::
 
@@ -70,10 +69,10 @@ Configuration changes take effect on restart.
 ## macOS: launchd
 
 1. Create a `_detent` service account and group without an interactive login.
-2. Create `/var/run/detent` (`0755`), `/var/db/detent` (`0700`) and
-   `/var/log/detent` (`0750`), owned by `_detent`.
-3. Install `org.detent.*.plist` in `/Library/LaunchDaemons/`, owned by root
-   with mode `0644`. Adjust `/usr/local/bin` if you installed elsewhere.
+2. Create `/var/run/detent`, `/var/db/detent` and `/var/log/detent` with the
+   owner and modes [File Permissions](/Detent/reference/configuration/#file-permissions) gives them.
+3. Install `org.detent.*.plist` in `/Library/LaunchDaemons/` as its row there
+   says. Adjust `/usr/local/bin` if you installed elsewhere.
 
 ```sh
 sudo launchctl bootstrap system /Library/LaunchDaemons/org.detent.prepare-runtime.plist
@@ -93,10 +92,10 @@ directory after a reboot. launchd doesn't order jobs, so the agent relies on
 
 ```sh
 sudo pw useradd detent -d /nonexistent -s /usr/sbin/nologin
-sudo install -m 0755 /usr/local/share/detent/rc.d/detent-authority /usr/local/etc/rc.d/
-sudo install -m 0755 /usr/local/share/detent/rc.d/detent_agent /usr/local/etc/rc.d/
+sudo install /usr/local/share/detent/rc.d/detent_authority /usr/local/etc/rc.d/
+sudo install /usr/local/share/detent/rc.d/detent_agent /usr/local/etc/rc.d/
 sudo sysrc detent_authority_enable=YES detent_agent_enable=YES
-sudo service detent-authority start
+sudo service detent_authority start
 sudo service detent_agent start
 ```
 
@@ -128,11 +127,11 @@ integration on each target platform.
 ### Managed Agents
 
 Managed generations are persistent state, separate from runtime files: the
-systemd template provisions `StateDirectory=detent-agent` (`/var/lib/detent-agent`,
-mode `0755`). On macOS and FreeBSD, provision `/var/db/detent-agent` owned by
-the service account. Keep `managed.json` private (`0600`) and distribute the
-public `agent.json` separately.
+systemd template provisions `StateDirectory=detent-agent` (`/var/lib/detent-agent`).
+On macOS and FreeBSD, provision `/var/db/detent-agent` owned by
+the service account. Keep `managed.json` private ([File Permissions](/Detent/reference/configuration/#file-permissions)) and distribute the
+public `detent-agent.json` separately.
 
 ## Durable relay
 
-The optional [durable relay](/Detent/guides/durable-relay/) has matching systemd, launchd and rc.d templates. It uses `relay.json`, private durable roots and authenticated TLS on loopback port `8318` by default. Run it in the foreground under the service manager. Hosting remains under Stage 5B qualification.
+The optional [durable relay](/Detent/guides/durable-relay/) has matching systemd, launchd and rc.d templates. It uses `detent-relay.json`, private durable roots and authenticated TLS on loopback port `8318` by default. Run it in the foreground under the service manager. Hosting remains under Stage 5B qualification.

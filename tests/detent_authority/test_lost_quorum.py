@@ -37,6 +37,17 @@ BOUND = 5.0
 HOLD = 4.0
 
 
+def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
+    """The authority's detent-authority.json beside its one private secrets file (`secrets`, by path)."""
+    secrets = path.with_name(f"{path.stem}-secrets.json")
+    secrets.write_text(json.dumps({"credentials": configuration["credentials"]}))
+    secrets.chmod(0o600)
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    path.write_text(json.dumps(main | {"secrets": secrets.name}))
+    path.chmod(0o600)
+    return path
+
+
 def health(port: int, context: ssl.SSLContext) -> dict[str, Any] | None:
     connection = http.client.HTTPSConnection(
         "localhost", port, timeout=2, context=context
@@ -87,9 +98,7 @@ class Cluster:
             }
             if sys.platform.startswith("linux"):
                 configuration["storage_backend"] = "native"
-            path = directory / f"node-{index}.json"
-            path.write_text(json.dumps(configuration))
-            path.chmod(0o600)
+            private_authority(directory / f"node-{index}.json", configuration)
         self.context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
         self.children: dict[int, subprocess.Popen[bytes]] = {}
         for index in range(3):
@@ -97,7 +106,7 @@ class Cluster:
             self.children[index] = subprocess.Popen(
                 [
                     str(binary),
-                    "--authority",
+                    "--config",
                     str(directory / f"node-{index}.json"),
                     "--port",
                     str(self.ports[index + 3]),

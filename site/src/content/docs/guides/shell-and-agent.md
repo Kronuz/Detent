@@ -43,7 +43,7 @@ detent get payments:new_processor --hash user-2 --switch employees
 # 1
 ```
 
-With `--managed PRIVATE_CONFIG` (or `managed_path` in `agent.json`), the first
+With `--managed PRIVATE_CONFIG` (or `managed_path` in `detent-agent.json`), the first
 `get` starts the agent if no generation is present and waits for the first one.
 With neither `--managed` nor `--generation-dir` configured, `get` fails with
 `no source configured`; `--default` doesn't mask that.
@@ -67,14 +67,14 @@ fi
 
 ## Pointing the Agent at the Authority
 
-Write `agent.json` in your config directory:
+Write `detent-agent.json` in your config directory:
 
 | Platform | User config directory |
 | --- | --- |
 | Linux, FreeBSD | `$XDG_CONFIG_HOME/detent`, otherwise `~/.config/detent` |
 | macOS | `~/Library/Application Support/Detent` |
 
-```json title="agent.json"
+```json title="detent-agent.json"
 {
   "managed_path": "managed.json",
   "generation_dir": "agent-state"
@@ -110,7 +110,7 @@ kill -TERM "$(detent-agent --status --managed managed.json | awk '/^running/ {gs
 
 The agent keeps its runtime files (`agent.pid`, `agent.log`) in
 `$XDG_RUNTIME_DIR/detent`, or a private `detent-<uid>` directory under the
-system temporary directory, created with mode `0700`. Use the same
+system temporary directory ([File Permissions](/Detent/reference/configuration/#file-permissions)). Use the same
 `--runtime-dir` for `get` and `--status` if you override it.
 
 On servers, run the agent under the service manager instead; see
@@ -122,6 +122,6 @@ detent get search:max_results --system
 ```
 
 :::hint[Knob values are visible to local users]{.warning}
-Any local account that can read the generation directory can read every
-published knob. Never put secrets in knobs.
+Every published knob is visible to any local account the generation directory
+admits. Never put secrets in knobs.
 :::

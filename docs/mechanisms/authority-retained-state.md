@@ -8,7 +8,7 @@ A node holds recovered and replicated history that its operating limits no longe
 
 `NodeOptions::scheduling.retained` is the library's `RetainedStatePolicy`: `command_bytes`, `log_bytes`, `log_entries`, `batch_bytes` and `batch_entries`. Its default initializer copies the `kronuz::consensus::Limits` defaults (1 MiB, 64 MiB, 65,536 entries, 2 MiB, 256 entries), not the library ceilings, so lowering `consensus_limits` does not lower it.
 
-`load_service_options` reads the optional `retained_state` object in `authority.json`. Each member is an unsigned integer that overrides one field; unknown, duplicate, negative, fractional and string members are refused like the other configuration objects.
+`load_service_options` reads the optional `retained_state` object in `detent-authority.json`. Each member is an unsigned integer that overrides one field; unknown, duplicate, negative, fractional and string members are refused like the other configuration objects.
 
 `validate_node_options` (called by `load_service_options` and by the `Node` constructor) then checks, in order:
 

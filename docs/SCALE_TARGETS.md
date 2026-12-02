@@ -41,7 +41,7 @@ Today every capacity limit is a compiled-in default:
 
 | Component | Limits | Configurable? |
 | --- | --- | --- |
-| Authority (`src/detent_authority/state.hh`, `Limits`) | 500,000 keys, 1,024 producers, 4,096 namespaces, 256 MiB image, 256 results per producer | No; `authority.json` has no field. Code ceilings are 1M keys, 65,536 producers and a 1 GiB image |
+| Authority (`src/detent_authority/state.hh`, `Limits`) | 500,000 keys, 1,024 producers, 4,096 namespaces, 256 MiB image, 256 results per producer | No; `detent-authority.json` has no field. Code ceilings are 1M keys, 65,536 producers and a 1 GiB image |
 | Distribution and image (`detent_distribution/protocol.hh`, `messagepack.hh`, `detent_local/view.hh`) | 500,000 records, 256 MiB | No |
 
 The authority limits are also part of the replicated semantic profile. Recovery rejects a store whose limits changed (`"changed replicated semantic limits"` in `state.cc`), so raising them today means exporting into a new authority.
@@ -54,7 +54,7 @@ Map operations depend on actual contents, but larger configured limits can also 
 
 Required:
 
-1. **Configurable limits** in `authority.json`, the relay and agent configuration and the SDK options, validated against code ceilings set by measurement (start with today's: 1M keys, 65,536 producers, 1 GiB).
+1. **Configurable limits** in `detent-authority.json`, the relay and agent configuration and the SDK options, validated against code ceilings set by measurement (start with today's: 1M keys, 65,536 producers, 1 GiB).
 2. **Online raises.** A replicated, versioned "set limits" command that every voter applies at the same log index, so limits can grow without a migration. Lowering a limit is accepted only when current usage fits.
 3. **Derive reservations from configured limits**, so a small deployment reserves a small amount, and report reserved versus used in health.
 4. **Let limits flow downstream.** Agents and relays learn the authority's current limits from the distribution profile instead of carrying their own constants, so a raise doesn't require redeploying the fleet.
@@ -99,7 +99,7 @@ Required:
 | Limit today | Value |
 | --- | --- |
 | Producer sessions | 1,024 (`producers` in `state.hh`) |
-| Credentials | Hand-listed in `authority.json`; changing them needs a restart |
+| Credentials | Hand-listed in the authority's secrets file; changing them needs a restart |
 | Outstanding transactions per producer | 1 |
 | Producers grouped per Raft entry | 64, within 5 ms |
 | Measured durable throughput | ~490 transactions/s: one voter, local disk, 64 grouped producers, no HTTP, TLS or replication |

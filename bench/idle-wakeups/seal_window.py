@@ -103,13 +103,13 @@ def main() -> int:
     class Timed(Pair):
         def launch(self, name: str, command: list[str]) -> None:
             if name == "authority" and auth_wait_ms is not None:
-                path = self.root / "authority.json"
+                path = self.root / "detent-authority.json"
                 configuration = json.loads(path.read_text())
                 configuration["subscription_limits"] = {"wait_ms": auth_wait_ms}
                 path.write_text(json.dumps(configuration))
                 path.chmod(0o600)
             if name == "relay":
-                path = self.root / "relay.json"
+                path = self.root / "detent-relay.json"
                 configuration = json.loads(path.read_text())
                 configuration["mirror"]["timeout_ms"] = timeout_ms
                 if other:

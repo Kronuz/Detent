@@ -1,5 +1,6 @@
 // load_service_options: the authority configuration file read, bounded and validated.
 #include "service_internal.hh"
+#include "detent/config_trust_internal.hh"
 #include <asio.hpp>
 #include <cctype>
 #include <fcntl.h>
@@ -44,35 +45,47 @@ asio::ip::address local_wildcard() {
 		return asio::ip::address_v6::any();
 	return asio::ip::address_v4::any();
 }
+// The main file, the secrets file or a TLS key, through the one private-file reader every daemon uses.
+std::string read_private(const char *what, const std::filesystem::path &path, mode_t forbidden) {
+	try {
+		return detent::internal::read_private_configuration(path, forbidden);
+	} catch (const std::invalid_argument &error) {
+		throw std::invalid_argument(std::string(what) + ": " + error.what());
+	}
+}
+// Where the publisher listens and how a client verifies it, shared by --status and the full load.
+StatusTarget publisher(const Object &d, const std::filesystem::path &path) {
+	StatusTarget target;
+	if (d.HasMember("publisher_tls")) {
+		std::filesystem::path ca(text(field(field(d, "publisher_tls"), "ca"), 4096));
+		target.certificate_authority = (ca.is_relative() ? path.parent_path() / ca : ca).string();
+	}
+	if (d.HasMember("publisher_bind"))
+		target.bind = asio::ip::make_address(text(field(d, "publisher_bind"), 256));
+	if (d.HasMember("publisher_name"))
+		target.name = text(field(d, "publisher_name"), 253);
+	check(target.name.find_first_of(" \t\r\n") == std::string::npos, "publisher TLS name");
+	return target;
+}
 } // namespace
-ServiceOptions load_service_options(const std::filesystem::path &path) {
-	int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-	if (fd < 0) {
-		throw std::runtime_error("cannot open authority configuration");
-	}
-	struct Close {
-		int fd;
-		~Close() { ::close(fd); }
-	} close{fd};
-	struct stat status{};
-	check(::fstat(fd, &status) == 0 && S_ISREG(status.st_mode) &&
-			  (status.st_uid == geteuid() || status.st_uid == 0) && !(status.st_mode & 0007) &&
-			  !(status.st_mode & 0022) && status.st_size >= 0 && status.st_size <= 1024 * 1024,
-		  "authority configuration ownership or size");
-	std::string bytes(static_cast<std::size_t>(status.st_size), '\0');
-	std::size_t offset = 0;
-	while (offset < bytes.size()) {
-		auto n = ::read(fd, bytes.data() + offset, bytes.size() - offset);
-		if (n <= 0) {
-			throw std::runtime_error("short authority configuration");
-		}
-		offset += static_cast<std::size_t>(n);
-	}
+StatusTarget load_status_target(const std::filesystem::path &path) {
+	const auto options = load_service_options(path, true);
+	StatusTarget target;
+	if (options.publisher_tls)
+		target.certificate_authority = options.publisher_tls->certificate_authority;
+	target.bind = options.publisher_bind;
+	target.name = options.publisher_name;
+	return target;
+}
+ServiceOptions load_service_options(const std::filesystem::path &path, bool main_only) {
+	auto bytes = read_private("authority configuration", path, detent::internal::main_file);
 	auto d = document(bytes, 1024 * 1024);
-	fields(d, {"cluster", "group", "epoch", "directory", "credentials", "node", "voters", "peer_tls",
+	// One file holds process and role settings (D125); main reads the process ones, this loader skips them.
+	fields(d, {"cluster", "group", "epoch", "directory", "secrets", "node", "voters", "peer_tls",
 			   "publisher_tls", "publisher_bind", "publisher_name", "storage_backend", "consensus_limits",
 			   "delivery_limits", "subscription_limits", "application_limits", "journal_limits",
-			   "retained_state"});
+			   "retained_state", "log_level", "verbosity", "color", "runtime_dir", "port", "reactors",
+			   "max_clients", "max_in_flight", "idle_timeout_ms", "shutdown_timeout_ms", "upstream_ca"});
 	ServiceOptions o;
 	if (d.HasMember("application_limits")) {
 		const auto &limits = field(d, "application_limits");
@@ -245,7 +258,10 @@ ServiceOptions load_service_options(const std::filesystem::path &path) {
 			std::filesystem::path p(text(field(value, key), 4096));
 			return (p.is_relative() ? path.parent_path() / p : p).string();
 		};
-		return reactor::tls::Options{resolve("certificate"), resolve("key"), resolve("ca")};
+		reactor::tls::Options options{resolve("certificate"), resolve("key"), resolve("ca")};
+		if (!main_only)
+			(void)read_private("authority TLS key", options.private_key, detent::internal::secret_file);
+		return options;
 	};
 	check(d.HasMember("node") == d.HasMember("voters"), "node and voters must be configured together");
 	if (d.HasMember("voters")) {
@@ -306,14 +322,25 @@ ServiceOptions load_service_options(const std::filesystem::path &path) {
 		if (d.HasMember("publisher_tls"))
 			o.publisher_tls = tls(field(d, "publisher_tls"));
 	}
-	if (d.HasMember("publisher_bind"))
-		o.publisher_bind = asio::ip::make_address(text(field(d, "publisher_bind"), 256));
+	auto target = publisher(d, path);
+	o.publisher_bind = target.bind;
+	o.publisher_name = std::move(target.name);
 	check(!o.publisher_bind.is_multicast() && (o.publisher_bind.is_loopback() || o.publisher_tls),
 		  "non-loopback publishers require TLS");
-	if (d.HasMember("publisher_name"))
-		o.publisher_name = text(field(d, "publisher_name"), 253);
-	check(o.publisher_name.find_first_of(" \t\r\n") == std::string::npos, "publisher TLS name");
-	auto &credentials = field(d, "credentials");
+	// The credentials are secrets: one private file named by path, no group or other access.
+	const auto secrets_path = [&] {
+		std::filesystem::path named = text(field(d, "secrets"), 4096);
+		return named.is_relative() ? path.parent_path() / named : named;
+	}();
+	if (main_only) {
+		(void)State(o.node.context, o.node.application);
+		validate_node_options(o.node);
+		return o;
+	}
+	auto secrets_bytes = read_private("authority secrets", secrets_path, detent::internal::secret_file);
+	auto secrets = document(secrets_bytes, 1024 * 1024);
+	fields(secrets, {"credentials"});
+	auto &credentials = field(secrets, "credentials");
 	check(credentials.IsArray() && !credentials.Empty() && credentials.Size() <= o.node.application.producers,
 		  "credential count bound");
 	std::set<std::string> tokens, producers;

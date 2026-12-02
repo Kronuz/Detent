@@ -30,6 +30,17 @@ CONTEXT = {
 }
 
 
+def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
+    """The authority's detent-authority.json beside its one private secrets file (`secrets`, by path)."""
+    secrets = path.with_name(f"{path.stem}-secrets.json")
+    secrets.write_text(json.dumps({"credentials": configuration["credentials"]}))
+    secrets.chmod(0o600)
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    path.write_text(json.dumps(main | {"secrets": secrets.name}))
+    path.chmod(0o600)
+    return path
+
+
 def request(
     port: int,
     context: ssl.SSLContext,
@@ -119,9 +130,7 @@ def main() -> None:
             configuration["credentials"].extend(readiness_load.credentials())
         if sys.platform.startswith("linux"):
             configuration["storage_backend"] = "native"
-        path = directory / f"node-{index}.json"
-        path.write_text(json.dumps(configuration))
-        path.chmod(0o600)
+        private_authority(directory / f"node-{index}.json", configuration)
     children: dict[int, subprocess.Popen[bytes]] = {}
     logs: list[BinaryIO] = []
     context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
@@ -132,7 +141,7 @@ def main() -> None:
         children[index] = subprocess.Popen(
             [
                 str(binary),
-                "--authority",
+                "--config",
                 str(directory / f"node-{index}.json"),
                 "--port",
                 str(ports[index + 3]),
@@ -204,7 +213,7 @@ def main() -> None:
             [
                 str(binary),
                 "--status",
-                "--authority",
+                "--config",
                 str(directory / "node-0.json"),
                 "--port",
                 str(ports[3]),

@@ -15,13 +15,14 @@ source "$(dirname "$0")/../support/bound_port.sh"
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
 token=authority-test-token-000000000000000000000000
 config() { # NAME: a private authority configuration with its own data directory
-    printf '{%s,"directory":"%s-data","credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$identity" "$root/$1" "$token" > "$root/$1.json"
-    chmod 600 "$root/$1.json"
+    printf '{%s,"directory":"%s-data","secrets":"%s-secrets.json"}\n' "$identity" "$root/$1" "$1" > "$root/$1.json"
+    printf '{"credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$token" > "$root/$1-secrets.json"
+    chmod 600 "$root/$1.json" "$root/$1-secrets.json"
 }
 # start NAME: --daemonize in the background; sets parent, daemon (the pid in the pidfile) once it listens.
 start() {
     config "$1"
-    "$binary" --authority "$root/$1.json" --port 0 --runtime-dir "$root/$1-runtime" --reactors 1 --daemonize \
+    "$binary" --config "$root/$1.json" --port 0 --runtime-dir "$root/$1-runtime" --reactors 1 --daemonize \
         > "$root/$1.out" 2> "$root/$1.err" &
     parent=$!
     until [[ -e "$root/$1-runtime/detent-authority-0.log" ]]; do kill -0 "$parent" 2>/dev/null || break; sleep 0.02; done

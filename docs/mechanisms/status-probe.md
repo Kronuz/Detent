@@ -7,7 +7,7 @@ server and does not take the process lock.
 
 ## Target
 
-1. The address is the authority configuration's `publisher_bind` when `--authority CONFIG` is given, and `127.0.0.1`
+1. The address is the authority configuration's `publisher_bind` when a configuration file is found (`--config CONFIG`, else `detent-authority.json` in the platform directory), and `127.0.0.1`
    (`detent_cli::kLoopbackHost`) otherwise. An unspecified bind address (`0.0.0.0`, `::`) probes the loopback address
    of the same family. The port is `--port`, `DETENT_AUTHORITY_PORT` or 8317.
 2. With `publisher_tls` in the configuration the probe is HTTPS: it verifies the chain against the configured
@@ -31,6 +31,6 @@ otherwise. It also prints `running (pid N)` first when the pid file named for th
 
 ## Tests
 
-`test_authority_daemon` (`tests/detent_authority/test_daemon.sh`) runs `--status` without `--authority` against a plain
+`test_authority_daemon` (`tests/detent_authority/test_daemon.sh`) runs `--status` without a configuration file against a plain
 daemon and checks the body. `test_authority_transport_https` covers the TLS probe's name check, body bound and
 deadline, and the plain probe's deadline.
