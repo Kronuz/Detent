@@ -47,14 +47,15 @@ WRITER = "a1" * 16  # the producer
 MIRROR = "b2" * 16  # relay A at the authority
 READER = "c3" * 16  # downstream readers at either relay, and relay B at A
 NAMES = ["a", "b", "c", "d"]  # "d" is written rarely: its small roll-ups stay sections
-# Small seals and roll-ups, and a block limit of twice the live bytes, so a short run reaches
-# bases, blocks and the sections between roll-ups.
+# Small seals and roll-ups, and a cut once the younger blocks reach the live bytes (alpha 1), so a short
+# run reaches bases, blocks and the sections between roll-ups. The enabling entry's first bases exist only
+# for namespaces written before it, so a base must come from a cut.
 LAYOUT = {
     "seal_transactions": 3,
     "period": 4,
     "carry_bytes": 64,
     "carry_count": 2,
-    "alpha_num": 8,
+    "alpha_num": 1,
     "alpha_den": 1,
 }
 
