@@ -8264,6 +8264,21 @@
         "todo": "b770f7c8"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-stalled-peer-flake (nothing moved it for 64 min: working; new): `campaign status consensus-stalled-peer-flake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:07:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:07:33",
+      "by": "campaign",
+      "closed": "review launched",
+      "id": "msg-614",
+      "settles": {
+        "todo": "03b5a07a"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-stalled-peer-flake (its journal says waiting on jobs 261202-050522-8acb49 261202-050525-3e5ba0 261202-050530-cbe6bb, CI run 46887534487; then launch its correctness review; new): `campaign set consensus-stalled-peer-flake status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
