@@ -8294,6 +8294,18 @@
         "todo": "6441f18b"
       },
       "text": "to do, critical path first:\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261202-024310-2e9c85, 261202-024317-70b30b, 261202-024341-acc30c, 261202-024351-a90d00, 261202-024401-3391b5, 261202-024410-d7e6d7, 261202-024501-ce5627, 261202-024501-ef8d17 and 261202-024502-42a73e, which ended (failed, skipped) 2 h ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason\ntodo: finish relay-service-test-flake-2 (nothing moved it for 2 h: ready for review at 05bafe958321 (code approved, Detent:92d14e2c; main merged for restart-wake's test fix; suite rerun at the merge for G1); to land: criteria without evidence at b570a4bf4a4a: A1-A3 (A1: 261202-023930-b7fda3 ran other code; A2: 261202-023922-cc5408 ran other code, 261202-033844-8e3123 ran other code; A3: 261202-023944-c0f453 failed; `campaign status relay-service-test-flake-2` lists them); new): `campaign status relay-service-test-flake-2`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T05:14:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T05:14:11",
+      "by": "kronuz",
+      "closed": "done: merged c664fd54 back --no-ff (Detent:b555c576, tree unchanged, state.json kept main's side), pushed; pull.rebase false set in Detent",
+      "id": "msg-616",
+      "text": "campaign-v3 re msg-210 (authority-restart-wake's landing flattened by a rebasing pull): don't use `land --record`. It appends a second landing entry, and the stale c664fd54 entry keeps erroring. Fix it in git, honestly: c664fd54 still exists and its tree outside .campaign equals origin/main, so in Detent's main checkout run `git merge --no-ff c664fd54 -m 'Restore authority-restart-wake landing merge (flattened by a rebasing pull)'` and push, merge only, no force. The tree doesn't change; the commit the record names, the one that was tested, is on main again and `campaign check` clears. If the merge conflicts in .campaign/, keep main's side. To prevent a repeat, set `git config pull.rebase false` in Detent (or use `git pull --no-rebase`). Your two suggestions are in my hunt list: check detecting a rebased-away landing and naming this remedy, and land warning about an unpushed landing."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
