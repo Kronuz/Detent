@@ -122,10 +122,7 @@ before `reactor::tls::configure` opens it by path. Certificates and CAs are publ
 | `managed.json` (`managed_path`) | agent | the role settings, the token, the CA path | `secret_file` | `detent_delivery/configuration.cc` (`load_managed_options`) |
 | TLS `private_key` | authority, relay | the key of `peer_tls`, `publisher_tls` or the relay's listener | `secret_file` | `service_options.cc` (`tls`), `relay/configuration.cc` |
 
-`no_extended_acl` is one rule on every platform. Linux refuses a descriptor whose
-`system.posix_acl_access` attribute exists, whatever its entries grant (an NFSv4 ACL is not
-checked); macOS refuses any extended ACL, an entry that only denies included; FreeBSD accepts only a
-trivial one (`acl_is_trivial_np`). The reader for generation files keeps its own ACL policy.
+`no_extended_acl` is one rule on every platform, stated once in the [File Permissions](../../site/src/content/docs/reference/configuration.md#file-permissions) table. Each platform's inspection (Linux's access attribute, macOS's extended entries, FreeBSD's triviality test) is in the header's `no_extended_acl` and `acceptable_acl`. The reader for generation files keeps its own policy.
 
 `--status` reads only the main file, through `load_status_target` in each daemon: it validates the
 whole file under the one config shape (`load_service_options` and `load_host_options` with
@@ -133,14 +130,7 @@ whole file under the one config shape (`load_service_options` and `load_host_opt
 address it probes, the CA and the name it verifies. It never opens the secrets file or a TLS key, so
 an operator needs only the main file to probe a daemon whose service account alone holds the rest.
 
-`tests/docs/check_docs.py` compares the [File Permissions](../../site/src/content/docs/reference/configuration.md#file-permissions) table with the reader: a row that names a rule states
-that rule's bits, every rule has a row, and no row's mode has a bit its rule refuses. Every page it
-scans (`README.md`, `QUICKSTART.md`, `CHANGELOG.md`, `docs/*.md`, `docs/mechanisms/*.md`, the site)
-states no mode numeral or mode-changing command outside that table, and a paragraph that names a
-file with a reader rule states no phrase of who else may use it either; the only exceptions are the command lines
-`RULE_LINES` lists, whose modes it checks against their rows. Every run first checks `RULE_CASES`,
-review r4's F6 sentences, each refused outside the table and accepted inside it, and that a table
-which disagrees with the reader is refused. `.github/workflows/docs.yml` runs it when any scanned
+`tests/docs/check_docs.py` checks the [File Permissions](../../site/src/content/docs/reference/configuration.md#file-permissions) table against the readers, file by file: each row that names a rule states that rule's bits, every rule has a row, no row's mode has a bit its rule refuses, and each file sits on the row of the rule its reader applies (`READS` names every call in `src/`, and the check reads the rule from it). It also refuses a fixed list of spellings on every line of every page it scans (`README.md`, `QUICKSTART.md`, `CHANGELOG.md`, `docs/*.md`, `docs/mechanisms/*.md`, the site), headings included, outside that table and the lines `tests/docs/rule_exceptions.txt` lists: an octal mode with or without `0` or `0o`, before any punctuation, or a bare one after "at", "to", "be", "is", "as" or "of" on a line about modes or a reader's file; a symbolic mode; an `ls` permission string; the commands that change a mode or a file's extra-user list; and the words for such a list or its entries (the check's header lists each spelling). In a paragraph that names a main, secrets or key file it also refuses the phrases of `WHO_MAY`, which say who may use the file. The listed spellings and phrases are all it covers (D180): a sentence that states a rule in other words is a review matter. The only command lines it lets through are those `RULE_LINES` lists, whose files, modes and owners it checks against the rows their file names match. Every run first checks `RULE_CASES` (review r4's F6 and r5's F11 and F12 sentences, and one per spelling), each refused outside the table and accepted inside it, `LINE_CASES`, which no row allows, and that a table or a reader that disagrees with the other is refused. `.github/workflows/docs.yml` runs it when any scanned
 page changes. `tests/detent_authority/test_private_config_reader.cc` drives the reader itself, and
 `tests/detent_authority/test_private_config.cc`, `tests/detent_relay/test_private_config.cc` and
 `tests/detent_agent/test_private_config.cc` load each file kind through its daemon's loader: each
