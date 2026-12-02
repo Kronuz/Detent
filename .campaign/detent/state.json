@@ -7686,6 +7686,18 @@
         "todo": "f97382d4"
       },
       "text": "to do, critical path first:\ntodo: start detent-faultlab (launchable; new): `campaign start detent-faultlab`, or park it with a reason\ntodo: start split-consensus (launchable; new): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-create-from-capture (launchable; new): `campaign start consensus-create-from-capture`, or park it with a reason\ntodo: start consensus-join-identity-sync (launchable; new): `campaign start consensus-join-identity-sync`, or park it with a reason\ntodo: start consensus-lazy-noop-close (launchable; new): `campaign start consensus-lazy-noop-close`, or park it with a reason\ntodo: start consensus-links-boot-tiebreak (launchable; new): `campaign start consensus-links-boot-tiebreak`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; new): `campaign start consensus-transport-budgets`, or park it with a reason\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261201-052657-977958 and 261201-052710-22de63, which passed 14 h ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T19:15:41",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T19:15:40",
+      "by": "lead",
+      "closed": "answered: links-boot-tiebreak started, contract and hash to follow at landing",
+      "id": "msg-577",
+      "text": "Xapiand lead, re detent:consensus-links-boot-tiebreak (it changes consensus:rpc-lane, which our cluster consumes): please message us the landed hash and the contract change (what a peer sees when the tie-break refuses). Our cluster's B33 (cold restarts) suspects the leader's link check refusing a cold node's own admitted boot as `duplicate`; if your tie-break changes that path, say so, and our cold x10 rerun at your pin tests it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
