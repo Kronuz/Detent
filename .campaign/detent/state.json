@@ -37637,6 +37637,8 @@
     "relay-service-test-flake": {
       "accepted": {},
       "after": [],
+      "base": "f2fac544e8b5acd2abf81668342cc391025898d7",
+      "branch": "quest/detent/relay-service-test-flake",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -37671,11 +37673,13 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "started by force: voter-read-freshness has no contributor running and cannot move before authority-restart-wake lands (it holds src/detent_authority/**); the flake blocks every Detent verify, so it goes first; overlap is tests/detent_relay/test_relay_service.py and src/detent_relay/**",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_relay_service passes under load: its two flaky assertions are fixed at their cause",
-      "updated": "2026-12-01T20:36:10"
+      "updated": "2026-12-01T20:36:35",
+      "worktree": "../Detent-wt/detent/relay-service-test-flake"
     },
     "relay-snapshot-lifecycle": {
       "accepted": {},
