@@ -8373,10 +8373,7 @@
       ],
       "consumes": [],
       "files": [
-        "include/**",
-        "src/**",
-        "test/**",
-        "docs/**",
+        "docs/mechanisms/sync-timing.md",
         "CHANGELOG.md"
       ],
       "history": [
@@ -8445,7 +8442,7 @@
       "risk": "normal",
       "status": "active",
       "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T17:31:36",
+      "updated": "2026-12-01T17:32:49",
       "worktree": "../completion-wt/detent/completion-native-sync-timing"
     },
     "completion-sync-data": {
