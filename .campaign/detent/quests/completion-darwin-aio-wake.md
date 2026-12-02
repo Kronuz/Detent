@@ -5,32 +5,28 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Xapiand's ask (msg-609, cluster ruling B52/B53, Xapiand:88faf020f). On Darwin, BsdCompletionQueue submits a write as aio_write with SIGEV_NONE and reaps it only on the driver's 1 ms poll timer (bsd_completion.h:119-123, asio_completion.h:310-312). Xapiand measured single-write latency, 6 trials x 500 writes, medians in ms (job 261202-024420-73228f): InlineCompletion on a blocking scheduler p50 0.84 / p99 1.26; AsioCompletionDriver p50 1.12 / p99 3.95; writes forced through the fallback worker (EVFILT_USER wake, as syncs) p50 1.09 / p99 1.63; InlineCompletion on the asio loop p50 0.93 / p99 1.50. After this quest a finished Darwin aio write wakes the loop at once (for example SIGEV_KEVENT / EVFILT_AIO, or EVFILT_USER from a completion path), with no poll floor, and a write's round trip through the driver is within noise of inline.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test shows a finished aio write wakes the loop without the poll timer (the timer disabled or set long, the completion still arrives within a bound), checked by value; it fails without the fix.
+- A2 A benchmark at named commits, exclusive, before and after: single-write latency p50 and p99 over 6 trials x 500 writes for the four arms above; after, the driver's p99 is within noise of InlineCompletion on the asio loop and the p50 gap is only the handoff. Honest magnitudes in docs/PLATFORM_FINDINGS.md.
+- A3 No lost or double completion: a stress test of concurrent writes, syncs and cancels checks every completion arrives once, under TSan.
+- A4 [artifact] docs/PLATFORM_FINDINGS.md and the mechanism doc state how Darwin completions wake the loop; a CHANGELOG line.
+- A5 The suite and CI pass (Linux and FreeBSD behavior unchanged).
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+completion's driver wake path; Xapiand consumes it (cluster speed gate).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-02: taken for Xapiand under D182's pattern (their library asks are built by Detent; the owner may reassign).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+The benchmark harness and the A1 test (before the fix, marked expected to fail) may land early.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: performance, strong tier, high effort; one correctness review.
