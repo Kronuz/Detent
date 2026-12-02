@@ -1,6 +1,6 @@
 # consensus-lazy-noop-close: journal
 
-State: ready for review
+State: waiting on jobs 261202-092133-6a240f 261202-092138-0fc6f2 261202-092143-452f9f 261202-092147-5fe78d 261202-092151-30f8be 261202-092155-4ae298 261202-092207-3a1967 261202-092212-ec64dc
 Quest: .campaign/detent/quests/consensus-lazy-noop-close.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -77,6 +77,18 @@ durable commit is its last index, and a batch holds two entries (`retained.batch
 | 11 | `become_leader` or reopen with condition (1) but `retained.batch_entries` 1 (the NoOp cannot ride with a write) | appended at election; a lazy record reopens stale | `lazy_noop_test batch_one`, `driver_close_test lazy_batch_one` (mutant `lazy-ignores-batch`) |
 
 ## Evidence
+
+Round 2, at consensus:b2c59c5 (pushed; CI runs on the push). Confirming job per finding:
+F1 261202-092133-6a240f (lazy_noop batch_one, driver_close lazy_batch_one), fails without:
+261202-092138-0fc6f2 and 261202-092143-452f9f (lazy-ignores-batch); F2 261202-092133-6a240f
+(lazy_noop supersede), fails without: 261202-092147-5fe78d (supersede-drops-vote); F3 suite
+261202-092207-3a1967 (--minutes 60). Moved mutants: 261202-092151-30f8be (lazy-any-commit,
+membership_test D4), 261202-092155-4ae298 (lazy-refuses-reads, lazy_noop election). TSan
+261202-092212-ec64dc. F3's slowness: the 17 simulation mutant ctest entries
+(tools/mutants.sh) each rebuild the simulation with its fault, about 320 s each under load
+90-110, so -j4 alone needs about 25 minutes of the 30; the build before ctest takes the rest.
+
+Round 1:
 
 All at consensus:b15d64e (pushed; CI runs on the push).
 
