@@ -19489,8 +19489,24 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-01T18:06:00",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [
@@ -19500,7 +19516,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "faultfs and the recorder model IO::flush_device() as a crash-model op",
-      "updated": "2026-12-01T18:05:57"
+      "updated": "2026-12-01T18:06:00"
     },
     "first-read-1ms": {
       "accepted": {
