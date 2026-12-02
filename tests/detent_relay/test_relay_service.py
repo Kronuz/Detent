@@ -47,14 +47,15 @@ WRITER = "a1" * 16  # the producer
 MIRROR = "b2" * 16  # relay A at the authority
 READER = "c3" * 16  # downstream readers at either relay, and relay B at A
 NAMES = ["a", "b", "c", "d"]  # "d" is written rarely: its small roll-ups stay sections
-# Small seals and roll-ups, and a block limit of twice the live bytes, so a short run reaches
-# bases, blocks and the sections between roll-ups.
+# Small seals and roll-ups, and a cut once the younger blocks reach the live bytes (alpha 1), so a short
+# run reaches bases, blocks and the sections between roll-ups. The enabling entry's first bases exist only
+# for namespaces written before it, so a base must come from a cut.
 LAYOUT = {
     "seal_transactions": 3,
     "period": 4,
     "carry_bytes": 64,
     "carry_count": 2,
-    "alpha_num": 8,
+    "alpha_num": 1,
     "alpha_den": 1,
 }
 
@@ -69,7 +70,8 @@ class Proxy:
     it answers every other W5 next `409 session_busy` itself, as a voter does while the session's
     previous answer retires; when `lagging`, it answers every layouts request with the first one it
     forwarded, as a voter cut off from the quorum did before A5; when `closed`, it answers
-    everything 503 `not_ready`, as a voter that knows no live leader answers its history routes."""
+    everything 503 `not_ready`, as a voter that knows no live leader answers its history routes.
+    `refused` counts the voter's own 503 `not_ready` answers it forwarded."""
 
     def __init__(
         self,
@@ -79,6 +81,7 @@ class Proxy:
         busy: bool = False,
     ) -> None:
         self.busy, self.lagging, self.closed, self.stale = 0, False, False, 0
+        self.refused = 0
         self.first: tuple[int, dict[str, str], bytes] | None = None
         nexts = itertools.count()
         proxy = self
@@ -135,6 +138,8 @@ class Proxy:
                         or k.lower().startswith("x-detent-")
                     }
                     answer = (response.status, headers, response.read())
+                    if answer[0] == 503 and b'"not_ready"' in answer[2]:
+                        proxy.refused += 1
                     if layouts and answer[0] == 200 and not proxy.first:
                         proxy.first = answer
                 except (OSError, http.client.HTTPException):
@@ -222,6 +227,18 @@ class Run:
         self.sequence = 0
         self.leading: int | None = None
         self.started = time.monotonic()
+        self.answers: dict[str, dict[str, Any]] = {}
+
+    def diagnosis(self) -> str:
+        """Each voter's health and the last probed answers' files, for a failure's log."""
+        lines = []
+        for index, port in enumerate(self.http):
+            health = self.health(port) or {}
+            fields = {k: health.get(k) for k in ("role", "term", "committed", "applied", "ready")}
+            lines.append(f"voter {index} (paused {index in self.paused}): {fields}")
+        for name, answer in self.answers.items():
+            lines.append(f"{name}: {[file['name'] for file in answer.get('files', [])]}")
+        return "\n".join(lines)
 
     # Processes.
     def start(self, name: str, command: list[str]) -> None:
@@ -401,6 +418,74 @@ class Run:
             time.sleep(0.05)
         raise AssertionError("the authority elected no leader")
 
+    def settled(self) -> int:
+        """Waits until every voter reports ready at one term; answers the leader."""
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            healths = [self.health(port) or {} for port in self.http]
+            if (
+                all(health.get("ready") for health in healths)
+                and len({health.get("term") for health in healths}) == 1
+            ):
+                return self.leader()
+            time.sleep(0.05)
+        raise AssertionError(
+            f"the voters never settled on one ready term:\n{self.diagnosis()}"
+        )
+
+    def start_c(self) -> tuple[Proxy, Proxy, dict[str, Any]]:
+        """Starts relay C on two proxies of the leader, `gated` (closed: 503 `not_ready`) then
+        `lagging`, once every voter is ready, and answers them and C's mirror health at ready. C's
+        first sync must read past `gated` to the voter. An attempt in which the voter itself refused
+        through `lagging` (an election under load) tests nothing of C: it is void, and C starts again
+        from an empty mirror."""
+        for attempt in range(1, 4):
+            leader = self.settled()
+            lagging = Proxy(self.certificates, self.context, self.http[leader])
+            gated = Proxy(self.certificates, self.context, self.http[leader])
+            gated.closed = True
+            self.upstreams["c"] = ([gated.port, lagging.port], MIRROR)
+            if attempt == 1 and os.environ.get("RELAY_SERVICE_ELECTION_BEFORE_C"):
+                # The probe: the leader stops past election_max and returns as C starts, so it
+                # refuses (the absence rule) through C's first syncs.
+                self.pause(leader)
+                time.sleep(2.5)
+                self.resume(leader)
+            self.log("before C: " + self.diagnosis())
+            self.start_relay("c")
+            mirror = self.relay_ready("c")["mirror"]
+            self.log("after C: " + self.diagnosis())
+            if not lagging.refused:
+                return gated, lagging, mirror
+            self.log(
+                f"C attempt {attempt} void: the voter refused {lagging.refused} requests; {mirror}"
+            )
+            self.stop("relay-c")
+            gated.close()
+            lagging.close()
+            shutil.rmtree(self.directory / "mirror-c")
+            shutil.rmtree(self.directory / "relay-run-c", ignore_errors=True)
+        raise AssertionError("relay C met a refusing voter in each of 3 attempts")
+
+    def positioned(self) -> None:
+        """Waits until the leader's history answers: positions are enabled and seal 0 is cut, so every
+        later transaction is positioned and seals every `seal_transactions` of them, exactly."""
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            try:
+                status, _ = self.call(
+                    self.http[self.leader()],
+                    "/v2/history/layouts",
+                    {"namespaces": NAMES},
+                    MIRROR,
+                )
+            except (OSError, http.client.HTTPException):
+                status = 0
+            if status == 200:
+                return
+            time.sleep(0.05)
+        raise AssertionError("the authority's history never answered")
+
     def write(self, path: str, fields: dict[str, Any]) -> dict[str, Any]:
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
@@ -515,6 +600,7 @@ class Run:
                 failed = str(error)
                 time.sleep(0.2)
                 continue
+            self.answers = last
             if all(answer == last["authority"] for answer in last.values()):
                 return last
             time.sleep(0.2)
@@ -787,26 +873,19 @@ def main() -> int:
     try:
         run.voters()
         run.leader()
+        run.positioned()
         run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         run.churn(12, 0)  # history before any relay
-        # Relay C reads two proxies of the leader: `gated`, closed (503 `not_ready`) until
-        # `lagging` has answered C an older seal, then `lagging`.
-        leader = run.http[run.leader()]
-        lagging = Proxy(run.certificates, run.context, leader)
-        gated = Proxy(run.certificates, run.context, leader)
-        gated.closed = True
         run.upstreams = {
             "a": (run.http, MIRROR),
             "b": ([run.relay_ports["a"]], READER),
-            "c": ([gated.port, lagging.port], MIRROR),
         }
         for name in ("a", "b"):
             run.start_relay(name)
         for name in ("a", "b"):
             run.relay_ready(name)
-        # A is ready, so the history is: C's first sync reads past the refusing source.
-        run.start_relay("c")
-        mirror = run.relay_ready("c")["mirror"]
+        # Relay C reads `gated` until `lagging` has answered C an older seal, then `lagging`.
+        gated, lagging, mirror = run.start_c()
         check(
             mirror["sync_failures"] == 0,
             f"relay C failed a sync on a source that refused: {mirror}",
@@ -919,6 +998,7 @@ def main() -> int:
         run.a5()
         return 0
     except BaseException:
+        print(run.diagnosis(), flush=True)
         for log in sorted(run.directory.glob("*.log")):
             print(
                 f"--- {log.name}\n{log.read_text(errors='replace')[-3000:]}", flush=True

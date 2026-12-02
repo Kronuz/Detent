@@ -358,6 +358,9 @@ std::string HttpUpstream::fetch(std::string_view name_space, const MirrorFile &f
 			p.rotate();
 			continue;
 		}
+		// 404: the voter's layout no longer names the file, as it sealed since the layouts were read.
+		if (response.status == 404)
+			throw UpstreamMoved("relay upstream: /v2/history/file answered 404: " + response.body.substr(0, 256));
 		p.require("/v2/history/file", response, 200, "application/octet-stream");
 		const auto n = response.body.size();
 		if (whole ? n != file.size : !n || n > length) {
