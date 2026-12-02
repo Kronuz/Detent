@@ -23172,7 +23172,79 @@
       "worktree": ""
     },
     "journal-flush-device": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-01T20:01:08",
+          "base": "c5260a689f7d920cf7c0772b439823063aad3d7b",
+          "blobs": {
+            "CHANGELOG.md": "100644:454743e4a2ff858e01be6ec46baf4290fae253f1",
+            "CMakeLists.txt": "100644:17166b521c1476af8501f5c78bffdd0e3ae8b12a",
+            "docs/mechanisms/sync-mode.md": "100644:b68d5cd107b519a27f5af8a1f61ae28d6bc30f2c",
+            "include/journal/host.h": "100644:28f3b73fa7216f392ec19d7c98db5d1293c030fa",
+            "test/host_support.h": "100644:1762c6dae30c572f75eaf7b5ee2fb5cb0439b14a",
+            "test/host_test.cc": "100644:2b3030d977166b6a046f757d569a0f25ff71b9ff",
+            "test/inventory_test.cc": "100644:26919e441ba537091741610fc99349a87bb6f508",
+            "test/journal_reopen_test.cc": "100644:57cd85e9807d1786ce53c0073e71e9d22f365041",
+            "test/journal_support.h": "100644:aab075e52f5e7aaf717b708f1ab345087d507671",
+            "test/sync_seam_test.cc": "100644:9be1cc22c9d272d23d816dc75ac522792e22da55"
+          },
+          "by": "review",
+          "commit": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa",
+          "criteria": "0d9268b3260bd006",
+          "diffs": {
+            "CHANGELOG.md": "4f9f3097e2660432",
+            "CMakeLists.txt": "284aa44d05cf89d3",
+            "docs/mechanisms/sync-mode.md": "6527f43fe7abf83b",
+            "include/journal/host.h": "fd422313e3f642e8",
+            "test/host_support.h": "349ef1136ef19765",
+            "test/host_test.cc": "47a1edd895c9873c",
+            "test/inventory_test.cc": "95f9e53f5bf64d07",
+            "test/journal_reopen_test.cc": "883d54d0d81bac71",
+            "test/journal_support.h": "f08865e2e80822b2",
+            "test/sync_seam_test.cc": "d60b07a84e716518"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'build-asan/journal_host_test failed_close_crash && build-asan/journal_host_test staged_crash && build-asan/journal_host_test flush_device'",
+                  "commit": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-192639-856568",
+                  "level": "light",
+                  "seconds": 6.3,
+                  "state": "done",
+                  "what": "sh -c 'build-asan/journal_host_test failed_close_crash && bu at ad42bb7935db"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "ad42bb7935db1588b1a3954aa7c96dd3cfa94bfa",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-192633-0e7231",
+                  "level": "light",
+                  "seconds": 127.3,
+                  "state": "done",
+                  "what": "journal-flush-device check suite at ad42bb7935db"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "aef7405d7f4df1ba16538dc1e360ad5c207db808",
+          "reviewed": "eac01058c77a4bf7a3e0bf1d2f877fe5cf3eef69",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "completion-flush-device",
         "faultlab-flush-device"
@@ -23225,7 +23297,7 @@
       "risk": "normal",
       "status": "review",
       "title": "journal::Host::flush_device() forwards to the IO's device flush",
-      "updated": "2026-12-01T18:46:57",
+      "updated": "2026-12-01T20:01:08",
       "worktree": "../journal-wt/detent/journal-flush-device"
     },
     "journal-fuzz-decoder-pin": {
