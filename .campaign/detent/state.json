@@ -7671,6 +7671,21 @@
         ]
       },
       "text": "server-composition-adoption landed: unlocks multi-voter-idle-wake (until server-composition-adoption met: `campaign set multi-voter-idle-wake status=active`); voter-read-freshness (until server-composition-adoption met: `campaign set voter-read-freshness status=active`); frees tests/detent_authority/test_history_large_base.cc, tests/detent_authority/CMakeLists.txt for detent-faultlab"
+    },
+    {
+      "announced": {
+        "at": "2026-12-01T19:15:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-01T19:15:25",
+      "by": "campaign",
+      "closed": "started links-boot-tiebreak, create-from-capture; resuming multi-voter-idle-wake, detent-faultlab; join/lazy/budgets wait on file overlaps (test/transport, worker.h); split-consensus held back so it does not take the consensus files the X1 path needs",
+      "id": "msg-576",
+      "settles": {
+        "todo": "f97382d4"
+      },
+      "text": "to do, critical path first:\ntodo: start detent-faultlab (launchable; new): `campaign start detent-faultlab`, or park it with a reason\ntodo: start split-consensus (launchable; new): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-create-from-capture (launchable; new): `campaign start consensus-create-from-capture`, or park it with a reason\ntodo: start consensus-join-identity-sync (launchable; new): `campaign start consensus-join-identity-sync`, or park it with a reason\ntodo: start consensus-lazy-noop-close (launchable; new): `campaign start consensus-lazy-noop-close`, or park it with a reason\ntodo: start consensus-links-boot-tiebreak (launchable; new): `campaign start consensus-links-boot-tiebreak`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; new): `campaign start consensus-transport-budgets`, or park it with a reason\ntodo: resume multi-voter-idle-wake (its journal waits on jobs 261201-052657-977958 and 261201-052710-22de63, which passed 14 h ago; new): `campaign status multi-voter-idle-wake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
