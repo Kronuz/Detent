@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: ready for review at Detent:7c05769a (code Detent:be6a8d4b, main merged): r1 evidence failures fixed.
+State: waiting on jobs 261202-060730-f5caad 261202-060741-20c0df 261202-060745-adf7c9 261202-060758-b94dac 261202-060802-59e1fd 261202-060821-b16df7 261202-060825-e5d291 and CI (ready for review at Detent:1ad99ae7, code Detent:be6a8d4b, main merged at 7c05769a); pushed.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -173,9 +173,20 @@ Earlier: B4 (file set, msg-492) ruled in msg-3: commit now, the set widens as th
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261202-051537-d40abf, 261202-051623-3f380c; fails without: 261202-051559-993d68 |
-| A2 | 261202-051537-d40abf, 261202-051623-3f380c; fails without: 261202-051548-4b6d83 |
-| A3 | 261202-051632-41453f (suite), CI after the push; build 261202-051527-5b5ea6 |
+| A1 | 261202-060730-f5caad, 261202-060821-b16df7 (contention); fails without: 261202-060745-adf7c9 (retained_poll) |
+| A2 | 261202-060730-f5caad; fails without: 261202-060741-20c0df (no_wake) |
+| A3 | 261202-060825-e5d291 (suite), CI after the push; fails without: 261202-060758-b94dac (daemon stop) |
+
+Round 2 at Detent:1ad99ae7, each job building its own commit (--build, --force; one slot, serial):
+tests f5caad (idle, persist, leader wait, daemon stop/ready/sigterm, restart wake); mutants 20c0df
+(no_wake, must fail on "frames waited above 16 ms") and adf7c9 (retained_poll); daemon stop
+mutant b94dac (leader wait ignores failure(): must fail on "STARTUP: restart: the parent was still
+waiting after 20 s"); F3 probe 59e1fd (startup failure not counted, runner exits 0); contention
+b16df7; suite e5d291. Confirming job per finding: F1 f5caad (build, test_authority_leader_wait);
+F2 f5caad (idle and persist start and pass); F3 20c0df and 59e1fd. Lead's r1 items: 1 (daemon
+stop) f5caad, b94dac and CI; 2 (no_wake reason) 20c0df; 3 resubmitted as above.
+Superseded at Detent:60109f89 (r1): 5b5ea6, d40abf (passed), 4b6d83 (failed: leadership assert),
+993d68, 2864ed, 3f380c, 41453f (skipped).
 
 Chain at Detent:60109f89 (r1 fixes), each after the one before: build 5b5ea6, tests d40abf,
 mutants 4b6d83 (no_wake) and 993d68 (retained_poll), F3 probe 2864ed, contention 3f380c, suite 41453f.
