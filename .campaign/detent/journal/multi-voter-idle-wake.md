@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on jobs 261202-060730-f5caad 261202-060741-20c0df 261202-060745-adf7c9 261202-060758-b94dac 261202-060802-59e1fd 261202-060821-b16df7 261202-060825-e5d291 and CI (ready for review at Detent:1ad99ae7, code Detent:be6a8d4b, main merged at 7c05769a); pushed.
+State: round 3 (daemonize startup and stop, V5): table written, fixing. Code Detent:be6a8d4b.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -136,6 +136,54 @@ per-voter checks, so the late admissions were never reported. The leadership che
 failure after the per-voter checks (Detent:be6a8d4b), so the mutant reports its admissions.
 3. Main merged at Detent:7c05769a (relay-service-test-flake-2; no file of this quest). Evidence
 resubmitted with --build and --force, each building its own commit in the slot.
+
+Session 12 (2026-12-02), round 3: `--daemonize` startup and stop (owner rule V5: table, class sweep,
+whole-mechanism re-review). Failure: suite 261202-060825-e5d291 and CI linux-tsan 46899240211, "STARTUP:
+--daemonize reported ready after a SIGTERM (status 1): daemon exited without reporting readiness". Cause,
+from the crash report ~/Library/Logs/DiagnosticReports/detent-authority-2026-12-02-071021.ips: SIGABRT,
+std::terminate in `Service::Runtime::~Runtime` under `Service::run (.destroy)` under
+`asio_scheduler::destroy_roots` in main.cc's teardown. A stop that arrives before the lifecycle starts
+its first component starts none, so none is drained; teardown then destroys the authority runtime's frame
+while it is still suspended. The child aborts before it writes the cause, and the parent sees only EOF.
+The handler was installed (R6 puts it ahead of the pidfile); R6's signal at the pidfile lands in this row
+almost every time, which is why it now fails.
+
+### Table: where a `--daemonize` startup can end (lone voter unless noted)
+
+Child steps in order (main.cc's run_daemon lambda; task process.hh run_daemon; task lifecycle.hh):
+fork, setsid and log (task) -> stop_signals (handlers) -> ProcessLock (pidfile) -> Service constructed
+(journal open or recover, runtime ready) -> HttpAsioService constructed -> lifecycle: authority start
+(no-op) -> http start (bind, "listening") -> leader start (wait_for_leader) -> ready() -> serving.
+The parent (task run_daemon) prints "R" as status 0; "E<what>" as status 1 with <what>; EOF as status
+1 "daemon exited without reporting readiness".
+
+| Row | Event | Daemon today (branch) | Parent today | Should print | Main |
+|---|---|---|---|---|---|
+| T1 fork to handlers | SIGTERM/SIGINT | default action: killed, pid not yet published | 1, "daemon exited without reporting readiness" | 1, "stopped before startup completed" | same, and the window runs past the pidfile (T2) |
+| T2 pidfile to handlers | SIGTERM | empty on the branch: handlers precede the pidfile (R6) | - | - | main: default action with the pid published; 1, "exited without reporting readiness" |
+| T3 handlers/pidfile to first component start (Service and http constructed) | SIGTERM | stop requested; lifecycle starts and drains nothing; teardown destroys the suspended runtime: std::terminate, SIGABRT | 1, "daemon exited without reporting readiness" | 1, "stopped before startup completed" | same teardown (unchanged by the branch); main's window opens at its handler |
+| T4 authority started, http not | SIGTERM | lifecycle drains authority only; http never started | 1, "stopped before startup completed" (to verify) | same | same |
+| T5 listening to the leader wait | SIGTERM | authority and http drained, leader not started | 1, "stopped before startup completed" | same | same (main's old signal point) |
+| T6 leader wait | SIGTERM | wait_for_leader returns at the stop; all drained | 1, "stopped before startup completed" | same | same |
+| T7 leader wait | runtime failure (Service::failure()) | wait throws "authority stopped before a leader was elected: <reason>" | 1, that line | same | same |
+| T8 leader wait | fenced worker (restart on a read-only directory) | failure "authority worker fenced": as T7 | 1, "...before a leader was elected: authority worker fenced" | same | same |
+| T9 leader known to ready() | SIGTERM after the lifecycle's ready check | ready() writes "R", then stops | 0 | 0, and the daemon stops cleanly | same |
+| T10 before T6, any phase | startup failure (Service ctor throws: storage init or recovery fenced, config) | "E<cause>" | 1, the cause | same | same |
+| T11 any phase | SIGKILL, or a third stop signal (flush then SIG_DFL, by design) | killed | 1, "daemon exited without reporting readiness" | the same: the daemon cannot speak; the wait status is discarded by task's run_daemon (outside Detent) | same |
+
+Wrong rows: T1 (pre-existing), T2 (main only, fixed by R6), T3 (pre-existing on main; R6 made the test
+land in it). T11 is not a Detent defect (follow-up for task: report the child's wait status).
+Fixes: T3, teardown drains the authority before it stops its owner, whether or not the lifecycle started
+the authority component (its runtime runs from construction; drain is idempotent). T1, run_daemon's
+child starts with SIGINT and SIGTERM blocked (a pthread_atfork child handler armed only around
+run_daemon's fork; the parent's mask is unchanged), unblocked once stop_signals is installed: a stop
+before the handlers stays pending and is taken by them.
+Sweep: a test-only twin of main.cc (DETENT_AUTHORITY_STOP_HOOK, built in tests/detent_authority, never
+installed) sends itself SIGTERM at a named phase (DETENT_AUTHORITY_STOP_AT: fork, handlers, pidfile,
+service, authority, listening, leader, ready) and, once handlers exist, waits until the stop is
+requested, so each row is exact. test_daemon_stop.sh drives every phase and checks status and message
+by value, and that the hook's log line shows the phase ran. T7 is test_authority_leader_wait's; T8 is
+test_daemon_stop's restart half; T10 stays with the existing startup tests.
 
 ## Next
 
