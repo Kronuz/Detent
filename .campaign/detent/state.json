@@ -23899,7 +23899,8 @@
         "include/journal/host_table.h",
         "test/**",
         "docs/mechanisms/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/journal-rule5-power-cut",
       "landed": [],
@@ -23913,7 +23914,7 @@
       "risk": "high",
       "status": "active",
       "title": "Rule-5 damage survives a power cut at epoch open",
-      "updated": "2026-12-01T16:10:52",
+      "updated": "2026-12-01T16:40:10",
       "worktree": "../journal-wt/detent/journal-rule5-power-cut"
     },
     "journal-sync-seam": {
