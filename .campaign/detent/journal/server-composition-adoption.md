@@ -1,6 +1,6 @@
 # server-composition-adoption: journal
 
-State: waiting on jobs 261201-162417-f9e4fb 261201-162421-9543ba 261201-162424-c0fb8d 261201-162435-393a01 (round 15 at 7faa667b; CI 46778656375, Docs 46778655801)
+State: ready for review (round 15b at 99f9aeae: symbolic-mode class fixed)
 Quest: .campaign/detent/quests/server-composition-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,8 @@ failures; abandon reported as unfinished, exit EX_TEMPFAIL), D125 for relay and 
 secrets file), tests for each, docs/mechanisms/server-composition.md complete.
 
 ## Next
+
+000000000000. Round 15b: the lead's correction of the symbolic-mode class: `[-+=]` (dash last). The who is optional with `+` and `=` but required with `-`: with `[ugoa]*[-+=][rwx]{1,3}`, `tar -x` and `curl -w` hit 5 real lines (README.md:218, QUICKSTART.md:69, docs/LOGGING.md:46, architecture/dependencies.md:83, quickstart.md:120). Added `+r`, `a+r` refused; `ls -l`, `tar -x` and `curl -w` accepted. Code 99f9aeae; round 15's jobs f9e4fb, 9543ba, c0fb8d ended at 7faa667b and are superseded by the 15b ones.
 
 00000000000. Round 15 (2026-12-01): D180 after review r5 (CHANGES at 1e18f721: F11-F15), code 1d570db7
    (tests/docs/check_docs.py, tests/docs/rule_exceptions.txt, docs/USAGE.md, docs/mechanisms/server-composition.md).
