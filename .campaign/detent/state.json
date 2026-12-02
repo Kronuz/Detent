@@ -13457,6 +13457,40 @@
       "updated": "2026-11-19T19:45:09",
       "worktree": ""
     },
+    "consensus-lazy-membership-await": {
+      "accepted": {},
+      "after": [
+        "consensus-lazy-noop-close"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/**",
+        "src/**",
+        "test/**",
+        "docs/mechanisms/lazy-noop.md",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A lazy leader's change_membership waits for its NoOp instead of returning NotReady",
+      "updated": "2026-12-02T09:23:28"
+    },
     "consensus-lazy-noop-close": {
       "accepted": {},
       "after": [
