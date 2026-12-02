@@ -15538,7 +15538,30 @@
       "worktree": ""
     },
     "consensus-stalled-peer-flake": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-02T07:31:52",
+          "base": "854507bdbf5e275415024524e92f4e28fb6890c5",
+          "blobs": {
+            "docs/mechanisms/host-connection.md": "100644:911e8bb00f3f60fc9d10c20eb740aef202bc3031",
+            "docs/mechanisms/rpc-lane.md": "100644:586ed471d7f2aa12f5e6924bc2e8c8b0b599415b",
+            "test/transport/rpc_host_test.cc": "100644:9edbe2501177804d38f73c079718a2e60d4c4cba"
+          },
+          "by": "review",
+          "commit": "97fe97f4ce83477c71c744481f021e4947f2a761",
+          "criteria": "00626b6c748e4b64",
+          "diffs": {
+            "docs/mechanisms/host-connection.md": "d578170caa9c2d8d",
+            "docs/mechanisms/rpc-lane.md": "83a61944fb4a98c5",
+            "test/transport/rpc_host_test.cc": "aaf017a9be63ce35"
+          },
+          "findings": {},
+          "note": "",
+          "review": "ede13a98b73f73a01732b1c2218c168031d7024e",
+          "reviewed": "0e740d0ac3dd1cfbcc27438034172aedd4e2dfb9",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "consensus-links-boot-tiebreak"
       ],
@@ -15585,7 +15608,7 @@
       "risk": "normal",
       "status": "review",
       "title": "rpc_host stalled-peer passes on macos-x86_64: its held calls' failure found at the cause",
-      "updated": "2026-12-02T05:50:57",
+      "updated": "2026-12-02T07:31:52",
       "worktree": "../consensus-wt/detent/consensus-stalled-peer-flake"
     },
     "consensus-timeoutnow-reservation": {
