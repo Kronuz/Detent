@@ -24851,6 +24851,43 @@
       "updated": "2026-12-01T17:51:16",
       "worktree": ""
     },
+    "journal-store-found": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/journal.h",
+        "include/journal/store.h",
+        "include/journal/turn_log.h",
+        "include/journal/host.h",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "journal:store-found"
+      ],
+      "repo": "../journal",
+      "risk": "high",
+      "status": "planned",
+      "title": "A shared Store can found a group whose first record is its first publication",
+      "updated": "2026-12-01T19:23:15"
+    },
     "journal-sync-seam": {
       "accepted": {},
       "after": [
