@@ -14829,6 +14829,8 @@
       "after": [
         "consensus-links-boot-tiebreak"
       ],
+      "base": "c4d1833c9fe2fd47dad1cbf5ec6ba81e1ecd9caf",
+      "branch": "quest/detent/consensus-stalled-peer-flake",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -14857,6 +14859,7 @@
           "weakened": []
         }
       ],
+      "journal": "../Detent-wt/detent/consensus-stalled-peer-flake",
       "landed": [],
       "lenses": [
         "correctness"
@@ -14866,9 +14869,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "rpc_host stalled-peer passes on macos-x86_64: its held calls' failure found at the cause",
-      "updated": "2026-12-02T00:07:13"
+      "updated": "2026-12-02T00:27:05",
+      "worktree": "../consensus-wt/detent/consensus-stalled-peer-flake"
     },
     "consensus-timeoutnow-reservation": {
       "accepted": {
