@@ -5,32 +5,28 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A shared `Store` can take a new group incarnation's table entry and hold without staging any record, so the group's first publication (a checkpoint with its artifacts) is the group's first record and its single commit point. A crash before that record leaves the group absent on reopen; after it, whole. `Store::create`'s existing behavior (an empty v1 checkpoint staged at once) is unchanged for its callers. Needed by consensus-create-from-capture (Xapiand's strata re-found, msg-566, D182): today a cut between `create`'s first turn and the capture's checkpoint reopens the group as `stored` with only an empty checkpoint, which consensus recovers as a fresh group at base 0, term 0.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test founds a group through the new path, publishes a checkpoint at a nonzero sequence with artifacts, and reopens it whole, by value (sequence, artifact bytes, identity).
+- A2 Crash at every durable step of the found path (the turn log's cut loop, each cut ended as the crash model allows): reopen finds the group absent or whole, never `stored` with no checkpoint. A mutant that stages the empty checkpoint first (today's `create`) fails it.
+- A3 Refusals: founding an id that exists, or publishing anything but a checkpoint first, fails with a named error and leaves nothing.
+- A4 [artifact] journal docs/mechanisms state the found path and its commit point; CHANGELOG line.
+- A5 The suite, ASan, TSan and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides `journal:store-found`, consumed by consensus-create-from-capture (consensus re-pins journal to it).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-01: option 1 of consensus-create-from-capture's block (journal at Detent:6a9c76d3). Not chosen: a consensus-only synchronous section (blocks file syncs on the loop, atomic only while turns are idle, unbounded under load), and refusing partial groups at recovery (changes strata's open rule 3, Xapiand's contract).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None: public API with a durability contract.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, strong tier, high effort; durability review.
