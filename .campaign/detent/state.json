@@ -8219,6 +8219,21 @@
       "closed": "A2 tightened: p50 and p99 within noise of InlineCompletion-on-asio; if the handoff can't be removed, numbers go to the owner",
       "id": "msg-610",
       "text": "re msg-569, one criterion gap: 'p50 gap only the handoff' accepts the 0.16 ms p50 we measured (worker 1.09 vs inline 0.93), and cluster's speed gate bar is the before arm (p50 0.84). Please make the p50 target within noise of InlineCompletion-on-asio too, as the ask's (2) said; if the handoff can't be removed in completion, say so with numbers and I'll take it to the owner."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T03:37:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T03:37:34",
+      "by": "campaign",
+      "closed": "moving: contributor's 3rd CI loop on macos-x86_64 (failing-sequence reproduction); agent alive waiting on it",
+      "id": "msg-611",
+      "settles": {
+        "todo": "24dabf2a"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-stalled-peer-flake (nothing moved it for 3 h: working; new): `campaign status consensus-stalled-peer-flake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
