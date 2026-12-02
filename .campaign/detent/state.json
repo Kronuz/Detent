@@ -8422,7 +8422,7 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/completion-native-sync-timing",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-01T17:31:33",
@@ -8450,20 +8450,53 @@
           "from": "834bbbd42b1a35cadd76f924b776d662d64bb53d",
           "reason": "May land early: the completion seam behind its tests (CI green on Linux io_uring, FreeBSD, macOS, TSan, ASan); the Detent consumer task waits for authority-restart-wake",
           "tested": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea"
+        },
+        {
+          "at": "2026-12-01T17:42:46",
+          "ci": {
+            "commit": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea",
+            "runs": [
+              46787915884
+            ]
+          },
+          "commit": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea",
+          "criteria": {
+            "A1": "261201-162355-825da4 (passed at 0100d8f6f864; only 1 merge from main since, none touching its files); fails without: 261201-162401-d47598",
+            "A3": "completion `docs/mechanisms/sync-timing.md` (at 0100d8f); Detent AUTHORITY_READINESS.md in the Detent task",
+            "A4": "261201-162644-e2a09d (passed at 0100d8f6f864; only 1 merge from main since, none touching its files), 261201-162420-2f2527 (passed at 0100d8f6f864; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261201-170245-d5afad",
+              "level": "light",
+              "seconds": 211.7,
+              "state": "done",
+              "what": "completion-native-sync-timing check suite at c81a6014fd5c"
+            }
+          ],
+          "final": true,
+          "from": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea",
+          "reason": "",
+          "tested": "c81a6014fd5ceb47c0b2710cf17dc4b66224c9ea"
         }
       ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "M5 Release candidate (RC-5)",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T17:42:32",
-      "worktree": "../completion-wt/detent/completion-native-sync-timing"
+      "updated": "2026-12-01T17:42:51",
+      "worktree": ""
     },
     "completion-sync-data": {
       "accepted": {
