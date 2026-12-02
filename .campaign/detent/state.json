@@ -29290,7 +29290,13 @@
       ],
       "consumes": [],
       "files": [
-        "tests/detent_authority/test_multi_voter_idle*"
+        "tests/detent_authority/test_multi_voter_idle*",
+        "src/detent_authority/leader_wait.hh",
+        "src/detent_authority/main.cc",
+        "src/detent_authority/service_runtime.cc",
+        "tests/detent_authority/CMakeLists.txt",
+        "tests/detent_authority/test_daemon_stop.sh",
+        "tests/detent_authority/test_leader_wait.cc"
       ],
       "history": [
         {
@@ -29333,7 +29339,7 @@
       "risk": "high",
       "status": "review",
       "title": "Multi-voter detent-authority sleeps until work or deadline (D124)",
-      "updated": "2026-12-01T19:26:06",
+      "updated": "2026-12-02T02:40:03",
       "worktree": "../Detent-wt/detent/multi-voter-idle-wake"
     },
     "namespace-cleanup": {
