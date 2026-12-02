@@ -8058,6 +8058,21 @@
         "todo": "8fdbb82e"
       },
       "text": "to do, critical path first:\ntodo: resume relay-service-test-flake (its journal waits on jobs 261201-220222-c866c1, 261201-220224-f2d5e1, 261201-220226-7496ef, 261201-220228-258d94 and 261201-220243-a4912c, which ended (done, failed, timeout) 85 min ago; new): `campaign status relay-service-test-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T01:19:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T01:19:13",
+      "by": "campaign",
+      "closed": "State set at 61185113 (merge of main); evidence rerun and fails-without at the head queued",
+      "id": "msg-599",
+      "settles": {
+        "todo": "08bd1fa7"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-snapshot-first-flight (State 'ready for review at 179e777 (approved, Detent:29a9633d); jobs passed; lands after consensus-links-boot-tiebreak' was set before the head 61185113d55d: set State at 61185113d55d; new): `campaign status consensus-snapshot-first-flight`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
