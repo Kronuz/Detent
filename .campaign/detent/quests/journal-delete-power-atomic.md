@@ -9,7 +9,8 @@ Found by journal-found-power-atomic's power-cut sweep: in plain mode, Host::dele
 
 ## Acceptance criteria
 
-- A1 A plain-mode power-cut test of delete_group at every cut, checked by value (the id present whole or absent), failing at main with the `lost` outcome.
+- A1 A plain-mode power-cut test of delete_group at every cut, checked by value (the id present whole or absent), failing at main with the `lost` outcome (journal's `delete_tear` case, WILL_FAIL at journal:68b9859, flips to passing).
+- A1b strata's group_refound_test `crash plain` equal-id power cases, one and two disks, pass with journal pinned at the fix (they fail at the found's fix: journal cuts 47-50, index cut 17 and index cuts 53-67, slot 2923).
 - A2 The fix; a `--fails-without` job at its parent; full mode and kill still pass.
 - A3 The crash table and docs/mechanisms/ name the delete's plain-mode row; any added flush or ordering cost measured per delete (strict, before and after).
 - A4 The suite, the sanitizers and CI pass.
