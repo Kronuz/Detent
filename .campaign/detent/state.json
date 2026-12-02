@@ -23319,7 +23319,7 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/journal-flush-device",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-01T20:12:32",
@@ -23367,8 +23367,8 @@
       "risk": "normal",
       "status": "landed",
       "title": "journal::Host::flush_device() forwards to the IO's device flush",
-      "updated": "2026-12-01T20:12:35",
-      "worktree": "../journal-wt/detent/journal-flush-device"
+      "updated": "2026-12-01T20:13:25",
+      "worktree": ""
     },
     "journal-fuzz-decoder-pin": {
       "accepted": {},
