@@ -14866,20 +14866,56 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/consensus-snapshot-first-flight",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-02T01:58:31",
+          "ci": {
+            "commit": "61185113d55d66f5e781d5a5bbac37133f5cd3d7",
+            "runs": [
+              46841385736
+            ]
+          },
+          "commit": "61185113d55d66f5e781d5a5bbac37133f5cd3d7",
+          "criteria": {
+            "A1": "261202-015703-d25924; fails without: 261202-011911-969d0d",
+            "A2": "261202-011929-5c6b69, 261202-015703-d25924; fails without: 261202-015706-c1c4d0",
+            "A3": "261202-011930-fac49b",
+            "A4": "docs/mechanisms/snapshot-channel.md (session lifetime), CHANGELOG.md line, both at consensus:4cd5f91",
+            "A5": "261202-011931-4ba3d9, 261202-011932-9f5f73"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "61185113d55d66f5e781d5a5bbac37133f5cd3d7",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261202-011931-4ba3d9",
+              "level": "light",
+              "seconds": 1088.9,
+              "state": "done",
+              "what": "consensus-snapshot-first-flight check suite at 61185113d55d"
+            }
+          ],
+          "final": true,
+          "from": "c4d1833c9fe2fd47dad1cbf5ec6ba81e1ecd9caf",
+          "reason": "",
+          "tested": "61185113d55d66f5e781d5a5bbac37133f5cd3d7"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A learner's first snapshot-install flight installs: the channel keeps its session open",
-      "updated": "2026-12-02T01:58:03",
-      "worktree": "../consensus-wt/detent/consensus-snapshot-first-flight"
+      "updated": "2026-12-02T02:00:52",
+      "worktree": ""
     },
     "consensus-stalled-peer-flake": {
       "accepted": {},
