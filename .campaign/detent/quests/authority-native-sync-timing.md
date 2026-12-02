@@ -5,32 +5,27 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+detent-authority's `storage_wait_ns` counts every sync of its storage, the history job's native syncs on Linux io_uring and FreeBSD AIO included, through completion's SyncTimer (landed at completion:c81a601). The per-slot `fsync`/`fcntl`/`fdatasync` wrappers are replaced by one slot timer, and the figure is no longer a lower bound on any backend.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The restart_wake test on Linux io_uring (CI) counts the history job's syncs in `storage_wait_ns`, and fails without the timer (a mutant that drops it).
+- A2 restart_wake's existing 50 ms checks stay exact (D152), and its light x24 run passes.
+- A3 [artifact] `docs/AUTHORITY_READINESS.md` states one counting rule with no backend exception.
+- A4 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes `completion:sync_timer` (`SyncTimer`, `PosixIO::time_syncs`) at completion:c81a601 or later; pin bump in Detent.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-01 (D183): split from completion-native-sync-timing, whose quest repo is completion and cannot carry Detent's changes.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, economical tier, medium effort.

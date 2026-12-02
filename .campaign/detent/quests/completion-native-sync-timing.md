@@ -10,8 +10,7 @@ The completion library reports when a native Sync or SyncData primitive (io_urin
 ## Acceptance criteria
 
 - A1 A completion test per backend (io_uring, FreeBSD AIO, the thread pool) checks that a native sync's reported start and end bound its real duration, by value.
-- A2 detent-authority's restart_wake test on Linux io_uring (CI) counts the history job's syncs in `storage_wait_ns`, and fails without the seam.
-- A3 [artifact] completion's `docs/mechanisms/` and Detent's AUTHORITY_READINESS.md state one counting rule with no backend exception.
+- A3 [artifact] completion's `docs/mechanisms/` states one counting rule with no backend exception (Detent's side: authority-native-sync-timing, D183).
 - A4 The suite, TSan and CI pass, on Linux and FreeBSD.
 
 ## Contracts
