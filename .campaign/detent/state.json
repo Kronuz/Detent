@@ -9000,9 +9000,27 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-01T17:02:12",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            [
+              "correctness",
+              "durability"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "durability"
       ],
       "milestone": "",
       "needs": [],
@@ -9013,7 +9031,7 @@
       "risk": "high",
       "status": "planned",
       "title": "A group can be founded from a capture, durably, at the capture's term",
-      "updated": "2026-12-01T17:01:18"
+      "updated": "2026-12-01T17:02:12"
     },
     "consensus-dns-notes": {
       "accepted": {},
