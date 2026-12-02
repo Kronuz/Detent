@@ -1,6 +1,6 @@
 # consensus-links-boot-tiebreak: journal
 
-State: waiting on jobs 261201-235547-de1aa1 261201-235550-c558ba 261201-235602-379e23 261201-235605-8b4202 (ready for review at consensus:f441e0b)
+State: ready to land at consensus:f441e0b once jobs 261201-235550-c558ba 261201-235602-379e23 261201-235605-8b4202 pass (261201-235547-de1aa1 passed); main moved 9 files since the branch: the lead merges main at landing
 Quest: .campaign/detent/quests/consensus-links-boot-tiebreak.md (the lead's; never edit it)
 
 ## Doing
