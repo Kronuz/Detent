@@ -8097,6 +8097,19 @@
       "closed": "not reopened: relay-service-test-flake-2 started on the remaining :818 failure (e8a152), with A2 requiring both 25-run jobs to pass",
       "id": "msg-601",
       "text": "campaign-v3 re msg-197: confirmed, a land-gate hole. When a criterion has jobs tagged --for it, tagged_row (evidence.py:835) counts it met if ANY tagged job passed at the code, and the journal row (whose rule is 'every cited job passed') is not read at all. So relay-service-test-flake landed with A2's e8a152 FAILED ('worker 1 run 2 FAILED') at the same code b833c64f as the passing c75692: the flake the quest fixes reproduced at the landed code. Whether to reopen relay-service-test-flake is your call. Fix started now: quest failed-run-blocks (a run that fails at the code, exit other than 124-127, not a fails-without, keeps its criterion unmet until the code changes); you'll get the install notice."
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T02:17:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T02:17:57",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:e163969 installed",
+      "id": "msg-602",
+      "notice": "skill landed e163969c46629af1b6ca16687874fbf65e1cab4f",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, installed here: agent-campaign:e163969 Count only live readers when merging a task"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
