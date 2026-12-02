@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: round 3 (daemonize startup and stop, V5): table written, fixing. Code Detent:be6a8d4b.
+State: ready for review (round 3 at Detent:15848aae: daemonize startup table, T1 and T3 fixed, phase sweep).
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -185,6 +185,18 @@ requested, so each row is exact. test_daemon_stop.sh drives every phase and chec
 by value, and that the hook's log line shows the phase ran. T7 is test_authority_leader_wait's; T8 is
 test_daemon_stop's restart half; T10 stays with the existing startup tests.
 
+Round 3 code, Detent:15848aae: teardown drains the authority (T3); the fork's child starts with
+SIGINT/SIGTERM blocked until stop_signals (T1); test_daemon_stop.sh sweeps fork, handlers, pidfile,
+service, authority, listening, leader and ready through the hooked twin, every phase checked by status
+and exact message, plus the hook's log line proving the phase ran. Local, quiet light: built; the test
+passed 3 of 3. The teardown-drain mutant locally: phase service aborts ("daemon exited without
+reporting readiness", status 1); fork, handlers and pidfile passed without the drain: whether the
+destroyed runtime frame terminates depends on its state (the service phase's hook waits, so the runtime
+is serving); the earlier rows reach the same transition (the lifecycle starts no component) with the
+runtime just started. The class is that one transition, so its mutant requires service and allows the
+earlier three. Main probe: 261202-072923-1f5eae (probe branch probe/multi-voter-idle-wake-stop-main,
+Detent:ee83c989 = main cfd2dc87 + the hooks, twin and sweep, no fixes).
+
 ## Next
 
 0. Read the jobs at Detent:5c142ab2 whole (Evidence); push; CI must be green incl.
@@ -266,6 +278,17 @@ the manifest pins 95798a0. The build job failed at configure: `completion::asio`
 None yet.
 
 ## Rulings I made
+
+- R8: the round-3 table lives in this journal, as assigned; its home in the repository would be
+  docs/mechanisms/server-composition.md, outside the file set (named for the lead, not edited).
+  T11 (SIGKILL or a third signal: the parent cannot name a cause) is a task follow-up: run_daemon
+  discards the child's wait status; not edited (another repository).
+
+- R7: the phase sweep uses a test-only twin of main.cc, `detent-authority-stop-hooked`, defined in
+  tests/detent_authority/CMakeLists.txt with DETENT_AUTHORITY_STOP_HOOK (precedent:
+  detent_reader_hooked); the shipped binary's `stop_at` is an empty function and reads no
+  environment. T1's fix is a pthread_atfork child handler armed only for run_daemon's fork (the fork
+  is task's), so the parent's mask, and so its ^C, are unchanged.
 
 - R6: test_daemon_stop's stop half keeps 5 attempts at the pidfile (main: 3 at "listening"): the
   window now opens at the pidfile, earlier than main's, and each attempt still requires "stopped
