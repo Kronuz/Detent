@@ -12471,6 +12471,8 @@
       "after": [
         "consensus-fetch-off-group-loops"
       ],
+      "base": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+      "branch": "quest/detent/consensus-links-boot-tiebreak",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -12484,6 +12486,7 @@
         "include/consensus/transport/links.h",
         "test/transport/**"
       ],
+      "journal": "../Detent-wt/detent/consensus-links-boot-tiebreak",
       "landed": [],
       "lenses": [
         "correctness"
@@ -12495,9 +12498,10 @@
       ],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A link held for another boot of the same node yields to a newcomer the boot check admits",
-      "updated": "2026-12-01T11:08:04"
+      "updated": "2026-12-01T19:15:29",
+      "worktree": "../consensus-wt/detent/consensus-links-boot-tiebreak"
     },
     "consensus-liveness-asan-timeout": {
       "accepted": {},
