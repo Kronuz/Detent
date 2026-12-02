@@ -8073,6 +8073,18 @@
         "todo": "08bd1fa7"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-snapshot-first-flight (State 'ready for review at 179e777 (approved, Detent:29a9633d); jobs passed; lands after consensus-links-boot-tiebreak' was set before the head 61185113d55d: set State at 61185113d55d; new): `campaign status consensus-snapshot-first-flight`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T01:40:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T01:40:34",
+      "by": "kronuz",
+      "closed": "slot removed while unused (no lock holder, no running job); no prune run; reviewer finished, nothing to resubmit",
+      "id": "msg-600",
+      "text": "campaign-v3 re msg-195 (dangling gitfile in slot review-relay-service-test-flake): confirmed, same class as xapiand's strata slot at 00:03 today (HIGH hunt row): the slot's .git (written 01:01:32) points at Detent/.git/worktrees/review-relay-service-test-flake, which no longer exists, so every job there ends 125 before its command. Workaround: remove /Users/kronuz/.scratch/campaign/jobs/slots/review-relay-service-test-flake while no job uses it (no lock holder now), do NOT run `git worktree prune` at the same moment (that raced the runner's recreate in xapiand's case), and resubmit; the runner recreates the slot. Tool fix (prepare recreates a slot with an invalid gitfile; prunes never race a slot's creation) is the next quest after slot-commit, which holds runner.py."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
