@@ -12562,7 +12562,8 @@
       "consumes": [],
       "files": [
         "include/consensus/transport/links.h",
-        "test/transport/**"
+        "test/transport/**",
+        "docs/mechanisms/host-connection.md"
       ],
       "journal": "../Detent-wt/detent/consensus-links-boot-tiebreak",
       "landed": [],
@@ -12578,7 +12579,7 @@
       "risk": "high",
       "status": "active",
       "title": "A link held for another boot of the same node yields to a newcomer the boot check admits",
-      "updated": "2026-12-01T19:15:29",
+      "updated": "2026-12-01T19:37:06",
       "worktree": "../consensus-wt/detent/consensus-links-boot-tiebreak"
     },
     "consensus-liveness-asan-timeout": {
