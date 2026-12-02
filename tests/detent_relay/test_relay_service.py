@@ -222,6 +222,18 @@ class Run:
         self.sequence = 0
         self.leading: int | None = None
         self.started = time.monotonic()
+        self.answers: dict[str, dict[str, Any]] = {}
+
+    def diagnosis(self) -> str:
+        """Each voter's health and the last probed answers' files, for a failure's log."""
+        lines = []
+        for index, port in enumerate(self.http):
+            health = self.health(port) or {}
+            fields = {k: health.get(k) for k in ("role", "term", "committed", "applied", "ready")}
+            lines.append(f"voter {index} (paused {index in self.paused}): {fields}")
+        for name, answer in self.answers.items():
+            lines.append(f"{name}: {[file['name'] for file in answer.get('files', [])]}")
+        return "\n".join(lines)
 
     # Processes.
     def start(self, name: str, command: list[str]) -> None:
@@ -515,6 +527,7 @@ class Run:
                 failed = str(error)
                 time.sleep(0.2)
                 continue
+            self.answers = last
             if all(answer == last["authority"] for answer in last.values()):
                 return last
             time.sleep(0.2)
@@ -805,8 +818,10 @@ def main() -> int:
         for name in ("a", "b"):
             run.relay_ready(name)
         # A is ready, so the history is: C's first sync reads past the refusing source.
+        run.log("before C: " + run.diagnosis())
         run.start_relay("c")
         mirror = run.relay_ready("c")["mirror"]
+        run.log("after C: " + run.diagnosis())
         check(
             mirror["sync_failures"] == 0,
             f"relay C failed a sync on a source that refused: {mirror}",
@@ -919,6 +934,7 @@ def main() -> int:
         run.a5()
         return 0
     except BaseException:
+        print(run.diagnosis(), flush=True)
         for log in sorted(run.directory.glob("*.log")):
             print(
                 f"--- {log.name}\n{log.read_text(errors='replace')[-3000:]}", flush=True
