@@ -1,6 +1,6 @@
 # relay-service-test-flake: journal
 
-State: waiting on jobs 261201-204127-cab26f 261201-204748-2d6ee8
+State: ready for review
 Quest: .campaign/detent/quests/relay-service-test-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
