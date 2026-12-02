@@ -5,32 +5,27 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+From consensus-lazy-noop-close's review N2: a lazy leader's Driver::change_membership returns NotReady once (it appends the deferred NoOp) and passes on retry; can_change_membership() stays false until a write. After this quest change_membership on a lazy leader appends the NoOp, awaits its commit and then submits the change, so consumers (Detent and Xapiand join flows) see the same contract as before lazy NoOps.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A driver test: on a freshly elected lazy leader, change_membership succeeds on the first call with no NotReady, checked by the resulting configuration's value; fails at main (NotReady).
+- A2 A test for the await's failure paths: leadership lost while awaiting the NoOp ends the call with the same error a non-lazy leader would return.
+- A3 docs/mechanisms/lazy-noop.md drops the NotReady caveat; CHANGELOG names the change.
+- A4 The suite, TSan and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+consensus Driver::change_membership (consumed by Detent's authority and Xapiand).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-02: keep the pre-lazy contract rather than document a new NotReady (greenfield, but the join flows of two consumers call it right after election).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+The test, marked expected to fail.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, strong tier, high effort; one correctness review.

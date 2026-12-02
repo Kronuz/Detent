@@ -5,32 +5,27 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+From consensus-lazy-noop-close's review N3: a lazy leader with learners never rests (leader_at_rest needs an entry of its term) until its first write, so a read-only group with learners keeps heartbeating them. After this quest a lazy leader rests once commit equals its last index and every learner has matched it.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test: a read-only group with a learner reaches rest after election with no write, checked by the wake count over an idle window; fails at main.
+- A2 A learner that falls behind or a new learner wakes the leader again; checked by value.
+- A3 Idle wakeups per minute for a read-only group with one learner, before and after (strict).
+- A4 The suite, TSan and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+consensus leader rest (D124 idle wake).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-02: follow-up to N3 rather than a third round on lazy-noop-close.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+The test, marked expected to fail.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, strong tier, high effort; one correctness review.
