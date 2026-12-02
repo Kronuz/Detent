@@ -8378,9 +8378,7 @@
           "verdict": "APPROVE"
         }
       },
-      "after": [
-        "authority-restart-wake"
-      ],
+      "after": [],
       "base": "b4600a82a8d30d4f63541d9c322a4ac5eceaee95",
       "branch": "quest/detent/completion-native-sync-timing",
       "checks": [
@@ -8464,7 +8462,7 @@
       "risk": "normal",
       "status": "review",
       "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T17:42:08",
+      "updated": "2026-12-01T17:42:32",
       "worktree": "../completion-wt/detent/completion-native-sync-timing"
     },
     "completion-sync-data": {
