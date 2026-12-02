@@ -1,6 +1,6 @@
 # completion-native-sync-timing: journal
 
-State: waiting on jobs CI 46778616539 (Linux io_uring and FreeBSD aio_fsync timing, TSan, ASan); then blocked on authority-restart-wake landing for the Detent task
+State: ready for review (completion seam at completion:0100d8f, main merged at c81a601; CI 46778616539 green on Linux io_uring, FreeBSD, macOS, TSan, ASan; landing the seam early; the Detent task waits on authority-restart-wake)
 Quest: .campaign/detent/quests/completion-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
