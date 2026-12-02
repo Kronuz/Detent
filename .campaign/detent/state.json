@@ -12931,7 +12931,54 @@
       "worktree": ""
     },
     "consensus-links-boot-tiebreak": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-02T00:25:52",
+          "base": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+          "blobs": {
+            "docs/mechanisms/hello.md": "100644:28afebd74631378a07c2cdd7f2def07d6a63786b",
+            "docs/mechanisms/host-connection.md": "100644:79884b02cdf1f9699a989e5ef7332dfd73d3b66a",
+            "include/consensus/transport/links.h": "100644:2cf71c72c80df8ff0375346e0709237ee8defe22",
+            "test/transport/links_test.cc": "100644:16fdcb1000eba2e50786e0e5e65c4f6e28eb8e2a",
+            "test/transport/mutant_commit.py": "100755:8a3fd1bc3965806a928d867d6ddde4140f6311d9",
+            "test/transport/rpc_host_test.cc": "100644:9897958bcab363eba18e59d8066903552f2b73c8"
+          },
+          "by": "review",
+          "commit": "f441e0bfc76ee157552eb8785216a2ef5c695224",
+          "criteria": "c1a9ef7605a1f796",
+          "diffs": {
+            "docs/mechanisms/hello.md": "49e3daa170fd33d5",
+            "docs/mechanisms/host-connection.md": "2eaf7a68e5ef1248",
+            "include/consensus/transport/links.h": "e4b78d92aeb41a02",
+            "test/transport/links_test.cc": "ba7b666b5bf12e60",
+            "test/transport/mutant_commit.py": "6d3f046eb83a0aba",
+            "test/transport/rpc_host_test.cc": "5a74ecab69aa21a3"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'ctest --test-dir .scratch/build -R consensus_tls_certificates > /dev/null || exit 126; .scratch/build/consensus_transport_links_test .scratch/build/tls-fixture || exit 1; for i in 1 2 3; do .scratch/build/consensus_transport_rpc_host_test .scratch/build/tls-fixture boot-replaced || exit 1; done'",
+                  "commit": "f441e0bfc76ee157552eb8785216a2ef5c695224",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261201-235547-de1aa1",
+                  "level": "light",
+                  "seconds": 8.1,
+                  "state": "done",
+                  "what": "links_test every case and rpc_host boot-replaced x3 at f441e0b"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "1c9a15a8d946eec8ae679c1110c80dba400713a1",
+          "reviewed": "3062ed3931cb2add724b3074943f4fe5cbca0a31",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "consensus-fetch-off-group-loops"
       ],
@@ -12966,7 +13013,7 @@
       "risk": "high",
       "status": "review",
       "title": "A link held for another boot of the same node yields to a newcomer the boot check admits",
-      "updated": "2026-12-01T20:16:42",
+      "updated": "2026-12-02T00:25:52",
       "worktree": "../consensus-wt/detent/consensus-links-boot-tiebreak"
     },
     "consensus-liveness-asan-timeout": {
