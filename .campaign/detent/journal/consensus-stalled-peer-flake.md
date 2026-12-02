@@ -1,6 +1,6 @@
 # consensus-stalled-peer-flake: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-stalled-peer-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,32 +9,32 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Reproducing on CI with the f441e0b diagnostics. Temporary loop commits on the quest branch
-(CMakeLists.txt, reverted before review): 30 extra stalled-peer ctest entries, RESOURCE_LOCK'd.
+Fix at consensus:d726a50; TEMPORARY loops reverted (consensus:f654c53, CMakeLists.txt is main's),
+main merged (consensus:0e740d0, the head). Jobs and CI's loop run (46887534487 at d726a50).
 
-Survey of macos-x86_64 jobs 2026-11-22..12-02 (latest attempts, 135 with a stalled-peer result):
-it failed in 3 (6d710cb, 217481b, 67c118e) plus attempt 1 of run 46809477108 (job
-143215948811): about 3%. All four: ~10 s (passing runs take 4.5 s); the echo to host 3 ok and
-before; pools freed; started while call-full ran in the other ctest slot; fetch in those jobs took
-22-29 s against 19-20.5 s in passing jobs (a slow runner at the time).
+Cause (A1). Host 1's bulk loop to node 2 held in the kernel's send (macOS x86 sosend's M_WAIT
+cluster allocation, host-transport.md, Bulk loops; 3.5-5.2 s seen on CI, run 45453078372) for
+5 s or more after host 2 resumes reading: host 2 receives nothing for its 5 s dead_after and ends
+the Bulk link dead, so the four held calls end connection_aborted (outcome 4). Shown locally with
+the SendStall hook (host 1's first 16 KB record after host 2 wakes held in SSL_write):
+- held 5,200 ms: CI's exact line ("echo ... before host 2 resumed; the stopped calls NOT ok;
+  pools freed: yes FAILED", outgoing 262304 as CI printed) in 9.77 s against CI's 10.12 s;
+  diagnostics: host 2 woke at 4,010 ms, the held calls ended 9,220 ms after the stall, host 2
+  dead 1, host 1 failed 2.
+- held 4,000 ms: passes (8.3 s). Plain run: passes, 4.28 s.
+The previous probe stalled-peer-worst (host 2 silent 5 s) fails with the same line but in 5.1 s:
+host 1 would end the link at stalled+5 s, so CI's 10 s rules that path out; it is dropped.
+Only a silence of host 1 that starts after host 2 resumes fits 10 s: 4 s stall + 5 s dead_after +
+the drain. Why only beside call-full on a slow runner: that is when the cluster pool is short.
 
-Loops so far, all on macos-x86_64, all passed: alone 30/30 (run 46841767146), beside fetch 30/30
-(46854171714), in the failing sequence call-full, hold, idle-race, shutdown, fetch 30/30
-(46862317911); locally (arm64) 30/30 beside fetch and 30/30 in the sequence. Now: beside 2-11 busy
-loops (run 46873530363, 70656a7).
-
-Local probe (uncommitted): `stalled-peer-worst`, the stall at 5 s (4 s plus host 2's 1 s
-keepalive), fails every time with CI's printed signature: host 1 `dead 1`, held calls outcome 4
-ended ~5,000 ms after the stall, but the run takes 5.1 s, not CI's ~10 s. So CI's failure is not
-yet shown to be that path.
-
-Candidate: macOS x86's sosend M_WAIT sleep in a non-blocking sendto (host-transport.md, Bulk loops)
-holding host 2's bulk loop past the stall.
+Survey and loops (before): 3% of 135 macos-x86_64 runs failed, all ~10 s; 120 looped CI runs
+passed (46841767146 alone, 46854171714 beside fetch, 46862317911 in the failing sequence,
+46873530363 beside 2-11 busy loops): the kernel hold is not reproducible on demand.
 
 ## Next
 
-1. Read run 46873530363's macos-x86_64 diagnostics; if none fails, raise the load or emulate the
-   kernel wait.
+1. Read the jobs and CI run 46887534487 (A2: 31 stalled-peer runs on macos-x86_64 at d726a50);
+   push the head once that run is done (a push would cancel it).
 
 ## Blocked on
 
@@ -60,5 +60,22 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- Test race, not a transport defect: the dead rule ended a link whose peer sent nothing for
+  dead_after, as designed and as fetch-dead already accepts for a held bulk loop
+  (host-transport.md, Bulk loops). Making the receiver read liveness from Control would change
+  that contract; not proposed.
+- The fix sets the case's dead_after to 15 s (the checks unchanged, D152) and folds the hold in:
+  host 1's first 16 KB record after host 2 resumes sleeps 6 s in SSL_write every run (1 s past
+  dead_after's default, so the control fails on a slow runner too), and the case fails unless
+  that hold fired on node 2's bulk loop. Cost: the case takes ~10.3 s instead of ~4.3 s.
+- Mutant stalled-peer-default-dead (consensus:466a1a3, ref refs/mutants/stalled-peer-default-dead,
+  the 15 s line removed) is a hand-made commit: test/transport/mutant_commit.py is outside the
+  file set.
+- Probes dropped: stalled-peer-worst (its 5.1 s failure is not CI's 10 s) and the HOLD_MS probe
+  (folded into the case).
+- Outside the file set, for the lead: rpc-lane.md's `stalled-peer` row (line 213) should add
+  "once host 2 resumes, host 1's send held 6 s against a 15 s dead_after; control
+  stalled-peer-default-dead".
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
