@@ -413,6 +413,25 @@ class Run:
             time.sleep(0.05)
         raise AssertionError("the authority elected no leader")
 
+    def positioned(self) -> None:
+        """Waits until the leader's history answers: positions are enabled and seal 0 is cut, so every
+        later transaction is positioned and seals every `seal_transactions` of them, exactly."""
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            try:
+                status, _ = self.call(
+                    self.http[self.leader()],
+                    "/v2/history/layouts",
+                    {"namespaces": NAMES},
+                    MIRROR,
+                )
+            except (OSError, http.client.HTTPException):
+                status = 0
+            if status == 200:
+                return
+            time.sleep(0.05)
+        raise AssertionError("the authority's history never answered")
+
     def write(self, path: str, fields: dict[str, Any]) -> dict[str, Any]:
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
@@ -800,6 +819,7 @@ def main() -> int:
     try:
         run.voters()
         run.leader()
+        run.positioned()
         run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         run.churn(12, 0)  # history before any relay
         # Relay C reads two proxies of the leader: `gated`, closed (503 `not_ready`) until
