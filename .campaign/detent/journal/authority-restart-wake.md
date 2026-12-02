@@ -1,6 +1,6 @@
 # authority-restart-wake: journal
 
-State: blocked on lead: design check of the lifecycle table (docs/AUTHORITY_READINESS.md, storage wait), and the io_uring/FreeBSD ruling below. Probe 261201-160304-13be97 (prototype x24, light) queued for the check's numbers.
+State: ready for review. Round 5 fix 92e78ffb (aeb995df's runtime, the 65th-service test, the io_uring/FreeBSD docs); its jobs are submitted next.
 Quest: .campaign/detent/quests/authority-restart-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -49,6 +49,11 @@ Diag 261201-154802-66c609 (HEAD 7d135a5a + .scratch/detent/authority-restart-wak
 | 16 | 11.89 | r2 start | 1129 | 1130 (+1) | 1130.0 | 0 | 0 | 0.0 | 0.0 | 0.0 | 0.0 / 0.0 | 1130.0 (+1.0) |  |
 
 Read (whole log): the excess is in-flight time with no sync running while the owner sleeps on time ("outside syncs before due": up to 80 ms in a start, 58 ms in a stop; the failing windows are exactly the large ones). That is a job's other steps and the gaps between them: its writes and creates, the worker's wake after a submit, the 1 ms AIO completion polls and the owner's wake to reap, each stretched by the host's scheduling under load. Sleep overshoot is not the cause: lateness past due + 2 ms is already excluded (late > 2 ms only at the test's two blocks, max 305 ms), and the 2 ms allowance adds 0-34 ms of non-sync time per stop ("outside syncs in slack"), within syncs otherwise. Counting the owner's sleeps only while an awaited sync runs (the candidate column, computed from the same records) lands within 1.8 ms of the hook in every window, -6.5 ms once (round 2's stop of run 6: owner lateness during a sync, the lower side).
+
+msg-3 answered (lead, design check passed; io_uring/FreeBSD option 1): 92e78ffb is aeb995df's runtime unchanged, plus: the docs paragraph says job syncs on io_uring and FreeBSD AIO are not counted, so the figure is a lower bound there (option 3 is the lead's completion-native-sync-timing, RC-5); the lifecycle table has the 65th runtime's row (the start fails: `authority storage timing: more than 64 services in one process`); the test's slot_limit starts 64 services, checks the 65th fails with exactly that message, destroys one and starts another (the slot is freed). Its services skip the real syncs (the test's seam returns 0 while `skip_syncs`): 64 fresh starts with F_FULLFSYNC took 36 s against the test's 60 s ctest timeout; with it the whole test runs in 12 s.
+
+Design probe 261201-160304-13be97 (aeb995df + diag, x24, light, load 8-13): 24 of 24 passed. Figure - hook: starts -1 to +1 ms (28 windows); stops +5 to +36 ms (25 windows).
+Residual, measured (local diag runs at aeb995df, DIAG-SPAN): the stop's figure is the difference from the idle snapshot, published before `started`; in 3 of 3 runs a journal Write job was dispatched 4-16 ms before `started` (after storage_idle's two idle snapshots), and its syncs counted 2-15 ms into the figure outside the hook's window [started, end]. Together with the slices' allowance inside the test's two blocks (up to 2 x 12 ms; in-blocks 5-14 ms measured), that is the +5 to +36. Both are bounded (the 50 ms check keeps 14 ms at the worst seen); the pre-window part is a test window mismatch, not storage mis-attributed: it is a sync the owner waited on. Not changed this round (see Rulings).
 
 Design (lifecycle table committed in docs/AUTHORITY_READINESS.md): the figure counts the owner's own syncs whole, and its sleeps only while an awaited sync runs on a worker (the journal's always, history's once the stop awaits it), within each slice's due + 2 ms. Workers report their syncs through a per-runtime sync slot: the service's sync calls are one function set per slot (64 slots, a template table), so a sync on a queue's worker reaches its owner; the wait's state is under a mutex. `in_flight`, enter/leave and the history_counted bookkeeping go: the runtime slices a sleep while an awaited job is in flight (`active`, or history's when awaited). Prototype aeb995df (refs/mutants/authority-restart-wake-r5-proto, runtime only, test unchanged): 7 local light runs at load 12-15, 0 failed; round 0 stops figure - hook +6 to +27 ms, which is the slices' allowance inside the test's two blocks (in-blocks 5-14 ms) and the 2 ms slack; starts +1. The round-4 mutants apply to it except (b) S_SLEEP_PAST_JOB, whose anchor (`storage.in_flight` in the slice loop) becomes `awaiting()`: its rerun adapts the anchor, as round 4 did.
 
@@ -118,12 +123,7 @@ CI 46717354132 at b385ef57: every job passed (restart_wake on gcc, clang, arm64,
 
 ## Blocked on
 
-1. Design check of the storage wait's lifecycle table (docs/AUTHORITY_READINESS.md), per the contributor rule for a round that adds a mechanism (the sync slots and the workers' reports). The code is prototyped (aeb995df) and lands once the table passes.
-2. Syncs no seam sees (io_uring's IORING_OP_FSYNC; FreeBSD's aio_fsync). The design counts only timed syncs, so on those backends a job's syncs become the owner's own time and `storage_wait_ns` is its own syncs only: user-visible on Linux's default backend. Options:
-   1. Accept and document it (in the docs paragraph): the io_uring pass's start and stop bounds get stricter, never looser; one shape on every backend.
-   2. Count a native Sync/SyncData primitive's submit-to-reap span while asleep, through a queue decorator the driver runs on: io_uring and FreeBSD job syncs count again, with one reap wake each of scheduling in them; two counting rules.
-   3. A completion-library seam that reports native primitives' completion times: exact everywhere, a completion change, its own quest.
-   Recommendation: 1 now, 3 as a follow-up if the figure must cover io_uring's job syncs.
+Nothing. msg-3: design passed; io_uring/FreeBSD option 1 (docs: a lower bound there).
 
 ## Evidence
 
@@ -151,6 +151,10 @@ Jobs examined: all above, failures included. No messages (msg-N) listed.
 Measured (A1 job, round 0): stop 82 ms wall, storage 89 ms, so the stop's own time is about 0 ms; the old probe (7fc958) had 196-308 ms of the 216-358 ms slow stops in this write. Soak: 100 of 100 at the fix. Open: A2's fails-without, which an idle host cannot show (Blocked on).
 
 ## Rulings I made
+
+- Round 5: the slot test's 65 services skip their real syncs through the test's seam (durability is not under test there; the slot is the service's call wrapping that seam, so it is exercised): the test stays within its 60 s ctest timeout.
+- Round 5: the round-4 fails-without reruns: 4b729d and 881595 become mutants of 92e78ffb with b385ef57's and 29d62356's runtimes and the test's restarts checks (slot_limit's call removed, else the missing slots alone would fail them); (a), (c) apply unchanged; (b) S_SLEEP_PAST_JOB's anchor is `awaiting()` (.scratch/detent/authority-restart-wake-r5/patch.py); drive_block reruns at the fix (must pass). The round's own fails-without is 92e78ffb's test on 7d135a5a's runtime (refs/mutants/authority-restart-wake-r5-7d13): the slot check fails it every run; the load failure at 7d135a5a is diag 66c609's 5 of 16.
+- Round 5: the stop's pre-window sync (a Write job after storage_idle, before `started`) is left to the 50 ms tolerance this round: aligning the hook's window to the idle snapshot's publication would leave the stop's own time measured from `started` while its figure starts earlier. If the lead wants it exact, the test waits for a snapshot published after `started` and starts the hook there.
 
 - Review r2 R2: the ready loop's post-ready sleep (history only, uncounted, max 28.9 ms in the review's probe) cannot hide owner time and has no forcing test; no change.
 - Round 3, the lead's hypothesis (the posted driver start delayed past the owner's sleep) was measured and ruled out (spawn to drive begin at most 0.31 ms over 2611 jobs); the cause is the start loops sleeping through budgeted work and after their step is done. The fix and the forcing test target that ordering (a job held in flight while replay has work); the test fails at 29d62356 10 of 10.
