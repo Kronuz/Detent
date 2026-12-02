@@ -1,6 +1,6 @@
 # multi-voter-idle-wake: journal
 
-State: waiting on jobs 261202-051527-5b5ea6 261202-051537-d40abf 261202-051548-4b6d83 261202-051559-993d68 261202-051611-2864ed 261202-051623-3f380c 261202-051632-41453f (ready for review at Detent:60109f89, code Detent:4256250e: r1 fixes and main merged); pushed.
+State: ready for review at Detent:7c05769a (code Detent:be6a8d4b, main merged): r1 evidence failures fixed.
 Quest: .campaign/detent/quests/multi-voter-idle-wake.md (the lead's; never edit it)
 
 ## Doing
@@ -119,6 +119,24 @@ test_restart_wake.cc: both identical to main's, they came from the old merge bas
 Not done (non-blocking): N1 (persist does not bound the post-release wait), N5 (no multi-voter stop
 timing test).
 
+Session 11 (2026-12-02): the r1 evidence failed. 1. CI 46889802424 at Detent:5167932c failed
+test_authority_daemon_stop on all 7 platforms: "a runtime failure did not reach the parent (status
+0)", with an empty stderr. Not a product defect: the parent reports ready only after
+wait_for_leader returns with a leader, so the lone voter had elected itself before the shell's
+chmod 000 (after "listening") could fail anything; this Mac's slower fsync keeps the old test
+passing (3 of 3 with the head binary). Fix Detent:be6a8d4b: the failure half restarts the node on
+its own journal with the data directory read-only (500). The journal opens and the worker fences on
+its first write there (the manifest is renamed at every restart: its inode changes), so the leader
+wait ends with "authority stopped before a leader was elected: authority worker fenced", 15 of 15
+runs here; the checks are unchanged. Fails without: a mutant whose leader wait ignores failure()
+must fail on "STARTUP: restart: the parent was still waiting after 20 s".
+2. The no_wake mutant job 4b6d83: both runs (slot build of 60109f89, the job's own commit) died on
+`assert leader() == chief` ("leadership moved during the idle window"), which preceded the
+per-voter checks, so the late admissions were never reported. The leadership check is now one more
+failure after the per-voter checks (Detent:be6a8d4b), so the mutant reports its admissions.
+3. Main merged at Detent:7c05769a (relay-service-test-flake-2; no file of this quest). Evidence
+resubmitted with --build and --force, each building its own commit in the slot.
+
 ## Next
 
 0. Read the jobs at Detent:5c142ab2 whole (Evidence); push; CI must be green incl.
@@ -189,6 +207,13 @@ the manifest pins 95798a0. The build job failed at configure: `completion::asio`
 None yet.
 
 ## Rulings I made
+
+- R6: test_daemon_stop's stop half keeps 5 attempts at the pidfile (main: 3 at "listening"): the
+  window now opens at the pidfile, earlier than main's, and each attempt still requires "stopped
+  before startup completed". Its failure half needs no attempts: it fails by construction.
+
+- R5: the idle test's leadership check moves after the per-voter checks and becomes a failure
+  entry, not an assert: it still fails the run, and a run that loses its leader reports why.
 
 - R4: the retained-input check moves from the process test's burst to an in-process test that holds
   one follower's syncs through the journal's sync seam (lead's ruling: by construction; no
