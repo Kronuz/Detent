@@ -9000,6 +9000,41 @@
       "title": "The client library, per the JustKnobs spec milestones 1-9",
       "updated": "2026-11-08T15:38:10"
     },
+    "completion-darwin-aio-wake": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/completion/bsd_completion.h",
+        "include/completion/asio_completion.h",
+        "test/**",
+        "bench/**",
+        "docs/PLATFORM_FINDINGS.md",
+        "docs/mechanisms/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../completion",
+      "risk": "high",
+      "status": "planned",
+      "title": "A finished Darwin aio write wakes the completion loop at once: no 1 ms poll floor",
+      "updated": "2026-12-02T02:58:34"
+    },
     "completion-faultfs": {
       "accepted": {},
       "after": [],
