@@ -8440,9 +8440,9 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T17:32:49",
+      "updated": "2026-12-01T17:32:55",
       "worktree": "../completion-wt/detent/completion-native-sync-timing"
     },
     "completion-sync-data": {
