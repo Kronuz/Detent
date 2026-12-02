@@ -9710,6 +9710,40 @@
     },
     "consensus-create-from-capture": {
       "accepted": {
+        "correctness": {
+          "at": "2026-12-01T23:55:40",
+          "base": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
+          "blobs": {
+            "CHANGELOG.md": "100644:af150c05cb55096b00d4c4457bd888157bac1cba",
+            "CMakeLists.txt": "100644:8fb2a65e4b3e8075752fa658879ad3fd5732ec68",
+            "docs/DRIVER.md": "100644:8fe40c13db9f9c812a4299984c4209f971901f99",
+            "include/consensus/driver.h": "100644:548d1d89cdef93dc4d8bf93ae4dc1ede92899ce6",
+            "include/consensus/worker.h": "100644:ddaf284867cd868b3c28a6e0065a2dc73c2c0bc5",
+            "test/driver_close_test.cc": "100644:b46731dc63e0936b1ec9b6d0a5d78f8880bfecd9",
+            "test/driver_found_test.cc": "100644:959ed243d49bdf6e44fe47aba4d5dae5fcb5ebc5",
+            "test/driver_mutants.py": "100644:612e2d54d6ddfde7b834177189ca5bd14fa9b992",
+            "test/worker_test.cc": "100644:205ddc0e9d7c3bcb7329c97c38e1e439dfe61362"
+          },
+          "by": "review",
+          "commit": "4dedd1851dbbe31952af63a85ab7070b992b26b1",
+          "criteria": "9e452d021f8cac0b",
+          "diffs": {
+            "CHANGELOG.md": "cac15e37fd9d5be2",
+            "CMakeLists.txt": "b6cdf5033281e8a1",
+            "docs/DRIVER.md": "3e55178e8730a0ed",
+            "include/consensus/driver.h": "e9e9e141aefbbe9e",
+            "include/consensus/worker.h": "fa7592d30a841b2f",
+            "test/driver_close_test.cc": "3851d9b361e53f7b",
+            "test/driver_found_test.cc": "12afc730923529a1",
+            "test/driver_mutants.py": "feb3c2cccee3df32",
+            "test/worker_test.cc": "f9dd8a0c3edf312f"
+          },
+          "findings": {},
+          "note": "",
+          "review": "6449f1825b897903ba767f9885363abd6845b13a",
+          "reviewed": "4dedd1851dbbe31952af63a85ab7070b992b26b1",
+          "verdict": "APPROVE"
+        },
         "durability": {
           "at": "2026-12-01T23:55:35",
           "base": "82cd14e896579fa56bb0ba2523fce5d163833dd4",
@@ -9807,7 +9841,7 @@
       "risk": "high",
       "status": "review",
       "title": "A group can be founded from a capture, durably, at the capture's term",
-      "updated": "2026-12-01T23:55:35",
+      "updated": "2026-12-01T23:55:40",
       "worktree": "../consensus-wt/detent/consensus-create-from-capture"
     },
     "consensus-dns-notes": {
