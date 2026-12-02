@@ -10,7 +10,7 @@ Xapiand's ask (msg-624, from strata-refound-build T2 at strata:c43ae091; pins jo
 ## Acceptance criteria
 
 - A1 The cause named from a reproduction at the pins: which write or flush order lets a plain-mode cut land between the store's commit point and the device, at cuts 53-55 and at 56-74 (a journal-side power-cut test, two devices, distinct ids, plain mode, every cut).
-- A2 The fix: every cut of that test leaves the store without the group or with it whole, and the host's table agrees, at both ack levels; checked by value per cut. A `--fails-without` job at the fix's parent fails it.
+- A2 The fix (the journal-side test covers one device and two devices, distinct ids, plain mode; strata's 'crash plain one power distinct none, seed 1' failed at index cuts 72 and 79-85+ with 'storage fenced outside worker', job 261202-065217-22393c, msg-628): every cut of that test leaves the store without the group or with it whole, and the host's table agrees, at both ack levels; checked by value per cut. A `--fails-without` job at the fix's parent fails it.
 - A3 A plain-mode power-cut row in the found's crash table (C5) and in docs/mechanisms/; the cost of any added flush measured per found (strict, before and after) and stated.
 - A4 Full mode, kill, one disk and equal ids still pass (the existing crash tests), and strata's group_refound_test passes with journal pinned at the fix (a job with --ref).
 - A5 The suite, the sanitizers and CI pass.
