@@ -5,32 +5,26 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Found by the wind-down flake hunt: test_authority_restart_wake timed out in 2 of 3 runs of Detent's suite on main (ctest -j4; jobs 261202-110337-b5699c and 261202-110343-ab862e, 222 of 223 others passed). After this quest it passes under a parallel suite on a loaded host, or the product defect behind the hang is fixed.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause named from the timed-out runs' logs and a reproduction (where the test waits and on what), product or test.
+- A2 The fix; the test x50 under ctest -j4 beside the suite passes, and a fails-without job at the parent times out.
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+detent-authority restart wake (authority-restart-wake, Detent:b555c576).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-02: its own quest; starts after the quota reset.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Nothing.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, economical tier, medium effort; one correctness review (or a waiver with strong evidence).
