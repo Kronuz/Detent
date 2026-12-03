@@ -9139,6 +9139,34 @@
       "updated": "2026-12-02T02:37:51",
       "worktree": ""
     },
+    "authority-restart-wake-timeout": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "ci:macos-arm64",
+          "level": "light",
+          "minutes": 120,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/**",
+        "src/detent_authority/**",
+        "docs/mechanisms/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "test_authority_restart_wake times out on main under a parallel suite",
+      "updated": "2026-12-02T18:37:48"
+    },
     "authority-spki-pins": {
       "accepted": {},
       "after": [
