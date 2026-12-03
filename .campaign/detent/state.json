@@ -22170,7 +22170,7 @@
       "risk": "high",
       "status": "landed",
       "title": "Fresh resident first reads reach p99 below 1 ms on macOS",
-      "updated": "2026-12-01T06:45:59",
+      "updated": "2026-12-02T18:51:45",
       "worktree": ""
     },
     "fixture-500k": {
