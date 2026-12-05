@@ -10,6 +10,7 @@ cleanup() {
     rm -rf "$root"
 }
 trap cleanup EXIT
+source "$(dirname "$0")/../support/on_failure.sh"
 source "$(dirname "$0")/../support/bound_port.sh"
 # The daemon binds port 0 and reports its port; a restart reuses it.
 port=0
