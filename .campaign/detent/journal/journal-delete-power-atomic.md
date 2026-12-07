@@ -1,6 +1,6 @@
 # journal-delete-power-atomic: journal
 
-State: working: attributing strata N3 failures at 416c509 against journal main
+State: waiting on jobs 085745-def655 085752-dd5aa2
 Quest: .campaign/detent/quests/journal-delete-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -58,36 +58,39 @@ Round 2 jobs (journal at 416c509 unless named; strata at strata:55d559d8, journa
 
 ## Next
 
-Round 2 reading (this session):
-- All round 2 journal jobs passed or hold (c779fc c94271 7fc15c 3a0d51 34fb26 4c6afa a5fdc7;
-  fails-without b4be76 f9d424); A3 benches read whole (numbers in host-delete.md Cost).
+Round 2 attribution (this session), strata at 55d559d8 throughout:
+- Round 2 journal jobs all passed or hold (c779fc c94271 7fc15c 3a0d51 34fb26 4c6afa a5fdc7;
+  fails-without b4be76 f9d424), read whole; A3 benches read whole (host-delete.md Cost).
 - The five strata probes 78598b a08f83 7953c4 3ff6d4 87bdb5 ran NO case ("refound: 0 cases",
-  exit 1): the words were passed as one quoted argument. Void, not failures. Requeued split:
-  261207-075410-e6fedc (A1b, plain power equal, 4 cases ok), probes -075657-89e682 (plain power
-  distinct, 4 ok), -075659-a85650 (plain kill, 8 ok), -075702-e5ddf9 (full power, 8 ok),
-  -075705-a6859e (full kill, 8 ok). d6d638 45c18e cd3563 ffcbcc: void again (zsh kept the
-  words one argument), superseded by those.
-- Docs-only commit journal:909f158: host-delete.md Cost and CHANGELOG (G1's rest).
-- N3: 7ebfcd (416c509, seeds 1-41) has 0 `marker 1` refusals (226ccee 1a83ce: 115; main
-  baseline 261207-075511-2caadb at journal a2f10bf: 365). Its 88 `marker 0` refusals are the
-  close's tear. Per-cut diff against the main baseline: 363 refusals gone; new at 416c509: 49
-  "records equal a replay", 37 "turn log lost", 20 ENOENT, 18 marker-0 refusals, 6 "artifact
-  metadata", 2 "durable head below base", mostly at early cuts (before the delete), which run
-  a second, uncut re-found after the restart (strata's "Serving old" path). Investigating one
-  (seed 3, plain one power equal none, index cut 4) locally in .scratch/detent/
-  journal-delete-power-atomic (strata at 55d559d8, journal a2f10bf and 416c509).
+  exit 1: the words went as one quoted argument): void, not failures; d6d638 45c18e cd3563
+  ffcbcc void the same way (zsh kept "$w" one word). Rerun with the words split, journal at
+  416c509, all ok: 261207-075410-e6fedc (A1b plain power equal, 4 cases), -075657-89e682 (plain
+  power distinct, 4), -075659-a85650 (plain kill, 8), -075702-e5ddf9 (full power, 8),
+  -075705-a6859e (full kill, 8). Full kill and full power pass: nothing to attribute.
+- N3, seeds 1-41 annotated: 7ebfcd (416c509) has 0 `marker 1` refusals, against 365 at journal
+  main (261207-075511-2caadb, a2f10bf) and 115 at 226ccee (1a83ce). Its 88 refusals are all
+  `[status 3, incarnation 0, marker 0]`: cuts before the marker is durable, the close's tear
+  (main has 70). Aborts (exit 134): the same 9 seeds' cases at every commit.
+- Per-cut against main, 7ebfcd shows 363 refusals gone and 132 new failures (49 "records equal
+  a replay", 37 "turn log lost", 20 ENOENT, 18 marker-0 refusals, 6 "artifact metadata", 2
+  "durable head below base"), all at cuts before the delete. Cause: strata's crash test depends
+  on the process's history (earlier cases and earlier cuts in the same process). Proof, local
+  (.scratch/detent/journal-delete-power-atomic): seed 3 one none index 4-8 fails at main run
+  alone and passes at main after the other three cases. Each case alone (164 processes per
+  commit): main and fix identical except 650 refusals gone at the fix and seed 17 two
+  none/quorum index cuts 1-5 and 14-18; traced, those cuts never reach the delete (journal at
+  33 mutations at the cut, the delete's flush is the 34th) and no delete or ordered commit runs
+  in them; each run alone after only the uncut run, main fails them with the same messages
+  (cut 1 replay, 2 turn log lost, 14 marker-0 refusal P_H 5) and fails cut 19 (P_H 7) where the
+  fix passes. Jobs recording this: 261207-085752-dd5aa2 (main) and -085745-def655 (fix),
+  `strata_isolated.sh`.
+- The delete's first cut: at seed 17 journal cuts 32-33 are the last before the marker; both
+  commits refuse there identically (marker 0, the close's own tear, Rulings 7); cut 34 (the
+  flush done, step 2's first op cut) refuses at main (P_H 7, D1) and passes at the fix. Over 41
+  seeds no refusal at the fix reads the marker: none falls at or after the delete's start.
 
-- Isolated (one case per process, seeds 1-41 x {two,one} x {none,quorum}, local, scratch
-  isolated.sh): strata's crash test is order-dependent across cases in one process (seed 3 one
-  none index 4-8 fails at main alone, passes after the other cases). Isolated, main vs fix:
-  650 refusals gone; aborts (exit 134) identical, 24 cases at both; every other class identical
-  except seed 17 two (none and quorum): index cut 1 replay, 2-5 turn log lost, 14-18 marker-0
-  refusal, new at the fix. Traced: at those cuts the delete never ran before the cut (journal
-  mutations at shut equal at both, 33 at cut 14, the delete's flush is the 34th). Tracing the
-  files after the cut to find why the restart differs.
-
-1. Attribute seed 17's index cuts; fix with a test if the delete's change causes them.
-2. Evidence table; State ready for review.
+1. Read dd5aa2 and def655 whole; then State ready for review (the lead sends the durability
+   reviewer back for the whole mechanism, Host::Order changed).
 
 ## Blocked on
 
@@ -104,13 +107,26 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261207-044217-c779fc, 261207-044220-c94271, 261207-044226-3a0d51, 261207-044223-7fc15c (journal 416c509; head 909f158 is docs-only); A1b: 261207-075410-e6fedc (strata 55d559d8, journal 416c509) |
+| A2 | 261207-044243-34fb26, 261207-044247-4c6afa; fails without: 261207-044236-b4be76, 261207-044240-f9d424; strata probes at 416c509: 261207-075657-89e682, -075659-a85650, -075702-e5ddf9, -075705-a6859e |
+| A3 | 261207-044301-486b77, 261207-044306-694b0f, 261207-044310-6ecd28, 261207-044313-17455b (before at 1c7dab5: 261207-034053-0fb335, -034055-fbd39b, -034058-bdd0c8, -034100-e9dc87); docs/mechanisms/host-delete.md Cost, group-lifetime.md power table, CHANGELOG 2026-12-07 |
+| A4 | 261207-044319-a5fdc7; CI on the pushed branch |
+
+Examined, not evidence: strata probes 78598b a08f83 7953c4 3ff6d4 87bdb5 d6d638 45c18e cd3563
+ffcbcc (void, 0 cases); N3 sweeps 7ebfcd (fix), 2caadb (main), reviewer's 1a83ce 69a1bb
+e99a0d; reviewer probes 45d48d (D1, passed) and b18ced (D2, passed) at 416c509.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+`Host::delete_group` flushes the device first and makes both its commits ordered (`Host::Order`
+none/ordered: the files' sync and the directory sync are ordering points), as is the open's
+commit finishing a recorded delete. Plain-mode power cuts at every mutation leave the group whole
+or gone (c779fc c94271 7fc15c 3a0d51), strata's two-disk sweep holds over 41 seeds (0 marker-1
+refusals, 365 at main). Cost on macOS APFS: plain 1.40 -> 27.5 ms per delete, full 106 -> 128
+ms (strict, 50 deletes x 2 runs each). Docs: docs/mechanisms/host-delete.md (Ordering, Cost),
+docs/mechanisms/group-lifetime.md, CHANGELOG.md. Open: N1 (kill then power cut in the
+finishing open, pre-existing in full mode); the close's own plain tear before strata's marker
+(strata's, marker-0 refusals at every commit); strata's crash test depends on process history.
 
 ## Rulings I made
 
@@ -146,3 +162,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 10. Not taken (pre-existing, for the lead): the open's own unordered commits (lost marking,
     `settle_damage`) before the finishing commit can tear a slot under a plain cut, the deleted
     entry with it; and N1's kill-then-power-cut open. Both are documented in host-delete.md.
+11. The strata probes' "failures" at 416c509 were void runs (0 cases); the rerun is the record.
+    strata's crash sweep is order-dependent within a process, so per-cut comparison across
+    commits uses each case in its own process; the remaining differences fail at main alone.
+    No new journal fix: nothing at 416c509 fails that main does not fail under the same history.
+    For the lead (strata's, not this quest's): the test's process-history dependence, the 9
+    aborting seeds, and the pre-marker close tear (marker-0 refusals).
+12. A1b is tagged `--for A1` (the quest file's criteria are A1-A4; A1b is not one).
+
