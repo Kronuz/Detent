@@ -11124,7 +11124,70 @@
       "updated": "2026-11-08T15:38:10"
     },
     "completion-darwin-aio-wake": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-07T04:35:38",
+          "base": "9ca83cca400ee5318f74aa480b56a4b9d4ff48ec",
+          "blobs": {
+            "AGENTS.md": "100644:49dd8daad47dd69fbe3c33f991c0f79705adb47d",
+            "ARCHITECTURE.md": "100644:f1757aee00ffc593067150ae5fd2f75f58481e8b",
+            "CHANGELOG.md": "100644:5816cd62ba426f6e6d84807e395e2ea665a59d12",
+            "CMakeLists.txt": "100644:1863b27ffbb503054c27d7fcad5ee7241f138b0a",
+            "README.md": "100644:173087bce0543fc071577de928cf81c18342c348",
+            "bench/aio_notify_probe.cc": "100644:fd4267c5dbc42078c6e2fbd1c8230ef2c0629600",
+            "bench/write_latency_probe.cc": "100644:264a01cc2acea29b852f63cb951304f594a396a5",
+            "docs/PLATFORM_FINDINGS.md": "100644:1eff5f4f9117757f47390c95ba20fa9be80a39bf",
+            "docs/mechanisms/completion-wake.md": "100644:8f101be292b402592d76579d2d5f040d7915e5ae",
+            "include/completion/asio_completion.h": "100644:a205e9078c6419dd1069389995ccc2a34e2d9e4a",
+            "include/completion/bsd_completion.h": "100644:a84afcb8375d9ade14f060e462a02c9213d2afe4",
+            "test/completion_stress_test.cc": "100644:0582c963213748d699582e7f0b18c9483a45ef5a",
+            "test/driver_watchdog_test.cc": "100644:b0c01effeb03d429e20a106ec7e553de938996c3",
+            "test/queue_wake_test.cc": "100644:25e028d4ddace66a91eee1492eece5e3d0b4b793"
+          },
+          "by": "review",
+          "commit": "fe1cbf7853d6793ed9f1cbcdcda9e24f30e67a4b",
+          "criteria": "7e44fdcb97549b5e",
+          "diffs": {
+            "AGENTS.md": "0cf8563cdf63cd50",
+            "ARCHITECTURE.md": "658785bf6c00c43a",
+            "CHANGELOG.md": "50dc6a3f470c373b",
+            "CMakeLists.txt": "141371d48f72b428",
+            "README.md": "9b73375b25ee0d82",
+            "bench/aio_notify_probe.cc": "047a82f9ad84cc16",
+            "bench/write_latency_probe.cc": "b863c153b1be45d3",
+            "docs/PLATFORM_FINDINGS.md": "f479ce461925ca17",
+            "docs/mechanisms/completion-wake.md": "008b9c1b10c0658e",
+            "include/completion/asio_completion.h": "71ea1493160f04b7",
+            "include/completion/bsd_completion.h": "3e4a201cc7d72373",
+            "test/completion_stress_test.cc": "d8793a31aaf14d04",
+            "test/driver_watchdog_test.cc": "e30bff78235200b4",
+            "test/queue_wake_test.cc": "7e576add60b04c1a"
+          },
+          "findings": {
+            "B1": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-completion-darwin-aio-wake-correctness/watchdog_loop.sh build-loop 300",
+                  "commit": "fe1cbf7853d6793ed9f1cbcdcda9e24f30e67a4b",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261207-040125-4bde01",
+                  "level": "light",
+                  "seconds": 56.8,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-c at fe1cbf7853d6"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "a589d95f28da66d833e567cd679f849c6c88d25e",
+          "reviewed": "35250da92d4e9ab2d1a202f3f88259d3acb8cdf4",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "9ca83cca400ee5318f74aa480b56a4b9d4ff48ec",
       "branch": "quest/detent/completion-darwin-aio-wake",
@@ -11176,7 +11239,7 @@
         }
       },
       "title": "A finished Darwin aio write wakes the completion loop at once: no 1 ms poll floor",
-      "updated": "2026-12-06T22:26:14",
+      "updated": "2026-12-07T04:35:38",
       "worktree": "../completion-wt/detent/completion-darwin-aio-wake"
     },
     "completion-faultfs": {
