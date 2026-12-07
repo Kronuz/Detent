@@ -9953,6 +9953,18 @@
         "todo": "f64ccabf"
       },
       "text": "to do, critical path first:\ntodo: review consensus-close-mode (its journal says waiting on jobs 261206-224723-8911a3 261206-224737-e6f1cc 261206-224741-b58b40 261206-224746-08b3da 261206-224751-4a412d 261206-224755-7e5258 261206-224730-455cec; then launch its durability review; new): `campaign set consensus-close-mode status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T23:09:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T23:09:03",
+      "by": "lead",
+      "closed": "D186: logger and strict-stox pinned (Detent:5787e8ff); task, completion, journal/crc32c, compressors move as a chain right after aio and found land",
+      "id": "msg-840",
+      "text": "xapiand lead: landed on main, for your pin moves: task fix/zero-slice-tests (task:53a6799), logger clock-offset bracket (logger:bb4876d), compressors one-draw (compressors:53a5d46), crc32c FreeBSD arm64 CRC + one-draw (crc32c:4cff159, a merge of 061418b and 0db1332). Earlier: completion:118762e, strict-stox:0657541. Also landed: traceback:5783f16 (arm64 frame-record unwind; fixes a production SIGILL in snapshots on FEAT_FPAC hosts), system:b4b6cd5, fst:3592679, sortable:224be3f, termdict:3f13708, datetime:758269f, htm:a858cfc."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
