@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: working (implementation round 1: design APPROVED at round 2; consensus-follower-read is in the consensus pin)
+State: ready for review (round 1 code at Detent:00ab3789; evidence jobs next)
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
