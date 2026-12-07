@@ -11942,6 +11942,7 @@
       "files": [
         "include/consensus/worker.h",
         "include/consensus/driver.h",
+        "include/consensus/storage.h",
         "test/driver_close_test.cc",
         "test/lazy_noop_test.cc",
         "test/driver_mutants.py",
@@ -11983,7 +11984,7 @@
       "risk": "high",
       "status": "review",
       "title": "A deferred close reaches the Store with its mode, and a created never-written group closes",
-      "updated": "2026-12-06T23:27:37",
+      "updated": "2026-12-06T23:33:08",
       "worktree": "../consensus-wt/detent/consensus-close-mode"
     },
     "consensus-create-from-capture": {
