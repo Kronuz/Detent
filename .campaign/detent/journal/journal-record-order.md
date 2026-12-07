@@ -9,18 +9,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-A1 table committed (journal:dcedf1f, docs/mechanisms/record-order.md): unsafe rows T1-T10
-(table and layout commits, plain), T13 (open after a kill, both modes: N1), L3 (checkpoint
-record before its artifacts), L5 (segment release), L6/O2 (artifact reclamation), O1 (owned
-manifest). Now: test/record_order_test.cc, one plain+full sweep per unsafe row, then the
-fixes F1-F7 the table names, one commit each, each with a mutant commit for --fails-without.
+Code round 1 committed: table journal:dcedf1f; test journal:aad3de8 (record_order_test, 16
+cases x plain/full); fixes F1 c49ac00 (every table commit ordered, Host::Order gone), F2 5aa67e7
+(layout replace ordered), F6 f5d6763 (open begins with an ordering point, N1), F3 08d2242
+(TurnBarrier: a publication's turn orders before its write), F4 ccd6fad (ordering point before
+every segment release), F5 1061207 (reclaim orders before its first removal), F7 f93bd33 (owned
+manifest OrderFiles before rename); docs+bench 5c2b2e5. A4 before commit 22530b0 (main + bench,
+ref refs/mutants/journal-record-order/a4-before).
+Probes: 261207-145850-a6db3e (head), 261207-145858-09b2a6 (aad3de8, before fixes).
 
 ## Next
 
-1. Write record_order_test sweeps; probe them at journal:dcedf1f (expected to fail).
-2. Fixes, one commit each; mutants via commit-tree (no branch).
-3. Jobs: A2 per row (plain+full) + fails-without per row; A3 strata sweep; A4 suite/TSan/CI via
-   campaign verify, strict benches before/after.
+1. Read both probes; fix the test or code until the head passes and the before probe fails
+   per row.
+2. Mutant commits (head minus one fix each, refs/mutants/journal-record-order/F<n>), then
+   fails-without jobs per row (plain; open_killed also full).
+3. A2 jobs at head (each case, both modes); A3 strata 9748b770 crash seed=1-41 plain and
+   close-cut 16 with --ref journal; A4 campaign verify + strict benches before/after; CHANGELOG.
 
 ## Blocked on
 
