@@ -1,6 +1,6 @@
 # journal-found-power-atomic: journal
 
-State: waiting on jobs 261206-220335-030459 220340-76a31c 220344-c81e36 220412-2297e0 220415-8889d1 220427-572321 220431-424840 220827-30a428 220831-2eae16
+State: ready for review
 Quest: .campaign/detent/quests/journal-found-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,16 +24,13 @@ moved (origin/main = journal:dbd0dc4, the branch's base): nothing to merge.
 
 ## Next
 
-1. Read the jobs whole (`campaign job log -n 100000`): A5 ASan 030459; A1/A2 power at head
-   76a31c, power_one at head 8889d1, fails-without at mutant 2c9f4ef c81e36; suite (A4, A5)
-   2297e0; F1 fails-without at 6e7d1ad 572321 and confirm at head 424840; A3 strict after
-   30a428 (head), before 2eae16 (bench ref, no --for).
-2. The Cost paragraph in group-lifetime.md from 30a428/2eae16 (docs-only commit); Result;
-   paste brief's Evidence table.
+1. F1 fails-without at the head's mutant (`refs/mutants/journal-found-power-atomic-f1-r3`,
+   journal:bea46de: db932f4's host.h reverted at 06faef1), `--for A5`; then the lead's accept.
 
-The bench commit (bench/ only; include/ and test/ unchanged since 1f719b0) made the head's
-earlier A2 and suite jobs "other code", hence their reruns. Strata A4 jobs are not rerun: no
-library byte changed, and brief does not count strata-repository jobs (for the lead).
+Round 3 jobs, read whole: ASan+UBSan 030459 passed (75 of 75 with sync_mode_host built);
+power 76a31c 0 failures; power_one 8889d1 passed; mutant 2c9f4ef c81e36 fails (exit 1);
+suite 2297e0 passed; F1 at 6e7d1ad 572321 fails (exit 1), at the head 424840 passes 3 of 3;
+benches 30a428 (after) and 2eae16 (before) below.
 
 ## Blocked on
 
@@ -122,13 +119,15 @@ Four flushes per found (trace: cuts 4, 7, 24, 27 of 28).
 
 ## Evidence
 
+From `campaign brief` at journal:06faef1:
+
 | Criterion | Evidence |
 |---|---|
-| A1 | strata repro 261202-065831-8c9cea (at strata:c43ae091, the pins); fails-without at the mutant 261202-095329-ed20c7 (power), 261202-095331-d86ad1 (power_one) |
-| A2 | 261202-095325-4c0c88 (`power`, two devices, distinct and equal ids) and 261202-095327-f78ca2 (`power_one`, one device) at journal:1f719b0; fails-without at mutant journal:2c9f4ef ed20c7, d86ad1; at the parent 261202-075234-dc3fe9 (round 1's test) |
-| A3 | [artifact] group-lifetime.md "Founding" item 4, cut table, power table; sync-mode.md; cost: strict benches before 261202-075251-17654b (full), 261202-075253-081850 (plain) at journal:5453ae8, after 261202-095408-76110c (full), 261202-095412-f360c4 (plain) at journal:1f719b0 |
-| A4 | strata `group_refound_test` with journal at 1f719b0: `crash plain one` 261202-095347-8ea167, `crash plain two` 261202-095349-d7ab6d (equal ids: the delete's, F3, Blocked on); `crash full` 261202-075359-4ccfae and the other cases 261202-075401-7d0632 at 6e7d1ad (F1's change is open()-only); existing crash tests in the suite 261202-095355-7603ca |
-| A5 | suite 261202-095355-7603ca; ASan+UBSan 261202-095406-9debc9; CI after the push of 1f719b0 |
+| A1 | 261206-220340-76a31c (passed at 69207c114c9e; ignores docs-only CHANGELOG.md, docs/mechanisms/group-lifetime.md); fails without: 261206-220344-c81e36 |
+| A2 | 261206-220340-76a31c, 261206-220415-8889d1 (passed at 69207c114c9e; ignores docs-only); fails without: 261202-095329-ed20c7, 261202-095331-d86ad1, 261206-220344-c81e36 |
+| A3 | 261206-220827-30a428 (measured at 69207c114c9e); before arm 261206-220831-2eae16 (journal:76f7c2e); [artifact] group-lifetime.md "Founding" item 4, power table, "Cost"; sync-mode.md; CHANGELOG |
+| A4 | 261206-220412-2297e0 (suite, passed at 69207c114c9e); strata 261202-075359-4ccfae (`crash full`), 261202-075401-7d0632 (other cases); equal-id plain power 261202-130119-b37268, 261202-132227-81fc83 are journal-delete-power-atomic's (quest Decisions) |
+| A5 | suite 2297e0; ASan+UBSan 261206-220335-030459; F1 fails-without at the head's mutant (pending); CI at 06faef1 (running) |
 
 Findings: F1 confirm 261202-095333-40c11c (repartition_damaged 3 runs at the fix; fails at
 6e7d1ad: ff3a20, 286034, ASan 600b00) and the suite 7603ca. F2: the four benches above, then
@@ -142,7 +141,15 @@ abandoned 558, 513/45); `whole`, `refused`, `abandoned`, `failed_loop`, `trace` 
 
 ## Result
 
-None yet.
+A found is absent or whole under a plain-mode power cut, in every mode: four device flushes per
+found (two in the founding slot's table commit, two around the publication's turn), the
+founding set per slot (F1). Cost on this macOS APFS host (strict, 50 founds x2 per arm): plain
+1.10 ms median / 1.43 ms p90 before -> 83.8 ms / 86.5 ms after, about +83 ms (~75x); full
+146-186 ms before, 166-167 ms after (within noise). Docs: docs/mechanisms/group-lifetime.md
+("Founding" item 4, power table, "Cost"), docs/mechanisms/sync-mode.md, CHANGELOG.md. The A3
+bench abort was the bench's own misuse (1 KiB application cap, 4 KiB written), fixed at
+journal:69207c1; no journal defect. Tests: `store_found_test power`, `power_one`,
+`delete_tear` (WILL_FAIL until journal-delete-power-atomic).
 
 ## Rulings I made
 
@@ -165,3 +172,7 @@ None yet.
    the suite, and the delete quest's fix turns it into an unexpected pass that CI reports.
 8. Review N1 folded (a neighbor batch after the found); N3 (flush counts in the suite) left for
    the lead: the reviewer's probe 5074ab holds the counts.
+9. A3 before arm: 5453ae8's bench aborts, so the before arm is 5453ae8 plus the one-line bench
+   fix (`refs/bench/journal-found-power-atomic-before`, journal:76f7c2e).
+10. Review round 2 N1 folded into item 4's text (the post-barrier flush is for the return); N9
+    (ordering points for three of the four flushes) left to the owner: the four are measured.
