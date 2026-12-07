@@ -102,6 +102,13 @@ if(TARGET detent::relay_mirror_service AND TARGET detent-authority AND TARGET de
         ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture ${case})
     set_tests_properties(test_relay_${case} PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 240)
   endforeach()
+  # voter-read-freshness: an idle voter answers after its read round at once; a request behind a round costs
+  # no polling; a voter cut off before it misses its leader refuses sessions and layouts.
+  add_test(NAME test_relay_read_round
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_relay_read_round.py
+      $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-relay> $<TARGET_FILE:test_relay_probe>
+      ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture)
+  set_tests_properties(test_relay_read_round PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 120)
   # D179: the authority's and the relay's --status answer with their secrets file and TLS key unreadable.
   add_test(NAME test_status_unreadable
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_status_unreadable.py

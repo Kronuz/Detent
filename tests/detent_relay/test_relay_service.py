@@ -278,7 +278,8 @@ class Run:
             child.wait()
             raise AssertionError(f"{name} did not stop on SIGTERM")
 
-    def voters(self) -> None:
+    def voters(self, count: int = 3) -> None:
+        """Starts voters 0 to `count` - 1, of a group of `count`; a group of 1 is a single voter."""
         voters = []
         for index, node in enumerate(("one", "two", "three")):
             der = ssl.PEM_cert_to_DER_cert(
@@ -292,7 +293,8 @@ class Run:
                     "certificate_sha256": hashlib.sha256(der).hexdigest(),
                 }
             )
-        for index, node in enumerate(("one", "two", "three")):
+        voters = voters[:count]
+        for index, node in enumerate(("one", "two", "three")[:count]):
             tls = {
                 "certificate": str(self.certificates / f"{node}.pem"),
                 "key": str(self.certificates / f"{node}.key"),
@@ -321,6 +323,9 @@ class Run:
                     },
                 ],
             }
+            if count == 1:
+                for key in ("node", "voters", "peer_tls"):
+                    del configuration[key]
             if sys.platform.startswith("linux"):
                 configuration["storage_backend"] = "native"
             path = private_authority(

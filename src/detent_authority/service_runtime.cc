@@ -1835,6 +1835,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							await_round(held);
 							continue;
 						}
+						// A confirmed Next refuses, parked or new, once this voter knows no live leader: the
+						// reader moves to another source instead of waiting out `wait_ms` at a cut-off voter.
+						if (task.kind == Task::Kind::SessionNext && !serving()) {
+							complete(held, {503, "{\"error\":\"not_ready\"}"});
+							continue;
+						}
 						if (task.kind == Task::Kind::SessionOpen) {
 							const auto result =
 								frames_sessions->open(task.session, task.frames_principal, task.compressed, now);
@@ -2362,7 +2368,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			} else {
 				cpu_clock_errors.add();
 			}
-			if (node.application_work_pending() || retired_count || (read_count && !reading && !delivering) ||
+			if (node.application_work_pending() || node.output_pending() || retired_count ||
+				(read_count && !reading && !delivering) ||
 				(framing && !framing->retiring && framing->task->delivery->writable.load()) ||
 				(delivering && ((!delivering->retiring && delivering->task->delivery->writable.load()) ||
 								(delivering->retiring && !delivering->source_drained))) ||
@@ -2395,7 +2402,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								   queued || !pending.empty() || !session_pending.empty() || read_count ||
 								   reading || delivering || framing || preparing || carry_task || control_count ||
 								   session_retirement->count || close_authorization->count ||
-								   session_authorization->count || frames_busy || !fresh.waiting.empty();
+								   session_authorization->count || frames_busy || (!fresh.waiting.empty() && !fresh.request);
 			const auto occupied = static_cast<std::size_t>(
 				std::count_if(session_tasks.begin(), session_tasks.end(), [](const auto &task) { return !!task; }));
 			if (!transient && rescan) {

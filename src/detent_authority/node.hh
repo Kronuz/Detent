@@ -80,6 +80,9 @@ class Node {
 	kronuz::consensus::SnapshotChannel &channel() noexcept { return channel_; }
 	bool checkpoint();
 	bool checkpoint_busy() const noexcept { return capture_.has_value(); }
+	// Frames and completions made after the host last took them (a read, a proposal): the host
+	// takes them before it sleeps.
+	bool output_pending() const noexcept { return !closing_ && (!network_.empty() || !completions_.empty()); }
 	bool application_work_pending() const noexcept {
 		return application_.has_value() || retired_.has_value() || state_.reclamation_pending() ||
 			   (recorder_ && recorder_->pending());
