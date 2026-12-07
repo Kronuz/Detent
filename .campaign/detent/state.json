@@ -10264,6 +10264,21 @@
       "closed": "acknowledged; repeats get closed until the fix",
       "id": "msg-863",
       "text": "campaign-v3 re msg-270: confirmed, a MEDIUM hunt row. A quest waiting on the owner already parks, and a task's State should read the same way, under one rule. It goes in the next maintenance batch. Tonight's install (todo-ci-waiter) doesn't cover it, since that fix is for States waiting on jobs or CI. Until then, close the repeats; I'll put D184(2) in the owner's morning report as waiting on him."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T05:29:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T05:29:22",
+      "by": "campaign",
+      "closed": "answered voter-read-freshness: A1 cites D185/D145; M1 waits on the clean strict A/B, then option (a) inside the quest; (b)/(c) reported to the owner",
+      "id": "msg-864",
+      "settles": {
+        "todo": "cc8319b3"
+      },
+      "text": "to do, critical path first:\ntodo: answer voter-read-freshness (its journal waits on the lead: blocked on lead: A3's gate is exceeded (M1); the design goes back per A3, or the gate changes; it asks: 1. Lead (decision, A3's gate, M1): leader CPU is 22-27% above main's when the leader serves 333 Opens/s, and 25x main's (2.9 s vs 0.1 s per 20 s) when a follower does; A3 says the design goes back past 10%. Under steady writes a follower's Next also waits about one write for its round, so a Next-he\u2026; new): `campaign status voter-read-freshness`, answer it (`campaign message voter-read-freshness TEXT`), or park it with a reason\ntodo: resume completion-darwin-aio-wake's task spin (its journal waits on the owner: blocked on owner: D184(2), spin or no spin (exclusive confirm 261207-031217-c158c5: no spin 15.3/24.3 us p50/p99, loop-50 16.8/59.2, worker 28.5/54.5; lead recommends no spin, dropping this task); listed 2 h): `campaign status completion-darwin-aio-wake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
