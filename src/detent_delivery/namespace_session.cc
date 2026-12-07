@@ -1,13 +1,11 @@
 #include "detent_delivery/namespace_session.hh"
-#include "connection_cache_internal.hh"
 #include "detent_distribution/framing.hh"
 #include "detent_distribution/grants.hh"
-#include "detent_transport/await_io.hh"
+#include "http_client_tls.h"
 #include "session_control_internal.hh"
-#include <asio.hpp>
+#include <algorithm>
+#include <array>
 #include <charconv>
-#include <http_parser.h>
-#include <map>
 #include <rapidjson/document.h>
 
 namespace detent::delivery {
@@ -122,96 +120,59 @@ struct FramesResponseDecoder::Impl {
 	bool compression;
 	d::FrameSink *sink;
 	d::Limits limits;
-	static constexpr std::size_t header_node_bytes = 96; // A header's map node and string headers.
-	http_parser parser{};
-	http_parser_settings settings{};
-	std::map<std::string, std::string, std::less<>> headers;
-	std::string field, value, control;
-	std::size_t header_bytes = 0;
-	bool last_value = false, headers_done = false, complete = false;
-	std::exception_ptr error;
+	http::ResponseParser parser{{.head_bytes = 65536, .fields = 128}};
+	std::string control;
 	d::StorageLedger::Ticket header_charge, control_charge; // The headers and the control body held.
 	std::optional<d::FragmentDecoder> fragments;
 	std::optional<d::SessionFramesDecoder> frames;
 	std::optional<NamespaceSession> opened;
 	std::optional<SessionResetReason> reset;
 	FramesOutcome outcome = FramesOutcome::Idle;
+	// The body's bytes and its end, from the parser.
+	struct Body final : http::BodySink {
+		Impl &impl;
+		explicit Body(Impl &owner) : impl(owner) {}
+		void write(std::string_view bytes) override { impl.body(bytes); }
+		void end() override { impl.finish(); }
+	};
 	Impl(SessionResponsePurpose kind, d::Identity id, bool coding, d::FrameSink *target, d::Limits bounds)
 		: purpose(kind), session(id), compression(coding), sink(target), limits(d::detail::admitted_limits(bounds)) {
 		require((purpose == SessionResponsePurpose::Open) == (session == d::Identity{}) &&
 					(purpose != SessionResponsePurpose::Next || sink),
 				"invalid session response binding");
-		http_parser_init(&parser, HTTP_RESPONSE);
-		parser.data = this;
-		settings.on_header_field = [](http_parser *p, const char *bytes, std::size_t n) {
-			return callback(p, [&](Impl &self) {
-				if (self.last_value)
-					self.commit_header();
-				self.admit_header(n);
-				for (std::size_t i = 0; i < n; ++i)
-					self.field += static_cast<char>(std::tolower(static_cast<unsigned char>(bytes[i])));
-			});
-		};
-		settings.on_header_value = [](http_parser *p, const char *bytes, std::size_t n) {
-			return callback(p, [&](Impl &self) {
-				self.admit_header(n);
-				self.last_value = true;
-				self.value.append(bytes, n);
-			});
-		};
-		settings.on_headers_complete = [](http_parser *p) {
-			return callback(p, [](Impl &self) { self.admit(); });
-		};
-		settings.on_body = [](http_parser *p, const char *bytes, std::size_t n) {
-			return callback(p, [&](Impl &self) { self.body({bytes, n}); });
-		};
-		settings.on_message_complete = [](http_parser *p) {
-			return callback(p, [](Impl &self) { self.finish(); });
-		};
+		// Each header fragment and field is charged as it arrives: a refused charge stops the read.
+		parser.set_head_admission([this](std::size_t n) { header_charge.absorb(limits.storage_account->admit(n)); });
+		parser.set_headers_callback([this](const http::Response &response) -> std::unique_ptr<http::BodySink> {
+			admit(response);
+			return std::make_unique<Body>(*this);
+		});
 	}
-	template <class F> static int callback(http_parser *parser, F &&work) noexcept {
-		auto &self = *static_cast<Impl *>(parser->data);
-		try {
-			work(self);
-			return 0;
-		} catch (...) {
-			if (!self.error)
-				self.error = std::current_exception();
-			return 1;
-		}
+	static std::string_view header(const http::Response &response, std::string_view key) {
+		for (const auto &[name, value] : response.headers)
+			if (name == key)
+				return value;
+		throw std::invalid_argument("missing session response header");
 	}
-	void admit_header(std::size_t n) {
-		require(!headers_done && n <= 65536 - header_bytes, "session response header bound");
-		header_charge.absorb(limits.storage_account->admit(n));
-		header_bytes += n;
+	static bool has(const http::Response &response, std::string_view key) {
+		return std::any_of(response.headers.begin(), response.headers.end(),
+						   [&](const auto &field) { return field.first == key; });
 	}
-	void commit_header() {
-		require(!field.empty() && headers.size() < 128, "duplicate or excessive session response headers");
-		header_charge.absorb(limits.storage_account->admit(header_node_bytes));
-		require(headers.emplace(field, value).second, "duplicate or excessive session response headers");
-		field.clear();
-		value.clear();
-		last_value = false;
-	}
-	std::string_view header(std::string_view key) const {
-		auto found = headers.find(key);
-		require(found != headers.end(), "missing session response header");
-		return found->second;
-	}
-	void admit() {
-		if (!field.empty())
-			commit_header();
-		headers_done = true;
-		require(parser.http_major == 1 && parser.http_minor == 1, "session response HTTP version");
-		const auto status = parser.status_code;
+	void admit(const http::Response &response) {
+		for (auto field = response.headers.begin(); field != response.headers.end(); ++field)
+			require(std::none_of(std::next(field), response.headers.end(),
+								 [&](const auto &other) { return other.first == field->first; }),
+					"duplicate or excessive session response headers");
+		require(parser.http_minor() == 1, "session response HTTP version");
+		const auto status = response.status;
 		if (status == 204) {
 			require(purpose != SessionResponsePurpose::Open, "an open is answered with its session");
 			return;
 		}
 		if (status == 200 && purpose == SessionResponsePurpose::Next) {
-			require(header("content-type") == "application/vnd.detent.frames" &&
-						header("x-detent-session-version") == "2" && header("x-detent-session") == hex(session) &&
-						header("x-detent-coding") == (compression ? "zstd" : "raw"),
+			require(header(response, "content-type") == "application/vnd.detent.frames" &&
+						header(response, "x-detent-session-version") == "2" &&
+						header(response, "x-detent-session") == hex(session) &&
+						header(response, "x-detent-coding") == (compression ? "zstd" : "raw"),
 					"session frames response negotiation mismatch");
 			fragments.emplace(d::UpdateKind::Frames, limits.bytes, compression, limits.storage_account);
 			frames.emplace(*sink, limits);
@@ -222,12 +183,12 @@ struct FramesResponseDecoder::Impl {
 							  : status == 400 || status == 401 || status == 403 || status == 409 || status == 410 ||
 									status == 429 || status == 503,
 				"session response status rejected");
-		require(header("content-type") == "application/json" && !headers.contains("transfer-encoding") &&
-					number(header("content-length")) <= 4096,
+		require(header(response, "content-type") == "application/json" && !has(response, "transfer-encoding") &&
+					number(header(response, "content-length")) <= 4096,
 				"session control body bound or type");
 	}
 	void body(std::string_view bytes) {
-		require(headers_done && parser.status_code != 204, "session response body unexpected");
+		require(parser.response().status != 204, "session response body unexpected");
 		if (!fragments) {
 			require(bytes.size() <= 4096 - control.size(), "session control body bound");
 			control_charge.absorb(limits.storage_account->admit(bytes.size()));
@@ -246,9 +207,7 @@ struct FramesResponseDecoder::Impl {
 		}
 	}
 	void finish() {
-		complete = true;
-		http_parser_pause(&parser, 1);
-		const auto status = parser.status_code;
+		const auto status = parser.response().status;
 		if (fragments) {
 			fragments->finish();
 			frames->finish();
@@ -274,11 +233,17 @@ struct FramesResponseDecoder::Impl {
 				"invalid session opening response");
 		opened = NamespaceSession{identity(text("session")), std::chrono::milliseconds(json["wait_ms"].GetUint64())};
 	}
-	void rethrow() const {
-		if (error)
-			std::rethrow_exception(error);
-	}
 };
+namespace {
+// The parser's framing and limit refusals as the decoder has always reported them.
+[[noreturn]] void refused(const http::client::Error &error) {
+	if (error.failure() == http::client::Failure::truncated)
+		throw std::invalid_argument("session response truncated");
+	if (error.failure() == http::client::Failure::limit)
+		throw std::invalid_argument("session response header bound");
+	throw std::invalid_argument(std::string("invalid session response HTTP: ") + error.what());
+}
+} // namespace
 FramesResponseDecoder::FramesResponseDecoder(SessionResponsePurpose purpose, d::Identity session, bool compression,
 											 d::FrameSink *sink, d::Limits limits)
 	: impl_([&] {
@@ -289,35 +254,35 @@ FramesResponseDecoder::FramesResponseDecoder(SessionResponsePurpose purpose, d::
 	  }()) {}
 FramesResponseDecoder::~FramesResponseDecoder() = default;
 void FramesResponseDecoder::feed(std::span<const char> bytes) {
-	auto &p = *impl_;
-	require(!p.complete, "bytes after the session response");
-	const auto consumed = http_parser_execute(&p.parser, &p.settings, bytes.data(), bytes.size());
-	p.rethrow();
-	require(HTTP_PARSER_ERRNO(&p.parser) == HPE_OK || HTTP_PARSER_ERRNO(&p.parser) == HPE_PAUSED,
-			"invalid session response HTTP");
+	auto &p = impl_->parser;
+	require(!p.complete(), "bytes after the session response");
+	std::size_t consumed = 0;
+	try {
+		consumed = p.feed(bytes.data(), bytes.size());
+	} catch (const http::client::Error &error) {
+		refused(error);
+	}
 	require(consumed == bytes.size(), "bytes after the session response");
 }
 void FramesResponseDecoder::eof() {
-	auto &p = *impl_;
-	if (!p.complete) {
-		http_parser_execute(&p.parser, &p.settings, nullptr, 0);
-		p.rethrow();
+	try {
+		impl_->parser.eof();
+	} catch (const http::client::Error &error) {
+		refused(error);
 	}
-	require(p.complete, "session response truncated");
 }
-bool FramesResponseDecoder::done() const noexcept { return impl_->complete; }
-bool FramesResponseDecoder::reusable() const noexcept {
-	return impl_->complete && http_should_keep_alive(&impl_->parser);
-}
+bool FramesResponseDecoder::done() const noexcept { return impl_->parser.complete(); }
+bool FramesResponseDecoder::reusable() const noexcept { return impl_->parser.keep_alive(); }
+http::ResponseParser &FramesResponseDecoder::parser() noexcept { return impl_->parser; }
 NamespaceSession FramesResponseDecoder::opened() const {
-	require(impl_->complete, "session response incomplete");
+	require(done(), "session response incomplete");
 	if (impl_->reset)
 		throw SessionResetError(*impl_->reset);
 	require(impl_->opened.has_value(), "not an opening response");
 	return *impl_->opened;
 }
 FramesOutcome FramesResponseDecoder::outcome() const {
-	require(impl_->complete, "session response incomplete");
+	require(done(), "session response incomplete");
 	if (impl_->reset)
 		throw SessionResetError(*impl_->reset);
 	return impl_->outcome;
@@ -330,63 +295,50 @@ task::task<void> exchange(ClientOptions options, std::string path, std::string b
 	require(body.size() <= options.request_bytes, "session request byte bound");
 	const auto expires = std::chrono::steady_clock::now() + options.timeout;
 	task::deadline deadline(*options.scheduler, expires, token);
-	auto wire = "POST " + path + " HTTP/1.1\r\nHost: " + options.hostname + "\r\nAuthorization: Bearer " +
-				options.token + "\r\nContent-Type: application/json\r\nConnection: " +
-				(options.connections ? "keep-alive" : "close") +
-				"\r\nContent-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
-	const auto executor = options.scheduler->executor();
+	http::Request request;
+	request.method = "POST";
+	request.target = std::move(path);
+	request.headers = {{"Host", options.hostname},
+					   {"Authorization", "Bearer " + options.token},
+					   {"Content-Type", "application/json"}};
+	request.keep_alive = options.connections != nullptr;
+	request.body = std::move(body);
+	const auto wire = request.serialize();
+	const auto &executor = options.scheduler->executor();
 	std::exception_ptr failure;
-	{
-		ConnectionLease connection(options, executor);
-		auto &socket = connection.stream();
-		bool reusable = false;
-		try {
-			const auto cancel = deadline.token();
-			if (!connection.connected()) {
-				co_await transport::await_io<void(asio::error_code)>(
-					[&](auto handler) { socket.next_layer().async_connect(options.endpoint, std::move(handler)); },
-					cancel);
-				connection.tcp_connected();
-				const asio::error_code handshake = co_await task::await_asio<void(asio::error_code)>(
-					[&](auto handler) {
-						socket.async_handshake(asio::ssl::stream_base::client, std::move(handler));
-					},
-					cancel);
-				if (SSL_get_verify_result(socket.native_handle()) != X509_V_OK)
-					throw SourceTrustError("delivery TLS verification failed");
-				if (handshake)
-					throw asio::system_error(handshake);
-				connection.mark_connected();
-			}
-			co_await transport::await_io<void(asio::error_code, std::size_t)>(
-				[&](auto handler) {
-					asio::async_write(socket, asio::buffer(wire.data(), wire.size()), std::move(handler));
-				},
-				cancel);
-			std::array<char, 4096> input;
-			while (!decoder.done()) {
-				const auto [error, n] = co_await task::await_asio<void(asio::error_code, std::size_t)>(
-					[&](auto handler) { socket.async_read_some(asio::buffer(input), std::move(handler)); }, cancel);
-				if (n)
-					decoder.feed({input.data(), n});
-				if (!decoder.done() && (error || !n)) {
-					try {
-						decoder.eof();
-					} catch (const std::invalid_argument &) {
-						throw SourceUnavailableError("delivery transport closed before complete response");
-					}
-				}
-			}
-			reusable = decoder.reusable();
-		} catch (...) {
-			failure = std::current_exception();
+	try {
+		const auto cancel = deadline.token();
+		if (options.connections) {
+			auto lease = options.connections->acquire(detail::connection_key(options), executor);
+			co_await lease.connect(cancel);
+			co_await lease.exchange(wire, decoder.parser(), cancel);
+		} else {
+			auto stream =
+				co_await http::client::connect(executor, options.endpoint, *options.tls_context, options.hostname, cancel);
+			co_await http::client::exchange(stream, wire, decoder.parser(), cancel);
 		}
-		connection.reusable(reusable && !failure);
+	} catch (...) {
+		failure = std::current_exception();
 	}
 	if (failure) {
 		if (deadline.expired())
 			throw SourceUnavailableError("delivery network deadline");
-		std::rethrow_exception(failure);
+		try {
+			std::rethrow_exception(failure);
+		} catch (const http::client::Error &error) {
+			switch (error.failure()) {
+			case http::client::Failure::trust: throw SourceTrustError("delivery TLS verification failed");
+			case http::client::Failure::truncated:
+				throw SourceUnavailableError("delivery transport closed before complete response");
+			case http::client::Failure::pressure:
+				throw SourceUnavailableError("delivery connection cache is fully leased");
+			case http::client::Failure::framing:
+				if (decoder.done())
+					throw std::invalid_argument("bytes after the session response");
+				refused(error);
+			default: refused(error);
+			}
+		}
 	}
 }
 } // namespace

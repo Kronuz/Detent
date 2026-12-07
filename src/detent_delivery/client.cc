@@ -1,6 +1,8 @@
 #include "detent_delivery/client.hh"
 #include "session_control_internal.hh"
 #include <algorithm>
+#include <array>
+#include <sha256.h>
 
 namespace detent::delivery {
 namespace {
@@ -22,6 +24,21 @@ void detail::validate_transport(const ClientOptions &options) {
 				options.timeout <= std::chrono::hours(24) && options.request_bytes &&
 				options.request_bytes <= 1024 * 1024,
 			"invalid delivery client options");
+}
+http::client::Key detail::connection_key(const ClientOptions &options) {
+	class SHA256 hash;
+	auto add = [&](std::string_view bytes) {
+		std::array<unsigned char, 8> size{};
+		for (unsigned i = 0; i < size.size(); ++i)
+			size[i] = static_cast<unsigned char>(static_cast<std::uint64_t>(bytes.size()) >> (8 * i));
+		hash.add(size.data(), size.size());
+		hash.add(bytes.data(), bytes.size());
+	};
+	add(options.hostname);
+	add(options.token);
+	http::client::Key key{options.endpoint, options.tls_context, {}, options.hostname};
+	hash.getHash(key.binding.data());
+	return key;
 }
 SessionResetReason detail::session_reset_reason(unsigned status, std::string_view error, std::string_view reason) {
 	if (status == 401)
