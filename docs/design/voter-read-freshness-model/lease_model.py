@@ -9,7 +9,7 @@ small scenarios, not Raft: the consensus simulation (consensus-read-lease A2) is
 
 ROW is one of timing, L1, L2, L3, L4, L6, R1, R2, R3 (default: all). Exit 0 when every old rule
 violates and every fixed rule holds, 1 otherwise. `--as-reviewed` runs each row's reviewed rule in
-the fixed rule's place (the row's fails-without run): the row must then exit 1.
+the fixed rule's place (the row's fails-without run) and exits 0 only when every one is caught.
 
   timing  one leader, the voter whose answer sets s_q, a leased follower; clocks within +-1%
   L1      the leader records only appends sent while reads_at_commit() holds (multi-voter)
@@ -106,12 +106,15 @@ def report(row: str, cases: list[Case], as_reviewed: bool) -> bool:
     for case in cases:
         rule = case.reviewed if (as_reviewed and case.reviewed) else case.rule
         bad = case.run(rule)
-        good = (bad > 0) if case.must_violate else (bad == 0)
-        ok = ok and good
         if case.must_violate:
-            verdict = "violates" if bad else "NO VIOLATION"
+            good, verdict = bad > 0, "violates" if bad else "NO VIOLATION"
+        elif (
+            rule != case.rule
+        ):  # the reviewed rule in the fixed one's place: must be caught
+            good, verdict = bad > 0, "caught" if bad else "NOT CAUGHT"
         else:
-            verdict = "holds" if not bad else "VIOLATED"
+            good, verdict = bad == 0, "holds" if not bad else "VIOLATED"
+        ok = ok and good
         label = (
             f"{case.label} [as reviewed: {rule}]" if rule != case.rule else case.label
         )

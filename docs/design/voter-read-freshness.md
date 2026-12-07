@@ -85,7 +85,7 @@ The anchor is the follower's own send, not the grant's arrival: the leader recei
 
 The inequality, lease + drift bound < election timeout: `l_L + (E - d)(1 - (1 - rho) / (1 + rho)) + d = E`, that is 978.2 + 19.8 (1% drift on the voter's and the leader's clocks) + 2 (rounding) = 1,000 ms. Message delay is not in it: a late append or answer only moves an anchor earlier. Staleness is bounded in real time at both roles: an answer misses at most the writes acknowledged after its anchor, at most (E - d) / (1 + rho) = 988 ms before the lease ends. Steady state at a follower on one host: `s_q` trails the grant by at most a heartbeat and a round trip, so each grant leaves about 870 ms of lease ahead and the next one comes 100 ms later; a lease lapses only after about 0.87 s without a grant.
 
-`voter-read-freshness-model/lease_model.py` holds the timing model and one row per review finding (L1-L4, L6, R1-R3): each runs the reviewed rule, which must violate, and the rule stated here, which must hold, against an oracle independent of both, and exits 1 otherwise (`--as-reviewed` runs the reviewed rule in the fixed one's place). They check the rules on small scenarios, not Raft: the consensus simulation (owed below) is the test.
+`voter-read-freshness-model/lease_model.py` holds the timing model and one row per review finding (L1-L4, L6, R1-R3): each runs the reviewed rule, which must violate, and the rule stated here, which must hold, against an oracle independent of both, and exits 1 otherwise (`--as-reviewed` runs the reviewed rule in the fixed one's place and exits 0 only when the row catches it). They check the rules on small scenarios, not Raft: the consensus simulation (owed below) is the test.
 
 ### Lifecycle
 
