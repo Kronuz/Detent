@@ -1,6 +1,6 @@
 # journal-delete-power-atomic: journal
 
-State: waiting on jobs 085745-def655 085752-dd5aa2
+State: ready for review
 Quest: .campaign/detent/quests/journal-delete-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,25 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Round 3 (correctness review CHANGES at 909f158: C1 blocking; C2-C5 notes), fix at
+journal:518a209.
+
+- C1: `delete_group` withdraws a staged close after its first flush (host.h), so a failed flush
+  keeps the caller's deferred close. Class: a delete step that changes memory before a mutation
+  that can fail with nothing written; the only such step before the flush was the erase (`load`
+  leaves the entry as it was, the `deleted` copy is local). Test `failed_flush` (in `refused`),
+  closed and released with a deferred close: EIO, entry not in doubt, artifacts kept, exactly
+  one mutation (the faulted flush); released: still staged, `commit_closes` 1, closed, reopen
+  recovers it closed; closed: a retry deletes. Mutant: mutant/dpa-c1 (journal:4963964, the erase
+  back before the flush). Closes C4.
+- C3: `verify` no longer admits a lost late close (a's `stored` for close/deferred, c's for
+  mate): the late kinds sweep from cut 1, after the flush; crash_finish reaches a recorded delete
+  only past the flush. Mutant: mutant/dpa-c3 (journal:73333d7, head without the first flush).
+- C2: sync-mode.md's delete row names the flush and `Order::ordered` (before and after the
+  renames) against `Order::none`. C5/N6: the delete_group comment names the flush.
+- Local (quiet light, build/): refused 45 checks, crash_plain 6642, crash 2892,
+  crash_finish_plain 43421, crash_finish 8092: 0 failures.
 
 Round 2 (durability review CHANGES at 226ccee: D1, D2, G1 blocking; N1, N2): journal main
 merged (journal:c02e032, turn_log.h only), fix at journal:416c509.
