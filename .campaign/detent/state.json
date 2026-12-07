@@ -15935,7 +15935,38 @@
       "updated": "2026-12-02T09:23:34"
     },
     "consensus-lazy-membership-await": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-07T09:32:40",
+          "base": "095118035d2be6819f855e5ec6068a28ccf8a896",
+          "blobs": {
+            "CHANGELOG.md": "100644:2b84f1c91c9b5718f2cab720945cbd3a1bcd3c11",
+            "docs/mechanisms/lazy-noop.md": "100644:ca1ceac5143748bd1a95b16467044194f70d080c",
+            "include/consensus/driver.h": "100644:86ad3561bd7440e3fea91939cc1324b0a8820e61",
+            "include/consensus/worker.h": "100644:3d73a361b2063f4e35d75688dd78db9ddba98f80",
+            "test/driver_checks.sh": "100755:f4177f50965dc958340aa6fd93e9d5223a16d267",
+            "test/driver_mutants.py": "100644:caa19548317ae03ad60698d5ee8d16eddcd23e6e",
+            "test/driver_test.cc": "100644:d919c2baa78f7c42ddcd78d6623d419c02294bbd"
+          },
+          "by": "review",
+          "commit": "70de859425b29c07beacf8ba601923f51cd2eb4e",
+          "criteria": "3004da78d0a60d39",
+          "diffs": {
+            "CHANGELOG.md": "040d392fc95298e4",
+            "docs/mechanisms/lazy-noop.md": "f5ecd584a1684a05",
+            "include/consensus/driver.h": "c23d192d89bbe813",
+            "include/consensus/worker.h": "1afdba94e10db5f2",
+            "test/driver_checks.sh": "5c2937a384aaf08e",
+            "test/driver_mutants.py": "00ef39322a174841",
+            "test/driver_test.cc": "f4adfe99b161c97e"
+          },
+          "findings": {},
+          "note": "",
+          "review": "0dafb7de0a92ae884078a7ad1f7686d8cf3351c8",
+          "reviewed": "70de859425b29c07beacf8ba601923f51cd2eb4e",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "consensus-lazy-noop-close"
       ],
@@ -15969,7 +16000,7 @@
       "risk": "high",
       "status": "review",
       "title": "A lazy leader's change_membership waits for its NoOp instead of returning NotReady",
-      "updated": "2026-12-07T09:18:34",
+      "updated": "2026-12-07T09:32:40",
       "worktree": "../consensus-wt/detent/consensus-lazy-membership-await"
     },
     "consensus-lazy-noop-close": {
