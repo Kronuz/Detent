@@ -27051,20 +27051,57 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/journal-found-power-atomic",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-07T03:11:50",
+          "ci": {
+            "carried": true,
+            "commit": "06faef156e7f7d4ce06ffbe29744101a0bfd36bd",
+            "runs": [
+              47772020567
+            ]
+          },
+          "commit": "13f7578d8dde70387be1f4080093aad8a2580f7d",
+          "criteria": {
+            "A1": "261207-000012-9ade76; fails without: 261206-220344-c81e36",
+            "A2": "261207-000012-9ade76, 261207-000011-215b1a; fails without: 261202-095329-ed20c7, 261202-095331-d86ad1, 261206-220344-c81e36",
+            "A3": "261207-000013-0f6e12",
+            "A4": "261207-000012-827c6e",
+            "A5": "261207-000012-827c6e, 261207-000011-faab03; fails without: 261206-232853-50d612"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "13f7578d8dde70387be1f4080093aad8a2580f7d",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261207-000012-827c6e",
+              "level": "light",
+              "seconds": 192.1,
+              "state": "done",
+              "what": "journal-found-power-atomic check suite at 13f7578d8dde"
+            }
+          ],
+          "final": true,
+          "from": "52b10cb19b84c06e0dd3947ca1b95af580a3f5d7",
+          "reason": "",
+          "tested": "13f7578d8dde70387be1f4080093aad8a2580f7d"
+        }
+      ],
       "lenses": [
         "durability"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A found is all-or-nothing under a plain-mode power cut",
-      "updated": "2026-12-06T23:29:43",
-      "worktree": "../journal-wt/detent/journal-found-power-atomic"
+      "updated": "2026-12-07T03:12:00",
+      "worktree": ""
     },
     "journal-fuzz-decoder-pin": {
       "accepted": {},
