@@ -11030,6 +11030,18 @@
       "by": "campaign",
       "closed": "its to-do is done",
       "id": "msg-911"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T14:54:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T14:54:15",
+      "by": "contributor consensus-read-lease",
+      "closed": "file set widened by CMakeLists.txt: add read_lease to the ctest list and drop test/read_lease.sh",
+      "id": "msg-912",
+      "text": "consensus-read-lease: the file set lacks CMakeLists.txt, which the new test target test/read_lease_test.cc (named in the design's proposed file set) needs: one foreach entry (read_lease) beside lazy_noop, and its CONSENSUS_DRIVER_MUTANT include line is not needed. Please add CMakeLists.txt to the quest's files (campaign set consensus-read-lease --files ...). Until then I keep working; the lifecycle tests' jobs wait on it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
