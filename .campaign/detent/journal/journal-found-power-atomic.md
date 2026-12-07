@@ -1,6 +1,6 @@
 # journal-found-power-atomic: journal
 
-State: ready for review (jobs queued: 261202-095325-4c0c88 095327-f78ca2 095329-ed20c7 095331-d86ad1 095333-40c11c 095335-13eefc 095347-8ea167 095349-d7ab6d 095355-7603ca 095406-9debc9 095408-76110c 095412-f360c4 093437-186a31 094932-1b6497 075251-17654b 075253-081850, CI after the push of 1f719b0)
+State: ready for review
 Quest: .campaign/detent/quests/journal-found-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,33 +9,34 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 2 code done at journal:1f719b0 (branch quest/detent/journal-found-power-atomic):
-- journal:db932f4 F1: `founding_` is one set per slot, sized at construction (beside nodes_,
-  damaged_, orphans_), not per loop sized in open(). Why: a founding is a property of its
-  slot's commits, slots do not move when the host repartitions (loops do), and each slot's set
-  is touched only by its loop. Class (commit's state read while open() commits before sizing
-  per-loop vectors): dirty_ (guarded by `!dirty_.empty()`), ranges_ (publish guards
-  `ranges_.empty()`), founding_ (now per slot); nothing else per loop is read by commit.
-  Value test: journal_placement_repartition_damaged (fails at 6e7d1ad: ff3a20, 286034, ASan
-  600b00).
-- journal:68b9859 A2 one device + F3 journal side: `store_found_test power` (two devices) and
-  `power_one` (one device: strata's marker written and the device flushed before the delete, the
-  device flushed and the marker removed after the found), distinct and equal ids, a neighbor
-  batch also after the found (review N1). `delete_tear`: equal ids, plain, the delete's tear not
-  admitted; ctest WILL_FAIL until journal-delete-power-atomic. store_found: one ctest per case.
-- journal:1f719b0 docs: group-lifetime.md power table (both device layouts), delete_tear.
-Mutant ref `refs/mutants/journal-found-power-atomic-unflushed-r2` (journal:2c9f4ef): 68b9859's
-tests over 5453ae8's `include/` (the flushes removed).
+Round 3 (lead, 2026-12-06, after the wind-down), quest branch at journal:69207c1. main has not
+moved (origin/main = journal:dbd0dc4, the branch's base): nothing to merge.
+- A3 bench root cause: a bench misuse, not a journal defect. `journal_found_bench` reserved
+  `reserve_replacement(1024, 1 MiB)` (application cap 1 KiB) and wrote a 4 KiB application
+  artifact; `Store::write_chunk` refuses a chunk over the part's cap with `length_error`
+  ("replacement chunk or payload exceeds reservation"), the reservation contract working.
+  journal:69207c1 reserves each part at the artifact's size. The before arm runs the same fixed
+  bench over 5453ae8's code: `refs/bench/journal-found-power-atomic-before` (journal:76f7c2e,
+  5453ae8 plus that one line; the bench is byte-identical at 5453ae8 and 1f719b0).
+- A5: the ASan job's `-R 'store_found|placement|host'` matches `journal_sync_mode_host`, whose
+  binary its build did not make ("Not Run"); the rerun builds `journal_sync_mode_test` too.
+- A1: reruns of ccce53 (at the head) and 76ccf8 (at the round-2 mutant journal:2c9f4ef).
 
 ## Next
 
-1. Read the jobs whole (`campaign job log -n 100000`); F2: put the bench medians and p90s into
-   group-lifetime.md "Cost" in a docs-only commit.
-2. Lead: the A4 equal-id ruling (Blocked on).
+1. Submit: strict benches after (head) and before (the bench ref), ASan with sync_mode, A1 reruns.
+2. Read them whole; the Cost paragraph in group-lifetime.md (docs-only commit); Result.
 
 ## Blocked on
 
-Lead: A4's equal-id cases (F3). Every remaining strata failure is journal-delete-power-atomic's
+None. A4's equal-id strata cases are journal-delete-power-atomic's (quest Decisions, lead
+2026-12-02): the latest runs, 261202-130119-b37268 (`crash plain one`) and
+261202-132227-81fc83 (`crash plain two`), fail only at "the journal holds no group under
+strata's durable head", the delete's torn shard (F3 below); cited, not fixed here.
+
+## A4's equal-id cases (F3), as put to the lead before the decision
+
+A4's equal-id cases (F3). Every remaining strata failure is journal-delete-power-atomic's
 torn shard, not the found's (F3 below); strata's equal-id re-found deletes the very id the found
 takes, so the tear loses it. Options:
 - (a) Fold the delete's fix in: `Host::commit` orders its shard files ahead of the renames
