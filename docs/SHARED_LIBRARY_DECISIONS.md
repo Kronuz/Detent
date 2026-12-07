@@ -312,3 +312,23 @@ The Xapiand lead also asks that the wave cascade the libraries' own pins to head
 so that each Detent pin equals what every declaring library pins. Detent's campaign makes one pin
 commit per library on its main, each level's CI green before the next; the table of repositories,
 old and new pins and CI runs is in `CHANGELOG.md`.
+
+## Shared HTTP clients and common TLS (December 7)
+
+EX-2 (quest `http-client-adoption`) gives http the client half of HTTP/1.1 and moves its TLS
+stream into reactor; the design is http `docs/design/client.md` (http:60e952e, revised after
+the design review in http:5529f6b). `Request::serialize`, `ResponseParser`, the `http::client`
+driver and pool, and `reactor::tls::Stream` are shared with Xapiand. The Xapiand lead agreed
+(msg-911) on four conditions, which the quest holds:
+
+1. `http::http` keeps its name, `HTTP_BUILD_SERVER` stays default ON, and a server-only build
+   fetches nothing new.
+2. Reactor's TLS is its own target, `reactor::tls`, so a reactor user without TLS links no OpenSSL.
+3. The server's TLS behavior and bytes do not change (handshake, ALPN, record sizes,
+   close_notify); Xapiand reruns its http and TLS-required suites at the pin move.
+4. No forwarding header at the old TlsStream path: callers move in the same landing.
+
+The earlier `track/http-integration` candidates (http:bd3e8e1 and the http-parser, compressors
+and allocators prerequisites in "HTTP reconciliation (October 27)") are not adopted: the http
+candidate is 144 commits behind http main and serves as a source of tests only, and the
+prerequisites served the plain polling client Detent has since deleted.
