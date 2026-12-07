@@ -1,9 +1,9 @@
 # Detent documentation site
 
-The source of https://kronuz.github.io/Detent/, built with
+The source of https://kronuz.com/Detent/, built with
 [Astro](https://astro.build) and [Starlight](https://starlight.astro.build)
 using the pinned [shared Starlight engine](https://github.com/Kronuz/starlight-core)
-also used by the [Xapiand docs](https://kronuz.github.io/Xapiand/).
+also used by the [Xapiand docs](https://kronuz.com/Xapiand/).
 
 The Astro site lives here in `site/`; engineering designs and campaign records
 live in [`../docs/`](../docs/).

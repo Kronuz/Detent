@@ -42,4 +42,4 @@ You can find the source code for Detent on [GitHub].
 
 ## Author
 
-* [Germán Méndez Bravo (Kronuz)](https://Kronuz.github.io)
+* [Germán Méndez Bravo (Kronuz)](https://kronuz.com)

@@ -29,7 +29,7 @@ import rehypeExternalLinks from 'rehype-external-links';
 const BASE = '/Detent';
 
 export default defineConfig({
-	site: 'https://kronuz.github.io',
+	site: 'https://kronuz.com',
 	base: BASE,
 	// Hint styles (tip/info/caution/warning/unimplemented/construction) render as
 	// custom `:::hint[Title]{.type}` asides through the shared plugin and CSS.

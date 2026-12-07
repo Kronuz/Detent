@@ -9,7 +9,7 @@
 # `version` together. `brew install --HEAD Kronuz/tap/detent` tracks main.
 class Detent < Formula
   desc "Runtime knobs: feature flags, kill switches and live settings"
-  homepage "https://kronuz.github.io/Detent/"
+  homepage "https://kronuz.com/Detent/"
   url "https://github.com/Kronuz/Detent.git",
       branch:   "main",
       revision: "323b9719ec8ba7ec6031745c729b54e79fc34e33"
