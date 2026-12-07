@@ -26714,7 +26714,85 @@
       "worktree": ""
     },
     "journal-found-power-atomic": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-06T23:29:43",
+          "base": "dbd0dc42b3cb17f688f6e86c311762096fc77ab3",
+          "blobs": {
+            "CHANGELOG.md": "100644:3af9fa02f950fc69829eb290a33e5751b8864c51",
+            "CMakeLists.txt": "100644:74b70005c15cbabe55c3fc7a7b989a4e890f193c",
+            "bench/found_bench.cc": "100644:0e54eb5dc8ae9853baa9a2c50d44ac829d8bd7e4",
+            "docs/mechanisms/group-lifetime.md": "100644:75f8cbf67d79b7f65c09cef8a9446840a4b007b5",
+            "docs/mechanisms/sync-mode.md": "100644:fc0bc183ef526ad4d8144f8ee3c95191172a8516",
+            "include/journal/host.h": "100644:2d30f057958f806c4e02fb3584fec702435dae5c",
+            "include/journal/journal.h": "100644:22768e52d714daff91533339b627f1181005b62b",
+            "include/journal/turn_driver.h": "100644:83ded6ed6153447add8ff59b3150a95837918cb2",
+            "test/store_found_test.cc": "100644:ee6066cf06ac7307598208e91b38b16bef1d6c5c"
+          },
+          "by": "review",
+          "commit": "06faef156e7f7d4ce06ffbe29744101a0bfd36bd",
+          "criteria": "14b0bbae03ed7aab",
+          "diffs": {
+            "CHANGELOG.md": "329bf4b2940bad9e",
+            "CMakeLists.txt": "eab1844c56768764",
+            "bench/found_bench.cc": "4a2f484721a813f5",
+            "docs/mechanisms/group-lifetime.md": "ad8a908a57fe5f72",
+            "docs/mechanisms/sync-mode.md": "534705930090744a",
+            "include/journal/host.h": "97103b03c8cc5429",
+            "include/journal/journal.h": "1a0fb0661a1a2e04",
+            "include/journal/turn_driver.h": "ff267f811ee25ebc",
+            "test/store_found_test.cc": "c9b4bae8d80dc0fc"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "69207c114c9ef8857308926123bc56443e33854c",
+                  "docs": [
+                    "CHANGELOG.md",
+                    "docs/mechanisms/group-lifetime.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261206-220412-2297e0",
+                  "level": "light",
+                  "seconds": 130.9,
+                  "state": "done",
+                  "what": "journal-found-power-atomic check suite at 69207c114c9e"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'build/journal_found_bench build full 50 && build/journal_found_bench build plain 50 && build/journal_found_bench build full 50 && build/journal_found_bench build plain 50'",
+                  "commit": "69207c114c9ef8857308926123bc56443e33854c",
+                  "docs": [
+                    "CHANGELOG.md",
+                    "docs/mechanisms/group-lifetime.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261206-220827-30a428",
+                  "level": "strict",
+                  "seconds": 29.4,
+                  "state": "done",
+                  "what": "A3 cost: found bench after (fix, journal:69207c1), full and plain, 50 founds x2"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "928bfd39f045bec80ca0bb79e07df4ab4a9949ec",
+          "reviewed": "69207c114c9ef8857308926123bc56443e33854c",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "dbd0dc42b3cb17f688f6e86c311762096fc77ab3",
       "branch": "quest/detent/journal-found-power-atomic",
@@ -26782,7 +26860,7 @@
       "risk": "high",
       "status": "review",
       "title": "A found is all-or-nothing under a plain-mode power cut",
-      "updated": "2026-12-06T22:10:50",
+      "updated": "2026-12-06T23:29:43",
       "worktree": "../journal-wt/detent/journal-found-power-atomic"
     },
     "journal-fuzz-decoder-pin": {
