@@ -1,6 +1,6 @@
 # consensus-committed-membership: journal
 
-State: ready for review (fix round 2 at consensus:890b6e6)
+State: waiting on jobs 261207-131103-0b2fb0 261207-131107-2c2d66 261207-131111-2e1ae4 261207-131141-1aaeaa 261207-131142-59fa78 261207-131142-14aba2 261207-131142-8d813c 261207-131146-3aad0c 261207-131150-1bed81 261207-131154-25f985 261207-131157-82ce7c 261207-131201-e78aa9
 Quest: .campaign/detent/quests/consensus-committed-membership.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -58,14 +58,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261207-120357-217c8d (driver_test committed_membership), 261207-120403-de0060 (committed_membership_lone), 261207-120410-39d3f8 (worker_test --committed-membership), at fd1fd92; fails-without at mutant committed-membership-latest: 261207-120416-fecaec, 261207-120422-f23438, 261207-120429-3a175b |
-| A2 | 261207-120436-0b9bf2 (simulation_test 2000 seeds x 10000 steps); fails-without at mutant core-committed-membership-latest: 261207-120442-446335 |
-| A3 | [artifact] docs/DRIVER.md "Membership in GroupState" (both values, event table); CHANGELOG.md 2026-12-07 Added |
-| A4 | suite 261207-115241-07c592; CI on quest/detent/consensus-committed-membership (pushed at fd1fd92) |
+| A1 | 261207-131141-1aaeaa (driver_test committed_membership), 261207-131142-59fa78 (committed_membership_lone), 261207-131142-14aba2 (worker_test --committed-membership), 261207-131103-0b2fb0 (membership_test install_back_to_founding, F1), at 890b6e6; fails-without at mutant committed-membership-latest: 261207-131146-3aad0c, 261207-131150-1bed81, 261207-131154-25f985; at mutant install-keeps-base: 261207-131107-2c2d66 |
+| A2 | 261207-131142-8d813c (simulation_test 2000 seeds x 10000 steps); fails-without at mutant core-committed-membership-latest: 261207-131157-82ce7c; at mutant install-keeps-base (the F1 fix reverted): 261207-131111-2e1ae4 |
+| A3 | [artifact] docs/DRIVER.md "Membership in GroupState" (both values, event table); CHANGELOG.md 2026-12-07 Added, Fixed |
+| A4 | suite 261207-131201-e78aa9 (the earlier 261207-115241-07c592 timed out at 30 min, F2); CI on quest/detent/consensus-committed-membership |
 
 Messages: none received.
 
-Examined: 261207-115202..115234 (ten jobs) were malformed: the options reached the job as its
+Examined: probes 261207-124421-6b6acc (membership_test, 0 failures at 8718094), 261207-124427-a95ca6, -125155-3a28d3, -125716-8fa19b, -130014-8f1ced (simulation probes of the random-demotion variants, ok but 0-1 founding returns: dropped for the forced schedule), 261207-130803-546a46 (final shape: 56 founding returns, 60 unnamed installs over a non-founding base, 42 forced, ok); debug probes -125643-facb04, -125902-44d59f, -130604-e69c93.
+ 261207-115202..115234 (ten jobs) were malformed: the options reached the job as its
 command (a zsh `$Q` not split) and ran with no quest; the queued ones were cancelled, all
 resubmitted as above. Probes 261207-114105-dd1956 (failed: committed_membership_lone completed one primitive of
 the NoOp's turn, fixed in fd1fd92; the other cases and simulation 40 seeds passed),
