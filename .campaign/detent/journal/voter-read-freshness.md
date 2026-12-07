@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: ready for review (design ready, round 2: docs/design/voter-read-freshness.md folds in review V1-V9)
+State: working (implementation round 1: design APPROVED at round 2; consensus-follower-read is in the consensus pin)
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
