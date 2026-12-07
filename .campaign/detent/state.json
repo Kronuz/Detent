@@ -13143,7 +13143,68 @@
       "worktree": ""
     },
     "consensus-committed-membership": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-07T13:50:57",
+          "base": "70de859425b29c07beacf8ba601923f51cd2eb4e",
+          "blobs": {
+            "CHANGELOG.md": "100644:c0941f4873e3f5a92d53bd8b1444f2fc21ab431e",
+            "docs/DRIVER.md": "100644:13b1f4cd7cd3da00188b1a24d461abdb69ea46e4",
+            "include/consensus/core.h": "100644:fa30661a384654fb30e736c2796ec5f2eb3d99eb",
+            "include/consensus/driver.h": "100644:7b9d7628fa485a0d48385d6f65763a0b51886211",
+            "include/consensus/worker.h": "100644:52d30f8a4dd31c77b49e928a9c71279ab0888653",
+            "test/driver_mutants.py": "100644:6a1c4171250d742ce3f6c2028502a05652c64065",
+            "test/driver_test.cc": "100644:0924de19eeaf17eb8a8ffcaeaca03ced336dd70e",
+            "test/membership_test.cc": "100644:8caf45800673900cdd1c463ac4d14ae442e0e407",
+            "test/simulation_test.cc": "100644:4a708b8d032131735f1bd491da5cc83d58c58c15",
+            "test/worker_test.cc": "100644:b118756215d2c972a0902a8333454d5f2744d6aa"
+          },
+          "by": "review",
+          "commit": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+          "criteria": "2e60945be3d32676",
+          "diffs": {
+            "CHANGELOG.md": "62e3bcc09f3d6ef0",
+            "docs/DRIVER.md": "07a666221da7732a",
+            "include/consensus/core.h": "fbc2b9ac2aa74f92",
+            "include/consensus/driver.h": "d464b8b6dbd342bd",
+            "include/consensus/worker.h": "6a135d2f3a23a946",
+            "test/driver_mutants.py": "d723a792b73cb93e",
+            "test/driver_test.cc": "186931417afad542",
+            "test/membership_test.cc": "d1807a24acd34b13",
+            "test/simulation_test.cc": "79e4ed21a9374841",
+            "test/worker_test.cc": "3060ae5ab61e2798"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "build/consensus_membership_test",
+                  "commit": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261207-131103-0b2fb0",
+                  "level": "light",
+                  "seconds": 0.6,
+                  "state": "done",
+                  "what": "membership_test install_back_to_founding (F1)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "test/membership_test.cc"
+            ],
+            "reason": "core.h takes the review's prescribed one line (fixed_membership when the image names none); the rest is F1's regression test and F3's simulation seeds, test-only"
+          },
+          "note": "",
+          "review": "f7b816c369e47ecf35704e4a9b6585eba33a052d",
+          "reviewed": "fd1fd92c42182798079d8533a6cd588161daf059",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "consensus-lazy-membership-await"
       ],
@@ -13179,7 +13240,7 @@
       "risk": "high",
       "status": "review",
       "title": "The Driver answers the committed membership next to the latest one",
-      "updated": "2026-12-07T12:05:28",
+      "updated": "2026-12-07T13:50:57",
       "worktree": "../consensus-wt/detent/consensus-committed-membership"
     },
     "consensus-create-from-capture": {
