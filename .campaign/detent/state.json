@@ -15937,9 +15937,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A lazy leader's change_membership waits for its NoOp instead of returning NotReady",
-      "updated": "2026-12-07T08:39:21",
+      "updated": "2026-12-07T09:18:34",
       "worktree": "../consensus-wt/detent/consensus-lazy-membership-await"
     },
     "consensus-lazy-noop-close": {
