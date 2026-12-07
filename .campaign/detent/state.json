@@ -13031,6 +13031,8 @@
       "after": [
         "consensus-lazy-membership-await"
       ],
+      "base": "70de859425b29c07beacf8ba601923f51cd2eb4e",
+      "branch": "quest/detent/consensus-committed-membership",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -13047,6 +13049,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/consensus-committed-membership",
       "landed": [],
       "lenses": [
         "correctness"
@@ -13058,9 +13061,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "The Driver answers the committed membership next to the latest one",
-      "updated": "2026-12-07T11:17:36"
+      "updated": "2026-12-07T11:29:28",
+      "worktree": "../consensus-wt/detent/consensus-committed-membership"
     },
     "consensus-create-from-capture": {
       "accepted": {
