@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: blocked on lead: design check of the gather lifecycle table (docs/design/voter-read-freshness.md, "Gather"); A/B jobs 261207-052303-329328 261207-052332-77dd1a 261207-052319-f7fded 261207-052348-fc3831 queued
+State: waiting on jobs 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 261207-052319-f7fded 261207-052348-fc3831 261207-055242-596334 261207-055244-4ca27c (G1 cost fit)
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,6 +33,13 @@ Fix round 1 jobs, read whole (session 3, head Detent:580e2896, the lead's docs_e
   - Follower Next under writes collapses: p50 121/124 s from the schedule, 834/844 rounds for 3,332 Nexts. Local probe (.scratch/detent/vrf-r2/next_probe.py, load 16-25): at 20 Nexts/s from 4 threads, quiet p50 8-10 ms, with a write every 50 ms p50 5.7-11 s from the schedule, about 2 Nexts per round and one round per ~330 ms; writes alone took p50 345 ms there. A Next's round lasts about one write: while the Core persists, the Worker refuses the Read, a probe waits for the data flights in flight (core.h admit_read, `peer.flights.empty()`), and the follower then applies. 16 threads with one Next each then serve ~50 Nexts/s against a schedule of 333, and the queue grows without bound. Not yet A/B'd against main's write latency: the jobs below report it.
   - The measure was also wrong: the Next phase's 16 threads opened 4 sessions each at once, past `per_principal_controls` (8), and died on `503 admission_full` (main 2-4 threads, branch 8), so each side measured a different load; and the writer's values repeated, so a later phase's writer died on `no_change`. Fixed at Detent:d0076797 (setup retries a full admission, values are new, service time and write latency reported).
 
+## Fix round 2 (G1, design-delta review CHANGES at Detent:5a350d49, home .campaign/detent/reviews/voter-read-freshness-design-gather.md)
+
+- Built the gather as the reviewed table describes (Detent:8cab1510): `fresh.since`, Due by role (`leader_gather`, `follower_gather`, `gather_tasks` 64, service_runtime.cc constants), the sleep deadline bounds every owner sleep (N3). Placeholder values leader 5 ms, follower 1 ms until the fit.
+- Test: test_relay_read_round idle samples each take at least the role's gather (kills gather-skipped at the leader) and p50 <= 20 ms (kills gather-deadline-dropped: the idle task waits for the 250 ms health tick); "gathered" phase: 200 Opens/s open-loop at the leader carry >= 1.5 tasks per round (2.0 expected at 5 ms, ~1.1 ungathered).
+- G1 cost fit, strict, measure at Detent:d0076797's script: main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (543cc8eb, x4); branch gather 0 261207-052319-f7fded 261207-052348-fc3831 (Detent:d0076797, the code without the gather: kept as the gather-0 points); leader gather 50 ms 261207-055242-596334 261207-055244-4ca27c (Detent:8cab1510 + .scratch/vrf/leader-gather-50ms.patch, built by .scratch/vrf/measure-variant-build.sh). Fit from the leader-served open phase: delta(g) = branch leader CPU - main mean = rounds(g) x c_round + tasks x c_task.
+- The host's 04:50-05:36 runaway: the four queued A/B jobs never began then; all kept (they fit the plan).
+
 ## Next
 
 1. Read the clean A/B whole (strict, measure at Detent:d0076797: main 261207-052303-329328 261207-052332-77dd1a, branch 261207-052319-f7fded 261207-052348-fc3831; service_p50/p99, write_p50/p99, cpu_s). Gate still exceeded: set the gather values from them into the design's "Gather"; met: drop the gather and say so.
@@ -42,6 +49,8 @@ Fix round 1 jobs, read whole (session 3, head Detent:580e2896, the lead's docs_e
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
 ## Messages
+
+- msg-2 (lead, push after the macOS rerun of CI 47787517387): that rerun is green; the branch is pushed once the gather's value is set from the G1 fit (one CI run, not two).
 
 - msg-1 (lead, on Blocked 1-2): (2) A1 now cites D185 with D145 (Evidence). (1) Took option (a): the gather is drafted as a lifecycle table in docs/design/voter-read-freshness.md "Gather" for the design check, values pending the clean A/B; the consensus probe change is the proposed quest below; (b) and (c) left to the lead.
 
