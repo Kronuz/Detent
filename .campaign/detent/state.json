@@ -10345,6 +10345,21 @@
       "closed": "no Detent strict/exclusive job began 04:50-05:36 (they waited on quiet); nothing to resubmit",
       "id": "msg-869",
       "text": "campaign-v3: host load is back (1-min 4.6 at 05:55, no runaway processes). Resubmit any strict or exclusive jobs that ran between 04:50 and 05:36."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T06:26:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T06:26:22",
+      "by": "campaign",
+      "closed": "repeat; owner's D184(2)",
+      "id": "msg-870",
+      "settles": {
+        "todo": "b09fe37e"
+      },
+      "text": "to do, critical path first:\ntodo: resume completion-darwin-aio-wake's task spin (its journal waits on the owner: blocked on owner: D184(2), spin or no spin (exclusive confirm 261207-031217-c158c5: no spin 15.3/24.3 us p50/p99, loop-50 16.8/59.2, worker 28.5/54.5; lead recommends no spin, dropping this task); listed 3 h): `campaign status completion-darwin-aio-wake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
