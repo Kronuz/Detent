@@ -6,43 +6,53 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 ## Outcome
 
 With `Timing::lease_drift` set, a member holds a read lease that ends, on its own clock, before any
-leader of a later term can be elected, for clock rates within the drift bound. The leader's lease
-runs from the send time of the newest append a quorum answered; a follower's from the leader's
-grant, anchored at the send time of the follower's own answer, so no clock is compared across
-hosts. `Core::lease_until(applied)` answers it. With `lease_drift` 0 nothing changes. The design
-is Detent docs/design/voter-read-freshness.md "Lease" (Where it lives 1-6, Leader, Follower,
-Safety, the two consensus lifecycle tables), reviewed at the design lens of voter-read-freshness
-(D189).
+leader of a later term can be elected, for clock rates within the drift bound, over state that holds
+every write acknowledged before its anchor. The leader's lease runs from the newest appends a quorum
+of the membership in force answered, among those sent while `reads_at_commit()` held; a follower's
+from the leader's grant, anchored at the send time of its own answer, so no clock is compared across
+hosts. `Core::lease_until(applied)` answers it. With `lease_drift` 0 nothing changes. The design is
+Detent docs/design/voter-read-freshness.md "Lease" at Detent:23ea40b8 (Where it lives 1-7, Leader,
+Follower, Safety, the leader, follower and vote-guard tables) and the "Proposed consensus quest" in
+the voter-read-freshness journal, whose seven changes this quest builds.
 
 ## Acceptance criteria
 
-- A1 [decision] The lease lifecycle tables pass a design review: the D-row that records the
-  voter-read-freshness "Lease" design review's acceptance.
+- A1 [decision] The three lifecycle tables pass a design review: the D-row that records the
+  voter-read-freshness "Lease" design acceptance.
 - A2 Safety under drift: the simulation runs per-node clock rates within +-1% with an oracle that
-  fails any lease held at a real time after a later-term leader's election, over stalls, restarts,
-  partitions, membership changes and leadership transfers, for N seeds; consensus_simulation and
-  liveness unchanged with `lease_drift` 0. Mutants, each killed by a job: anchor at grant arrival,
-  the rate factor k dropped, the start guard dropped, a frame stepped at a stale Tick, TimeoutNow
-  before granted leases end.
+  fails any lease held at a real time after a later-term leader's election and any answer missing a
+  write acknowledged before its anchor, over stalls, restarts and reopens, partitions, membership
+  changes (the leader removing itself included), transfers (aborted ones included) and Gone or
+  LeaderGone reaching part of a quorum, for N seeds; consensus_simulation and liveness unchanged
+  with `lease_drift` 0. Mutants, each killed by a job: anchor at grant arrival; start guard dropped;
+  frame stepped at a stale Tick; TimeoutNow before granted leases end; appends sent before
+  `reads_at_commit()` counted (L1); leader counted outside the membership in force (L2); an aborted
+  transfer ends Void and keeps leading (L3); Gone clears the guard (L4); answers matched by token
+  alone across a reopen (L4); an undominated entry dropped (L6).
 - A3 One test per lifecycle transition: a grant from another leader, term or unknown echo is
-  ignored; grant entries drop on a term, leader or role change; a lone voter is always leased; a
-  lease is void after a transfer; a restarted voter grants no vote for `election_min` after Start.
+  ignored; entries drop on a term, leader or role change; dominated entries drop and undominated
+  ones stay; a new leader whose commit trails an acknowledged entry grants nothing below it; a lone
+  voter is leased with its NoOp deferred; an abort before TimeoutNow resumes reads within `l_L` plus
+  a heartbeat, an abort after one steps down; frames stamped after the pass's Tick still heartbeat.
 - A4 [artifact] `docs/mechanisms/read-lease.md` states the bound, the anchors, the clock source per
   platform and the grant's bytes per append; no message is added (CHANGELOG names the change).
 
 ## Contracts
 
-Provides `Timing::lease_drift` (0 disables), `Core::lease_until(applied) -> time_point` (the end of
-the member's lease covering `applied`, or none), `Receive::at` (the host's receive time for a
-frame, stepped at `max(now, at)`), and the grant field in AppendRequest/AppendResponse (codec). Two
-behavior changes: a restarted voter refuses votes for `election_min` after Start, and TimeoutNow
-waits for granted leases to end. Consumed by Detent voter-read-freshness (pin bump).
+Provides `Timing::lease_drift` (0 disables; invalid with `quiesce`), `Core::lease_until(applied)`
+(the end of the member's lease covering `applied`, or none), `Receive::at` (the host's receive time;
+every input steps at `max(now, its time)`), the grant `lease{echo, remaining, index}` on
+AppendRequest and the rpc identity `(start, token)` (codec). Behavior changes, only with
+`lease_drift` set: a vote guard that refuses pre-votes and untransferred votes while leading and for
+`election_min` after a leader's frame, Start (reopen included) or leaving leadership, which Gone and
+LeaderGone keep; a transfer is Void from its start, TimeoutNow waits for granted leases, and an
+abort after TimeoutNow steps the leader down. Consumed by Detent voter-read-freshness (pin bump).
 
 ## Decisions
 
-- D189 (owner): leases, not a round per read. Lease answers are bounded-stale, not linearizable.
+- D189 (owner): leases, not a round per read. Whether bounded-stale follower answers are acceptable is the owner's (L5, open).
 - The lease lives in consensus (design "Where it lives").
-- Open, for the design reviewer of voter-read-freshness: the clock source (steady vs boot/continuous).
+- Clock source: the design's per-platform choice (CLOCK_MONOTONIC_RAW on macOS, N7).
 
 ## May land early
 
