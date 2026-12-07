@@ -1,6 +1,6 @@
 # journal-delete-power-atomic: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/journal-delete-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -28,10 +28,13 @@ points in the delete's own table commits only (`Host::Order`), not in every comm
 - Tests: host_delete `crash_plain`, `crash_finish_plain` (new; 10 draws per cut); store_found
   `delete_tear` flips.
 
+Commits: journal:1c7dab5 (plain tests WILL_FAIL, journal_delete_bench in test/), journal:226ccee
+(the fix). Local run at the fix: crash_plain 19 cuts x 10 draws per kind, 137 whole, 63 gone, 0
+failures; crash_finish_plain 0 failures; full crash/crash_finish/refused 0; delete_tear 0.
+
 ## Next
 
-1. Run the plain cases with and without the fix locally; commit test (WILL_FAIL), then fix.
-2. Round evidence: A1 tests, A2 fails-without at the test commit, A1b strata `crash plain power
+1. Round evidence: A1 tests, A2 fails-without at the test commit, A1b strata `crash plain power
    equal` (and full/kill) pinned at the fix, A3 delete bench strict before/after, A4 verify.
 
 ## Blocked on
