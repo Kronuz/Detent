@@ -48066,7 +48066,12 @@
         "src/detent_authority/service_runtime.cc",
         "src/detent_authority/service.cc",
         "src/detent_authority/service.hh",
-        "tests/detent_relay/**",
+        "tests/detent_relay/CMakeLists.txt",
+        "tests/detent_relay/mutants/**",
+        "tests/detent_relay/read_round_measure.py",
+        "tests/detent_relay/service_mutant.sh",
+        "tests/detent_relay/test_relay_read_round.py",
+        "tests/detent_relay/test_relay_service.py",
         "docs/USAGE.md",
         "docs/MANAGED_FAILOVER_ARCHITECTURE.md",
         "docs/status/namespace-s8.md",
@@ -48095,7 +48100,7 @@
       "until": [
         "consensus-read-lease"
       ],
-      "updated": "2026-12-07T14:36:01",
+      "updated": "2026-12-07T14:46:27",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
