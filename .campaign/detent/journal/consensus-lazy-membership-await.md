@@ -1,6 +1,6 @@
 # consensus-lazy-membership-await: journal
 
-State: waiting on jobs 261207-090654-03b836 261207-090658-cd07e1 261207-090701-236987 261207-090705-201c36 261207-090708-1a04ca
+State: waiting on jobs 261207-090654-03b836 261207-090658-cd07e1 261207-090701-236987 261207-090705-201c36 261207-090708-1a04ca 261207-091744-4516f1
 Quest: .campaign/detent/quests/consensus-lazy-membership-await.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -38,10 +38,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261207-090654-03b836 (rows at 70de859); 261207-090701-236987 (fails-without, mutant change-skips-lazy-noop) |
 | A2 | 261207-090658-cd07e1 (lazy_change_lost at 70de859); 261207-090705-201c36 (fails-without, same mutant) |
-| A3 | [artifact] docs/mechanisms/lazy-noop.md: NotReady caveat replaced by the Driver's await (rows in the event table, paragraph after it, mutant list); CHANGELOG.md 2026-12-07 Changed |
+| A3 | 261207-091744-4516f1 (grep check); [artifact] docs/mechanisms/lazy-noop.md: NotReady caveat replaced by the Driver's await (rows in the event table, paragraph after it, mutant list); CHANGELOG.md 2026-12-07 Changed |
 | A4 | suite 261207-090708-1a04ca; CI on quest/detent/consensus-lazy-membership-await (pushed at 70de859) |
 
 Messages: none received.
+
+Examined: 261207-090654-03b836 (A1 rows) finished during the first wait; the rest pending at 09:17.
 
 ## Result
 
