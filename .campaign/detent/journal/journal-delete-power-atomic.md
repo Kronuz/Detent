@@ -86,3 +86,15 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 2. Scope: order only the delete's commits (steps 2 and 4) and the open's commit finishing a
    recorded delete, not every `Host::commit` (review N5). Ordering every commit orders the close's
    commit too, which is what broke strata two-disk (a9da74, 1b6497).
+3. Order enum on `Host::commit`, per call, not per-slot state like `founding_`: only the delete's
+   own commits and `mark_lost`'s finishing commit (when it holds a deleted entry) pass it.
+   `around` replaces step 2's directory sync with an ordering point only when artifacts follow;
+   step 3's or step 4's directory sync makes the rename durable before the delete returns, so
+   full mode pays no extra flush.
+4. `journal_delete_bench` lives in test/delete_bench.cc: bench/ is outside the file set.
+5. failed_commit now fails the second sync_directory-kind op (faultfs counts an ordering point as
+   one), which is the one after the rename, as the case describes.
+6. Not measured, for the lead: at journal main a plain cut may still keep the close's checkpoint
+   record without strata's unflushed index commit at P_b (faultfs drops or keeps unordered pushes
+   by coin; strata sweeps one draw, seed 1). If so, strata's D3 needs an index flush before the
+   close; that is strata's, not this quest's. A probe needs strata's crash seed varied.
