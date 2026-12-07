@@ -1,6 +1,6 @@
 # stash-fit: journal
 
-State: waiting on jobs 261207-093437-60924f 261207-093438-9fa497 261207-093438-980b94 261207-093438-c43215 261207-093438-bf6dae
+State: waiting on jobs 261207-093438-9fa497 261207-093438-980b94 261207-093438-c43215 261207-093438-bf6dae
 Quest: .campaign/detent/quests/stash-fit.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,6 +26,8 @@ so the command never ran (a measurement-infrastructure failure, not a code one).
 (journal-only commits after 22dc39d3) with `campaign job rerun`: smoke 261207-093437-60924f (the
 slot build), S1 261207-093438-9fa497, S2 261207-093438-980b94, S3 P 1,4 261207-093438-c43215,
 S3 P 14,64 261207-093438-bf6dae.
+Smoke 60924f passed (10:05). S1 9fa497 claimed at about 09:58 and still waits for its exclusive
+hold at 10:37: new light holds (Xapiand sessions, other quests' jobs) keep starting while it waits.
 Memory (9054a3), entry + peak heap bytes per key, b against the best alternative: uniform 24 h
 1,000 keys 716 vs m 24.5 (29x), 10,000 595 vs 34 (17x), 100,000 477 vs 29 (16x); tail 92 vs 29
 (3.2x); cluster 36.05 vs m 28.97 (1.24x, the only shape within 1.5x).
