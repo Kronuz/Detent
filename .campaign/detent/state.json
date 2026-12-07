@@ -45985,17 +45985,50 @@
         "docs/design/stash-fit.md",
         "docs/design/async-drivers-bench/stash_fit*"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-07T11:50:27",
+          "ci_skipped": "docs-only (docs/design/stash-fit.md and its bench harness under docs/design/): ci.yml's paths-ignore skips docs/**, so no CI run exists; the smoke check passed",
+          "commit": "842426ae873384c31231dbf6ed25e7eb4e567028",
+          "criteria": {
+            "A1": "`docs/design/stash-fit.md` \"A1: the candidates\" at 4cfe33db (before any row)",
+            "A2": "261207-083853-a00d87 (passed at 1396b84148d7; ignores docs-only docs/design/stash-fit.md), 261207-093437-60924f (passed at 1396b84148d7; ignores docs-only docs/design/stash-fit.md), 261207-083901-721d00 (passed at 1396b84148d7; ignores docs-only docs/design/stash-fit.md), 261207-083904-9054a3 (passed at 1396b84148d7; ignores docs-only docs/design/stash-fit.md), 261207-093438-9fa497 (measured at 1396b84148d7; ignores docs-only docs/design/stash-fit.md), 261207-093438-980b94 (measured at 1396b84148d7; ignores docs-only docs/design/stash-fit.md), 261207-093438-c43215 (measured at 1396b84148d7; ignores docs-only docs/design/stash-fit.md), 261207-093438-bf6dae (measured at 1396b84148d7; ignores docs-only docs/design/stash-fit.md)",
+            "A3": "`docs/design/stash-fit.md` \"Verdict (A3)\", from the A2 jobs",
+            "A4": "`docs/design/stash-fit.md` \"Recommendation (A4)\""
+          },
+          "evidence": [
+            {
+              "cmd": "sh docs/design/async-drivers-bench/stash_fit.sh --smoke",
+              "commit": "22dc39d36426072f24a85a0c86ca5511a3bfcfa1",
+              "docs": [
+                "docs/design/stash-fit.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261207-083853-a00d87",
+              "level": "light",
+              "seconds": 29.5,
+              "state": "done",
+              "what": "stash-fit check smoke at 22dc39d36426"
+            }
+          ],
+          "final": true,
+          "from": "021385c323c27455981a4afc22dea1e0d036fed6",
+          "reason": "",
+          "tested": "bda73ce175d3007e443a6e4288e8c59b17aa5a50"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Find where Kronuz/stash is a genuinely good fit, or whether to leave it available",
-      "updated": "2026-12-07T07:15:01",
-      "worktree": "../Detent-wt/detent/stash-fit"
+      "updated": "2026-12-07T11:50:30",
+      "worktree": ""
     },
     "stash-niche": {
       "accepted": {},
