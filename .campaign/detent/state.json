@@ -10892,6 +10892,40 @@
         ]
       },
       "text": "consensus-lazy-membership-await landed: unlocks frees include/consensus/**, src/**, test/**, docs/**, CHANGELOG.md for consensus-committed-membership; frees include/consensus/**, src/**, test/**, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest; frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-read-lease; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T14:36:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T14:36:01",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-904",
+      "items": {
+        "consensus-lazy-learner-rest": "frees include/consensus/**, src/**, test/**, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest",
+        "consensus-read-lease": "frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-read-lease",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "http-client-adoption": "frees CMakeLists.txt, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, docs/perf/http-client-adoption.md, include/detent_delivery/client.hh, include/detent_transport/**, src/CMakeLists.txt, src/detent_delivery/**, tests/detent_authority/CMakeLists.txt, tests/detent_delivery/** for http-client-adoption",
+        "journal-turnlog-shrink": "frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink",
+        "msgpack-adoption": "frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption",
+        "relay-pages-tsan-flake": "frees tests/detent_system/run_relay_pages.py, src/detent_relay/** for relay-pages-tsan-flake",
+        "split-consensus": "frees include/consensus/**, test/** for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-lazy-learner-rest",
+          "consensus-read-lease",
+          "consensus-transport-budgets",
+          "http-client-adoption",
+          "journal-turnlog-shrink",
+          "msgpack-adoption",
+          "relay-pages-tsan-flake",
+          "split-consensus"
+        ]
+      },
+      "text": "set voter-read-freshness: unlocks frees CMakeLists.txt, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, docs/perf/http-client-adoption.md, include/detent_delivery/client.hh, include/detent_transport/**, src/CMakeLists.txt, src/detent_delivery/**, tests/detent_authority/CMakeLists.txt, tests/detent_delivery/** for http-client-adoption; frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption; frees tests/detent_system/run_relay_pages.py, src/detent_relay/** for relay-pages-tsan-flake; frees include/consensus/**, src/**, test/**, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest; frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-read-lease; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -27496,19 +27530,54 @@
         }
       ],
       "journal": "../Detent-wt/detent/journal-delete-power-atomic",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-07T14:36:49",
+          "ci": {
+            "commit": "518a2090d32fe7b6d9d12b5443778e416239e158",
+            "runs": [
+              47879591664
+            ]
+          },
+          "commit": "518a2090d32fe7b6d9d12b5443778e416239e158",
+          "criteria": {
+            "A1": "261207-110855-4a75b3, 261207-110856-b60203, 261207-110856-1f146a, 261207-110856-ee701c, 261207-092944-8e458d, 261207-092948-1e81d0, 261207-092953-ed1868, 261207-092958-d9ccf7; fails without: 261207-093017-1b9505",
+            "A2": "261207-110857-206140, 261207-110857-f7c8cc, 261207-093003-c1b6f0, 261207-093007-e218bf; fails without: 261207-044240-f9d424, 261207-093012-f4f0f0",
+            "A3": "261207-093040-de489f, 261207-093040-851527, 261207-093041-2eb26f, 261207-093041-ee3101",
+            "A4": "261207-093022-90a2f0"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "518a2090d32fe7b6d9d12b5443778e416239e158",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261207-093022-90a2f0",
+              "level": "light",
+              "seconds": 366.9,
+              "state": "done",
+              "what": "journal-delete-power-atomic check suite at 518a2090d32f"
+            }
+          ],
+          "final": true,
+          "from": "a2f10bfd152f569299509105a96814d8d7ca884d",
+          "reason": "",
+          "tested": "518a2090d32fe7b6d9d12b5443778e416239e158"
+        }
+      ],
       "lenses": [
         "correctness",
         "durability"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Host::delete_group never tears its shard under a plain-mode power cut",
-      "updated": "2026-12-07T14:36:39",
+      "updated": "2026-12-07T14:36:55",
       "worktree": "../journal-wt/detent/journal-delete-power-atomic"
     },
     "journal-double-damage": {
