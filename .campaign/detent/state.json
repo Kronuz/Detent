@@ -10466,6 +10466,21 @@
         "todo": "fb120c03"
       },
       "text": "to do, critical path first:\ntodo: resume journal-delete-power-atomic (its jobs ended: waiting on jobs c779fc c94271 7fc15c 3a0d51 b4be76 f9d424 34fb26 4c6afa 486b77 694b0f 6ecd28 17455b a5fdc7 78598b a08f83 7953c4 3ff6d4 87bdb5 7ebfcd 45d48d b18ced 0fb335 fbd39b bdd0c8 e9dc87; new): `campaign status journal-delete-power-atomic`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T07:58:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T07:58:59",
+      "by": "campaign",
+      "closed": "repeat of msg-878: journal-delete's fresh contributor is reading the round now",
+      "id": "msg-879",
+      "settles": {
+        "todo": "e5b05f9b"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-delete-power-atomic (its jobs ended: waiting on jobs c779fc c94271 7fc15c 3a0d51 b4be76 f9d424 34fb26 4c6afa 486b77 694b0f 6ecd28 17455b a5fdc7 78598b a08f83 7953c4 3ff6d4 87bdb5 7ebfcd 45d48d b18ced 0fb335 fbd39b bdd0c8 e9dc87; new): `campaign status journal-delete-power-atomic`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
