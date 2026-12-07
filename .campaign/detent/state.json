@@ -10127,6 +10127,21 @@
         "todo": "e936329e"
       },
       "text": "to do, critical path first:\ntodo: review journal-delete-power-atomic (its journal says waiting on jobs 4dff18 678cf5 9ee65b 01819e 0cc72b acccb3 2d8cee 910991 4d38ba 0450ed af25a4 3ab5cd 508e62 a357e9 a5e78d 2504e7 0fb335 fbd39b bdd0c8 e9dc87 5a94fe; then launch its correctness and durability review; listed 5 min): `campaign set journal-delete-power-atomic status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T03:56:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T03:56:15",
+      "by": "campaign",
+      "closed": "seeds-rate: correctness accepted, A1 job queued; spin: confirmation read, the task waits on the owner's D184(2) call",
+      "id": "msg-854",
+      "settles": {
+        "todo": "d1254475"
+      },
+      "text": "to do, critical path first:\ntodo: resume completion-darwin-aio-wake's task spin (its jobs ended: waiting on jobs 261207-031217-c158c5 (exclusive confirm of loop-50); new): `campaign status completion-darwin-aio-wake`, or park it with a reason\ntodo: resume consensus-seeds-rate-flake-2 (its journal waits on jobs 261207-034214-d2edd0, which passed 1 min ago; new): `campaign status consensus-seeds-rate-flake-2`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
