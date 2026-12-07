@@ -1,6 +1,6 @@
 # consensus-close-mode: journal
 
-State: waiting on jobs 261206-224723-8911a3 261206-224737-e6f1cc 261206-224741-b58b40 261206-224746-08b3da 261206-224751-4a412d 261206-224755-7e5258 261206-224730-455cec
+State: fixing R1 R2
 Quest: .campaign/detent/quests/consensus-close-mode.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,13 +9,14 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 at consensus:138ee13 (code consensus:05f7843): jobs queued. All new cases pass locally;
-mutant close-last-mode killed locally (close_modes, 4 failures).
+Round 2 (durability review CHANGES at consensus:138ee13, .campaign/detent/reviews/consensus-close-mode-durability.md):
+fix R1 and R2 at consensus:ba2ab65. Local: every listed case passes; mutant trials in place.
+Round 1's jobs at 138ee13 stand where their code is unchanged (close-drops-mode, close-last-mode).
 
 ## Next
 
-1. When the jobs finish: paste `campaign brief`'s Evidence table, write the Result; then the
-   lead's durability review.
+1. Commit "ready for review", submit round 2's jobs, set State "waiting on jobs".
+2. When they pass: Evidence table, Result, `campaign accept consensus-close-mode durability --confirm R1=<job> R2=<job>`.
 
 ## Blocked on
 
