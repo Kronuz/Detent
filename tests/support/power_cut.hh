@@ -68,16 +68,26 @@ inline fl::filesystem durable(const std::filesystem::path &root, const Files &fi
 // bytes and names stay unsynced.
 inline void killed(const std::filesystem::path &root, const fl::filesystem &state) { restore(root, files(state)); }
 
-enum class Entries { Durable, All };
+// Resurrected: every name applied, and each durable name an unsynced unlink removed back beside them.
+enum class Entries { Durable, All, Resurrected };
 enum class Data { Truncate, Zeros };
+inline constexpr Entries all_entries[] = {Entries::Durable, Entries::All, Entries::Resurrected};
 // What a power cut leaves after `state`: the durable names (or every name, when the metadata reached the
-// disk first) holding only durable bytes (cut short, or zero-filled to their current size).
+// disk first) holding only durable bytes (cut short, or zero-filled to their current size). Not modeled:
+// a macOS file fsynced but not yet device-flushed is forgotten by a kill restart (stricter than the disk).
 inline Files after_power_cut(const fl::filesystem &state, Entries entries, Data data) {
 	auto copy = state.snapshot();
-	copy.crash(0, {.names = entries == Entries::All ? fl::name_pick::all : fl::name_pick::durable,
+	copy.crash(0, {.names = entries == Entries::Durable ? fl::name_pick::durable : fl::name_pick::all,
 				   .size = data == Data::Zeros ? fl::size_pick::current : fl::size_pick::durable,
 				   .sectors = fl::sector_pick::old});
-	return files(copy);
+	auto out = files(copy);
+	if (entries == Entries::Resurrected) {
+		auto durable = state.snapshot();
+		durable.crash(0, {.names = fl::name_pick::durable, .size = fl::size_pick::durable, .sectors = fl::sector_pick::old});
+		for (auto &[name, bytes] : files(durable))
+			out.try_emplace(name, std::move(bytes));
+	}
+	return out;
 }
 
 // The syncs the real store made, as the seam saw them.

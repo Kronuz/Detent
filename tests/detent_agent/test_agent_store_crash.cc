@@ -21,7 +21,6 @@ namespace pc = power_cut;
 namespace fl = kronuz::faultlab;
 using Files = pc::Files;
 using pc::Data;
-using pc::Entries;
 
 std::shared_ptr<c::PosixIO> unrecorded(const std::filesystem::path &root) {
 	auto io = std::make_shared<c::PosixIO>(root, c::PosixIOOptions{c::FlushMode::full}, 0644);
@@ -142,7 +141,7 @@ Run record_run(const std::filesystem::path &root, fl::filesystem start, std::spa
 // cut leaves of it at the extremes.
 std::string state_key(const fl::filesystem &state) {
 	auto key = "kill#" + fingerprint(pc::files(state));
-	for (auto entries : {Entries::Durable, Entries::All})
+	for (auto entries : pc::all_entries)
 		for (auto data : {Data::Truncate, Data::Zeros})
 			key += "#" + fingerprint(pc::after_power_cut(state, entries, data));
 	return key;
@@ -160,7 +159,7 @@ void matrix(const std::filesystem::path &scratch, const Run &run, const Cycle &a
 	}
 	for (std::size_t i = 0; i < run.events.size(); ++i) {
 		const auto &event = run.events[i];
-		for (auto entries : {Entries::Durable, Entries::All})
+		for (auto entries : pc::all_entries)
 			for (auto data : {Data::Truncate, Data::Zeros}) {
 				const auto files = pc::after_power_cut(event.state, entries, data);
 				const bool first = seen.insert(fingerprint(files)).second;
@@ -172,7 +171,7 @@ void matrix(const std::filesystem::path &scratch, const Run &run, const Cycle &a
 				// Restart then republish over the reused names, cut at every step.
 				const auto inner = record_run(root, pc::durable(root, files), std::span(&again, 1), run.lineage);
 				for (std::size_t j = 0; j < inner.events.size(); ++j)
-					for (auto inner_entries : {Entries::Durable, Entries::All}) {
+					for (auto inner_entries : pc::all_entries) {
 						const auto cut = pc::after_power_cut(inner.events[j].state, inner_entries, Data::Zeros);
 						recovered(scratch / "inner", cut, inner.events[j].served, nullptr, inner.lineage,
 								  where + ", restart, power cut after event " + std::to_string(j) + " (" +
@@ -187,7 +186,7 @@ void matrix(const std::filesystem::path &scratch, const Run &run, const Cycle &a
 		pc::killed(root, event.state);
 		const auto inner = record_run(root, event.state.snapshot(), std::span(&again, 1), run.lineage);
 		for (std::size_t j = 0; j < inner.events.size(); ++j)
-			for (auto entries : {Entries::Durable, Entries::All}) {
+			for (auto entries : pc::all_entries) {
 				const auto cut = pc::after_power_cut(inner.events[j].state, entries, Data::Zeros);
 				recovered(scratch / "inner", cut, inner.events[j].served, nullptr, inner.lineage,
 						  name + " kill after event " + std::to_string(i) + " (" + event.label +
