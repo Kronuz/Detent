@@ -1,6 +1,6 @@
 # consensus-close-mode: journal
 
-State: ready for review
+State: waiting on jobs 261206-224723-8911a3 261206-224737-e6f1cc 261206-224741-b58b40 261206-224746-08b3da 261206-224751-4a412d 261206-224755-7e5258 261206-224730-455cec
 Quest: .campaign/detent/quests/consensus-close-mode.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,13 +9,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code in consensus worker.h/driver.h, tests in driver_close_test.cc (close_modes,
-lazy_created_close, lazy_created_reopen, lazy_created_reopens, lazy_created_founding), mutants in
-driver_mutants.py; building in the worktree's .scratch/build under quiet light.
+Round 1 at consensus:138ee13 (code consensus:05f7843): jobs queued. All new cases pass locally;
+mutant close-last-mode killed locally (close_modes, 4 failures).
 
 ## Next
 
-1. Build and run the new cases; then docs (lazy-noop.md, DRIVER note via CHANGELOG), commit, jobs.
+1. When the jobs finish: paste `campaign brief`'s Evidence table, write the Result; then the
+   lead's durability review.
 
 ## Blocked on
 
@@ -32,7 +32,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261206-224723-8911a3 (close_modes, each mode over a created and a checkpointed group); mutants --fails-without 261206-224751-4a412d (close-drops-mode), 261206-224755-7e5258 (close-last-mode) |
+| A2 | 261206-224723-8911a3 (lazy_created_close, lazy_created_reopen) |
+| A3 | 261206-224737-e6f1cc (closed-founding-ignored, lazy_created_close); 261206-224741-b58b40 (ballot-close-ignores-founding, lazy_created_founding); 261206-224746-08b3da (ballot-close-ignores-log, lazy_created_founding) |
+| A4 | 261206-224723-8911a3 (lazy_created_reopens: live(g) empty after each of three reopen+close) |
+| A5 | [artifact] consensus docs/mechanisms/lazy-noop.md, sections "A created group closes over its founding record" and "Close modes", crash table rows |
+| A6 | suite 261206-224730-455cec; CI on push |
 
 ## Result
 
@@ -42,4 +47,21 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. Recovery's bare closed record is handled in worker.h alone (storage.h is outside the file
+   set): the Worker holds the batches the journal replays after the record (the journal calls no
+   restore for a bare record, so its hard state is known only when recover returns), then
+   replays the options' founding record at 1, `Recovery::supersede(S, closed)`, and the held
+   batches. Merging the record after the batches was rejected: a same-term batch's entries
+   would fail the Cursor's term check against hard state 0. Cost: a copy of the group's live
+   records, only for this case.
+2. The predicate is `Worker::options_founding()` (voter configuration, no founding override by
+   encoding), shared with `initial_state()`; a joiner keeps the release. A bare closed record the
+   options cannot rebuild (joiner), at S = 0, or after a replayed founding record is Corruption.
+3. Joined closes: `Close::now` wins while the Store is open; the Driver sets the Worker's mode at
+   each close's link, before the retirement turn. `leave` closes now.
+4. A2's "parks": the group is in the table, the log holds none of its records, and
+   `Host::park(0)` finds nothing of it (status stays closed).
+5. `ballot-close-ignores-log` repatterned (the line moved); its killer is now
+   `lazy_created_founding`, since a created group with the options' founding now closes.
+6. docs/DRIVER.md is outside the file set: the mode is documented in lazy-noop.md (Close modes),
+   the header comment and CHANGELOG.
