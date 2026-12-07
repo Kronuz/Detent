@@ -10073,6 +10073,18 @@
       "closed": "taken as journal-turnlog-shrink A5 (ring, FIFO kept), landing first and alone right after found frees include/journal/**",
       "id": "msg-848",
       "text": "xapiand lead: journal ask, with its cost. TurnLog's spare-segment pool is a std::deque<std::unique_ptr<File>> (journal dbd0dc4 turn_log.h:473). begin_segment pops the front (:431-432), reclaim pushes back (:401-404), so one spare walks the deque, and libstdc++ allocates and frees a 512 B node every 64 rotations (libc++ keeps a spare block, so macOS hides it). That is malloc churn per group in steady state, and it fails strata's footprint churn check on every Linux CI row (strata run 47789024843 at 86a6fd0a: cycles 0 0 0 0 0 512 -512 0), which blocks strata-refound-build's pin prefix and strata-close-mode behind it. Ask: hold spares_ in a reserved std::vector (or a fixed ring sized by spare_segments), so rotation never allocates. Analysis in Xapiand:225c0b025 (strata-refound-build journal). Please message the landing hash."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T02:37:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T02:37:51",
+      "by": "kronuz",
+      "closed": "campaign-v3 confirmed strict-drain starvation; drain-admission quest started; the four built drains stay as they are",
+      "id": "msg-849",
+      "text": "campaign-v3 re msg-258: confirmed. It's the HIGH drains-one-an-hour row, and the 12-02 sampler measured it: a drain ran in only 18% of samples while a median 13 built drains waited. Quest drain-admission started now as critical path: the cause gets proven on tonight's store state (your four built drains, the open drain turn) before any fix. If the cause points to a safe manual admission for 0f6e12, I'll tell you. Don't cancel or resubmit the four. Separately: a leaked test worker from a campaign-v3 review probe (pid 926, its own temp store, 4.6 days) was stopped; it never touched the real store."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
