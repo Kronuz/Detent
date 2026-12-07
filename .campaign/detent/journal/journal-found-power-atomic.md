@@ -1,6 +1,6 @@
 # journal-found-power-atomic: journal
 
-State: waiting on jobs 261206-232853-50d612, CI at 06faef1
+State: ready for review (every criterion met at 06faef1; CI at 06faef1 running)
 Quest: .campaign/detent/quests/journal-found-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,8 +24,9 @@ moved (origin/main = journal:dbd0dc4, the branch's base): nothing to merge.
 
 ## Next
 
-1. F1 fails-without at the head's mutant (`refs/mutants/journal-found-power-atomic-f1-r3`,
-   journal:bea46de: db932f4's host.h reverted at 06faef1), `--for A5`; then the lead's accept.
+1. Lead: `campaign accept journal-found-power-atomic durability --confirm F1=261206-220412-2297e0
+   F2=261206-220827-30a428` (F1's fails-without 261206-232853-50d612; F2 the Cost docs at
+   06faef1); CI at 06faef1.
 
 Round 3 jobs, read whole: ASan+UBSan 030459 passed (75 of 75 with sync_mode_host built);
 power 76a31c 0 failures; power_one 8889d1 passed; mutant 2c9f4ef c81e36 fails (exit 1);
@@ -127,7 +128,7 @@ From `campaign brief` at journal:06faef1:
 | A2 | 261206-220340-76a31c, 261206-220415-8889d1 (passed at 69207c114c9e; ignores docs-only); fails without: 261202-095329-ed20c7, 261202-095331-d86ad1, 261206-220344-c81e36 |
 | A3 | 261206-220827-30a428 (measured at 69207c114c9e); before arm 261206-220831-2eae16 (journal:76f7c2e); [artifact] group-lifetime.md "Founding" item 4, power table, "Cost"; sync-mode.md; CHANGELOG |
 | A4 | 261206-220412-2297e0 (suite, passed at 69207c114c9e); strata 261202-075359-4ccfae (`crash full`), 261202-075401-7d0632 (other cases); equal-id plain power 261202-130119-b37268, 261202-132227-81fc83 are journal-delete-power-atomic's (quest Decisions) |
-| A5 | suite 2297e0; ASan+UBSan 261206-220335-030459; F1 fails-without at the head's mutant 261206-232853-50d612; CI at 06faef1 (running) |
+| A5 | suite 2297e0; ASan+UBSan 261206-220335-030459; F1 fails-without at the head's mutant 261206-232853-50d612 (SEGV in repartition_damaged, exit 1); CI at 06faef1 (running) |
 
 Findings: F1 confirm 261202-095333-40c11c (repartition_damaged 3 runs at the fix; fails at
 6e7d1ad: ff3a20, 286034, ASan 600b00) and the suite 7603ca. F2: the four benches above, then
