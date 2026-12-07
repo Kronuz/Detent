@@ -10496,6 +10496,28 @@
         "todo": "6509aae5"
       },
       "text": "to do, critical path first:\ntodo: resume voter-read-freshness (its journal waits on jobs 261207-052303-329328, 261207-052332-77dd1a, 261207-055231-242388, 261207-055233-3413a0, 261207-052319-f7fded, 261207-052348-fc3831, 261207-055242-596334 and 261207-055244-4ca27c, which passed 5 min ago; new): `campaign status voter-read-freshness`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T03:12:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T03:12:00",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-851",
+      "items": {
+        "journal-delete-power-atomic": "frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-delete-power-atomic",
+        "journal-turnlog-shrink": "frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink"
+      },
+      "settles": {
+        "start": [
+          "journal-delete-power-atomic",
+          "journal-turnlog-shrink"
+        ]
+      },
+      "text": "journal-found-power-atomic landed: unlocks frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-delete-power-atomic; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -18031,20 +18053,56 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-seeds-rate-flake-2",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-07T08:38:20",
+          "ci": {
+            "carried": true,
+            "commit": "1b1eaa1946556b58a5893fa40e6c1f26377bc488",
+            "runs": [
+              47765326392
+            ]
+          },
+          "commit": "095118035d2be6819f855e5ec6068a28ccf8a896",
+          "criteria": {
+            "A1": "261207-065737-360e40; fails without: 261202-070749-7f052c, 261206-223702-c24b88",
+            "A2": "261206-223747-9819e8 (passed at 1b1eaa194655; only 1 merge from main since, none touching its files); fails without: 261202-070749-7f052c, 261202-070757-d0cba5, 261206-223702-c24b88, 261206-223731-7f7ace, 261206-223737-2e0e68, 261206-223742-240217",
+            "A3": "261207-034214-d2edd0 (passed at 1b1eaa194655; only 1 merge from main since, none touching its files)",
+            "A4": "261206-223751-2c9b86 (passed at 1b1eaa194655; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "1b1eaa1946556b58a5893fa40e6c1f26377bc488",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261206-223751-2c9b86",
+              "level": "light",
+              "seconds": 690.3,
+              "state": "done",
+              "what": "consensus-seeds-rate-flake-2 check suite at 1b1eaa194655"
+            }
+          ],
+          "final": true,
+          "from": "f6bc2785c1a04bacb9a856ef65f79a0012dde6b4",
+          "reason": "",
+          "tested": "095118035d2be6819f855e5ec6068a28ccf8a896"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "seeds_rate still aborts after its fix: 21 datagrams seen for 14 sent, the gap check fails",
-      "updated": "2026-12-07T03:56:44",
-      "worktree": "../consensus-wt/detent/consensus-seeds-rate-flake-2"
+      "updated": "2026-12-07T08:38:25",
+      "worktree": ""
     },
     "consensus-simulation-asan-timeout": {
       "accepted": {
