@@ -22861,9 +22861,53 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-07T14:27:47",
+          "ci": {
+            "carried": true,
+            "commit": "065139e3cf8dcc07d24f8db0c9063bbb92fff68b",
+            "runs": [
+              47926959050
+            ]
+          },
+          "commit": "b41e9550b274bafbef848fc528c5095b720435d0",
+          "criteria": {
+            "A1": "261207-142555-84afbb",
+            "A2": "261207-134811-35b4e5 (passed at 4449453c984c; only 1 merge from main since, none touching its files), 261207-134814-93ec2e (passed at 4449453c984c; only 1 merge from main since, none touching its files); fails without: 261207-111526-63663c, 261207-134811-f8e605, 261207-134811-cd707a, 261207-134900-c47f92",
+            "A3": "261207-142556-2e34f4",
+            "A4": "`ci:ci / macos-arm64` (run 47926959050) (CI green at 065139e3, macos-arm64 runs the suite; main merged only docs since)"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "065139e3cf8dcc07d24f8db0c9063bbb92fff68b",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "561cafd027d094f3a30cefeb7d314234988db2f5",
+          "reason": "",
+          "tested": "b41e9550b274bafbef848fc528c5095b720435d0"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-07T10:55:56",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "b41e9550b274",
+          "at": "2026-12-07T10:55:56",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "lead: the old Blocked-on (pin closure at completion 560c288) is settled: main pins completion 834bbbd and faultlab 0b7a0b0, which has the recorder and FAULTLAB_CHECK_COUNTS; no pin moves. The quest file was rewritten 2026-12-07 (A2 shared power-cut model, A3 the switch from root CMakeLists.txt, your file set). Merge main, then reset State and Blocked on."
+        }
       ],
       "milestone": "",
       "needs": [
@@ -22873,10 +22917,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "Detent's tests onto faultfs and the recorder (faultlab step 7)",
-      "updated": "2026-12-07T14:25:02",
-      "worktree": "../Detent-wt/detent/detent-faultlab"
+      "updated": "2026-12-07T14:28:01",
+      "worktree": ""
     },
     "detent-multicast-seeds": {
       "accepted": {},
