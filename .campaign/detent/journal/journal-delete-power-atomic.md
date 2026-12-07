@@ -1,6 +1,6 @@
 # journal-delete-power-atomic: journal
 
-State: ready for review
+State: waiting on jobs 4dff18 678cf5 9ee65b 01819e 0cc72b acccb3 2d8cee 910991 4d38ba 0450ed af25a4 3ab5cd 508e62 a357e9 a5e78d 2504e7 0fb335 fbd39b bdd0c8 e9dc87 5a94fe
 Quest: .campaign/detent/quests/journal-delete-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,9 +32,28 @@ Commits: journal:1c7dab5 (plain tests WILL_FAIL, journal_delete_bench in test/),
 (the fix). Local run at the fix: crash_plain 19 cuts x 10 draws per kind, 137 whole, 63 gone, 0
 failures; crash_finish_plain 0 failures; full crash/crash_finish/refused 0; delete_tear 0.
 
+Round 1 jobs (journal at 226ccee unless named; strata at strata:55d559d8):
+- A1: 261207-033909-4dff18 (crash_plain), -033911-678cf5 (crash_finish_plain), -033913-9ee65b
+  (store_found delete_tear), -033928-2d8cee (strata crash plain power equal, one and two disks).
+- A2: -033916-01819e (fails-without: crash_plain at 1c7dab5; locally it fails at cut 5 of 17 with
+  status 3, lost), -033918-0cc72b (full crash, crash_finish, refused), -033920-acccb3
+  (store_found power, power_one), strata -033950-910991 (plain power distinct), -034014-4d38ba
+  (plain kill), -034017-0450ed (full power), -034019-af25a4 (full kill).
+- A3 (strict, 50 deletes): after 226ccee -034028-508e62, -034032-a357e9, -034036-a5e78d,
+  -034040-2504e7; before 1c7dab5 (slot dpa-before, off the quest so they are not superseded)
+  -034053-0fb335, -034055-fbd39b, -034058-bdd0c8, -034100-e9dc87.
+- A4: suite -034042-3ab5cd; CI on the pushed branch.
+- Probe: -033939-5a94fe, strata crash plain power equal with journal at 13f7578 (main), expected
+  to fail with the delete's tear.
+- Cancelled, misquoted filters (one argument): -033930-943e9a, -033933-f6b0f0, -033935-1b60ec,
+  -033937-2d6a3d. Superseded before arms: -034027-99b8ac, -034030-b15d35, -034034-ba4703,
+  -034038-6644dd.
+
 ## Next
 
-1. Round evidence: A1 tests, A2 fails-without at the test commit, A1b strata `crash plain power
+1. Read the jobs whole; fill A3's Cost in host-delete.md and the CHANGELOG, and group-lifetime's
+   power table (mutation counts changed: 45 and 54 for plain equal alone) from acccb3's output.
+2. Round evidence: A1 tests, A2 fails-without at the test commit, A1b strata `crash plain power
    equal` (and full/kill) pinned at the fix, A3 delete bench strict before/after, A4 verify.
 
 ## Blocked on
