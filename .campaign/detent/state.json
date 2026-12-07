@@ -10632,6 +10632,42 @@
       "title": "Actors documentation",
       "updated": "2026-11-08T15:38:08"
     },
+    "api-unprefixed": {
+      "accepted": {},
+      "after": [
+        "namespace-s6-authority-delete",
+        "voter-read-freshness"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 60,
+          "name": "native"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/**",
+        "include/**",
+        "tests/**",
+        "tools/**",
+        "docs/**",
+        "site/src/**",
+        "README.md",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "HTTP routes carry no /vN/ prefix and sessions no protocol version",
+      "updated": "2026-12-07T10:36:18"
+    },
     "archive-stash-scheduler": {
       "accepted": {},
       "after": [
