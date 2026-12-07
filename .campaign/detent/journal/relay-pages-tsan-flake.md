@@ -1,6 +1,6 @@
 # relay-pages-tsan-flake: journal
 
-State: working
+State: waiting on jobs 261207-144500-18ebd6
 Quest: .campaign/detent/quests/relay-pages-tsan-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,11 +9,19 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Both CI failures (runs 46670171796 attempt 1, 46702316579; artifacts in .scratch/detent/relay-pages-tsan-flake/r1, r2 of
+the home) carry one signature: relay builds 2, incremental 1, deltas 0, delta_records 1, and the agent took the
+whole delta as ONE records answer (2397540 bytes to build, same in both). So Namespace delta() answered records
+at the head: either choose_encoding picked records or the delta branch did not wait. first-read-1ms's edit of
+run_relay_pages.py is a pure parser refactor (git diff 2a3c82fc~1 2a3c82fc), no semantic change.
+Probe commit 9647ba98 (temporary stderr prints in namespace_relay.cc delta/answer/sync) built under a local macOS
+TSan build; job 261207-144500-18ebd6 runs the test 8 times and prints the relay's decision per run.
 
 ## Next
 
-1. <step>
+1. Read the probe job's output; name the cause.
+2. Deterministic reproduction in tests/detent_relay/test_relay_pages.cc (outside the file set: ask lead) and the fix in src/detent_relay.
+3. Remove the probe commit's prints; job: system test x30 under TSan at the fix, fails-without at the repro commit.
 
 ## Blocked on
 
