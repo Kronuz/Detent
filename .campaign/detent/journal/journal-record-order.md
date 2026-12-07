@@ -9,15 +9,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+A1 table committed (journal:dcedf1f, docs/mechanisms/record-order.md): unsafe rows T1-T10
+(table and layout commits, plain), T13 (open after a kill, both modes: N1), L3 (checkpoint
+record before its artifacts), L5 (segment release), L6/O2 (artifact reclamation), O1 (owned
+manifest). Now: test/record_order_test.cc, one plain+full sweep per unsafe row, then the
+fixes F1-F7 the table names, one commit each, each with a mutant commit for --fails-without.
 
 ## Next
 
-1. <step>
+1. Write record_order_test sweeps; probe them at journal:dcedf1f (expected to fail).
+2. Fixes, one commit each; mutants via commit-tree (no branch).
+3. Jobs: A2 per row (plain+full) + fails-without per row; A3 strata sweep; A4 suite/TSan/CI via
+   campaign verify, strict benches before/after.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -40,4 +47,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. The table counts a removal of what a record supersedes as the record's row (L5, L6, O2,
+   T13): the cut there leaves the older record naming a missing file, the quest's class.
+2. No design-check stop for the table: the fixes extend the delete's ordered commit (D2) to
+   every commit and add ordering points at existing sites; no new state machine.
