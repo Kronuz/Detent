@@ -17417,6 +17417,41 @@
       "updated": "2026-11-21T08:22:39",
       "worktree": ""
     },
+    "consensus-read-lease": {
+      "accepted": {},
+      "after": [
+        "consensus-lazy-membership-await"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/**",
+        "src/**",
+        "test/**",
+        "docs/mechanisms/read-lease.md",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "design",
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A member holds a read lease that ends before any later-term leader can be elected",
+      "updated": "2026-12-07T09:32:45"
+    },
     "consensus-recovered-over-limit-start": {
       "accepted": {
         "correctness": {
