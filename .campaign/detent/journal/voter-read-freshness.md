@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261207-010710-b0ca96 261207-010944-5129ca 261207-010947-7f0eed 261207-010949-b6d357 261207-010952-a9ff71 261207-010954-006d19 261207-010957-5033c3 261207-011000-b69a2d 261207-011002-625f51 261207-011006-adaf81 261207-011008-92b789 261207-011011-f8adf4 261207-011013-9e21d2 261207-011016-0d5429 261207-011018-e9e2af 261207-011021-c1f02e 261207-011023-a92559 261207-011026-61a31e 261207-011028-826e89 261207-011031-6960e8 261207-011034-d8bc7b 261207-011039-5d96c6 261207-011041-47a113
+State: blocked on lead: A3's gate is exceeded (M1); the design goes back per A3, or the gate changes
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,31 +21,41 @@ Other failures at Detent:94fdadb8:
 - test_authority_frames_service "invariant at 389" (native and every CI leg): F1. A single voter with seal_after 1 s: each round waited for an unrelated wake, so the test's loop of nexts outlived the idle seal and the answers moved. Passes locally at Detent:5f6673f4. Main run: job below.
 - test_relay_cut-off "204 after 29 s" (native and every CI leg): this quest's. It dropped main's `serving()` refusal for a parked Next, so a next parked at a cut-off follower held to its wait_ms. Restored for confirmed Nexts (ruling 11). Mutant parked-next-unrefused. Main run: job below.
 - A2 soak 827172, 8 of 20 failed: each was soak.py's 240 s timeout (exit 124), not an assertion; every relay sync paid F1 twice. Rerun at the fix; main soak below for comparison.
-- CI Docs: check_docs reports the exceptions `source-only error admission_full` and `source_not_leader` stale, because the branch's reference page documents both. The fix deletes two lines of tests/docs/docs_exceptions.txt, outside the file set: Blocked on.
+- CI Docs: check_docs reports the exceptions `source-only error admission_full` and `source_not_leader` stale, because the branch's reference page documents both. The lead deleted both lines at Detent:580e2896 and added the file to the set.
 
 Fix round 1 jobs, read whole (session 3, head Detent:580e2896, the lead's docs_exceptions commit):
 - Passed: native 261207-010710-b0ca96, pins 711f84; A2 x20 261207-010944-5129ca (0 of 20 failed); test_relay_read_round x12 261207-011002-625f51; forced probe 261207-011016-0d5429 (8 of 8, agents converged in 3.3-4.9 s, out/converged.log); partition x50 261207-011018-e9e2af, TSan 25+25 261207-011021-c1f02e 261207-011023-a92559.
 - Mutants killed, each by its own assertion: confirmation-skipped 7f0eed ("every attempt was void"), late-joins-round b6d357, round-output-untaken a9ff71 (follower layouts p50 96.6 ms), behind-polled 006d19 (407 passes), session-gate-skipped 5033c3 (cut-off Open 200), parked-next-unrefused b69a2d (204 after 29 s).
-- A3 finding M1 (blocking): the strict measures exit 0 but are not valid evidence. (a) The Next phase's setup opens 4 sessions from 16 threads at once; `per_principal_controls` is 8, so threads die on `503 admission_full` (main 2-4 of 16, branch 8 of 16) and each side measures a different load. (b) At the branch the follower Next phase collapses: p50 121-124 s, p99 246-251 s, 834-844 rounds for 3332 requests (4 tasks per round), leader CPU 4.8 ms per request; main 9 ms p50. Open at the follower: p99 15.0/14.9 ms vs main 10.6/11.6 (+3.4 to +4.4, within 5 ms); leader CPU per follower Open 440 us vs main 17 us. Investigating (b) before any rerun.
+- A5 failover x50 261207-011026-61a31e, TSan 25+25 261207-011028-826e89 261207-011031-6960e8: 0 failed each.
+- M1 (blocking, A3). The strict measures (main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2) exit 0 but show the gate exceeded:
+  - Leader CPU (gate: at most 10% above main). 333 Opens/s at the leader: main 4.42/4.87 s, branch 5.60/5.96 s (+22 to +27%). 333 Opens/s at a follower: the leader spends 2.90/2.93 s, main 0.07/0.12 s; the other follower 1.22 s vs 0.07 s; the target 6.2 s vs 4.1/4.6 s. Rounds carry 1.12 tasks each at 333/s (5,920 rounds for 6,660 Opens), so each Open pays a whole round: about 440 us of leader CPU.
+  - Follower Open p99 15.0/14.9 ms vs main 10.6/11.6 ms (+3.3 to +4.4 ms, inside the 5 ms gate). Rounds per pass 0.12-0.19 (gate 1).
+  - Follower Next under writes collapses: p50 121/124 s from the schedule, 834/844 rounds for 3,332 Nexts. Local probe (.scratch/detent/vrf-r2/next_probe.py, load 16-25): at 20 Nexts/s from 4 threads, quiet p50 8-10 ms, with a write every 50 ms p50 5.7-11 s from the schedule, about 2 Nexts per round and one round per ~330 ms; writes alone took p50 345 ms there. A Next's round lasts about one write: while the Core persists, the Worker refuses the Read, a probe waits for the data flights in flight (core.h admit_read, `peer.flights.empty()`), and the follower then applies. 16 threads with one Next each then serve ~50 Nexts/s against a schedule of 333, and the queue grows without bound. Not yet A/B'd against main's write latency: the jobs below report it.
+  - The measure was also wrong: the Next phase's 16 threads opened 4 sessions each at once, past `per_principal_controls` (8), and died on `503 admission_full` (main 2-4 threads, branch 8), so each side measured a different load; and the writer's values repeated, so a later phase's writer died on `no_change`. Fixed at Detent:d0076797 (setup retries a full admission, values are new, service time and write latency reported).
 
 ## Next
 
-1. M1: reproduce the follower Next collapse locally (build-measure at the head, shorter phases), find the cause, fix the measure's setup (retry an admission_full Open), then rerun A3.
+1. Lead: the M1 decision (Blocked on). Meanwhile the clean A/B, strict, measure at Detent:d0076797: main 261207-052303-329328 261207-052332-77dd1a, branch 261207-052319-f7fded 261207-052348-fc3831. Read them whole (service_p50/p99, write_p50/p99, cpu_s) and add them to M1.
+2. Once the design is settled: State "ready for review" at the head, then rerun A2, A5 and the gate checks there (`campaign job rerun ...`, `campaign verify voter-read-freshness`), A3 strict at main and the head, and write the A3 numbers into docs/design/voter-read-freshness.md "Built".
 
-Jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84 (passed). A2: test_relay_service x20 4-at-once 261207-010944-5129ca; mutants (--fails-without) confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. A3: mutants round-output-untaken (F1) 261207-010952-a9ff71, behind-polled (N1) 261207-010954-006d19; test_relay_read_round x12 4-at-once 261207-011002-625f51; strict measure main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: mutants session-gate-skipped (F3) 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; forced probe x8 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion): frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6 (the failure at 94fdadb8 is 261206-222634-c02d16 and CI 47764109469); test_relay_service x8 4-at-once at main 261207-011041-47a113. The first submission of this round (261207-0106*/0107*) passed its flags as one word in zsh: all failed with exit 127 at the wrong commit, superseded.
+Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
 ## Blocked on
 
-1. Lead: tests/docs/docs_exceptions.txt is outside the file set. The Docs CI check fails at this branch because the reference page now documents `admission_full` and `source_not_leader`, so their two `source-only error` exceptions are stale. Options: (a) add the file to the set and I delete the two lines (recommended); (b) the lead deletes them at landing.
+1. Lead (decision, A3's gate, M1): leader CPU is 22-27% above main's when the leader serves 333 Opens/s, and 25x main's (2.9 s vs 0.1 s per 20 s) when a follower does; A3 says the design goes back past 10%. Under steady writes a follower's Next also waits about one write for its round, so a Next-heavy follower falls behind (above). Options:
+   (a) The design goes back (my recommendation): coalesce rounds so one round carries many requests (a round submitted at most every few ms, or only while none flies plus a short gather), trading a bounded latency for leader CPU; and, for Next under writes, a consensus quest so the read probe goes beside the data flights instead of behind them (Kronuz/consensus, outside this file set). Then re-measure.
+   (b) Accept the cost and change A3's gate (owner): every confirmed read costs a round of 4-5 frames (~440 us leader CPU at 1.1 tasks per round), which is the price of D11's closure.
+   (c) Narrow the gate: confirm only layouts and Open (a relay sync's first request and an agent's adoption), and let a Next ride its session's earlier confirmation; that reopens D11 for Next and is the owner's.
+2. Lead: A1 names no row in PLAN.md's Decisions table; it needs one for the read-confirmation design (design review APPROVED round 2, docs/design/voter-read-freshness.md).
 
 ## Evidence
 
 | Criterion | Evidence |
 |---|---|
-| A1 | docs/design/voter-read-freshness.md; design review APPROVED round 2; Decisions row pending |
-| A2 | <this round's jobs> |
-| A3 | <this round's jobs> |
-| A5 | <this round's jobs> |
+| A1 | docs/design/voter-read-freshness.md; design review APPROVED round 2; Decisions row pending (lead) |
+| A2 | at code Detent:9977d062 (reruns at the head pending M1): 261207-010944-5129ca (20 of 20); fails-without 261207-010947-7f0eed, 261207-010949-b6d357 |
+| A3 | gate exceeded (M1): 261207-011006-adaf81 261207-011011-f8adf4 (main), 261207-011008-92b789 261207-011013-9e21d2 (branch); clean A/B queued 261207-052303-329328 261207-052332-77dd1a 261207-052319-f7fded 261207-052348-fc3831 |
+| A5 | at code Detent:9977d062 (reruns at the head pending M1): 261207-011016-0d5429 (8 of 8, 3.3-4.9 s); 261207-011018-e9e2af, 261207-011021-c1f02e, 261207-011023-a92559; 261207-011026-61a31e, 261207-011028-826e89, 261207-011031-6960e8; fails-without 261207-010957-5033c3 |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
 
 ## Result
