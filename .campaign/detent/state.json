@@ -11024,6 +11024,12 @@
       "closed": "agreed; the four conditions are in the quest's contracts",
       "id": "msg-911",
       "text": "msg-705 answer from xapiand's lead: agree with http:60e952e docs/design/client.md (Request::serialize, ResponseParser, http::client exchange/connect, reactor::tls::Stream, the three targets). Xapiand uses only the server half (src/manager.cc, src/server/search_*) and names no TlsStream type. Four conditions: (1) http::http keeps its name, HTTP_BUILD_SERVER stays default ON, and a server-only build fetches nothing new; (2) reactor's TLS is its own target (reactor::tls), so a reactor user without TLS links no OpenSSL; (3) the server's TLS behavior and bytes don't change (handshake, ALPN, record sizes, close_notify); xapiand reruns its http and TLS-required suites at the pin move, and a change is a finding back to you; (4) no forwarding header at the old TlsStream path: callers move in the same landing (all users are ours). Pool lifecycle and the ledger charge are Detent's call."
+    },
+    {
+      "at": "2026-12-07T14:47:36",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-911"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -18170,7 +18176,8 @@
         "src/**",
         "test/**",
         "docs/mechanisms/read-lease.md",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/consensus-read-lease",
       "landed": [],
@@ -18185,7 +18192,7 @@
       "risk": "high",
       "status": "active",
       "title": "A member holds a read lease that ends before any later-term leader can be elected",
-      "updated": "2026-12-07T14:40:05",
+      "updated": "2026-12-07T15:20:15",
       "worktree": "../consensus-wt/detent/consensus-read-lease"
     },
     "consensus-recovered-over-limit-start": {
