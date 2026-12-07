@@ -1,6 +1,6 @@
 # stash-fit: journal
 
-State: ready for review
+State: waiting on jobs 261207-073224-bb56da 261207-073226-4e95e7 261207-073234-166b83 261207-073236-22b4e7 261207-073239-7850bc 261207-073241-d74466 261207-073243-95c4ce 261207-073302-0f1fb5
 Quest: .campaign/detent/quests/stash-fit.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,21 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-A1 committed: candidate list, shortlist S1-S3, arms and decision rule in docs/design/stash-fit.md.
-Writing the harness docs/design/async-drivers-bench/stash_fit.{cc,sh} and its summary.
+Round 1 submitted at e104d401 (harness) / f041ea4e: pins wheel=075a40a, stash=5288b9b (--ref).
+- smoke (light, A2) 261207-073224-bb56da; sanitizer test (light, A2) 261207-073226-4e95e7
+- S1 exclusive 261207-073234-166b83 (24 h uniform, N 1k/10k/100k, 40 rounds)
+- S2 exclusive 261207-073236-22b4e7 (tail, cluster, 100k, 40 rounds)
+- S3 exclusive 261207-073239-7850bc (P 1, 4) and 261207-073241-d74466 (P 14, 64), 10 rounds
+- memory (light) 261207-073243-95c4ce; campaign verify smoke 261207-073302-0f1fb5
+Local smoke (light, not evidence) already shows stash behind h and w on every arm at 2,000 keys.
 
 ## Next
 
-1. Harness: arms b, b2, bp, w, wb, h, m; modes fill (S1, S2), live (S3), mem, test; smoke as light job.
-2. Exclusive rows: S1 (24 h uniform, N 1k/10k/100k), S2 (tail, cluster at 100k), S3 (overlap, P 1/4/14/64);
-   memory as light; pins stash=5288b9b, wheel=075a40a.
-3. Verdict (A3) and recommendation (A4) in docs/design/stash-fit.md.
+1. When the jobs finish: read every summary whole; fill "Results", "Verdict" (A3) and
+   "Recommendation" (A4) in docs/design/stash-fit.md.
+2. A4 facts gathered: Xapiand master dropped the scheduler library (Xapiand:9068ca7ee); http-log and
+   prism fetch no stash; stash has 0 stars, 0 forks, no open issue, last CI 2026-11-22 (central
+   nightly dispatch); scheduler depends on stash; Detent harness pins stash b7d8876.
 
 ## Blocked on
 
@@ -34,7 +40,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | `docs/design/stash-fit.md` "A1: the candidates" at 4cfe33db (before any row) |
 
 ## Result
 
