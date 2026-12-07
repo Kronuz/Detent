@@ -22388,16 +22388,12 @@
       ],
       "consumes": [],
       "files": [
-        "tests/detent_authority/cluster_harness.hh",
-        "tests/detent_authority/test_history_large_base.cc",
-        "tests/detent_authority/test_history_power_cut.cc",
-        "tests/detent_authority/test_history_transport.cc",
-        "tests/detent_authority/test_namespace_power_cut.cc",
-        "tests/detent_authority/CMakeLists.txt",
-        "tests/CMakeLists.txt",
-        "cmake/dependencies.json",
-        "cmake/**",
-        "tests/detent_authority/power_cut.hh"
+        "CMakeLists.txt",
+        "tests/support/**",
+        "tests/detent_local/test_paged_publication_artifacts.cc",
+        "tests/detent_local/CMakeLists.txt",
+        "tests/detent_agent/test_agent_store_crash.cc",
+        "tests/detent_agent/CMakeLists.txt"
       ],
       "history": [
         {
@@ -22443,7 +22439,7 @@
       "until": [
         "rc1-integration"
       ],
-      "updated": "2026-12-02T02:39:41",
+      "updated": "2026-12-07T10:46:06",
       "worktree": "../Detent-wt/detent/detent-faultlab"
     },
     "detent-multicast-seeds": {
