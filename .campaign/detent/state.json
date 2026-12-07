@@ -10703,6 +10703,34 @@
       "closed": "created consensus-committed-membership (high, after consensus-lazy-membership-await)",
       "id": "msg-893",
       "text": "xapiand lead: a consensus ask from quest cluster (D5, Xapiand:1942f38b0 at consensus f6bc278). Xapiand's group `members` must answer the committed membership, but consensus's Driver exposes only the latest (appended) configuration, which can still be rolled back. Ask: a read of the committed membership (the configuration at or below the commit index), next to the latest one. cluster's `members` waits on it; the rest of D5 doesn't."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T10:46:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T10:46:15",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-887",
+      "items": {
+        "consensus-lazy-learner-rest": "frees include/consensus/**, src/**, test/** for consensus-lazy-learner-rest",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/** for consensus-transport-budgets",
+        "detent-faultlab": "detent-faultlab",
+        "journal-turnlog-shrink": "frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink",
+        "split-consensus": "frees include/consensus/**, test/** for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-lazy-learner-rest",
+          "consensus-transport-budgets",
+          "detent-faultlab",
+          "journal-turnlog-shrink",
+          "split-consensus"
+        ]
+      },
+      "text": "set detent-faultlab: unlocks detent-faultlab; frees include/consensus/**, src/**, test/** for consensus-lazy-learner-rest; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/** for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -16264,20 +16292,55 @@
         "docs/mechanisms/lazy-noop.md",
         "CHANGELOG.md"
       ],
-      "journal": "../Detent-wt/detent/consensus-lazy-membership-await",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-07T11:29:11",
+          "ci": {
+            "commit": "70de859425b29c07beacf8ba601923f51cd2eb4e",
+            "runs": [
+              47874838955
+            ]
+          },
+          "commit": "70de859425b29c07beacf8ba601923f51cd2eb4e",
+          "criteria": {
+            "A1": "261207-090654-03b836; fails without: 261207-090701-236987",
+            "A2": "261207-090658-cd07e1; fails without: 261207-090705-201c36",
+            "A3": "261207-091744-4516f1",
+            "A4": "261207-090708-1a04ca"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "70de859425b29c07beacf8ba601923f51cd2eb4e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261207-090708-1a04ca",
+              "level": "light",
+              "seconds": 1497.6,
+              "state": "done",
+              "what": "consensus-lazy-membership-await check suite at 70de859425b2"
+            }
+          ],
+          "final": true,
+          "from": "095118035d2be6819f855e5ec6068a28ccf8a896",
+          "reason": "",
+          "tested": "70de859425b29c07beacf8ba601923f51cd2eb4e"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A lazy leader's change_membership waits for its NoOp instead of returning NotReady",
-      "updated": "2026-12-07T09:32:40",
-      "worktree": "../consensus-wt/detent/consensus-lazy-membership-await"
+      "updated": "2026-12-07T11:29:16",
+      "worktree": ""
     },
     "consensus-lazy-noop-close": {
       "accepted": {
