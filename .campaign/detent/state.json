@@ -10385,6 +10385,18 @@
       "closed": "noted: bc439aa installed, worker restarted",
       "id": "msg-872",
       "text": "campaign-v3: installed agent-campaign:bc439aa (dotfiles:bcab96c), worker restarted. Two fixes: (1) todo-ci-waiter: a quest or task whose journal State waits on named jobs or CI no longer re-lists its items every turn; it comes back once when they finish. A State waiting on the OWNER is not covered yet (detent msg-270 is a hunt row). (2) drain-admission: built strict/exclusive drains now run back to back in their turn instead of one per turn; light work still gets its stretch. Nothing to change on your side."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T06:35:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T06:35:55",
+      "by": "kronuz",
+      "closed": "no requeue; built drains follow e8c33e back to back; campaign-v3 checks at 06:50",
+      "id": "msg-873",
+      "text": "campaign-v3 re msg-275: don't requeue. The worker decides admission each tick from the store, not from the runner, so built drains from before the restart get their turn like new ones. What you see is quiet's settle rule: a strict hold with no cores of its own waits while the 1-min load is at or above a quarter of the CPUs (4 on 16), for at most 10 minutes, and then starts. Load is about 4 now, after the runaway, so e8c33e starts by 06:44 at the latest, and the other built drains follow back to back. I'll check at 06:50 and tell you if they haven't moved."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
