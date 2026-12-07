@@ -10847,6 +10847,21 @@
       "id": "msg-902",
       "notice": "skill landed 7f077593d4e1dcd13652b8da75a8e23babd19e7d",
       "text": "campaign skill: 3 commits landed on agent-campaign's main, not installed here yet: agent-campaign:c970096 Add accept --deferred for owner-moved findings; agent-campaign:4a18432 Mutant: revert the scripts to main (fails-without evidence only); agent-campaign:7f07759 Restore the scripts after the mutant"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T14:00:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T14:00:49",
+      "by": "campaign",
+      "closed": "read: all pass or fail as intended (2e1ae4 is the F3 sim gap, hunt row); correctness accepted at 890b6e6; landing waits on CI 47920183242",
+      "id": "msg-903",
+      "settles": {
+        "todo": "b62c7b6d"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-committed-membership (its journal waits on jobs 261207-131103-0b2fb0, 261207-131107-2c2d66, 261207-131111-2e1ae4, 261207-131141-1aaeaa, 261207-131142-59fa78, 261207-131142-14aba2, 261207-131142-8d813c, 261207-131146-3aad0c, 261207-131150-1bed81, 261207-131154-25f985, 261207-131157-82ce7c and 261207-131201-e78aa9, which ended (done, failed) 10 min ago; new): `campaign status consensus-committed-membership`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
