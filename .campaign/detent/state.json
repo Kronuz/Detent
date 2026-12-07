@@ -11817,10 +11817,28 @@
         "docs/mechanisms/close*.md",
         "CHANGELOG.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-06T22:16:09",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one review per high quest by its dominant lens: durability carries the correctness questions",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
+      ],
       "journal": "../Detent-wt/detent/consensus-close-mode",
       "landed": [],
       "lenses": [
-        "correctness"
+        "durability"
       ],
       "milestone": "",
       "needs": [],
@@ -11831,7 +11849,7 @@
       "risk": "high",
       "status": "active",
       "title": "A deferred close reaches the Store with its mode, and a created never-written group closes",
-      "updated": "2026-12-06T22:15:57",
+      "updated": "2026-12-06T22:16:09",
       "worktree": "../consensus-wt/detent/consensus-close-mode"
     },
     "consensus-create-from-capture": {
