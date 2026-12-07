@@ -26050,7 +26050,15 @@
         "src/CMakeLists.txt",
         "src/detent_delivery/**",
         "tests/detent_authority/CMakeLists.txt",
-        "tests/detent_delivery/**"
+        "tests/detent_delivery/**",
+        "src/detent_relay/http_upstream.cc",
+        "src/detent_relay/http_upstream.hh",
+        "src/detent_relay/CMakeLists.txt",
+        "src/detent_relay/main.cc",
+        "src/detent_authority/main.cc",
+        "tests/detent_relay/test_http_upstream*",
+        "tests/detent_authority/test_transport_https.cc",
+        "docs/SHARED_LIBRARY_DECISIONS.md"
       ],
       "history": [
         {
@@ -26164,12 +26172,11 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "not an owner decision: it re-measures its gate against the libraries at their heads, so it runs after pin-wave; its branch holds no code, so it frees its files (cmake/dependencies.json) for pin-wave",
       "repo": ".",
       "risk": "high",
       "status": "active",
       "title": "EX-2: shared HTTP clients and common TLS",
-      "updated": "2026-12-07T14:36:30",
+      "updated": "2026-12-07T14:46:29",
       "worktree": "../Detent-wt/detent/http-client-adoption"
     },
     "http-coroutines": {
