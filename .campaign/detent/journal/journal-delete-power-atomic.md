@@ -1,6 +1,6 @@
 # journal-delete-power-atomic: journal
 
-State: ready for review
+State: waiting on jobs c779fc c94271 7fc15c 3a0d51 b4be76 f9d424 34fb26 4c6afa 486b77 694b0f 6ecd28 17455b a5fdc7 78598b a08f83 7953c4 3ff6d4 87bdb5 7ebfcd 45d48d b18ced 0fb335 fbd39b bdd0c8 e9dc87
 Quest: .campaign/detent/quests/journal-delete-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,10 +39,27 @@ merged (journal:c02e032, turn_log.h only), fix at journal:416c509.
 Round 1 (226ccee) jobs: cancelled by the lead except 261207-033916-01819e (fails-without at
 1c7dab5) and the A3 before benches at 1c7dab5 (0fb335, fbd39b, bdd0c8, e9dc87).
 
+Round 2 jobs (journal at 416c509 unless named; strata at strata:55d559d8, journal ref 416c509):
+- A1: 261207-044217-c779fc (crash_plain), -044220-c94271 (crash_finish_plain), -044223-7fc15c
+  (crash_split_plain), -044226-3a0d51 (store_found delete_tear).
+- A2: -044236-b4be76 (fails-without crash_plain at mutant/dpa-d1, journal:370af35),
+  -044240-f9d424 (fails-without crash_split_plain at mutant/dpa-d2, journal:9f9dab6),
+  -044243-34fb26 (full crash, crash_finish, refused), -044247-4c6afa (store_found power,
+  power_one).
+- A3 after (strict, 50 deletes): -044301-486b77 plain 1, -044306-694b0f full 1, -044310-6ecd28
+  plain 2, -044313-17455b full 2; before at 1c7dab5: 261207-034053-0fb335, -034055-fbd39b,
+  -034058-bdd0c8, -034100-e9dc87.
+- A4: suite -044319-a5fdc7; CI on the pushed branch (416c509).
+- Probes (strata, not criterion evidence): -044331-78598b plain power equal (A1b), -044335-a08f83
+  plain power distinct, -044340-7953c4 plain kill, -044346-3ff6d4 full power, -044353-87bdb5 full
+  kill, -044359-7ebfcd seeds 1-41 annotated (N3: count `marker 1`). Reviewer probes from my copy
+  (.scratch/dpa/psrc, slot_files renamed): -044403-45d48d close_then_delete unflushed, -044410-b18ced
+  split_before.
+
 ## Next
 
-1. Submit round 2 evidence at journal:416c509; then State "waiting on jobs".
-2. When the A3 benches finish: CHANGELOG entry and host-delete.md Cost (docs-only commit).
+1. Read the jobs whole. Then CHANGELOG entry and host-delete.md Cost from the A3 benches
+   (docs-only commit), and the Evidence table.
 
 ## Blocked on
 
