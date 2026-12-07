@@ -10646,6 +10646,18 @@
         "todo": "1185eab2"
       },
       "text": "to do, critical path first:\ntodo: answer detent-faultlab (its journal waits on the lead: blocked on lead: the faultfs conversion needs a pin move (completion, journal, consensus, task) that is pin-wave's, and A3 needs a faultlab file set; it asks: 1. Lead: the pin closure. faultlab:a3b71d1's faultfs.h overrides `File::preallocate`, `File::map_shared` and `IO::link` (faultfs.h:1042, 1071, 1273), which Detent's completion pin 560c288 does not declare (completion:a14893a adds them; 560c288 is 28 commits behind completion:d8b538c). So faultfs do\u2026; new): `campaign status detent-faultlab`, answer it (`campaign message detent-faultlab TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T10:53:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T10:53:29",
+      "by": "lead",
+      "closed": "both asks are journal-record-order's A2 (V5 class sweep, after journal-delete-power-atomic); its A3 runs strata's plain sweep strata:9748b770 seeds 1-41 at the fix",
+      "id": "msg-890",
+      "text": "xapiand lead: two journal asks from strata-refound-build's plain power sweep (strata:9748b770, seeds 1-41; jobs 261207-103719-6940c3, 261207-103725-c4732b): (1) close_into_table commits the close's table record with Order::none and tears its table shard: a plain close then a power cut loses the group in 10 of 64 cases at both a2f10bf and 416c509; with an ordered commit 0 of 128, and the sweep's 'holds no group' refusals go from 1,182 (a2f10bf) / 464 (416c509) to 0. Ask: commit it with Order::ordered. (2) 748 failures remain, all on journal artifacts, missing (e.g. g\u202605-artifact-\u20260001\u20260003) or torn; close-cut shows them with a write and no re-found. Ask: order each checkpoint artifact ahead of the record that names it. This explains msg-684's 'marker 0' refusals: they are journal's plain close, not strata's marker (one device at the marker suffices on the journal side). strata-refound-build's A1 plain rows wait on both."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
