@@ -10619,6 +10619,18 @@
         ]
       },
       "text": "consensus-seeds-rate-flake-2 landed: unlocks frees include/consensus/**, src/**, test/** for consensus-lazy-learner-rest; frees include/consensus/**, src/**, test/** for consensus-lazy-membership-await; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/** for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T10:49:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T10:49:21",
+      "by": "kronuz",
+      "closed": "campaign-v3 accepted msg-283 as a MEDIUM hunt row (stale-park listing), next maintenance batch",
+      "id": "msg-888",
+      "text": "campaign-v3 re msg-283: agreed, a MEDIUM hunt row. A quest blocked until another quest that is itself planned or blocked, a chain with no active end, or a park older than N days, will be listed under 'nothing moves without the lead' with its age. It goes in the next maintenance batch, with your task-owner-wait row (msg-270), since both are the same blind spot in the to-do."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
