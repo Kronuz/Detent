@@ -10774,6 +10774,21 @@
         "todo": "2f4c0b53"
       },
       "text": "to do, critical path first:\ntodo: resume journal-delete-power-atomic (its jobs ended: waiting on jobs 092944-8e458d 092948-1e81d0 092953-ed1868 092958-d9ccf7 093003-c1b6f0 093007-e218bf 093012-f4f0f0 093017-1b9505 093022-90a2f0 093040-de489f 093040-851527 093041-2eb26f 093041-ee3101; new): `campaign status journal-delete-power-atomic`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T11:55:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T11:55:11",
+      "by": "campaign",
+      "closed": "read: A1, A3 and the agent mutant pass; the paged mutants abort on the shared model's snapshot invariant; a fresh contributor is fixing it",
+      "id": "msg-898",
+      "settles": {
+        "todo": "d365a541"
+      },
+      "text": "to do, critical path first:\ntodo: resume detent-faultlab (its journal waits on jobs 261207-111516-c6bd7c, 261207-111521-09985a, 261207-111526-63663c, 261207-111530-54ff69 and 261207-111534-361b6d, which ended (done, failed) 2 min ago; new): `campaign status detent-faultlab`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
