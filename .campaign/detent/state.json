@@ -11926,7 +11926,40 @@
       "worktree": ""
     },
     "consensus-close-mode": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-06T23:33:11",
+          "base": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+          "blobs": {
+            "CHANGELOG.md": "100644:ad30b0d5092fa2f8c38be9e63e458c35b0778528",
+            "docs/mechanisms/lazy-noop.md": "100644:5e940b3aa2652407d42282ee2e54348b66522247",
+            "include/consensus/driver.h": "100644:f859144b2310f0c915bfd07b3047a0b451086a20",
+            "include/consensus/storage.h": "100644:70e20c3b5b64749b4ba4fbe9f2163426ace7ba78",
+            "include/consensus/worker.h": "100644:d5f9c796f14d82764772b732b0aaf691817a3d3c",
+            "test/driver_close_test.cc": "100644:86526a102344f53d8d46919cb34329d34e5f9b4d",
+            "test/driver_mutants.py": "100644:5f221e073623e441b0c35af8c5cb68c2f6f0dea3",
+            "test/lazy_noop_test.cc": "100644:00600fa49342f13680fe36a2886a5cf305f37620"
+          },
+          "by": "review",
+          "commit": "ba2ab65931742c3c0b659ea472402a4e61141a78",
+          "criteria": "c2a33af0b4af344d",
+          "diffs": {
+            "CHANGELOG.md": "4d26ca9e0e3f4f5f",
+            "docs/mechanisms/lazy-noop.md": "a307ca136db31e25",
+            "include/consensus/driver.h": "829857da0ee92378",
+            "include/consensus/storage.h": "0fcde5026dbc0a54",
+            "include/consensus/worker.h": "60e0da3163991d12",
+            "test/driver_close_test.cc": "fa3a3395c4b2b911",
+            "test/driver_mutants.py": "26007cad503a6a96",
+            "test/lazy_noop_test.cc": "3440a5d5212bec6f"
+          },
+          "findings": {},
+          "note": "",
+          "review": "83b797544e62fc7928f89737945a7dc8d2b086a8",
+          "reviewed": "ba2ab65931742c3c0b659ea472402a4e61141a78",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
       "branch": "quest/detent/consensus-close-mode",
@@ -11984,7 +12017,7 @@
       "risk": "high",
       "status": "review",
       "title": "A deferred close reaches the Store with its mode, and a created never-written group closes",
-      "updated": "2026-12-06T23:33:08",
+      "updated": "2026-12-06T23:33:11",
       "worktree": "../consensus-wt/detent/consensus-close-mode"
     },
     "consensus-create-from-capture": {

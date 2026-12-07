@@ -1,66 +1,87 @@
 # consensus-close-mode review: durability
 
-Commit: consensus:138ee13
-Verdict: CHANGES
+Commit: consensus:ba2ab65
+Verdict: APPROVE
 Date: 2026-12-06
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
 blocking finding's fix and its test pass the suite at the fixed commit; with only nits, an APPROVE.
 REJECT: the approach is wrong; the quest is re-planned.
 
+Re-review of consensus:138ee13..ba2ab65 for R1 and R2 of the review at consensus:138ee13 (CHANGES).
+I reviewed the whole created-group close lifecycle, not only the fix's diff.
+
 ## Evidence I relied on
 
-None by result: at review time every job at consensus:138ee13 was still queued (suite
-261206-224730-455cec; cases 261206-224723-8911a3; mutants 261206-224737-e6f1cc, -224741-b58b40,
--224746-08b3da, -224751-4a412d, -224755-7e5258). Their commands are the right ones (each mutant
-runs the case that names it); they must pass before landing. I read the test bodies for values:
-`lazy_created_*` check the elected term, the host's status and `staged_close`, the manifest's
-RFTHARD1 bytes and `live(g)`; `close_modes` checks staged versus committed per mode, joined, and
-withdrawn by a reopen. They test values, not counts.
+None by result: at review time every job at ba2ab65 was still queued. That covers the cases job
+261206-232701-4754f1, the suite 261206-232734-3ca6e7, and the A3 mutants 261206-232706-94d7f5,
+-232711-90974c, -232715-b591ca, -232720-2fd46a, -232725-cd1bc6, -232730-99111b, and
+-224741-b58b40. They must pass before landing, which the land gate already enforces. I read the
+mutant patches against the source. Each pattern matches ba2ab65's text exactly, and each new
+mutant fails the case that names it:
+
+- `founding-from-options` judges the founding by `initial_record()`. Process 3 of
+  `lazy_created_founding_recovered` runs without a founding, so it closes into the table.
+- `founding-ignores-log` leaves `options_founded_` false. `lazy_created_killed`'s close is then
+  released.
+- `closed-configuration-unchecked` makes both `refused_configurations` and `closed_hard` fail.
 
 ## What I checked myself
 
-Probes in `.scratch/detent/review-consensus-close-mode-durability/` (`run.sh REF probe...`
-exports REF, adds the probe cases to `driver_close_test.cc`, builds, and runs them). I ran them under
-`quiet light` because 87 jobs were queued. Output is in `out-head.txt` and `out-main.txt`.
+The probes are in `.scratch/detent/review-consensus-close-mode-durability/`. `run-all.sh REF`
+builds `driver_close_test` with `probe_common.cc`, `probe_commit.cc` and the new
+`probe_cycle.cc`, then runs the binary's default case set. I ran it under `quiet light` at
+ba2ab65; the output is in `out-ba2ab65.txt`. Every probe passed, and so did the 2789 checks of
+the default case set, the contributor's new cases included.
 
-- `probe_founding_recovered_close` (R1): create with founding limits; the close releases. A
-  new process recovers, reads and closes. At main (b2c59c5) the close releases and a third
-  process holds the founding membership. At 138ee13 the second close goes into the table and the
-  third process recovers without the founding limits: 2 failures.
-- `probe_changed_configuration` (R2): close a created lone voter, then recover with another
-  configuration id, or with voters {1,2}. At main both recovers are refused ("stored fixed
-  configuration does not match"). At 138ee13 both are accepted: term 2 leader, or term 1 with
-  voters {1,2}. 2 failures.
-- `probe_created_close_cut` (R3): a power cut at each IO of a created group's close, both
-  `Close::now` and `Close::deferred` followed by `commit_closes`, using faultfs `sector_cut`.
-  Each mode reached the end after 6 cuts. Every recovery elected T + 1 and stayed lazy: 56
-  checks, 0 failures. Recovery stays vote-safe at every cut point.
-
-By reading the code:
-- Risk 2: the bare-only, closed-only and closed-plus-later-batches paths all go through
-  `recover` (worker.h:208-250) and `Recovery::supersede`. Its sequence check rejects batches
-  that are out of order. Corruption is raised for a closed record held by a joiner, a closed
-  record at S = 0, and a founding record replayed before a closed record. A crash before the
-  founding record is durable still bootstraps.
-- Risk 3: `closing` sets the Worker's mode each time a close joins (driver.h:515-521).
-  `close_store` passes the mode to `store_.close` (worker.h:809). The default stays
-  `Close::now`, and `leave` uses `Close::now`.
-- Risk 4: `lazy_created_reopens` checks the log size by value: 2 records after each reopen and
-  none after each close.
+- Risk 1, R1: `probe_founding_recovered_close` passed at ba2ab65 and failed 2 checks at 138ee13.
+  Process 2 releases the group, and process 3 holds the founding limits. The new
+  `probe_founding_killed` creates with limits and kills the process before any close. Process 2
+  recovers without the founding and closes: the group is released, and process 3 holds the
+  founding. By reading the code: `options_founded_` is set only from the bytes at sequence 1
+  (the append at worker.h:618, the replay at worker.h:213), or set true over a closed bare
+  record (worker.h:248). A Worker is built for each open (driver.h:214), so the flag cannot
+  carry over from an earlier open.
+- Risk 2, R2: `probe_changed_configuration` passed at ba2ab65 and failed 2 checks at 138ee13. A
+  changed configuration identity and voters {1,2} are both refused with "stored fixed
+  configuration does not match". That is main's text (storage.h:284) and main's outcome
+  (`out-main.txt`). `lazy_created_configuration` adds four more cases: another cluster, another
+  local voter, a reopened and killed group, and a group closed again.
+- Risk 3, format: RFTHARD2 is written only by `encode_closed_hard` (worker.h:811) and read only
+  by `decode_closed_hard`, with `configuration_`, on both recovery paths (worker.h:231, 247). It
+  is 40 bytes, under journal's `maximum_closed` of 64. The digest is the CRC of
+  `encode_initialization(configuration)`. For a checkpointed group, that is the same byte
+  comparison `decode_checkpoint` already makes (checkpoint.h:85), so it refuses nothing new
+  there. Three cut sweeps used `sector_cut`:
+  - `probe_created_close_cut` (R3 rerun), now and deferred: 56 checks, 0 failures.
+  - `probe_cut_refusal`: each mode reached its end after 6 cuts. After every cut, a copy of the
+    disk recovered with another configuration identity or voters {1,2} was refused, whichever
+    record survived (the founding record or RFTHARD2). The group's own options then elected
+    T + 1, lazy: 112 checks, 0 failures.
+  - `probe_reclose_cut` cut the second close, after a reopen at T + 1. It reached the end after
+    6 cuts. Every cut refused the wrong configurations and then elected T + 2, lazy: 59 checks,
+    0 failures.
+- Risk 4: A1, A2 and A4 still hold. The default set passes `close_modes`, `lazy_created_close`,
+  `lazy_created_reopen`, `lazy_created_reopens` (2 log records after each reopen, none after a
+  close) and `lazy_created_founding`. For A3, the old mutants' patterns were updated to the new
+  text, and they still mutate the same decisions.
 
 ## Findings
 
 | ID | Blocking | Kind | Finding | Evidence | Fix |
 |---|---|---|---|---|---|
-| R1 | yes | defect | **A founding override closes instead of releasing once a new process recovers it.** `options_founding()` checks the Worker's `founding_`, which only `create` sets (driver.h:342, 363). `Driver::recover` never calls `found`, and lazy-noop.md says so itself. After a recover, `founding_` is null, `log_sequence_ == 1`, and the frontier is bare, so `closes_over_ballot` holds over an RFTINIT2 record. The close drops that record, and the next process rebuilds RFTINIT1 from the options, losing the founding roles and limits. The A3 mutant `ballot-close-ignores-founding` covers only a group created in the same process. | `probe_founding_recovered_close`: main passes; 138ee13 fails ("CLOSED into the table"; process 3: "membership has limits: no"). Code: worker.h:816-820, 838-841. | Make the decision depend on the founding record the log actually holds, not on the options. For example, Recovery records whether record 1 was byte-equal to `encode_initialization(configuration_)`, and `create` sets the same flag from `options_founding()`. Test: this probe as a case. Its fails-without is the current predicate. |
-| R2 | yes | defect | **A closed created group no longer checks its options against the founding record.** The record keeps only term, vote and commit (RFTHARD1). Recovery rebuilds `initial_record()` from whatever options the new process passes. A changed cluster or configuration id, or a changed voter set, used to fail with Corruption because `initialization()` compared it with the stored record. It is now accepted silently with the old hard state. Voters {1,2,3} reopened as {1} would elect alone at T + 1, which breaks the group's quorum. A closed checkpointed group still checks its configuration in `decode_checkpoint`. | `probe_changed_configuration`: main refuses both; 138ee13 accepts both. | Carry a digest of the dropped founding record in the closed bytes (for example RFTHARD2 with 8 more bytes, 44 of journal's 64) and compare it with `encode_initialization(configuration_)` at recovery. The same digest can decide R1. Test: this probe, with both variants refused. Its fails-without is the current RFTHARD1. |
-| N1 | no | gap | A close that joins after `close_store` has run cannot raise a staged mode to `Close::now`: the Worker's mode is read once. The docs say "any time before then". I did not probe whether a join can arrive between `close_store` and `finish_close` (when `g.io` or `g.watching` is pending). | driver.h:1216-1224 | Optional: complete such a joined `Close::now` after `commit_closes`, or document that it cannot happen. |
-| N2 | no | gap | Pre-existing at main: a group created with a founding override whose founding record never became durable is bootstrapped again by a new process with the options' RFTINIT1 (`initial_record()` reads `founding_`, which is null after a recover). The founding is lost the same way as in R1. This quest did not introduce it, so it is out of scope. | worker.h:236-238, 837 | Separate quest; the same fix as R1 or R2 covers it once the founding is carried by the record or the options. |
-| N3 | no | gap | The A3 claim "a founding override keeps the release" rests on `lazy_created_founding`, which closes only in the creating process. R1's test closes that gap. | test/driver_close_test.cc lazy_created_founding | With R1. |
+| R1 | no | defect | Fixed. The close decision now uses the founding record the log holds, so a founding override is released in every process. | `probe_founding_recovered_close` and `probe_founding_killed` pass at ba2ab65. Tests: `lazy_created_founding_recovered` and `lazy_created_killed`. Mutants: `founding-from-options` and `founding-ignores-log` (queued). | Done. |
+| R2 | no | defect | Fixed. RFTHARD2's configuration digest refuses another identity, cluster, voter set or local voter with main's error: in the table, after a reopen, after a second close, and at every power cut of either close. | `probe_changed_configuration`, `probe_cut_refusal` and `probe_reclose_cut` pass. Tests: `lazy_created_configuration` and `closed_hard`. Mutant: `closed-configuration-unchecked` (queued). | Done. |
+| N1 | no | gap | Closed by documentation. A close that joins after `close_store` keeps the Store's mode; lazy-noop.md and driver.h:492 say so. | docs/mechanisms/lazy-noop.md, Close modes | None. |
+| N2 | no | gap | Still open and not introduced by this quest. A founding group whose founding record never became durable is bootstrapped again from the options' RFTINIT1. | worker.h:236-238 | A separate quest. |
+| N4 | no | nit | A closed bare record held by a joiner is now refused by the digest alone, because the explicit joiner test is gone. A joiner's `encode_initialization` has 0 voters, so its digest can only collide (2^-32). No code path writes such a record. | worker.h:245-247 | Optional: keep `configuration_.voters.empty()` in the Corruption test. |
+| N5 | no | nit | `include/consensus/storage.h` is outside the quest's file set (campaign status warns about it). This is the lead's call. | `campaign status consensus-close-mode` | Widen the file set. |
 
 ## Not run
 
-The suite, CI, sanitizers, and the contributor's cases and mutants (all queued; rerunning them
-belongs to their jobs). Joiner groups (I only read that they keep the release). Multi-voter
-created groups. More than one crash seed per cut in R3. Xapiand's consumer of `Driver::close(id, mode)`.
+- The suite, CI, sanitizers, and the contributor's case and mutant jobs: they were queued, and
+  they belong to their own jobs. My local run of the default case set is not that evidence.
+- Multi-voter created groups.
+- More than one crash seed per cut.
+- Xapiand's consumer of `Driver::close(id, mode)`.
+- A cut during a founding group's released close. The released path is unchanged.
