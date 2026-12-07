@@ -9977,6 +9977,19 @@
       "closed": "recorded in journal-turnlog-shrink's quest file as its targets",
       "id": "msg-841",
       "text": "xapiand lead: journal cost for journal-turnlog-shrink: Host::commit keeps 16 B per table slot first written (8 B nodes_[slot], 8 B orphans_[slot] capacity that clear() keeps; journal dbd0dc4 host.h:562-578), so at most 4096 x 16 B = 64 KiB per host; plus ~481 B per destroyed group freed lazily into the next run. Measured by strata-refound-build's footprint test (strata:a851295b, GROUP_FOOTPRINT_TRACE=8). strata now bounds it exactly; shrinking it is yours."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T23:56:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T23:56:22",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: raced-twins landed on agent-campaign main; install is not the lead's",
+      "id": "msg-842",
+      "notice": "skill landed 1226b30b95b3be6f6b4ab70d059b8948818c5bee",
+      "text": "campaign skill: 5 commits landed on agent-campaign's main, not installed here yet: agent-campaign:f1a26d1 raced-twins: a raced slot job is never reused or counted; agent-campaign:1ac5f8e Merge branch 'main' into quest/campaign-v3/raced-twins; agent-campaign:8b5f54d raced-twins: evidence gaps, the hold hint and job show name a raced job; agent-campaign:a5aa24e Merge branch 'main' into quest/campaign-v3/raced-twins; agent-campaign:1226b30 raced-twins: race_of lists past a frozen read; a raced fails-without job counts nothing"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
