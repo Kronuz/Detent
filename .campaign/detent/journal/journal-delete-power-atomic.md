@@ -170,3 +170,10 @@ finishing open, pre-existing in full mode); the close's own plain tear before st
     aborting seeds, and the pre-marker close tear (marker-0 refusals).
 12. A1b is tagged `--for A1` (the quest file's criteria are A1-A4; A1b is not one).
 
+
+## Durability re-review probes (lead)
+
+The re-review (APPROVE at journal:909f158) ran these probes; each fails by design:
+- 261207-091113-b4fcd5: a barrier in place of the delete's first flush fails the late-close cases (108 checks): the flush is the minimum on macOS plain mode.
+- 261207-091116-147392: a directory fsync in its place fails the same way (114 checks).
+- 261207-091123-949acf, 261207-091126-cca8f6: kill then power cut in the finishing open, plain and full: N1, pre-existing, documented, follow-up quest.
