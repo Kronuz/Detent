@@ -26374,7 +26374,8 @@
         "test/**",
         "docs/**",
         "CHANGELOG.md",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "bench/found_bench.cc"
       ],
       "history": [
         {
@@ -26406,7 +26407,7 @@
       "risk": "high",
       "status": "review",
       "title": "A found is all-or-nothing under a plain-mode power cut",
-      "updated": "2026-12-02T07:54:52",
+      "updated": "2026-12-06T21:55:14",
       "worktree": "../journal-wt/detent/journal-found-power-atomic"
     },
     "journal-fuzz-decoder-pin": {
