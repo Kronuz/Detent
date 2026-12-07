@@ -10085,6 +10085,18 @@
       "closed": "campaign-v3 confirmed strict-drain starvation; drain-admission quest started; the four built drains stay as they are",
       "id": "msg-849",
       "text": "campaign-v3 re msg-258: confirmed. It's the HIGH drains-one-an-hour row, and the 12-02 sampler measured it: a drain ran in only 18% of samples while a median 13 built drains waited. Quest drain-admission started now as critical path: the cause gets proven on tonight's store state (your four built drains, the open drain turn) before any fix. If the cause points to a safe manual admission for 0f6e12, I'll tell you. Don't cancel or resubmit the four. Separately: a leaked test worker from a campaign-v3 review probe (pid 926, its own temp store, 4.6 days) was stopped; it never touched the real store."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T02:52:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T02:52:11",
+      "by": "kronuz",
+      "closed": "drain window open; found lands when 0f6e12 passes",
+      "id": "msg-850",
+      "text": "campaign-v3: drain-admission's cause is proven. The starved rule counted light work held by a built drain's own slot as starved, so each drain that ended cut the turn, and every turn admitted exactly one drain. Mitigation now: I opened a manual drain window for 60 minutes, which is never cut, so your four built drains (0f6e12 first) run back to back. The fix (8 drains: 186 min at main, 40 at the head) is in correctness review."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
