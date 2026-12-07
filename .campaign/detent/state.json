@@ -47655,11 +47655,15 @@
         "multi-voter-idle-wake"
       ],
       "provides": [],
+      "reason": "Lease design accepted (D192); implementation needs consensus-read-lease landed and pinned; that starts when consensus-committed-membership (in review) frees the consensus files",
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "blocked",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-07T11:05:49",
+      "until": [
+        "consensus-read-lease"
+      ],
+      "updated": "2026-12-07T12:21:43",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
