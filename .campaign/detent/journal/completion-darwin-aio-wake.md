@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: ready for review (B1 accepted at completion:fe1cbf7; main merged at 718aa37, docs only; A2 reruns follow)
+State: waiting on jobs 261207-043605-67bbb9 261207-043605-33483c
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
