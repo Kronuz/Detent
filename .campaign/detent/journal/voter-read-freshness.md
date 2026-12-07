@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261206-222634-c02d16 261206-222634-1a5e72 261206-222637-827172 261206-222644-d8d5c0 261206-222650-d43121 261206-222707-625113 261206-222714-6b73dc 261206-222721-5e361a 261206-222730-0d59d0 261206-222736-465d67 261206-222743-18ed36 261206-222750-d82911 261206-222819-b8b407 261206-222829-9062ed 261206-222837-b84323 261206-222843-ed3184
+State: ready for review
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,32 +9,41 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Implementation round 1 (design APPROVED round 2, .campaign/detent/reviews/voter-read-freshness-design.md). Main merged (Detent:5bce8d6c); consensus pin 00207afb has consensus-follower-read. Code Detent:c49b09d4: `fresh` round on the owner (service_runtime.cc), v1 leader-only role checks, Node::start nonce, health counters. Tests: test_relay_service A5 rewritten (relay D adopts/syncs nothing from a cut-off voter; D15: started once), `late_round` (V5). Mutants tests/detent_relay/mutants/confirmation-skipped.patch (A2), late-joins-round.patch (V5). Measure script tests/detent_relay/read_round_measure.py (A3). Docs: namespace-s8.md, authority reference, USAGE + two site pages, MANAGED_FAILOVER "Discovery bound", design doc "Built".
+Fix round 1 for the correctness review (CHANGES at Detent:00ab3789, .campaign/detent/reviews/voter-read-freshness-correctness.md). Main merged (Detent:92d6c33e). Code Detent:5f6673f4 (fixes, test_relay_read_round), Detent:9977d062 (mutants, F2, docs), Detent:c486377e (reference page).
+
+Findings:
+- F1 (an idle request waited ~94 ms for its round): the owner now yields while Node holds frames or completions it has not taken (`Node::output_pending`), so a round submitted at the end of a pass leaves in the next pass, and a completion made inside the read (single voter, no leader known) answers there. Class: every Node call after the pass's network flush (the round's `read`, `propose_prepared`, administrative proposals, the v1 session `read`); one sleep condition covers all. Tests: test_relay_read_round idle phases (follower, leader, single voter; p50 <= 20 ms; locally 1.2-3.0 ms, 50 ms under the mutant). Mutant round-output-untaken.
+- F2 (the measure never opened generation 1): `run.write("/v2/open", ...)` before churn. A3 rerun: main x2, branch x2, strict.
+- F3 (the session gate had no fails-without): mutant session-gate-skipped, killed by test_relay_read_round's cut-off phase (an Open at a voter cut off before it misses its leader answers 200 at once under the mutant, 503 source_not_leader with the gate).
+- N1 (1 ms polling behind a round in flight): `waiting` is transient only while no round flies. Test: test_relay_read_round "behind" (owner passes in 0.5 s <= 50; locally 3-6, 408 under the mutant). Mutant behind-polled.
+
+Other failures at Detent:94fdadb8:
+- test_authority_frames_service "invariant at 389" (native and every CI leg): F1. A single voter with seal_after 1 s: each round waited for an unrelated wake, so the test's loop of nexts outlived the idle seal and the answers moved. Passes locally at Detent:5f6673f4. Main run: job below.
+- test_relay_cut-off "204 after 29 s" (native and every CI leg): this quest's. It dropped main's `serving()` refusal for a parked Next, so a next parked at a cut-off follower held to its wait_ms. Restored for confirmed Nexts (ruling 11). Mutant parked-next-unrefused. Main run: job below.
+- A2 soak 827172, 8 of 20 failed: each was soak.py's 240 s timeout (exit 124), not an assertion; every relay sync paid F1 twice. Rerun at the fix; main soak below for comparison.
+- CI Docs: check_docs reports the exceptions `source-only error admission_full` and `source_not_leader` stale, because the branch's reference page documents both. The fix deletes two lines of tests/docs/docs_exceptions.txt, outside the file set: Blocked on.
 
 ## Next
 
-1. Read the jobs (below). A3: compare branch vs main runs (p50/p99 Open/Next at follower and leader, CPU/request, rounds per pass) against the A/A band and the three send-back thresholds; write the numbers into docs/design/voter-read-freshness.md "Built".
-2. Paste `campaign brief`'s Evidence table; launch nothing else.
-
-Jobs (round 1, code Detent:00ab3789): checks native 261206-222634-c02d16, pins 261206-222634-1a5e72; A2 test_relay_service x20 4-at-once 261206-222637-827172, mutants confirmation-skipped 261206-222644-d8d5c0 and late-joins-round 261206-222650-d43121 (--fails-without); A5 forced probe x8 261206-222707-625113, partition x50 261206-222714-6b73dc, partition TSan 2x25 261206-222721-5e361a 261206-222730-0d59d0, failover x50 261206-222736-465d67, failover TSan 2x25 261206-222743-18ed36 261206-222750-d82911; A3 strict main (5ea0d8af) 261206-222819-b8b407 261206-222837-b84323, branch 261206-222829-9062ed 261206-222843-ed3184.
+1. Read this round's jobs (listed under State once submitted); fold them into Evidence; write the A3 numbers into docs/design/voter-read-freshness.md "Built".
 
 ## Blocked on
 
-Nothing.
+1. Lead: tests/docs/docs_exceptions.txt is outside the file set. The Docs CI check fails at this branch because the reference page now documents `admission_full` and `source_not_leader`, so their two `source-only error` exceptions are stale. Options: (a) add the file to the set and I delete the two lines (recommended); (b) the lead deletes them at landing.
 
 ## Evidence
 
 | Criterion | Evidence |
 |---|---|
-| A1 | docs/design/voter-read-freshness.md; review round 1 CHANGES (Detent:04dd6fbb), round 2 pending; Decisions row pending |
-| A2 | <no evidence yet> |
-| A3 | <no evidence yet> |
-| A5 | <no evidence yet> |
-| A4 | <no evidence yet> |
+| A1 | docs/design/voter-read-freshness.md; design review APPROVED round 2; Decisions row pending |
+| A2 | <this round's jobs> |
+| A3 | <this round's jobs> |
+| A5 | <this round's jobs> |
+| A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
 
 ## Result
 
-Design only, so far.
+Built: the read round (Detent:c49b09d4) and fix round 1 (Detent:5f6673f4, Detent:9977d062, Detent:c486377e). Tests: tests/detent_relay/test_relay_read_round.py, test_relay_service (A5, late_round), test_relay_cut-off; mutants in tests/detent_relay/mutants; measure tests/detent_relay/read_round_measure.py; design docs/design/voter-read-freshness.md.
 
 ## Rulings I made
 
@@ -48,3 +57,8 @@ Design only, so far.
 8. The V5 test lives in test_relay_service (`late_round`, run before any relay so only its requests make rounds) and proves the invariant by the follower's round counters, since tests/detent_authority is outside the file set. The isolated-leader quest's coordinator test (test_namespace_coordinator) is not ported: it tested the dropped client rotation, and the file is outside the set; the forced probe covers the agent end to end.
 9. `history-not-gated.patch` is deleted: the `serving()` gate it mutated is gone; `confirmation-skipped.patch` mutates its successor. `absence-trusted.patch` was already stale at main (does not apply) and is left.
 10. The forced probe and soak scripts run from .scratch/vrf (copies of managed-failover-isolated-leader's build-sys.sh and probe-at-leader.sh).
+11. A confirmed v2 Next refuses `503 not_ready`, parked or new, while `serving()` is false, as main did. The design had dropped it ("nothing while parked"; the bound "plus the rest of its wait_ms"), which broke test_relay_cut-off (relay-mirror-idle-wake F1) and lengthened a parked Next at a cut-off voter from `election_max` to `wait_ms`. Restoring it only shortens a bound and keeps main's behavior; the design doc and the failover discovery bound say so.
+12. F1 is fixed by one sleep condition (`Node::output_pending`), not by a wake after the round alone: it covers the whole class of Node calls after the flush.
+13. The fails-without runs are mutants at the fixed commit (one patch per fix, run by `service_mutant.sh PATCH TEST`), since the new test does not exist at the unfixed commit.
+14. Run.voters takes a group size (1 = a single voter, no peers), so test_relay_read_round checks the single voter's round in the same harness.
+15. A request at a cut-off voter that arrives while a round flies waits for the next round, so it refuses within two rounds (2 x `election_max`), as the design's "at most two rounds" says; test_relay_read_round bounds it at 5 s.
