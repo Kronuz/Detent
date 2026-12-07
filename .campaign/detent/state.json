@@ -26392,12 +26392,28 @@
           "reason": "",
           "voided": [],
           "weakened": []
+        },
+        {
+          "at": "2026-12-06T21:55:29",
+          "lenses": [
+            [
+              "correctness",
+              "durability"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one review per high quest (skill): the durability review carries the correctness questions",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
         }
       ],
       "journal": "../Detent-wt/detent/journal-found-power-atomic",
       "landed": [],
       "lenses": [
-        "correctness",
         "durability"
       ],
       "milestone": "",
@@ -26407,7 +26423,7 @@
       "risk": "high",
       "status": "review",
       "title": "A found is all-or-nothing under a plain-mode power cut",
-      "updated": "2026-12-06T21:55:14",
+      "updated": "2026-12-06T21:55:29",
       "worktree": "../journal-wt/detent/journal-found-power-atomic"
     },
     "journal-fuzz-decoder-pin": {
