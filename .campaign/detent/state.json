@@ -28824,6 +28824,40 @@
       "updated": "2026-11-21T08:29:19",
       "worktree": ""
     },
+    "journal-open-kill-power": {
+      "accepted": {},
+      "after": [
+        "journal-delete-power-atomic"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/journal",
+      "risk": "high",
+      "status": "planned",
+      "title": "A kill then a power cut in the finishing open never leaves a group naming missing files",
+      "updated": "2026-12-07T09:17:53"
+    },
     "journal-open-single-read": {
       "accepted": {},
       "after": [
