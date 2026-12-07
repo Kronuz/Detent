@@ -25,7 +25,10 @@ TSan build; job 261207-144500-18ebd6 runs the test 8 times and prints the relay'
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Lead: file set widening (msg: set narrowed to run_relay_pages.py, namespace_relay.cc/.hh). A deterministic
+reproduction needs tests/detent_relay/test_relay_pages.cc (its answer_owns harness holds builds with a BuildRunner);
+the system test alone reproduces only by chance (2 failures in CI). Please add that file when the probe names the
+cause; until then I continue with the probe job. Fails-without logs must print a line starting 'FAIL <what>'.
 
 ## Evidence
 
