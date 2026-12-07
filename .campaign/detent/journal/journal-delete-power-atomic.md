@@ -1,6 +1,6 @@
 # journal-delete-power-atomic: journal
 
-State: ready for review
+State: waiting on jobs 092944-8e458d 092948-1e81d0 092953-ed1868 092958-d9ccf7 093003-c1b6f0 093007-e218bf 093012-f4f0f0 093017-1b9505 093022-90a2f0 093040-de489f 093040-851527 093041-2eb26f 093041-ee3101
 Quest: .campaign/detent/quests/journal-delete-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,6 +25,14 @@ journal:518a209.
   only past the flush. Mutant: mutant/dpa-c3 (journal:73333d7, head without the first flush).
 - C2: sync-mode.md's delete row names the flush and `Order::ordered` (before and after the
   renames) against `Order::none`. C5/N6: the delete_group comment names the flush.
+- Round 3 jobs (journal:518a209 unless named; branch pushed for CI):
+  A1: 261207-092944-8e458d crash_plain, -092948-1e81d0 crash_finish_plain, -092953-ed1868
+  crash_split_plain, -092958-d9ccf7 store_found delete_tear; fails-without C3: -093017-1b9505
+  crash_plain at mutant/dpa-c3 (b4be76 had 114 failing checks with the loose verify).
+  A2: -093003-c1b6f0 full crash, crash_finish, refused (failed_flush); -093007-e218bf
+  store_found power, power_one; fails-without C1: -093012-f4f0f0 refused at mutant/dpa-c1.
+  A3 reruns (strict): -093040-de489f, -093040-851527, -093041-2eb26f, -093041-ee3101.
+  A4: suite -093022-90a2f0.
 - Local (quiet light, build/): refused 45 checks, crash_plain 6642, crash 2892,
   crash_finish_plain 43421, crash_finish 8092: 0 failures.
 
