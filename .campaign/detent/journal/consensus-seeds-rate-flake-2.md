@@ -1,6 +1,6 @@
 # consensus-seeds-rate-flake-2: journal
 
-State: ready for review (round 2 at consensus:1b1eaa1)
+State: waiting on jobs 261206-223702-c24b88 261206-223708-edce23 261206-223716-38662c 261206-223724-c9203c 261206-223731-7f7ace 261206-223737-2e0e68 261206-223742-240217 261206-223747-9819e8 261206-223751-2c9b86 261206-223759-c157be
 Quest: .campaign/detent/quests/consensus-seeds-rate-flake-2.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,13 +9,19 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 2 (resumed 2026-12-06): consensus main merged (consensus:4fe9931). Scripts in
-/Users/kronuz/.scratch/detent/consensus-seeds-rate-flake-2/: build.sh [PATCH], runs.sh BUILD N
-pass|gap [LO HI], flood.py IFACE [LO HI], boundary.py (rate at interval 150 ms, jitter 0).
+Round 2 (resumed 2026-12-06): consensus main merged (consensus:4fe9931); fix at
+consensus:1b1eaa1, pushed. Scripts in /Users/kronuz/.scratch/detent/consensus-seeds-rate-flake-2/:
+build.sh [PATCH] (a patched build goes to .scratch/build-<patch>, the file restored after),
+runs.sh BUILD N pass|gap [LO HI] (gap: exits 1 only when a run aborted at the gap check and no
+run failed otherwise, the R1 fix), procs.sh BUILD N pass|shared (the same for processes'
+distinct-ports check), flood.py IFACE [LO HI], boundary.py, mutant.py REPO BASE NAME. Mutants at
+1b1eaa1, kept by refs/mutants/seeds-rate-flake-2/*: half-interval consensus:91ecd84, late
+consensus:c3c9658, random-port consensus:ca22764.
 
 ## Next
 
-1. Local boundary runs at head and base, commit, submit the round's jobs.
+1. When the jobs finish: read each log whole, fill the Evidence rows, then the correctness
+   review's re-check (`campaign accept ... --confirm R1=... R2=...` is the lead's).
 
 ## Blocked on
 
@@ -90,10 +96,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261202-070749-7f052c (fails without, at main 854507b: rate beside flood.py, 5 runs, expected to abort at line 576); table and cause above |
-| A2 | 261202-070753-4d8865 (head 228bbaa beside flood.py, 10 runs: none fail, at least half print datagrams from other sources); 261202-070749-7f052c (the same at the fix's parent fails); 261202-070757-d0cba5 (fails without: mutant c752f19, interval/2 + jitter = 50-100 ms, plain rate 3 runs) |
-| A3 | 261202-070803-4e2578 (50 rate runs beside 4 burners at head, strict) |
-| A4 | 261202-070808-630ac0 (suite at 228bbaa); CI at the pushed head |
+| A1 | 261206-223702-c24b88 (fails without, at main consensus:b2c59c5, which has no sender filter: rate beside flood.py on 20000-39999, exits 1 only if a run aborts at the gap check, R1); table and cause above |
+| A2 | 261206-223702-c24b88 (the parent fails); 261206-223708-edce23 (head beside flood.py on its ephemeral ports: all pass, half hear it); 261206-223716-38662c (fails without: the bound at 4fe9931); 261206-223724-c9203c (the bound at head, 20 pass); 261206-223731-7f7ace (fails without: mutant half-interval); 261206-223737-2e0e68 (fails without: mutant late); 261206-223742-240217 (fails without: mutant random-port, R2); 261206-223747-9819e8 (processes at head, 10 pass) |
+| A3 | 261206-223759-c157be (50 rate runs beside 4 burners at head, strict) |
+| A4 | 261206-223751-2c9b86 (suite at 1b1eaa1); CI at the pushed head |
 
 Local, before the jobs (quiet light, not evidence): main beside flood.py 3/3 abort at line 576
 (`rate: 16 datagrams in 1.5 s, 14 sent, the host's lag 1 ms`); head 8/8 pass, 1-2 printed from
@@ -101,20 +107,57 @@ other sources where the flood reached the port in time (5 earlier head runs prin
 flood's sweep of 20000 ports ran slower than 1.5 s under load, so foreign.sh now fails a trial
 where fewer than half the runs heard the foreign source).
 
+Other jobs examined (round 1, at 228bbaa, superseded by 1b1eaa1's code): 261202-070749-7f052c
+(vacuous, R1), 261202-070753-4d8865 (failed: one plain upper-bound abort, the round 2 cause),
+261202-153715-fe8be4 (head beside flood.py, 10 pass), 261202-070757-d0cba5 (mutant at 228bbaa),
+261202-070803-4e2578, 261202-180124-f81465 and 261202-192421-ead3f8 (A3, timeouts: the host's
+CPU speed limit; ead3f8's one failure is the upper bound), 261202-070808-630ac0 (suite at
+228bbaa). Review probes: 261202-191431-e3c68a (every gap printed: 2 of 40 plain runs over the
+upper bound by 1.1 and 1.3 ms), 261202-071805-4bbfc2 (an 85 ms gap aborts 10 of 10),
+261202-071810-72cdf2 (siblings beside floodK: 0 failed; a 20000-port sweep rarely lands in drops'
+few-ms window, so it did not show the exposure; the round's random-port mutant does),
+261202-102414-adc2e9 and 261202-105543-08091a (R1's vacuity).
+Local at 1b1eaa1 (quiet light, not evidence): processes passes ("1001 run ports held at once by
+two processes, all distinct"), drops and forged_rotating pass, rate 3 of 3 pass with "its
+timers' slack up to 711-1008 us".
+
+## Review findings (correctness, CHANGES at 228bbaa)
+
+- R1 (fails-without vacuous): runs.sh `gap` exits 1 only when some run aborted at the gap check
+  (rc 134 and `gap >= 90ms` in its log) and none failed otherwise, so a run that never reached
+  the check reads as a pass of the base, i.e. the fails-without job fails. Resubmitted as
+  261206-223702-c24b88 at main consensus:b2c59c5. The same rule carries every fails-without of
+  this round (the bound, both mutants; procs.sh `shared` for R2).
+- R2 (siblings): fixed for the class, see "R2: the class" above; test: processes' distinct-ports
+  check, fails-without 261206-223742-240217 at mutant random-port, head 261206-223747-9819e8.
+- R3 (CI red on macos-x86_64 at 228bbaa, groups fetch-alongside, also red on main): the lead's;
+  CI runs again at the pushed 1b1eaa1.
+- N1: folded into runs.sh and procs.sh (each names the assertion that fired).
+- N2: the flood jobs run exclusive (c24b88, edce23).
+- N3: not done: test/transport/seeds_mutants.py is outside this quest's file set; the round's
+  mutants are made by mutant.py (scratch). Adding half-interval, late and random-port there is a
+  one-line entry each for whoever owns that file.
+
 ## Result
 
-test/transport/seeds_test.cc rate(): the raw listener decodes each datagram and times only those
-whose sender is this Seeds' (`seeds.sender()`); others are counted and printed ("N from other
-sources"). Bounds unchanged: 90 ms exact below, 150 ms + lag above, burst and count as before.
-docs/mechanisms/seeds.md's `rate` line states the case (it still named the old 100 ms slack).
-Numbers pending the jobs.
+consensus:228bbaa (round 1): rate's raw listener times only datagrams whose sender is this
+Seeds'; others are counted and printed ("N from other sources").
+consensus:1b1eaa1 (round 2), test/transport/seeds_test.cc: run_port() reserves the kernel's free
+ephemeral port on 127.0.0.1 for the process's life (close-on-exec), never 58880; processes checks
+1001 ports held by two processes are distinct; rate arms a probe timer for interval + jitter on
+each heard datagram and bounds each gap by `longest + slack[i - 1] + lagged`, lower bound 90 ms
+unchanged; it prints "its timers' slack up to N us". docs/mechanisms/seeds.md states the run port,
+the processes check and the rate bound with its measured slack. Numbers pending the jobs.
 
 ## Rulings I made
 
-- Filter by sender, not by a private port: `run_port()` stays random, since only rate's raw
-  listener is unfiltered; every other case's Seeds already drops other-cluster datagrams, and
-  a same-cluster foreign sender is a distinct seed key there. A sender filter is exact for any
-  port collision, including two runs of the rate case itself (same cluster 'R').
+- Round 1's ruling that `run_port()` could stay random did not hold (R2: drops' counters count
+  every datagram on the port). Round 2 reserves the port (see "R2: the class"); rate keeps its
+  sender filter, since what it times is this source's rate whatever else reaches the port.
+- R2's option: a reserved port, none of the reviewer's three; the reasons are under "R2: the
+  class". Its cost: one held descriptor per run port.
+- The upper bound adds the probe's measured slack rather than a constant (D152); it adds nothing
+  where timers fire on time (Linux's 50 us slack), and the late mutant (20 ms over) still aborts.
 - The foreign count is printed, not asserted: it is the environment's, not the source's.
 - The quest's "10 of the last 60 failed runs" did not hold: the 60 failed runs' logs show one
   seeds_rate failure (46895584975); the table names it. Runs whose failed attempt was rerun
