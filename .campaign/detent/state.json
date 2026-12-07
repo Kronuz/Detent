@@ -12986,6 +12986,42 @@
       "updated": "2026-12-07T00:49:43",
       "worktree": ""
     },
+    "consensus-committed-membership": {
+      "accepted": {},
+      "after": [
+        "consensus-lazy-membership-await"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "consensus:driver"
+      ],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "The Driver answers the committed membership next to the latest one",
+      "updated": "2026-12-07T11:17:36"
+    },
     "consensus-create-from-capture": {
       "accepted": {
         "correctness": {
