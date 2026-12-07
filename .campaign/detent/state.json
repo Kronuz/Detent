@@ -10926,6 +10926,40 @@
         ]
       },
       "text": "set voter-read-freshness: unlocks frees CMakeLists.txt, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, docs/perf/http-client-adoption.md, include/detent_delivery/client.hh, include/detent_transport/**, src/CMakeLists.txt, src/detent_delivery/**, tests/detent_authority/CMakeLists.txt, tests/detent_delivery/** for http-client-adoption; frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption; frees tests/detent_system/run_relay_pages.py, src/detent_relay/** for relay-pages-tsan-flake; frees include/consensus/**, src/**, test/**, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest; frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-read-lease; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T14:36:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T14:36:55",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-905",
+      "items": {
+        "consensus-lazy-learner-rest": "frees include/consensus/**, src/**, test/**, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest",
+        "consensus-read-lease": "frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-read-lease",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "journal-delete-flush-by-mode": "frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode",
+        "journal-record-order": "frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-record-order",
+        "journal-turnlog-shrink": "frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink",
+        "msgpack-adoption": "frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption",
+        "split-consensus": "frees include/consensus/**, test/** for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-lazy-learner-rest",
+          "consensus-read-lease",
+          "consensus-transport-budgets",
+          "journal-delete-flush-by-mode",
+          "journal-record-order",
+          "journal-turnlog-shrink",
+          "msgpack-adoption",
+          "split-consensus"
+        ]
+      },
+      "text": "journal-delete-power-atomic landed: unlocks frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode; frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-record-order; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink; frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption; frees include/consensus/**, src/**, test/**, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest; frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-read-lease; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -13305,11 +13339,46 @@
         "docs/**",
         "CHANGELOG.md"
       ],
-      "journal": "../Detent-wt/detent/consensus-committed-membership",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-07T14:39:00",
+          "ci": {
+            "commit": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+            "runs": [
+              47920183242
+            ]
+          },
+          "commit": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+          "criteria": {
+            "A1": "261207-131141-1aaeaa, 261207-131142-59fa78, 261207-131142-14aba2, 261207-131103-0b2fb0; fails without: 261207-131107-2c2d66, 261207-131146-3aad0c, 261207-131150-1bed81, 261207-131154-25f985",
+            "A2": "261207-131142-8d813c; fails without: 261207-131157-82ce7c",
+            "A3": "[artifact] docs/DRIVER.md \"Membership in GroupState\" (both values, event table); CHANGELOG.md 2026-12-07 Added, Fixed",
+            "A4": "261207-131201-e78aa9"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261207-131201-e78aa9",
+              "level": "light",
+              "seconds": 1661.1,
+              "state": "done",
+              "what": "consensus-committed-membership check suite at 890b6e685581"
+            }
+          ],
+          "final": true,
+          "from": "70de859425b29c07beacf8ba601923f51cd2eb4e",
+          "reason": "",
+          "tested": "890b6e685581f2ad72e6ea157490a83bdd6b36a4"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [
@@ -13317,10 +13386,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "The Driver answers the committed membership next to the latest one",
-      "updated": "2026-12-07T13:50:57",
-      "worktree": "../consensus-wt/detent/consensus-committed-membership"
+      "updated": "2026-12-07T14:39:07",
+      "worktree": ""
     },
     "consensus-create-from-capture": {
       "accepted": {
