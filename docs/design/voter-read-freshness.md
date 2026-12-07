@@ -1,8 +1,8 @@
-> Status: LEASE DESIGN FOR REVIEW (2026-12-07). D189 (owner) replaces the read round with a read lease: "Lease" is the design under review. "The mechanism", "Gather", "Cost model" and "Built" describe the round (approved at round 2, D185; built; its cost fit at `Detent:f48075c7`), which "Lease" removes.
+> Status: LEASE DESIGN FOR REVIEW, FIX ROUND 1 (2026-12-07). D189 (owner) replaces the read round with a read lease: "Lease" is the design under review, with the design review's findings (CHANGES at `Detent:444fc1a0`) folded in. The Abstract, "The mechanism", "Gather", "Cost model", "Interaction with D1 and D9", "Cost", "Discovery bound", "Limits", "Built" and "Status" describe the round (approved at round 2, D185; built; its cost fit at `Detent:f48075c7`), which "Lease" removes.
 
 # Voter read freshness
 
-A voter answers history and sessions only from state its leader confirmed current for that request.
+A voter answers history and sessions only from state a current read lease covers.
 
 - Author: [Germán Méndez Bravo](mailto:german.mb@gmail.com). Created 2026-11-21.
 - Base: `Detent:b56e58e4` (main), `consensus:e35356a`.
@@ -22,121 +22,149 @@ The fix is a ReadIndex round, as in the Raft dissertation (section 6.4): before 
 
 ## Lease
 
-D189 (owner, 2026-12-07): reads are confirmed by a read lease that the leader's appends extend, not by a round per read. A member, leader or follower, answers a v2 Open, a v2 Next and `/v2/history/layouts` from local state only while its lease holds, and every lease ends a margin before any other leader can be elected.
+D189 (owner, 2026-12-07): reads are confirmed by a read lease that the leader's appends extend, not by a round per read. A member, leader or follower, answers a v2 Open, a v2 Next and `/v2/history/layouts` from local state only while its lease holds, and every lease ends before any other leader can be elected.
 
 ### Guarantee
 
 A lease covers one applied index `A` and lasts until a time `U`. While it holds:
 
-1. No leader of a later term has been elected, so every entry committed so far was committed by the lease's leader or before it.
-2. The state at `A` holds every entry committed before the lease's anchor, an instant less than `l` before `U` (`l_L` = 978 ms at the leader, `l_F` = 957 ms at a follower; "Safety").
+1. No leader of a later term has been elected, so every acknowledged write was acknowledged by the lease's leader or by a leader before it.
+2. The state at `A` holds every write acknowledged before the lease's anchor, an instant at most (E - d) / (1 + rho) = 988 ms of real time before the lease ends ("Safety").
 
-So an answer misses at most the writes committed in the last `l` before it, all by the current leader, and a member cut off from its leader stops answering at most `l` after its last anchor, before any other leader can commit, and answers again only once a current leader grants it a new lease. This is bounded staleness, not linearizability: a write acknowledged 50 ms before an Open at a follower is missing from the answer if the follower's newest grant predates it. In steady state the anchor is at most one heartbeat (100 ms) plus a round trip old. The round gave linearizable answers; D189 trades that for no per-read cost. Version 1 sessions, strong reads (`/v2/read`) and result lookups keep the leader's ReadIndex (`node.read`, unchanged), so every route that was linearizable before this quest stays linearizable.
+At the leader the two make answers linearizable, which is what the vote guard (Guarantee 1) buys a client: the leader acknowledges a write only after applying it (completions come out of the apply path, `node.cc`), every write of an earlier term is committed below its term's first entry, which `C_q` covers ("Leader"), and no later leader has acknowledged any.
+
+At a follower answers are bounded-stale: an answer holds every write acknowledged more than about 1 s (988 ms of real time) before it, and possibly later ones, so a write acknowledged 50 ms before an Open at a follower can be missing from it. A member's answers never go backwards (its applied index only grows); across members they can, by up to that bound. In steady state the anchor trails by a heartbeat (100 ms) plus a round trip. A member cut off from its leader stops answering at most `l` after its last anchor, before any other leader can be elected, and answers again only once a current leader grants it a new lease. Whether bounded-stale follower answers are acceptable is the owner's call (design review L5): the quest's Outcome and A2, and `docs/USAGE.md:203`, still promise linearizable voter answers.
+
+Version 1 sessions, strong reads (`/v2/read`) and result lookups keep the leader's ReadIndex (`node.read`, unchanged) and stay linearizable. A client that mixes them with v2 Opens at followers gets no ordering across the two.
 
 ### Where it lives
 
-Consensus grants, tracks and computes the lease; the service asks for it and checks it when it answers. The safety argument rests on four things consensus owns: the leader's appends and their answers, the leader-contact guard on votes, elections and transfers, and the Core's clock. Splitting the lease across the two would split that argument. The service holds no lease state.
+Consensus grants, tracks and computes the lease; the service asks for it and checks it when it answers. The safety argument rests on four things consensus owns: the leader's appends and their answers, the vote guard, elections and transfers, and the Core's clock. Splitting the lease across the two would split that argument. The service holds no lease state.
 
-What consensus provides (proposed quest consensus-read-lease, in the journal):
+What consensus provides (proposed quest consensus-read-lease, in the journal), each only with `lease_drift` set:
 
-1. `Timing::lease_drift`, the drift bound in parts per million; 0, the default, grants no lease. Detent sets 10,000 (1%). It is invalid with `quiesce`: a leader at rest sends nothing, and `LeaderGone` clears the guard early.
+1. `Timing::lease_drift`, the drift bound in parts per million; 0, the default, grants no lease and changes nothing below. Detent sets 10,000 (1%). It is invalid with `quiesce`: a leader at rest sends nothing.
 2. A grant on every `AppendRequest`: `lease{echo, remaining, index}` ("Follower").
 3. `Core::lease_until(Index applied)`: the Core time (the host's Tick unit, ms) until which state at `applied` may be served, 0 for none. The Worker and Detent's `Node` pass it through.
-4. The clock covers inputs: `Receive::at` is the host's clock read after the frame was decoded, and the Core steps the frame at `max(now, at)`. Today Detent steps a frame at `peers->admit()` with the previous pass's Tick, so after an owner stall a follower stamps its leader contact earlier than the frame's arrival and its guard ends early by up to the stall.
-5. The start guard: a voter refuses pre-votes and untransferred votes for `election_min` after `Start`, as after a leader's frame. Today a voter that answered the leader, crashed and restarted grants a vote at once, which would let a quorum form inside the leader's lease.
-6. Transfers: a `TimeoutNow`, a witness's handoff included, leaves only once every lease the leader granted has ended (at most `l_F`), and the leader's own lease is void from the transfer's start to the end of its term. A transferred vote bypasses the guard, so without this rule a new leader could be elected inside a lease.
+4. One clock rule: the Core steps every input at `max(now, its time)`. A frame's time is `Receive::at`, the host's clock read after the frame was decoded; a Tick's is `tick.now`, so a Tick earlier than `now` still drives heartbeats, CheckQuorum and elections (today `handle(Tick)` drops it). Today Detent steps a frame at `peers->admit()` with the previous pass's Tick, so after an owner stall a follower stamps its leader contact earlier than the frame's arrival and its guard ends early by up to the stall.
+5. The vote guard: a voter refuses pre-votes and untransferred votes while it leads and for `election_min` after the newest of a current leader's frame it stepped, its own `Start` (a reopen included) and its last instant as leader. Nothing clears it: `Gone` and `LeaderGone` drop the leader, empty the follower's lease and start the election timer, as today, but leave the guard to run out. Today `leader_lost` zeroes the contact and `heard_from_leader()` needs a known leader, so a restarted voter, a voter that heard `Gone` (sent on every fence, `Driver::report_fence`) or `LeaderGone`, and a leader that just stepped down vote at once.
+6. Rpc identity: an append's rpc is `(start, token)`, the leader's start nonce beside its token counter, wherever the lease names it (the leader's records, the answers it counts, the follower's ring, the echo). A reopen resumes its closed term with the token counter restarted, so a token alone would match a late answer to the previous incarnation's append and credit it with a later `s`.
+7. Transfers: from a transfer's start the leader's lease is Void and it grants nothing; a `TimeoutNow`, a witness's hand-off included, leaves only once every lease the leader granted has ended (at most `l_F`). A TimeoutNow is resent each heartbeat and may arrive late, and the transferred vote bypasses the guard, so no lease of the term may start once one has left: a transfer that aborts before any TimeoutNow left ends Void, and one that aborts after makes the leader step down, ending Void with its term.
+
+Item 7's step-down costs an election after an aborted transfer, which is rare (the target did not catch up or win within `election_max`). The alternative, naming the aborted transfer on later appends so members ignore its late TimeoutNow and transferred votes, adds a field to two messages and a rule at every voter for that rare case.
 
 ### Clocks
 
 Each lease is measured on one member's clock only; no member compares its clock with another's. The bound needs each clock's rate within `rho` of real time and no clock that stops while real time passes. `rho` = 1%: a crystal (about 100 ppm) slewed by NTP (at most 500 ppm on Linux) stays within 600 ppm, so 1% is about 16 times the worst case and costs 20 ms of the lease.
 
-Detent reads one clock, `lease_clock()`, for the Tick, `Receive::at` and the check: a monotonic clock that also counts system suspend (Linux `CLOCK_BOOTTIME`; macOS `CLOCK_MONOTONIC`, which "will continue to increment while the system is asleep" (`clock_gettime(3)`); FreeBSD's equivalent confirmed against its manual in the implementation round). `steady_clock` on Linux is `CLOCK_MONOTONIC`, which stops during suspend: a leader suspended for 2 s would wake believing its lease held. A monotonic clock never jumps with the wall clock, so a wall-clock change is no event at all. Truncation to ms and the check's rounding cost at most 2 ms (`d`): Ticks round down, the check rounds up.
+Detent reads one clock, `lease_clock()`, for the Tick, `Receive::at` and the check: a monotonic clock that also counts system suspend. Linux `CLOCK_BOOTTIME`; macOS `CLOCK_MONOTONIC_RAW`, which counts sleep and is "unaffected by frequency or time adjustments" (`clock_gettime(3)`; the page does not say `CLOCK_MONOTONIC` never steps), its crystal rate far inside 1%; FreeBSD's equivalent confirmed against its manual in the implementation round. `steady_clock` on Linux is `CLOCK_MONOTONIC`, which stops during suspend: a leader suspended for 2 s would wake believing its lease held. A monotonic clock never jumps with the wall clock, so a wall-clock change is no event at all. Truncation to ms and the check's rounding cost at most 2 ms (`d`): Ticks round down, the check rounds up.
 
 ### Leader
 
-The leader records, for each append it sends, the Core time of the step that sent it (`s`) and its commit index then (`C`). A voter's answer in the leader's term to an append sent at `s` proves that voter stepped a frame of this term after `s`, so (with the clock covering inputs and the start guard) it refuses pre-votes and untransferred votes until its clock has advanced `election_min` past a reading taken after `s`. The leader itself ignores both while it leads.
+The leader records, for each append it sends while `reads_at_commit()` holds (an entry of its term is committed, or it is lazy with its commit at its last index), the rpc, the Core time of the step that sent it (`s`) and its commit index then (`C`). Appends sent before that count for nothing: their `C` can trail an entry an earlier leader committed and acknowledged. A voter's answer in the leader's term to a recorded append proves that voter stepped a frame of this term after `s`, so it refuses pre-votes and untransferred votes until its clock has advanced `election_min` past a reading taken after `s` (items 4 and 5). The leader itself refuses both while it leads and for `election_min` after.
 
-Let `s_q` be the q-th newest of the leader's own `now` and, for each other voter of the membership in force, the newest `s` it has answered, where q is that membership's quorum; `C_q` is the commit index recorded with `s_q`. Once an entry of the leader's term is committed, its lease is `U_L = s_q + l_L` over state at `A >= C_q`. A lone voter's `s_q` is its own `now`, so it always holds a lease. A single-voter membership change keeps any two adjacent memberships' quorums intersecting, as for commits and ReadIndex probes.
+Let `s_q` be the q-th newest of the leader's own `now`, counted only while it is a voter of the membership in force (as `advance_commit` and CheckQuorum count it, D4), and, for each other voter of that membership, the newest recorded `s` it has answered, where q is that membership's quorum; `C_q` is the commit index recorded with `s_q`. The lease is `U_L = s_q + l_L` over state at `A >= C_q`, and `C_q` is at least the term's first index (or the lazy leader's whole log). A lone voter counts its own `now` from its election, NoOp deferred or not, so it always holds a lease.
+
+A membership change recomputes `s_q` over the new membership, which may lower it. Leases granted under the previous membership stay safe: two adjacent memberships' quorums intersect, and the change commits only once a quorum of the new one answers an append sent after it, which moves `s_q` past every anchor taken before the change.
 
 ### Follower
 
-The follower records, for each `AppendResponse` it sends its leader, the rpc and the Core time of that step (`a`), in a ring of 16 per (term, leader). The leader's grant names the newest rpc that follower has answered in this term (`echo`), the leader's remaining lease at the step that sends the append (`remaining = U_L - now`, 0 when it holds none) and `C_q` (`index`). The follower takes a grant only from its current leader in its term, with `echo` in its ring and `remaining > 0`, and adds the entry `(index, U_F = a + remaining x k - d)`, where `k = (1 - rho) / (1 + rho)`.
+The follower records, for each `AppendResponse` it sends its leader, the rpc and the Core time of that step (`a`), in a ring of 16 per (term, leader). The leader's grant names the newest rpc that follower has answered in this term (`echo`), the leader's remaining lease at the step that sends the append (`remaining = U_L - now`, 0 when it holds none) and `C_q` (`index`). The follower takes a grant only from its current leader in its term, with `echo` in its ring and `remaining > 0`, and adds the entry `(index, U_F = a + remaining - d)`.
 
-The anchor is the follower's own send, not the grant's arrival: the leader received that answer before the step that granted, so `a` precedes the grant in real time however late the grant arrives. A grant queued behind a stop or a stall therefore extends nothing past what was true when the follower last spoke. `lease_until(A)` is the largest `U_F` among entries with `index <= A`; an entry ends at `U_F`, and at most `l_F` / heartbeat, about 10, live at once. Answering from an older entry whose index is applied, while the newest grant's entries still travel on the data lane, keeps a follower under writes from waiting on them (the round's M1).
+The anchor is the follower's own send, not the grant's arrival: the leader received that answer before the step that granted, so `a` precedes the grant in real time however late the grant arrives. A grant queued behind a stop or a stall therefore extends nothing past what was true when the follower last spoke. `lease_until(A)` is the largest `U_F` among live entries with `index <= A`. An entry is dropped when its `U_F` passes or when another dominates it (an index at or below its own and a `U_F` at or above its own): a dominated entry never answers a lookup, and every other one may. Under writes both the grants' indices and their `U_F` grow, so no entry dominates an older one and about `l_F` / heartbeat, 10, are live at once. A follower whose apply trails the newest grant answers from an older entry whose index it has applied, so it does not wait for the newest grant's entries on the data lane (the round's M1).
 
 ### Safety
 
-`E` = `election_min` = 1,000 ms, `election_max` = 2,000 ms, heartbeat 100 ms (Detent's fixed-voter profile, `service_options.cc`), `rho` = 1%, `d` = 2 ms, `k` = 0.99 / 1.01 = 0.9802.
+`E` = `election_min` = 1,000 ms, `election_max` = 2,000 ms, heartbeat 100 ms (Detent's fixed-voter profile, `service_options.cc`), `rho` = 1%, `d` = 2 ms.
 
-1. A voter that stepped a frame sent at `s` grants no vote before real time `s + (E - d) / (1 + rho)`: its guard runs `E` on its clock from a reading at or after the frame's arrival, and its clock runs at most `1 + rho` fast.
-2. A quorum answered appends sent at or after `s_q`, and any quorum that elects a leader of a later term meets it. So no such leader exists before `s_q + (E - d) / (1 + rho)` in real time.
-3. The leader's clock runs at least `1 - rho` slow, so `l_L = (E - d) x k` = 998 x 0.9802 = **978.2 ms** of its clock ends no later than (2).
-4. A follower's lease ends at most `remaining x k - d` of its clock after `a`, which precedes the granting step in real time; so it ends before the leader's lease does. Its longest lease is `l_F = l_L x k - d` = **956.9 ms**.
+1. A voter that stepped a frame sent at `s` grants no vote before real time `s + (E - d) / (1 + rho)`: its guard runs `E` on its clock from a reading at or after the frame's arrival (item 4), nothing clears it (item 5), and its clock runs at most `1 + rho` fast.
+2. A quorum of the membership in force answered appends sent at or after `s_q`, and any quorum that elects a leader of a later term meets it (an adjacent membership's included). So no such leader exists before `s_q + (E - d) / (1 + rho)` in real time, except by a transfer, during which no lease of the term holds (item 7).
+3. The leader's clock runs at least `1 - rho` slow, so `l_L = (E - d)(1 - rho) / (1 + rho)` = 998 x 0.9802 = **978.2 ms** of its clock ends no later than (2).
+4. A follower's lease ends at most `remaining - d` of its clock after `a`, which precedes the granting step in real time. The granting step is at most `(now - s_q) / (1 - rho)` after `s_q` and the follower's clock runs at least `1 - rho` slow, so the lease ends before `s_q + l_L / (1 - rho)`, the bound in (2). Its longest lease is `l_F = l_L - d` = **976.2 ms** of its clock.
 
-The inequality, lease + drift bound < election timeout: `l_L + (E - d)(1 - k) + d = E`, that is 978.2 + 19.8 (1% drift on the voter's and the leader's clocks) + 2 (rounding) = 1,000 ms, and `l_F` = 956.9 < `l_L`. Message delay is not in it: a late append or answer only moves an anchor earlier. Steady state at a follower on one host: `s_q` trails the grant by at most a heartbeat and a round trip, so each grant leaves about 840 ms of lease ahead and the next one comes 100 ms later; a lease lapses only after about 0.85 s without a grant.
+The inequality, lease + drift bound < election timeout: `l_L + (E - d)(1 - (1 - rho) / (1 + rho)) + d = E`, that is 978.2 + 19.8 (1% drift on the voter's and the leader's clocks) + 2 (rounding) = 1,000 ms. Message delay is not in it: a late append or answer only moves an anchor earlier. Staleness is bounded in real time at both roles: an answer misses at most the writes acknowledged after its anchor, at most (E - d) / (1 + rho) = 988 ms before the lease ends. Steady state at a follower on one host: `s_q` trails the grant by at most a heartbeat and a round trip, so each grant leaves about 870 ms of lease ahead and the next one comes 100 ms later; a lease lapses only after about 0.87 s without a grant.
+
+The timing model and one rule model per review finding (the old rule violates, the fixed one holds) are the journal's model jobs. They check the rules, not Raft: the consensus simulation (owed below) is the test.
 
 ### Lifecycle
 
 Leader (consensus):
 
-| State \ event | Own-term entry commits | Voter answers an append sent at `s` | Append sent | Time reaches `U_L` | Step-down, removal, fence, stop | Transfer starts | Lookup `lease_until(A)` |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Unconfirmed (leading, no own-term entry committed) | Lapsed, or Held once `s_q + l_L > now` | voter's newest `s` kept | records `(rpc, s, C)`; grants `remaining` 0 | (none) | Off | Void | 0 |
-| Lapsed (`U_L <= now`) | (done) | `s_q`, `U_L` recomputed; Held if `U_L > now` | records; grants 0 | (none) | Off | Void | 0 |
-| Held (`U_L > now`) | (done) | `U_L` recomputed; never decreases (each voter keeps its newest `s`) | records; grants `U_L - now`, index `C_q` | Lapsed | Off; granted follower leases run out on their own `U_F` | Void; `TimeoutNow` waits for the last granted `U_F` | `U_L` if `A >= C_q`, else 0 |
-| Void (transfer started this term) | nothing | kept, no lease | grants 0 | (none) | Off | (in it) | 0 |
-| Off (not leading) | follower table | | | | | | 0 |
+| State \ event | `reads_at_commit()` becomes true | Voter answers a recorded append sent at `s` | Append sent | Time reaches `U_L` | Membership in force changes | Leaves leadership (step-down, removal, fence, stop) | Transfer starts | Transfer aborts | Lookup `lease_until(A)` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Unconfirmed (leading, `reads_at_commit()` false) | Lapsed; a lone voter Held | (none recorded) | not recorded; grants `remaining` 0 | (none) | stays | Off | Void | (none) | 0 |
+| Lapsed (`U_L <= now`) | (done) | voter's newest `s` kept; `s_q`, `U_L` recomputed; Held if `U_L > now` | records `(rpc, s, C)`; grants 0 | (none) | `s_q` recomputed over it | Off | Void | (none) | 0 |
+| Held (`U_L > now`) | (done) | `U_L` recomputed; never decreases within one membership | records; grants `U_L - now`, index `C_q` | Lapsed | recomputed, may lower `U_L`; granted leases stay safe | Off; granted follower leases run out on their own `U_F` | Void; `TimeoutNow` waits for the last granted `U_F` | (none) | `U_L` if `A >= C_q`, else 0 |
+| Void (transfer in progress) | (done) | kept, no lease | records; grants 0 | (none) | recomputed, no lease | Off | (in it) | no TimeoutNow left: Lapsed, recomputed; one left: steps down, Off | 0 |
+| Off (not leading) | follower table | | | | | | | | 0 |
 
 Follower (consensus):
 
 | State \ event | Grant from current leader and term, `echo` in ring, `remaining > 0` | Any other grant (unknown `echo`, other leader or term, `remaining` 0) | Answer sent to leader (rpc, `a`) | Time reaches an entry's `U_F` | Term, leader or role change; `Gone`; `LeaderGone`; fence; stop; `Start` | Lookup `lease_until(A)` |
 | --- | --- | --- | --- | --- | --- | --- |
 | Empty | entry added if `U_F > now`: Held | nothing | ring add | (none) | ring cleared | 0 |
-| Held (entries live) | entry added; entries with lower index and lower `U_F` dropped | nothing | ring add | entry dropped; none left: Empty | Empty, ring cleared | largest `U_F` with `index <= A`, else 0 |
+| Held (entries live) | entry added unless another dominates it; entries it dominates dropped | nothing | ring add | entry dropped; none left: Empty | Empty, ring cleared | largest `U_F` with `index <= A`, else 0 |
+
+Vote guard (consensus), at a voter; `contact` is the newest instant item 5 names:
+
+| State \ event | Current leader's frame stepped (at `max(now, at)`) | `Start`, reopen | Leaves leadership | `Gone`, `LeaderGone` | Time reaches `contact + election_min` | Pre-vote, untransferred vote | Transferred vote |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Leading | (not a follower) | (none) | Guarded, `contact = now` | (not a follower) | (none) | refused | as today; no lease of the term holds (item 7) |
+| Guarded (`now < contact + election_min`) | `contact = now` | `contact = now` | (none) | leader dropped, lease Empty, `contact` kept | Open | refused | as today; as above |
+| Open | Guarded, `contact = now` | Guarded, `contact = now` | (none) | leader dropped, lease Empty | (none) | as today | as today |
+
+Every transition that could let a member counted in an `s_q` vote early (the class of review L4), each covered: `Start` without a reopen (the start guard), `Gone`, `LeaderGone`, leaving leadership (CheckQuorum, a higher term, D4's self-removal, an aborted transfer's step-down, a fence, whose Core votes nothing anyway), a reopen (the guard from `Start`, rpc identity in item 6), a frame stepped at a stale Tick (item 4) and a transferred vote (item 7). A quiesce wake only stamps `contact`, and quiesce is barred.
 
 Answer gate (service, on the owner):
 
 | Request \ event | Arrives or is answered (Open, a new Next, layouts) | Parked Next answers (change or idle `204`) | Lease ends while parked | Owner sleeps |
 | --- | --- | --- | --- | --- |
-| Leased: `lease_until(applied) > lease_now()`, read after the answer is composed | answers | answers | (not reached) | the sleep ends by the earliest parked Next's lease end |
-| Not leased | sessions `503 source_not_leader`, layouts `503 not_ready` | `503 not_ready` | `503 not_ready` at that deadline | as above |
+| Leased: `lease_until(applied) > lease_now()`, read after the answer is composed | answers | answers | (not reached) | while a Next is parked, the sleep ends by `lease_until(applied)`, one value per member |
+| Not leased | sessions `503 source_not_leader`, layouts `503 not_ready` | `503 not_ready` | every parked Next `503 not_ready` at that deadline | as above |
 
-The check reads the clock after the answer is composed from state at `applied`, so a stall between the two counts against the lease; a stall after the check only delays bytes whose state was current when checked. The refusals are today's, so no client changes: an agent rotates on `source_not_leader`, a relay skips on `not_ready` (D9), and a parked Next keeps main's `not_ready` (ruling 11). A task never waits for a lease: a member without one refuses at once and the client moves on.
+The check reads the clock after the answer is composed from state at `applied`, so a stall between the two counts against the lease; a stall after the check only delays bytes whose state was current when checked. The refusals are today's, so no client changes: an agent rotates on `source_not_leader`, a relay skips on `not_ready` (D9), and a parked Next keeps main's `not_ready` (ruling 11). A task never waits for a lease: a member without one refuses at once and the client moves on. A leader in Unconfirmed, for the 100-200 ms after each election until its lease starts, refuses sessions `source_not_leader` too, so agents rotate off a new leader in that window, where the round's leader `NotReady` answered `outcome_unknown`; one refusal name per route is kept.
 
 ### Cases
 
 | Case | Leader | Follower | Ends by |
 | --- | --- | --- | --- |
-| Start, restart | no lease until an own-term entry commits and a quorum answers an append sent after it; voters' start guard | Empty; first grant one heartbeat and a round trip after it follows | about 100-200 ms after a leader is known |
+| Start, restart | no lease until `reads_at_commit()` holds and a quorum answers an append sent after it (a lone voter at once); every voter's start guard | Empty; first grant one heartbeat and a round trip after it follows | about 100-200 ms after a leader is known |
 | Extension | each quorum answer moves `s_q` | each grant adds an entry | every heartbeat (100 ms) |
-| Partition, leader in the minority | no quorum answers: lapses `l_L` after `s_q`; CheckQuorum steps it down at `election_max` | grants stop: lapses `l_F` after its last answer | 978 / 957 ms after the last anchor, before the majority can elect (>= `E` after it) |
-| Leader stops or is cut from one follower | (stopped) | lapses `l_F` after its last answer | 957 ms |
-| Step-down, leader change | Off at once | Empty at the first frame of a new term or leader; else lapses on its own | at once, or `l_F` |
-| Transfer (Detent uses none) | Void at its start | runs out | `TimeoutNow` after the last granted `U_F` |
+| Partition, leader in the minority | no quorum answers: lapses `l_L` after `s_q`; CheckQuorum steps it down at `election_max` | grants stop: lapses `l_F` after its last answer | 978 / 976 ms after the last anchor, before the majority can elect (>= `E` after it) |
+| Leader stops or is cut from one follower | (stopped) | lapses `l_F` after its last answer | 976 ms |
+| Step-down, leader change | Off at once; refuses votes for `election_min` | Empty at the first frame of a new term or leader; else lapses on its own | at once, or `l_F` |
+| Fence, `Gone`, `LeaderGone` | fenced: Off | Empty on `Gone` or `LeaderGone`, guard kept; else lapses on its own | at once, or `l_F` |
+| Membership change | `s_q` over the new membership | grants continue | each change |
+| Transfer (Detent uses none) | Void at its start; an abort after a TimeoutNow left steps it down | runs out | `TimeoutNow` after the last granted `U_F` |
 | Pause, GC-like stall, SIGSTOP | the clock advances through it: the check after it refuses; queued answers carry pre-stall `s`, so `U_L` stays past | the same; queued grants echo pre-stall answers, so `U_F` stays past until it answers anew | the first grant anchored after the stall |
 | System suspend | `lease_clock()` counts it, as a stall | as a stall | as a stall |
 | Wall-clock jump | none: monotonic clocks | none | |
 
+### D1, D9 and discovery
+
+D1's refusal of an answer older than the mirror now matters for voters too: a leased voter may trail a seal the relay took from another member. D9's skip is the path past a member without a lease. A cut-off member stops answering within `l_F` (976 ms) of its last answer to its leader, better than D101's 2 s, and refuses with the errors clients rotate or skip on (D144); this replaces the round's "Discovery bound" below.
+
 ### What is removed
 
-The round and its gather: `fresh` (`waiting`, `batch`, `request`, `since`), `await_round`, `quorum_pending`, `quorum_ready`, `leader_gather`, `follower_gather`, `gather_tasks` and the gather's sleep deadline in `service_runtime.cc`; the v2 path through `node.read` and `read_failure`; `/v1/health` `fresh_rounds`, `fresh_round_tasks` and `fresh_refusals`, replaced by `lease_ms` (the lease left at the member's applied index) and `lease_refusals`. Tests and mutants of the round go with it: `late_round` and `late-joins-round` (V5), `behind-polled` (N1), the gathered phase and `gather-skipped`/`gather-deadline-dropped`. `serving()` stays only as `/v1/health` `ready`. Kept: `Node::output_pending` (F1; it covers every Node call after the flush, not only rounds, and keeps `round-output-untaken` only if a test still kills it), `Node::start`'s nonce, the v1 role checks, and D1's refusal of an answer older than the mirror, which now matters for voters too: a leased voter may trail a seal the relay took from another.
+The round and its gather: `fresh` (`waiting`, `batch`, `request`, `since`), `await_round`, `quorum_pending`, `quorum_ready`, `leader_gather`, `follower_gather`, `gather_tasks` and the gather's sleep deadline in `service_runtime.cc`; the v2 path through `node.read` (version 1 sessions keep `node.read` and `read_failure`); `/v1/health` `fresh_rounds`, `fresh_round_tasks` and `fresh_refusals`, replaced by `lease_ms` (the lease left at the member's applied index) and `lease_refusals`. Tests and mutants of the round go with it: `late_round` and `late-joins-round` (V5), `behind-polled` (N1), the gathered phase and `gather-skipped`/`gather-deadline-dropped`. `serving()` stays only as `/v1/health` `ready`. Kept: `Node::output_pending` (F1; it covers every Node call after the flush, not only rounds, and keeps `round-output-untaken` only if a test still kills it), `Node::start`'s nonce, the v1 role checks, and D1's refusal.
 
 Consensus-follower-read's forwarded `Read` loses its only Detent caller; whether consensus keeps it is the lead's call.
 
 ### Cost
 
-Per append, one grant of three integers; per answer it sends, one ring write at the follower; per request, one lookup over about 10 entries. No message, round, probe or owner wake per read; the parked-Next deadline moves forward with every grant and fires only at a member that lost its lease. A3's gates stay relative (D187(2)); expected within main's band, to be measured by `read_round_measure.py` (renamed `read_lease_measure.py`) in strict jobs against the four-run band. Rounds per pass are 0 by construction.
+Per append, one grant of three integers; per answer it sends, one ring write at the follower; per request, one lookup over about 10 entries and one clock read. No message, round, probe or owner wake per read; the parked-Next deadline is one value per member, moved by every grant, and fires only at a member that lost its lease. A3's gates stay relative (D187(2)); expected within main's band, to be measured by `read_round_measure.py` (renamed `read_lease_measure.py`) in strict jobs against the four-run band. Rounds per pass are 0 by construction.
 
 ### Tests this design owes
 
-1. Consensus (consensus-read-lease): the simulation under clock rates drawn within ±1%, with an oracle that fails any lease held at a real time after a leader of a later term was elected, over stalls, restarts, partitions and transfers; each of these mutants is killed by its own check: anchor at the grant's arrival, `k` dropped, start guard dropped, a frame stepped at a stale Tick, `TimeoutNow` before the granted leases end.
-2. Detent: idle Open and layouts at a follower, the leader and a lone voter answer at main's latency (no round); a follower cut off from its leader refuses Open, Next and layouts within `l_F` plus one pass of its last grant and answers nothing after (mutant `lease-unchecked`); a follower stopped for 3 s with frames queued refuses after it resumes until a grant anchored after the resume; a parked Next at a cut-off follower refuses `not_ready` at its lease end (mutant `parked-next-unleased`); A2's `test_relay_service` A5 x20 and A5's forced probe and system tests.
+1. Consensus (consensus-read-lease): the simulation under clock rates drawn within ±1%, with an oracle that fails any lease held at a real time after a leader of a later term was elected, and any answer at `A` missing a write acknowledged before its anchor, over stalls, restarts, partitions, membership changes (the leader removing itself included), transfers (aborted ones included), `Gone` and `LeaderGone` reaching part of a quorum, and reopens; `consensus_simulation` and liveness unchanged with `lease_drift` 0. Mutants, each killed by its own check: anchor at the grant's arrival; start guard dropped; a frame stepped at a stale Tick; `TimeoutNow` before the granted leases end; appends sent before `reads_at_commit()` counted; the leader counted outside the membership in force; an aborted transfer that ends Void and keeps leading; `Gone` clears the guard; answers matched by token alone across a reopen; the follower drops an entry another does not dominate. One test per lifecycle transition, among them: a grant from another leader, term or unknown echo ignored; entries dropped on a term, leader or role change; a new leader whose commit trails an entry the old one acknowledged grants nothing below it; a lone voter leased from its election with its NoOp deferred; an abort before any TimeoutNow ends Void and reads resume within `l_L` plus a heartbeat, and one after steps down; with every pass's frames stamped after its Tick, the leader still heartbeats.
+2. Detent: idle Open and layouts at a follower, the leader and a lone voter (before any write) answer at main's latency (no round); a follower whose apply is held one heartbeat behind under writes answers Open; a follower cut off from its leader refuses Open, Next and layouts within `l_F` plus one pass of its last grant and answers nothing after (mutant `lease-unchecked`); a follower stopped for 3 s with frames queued refuses after it resumes until a grant anchored after the resume; a parked Next at a cut-off follower refuses `not_ready` at its lease end (mutant `parked-next-unleased`); A2's `test_relay_service` A5 x20 and A5's forced probe and system tests.
 
 ### Limits
 
-1. Bounded staleness at every member ("Guarantee"). A2's "never answers with state the quorum has moved past" holds from `l` after the cut; inside it a member may miss writes committed after its anchor.
+1. Bounded staleness at followers ("Guarantee"), the owner's call (L5). A2's "never answers with state the quorum has moved past" holds at a follower only from about 1 s after the cut; inside it a follower may miss writes acknowledged after its anchor.
 2. A clock that stops while real time passes, beyond what `lease_clock()` counts (a VM paused by a hypervisor that does not advance its guest's clock), breaks every lease, as in any lease design (Raft dissertation, section 6.4.1).
 3. Detent cannot enable `quiesce` while it serves leased reads; making both work (a read that wakes a resting leader) is a later design.
+4. An aborted transfer whose TimeoutNow left costs an election (item 7).
 
 ## The mechanism
 
