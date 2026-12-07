@@ -45815,9 +45815,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-06T21:55:49",
+      "updated": "2026-12-06T22:27:54",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
