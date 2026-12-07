@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 261207-052319-f7fded 261207-052348-fc3831 261207-055242-596334 261207-055244-4ca27c (G1 cost fit)
+State: blocked on owner: D187(2)'s follower-served reading is unreachable at any follower gather (Blocked on 1); leader-served fit waiting on jobs 261207-083859-3a9bcb 261207-083902-2841bf 261207-083904-aa0223 261207-083907-fc4023
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,17 +41,26 @@ Fix round 1 jobs, read whole (session 3, head Detent:580e2896, the lead's docs_e
 - The host's 04:50-05:36 runaway: the four queued A/B jobs never began then; all kept (they fit the plan).
 - Local (quiet light, loaded host): test_relay_read_round passes at Detent:8cab1510; idle leader p50 7.5 ms (min 6.9, >= 5 ms gather), follower p50 4.7-5.3 ms, gathered 1.68 tasks per round at 200/s (threshold 1.5: revisit once the value is chosen).
 - The slot serializes the quest's jobs: the fix-round-1 root-cause probes 261207-011039-5d96c6 and 261207-011041-47a113 (no criterion; their causes are settled, F1 and ruling 11) run ahead of the strict fit. Cancelling them was refused to me by the permission system: lead, cancel them if you want the fit sooner.
-- After the fit: set leader_gather (and GATHER_MS, GATHERED in the test), write the cost model with c_round and c_task into "Gather", State ready for review, push, then A3 after x2 strict at the head, mutants gather-skipped and gather-deadline-dropped (fails-without, test_relay_read_round), A2/A5 reruns and verify.
+- G1 fit read whole (session 4; fit `.scratch/detent/vrf-gather/fit.py`, output `fit-g0-g50.out`). Every job exit 0.
+  - Main band, leader-served leader CPU per 20 s: 4.98, 5.25, 5.36, 5.02 s (mean 5.152, spread 7.4%, +10% = 5.668 s); 774 us per Open at the leader, 799 us across the cluster. Follower-served: cluster 619-850 us per Open (mean 751), serving follower 718, Open p99 10.75-11.83 ms (mean 11.46, gate 16.46).
+  - Gather 0 (Detent:d0076797): leader 6.52/6.59 s (+26.5/+27.9%), 5,891/5,871 rounds, 1.13 tasks per round; each follower 1.45-1.48 s acking the probes (main 0.08).
+  - Leader gather 50 ms: INVALID as a fit point. Leader-served Opens 2,936/2,939 200 and 3,724/3,721 503, leader 7.34/7.30 s, p99 344/331 ms. 333/s x ~55 ms holds ~17 Opens at once from the measure's one principal against `per_principal_controls` 8 (subscription_admission.hh:9); the body is not recorded, the arithmetic is the inference. The fit over g0 and g50 gives c_round -3,500 us, c_task 3,301 us: nonsense, discarded. So no c_round/c_task yet.
+  - Follower-served (these runs' follower gather: 0 at d0076797, 1 ms at 8cab1510), per member: leader 481/494 us per round at 0, 521/505 at 1 ms; other follower 196/206, 205/201 us per round; serving follower 962/949 and 956/943 us per Open (main 718): +230 per Open, flat while rounds fell 17% (6,104 to 5,052), so per task. Cluster 1,631/1,602 (gather 0), 1,529/1,517 (1 ms): +90 to +104% of main's leader-served 799. Open p99 9.96/14.53 (0), 15.92/15.76 (1 ms: +4.3/+4.5 over main's mean).
+  - D187(2) arithmetic: the gate is 879 us per Open (1.1 x 799; 851 if read as main's leader-only 774). Main's follower path is 751, leaving the rounds 128 us per Open; at ~700 us per round (leader + other follower, the serving follower's own round share not counted) that needs >= 5.5 tasks per round, a follower gather of ~13 ms at 333/s, against a p99 already +4.4 ms at 1 ms. And the serving follower's per-task excess alone gives 751 + 230 = 981 us (891 against main's highest serving-follower run, 812), past 879 at any gather. So no follower gather meets D187(2) and the p99 gate together: stopped, Blocked on 1.
+  - Leader-served fit, queued (strict, 10 min each, head Detent:3f6f96dd): leader gather 5 ms (the head's value) 261207-083859-3a9bcb 261207-083902-2841bf; 10 ms (`.scratch/detent/vrf-gather/leader-gather-10ms.patch`) 261207-083904-aa0223 261207-083907-fc4023. Both hold <= 5 Opens at once. Read with `fit.py --main <band> --point "0(0)=f7fded,fc3831" "5(1)=3a9bcb,2841bf" "10(1)=aa0223,fc4023"`.
+  - Design "Gather" now carries the cost model, the band, the invalid 50 ms point and the D187(2) arithmetic.
+- After the fit (once the owner rules on Blocked 1): set leader_gather (and GATHER_MS, GATHERED in the test), write the cost model with c_round and c_task into "Gather", State ready for review, push, then A3 after x2 strict at the head, mutants gather-skipped and gather-deadline-dropped (fails-without, test_relay_read_round), A2/A5 reruns and verify.
 
 ## Next
 
-1. Read the clean A/B whole (strict, measure at Detent:d0076797: main 261207-052303-329328 261207-052332-77dd1a, branch 261207-052319-f7fded 261207-052348-fc3831; service_p50/p99, write_p50/p99, cpu_s). Gate still exceeded: set the gather values from them into the design's "Gather"; met: drop the gather and say so.
-2. After the design check passes: build the gather (service_runtime.cc `fresh.since`, the sleep deadline, the per-role `gather`), a test of its bound and batching in test_relay_read_round with a mutant (gather skipped: tasks per round falls to ~1), and write it into "Built".
-3. Then: State "ready for review" at the head, then rerun A2, A5 and the gate checks there (`campaign job rerun ...`, `campaign verify voter-read-freshness`), A3 strict at main and the head, and write the A3 numbers into docs/design/voter-read-freshness.md "Built".
+1. When the four leader-served jobs finish: read each whole, run fit.py (command above), write c_round, c_task and the predicted leader-served A3 per leader gather into design "Cost model" and here. If c_task x 6,660 alone exceeds +10% of 5.152 s (515 ms, i.e. c_task > 77 us), add it to Blocked on for the owner.
+2. On the owner's ruling for Blocked 1: set leader_gather/follower_gather, GATHER_MS and GATHERED in test_relay_read_round.py, commit, State ready for review, push, then A3 strict at the head against the band, mutants gather-skipped and gather-deadline-dropped (--fails-without), A2/A5 reruns (`campaign job rerun ...`) and `campaign verify voter-read-freshness`.
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
 ## Messages
+
+- msg-3 (lead, D187(2) and (3)): folded into design "Cost model" and Evidence A3. Under D187(2) the follower-served case misses at every follower gather (cluster 1,517-1,631 us per Open vs 879; the serving follower's per-task part alone 981): Blocked on 1, for the owner. (3) noted: 5d96c6 and 47a113 ran (done) before the fit.
 
 - msg-2 (lead, push after the macOS rerun of CI 47787517387): that rerun is green; the branch is pushed once the gather's value is set from the G1 fit (one CI run, not two).
 
@@ -63,7 +72,11 @@ consensus-read-probe-beside-flights. Outcome: a leader's read probe leaves at it
 
 ## Blocked on
 
-1. Lead: design check of the gather lifecycle table (docs/design/voter-read-freshness.md, "Gather"), per msg-1 a delta for the design reviewer. Open point in it: under a follower's load no round meets A3's leader-CPU gate (main's leader does nothing for a follower's Open), so that gate's reading is the owner's.
+1. Owner (D187(2) does not close A3 for follower-served Opens). Numbers in Doing, "G1 fit read whole". The cluster spends 1,517-1,529 us per Open at a 1 ms follower gather, against 879 (main's leader-served 799 + 10%); the rounds alone need a ~13 ms follower gather, and the follower Open p99 is already +4.4 ms (gate +5) at 1 ms; the serving follower's +230 us per Open does not move with the gather. Options:
+   (a) An absolute budget for follower-served Opens (review G2 option a): at 10,000 agents (333 Opens/s) and a 1 ms follower gather the confirmation costs the cluster ~0.26 core ((1,523 - 751) us x 333/s), the leader ~0.13 core.
+   (b) Keep D187(2) and cut the per-round cost first, in consensus (leader ~500 us and each other follower ~200 us per forwarded round: one probe shared by every follower's pending reads, reads riding heartbeats) and the serving follower's +230 us per task here (each confirmed task takes an extra owner pass and request-queue re-entry, ruling 7); a new round of work with no guarantee it reaches 879.
+   (c) Keep the relative gate and drop confirmation for follower reads, reopening D11 (design Status option c).
+   Recommendation: (a), with the budget set from the 5/10 ms leader fit and this round's numbers, and (b)'s consensus part as the follow-on quest beside consensus-read-probe-beside-flights.
 
 ## Evidence
 
@@ -71,7 +84,7 @@ consensus-read-probe-beside-flights. Outcome: a leader's read probe leaves at it
 |---|---|
 | A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md |
 | A2 | at code Detent:9977d062 (reruns at the head pending M1): 261207-010944-5129ca (20 of 20); fails-without 261207-010947-7f0eed, 261207-010949-b6d357 |
-| A3 | gate exceeded (M1): 261207-011006-adaf81 261207-011011-f8adf4 (main), 261207-011008-92b789 261207-011013-9e21d2 (branch); clean A/B queued 261207-052303-329328 261207-052332-77dd1a 261207-052319-f7fded 261207-052348-fc3831 |
+| A3 | not met. Main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (leader 5.152 s mean, +10% 5.668 s; leader-served cluster 799 us/Open). Gather 0: 261207-052319-f7fded 261207-052348-fc3831 (leader +27%; follower-served cluster 1,602-1,631 us/Open vs D187(2)'s 879). Follower gather 1 ms: 261207-055242-596334 261207-055244-4ca27c (follower-served 1,517-1,529; their 50 ms leader point invalid, 56% 503). Leader fit at 5/10 ms queued: 261207-083859-3a9bcb 261207-083902-2841bf 261207-083904-aa0223 261207-083907-fc4023. Earlier M1: 261207-011006-adaf81 261207-011011-f8adf4 261207-011008-92b789 261207-011013-9e21d2 |
 | A5 | at code Detent:9977d062 (reruns at the head pending M1): 261207-011016-0d5429 (8 of 8, 3.3-4.9 s); 261207-011018-e9e2af, 261207-011021-c1f02e, 261207-011023-a92559; 261207-011026-61a31e, 261207-011028-826e89, 261207-011031-6960e8; fails-without 261207-010957-5033c3 |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
 
@@ -96,3 +109,5 @@ Built: the read round (Detent:c49b09d4) and fix round 1 (Detent:5f6673f4, Detent
 13. The fails-without runs are mutants at the fixed commit (one patch per fix, run by `service_mutant.sh PATCH TEST`), since the new test does not exist at the unfixed commit.
 14. Run.voters takes a group size (1 = a single voter, no peers), so test_relay_read_round checks the single voter's round in the same harness.
 15. A request at a cut-off voter that arrives while a round flies waits for the next round, so it refuses within two rounds (2 x `election_max`), as the design's "at most two rounds" says; test_relay_read_round bounds it at 5 s.
+16. The G1 fit's high point moves from 50 ms to 5 and 10 ms leader gathers: at 50 ms the measure's one principal holds ~17 Opens at once, past `per_principal_controls` (8), and 56% were refused, so the point measured another load. The measure itself (16 threads, one principal) stays as the main band ran it.
+17. A3 is not submitted and the gather values are not set: D187(2)'s follower reading fails at every follower gather the p99 gate allows, so an A3 round now would only re-show the miss.
