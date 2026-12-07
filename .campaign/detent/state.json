@@ -9938,6 +9938,21 @@
         "todo": "9e40d808"
       },
       "text": "to do, critical path first:\ntodo: review consensus-seeds-rate-flake-2 (its journal says ready for review (round 2 at consensus:1b1eaa1); then launch its correctness review; new): `campaign set consensus-seeds-rate-flake-2 status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T23:04:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T23:04:55",
+      "by": "campaign",
+      "closed": "reviewed: durability CHANGES (R1, R2); fix round 1 running",
+      "id": "msg-839",
+      "settles": {
+        "todo": "f64ccabf"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-close-mode (its journal says waiting on jobs 261206-224723-8911a3 261206-224737-e6f1cc 261206-224741-b58b40 261206-224746-08b3da 261206-224751-4a412d 261206-224755-7e5258 261206-224730-455cec; then launch its durability review; new): `campaign set consensus-close-mode status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
