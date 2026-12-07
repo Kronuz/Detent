@@ -15894,6 +15894,8 @@
       "after": [
         "consensus-lazy-noop-close"
       ],
+      "base": "095118035d2be6819f855e5ec6068a28ccf8a896",
+      "branch": "quest/detent/consensus-lazy-membership-await",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -15910,6 +15912,7 @@
         "docs/mechanisms/lazy-noop.md",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/consensus-lazy-membership-await",
       "landed": [],
       "lenses": [
         "correctness"
@@ -15919,9 +15922,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A lazy leader's change_membership waits for its NoOp instead of returning NotReady",
-      "updated": "2026-12-02T09:23:28"
+      "updated": "2026-12-07T08:39:21",
+      "worktree": "../consensus-wt/detent/consensus-lazy-membership-await"
     },
     "consensus-lazy-noop-close": {
       "accepted": {
