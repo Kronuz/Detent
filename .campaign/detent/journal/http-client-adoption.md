@@ -15,17 +15,26 @@ http `/Users/kronuz/code/Kronuz/http-wt/detent/http-client-adoption`, reactor
 `/Users/kronuz/code/Kronuz/reactor-wt/detent/http-client-adoption`, Detent (this one).
 
 1. Design rev 2: http `docs/design/client.md` (http:5529f6b) answers F1-F7 (and F8-F11 as notes).
-2. reactor: `reactor_tls_stream.h` (`reactor::tls::Stream`, `pending()`), its tests.
+2. reactor: `reactor_tls_stream.h` (`reactor::tls::Stream`, `pending()`), its tests: reactor:43b0b07,
+   reactor:9e966bd (includes). Suite green, job 261207-154126-bdf4e6 (iteration).
 3. http: `Request::serialize`, `http_response_parser.h`, `http_client.h` (connect, exchange, run),
    `http_client_tls.h` (TLS connect, Pool), CMake targets `http::client`, `http::client_tls`,
-   `HTTP_BUILD_SERVER`/`HTTP_BUILD_CLIENT`; server onto `reactor::tls::Stream`; tests.
-4. Detent: pins to the quest branches; delete the three private clients; tests; measurements.
+   `HTTP_BUILD_SERVER`/`HTTP_BUILD_CLIENT`; server onto `reactor::tls::Stream`; tests: http:f3aa973.
+   Iteration job 261207-154217-7beca0.
+4. Detent: delivery session on `Pool` + `ResponseParser` (Detent:dbf7c28, the previous session's
+   uncommitted work, kept); relay upstream and health probes on `run` (Detent:461d122);
+   `test_connection_pool.cc` rewritten, `test_session_head_admission.cc` (F6). Iteration job
+   261207-154818-267068 (refs to the http and reactor worktrees).
+
+Mutants for the round's fails-without jobs (local branches `mutant/http-client-adoption/*`):
+reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ahead`), P3 `30d9b39`
+(pending() on FIONREAD; `peer_fin`). Held until State is ready for review.
 
 ## Next
 
-1. reactor Stream move and pending(), with the P1-P3 tests.
-2. http client and pool, with the qualification list.
-3. Detent adoption, then the round's jobs.
+1. Fix what the iteration jobs show (http, Detent).
+2. Mutants for F1, F3, F4, F5, F7 (http) and F6 (Detent); pins to the pushed quest branches.
+3. EXTRACTION_CHECKLIST EX-2 row and inventory (A8, A14); measurements (A6, A7, A13).
 
 ## Blocked on
 
