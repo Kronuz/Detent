@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: waiting on jobs 261206-220418-c2c0d1 261206-220423-99b317 261206-220426-17789c 261206-220431-ef6576
+State: ready for review
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,16 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Round 3 (review r2: B1) at completion:753a829. driver_watchdog_test: a HeldFile holds each
+write_at until the driver's first poll after submit (poll counted after queue_.poll returns, so
+that poll is empty); checks polls >= 2*writes (local: 40 of 40); times the file call's end to
+complete(), not the whole write; prints both slowest values and the polls before checking.
+Bound 200 ms, not 100: one of 20 local runs on this loaded host reaped 94.7 ms after the file call
+(not the pwrite: the loop's wake); the 250 ms mutant reaps >= 250 ms and still fails. N9 fixed
+(section 10: 1197-1386 us); completion-wake.md describes the new test. N2 and N8 left as noted
+(N2 optional doc wording; N8 the owner's call, in Blocked on). Mutant: branch
+mutant/darwin-aio-wake-b1 (244aba0 = 753a829 + deadline 250 ms).
 
 Round 2 (review fold-in) at completion:35250da; round 1 code at completion:56b18aa (harness
 bdc77ba, macOS on the worker 342e103, descriptor wait + deadline 26d754e, docs 16bbe29, bench
