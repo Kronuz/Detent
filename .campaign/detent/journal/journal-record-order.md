@@ -1,6 +1,6 @@
 # journal-record-order: journal
 
-State: waiting on jobs 261207-145850-a6db3e 261207-145858-09b2a6 261207-150934-8fadc1 261207-150936-770d7c
+State: working
 Quest: .campaign/detent/quests/journal-record-order.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,17 +9,21 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Code round 1 committed: table journal:dcedf1f; test journal:aad3de8 (record_order_test, 16
-cases x plain/full); fixes F1 c49ac00 (every table commit ordered, Host::Order gone), F2 5aa67e7
+Code round 1: table journal:dcedf1f; test journal:aad3de8 (record_order_test, 16 cases x
+plain/full); fixes F1 c49ac00 (every table commit ordered, Host::Order gone), F2 5aa67e7
 (layout replace ordered), F6 f5d6763 (open begins with an ordering point, N1), F3 08d2242
-(TurnBarrier: a publication's turn orders before its write), F4 ccd6fad (ordering point before
+(a checkpoint publication's turn orders before its write), F4 ccd6fad (ordering point before
 every segment release), F5 1061207 (reclaim orders before its first removal), F7 f93bd33 (owned
-manifest OrderFiles before rename); docs+bench 5c2b2e5. A4 before commit 22530b0 (main + bench,
+manifest OrderFiles before rename); docs+bench 5c2b2e5; build fix journal:575f6d5 (F3's enum
+took the name of class TurnBarrier: renamed TurnOrder). A4 before commit 22530b0 (main + bench,
 ref refs/mutants/journal-record-order/a4-before).
-Probes: 261207-145850-a6db3e (head), 261207-145858-09b2a6 (aad3de8, before fixes); A4 before
-bench (strict, plain, at 22530b0): 261207-150934-8fadc1, 261207-150936-770d7c. Queue was 38
-deep at 15:09; mutant script .scratch/detent/journal-record-order/mutants.sh, case->fix map
-cases.txt there.
+Probe 261207-145850-a6db3e failed to build (the TurnBarrier name clash, 4 errors, all in
+turn_driver.h). Probes now: 261207-154116-17c168 (head 575f6d5, every case both modes),
+261207-145858-09b2a6 (aad3de8, before fixes). A4 before (strict, plain, 22530b0):
+261207-150934-8fadc1, 261207-150936-770d7c: close median 0.435/0.467 ms, checkpoint
+0.758/0.834, reclaim 0.585/0.648, create 0.530/0.566.
+Mutants: .scratch/detent/journal-record-order/mutants.sh (F3's by hand: the rename touches its
+lines), case->fix map cases.txt there.
 
 ## Next
 
@@ -27,8 +31,21 @@ cases.txt there.
    per row.
 2. Mutant commits (head minus one fix each, refs/mutants/journal-record-order/F<n>), then
    fails-without jobs per row (plain; open_killed also full).
-3. A2 jobs at head (each case, both modes); A3 strata 9748b770 crash seed=1-41 plain and
-   close-cut 16 with --ref journal; A4 campaign verify + strict benches before/after; CHANGELOG.
+3. State ready for review; A2 at head, A3 strata 9748b770 `group_refound_test crash
+   seed=1-41 plain` and `close-cut 16` with `--ref journal=/Users/kronuz/code/Kronuz/journal@<head>`
+   (`-DFETCHCONTENT_SOURCE_DIR_JOURNAL=$JOB_REF_JOURNAL`); A4 campaign verify + strict after
+   benches; CHANGELOG with A4's cost.
+
+## For the reviewer: Host::Order is gone
+
+The quest routes the ordering through `Host::Order` (D2 of journal-delete-power-atomic). F1
+removes it instead: the table (A1) marks every table commit unsafe in plain mode (T3-T10), and
+the delete's two commits (T11) were already ordered, so every caller would pass
+`Order::ordered`. An enum with one value used everywhere is a second path that only invites a
+new unordered caller; `commit` now has one shape, ordered. The delete keeps its first device
+flush (host.h `delete_group`): it covers the slot's earlier unflushed commits that predate this
+quest's ordering, and A4 does not measure it redundant. A4's cost of ordering every commit is the
+close row (and create, which commits a create): before/after medians in record-order.md.
 
 ## Blocked on
 
