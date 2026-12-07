@@ -1,6 +1,6 @@
 # authority-daemon-test-trace: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/authority-daemon-test-trace.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Lead merged the sweep branch fix/authority-daemon-test (Detent:99f25d62); A1 job 261206-215330-529269, A2 job 261206-215332-53efd9, gate checks by verify.
 
 ## Next
 
