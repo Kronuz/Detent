@@ -11794,6 +11794,8 @@
     "consensus-close-mode": {
       "accepted": {},
       "after": [],
+      "base": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+      "branch": "quest/detent/consensus-close-mode",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -11815,6 +11817,7 @@
         "docs/mechanisms/close*.md",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/consensus-close-mode",
       "landed": [],
       "lenses": [
         "correctness"
@@ -11826,9 +11829,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A deferred close reaches the Store with its mode, and a created never-written group closes",
-      "updated": "2026-12-06T22:15:35"
+      "updated": "2026-12-06T22:15:57",
+      "worktree": "../consensus-wt/detent/consensus-close-mode"
     },
     "consensus-create-from-capture": {
       "accepted": {
