@@ -6,11 +6,13 @@ leader, each phase runs `--seconds` of open-loop load at `--rate` requests per s
 
 1. open: version 2 Open, each closed after (Close needs no round); the Open's latency.
 2. next: version 2 Next with `wait_ms` 0 on sessions opened before, while a writer commits a
-   transaction every 50 ms at the leader; arrival to answer.
+   transaction every 50 ms at the leader; arrival to answer, and each write's latency (`write_`),
+   the scale of a round's wait under writes.
 3. layouts: `/v2/history/layouts` at 10 per second, a relay sync's first request.
 
-Each phase reports p50 and p99 in ms, every voter's CPU seconds (`ps`), the CPU per request at the
-target and at the leader, and the target's round counters (`fresh_rounds`, `fresh_round_tasks`,
+Each phase reports p50 and p99 in ms from the schedule and from the send (`service_`, which a
+client behind its schedule does not inflate), every voter's CPU seconds (`ps`), the CPU per request
+at the target and at the leader, and the target's round counters (`fresh_rounds`, `fresh_round_tasks`,
 absent before the round exists) against its owner passes (`owner_turn_ns` count). One JSON
 document goes to stdout and `$JOB_OUT/read_round.json`.
 
@@ -108,6 +110,7 @@ class Measure:
     ) -> None:
         self.run, self.rate, self.seconds, self.threads = run, rate, seconds, threads
         self.pids = [run.children[f"voter-{index}"].pid for index in range(3)]
+        self.writes = 0
 
     def counters(self, port: int) -> dict[str, int]:
         counted = self.run.rounds(port)
@@ -120,11 +123,13 @@ class Measure:
 
     def load(
         self, port: int, rate: float, request: Any, setup: Any = None
-    ) -> tuple[list[float], dict[int, int], float]:
+    ) -> tuple[list[float], list[float], dict[int, int], float]:
         """Runs `request(client, state, index)` open-loop at `rate` per second for `seconds`; it
         answers its status and when the measured request ended. Answers each latency in ms from its
-        scheduled time, the statuses and the worst lag."""
+        scheduled time and from its send (the service time, which a lagging client's queue does not
+        inflate), the statuses and the worst lag."""
         latencies: list[float] = []
+        serviced: list[float] = []
         statuses: dict[int, int] = {}
         lag = [0.0]
         lock = threading.Lock()
@@ -140,9 +145,11 @@ class Measure:
                     pause = due - time.monotonic()
                     if pause > 0:
                         time.sleep(pause)
+                    sent = time.monotonic()
                     status, done = request(client, state, index)
                     with lock:
                         latencies.append((done - due) * 1000)
+                        serviced.append((done - sent) * 1000)
                         statuses[status] = statuses.get(status, 0) + 1
                         lag[0] = max(lag[0], -pause if pause < 0 else 0.0)
             finally:
@@ -156,7 +163,7 @@ class Measure:
             thread.start()
         for thread in workers:
             thread.join()
-        return latencies, statuses, lag[0]
+        return latencies, serviced, statuses, lag[0]
 
     def phase(
         self,
@@ -170,7 +177,7 @@ class Measure:
         port = self.run.http[target]
         before = self.counters(port)
         cpu_before = [cpu_seconds(pid) for pid in self.pids]
-        latencies, statuses, lag = self.load(port, rate, request, setup)
+        latencies, serviced, statuses, lag = self.load(port, rate, request, setup)
         cpu = [cpu_seconds(pid) - start for pid, start in zip(self.pids, cpu_before)]
         after = self.counters(port)
         requests = len(latencies)
@@ -187,6 +194,8 @@ class Measure:
             },
             "p50_ms": round(percentile(latencies, 0.50), 3),
             "p99_ms": round(percentile(latencies, 0.99), 3),
+            "service_p50_ms": round(percentile(serviced, 0.50), 3),
+            "service_p99_ms": round(percentile(serviced, 0.99), 3),
             "worst_client_lag_ms": round(lag * 1000, 3),
             "cpu_s": [round(value, 3) for value in cpu],
             "target_cpu_us_per_request": round(cpu[target] * 1e6 / max(1, requests), 1),
@@ -213,12 +222,22 @@ class Measure:
             return status, done
 
         def sessions(client: Client, _: int) -> list[str]:
-            opened = []
-            for _ in range(4):
+            # Every thread opens at once, past `per_principal_controls` (8): a full admission
+            # retries, so each side measures all its threads.
+            opened: list[str] = []
+            deadline = time.monotonic() + 30
+            while len(opened) < 4:
                 status, body = client.call(
                     "/v2/distribution/session/open",
                     {"version": 2, "profile": 1, "coding": "raw", "namespaces": NAMES},
                 )
+                if (
+                    status == 503
+                    and b"admission_full" in body
+                    and time.monotonic() < deadline
+                ):
+                    time.sleep(0.01)
+                    continue
                 service.check(
                     status == 200, f"session open answered {status}: {body!r}"
                 )
@@ -248,12 +267,15 @@ class Measure:
 
         results = [self.phase("open", target, leader, self.rate, open_close)]
         writing = threading.Event()
+        written: list[float] = []
 
         def writer() -> None:
-            step = 0
+            # Each write's value is new across phases, so none is refused `no_change`.
             while not writing.is_set():
-                self.run.churn(1, 100 + step % 50)
-                step += 1
+                self.writes += 1
+                began = time.monotonic()
+                self.run.churn(1, 100 + self.writes)
+                written.append((time.monotonic() - began) * 1000)
                 time.sleep(0.05)
 
         thread = threading.Thread(target=writer)
@@ -265,6 +287,8 @@ class Measure:
         finally:
             writing.set()
             thread.join()
+        results[-1]["write_p50_ms"] = round(percentile(written, 0.50), 3)
+        results[-1]["write_p99_ms"] = round(percentile(written, 0.99), 3)
         results.append(self.phase("layouts", target, leader, 10, layouts))
         return results
 
