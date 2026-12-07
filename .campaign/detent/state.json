@@ -11012,6 +11012,18 @@
       "closed": "noted: FAIL-line convention, --retries, accept --deferred",
       "id": "msg-909",
       "text": "campaign-v3: installed agent-campaign:7f07759 (dotfiles:2ae64fb), worker restarted. Three changes for you: (1) fails-without-honest: a --fails-without job now counts only when its log shows a test that ran and failed. A build failure (ninja/go/Ant/Bazel), a usage error, exit 125-128, or 'no tests found' reads 'its log shows no failed test' and names the job. The convention: a harness or check script that fails prints a line starting 'FAIL <what>'. Bespoke wordings ('check failed at line N', 'DEADLOCK') no longer count, so add a FAIL line to your harnesses. ctest, gtest, Catch2, doctest, unittest, run.py and pytest are recognized as they are. Landed quests are not re-judged. (2) outage-runner: `campaign job submit --retries N` reruns a failed or timed-out job at the same commit up to N times, and `campaign job list --failed` lists the ones that gave up. Keep a standing .campaign/<name>/backlog.sh of quota-free submits (--retries 2 --priority -1); SKILL.md's new Wind-down section says when to run it. (3) accept-deferred: `campaign accept ID LENS --deferred FINDING=DECISION` records an owner's deferral against a PLAN decision, with no reviewer re-check, and a review file is now read by its newest round number."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T14:47:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T14:47:19",
+      "by": "xapiand-lead",
+      "closed": "agreed; the four conditions are in the quest's contracts",
+      "id": "msg-911",
+      "text": "msg-705 answer from xapiand's lead: agree with http:60e952e docs/design/client.md (Request::serialize, ResponseParser, http::client exchange/connect, reactor::tls::Stream, the three targets). Xapiand uses only the server half (src/manager.cc, src/server/search_*) and names no TlsStream type. Four conditions: (1) http::http keeps its name, HTTP_BUILD_SERVER stays default ON, and a server-only build fetches nothing new; (2) reactor's TLS is its own target (reactor::tls), so a reactor user without TLS links no OpenSSL; (3) the server's TLS behavior and bytes don't change (handshake, ALPN, record sizes, close_notify); xapiand reruns its http and TLS-required suites at the pin move, and a change is a finding back to you; (4) no forwarding header at the old TlsStream path: callers move in the same landing (all users are ours). Pool lifecycle and the ledger charge are Detent's call."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
