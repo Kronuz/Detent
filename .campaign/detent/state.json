@@ -45183,6 +45183,8 @@
     "stash-fit": {
       "accepted": {},
       "after": [],
+      "base": "49b918f051d086365f89a853795335c8369e30e6",
+      "branch": "quest/detent/stash-fit",
       "checks": [
         {
           "cmd": "sh docs/design/async-drivers-bench/stash_fit.sh --smoke",
@@ -45203,9 +45205,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Find where Kronuz/stash is a genuinely good fit, or whether to leave it available",
-      "updated": "2026-12-07T07:14:33"
+      "updated": "2026-12-07T07:15:01",
+      "worktree": "../Detent-wt/detent/stash-fit"
     },
     "stash-niche": {
       "accepted": {},
