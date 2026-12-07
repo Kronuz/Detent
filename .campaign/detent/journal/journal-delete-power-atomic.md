@@ -1,6 +1,6 @@
 # journal-delete-power-atomic: journal
 
-State: waiting on jobs 4dff18 678cf5 9ee65b 01819e 0cc72b acccb3 2d8cee 910991 4d38ba 0450ed af25a4 3ab5cd 508e62 a357e9 a5e78d 2504e7 0fb335 fbd39b bdd0c8 e9dc87 5a94fe
+State: ready for review
 Quest: .campaign/detent/quests/journal-delete-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,52 +9,40 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 (worktree journal-wt/detent/journal-delete-power-atomic, from journal:13f7578): ordering
-points in the delete's own table commits only (`Host::Order`), not in every commit.
+Round 2 (durability review CHANGES at 226ccee: D1, D2, G1 blocking; N1, N2): journal main
+merged (journal:c02e032, turn_log.h only), fix at journal:416c509.
 
-- Cause: `Host::commit` syncs `.pending` with `sync_files`, then renames. In plain mode a sync only
-  reaches the drive's cache, so a cut can keep the rename without the bytes: a torn shard loses
-  every group of the slot (`lost`, entry incarnation 0). The delete's artifact removals can also
-  reach the disk before its step-2 rename (whole group, missing artifacts).
-- Why the earlier candidates broke strata two-disk (a9da74, 1b6497, logs read whole): both changed
-  every commit, so the old group's close commit became an ordering point (or flush) that forces
-  the close's checkpoint record at 7 (term 2) durable while strata's index commit at 7 is not yet
-  flushed (strata flushes the index device only at its marker). Journal cuts 28-32 are the close
-  commit, index cuts 12-16 the marker before its flush. The delete runs after the marker's flush,
-  so ordering only the delete's commits never forces the journal ahead of an unflushed index.
-- Fix: step 2's commit `Order::around` (order_files_and_directory before the renames, and in place
-  of the directory sync after them when artifacts follow), step 4's and the open's finishing
-  commit (`mark_lost`, when it holds a deleted entry) `Order::before`.
-- Tests: host_delete `crash_plain`, `crash_finish_plain` (new; 10 draws per cut); store_found
-  `delete_tear` flips.
+- D1 (lead's ruling, review option 1): `delete_group` flushes the device as its first mutation,
+  so no cut of the delete keeps an earlier unflushed commit of its slot torn. Class: an unordered
+  table commit of the slot, unflushed, right before step 2. Transitions and tests (host_delete
+  `crash`/`crash_plain`/`crash_finish*` kinds): the group's own close (`closed late`), its deferred
+  close by `commit_closes` (`closed late deferred`), a slot mate's close (`closed, mate closed
+  late`). Each sweeps cuts 1..20 (cut 0 is before the delete's first mutation: the close's own
+  cut, see Rulings 7). Local: 0 failures at the fix; at mutant/dpa-d1 (journal:370af35, no flush)
+  all three fail at cuts 1-6, 9-11, 17, 19 (114 checks). Reviewer probe close_then_delete
+  unflushed at the fix: 0 lost of 210 (was 19 of 200).
+- D2: `Host::Order` is `none` or `ordered`; an ordered commit's files' sync and its directory
+  sync are both ordering points, so a split node's removal (and step 2's artifact removals)
+  never reach the disk ahead of the renames. Class: an ordered commit followed by a removal.
+  Transitions: step 2 with artifacts, step 2 without (test `crash_split_plain`, closed and
+  released, both split the root: 0 failures), step 4 and the finishing open's commit (Rulings 8).
+  mutant/dpa-d2 (journal:9f9dab6): 226ccee's before/around plus the flush.
+- G1: group-lifetime.md power table remeasured (store_found power/power_one at the fix: 46/48/55/57
+  mutations, torn 0); delete_tear text no longer says it fails. CHANGELOG and host-delete.md Cost
+  wait on the A3 benches (docs-only commit).
+- N1: host-delete.md Ordering now says the open needs no other order only after a power cut, and
+  names the kill-then-power-cut open as open and pre-existing (261207-041454-4cd435 at the parent,
+  full mode). No mechanism change. N2: the full-mode directory fsync is stated.
+- failed_commit's fault stays the second sync_directory-kind op (the ordering point after the
+  rename); the flush is op::flush_device.
 
-Commits: journal:1c7dab5 (plain tests WILL_FAIL, journal_delete_bench in test/), journal:226ccee
-(the fix). Local run at the fix: crash_plain 19 cuts x 10 draws per kind, 137 whole, 63 gone, 0
-failures; crash_finish_plain 0 failures; full crash/crash_finish/refused 0; delete_tear 0.
-
-Round 1 jobs (journal at 226ccee unless named; strata at strata:55d559d8):
-- A1: 261207-033909-4dff18 (crash_plain), -033911-678cf5 (crash_finish_plain), -033913-9ee65b
-  (store_found delete_tear), -033928-2d8cee (strata crash plain power equal, one and two disks).
-- A2: -033916-01819e (fails-without: crash_plain at 1c7dab5; locally it fails at cut 5 of 17 with
-  status 3, lost), -033918-0cc72b (full crash, crash_finish, refused), -033920-acccb3
-  (store_found power, power_one), strata -033950-910991 (plain power distinct), -034014-4d38ba
-  (plain kill), -034017-0450ed (full power), -034019-af25a4 (full kill).
-- A3 (strict, 50 deletes): after 226ccee -034028-508e62, -034032-a357e9, -034036-a5e78d,
-  -034040-2504e7; before 1c7dab5 (slot dpa-before, off the quest so they are not superseded)
-  -034053-0fb335, -034055-fbd39b, -034058-bdd0c8, -034100-e9dc87.
-- A4: suite -034042-3ab5cd; CI on the pushed branch.
-- Probe: -033939-5a94fe, strata crash plain power equal with journal at 13f7578 (main), expected
-  to fail with the delete's tear.
-- Cancelled, misquoted filters (one argument): -033930-943e9a, -033933-f6b0f0, -033935-1b60ec,
-  -033937-2d6a3d. Superseded before arms: -034027-99b8ac, -034030-b15d35, -034034-ba4703,
-  -034038-6644dd.
+Round 1 (226ccee) jobs: cancelled by the lead except 261207-033916-01819e (fails-without at
+1c7dab5) and the A3 before benches at 1c7dab5 (0fb335, fbd39b, bdd0c8, e9dc87).
 
 ## Next
 
-1. Read the jobs whole; fill A3's Cost in host-delete.md and the CHANGELOG, and group-lifetime's
-   power table (mutation counts changed: 45 and 54 for plain equal alone) from acccb3's output.
-2. Round evidence: A1 tests, A2 fails-without at the test commit, A1b strata `crash plain power
-   equal` (and full/kill) pinned at the fix, A3 delete bench strict before/after, A4 verify.
+1. Submit round 2 evidence at journal:416c509; then State "waiting on jobs".
+2. When the A3 benches finish: CHANGELOG entry and host-delete.md Cost (docs-only commit).
 
 ## Blocked on
 
@@ -98,3 +86,18 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    record without strata's unflushed index commit at P_b (faultfs drops or keeps unordered pushes
    by coin; strata sweeps one draw, seed 1). If so, strata's D3 needs an index flush before the
    close; that is strata's, not this quest's. A probe needs strata's crash seed varied.
+7. D1 is held from the delete's first mutation on. A cut before it, right after an unflushed
+   close, is the close's own cut: plain mode promises no unordered commit, and ordering or
+   flushing the close is what broke strata two-disk. The late-close kinds sweep cuts 1..total;
+   the reviewer's probe still sweeps 0..total and passed at the fix (its seeds). Flushing inside
+   step 2's commit (after the .pending sync) would leave cuts 1-4 reading the close's tear
+   (seen locally), so the flush comes first and step 2 keeps its ordering point.
+8. Step 4 never splits: entries encode fixed-width (host_table.h encode_shard) and step 4
+   rewrites the shard step 2 wrote with only `mark` changed. The finishing open's commit splits
+   only an oversized stored root; it takes the same `ordered` path as step 2, so it gets the same
+   ordering point after its renames. No separate test.
+9. The flush runs in every flush mode: Host cannot see the IO's mode (no IO query; completion is
+   outside the file set). Full mode pays one more F_FULLFSYNC per delete; measured in A3.
+10. Not taken (pre-existing, for the lead): the open's own unordered commits (lost marking,
+    `settle_damage`) before the finishing commit can tear a slot under a plain cut, the deleted
+    entry with it; and N1's kill-then-power-cut open. Both are documented in host-delete.md.
