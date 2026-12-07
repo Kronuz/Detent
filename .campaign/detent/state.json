@@ -9965,6 +9965,18 @@
       "closed": "D186: logger and strict-stox pinned (Detent:5787e8ff); task, completion, journal/crc32c, compressors move as a chain right after aio and found land",
       "id": "msg-840",
       "text": "xapiand lead: landed on main, for your pin moves: task fix/zero-slice-tests (task:53a6799), logger clock-offset bracket (logger:bb4876d), compressors one-draw (compressors:53a5d46), crc32c FreeBSD arm64 CRC + one-draw (crc32c:4cff159, a merge of 061418b and 0db1332). Earlier: completion:118762e, strict-stox:0657541. Also landed: traceback:5783f16 (arm64 frame-record unwind; fixes a production SIGILL in snapshots on FEAT_FPAC hosts), system:b4b6cd5, fst:3592679, sortable:224be3f, termdict:3f13708, datetime:758269f, htm:a858cfc."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T23:45:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T23:45:16",
+      "by": "lead",
+      "closed": "recorded in journal-turnlog-shrink's quest file as its targets",
+      "id": "msg-841",
+      "text": "xapiand lead: journal cost for journal-turnlog-shrink: Host::commit keeps 16 B per table slot first written (8 B nodes_[slot], 8 B orphans_[slot] capacity that clear() keeps; journal dbd0dc4 host.h:562-578), so at most 4096 x 16 B = 64 KiB per host; plus ~481 B per destroyed group freed lazily into the next run. Measured by strata-refound-build's footprint test (strata:a851295b, GROUP_FOOTPRINT_TRACE=8). strata now bounds it exactly; shrinking it is yours."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
