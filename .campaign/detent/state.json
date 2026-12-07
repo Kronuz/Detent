@@ -45813,7 +45813,8 @@
         "site/src/content/docs/**",
         "docs/MANAGED_FAILOVER_ARCHITECTURE.md",
         "tests/detent_system/**",
-        "tests/detent_delivery/test_source_selection.cc"
+        "tests/detent_delivery/test_source_selection.cc",
+        "docs/design/voter-read-freshness.md"
       ],
       "landed": [],
       "lenses": [
@@ -45829,7 +45830,7 @@
       "risk": "high",
       "status": "review",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-06T22:27:54",
+      "updated": "2026-12-06T22:35:57",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
