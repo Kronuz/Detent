@@ -10789,6 +10789,21 @@
         "todo": "d365a541"
       },
       "text": "to do, critical path first:\ntodo: resume detent-faultlab (its journal waits on jobs 261207-111516-c6bd7c, 261207-111521-09985a, 261207-111526-63663c, 261207-111530-54ff69 and 261207-111534-361b6d, which ended (done, failed) 2 min ago; new): `campaign status detent-faultlab`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T12:05:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T12:05:40",
+      "by": "campaign",
+      "closed": "repeat of msg-898: read; a fresh contributor is fixing the paged mutants and has not yet updated the journal's State",
+      "id": "msg-899",
+      "settles": {
+        "todo": "b4ea949e"
+      },
+      "text": "to do, critical path first:\ntodo: resume detent-faultlab (its journal waits on jobs 261207-111516-c6bd7c, 261207-111521-09985a, 261207-111526-63663c, 261207-111530-54ff69 and 261207-111534-361b6d, which ended (done, failed) 12 min ago; new): `campaign status detent-faultlab`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
