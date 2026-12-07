@@ -11,7 +11,8 @@ leader, each phase runs `--seconds` of open-loop load at `--rate` requests per s
 
 Each phase reports p50 and p99 in ms, every voter's CPU seconds (`ps`), the CPU per request at the
 target and at the leader, and the target's round counters (`fresh_rounds`, `fresh_round_tasks`,
-absent before the round exists). One JSON document goes to stdout and `$JOB_OUT/read_round.json`.
+absent before the round exists) against its owner passes (`owner_turn_ns` count). One JSON
+document goes to stdout and `$JOB_OUT/read_round.json`.
 
     read_round_measure.py DETENT-AUTHORITY CERTIFICATES [--rate N] [--seconds S] [--threads T]
 """
@@ -109,9 +110,12 @@ class Measure:
         self.pids = [run.children[f"voter-{index}"].pid for index in range(3)]
 
     def counters(self, port: int) -> dict[str, int]:
-        health = self.run.rounds(port)
+        counted = self.run.rounds(port)
+        health = self.run.health(port) or {}
         return {
-            key: health.get(key) or 0 for key in ("fresh_rounds", "fresh_round_tasks")
+            "fresh_rounds": counted.get("fresh_rounds") or 0,
+            "fresh_round_tasks": counted.get("fresh_round_tasks") or 0,
+            "passes": health.get("owner_turn_ns", {}).get("count", 0),
         }
 
     def load(
@@ -172,6 +176,7 @@ class Measure:
         requests = len(latencies)
         rounds = after["fresh_rounds"] - before["fresh_rounds"]
         tasks = after["fresh_round_tasks"] - before["fresh_round_tasks"]
+        passes = after["passes"] - before["passes"]
         result = {
             "phase": name,
             "target": "leader" if target == leader else "follower",
@@ -188,6 +193,7 @@ class Measure:
             "leader_cpu_us_per_request": round(cpu[leader] * 1e6 / max(1, requests), 1),
             "rounds": rounds,
             "tasks_per_round": round(tasks / rounds, 2) if rounds else None,
+            "rounds_per_pass": round(rounds / passes, 4) if passes else None,
         }
         print(json.dumps(result), flush=True)
         return result
