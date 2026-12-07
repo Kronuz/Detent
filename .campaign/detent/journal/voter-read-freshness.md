@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: blocked on owner: D187(2)'s follower-served reading is unreachable at any follower gather (Blocked on 1); leader-served fit waiting on jobs 261207-083859-3a9bcb 261207-083902-2841bf 261207-083904-aa0223 261207-083907-fc4023
+State: blocked on lead: design review of 'Lease'
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,19 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+### Lease design (session 5, D189)
+
+D189 (owner) replaces the round per read with a read lease. Design delta: docs/design/voter-read-freshness.md "Lease" (Guarantee, Where it lives, Clocks, Leader, Follower, Safety, Lifecycle, Cases, What is removed, Cost, Tests owed, Limits). Status line and "Alternatives considered" updated; the round's sections stay as the record.
+
+- Where: consensus grants, tracks and computes the lease (it owns appends, the vote guard, elections/transfers and the Core clock); the service calls `lease_until(applied)` after composing each answer and compares with a fresh `lease_clock()` reading. Leader lease from the quorum's newest answered append send time `s_q`; follower lease anchored at the follower's own answer send `a`, echoed by the leader's grant, so queued grants after a stop extend nothing.
+- Safety, E = election_min 1,000 ms, rho 1%, d 2 ms: l_L = (E - d)(1 - rho)/(1 + rho) = 978.2 ms, l_F = l_L x k - d = 956.9 ms; 978.2 + 19.8 (drift) + 2 (rounding) = 1,000.
+- Consensus holes the lease needs closed, found reading consensus:00207afb core.h/worker.h and Detent's owner loop: (a) a frame is stepped at `peers->admit()` with the previous pass's Tick (worker.h submit_retained steps at once), so after an owner stall leader_contact_ predates the frame and the guard ends early; (b) a restarted voter has no guard (`heard_from_leader` needs leader_ != 0) and grants a vote at once; (c) a transferred vote bypasses the guard; (d) `LeaderGone` clears the guard (quiesce only; Detent runs quiesce off, no LeaderGone, no transfers). All four go to the proposed consensus quest below.
+- Semantics for the owner: follower (and leader) answers are bounded-stale by < l, not linearizable; v1 sessions, /v2/read and results keep the leader's ReadIndex. A2's "never ... moved past" holds from l after the cut. Recorded in design "Guarantee" and "Limits".
+- Clock: Linux steady_clock (CLOCK_MONOTONIC) stops in suspend; the design names CLOCK_BOOTTIME on Linux and CLOCK_MONOTONIC on macOS (clock_gettime(3): increments while asleep).
+- The round's gather jobs aa0223 and fc4023 were cancelled as superseded (the lead); 3a9bcb and 2841bf finished and stand as the round's record, not read further (the round is removed).
+
+### Fix round 1 and 2 (the round, superseded by D189)
 
 Fix round 1 for the correctness review (CHANGES at Detent:00ab3789, .campaign/detent/reviews/voter-read-freshness-correctness.md). Main merged (Detent:92d6c33e). Code Detent:5f6673f4 (fixes, test_relay_read_round), Detent:9977d062 (mutants, F2, docs), Detent:c486377e (reference page).
 
@@ -53,8 +66,8 @@ Fix round 1 jobs, read whole (session 3, head Detent:580e2896, the lead's docs_e
 
 ## Next
 
-1. When the four leader-served jobs finish: read each whole, run fit.py (command above), write c_round, c_task and the predicted leader-served A3 per leader gather into design "Cost model" and here. If c_task x 6,660 alone exceeds +10% of 5.152 s (515 ms, i.e. c_task > 77 us), add it to Blocked on for the owner.
-2. On the owner's ruling for Blocked 1: set leader_gather/follower_gather, GATHER_MS and GATHERED in test_relay_read_round.py, commit, State ready for review, push, then A3 strict at the head against the band, mutants gather-skipped and gather-deadline-dropped (--fails-without), A2/A5 reruns (`campaign job rerun ...`) and `campaign verify voter-read-freshness`.
+1. Lead: design review of "Lease" (design lens), and create consensus-read-lease (below) in Kronuz/consensus; this quest's implementation needs its pin. The pin bump touches cmake/dependencies.json, outside this quest's file set: the lead adds it or bumps the pin.
+2. On APPROVE: remove the round and gather (design "What is removed"), add the gate, parked-Next deadline, `lease_ms`/`lease_refusals`, `lease_clock()`; rename test_relay_read_round to test_relay_read_lease and read_round_measure to read_lease_measure; mutants lease-unchecked, parked-next-unleased; docs (USAGE:203, MANAGED_FAILOVER_ARCHITECTURE:29, namespace-s8:79, authority reference 197/203/210). Then State ready for review, push, A2/A5 reruns, A3 strict against the main band, verify.
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
@@ -68,15 +81,15 @@ Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 5
 
 ## Proposed consensus quest (for the lead to create)
 
-consensus-read-probe-beside-flights. Outcome: a leader's read probe leaves at its admission even while data flights are out (a probe frame beside them, its acknowledgement matched by token), so a read under steady writes waits one RTT, not the persistence of the flight ahead of it; and a follower's forwarded read is admitted while its Core persists. File set: include/consensus/core.h (admit_read, needed_probe, replicate, receive_message(AppendResponse)), test/follower_read_test.cc, docs/mechanisms/follower-read.md. Criteria: A1 a test with a data flight held unanswered: a read admitted after it completes once a quorum answers its probe, before the flight's answer (mutant: probe waits for flights); A2 the `in-flight` and `randomized` cases and consensus_simulation pass (V5 correlation kept: a probe's acknowledgement counts only for reads admitted before it was sent); A3 strict: with a write every 50 ms, a follower read's latency p50 within one RTT plus one pass of the quiet case, against today's ~one write.
+consensus-read-lease (Kronuz/consensus, high risk). Outcome: with `Timing::lease_drift` set, a member holds a read lease that ends before any leader of a later term can be elected, under clock rates within the drift bound: the leader's from the newest append a quorum answered, a follower's from the leader's grant anchored at the follower's own answer; `Core::lease_until(applied)` answers it. Design: Detent docs/design/voter-read-freshness.md "Lease" (Where it lives 1-6, Leader, Follower, Safety, the two consensus lifecycle tables). File set: include/consensus/types.h (Timing::lease_drift, AppendRequest::lease, Receive::at), include/consensus/core.h (grant, ring, entries, lease_until, start guard, TimeoutNow after granted leases, step at max(now, at)), include/consensus/worker.h and driver.h (pass-through), include/consensus/transport/codec.h (the grant), include/consensus/transport/peers.h (Receive::at from a host clock), test/read_lease_test.cc, test/simulation (drift and oracle), docs/mechanisms/read-lease.md. Criteria: A1 [decision] the lifecycle tables pass a design review; A2 the simulation with per-node clock rates within +-1% and an oracle failing any lease held at a real time after a later-term leader's election, over stalls, restarts, partitions and transfers, N seeds, and consensus_simulation/liveness unchanged with lease_drift 0; mutants each killed: anchor at grant arrival, k dropped, start guard dropped, frame stepped at a stale Tick, TimeoutNow before granted leases end; A3 one test per lifecycle transition (grant from another leader/term/unknown echo ignored, entries dropped on term/leader/role change, lone voter always leased, Void after a transfer); A4 cost: no message added, the grant's bytes per append stated.
+
+Withdrawn: consensus-read-probe-beside-flights (proposed in session 3 for the round's follower reads under writes): the lease removes the probe from the read path.
 
 ## Blocked on
 
-1. Owner (D187(2) does not close A3 for follower-served Opens). Numbers in Doing, "G1 fit read whole". The cluster spends 1,517-1,529 us per Open at a 1 ms follower gather, against 879 (main's leader-served 799 + 10%); the rounds alone need a ~13 ms follower gather, and the follower Open p99 is already +4.4 ms (gate +5) at 1 ms; the serving follower's +230 us per Open does not move with the gather. Options:
-   (a) An absolute budget for follower-served Opens (review G2 option a): at 10,000 agents (333 Opens/s) and a 1 ms follower gather the confirmation costs the cluster ~0.26 core ((1,523 - 751) us x 333/s), the leader ~0.13 core.
-   (b) Keep D187(2) and cut the per-round cost first, in consensus (leader ~500 us and each other follower ~200 us per forwarded round: one probe shared by every follower's pending reads, reads riding heartbeats) and the serving follower's +230 us per task here (each confirmed task takes an extra owner pass and request-queue re-entry, ruling 7); a new round of work with no guarantee it reaches 879.
-   (c) Keep the relative gate and drop confirmation for follower reads, reopening D11 (design Status option c).
-   Recommendation: (a), with the budget set from the 5/10 ms leader fit and this round's numbers, and (b)'s consensus part as the follow-on quest beside consensus-read-probe-beside-flights.
+1. Lead: design review of "Lease" (docs/design/voter-read-freshness.md) and the consensus quest above. Implementation waits for both.
+
+Resolved: the former Blocked 1 (D187(2) unreachable for follower-served Opens): the owner chose leases (D189), which removes the round.
 
 ## Evidence
 
@@ -84,7 +97,7 @@ consensus-read-probe-beside-flights. Outcome: a leader's read probe leaves at it
 |---|---|
 | A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md |
 | A2 | at code Detent:9977d062 (reruns at the head pending M1): 261207-010944-5129ca (20 of 20); fails-without 261207-010947-7f0eed, 261207-010949-b6d357 |
-| A3 | not met. Main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (leader 5.152 s mean, +10% 5.668 s; leader-served cluster 799 us/Open). Gather 0: 261207-052319-f7fded 261207-052348-fc3831 (leader +27%; follower-served cluster 1,602-1,631 us/Open vs D187(2)'s 879). Follower gather 1 ms: 261207-055242-596334 261207-055244-4ca27c (follower-served 1,517-1,529; their 50 ms leader point invalid, 56% 503). Leader fit at 5/10 ms queued: 261207-083859-3a9bcb 261207-083902-2841bf 261207-083904-aa0223 261207-083907-fc4023. Earlier M1: 261207-011006-adaf81 261207-011011-f8adf4 261207-011008-92b789 261207-011013-9e21d2 |
+| A3 | not met. Main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (leader 5.152 s mean, +10% 5.668 s; leader-served cluster 799 us/Open). Gather 0: 261207-052319-f7fded 261207-052348-fc3831 (leader +27%; follower-served cluster 1,602-1,631 us/Open vs D187(2)'s 879). Follower gather 1 ms: 261207-055242-596334 261207-055244-4ca27c (follower-served 1,517-1,529; their 50 ms leader point invalid, 56% 503). Leader fit at 5 ms 261207-083859-3a9bcb 261207-083902-2841bf (finished, the round's record); 10 ms aa0223/fc4023 cancelled as superseded (D189). The lease re-measures A3 from scratch. Earlier M1: 261207-011006-adaf81 261207-011011-f8adf4 261207-011008-92b789 261207-011013-9e21d2 |
 | A5 | at code Detent:9977d062 (reruns at the head pending M1): 261207-011016-0d5429 (8 of 8, 3.3-4.9 s); 261207-011018-e9e2af, 261207-011021-c1f02e, 261207-011023-a92559; 261207-011026-61a31e, 261207-011028-826e89, 261207-011031-6960e8; fails-without 261207-010957-5033c3 |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
 
@@ -111,3 +124,7 @@ Built: the read round (Detent:c49b09d4) and fix round 1 (Detent:5f6673f4, Detent
 15. A request at a cut-off voter that arrives while a round flies waits for the next round, so it refuses within two rounds (2 x `election_max`), as the design's "at most two rounds" says; test_relay_read_round bounds it at 5 s.
 16. The G1 fit's high point moves from 50 ms to 5 and 10 ms leader gathers: at 50 ms the measure's one principal holds ~17 Opens at once, past `per_principal_controls` (8), and 56% were refused, so the point measured another load. The measure itself (16 threads, one principal) stays as the main band ran it.
 17. A3 is not submitted and the gather values are not set: D187(2)'s follower reading fails at every follower gather the p99 gate allows, so an A3 round now would only re-show the miss.
+18. The lease lives in consensus (grant, track, compute); the service only checks `lease_until(applied)` against a fresh clock after composing each answer. The safety argument rests on the vote guard, transfers and the Core clock, all consensus's.
+19. A follower anchors its lease at its own answer's send, echoed by the grant, not at the grant's arrival: no cross-host clock comparison, and a grant queued behind a stop extends nothing.
+20. Refusal names stay today's (sessions `source_not_leader`, layouts and parked Next `not_ready`), and a task never waits for a lease: no client change.
+21. Version 1 sessions, `/v2/read` and result lookups keep the leader's ReadIndex, unchanged: D189's lease covers the routes the round covered.
