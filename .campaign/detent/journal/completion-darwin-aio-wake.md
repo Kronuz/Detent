@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: waiting on jobs 261202-042757-550569 261202-042822-2a1ba5 261202-042834-60075f 261202-042850-525fa4 261202-042906-7a3df0
+State: ready for review
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,42 +9,43 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code done at completion:16bbe29 (branch quest/detent/completion-darwin-aio-wake):
-- completion:bdc77ba harness: test/queue_wake_test.cc (A1), test/completion_stress_test.cc (A3),
-  bench/write_latency_probe.cc (A2), bench/aio_notify_probe.cc.
-- completion:342e103 macOS runs every primitive on the queue's worker (EVFILT_USER wake).
-- completion:26d754e the driver waits on the descriptor alone, bounded by a 1 ms task::deadline;
-  test/driver_watchdog_test.cc (every wake lost, the deadline still reaps).
-- completion:16bbe29 docs/PLATFORM_FINDINGS.md section 10.
-Local: 34/34 CTest at 26d754e (quiet light).
+Round 2 (review fold-in) at completion:35250da; round 1 code at completion:56b18aa (harness
+bdc77ba, macOS on the worker 342e103, descriptor wait + deadline 26d754e, docs 16bbe29, bench
+guard 56b18aa). Completion main (9ca83cc) is already in the branch: merge-base = main, nothing to
+merge. Local at 35250da (quiet light): queue_wake, asio_seam, stress, driver_watchdog pass.
+
+Review fold-in (reviews/completion-darwin-aio-wake-correctness.md, verdict CHANGES):
+- F1 (blocking, A2 evidence): exclusive pairs exist (lead's list): before aaf8a5, 1b1cec, 7989a1,
+  a1db12 at bdc77ba; after c450ab, 7ad8a9, 81166d, c1f664 at 56b18aa. PLATFORM_FINDINGS section 10
+  now carries the pooled exclusive rows and states the gap is outside the trials' spread.
+- F2: fixed in round 1 (56b18aa).
+- N1: driver_watchdog_test bound 1000 -> 100 ms; fails-without at mutant
+  completion:3d0e90c (branch mutant/darwin-aio-wake-n1, deadline 250 ms).
+- N2: completion-wake.md and PLATFORM_FINDINGS state the 1 ms deadline reaps at 1.8-2.5 ms
+  (c2959a). N3: CHANGELOG line for the driver wait on every platform. N7: README, ARCHITECTURE,
+  AGENTS no longer say "polled" (the driver waits on the descriptor, bounded by the deadline).
+- N4, N5: optional, not done (A3 does not ask for close or the notification-failed path).
+- N6: needs_native_polling() removal needs linux_completion.h, outside the file set: follow-up.
+- A6R: reading check, nothing to do.
+
+Failed review probes, root-caused (logs read whole):
+- 261202-043742-81c832 (watchdog period, lost wakes) and 261202-043803-625e97 (write then
+  sync+read ordering) both failed in their build phase, before running: the reviewer's
+  .scratch wake_probe.cc:162 passed a `std::unique_ptr<File>&` to `Stamped(std::shared_ptr<File>,
+  bool)` ("no matching constructor"). A probe compile error, not a completion defect; no code
+  finding, so no fails-without. The reviewer fixed the probe and reran both at the same commit
+  56b18aa: 261202-045807-c2959a passed (lost 500: reap p50 1.83 / p99 2.43 / max 2.47 ms, the
+  N2 numbers) and 261202-045811-332f83 passed (order 300: write before sync before read every
+  round).
 
 ## Next
 
-1. When A2 jobs finish: replace the screen table in PLATFORM_FINDINGS section 10 with the
-   exclusive before/after rows, rerun verify.
+1. When the round's jobs finish: paste `campaign brief`'s Evidence table, accept the review
+   (`campaign accept completion-darwin-aio-wake correctness --confirm ...`) is the lead's.
 
-## Handoff breakdown (lead's msg on A2: driver p50 vs inline-loop)
+## Handoff breakdown (D184(2): driver p50 vs inline-loop, exclusive)
 
-bench/write_latency_probe.cc stamps each write: admit (start to submitted()), to-io (submitted() to
-the file call on the worker), io, wake (file call end to complete() on the loop), resume. Screens
-at quiet light on a loaded host (not evidence; exclusive jobs follow), 4 KiB appends, 500 us gap,
-3 trials x 300, medians in us:
-
-| arm | p50 | to-io | io | wake |
-|---|---|---|---|---|
-| inline-loop | 46-52 | 0.4 | 44-49 | 0.3 |
-| worker, driver as on main (parallel_group + steady_timer) | 99-114 | 12-13 | 45-49 | 39-50 |
-| worker, descriptor-only wait (H1, no watchdog) | 84-88 | 12-14 | 49-50 | 19.5-20.3 |
-| worker, descriptor wait + task::deadline (H2, adopted) | 86-86 | 13-14 | 47-49 | 20.3-21.0 |
-| handoff floor (semaphore to a thread, EVFILT_USER back, no asio) | 71 | 10-11 | 44 | 15 |
-
-Where the gap to inline goes: the worker's wake from its semaphore (~11-13 us) and the loop's wake
-from kevent (~15 us floor) are two thread wakes, inherent in handing IO to another thread; the
-driver's own wait added ~20-30 us more (the operation group waits for the cancelled timer's
-handler to run before resuming), which H2 removes. Remaining driver overhead over the floor:
-~5 us. Inline pays none of these, so the driver stays ~25-35 us above inline-loop at p50; at
-Xapiand's scale (0.93 ms p50) that is ~3%. Removing the two wakes would need the loop or the
-worker to spin (loop CPU for latency); not done, for the lead to take to the owner.
+The light-hold screens that stood here are superseded by the exclusive pairs; see Result.
 
 ## Probe: what Darwin supports (macOS 15.8.1, 24H32, x86_64)
 
@@ -56,14 +57,12 @@ kqueue from Darwin AIO; the only prompt wake is EVFILT_USER from a thread that f
 
 ## Blocked on
 
-Lead, two items:
-1. The owner's call (lead's A2 note): the driver stays ~25-35 us above InlineCompletion on the
-   loop at p50 (two thread wakes; see "Handoff breakdown"). Removing it means spinning the loop
-   or the worker (CPU for latency). Recommendation: do not spin; at Xapiand's 0.93 ms p50 the
-   residue is ~3%, and the exclusive A2 rows will say whether it is inside the trial spread.
-2. Three docs outside my file set still say macOS AIO is "polled": README.md lines 12-13
-   ("POSIX AIO on FreeBSD and macOS"), ARCHITECTURE.md line 3 ("macOS (polled)"), AGENTS.md
-   line 18 ("macOS polled"). Widen the file set or fix them at landing.
+Lead, one item (D184(2), owner's call): the driver stays a median 23.4 us above
+InlineCompletion on the loop at p50 (24 of 24 paired trials, outside the spread; numbers in
+Result). It is the handoff's two thread wakes (floor 15.4 us) plus ~2 us of driver machinery and
+~6 us of noise between arms. Removing it means spinning the loop or the worker (a core for
+latency). Recommendation: do not spin; at Xapiand's 0.93 ms write it is ~2.5% of p50.
+(Round 1's item 2, the "polled" docs, is done: the files are in the set now.)
 
 ## Evidence
 
@@ -79,9 +78,51 @@ Lead's A2 note (sent directly, no msg id): answered under "Handoff breakdown" an
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+macOS completions wake the loop as the primitive finishes: BsdCompletionQueue runs every macOS
+primitive on its worker (EVFILT_USER), and AsioCompletionDriver waits on the descriptor alone
+under a 1 ms task::deadline on every platform. Docs: completion docs/PLATFORM_FINDINGS.md
+section 10, docs/mechanisms/completion-wake.md, CHANGELOG.md 2026-12-02.
+
+Pooled A2, exclusive, macOS 15.8 x86_64, 4 KiB appends, 500 us gap, four runs a side x 6 trials
+x 500 writes (24 trials per arm), median of the trials' p50 / p99 (range), us. Before at
+completion:bdc77ba: 261202-063629-aaf8a5, 110245-1b1cec, 110249-7989a1, 110253-a1db12. After at
+completion:56b18aa: 261202-063617-c450ab, 110247-7ad8a9, 110251-81166d, 110255-c1f664.
+Script: ~/.scratch/detent/completion-darwin-aio-wake/pool.py.
+
+| arm | p50 before | p50 after | p99 before | p99 after |
+|---|---|---|---|---|
+| inline-blocking | 41.7 (25.2-56.4) | 41.8 (25.8-59.6) | 111 (50-1471) | 118 (54-126) |
+| inline-loop | 35.8 (26.9-52.9) | 38.0 (27.0-51.6) | 101 (47-135) | 94 (49-1187) |
+| driver (PosixIO) | 1344 (39-1386) | 64.4 (47.1-76.5) | 1540 (1281-1578) | 152 (77-175) |
+| worker (wrapped file) | 79.2 (66.4-104.4) | 56.4 (47.8-80.5) | 180 (113-199) | 123 (78-182) |
+| handoff floor | - | 52.7 (41.1-74.8) | - | 120 (65-10286) |
+
+Before, the driver's p50 is bimodal: aaf8a5 reaped most writes at the poll after submit (p50
+39-88), the other three runs at the 1 ms timer (1306-1386); p99 1.28-1.58 ms in all.
+
+Handoff gap (D184(2)), paired per trial (same trial, interleaved arms), after:
+- driver - inline-loop: p50 +23.4 (9.9 to 35.8; q25 20.9, q75 31.8), 24/24 trials above;
+  p99 +49.2 median.
+- handoff floor - inline-loop: p50 +15.4 (0.3 to 32.0).
+- worker - handoff floor: p50 +6.6 (-17.4 to 29.3), 17/24 above.
+- driver - worker (same path, file wrapper only): p50 +1.6 (-11.0 to 21.9), 15/24: noise.
+
+Per stage, after (median of the four runs' stage medians, us; to-io = submitted() to the file
+call, io = the call, wake = call end to complete() on the loop):
+
+| arm | admit | to-io | io | wake | resume |
+|---|---|---|---|---|---|
+| inline-loop | 0.3 | 0.2 | 39.3 | 0.3 | 0.8 |
+| worker | 0.8 | 8.6 | 37.0 | 13.9 | 0.6 |
+| handoff floor | 0.0 | 8.1 | 33.2 | 12.3 | 0.0 |
+| worker, before (timer group) | 1.3 | 9.6 | 41.1 | 33.5 | 0.6 |
+
+Where the 23.4 us goes: the worker's wake from its semaphore (to-io, ~8 us) and the loop's wake
+from kevent (wake, ~12 us) are the floor; the driver adds ~0.5 us to-io and ~1.6 us wake over
+it; the rest is between-arm noise (io stage spread 33-39 us). The descriptor wait cut the
+worker path's wake stage 33.5 -> 13.9 us (~20 us, every platform's driver). A2's "within
+noise of inline-loop" is not met at p50 or p99; the lead takes it to the owner (D184(2)).
+Watchdog with every wake lost: reap 1.83 / 2.43 / 2.47 ms (p50/p99/max), c2959a.
 
 ## Rulings I made
 
@@ -98,3 +139,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    its own test (driver_watchdog_test, every wake lost).
 5. PosixIO in the new tests and probe uses FlushMode::plain: the latency probe syncs nothing; the
    stress test's syncs need not flush the drive cache.
+6. The failed review probes 81c832 and 625e97 are a probe compile error (see Doing), not a code
+   finding: their evidence is the same-commit reruns c2959a and 332f83; no fails-without applies.
+7. N1's bound is 100 ms, not the reviewer's 50: 35x TSan's 2.8 ms leaves room for loaded CI
+   runners and sanitizers, and still fails a watchdog firing at 250 ms (mutant n1).
+8. A1's fails-without moves to a mutant of the head (mutant/darwin-aio-wake-a1: main's
+   bsd_completion.h on the head's tree), since the round's commits changed files the old job
+   (60075f at bdc77ba) depends on. Each job builds in its own directory with its flags explicit
+   (F1's cause was a shared build-job cache).
