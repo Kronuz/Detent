@@ -1,5 +1,6 @@
 #include "detent_local/agent_store.hh"
 #include "change_file.hh"
+#include "generation_file_access.hh"
 #include "detent_local/layout.hh"
 #include "live_record.hh"
 #include "names.hh"
@@ -7,6 +8,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
+#include <fcntl.h>
 #include <map>
 #include <optional>
 #include <random>
@@ -69,6 +71,7 @@ void AgentStoreTesting::install(void (*hook)(void *, const char *) noexcept, voi
 struct AgentStore::Impl {
 	std::shared_ptr<c::PosixIO> io;
 	Options options;
+	distribution::Profile profile; // the next cycle's: the table's, or adopted
 	std::unique_ptr<c::OwnerLock> lock;
 	std::optional<detail::ChangeWriter> change;
 	StoreTable table;
@@ -122,24 +125,23 @@ struct AgentStore::Impl {
 		usage.bytes = usage.bytes - change_size + now;
 		change_size = now;
 	}
-	// The whole file, or nothing when it is absent or not a singly linked file of ours.
+	// The whole file, or nothing when it is absent, over `limit`, or refused by the store files' one check
+	// (owner, link, mode and ACL, generation_file_refusal) on the descriptor it reads.
 	std::optional<std::string> slurp(std::string_view name, std::uint64_t limit) {
-		std::unique_ptr<c::File> file;
-		try {
-			file = io->open_existing_read_only(name);
-		} catch (const std::exception &) {
+		const std::string terminated(name);
+		detail::RecoveryFile file(::openat(directory(), terminated.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
+		struct stat info{};
+		if (file.fd < 0 || ::fstat(file.fd, &info) != 0 || info.st_size < 0 || std::uint64_t(info.st_size) > limit ||
+		    detail::generation_file_refusal(file.fd, info, ::geteuid(), std::uint64_t(info.st_size)))
 			return std::nullopt;
-		}
-		const auto size = file->size();
-		if (size > limit)
-			return std::nullopt;
-		std::string bytes(size, '\0');
-		std::size_t done = 0;
-		while (done < bytes.size()) {
-			const auto got = file->read_at(done, std::span<char>(bytes).subspan(done));
-			if (!got)
+		std::string bytes(std::size_t(info.st_size), '\0');
+		for (std::size_t done = 0; done < bytes.size();) {
+			const auto got = ::pread(file.fd, bytes.data() + done, bytes.size() - done, off_t(done));
+			if (got < 0 && errno == EINTR)
+				continue;
+			if (got <= 0)
 				return std::nullopt;
-			done += got;
+			done += std::size_t(got);
 		}
 		return bytes;
 	}
@@ -230,10 +232,11 @@ struct AgentStore::Impl {
 			if (!bytes)
 				throw StoreRefused("agent store table unreadable");
 			table = decode_table(*bytes);
-			if (table.profile != options.profile)
+			if (options.profile && table.profile != *options.profile)
 				throw StoreRefused("agent store table has another profile");
 		} else
-			table.profile = options.profile;
+			table.profile = options.profile.value_or(distribution::Profile{});
+		profile = table.profile;
 		std::size_t slots = 0;
 		for (const auto &entry : table.entries) {
 			slots = std::max<std::size_t>(slots, std::size_t(entry.slot) + 1);
@@ -258,9 +261,16 @@ AgentStore::AgentStore(std::shared_ptr<c::PosixIO> io, Options options) : impl_(
 AgentStore::~AgentStore() = default;
 const StoreTable &AgentStore::table() const noexcept { return impl_->table; }
 std::span<const std::string> AgentStore::failed() const noexcept { return impl_->failed; }
+void AgentStore::fail(std::string_view name) {
+	const auto &entries = impl_->table.entries;
+	if (std::none_of(entries.begin(), entries.end(), [&](const auto &entry) { return entry.name == name; }))
+		throw std::invalid_argument("agent store has no entry to fail");
+	if (std::find(impl_->failed.begin(), impl_->failed.end(), name) == impl_->failed.end())
+		impl_->failed.emplace_back(name);
+}
 std::uint64_t AgentStore::change_word(std::size_t index) const noexcept { return impl_->change->word(index); }
 StoreUsage AgentStore::usage() const noexcept { return impl_->usage; }
-void AgentStore::adopt(const distribution::Profile &profile) { impl_->options.profile = profile; }
+void AgentStore::adopt(const distribution::Profile &profile) { impl_->profile = profile; }
 SyncCounters AgentStore::sync_counters() const noexcept { return impl_->synced; }
 
 std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<const PreparedGeneration> cycle,
@@ -281,7 +291,7 @@ std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<
 		std::vector<SegmentId> segments;
 	};
 	// Validation: nothing is written for a cycle whose files disagree with their derived names.
-	if (s.options.profile != s.table.profile)
+	if (s.profile != s.table.profile)
 		for (const auto &entry : s.table.entries)
 			if (std::find(dropped.begin(), dropped.end(), entry.name) == dropped.end() &&
 				std::none_of(cycle.begin(), cycle.end(), [&](const auto &g) { return g.name == entry.name; }))
@@ -297,8 +307,7 @@ std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<
 		b.entry.name = generation.name;
 		b.entry.cursor = generation.cursor;
 		b.entry.ordinal = generation.ordinal;
-		b.entry.generation = derive_generation(s.options.profile, generation.cursor.incarnation,
-											   generation.cursor.position, generation.base, generation.ordinal);
+		b.entry.generation = derive_generation(s.profile, generation.cursor, generation.base, generation.ordinal);
 		b.entry.root_length = generation.image.size();
 		b.entry.root = digest(generation.image);
 		b.entry.read = digest(generation.read);
@@ -426,7 +435,7 @@ std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<
 
 		StoreTable next = s.table;
 		next.sequence = s.table.sequence + 1;
-		next.profile = s.options.profile;
+		next.profile = s.profile;
 		next.directory = directory;
 		std::uint32_t slots = 0;
 		for (const auto &entry : next.entries)
@@ -452,6 +461,10 @@ std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<
 				next.entries.insert(at, b.entry);
 			}
 		}
+		// `change` covers every slot before `selected` names it (reader.md D4 rule 4): zero words ahead of
+		// the table are harmless, a slot past the file is a source failure.
+		s.change->reserve(slots);
+		s.resize_change();
 		const auto bytes = encode_table(next);
 		const auto name = s.temporary_name();
 		auto table = s.io->create_exclusive(name);
@@ -473,8 +486,6 @@ std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<
 		s.usage.bytes += s.table_size = bytes.size();
 		s.sync_directory();
 		primitive("sync directory");
-		s.change->reserve(slots);
-		s.resize_change();
 		std::sort(changed.begin(), changed.end());
 		s.change->publish(changed);
 		primitive("change");

@@ -14,26 +14,26 @@ This page follows that path in seven steps: the actors, the store on disk, the t
 | The agent store: packs, `.read`, `.live`, `.lease`, the `selected` table, `change` | On `main`; until step S6 the table has one entry, named after the configured scope, which holds every namespace | [status/namespace-s7.md](status/namespace-s7.md) "Wiring", [change-file.md](mechanisms/change-file.md), [trusted-restart.md](mechanisms/trusted-restart.md) |
 | Trusted restart, first-touch checks, the paced scrub | On `main` (namespace step S3) | [status/namespace-s3.md](status/namespace-s3.md) |
 | Damaged-pack repair | In progress (step S3b) | [status/namespace-s3.md](status/namespace-s3.md), "Blocked on" |
-| `libdetent_reader`, the lock-free reader core | Built on branch `reader/s6`, not on `main` (reader step S6) | [design/reader.md](design/reader.md), [status/reader-s5-s6.md](status/reader-s5-s6.md) |
+| `libdetent_reader`, the lock-free reader core, and `Reader` in C++, Python and Rust | Built (reader steps S6, S8, S9) | [design/reader.md](design/reader.md), [design/client-local-source.md](design/client-local-source.md), [status/reader-s5-s6.md](status/reader-s5-s6.md) |
 | One table entry and one `change` slot per namespace | Designed (namespace delivery D8, step S6) | [design/namespace-delivery.md](design/namespace-delivery.md) |
 | Compacted blocks of history | Designed (namespace delivery D6, `Detent:814b605`), not built | [design/namespace-delivery.md](design/namespace-delivery.md) |
 | `detent-image` and seeded stores | Designed (namespace delivery D9, step S9), not built | [design/namespace-delivery.md](design/namespace-delivery.md) |
 | Removal of the unmanaged agent and its shared-memory copy | Removed (legacy wave 2, step G) | [status/legacy-wave2.md](status/legacy-wave2.md) |
-| Removal of the Client's file and poll sources | In progress (legacy wave 2, step H) | [status/legacy-wave2.md](status/legacy-wave2.md) |
+| Removal of the legacy C++ client and its file, poll and local sources | Removed (legacy wave 2, step H) | [status/legacy-wave2.md](status/legacy-wave2.md) |
 
 ## 1. The actors
 
 ![The authority and relay upstream; on each host, the agent writes the store and applications read it](../diagrams/10_how_actors.png)
 
-**The authority** decides what the knobs are. It is `detent-authority --authority authority.json`, one process per voter: a single voter for development, or a fixed set of 3, 5 or 7 that replicate a Raft log and answer a producer once a majority has the entry on disk ([ACTORS.md](ACTORS.md)). It keeps the last 4,096 transactions, up to 16 MiB, in memory to serve deltas (`src/detent_authority/change_history.hh:8`).
+**The authority** decides what the knobs are. It is `detent-authority --config detent-authority.json`, one process per voter: a single voter for development, or a fixed set of 3, 5 or 7 that replicate a Raft log and answer a producer once a majority has the entry on disk ([ACTORS.md](ACTORS.md)). It keeps the last 4,096 transactions, up to 16 MiB, in memory to serve deltas (`src/detent_authority/change_history.hh:8`).
 
 **The relay** is optional fan-out. `detent-relay` takes one subscription per configured bundle from the authority and serves many agents from its own durable copy, so the authority sees one subscriber per bundle instead of one per host. Each bundle keeps 64 recent updates (64 MiB) as exact deltas (`include/detent_relay/configuration.hh:8-9`).
 
 **The agent** is one managed `detent-agent` per host, started with `--managed managed.json --generation-dir DIR`. It is the only writer of its store directory and holds `owner.lock` exclusively for the store's whole life ([change-file.md](mechanisms/change-file.md)).
 
-**Applications** read knobs from that directory through `libdetent_reader`, one reader core with a C ABI; in the design, C++, Rust and Python wrap it and `detent get` calls it ([reader.md](design/reader.md) D1). Until reader step S6 lands, applications read through `detent::Client` with `make_local_read_source` (`include/detent_local/client_source.hh:31`), over the same files.
+**Applications** read knobs from that directory through `libdetent_reader`, one reader core with a C ABI (`include/detent/reader.h`). `detent::Reader` wraps it in C++, and the Python and Rust bindings bind the same ABI ([reader.md](design/reader.md) D1, [client-local-source.md](design/client-local-source.md) D1). Every lookup takes the caller's fallback and returns it on any error. `detent get` reads through the same `detent::Reader` (`src/detent_agent/main.cc`).
 
-**Legacy wave 2 removed the unmanaged agent.** It kept one `detent::Client` in its own memory, polled a file or the classic HTTP distributor, and copied the whole snapshot into a shared-memory region capped at 4 MiB (formerly `src/detent_agent/agent.hh` and `src/detent_agent/shm_format.hh`). That is a second copy of data the managed store already gives every process through file mappings, it had no path to authority data, and the classic distributor it polled is already removed. The owner ruled to drop it (decision 7 of the wave 2 ledger). Step G deleted it, and `detent-agent` and `detent get` now exit with `no source configured` when no managed source is set.
+**The managed agent is the only source.** `detent-agent` and `detent get` exit with `no source configured` when no managed source or generation directory is set.
 
 ## 2. The store on disk
 
@@ -49,7 +49,7 @@ The store is one directory. A *generation* is one complete, immutable copy of th
 | `generation-<id>.read` | Reader metadata (`DTREAD02`): exact counts, bound to the generation and the root checksum, with a trailing SHA-256 | 192 B |
 | `generation-<id>.live` | Per segment, the live page and byte counts; the segment list; the override histogram; a trailing SHA-256 | 1,152 B plus 72 B per segment plus 32 B |
 | `generation-<id>.lease` | Empty; a reader holds it shared while it reads the generation | Empty |
-| `selected` | The table (`DTTABLE1`): the store's profile and, per namespace, its cursor, `change` slot, generation, ordinal, and the SHA-256 of its root and `.read` | 96 B plus 137 B and the name per entry |
+| `selected` | The table (`DTTABLE1`, layout 3): the store's profile and, per namespace, its cursor, `change` slot, generation, ordinal, and the SHA-256 of its root and `.read`, in 4 KB pages each verified when a lookup first reaches it | 104 B, plus 137 B and the name per entry, and 33 B and the last name per page |
 | `change` | Sequence words that tell readers `selected` moved | 8 B per word |
 | `owner.lock` | The agent's exclusive lock | Empty |
 
@@ -110,8 +110,6 @@ The reader core works in four steps ([reader.md](design/reader.md) D2-D5). It is
 **Warm lookup.** One acquire load of the namespace's sequence word in `change`, compared with the sequence the view was built from, and an increment on one of 64 per-stripe counters that pins the view. Then the walk: per page, one bitmap test, the compare of the reached 64-byte header with the reference, and the bytes. No syscall, no lock and no allocation ([reader.md](design/reader.md) D3, D5).
 
 **Generation switch.** When the sequence word moved, one lookup wins a flag, rereads `selected`, re-attaches only the namespaces whose generation changed, and publishes a new view; every other thread keeps reading the old view without waiting. A segment kept by the new generation keeps its mapping and its verified bits. Old views retire through a ring of four slots with per-stripe reader counters; the last reader out lets the one freer unmap them ([reader.md](design/reader.md) D4, D5).
-
-**Today on `main`.** `detent::Client` with `make_local_read_source` reads the same files. Page access already uses the lock-free segment table and verified-page bitmap ([verified-page-bitmap.md](mechanisms/verified-page-bitmap.md)), but a background thread polls `selected` every 200 ms (`include/detent_local/client_source.hh:10`) instead of the one sequence load, and one generation holds every namespace, so a switch re-attaches the whole store.
 
 ## 5. Updating
 

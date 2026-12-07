@@ -1,16 +1,12 @@
 ########################################################################
-# detent: the core client library (zero networking dependencies)
+# detent: the model, the JSON schema and the rollout hash (zero networking dependencies)
 ########################################################################
 add_library(detent
+  detent/cursor.cc
   detent/hashing.cc
+  detent/errors.cc
   detent/json_schema.cc
-  detent/json_patch.cc
-  detent/overrides.cc
-  detent/client.cc
-  detent/read_view.cc
-  detent/global.cc
-  detent/testing.cc
-  detent/test_hook.cc)
+  detent/json_patch.cc)
 
 target_include_directories(detent PUBLIC
   "${PROJECT_SOURCE_DIR}/include")
@@ -55,12 +51,23 @@ if(DETENT_BUILD_MANAGED_AGENT OR DETENT_BUILD_RELAY)
   add_subdirectory(detent_delivery)
 endif()
 add_subdirectory(detent_local)
+# Seal-order relocation of a generation into its canonical copy (dense-distribution DD2).
+add_library(detent_local_canonical_copy detent_local/paged_canonical_copy.cc)
+target_link_libraries(detent_local_canonical_copy PUBLIC detent::local_fullbuild)
+add_library(detent::local_canonical_copy ALIAS detent_local_canonical_copy)
+# The dense page transfer and its verifying receiver (dense-distribution D2-D4).
+add_library(detent_local_transfer detent_local/paged_transfer.cc detent_local/paged_transfer_plan.cc)
+target_include_directories(detent_local_transfer PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/detent_local")
+target_link_libraries(detent_local_transfer PUBLIC detent::local_builder)
+add_library(detent::local_transfer ALIAS detent_local_transfer)
+add_subdirectory(detent_reader)
 add_subdirectory(detent_testing)
 add_subdirectory(detent_relay)
 if(DETENT_BUILD_MANAGED_AGENT OR DETENT_BUILD_RELAY)
   add_library(detent_delivery_coordinator detent_delivery/coordinator.cc)
   target_include_directories(detent_delivery_coordinator PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/detent_local")
-  target_link_libraries(detent_delivery_coordinator PUBLIC detent::delivery_transport detent::local_publication completion::asio)
+  target_link_libraries(detent_delivery_coordinator PUBLIC detent::delivery_transport detent::local_publication
+    detent::delivery_delta_transfer completion::asio)
   add_library(detent::delivery_coordinator ALIAS detent_delivery_coordinator)
   add_library(detent_delivery_config detent_delivery/configuration.cc)
   target_link_libraries(detent_delivery_config PUBLIC detent::delivery_coordinator reactor::tls)
@@ -72,8 +79,12 @@ add_library(detent_logging detent_cli/logging.cc)
 target_link_libraries(detent_logging PUBLIC logger::logger)
 target_compile_definitions(detent_logging PUBLIC LOGGER_DEBUG=1)
 
-add_library(detent_cli detent_cli/config.cc detent_cli/daemon.cc)
+add_library(detent_cli detent_cli/config.cc)
 target_link_libraries(detent_cli PUBLIC detent::detent)
+# daemon.hh re-exports task's process.hh (header-only).
+if(TARGET task::asio)
+  target_link_libraries(detent_cli PUBLIC task::asio)
+endif()
 
 ########################################################################
 # detent-agent: the host-local managed agent (see README's "detent-agent"
@@ -96,7 +107,7 @@ if(DETENT_BUILD_RELAY)
   add_library(detent_relay_host detent_relay/host.cc)
   target_link_libraries(detent_relay_host PUBLIC detent::relay_http detent::relay_config PRIVATE detent_logging detent_cli reactor::tls)
   add_executable(detent-relay detent_relay/main.cc)
-  target_link_libraries(detent-relay PRIVATE detent_relay_host detent_cli detent_logging http_parser::http_parser task::asio)
+  target_link_libraries(detent-relay PRIVATE detent_relay_host detent_cli detent_logging http_parser::http_parser task::asio reactor::tls)
   install(TARGETS detent-relay RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 install(TARGETS detent-agent RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
@@ -107,7 +118,7 @@ add_executable(detent-reader detent_agent/main.cc detent_agent/config.cc detent_
 set_target_properties(detent-reader PROPERTIES OUTPUT_NAME detent)
 target_compile_definitions(detent-reader PRIVATE DETENT_READER=1)
 target_link_libraries(detent-reader PRIVATE detent_cli)
-target_link_libraries(detent-reader PRIVATE detent::local_client)
+target_link_libraries(detent-reader PRIVATE detent::local_view detent::reader)
 install(TARGETS detent-reader RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # Authority application semantics remain independent of transport and consensus.

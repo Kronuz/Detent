@@ -1,3 +1,4 @@
+#include "detent_local/generation.hh"
 #include "detent_local/reader.hh"
 #include "detent_testing/generation_writer.h"
 #include "detent_testing/generation_writer.hh"
@@ -44,7 +45,7 @@ int main() {
 			auto next = x::PreparedReader::open(writer.store(), ::getuid(), {});
 			CHECK(next.view.get("t", "rev").value() == rev);
 			CHECK(next.view.get("t", "flag").value() == (rev % 2 == 0 ? 1 : 0));
-			CHECK(next.descriptor.cursor.revision == std::uint64_t(rev));
+			CHECK(next.descriptor.cursor.position == std::uint64_t(rev));
 			CHECK(seen.view.get("t", "rev").value() == 1);
 		}
 	}
@@ -66,7 +67,9 @@ int main() {
 		const auto bad = std::string("{not json");
 		CHECK(detent_testing_publish(writer, bad.data(), bad.size(), &revision) == -1);
 		CHECK(std::string(detent_testing_error(writer)).size() > 0 && revision == 1);
-		auto view = x::PreparedReader::open(path, ::getuid(), {});
+		// The C face writes the agent's layout: an entry per namespace.
+		CHECK(detent::local::read_generation_selections(path).size() == 2);
+		auto view = x::PreparedReader::open(path, ::getuid(), {}, std::nullopt, "t");
 		CHECK(view.view.get("t", "rev").value() == 9);
 		detent_testing_close(writer);
 	}

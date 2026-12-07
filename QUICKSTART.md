@@ -34,13 +34,8 @@ READER_TOKEN=$(openssl rand -hex 24)
 ## Start the authority
 
 ```sh
-cat > authority.json <<EOF
+cat > authority-secrets.json <<EOF
 {
-  $IDENTITY,
-  "directory": "authority-data",
-  "publisher_tls": {
-    "certificate": "certs/one.pem", "key": "certs/one.key", "ca": "certs/ca.pem"
-  },
   "credentials": [
     { "token": "$WRITER_TOKEN", "producer": "writer",
       "namespaces": ["search", "checkout", "payments"] },
@@ -49,11 +44,21 @@ cat > authority.json <<EOF
   ]
 }
 EOF
-chmod 600 authority.json
-detent-authority --authority authority.json --runtime-dir run --daemonize
+cat > detent-authority.json <<EOF
+{
+  $IDENTITY,
+  "directory": "authority-data",
+  "publisher_tls": {
+    "certificate": "certs/one.pem", "key": "certs/one.key", "ca": "certs/ca.pem"
+  },
+  "secrets": "authority-secrets.json"
+}
+EOF
+chmod 600 detent-authority.json authority-secrets.json
+detent-authority --config detent-authority.json --runtime-dir run --daemonize
 ```
 
-With no `voters`, the authority is a single voter. It listens on 127.0.0.1 port 8317 and keeps its durable store in `authority-data`. The `writer` credential may publish to the three namespaces; the `agent` credential may only read them, as principal `agent-reader`.
+With no `voters`, the authority is a single voter. It listens on 127.0.0.1 port 8317 and keeps its durable store in `authority-data`. The `writer` credential publishes to the three namespaces; the `agent` credential reads them, as principal `agent-reader`. The credentials sit in `authority-secrets.json`, which the authority refuses unless it is private ([file permissions](site/src/content/docs/reference/configuration.md#file-permissions)).
 
 ## Open a publishing session
 
@@ -247,7 +252,7 @@ The durable store and the generations live in `build/quickstart`, so removing it
 
 ## Next steps
 
-1. [Usage guide](docs/USAGE.md): managed agent configuration, `agent.json`, and library examples.
+1. [Usage guide](docs/USAGE.md): managed agent configuration, `detent-agent.json`, and library examples.
 2. [Authority guide](docs/AUTHORITY_ARCHITECTURE.md): credentials, sessions, retries and namespace compare-and-set.
 3. [System services](docs/SERVICES.md): Linux, FreeBSD, and macOS deployment.
 4. [README](README.md): architecture, bindings, and validation.

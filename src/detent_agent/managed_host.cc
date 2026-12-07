@@ -6,35 +6,34 @@
 #include "detent_local/directory.hh"
 #include "detent_transport/await_io.hh"
 #include <asio.hpp>
+#include <atomic>
 #include <cassert>
 #include <functional>
 #include <future>
+#include <lifecycle.hh>
 #include <optional>
+#include <sysexits.h>
 
 namespace detent_agent {
 namespace d = detent::distribution;
 namespace t = detent::delivery;
 namespace l = detent::local;
 namespace detail {
-bool may_announce_ready(const t::CoordinatorStatus &state, bool require_prepared) noexcept {
-	if (!state.initialized || state.phase == t::CoordinatorPhase::Fenced ||
-		state.phase == t::CoordinatorPhase::Closing || state.phase == t::CoordinatorPhase::Closed)
-		return false;
-	if (state.selected.knowledge == l::SelectionKnowledge::Absent)
-		return !state.selected.descriptor;
-	return state.selected.knowledge == l::SelectionKnowledge::Known && state.selected.descriptor &&
-		(!require_prepared || state.prepared_ready);
+// Ready when every followed namespace is published or the source has answered for it (C4).
+bool may_announce_ready(const t::CoordinatorStatus &state) noexcept {
+	return state.initialized && state.ready && state.phase != t::CoordinatorPhase::Fenced &&
+		   state.phase != t::CoordinatorPhase::Closing && state.phase != t::CoordinatorPhase::Closed;
 }
 task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coordinator> coordinator,
-						 detent_cli::Ready ready, bool require_prepared,
-						 std::chrono::milliseconds preparation_timeout) {
+						 detent_cli::Ready ready, std::chrono::milliseconds preparation_timeout) {
 	asio::steady_timer timer(scheduler.executor());
 	bool announced = false;
 	bool timed_out = false;
 	const auto preparation_deadline = std::chrono::steady_clock::now() + preparation_timeout;
-	std::optional<d::Cursor> reported;
+	std::uint64_t reported = 0;
 	std::uint64_t failures = 0, rotations = 0, refresh_failures = 0, damaged_packs = 0;
 	l::SyncCounters published_sync;
+	t::TransferStatus transfers;
 	std::optional<std::chrono::steady_clock::time_point> quorum_open;
 	while (!coordinator->drained()) {
 		const auto state = coordinator->status();
@@ -42,12 +41,9 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 			timed_out = true;
 			coordinator->close();
 		}
-		if (!announced && !timed_out && may_announce_ready(state, require_prepared)) {
-			if (state.selected.descriptor)
-				L_INFO("detent-agent: managed local store ready, selected generation {}",
-					   state.selected.descriptor->cursor.revision);
-			else
-				L_INFO("detent-agent: managed delivery running, awaiting its first generation");
+		if (!announced && !timed_out && may_announce_ready(state)) {
+			L_INFO("detent-agent: managed local store ready, {} namespaces selected",
+				   state.selected.namespaces.size());
 			try {
 				ready();
 			} catch (...) {
@@ -56,10 +52,10 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 			}
 			announced = true;
 		}
-		if (state.acknowledged != reported) {
-			L_DEBUG("detent-agent: managed publication acknowledged at revision {}",
-					state.acknowledged ? state.acknowledged->revision : 0);
-			reported = state.acknowledged;
+		if (state.responses != reported) {
+			L_DEBUG("detent-agent: managed publication of response {}, {} namespaces selected", state.responses,
+					state.selected.namespaces.size());
+			reported = state.responses;
 		}
 		if (state.source_rotations != rotations) {
 			L_INFO("detent-agent: managed source endpoint {} after {} rotations", state.source_endpoint_index,
@@ -80,6 +76,11 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 			L_INFO("detent-agent: hashed {} bytes since start: {} to build, {} to check, {} in frames",
 				   state.hash.total_bytes(), state.hash.built_bytes(), state.hash.checked_bytes(),
 				   state.hash.frame.bytes);
+		}
+		if (state.transfers.received != transfers.received || state.transfers.refused != transfers.refused) {
+			transfers = state.transfers;
+			L_INFO("detent-agent: page transfers {} received ({} bytes), {} refused", transfers.received,
+				   transfers.bytes, transfers.refused);
 		}
 		if (state.scrub.damaged_packs != damaged_packs) {
 			L_WARNING("detent-agent: managed scrub found {} damaged packs in the selected generation after {} "
@@ -125,14 +126,50 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 }
 } // namespace detail
 namespace {
+constexpr std::chrono::milliseconds kShutdownGrace{5'000};
+// The coordinator as a component. start() runs it; stop() closes it, so it refuses new work and drains;
+// drain() ends when it has, or at the stop bound's abandon.
+struct CoordinatorComponent {
+	std::shared_ptr<t::Coordinator> coordinator;
+	std::function<void()> launch;
+	task::event &done;
+	std::atomic<bool> &finished;
+	task::task<void> start(task::cancel_token) {
+		launch();
+		co_return;
+	}
+	void stop() { coordinator->close(); }
+	task::task<std::vector<std::string>> drain(const task::stop_bound &bound) {
+		task::cancel_callback abandoned(bound.abandon, [this] { done.set(); });
+		co_await done;
+		if (!finished.load(std::memory_order_acquire))
+			co_return std::vector<std::string>{"managed delivery: still draining"};
+		co_return std::vector<std::string>{};
+	}
+	void flush() {}
+	std::string name() const { return "coordinator"; }
+};
+// Ready once the monitor announces it: start() waits for that, or for the stop.
+struct ReadyComponent {
+	task::event &announced;
+	task::task<void> start(task::cancel_token stop) {
+		task::cancel_callback ended(stop, [this] { announced.set(); });
+		co_await announced;
+	}
+	void stop() {}
+	task::task<std::vector<std::string>> drain(const task::stop_bound &) { co_return std::vector<std::string>{}; }
+	void flush() {}
+	std::string name() const { return "ready"; }
+};
 task::task<void> supervise(task::asio_scheduler &scheduler, std::shared_ptr<t::Coordinator> coordinator,
-						   detent_cli::Ready ready, bool require_prepared) {
+						   detent_cli::Ready ready) {
 	co_await task::when_all(coordinator->run(), detail::monitor(scheduler, coordinator, std::move(ready),
-																require_prepared, managed_startup_timeout));
+																managed_startup_timeout));
 }
 } // namespace
 static int run_managed_owned(const std::filesystem::path &configuration, const std::filesystem::path &directory,
-				detent::local::StoreOpenMode mode, bool system, const detent_cli::Ready &ready) {
+				detent::local::StoreOpenMode mode, bool system, const ManagedSettings &settings,
+				const detent_cli::Ready &ready, task::stop_signals &signals) {
 	asio::io_context io(1);
 	task::asio_scheduler scheduler(io.get_executor());
 	asio::thread_pool worker(1);
@@ -159,7 +196,6 @@ static int run_managed_owned(const std::filesystem::path &configuration, const s
 		kronuz::io::completion::AllocationContext(d::make_storage_resource(account)));
 	auto driver = std::allocate_shared<t::NativeDriver>(d::StorageAllocator<t::NativeDriver>(account),
 														scheduler, queue, true);
-	const bool require_prepared = options.coordinator.image_format == t::LocalImageFormat::PagedV2;
 	options.coordinator.source.scheduler = &scheduler;
 	auto coordinator = t::prepare_coordinator(std::move(options.coordinator), driver, domain, worker);
 	std::promise<std::shared_ptr<l::DiskStore>> opened;
@@ -183,56 +219,54 @@ static int run_managed_owned(const std::filesystem::path &configuration, const s
 	});
 	auto store = opening.get();
 	coordinator->attach_store(store);
-	asio::signal_set signals(io, SIGINT, SIGTERM);
-	signals.async_wait([coordinator](const asio::error_code &error, int) {
-		if (!error)
-			coordinator->close();
-	});
-	std::exception_ptr failure;
-	bool supervised = false;
-	task::spawn(task::scheduler_ref::of(scheduler), supervise(scheduler, coordinator, ready, require_prepared),
-				[&](std::exception_ptr error) {
-					failure = error;
-					supervised = true;
+	task::event announced, done;
+	std::atomic<bool> finished{false};
+	CoordinatorComponent coordinator_component{coordinator, [&] {
+		task::spawn(task::scheduler_ref::of(scheduler),
+					supervise(scheduler, coordinator, [&] { announced.set(); }),
+					[&](std::exception_ptr error) {
+						if (error)
+							signals.fail(error);
+						finished.store(true, std::memory_order_release);
+						done.set();
+					});
+	}, done, finished};
+	ReadyComponent ready_component{announced};
+	const task::stop_timing timing{settings.shutdown_timeout,
+								   std::min<std::chrono::nanoseconds>(kShutdownGrace, settings.shutdown_timeout)};
+	task::stopped result;
+	task::spawn(task::scheduler_ref::of(scheduler),
+				task::lifecycle(scheduler, signals, timing, ready, coordinator_component, ready_component),
+				[&](std::exception_ptr error, std::optional<task::stopped> stopped) {
+					result = stopped ? std::move(*stopped) : task::stopped{error};
+					io.stop();
 				});
-	// The signal wait must not retain an otherwise drained io_context forever.
-	asio::steady_timer shutdown(io);
-	std::function<void(const asio::error_code &)> watch;
-	watch = [&](const asio::error_code &error) {
-		if (error)
-			return;
-		if (coordinator->drained()) {
-			signals.cancel();
-			return;
-		}
-		shutdown.expires_after(std::chrono::milliseconds(20));
-		shutdown.async_wait(watch);
-	};
-	shutdown.expires_after(std::chrono::milliseconds(20));
-	shutdown.async_wait(watch);
-	io.run();
+	io.run(); // the lifecycle holds the loop's work guard until every flush returned
 	// Teardown (D15): the loop has stopped, so close the scheduler, then destroy what is still suspended on it.
 	scheduler.close();
 	scheduler.destroy_roots();
-	if (!supervised && !failure)
-		failure = std::make_exception_ptr(std::runtime_error("managed delivery stopped before it drained"));
 	worker.join();
 	coordinator.reset();
 	driver.reset();
 	queue.reset();
 	store.reset();
 	domain.close().wait();
-	if (failure)
-		std::rethrow_exception(failure);
+	for (const auto &line : result.unfinished)
+		L_WARNING("detent-agent: unfinished: {}", line);
+	if (result.failure)
+		std::rethrow_exception(result.failure);
+	if (!result.ready && settings.detach)
+		throw std::runtime_error("stopped before startup completed");
 	L_NOTICE("detent-agent: managed delivery drained");
-	return 0;
+	return result.unfinished.empty() ? 0 : EX_TEMPFAIL;
 }
 int run_managed(const std::filesystem::path &configuration, const std::filesystem::path &directory,
-				detent::local::StoreOpenMode mode, bool system, const detent_cli::Ready &ready) {
+				detent::local::StoreOpenMode mode, bool system, const ManagedSettings &settings,
+				const detent_cli::Ready &ready, task::stop_signals &signals) {
 	// The io_context may hold a cancelled deadline's handler until it is destroyed, so the check
 	// follows the owned run (T13).
 	[[maybe_unused]] const auto frames = task::detail::live_frames();
-	const int result = run_managed_owned(configuration, directory, mode, system, ready);
+	const int result = run_managed_owned(configuration, directory, mode, system, settings, ready, signals);
 	assert(task::detail::live_frames() == frames && "a task frame outlived the managed host (T13)");
 	return result;
 }

@@ -3,8 +3,11 @@
 #include "detent_distribution/framing.hh"
 #include <asio.hpp>
 #include <asio/ssl.hpp>
+#include <atomic>
+#include <charconv>
 #include <http_parser.h>
 #include <map>
+#include <openssl/evp.h>
 #include <rapidjson/document.h>
 #include <reactor_tls.h>
 #include <thread>
@@ -48,37 +51,65 @@ d::Identity identity(std::string_view text) {
 	}
 	return out;
 }
+// The file being read in ranges (D138): its verified prefix and the prefix's running SHA-256.
+struct Partial {
+	std::string name_space;
+	MirrorFile file;
+	std::string bytes;
+	std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> hash{EVP_MD_CTX_new(), EVP_MD_CTX_free};
+};
+
+// A W5 session at one source: the reading one, which every call but wait() uses, or the watch.
+struct Channel {
+	std::atomic<std::size_t> endpoint{0}; // the watch reads the reading channel's
+	std::optional<delivery::NamespaceSession> session;
+};
+// The counters, which wait() updates beside the other calls.
+struct Counters {
+	std::atomic<std::uint64_t> requests{0}, failures{0}, rotations{0}, sessions{0}, fetched_files{0},
+		fetched_bytes{0}, ranges{0}, resumed{0}, waits{0};
+};
 } // namespace
 
 struct HttpUpstream::Impl {
 	HttpUpstreamOptions options;
-	std::size_t endpoint = 0;
-	std::optional<delivery::NamespaceSession> session;
-	Stats stats;
+	Channel reading, watching;
+	Counters stats;
+	std::optional<Partial> partial;
 
-	// One request on its own connection, every step bounded by one deadline.
-	Response exchange(std::string_view path, std::string_view body) {
+	// One request on `channel`'s own connection, every step bounded by one deadline, the timeout.
+	Response exchange(Channel &channel, std::string_view path, std::string_view body, std::stop_token stop = {}) {
 		++stats.requests;
 		try {
-			return attempt(path, body);
+			return attempt(channel.endpoint, path, body, stop);
 		} catch (...) {
 			++stats.failures;
-			rotate();
+			refuse(channel);
 			throw;
 		}
 	}
-	void rotate() {
-		session.reset();
-		if (options.endpoints.size() > 1) {
-			endpoint = (endpoint + 1) % options.endpoints.size();
+	Response exchange(std::string_view path, std::string_view body) { return exchange(reading, path, body); }
+	// The reading channel moves to the next source; the watch drops its session and follows it.
+	void refuse(Channel &channel) {
+		channel.session.reset();
+		if (&channel == &reading && options.endpoints.size() > 1) {
+			reading.endpoint = (reading.endpoint + 1) % options.endpoints.size();
 			++stats.rotations;
 		}
 	}
-	Response attempt(std::string_view path, std::string_view body) {
+	void rotate() { refuse(reading); }
+	Response attempt(std::size_t endpoint, std::string_view path, std::string_view body, std::stop_token stop) {
 		asio::io_context io;
 		asio::ssl::stream<asio::ip::tcp::socket> socket(io, *options.tls);
 		reactor::tls::bind_hostname(socket.native_handle(), options.hostname);
 		const auto deadline = Clock::now() + options.timeout;
+		// A stop closes the socket on the loop: the step in flight fails.
+		std::stop_callback cancel(stop, [&] {
+			asio::post(io, [&] {
+				asio::error_code ignored;
+				socket.lowest_layer().close(ignored);
+			});
+		});
 		// Runs one asynchronous step to completion or the deadline.
 		auto run = [&](auto start) {
 			std::optional<asio::error_code> result;
@@ -176,23 +207,24 @@ struct HttpUpstream::Impl {
 		parse.response.status = parser.status_code;
 		return std::move(parse.response);
 	}
-	void require(std::string_view path, const Response &response, unsigned status, std::string_view type) {
+	void require(Channel &channel, std::string_view path, const Response &response, unsigned status,
+				 std::string_view type) {
 		if (response.status != status || response.header("content-type") != type) {
-			rotate();
+			refuse(channel);
 			throw UpstreamUnavailable("relay upstream: " + std::string(path) + " answered " +
 									  std::to_string(response.status) + ": " + response.body.substr(0, 256));
 		}
 	}
-	Response expect(std::string_view path, std::string_view body, unsigned status, std::string_view type) {
-		auto response = exchange(path, body);
-		require(path, response, status, type);
-		return response;
+	void require(std::string_view path, const Response &response, unsigned status, std::string_view type) {
+		require(reading, path, response, status, type);
 	}
-	delivery::NamespaceSession open(const delivery::Following &following) {
-		const auto response =
-			expect("/v2/distribution/session/open",
-				   delivery::namespace_session_body(delivery::SessionResponsePurpose::Open, following, options.compression),
-				   200, "application/json");
+	delivery::NamespaceSession open(Channel &channel, const delivery::Following &following, std::stop_token stop) {
+		const auto path = "/v2/distribution/session/open";
+		const auto response = exchange(
+			channel, path,
+			delivery::namespace_session_body(delivery::SessionResponsePurpose::Open, following, options.compression),
+			stop);
+		require(channel, path, response, 200, "application/json");
 		rapidjson::Document json;
 		json.Parse(response.body.data(), response.body.size());
 		if (json.HasParseError() || !json.IsObject() || !json.HasMember("session") || !json["session"].IsString() ||
@@ -220,17 +252,54 @@ struct HttpUpstream::Impl {
 		decoder.finish();
 		return body;
 	}
+	// W5's next on `channel` with the seal stamp `seal`, answered 200 or 204: its session opened on
+	// first use and once again after 410; while the session is busy, up to busy_attempts waits
+	// doubling from 1 ms. A wait parks at most half the timeout, so a source that answers nothing
+	// within the timeout is one that hangs.
+	Response next(Channel &channel, std::span<const Position> positions, std::uint64_t seal,
+				  std::chrono::milliseconds wait, std::stop_token stop = {}) {
+		delivery::Following following;
+		for (const auto &position : positions)
+			following.namespaces.push_back({position.name, position.cursor});
+		following.seal = seal;
+		constexpr int busy_attempts = 10;
+		for (int expired = 0, busy = 0;;) {
+			if (!channel.session)
+				channel.session = open(channel, following, stop);
+			const auto parked = std::min({wait, channel.session->maximum_wait,
+										  std::chrono::duration_cast<std::chrono::milliseconds>(options.timeout / 2)});
+			const auto body = delivery::namespace_session_body(delivery::SessionResponsePurpose::Next, following,
+															   options.compression, channel.session->id, parked);
+			auto response = exchange(channel, "/v2/distribution/session/next", body, stop);
+			if (response.status == 204 || response.status == 200)
+				return response;
+			if (response.status == 409 && response.body.find("\"session_busy\"") != std::string::npos &&
+				busy < busy_attempts) {
+				std::this_thread::sleep_for(std::chrono::milliseconds(1 << busy++));
+				continue;
+			}
+			channel.session.reset();
+			if (response.status != 410 || expired++)
+				throw UpstreamUnavailable("relay upstream: next answered " + std::to_string(response.status) + ": " +
+										  response.body.substr(0, 256));
+		}
+	}
 };
 
 HttpUpstream::HttpUpstream(HttpUpstreamOptions options) : impl_(std::make_unique<Impl>()) {
 	if (options.endpoints.empty() || !options.tls || options.hostname.empty() || options.token.empty() ||
 		options.token.find_first_of("\r\n") != std::string::npos ||
-		options.hostname.find_first_of("\r\n") != std::string::npos)
+		options.hostname.find_first_of("\r\n") != std::string::npos || !options.range_bytes ||
+		options.range_bytes > options.maximum_bytes)
 		throw std::invalid_argument("relay upstream options");
 	impl_->options = std::move(options);
 }
 HttpUpstream::~HttpUpstream() = default;
-HttpUpstream::Stats HttpUpstream::stats() const noexcept { return impl_->stats; }
+HttpUpstream::Stats HttpUpstream::stats() const noexcept {
+	const auto &c = impl_->stats;
+	return {c.requests, c.failures, c.rotations, c.sessions, c.fetched_files, c.fetched_bytes, c.ranges, c.resumed,
+			c.waits};
+}
 std::size_t HttpUpstream::sources() const noexcept { return impl_->options.endpoints.size(); }
 void HttpUpstream::skip() { impl_->rotate(); }
 
@@ -254,40 +323,99 @@ MirrorTable HttpUpstream::layouts(std::span<const std::string> names) {
 }
 
 std::string HttpUpstream::fetch(std::string_view name_space, const MirrorFile &file) {
-	auto response = impl_->expect("/v2/history/file",
-								  "{\"namespace\":" + json_string(name_space) + ",\"name\":" + json_string(file.name) + "}", 200,
-								  "application/octet-stream");
-	++impl_->stats.fetched_files;
-	impl_->stats.fetched_bytes += response.body.size();
-	return std::move(response.body);
+	auto &p = *impl_;
+	if (p.partial && (p.partial->name_space != name_space || p.partial->file != file))
+		p.partial.reset();
+	if (p.partial && !p.partial->bytes.empty())
+		++p.stats.resumed;
+	if (!p.partial) {
+		p.partial.emplace();
+		p.partial->name_space = name_space;
+		p.partial->file = file;
+		if (!p.partial->hash || EVP_DigestInit_ex(p.partial->hash.get(), EVP_sha256(), nullptr) != 1)
+			throw std::bad_alloc();
+	}
+	auto &held = *p.partial;
+	const bool whole = file.size <= p.options.range_bytes;
+	const auto named = "{\"namespace\":" + json_string(name_space) + ",\"name\":" + json_string(file.name);
+	// A range whose answer is lost (no answer, or a source not ready) is asked of the next source,
+	// every source once, before the fetch fails; each range answered starts the count again.
+	for (std::size_t lost = 0; whole ? held.bytes.empty() : held.bytes.size() < file.size;) {
+		const std::uint64_t offset = held.bytes.size();
+		const auto length = std::min<std::uint64_t>(p.options.range_bytes, file.size - offset);
+		const auto body = whole ? named + "}"
+								: named + ",\"offset\":" + std::to_string(offset) + ",\"length\":" +
+									  std::to_string(length) + "}";
+		Response response;
+		try {
+			response = p.exchange("/v2/history/file", body);
+		} catch (const UpstreamUnavailable &) {
+			if (++lost > p.options.endpoints.size())
+				throw;
+			continue;
+		}
+		if (response.status == 503 && ++lost <= p.options.endpoints.size()) {
+			p.rotate();
+			continue;
+		}
+		// 404: the voter's layout no longer names the file, as it sealed since the layouts were read.
+		if (response.status == 404)
+			throw UpstreamMoved("relay upstream: /v2/history/file answered 404: " + response.body.substr(0, 256));
+		p.require("/v2/history/file", response, 200, "application/octet-stream");
+		const auto n = response.body.size();
+		if (whole ? n != file.size : !n || n > length) {
+			p.rotate();
+			throw UpstreamUnavailable("relay upstream: /v2/history/file answered " + std::to_string(n) +
+									  " bytes at " + std::to_string(offset) + " of " + std::to_string(file.size));
+		}
+		if (EVP_DigestUpdate(held.hash.get(), response.body.data(), n) != 1)
+			throw std::runtime_error("relay upstream: SHA-256");
+		held.bytes.append(response.body);
+		p.stats.fetched_bytes += n;
+		p.stats.ranges += !whole;
+		lost = 0;
+		if (whole)
+			break;
+	}
+	Digest digest{};
+	unsigned digest_bytes = 0;
+	const bool hashed = EVP_DigestFinal_ex(held.hash.get(), reinterpret_cast<unsigned char *>(digest.data()),
+										   &digest_bytes) == 1 && digest_bytes == digest.size();
+	auto bytes = std::move(held.bytes);
+	p.partial.reset();
+	if (!hashed || digest != file.digest) {
+		p.rotate();
+		throw UpstreamUnavailable("relay upstream: " + file.name + " has another digest; its prefix is dropped");
+	}
+	++p.stats.fetched_files;
+	return bytes;
 }
 
 std::string HttpUpstream::frames(std::span<const Position> positions) {
 	auto &p = *impl_;
-	delivery::Following following;
-	for (const auto &position : positions)
-		following.namespaces.push_back({position.name, position.cursor});
-	// One reopen after 410; while the session is busy, up to busy_attempts waits doubling from 1 ms.
-	constexpr int busy_attempts = 10;
-	for (int expired = 0, busy = 0;;) {
-		if (!p.session)
-			p.session = p.open(following);
-		const auto body = delivery::namespace_session_body(delivery::SessionResponsePurpose::Next, following,
-														   p.options.compression, p.session->id, {});
-		auto response = p.exchange("/v2/distribution/session/next", body);
-		if (response.status == 204)
-			return d::encode_session_frames(std::nullopt, {});
-		if (response.status == 200)
-			return p.defragment(response);
-		if (response.status == 409 && response.body.find("\"session_busy\"") != std::string::npos &&
-			busy < busy_attempts) {
-			std::this_thread::sleep_for(std::chrono::milliseconds(1 << busy++));
-			continue;
-		}
-		p.session.reset();
-		if (response.status != 410 || expired++)
-			throw UpstreamUnavailable("relay upstream: next answered " + std::to_string(response.status) + ": " +
-									  response.body.substr(0, 256));
+	const auto response = p.next(p.reading, positions, UINT64_MAX, {});
+	return response.status == 204 ? d::encode_session_frames(std::nullopt, {}) : p.defragment(response);
+}
+
+bool HttpUpstream::wait(std::span<const Position> positions, std::uint64_t seal, std::chrono::milliseconds limit,
+						std::stop_token stop) {
+	auto &p = *impl_;
+	if (const std::size_t at = p.reading.endpoint; p.watching.endpoint != at) {
+		p.watching.session.reset();
+		p.watching.endpoint = at;
 	}
+	const auto response = p.next(p.watching, positions, seal, limit, stop);
+	++p.stats.waits;
+	if (response.status == 200)
+		return true;
+	// An idle answer carries the source's seal (D165): above the stamp, the source sealed.
+	const auto text = response.header("x-detent-seal");
+	std::uint64_t at = 0;
+	const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), at);
+	if (text.empty() || error != std::errc{} || end != text.data() + text.size()) {
+		p.refuse(p.watching);
+		throw UpstreamUnavailable("relay upstream: an idle next answered no seal");
+	}
+	return at > seal;
 }
 } // namespace detent::relay

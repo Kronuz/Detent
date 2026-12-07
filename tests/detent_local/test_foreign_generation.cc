@@ -1,4 +1,4 @@
-// A selected generation the store cannot read (another format's framing, damage) fences the store at
+// A selected generation the store cannot read (a newer format's framing, damage) fences the store at
 // startup and keeps every file: D43 has no migration, and nothing unreadable authorizes a removal.
 #include "detent_local/disk_store.hh"
 #include "generation_mapping.hh"
@@ -181,7 +181,7 @@ void embedded(const std::filesystem::path &directory) {
 			::open(directory.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC));
 		check(held->fd >= 0);
 		auto pages = runtime.domain.make<l::detail::LazyPageAccess>(held, held->fd, ::getuid(), root, runtime.options.recovery_limits,
-			runtime.domain.factory(), runtime.heap, runtime.mappings);
+			runtime.heap, runtime.mappings);
 		refused = false;
 		try {
 			pages->resolve(root.tree);
@@ -190,11 +190,12 @@ void embedded(const std::filesystem::path &directory) {
 		}
 		check(refused && !pages->available() && pages->page_verifications() == 0);
 	}
-	// A page cannot name its format: another framing is damage, fenced at startup, its files kept.
+	// A page cannot name its format: another framing is damage. The store opens with the entry failed
+	// for a full copy (D10), its files kept.
 	auto store = runtime.open(directory);
 	drive(store);
-	check(store->status() == l::StoreStatus::Fenced &&
-		  l::read_generation_selection(directory).descriptor == descriptor);
+	check(store->status() == l::StoreStatus::Ready && store->selection().namespaces.empty() &&
+		  store->failed().size() == 1 && l::read_generation_selection(directory).descriptor == descriptor);
 	close(store);
 }
 int main() {

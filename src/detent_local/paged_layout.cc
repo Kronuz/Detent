@@ -8,6 +8,7 @@
 #include <stdexcept>
 
 namespace detent::local::paged {
+void refuse_page() { throw std::invalid_argument("invalid paged local image"); }
 namespace {
 void require(bool condition) {
 	if (!condition)
@@ -37,10 +38,7 @@ void validate(const PageHeader &h, Limits limits) {
 			h.nodes <= (h.length - page_header_bytes - child_bytes * h.externals) / 4);
 }
 void validate(const Root &root, Limits limits) {
-	Header context;
-	context.cursor = root.cursor;
-	context.profile = root.profile;
-	encode_header(context);
+	validate_identity(root.cursor, root.profile);
 	require(root.records <= limits.records && root.namespaces <= limits.namespaces &&
 			root.pages <= limits.pages && root.segments <= limits.segments &&
 			root.bytes <= limits.bytes);
@@ -196,10 +194,14 @@ std::array<char, placement_bytes> encode_placement(const Reference &r) {
 	return bytes;
 }
 Reference decode_external(std::span<const char> bytes, std::uint16_t index, Limits limits) {
-	const auto h = decode_page_header(bytes, limits);
-	require(index < h.externals);
-	const auto content = bytes.size() - child_bytes * h.externals + content_bytes * index;
-	const auto placement = bytes.size() - placement_bytes * h.externals + placement_bytes * index;
+	return decode_external(bytes, index, nodes_end(decode_page_header(bytes, limits)));
+}
+Reference decode_external(std::span<const char> bytes, std::uint16_t index, std::size_t end) {
+	require(end <= bytes.size() && (bytes.size() - end) % child_bytes == 0);
+	const auto externals = (bytes.size() - end) / child_bytes;
+	require(index < externals);
+	const auto content = end + content_bytes * index;
+	const auto placement = end + content_bytes * externals + placement_bytes * index;
 	const auto r = decode_child(bytes.subspan(content, content_bytes),
 								bytes.subspan(placement, placement_bytes));
 	require(r != Reference{});
@@ -232,46 +234,14 @@ PageHeader decode_page_header(std::span<const char> bytes, Limits limits) {
 	require(bytes.size() == h.length);
 	return h;
 }
-std::uint16_t NodeView::slot(std::size_t index) const {
-	require(index < labels.size());
-	return read_integer(slots, 2 * index, 2);
-}
 NodeView decode_node(std::span<const char> bytes, std::size_t offset, Limits limits) {
-	const auto h = decode_page_header(bytes, limits);
-	const auto end = bytes.size() - child_bytes * h.externals;
-	require(offset >= page_header_bytes && offset <= end && end - offset >= 3);
-	const auto kind = static_cast<PageKind>(bytes[offset]);
-	const auto prefix = static_cast<unsigned char>(bytes[offset + 1]);
-	require(prefix <= 202 && prefix <= limits.prefix_bytes);
-	if (kind == PageKind::Branch) {
-		const std::size_t count = static_cast<unsigned char>(bytes[offset + 2]) + 1;
-		require(count >= 2 && prefix <= end - offset - 3 &&
-				count <= (end - offset - 3 - prefix) / 3);
-		const auto labels = bytes.subspan(offset + 3 + prefix, count);
-		int previous = -1;
-		for (auto label : labels) {
-			require(static_cast<unsigned char>(label) > previous);
-			previous = static_cast<unsigned char>(label);
-		}
-		return {kind,
-				{bytes.data() + offset + 3, prefix},
-				{},
-				labels,
-				bytes.subspan(offset + 3 + prefix + count, 2 * count),
-				offset + 3 + prefix + 3 * count};
-	}
-	require((kind == PageKind::Definition || kind == PageKind::Namespace) && end - offset >= 4);
-	const auto body = read_integer(bytes, offset + 2, 2);
-	require(body && (kind != PageKind::Namespace || body == 8) &&
-			body <= maximum_leaf_body_bytes - prefix && prefix <= end - offset - 4 &&
-			body <= end - offset - 4 - prefix);
-	return {kind, {bytes.data() + offset + 4, prefix}, bytes.subspan(offset + 4 + prefix, body), {},
-			{},	  offset + 4 + prefix + body};
+	return decode_node(bytes, offset, nodes_end(decode_page_header(bytes, limits)), limits);
 }
 void verify_page_structure(std::span<const char> bytes, const Reference &reference, Limits limits) {
 	validate(reference);
 	require(reference != Reference{});
 	const auto h = decode_page_header(bytes, limits);
+	const auto end = nodes_end(h);
 	require(h.length == reference.length && h.keys == reference.keys &&
 			h.height == reference.height && h.digest == reference.digest);
 	struct Frame {
@@ -286,7 +256,7 @@ void verify_page_structure(std::span<const char> bytes, const Reference &referen
 	bool visit = true;
 	for (;;) {
 		if (visit) {
-			const auto node = position.decode(bytes, limits);
+			const auto node = position.decode(bytes, end, limits);
 			require(++nodes <= h.nodes && key_depth <= 202 &&
 					node.prefix.size() <= 202 - key_depth);
 			position = NodeAt::after(node);
@@ -308,7 +278,7 @@ void verify_page_structure(std::span<const char> bytes, const Reference &referen
 			const auto slot = frame.node.slot(frame.child++);
 			if (slot & 0x8000) {
 				require((slot & 0x7fff) == external && external < h.externals);
-				const auto r = decode_external(bytes, external++, limits);
+				const auto r = decode_external(bytes, external++, end);
 				require(r.keys <= h.keys - keys && r.height < 255);
 				keys += r.keys;
 				height = std::max(height, unsigned(r.height) + 1);
@@ -322,7 +292,7 @@ void verify_page_structure(std::span<const char> bytes, const Reference &referen
 		if (!visit)
 			break;
 	}
-	require(position.offset() == bytes.size() - child_bytes * h.externals && nodes == h.nodes &&
+	require(position.offset() == end && nodes == h.nodes &&
 			external == h.externals && keys == h.keys && height == h.height);
 }
 void verify_page(std::span<const char> bytes, const Reference &reference, Limits limits) {
@@ -332,8 +302,7 @@ void verify_page(std::span<const char> bytes, const Reference &reference, Limits
 std::array<char, root_bytes> encode_root(const Root &root, Limits limits) {
 	validate(root, limits);
 	std::array<char, root_bytes> bytes{};
-	constexpr std::string_view magic = "DTROOT03";
-	std::copy(magic.begin(), magic.end(), bytes.begin());
+	std::copy(root_magic.begin(), root_magic.end(), bytes.begin());
 	write_integer(bytes, 8, format_version, 4);
 	write_integer(bytes, 12, root_bytes, 4);
 	write_integer(bytes, 16, root.bytes, 8);
@@ -341,11 +310,9 @@ std::array<char, root_bytes> encode_root(const Root &root, Limits limits) {
 	write_integer(bytes, 28, root.namespaces, 4);
 	write_integer(bytes, 32, root.pages, 8);
 	write_integer(bytes, 40, root.segments, 8);
-	write_integer(bytes, 56, root.cursor.revision, 8);
+	write_integer(bytes, 56, root.cursor.position, 8);
 	put(bytes, 64, root.cursor.cluster);
-	put(bytes, 80, root.cursor.group);
-	put(bytes, 96, root.cursor.restore_epoch);
-	put(bytes, 112, root.cursor.scope);
+	put(bytes, 80, root.cursor.incarnation);
 	write_integer(bytes, 144, root.profile.semantic_id, 4);
 	write_integer(bytes, 152, root.profile.required_capabilities, 8);
 	if (root.tree != Reference{}) {
@@ -355,20 +322,19 @@ std::array<char, root_bytes> encode_root(const Root &root, Limits limits) {
 	return bytes;
 }
 Root decode_root(std::span<const char> bytes, Limits limits) {
-	require(bytes.size() == root_bytes && std::string_view(bytes.data(), 8) == "DTROOT03" &&
+	require(bytes.size() == root_bytes && std::string_view(bytes.data(), 8) == root_magic &&
 			read_integer(bytes, 8, 4) == format_version && read_integer(bytes, 12, 4) == root_bytes &&
-			zero(bytes.subspan(48, 8)) && zero(bytes.subspan(148, 4)) && zero(bytes.subspan(160 + child_bytes)));
+			zero(bytes.subspan(48, 8)) && zero(bytes.subspan(96, 48)) && zero(bytes.subspan(148, 4)) &&
+			zero(bytes.subspan(160 + child_bytes)));
 	Root root;
 	root.bytes = read_integer(bytes, 16, 8);
 	root.records = read_integer(bytes, 24, 4);
 	root.namespaces = read_integer(bytes, 28, 4);
 	root.pages = read_integer(bytes, 32, 8);
 	root.segments = read_integer(bytes, 40, 8);
-	root.cursor.revision = read_integer(bytes, 56, 8);
+	root.cursor.position = read_integer(bytes, 56, 8);
 	copy(bytes, 64, root.cursor.cluster);
-	copy(bytes, 80, root.cursor.group);
-	copy(bytes, 96, root.cursor.restore_epoch);
-	copy(bytes, 112, root.cursor.scope);
+	copy(bytes, 80, root.cursor.incarnation);
 	root.profile.semantic_id = read_integer(bytes, 144, 4);
 	root.profile.required_capabilities = read_integer(bytes, 152, 8);
 	root.tree = decode_child(bytes.subspan(160, content_bytes),

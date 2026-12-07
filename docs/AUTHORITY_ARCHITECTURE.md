@@ -41,7 +41,7 @@ Automatic checkpoints begin after retained entries or retained command payload b
 
 Build with `-DDETENT_BUILD_AUTHORITY=ON` and reviewed sibling sources supplied through `-DFETCHCONTENT_SOURCE_DIR_CLUSTER=/path/to/cluster` and `-DFETCHCONTENT_SOURCE_DIR_SHA256=/path/to/sha256`. The application-only library and state tests build independently of the daemon.
 
-Create a configuration owned by the service user or root, with mode `0600` (or controlled group-readable `0640`). The state directory is resolved relative to this configuration; its parent must already exist. Use independent, nonzero 128-bit identities and a randomly generated bearer token. These illustrative values belong only in tests:
+Create `detent-authority.json` with the owner and mode [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) gives it. It holds the process settings (`port`, `reactors`, `runtime_dir`, the limits and the logging fields) and the authority's: the state directory is resolved relative to this configuration, and its parent must already exist. Use independent, nonzero 128-bit identities. The credentials are secrets, so they live in one private file that `secrets` names ([file permissions](../site/src/content/docs/reference/configuration.md#file-permissions)); the authority refuses to start on a credential in the main file or on a secrets file that breaks its rule. These illustrative values belong only in tests:
 
 ```json
 {
@@ -49,6 +49,12 @@ Create a configuration owned by the service user or root, with mode `0600` (or c
   "group": "67000000000000000000000000000000",
   "epoch": "65000000000000000000000000000000",
   "directory": "authority-data",
+  "secrets": "authority-secrets.json"
+}
+```
+
+```json
+{
   "credentials": [{
     "token": "replace-with-a-random-token-at-least-32-characters",
     "producer": "publisher",
@@ -72,9 +78,9 @@ Optional objects tune the limits below; each rejects unknown, duplicate and malf
 The values shown are the defaults. Each must be at least the operating limit it covers and at most the library ceiling; the envelope is not part of the replicated semantic profile, so it never changes peer admission or batch framing. The replacement pool (`journal_limits.replacement_bytes`, default 512 MiB) must fund the application image, the encoded `log_bytes`/`log_entries` suffix and 4096 bytes; the defaults need 336,931,316 bytes. A node whose pool falls short refuses to start with `authority runtime cannot fund configured limits: the replacement pool holds N bytes but the application image (A) + the encoded retained suffix (S) + the publication allowance (4096) need R, short by D bytes; raise journal_limits.replacement_bytes, or lower application_limits.image_bytes or retained_state.log_bytes and log_entries`.
 
 ```sh
-detent-authority --authority authority.json
-detent-authority --authority authority.json --daemonize
-detent-authority --status
+detent-authority --config detent-authority.json
+detent-authority --config detent-authority.json --daemonize
+detent-authority --status --config detent-authority.json
 ```
 
 The authority binds `127.0.0.1` and defaults to port 8317. It rejects legacy multicast and legacy persistence overrides. Service managers should run it in the foreground; use the configuration and directory ownership conventions in [SERVICES.md](SERVICES.md). This profile has one voter and local disk durability, with no replicated availability. It does not serve legacy `/v1/snapshot` distribution to agents; that integration follows the authenticated transport component.

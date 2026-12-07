@@ -1,27 +1,21 @@
 #pragma once
 #include "detent/cursor.hh"
-#include <array>
+#include <cstdint>
 #include <span>
-#include <string_view>
 
 namespace detent::local {
-inline constexpr std::uint64_t header_bytes = 192, namespace_bytes = 24, record_bytes = 56,
-							   override_bytes = 24;
-struct Layout {
-	std::uint32_t namespaces = 0, records = 0;
-	std::uint64_t overrides = 0, strings = 0;
-	std::uint64_t namespace_offset = header_bytes, record_offset = header_bytes,
-				  override_offset = header_bytes, string_offset = header_bytes, length = header_bytes;
-};
-struct Header {
-	Layout layout;
-	distribution::Cursor cursor;
-	distribution::Profile profile;
-};
-Layout calculate_layout(std::uint32_t namespaces, std::uint32_t records, std::uint64_t overrides,
-						std::uint64_t strings, std::uint64_t maximum = 256ull * 1024 * 1024);
-std::array<char, header_bytes> encode_header(const Header &header);
-Header decode_header(std::span<const char> bytes, std::uint64_t maximum = 256ull * 1024 * 1024);
-std::uint64_t read_integer(std::span<const char> bytes, std::size_t offset, unsigned width);
+[[noreturn]] void refuse_integer_bounds(); // throws std::invalid_argument
+// Big-endian integers of 1 to 8 bytes; both throw std::invalid_argument out of bounds or range. The read is
+// inline: every lookup reads page headers, node slots and bodies with it.
+inline std::uint64_t read_integer(std::span<const char> bytes, std::size_t offset, unsigned width) {
+	if (!width || width > 8 || offset > bytes.size() || width > bytes.size() - offset) [[unlikely]]
+		refuse_integer_bounds();
+	std::uint64_t value = 0;
+	for (unsigned i = 0; i < width; ++i)
+		value = (value << 8) | static_cast<unsigned char>(bytes[offset + i]);
+	return value;
+}
 void write_integer(std::span<char> bytes, std::size_t offset, std::uint64_t value, unsigned width);
+// A generation's identity: a configured cursor identity and the one supported profile; throws otherwise.
+void validate_identity(const distribution::NamespaceCursor &, const distribution::Profile &);
 } // namespace detent::local

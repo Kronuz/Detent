@@ -1,0 +1,11 @@
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -971,7 +971,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 			peer_options->reader = history_reader(sync_slot.timed(std::make_shared<kronuz::journal::PosixIO>(history_directory, full_flush), StorageWait::history),
+ 												  peer_options->fetch_bytes);
+ 			// Frames and events Peers leaves the owner wake it, as do answered history fetches (D124).
+-			peer_options->wake = [wake = wake] { wake.raise(); };
++			// mutant: no Peers wake
+ 			history::Fetch fetch = [&fetching, wake = wake, fetch = peer_history->fetch()](
+ 									   const std::string &name, history::Check good, history::Fetched done) {
+ 				++fetching;

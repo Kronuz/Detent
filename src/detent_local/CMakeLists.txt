@@ -12,22 +12,15 @@ target_include_directories(detent_local_view PUBLIC "${PROJECT_SOURCE_DIR}/inclu
 target_sources(detent_local_view PRIVATE store_table.cc paged_root_prefix.cc derived_ids.cc reader_metadata.cc lazy_page_access.cc prepared_reader.cc pack_scrub.cc live_record.cc trusted_restart.cc)
 target_compile_features(detent_local_view PUBLIC cxx_std_20)
 add_library(detent::local_view ALIAS detent_local_view)
-add_library(detent_local_client client_source.cc)
-target_link_libraries(detent_local_client PUBLIC detent::local_view)
-add_library(detent::local_client ALIAS detent_local_client)
 
 target_link_libraries(detent_local_view PUBLIC detent::local_codec)
 add_library(detent_local_fullbuild paged_snapshot_builder.cc paged_image.cc paged_segment_builder.cc paged_leaf_body.cc borrowed_snapshot_source.cc)
 target_link_libraries(detent_local_fullbuild PUBLIC detent::local_view detent::local_packer detent::distribution)
 add_library(detent::local_fullbuild ALIAS detent_local_fullbuild)
-add_library(detent_local_builder paged_snapshot_plan.cc sparse_plan_finalizer.cc paged_compaction_plan.cc paged_maintenance_plan.cc candidate_paged_validator.cc candidate_flat_validator.cc builder.cc paged_delta_plan.cc paged_overlay_assembler.cc paged_delta_leaves.cc paged_trie_overlay.cc paged_plan.cc paged_reuse.cc)
+add_library(detent_local_builder paged_snapshot_plan.cc sparse_plan_finalizer.cc paged_compaction_plan.cc paged_maintenance_plan.cc candidate_paged_validator.cc paged_delta_plan.cc paged_overlay_assembler.cc paged_delta_leaves.cc paged_trie_overlay.cc paged_plan.cc paged_reuse.cc)
 target_link_libraries(detent_local_builder PUBLIC detent::local_fullbuild)
 target_compile_features(detent_local_builder PUBLIC cxx_std_20)
 add_library(detent::local_builder ALIAS detent_local_builder)
-add_library(detent_local_export snapshot_source.cc paged_snapshot_source.cc)
-target_link_libraries(detent_local_export PUBLIC detent::local_view detent::distribution)
-target_include_directories(detent_local_export PUBLIC "${PROJECT_SOURCE_DIR}/src/detent_local")
-add_library(detent::local_export ALIAS detent_local_export)
 # Publication is enabled only with the reviewed standalone completion module.
 # Reader and codec consumers do not inherit this dependency.
 if(TARGET completion::completion)

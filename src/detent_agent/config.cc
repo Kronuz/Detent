@@ -48,39 +48,21 @@ Config load_config(const std::vector<std::string>& args) {
 											{"log_level", {"--log-level", String}},
 											{"verbosity", {"--verbosity", NonnegativeInt}},
 											{"color", {"--color", String}},
-											{"defaults_path", {"--defaults", Path}},
 											{"runtime_dir", {"--runtime-dir", Path}},
 											{"managed_path", {"--managed", Path}},
+											{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
 											{"generation_dir", {"--generation-dir", Path}},
-											{"publisher_user", {"--publisher-user", StringOrUint64, true}},
-											{"reader_validation", {"--reader-validation", String, true}},
-											{"generation_cluster", {"--generation-cluster", String}},
-											{"generation_group", {"--generation-group", String}},
-											{"generation_epoch", {"--generation-epoch", String}},
-											{"generation_scope", {"--generation-scope", String}},
+											{"publisher_user", {"--publisher-user", StringOrUint64}},
+											{"reader_validation", {"--reader-validation", String}},
 										};
 	for (auto field : reader_fields) {
 		std::string suffix(field);
 		std::replace(suffix.begin(), suffix.end(), '_', '-');
 		schema.emplace("reader_" + std::string(field), detent_cli::ConfigField{
-			"--reader-" + suffix, field == "overrides" ? NonnegativeUint64 : PositiveUint64, true});
+			"--reader-" + suffix, field == "overrides" ? NonnegativeUint64 : PositiveUint64});
 	}
-	auto file = detent_cli::load_config(args, "agent.json", schema);
+	auto file = detent_cli::load_config(args, "detent-agent.json", schema);
 	auto& settings = file.values;
-	if (!settings.contains("--defaults")) {
-		auto directories = file.path.empty()
-			? (std::find(args.begin(), args.end(), "--system") != args.end()
-				? std::vector<std::filesystem::path>{detent_cli::system_config_dir()}
-				: std::vector<std::filesystem::path>{user_config_dir(), detent_cli::system_config_dir()})
-			: std::vector<std::filesystem::path>{file.path.parent_path()};
-		for (const auto& dir : directories) {
-			auto defaults = dir / "defaults.json";
-			if (std::filesystem::exists(defaults)) {
-				settings.emplace("--defaults", defaults.string());
-				break;
-			}
-		}
-	}
 	return std::move(settings);
 }
 

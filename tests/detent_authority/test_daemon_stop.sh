@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# While --daemonize waits for the node's own leader, a SIGTERM must not signal ready to the parent,
-# and a runtime failure must reach the parent as its cause, well before the 30 s startup timeout.
+# --daemonize startup, every point it can end: a SIGTERM at each phase before ready, and a SIGINT at the fork,
+# reach the parent as "stopped before startup completed", one after the ready decision is a clean stop, and a
+# runtime failure reaches it as its cause, all well before the 30 s startup timeout. The leader wait's three
+# exits are test_authority_leader_wait's.
+# Usage: test_daemon_stop.sh DETENT_AUTHORITY STOP_HOOKED_TWIN PYTHON
 set -euo pipefail
 binary=$1
+hooked=$2
+python=$3
 mkdir -p .scratch
 root=$(mktemp -d "$PWD/.scratch/authority-stop.XXXXXX")
 cleanup() {
@@ -11,51 +16,117 @@ cleanup() {
     rm -rf "$root"
 }
 trap cleanup EXIT
+source "$(dirname "$0")/../support/on_failure.sh"
 source "$(dirname "$0")/../support/bound_port.sh"
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
 token=authority-test-token-000000000000000000000000
-config() { # NAME: a private authority configuration with its own data directory
-    printf '{%s,"directory":"%s-data","credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$identity" "$root/$1" "$token" > "$root/$1.json"
-    chmod 600 "$root/$1.json"
+config() { # NAME [DATA]: a private authority configuration; its data directory is DATA's, by default its own
+    printf '{%s,"directory":"%s-data","secrets":"%s-secrets.json"}\n' "$identity" "$root/${2:-$1}" "$1" > "$root/$1.json"
+    printf '{"credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$token" > "$root/$1-secrets.json"
+    chmod 600 "$root/$1.json" "$root/$1-secrets.json"
 }
-# start NAME: --daemonize in the background; sets parent, daemon (the pid in the pidfile) once it listens.
+# start NAME [pid]: --daemonize in the background; sets parent, daemon (the pid in the pidfile) once it
+# listens, or with "pid" as soon as the pidfile has it (a lone voter elects itself within ms of listening).
 start() {
     config "$1"
-    "$binary" --authority "$root/$1.json" --port 0 --runtime-dir "$root/$1-runtime" --reactors 1 --daemonize \
+    "$binary" --config "$root/$1.json" --port 0 --runtime-dir "$root/$1-runtime" --reactors 1 --daemonize \
         > "$root/$1.out" 2> "$root/$1.err" &
     parent=$!
-    until [[ -e "$root/$1-runtime/detent-authority-0.log" ]]; do kill -0 "$parent" 2>/dev/null || break; sleep 0.02; done
-    bound_port "$root/$1-runtime/detent-authority-0.log" "$parent" > /dev/null
+    if [[ "${2:-}" == pid ]]; then
+        until [[ -s "$root/$1-runtime/detent-authority-0.pid" ]]; do kill -0 "$parent" 2>/dev/null || break; sleep 0.001; done
+    else
+        until [[ -e "$root/$1-runtime/detent-authority-0.log" ]]; do kill -0 "$parent" 2>/dev/null || break; sleep 0.02; done
+        bound_port "$root/$1-runtime/detent-authority-0.log" "$parent" > /dev/null
+    fi
     daemon=$(cat "$root/$1-runtime/detent-authority-0.pid")
 }
 # finish NAME: the parent's exit status, which must come well before the 30 s startup timeout.
 finish() {
     local deadline=$((SECONDS + 20))
     while state=$(ps -o stat= -p "$parent" 2>/dev/null) && [[ -n "$state" && "$state" != Z* ]]; do
-        if ((SECONDS >= deadline)); then echo "STARTUP: the parent was still waiting after 20 s: $(cat "$root/$1.err")" >&2; exit 1; fi
+        if ((SECONDS >= deadline)); then echo "STARTUP: $1: the parent was still waiting after 20 s: $(cat "$root/$1.err")" >&2; exit 1; fi
         sleep 0.05
     done
     status=0; wait "$parent" || status=$?
 }
 
-# A6: a SIGTERM during the leader wait (held stopped until the signal is pending) is not "ready".
-for ((attempt=1; attempt<=3; attempt++)); do
-    start "stop$attempt"
+# Each row, exact: the twin sends itself the signal at the phase and, once its handlers exist, waits until
+# the stop is requested. "fork" is before the handlers: the signal must stay pending until they take it.
+# The twin starts with SIGINT at its default action (a script's `&` starts it ignored), as from a terminal.
+# Every row runs; each wrong one prints its line, then the test fails.
+wrong=0
+for row in fork handlers pidfile service authority listening leader ready fork:INT; do
+    phase=${row%%:*}; signal=TERM; name=$phase; label="phase $phase"
+    if [[ "$row" == *:* ]]; then signal=${row#*:}; name=$phase-$signal; label="phase $phase (SIG$signal)"; fi
+    config "$name"
+    DETENT_AUTHORITY_STOP_AT=$phase DETENT_AUTHORITY_STOP_SIGNAL=$signal "$python" -c \
+        'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execv(sys.argv[1], sys.argv[1:])' \
+        "$hooked" --config "$root/$name.json" --port 0 --runtime-dir "$root/$name-runtime" \
+        --reactors 1 --daemonize > "$root/$name.out" 2> "$root/$name.err" &
+    parent=$!
+    finish "$name"
+    log="$root/$name-runtime/detent-authority-0.log"
+    # The parent may return before the hook writes its line (a wrong early ready): wait for it, bounded.
+    hook="test hook: SIG$signal at $phase\$"
+    deadline=$((SECONDS + 20))
+    until grep -q "$hook" "$log" 2>/dev/null || ! pgrep -f "$root/$name.json" > /dev/null || ((SECONDS >= deadline)); do
+        sleep 0.02
+    done
+    if ! grep -q "$hook" "$log" 2>/dev/null; then
+        echo "STARTUP: $label: the hook never ran (status $status): $(cat "$root/$name.err")" >&2; wrong=1; continue
+    fi
+    if [[ "$phase" != ready ]]; then
+        if [[ "$status" == 0 ]] || ! grep -qx 'detent-authority: stopped before startup completed' "$root/$name.err"; then
+            echo "STARTUP: $label: a SIG$signal was not reported as a stop (status $status): $(cat "$root/$name.err")" >&2
+            wrong=1
+        fi
+        continue
+    fi
+    if [[ "$status" != 0 ]]; then
+        echo "STARTUP: $label: the parent did not report ready (status $status): $(cat "$root/$name.err")" >&2; wrong=1; continue
+    fi
+    daemon=$(cat "$root/$name-runtime/detent-authority-0.pid")
+    deadline=$((SECONDS + 20))
+    while kill -0 "$daemon" 2>/dev/null && ((SECONDS < deadline)); do sleep 0.02; done
+    if kill -0 "$daemon" 2>/dev/null || ! grep -q 'detent-authority: shutting down' "$log"; then
+        echo "STARTUP: $label: the daemon did not stop cleanly within 20 s" >&2; wrong=1
+    fi
+done
+if ((wrong)); then exit 1; fi
+
+# The shipped binary end to end: a SIGTERM right at the pidfile (held stopped until the signal is pending).
+for ((attempt=1; attempt<=5; attempt++)); do
+    start "stop$attempt" pid
     kill -STOP "$daemon"; kill -TERM "$daemon"; kill -CONT "$daemon"
     finish "stop$attempt"
     if [[ "$status" != 0 ]]; then break; fi
 done
-if [[ "$status" == 0 ]] || ! grep -q 'stopped before startup completed' "$root/stop$attempt.err"; then
-    echo "STARTUP: --daemonize reported ready after a SIGTERM (status $status): $(cat "$root/stop$attempt.err")" >&2
+if ((attempt > 5)); then attempt=5; fi
+if [[ "$status" == 0 ]] || ! grep -qx 'detent-authority: stopped before startup completed' "$root/stop$attempt.err"; then
+    echo "STARTUP: a SIGTERM at the pidfile was not reported as a stop (status $status): $(cat "$root/stop$attempt.err")" >&2
     exit 1
 fi
 
-# A6: a runtime failure after admission and before a leader is reported to the parent with its cause.
+# A6: a runtime failure after admission and before a leader is reported to the parent with its cause. The
+# node restarts on its own journal with the directory read-only: the journal opens, and the worker fences on
+# its first write there (the manifest's rename), before it can elect itself.
 start failure
-chmod 000 "$root/failure-data"
 finish failure
-if [[ "$status" == 0 ]] || ! grep -q 'authority stopped before a leader was elected' "$root/failure.err"; then
-    echo "STARTUP: a runtime failure did not reach the parent (status $status): $(cat "$root/failure.err")" >&2
+if [[ "$status" != 0 ]]; then echo "STARTUP: the first start failed (status $status): $(cat "$root/failure.err")" >&2; exit 1; fi
+kill -TERM "$daemon"
+deadline=$((SECONDS + 20))
+while kill -0 "$daemon" 2>/dev/null; do
+    if ((SECONDS >= deadline)); then echo "STARTUP: the first daemon was still running after 20 s" >&2; exit 1; fi
+    sleep 0.02
+done
+chmod 500 "$root/failure-data"
+config restart failure
+"$binary" --config "$root/restart.json" --port 0 --runtime-dir "$root/restart-runtime" --reactors 1 --daemonize \
+    > "$root/restart.out" 2> "$root/restart.err" &
+parent=$!
+finish restart
+if [[ "$status" == 0 ]] || ! grep -q 'authority stopped before a leader was elected' "$root/restart.err"; then
+    echo "STARTUP: a runtime failure did not reach the parent (status $status): $(cat "$root/restart.err")" >&2
     exit 1
 fi
-printf 'detent-authority --daemonize: SIGTERM and a runtime failure during the leader wait are reported, not ready\n'
+printf 'detent-authority --daemonize: a SIGTERM at every startup phase, a SIGINT at the fork and a runtime failure in the leader wait are reported\n'

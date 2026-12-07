@@ -3,12 +3,6 @@
 # a pass/fail SLO). See each .cc file's header comment for what it measures
 # and how to run it.
 
-add_executable(detent_read_bench detent_read_bench.cc)
-target_link_libraries(detent_read_bench PRIVATE detent::detent)
-
-add_executable(detent_model_lookup container-alternative/model_lookup.cc)
-target_link_libraries(detent_model_lookup PRIVATE detent::detent)
-
 add_executable(detent_model_footprint container-alternative/model_footprint.cc)
 target_link_libraries(detent_model_footprint PRIVATE detent::detent)
 
@@ -18,9 +12,6 @@ target_link_libraries(detent_model_lifecycle PRIVATE detent::detent)
 
 add_executable(detent_hash_bench detent_hash_bench.cc)
 target_link_libraries(detent_hash_bench PRIVATE detent::detent)
-
-add_executable(detent_update_bench detent_update_bench.cc)
-target_link_libraries(detent_update_bench PRIVATE detent::detent)
 
 add_executable(detent_scale_bench detent_scale_bench.cc)
 target_link_libraries(detent_scale_bench PRIVATE detent::detent)
@@ -64,10 +55,6 @@ else()
 endif()
 add_executable(detent_hash_allocation_bench hash_allocation_bench.cc)
 target_link_libraries(detent_hash_allocation_bench PRIVATE detent::detent)
-add_executable(detent_local_image_bench local_image_bench.cc)
-target_include_directories(detent_local_image_bench PRIVATE
-  "${PROJECT_SOURCE_DIR}/src/detent_local" "${PROJECT_SOURCE_DIR}/tests/detent_local")
-target_link_libraries(detent_local_image_bench PRIVATE detent::local_builder)
 add_executable(detent_paged_snapshot_bench paged_snapshot_bench.cc)
 target_include_directories(detent_paged_snapshot_bench PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
 target_link_libraries(detent_paged_snapshot_bench PRIVATE detent::local_builder)
@@ -82,7 +69,28 @@ if(TARGET detent::testing_store)
   target_link_libraries(detent_paged_collection_bench PRIVATE detent::testing_store)
 endif()
 
-if(TARGET detent::delivery_config)
-  add_executable(detent_fleet_load detent_fleet_load.cc fleet_load.cc)
-  target_link_libraries(detent_fleet_load PRIVATE detent::delivery_config)
+if(APPLE AND TARGET detent::relay_mirror AND TARGET detent::authority)
+  # Dense distribution D7: the relay's builds, window and canonical copy at scale (docs/perf/relay-window.md);
+  # it reads memory through Mach and malloc zones.
+  add_executable(detent_relay_window_bench relay_window_bench.cc)
+  target_include_directories(detent_relay_window_bench PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_authority")
+  target_link_libraries(detent_relay_window_bench PRIVATE detent::relay_mirror detent::authority)
 endif()
+
+# T1 and T4 (reader.md): warm lookups through libdetent_reader beside a pinned ReadView.
+if(TARGET detent::testing_store)
+  add_executable(reader_bench reader_bench.cc)
+  target_include_directories(reader_bench PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
+  target_link_libraries(reader_bench PRIVATE detent::reader detent::local_view detent::testing_store)
+endif()
+
+# Warm `selected` lookups (first-read-1ms C2): the decoded table against the paged table's verified pages.
+add_executable(table_find_bench table_find_bench.cc)
+target_compile_definitions(table_find_bench PRIVATE DETENT_PAGED_TABLE)
+target_link_libraries(table_find_bench PRIVATE detent::local_view)
+
+# Resource accounting hot paths (EX-1): admission, charged controls, PMR, arenas and retirement.
+add_executable(detent_resource_ownership_bench resource_ownership_bench.cc)
+target_link_libraries(detent_resource_ownership_bench PRIVATE detent::resources)
+add_executable(detent_resource_retirement_bench resource_retirement_bench.cc)
+target_link_libraries(detent_resource_retirement_bench PRIVATE detent::resources)

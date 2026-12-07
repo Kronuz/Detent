@@ -51,6 +51,12 @@ std::size_t mapping_capacity(std::uint64_t length) {
 	require(length <= std::numeric_limits<std::size_t>::max() - (bytes - 1));
 	return ((static_cast<std::size_t>(length) + bytes - 1) / bytes) * bytes;
 }
+// The store directory's descriptor: a directory with no group or other write and no ACL grant, as the
+// reader's trust walk requires of each directory it walks.
+bool store_directory(int fd, struct stat &info) {
+	return fd >= 0 && ::fstat(fd, &info) == 0 && S_ISDIR(info.st_mode) && !(info.st_mode & 0022) &&
+	       internal::acceptable_acl(fd, internal::AclPolicy::DenialsAllowed);
+}
 void trusted_file(int fd, uid_t owner, std::uint64_t length) {
 	detail::check_generation_file(fd, owner, length);
 }
@@ -61,12 +67,8 @@ void read_record(int fd, std::span<char> bytes) {
 } // namespace
 void validate_descriptor(const Descriptor &d) {
 	require(std::any_of(d.generation.begin(), d.generation.end(), [](char c) { return c != 0; }) &&
-			d.length >= header_bytes);
-	// Reuse the header codec to enforce identity and semantic profile invariants.
-	Header h;
-	h.cursor = d.cursor;
-	h.profile = d.profile;
-	encode_header(h);
+			d.length == paged::root_bytes);
+	validate_identity(d.cursor, d.profile);
 }
 bool same_generation(const Descriptor &a, const Descriptor &b) noexcept {
 	return a.generation == b.generation && a.length == b.length && a.checksum == b.checksum &&
@@ -90,97 +92,166 @@ std::string_view generation_name(const GenerationId &id, std::span<char> destina
 	}
 	return {destination.data(), length};
 }
-std::optional<detail::Selected> detail::read_selected(int directory, uid_t owner) {
-	File table_file(::openat(directory, "selected", O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+namespace {
+thread_local void (*record_hook)(std::string_view, void *) = nullptr;
+thread_local void *record_context = nullptr;
+} // namespace
+void detail::RecordTesting::install(void (*hook)(std::string_view, void *), void *context) noexcept {
+	record_hook = hook;
+	record_context = context;
+}
+void detail::record_opened(std::string_view name) noexcept {
+	if (record_hook) {
+		const int saved = errno;
+		record_hook(name, record_context);
+		errno = saved;
+	}
+}
+namespace {
+// nullopt when a publish renamed the next table over `selected` since its open: read it again.
+std::optional<PagedTable> read_table(int directory, uid_t owner, std::uint64_t bound,
+                                     std::shared_ptr<distribution::StorageLedger> account = {}) {
+	// Non-blocking, so a FIFO reaches the regular-file refusal without waiting for a writer.
+	File table_file(::openat(directory, "selected", O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW));
 	if (table_file.fd < 0 && errno == ENOENT)
 		throw GenerationUnavailable("the store has no selected generation");
+	detail::record_opened("selected");
 	struct stat info{};
-	require(table_file.fd >= 0 && ::fstat(table_file.fd, &info) == 0 && info.st_size > 0 &&
-			std::uint64_t(info.st_size) <= table_bytes(1));
-	trusted_file(table_file.fd, owner, std::uint64_t(info.st_size));
-	std::vector<char> bytes(std::size_t(info.st_size));
-	read_record(table_file.fd, bytes);
+	require(table_file.fd >= 0 && ::fstat(table_file.fd, &info) == 0);
+	if (!detail::checked_or_unlinked(table_file.fd, owner, std::uint64_t(info.st_size)))
+		return std::nullopt;
+	require(info.st_size > 0 && std::uint64_t(info.st_size) <= bound);
 	DETENT_COUNT(record_opens, 1);
-	DETENT_COUNT(bytes_hashed, bytes.size() - 32);
-	StoreTable table;
 	try {
-		table = decode_table(bytes);
+		return PagedTable::map(table_file.fd, std::size_t(info.st_size), std::move(account));
+	} catch (const LayoutRefused &) {
+		throw;
 	} catch (const TableRefused &) {
 		require(false);
 	}
-	require(table.entries.size() == 1);
-	const auto &entry = table.entries.front();
-	require(entry.root_length >= header_bytes);
-	// The cursor is the image's: its leading bytes, the paged root or the flat header.
+	return std::nullopt;
+}
+// An entry's descriptor: the cursor is the image's paged root.
+using detail::GenerationFile;
+using detail::GenerationName;
+using detail::validate_paged_root_prefix;
+} // namespace
+std::optional<detail::Selected> detail::select_entry(int directory, uid_t owner, const distribution::Profile &profile,
+                                                     const TableEntry &entry) {
+	require(entry.root_length == paged::root_bytes);
 	const GenerationName image_name(entry.generation, GenerationFile::Image);
 	std::array<char, 65> terminated{};
 	std::copy(image_name.view().begin(), image_name.view().end(), terminated.begin());
-	File image(::openat(directory, terminated.data(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+	File image(::openat(directory, terminated.data(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW));
 	if (image.fd < 0 && errno == ENOENT)
 		return std::nullopt;
-	trusted_file(image.fd, owner, entry.root_length);
+	if (!detail::checked_or_unlinked(image.fd, owner, entry.root_length))
+		return std::nullopt;
 	std::array<char, paged::root_bytes> prefix{};
-	const auto length = std::min<std::uint64_t>(entry.root_length, prefix.size());
-	read_record(image.fd, std::span(prefix).first(length));
+	read_record(image.fd, prefix);
 	DETENT_COUNT(record_opens, 1);
-	Selected selected;
+	detail::Selected selected;
+	selected.image = prefix;
 	auto &descriptor = selected.descriptor;
-	if (std::string_view(prefix.data(), 8) == "DTROOT03") {
-		require(entry.root_length == paged::root_bytes);
-		std::optional<std::pair<distribution::Cursor, distribution::Profile>> root;
-		try {
-			root = validate_paged_root_prefix(prefix);
-		} catch (const std::invalid_argument &) {
-		}
-		require(root.has_value());
-		descriptor.cursor = root->first;
-		require(root->second == table.profile);
-		selected.paged = true;
-	} else {
-		const auto header = decode_header(std::span(prefix).first(length), entry.root_length);
-		require(header.layout.length == entry.root_length && header.profile == table.profile);
-		descriptor.cursor = header.cursor;
+	// A whole root of an older format: its digest is the entry's and its magic an older root's.
+	const auto digit = [&](std::size_t at) { return prefix[at] >= '0' && prefix[at] <= '9'; };
+	if (std::string_view(prefix.data(), 6) == "DTROOT" && digit(6) && digit(7) &&
+		unsigned(prefix[6] - '0') * 10 + unsigned(prefix[7] - '0') < paged::format_version) {
+		SHA256 hash;
+		hash.add(prefix.data(), prefix.size());
+		std::array<char, 32> sum{};
+		hash.getHash(reinterpret_cast<unsigned char *>(sum.data()));
+		if (sum == entry.root)
+			throw LayoutRefused("agent store root: format");
 	}
-	require(namespace_cursor(descriptor.cursor) == entry.cursor);
+	std::optional<std::pair<distribution::NamespaceCursor, distribution::Profile>> root;
+	try {
+		root = validate_paged_root_prefix(prefix);
+	} catch (const std::invalid_argument &) {
+	}
+	require(root.has_value() && root->second == profile);
+	descriptor.cursor = root->first;
+	require(descriptor.cursor == entry.cursor);
 	descriptor.generation = entry.generation;
 	descriptor.length = entry.root_length;
 	descriptor.checksum = entry.root;
-	descriptor.profile = table.profile;
+	descriptor.profile = profile;
 	descriptor.ordinal = entry.ordinal;
 	return selected;
 }
+std::optional<PagedTable> detail::read_store_table(int directory, uid_t owner,
+                                                   std::shared_ptr<distribution::StorageLedger> account) {
+	return read_table(directory, owner, table_bytes(1u << 20), std::move(account));
+}
+std::optional<detail::Selected> detail::read_selected(int directory, uid_t owner, std::string_view name) {
+	const auto read = read_table(directory, owner, table_bytes(name.empty() ? 1 : 1u << 20));
+	if (!read)
+		return std::nullopt;
+	std::optional<TableEntry> found;
+	try {
+		if (name.empty())
+			found = read->size() == 1 ? std::optional(read->decode().entries.front()) : std::nullopt;
+		else if (const auto listed = read->find(name))
+			found = listed.entry();
+	} catch (const TableRefused &) {
+		require(false);
+	}
+	if (!found && !name.empty())
+		throw GenerationUnavailable("the store has no entry for the namespace");
+	require(found.has_value());
+	return select_entry(directory, owner, read->profile(), *found);
+}
+std::vector<std::pair<std::string, Descriptor>> read_generation_selections(const std::filesystem::path &directory) {
+	File dir(::open(directory.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW));
+	struct stat info{};
+	require(store_directory(dir.fd, info));
+	const auto read = read_table(dir.fd, info.st_uid, table_bytes(1u << 20));
+	require(read.has_value());
+	StoreTable table;
+	try {
+		table = read->decode();
+	} catch (const TableRefused &) {
+		require(false);
+	}
+	std::vector<std::pair<std::string, Descriptor>> out;
+	out.reserve(table.entries.size());
+	for (const auto &entry : table.entries) {
+		const auto selected = detail::select_entry(dir.fd, info.st_uid, table.profile, entry);
+		require(selected.has_value());
+		out.emplace_back(entry.name, selected->descriptor);
+	}
+	return out;
+}
 namespace {
 // The selection of an open directory: the table read again while the image it names moves on.
-detail::Selected selection_of(int directory, uid_t owner) {
+detail::Selected selection_of(int directory, uid_t owner, std::string_view name) {
 	for (unsigned attempt = 0; attempt < 3; ++attempt)
-		if (auto selected = detail::read_selected(directory, owner))
+		if (auto selected = detail::read_selected(directory, owner, name))
 			return *selected;
 	throw RecoverySelectionChanged();
 }
 } // namespace
-GenerationSelection read_generation_selection(const std::filesystem::path &directory) {
+GenerationSelection read_generation_selection(const std::filesystem::path &directory, std::string_view name) {
 	File dir(::open(directory.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW));
 	struct stat info{};
-	require(dir.fd >= 0 && ::fstat(dir.fd, &info) == 0 && S_ISDIR(info.st_mode) && !(info.st_mode & 0022));
-	return {selection_of(dir.fd, info.st_uid).descriptor, {std::uint64_t(info.st_dev), std::uint64_t(info.st_ino)}};
+	require(store_directory(dir.fd, info));
+	return {selection_of(dir.fd, info.st_uid, name).descriptor, {std::uint64_t(info.st_dev), std::uint64_t(info.st_ino)}};
 }
-RecoveredGeneration detail::RecoveryEngine::recover_routed(const std::filesystem::path &directory,
-														   RecoveryContext legacy,
-														   RecoveryContext paged_context,
-														   std::optional<distribution::Cursor> expected) {
+RecoveredGeneration detail::RecoveryEngine::recover_selected(const std::filesystem::path &directory,
+															 RecoveryContext paged_context,
+															 std::optional<distribution::NamespaceCursor> expected) {
 	if (paged_context.admission)
 		return recover(directory, std::move(paged_context), expected);
 	for (unsigned attempt = 0; attempt < 3; ++attempt) {
 		File dir(::open(directory.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW));
 		struct stat info{};
-		require(dir.fd >= 0 && ::fstat(dir.fd, &info) == 0 && S_ISDIR(info.st_mode) &&
-				!(info.st_mode & 0022));
-		const auto selected = detail::read_selected(dir.fd, info.st_uid);
+		require(store_directory(dir.fd, info));
+		const auto selected = detail::read_selected(dir.fd, info.st_uid, paged_context.name);
 		if (!selected)
 			continue;
 		const auto &descriptor = selected->descriptor;
 		const auto name = generation_name(descriptor.generation) + ".lease";
-		File lease(::openat(dir.fd, name.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+		File lease(::openat(dir.fd, name.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW));
 		if (lease.fd < 0 && errno == ENOENT)
 			continue;
 		require(lease.fd >= 0);
@@ -201,10 +272,9 @@ RecoveredGeneration detail::RecoveryEngine::recover_routed(const std::filesystem
 		}
 		if (held.st_dev != named.st_dev || held.st_ino != named.st_ino)
 			continue;
-		auto context = selected->paged ? paged_context : legacy;
+		auto context = paged_context;
 		context.selection =
 			GenerationSelection{descriptor, {std::uint64_t(info.st_dev), std::uint64_t(info.st_ino)}};
-		context.paged = selected->paged;
 		try {
 			return recover(directory, std::move(context), expected);
 		} catch (const RecoverySelectionChanged &) {
@@ -213,12 +283,12 @@ RecoveredGeneration detail::RecoveryEngine::recover_routed(const std::filesystem
 	throw RecoverySelectionChanged();
 }
 RecoveredGeneration recover_generation(const std::filesystem::path &directory, ViewLimits limits,
-									   std::optional<distribution::Cursor> expected) {
+									   std::optional<distribution::NamespaceCursor> expected) {
 	return recover_generation(directory, limits, expected, nullptr);
 }
 RecoveredGeneration recover_generation(const std::filesystem::path &directory, ViewLimits limits,
-									   std::optional<distribution::Cursor> expected,
-									   const RecoveredGeneration *prior) {
+									   std::optional<distribution::NamespaceCursor> expected,
+									   const RecoveredGeneration *prior, std::string_view name) {
 	auto &domain = resources::domain(limits);
 	detail::RecoveryContext context{domain.factory(),
 									domain.storage_account(),
@@ -227,11 +297,12 @@ RecoveredGeneration recover_generation(const std::filesystem::path &directory, V
 									prior ? prior->paged_
 										  : distribution::RetirementHandle<detail::LeasedPagedRoot>{},
 									{}};
+	context.name = name;
 	return detail::RecoveryEngine::recover(directory, std::move(context), expected);
 }
 RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path &directory,
 													RecoveryContext context,
-													std::optional<distribution::Cursor> expected) {
+													std::optional<distribution::NamespaceCursor> expected) {
 	bool claimed = false;
 	try {
 		auto limits = context.limits;
@@ -255,7 +326,7 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 			if (auto failure = context.admission->failure())
 				std::rethrow_exception(failure);
 			context.admission->bind_resources(context.heap, context.mappings, prior);
-			const auto selection = read_generation_selection(directory);
+			const auto selection = read_generation_selection(directory, context.name);
 			context.admission->bind_selection(selection.descriptor, selection.directory_identity);
 		}
 		std::shared_ptr<File> dir;
@@ -272,10 +343,9 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 		}
 		dir->fd = ::open(directory.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
 		struct stat directory_info{};
-		require(dir->fd >= 0 && ::fstat(dir->fd, &directory_info) == 0 && S_ISDIR(directory_info.st_mode) &&
-				!(directory_info.st_mode & 0022));
+		require(store_directory(dir->fd, directory_info));
 		for (unsigned attempt = 0; attempt < (context.admission ? 1u : 3u); ++attempt) {
-			const auto selected = detail::read_selected(dir->fd, directory_info.st_uid);
+			const auto selected = detail::read_selected(dir->fd, directory_info.st_uid, context.name);
 			if (!selected) {
 				if (context.selection)
 					throw RecoverySelectionChanged();
@@ -297,7 +367,7 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 				context.admission ? context.admission->take_root() : factory.make<Mapping>(mapping_account);
 			if (context.admission)
 				require(mapping->account == mapping_account && mapping->length == descriptor.length);
-			mapping->lease = ::openat(dir->fd, (name + ".lease").c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+			mapping->lease = ::openat(dir->fd, (name + ".lease").c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW);
 			if (mapping->lease < 0 && errno == ENOENT)
 				continue;
 			require(mapping->lease >= 0);
@@ -321,9 +391,7 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 			}
 			if (named_lease.st_dev != lease_info.st_dev || named_lease.st_ino != lease_info.st_ino)
 				continue;
-			if (context.paged && *context.paged != selected->paged)
-				throw RecoverySelectionChanged();
-			mapping->image = ::openat(dir->fd, (name + ".image").c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+			mapping->image = ::openat(dir->fd, (name + ".image").c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW);
 			trusted_file(mapping->image, directory_info.st_uid, descriptor.length);
 			mapping->length = descriptor.length;
 			if (!context.admission)
@@ -344,12 +412,12 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 			unsigned char digest[32];
 			hash.getHash(digest);
 			require(std::memcmp(digest, descriptor.checksum.data(), 32) == 0);
-			if (selected->paged) {
+			{
 				const auto bounds = detail::paged_limits(limits, descriptor.length);
 				const auto root = paged::decode_root(bytes, bounds);
 				require(root.cursor == descriptor.cursor && root.profile == descriptor.profile &&
 						(!expected || (expected->same_identity(root.cursor) &&
-									   root.cursor.revision >= expected->revision)));
+									   root.cursor.position >= expected->position)));
 				auto account = context.heap;
 				const DirectoryIdentity identity{std::uint64_t(directory_info.st_dev),
 												 std::uint64_t(directory_info.st_ino)};
@@ -397,14 +465,14 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 						if (auto missing = discovery->missing()) {
 							const detail::SegmentNames names(*missing);
 							File record(
-								::openat(dir->fd, names.ownership.data(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+								::openat(dir->fd, names.ownership.data(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW));
 							trusted_file(record.fd, directory_info.st_uid, segment_ownership_bytes);
 							std::array<char, segment_ownership_bytes> record_bytes;
 							read_record(record.fd, record_bytes);
 							const auto ownership = decode_segment_ownership(record_bytes);
 							require(ownership.segment == *missing);
 							File payload(
-								::openat(dir->fd, names.payload.data(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+								::openat(dir->fd, names.payload.data(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW));
 							auto segment =
 								context.admission
 									? context.admission->take_segment(ownership)
@@ -481,7 +549,7 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 				for (std::size_t i = 0; i < registry->inputs().size(); ++i) {
 					const auto &segment = registry->mapping(i);
 					const detail::SegmentNames names(segment->ownership().segment);
-					File record(::openat(dir->fd, names.ownership.data(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+					File record(::openat(dir->fd, names.ownership.data(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW));
 					trusted_file(record.fd, directory_info.st_uid, segment_ownership_bytes);
 					std::array<char, segment_ownership_bytes> record_bytes;
 					read_record(record.fd, record_bytes);
@@ -541,19 +609,6 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 					context.admission->complete_attempt();
 				return result;
 			}
-			auto header = decode_header(bytes, limits.bytes);
-			require(header.cursor == descriptor.cursor && header.profile == descriptor.profile);
-			using Lease = distribution::RetirementHandle<Mapping>;
-			auto lease =
-				std::allocate_shared<Lease>(distribution::StorageAllocator<Lease>(context.heap), mapping);
-			ImageValidator validator(lease, bytes, limits, expected, factory, context.heap);
-			while (!validator.done()) {
-				auto budget = context.budget;
-				validator.step(budget);
-			}
-			return RecoveredGeneration(
-				validator.take(), descriptor, dir,
-				{std::uint64_t(directory_info.st_dev), std::uint64_t(directory_info.st_ino)});
 		}
 		throw std::runtime_error("local generation changed while acquiring its lease");
 	} catch (...) {
@@ -564,7 +619,7 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 }
 
 ReadView open_generation(const std::filesystem::path &directory, ViewLimits limits,
-						 std::optional<distribution::Cursor> expected) {
+						 std::optional<distribution::NamespaceCursor> expected) {
 	return recover_generation(directory, limits, expected).view();
 }
 } // namespace detent::local

@@ -1,10 +1,17 @@
 #pragma once
 
 #include <cerrno>
+#include <fcntl.h>
+#include <filesystem>
+#include <stdexcept>
+#include <string>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #if defined(__APPLE__) || defined(__FreeBSD__)
 #include <sys/acl.h>
-#include <unistd.h>
+#elif defined(__linux__)
+#include <sys/xattr.h>
 #endif
 
 namespace detent::internal {
@@ -57,5 +64,60 @@ inline bool acceptable_acl(int fd, AclPolicy policy) {
 #endif
 }
 inline bool mode_only_acl(int fd) { return acceptable_acl(fd, AclPolicy::ModeOnly); }
+
+// The mode bits each kind of private file refuses (D175): a daemon's main file refuses group or other write; a
+// secrets file or a TLS private key refuses any group or other access.
+inline constexpr mode_t main_file = 0022;
+inline constexpr mode_t secret_file = 0077;
+
+// No extended access ACL on a main, secrets or TLS key file, deny-only included, on every platform (D179). Linux
+// reads the access ACL's presence, not the mask its entries raise; elsewhere it is the mode-only check.
+inline bool no_extended_acl(int fd) {
+#if defined(__linux__)
+	return ::fgetxattr(fd, "system.posix_acl_access", nullptr, 0) < 0 && (errno == ENODATA || errno == EOPNOTSUPP);
+#else
+	return mode_only_acl(fd);
+#endif
+}
+
+// Startup only: a single-link regular file owned by root or the effective user, with none of the mode bits in
+// `forbidden` and no extended ACL, 1 byte to 1 MiB. Every daemon's main, secrets and TLS key files go through this.
+inline std::string read_private_configuration(const std::filesystem::path &path, mode_t forbidden) {
+	auto require = [](bool value, const char *message) {
+		if (!value)
+			throw std::invalid_argument(message);
+	};
+	struct File {
+		int descriptor;
+		~File() {
+			if (descriptor >= 0)
+				::close(descriptor);
+		}
+	} file{::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY)};
+	require(file.descriptor >= 0, "cannot open private configuration");
+	struct stat info{};
+	require(::fstat(file.descriptor, &info) == 0 && S_ISREG(info.st_mode) &&
+				(info.st_uid == 0 || info.st_uid == ::geteuid()) && info.st_nlink == 1 &&
+				!(info.st_mode & forbidden) && no_extended_acl(file.descriptor) && info.st_size > 0 &&
+				info.st_size <= 1024 * 1024,
+			"private configuration ownership, permissions or size");
+	std::string bytes(static_cast<std::size_t>(info.st_size), '\0');
+	std::size_t offset = 0;
+	while (offset != bytes.size()) {
+		auto count = ::read(file.descriptor, bytes.data() + offset, bytes.size() - offset);
+		if (count < 0 && errno == EINTR)
+			continue;
+		require(count > 0, "short private configuration");
+		offset += count;
+	}
+	char extra;
+	ssize_t remaining;
+	do {
+		remaining = ::read(file.descriptor, &extra, 1);
+	} while (remaining < 0 && errno == EINTR);
+	require(remaining == 0, "private configuration changed while reading");
+	require(no_extended_acl(file.descriptor), "private configuration ACL changed while reading");
+	return bytes;
+}
 
 } // namespace detent::internal

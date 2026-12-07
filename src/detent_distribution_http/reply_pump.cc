@@ -1,26 +1,32 @@
 #include "detent_distribution_http/reply_pump.hh"
 
 namespace detent::distribution_http {
-void OwnedReplyPump::callbacks(http::StreamOptions &options, std::weak_ptr<OwnedReplyPump> weak) {
-	options.on_writable = [weak] {
-		if (auto held = weak.lock())
+void OwnedReplyPump::callbacks(http::StreamOptions &options, std::weak_ptr<OwnedReplyPump> weak,
+								std::function<void()> changed) {
+	options.on_writable = [weak, changed] {
+		if (auto held = weak.lock()) {
 			held->writable.store(true);
+			changed();
+		}
 	};
-	options.reply.on_settled = [weak](http::ReplySettlement outcome) {
+	options.reply.on_settled = [weak, changed = std::move(changed)](http::ReplySettlement outcome) {
 		if (auto held = weak.lock()) {
 			held->written.store(outcome == http::ReplySettlement::Written);
 			held->settled.store(true);
+			changed();
 		}
 	};
 }
 void OwnedReplyPump::send_control(int status, std::string_view body,
-								  std::shared_ptr<distribution::StorageLedger> account) noexcept {
+								  std::shared_ptr<distribution::StorageLedger> account,
+								  std::span<const std::pair<std::string, std::string>> headers) noexcept {
 	if (!reply || started || settled.load())
 		return;
 	try {
 		http::Response metadata;
 		metadata.status = status;
 		metadata.content_type = "application/json";
+		metadata.headers.assign(headers.begin(), headers.end());
 		auto bytes = distribution::make_owned_buffer(account, body.size());
 		bytes->append(body);
 		bytes->seal();
