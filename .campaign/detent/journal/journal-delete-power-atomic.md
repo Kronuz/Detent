@@ -77,7 +77,16 @@ Round 2 reading (this session):
   (seed 3, plain one power equal none, index cut 4) locally in .scratch/detent/
   journal-delete-power-atomic (strata at 55d559d8, journal a2f10bf and 416c509).
 
-1. Attribute the new early-cut failures; fix with a test if the delete's change causes them.
+- Isolated (one case per process, seeds 1-41 x {two,one} x {none,quorum}, local, scratch
+  isolated.sh): strata's crash test is order-dependent across cases in one process (seed 3 one
+  none index 4-8 fails at main alone, passes after the other cases). Isolated, main vs fix:
+  650 refusals gone; aborts (exit 134) identical, 24 cases at both; every other class identical
+  except seed 17 two (none and quorum): index cut 1 replay, 2-5 turn log lost, 14-18 marker-0
+  refusal, new at the fix. Traced: at those cuts the delete never ran before the cut (journal
+  mutations at shut equal at both, 33 at cut 14, the delete's flush is the 34th). Tracing the
+  files after the cut to find why the restart differs.
+
+1. Attribute seed 17's index cuts; fix with a test if the delete's change causes them.
 2. Evidence table; State ready for review.
 
 ## Blocked on
