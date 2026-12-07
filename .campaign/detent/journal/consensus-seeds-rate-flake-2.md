@@ -1,6 +1,6 @@
 # consensus-seeds-rate-flake-2: journal
 
-State: ready for review (jobs 261202-070749-7f052c 261202-070753-4d8865 261202-070757-d0cba5 261202-070803-4e2578 261202-070808-630ac0)
+State: ready for review (round 2 at consensus:1b1eaa1)
 Quest: .campaign/detent/quests/consensus-seeds-rate-flake-2.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,18 +9,50 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Fix at consensus:228bbaa, pushed; evidence jobs queued (all with --build and --force, the tool
-being mid-fix for raced slot reuse). Scripts: /Users/kronuz/.scratch/detent/consensus-seeds-rate-flake-2/
-(build.sh, flood.py, foreign.sh, repeat.sh); the mutant is consensus:c752f19, kept by
-refs/mutants/seeds-rate-flake-2/half-interval in the consensus clone.
+Round 2 (resumed 2026-12-06): consensus main merged (consensus:4fe9931). Scripts in
+/Users/kronuz/.scratch/detent/consensus-seeds-rate-flake-2/: build.sh [PATCH], runs.sh BUILD N
+pass|gap [LO HI], flood.py IFACE [LO HI], boundary.py (rate at interval 150 ms, jitter 0).
 
 ## Next
 
-1. When the jobs finish: read each log whole, fill the Evidence rows, then a correctness review.
+1. Local boundary runs at head and base, commit, submit the round's jobs.
 
 ## Blocked on
 
 Nothing.
+
+## Round 2: the upper bound under load (lead's item 3)
+
+Which bound: review probe 261202-191431-e3c68a printed every gap at 228bbaa; 2 of 40 plain runs
+aborted on the upper bound by 1.1 and 1.3 ms: gaps 151.09 ms and 151.26 ms with the lag 1 ms
+(A3's 1 of 50 in ead3f8 printed the same line, lag 1 ms). Cause: the gap is wait (interval +
+jitter, up to 150 ms) plus how late the loop's timer fired. macOS coalesces timers: a 150 ms
+wait fires up to about 1 ms late, while Lag samples 1 ms sleeps (their leeway is tiny) and floors
+to whole ms, so `lagged` never carries that slack. A gap whose jitter is 50 ms (1 in 51) then
+exceeds 150 ms + lag. Measured at head: the probe below reports slack up to 711-1008 us per run.
+Fix (no bound loosened, D152): the slack is measured per gap. As each datagram is heard, a probe
+steady_timer on the same loop is armed for interval + jitter; the source armed its wait before
+(its speculative send's completion is queued before the reactor reads the datagram), and asio
+fires expired timers earliest first, so the source sends no later than the probe fires. The
+check is `gap >= 90ms && gap <= longest + slack[i - 1] + lagged`; the lower bound is unchanged.
+
+## R2: the class, ports shared by concurrent runs
+
+Class: every case's group port comes from run_port() (choose_interface, drops, processes and its
+children, unavailable, forged, forged_rotating, rate, recovers, receive_errors, throws), a random
+20000..39999 pick; two runs on one host (parallel ctest, or concurrent suites of several
+quests) can pick the same one, and every listener on it then hears the other run. Option chosen:
+none of the reviewer's three. run_port() now reserves the port: a socket bound to 127.0.0.1:0
+takes the kernel's free ephemeral port and stays open until the process exits, so no other
+process (or other call) is handed it; Seeds' receivers bind 239.192.168.1:port, so the held
+socket neither conflicts nor hears anything; 58880 is skipped. Why not (a) a random cluster:
+drops' counters (`received == 4`, `cluster == 1`) count every datagram on the port, so a private
+cluster still leaves them exposed. Why not (b) RESOURCE_LOCK: it serializes one ctest, not the
+concurrent suites of other quests on this host. (c) defers a real defect. The reservation fixes
+the class in its one place and makes the comment at run_port() true.
+Test: `processes` now holds 501 run ports and a child process holds 500 more at once; all 1001
+distinct, none 58880 (at the old run_port(), 1001 random picks of 20000 collide with
+probability 1 - e^-25).
 
 ## A1: failed runs
 
