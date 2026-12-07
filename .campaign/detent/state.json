@@ -10834,6 +10834,19 @@
         "todo": "4cfbcee4"
       },
       "text": "to do, critical path first:\ntodo: resume detent-faultlab (its journal waits on jobs 261207-123913-eff2cc, 261207-123918-22221d and 261207-123551-7f5858, which passed 23 min ago; new): `campaign status detent-faultlab`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T13:35:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T13:35:59",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:c970096 (accept --deferred) and the mutant script commits; installing is the owner's",
+      "id": "msg-902",
+      "notice": "skill landed 7f077593d4e1dcd13652b8da75a8e23babd19e7d",
+      "text": "campaign skill: 3 commits landed on agent-campaign's main, not installed here yet: agent-campaign:c970096 Add accept --deferred for owner-moved findings; agent-campaign:4a18432 Mutant: revert the scripts to main (fails-without evidence only); agent-campaign:7f07759 Restore the scripts after the mutant"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
