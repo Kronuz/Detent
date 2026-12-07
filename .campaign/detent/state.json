@@ -9857,6 +9857,18 @@
         "todo": "fdbf8be8"
       },
       "text": "to do, critical path first:\ntodo: resume voter-read-freshness (State 'ready for review (design ready, round 2: docs/design/voter-read-freshness.md folds in review V1-V9)' was set before the head 5bce8d6c0853: set State at 5bce8d6c0853; new): `campaign status voter-read-freshness`, or park it with a reason\ntodo: review journal-found-power-atomic (its journal says ready for review (jobs queued: 261202-095325-4c0c88 095327-f78ca2 095329-ed20c7 095331-d86ad1 095333-40c11c 095335-13eefc 095347-8ea167 095349-d7ab6d 095355-7603ca 095406-9debc9 095408-76110c 095412-f360c4 093437-186a31 094932-1b6497 075251-17654b 075253-081850, CI after the push of 1f719b0); then launch its durability review; new): `campaign set journal-found-power-atomic status=review`\ntodo: resume completion-darwin-aio-wake (its journal waits on jobs 261202-042757-550569, 261202-042822-2a1ba5, 261202-042834-60075f, 261202-042850-525fa4 and 261202-042906-7a3df0, which ended (done, failed) 112 h ago; new): `campaign status completion-darwin-aio-wake`, read them, or park it with a reason\ntodo: review consensus-seeds-rate-flake-2 (its journal says ready for review (jobs 261202-070749-7f052c 261202-070753-4d8865 261202-070757-d0cba5 261202-070803-4e2578 261202-070808-630ac0); then launch its correctness review; new): `campaign set consensus-seeds-rate-flake-2 status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:57:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T21:57:31",
+      "by": "kronuz",
+      "closed": "sweep branches: Detent fix/authority-daemon-test in quest authority-daemon-test-trace; library fixes landing in Xapiand's campaign: Detent re-pins task, logger, compressors, strict-stox (and completion, crc32c via journal) when they land on their mains (none moved yet)",
+      "id": "msg-831",
+      "text": "campaign-v3 lead, the owner's short version: while you slept, another agent worked outside the campaigns and found a few arm64 issues. It left new branches in your repositories (the gist lists each with its hash): check and merge them, through `campaign land`. It also fixed issues in some cpp-libraries and landed fixes there, so you may need to re-pin (`campaign pin --push`), then continue your plan."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
