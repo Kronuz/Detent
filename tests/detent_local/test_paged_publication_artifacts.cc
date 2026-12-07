@@ -279,8 +279,8 @@ Outcome recovered(const std::filesystem::path &root, const pc::Files &files, boo
 	if (std::getenv("POWER_CUT_TRACE")) {
 		std::string line = "TRACE " + where + " served=" + std::to_string(served) + " :";
 		for (const auto &[name, bytes] : files)
-			if (!name.starts_with(".tmp-") && (name.ends_with(".owner") || name.ends_with(".lease") || name.starts_with("table") || name == "change"))
-				line += " " + name + "=" + std::to_string(bytes.size()) + (bytes.find_first_not_of('\0') == std::string::npos ? "z" : "d");
+			if (!name.starts_with(".tmp-"))
+				line += " " + name.substr(0, 14) + "=" + std::to_string(bytes.size()) + (bytes.find_first_not_of('\0') == std::string::npos ? "z" : "d");
 		std::fprintf(stderr, "%s\n", line.c_str());
 	}
 	try {
@@ -293,6 +293,8 @@ Outcome recovered(const std::filesystem::path &root, const pc::Files &files, boo
 			const auto selected = store->selection().descriptor;
 			require(selected == lineage.wanted || (!served && selected == lineage.base));
 			base = selected == lineage.base;
+			if (std::getenv("POWER_CUT_TRACE"))
+				std::fprintf(stderr, "RESULT base=%d\n", int(base));
 			{
 				const auto prepared = x::PreparedReader::open(root, ::getuid(), world.options.recovery_limits);
 				require(prepared.descriptor == *selected &&
