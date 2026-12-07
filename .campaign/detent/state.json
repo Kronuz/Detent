@@ -10731,6 +10731,21 @@
         ]
       },
       "text": "set detent-faultlab: unlocks detent-faultlab; frees include/consensus/**, src/**, test/** for consensus-lazy-learner-rest; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/** for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T11:28:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T11:28:59",
+      "by": "campaign",
+      "closed": "landed consensus:70de859",
+      "id": "msg-894",
+      "settles": {
+        "todo": "f0914a5f"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-lazy-membership-await (nothing keeps it from landing; new): `campaign land consensus-lazy-membership-await`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
