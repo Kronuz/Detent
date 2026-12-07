@@ -258,6 +258,22 @@ Run record(const std::filesystem::path &root, fl::filesystem start, bool progres
 	return run;
 }
 
+// What a cut leaves of the selected generation, read from the files themselves (a recovery trusts its
+// `.live` record and reads no owner record): every segment its rows name has the owner record and the
+// pack the row binds, so a segment whose bytes never reached the disk fails here.
+void intact(const std::filesystem::path &root, const l::Descriptor &selected) {
+	const auto name = std::string(x::GenerationName(selected.generation, x::GenerationFile::Live).view());
+	const auto live = x::decode_live_record(pc::slurp(root / name), 1024);
+	require(live.generation == selected.generation);
+	for (const auto &row : live.rows) {
+		const x::SegmentNames names(row.segment);
+		const auto owner = l::encode_segment_ownership({row.segment, row.length, row.checksum});
+		require(pc::slurp(root / names.owner_name()) == std::string(owner.data(), owner.size()));
+		const auto pack = pc::slurp(root / names.payload_name());
+		require(pack.size() == row.length && trusted_records::sha(pack) == row.checksum);
+	}
+}
+
 struct Counts {
 	std::size_t cases = 0, distinct = 0, republished = 0, nested = 0, killed = 0;
 } counts;
@@ -276,13 +292,6 @@ Outcome recovered(const std::filesystem::path &root, const pc::Files &files, boo
 	if (!fresh)
 		return {false, at->second};
 	++counts.distinct;
-	if (std::getenv("POWER_CUT_TRACE")) {
-		std::string line = "TRACE " + where + " served=" + std::to_string(served) + " :";
-		for (const auto &[name, bytes] : files)
-			if (!name.starts_with(".tmp-"))
-				line += " " + name.substr(0, 14) + "=" + std::to_string(bytes.size()) + (bytes.find_first_not_of('\0') == std::string::npos ? "z" : "d");
-		std::fprintf(stderr, "%s\n", line.c_str());
-	}
 	try {
 		pc::restore(root, files);
 		bool base = false;
@@ -293,8 +302,7 @@ Outcome recovered(const std::filesystem::path &root, const pc::Files &files, boo
 			const auto selected = store->selection().descriptor;
 			require(selected == lineage.wanted || (!served && selected == lineage.base));
 			base = selected == lineage.base;
-			if (std::getenv("POWER_CUT_TRACE"))
-				std::fprintf(stderr, "RESULT base=%d\n", int(base));
+			intact(root, *selected);
 			{
 				const auto prepared = x::PreparedReader::open(root, ::getuid(), world.options.recovery_limits);
 				require(prepared.descriptor == *selected &&
