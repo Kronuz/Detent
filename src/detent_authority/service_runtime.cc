@@ -578,6 +578,20 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	std::optional<Clock::time_point> unsealed_since;
 	Clock::time_point sealing_at{};
 	kronuz::metrics::Counter frames_answers, frames_idle, frames_held_back, frames_errors;
+	// Voter read freshness (docs/design/voter-read-freshness.md): a v2 Open or Next and a history layouts
+	// answer only after a read round sent after its arrival. `waiting` joins the next round; `batch` is
+	// the round in flight, `request` its read, at most one at a time.
+	struct FreshRound {
+		Tasks waiting, batch;
+		std::uint64_t request = 0;
+	} fresh;
+	kronuz::metrics::Counter fresh_rounds, fresh_round_tasks, fresh_refusals;
+	auto await_round = [&](const std::shared_ptr<Task> &task) {
+		if (!task->quorum_pending) {
+			task->quorum_pending = true;
+			fresh.waiting.push_back(task);
+		}
+	};
 	using SessionTasks =
 		std::vector<std::shared_ptr<Task>, distribution::StorageAllocator<std::shared_ptr<Task>>>;
 	SessionTasks session_tasks(
@@ -885,6 +899,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"frames_idle\":" + std::to_string(frames_idle.get()) +
 			",\"frames_held_back\":" + std::to_string(frames_held_back.get()) +
 			",\"frames_errors\":" + std::to_string(frames_errors.get()) +
+			",\"fresh_rounds\":" + std::to_string(fresh_rounds.get()) +
+			",\"fresh_round_tasks\":" + std::to_string(fresh_round_tasks.get()) +
+			",\"fresh_refusals\":" + std::to_string(fresh_refusals.get()) +
 			",\"owner_turn_ns\":" + duration_json(owner_turn.snapshot()) +
 			",\"owner_turn_cpu_ns\":" + duration_json(owner_cpu.snapshot()) +
 			",\"owner_cpu_clock_errors\":" + std::to_string(cpu_clock_errors.get()) +
@@ -1178,6 +1195,35 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			}
 			for (unsigned callbacks = 0; completion_cursor < held_completions.size() && callbacks < 8;) {
 				auto &completion = held_completions[completion_cursor];
+				if (fresh.request && completion.request == fresh.request) {
+					fresh.request = 0;
+					const bool refused = completion.rejection || node.worker().fenced();
+					if (refused)
+						fresh_refusals.add();
+					for (auto &task : fresh.batch) {
+						task->quorum_pending = false;
+						if (task->settled)
+							continue;
+						if (refused)
+							complete(task, task->kind == Task::Kind::HistoryLayouts
+											   ? Reply{503, "{\"error\":\"not_ready\"}"}
+											   : Reply{503, read_failure(completion, node.worker().fenced())});
+						else
+							task->quorum_ready = true;
+					}
+					// Confirmed layouts go back to the queue's head, in order, to be answered there.
+					{
+						std::lock_guard lock(mutex_);
+						for (auto task = fresh.batch.rbegin(); task != fresh.batch.rend(); ++task)
+							if ((*task)->kind == Task::Kind::HistoryLayouts && !(*task)->settled)
+								queue_.push_front(*task);
+					}
+					fresh.batch.clear();
+					++completion_cursor;
+					completion_task = 0;
+					++callbacks;
+					continue;
+				}
 				auto session = session_pending.find(completion.request);
 				if (session != session_pending.end()) {
 					auto task = session->second;
@@ -1569,6 +1615,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							--subscription_ready;
 						}
 					}
+					if (!task.quorum_ready && !task.exporting &&
+						node.worker().role() != kronuz::consensus::Role::Leader) {
+						// Version 1 sessions stay at the leader: a follower's read would forward.
+						complete(held, {503, "{\"error\":\"source_not_leader\"}"});
+						continue;
+					}
 					if (!task.quorum_ready && !task.exporting && session_pending.size() < 4 &&
 						pending.size() + session_pending.size() <
 							std::max<std::size_t>(1, options_.node.waiters / 2)) {
@@ -1772,6 +1824,17 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							complete(held, *task.refused);
 							continue;
 						}
+						if (task.kind == Task::Kind::SessionClose) {
+							const auto result = frames_sessions->close(task.session, task.frames_principal);
+							complete(held, result == SessionResult::Accepted ? Reply{204, {}} : session_reply(result));
+							continue;
+						}
+						// An Open or a Next answers once a round sent after its arrival confirms this voter
+						// current; a Next stays confirmed while it parks (voter-read-freshness.md, "Authority").
+						if (!task.quorum_ready) {
+							await_round(held);
+							continue;
+						}
 						if (task.kind == Task::Kind::SessionOpen) {
 							const auto result =
 								frames_sessions->open(task.session, task.frames_principal, task.compressed, now);
@@ -1781,17 +1844,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								complete(held, {200, "{\"version\":2,\"session\":\"" + hex(task.session) +
 														 "\",\"wait_ms\":" +
 														 std::to_string(options_.subscription_wait.count()) + "}"});
-							continue;
-						}
-						if (task.kind == Task::Kind::SessionClose) {
-							const auto result = frames_sessions->close(task.session, task.frames_principal);
-							complete(held, result == SessionResult::Accepted ? Reply{204, {}} : session_reply(result));
-							continue;
-						}
-						// A voter that knows no live leader may be cut off from the quorum: its nexts, parked
-						// or new, refuse as its history routes do, and the reader moves to another source.
-						if (!serving()) {
-							complete(held, {503, "{\"error\":\"not_ready\"}"});
 							continue;
 						}
 						if (!task.bound) {
@@ -1837,7 +1889,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				// its deadlines; any other is visited again at once. An export is `framing`'s.
 				for (const auto &held : frames_tasks) {
 					const auto &task = *held;
-					if (task.exporting)
+					if (task.exporting || (task.quorum_pending && !task.settled))
 						continue;
 					if (task.settled || task.looked != node.state().applied_index())
 						frames_busy = true;
@@ -2127,13 +2179,23 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						queue_.pop_front();
 					}
 				}
+				if (first && first->kind == Task::Kind::HistoryLayouts && !first->quorum_ready) {
+					// W8: layouts answer once a round confirms this voter current; a voter that cannot
+					// confirm refuses, and the relay reads another.
+					await_round(first);
+					first.reset();
+				}
 				if (first && (first->kind == Task::Kind::HistoryLayouts || first->kind == Task::Kind::HistoryFile)) {
-					// W8: this voter's own history, by name; immutable files need no quorum read. A
-					// voter that knows no live leader may be cut off from the quorum: it refuses, and the
-					// relay reads another.
-					complete(first, serving() ? Service::history_reply(*first, node, layout_export, held_file,
-																		options_.reply_bytes - 256)
-											: Reply{503, "{\"error\":\"not_ready\"}"});
+					// W8: this voter's own history, by name. A file answers only names in the current layout,
+					// which the relay checks against the layout's digest, so it needs no round.
+					complete(first, Service::history_reply(*first, node, layout_export, held_file,
+														   options_.reply_bytes - 256));
+					first.reset();
+				}
+				if (first && first->kind != Task::Kind::Command &&
+					node.worker().role() != kronuz::consensus::Role::Leader) {
+					// Version 1 reads and results stay at the leader: a follower's read would forward.
+					complete(first, {503, "{\"error\":\"source_not_leader\"}"});
 					first.reset();
 				}
 				if (first) {
@@ -2268,6 +2330,28 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					}
 				}
 			}
+			// One round per pass, for every task that arrived before it; one that arrives while a round flies
+			// waits for the next (voter-read-freshness.md, "Authority").
+			{
+				const auto expired = [&](const std::shared_ptr<Task> &task) {
+					if (!task->settled && (node.worker().fenced() || now >= task->deadline))
+						complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
+					return task->settled;
+				};
+				std::erase_if(fresh.waiting, expired);
+				for (const auto &task : fresh.batch)
+					expired(task);
+				if (!fresh.request && !fresh.waiting.empty()) {
+					check(next < (std::uint64_t{1} << 63) - 1, "authority local request exhaustion");
+					const auto id = ++next;
+					if (node.read(id) == kronuz::consensus::SubmitResult::Accepted) {
+						fresh.request = id;
+						fresh_rounds.add();
+						fresh_round_tasks.add(fresh.waiting.size());
+						fresh.batch.swap(fresh.waiting);
+					}
+				}
+			}
 			if (Clock::now() - last_health >= std::chrono::milliseconds(250)) {
 				publish_health();
 			}
@@ -2311,7 +2395,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								   queued || !pending.empty() || !session_pending.empty() || read_count ||
 								   reading || delivering || framing || preparing || carry_task || control_count ||
 								   session_retirement->count || close_authorization->count ||
-								   session_authorization->count || frames_busy;
+								   session_authorization->count || frames_busy || !fresh.waiting.empty();
 			const auto occupied = static_cast<std::size_t>(
 				std::count_if(session_tasks.begin(), session_tasks.end(), [](const auto &task) { return !!task; }));
 			if (!transient && rescan) {
@@ -2509,6 +2593,16 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 		pending.erase(current);
 	}
+	fresh.waiting.insert(fresh.waiting.end(), fresh.batch.begin(), fresh.batch.end());
+	fresh.batch.clear();
+	for (auto &task : fresh.waiting) {
+		complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
+		if (++terminal_callbacks == 8) {
+			terminal_callbacks = 0;
+			co_await task::yield();
+		}
+	}
+	fresh.waiting.clear();
 	// Core and storage originals drain before session read reservations release.
 	session_pending.clear();
 	active_session_requests.clear();

@@ -1,6 +1,7 @@
 #include "node.hh"
 #include "prepared.hh"
 #include <limits>
+#include <random>
 #include <sha256.h>
 #include <stdexcept>
 #include <string>
@@ -205,7 +206,11 @@ void Node::recover() {
 	restored_history();
 }
 void Node::start() {
-	if (worker_.try_submit(Start{}) != SubmitResult::Accepted) {
+	// A fresh nonce per start keeps a restarted follower from completing a read forwarded before it
+	// (consensus docs/mechanisms/follower-read.md, "Identity").
+	std::random_device entropy;
+	auto nonce = (Token(entropy()) << 32) ^ entropy();
+	if (worker_.try_submit(Start{nonce ? nonce : 1}) != SubmitResult::Accepted) {
 		throw std::logic_error("authority not ready to start");
 	}
 	drain();
