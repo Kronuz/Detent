@@ -26013,9 +26013,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Host::delete_group never tears its shard under a plain-mode power cut",
-      "updated": "2026-12-07T03:12:49",
+      "updated": "2026-12-07T03:55:56",
       "worktree": "../journal-wt/detent/journal-delete-power-atomic"
     },
     "journal-double-damage": {
