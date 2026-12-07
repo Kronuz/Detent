@@ -1,6 +1,6 @@
 # journal-record-order: journal
 
-State: working
+State: waiting on jobs 261207-145850-a6db3e 261207-145858-09b2a6 261207-150934-8fadc1 261207-150936-770d7c
 Quest: .campaign/detent/quests/journal-record-order.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,10 @@ cases x plain/full); fixes F1 c49ac00 (every table commit ordered, Host::Order g
 every segment release), F5 1061207 (reclaim orders before its first removal), F7 f93bd33 (owned
 manifest OrderFiles before rename); docs+bench 5c2b2e5. A4 before commit 22530b0 (main + bench,
 ref refs/mutants/journal-record-order/a4-before).
-Probes: 261207-145850-a6db3e (head), 261207-145858-09b2a6 (aad3de8, before fixes).
+Probes: 261207-145850-a6db3e (head), 261207-145858-09b2a6 (aad3de8, before fixes); A4 before
+bench (strict, plain, at 22530b0): 261207-150934-8fadc1, 261207-150936-770d7c. Queue was 38
+deep at 15:09; mutant script .scratch/detent/journal-record-order/mutants.sh, case->fix map
+cases.txt there.
 
 ## Next
 
