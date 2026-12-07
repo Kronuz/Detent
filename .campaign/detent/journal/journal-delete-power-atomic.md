@@ -58,7 +58,11 @@ Round 2 jobs (journal at 416c509 unless named; strata at strata:55d559d8, journa
 
 ## Next
 
-1. Read the jobs whole. Then CHANGELOG entry and host-delete.md Cost from the A3 benches
+Read so far: c779fc passed (7 kinds, 0 failures; late kinds 138 whole, 62 gone); b4be76 holds
+(mutant d1: the three late kinds fail at cuts 1-6, 9-11, 17, 19, 114 checks); f9d424 holds (mutant
+d2: released split fails at cut 14 of 14, a and closed mates lost, 5 checks).
+
+1. Read the rest whole. Then CHANGELOG entry and host-delete.md Cost from the A3 benches
    (docs-only commit), and the Evidence table.
 
 ## Blocked on
