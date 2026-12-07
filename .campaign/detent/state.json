@@ -10528,7 +10528,9 @@
       "landed": [],
       "lenses": [],
       "milestone": "",
-      "needs": [],
+      "needs": [
+        "stash-fit"
+      ],
       "provides": [],
       "reason": "D187(4): the owner holds the archive until stash-fit's verdict (where stash fits, or whether to leave it available); scheduler held with it",
       "repo": ".",
@@ -10538,7 +10540,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-07T07:14:55"
+      "updated": "2026-12-07T07:14:57"
     },
     "async-drivers": {
       "accepted": {},
