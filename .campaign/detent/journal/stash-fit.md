@@ -9,15 +9,19 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+A1 committed: candidate list, shortlist S1-S3, arms and decision rule in docs/design/stash-fit.md.
+Writing the harness docs/design/async-drivers-bench/stash_fit.{cc,sh} and its summary.
 
 ## Next
 
-1. <step>
+1. Harness: arms b, b2, bp, w, wb, h, m; modes fill (S1, S2), live (S3), mem, test; smoke as light job.
+2. Exclusive rows: S1 (24 h uniform, N 1k/10k/100k), S2 (tail, cluster at 100k), S3 (overlap, P 1/4/14/64);
+   memory as light; pins stash=5288b9b, wheel=075a40a.
+3. Verdict (A3) and recommendation (A4) in docs/design/stash-fit.md.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -40,4 +44,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Libraries at current mains: stash:5288b9b (stash.h = stash:b7d8876's), wheel:075a40a (has the
+  bitmap-word expire of wheel:36e9c20, not in any earlier stash row).
+- The harness builds with c++ directly from stash_fit.sh (CMakeLists.txt is outside the file set).
+- Stash's fire-and-forget arm carries no armed flag (items are its values), the cheapest stash a
+  fire-and-forget user writes; bp (peep-driven consumer) added as the realistic timer consumer.
+- Shapes not shortlisted (C6 reorder, C7 non-intrusive, C8 handful, C9 past 24 h): reasons in the doc.
