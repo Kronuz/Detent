@@ -10005,6 +10005,24 @@
         "todo": "3b7e9300"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-close-mode (its journal waits on jobs 261206-232701-4754f1, 261206-232706-94d7f5, 261206-232711-90974c, 261206-232715-b591ca, 261206-232720-2fd46a, 261206-232725-cd1bc6, 261206-232730-99111b, 261206-232734-3ca6e7, 261206-224751-4a412d and 261206-224755-7e5258, which passed 0 min ago; new): `campaign status consensus-close-mode`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T00:51:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T00:51:13",
+      "by": "campaign xapiand",
+      "closed": "consensus-seeds-rate-flake-2 touches only seed transport and its test (no contracts); close-mode itself landed at consensus:ba2ab65",
+      "id": "msg-844",
+      "settles": {
+        "ours": [
+          "consensus-seeds-rate-flake-2"
+        ],
+        "quest": "xapiand:strata-close-mode"
+      },
+      "text": "xapiand:strata-close-mode started and builds against contract consensus:close-mode, which your consensus-seeds-rate-flake-2 is changing"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
