@@ -5,7 +5,7 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-A voter answers v2 session Open and Next (agents, D144) and the history and layouts routes (W5 layouts, files) only from state it has confirmed current with the leader for that request (a ReadIndex-style round: the leader confirms its leadership with a quorum and names a commit index, and the voter answers once it has applied that index), so a relay or reader never adopts from a voter cut off from its leader, however briefly. This closes D11 of namespace-s8-wiring, which the readiness gate there narrows to at most the election timeout (D101).
+A voter answers version 2 session Open and Next (agents, D144) and the history and layouts routes (W5 layouts, files) only while it holds a read lease (D189, consensus-read-lease) covering its applied state. Under D191 those answers are bounded-stale: each holds every write acknowledged more than about 988 ms of real time before it, a leader's answers are linearizable, and a session never moves backwards. A voter cut off from its leader stops answering within its lease (at most about 957 ms) with today's refusals, so a relay or reader never adopts from it past that bound. Version 1 sessions, strong reads and result lookups keep the leader's ReadIndex. This closes D11 of namespace-s8-wiring, which the readiness gate there narrows only to the election timeout (D101).
 
 ## Acceptance criteria
 
@@ -15,8 +15,8 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 job can show it.
 
 - A1 [decision] The read-confirmation design (where the round runs, its cost per request and per relay sync, batching, behavior with no leader, interaction with the D1 seal and the D9 source skip) is reviewed before code: a `design` review and its Decisions row
-- A2 A voter cut off from its leader (stopped leader, partition, resumed-after-stop voter with queued frames) never answers history or layouts with state the quorum has moved past; relay D's A5 cases in `test_relay_service` (start alone, at the relay's seal) pass 20 of 20 under CPU load, and a mutant that skips the confirmation is killed
-- A3 The cost is measured against an A/A band, strict jobs (D135): relay sync latency, voter and leader CPU per history request, agent v2 Open and Next latency at a follower, rounds per owner pass and tasks per round, before and after. The design goes back if, at 333 Opens/s, a follower's Open p99 is more than 5 ms above main's, leader CPU is more than 10% above main's, or rounds per pass exceed 1
+- A2 A voter cut off from its leader (stopped leader, partition, resumed-after-stop voter with queued frames) refuses history, layouts and version 2 sessions once its lease ends and never answers state older than D191's bound: a test measures the cut-off voter's last answer against its last grant and the bound; relay D's A5 cases in `test_relay_service` (start alone, at the relay's seal) pass 20 of 20 under CPU load; mutants lease-unchecked and parked-next-unleased are each killed
+- A3 The cost is measured against an A/A band, strict jobs (D135): relay sync latency, voter and leader CPU per history request, agent v2 Open and Next latency at a follower, lease refusals and lease time left at each answer, before and after. The design goes back if, at 333 Opens/s, a follower's Open p99 is more than 5 ms above main's, leader CPU is more than 10% above main's, or any Open or Next waits on a network round (D189 removes it)
 - A5 Agents opened at a voter a partition then isolates find the majority within the documented discovery bound: managed-failover-isolated-leader's forced probe converges 8 of 8 with each time logged, and test_system_managed_partition and failover pass x50 plain and under TSan (jobs); docs/USAGE.md:242 and the website's two pages are true
 - A4 [artifact] `docs/status/namespace-s8.md` and the authority HTTP reference describe when a voter answers history
 
