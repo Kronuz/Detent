@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake--spin: journal
 
-State: working (spin arms built; smoke next)
+State: ready for review
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ write, CPU us per idle second). Pool: ~/.scratch/detent/completion-darwin-aio-wa
 
 ## Next
 
-1. Light smoke of every arm, then one strict row (interleaved, A/A = worker vs worker-aa).
+1. Smoke passed locally (2x40, every arm; spins hit only where on). Strict rows 1 (gap 500) and 2 (gap 0) submitted.
 2. Second row at a short gap only if worker spin needs the back-to-back case shown.
 3. One exclusive run of the recommended arm; Result table; FINDINGS s10 note only if recommended.
 
