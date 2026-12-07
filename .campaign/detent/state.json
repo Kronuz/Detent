@@ -43359,7 +43359,8 @@
       "files": [
         "tests/detent_system/run_relay_pages.py",
         "src/detent_relay/namespace_relay.cc",
-        "src/detent_relay/namespace_relay.hh"
+        "src/detent_relay/namespace_relay.hh",
+        "tests/detent_relay/test_relay_pages.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -43370,7 +43371,7 @@
       "risk": "normal",
       "status": "active",
       "title": "test_system_relay_pages passes under TSan every run",
-      "updated": "2026-12-07T14:46:25",
+      "updated": "2026-12-07T14:47:11",
       "worktree": "../Detent-wt/detent/relay-pages-tsan-flake"
     },
     "relay-service-layouts-base-flake": {
