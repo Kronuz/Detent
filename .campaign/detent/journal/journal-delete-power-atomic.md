@@ -9,15 +9,34 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Round 1 (worktree journal-wt/detent/journal-delete-power-atomic, from journal:13f7578): ordering
+points in the delete's own table commits only (`Host::Order`), not in every commit.
+
+- Cause: `Host::commit` syncs `.pending` with `sync_files`, then renames. In plain mode a sync only
+  reaches the drive's cache, so a cut can keep the rename without the bytes: a torn shard loses
+  every group of the slot (`lost`, entry incarnation 0). The delete's artifact removals can also
+  reach the disk before its step-2 rename (whole group, missing artifacts).
+- Why the earlier candidates broke strata two-disk (a9da74, 1b6497, logs read whole): both changed
+  every commit, so the old group's close commit became an ordering point (or flush) that forces
+  the close's checkpoint record at 7 (term 2) durable while strata's index commit at 7 is not yet
+  flushed (strata flushes the index device only at its marker). Journal cuts 28-32 are the close
+  commit, index cuts 12-16 the marker before its flush. The delete runs after the marker's flush,
+  so ordering only the delete's commits never forces the journal ahead of an unflushed index.
+- Fix: step 2's commit `Order::around` (order_files_and_directory before the renames, and in place
+  of the directory sync after them when artifacts follow), step 4's and the open's finishing
+  commit (`mark_lost`, when it holds a deleted entry) `Order::before`.
+- Tests: host_delete `crash_plain`, `crash_finish_plain` (new; 10 draws per cut); store_found
+  `delete_tear` flips.
 
 ## Next
 
-1. <step>
+1. Run the plain cases with and without the fix locally; commit test (WILL_FAIL), then fix.
+2. Round evidence: A1 tests, A2 fails-without at the test commit, A1b strata `crash plain power
+   equal` (and full/kill) pinned at the fix, A3 delete bench strict before/after, A4 verify.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -40,4 +59,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. Xapiand's journal-delete-released (journal:cf2bebb) is an ancestor of journal:13f7578, already
+   on journal main: no overlap left, no message sent.
+2. Scope: order only the delete's commits (steps 2 and 4) and the open's commit finishing a
+   recorded delete, not every `Host::commit` (review N5). Ordering every commit orders the close's
+   commit too, which is what broke strata two-disk (a9da74, 1b6497).
