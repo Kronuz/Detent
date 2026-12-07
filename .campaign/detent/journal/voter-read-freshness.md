@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: blocked on lead: design review of 'Lease'
+State: design fixed, re-review of the Lease delta for L1-L6
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,25 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+### Lease design fix round 1 (session 6, review CHANGES at Detent:444fc1a0)
+
+Review: home .campaign/detent/reviews/voter-read-freshness-design-lease.md. Design text at Detent:23ea40b8 ("Lease"). Model: home .scratch/detent/voter-read-freshness/lease_model.py, the reviewer's timing model (job 261207-094339-6e912c) plus one rule model per blocking finding; each row runs the reviewed rule ("old", must violate) and the fixed rule (must hold); exit 0 when every row does. Light jobs, 400,000 trials (event-sampled rows 4,000; L2 and L4-Gone exhaustive). Smoke run at 20,000 locally: PASS, every row as below.
+
+| Finding | Fix (design "Lease") | Model row: old / fixed (20k smoke) | Job |
+|---|---|---|---|
+| L1 | the leader records (rpc, s, C) only for appends sent while `reads_at_commit()` holds; a lone voter counts its own now from its election, NoOp deferred or not | stale-commit anchor 2,192 / 0; lone lazy voter refusals 30,360 / 0 | 261207-100436-7602ce |
+| L2 | the leader's own now counts only while it votes in the membership in force (as advance_commit); a membership change recomputes s_q (N6) | exhaustive n <= 6, adjacent memberships, grants under the old one kept: 14 / 0 | 261207-100438-1e6392 |
+| L3 | Void from the transfer's start; an abort before any TimeoutNow left ends Void; an abort after one left steps the leader down, ending Void with its term; TimeoutNow still waits for granted U_F | Void absorbing (liveness) 13,615; naive exit (safety) 6,528; no wait for grants 1,360; fixed 0 | 261207-100440-b9aef6 |
+| L4 | vote guard (item 5): refuses while leading and election_min after the newest leader frame, Start/reopen, or last instant as leader; Gone/LeaderGone drop leader and lease, keep the guard; rpc = (start, token) (item 6) | Gone/LeaderGone exhaustive n 3-5: 76 / 0; reopen token-alone 9,820 / 0 | 261207-100442-ad74e3 |
+| L6 | drop an entry only when another dominates it (index <= and U_F >=) | lookups differing from a keep-all reference: 76,249 / 0 | 261207-100444-f28e2e |
+| timing (N2) | follower U_F = a + remaining - d (no k); l_F 976.2 ms | design 0 violations, min margin 2.24 ms, max real staleness 986.9 ms; k-kept reported; four mutants caught | 261207-100434-1fe3f2 |
+
+L4's class (every transition that lets a member counted in an s_q vote early), each in the design's guard table: Start without reopen, Gone, LeaderGone, leaving leadership (CheckQuorum, higher term, D4, the L3 step-down, fence), reopen (guard and rpc identity), a frame at a stale Tick (item 4), a transferred vote (item 7). Leaving leadership is beyond the review's list: `follower(0)` sets leader_ 0, so today a stepped-down leader votes at once; the rule covers it with no case of its own.
+
+Non-blocking, each folded in: N1 option (a), Guarantee 1 stated as buying linearizable leader answers (writes complete out of the apply path, node.cc); N2 k dropped, mutant removed from the owed list and the model; N3 the Core steps every input at max(now, its time), Tick included; N4 real-time bound 988 ms at both roles; N5 Guarantee in acknowledged writes; N6 membership-change column, recompute (no max kept: see ruling 24); N7 macOS CLOCK_MONOTONIC_RAW; N8 one parked-Next deadline per member; N9 status line lists every round section, new "D1, D9 and discovery", `read_failure` stays for v1; N10 stated (Unconfirmed leader refuses `source_not_leader` for 100-200 ms after an election).
+
+L5 not decided (the owner's): the design states follower answers as bounded-stale and says the quest's Outcome, A2 and USAGE:203 still promise linearizable ones. USAGE, the criteria and the Decisions row are the lead's.
 
 ### Lease design (session 5, D189)
 
@@ -66,12 +85,14 @@ Fix round 1 jobs, read whole (session 3, head Detent:580e2896, the lead's docs_e
 
 ## Next
 
-1. Lead: design review of "Lease" (design lens), and create consensus-read-lease (below) in Kronuz/consensus; this quest's implementation needs its pin. The pin bump touches cmake/dependencies.json, outside this quest's file set: the lead adds it or bumps the pin.
-2. On APPROVE: remove the round and gather (design "What is removed"), add the gate, parked-Next deadline, `lease_ms`/`lease_refusals`, `lease_clock()`; rename test_relay_read_round to test_relay_read_lease and read_round_measure to read_lease_measure; mutants lease-unchecked, parked-next-unleased; docs (USAGE:203, MANAGED_FAILOVER_ARCHITECTURE:29, namespace-s8:79, authority reference 197/203/210). Then State ready for review, push, A2/A5 reruns, A3 strict against the main band, verify.
+1. Lead: re-review of the Lease delta for L1-L6 (design lens; `git diff 444fc1a0 23ea40b8 -- docs/design/voter-read-freshness.md`, the model and its jobs above); the owner's ruling on L5; update consensus-read-lease to the proposal below (its file set and criteria changed).
+2. On APPROVE and the consensus pin: remove the round and gather (design "What is removed"), add the gate, parked-Next deadline, `lease_ms`/`lease_refusals`, `lease_clock()`; rename test_relay_read_round to test_relay_read_lease and read_round_measure to read_lease_measure; tests incl. lone voter before any write (L1) and apply one heartbeat behind (L6); mutants lease-unchecked, parked-next-unleased; docs (USAGE:203 per the owner's L5, MANAGED_FAILOVER_ARCHITECTURE:29, namespace-s8:79, authority reference 197/203/210). Then State ready for review, push, A2/A5 reruns, A3 strict against the main band, verify.
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
 ## Messages
+
+- msg-4 (lead: Lease review running; consensus-read-lease created, this quest after it; park): parked until the verdict (CHANGES), then this fix round. The consensus quest as created predates the fix: the proposal below supersedes its design points (L1-L4, L6, N2, N3); the pin bump in cmake/dependencies.json stays the lead's.
 
 - msg-3 (lead, D187(2) and (3)): folded into design "Cost model" and Evidence A3. Under D187(2) the follower-served case misses at every follower gather (cluster 1,517-1,631 us per Open vs 879; the serving follower's per-task part alone 981): Blocked on 1, for the owner. (3) noted: 5d96c6 and 47a113 ran (done) before the fit.
 
@@ -81,13 +102,27 @@ Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 5
 
 ## Proposed consensus quest (for the lead to create)
 
-consensus-read-lease (Kronuz/consensus, high risk). Outcome: with `Timing::lease_drift` set, a member holds a read lease that ends before any leader of a later term can be elected, under clock rates within the drift bound: the leader's from the newest append a quorum answered, a follower's from the leader's grant anchored at the follower's own answer; `Core::lease_until(applied)` answers it. Design: Detent docs/design/voter-read-freshness.md "Lease" (Where it lives 1-6, Leader, Follower, Safety, the two consensus lifecycle tables). File set: include/consensus/types.h (Timing::lease_drift, AppendRequest::lease, Receive::at), include/consensus/core.h (grant, ring, entries, lease_until, start guard, TimeoutNow after granted leases, step at max(now, at)), include/consensus/worker.h and driver.h (pass-through), include/consensus/transport/codec.h (the grant), include/consensus/transport/peers.h (Receive::at from a host clock), test/read_lease_test.cc, test/simulation (drift and oracle), docs/mechanisms/read-lease.md. Criteria: A1 [decision] the lifecycle tables pass a design review; A2 the simulation with per-node clock rates within +-1% and an oracle failing any lease held at a real time after a later-term leader's election, over stalls, restarts, partitions and transfers, N seeds, and consensus_simulation/liveness unchanged with lease_drift 0; mutants each killed: anchor at grant arrival, k dropped, start guard dropped, frame stepped at a stale Tick, TimeoutNow before granted leases end; A3 one test per lifecycle transition (grant from another leader/term/unknown echo ignored, entries dropped on term/leader/role change, lone voter always leased, Void after a transfer); A4 cost: no message added, the grant's bytes per append stated.
+consensus-read-lease (Kronuz/consensus, high risk; created by the lead, msg-4; this is the fixed design for it). Outcome: with `Timing::lease_drift` set, a member holds a read lease that ends before any leader of a later term can be elected, under clock rates within the drift bound, over state that holds every write acknowledged before its anchor: the leader's from the newest appends a quorum of the membership in force answered, among those sent while `reads_at_commit()` held; a follower's from the leader's grant anchored at the follower's own answer; `Core::lease_until(applied)` answers it. With `lease_drift` 0 nothing changes. Design: Detent docs/design/voter-read-freshness.md "Lease" at Detent:23ea40b8 (Where it lives 1-7, Leader, Follower, Safety, the leader, follower and vote-guard tables).
+
+Changes, each only with `lease_drift` set:
+1. Grant on every AppendRequest `lease{echo, remaining, index}`; rpc identity `(start, token)` in the leader's records, the answers it counts, the follower's ring and the echo (reopen restarts the token counter).
+2. Leader: records `(rpc, s, C)` only for appends sent while `reads_at_commit()` holds (L1); s_q is the q-th newest of its own now, counted only while it votes in the membership in force (as advance_commit, L2), and each other voter's newest answered recorded s; recomputed on a membership change (N6); a lone voter is leased from its election, NoOp deferred or not.
+3. Follower: ring of 16 answers per (term, leader); entry `(index, U_F = a + remaining - d)` (no k, N2); an entry is dropped when it expires or another dominates it (index <= and U_F >=, L6).
+4. Clock: every input steps at `max(now, its time)`: frames at `Receive::at` (peers.h stamps it), Ticks at `max(now, tick.now)` instead of dropping one earlier than now (N3).
+5. Vote guard: refuses pre-votes and untransferred votes while leading and for election_min after the newest of a current leader's frame stepped, Start (reopen included) and its last instant as leader; Gone and LeaderGone drop the leader and the follower's lease but not the guard (L4); heard_from_leader no longer needs a known leader.
+6. Transfers: Void from the start, grants 0; TimeoutNow only after every granted U_F ended; an abort before any TimeoutNow left ends Void; an abort after one left steps the leader down (L3).
+7. `quiesce` with `lease_drift` is invalid.
+
+File set: include/consensus/types.h (Timing::lease_drift, AppendRequest::lease, AppendResponse rpc start, Receive::at), include/consensus/core.h (records, s_q, grant, ring, entries, lease_until, guard, Tick and frames at max(now, t), transfer Void and abort), include/consensus/worker.h and driver.h (pass-through), include/consensus/transport/codec.h (grant, start), include/consensus/transport/peers.h (Receive::at), test/read_lease_test.cc, test/simulation (clock rates and oracle), docs/mechanisms/read-lease.md.
+
+Criteria: A1 [decision] the three lifecycle tables pass a design review. A2 the simulation with per-node clock rates within +-1% and an oracle failing any lease held at a real time after a later-term leader's election and any answer at A missing a write acknowledged before its anchor, over stalls, restarts, partitions, membership changes (the leader removing itself included), transfers (aborted ones included), Gone/LeaderGone reaching part of a quorum, and reopens, N seeds; consensus_simulation and liveness unchanged with lease_drift 0. Mutants, each killed by its own check: anchor at grant arrival; start guard dropped; frame stepped at a stale Tick; TimeoutNow before granted leases end; appends sent before reads_at_commit counted (L1); leader counted outside the membership in force (L2); aborted transfer ends Void and keeps leading (L3); Gone clears the guard (L4); answers matched by token alone across a reopen (L4); undominated entry dropped (L6). A3 one test per lifecycle transition: grant from another leader/term/unknown echo ignored; entries dropped on term/leader/role change; dominated dropped, undominated kept; new leader whose commit trails an acknowledged entry grants nothing below it; lone voter leased with NoOp deferred; abort before TimeoutNow resumes reads within l_L plus a heartbeat, abort after steps down; frames stamped after the pass's Tick still heartbeat. A4 cost: no message added, the grant's bytes per append stated.
 
 Withdrawn: consensus-read-probe-beside-flights (proposed in session 3 for the round's follower reads under writes): the lease removes the probe from the read path.
 
 ## Blocked on
 
-1. Lead: design review of "Lease" (docs/design/voter-read-freshness.md) and the consensus quest above. Implementation waits for both.
+1. Lead: re-review of the Lease delta for L1-L6 and the updated consensus-read-lease (above). Implementation waits for both and the pin.
+2. Owner (via the lead), L5: are bounded-stale follower answers (about 1 s, 988 ms real) acceptable? Options: (a) accept, restate A2 (a cut-off voter refuses within l_F of its last answer to its leader and never answers state older than about 1 s) and USAGE:203; (b) keep linearizable follower answers, which needs a round per read and fails D187(2) (session 4's fit). Recommend (a), D189's intent. The design is written as (a).
 
 Resolved: the former Blocked 1 (D187(2) unreachable for follower-served Opens): the owner chose leases (D189), which removes the round.
 
@@ -128,3 +163,10 @@ Built: the read round (Detent:c49b09d4) and fix round 1 (Detent:5f6673f4, Detent
 19. A follower anchors its lease at its own answer's send, echoed by the grant, not at the grant's arrival: no cross-host clock comparison, and a grant queued behind a stop extends nothing.
 20. Refusal names stay today's (sessions `source_not_leader`, layouts and parked Next `not_ready`), and a task never waits for a lease: no client change.
 21. Version 1 sessions, `/v2/read` and result lookups keep the leader's ReadIndex, unchanged: D189's lease covers the routes the round covered.
+22. L3: an abort after a TimeoutNow left steps the leader down (the review's second option), not a transfer-abort field on appends: aborts are rare, and the field would add to two messages and a rule at every voter. The review's first option as worded (Void ends once the target answers) also never resumes reads while the target stays cut off.
+23. L4: the guard also runs from a leader's last instant as leader, so every exit from leadership is covered by one rule, not only Gone and LeaderGone.
+24. N6: a membership change recomputes s_q and may lower U_L (no maximum kept): shorter is always safe, and grants already made are covered by adjacent quorums intersecting.
+25. N3: the Core steps a Tick at max(now, tick), one rule with frames, rather than Detent reading the Tick after admit: it lives with the clock rule in consensus.
+26. N7: macOS uses CLOCK_MONOTONIC_RAW.
+27. N10: the Unconfirmed leader keeps `source_not_leader` (one refusal name per route), stated in the design.
+28. The model's rule rows check the rules on small scenarios, not Raft; the consensus simulation is the test (as the review says). It lives in the home scratch, not the repository.
