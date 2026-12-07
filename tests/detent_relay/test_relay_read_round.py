@@ -1,15 +1,20 @@
-"""A voter's read round (voter-read-freshness.md, "Authority"), one check per transition.
+"""A voter's read round (voter-read-freshness.md, "Authority" and "Gather"), one check per transition.
 
 Three detent-authority voters, history written, then nothing else:
 
 1. Idle: at a follower, then at the leader, SAMPLES sequential layouts requests and SAMPLES v2 Opens
    (each Closed), GAP_S apart on a kept connection, so each is the only work its voter has: each
    answers 200, at a p50 within IDLE_MS. The owner takes a round's frames and completion in the
-   pass after it submits the round, never at an unrelated wake (about 94 ms each before that).
-2. Behind: with the leader stopped, layouts A at the follower sends a round that waits, and B waits
+   pass after it submits the round, never at an unrelated wake (about 94 ms each before that), and
+   it sleeps to the gather's end (without that deadline, an idle task waits for the 250 ms health
+   tick). Each takes at least its role's gather: the round waits for it.
+2. Gathered: STREAM_RATE Opens per second at the leader, open-loop from STREAM_THREADS threads, for
+   STREAM_S: its rounds carry at least GATHERED tasks each (1 + rate x gather is 2; about 1.1 when
+   a round leaves with its first task).
+3. Behind: with the leader stopped, layouts A at the follower sends a round that waits, and B waits
    behind it. While they wait the follower's owner makes at most BEHIND_PASSES passes in 0.5 s,
    where polling for B made about one per millisecond.
-3. Cut off: the two other voters stop, and at once, while the follower still counts its leader
+4. Cut off: the two other voters stop, and at once, while the follower still counts its leader
    alive, it answers a v2 Open and a v2 Next 503 `source_not_leader` and layouts 503 `not_ready`,
    each within two rounds of `election_max` (one may be in flight) and a margin: its round, not its
    leader's absence, refuses them.
@@ -37,6 +42,14 @@ SAMPLES = 12
 GAP_S = 0.3
 IDLE_MS = 20.0
 BEHIND_PASSES = 50
+GATHER_MS = {
+    "leader": 5.0,
+    "follower": 1.0,
+}  # service_runtime.cc leader_gather, follower_gather
+STREAM_RATE = 200
+STREAM_THREADS = 4
+STREAM_S = 2.0
+GATHERED = 1.5
 REFUSED_S = (
     2 * 2.0 + 1.0
 )  # two rounds of election_max (one may be in flight) and a margin
@@ -81,7 +94,7 @@ def sample(run: t.Run, port: int, kind: str) -> list[float]:
     return samples
 
 
-def idle(run: t.Run, where: str, port: int) -> None:
+def idle(run: t.Run, where: str, port: int, role: str) -> None:
     for kind in ("layouts", "open"):
         samples = sample(run, port, kind)
         p50 = sorted(samples)[len(samples) // 2]
@@ -89,6 +102,70 @@ def idle(run: t.Run, where: str, port: int) -> None:
             f"idle: {where} {kind} p50 {p50:.2f} ms, samples {[round(s, 2) for s in samples]}"
         )
         t.check(p50 <= IDLE_MS, f"{where} {kind}: p50 {p50:.2f} ms above {IDLE_MS} ms")
+        t.check(
+            min(samples) >= GATHER_MS[role],
+            f"{where} {kind}: {min(samples):.2f} ms, under the {role} gather of {GATHER_MS[role]} ms",
+        )
+
+
+def gathered(run: t.Run, port: int) -> None:
+    before = run.rounds(port)
+    began = time.monotonic() + 0.2
+    total = int(STREAM_RATE * STREAM_S)
+    statuses: list[int] = []
+
+    def stream(offset: int) -> None:
+        connection = http.client.HTTPSConnection(
+            "localhost", port, context=run.context, timeout=30
+        )
+        headers = {
+            "Authorization": f"Bearer {t.MIRROR}",
+            "Content-Type": "application/json",
+        }
+        try:
+            for index in range(offset, total, STREAM_THREADS):
+                pause = began + index / STREAM_RATE - time.monotonic()
+                if pause > 0:
+                    time.sleep(pause)
+                connection.request(
+                    "POST", "/v2/distribution/session/open", json.dumps(OPEN), headers
+                )
+                response = connection.getresponse()
+                body = response.read()
+                statuses.append(response.status)
+                if response.status == 200:
+                    connection.request(
+                        "POST",
+                        "/v2/distribution/session/close",
+                        json.dumps(
+                            {"version": 2, "session": json.loads(body)["session"]}
+                        ),
+                        headers,
+                    )
+                    connection.getresponse().read()
+        finally:
+            connection.close()
+
+    threads = [
+        threading.Thread(target=stream, args=(offset,))
+        for offset in range(STREAM_THREADS)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    after = run.rounds(port)
+    rounds = after["fresh_rounds"] - before["fresh_rounds"]
+    tasks = after["fresh_round_tasks"] - before["fresh_round_tasks"]
+    per_round = tasks / max(1, rounds)
+    run.log(
+        f"gathered: {tasks} tasks in {rounds} rounds at the leader, {per_round:.2f} per round"
+    )
+    t.check(statuses.count(200) == total, f"gathered: answers {sorted(set(statuses))}")
+    t.check(
+        per_round >= GATHERED,
+        f"gathered: {per_round:.2f} tasks per round at {STREAM_RATE}/s, under {GATHERED}",
+    )
 
 
 def passes(run: t.Run, port: int) -> int:
@@ -188,12 +265,13 @@ def group(paths: list[Path], count: int) -> None:
         run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         run.churn(12, 0)
         if count == 1:
-            idle(run, "single voter", run.http[0])
+            idle(run, "single voter", run.http[0], "leader")
             return
         leader = run.settled()
         follower = (leader + 1) % 3
-        idle(run, "follower", run.http[follower])
-        idle(run, "leader", run.http[leader])
+        idle(run, "follower", run.http[follower], "follower")
+        idle(run, "leader", run.http[leader], "leader")
+        gathered(run, run.http[leader])
         t.check(run.leader() == leader, "the leader changed while idle")
         behind(run, leader, follower)
         cut_off(run, follower)

@@ -1,0 +1,11 @@
+--- a/src/detent_authority/service_runtime.cc	2026-12-07 05:51:38
++++ b/src/detent_authority/service_runtime.cc	2026-12-07 05:51:38
+@@ -2361,7 +2361,7 @@
+ 				if (!fresh.request && !fresh.waiting.empty()) {
+ 					const auto due =
+ 						fresh.since + (node.worker().role() == kronuz::consensus::Role::Leader ? leader_gather : follower_gather);
+-					fresh_due = fresh.waiting.size() >= gather_tasks || Clock::now() >= due;
++					fresh_due = true;
+ 					if (!fresh_due)
+ 						gathering = due;
+ 				}

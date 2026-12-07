@@ -163,6 +163,11 @@ int timed_fsync(int fd) noexcept {
 // The wait each slot's sync calls report to: a runtime holds one slot, and its journal's and history's
 // files sync through that slot's calls, so a sync on a storage worker reaches the owner awaiting it.
 constexpr std::size_t sync_slots = 64;
+// The read round's gather (voter-read-freshness.md, "Gather"): a round leaves once its oldest task has
+// waited the role's gather, or once `gather_tasks` wait (a trigger, not a cap).
+constexpr auto leader_gather = std::chrono::microseconds(5000);
+constexpr auto follower_gather = std::chrono::microseconds(1000);
+constexpr std::size_t gather_tasks = 64;
 std::array<std::atomic<StorageWait *>, sync_slots> sync_sinks{};
 template <std::size_t Slot, StorageWait::Queue Queue> int slot_fsync(int fd) noexcept {
 	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fsync_call(fd); });
@@ -580,15 +585,19 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	kronuz::metrics::Counter frames_answers, frames_idle, frames_held_back, frames_errors;
 	// Voter read freshness (docs/design/voter-read-freshness.md): a v2 Open or Next and a history layouts
 	// answer only after a read round sent after its arrival. `waiting` joins the next round; `batch` is
-	// the round in flight, `request` its read, at most one at a time.
+	// the round in flight, `request` its read, at most one at a time; `since` is when `waiting` last
+	// became non-empty, and a round leaves at `since` + the gather.
 	struct FreshRound {
 		Tasks waiting, batch;
 		std::uint64_t request = 0;
+		Clock::time_point since{};
 	} fresh;
 	kronuz::metrics::Counter fresh_rounds, fresh_round_tasks, fresh_refusals;
 	auto await_round = [&](const std::shared_ptr<Task> &task) {
 		if (!task->quorum_pending) {
 			task->quorum_pending = true;
+			if (fresh.waiting.empty())
+				fresh.since = Clock::now();
 			fresh.waiting.push_back(task);
 		}
 	};
@@ -2337,7 +2346,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				}
 			}
 			// One round per pass, for every task that arrived before it; one that arrives while a round flies
-			// waits for the next (voter-read-freshness.md, "Authority").
+			// waits for the next (voter-read-freshness.md, "Authority"). It leaves once gathered ("Gather").
+			std::optional<Clock::time_point> gathering; // until when waiting tasks gather, none in flight
+			bool fresh_due = false;
 			{
 				const auto expired = [&](const std::shared_ptr<Task> &task) {
 					if (!task->settled && (node.worker().fenced() || now >= task->deadline))
@@ -2348,6 +2359,13 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				for (const auto &task : fresh.batch)
 					expired(task);
 				if (!fresh.request && !fresh.waiting.empty()) {
+					const auto due =
+						fresh.since + (node.worker().role() == kronuz::consensus::Role::Leader ? leader_gather : follower_gather);
+					fresh_due = fresh.waiting.size() >= gather_tasks || Clock::now() >= due;
+					if (!fresh_due)
+						gathering = due;
+				}
+				if (fresh_due) {
 					check(next < (std::uint64_t{1} << 63) - 1, "authority local request exhaustion");
 					const auto id = ++next;
 					if (node.read(id) == kronuz::consensus::SubmitResult::Accepted) {
@@ -2355,6 +2373,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						fresh_rounds.add();
 						fresh_round_tasks.add(fresh.waiting.size());
 						fresh.batch.swap(fresh.waiting);
+						fresh_due = false;
 					}
 				}
 			}
@@ -2402,7 +2421,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								   queued || !pending.empty() || !session_pending.empty() || read_count ||
 								   reading || delivering || framing || preparing || carry_task || control_count ||
 								   session_retirement->count || close_authorization->count ||
-								   session_authorization->count || frames_busy || (!fresh.waiting.empty() && !fresh.request);
+								   session_authorization->count || frames_busy || fresh_due;
 			const auto occupied = static_cast<std::size_t>(
 				std::count_if(session_tasks.begin(), session_tasks.end(), [](const auto &task) { return !!task; }));
 			if (!transient && rescan) {
@@ -2439,6 +2458,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						until = std::min(until, std::max(*unsealed_since + options_.seal_after, sealing_at));
 				}
 			}
+			if (gathering)
+				until = std::min(until, *gathering);
 			scheduled_wakeup = until;
 			slept_from = Clock::now();
 			slept_until = until;

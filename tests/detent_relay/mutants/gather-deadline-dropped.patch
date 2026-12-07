@@ -1,0 +1,11 @@
+--- a/src/detent_authority/service_runtime.cc	2026-12-07 05:51:38
++++ b/src/detent_authority/service_runtime.cc	2026-12-07 05:51:38
+@@ -2458,8 +2458,6 @@
+ 						until = std::min(until, std::max(*unsealed_since + options_.seal_after, sealing_at));
+ 				}
+ 			}
+-			if (gathering)
+-				until = std::min(until, *gathering);
+ 			scheduled_wakeup = until;
+ 			slept_from = Clock::now();
+ 			slept_until = until;
