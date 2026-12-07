@@ -1,6 +1,6 @@
 # stash-fit: journal
 
-State: ready for review
+State: waiting on jobs 261207-083901-721d00 261207-083904-9054a3 261207-083853-a00d87 261207-083931-1a1b8a 261207-083934-6aee51 261207-083937-9fc545 261207-083941-02fe51
 Quest: .campaign/detent/quests/stash-fit.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,13 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 submitted at e104d401 (harness) / f041ea4e: pins wheel=075a40a, stash=5288b9b (--ref).
-- smoke (light, A2) 261207-073224-bb56da; sanitizer test (light, A2) 261207-073226-4e95e7
-- S1 exclusive 261207-073234-166b83 (24 h uniform, N 1k/10k/100k, 40 rounds)
-- S2 exclusive 261207-073236-22b4e7 (tail, cluster, 100k, 40 rounds)
-- S3 exclusive 261207-073239-7850bc (P 1, 4) and 261207-073241-d74466 (P 14, 64), 10 rounds
-- memory (light) 261207-073243-95c4ce; campaign verify smoke 261207-073302-0f1fb5
-Local smoke (light, not evidence) already shows stash behind h and w on every arm at 2,000 keys.
+Round 1's jobs were submitted malformed (--ref inside the command: exit 127) and are superseded.
+Round 2 at code 7eff6162 (stash_fit.sh falls back to the pinned wheel 075a40a / stash 5288b9b
+exported from ~/code/Kronuz when no --ref is given, so the quest's smoke check can run), all with
+--ref wheel=...@075a40a --ref stash=...@5288b9b as separate options:
+- smoke (light, A2) 261207-083837-d91172: PASSED (exit 0)
+- sanitizer test (light, A2) 261207-083901-721d00; memory (light, A2) 261207-083904-9054a3
+- gate check smoke (campaign verify) 261207-083853-a00d87
+- exclusive, after smoke and test: S1 261207-083931-1a1b8a; S2 261207-083934-6aee51;
+  S3 P 1,4 261207-083937-9fc545; S3 P 14,64 261207-083941-02fe51 (40/40/10/10 rounds, 10 min each)
+Cancelled at once (malformed again by an unsplit shell variable): 261207-083847-1dce33, 261207-083850-a29e5e.
+Local smoke (not evidence) shows stash behind h and w on every arm at 2,000 keys.
 
 ## Next
 
@@ -41,6 +45,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/design/stash-fit.md` "A1: the candidates" at 4cfe33db (before any row) |
+| A2 | <jobs above, once they pass> |
 
 ## Result
 
@@ -49,6 +54,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- Round 1 jobs bb56da 4e95e7 95c4ce 0f1fb5 (exit 127/1, malformed submit or no refs) and cancelled 166b83 22b4e7 7850bc d74466 are superseded by round 2; none ran.
 
 - Libraries at current mains: stash:5288b9b (stash.h = stash:b7d8876's), wheel:075a40a (has the
   bitmap-word expire of wheel:36e9c20, not in any earlier stash row).
