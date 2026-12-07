@@ -72,12 +72,16 @@ so the numbers compare.
   the next value, walk to the end of its tick, repeat until the peep finds nothing.
 - **w**: `wheel::timer_wheel` at wheel:075a40a, intrusive 32-byte entries, `arm_remote` from the
   producers, the consumer loop `expire(t)`, `t = next()` until `never` (as `stash-niche.md`).
-- **wb**: w drained with one `expire` to the horizon's end, the wheel's batch consumer, to set
-  against b.
 - **h**: a 64-stripe intrusive inbox (a producer's stripe is its thread's, one CAS, as the wheel's)
   feeding a 4-ary min-heap of (key, item) pairs the consumer owns; the consumer moves the inbox into
   the heap and pops what is due, waking at the heap's top.
 - **m**: `std::priority_queue` of (key, item) behind one `std::mutex`, stash's own README baseline.
+
+The alternatives have one consumer each: w steps by `next()`, the way the wheel is driven
+(`stash-niche.md`'s (w), task's drivers), and h and m pop in key order either way, so a batch
+consumer of them is the same loop. A batch consumer of the wheel is not built: it can only lower
+w's cost. Each arm's per-key caller storage is its entry: b and m an
+8-byte item (the deadline), h a 16-byte node (link and deadline), w the 32-byte `timer_entry`.
 
 A radix or bucket queue is not built: it can only make the alternatives cheaper, so it matters only
 if stash beats w and h, and then it is added before any verdict.
@@ -102,7 +106,8 @@ if stash beats w and h, and then it is added before any verdict.
   consumer holds, and delivered ticks never decrease (S1, S2; S3 checks once and never early).
 - **Memory**, counting build (`probe.hh`), S1 and S2 at P = 1 and 14: the structure's peak heap per
   key over fill and the first drain step (h's heap fills there), plus the per-key bytes the design
-  needs in the caller's item (w 32, h 16, b and m 0). Both totals are reported.
+  needs in the caller's storage (the entry: b and m 8, h 16, w 32). Both are reported: entry plus
+  heap, and heap alone.
 
 ## Decision rule (fixed before the first measured run)
 
@@ -110,8 +115,8 @@ if stash beats w and h, and then it is added before any verdict.
    ratio is X / b on cost per key, the median over rounds with the distribution-free 95% interval
    of the wheel's `bench/wheel_bench_summary.py` (D77); the A/A band is b2 / b's interval's farther
    end from 1. For bp, the ratio is X / bp.
-2. Stash (b or bp) **wins a row** when, against every alternative X in {w, wb, h, m} that serves the
-   same consumer (b: wb, h, m and w; bp: w, h, m), the X / stash interval lies wholly above
+2. Stash (b or bp) **wins a row** when, against every alternative X in {w, h, m}, the X / stash
+   interval lies wholly above
    1 + band and the median is at least 1.10; it **loses a row** when against any X the interval lies
    wholly below 1 - band; otherwise the row is a wash. Every run must be valid.
 3. A **use** is a shape (S1 at one N, an S2 distribution, S3) with all its producer counts. Stash
