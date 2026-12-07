@@ -12,6 +12,5 @@ cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=/usr/bin/cl
 cmake --build "$build" -j4 --target test_local_paged_publication_artifacts >/dev/null || exit 126
 POWER_CUT_TRACE=1 "$build/tests/detent_local/test_local_paged_publication_artifacts" >"$log" 2>&1
 echo status $?
-grep -c TRACE "$log"
-grep TRACE "$log" | grep 'delta after event' | grep -v kill | head -80
+grep -A1 'TRACE delta after event 1 (fsync directory), kill, restart, power cut after event 4[0-9]' "$log" | cut -c1-1800
 tail -c 600 "$log"
