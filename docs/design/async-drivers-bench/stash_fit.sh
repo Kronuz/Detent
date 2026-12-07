@@ -13,11 +13,21 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 build_root=${BUILD_DIR:-$here/build-stash-fit}
 mkdir -p "$build_root"
 mode=${1:?mode}
-: "${JOB_REF_WHEEL:?set JOB_REF_WHEEL (campaign job --ref wheel=PATH@REF)}"
-: "${JOB_REF_STASH:?set JOB_REF_STASH (campaign job --ref stash=PATH@REF)}"
+# Without --ref (the quest's gate check) the libraries are the pinned commits, exported from $KRONUZ.
+pin() { # NAME PIN: exports $KRONUZ/NAME at PIN into the build root, once; prints the directory
+	local dir=$build_root/pin-$1-$2
+	if [ ! -d "$dir" ]; then
+		rm -rf "$dir.tmp" && mkdir -p "$dir.tmp"
+		git -C "${KRONUZ:-$HOME/code/Kronuz}/$1" archive "$2" | tar -x -C "$dir.tmp" && mv "$dir.tmp" "$dir"
+	fi
+	echo "$dir"
+}
+JOB_REF_WHEEL=${JOB_REF_WHEEL:-$(pin wheel 075a40a)}
+JOB_REF_STASH=${JOB_REF_STASH:-$(pin stash 5288b9b)}
 
 echo "host=$(uname -sm) cpu=\"$(sysctl -n machdep.cpu.brand_string 2>/dev/null || sed -n 's/^model name\t*: //p' /proc/cpuinfo | head -1)\" hw_threads=$(getconf _NPROCESSORS_ONLN) compiler=\"$(c++ --version | head -1)\""
-echo "pin wheel=$(git -C "$JOB_REF_WHEEL" rev-parse HEAD) stash=$(git -C "$JOB_REF_STASH" rev-parse HEAD)"
+pinned() { if [ -e "$1/.git" ]; then echo "$1@$(git -C "$1" rev-parse --short HEAD)"; else echo "$1"; fi; }
+echo "pin wheel=$(pinned "$JOB_REF_WHEEL") stash=$(pinned "$JOB_REF_STASH")"
 
 # NAME FLAGS: builds $build_root/NAME/stash_fit with C++ flags FLAGS; prints them and the binary's file line.
 build() {
