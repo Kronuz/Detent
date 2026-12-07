@@ -29160,11 +29160,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "folded into journal-record-order (V5 class sweep), whose A2 carries its probes 261207-091123-949acf and 261207-091126-cca8f6",
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
-      "status": "planned",
+      "status": "dropped",
       "title": "A kill then a power cut in the finishing open never leaves a group naming missing files",
-      "updated": "2026-12-07T09:17:53"
+      "updated": "2026-12-07T10:55:32"
     },
     "journal-open-single-read": {
       "accepted": {},
