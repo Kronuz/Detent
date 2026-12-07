@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: ready for review
+State: waiting on jobs 261206-220418-c2c0d1 261206-220423-99b317 261206-220426-17789c 261206-220431-ef6576
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -66,15 +66,20 @@ latency). Recommendation: do not spin; at Xapiand's 0.93 ms write it is ~2.5% of
 
 ## Evidence
 
+Round 2 jobs (at completion:35250da or its mutants):
+- 261206-220418-c2c0d1 A1 fails-without: queue_wake at mutant/darwin-aio-wake-a1 (bb82330).
+- 261206-220423-99b317 N1 fails-without (for A3): driver_watchdog at mutant/darwin-aio-wake-n1
+  (3d0e90c, deadline 250 ms).
+- 261206-220426-17789c A3: TSan stress 200 rounds, driver_watchdog, queue_wake, asio_seam.
+- 261206-220431-ef6576 suite (A1, A5); Linux, FreeBSD, macOS arm64 in CI on the pushed branch.
+
 | Criterion | Evidence |
 |---|---|
-| A1 | 261202-042834-60075f (fails-without: queue_wake_test at completion:bdc77ba, before the fix); suite 261202-042906-7a3df0 at the head (completion_queue_wake passes) |
-| A2 | 261202-042757-550569 (before, exclusive, completion:bdc77ba); 261202-042822-2a1ba5 (after, exclusive, completion:16bbe29); docs/PLATFORM_FINDINGS.md section 10 |
-| A3 | 261202-042850-525fa4 (TSan: completion_stress 200 rounds, driver_watchdog, queue_wake, asio_seam) |
+| A1 | 261206-220418-c2c0d1 (fails-without at the mutant); suite 261206-220431-ef6576 |
+| A2 | before 261202-063629-aaf8a5, 110245-1b1cec, 110249-7989a1, 110253-a1db12; after 261202-063617-c450ab, 110247-7ad8a9, 110251-81166d, 110255-c1f664 (exclusive); docs/PLATFORM_FINDINGS.md section 10; gap to the owner (Blocked on) |
+| A3 | 261206-220426-17789c (TSan); N1 261206-220423-99b317 |
 | A4 | [artifact] docs/PLATFORM_FINDINGS.md section 10; docs/mechanisms/completion-wake.md; CHANGELOG.md 2026-12-02 |
-| A5 | suite 261202-042906-7a3df0; Linux and FreeBSD in CI on the pushed branch |
-
-Lead's A2 note (sent directly, no msg id): answered under "Handoff breakdown" and "Blocked on" 1.
+| A5 | suite 261206-220431-ef6576; CI on the pushed branch |
 
 ## Result
 
