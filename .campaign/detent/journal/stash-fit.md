@@ -1,6 +1,6 @@
 # stash-fit: journal
 
-State: waiting on jobs 261207-073224-bb56da 261207-073226-4e95e7 261207-073234-166b83 261207-073236-22b4e7 261207-073239-7850bc 261207-073241-d74466 261207-073243-95c4ce 261207-073302-0f1fb5
+State: ready for review
 Quest: .campaign/detent/quests/stash-fit.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
