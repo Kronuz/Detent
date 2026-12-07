@@ -13,6 +13,7 @@ Xapiand's ask (msg-624): journal's TurnLog keeps host-wide pools at their peak a
 - A2 No allocation on the steady path: a turn at a stable group count allocates nothing (counted), before and after.
 - A3 Measured: retained bytes after a peak of 64 and of 4,096 groups that then leave, before and after; turn latency at steady state within noise (strict).
 - A4 The suite, the sanitizers and CI pass.
+- A5 Segment rotation allocates nothing: spares_ is a fixed ring sized by spare_segments (FIFO order kept: begin_segment derives segment_ from it), and a test counting allocations over 1,000 rotations at spare_segments 1 and 4 reads 0, failing without the fix (msg-848: libstdc++'s deque frees and allocates a 512 B node every 64 rotations; strata run 47789024843).
 
 ## Contracts
 
@@ -23,6 +24,8 @@ None changed.
 Lead, 2026-12-02: after journal-found-power-atomic (shared turn_log.h).
 
 ## May land early
+
+- A5 first, alone: Xapiand's strata-refound-build pin prefix waits on it (msg-848).
 
 Not applicable.
 
