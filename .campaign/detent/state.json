@@ -10530,7 +10530,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "D172 condition met (Xapiand's lead, 2026-12-01: journal-replaces-wal landed 2026-11-25 at Xapiand:9c3ee442a; nothing active fetches either repo). The archive call was refused to the lead's session: the owner runs gh repo archive for Kronuz/stash and Kronuz/scheduler.",
+      "reason": "D187(4): the owner holds the archive until stash-fit's verdict (where stash fits, or whether to leave it available); scheduler held with it",
       "repo": ".",
       "risk": "low",
       "status": "blocked",
@@ -10538,7 +10538,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-01T03:25:27"
+      "updated": "2026-12-07T07:14:55"
     },
     "async-drivers": {
       "accepted": {},
