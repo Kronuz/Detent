@@ -45178,6 +45178,33 @@
       "title": "Stage 6: startup runtime capacity configuration",
       "updated": "2026-11-08T15:38:26"
     },
+    "stash-fit": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "sh docs/design/async-drivers-bench/stash_fit.sh --smoke",
+          "level": "light",
+          "minutes": 20,
+          "name": "smoke"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/design/stash-fit.md",
+        "docs/design/async-drivers-bench/stash_fit*"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "Find where Kronuz/stash is a genuinely good fit, or whether to leave it available",
+      "updated": "2026-12-07T07:14:33"
+    },
     "stash-niche": {
       "accepted": {},
       "after": [
