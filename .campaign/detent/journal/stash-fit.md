@@ -27,7 +27,10 @@ so the command never ran (a measurement-infrastructure failure, not a code one).
 slot build), S1 261207-093438-9fa497, S2 261207-093438-980b94, S3 P 1,4 261207-093438-c43215,
 S3 P 14,64 261207-093438-bf6dae.
 Smoke 60924f passed (10:05). S1 9fa497 claimed at about 09:58 and still waits for its exclusive
-hold at 10:37: new light holds (Xapiand sessions, other quests' jobs) keep starting while it waits.
+hold at 11:10 (72 minutes): direct `quiet light` holds from Xapiand, clean-close and faultlab sessions
+keep starting while it waits; the campaign queue's own light jobs now starve behind it.
+Memory results are in docs/design/stash-fit.md "Results" (job 9054a3): S1 and S2 tail fail the 1.5x
+memory bar outright (16x to 29x, 3.2x); only S2 cluster passes (1.24x).
 Memory (9054a3), entry + peak heap bytes per key, b against the best alternative: uniform 24 h
 1,000 keys 716 vs m 24.5 (29x), 10,000 595 vs 34 (17x), 100,000 477 vs 29 (16x); tail 92 vs 29
 (3.2x); cluster 36.05 vs m 28.97 (1.24x, the only shape within 1.5x).
@@ -35,9 +38,12 @@ Local smoke (not evidence) shows stash behind h and w on every arm at 2,000 keys
 
 ## Next
 
-1. When the jobs finish: read every summary whole; fill "Results", "Verdict" (A3) and
-   "Recommendation" (A4) in docs/design/stash-fit.md.
-2. A4 facts gathered: Xapiand master dropped the scheduler library (Xapiand:9068ca7ee); http-log and
+1. When the jobs finish: read every summary whole; add the cost rows to "Results" (memory is in),
+   then "Verdict" (A3) and "Recommendation" (A4) in docs/design/stash-fit.md; push; State ready for land.
+2. A4 facts gathered (rechecked 2026-12-07: no Kronuz main fetches stash or scheduler except
+   scheduler itself and Detent's evidence harness at stash b7d8876; Xapiand origin/HEAD f715c04ab
+   names neither; http-log pins logger 455cad0, after logger:b121f2e; both repositories 0 stars,
+   0 forks, 9 CI runs each since 11-07, last 11-22; scheduler issue #1 open): Xapiand master dropped the scheduler library (Xapiand:9068ca7ee); http-log and
    prism fetch no stash; stash has 0 stars, 0 forks, no open issue, last CI 2026-11-22 (central
    nightly dispatch); scheduler depends on stash; Detent harness pins stash b7d8876.
 
