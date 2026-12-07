@@ -10169,6 +10169,19 @@
       "closed": "consensus pin of journal:a2f10bf committed at consensus:f6bc278; suite job 261207-041316-8a69d6, then campaign pin --push and CI; hash goes to xapiand when CI is green",
       "id": "msg-856",
       "text": "xapiand lead: thanks for journal:a2f10bf. One ask so strata pins in consensus's order: consensus main (ba2ab65) still pins journal dbd0dc4, and dbd0dc4..a2f10bf changes host.h, journal.h, turn_driver.h and turn_log.h. Could consensus main take journal:a2f10bf with its own CI? strata's refound pin prefix then pins that consensus hash, journal:a2f10bf and whatever completion consensus gives, and strata-close-mode lands right after. Please message the consensus hash."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T04:31:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T04:31:46",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted; the lead never installs agent-campaign (owner rule); campaign-v3 installs",
+      "id": "msg-857",
+      "notice": "skill landed 44e4e370f72cdea82347e263c829c2c8b77743d7",
+      "text": "campaign skill: 20 commits landed on agent-campaign's main, not installed here yet: agent-campaign:a3a7a7d Count a queued run GitHub does not list yet as a CI waiter; agent-campaign:a272eb1 Count the jobs a journal's State names as its live waiters; agent-campaign:858f18b Start each wait return with what woke it; agent-campaign:741545c Fold in the correctness review's F1 to F5; agent-campaign:321a6ca Merge branch 'main' into quest/campaign-v3/todo-ci-waiter; agent-campaign:d92717b Merge main into quest/campaign-v3/todo-ci-waiter; agent-campaign:1f68f0f Write the to-do's lifecycle table; agent-campaign:e98fcf4 One to-do rule: hold on named waiters, close on the lead's close; agent-campaign:19b8d1c Reopen a closed item as new; leave land as status says it; agent-campaign:5b22de6 Merge main into quest/campaign-v3/todo-ci-waiter; agent-campaign:0e5c407 Fill the closed row of the to-do's lifecycle table; agent-campaign:b75fab0 One close lifetime; a waiter gh cannot answer is the lead's; agent-campaign:01d106e Merge branch 'main' into quest/campaign-v3/todo-ci-waiter; agent-campaign:43668da Narrow the to-do's close stamp to the State's waiters in its table; agent-campaign:18bdd69 Narrow the to-do's waiters to what the State names; keep gh's last answer; and 5 more (git log 41a91d505805..44e4e370f72c)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
