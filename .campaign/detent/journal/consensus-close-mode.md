@@ -1,6 +1,6 @@
 # consensus-close-mode: journal
 
-State: waiting on jobs 261206-232701-4754f1 261206-232706-94d7f5 261206-232711-90974c 261206-232715-b591ca 261206-232720-2fd46a 261206-232725-cd1bc6 261206-232730-99111b 261206-232734-3ca6e7 261206-224751-4a412d 261206-224755-7e5258
+State: waiting on jobs 261207-004731-e45b13 261207-004733-c7cd42
 Quest: .campaign/detent/quests/consensus-close-mode.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -65,7 +65,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261206-232701-4754f1 (close_modes); mutants --fails-without 261206-224751-4a412d (close-drops-mode), 261206-224755-7e5258 (close-last-mode) |
+| A1 | 261206-232701-4754f1 (close_modes); mutants --fails-without 261207-004731-e45b13 (close-drops-mode), 261207-004733-c7cd42 (close-last-mode), at ba2ab65 |
 | A2 | 261206-232701-4754f1 (lazy_created_close, lazy_created_reopen, lazy_created_killed, lazy_created_configuration) |
 | A3 | 261206-232701-4754f1; mutants --fails-without 261206-232730-99111b (closed-founding-ignored), 261206-232720-2fd46a (ballot-close-ignores-founding, lazy_created_founding_recovered), 261206-232725-cd1bc6 (ballot-close-ignores-log), 261206-232706-94d7f5 (founding-from-options, R1), 261206-232711-90974c (founding-ignores-log, R1), 261206-232715-b591ca (closed-configuration-unchecked, R2) |
 | A4 | 261206-232701-4754f1 (lazy_created_reopens) |
