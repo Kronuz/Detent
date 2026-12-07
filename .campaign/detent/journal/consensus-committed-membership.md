@@ -1,6 +1,6 @@
 # consensus-committed-membership: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-committed-membership.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 at consensus:ce44b1b: `Worker::committed_membership()` and
+Round 1 at consensus:fd1fd92: `Worker::committed_membership()` and
 `GroupState::committed_membership` (driver.h) answer `Core::committed_membership()` (the
 membership at the durable commit index, already kept by the Core) beside the latest. Tests:
 driver_test `committed_membership` (joiner fed by hand: append, commit, two truncations, recover),
