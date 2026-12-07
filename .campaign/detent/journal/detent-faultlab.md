@@ -1,6 +1,6 @@
 # detent-faultlab: journal
 
-State: ready for land at ca55dc19 (merged main, docs only); A1 and A3 reruns at the head; A4 is CI 47926959050 at 065139e3 (lead)
+State: ready for review at ca55dc19e9a6 (main merged, docs only); A1 and A3 rerun there; A4 is ci:47926959050 at 065139e3 (lead)
 Quest: .campaign/detent/quests/detent-faultlab.md (the lead's; never edit it)
 
 ## Doing
