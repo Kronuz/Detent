@@ -276,6 +276,13 @@ Outcome recovered(const std::filesystem::path &root, const pc::Files &files, boo
 	if (!fresh)
 		return {false, at->second};
 	++counts.distinct;
+	if (std::getenv("POWER_CUT_TRACE")) {
+		std::string line = "TRACE " + where + " served=" + std::to_string(served) + " :";
+		for (const auto &[name, bytes] : files)
+			if (!name.starts_with(".tmp-") && (name.ends_with(".owner") || name.ends_with(".lease") || name.starts_with("table") || name == "change"))
+				line += " " + name + "=" + std::to_string(bytes.size()) + (bytes.find_first_not_of('\0') == std::string::npos ? "z" : "d");
+		std::fprintf(stderr, "%s\n", line.c_str());
+	}
 	try {
 		pc::restore(root, files);
 		bool base = false;
