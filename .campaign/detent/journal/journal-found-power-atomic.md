@@ -1,6 +1,6 @@
 # journal-found-power-atomic: journal
 
-State: waiting on jobs 261206-220335-030459 220340-76a31c 220344-c81e36 220412-2297e0 220415-8889d1 220427-572321 220431-424840 220452-dbc275 220457-3291a1
+State: waiting on jobs 261206-220335-030459 220340-76a31c 220344-c81e36 220412-2297e0 220415-8889d1 220427-572321 220431-424840 220827-30a428 220831-2eae16
 Quest: .campaign/detent/quests/journal-found-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -27,8 +27,8 @@ moved (origin/main = journal:dbd0dc4, the branch's base): nothing to merge.
 1. Read the jobs whole (`campaign job log -n 100000`): A5 ASan 030459; A1/A2 power at head
    76a31c, power_one at head 8889d1, fails-without at mutant 2c9f4ef c81e36; suite (A4, A5)
    2297e0; F1 fails-without at 6e7d1ad 572321 and confirm at head 424840; A3 strict after
-   dbc275 (head), before 3291a1 (bench ref, no --for).
-2. The Cost paragraph in group-lifetime.md from dbc275/3291a1 (docs-only commit); Result;
+   30a428 (head), before 2eae16 (bench ref, no --for).
+2. The Cost paragraph in group-lifetime.md from 30a428/2eae16 (docs-only commit); Result;
    paste brief's Evidence table.
 
 The bench commit (bench/ only; include/ and test/ unchanged since 1f719b0) made the head's
