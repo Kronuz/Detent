@@ -10012,6 +10012,8 @@
     "authority-daemon-test-trace": {
       "accepted": {},
       "after": [],
+      "base": "04e7327a83b406059e0a0d93f48f1511742bceb1",
+      "branch": "quest/detent/authority-daemon-test-trace",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -10041,9 +10043,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Daemon test scripts report where they failed",
-      "updated": "2026-12-06T21:52:53"
+      "updated": "2026-12-06T21:53:04",
+      "worktree": "../Detent-wt/detent/authority-daemon-test-trace"
     },
     "authority-native-sync-timing": {
       "accepted": {},
