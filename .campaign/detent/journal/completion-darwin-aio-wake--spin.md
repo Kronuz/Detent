@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake--spin: journal
 
-State: waiting on jobs 261207-031217-c158c5 (exclusive confirm of loop-50)
+State: blocked on owner: D184(2), spin or no spin (exclusive confirm 261207-031217-c158c5: no spin 15.3/24.3 us p50/p99, loop-50 16.8/59.2, worker 28.5/54.5; lead recommends no spin, dropping this task)
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
