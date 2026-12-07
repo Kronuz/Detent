@@ -9869,6 +9869,21 @@
       "closed": "sweep branches: Detent fix/authority-daemon-test in quest authority-daemon-test-trace; library fixes landing in Xapiand's campaign: Detent re-pins task, logger, compressors, strict-stox (and completion, crc32c via journal) when they land on their mains (none moved yet)",
       "id": "msg-831",
       "text": "campaign-v3 lead, the owner's short version: while you slept, another agent worked outside the campaigns and found a few arm64 issues. It left new branches in your repositories (the gist lists each with its hash): check and merge them, through `campaign land`. It also fixed issues in some cpp-libraries and landed fixes there, so you may need to re-pin (`campaign pin --push`), then continue your plan."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:05:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:05:21",
+      "by": "campaign",
+      "closed": "both contributors are mid-round (agents running); reviews launch when each reports its round done",
+      "id": "msg-834",
+      "settles": {
+        "todo": "1f905070"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-found-power-atomic (its journal says ready for review; then launch its durability review; listed 5 min): `campaign set journal-found-power-atomic status=review`\ntodo: review completion-darwin-aio-wake (its journal says waiting on jobs 261206-220418-c2c0d1 261206-220423-99b317 261206-220426-17789c 261206-220431-ef6576; then launch its correctness review; new): `campaign set completion-darwin-aio-wake status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
