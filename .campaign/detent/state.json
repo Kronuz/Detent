@@ -10591,6 +10591,34 @@
       "id": "msg-886",
       "notice": "skill landed 2efa4f858e918cdb0d54de2c630685f115394375",
       "text": "campaign skill: 20 commits landed on agent-campaign's main, not installed here yet: agent-campaign:ab54b1f Count a fails-without job only when its test ran and failed; agent-campaign:f7594c8 Merge branch 'main' into quest/campaign-v3/fails-without-honest; agent-campaign:a291cd8 Read more no-test runs and outside kills as not evidence; agent-campaign:2bf9805 Read a timed-out or interrupted test as not evidence; agent-campaign:a27672c Make the fails-without tests portable to Linux and Python 3.9; agent-campaign:3feb319 Judge a real ctest run by its verdict, not its exit; agent-campaign:200e9fd Merge branch 'main' into quest/campaign-v3/fails-without-honest; agent-campaign:1d5d270 Recognize unittest's \"Ran 0 tests\" on every Python; agent-campaign:341ca3d Merge branch 'main' into quest/campaign-v3/fails-without-honest; agent-campaign:3abe423 Name the unittest fixture error and check exact runner lines; agent-campaign:8d34731 Merge branch 'main' into quest/campaign-v3/fails-without-honest; agent-campaign:6bc2a78 Count a fails-without job only when its log shows a failed test; agent-campaign:8ffbbcf Merge branch 'main' into quest/campaign-v3/fails-without-honest; agent-campaign:63bdc32 Refuse a run.py started under another run.py; agent-campaign:f41c201 Teach the fails-without rule every honest failure format; and 5 more (git log bc439aa41f72..2efa4f858e91)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T08:38:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T08:38:25",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-881",
+      "items": {
+        "consensus-lazy-learner-rest": "frees include/consensus/**, src/**, test/** for consensus-lazy-learner-rest",
+        "consensus-lazy-membership-await": "frees include/consensus/**, src/**, test/** for consensus-lazy-membership-await",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/** for consensus-transport-budgets",
+        "journal-turnlog-shrink": "frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink",
+        "split-consensus": "frees include/consensus/**, test/** for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-lazy-learner-rest",
+          "consensus-lazy-membership-await",
+          "consensus-transport-budgets",
+          "journal-turnlog-shrink",
+          "split-consensus"
+        ]
+      },
+      "text": "consensus-seeds-rate-flake-2 landed: unlocks frees include/consensus/**, src/**, test/** for consensus-lazy-learner-rest; frees include/consensus/**, src/**, test/** for consensus-lazy-membership-await; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/** for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -22431,15 +22459,12 @@
         "multi-voter-idle-wake"
       ],
       "provides": [],
-      "reason": "needs Detent's completion, journal, consensus and task pins moved together; D178 moves feature pins at the M2 boundary, which rc1-integration closes",
+      "reason": "unblocked: its pin precondition holds at main (faultlab:0b7a0b0, Detent:8a182163)",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "planned",
       "title": "Detent's tests onto faultfs and the recorder (faultlab step 7)",
-      "until": [
-        "rc1-integration"
-      ],
-      "updated": "2026-12-07T10:46:06",
+      "updated": "2026-12-07T10:46:15",
       "worktree": "../Detent-wt/detent/detent-faultlab"
     },
     "detent-multicast-seeds": {
