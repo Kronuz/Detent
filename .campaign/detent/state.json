@@ -16900,9 +16900,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "active",
       "title": "seeds_rate still aborts after its fix: 21 datagrams seen for 14 sent, the gap check fails",
-      "updated": "2026-12-02T07:13:41",
+      "updated": "2026-12-06T21:56:00",
       "worktree": "../consensus-wt/detent/consensus-seeds-rate-flake-2"
     },
     "consensus-simulation-asan-timeout": {
