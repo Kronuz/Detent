@@ -14,6 +14,22 @@
 
 Each item requires library tests and supported-platform CI, consumer integration, exact valid protocol/storage bytes, failure and lifetime tests, and measured CPU/memory costs. Published library code alone does not check the item off. Final consumer qualification uses immutable public sources without hidden local overrides. Do not combine dependency-only performance comparisons with extraction changes.
 
+### EX-2 inventory: Detent's deleted private client machinery
+
+Quest `http-client-adoption`. Each private piece and what serves it now (http `http_client.h`,
+`http_client_tls.h`, `http_response_parser.h`; reactor `reactor_tls_stream.h`):
+
+| Deleted | Kind | Replaced by |
+| --- | --- | --- |
+| `src/detent_delivery/connection_cache.cc`, `connection_cache_internal.hh`: `ConnectionCache`, `ConnectionLease`, `make_connection_cache`, `connection_cache_stats` | Connection cache | `http::client::Pool` (`ConnectionPool` in `client.hh`), its `Lease` and `PoolStats`; the hostname-and-token binding hash moves to `detail::connection_key` (`client.cc`) |
+| `namespace_session.cc`: http-parser settings and callbacks, the header map, the version and duplicate checks' parser half, the 4 KiB read loop, connect, handshake and verification | Parser, read loop | `http::ResponseParser` with a head admission hook (the ledger charge per fragment and per field) and a `BodySink` for the frames; `Pool::Lease::connect`/`exchange`, or `client::connect`/`exchange` one-shot |
+| `http_upstream.cc` `attempt()`: an `io_context` per attempt stepped by `run_one_until` to the deadline, a stop callback closing the socket, `asio::ssl::stream`, its http-parser wiring and 16 KiB read loop | Deadline, parser, read loop | `http::client::run` (one deadline and the stop on a private loop), `client::connect`, `client::handshake`, `client::exchange` |
+| `include/detent_transport/https_client.hh`: `exchange_health`'s http-parser wiring and 4 KiB read loop, `fetch_health` (`asio::ssl::stream`), `fetch_plain_health`, `health_before_deadline`'s `task::deadline` and `run_until_done` | Parser, read loop, deadline | `client::run`, `client::connect` (TLS or plain), `client::exchange` with `ResponseParser` limits; `https_health`/`http_health` keep their messages |
+| Direct `http_parser::http_parser` links of `detent_delivery_http`, `detent_delivery_transport`, `detent_relay_mirror_service`, `detent-relay`, and `src/CMakeLists.txt`'s own http-parser fetch | Build | `http::client_tls` (`HTTP_BUILD_CLIENT`); the server half (`HTTP_BUILD_SERVER`) only with the authority or the relay |
+
+Detent keeps its request bodies, session semantics, media-type validation, the frames decoder,
+ledger charges and error classes; `FramesResponseDecoder` keeps `feed`/`eof`/`done`/`reusable`.
+
 ## Conditional candidates and local boundaries
 
 1. **Daemon/service plumbing:** configuration directories, PID ownership, readiness and detach behavior may be shared with another daemon project. Extract only when a second consumer adopts an agreed contract; otherwise record the keep-local decision before release.
