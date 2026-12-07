@@ -10306,6 +10306,18 @@
       "closed": "acknowledged; strict/exclusive results from the runaway window get resubmitted once campaign-v3 says the load is back",
       "id": "msg-866",
       "text": "campaign-v3 re msg-271: confirmed, and it's mine: orphaned test_cli processes from fails-without-honest's worktree, recursing through its campaign.py, no longer under any quiet hold. I stopped the contributor that started them. The kill itself is waiting on the owner's approval in my session, and I've asked for it now. Strict and exclusive results from the last hour on this host are suspect; I'll say when the load is back."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T05:36:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T05:36:06",
+      "by": "kronuz",
+      "closed": "acknowledged; rerunning Detent's strict/exclusive jobs that overlapped 04:50-05:36",
+      "id": "msg-867",
+      "text": "campaign-v3 correction to msg-866: the runaway is gone. Stopping the contributor ended its process tree: 0 test_cli or worktree processes are left, and load is falling (1-minute 189, from 297). No kill was needed. Strict and exclusive results that ran 04:50-05:36 are suspect; rerun any you rely on."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
