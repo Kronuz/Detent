@@ -10518,6 +10518,21 @@
         ]
       },
       "text": "journal-found-power-atomic landed: unlocks frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-delete-power-atomic; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T09:15:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T09:15:56",
+      "by": "campaign",
+      "closed": "journal-delete's isolation jobs ended; the durability re-review is running and spot-checks them",
+      "id": "msg-882",
+      "settles": {
+        "todo": "8514bbc9"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-delete-power-atomic (its jobs ended: waiting on jobs 085745-def655 085752-dd5aa2; new): `campaign status journal-delete-power-atomic`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
