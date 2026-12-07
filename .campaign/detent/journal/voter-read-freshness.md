@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: ready for review
+State: waiting on jobs 261207-010710-b0ca96 261207-010710-711f84 261207-010655-e4d4b3 261207-010656-2b2c48 261207-010658-5dc234 261207-010700-ac79e6 261207-010701-3c7372 261207-010703-f7adf8 261207-010705-2e861f 261207-010706-70ceae 261207-010717-cf2076 261207-010719-9726d0 261207-010721-45cebb 261207-010723-29e702 261207-010730-c03f08 261207-010732-47d573 261207-010734-fcee2e 261207-010735-3b5b29 261207-010737-2fe9c5 261207-010739-0d89ae 261207-010740-7dcbb1 261207-010750-139c2a 261207-010752-5dff9a 261207-010754-90ba3d 261207-010755-03a9b3
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,7 +25,9 @@ Other failures at Detent:94fdadb8:
 
 ## Next
 
-1. Read this round's jobs (listed under State once submitted); fold them into Evidence; write the A3 numbers into docs/design/voter-read-freshness.md "Built".
+1. Read this round's jobs; fold them into Evidence; write the A3 numbers into docs/design/voter-read-freshness.md "Built".
+
+Jobs (fix round 1, code Detent:9977d062, head Detent:2c688af7): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 4-at-once 261207-010655-e4d4b3; mutants (--fails-without) confirmation-skipped 261207-010656-2b2c48, late-joins-round 261207-010658-5dc234. A3: mutants round-output-untaken (F1) 261207-010700-ac79e6, behind-polled (N1) 261207-010701-3c7372; test_relay_read_round x12 4-at-once 261207-010706-70ceae; strict measure main 261207-010717-cf2076 261207-010721-45cebb, branch 261207-010719-9726d0 261207-010723-29e702. A5: mutants session-gate-skipped (F3) 261207-010703-f7adf8, parked-next-unrefused 261207-010705-2e861f; forced probe x8 261207-010730-c03f08; partition x50 261207-010732-47d573, TSan 261207-010734-fcee2e 261207-010735-3b5b29; failover x50 261207-010737-2fe9c5, TSan 261207-010739-0d89ae 261207-010740-7dcbb1. Root cause (no criterion): frames_service + cut-off at main 261207-010750-139c2a, at 94fdadb8 261207-010752-5dff9a, at the fix 261207-010754-90ba3d; test_relay_service x8 4-at-once at main 261207-010755-03a9b3.
 
 ## Blocked on
 
