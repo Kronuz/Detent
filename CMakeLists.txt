@@ -104,9 +104,11 @@ if(DETENT_BUILD_AUTHORITY)
 elseif(DETENT_BUILD_MANAGED_AGENT OR DETENT_BUILD_RELAY)
   FetchContent_MakeAvailable(completion)
 endif()
-# faultlab's faultfs: the crash model the authority's power-cut and in-memory cluster tests run on.
-if(DETENT_BUILD_AUTHORITY AND DETENT_BUILD_TESTS)
+# faultlab's faultfs: the crash model the power-cut and in-memory cluster tests run on (it needs completion).
+# Every target that links it counts inodes against a full recount.
+if(DETENT_BUILD_TESTS AND TARGET completion::completion)
   FetchContent_MakeAvailable(faultlab)
+  target_compile_definitions(faultlab INTERFACE FAULTLAB_CHECK_COUNTS=1)
 endif()
 
 FetchContent_MakeAvailable(detent_logger)
