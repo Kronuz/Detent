@@ -1,6 +1,6 @@
 # journal-delete-power-atomic: journal
 
-State: waiting on jobs c779fc c94271 7fc15c 3a0d51 b4be76 f9d424 34fb26 4c6afa 486b77 694b0f 6ecd28 17455b a5fdc7 78598b a08f83 7953c4 3ff6d4 87bdb5 7ebfcd 45d48d b18ced 0fb335 fbd39b bdd0c8 e9dc87
+State: working: attributing strata N3 failures at 416c509 against journal main
 Quest: .campaign/detent/quests/journal-delete-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -58,12 +58,27 @@ Round 2 jobs (journal at 416c509 unless named; strata at strata:55d559d8, journa
 
 ## Next
 
-Read so far: c779fc passed (7 kinds, 0 failures; late kinds 138 whole, 62 gone); b4be76 holds
-(mutant d1: the three late kinds fail at cuts 1-6, 9-11, 17, 19, 114 checks); f9d424 holds (mutant
-d2: released split fails at cut 14 of 14, a and closed mates lost, 5 checks).
+Round 2 reading (this session):
+- All round 2 journal jobs passed or hold (c779fc c94271 7fc15c 3a0d51 34fb26 4c6afa a5fdc7;
+  fails-without b4be76 f9d424); A3 benches read whole (numbers in host-delete.md Cost).
+- The five strata probes 78598b a08f83 7953c4 3ff6d4 87bdb5 ran NO case ("refound: 0 cases",
+  exit 1): the words were passed as one quoted argument. Void, not failures. Requeued split:
+  261207-075410-e6fedc (A1b, plain power equal, 4 cases ok), probes -075657-89e682 (plain power
+  distinct, 4 ok), -075659-a85650 (plain kill, 8 ok), -075702-e5ddf9 (full power, 8 ok),
+  -075705-a6859e (full kill, 8 ok). d6d638 45c18e cd3563 ffcbcc: void again (zsh kept the
+  words one argument), superseded by those.
+- Docs-only commit journal:909f158: host-delete.md Cost and CHANGELOG (G1's rest).
+- N3: 7ebfcd (416c509, seeds 1-41) has 0 `marker 1` refusals (226ccee 1a83ce: 115; main
+  baseline 261207-075511-2caadb at journal a2f10bf: 365). Its 88 `marker 0` refusals are the
+  close's tear. Per-cut diff against the main baseline: 363 refusals gone; new at 416c509: 49
+  "records equal a replay", 37 "turn log lost", 20 ENOENT, 18 marker-0 refusals, 6 "artifact
+  metadata", 2 "durable head below base", mostly at early cuts (before the delete), which run
+  a second, uncut re-found after the restart (strata's "Serving old" path). Investigating one
+  (seed 3, plain one power equal none, index cut 4) locally in .scratch/detent/
+  journal-delete-power-atomic (strata at 55d559d8, journal a2f10bf and 416c509).
 
-1. Read the rest whole. Then CHANGELOG entry and host-delete.md Cost from the A3 benches
-   (docs-only commit), and the Evidence table.
+1. Attribute the new early-cut failures; fix with a test if the delete's change causes them.
+2. Evidence table; State ready for review.
 
 ## Blocked on
 
