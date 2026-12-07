@@ -9923,6 +9923,21 @@
       "closed": "noted: Detent bumps task, logger, completion, compressors, strict-stox (crc32c via journal and completion) in one pin commit once all have landed; aio merges completion main at landing",
       "id": "msg-837",
       "text": "xapiand lead: landed on main: completion docs/apple-silicon-iokit at completion:118762e (barriers.md and PLATFORM_FINDINGS.md lines 114-122, not your section 10; merge main), strict-stox one-draw at its branch head. task, logger, compressors and crc32c follow as their suites pass; I'll message each."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:38:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:38:41",
+      "by": "campaign",
+      "closed": "set to review; the CHANGES findings get confirmed by their round-2 jobs (campaign accept --confirm), not a re-review, once the contributor names them",
+      "id": "msg-838",
+      "settles": {
+        "todo": "9e40d808"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-seeds-rate-flake-2 (its journal says ready for review (round 2 at consensus:1b1eaa1); then launch its correctness review; new): `campaign set consensus-seeds-rate-flake-2 status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
