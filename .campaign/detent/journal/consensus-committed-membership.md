@@ -1,6 +1,6 @@
 # consensus-committed-membership: journal
 
-State: waiting on jobs 261207-115202-f78ed4 261207-115206-1d2924 261207-115209-e93da2 261207-115213-0e52cb 261207-115217-32e3de 261207-115220-e92c35 261207-115224-ffe64c 261207-115229-33baa3 261207-115234-32367d 261207-115241-07c592
+State: waiting on jobs 261207-120357-217c8d 261207-120403-de0060 261207-120410-39d3f8 261207-120416-fecaec 261207-120422-f23438 261207-120429-3a175b 261207-120436-0b9bf2 261207-120442-446335 261207-115241-07c592
 Quest: .campaign/detent/quests/consensus-committed-membership.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,14 +41,16 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261207-115202-f78ed4 (driver_test committed_membership), 261207-115206-1d2924 (committed_membership_lone), 261207-115209-e93da2 (worker_test --committed-membership), at fd1fd92; fails-without at mutant committed-membership-latest: 261207-115213-0e52cb, 261207-115217-32e3de, 261207-115220-e92c35 |
-| A2 | 261207-115224-ffe64c (simulation_test 2000 seeds x 10000 steps); fails-without at mutant core-committed-membership-latest: 261207-115229-33baa3 |
-| A3 | 261207-115234-32367d (grep); [artifact] docs/DRIVER.md "Membership in GroupState" (both values, event table); CHANGELOG.md 2026-12-07 Added |
+| A1 | 261207-120357-217c8d (driver_test committed_membership), 261207-120403-de0060 (committed_membership_lone), 261207-120410-39d3f8 (worker_test --committed-membership), at fd1fd92; fails-without at mutant committed-membership-latest: 261207-120416-fecaec, 261207-120422-f23438, 261207-120429-3a175b |
+| A2 | 261207-120436-0b9bf2 (simulation_test 2000 seeds x 10000 steps); fails-without at mutant core-committed-membership-latest: 261207-120442-446335 |
+| A3 | [artifact] docs/DRIVER.md "Membership in GroupState" (both values, event table); CHANGELOG.md 2026-12-07 Added |
 | A4 | suite 261207-115241-07c592; CI on quest/detent/consensus-committed-membership (pushed at fd1fd92) |
 
 Messages: none received.
 
-Examined: probes 261207-114105-dd1956 (failed: committed_membership_lone completed one primitive of
+Examined: 261207-115202..115234 (ten jobs) were malformed: the options reached the job as its
+command (a zsh `$Q` not split) and ran with no quest; the queued ones were cancelled, all
+resubmitted as above. Probes 261207-114105-dd1956 (failed: committed_membership_lone completed one primitive of
 the NoOp's turn, fixed in fd1fd92; the other cases and simulation 40 seeds passed),
 261207-114916-cd3d26 (lone case passes).
 
