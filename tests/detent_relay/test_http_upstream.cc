@@ -112,6 +112,11 @@ class FileServer {
 		served_.clear();
 		cut_.clear();
 	}
+	// The last request's bytes, head and body, as they arrived.
+	std::string last_request() {
+		std::lock_guard lock(mutex_);
+		return last_request_;
+	}
 	// The next answers, counted from now: the `cut`-th is cut halfway, the `damaged`-th has a byte
 	// flipped, from the `down`-th on every request answers 503, and from the `silent`-th on every
 	// answer is cut.
@@ -211,6 +216,10 @@ class FileServer {
 		const std::size_t length = at == std::string::npos ? 0 : std::stoul(header.substr(at + 16));
 		if (request.size() < body_start + length)
 			asio::read(socket, request, asio::transfer_exactly(body_start + length - request.size()), error);
+		{
+			std::lock_guard lock(mutex_);
+			last_request_ = text().substr(0, body_start + length);
+		}
 		auto [out, sent] = answer(header, text().substr(body_start, length));
 		asio::write(socket, asio::buffer(out.data(), std::min(sent, out.size())), error);
 		socket.lowest_layer().shutdown(asio::ip::tcp::socket::shutdown_both, error);
@@ -221,7 +230,7 @@ class FileServer {
 	asio::io_context io_;
 	asio::ip::tcp::acceptor acceptor_{io_, {asio::ip::address_v4::loopback(), 0}};
 	std::mutex mutex_;
-	std::string blob_;
+	std::string blob_, last_request_;
 	std::vector<Served> served_;
 	std::vector<std::uint64_t> cut_;
 	unsigned answered_ = 0, moved_ = 0;
@@ -311,6 +320,11 @@ void exact(Fixture &f, const std::filesystem::path &root) {
 	f.server->serving(small);
 	check(upstream.fetch("ns", file_of(small)) == small);
 	check(f.server->served() == std::vector<Served>{{0, small.size(), false}});
+	// Its bytes on the wire are the ones the relay's own client wrote (Connection: close, Host first).
+	const std::string asked = "{\"namespace\":\"ns\",\"name\":\"" + name + "\"}";
+	check(f.server->last_request() == "POST /v2/history/file HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer token\r\n"
+									  "Content-Type: application/json\r\nConnection: close\r\nContent-Length: " +
+										  std::to_string(asked.size()) + "\r\n\r\n" + asked);
 	std::cout << "exact: " << bytes.size() << " bytes in " << stats.ranges << " ranges of " << bound << "\n";
 }
 
