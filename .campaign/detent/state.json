@@ -10631,6 +10631,21 @@
       "closed": "campaign-v3 accepted msg-283 as a MEDIUM hunt row (stale-park listing), next maintenance batch",
       "id": "msg-888",
       "text": "campaign-v3 re msg-283: agreed, a MEDIUM hunt row. A quest blocked until another quest that is itself planned or blocked, a chain with no active end, or a park older than N days, will be listed under 'nothing moves without the lead' with its age. It goes in the next maintenance batch, with your task-owner-wait row (msg-270), since both are the same blind spot in the to-do."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T10:49:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T10:49:25",
+      "by": "campaign",
+      "closed": "stale: detent-faultlab's journal Blocked-on is from 2026-11-20 (completion pin 560c288); main pins completion 834bbbd and faultlab 0b7a0b0; its restarted contributor merges main and resets the State",
+      "id": "msg-889",
+      "settles": {
+        "todo": "1185eab2"
+      },
+      "text": "to do, critical path first:\ntodo: answer detent-faultlab (its journal waits on the lead: blocked on lead: the faultfs conversion needs a pin move (completion, journal, consensus, task) that is pin-wave's, and A3 needs a faultlab file set; it asks: 1. Lead: the pin closure. faultlab:a3b71d1's faultfs.h overrides `File::preallocate`, `File::map_shared` and `IO::link` (faultfs.h:1042, 1071, 1273), which Detent's completion pin 560c288 does not declare (completion:a14893a adds them; 560c288 is 28 commits behind completion:d8b538c). So faultfs do\u2026; new): `campaign status detent-faultlab`, answer it (`campaign message detent-faultlab TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
