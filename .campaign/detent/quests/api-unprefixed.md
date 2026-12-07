@@ -5,32 +5,39 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Every Detent HTTP route drops its `/v1/` or `/v2/` prefix (D190): `/health`, `/read`, `/open`,
+`/close`, `/transactions`, `/result`, `/distribution/session/{open,next,close}`,
+`/history/{layouts,file}`, and any route left after namespace-s6-authority-delete. With one session
+protocol left after s6, the session request's `version` field and the `X-Detent-Session-Version`
+header are removed too. Every client in the tree (managed agent, relay, CLI, tools, tests) calls the
+new paths; docs and the website name only them. Nothing keeps an old path (D43).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 No route, client, test or doc names a `/v1/` or `/v2/` HTTP path, the session `version` field
+  or `X-Detent-Session-Version`: a grep job over the tree (excluding `.campaign/`) that prints its
+  matches and fails on any, and the native suite.
+- A2 The old paths are gone, not aliased: a test asks the authority and a relay for `/v2/read`,
+  `/v1/health` and `/v2/distribution/session/open` and gets 404, and the new paths answer.
+- A3 [artifact] `site/src/content/docs/reference/http-api/authority.md` documents the one session
+  protocol (the one agents use), not the removed version 1 request; CHANGELOG names the change.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Changes Detent's HTTP API paths and the session request body. Nothing outside this repository calls
+them (Xapiand does not).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- D190 (owner, "Remove the prefix"): no `/vN/` prefix; versioning arrives only when a breaking change
+  needs it (an optional header or field whose absence means the original).
+- The session `version` field and header go with it (lead, under D43): after s6 one protocol is left.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None: the paths are the public API.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None; one contributor (maintenance, economical, medium). First step: survey every caller of the
+paths and of session version 1, and record the list in the journal.
