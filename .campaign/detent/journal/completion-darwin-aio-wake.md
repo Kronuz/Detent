@@ -68,10 +68,15 @@ latency). Recommendation: do not spin; at Xapiand's 0.93 ms write it is ~2.5% of
 
 Round 2 jobs (at completion:35250da or its mutants):
 - 261206-220418-c2c0d1 A1 fails-without: queue_wake at mutant/darwin-aio-wake-a1 (bb82330).
+  Passed (exit 1 for the right reason: "the finished primitive wakes the descriptor within
+  2000 ms (waited 2000.26 ms)").
 - 261206-220423-99b317 N1 fails-without (for A3): driver_watchdog at mutant/darwin-aio-wake-n1
-  (3d0e90c, deadline 250 ms).
+  (3d0e90c, deadline 250 ms). Passed (exit 1: "a lost wake costs about the watchdog's period,
+  not a stall").
 - 261206-220426-17789c A3: TSan stress 200 rounds, driver_watchdog, queue_wake, asio_seam.
-- 261206-220431-ef6576 suite (A1, A5); Linux, FreeBSD, macOS arm64 in CI on the pushed branch.
+- 261206-220431-ef6576 suite (A1, A5): 28/28 at 35250da, queue_wake, stress, driver_watchdog
+  included. CI run 47760986756 at 35250da (pushed): queued.
+- Pending: 261206-220426-17789c (TSan, queued behind the reviewer's r2 probes in the slot).
 
 | Criterion | Evidence |
 |---|---|
