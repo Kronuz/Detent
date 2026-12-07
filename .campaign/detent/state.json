@@ -11448,9 +11448,10 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "D184(2): the handoff gap (driver p50 53-59 us vs inline-loop 33-35 us at completion:718aa37) and the spin task; lead recommends accepting the gap, no spin",
       "repo": "../completion",
       "risk": "high",
-      "status": "review",
+      "status": "blocked",
       "tasks": {
         "spin": {
           "base": "35250da92d4e9ab2d1a202f3f88259d3acb8cdf4",
@@ -11466,7 +11467,10 @@
         }
       },
       "title": "A finished Darwin aio write wakes the completion loop at once: no 1 ms poll floor",
-      "updated": "2026-12-07T04:35:38",
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-07T07:02:15",
       "worktree": "../completion-wt/detent/completion-darwin-aio-wake"
     },
     "completion-faultfs": {
