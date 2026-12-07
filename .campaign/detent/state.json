@@ -10638,15 +10638,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "owner's wind-down until the 12-07 05:00 UTC quota reset; A2 ran (driver p99 1374 -> 103 us); next round writes PLATFORM_FINDINGS \u00a710 and wording fixes; extra trials in outage.sh",
       "repo": "../completion",
       "risk": "high",
-      "status": "blocked",
+      "status": "active",
       "title": "A finished Darwin aio write wakes the completion loop at once: no 1 ms poll floor",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-02T12:45:18",
+      "updated": "2026-12-06T21:55:53",
       "worktree": "../completion-wt/detent/completion-darwin-aio-wake"
     },
     "completion-faultfs": {
