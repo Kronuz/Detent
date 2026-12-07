@@ -1,6 +1,6 @@
 # journal-found-power-atomic: journal
 
-State: ready for review
+State: waiting on jobs 261206-232853-50d612, CI at 06faef1
 Quest: .campaign/detent/quests/journal-found-power-atomic.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -127,7 +127,7 @@ From `campaign brief` at journal:06faef1:
 | A2 | 261206-220340-76a31c, 261206-220415-8889d1 (passed at 69207c114c9e; ignores docs-only); fails without: 261202-095329-ed20c7, 261202-095331-d86ad1, 261206-220344-c81e36 |
 | A3 | 261206-220827-30a428 (measured at 69207c114c9e); before arm 261206-220831-2eae16 (journal:76f7c2e); [artifact] group-lifetime.md "Founding" item 4, power table, "Cost"; sync-mode.md; CHANGELOG |
 | A4 | 261206-220412-2297e0 (suite, passed at 69207c114c9e); strata 261202-075359-4ccfae (`crash full`), 261202-075401-7d0632 (other cases); equal-id plain power 261202-130119-b37268, 261202-132227-81fc83 are journal-delete-power-atomic's (quest Decisions) |
-| A5 | suite 2297e0; ASan+UBSan 261206-220335-030459; F1 fails-without at the head's mutant (pending); CI at 06faef1 (running) |
+| A5 | suite 2297e0; ASan+UBSan 261206-220335-030459; F1 fails-without at the head's mutant 261206-232853-50d612; CI at 06faef1 (running) |
 
 Findings: F1 confirm 261202-095333-40c11c (repartition_damaged 3 runs at the fix; fails at
 6e7d1ad: ff3a20, 286034, ASan 600b00) and the suite 7603ca. F2: the four benches above, then
