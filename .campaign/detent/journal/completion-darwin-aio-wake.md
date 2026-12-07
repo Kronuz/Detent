@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: waiting on jobs 261207-043605-67bbb9 261207-043605-33483c
+State: blocked on owner: D184(2), the handoff gap (A2: driver p50 53-59 us vs inline-loop 33-35 us at completion:718aa37); spin task waits on the same call
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -97,7 +97,7 @@ Round 2 jobs (at completion:35250da or its mutants):
 | Criterion | Evidence |
 |---|---|
 | A1 | 261206-220418-c2c0d1 (fails-without at the mutant); suite 261206-220431-ef6576 |
-| A2 | before 261202-063629-aaf8a5, 110245-1b1cec, 110249-7989a1, 110253-a1db12; after 261202-063617-c450ab, 110247-7ad8a9, 110251-81166d, 110255-c1f664 (exclusive); docs/PLATFORM_FINDINGS.md section 10; gap to the owner (Blocked on) |
+| A2 | at completion:718aa37 (exclusive): 261207-043605-67bbb9 (4 arms + handoff; median p50/p99 us: inline-loop 32.8/59.4, driver 58.6/109.5, worker 59.0/96.1, handoff 55.9/127.5) and 261207-043605-33483c (inline-loop 35.3/114.6, driver 53.0/130.3); the driver path runs the fallback queue on this Intel host (native 0, fallback 550 per arm). Spin rows 261206-224332-470f32, 261206-224338-4276cb, exclusive confirm 261207-031217-c158c5. Earlier rounds: 261202-063629-aaf8a5, 261202-063617-c450ab. docs/PLATFORM_FINDINGS.md section 10; the handoff gap is the owner's (D184(2)) |
 | A3 | 261206-220426-17789c (TSan); N1 261206-220423-99b317 |
 | A4 | [artifact] docs/PLATFORM_FINDINGS.md section 10; docs/mechanisms/completion-wake.md; CHANGELOG.md 2026-12-02 |
 | A5 | suite 261206-220431-ef6576; CI on the pushed branch |
