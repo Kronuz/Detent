@@ -1,6 +1,6 @@
 # consensus-close-mode: journal
 
-State: fixing R1 R2
+State: ready for review
 Quest: .campaign/detent/quests/consensus-close-mode.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
