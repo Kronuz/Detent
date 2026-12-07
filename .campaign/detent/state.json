@@ -18105,6 +18105,8 @@
       "after": [
         "consensus-lazy-membership-await"
       ],
+      "base": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+      "branch": "quest/detent/consensus-read-lease",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -18121,6 +18123,7 @@
         "docs/mechanisms/read-lease.md",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/consensus-read-lease",
       "landed": [],
       "lenses": [
         "design",
@@ -18131,9 +18134,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A member holds a read lease that ends before any later-term leader can be elected",
-      "updated": "2026-12-07T09:32:45"
+      "updated": "2026-12-07T14:40:05",
+      "worktree": "../consensus-wt/detent/consensus-read-lease"
     },
     "consensus-recovered-over-limit-start": {
       "accepted": {
