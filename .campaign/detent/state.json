@@ -11455,17 +11455,53 @@
         "ARCHITECTURE.md",
         "AGENTS.md"
       ],
-      "journal": "../Detent-wt/detent/completion-darwin-aio-wake",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-07T07:13:41",
+          "ci": {
+            "commit": "718aa37136920f9ad353ab4c8a6fc31c4f9dbfc9",
+            "runs": [
+              47821789121
+            ]
+          },
+          "commit": "718aa37136920f9ad353ab4c8a6fc31c4f9dbfc9",
+          "criteria": {
+            "A1": "261207-040125-81f61b (passed at fe1cbf7853d6; only 1 merge from main since, none touching its files), 261207-040125-4bde01 (passed at fe1cbf7853d6; only 1 merge from main since, none touching its files); fails without: 261206-220418-c2c0d1, 261207-002325-1a5d51, 261207-040150-eeec93",
+            "A2": "261207-043605-67bbb9, 261207-043605-33483c",
+            "A3": "261207-040126-1df2ca (passed at fe1cbf7853d6; only 1 merge from main since, none touching its files); fails without: 261206-220423-99b317",
+            "A4": "[artifact] docs/PLATFORM_FINDINGS.md section 10; docs/mechanisms/completion-wake.md; CHANGELOG.md 2026-12-02",
+            "A5": "261207-040125-81f61b (passed at fe1cbf7853d6; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "fe1cbf7853d6793ed9f1cbcdcda9e24f30e67a4b",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261207-040125-81f61b",
+              "level": "light",
+              "seconds": 69.2,
+              "state": "done",
+              "what": "completion-darwin-aio-wake check suite at fe1cbf7853d6"
+            }
+          ],
+          "final": true,
+          "from": "118762e01b31c6ba8d03a39790dd46140578099c",
+          "reason": "",
+          "tested": "718aa37136920f9ad353ab4c8a6fc31c4f9dbfc9"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../completion",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "tasks": {
         "spin": {
           "base": "35250da92d4e9ab2d1a202f3f88259d3acb8cdf4",
@@ -11476,15 +11512,15 @@
             "bench/**",
             "test/**"
           ],
-          "journal": "../Detent-wt/detent/completion-darwin-aio-wake--spin",
+          "journal": "",
           "reason": "D187(1): the owner accepts the handoff gap with no spin",
           "status": "dropped",
-          "worktree": "../completion-wt/detent/completion-darwin-aio-wake--spin"
+          "worktree": ""
         }
       },
       "title": "A finished Darwin aio write wakes the completion loop at once: no 1 ms poll floor",
-      "updated": "2026-12-07T07:13:06",
-      "worktree": "../completion-wt/detent/completion-darwin-aio-wake"
+      "updated": "2026-12-07T07:13:48",
+      "worktree": ""
     },
     "completion-faultfs": {
       "accepted": {},
