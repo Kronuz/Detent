@@ -17451,7 +17451,80 @@
       "worktree": ""
     },
     "consensus-seeds-rate-flake-2": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-07T03:56:44",
+          "base": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+          "blobs": {
+            "docs/mechanisms/seeds.md": "100644:79b039125b09844a40c46ed111790d251734eacf",
+            "test/transport/seeds_test.cc": "100644:f009a64cb414267f2f3796ac3ed6bec0fd30186b"
+          },
+          "by": "review",
+          "commit": "1b1eaa1946556b58a5893fa40e6c1f26377bc488",
+          "criteria": "9af1bd64a84a226b",
+          "diffs": {
+            "docs/mechanisms/seeds.md": "f4ccf374ebb606ad",
+            "test/transport/seeds_test.cc": "e1f03268dd852688"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "/Users/kronuz/.scratch/detent/consensus-seeds-rate-flake-2/runs.sh .scratch/build 10 pass 49152 65535",
+                  "commit": "1b1eaa1946556b58a5893fa40e6c1f26377bc488",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261206-223708-edce23",
+                  "level": "exclusive",
+                  "seconds": 17.3,
+                  "state": "done",
+                  "what": "A2: rate at head beside flood.py on the ephemeral ports 49152-65535: all pass, half hear it"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "R2": {
+              "jobs": [
+                {
+                  "cmd": "/Users/kronuz/.scratch/detent/consensus-seeds-rate-flake-2/procs.sh .scratch/build 10 pass",
+                  "commit": "1b1eaa1946556b58a5893fa40e6c1f26377bc488",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261206-223747-9819e8",
+                  "level": "light",
+                  "seconds": 8.0,
+                  "state": "done",
+                  "what": "R2: processes at head, 10 runs pass"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "R3": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "1b1eaa1946556b58a5893fa40e6c1f26377bc488",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261206-223751-2c9b86",
+                  "level": "light",
+                  "seconds": 690.3,
+                  "state": "done",
+                  "what": "consensus-seeds-rate-flake-2 check suite at 1b1eaa194655"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "ec0eee3f0d0e0e3cbb225b303e44a9c2cc69a223",
+          "reviewed": "228bbaac47ba1646ed50c090d99b879a4acb4939",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "consensus-seeds-rate-flake"
       ],
@@ -17498,7 +17571,7 @@
       "risk": "normal",
       "status": "review",
       "title": "seeds_rate still aborts after its fix: 21 datagrams seen for 14 sent, the gap check fails",
-      "updated": "2026-12-06T22:38:47",
+      "updated": "2026-12-07T03:56:44",
       "worktree": "../consensus-wt/detent/consensus-seeds-rate-flake-2"
     },
     "consensus-simulation-asan-timeout": {
