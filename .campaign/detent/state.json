@@ -9884,6 +9884,21 @@
         "todo": "1f905070"
       },
       "text": "to do, critical path first:\ntodo: review journal-found-power-atomic (its journal says ready for review; then launch its durability review; listed 5 min): `campaign set journal-found-power-atomic status=review`\ntodo: review completion-darwin-aio-wake (its journal says waiting on jobs 261206-220418-c2c0d1 261206-220423-99b317 261206-220426-17789c 261206-220431-ef6576; then launch its correctness review; new): `campaign set completion-darwin-aio-wake status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:10:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:10:32",
+      "by": "campaign",
+      "closed": "reviews launched",
+      "id": "msg-835",
+      "settles": {
+        "todo": "3004da9c"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-found-power-atomic (its journal says waiting on jobs 261206-220335-030459 220340-76a31c 220344-c81e36 220412-2297e0 220415-8889d1 220427-572321 220431-424840 220827-30a428 220831-2eae16; then launch its durability review; listed 10 min): `campaign set journal-found-power-atomic status=review`\ntodo: review completion-darwin-aio-wake (its journal says waiting on jobs 261206-220418-c2c0d1 261206-220423-99b317 261206-220426-17789c 261206-220431-ef6576; then launch its correctness review; listed 5 min): `campaign set completion-darwin-aio-wake status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
