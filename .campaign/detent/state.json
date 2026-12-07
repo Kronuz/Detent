@@ -29955,6 +29955,8 @@
       "after": [
         "journal-delete-power-atomic"
       ],
+      "base": "518a2090d32fe7b6d9d12b5443778e416239e158",
+      "branch": "quest/detent/journal-record-order",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -29972,6 +29974,7 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/journal-record-order",
       "landed": [],
       "lenses": [
         "durability"
@@ -29981,9 +29984,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "No power cut in any mode leaves a journal record naming a file that is missing or torn",
-      "updated": "2026-12-07T10:54:58"
+      "updated": "2026-12-07T14:37:15",
+      "worktree": "../journal-wt/detent/journal-record-order"
     },
     "journal-recovery-refill": {
       "accepted": {
