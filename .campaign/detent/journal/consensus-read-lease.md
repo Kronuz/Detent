@@ -1,6 +1,6 @@
 # consensus-read-lease: journal
 
-State: waiting on jobs 261207-150624-b5f609
+State: waiting on jobs 261207-154743-54c591
 Quest: .campaign/detent/quests/consensus-read-lease.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,29 +9,31 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code written, uncompiled: probe job 261207-150624-b5f609 (build with -Wall -Wextra, then
-`test/read_lease.sh build all`, codec test, `simulation_test 20 3000`) finds the compile errors
-and first failures. Code at consensus:ef45aaa (branch quest/detent/consensus-read-lease, main
-merged at consensus:85a2e58).
+Round 1 compiled (probe 261207-150624-b5f609: builds; failures in lone, abort, unconfirmed,
+transfer-wait and the lease simulation, seed 3). Fixed at consensus:1838440: the follower's ring
+records only an rpc's first answer (ruling 11; the likely cause of seed 3's stale follower lease);
+lone checked after its NoOp committed (test); transfer-wait's leader lost its first pre-vote to the
+start guards on its fast clock, so 2 led (test: delay 1100); unconfirmed timed the commit at the
+next delivery instead of its step (test). abort's two failures are unexplained: the probe
+261207-154743-54c591 writes traces (READ_LEASE_TRACE) of abort, unconfirmed and transfer-wait.
+read_lease_test is a ctest target (consensus_read_lease, beside lazy_noop); test/read_lease.sh is
+gone. The simulation's fail() lines start with FAIL.
 
 ## Next
 
-1. Fix what the probe shows; iterate with probes until read_lease_test (all cases), codec,
-   simulation (lease seeds included) pass.
+1. Read probe 261207-154743-54c591 (log and $JOB_OUT traces); fix until read_lease_test all,
+   codec and simulation (lease seeds included) pass.
 2. Mutants: `test/read_lease_mutants.py <code-sha> NAME` for each, then
    `campaign job submit --quest consensus-read-lease --for A2 --fails-without --commit <mutant>
-   --build "<cmake>" -- test/read_lease.sh build CASE` (case from `--list`); the A2 list also
-   wants the simulation to catch the timing mutants where it can.
-3. Evidence: `--for A3` job running `test/read_lease.sh build all`; `--for A2` job running the
-   simulation (lease seeds) and liveness; `campaign verify consensus-read-lease`.
+   --build "<cmake>" -- build/consensus_read_lease_test CASE` (case from `--list`).
+3. Evidence: `--for A3` job running `build/consensus_read_lease_test all`; `--for A2` job running
+   the simulation (lease seeds) and liveness; `campaign verify consensus-read-lease`.
 4. State "ready for review at <sha>"; push.
 
 ## Blocked on
 
-msg-912 (sent to the lead): CMakeLists.txt is outside the file set, so read_lease_test has no
-target; `test/read_lease.sh BUILD CASE` builds it with consensus_follower_read_test's commands
-meanwhile. The lead adds `read_lease` to the foreach test list (beside `lazy_noop`) or widens the
-file set.
+Nothing. msg-912 answered by the lead: CMakeLists.txt joined the file set; read_lease is in the
+ctest foreach beside lazy_noop and test/read_lease.sh is deleted (consensus:1838440).
 
 ## Evidence
 
@@ -42,7 +44,7 @@ file set.
 | A3 | (pending) |
 | A4 | consensus `docs/mechanisms/read-lease.md` (bound, anchors, clock per platform, 32 bytes per append and 8 per answer, no message added); `CHANGELOG.md` 2026-12-07 Added |
 
-Other jobs: 261207-150610-b6242d (cancelled: wrong codec target name).
+Other jobs: 261207-150610-b6242d (cancelled: wrong codec target name); probes 261207-150624-b5f609 (failed: round 1), 261207-154743-54c591.
 
 ## Result
 
@@ -67,3 +69,6 @@ Other jobs: 261207-150610-b6242d (cancelled: wrong codec target name).
    `clock_gettime(2)` says counts suspend; not `CLOCK_UPTIME`.
 10. Construction rejects `lease_drift` >= 10^6, with quiesce, with pipeline > 14 (ring 16), or with
     `election_min` <= d.
+11. A follower's ring records only an rpc's first answer: an answer to an rpc at or below the
+    newest it answered of that start (a duplicate or reordered append) joins nothing, so `a`
+    precedes every answer the leader may have counted (the design assumes it; duplicates break it).
