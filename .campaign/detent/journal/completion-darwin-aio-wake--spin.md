@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake--spin: journal
 
-State: working
+State: working (spin arms built; smoke next)
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,21 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Spin arms on the task branch (completion repo): `CompletionSpin{loop, worker}` on BsdCompletionQueue
+(owner spins on ready_ once per primitive before the descriptor wait; worker spins on try_acquire
+before the semaphore wait), off by default. Probe gains SPIN_US (arms worker-aa, loop-B, worker-B,
+both-B, all stamped like `worker`) and per-run CPU (getrusage: us per timed write, vcsw per
+write, CPU us per idle second). Pool: ~/.scratch/detent/completion-darwin-aio-wake--spin/pool.py.
 
 ## Next
 
-1. <step>
+1. Light smoke of every arm, then one strict row (interleaved, A/A = worker vs worker-aa).
+2. Second row at a short gap only if worker spin needs the back-to-back case shown.
+3. One exclusive run of the recommended arm; Result table; FINDINGS s10 note only if recommended.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
