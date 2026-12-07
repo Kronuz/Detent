@@ -11791,6 +11791,45 @@
       "updated": "2026-11-18T17:23:58",
       "worktree": ""
     },
+    "consensus-close-mode": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/worker.h",
+        "include/consensus/driver.h",
+        "test/driver_close_test.cc",
+        "test/lazy_noop_test.cc",
+        "test/driver_mutants.py",
+        "test/driver_checks.sh",
+        "test/CMakeLists.txt",
+        "docs/mechanisms/lazy-noop.md",
+        "docs/mechanisms/close*.md",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "consensus:driver-close"
+      ],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A deferred close reaches the Store with its mode, and a created never-written group closes",
+      "updated": "2026-12-06T22:15:35"
+    },
     "consensus-create-from-capture": {
       "accepted": {
         "correctness": {
