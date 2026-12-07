@@ -10673,6 +10673,12 @@
         "todo": "63782611"
       },
       "text": "to do, critical path first:\ntodo: answer detent-faultlab (its journal waits on the lead: blocked on lead: the faultfs conversion needs a pin move (completion, journal, consensus, task) that is pin-wave's, and A3 needs a faultlab file set; it asks: 1. Lead: the pin closure. faultlab:a3b71d1's faultfs.h overrides `File::preallocate`, `File::map_shared` and `IO::link` (faultfs.h:1042, 1071, 1273), which Detent's completion pin 560c288 does not declare (completion:a14893a adds them; 560c288 is 28 commits behind completion:d8b538c). So faultfs do\u2026; new): `campaign status detent-faultlab`, answer it (`campaign message detent-faultlab TEXT`), or park it with a reason"
+    },
+    {
+      "at": "2026-12-07T10:56:02",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-890"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -47351,7 +47357,8 @@
         "tests/detent_system/**",
         "tests/detent_delivery/test_source_selection.cc",
         "docs/design/voter-read-freshness.md",
-        "tests/docs/docs_exceptions.txt"
+        "tests/docs/docs_exceptions.txt",
+        "docs/design/voter-read-freshness-model/**"
       ],
       "landed": [],
       "lenses": [
@@ -47367,7 +47374,7 @@
       "risk": "high",
       "status": "review",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-07T09:33:05",
+      "updated": "2026-12-07T11:05:49",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
