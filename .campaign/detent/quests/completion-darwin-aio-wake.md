@@ -10,7 +10,7 @@ Xapiand's ask (msg-609, cluster ruling B52/B53, Xapiand:88faf020f). On Darwin, B
 ## Acceptance criteria
 
 - A1 A test shows a finished aio write wakes the loop without the poll timer (the timer disabled or set long, the completion still arrives within a bound), checked by value; it fails without the fix.
-- A2 A benchmark at named commits, exclusive, before and after: single-write latency p50 and p99 over 6 trials x 500 writes for the four arms above; after, the driver's p99 is within noise of InlineCompletion on the asio loop and the p50 gap is only the handoff. Honest magnitudes in docs/PLATFORM_FINDINGS.md.
+- A2 A benchmark at named commits, exclusive, before and after: single-write latency p50 and p99 over 6 trials x 500 writes for the four arms above; after, the driver's p50 and p99 are both within noise of InlineCompletion on the asio loop (Xapiand's cluster speed gate bar is the before arm, p50 0.84). If the handoff's p50 cost cannot be removed in completion, the journal shows it with numbers (where the time goes) and the lead takes it to the owner. Honest magnitudes in docs/PLATFORM_FINDINGS.md.
 - A3 No lost or double completion: a stress test of concurrent writes, syncs and cancels checks every completion arrives once, under TSan.
 - A4 [artifact] docs/PLATFORM_FINDINGS.md and the mechanism doc state how Darwin completions wake the loop; a CHANGELOG line.
 - A5 The suite and CI pass (Linux and FreeBSD behavior unchanged).
@@ -21,6 +21,7 @@ completion's driver wake path; Xapiand consumes it (cluster speed gate).
 
 ## Decisions
 
+Owner, 2026-12-02: no Linux or FreeBSD measurement unless a significant change is expected there or a significant optimization is known for them; the shared driver wait (completion:26d754e) removes overhead on every platform and CI covers its correctness, so none is run.
 Lead, 2026-12-02: taken for Xapiand under D182's pattern (their library asks are built by Detent; the owner may reassign).
 
 ## May land early

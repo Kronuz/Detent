@@ -228,6 +228,7 @@ class Run:
         self.leading: int | None = None
         self.started = time.monotonic()
         self.answers: dict[str, dict[str, Any]] = {}
+        self.idle_seal_after = int(os.environ.get("RELAY_SERVICE_IDLE_SEAL_AFTER", "0"))
 
     def diagnosis(self) -> str:
         """Each voter's health and the last probed answers' files, for a failure's log."""
@@ -527,6 +528,10 @@ class Run:
                 },
             )
             check(receipt.get("status") == "applied", f"transaction refused: {receipt}")
+            if self.sequence == self.idle_seal_after:
+                # The probe: a pause past seal_after with two writes pending, as an election under
+                # load makes; the leader's idle seal (D136) leaves the run's last write unsealed.
+                time.sleep(1.5)
 
     def relay_ready(self, name: str) -> dict[str, Any]:
         deadline = time.monotonic() + 60
@@ -586,10 +591,26 @@ class Run:
         check(bool(payload), f"next at {port} carried no frames")
         return hashlib.sha256(payload).hexdigest()
 
+    @staticmethod
+    def unsealed(answer: dict[str, Any]) -> dict[str, tuple[int, int]]:
+        """The namespaces whose files stop short of their head: (files' last position, head). A
+        write left pending by the count of `seal_transactions` seals only at the leader's idle seal
+        (D136), seal_after (1 s) later."""
+        reached: dict[str, int] = {}
+        for file in answer["files"]:
+            last = int(file["name"].rsplit("-", 1)[1])
+            reached[file["namespace"]] = max(reached.get(file["namespace"], 0), last)
+        return {
+            name: (reached.get(name, 0), head)
+            for name, head in answer["heads"].items()
+            if reached.get(name, 0) != head
+        }
+
     def converged(self, ports: dict[str, tuple[int, str]]) -> dict[str, dict[str, Any]]:
-        """Probes every endpoint until all answer alike; the writes are done, so the leader's is final.
-        A relay still syncing may collect a file between the probe's layouts and its read: a probe
-        that fails counts as not yet converged."""
+        """Probes every endpoint until all answer alike and the authority's files reach every head:
+        the writes are done and sealed, so the leader's is final. A relay still syncing may collect a
+        file between the probe's layouts and its read: a probe that fails counts as not yet
+        converged."""
         deadline = time.monotonic() + 60
         last: dict[str, dict[str, Any]] = {}
         failed = ""
@@ -601,14 +622,18 @@ class Run:
                 time.sleep(0.2)
                 continue
             self.answers = last
-            if all(answer == last["authority"] for answer in last.values()):
+            if not self.unsealed(last["authority"]) and all(
+                answer == last["authority"] for answer in last.values()
+            ):
                 return last
             time.sleep(0.2)
         differing = {
             name for name, answer in last.items() if answer != last["authority"]
         }
+        unsealed = self.unsealed(last["authority"]) if last else {}
         raise AssertionError(
-            f"answers never converged; differing: {differing}; last failure: {failed}"
+            f"answers never converged; differing: {differing}; unsealed: {unsealed}; "
+            f"last failure: {failed}"
         )
 
     def on_disk(self, name: str, answer: dict[str, Any]) -> None:
@@ -868,7 +893,62 @@ class Run:
         )
 
 
+def converged_probe() -> int:
+    """The wait behind the check "the layouts reach only", on job 261202-005355-e8a152's answer: every endpoint agreed while
+    c's files stopped at 12 below its head 13 (an idle seal in an election had split a triple), then
+    the idle seal added c's section 13-13. converged() must return the sealed answer."""
+    run = Run.__new__(Run)
+    run.answers = {}
+    layouts = {
+        "a": "8 9-10 11-12 13-13",
+        "b": "5 6-6 7-7 8-8 9-9",
+        "c": "6 7-8 9-10 11-12",
+        "d": "1 2-2 3-3 4-4",
+    }
+    files = [
+        {
+            "namespace": name,
+            "kind": "block" if "-" in at else "base",
+            "name": f"{'block' if '-' in at else 'base'}-{name}-incarnation-{at}",
+        }
+        for name, ats in layouts.items()
+        for at in ats.split()
+    ]
+    heads = {"a": 13, "b": 9, "c": 13, "d": 4}
+    section = {
+        "namespace": "c",
+        "kind": "section",
+        "name": "seal-36/block-c-incarnation-13-13",
+    }
+    rounds = iter(
+        [{"files": files, "heads": heads}, {"files": files + [section], "heads": heads}]
+    )
+    answer: dict[str, Any] = {}
+
+    def probe(port: int, _: str) -> dict[str, Any]:
+        nonlocal answer
+        if port == 0:
+            answer = next(rounds)
+        return answer
+
+    run.probe = probe  # type: ignore[method-assign]
+    first = run.converged(
+        {"authority": (0, MIRROR), "a": (1, READER), "b": (2, READER), "c": (3, READER)}
+    )
+    kinds = {file["kind"] for file in first["authority"]["files"]}
+    check(
+        kinds == {"base", "block", "section"},
+        f"converged on e8a152's unsealed answer: {kinds}",
+    )
+    print(
+        "converged: e8a152's answer, c's files at 12 below its head 13, waited for the idle seal"
+    )
+    return 0
+
+
 def main() -> int:
+    if os.environ.get("RELAY_SERVICE_CONVERGED_PROBE"):
+        return converged_probe()
     run = Run(*(Path(argument).resolve() for argument in sys.argv[1:5]))
     try:
         run.voters()
@@ -955,12 +1035,6 @@ def main() -> int:
         gated.closed = False
         # A and B as they stop, past the write that woke C and its seal (seal_after, 1 s, later).
         settled = run.converged(run.endpoints())
-        for _ in range(5):
-            time.sleep(1.5)
-            later = run.converged(run.endpoints())
-            if later == settled:
-                break
-            settled = later
         held = {file["name"] for file in settled["authority"]["files"]}
         run.stop("relay-b")
         run.stop("relay-a")

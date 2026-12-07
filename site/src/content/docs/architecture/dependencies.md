@@ -3,7 +3,7 @@ title: "Dependencies"
 ---
 
 Detent is assembled from small, single-purpose libraries, most of them
-extracted from [Xapiand](https://kronuz.github.io/Xapiand/) into standalone
+extracted from [Xapiand](https://kronuz.com/Xapiand/) into standalone
 repositories. Everything is fetched with CMake `FetchContent`.
 
 ---

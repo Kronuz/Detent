@@ -1,0 +1,11 @@
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -2305,7 +2305,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 			// Worker persists, admit() refuses every input and the storage completion wakes the owner.
+ 			const bool retained = peers && peers->occupancy().retained_inputs;
+ 			const bool persisting = node.worker().busy() && active;
+-			const bool transient = node.worker().runnable() || (retained && !persisting) ||
++			const bool transient = node.worker().runnable() || retained || // mutant: poll while persisting
+ 								   (peers && (node.channel().incoming_snapshot() || node.channel().chunks_in_flight() ||
+ 											  node.worker().snapshot_source())) ||
+ 								   queued || !pending.empty() || !session_pending.empty() || read_count ||

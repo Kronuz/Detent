@@ -14,12 +14,47 @@ a value is not a deviation, a different code path is).
 | :---- | :---- |
 | Options | `load_config(args, "detent-authority.json", ..., role_fields)` reads the process settings from the one file (`--config`, else the platform directory); `load_service_options` reads the same file for the role's (`cluster`, `directory`, `voters`, TLS, limits), skipping the process fields, and the credentials from the private file `secrets` names ([File Permissions](../../site/src/content/docs/reference/configuration.md#file-permissions); a missing file or a credential in the main file is refused). `--authority` is gone. Environment overrides; flags override both. One name per limit, flag and key alike: `--max-clients` (1024), `--max-in-flight` (1024, per reactor), `--idle-timeout-ms` (75000), `--shutdown-timeout-ms` (35000), `--upstream-ca` (the CA `--status` verifies against, else the publisher's). A bad value exits `EX_USAGE`. |
 | Process | `run_daemon` and `ProcessLock` from task's `process.hh`, re-exported by `src/detent_cli/daemon.hh`. The lock is taken inside `run`, after the fork. |
-| Signals | `task::stop_signals`, the first object after the fork. The first SIGINT or SIGTERM stops, the second hurries, the third flushes and dies. |
+| Signals | `task::stop_signals`, the first object after the fork, before the pidfile. The first SIGINT or SIGTERM stops, the second hurries, the third flushes and dies. Under `--daemonize` a `pthread_atfork` child handler, armed only for `run_daemon`'s fork, starts the child with SIGINT and SIGTERM blocked; `main` unblocks them once `stop_signals` holds them, so a stop before the handlers stays pending and is taken by them. The parent's mask is unchanged. |
 | Limits and descriptors | `http::Limits` carries `max_clients`, `max_in_flight`, the idle and request timeouts and the 5 s grace. Before the fork, `detent_cli::fit_clients` calls `reactor::raise_open_files(max_clients + reserve)`, the reserve sized from the daemon's own descriptors (see Descriptor budget): an explicit `--max-clients` (flag or file) the limit cannot hold exits `EX_CONFIG`, and the default (1024) shrinks to fit with a warning (on stderr under `--daemonize`, and in the log), or exits `EX_CONFIG` when not one connection fits. |
 | TLS | `reactor::tls::configure` for the publisher and the peers, after the one private-file reader checks each key (see Private files and the `server_context` deviation). |
 | Loop and components | An `asio_scheduler` on the main thread runs the lifecycle. Components in order: `AuthorityComponent` (stop: `begin_shutdown`; drain: `Service::drain`), `HttpComponent` (start: bind and log the listening line; drain: http's stop), `LeaderComponent` (start: a lone quorum waits for its own leader). |
-| `lifecycle` | `task::lifecycle(loop, signals, {shutdown_timeout, min(5 s, bound)}, ready, ...)`. `ready` is `run_daemon`'s callback: it reports readiness to a waiting parent. A stop before ready under `--daemonize` reports "stopped before startup completed"; a runtime failure before a leader reaches the parent with its cause. After the loop returns, `main` closes and destroys every scheduler's roots with every `io_context` alive (D15). A stop that leaves unfinished work exits `EX_TEMPFAIL`. |
+| `lifecycle` | `task::lifecycle(loop, signals, {shutdown_timeout, min(5 s, bound)}, ready, ...)`. `ready` is `run_daemon`'s callback: it reports readiness to a waiting parent. A stop before ready under `--daemonize` reports "stopped before startup completed"; a runtime failure before a leader reaches the parent with its cause. After the loop returns, `main` drains the authority (idempotent: the runtime runs from `Service`'s construction, so a stop before the lifecycle starts a component still finds its storage I/O in flight), then closes and destroys every scheduler's roots with every `io_context` alive (D15). A stop that leaves unfinished work exits `EX_TEMPFAIL`. |
 | Housekeeping | None in `main`. |
+
+### Where a `--daemonize` startup ends
+
+The child's steps, in order: fork (`setsid`, the log), handlers (`stop_signals`), pidfile (`ProcessLock`),
+service (`Service` and `HttpAsioService` constructed), authority (the first component), listening (http
+bound), leader (a lone voter's wait for its own leader), ready (`ready()` writes "R"). The parent prints
+"R" as status 0, "E<what>" as status 1 with `<what>`, and EOF as status 1, "daemon exited without
+reporting readiness". "Stop" below is status 1, "stopped before startup completed".
+
+| Row | Event | Parent and daemon | Pinned by |
+| :---- | :---- | :---- | :---- |
+| T1 | SIGINT or SIGTERM between the fork and the handlers | stop: the block keeps it pending until the handlers | `test_daemon_stop.sh` fork rows (SIGTERM and SIGINT) |
+| T2 | SIGTERM between the pidfile and the handlers | none: the handlers come first | the handlers and pidfile rows |
+| T3 | SIGTERM between the handlers and the first component | stop: the teardown drains the runtime before it stops its owner | the pidfile and service rows |
+| T4 | SIGTERM with the authority started, http not | stop | the authority row |
+| T5 | SIGTERM between listening and the leader wait | stop | the listening row |
+| T6 | SIGTERM in the leader wait | stop | the leader row |
+| T7 | a runtime failure in the leader wait | 1, "authority stopped before a leader was elected: <reason>" | `test_authority_leader_wait` |
+| T8 | the worker fences on restart (a read-only directory) | as T7, reason "authority worker fenced" | `test_daemon_stop.sh` restart half |
+| T9 | SIGTERM after the lifecycle's ready check | 0, then a clean stop | the ready row |
+| T10 | a startup failure before the lifecycle (configuration, storage, recovery) | 1, the cause | the startup tests |
+| T11 | SIGKILL, or a third stop signal after the handlers | EOF: `run_daemon` drops the child's wait status | none (task's) |
+| T12 | a second stop signal | as one stop before ready; at ready, 0, then a clean stop; before the handlers several signals are one pending stop | none |
+| T13 | SIGHUP, or another signal with no handler (SIGQUIT, SIGUSR1, SIGUSR2, SIGALRM) | EOF at every phase; after ready the daemon dies without its teardown | none |
+| T14 | SIGPIPE | EOF at fork, handlers and pidfile (the default action); from service on it is ignored | none |
+| T15 | http cannot bind (port in use) | 1, "bind: Address already in use"; the log shows the teardown | none |
+| T16 | the pidfile is held by a running daemon | 0, nothing on the terminal; "already running" goes to the log; the first daemon keeps serving | none |
+| T17 | the parent is killed during startup | the parent exits 143; the daemon reaches ready, logs "report daemon readiness: Broken pipe", tears down and exits | none |
+| T18 | startup takes over 30 s | 1, "daemon startup timed out"; the child gets SIGTERM, then SIGKILL 1 s later | task's `process_test` |
+| T19 | a stop during `Service`'s constructor (journal open or recovery) | taken once the constructor returns, then T3; past 30 s, T18 | none |
+
+`detent-authority-stop-hooked`, a test-only twin of `main.cc` built with `DETENT_AUTHORITY_STOP_HOOK`
+and never installed, sends itself the signal at the phase `DETENT_AUTHORITY_STOP_AT` names (SIGTERM, or
+SIGINT with `DETENT_AUTHORITY_STOP_SIGNAL=INT`) and, once its handlers exist, waits until the stop is
+requested, so each row is exact.
 
 ### Deviations that remain
 
