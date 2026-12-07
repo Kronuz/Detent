@@ -1,6 +1,6 @@
 # detent-faultlab: journal
 
-State: ready for review at the commit below; evidence jobs submitting (waiting on jobs, ids in Evidence)
+State: waiting on jobs 261207-111516-c6bd7c 261207-111521-09985a 261207-111526-63663c 261207-111530-54ff69 261207-111534-361b6d, and the A4 gate (CI macos-arm64 on the pushed branch); code at 479d3d38
 Quest: .campaign/detent/quests/detent-faultlab.md (the lead's; never edit it)
 
 ## Doing
@@ -21,10 +21,12 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <no evidence yet> |
-| A2 | <no evidence yet> |
-| A3 | <no evidence yet> |
-| A4 | <no evidence yet> |
+| A1 | job 261207-111516-c6bd7c (git grep passes iff no hit) |
+| A2 | one model: tests/support/power_cut.hh, used by both tests (c8a4a456). --fails-without jobs at 479d3d38: agent n6-rename-before-fsync 261207-111526-63663c; paged f2 261207-111530-54ff69 and owners-unsynced 261207-111534-361b6d |
+| A3 | root CMakeLists.txt sets it once on `faultlab`; job 261207-111521-09985a (tests/support/check_faultlab_counts.py over compile_commands.json, authority and relay ON) |
+| A4 | CI macos-arm64 on the pushed branch (the gate's suite check) |
+
+msg-1 (lead: pins settled, merge main, reset State): done; main merged (5a6e4ba3), State and Blocked on reset, no pin moved.
 
 ## Result
 
