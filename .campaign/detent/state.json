@@ -43137,6 +43137,8 @@
       "after": [
         "server-composition-adoption"
       ],
+      "base": "327d979080ab401a1a365d9ac312cf632dee33ce",
+      "branch": "quest/detent/relay-pages-tsan-flake",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -43157,9 +43159,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_system_relay_pages passes under TSan every run",
-      "updated": "2026-12-01T10:10:33"
+      "updated": "2026-12-07T14:36:25",
+      "worktree": "../Detent-wt/detent/relay-pages-tsan-flake"
     },
     "relay-service-layouts-base-flake": {
       "accepted": {},
