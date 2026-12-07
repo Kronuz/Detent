@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: ready for review
+State: waiting on jobs 261207-002325-1a5d51 261207-002342-3964f2 261207-002345-b24ffe 261207-002348-454095
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -75,6 +75,12 @@ latency). Recommendation: do not spin; at Xapiand's 0.93 ms write it is ~2.5% of
 (Round 1's item 2, the "polled" docs, is done: the files are in the set now.)
 
 ## Evidence
+
+Round 3 (B1) jobs at completion:753a829 (mutant 244aba0):
+- 261207-002325-1a5d51 A1 fails-without: the new watchdog test at the 250 ms deadline mutant.
+- 261207-002342-3964f2 A1: watchdog_loop.sh x300 at light (0 failures required).
+- 261207-002345-b24ffe A3: TSan stress 200, watchdog, queue_wake, asio_seam.
+- 261207-002348-454095 A5: suite. Superseded and cancelled: 261206-220426-17789c.
 
 Round 2 jobs (at completion:35250da or its mutants):
 - 261206-220418-c2c0d1 A1 fails-without: queue_wake at mutant/darwin-aio-wake-a1 (bb82330).
