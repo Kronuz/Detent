@@ -1,6 +1,6 @@
 # consensus-lazy-membership-await: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-lazy-membership-await.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,17 +9,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code written (uncommitted at this entry): Driver::admit submits AppendNoOp{0} ahead of a
-ChangeMembership on a lazy leader (once per waiter and term, Waiter::noop); the change then waits
-on the busy Core until the NoOp and its commit are durable. Worker::noop_deferred() accessor.
-Tests: driver_test rows (membership block, A1), lazy_change_lost (A2). Mutant
-change-skips-lazy-noop. Docs: lazy-noop.md rows and paragraph, CHANGELOG 2026-12-07.
-Building under quiet light (build/ in the worktree).
+Round 1 at consensus:70de859: Driver::admit submits AppendNoOp{0} ahead of a ChangeMembership on
+a lazy leader (once per waiter and term, Waiter::noop); the change waits on the busy Core until
+the NoOp and its commit are durable. Worker::noop_deferred(). Tests driver_test rows (A1),
+lazy_change_lost (A2); mutant change-skips-lazy-noop; lazy-noop.md and CHANGELOG 2026-12-07.
+Local (quiet light, RelWithDebInfo): driver_test rows 30 checks, lazy_change_lost 14, all 1209;
+driver_close_test 2534; lazy_noop_test ok; driver_mutants.py check applies.
 
 ## Next
 
-1. Build and run driver_test rows/lazy_change_lost, driver_close_test, lazy_noop_test locally.
-2. Commit, State ready for review, submit A1 (fails-without on rows) and A2 jobs, verify A1/A4.
+1. Submit A1/A2 jobs (plain and fails-without at the mutant), verify A4, push for CI.
 
 ## Blocked on
 
