@@ -1,6 +1,6 @@
 # consensus-committed-membership: journal
 
-State: working (fix round 2: F1, F3; probes 261207-124421-6b6acc 261207-124427-a95ca6)
+State: ready for review (fix round 2 at consensus:890b6e6)
 Quest: .campaign/detent/quests/consensus-committed-membership.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -23,14 +23,20 @@ Probe 261207-114105-dd1956 builds and runs them (no --for).
 
 ## Fix round (correctness review CHANGES: F1 blocking, F3 nit)
 
-Code at consensus:8718094. F1 (class: the install's base-membership assignment; the retained-suffix
+Code at consensus:890b6e6 (F1 fix consensus:8718094). F1 (class: the install's base-membership assignment; the retained-suffix
 branch already takes the node's own log, the non-retaining one was the only transition that kept
 a stale base): core.h `base_membership_ = operation.membership ? *operation.membership :
 fixed_membership(configuration_);`. Test: membership_test `install_back_to_founding` (P2's shape:
 checks committed and latest memberships after the install and after a reopen); mutant
 `install-keeps-base` (driver_mutants.py). F3: simulation `change_membership` choice 4 demotes a
-voter (promotion back can return to founding); counts founding returns and unnamed installs over a
-non-founding base. CHANGELOG 2026-12-07 Fixed.
+voter (promotion back can return to founding) was too rare (random changes: 1 founding return in
+300 seeds), so instead every sixth seed (five voters, membership seeds) is a cycling seed: it
+keeps its founding membership through the random phase, and heal() runs
+`force_founding_install` (demote voter D, a lagging voter B checkpoints under it, promote D back,
+leader checkpoints past B, B installs an image that names no membership). The run counts founding
+returns and installs that named no membership over a non-founding base. Probe 261207-130803-546a46
+(300 seeds x 10000): 56 committed memberships equal the founding one, 60 such installs (42
+forced), ok. CHANGELOG 2026-12-07 Fixed.
 
 ## Next
 
