@@ -22734,12 +22734,11 @@
         "multi-voter-idle-wake"
       ],
       "provides": [],
-      "reason": "unblocked: its pin precondition holds at main (faultlab:0b7a0b0, Detent:8a182163)",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "Detent's tests onto faultfs and the recorder (faultlab step 7)",
-      "updated": "2026-12-07T10:47:41",
+      "updated": "2026-12-07T12:51:36",
       "worktree": "../Detent-wt/detent/detent-faultlab"
     },
     "detent-multicast-seeds": {
