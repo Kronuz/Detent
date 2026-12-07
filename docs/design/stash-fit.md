@@ -7,6 +7,12 @@ use registered. `stash-scheduler-verdict.md` found no user outside the Kronuz re
 note searches the shapes those two left unmeasured, measures the ones with a user and a mechanism
 reason stash could win, and gives the owner a verdict and a recommendation.
 
+**Verdict: stash wins no measured shape. Recommendation: archive it with scheduler.** The wheel
+is 3.1x to 32x cheaper per key than stash in all 19 rows, and stash's bytes per key are 1.24x to
+29x the best alternative's. The one region stash won before (sparse 24 h keys, 1,000 of them) now
+loses 4.5x to 5.5x to the wheel. Details are in [Verdict](#verdict-a3) and
+[Recommendation](#recommendation-a4).
+
 Libraries read at their current mains: stash:5288b9b (`stash.h` unchanged since stash:b7d8876, the
 pin of every earlier row) and wheel:075a40a. The wheel changed since the earlier rows (wheel:bfd72bc):
 wheel:36e9c20 walks occupied slots by bitmap word in `expire`, cutting a sparse wake from 2.0 us to
@@ -152,3 +158,136 @@ on its own slot (S1), falling to 28 bytes when about 1,400 keys share each fines
 So the rule's memory bar (within 1.5x of the best, by either accounting) rules out S1 at every N
 and S2 tail before any timing: those shapes cannot be kept uses whatever their cost. Only S2
 cluster passes it, and only with the caller's entry counted (1.24x against m).
+
+### Cost per key
+
+Ratios are X / b (X / bp in the bp lines) on cost per key: the median over rounds with its 95%
+interval. Below 1 means X is cheaper than stash. Every run of every row was valid, and the CPU
+speed limit read 100 in every round.
+
+**S1, sparse 24 h**, job 261207-093438-9fa497 (40 rounds, 2,160 runs). Cost in ns per key:
+
+| N | P | b | bp | w | h | m | w / b | h / b | m / b | best / bp | band | b, bp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1,000 | 1 | 2,050 | 2,695 | 452 | 113 | 152 | 0.223 [0.220-0.226] | 0.055 [0.053-0.056] | 0.074 [0.072-0.075] | h 0.041 | 2.2% | loss, loss |
+| 1,000 | 4 | 2,610 | 3,334 | 470 | 128 | 683 | 0.181 [0.179-0.186] | 0.049 [0.046-0.051] | 0.264 [0.237-0.282] | h 0.038 | 4.1% | loss, loss |
+| 1,000 | 14 | 9,306 | 9,837 | 650 | 303 | 5,176 | 0.070 [0.066-0.076] | 0.032 [0.030-0.035] | 0.565 [0.513-0.627] | h 0.030 | 7.4% | loss, loss |
+| 10,000 | 1 | 1,926 | 2,485 | 305 | 116 | 155 | 0.157 [0.148-0.164] | 0.059 [0.058-0.060] | 0.080 [0.076-0.084] | h 0.046 | 6.9% | loss, loss |
+| 10,000 | 4 | 2,221 | 2,771 | 306 | 117 | 561 | 0.134 [0.126-0.140] | 0.052 [0.051-0.055] | 0.253 [0.239-0.290] | h 0.042 | 3.3% | loss, loss |
+| 10,000 | 14 | 5,134 | 5,698 | 328 | 138 | 2,752 | 0.063 [0.059-0.065] | 0.027 [0.026-0.027] | 0.541 [0.522-0.563] | h 0.024 | 1.7% | loss, loss |
+| 100,000 | 1 | 2,183 | 2,389 | 139 | 152 | 185 | 0.063 [0.061-0.065] | 0.068 [0.061-0.070] | 0.082 [0.075-0.085] | w 0.058 | 4.4% | loss, loss |
+| 100,000 | 4 | 2,407 | 2,593 | 137 | 150 | 579 | 0.057 [0.054-0.059] | 0.060 [0.057-0.063] | 0.243 [0.227-0.255] | w 0.052 | 4.6% | loss, loss |
+| 100,000 | 14 | 4,644 | 4,798 | 145 | 154 | 2,479 | 0.031 [0.028-0.033] | 0.032 [0.030-0.034] | 0.531 [0.513-0.550] | w 0.030 | 3.7% | loss, loss |
+
+The one region stash won in `stash-niche.md` (24 h x 1,000 keys, w / b = 2.30 at P = 1 and 1.73
+at P = 4, against wheel:bfd72bc) is now 0.223 and 0.181: the wheel's drain there fell to 437 ns
+a key with wheel:36e9c20's bitmap-word walk, while stash's drain alone is 1,276 to 1,340 ns. Stash's
+insert, 641 to 7,960 ns, is 39x to 182x the wheel's.
+
+**S2, near with a tail and clustered**, job 261207-093438-980b94 (40 rounds, 1,440 runs), 100,000 keys:
+
+| Shape | P | b | bp | w | h | m | w / b | h / b | m / b | best / bp | band | b, bp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| tail | 1 | 445 | 489 | 68 | 144 | 176 | 0.157 [0.145-0.187] | 0.323 [0.298-0.360] | 0.424 [0.392-0.449] | w 0.138 | 11.9% | loss, loss |
+| tail | 4 | 553 | 601 | 65 | 138 | 648 | 0.121 [0.114-0.137] | 0.269 [0.238-0.286] | 1.223 [1.168-1.316] | w 0.110 | 6.7% | loss, loss |
+| tail | 14 | 774 | 838 | 73 | 153 | 2,501 | 0.096 [0.089-0.102] | 0.192 [0.184-0.210] | 3.214 [3.155-3.339] | w 0.086 | 12.7% | loss, loss |
+| cluster | 1 | 209 | 206 | 64 | 151 | 179 | 0.310 [0.300-0.317] | 0.681 [0.651-0.778] | 0.873 [0.816-0.929] | w 0.317 | 6.6% | loss, loss |
+| cluster | 4 | 291 | 301 | 69 | 149 | 670 | 0.230 [0.218-0.256] | 0.516 [0.493-0.558] | 2.247 [2.168-2.383] | w 0.228 | 4.3% | loss, loss |
+| cluster | 14 | 427 | 432 | 69 | 158 | 2,487 | 0.163 [0.159-0.178] | 0.357 [0.333-0.416] | 5.762 [5.494-5.949] | w 0.160 | 2.5% | loss, loss |
+
+Clustering is stash's best shape: its insert falls to 87 to 305 ns and its drain to 119 ns, because
+about 1,400 keys share each finest slot. The wheel gains more from the same clustering: 75 wakes
+for 100,000 keys and a 55 ns drain.
+
+**S3, producers overlapping the consumer**, jobs 261207-093438-c43215 (P = 1, 4) and
+261207-093438-bf6dae (P = 14, 64), 10 rounds each, 500,000 keys over 1 s, 1 ms ticks, steady clock.
+Busy ns per key (producer + consumer) and the worst lateness, both medians over rounds:
+
+| P | b | w | h | m | w / b | h / b | m / b | band | b late, ms | w late | h late | b |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 220 + 289 = 511 | 16 + 142 = 157 | 16 + 303 = 320 | 72 + 226 = 303 | 0.313 [0.294-0.335] | 0.622 [0.558-0.798] | 0.586 [0.527-0.726] | 18.4% | 1.5 [1.4-11.6] | 1.4 | 2.6 | loss |
+| 4 | 249 + 295 = 547 | 18 + 148 = 166 | 18 + 310 = 327 | 106 + 243 = 346 | 0.318 [0.260-0.337] | 0.613 [0.553-0.637] | 0.624 [0.556-0.704] | 9.2% | 1.6 [1.5-12.6] | 1.4 | 2.6 | loss |
+| 14 | 292 + 298 = 591 | 22 + 166 = 189 | 22 + 350 = 370 | 311 + 246 = 565 | 0.302 [0.278-0.399] | 0.633 [0.547-0.680] | 0.998 [0.884-1.067] | 22.1% | 1.5 [1.4-2.5] | 1.5 | 2.7 | loss |
+| 64 | 383 + 313 = 686 | 26 + 165 = 191 | 30 + 363 = 395 | 1,307 + 280 = 1,587 | 0.286 [0.209-0.372] | 0.532 [0.489-0.643] | 2.291 [2.034-2.681] | 20.7% | 1.6 [1.4-12.8] | 1.4 | 2.5 | loss |
+
+C4's premise does not hold: filing on the producers does not make stash's consumer cheaper. Its
+consumer spends 289 to 313 ns a key walking, about twice the wheel owner's 142 to 166 ns, and the
+wheel owner also files every key from its inbox. On top of that, stash's producers spend 13x to 15x
+the wheel's. Lateness is a tie with the wheel at the median, but stash's interval reaches 11.6 to
+12.8 ms at P = 1, 4 and 64 against the wheel's 1.9 ms at most.
+
+## Verdict (A3)
+
+**Stash wins no row.** All 19 rows (9 S1, 6 S2, 4 S3) are losses for b, and the 15
+fill-then-drain rows are losses for bp too, under the rule fixed in advance. In each, the wheel's
+interval lies wholly below 1 - band, with medians of 0.03 to 0.32. So stash keeps no use, as a batch
+consumer (b) or as a timer consumer (bp):
+
+| Use | Cost, best alternative / stash | Memory, stash / best | Verdict |
+|---|---|---|---|
+| S1 sparse 24 h, 1,000 keys | h 0.032 to 0.055 (18x to 31x cheaper) | 29.2x | loss on both |
+| S1 sparse 24 h, 10,000 keys | h 0.027 to 0.059 (17x to 37x) | 17.4x | loss on both |
+| S1 sparse 24 h, 100,000 keys | w 0.031 to 0.063 (16x to 32x) | 16.5x | loss on both |
+| S2 mostly near, long tail | w 0.096 to 0.157 (6.4x to 10.4x) | 3.16x | loss on both |
+| S2 clustered (backoff schedules) | w 0.163 to 0.310 (3.2x to 6.1x) | 1.24x (passes) | loss on cost |
+| S3 overlap, P = 1 to 64 | w 0.286 to 0.318 (3.1x to 3.5x) | not measured live | loss on cost |
+
+These are the honest magnitudes. Stash's narrowest gap is 3.1x to 3.2x behind the wheel, on the
+overlap row and on the clustered shape at P = 1. The widest is 37x behind the inbox plus heap, on sparse
+keys at 14 producers.
+
+**The only trade stash buys.** It beats the mutex plus `std::priority_queue` (m) when producers
+contend: on S2 at P = 4 and 14 (m / b 1.22 to 5.76) and on S3 at P = 64 (2.29). That is the
+lock-free insert, and it buys nothing for anyone. The same lock freedom at one CAS, h's 64-stripe
+inbox with a consumer-owned heap, is 1.5x to 37x cheaper than stash in every row. Its bytes per key are
+within 3% of stash's on stash's best shape (cluster) and far below them on every other shape. The wheel is cheaper still. Anyone who needs many producers and one ordered
+consumer is better served by either.
+
+**What the candidates predicted and what happened.** C1's mechanism (skipping empty time) no
+longer separates the two, because wheel:36e9c20 made the wheel's empty walk cheap. C2's peep consumer
+(bp) costs -1% to +31% against b, never measurably less. C3b's clustering lowers stash's memory to within the
+bar but lowers the wheel's cost more. C4's offload to producers makes stash's consumer twice the
+wheel's, not cheaper. C5's 64 producers widen stash's insert cost (383 ns) while the wheel's stays
+at 26. No row came close enough to the alternatives to need a radix or bucket queue as a further
+baseline.
+
+## Recommendation (A4)
+
+**Archive stash, together with scheduler, which depends on it.** It is not a fit anywhere this study
+could find, leaving it available costs a little and buys nothing archiving does not keep, and
+archiving breaks nothing that is still used. The owner holds this call (D187(4)).
+
+The options, with what each costs and breaks:
+
+1. **Keep, with the README narrowed to a won use.** No use was won, so there is nothing to narrow
+   to, and the README's current claims are contradicted by these rows: "Reach for it when you
+   build a scheduler, debouncer, or timer queue" (the wheel is 3.1x to 32x cheaper per key) and
+   "Memory follows what is live" (470 to 710 bytes per key on sparse keys, 16x to 29x the best
+   alternative). Keeping it as a maintained library also means a split quest for the 1,095-line
+   `stash.h` under the 1,000-line rule, and a CI slot in the central nightly. That was about 18
+   runner minutes a run (548 minutes over 30 runs, `stash-scheduler-verdict.md`), with 9 runs
+   since 2026-11-07. It also means a third timer mechanism beside wheel and `task::debounce`
+   against one shape per mechanism (D70, D72).
+2. **Leave available, unarchived, with a "superseded by wheel for timers" note.** One README
+   commit. It breaks nothing and keeps accepting issues and pull requests, but there have been
+   none from outside: 0 stars, 0 forks, 0 open issues on stash, and scheduler's #1 is the owner's.
+   It keeps the nightly CI cost unless it is taken off the dispatch list, and it stays under the
+   1,000-line rule and the one-shape rule unless they are waived for it explicitly.
+3. **Archive.** `gh repo archive Kronuz/stash` and `Kronuz/scheduler`, after a README note naming
+   wheel and `task::debounce` as their replacements. Every URL, clone and FetchContent pin keeps
+   resolving: scheduler's pin of stash b7d8876, Detent's evidence harness
+   (`docs/design/async-drivers-bench/CMakeLists.txt:22`, stash b7d8876), and the blog posts' links,
+   two of them pinned at stash:a42e173. The central nightly skips archived repositories by itself.
+   Archiving breaks only new commits, issues and pull requests to the two repositories.
+
+`stash-scheduler-verdict.md`'s preconditions for archiving now hold, as checked on 2026-12-07:
+- Xapiand dropped scheduler and stash at Xapiand:9068ca7ee, and its main (Xapiand:f715c04ab)
+  names neither.
+- http-log pins logger 455cad0, which is after logger:b121f2e dropped scheduler.
+- No Kronuz main checkout fetches stash or scheduler, except scheduler itself and Detent's
+  evidence harness.
+
+Its remaining steps are the README notes, closing scheduler #1 as superseded, the cpp-libraries
+listing, and the line in Who Owns the Wheel that says "neither repository is archived". If the
+owner prefers option 2, take stash and scheduler off the nightly dispatch too, so that leaving them
+available costs nothing.
