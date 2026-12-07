@@ -10819,6 +10819,21 @@
         "todo": "8e88b50f"
       },
       "text": "to do, critical path first:\ntodo: resume voter-read-freshness (nothing moved it for 63 min: design fix round 2 done; confirm R1-R3 by jobs 261207-111628-4162c6 261207-111633-4545d1 261207-111637-203f11 (as reviewed: 261207-111704-edd554 261207-111708-0a2b77 261207-111713-01ea54); new): `campaign status voter-read-freshness`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T13:14:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T13:14:05",
+      "by": "campaign",
+      "closed": "read: both paged mutants killed by a cut, paged T7 passes; detent-faultlab is in review (correctness reviewer running), CI 47915124337 pending",
+      "id": "msg-901",
+      "settles": {
+        "todo": "4cfbcee4"
+      },
+      "text": "to do, critical path first:\ntodo: resume detent-faultlab (its journal waits on jobs 261207-123913-eff2cc, 261207-123918-22221d and 261207-123551-7f5858, which passed 23 min ago; new): `campaign status detent-faultlab`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
