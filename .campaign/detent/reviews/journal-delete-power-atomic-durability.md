@@ -1,91 +1,128 @@
-# journal-delete-power-atomic review: durability (and correctness)
+# journal-delete-power-atomic review: durability (and correctness), round 2
 
-Commit: journal:226cceeac640458a23025dc7ac212b53371f7797
-Verdict: CHANGES
+Commit: journal:909f158fd169d35a2d2ed520caec8a872ffb28e1
+Verdict: APPROVE
 Date: 2026-12-07
 
-Reviewed journal:13f7578..226ccee (1c7dab5 the plain tests and bench, 226ccee the fix):
-`Host::Order` on `Host::commit`, its three callers (`delete_group` steps 2 and 4, `mark_lost`
-finishing a recorded delete), the PosixIO calls each order maps to, the tests and the docs.
+Round 1 was at journal:226ccee (CHANGES: D1, D2, G1). This round reviews journal:13f7578..909f158
+with 226ccee..909f158 as the fix: 416c509 (the delete's first flush, `Host::Order` reduced to
+`none`/`ordered`, the late-close and split tests, the docs), 909f158 (Cost and CHANGELOG, docs
+only) and c02e032 (main merged, turn_log.h only, outside this mechanism). Because `Host::Order`
+changed, I re-read the whole delete and commit-ordering mechanism: `delete_group` (host.h:347-376),
+`commit` and `remove_orphans` (host.h:545-614), `mark_lost` (host.h:789-807), the IO calls each
+order maps to (completion posix.h:255-300, posix_sync.h:222-285), and `host_table.h`'s
+`partition`/`resolve` (nodes only split; no merge exists).
 
 ## Evidence I relied on
 
-- 261207-033928-2d8cee (A1b): strata:55d559d8 `group_refound_test crash plain power equal`, journal
-  at 226ccee through `FETCHCONTENT_SOURCE_DIR_JOURNAL=$JOB_REF_JOURNAL`; read whole: 4 cases ok,
-  one and two disks, 81 journal writes per two-disk run. The override took effect: the same job at
-  13f7578 (261207-033939-5a94fe) counts 79 and fails at journal cuts 47-50, index cut 17 and index
-  cuts 53-57, the delete's tear. strata and journal pin the same completion (9ca83cc) and faultlab
-  (0d1d33d), so the crash model is the one journal's tests use.
-- 261207-033950-910991: the same, distinct ids, 4 cases ok.
-- The contributor's A1/A2/A3/A4 journal jobs (4dff18, 678cf5, 9ee65b, 01819e, 0cc72b, acccb3,
-  3ab5cd, the strict benches) and strata kill/full (4d38ba, 0450ed, af25a4) were queued or running
-  when I finished: I relied on none of them.
+Read whole, at journal:416c509 (909f158 adds docs only):
+
+- 261207-044217-c779fc `crash_plain`: 7 kinds, 0 failures; the three late-close kinds give 138
+  whole, 62 gone from cut 1. 261207-044220-c94271 `crash_finish_plain`, 0 of 43,421 failed.
+- 261207-044223-7fc15c `crash_split_plain`: closed (24 mutations) and released (14), the root
+  split in the delete's commit, 0 failures.
+- 261207-044243-34fb26 full `crash`, `crash_finish`, `refused`: 0 failures.
+- Fails-without: 261207-044236-b4be76 at journal:370af35 (no flush): the late kinds fail at cuts
+  1-6, 9-11, 17, 19 (114 checks); 261207-044240-f9d424 at journal:9f9dab6 (226ccee's
+  before/around plus the flush): released split fails at cut 14 (5 checks), D2 exactly.
+- Suite 261207-044319-a5fdc7 and the A3 benches, as `campaign status` lists them; not rerun.
+- 261207-085745-def655 (fix) and 261207-085752-dd5aa2 (main): strata `crash plain power equal`,
+  each case of seeds 1-41 in its own process (risk 5, below).
 
 ## What I checked myself
 
-Scripts in `.scratch/detent/review-journal-delete-power-atomic-durability/` of the home
-checkout: `probe.cc` (built inside `host_delete_test.cc`'s translation unit by `run.sh CASE [MODE]`),
-`strata_seeds.sh FIRST LAST WORDS` (strata's crash sweep over more seeds; the test fixes seed 1)
-and `strata_diag.sh` (the same, strata's D4 refusal naming the id's journal status, entry
-incarnation and whether the marker was read).
+Scripts in `.scratch/detent/review-journal-delete-power-atomic-durability-r2/` of the home
+checkout: `mutant.sh none|barrier|dirsync|noflush CASE...` (host_delete_test built with the
+delete's first flush replaced) and `run.sh`/`probe.cc` (round 1's probe, `slot_files` renamed).
+All jobs at journal:909f158.
 
-- 261207-041428-015e99 (fix), -041432-6ccc39 (fix), -041435-ef3f5b (parent 1c7dab5):
-  `close_then_delete unflushed|flushed`. Plain mode, the base flushed; then group a recovers and
-  closes, and the delete is cut at every mutation, 10 draws each. Without a flush between the close
-  and the delete (strata's two-disk order) the fix reads a `lost` (incarnation 0) in 19 of 200
-  outcomes at cuts 1-6, 9-11, 17 and 19 of 19, b and c lost with it; with the flush, 0 of 200.
-  The parent: 32 lost. Finding D1.
-- 261207-040845-1a83ce: strata `crash plain power equal`, seeds 1-41, journal at the fix, D4
-  refusals annotated. 113 refusals read `[status 3, incarnation 0, marker 1]` (the id lost with a
-  damaged shard, after the marker's flush: the delete's window) in 13 of 41 seeds, all on two
-  disks, none on one (where the marker's flush settles the close). Seed 1 is not among them. D1.
-- 261207-040350-69a1bb (fix) and -040353-e99a0d (parent): strata seeds 2-41 without the
-  annotation: 39 and 40 seeds fail. Most classes occur at both and are not this quest's ("the turn
-  log lost this group" at journal cuts 5-10, `faultfs open: ENOENT`, records unequal to the replay,
-  `artifact metadata read made invalid progress`). "The index is older than the journal" occurs
-  only at seed 34, at both commits, at journal cuts 28-31 and index cuts 12-16: the close's commit
-  before the marker, not a delete cut (risk 3; it confirms the contributor's ruling 6, strata's D3).
-- 261207-041439-252d1a (fails) and -041443-e22b0e (control, passes): `split_before` /
-  `split_around`. 19 closed slot mates bring slot 569's root shard near 4 KiB; 12 groups created
-  just before the delete join its commit, which splits node 1 into 2 and 3. A released group with
-  no artifacts (`Order::before`) at cut 13 of 13 (the split node's removal): draws 5 and 6 keep
-  `groups-569-000000002` without node 3's rename, and closed mate 2 reads lost. A closed group with
-  artifacts (`Order::around`): 188 whole, 52 gone, 0 failures. Finding D2.
-- 261207-041446-b444d2 (fix, plain), -041450-96c71f (fix, full), -041454-4cd435 (parent, full):
-  `kill_finish`. The delete killed at each mutation (the process dies, every byte stays), then the
-  open finishing the recorded delete cut by power at each mutation. Killed right after step 2's
-  rename (cut 6; 5 at the parent), an open cut keeps the artifact removals without the rename: a
-  whole entry whose checkpoint names missing files (`recover failed: faultfs open: ENOENT`). Plain
-  at the fix: 14 open cuts; full at the fix: open cuts 3-4; full at the parent: 1-4. Finding N1.
-- By reading (risk 2): `Order` is passed only at host.h:368 and :374 (`delete_group`) and :806
-  (`mark_lost`, only when it finishes a `deleted` entry); every other commit takes `Order::none`,
-  the unchanged path. On every platform and mode `order_files_and_directory` is at least what it
-  replaces (posix.h:270-277, posix_sync.h `files_sync_devices`; an unsupported barrier falls back to
-  `F_FULLFSYNC`): no caller gets a weaker order, and no other commit, the close's included, gains a
-  barrier or a flush.
-- By reading (risk 5), per delete with artifacts: plain macOS adds 3 `F_BARRIERFSYNC` and 2
-  directory fsyncs (2 file fsyncs, 5 directory fsyncs, 3 barriers, against 2, 3, 0); full macOS
-  keeps its 5 `F_FULLFSYNC` and adds 2 directory fsyncs; Linux adds 2 directory fsyncs. Without
-  artifacts, one barrier and one directory fsync. The delete then holds no device flush in plain
-  mode.
+Risk 1, every cut after an unflushed close. faultfs counts the flush as mutation 1, so cut 0 is
+before the delete wrote anything (the close's own tear, Ruling 7) and every cut from 1 finds the
+close settled: c779fc has no `lost` from cut 1 for the group's own close, its deferred close and
+a mate's close. The flush is `F_FULLFSYNC`, device-wide, so it covers every earlier commit of the
+slot, the mates' included; nothing writes between the flush and step 2's `.pending` files except
+`remove_orphans`, which the first ordering point orders. No `lost` at the fix is the delete's.
+
+Risk 2, Order. `Order::ordered` is passed only at host.h:369 and :375 (`delete_group`) and :806
+(`mark_lost`, only when it finishes a `deleted` entry); `update` and `commit` default to `none`,
+whose path is unchanged (`sync_files`, `sync_directory`). An ordered commit makes the `.pending`
+sync an ordering point (files and directory, so orphan removals too) and the post-rename
+directory sync another, so a split node's removal (host.h:588-595), step 3's removals and step 4's
+rename all follow the renames. `partition` only splits and `resolve` keeps a node until both
+children are covered, so a cut before the removal is durable keeps the old node or the children,
+never one child alone. Step 4 rewrites the same entry with `mark` changed and cannot split (Ruling
+8); the finishing open's commit takes the same ordered path. No caller changed order by accident:
+226ccee's `before` and `around` both became `ordered`, which adds one ordering point to
+`before`'s callers and none elsewhere.
+
+Risk 3, the finishing open and N1. host-delete.md:136-141 now says the open's finishing commit
+orders its removals and rename after a power cut, and that a kill followed by a power cut in the
+finishing open is open in both modes. Both are exactly true at the head:
+
+- 261207-091123-949acf (plain): killed at mutation 7 (step 2's rename, before its ordering
+  point), the finishing open cut at 14 of 18 mutations keeps artifact removals without the
+  rename: "a whole group keeps every artifact" and `recover failed: faultfs open: ENOENT`
+  (259 checks). 261207-091126-cca8f6 (full): the same kill, open cuts 2-4 (49 checks). Round 1's
+  parent run (4cd435) failed in full mode too, so it is pre-existing as the doc says.
+- crash_finish_plain (c94271) covers the power-cut-only path: 0 failures.
+
+Risk 4, cost. The flush is the minimum on macOS plain for the promise this quest states, and
+redundant in full mode:
+
+- 261207-091113-b4fcd5: an ordering point (`order_files_and_directory({})`, one
+  `F_BARRIERFSYNC`) in place of the flush. The late kinds fail at cuts 2-6, 9-11, 16, 17, 20
+  (108 checks, "the turn log lost this group"). A barrier orders the delete's writes after the
+  close's but does not make the close durable, so a cut that keeps nothing of the delete still
+  shows the close torn. Strata's two-disk sweep needs that close settled once the delete starts.
+- 261207-091116-147392: a plain directory fsync in place of the flush fails like no flush at all
+  (cuts 1-2, 4-6, 9-11, 17, 19-20; 114 checks). An fsync of the slot's files is the same
+  call class, which leaves bytes in the drive's cache. `F_FULLFSYNC` on one shard file instead of
+  the owner file is still a device-wide cache flush on APFS, at the same cost.
+- 261207-091120-ecc688: no flush at all, full mode: `crash` and `crash_finish`, every kind the
+  late closes included, 0 failures. Every full-mode sync is already `F_FULLFSYNC`, so the close's
+  commit is durable when it returns. The flush is the whole of the full-mode regression (106 ->
+  128 ms). Linux is the same case: plain `fsync` reaches the medium, and the flush is a `syncfs`
+  of the whole filesystem, whose cost grows with other writers' dirty data (unmeasured, as the
+  doc says).
+
+So the cheapest correct alternative is a flush only where a sync stays in the drive's cache
+(macOS plain). That saves about 21 ms per full-mode delete and a `syncfs` per Linux delete. It
+needs Host to see whether its IO's syncs are durable, which is a completion change outside the
+file set (Ruling 9). It is an option for the owner, not a defect: the found's flushes follow the
+same every-mode shape. On macOS plain, skipping the flush when the slot has no unflushed commit
+since the last device flush saves nothing in strata's flow, where a close always comes before the
+delete.
+
+Risk 5, strata attribution. I compared def655 with dd5aa2 by case and cut. At the fix, 20 failure
+lines are not at main: seed 17, two disks, none and quorum, index cuts 1-5 and 14-18. At main,
+650 lines are not at the fix, all "the journal holds no group under strata's durable head". The
+aborts (exit 134) are identical. In each script's single-cut runs, main fails seed 17 two/none
+index cuts 1, 2 and 14 with the same messages the fix gives ("records equal a replay", "the turn
+log lost this group", a P_H 5 refusal), and fails cut 19 where the fix passes. The fix-only lines
+depend on process history; they are not the fix. I did not run cuts 3-5 and 15-18 or quorum
+alone: this is a spot check of the class, as asked.
 
 ## Findings
 
 | ID | Blocking | Kind | Finding | Evidence | Fix |
 |---|---|---|---|---|---|
-| D1 | yes | defect | In strata's two-disk order the old group's close commits plain and unflushed on the journal's device (strata flushes only its index device at the marker), then the delete runs. A cut in the delete keeps the epoch before its first ordering point in part, the close's rename without its bytes: the id reads `lost`, its slot mates with it. The tests hide it: `populate` flushes the base before every delete ("the base flushed first"). A1b passes only at seed 1, with one crash draw per cut. | 015e99 (19 lost of 200) against 6ccc39 (0 of 200); strata 1a83ce (113 refusals over 13 of 41 seeds, two disks only) | Option 1: a plain-mode delete flushes the device before step 2's rename, like the found. It is safe for strata's order, since the delete follows the marker's index flush, and costs one device flush per delete. Option 2, the owner's call: narrow the promise to a settled table, and strata flushes its journal device after the marker (a strata quest). Either way the test is host_delete `crash_plain` with the close unflushed before the delete (`probe close_then_delete unflushed`), failing without the fix. |
-| D2 | yes | defect | An `Order::before` commit that splits its shard (step 2 without artifacts, step 4, the open's finishing commit) renames the children and then removes the split node with only a plain directory sync between them (host.h:584-591). A cut keeps the removal and one child without the other: the missing child's groups read lost, the deleted id among them when it falls there. `around` places an ordering point there and passes. | 252d1a (cut 13 of 13, closed mate 2 lost); e22b0e passes | An ordering point between the renames and a split node's removal whenever `order != none`, for example `around` whenever the commit splits. Test: `split_before` as a host_delete case. |
-| G1 | yes | gap | A3 is not met at this commit. No CHANGELOG entry. host-delete.md states no measured cost. group-lifetime.md:142-170 still has the "Torn by the delete" 57/62 column and the old mutation counts, and still says `delete_tear` fails and ctest expects it to fail. | `git show 226ccee:docs/mechanisms/group-lifetime.md`, `:CHANGELOG.md`; journal Next 1 | Fill them from the strict before/after benches and acccb3's counts. |
-| N1 | no | defect | The finishing open removes a recorded delete's artifacts before anything orders the entry it read. After a kill that entry may be only in the drive's cache (step 2's rename before its ordering point), so a power cut in the open keeps the removals without the rename. The result is a whole group whose checkpoint names missing files, in both modes. It is pre-existing in full mode (the parent fails too) and needs a kill followed by a power cut. 226ccee also adds a false sentence to host-delete.md: "The open needs no other order: what it reads after a cut is what the disk kept". That holds after a power cut, not after a kill. | b444d2, 96c71f; parent 4cd435 | An ordering point before `remove_artifacts` in `mark_lost` when it finishes a `deleted` entry (one line beside this quest's change), with `probe kill_finish full` as its test. Otherwise correct the sentence and put it on the hunt list. |
-| N2 | no | nit | host-delete.md says a full-mode macOS commit "costs what it did". It also adds one directory fsync per ordered commit, as on Linux. | posix.h:270-277 | Say so. |
-| N3 | no | gap | Strata's plain power sweep fails at 39 of 40 other seeds at the fix and at 40 of 40 at the parent, mostly from failure classes outside this quest, so A1b at seed 1 is a thin proof. Rerunning the A1b command over seeds 1-41 after D1's fix should leave no `marker 1` refusal. | 69a1bb, e99a0d, 1a83ce | `strata_diag.sh 1 41 plain power equal`: count the `marker 1` lines. |
+| D1 | no (resolved) | defect | Round 1: a delete after an unflushed close kept the close's rename over torn bytes. 416c509 flushes the device as the delete's first mutation; `crash`/`crash_plain` gain three late-close kinds. | c779fc passes; fails without at 370af35 (b4be76, 114 checks); a barrier or a directory fsync in place of the flush also fails (b4fcd5, 147392) | Done: the test is `host_delete crash_plain`, late kinds |
+| D2 | no (resolved) | defect | Round 1: a `before` commit that split removed the split node after a plain directory sync. `Order` is now `none`/`ordered`, and the post-rename directory sync is an ordering point in every ordered commit. | 7fc15c passes; fails without at 9f9dab6 (f9d424, released, cut 14) | Done: `host_delete crash_split_plain` |
+| G1 | no (resolved) | gap | Round 1: A3's docs and CHANGELOG were missing. host-delete.md Cost has the strict before/after table, group-lifetime.md's power table is remeasured with 0 torn and no stale `delete_tear` text, and CHANGELOG 2026-12-07 has the entry. | `git show 909f158:docs/mechanisms/host-delete.md`, `:CHANGELOG.md`, `416c509:docs/mechanisms/group-lifetime.md` | Done |
+| N1 | no | defect | Kill then power cut in the finishing open. It is pre-existing and now documented exactly (host-delete.md:136-141), and it is still open in both modes. The one-line fix is an ordering point before `remove_artifacts` in `mark_lost` when a `deleted` entry has `mark < high`. | 949acf (plain, 14 open cuts), cca8f6 (full, 3) | Owner's call: fix it with `probe kill_finish` as the test, or keep it on the hunt list |
+| N2 | no (resolved) | nit | Round 1: the full-mode directory fsync was unstated. host-delete.md now says each ordered commit syncs the directory once more on every platform. | host-delete.md, Ordering | Done |
+| N3 | no (resolved) | gap | Round 1: A1b's seed 1 was a thin proof. At the fix, seeds 1-41 show 0 `marker 1` refusals (7ebfcd, per the journal), and the per-case isolation leaves no failure that main lacks under the same history. | def655, dd5aa2 (risk 5 above) | Done |
+| N4 | no | gap | The flush runs in every mode, but it is redundant where syncs already reach the medium: macOS full (about 21 ms per delete, all of the full-mode regression) and Linux (a `syncfs` of the whole filesystem, unmeasured). | ecc688 (no flush, full mode, 0 failures) | Option: Host learns from completion whether its syncs are durable and flushes only where they are not. Keeping it as is is also fine, matching the found. |
+| N5 | no | nit | `delete_group` erases a staged close (host.h:360) before the flush (host.h:367). If the flush throws, the delete fails with nothing written but the staged close is gone, so the group stays released instead of closing. | host.h:360, 367 | Erase it after the flush, or say so |
+| N6 | no | nit | The `delete_group` comment (host.h:349-351) credits only the ordered commits for "all of it or none". The first flush is what holds it after an unflushed close. | host.h:349 | Name the flush |
 
 ## Not run
 
-- The contributor's queued jobs (suite, ASan/UBSan/TSan, CI, A1/A2 journal cases, strict benches,
-  strata kill and full mode): not rerun, not relied on.
-- Real-device behavior of `F_BARRIERFSYNC`: all crash results are faultfs's model.
-- A cut during the finishing open after a cut in a previous finishing open (a third cut).
-- Whether the deleted id itself can land in D2's missing child: the run lost a slot mate. The
-  mechanism is symmetric, but I did not run a placement of the deleted id there.
+- The suite, sanitizers, CI and the A3 benches: relied on through `campaign status`, not rerun.
+- Real-device `F_BARRIERFSYNC` and `F_FULLFSYNC` behavior: every crash result is faultfs's model.
+- Linux cost of the flush (`syncfs`).
+- Kill then power cut followed by turn-log segment reclamation in the reopened process. By
+  reading, `TurnLog::reclaim` runs after a turn's barrier, which orders the killed process's
+  rename first, so I did not probe it.
+- Strata cuts 3-5, 15-18 and the quorum level, each run alone.
 - This reviewer ran as a subagent, not a session of its own, so no session title applies.
