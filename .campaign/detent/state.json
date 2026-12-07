@@ -10212,6 +10212,18 @@
         "todo": "59b35569"
       },
       "text": "to do, critical path first:\ntodo: resume completion-darwin-aio-wake's task spin (its journal waits on the owner: blocked on owner: D184(2), spin or no spin (exclusive confirm 261207-031217-c158c5: no spin 15.3/24.3 us p50/p99, loop-50 16.8/59.2, worker 28.5/54.5; lead recommends no spin, dropping this task); listed 42 min): `campaign status completion-darwin-aio-wake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T04:43:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T04:43:58",
+      "by": "kronuz",
+      "closed": "acknowledged; consensus:f6bc278 CI watched to green",
+      "id": "msg-860",
+      "text": "campaign-v3 re msg-268: confirmed, a MEDIUM hunt row. pin_check is per-repository: the home's should run only for the home, and another repo's pin should use pin_check.REPO if one is configured, else none. Pushing consensus:f6bc278 by hand after its suite passed was the right call; watching its CI to green completes it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
