@@ -22781,33 +22781,33 @@
     "detent-faultlab": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-07T14:19:08",
+          "at": "2026-12-07T14:25:02",
           "base": "85658b176efea2448f95dbeea978c2dce8aef3ce",
           "blobs": {
             "CMakeLists.txt": "100644:4e252b7684275c8977fe7da6a346ea50054990ba",
             "tests/detent_agent/CMakeLists.txt": "100644:4a900ca00e2750a9784931914589fd51e03f3b5a",
-            "tests/detent_agent/test_agent_store_crash.cc": "100644:e6f32d83a1f4d383fdfdf8313d0dbe3982a2c4f1",
+            "tests/detent_agent/test_agent_store_crash.cc": "100644:061320f58d6359baba3c2f1d02ba61af4beee80e",
             "tests/detent_local/CMakeLists.txt": "100644:d2e5bb6ddc214a4f7a20e30cefaa35e09c90ef65",
-            "tests/detent_local/test_paged_publication_artifacts.cc": "100644:51a442893b90ed21c85d9982f9c35d5e27f985b2",
+            "tests/detent_local/test_paged_publication_artifacts.cc": "100644:3da865d94a64f6bf5a29c09f7aa16078ac96b5f2",
             "tests/support/check_faultlab_counts.py": "100644:1b22ecd7570d219b4c0faee7c84e6651c544675a",
-            "tests/support/power_cut.hh": "100644:205378f5e02bc643f47c16a8ab0b0c56c34bfd17"
+            "tests/support/power_cut.hh": "100644:be40c56d4537d0e594db880d74640994e0ab2a72"
           },
           "by": "review",
-          "commit": "cfaac5e51d1d03072541bc3dcba43bbfc1bba6d8",
+          "commit": "2036dcb8bdc39eece5544a6b209525f278f95040",
           "criteria": "2329f2fa702eaf6a",
           "diffs": {
             "CMakeLists.txt": "e35aefb7456caea2",
             "tests/detent_agent/CMakeLists.txt": "284af45c318f7fb5",
-            "tests/detent_agent/test_agent_store_crash.cc": "3d3544bd889b0c38",
+            "tests/detent_agent/test_agent_store_crash.cc": "06677640726b2bff",
             "tests/detent_local/CMakeLists.txt": "bf6539668dfaddcd",
-            "tests/detent_local/test_paged_publication_artifacts.cc": "ad23df88da574bac",
+            "tests/detent_local/test_paged_publication_artifacts.cc": "22e58348fe8de92f",
             "tests/support/check_faultlab_counts.py": "f11abf548461bee2",
-            "tests/support/power_cut.hh": "757602c3694106bd"
+            "tests/support/power_cut.hh": "56e3432ec640fef8"
           },
           "findings": {},
           "note": "",
-          "review": "d9d03eb933d8f85a293686a0128666e2d18bf730",
-          "reviewed": "cfaac5e51d1d03072541bc3dcba43bbfc1bba6d8",
+          "review": "ec13872f9efc59e3a3aa674518632c16c4fe41c9",
+          "reviewed": "065139e3cf8dcc07d24f8db0c9063bbb92fff68b",
           "verdict": "APPROVE"
         }
       },
@@ -22875,7 +22875,7 @@
       "risk": "normal",
       "status": "review",
       "title": "Detent's tests onto faultfs and the recorder (faultlab step 7)",
-      "updated": "2026-12-07T14:19:08",
+      "updated": "2026-12-07T14:25:02",
       "worktree": "../Detent-wt/detent/detent-faultlab"
     },
     "detent-multicast-seeds": {
