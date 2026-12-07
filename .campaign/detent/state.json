@@ -10548,6 +10548,21 @@
         "todo": "a9b687ed"
       },
       "text": "to do, critical path first:\ntodo: park voter-read-freshness (its journal waits on the owner: blocked on owner: D187(2)'s follower-served reading is unreachable at any follower gather (Blocked on 1); leader-served fit waiting on jobs 261207-083859-3a9bcb 261207-083902-2841bf 261207-083904-aa0223 261207-083907-fc4023; new): `campaign set voter-read-freshness status=blocked until=owner reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T09:26:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T09:26:16",
+      "by": "campaign",
+      "closed": "repeat; journal-delete's C1 fix round is running",
+      "id": "msg-884",
+      "settles": {
+        "todo": "1bb89759"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-delete-power-atomic (its jobs ended: waiting on jobs 085745-def655 085752-dd5aa2; new): `campaign status journal-delete-power-atomic`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
