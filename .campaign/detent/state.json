@@ -9731,6 +9731,36 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-827"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T00:26:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T00:26:06",
+      "by": "campaign",
+      "closed": "landed info; the freed quests started or wait on their own",
+      "id": "msg-596",
+      "items": {
+        "consensus-join-identity-sync": "frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync",
+        "consensus-lazy-noop-close": "frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close",
+        "consensus-stalled-peer-flake": "frees test/transport/rpc_host_test.cc, include/consensus/transport/**, docs/mechanisms/host-connection.md for consensus-stalled-peer-flake",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "detent-faultlab": "detent-faultlab (until journal-flush-device met: `campaign set detent-faultlab status=active`)",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-join-identity-sync",
+          "consensus-lazy-noop-close",
+          "consensus-stalled-peer-flake",
+          "consensus-transport-budgets",
+          "detent-faultlab",
+          "split-consensus"
+        ]
+      },
+      "text": "consensus-links-boot-tiebreak landed: unlocks frees test/transport/rpc_host_test.cc, include/consensus/transport/**, docs/mechanisms/host-connection.md for consensus-stalled-peer-flake; detent-faultlab (until journal-flush-device met: `campaign set detent-faultlab status=active`); frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync; frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close; frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
