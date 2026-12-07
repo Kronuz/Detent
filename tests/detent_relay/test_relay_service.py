@@ -9,10 +9,13 @@ refuses (503) within one sync, and past one that lags behind its mirror to the c
 A2: A and B restart, fetch no file their mirror holds, and answer unchanged. At rest the relays
 wait on their upstreams and make no sync (relay-mirror-idle-wake).
 A3: the relays refuse member routes and a `voters` configuration and link no consensus.
-A5: a voter that knows no live leader (two voters stopped) answers both history routes 503 while
-its `/v1/health` reports it not ready, and from its return when it was stopped itself (the absence
-rule); relay D, reading it first, converges with the live quorum once one voter resumes. That D
-never adopts from it is voter-read-freshness's (D101), kept disabled in `a5_voter_read_freshness`.
+A5: a voter cut off from its leader (two voters stopped) refuses layouts 503 `not_ready`, its read
+round never confirmed, while its `/v1/health` reports it not ready, also from its return when it was
+stopped itself (the absence rule); relay D, reading it first, adopts nothing from it at its start and
+syncs nothing from it at D's seal, then converges with the live quorum once one voter resumes
+(voter-read-freshness A2, D101).
+Rounds (voter-read-freshness V5): a layouts request that arrives at a follower while its read round
+waits on the leader joins the next round, never that one.
 
     test_relay_service.py DETENT-AUTHORITY DETENT-RELAY RELAY-PROBE CERTIFICATES
 """
@@ -235,10 +238,15 @@ class Run:
         lines = []
         for index, port in enumerate(self.http):
             health = self.health(port) or {}
-            fields = {k: health.get(k) for k in ("role", "term", "committed", "applied", "ready")}
+            fields = {
+                k: health.get(k)
+                for k in ("role", "term", "committed", "applied", "ready")
+            }
             lines.append(f"voter {index} (paused {index in self.paused}): {fields}")
         for name, answer in self.answers.items():
-            lines.append(f"{name}: {[file['name'] for file in answer.get('files', [])]}")
+            lines.append(
+                f"{name}: {[file['name'] for file in answer.get('files', [])]}"
+            )
         return "\n".join(lines)
 
     # Processes.
@@ -579,7 +587,13 @@ class Run:
         status, body = self.call(
             port,
             "/v2/distribution/session/next",
-            {"version": 2, "session": session, "namespaces": names, "wait_ms": 0, "seal": 2**64 - 1},
+            {
+                "version": 2,
+                "session": session,
+                "namespaces": names,
+                "wait_ms": 0,
+                "seal": 2**64 - 1,
+            },
             token,
         )
         check(status == 200, f"next at {port} answered {status}: {body[:256]!r}")
@@ -709,14 +723,14 @@ class Run:
             "A3: member routes 404 on both relays; a voters configuration refused; no consensus symbols"
         )
 
-    # A5 (D99, D101): a voter that knows no live leader refuses the history routes.
+    # A5 (D99, D101): a voter cut off from its leader refuses layouts; a file needs no round.
     def refuses(self, index: int, returned: float | None = None) -> dict[str, Any]:
-        """Checks voter `index`, knowing no live leader, answers both history routes 503
-        `not_ready` while its `/v1/health` reports it not ready, for a second, and never reports
-        ready again meanwhile. With `returned`, when it resumed from a stop of `election_max` or
-        more, the second starts there and every answer must refuse, before its health (published
-        every 250 ms) catches up: the leader frames queued during the stop arrive within ~100 ms
-        and none may prove a live leader (the absence rule, ruling 18)."""
+        """Checks voter `index`, cut off from its leader, answers layouts 503 `not_ready` (its read
+        round is never confirmed) while its `/v1/health` reports it not ready, for a second, and
+        never reports ready again meanwhile. With `returned`, when it resumed from a stop of
+        `election_max` or more, the second starts there and every answer must refuse, before its
+        health (published every 250 ms) catches up: the leader frames queued during the stop arrive
+        within ~100 ms and none may prove a live leader (the absence rule, ruling 18)."""
         port = self.http[index]
         reported: dict[str, Any] | None = None
         deadline = time.monotonic() + 20
@@ -736,15 +750,13 @@ class Run:
                 not (health and health.get("ready") and reported),
                 f"voter {index}, knowing no leader, reported ready again: {health}",
             )
-            for path, body in (
-                ("/v2/history/layouts", {"namespaces": NAMES}),
-                ("/v2/history/file", {"namespace": "a", "name": "absent"}),
-            ):
-                status, answer = self.call(port, path, body, MIRROR)
-                check(
-                    status == 503 and b'"not_ready"' in answer,
-                    f"voter {index}, knowing no leader, answered {path} {status}: {answer[:200]!r}",
-                )
+            status, answer = self.call(
+                port, "/v2/history/layouts", {"namespaces": NAMES}, MIRROR
+            )
+            check(
+                status == 503 and b'"not_ready"' in answer,
+                f"voter {index}, cut off, answered layouts {status}: {answer[:200]!r}",
+            )
             time.sleep(0.02)
         while reported is None:
             health = self.health(port)
@@ -783,7 +795,8 @@ class Run:
     def a5(self) -> None:
         leader = self.leader()
         x, y = (leader + 1) % 3, (leader + 2) % 3
-        # x is stopped past election_max while the others seal, then is the only voter running.
+        # At D's start: x is stopped past election_max while the others seal, then is the only voter
+        # running.
         stopped = time.monotonic()
         self.pause(x)
         self.churn(9, 3)
@@ -793,12 +806,15 @@ class Run:
         time.sleep(max(0.0, stopped + 2.5 - time.monotonic()))
         self.resume(x)
         alone = self.refuses(x, time.monotonic())
-        # Relay D starts on [x, a stopped voter]: no assertion while no quorum lives (D101; the
-        # cases that x never serves it are voter-read-freshness's, below).
+        # D's timeout outlasts x's round (election_max), so D reads x's refusal, not a timeout.
         self.upstreams["d"] = ([self.http[x], self.http[y]], MIRROR)
-        self.mirror_options["d"] = {"timeout_ms": 1000}
+        self.mirror_options["d"] = {"timeout_ms": 3000}
         self.start_relay("d")
-        self.mirror("d")
+        mirror = self.failing("d", 2)
+        check(
+            not mirror["ready"] and mirror["fetched_files"] == 0,
+            f"relay D adopted from a voter cut off from its leader: {mirror}",
+        )
         self.resume(y)  # a quorum, x and y
         self.churn(6, 4)
         self.converged(
@@ -810,61 +826,8 @@ class Run:
         self.resume(leader)
         self.log(
             f"A5: voter {x} back alone (applied {alone.get('applied')}, the quorum's "
-            f"{quorum.get('applied')}) refused 503 from its return; relay D converged with the quorum"
-        )
-        # At D's seal: the voter D reads that does not lead is left alone.
-        leading = self.leader()
-        alone_index = x if leading != x else y
-        others = [index for index in range(3) if index != alone_index]
-        for index in others:
-            self.pause(index)
-        self.refuses(alone_index)
-        for index in others:
-            self.resume(index)
-        self.churn(6, 5)
-        self.converged(
-            {
-                "authority": self.endpoints()["authority"],
-                "d": (self.relay_ports["d"], READER),
-            }
-        )
-        self.log(
-            f"A5: voter {alone_index} at D's seal and alone refused 503; relay D converged with the quorum"
-        )
-
-    # voter-read-freshness A2 (D101): disabled, not called until that quest lands. A voter cut
-    # off from its leader serves a relay up to election_max today (suite 261116-073946-b0ee94).
-    def a5_voter_read_freshness(self) -> None:
-        leader = self.leader()
-        x, y = (leader + 1) % 3, (leader + 2) % 3
-        # At D's start: x is stopped while the others seal, then is the only voter running.
-        self.pause(x)
-        self.churn(9, 3)
-        quorum = self.health(self.http[leader]) or {}
-        self.pause(y)
-        self.pause(leader)
-        self.resume(x)
-        alone = self.refuses(x)
-        self.upstreams["d"] = ([self.http[x], self.http[y]], MIRROR)
-        self.mirror_options["d"] = {"timeout_ms": 1000}
-        self.start_relay("d")
-        mirror = self.failing("d", 2)
-        check(
-            not mirror["ready"] and mirror["fetched_files"] == 0,
-            f"relay D adopted from a voter that knows no leader: {mirror}",
-        )
-        self.resume(y)  # a quorum, x and y
-        self.churn(6, 4)
-        self.converged(
-            {
-                "authority": self.endpoints()["authority"],
-                "d": (self.relay_ports["d"], READER),
-            }
-        )
-        self.resume(leader)
-        self.log(
-            f"A5: voter {x} alone (applied {alone.get('applied')}, the quorum's {quorum.get('applied')}) "
-            f"refused 503; relay D adopted nothing in {mirror['sync_failures']} failed syncs, then converged"
+            f"{quorum.get('applied')}) refused 503 from its return; relay D adopted nothing in "
+            f"{mirror['sync_failures']} failed syncs, then converged"
         )
         # At D's seal: the voter D reads that does not lead is left alone.
         leading = self.leader()
@@ -877,7 +840,7 @@ class Run:
         after = self.failing("d", 2)
         check(
             after["syncs"] == before["syncs"],
-            f"relay D synced from a voter that knows no leader: {before} then {after}",
+            f"relay D synced from a voter cut off from its leader: {before} then {after}",
         )
         for index in others:
             self.resume(index)
@@ -889,8 +852,97 @@ class Run:
             }
         )
         self.log(
-            f"A5: voter {alone_index} at D's seal and alone refused 503; relay D synced nothing, then converged"
+            f"A5: voter {alone_index} at D's seal and alone refused 503; relay D synced nothing, then "
+            f"converged"
         )
+
+    # voter-read-freshness V5: a request that arrives while a round waits joins the next round.
+    def rounds(self, port: int) -> dict[str, Any]:
+        """The voter's round counters once two health snapshots (every 250 ms) agree."""
+        last: dict[str, Any] | None = None
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            health = self.health(port) or {}
+            now = {
+                key: health.get(key)
+                for key in (
+                    "term",
+                    "fresh_rounds",
+                    "fresh_round_tasks",
+                    "fresh_refusals",
+                )
+            }
+            if now == last:
+                return now
+            last = now
+            time.sleep(0.3)
+        raise AssertionError(f"voter on port {port} never settled its round counters")
+
+    def late_round(self) -> None:
+        """With the leader stopped, layouts A at a follower sends a round whose answer waits; layouts
+        B arrives meanwhile. Once the leader resumes both answer 200, and the follower counts two
+        rounds of one task each: B never completed from A's round, whose confirmation may precede
+        B. A run that an election ends (the leader stopped past the follower's election timeout
+        under load) is void and runs again."""
+        for attempt in range(5):
+            leader = self.settled()
+            follower = (leader + 1) % 3
+            port = self.http[follower]
+            before = self.rounds(port)
+            answers: dict[str, tuple[int, bytes]] = {}
+
+            def ask(
+                name: str,
+                port: int = port,
+                answers: dict[str, tuple[int, bytes]] = answers,
+            ) -> None:
+                answers[name] = self.call(
+                    port, "/v2/history/layouts", {"namespaces": NAMES}, MIRROR
+                )
+
+            self.pause(leader)
+            first = threading.Thread(target=ask, args=("a",))
+            first.start()
+            deadline = time.monotonic() + 0.6
+            sent = False
+            while not sent and time.monotonic() < deadline:
+                health = self.health(port) or {}
+                sent = health.get("fresh_rounds", 0) > before["fresh_rounds"]
+                if not sent:
+                    time.sleep(0.02)
+            second = threading.Thread(target=ask, args=("b",))
+            if sent:
+                second.start()
+                time.sleep(0.15)
+            self.resume(leader)
+            first.join()
+            if sent:
+                second.join()
+            after = self.rounds(port)
+            if (
+                not sent
+                or after["term"] != before["term"]
+                or after["fresh_refusals"] != before["fresh_refusals"]
+            ):
+                self.log(
+                    f"rounds: attempt {attempt} void (sent {sent}, {before} then {after})"
+                )
+                continue
+            check(
+                all(answers[name][0] == 200 for name in ("a", "b")),
+                f"rounds: layouts answered {[answers[name][0] for name in ('a', 'b')]}",
+            )
+            rounds = after["fresh_rounds"] - before["fresh_rounds"]
+            tasks = after["fresh_round_tasks"] - before["fresh_round_tasks"]
+            check(
+                rounds == 2 and tasks == 2,
+                f"rounds: B arrived while A's round waited, yet {rounds} rounds carried {tasks} tasks",
+            )
+            self.log(
+                f"V5: at follower {follower}, B waited for its own round: 2 rounds of 1 task"
+            )
+            return
+        raise AssertionError("rounds: every attempt was void")
 
 
 def converged_probe() -> int:
@@ -956,6 +1008,7 @@ def main() -> int:
         run.positioned()
         run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         run.churn(12, 0)  # history before any relay
+        run.late_round()  # before any relay, so only its requests make rounds
         run.upstreams = {
             "a": (run.http, MIRROR),
             "b": ([run.relay_ports["a"]], READER),

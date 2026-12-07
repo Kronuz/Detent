@@ -1,0 +1,22 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+index 9fbac6ff..5496e542 100644
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -1831,7 +1831,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 						}
+ 						// An Open or a Next answers once a round sent after its arrival confirms this voter
+ 						// current; a Next stays confirmed while it parks (voter-read-freshness.md, "Authority").
+-						if (!task.quorum_ready) {
++						if (false && !task.quorum_ready) {
+ 							await_round(held);
+ 							continue;
+ 						}
+@@ -2179,7 +2179,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 						queue_.pop_front();
+ 					}
+ 				}
+-				if (first && first->kind == Task::Kind::HistoryLayouts && !first->quorum_ready) {
++				if (false && first && first->kind == Task::Kind::HistoryLayouts && !first->quorum_ready) {
+ 					// W8: layouts answer once a round confirms this voter current; a voter that cannot
+ 					// confirm refuses, and the relay reads another.
+ 					await_round(first);

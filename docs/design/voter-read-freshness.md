@@ -1,4 +1,4 @@
-> Status: DRAFT (2026-11-21), round 2 of the design review of voter-read-freshness A1 (PLAN.md D101, D144), folding in findings V1-V9 of `.campaign/detent/reviews/voter-read-freshness-design.md` (`Detent:04dd6fbb`).
+> Status: BUILT (2026-12-06). The design review approved round 2 (`.campaign/detent/reviews/voter-read-freshness-design.md`); "Built" below records where the code differs in detail.
 
 # Voter read freshness
 
@@ -55,9 +55,10 @@ The leader treats a forwarded request as one more `PendingRead` under its existi
 | --- | --- | --- |
 | v2 Open, Next | `503 source_not_leader` (`read_failure`, as version 1 at a follower) | The agent rotates at once (`unavailable_reset`). A relay's Next throws `UpstreamUnavailable`: that sync fails and backs off, and the next one's layouts refusal skips the voter |
 | `/v2/history/layouts` | `503 not_ready` (the contract) | `HttpUpstream` throws `UpstreamBehind`; the sync skips to the next source within the same sync (D9) |
-| A leader's `NotReady` | `503 outcome_unknown` (`read_failure`) | Rotates (`Unavailable`) |
-| A leader's `Busy` | `503 admission_full` (`read_failure`) | Keeps the route and backs off |
-| Deadline passed | `503 outcome_unknown` | Rotates (`Unavailable`) |
+| A leader's `NotReady` | sessions `503 outcome_unknown` (`read_failure`) | Rotates (`Unavailable`) |
+| A leader's `Busy` | sessions `503 admission_full` (`read_failure`) | Keeps the route and backs off |
+| The round's `election_max` passed | sessions `503 source_not_leader` (consensus refuses `NotLeader`) | Rotates at once |
+| The request's own deadline passed | `503 outcome_unknown` | Rotates (`Unavailable`) |
 
 Version 1 sessions and member reads (`/v2/read`) keep answering only at the leader: the service checks the role before `node.read`, so the follower half of `Read` changes nothing for them.
 
@@ -107,9 +108,15 @@ The "Discovery bound" section (`Detent:b16a3ec9`) changes: an idle cut-off membe
 
 **A read watermark on AppendRequest** (the leader names the newest quorum-confirmed probe). Rejected: a probe may be confirmed by acknowledgements older than the request, so its commit index can precede a write completed before the request.
 
+## Built
+
+`src/detent_authority/service_runtime.cc`, on the owner: `fresh` holds the tasks waiting for a round (`waiting`) and the round in flight (`batch`, its read `request`). An Open, a Next or a layouts request joins `waiting` once (`await_round`, `quorum_pending`); at the end of each pass, with no round in flight, one `node.read` takes every waiting task into `batch`. The round's completion marks each task `quorum_ready` or refuses it: layouts always `503 not_ready`, sessions through `read_failure`. Confirmed layouts go back to the head of the request queue and answer there, one per pass as before. A task waiting on a round is no work for the owner's sleep: the leader's answer is a peer frame, which wakes it, and the round's deadline is the Core's. Version 1 sessions, reads and results refuse `source_not_leader` at a follower before `node.read`. `Node::start` gives consensus a random start nonce, without which a follower refuses every `Read`. `/v1/health` reports `fresh_rounds`, `fresh_round_tasks` and `fresh_refusals`.
+
+Tests: `test_relay_service` A5 (relay D adopts nothing from a voter cut off at its start and syncs nothing at its seal) and `late_round` (V5: with the leader stopped, a layouts request that arrives while a follower's round waits gets a round of its own). Mutants in `tests/detent_relay/mutants`: `confirmation-skipped` (A2) and `late-joins-round` (V5). The cost is measured by `tests/detent_relay/read_round_measure.py`.
+
 ## Status
 
-Designed, not built. Waits for consensus-follower-read (the follower half of `Read`, ordered after the consensus quests holding `core.h`), then for restart-capacity and server-composition-adoption (they hold `service.cc`).
+Built on consensus-follower-read (`consensus:00207afb` pins it).
 
 The lead ruled the first round's questions:
 

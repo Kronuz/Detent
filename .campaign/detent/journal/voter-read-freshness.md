@@ -9,18 +9,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-design ready. Round 2 folds in .campaign/detent/reviews/voter-read-freshness-design.md (CHANGES at Detent:9bc009ce, review Detent:04dd6fbb): V1 per-start nonce `{start, token}` with the follower's drop rule; V2 A3 measures follower/leader Open and Next p50/p99, leader CPU, rounds per pass, tasks per round, with send-back thresholds (follower Open p99 > main + 5 ms; leader CPU > main + 10%; rounds per pass > 1); V3 refusals carry a reason in ReadIndexResponse; V4 one election_max deadline from send to applied; V5 late tasks never join the in-flight round, with its test; V7 rest/wake; V6, V8, V9 as notes. Lead's rulings on the four questions recorded in the doc's Status.
+Implementation round 1 (design APPROVED round 2, .campaign/detent/reviews/voter-read-freshness-design.md). Main merged (Detent:5bce8d6c); consensus pin 00207afb has consensus-follower-read. Code Detent:c49b09d4: `fresh` round on the owner (service_runtime.cc), v1 leader-only role checks, Node::start nonce, health counters. Tests: test_relay_service A5 rewritten (relay D adopts/syncs nothing from a cut-off voter; D15: started once), `late_round` (V5). Mutants tests/detent_relay/mutants/confirmation-skipped.patch (A2), late-joins-round.patch (V5). Measure script tests/detent_relay/read_round_measure.py (A3). Docs: namespace-s8.md, authority reference, USAGE + two site pages, MANAGED_FAILOVER "Discovery bound", design doc "Built".
 
 ## Next
 
-1. After the design review: consensus-follower-read (the lead's quest for the follower half of `Read`) lands, then code here once restart-capacity and server-composition-adoption land (they hold service.cc).
-2. Port managed-failover-isolated-leader's deterministic test (test_namespace_coordinator pooled block, adapted: the cut-off member now refuses), forced probe (job 261121-215644-6517f3's command) and the "Discovery bound" section (Detent:b16a3ec9, rewritten per the design).
-3. A2 mutant: skip the confirmation; relay D's A5 cases 20 of 20 under load (adapt D15: relay D started twice).
-4. A3 strict A/A + before/after; A4 docs; A5 probe 8/8 and system tests x50 plain and TSan.
+1. Local: test_relay_service at the branch; read_round_measure.py smoke.
+2. Round jobs: A2 test_relay_service x20 under load + two mutants (--fails-without); A1 suite (`campaign verify`); A5 forced probe x8 (.scratch/vrf/probe-at-leader.sh) + partition/failover x50 plain and TSan (2x25); A3 strict measure at main (A/A x2) and branch (x2).
 
 ## Blocked on
 
-The lead: re-review of the design (round 2), and consensus-follower-read landing. The A3 thresholds are in the doc's Cost section for the quest file.
+Nothing.
 
 ## Evidence
 

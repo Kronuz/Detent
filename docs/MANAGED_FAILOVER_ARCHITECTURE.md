@@ -24,4 +24,14 @@ Legacy single-endpoint managed sources retry one configured endpoint. In the pin
 5. Authentication, TLS and identity negatives fail closed. SourceBehind cannot regress state. History loss negotiates a snapshot. Both delivery modes and legacy single-endpoint behavior remain covered.
 6. Native, sanitizer and reduced Linux/FreeBSD process checks use the pinned consensus baseline. Measure periodic refresh load separately.
 
+## Discovery bound
+
+A member answers a version 2 Open and Next only once a read round confirms it current with its leader ([voter read freshness](design/voter-read-freshness.md)). A pooled agent whose session is at a member cut off from the majority reaches a majority member within the sum, over the cut-off members it tries first, of each one's cost:
+
+1. A Next parked when the cut happened: the rest of its wait, at most the remaining refresh interval (1.2 × `quorum_refresh` with jitter).
+2. The next request there, a Next or the refresh's Open: one refusal, `source_not_leader`, at most `election_max` (2 s by default) after it arrives, then the next endpoint at once.
+3. No answer: one request deadline, then the next endpoint at once.
+
+Reconnect backoff applies only after a whole round fails. Add the Open and first Next at the majority member and accepted local publication. With three voters at most one member is cut off, so an agent at a 1-second refresh reaches the majority within about 1.2 s + 2 s plus that work. `test_system_managed_partition` asserts convergence within 30 seconds at a 1-second refresh, and `managed.py` records each agent's time (`managed_converged`).
+
 This is one complete component under [Stage 6](STAGE6_ARCHITECTURE.md), with a consolidated review after implementation. It changes no consensus dependency or membership contract.
