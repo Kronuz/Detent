@@ -10746,6 +10746,19 @@
         "todo": "f0914a5f"
       },
       "text": "to do, critical path first:\ntodo: land consensus-lazy-membership-await (nothing keeps it from landing; new): `campaign land consensus-lazy-membership-await`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T11:49:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T11:49:38",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:03c37b5 (job retries); installing is the owner's",
+      "id": "msg-896",
+      "notice": "skill landed 03c37b5e8db69b71d21e32894a037f24a2a87f90",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:03c37b5 Retry failed jobs: job submit --retries, job list --failed, wind-down docs"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
