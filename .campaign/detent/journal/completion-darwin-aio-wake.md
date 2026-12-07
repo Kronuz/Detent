@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: blocked on owner: D184(2), the handoff gap (A2: driver p50 53-59 us vs inline-loop 33-35 us at completion:718aa37); spin task waits on the same call
+State: ready for review (D187(1): the owner accepts the handoff gap, no spin; spin task dropped)
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
