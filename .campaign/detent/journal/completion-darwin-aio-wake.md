@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: waiting on jobs 261207-002325-1a5d51 261207-002342-3964f2 261207-002345-b24ffe 261207-002348-454095
+State: ready for review (lead restored the 100 ms bound at completion:fe1cbf7; evidence reruns follow)
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
