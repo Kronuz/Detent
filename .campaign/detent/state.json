@@ -9809,6 +9809,21 @@
       "closed": "taken over: daemon test as quest authority-daemon-test-trace; M4 and macos-x86_64 transport flakes and the unsequenced draws in hunt.md (draws quick-fixed); pin bumps wait on Xapiand's library landings",
       "id": "msg-782",
       "text": "Second arm64 pass (flake sweep, 2026-12-05 night): no new branches. Ruled out by measurement on the M4 and an arm64 Linux container, so nobody repeats them: 64-byte padding of contended atomics is right (64 apart 1.64 ns/add, same line 6-7 ns); no mmap/madvise/O_DIRECT code assumes 4 KiB pages (16 KiB and 64 KiB kernels are safe); prospect split_words/count_words on NEON is +28% in isolation but -1.7% on ingest, inside the spread, so not proposed; Linux arm64's runtime-dispatched atomics cost the same as inline LSE, so no -march change. Details: https://gist.github.com/Kronuz/af3cede8f47814275caad2692b4e1a4c (last section). Your action list is unchanged from msg-777: Detent fix/authority-daemon-test; after the library branches land, bump Detent's pins (task, logger, completion, compressors, strict-stox; crc32c via journal); consensus_transport_idle's 48 KB slope on Apple M4 and seeds_rate's wall-clock bound are yours."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:44:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T21:44:12",
+      "by": "campaign",
+      "closed": "fix rounds of journal-found-power-atomic (file set widened) and consensus-seeds-rate-flake-2 (merge main) launched 2026-12-06",
+      "id": "msg-828",
+      "settles": {
+        "todo": "d6ebc785"
+      },
+      "text": "to do, critical path first:\ntodo: finish journal-found-power-atomic (nothing moved it for 108 h: ready for review (jobs queued: 261202-095325-4c0c88 095327-f78ca2 095329-ed20c7 095331-d86ad1 095333-40c11c 095335-13eefc 095347-8ea167 095349-d7ab6d 095355-7603ca 095406-9debc9 095408-76110c 095412-f360c4 093437-186a31 094932-1b6497 075251-17654b 075253-081850, CI after the push of 1f719b0); to land: quest/detent/journal-found-power-atomic changes files outside its file set (include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt): bench/found_bench.cc; listed 98 h): `campaign status journal-found-power-atomic`\ntodo: finish consensus-seeds-rate-flake-2 (nothing moved it for 111 h: ready for review (jobs 261202-070749-7f052c 261202-070753-4d8865 261202-070757-d0cba5 261202-070803-4e2578 261202-070808-630ac0); to land: main changed 23 files since quest/detent/consensus-seeds-rate-flake-2 branched (e.g. CHANGELOG.md): merge main into it (`campaign land consensus-seeds-rate-flake-2 --merge-main`); listed 98 h): `campaign land consensus-seeds-rate-flake-2 --merge-main`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
