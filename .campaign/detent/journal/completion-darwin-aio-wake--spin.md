@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake--spin: journal
 
-State: ready for review
+State: waiting on jobs 261206-224332-470f32 261206-224338-4276cb
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
