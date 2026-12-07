@@ -1,0 +1,12 @@
+diff --git a/tests/detent_relay/test_relay_service.py b/tests/detent_relay/test_relay_service.py
+--- a/tests/detent_relay/test_relay_service.py
++++ b/tests/detent_relay/test_relay_service.py
+@@ -455,7 +455,7 @@
+             self.start_relay("c")
+             mirror = self.relay_ready("c")["mirror"]
+             self.log("after C: " + self.diagnosis())
+-            if not lagging.refused:
++            if True:  # mutant: no attempt is void
+                 return gated, lagging, mirror
+             self.log(
+                 f"C attempt {attempt} void: the voter refused {lagging.refused} requests; {mirror}"

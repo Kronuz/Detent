@@ -15,13 +15,15 @@ import http.client
 import json
 import os
 import shutil
-import socket
 import ssl
 import subprocess
 import sys
 import time
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
+from ports import lease_ports  # noqa: E402
 
 TOKEN = "0123456789abcdef0123456789abcdef"
 CONTEXT = {
@@ -33,6 +35,17 @@ CONTEXT = {
 # slack covers host load) and then hold for HOLD.
 BOUND = 5.0
 HOLD = 4.0
+
+
+def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
+    """The authority's detent-authority.json beside its one private secrets file (`secrets`, by path)."""
+    secrets = path.with_name(f"{path.stem}-secrets.json")
+    secrets.write_text(json.dumps({"credentials": configuration["credentials"]}))
+    secrets.chmod(0o600)
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    path.write_text(json.dumps(main | {"secrets": secrets.name}))
+    path.chmod(0o600)
+    return path
 
 
 def health(port: int, context: ssl.SSLContext) -> dict[str, Any] | None:
@@ -52,10 +65,7 @@ class Cluster:
     def __init__(self, binary: Path, certificates: Path, directory: Path) -> None:
         self.directory = directory
         directory.mkdir(parents=True)
-        reservations = [socket.socket() for _ in range(6)]
-        for reservation in reservations:
-            reservation.bind(("127.0.0.1", 0))
-        self.ports = [reservation.getsockname()[1] for reservation in reservations]
+        self.ports = lease_ports(6)
         names = ["one", "two", "three"]
         voters = []
         for index, name in enumerate(names):
@@ -88,11 +98,7 @@ class Cluster:
             }
             if sys.platform.startswith("linux"):
                 configuration["storage_backend"] = "native"
-            path = directory / f"node-{index}.json"
-            path.write_text(json.dumps(configuration))
-            path.chmod(0o600)
-        for reservation in reservations:
-            reservation.close()
+            private_authority(directory / f"node-{index}.json", configuration)
         self.context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
         self.children: dict[int, subprocess.Popen[bytes]] = {}
         for index in range(3):
@@ -100,7 +106,7 @@ class Cluster:
             self.children[index] = subprocess.Popen(
                 [
                     str(binary),
-                    "--authority",
+                    "--config",
                     str(directory / f"node-{index}.json"),
                     "--port",
                     str(self.ports[index + 3]),

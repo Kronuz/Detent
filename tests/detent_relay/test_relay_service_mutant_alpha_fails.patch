@@ -1,0 +1,13 @@
+diff --git a/tests/detent_relay/test_relay_service.py b/tests/detent_relay/test_relay_service.py
+index ae48cd8e..bfcab5b9 100644
+--- a/tests/detent_relay/test_relay_service.py
++++ b/tests/detent_relay/test_relay_service.py
+@@ -55,7 +55,7 @@ LAYOUT = {
+     "period": 4,
+     "carry_bytes": 64,
+     "carry_count": 2,
+-    "alpha_num": 1,
++    "alpha_num": 8,
+     "alpha_den": 1,
+ }
+ 

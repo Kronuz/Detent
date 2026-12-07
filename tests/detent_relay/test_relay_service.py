@@ -6,7 +6,8 @@ head + 1, raw and zstd), is byte-identical at the authority, A and B, and on A's
 also when every other W5 next answers `409 session_busy`; the answer at no cursor, read here
 without HttpUpstream, equals the probe's at every endpoint. Relay C reads past a voter that
 refuses (503) within one sync, and past one that lags behind its mirror to the current one.
-A2: A and B restart, fetch no file their mirror holds, and answer unchanged.
+A2: A and B restart, fetch no file their mirror holds, and answer unchanged. At rest the relays
+wait on their upstreams and make no sync (relay-mirror-idle-wake).
 A3: the relays refuse member routes and a `voters` configuration and link no consensus.
 A5: a voter that knows no live leader (two voters stopped) answers both history routes 503 while
 its `/v1/health` reports it not ready, and from its return when it was stopped itself (the absence
@@ -26,7 +27,6 @@ import json
 import os
 import shutil
 import signal
-import socket
 import ssl
 import subprocess
 import sys
@@ -34,6 +34,9 @@ import threading
 import time
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
+from ports import lease_ports  # noqa: E402
 
 CONTEXT = {
     "cluster": "63" + "00" * 15,
@@ -44,14 +47,15 @@ WRITER = "a1" * 16  # the producer
 MIRROR = "b2" * 16  # relay A at the authority
 READER = "c3" * 16  # downstream readers at either relay, and relay B at A
 NAMES = ["a", "b", "c", "d"]  # "d" is written rarely: its small roll-ups stay sections
-# Small seals and roll-ups, and a block limit of twice the live bytes, so a short run reaches
-# bases, blocks and the sections between roll-ups.
+# Small seals and roll-ups, and a cut once the younger blocks reach the live bytes (alpha 1), so a short
+# run reaches bases, blocks and the sections between roll-ups. The enabling entry's first bases exist only
+# for namespaces written before it, so a base must come from a cut.
 LAYOUT = {
     "seal_transactions": 3,
     "period": 4,
     "carry_bytes": 64,
     "carry_count": 2,
-    "alpha_num": 8,
+    "alpha_num": 1,
     "alpha_den": 1,
 }
 
@@ -66,7 +70,8 @@ class Proxy:
     it answers every other W5 next `409 session_busy` itself, as a voter does while the session's
     previous answer retires; when `lagging`, it answers every layouts request with the first one it
     forwarded, as a voter cut off from the quorum did before A5; when `closed`, it answers
-    everything 503 `not_ready`, as a voter that knows no live leader answers its history routes."""
+    everything 503 `not_ready`, as a voter that knows no live leader answers its history routes.
+    `refused` counts the voter's own 503 `not_ready` answers it forwarded."""
 
     def __init__(
         self,
@@ -76,6 +81,7 @@ class Proxy:
         busy: bool = False,
     ) -> None:
         self.busy, self.lagging, self.closed, self.stale = 0, False, False, 0
+        self.refused = 0
         self.first: tuple[int, dict[str, str], bytes] | None = None
         nexts = itertools.count()
         proxy = self
@@ -109,8 +115,9 @@ class Proxy:
                     proxy.stale += 1
                     self.answer(*proxy.first)
                     return
+                # A relay's parked next waits up to 30 s.
                 connection = http.client.HTTPSConnection(
-                    "localhost", upstream, context=context, timeout=10
+                    "localhost", upstream, context=context, timeout=45
                 )
                 try:
                     connection.request(
@@ -131,6 +138,8 @@ class Proxy:
                         or k.lower().startswith("x-detent-")
                     }
                     answer = (response.status, headers, response.read())
+                    if answer[0] == 503 and b'"not_ready"' in answer[2]:
+                        proxy.refused += 1
                     if layouts and answer[0] == 200 and not proxy.first:
                         proxy.first = answer
                 except (OSError, http.client.HTTPException):
@@ -165,15 +174,33 @@ class Proxy:
         self.server.server_close()
 
 
-def free_port() -> int:
-    with socket.socket() as reservation:
-        reservation.bind(("127.0.0.1", 0))
-        return int(reservation.getsockname()[1])
-
-
 def private(path: Path, value: dict[str, Any]) -> Path:
     path.write_text(json.dumps(value))
     path.chmod(0o600)
+    return path
+
+
+def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
+    """The authority's detent-authority.json beside its one private secrets file (`secrets`, by path)."""
+    secrets = private(
+        path.with_name(f"{path.stem}-secrets.json"),
+        {"credentials": configuration["credentials"]},
+    )
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    return private(path, main | {"secrets": secrets.name})
+
+
+def private_relay(path: Path, configuration: dict[str, Any]) -> Path:
+    """The relay's detent-relay.json beside its one private secrets file (`secrets`, by path)."""
+    mirror = dict(configuration["mirror"])
+    secrets = {
+        "credentials": configuration["credentials"],
+        "upstream_token": mirror.pop("token"),
+    }
+    secrets_path = private(path.with_name(f"{path.stem}-secrets.json"), secrets)
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    main |= {"mirror": mirror, "secrets": secrets_path.name}
+    path.write_text(json.dumps(main))
     return path
 
 
@@ -190,9 +217,9 @@ class Run:
         self.directory = Path.cwd() / ".scratch" / f"relay-service-{os.getpid()}"
         self.directory.mkdir(parents=True)
         self.context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
-        self.peers = [free_port() for _ in range(3)]
-        self.http = [free_port() for _ in range(3)]
-        self.relay_ports = {name: free_port() for name in ("a", "b", "c", "d")}
+        self.peers = lease_ports(3)
+        self.http = lease_ports(3)
+        self.relay_ports = dict(zip(NAMES, lease_ports(4)))
         self.upstreams: dict[str, tuple[list[int], str]] = {}
         self.mirror_options: dict[str, dict[str, Any]] = {}
         self.children: dict[str, subprocess.Popen[bytes]] = {}
@@ -200,6 +227,19 @@ class Run:
         self.sequence = 0
         self.leading: int | None = None
         self.started = time.monotonic()
+        self.answers: dict[str, dict[str, Any]] = {}
+        self.idle_seal_after = int(os.environ.get("RELAY_SERVICE_IDLE_SEAL_AFTER", "0"))
+
+    def diagnosis(self) -> str:
+        """Each voter's health and the last probed answers' files, for a failure's log."""
+        lines = []
+        for index, port in enumerate(self.http):
+            health = self.health(port) or {}
+            fields = {k: health.get(k) for k in ("role", "term", "committed", "applied", "ready")}
+            lines.append(f"voter {index} (paused {index in self.paused}): {fields}")
+        for name, answer in self.answers.items():
+            lines.append(f"{name}: {[file['name'] for file in answer.get('files', [])]}")
+        return "\n".join(lines)
 
     # Processes.
     def start(self, name: str, command: list[str]) -> None:
@@ -275,12 +315,14 @@ class Run:
             }
             if sys.platform.startswith("linux"):
                 configuration["storage_backend"] = "native"
-            path = private(self.directory / f"voter-{index}.json", configuration)
+            path = private_authority(
+                self.directory / f"voter-{index}.json", configuration
+            )
             self.start(
                 f"voter-{index}",
                 [
                     str(self.authority),
-                    "--authority",
+                    "--config",
                     str(path),
                     "--port",
                     str(self.http[index]),
@@ -319,7 +361,7 @@ class Run:
                 }
             ],
         } | extra
-        return private(self.directory / f"relay-{name}.json", configuration)
+        return private_relay(self.directory / f"relay-{name}.json", configuration)
 
     def start_relay(self, name: str) -> None:
         path = self.relay_configuration(name, *self.upstreams[name])
@@ -377,6 +419,74 @@ class Run:
             time.sleep(0.05)
         raise AssertionError("the authority elected no leader")
 
+    def settled(self) -> int:
+        """Waits until every voter reports ready at one term; answers the leader."""
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            healths = [self.health(port) or {} for port in self.http]
+            if (
+                all(health.get("ready") for health in healths)
+                and len({health.get("term") for health in healths}) == 1
+            ):
+                return self.leader()
+            time.sleep(0.05)
+        raise AssertionError(
+            f"the voters never settled on one ready term:\n{self.diagnosis()}"
+        )
+
+    def start_c(self) -> tuple[Proxy, Proxy, dict[str, Any]]:
+        """Starts relay C on two proxies of the leader, `gated` (closed: 503 `not_ready`) then
+        `lagging`, once every voter is ready, and answers them and C's mirror health at ready. C's
+        first sync must read past `gated` to the voter. An attempt in which the voter itself refused
+        through `lagging` (an election under load) tests nothing of C: it is void, and C starts again
+        from an empty mirror."""
+        for attempt in range(1, 4):
+            leader = self.settled()
+            lagging = Proxy(self.certificates, self.context, self.http[leader])
+            gated = Proxy(self.certificates, self.context, self.http[leader])
+            gated.closed = True
+            self.upstreams["c"] = ([gated.port, lagging.port], MIRROR)
+            if attempt == 1 and os.environ.get("RELAY_SERVICE_ELECTION_BEFORE_C"):
+                # The probe: the leader stops past election_max and returns as C starts, so it
+                # refuses (the absence rule) through C's first syncs.
+                self.pause(leader)
+                time.sleep(2.5)
+                self.resume(leader)
+            self.log("before C: " + self.diagnosis())
+            self.start_relay("c")
+            mirror = self.relay_ready("c")["mirror"]
+            self.log("after C: " + self.diagnosis())
+            if not lagging.refused:
+                return gated, lagging, mirror
+            self.log(
+                f"C attempt {attempt} void: the voter refused {lagging.refused} requests; {mirror}"
+            )
+            self.stop("relay-c")
+            gated.close()
+            lagging.close()
+            shutil.rmtree(self.directory / "mirror-c")
+            shutil.rmtree(self.directory / "relay-run-c", ignore_errors=True)
+        raise AssertionError("relay C met a refusing voter in each of 3 attempts")
+
+    def positioned(self) -> None:
+        """Waits until the leader's history answers: positions are enabled and seal 0 is cut, so every
+        later transaction is positioned and seals every `seal_transactions` of them, exactly."""
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            try:
+                status, _ = self.call(
+                    self.http[self.leader()],
+                    "/v2/history/layouts",
+                    {"namespaces": NAMES},
+                    MIRROR,
+                )
+            except (OSError, http.client.HTTPException):
+                status = 0
+            if status == 200:
+                return
+            time.sleep(0.05)
+        raise AssertionError("the authority's history never answered")
+
     def write(self, path: str, fields: dict[str, Any]) -> dict[str, Any]:
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
@@ -418,6 +528,10 @@ class Run:
                 },
             )
             check(receipt.get("status") == "applied", f"transaction refused: {receipt}")
+            if self.sequence == self.idle_seal_after:
+                # The probe: a pause past seal_after with two writes pending, as an election under
+                # load makes; the leader's idle seal (D136) leaves the run's last write unsealed.
+                time.sleep(1.5)
 
     def relay_ready(self, name: str) -> dict[str, Any]:
         deadline = time.monotonic() + 60
@@ -465,7 +579,7 @@ class Run:
         status, body = self.call(
             port,
             "/v2/distribution/session/next",
-            {"version": 2, "session": session, "namespaces": names, "wait_ms": 0},
+            {"version": 2, "session": session, "namespaces": names, "wait_ms": 0, "seal": 2**64 - 1},
             token,
         )
         check(status == 200, f"next at {port} answered {status}: {body[:256]!r}")
@@ -477,10 +591,26 @@ class Run:
         check(bool(payload), f"next at {port} carried no frames")
         return hashlib.sha256(payload).hexdigest()
 
+    @staticmethod
+    def unsealed(answer: dict[str, Any]) -> dict[str, tuple[int, int]]:
+        """The namespaces whose files stop short of their head: (files' last position, head). A
+        write left pending by the count of `seal_transactions` seals only at the leader's idle seal
+        (D136), seal_after (1 s) later."""
+        reached: dict[str, int] = {}
+        for file in answer["files"]:
+            last = int(file["name"].rsplit("-", 1)[1])
+            reached[file["namespace"]] = max(reached.get(file["namespace"], 0), last)
+        return {
+            name: (reached.get(name, 0), head)
+            for name, head in answer["heads"].items()
+            if reached.get(name, 0) != head
+        }
+
     def converged(self, ports: dict[str, tuple[int, str]]) -> dict[str, dict[str, Any]]:
-        """Probes every endpoint until all answer alike; the writes are done, so the leader's is final.
-        A relay still syncing may collect a file between the probe's layouts and its read: a probe
-        that fails counts as not yet converged."""
+        """Probes every endpoint until all answer alike and the authority's files reach every head:
+        the writes are done and sealed, so the leader's is final. A relay still syncing may collect a
+        file between the probe's layouts and its read: a probe that fails counts as not yet
+        converged."""
         deadline = time.monotonic() + 60
         last: dict[str, dict[str, Any]] = {}
         failed = ""
@@ -491,14 +621,19 @@ class Run:
                 failed = str(error)
                 time.sleep(0.2)
                 continue
-            if all(answer == last["authority"] for answer in last.values()):
+            self.answers = last
+            if not self.unsealed(last["authority"]) and all(
+                answer == last["authority"] for answer in last.values()
+            ):
                 return last
             time.sleep(0.2)
         differing = {
             name for name, answer in last.items() if answer != last["authority"]
         }
+        unsealed = self.unsealed(last["authority"]) if last else {}
         raise AssertionError(
-            f"answers never converged; differing: {differing}; last failure: {failed}"
+            f"answers never converged; differing: {differing}; unsealed: {unsealed}; "
+            f"last failure: {failed}"
         )
 
     def on_disk(self, name: str, answer: dict[str, Any]) -> None:
@@ -758,31 +893,79 @@ class Run:
         )
 
 
+def converged_probe() -> int:
+    """The wait behind the check "the layouts reach only", on job 261202-005355-e8a152's answer: every endpoint agreed while
+    c's files stopped at 12 below its head 13 (an idle seal in an election had split a triple), then
+    the idle seal added c's section 13-13. converged() must return the sealed answer."""
+    run = Run.__new__(Run)
+    run.answers = {}
+    layouts = {
+        "a": "8 9-10 11-12 13-13",
+        "b": "5 6-6 7-7 8-8 9-9",
+        "c": "6 7-8 9-10 11-12",
+        "d": "1 2-2 3-3 4-4",
+    }
+    files = [
+        {
+            "namespace": name,
+            "kind": "block" if "-" in at else "base",
+            "name": f"{'block' if '-' in at else 'base'}-{name}-incarnation-{at}",
+        }
+        for name, ats in layouts.items()
+        for at in ats.split()
+    ]
+    heads = {"a": 13, "b": 9, "c": 13, "d": 4}
+    section = {
+        "namespace": "c",
+        "kind": "section",
+        "name": "seal-36/block-c-incarnation-13-13",
+    }
+    rounds = iter(
+        [{"files": files, "heads": heads}, {"files": files + [section], "heads": heads}]
+    )
+    answer: dict[str, Any] = {}
+
+    def probe(port: int, _: str) -> dict[str, Any]:
+        nonlocal answer
+        if port == 0:
+            answer = next(rounds)
+        return answer
+
+    run.probe = probe  # type: ignore[method-assign]
+    first = run.converged(
+        {"authority": (0, MIRROR), "a": (1, READER), "b": (2, READER), "c": (3, READER)}
+    )
+    kinds = {file["kind"] for file in first["authority"]["files"]}
+    check(
+        kinds == {"base", "block", "section"},
+        f"converged on e8a152's unsealed answer: {kinds}",
+    )
+    print(
+        "converged: e8a152's answer, c's files at 12 below its head 13, waited for the idle seal"
+    )
+    return 0
+
+
 def main() -> int:
+    if os.environ.get("RELAY_SERVICE_CONVERGED_PROBE"):
+        return converged_probe()
     run = Run(*(Path(argument).resolve() for argument in sys.argv[1:5]))
     try:
         run.voters()
         run.leader()
+        run.positioned()
         run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         run.churn(12, 0)  # history before any relay
-        # Relay C reads two proxies of the leader: `gated`, closed (503 `not_ready`) until
-        # `lagging` has answered C an older seal, then `lagging`.
-        leader = run.http[run.leader()]
-        lagging = Proxy(run.certificates, run.context, leader)
-        gated = Proxy(run.certificates, run.context, leader)
-        gated.closed = True
         run.upstreams = {
             "a": (run.http, MIRROR),
             "b": ([run.relay_ports["a"]], READER),
-            "c": ([gated.port, lagging.port], MIRROR),
         }
         for name in ("a", "b"):
             run.start_relay(name)
         for name in ("a", "b"):
             run.relay_ready(name)
-        # A is ready, so the history is: C's first sync reads past the refusing source.
-        run.start_relay("c")
-        mirror = run.relay_ready("c")["mirror"]
+        # Relay C reads `gated` until `lagging` has answered C an older seal, then `lagging`.
+        gated, lagging, mirror = run.start_c()
         check(
             mirror["sync_failures"] == 0,
             f"relay C failed a sync on a source that refused: {mirror}",
@@ -818,13 +1001,6 @@ def main() -> int:
             f"byte-identical at the authority, A and B, the answer at no cursor also read directly; "
             f"heads {heads}"
         )
-        # Relay C is at the authority's seal; its only open upstream now answers an older one.
-        lagging.lagging = True
-        deadline = time.monotonic() + 30
-        while not lagging.stale and time.monotonic() < deadline:
-            time.sleep(0.05)
-        check(lagging.stale > 0, "relay C never asked the lagging voter")
-        gated.closed = False
         # W5's session contract: a next on a busy session (409 session_busy) is asked again.
         proxy = Proxy(run.certificates, run.context, run.http[run.leader()], busy=True)
         try:
@@ -839,8 +1015,27 @@ def main() -> int:
         run.log(
             f"W5: {proxy.busy} nexts answered 409 session_busy; the reader asked again, answers unchanged"
         )
-
-        held = {file["name"] for file in first["authority"]["files"]}
+        # At rest each relay waits on its upstream: no sync in 2 s, where every 100 ms polled 20.
+        rested = {name: run.mirror(name)["syncs"] for name in ("a", "b", "c")}
+        time.sleep(2)
+        for name, syncs in rested.items():
+            check(
+                run.mirror(name)["syncs"] - syncs <= 1,
+                f"relay {name} synced at rest: {syncs} then {run.mirror(name)}",
+            )
+        run.log("idle: relays A, B and C made no sync in 2 s at rest")
+        # Relay C is at the authority's seal; its only open upstream now answers an older one, and
+        # a write wakes C to read it.
+        lagging.lagging = True
+        run.churn(1, 6)
+        deadline = time.monotonic() + 30
+        while not lagging.stale and time.monotonic() < deadline:
+            time.sleep(0.05)
+        check(lagging.stale > 0, "relay C never asked the lagging voter")
+        gated.closed = False
+        # A and B as they stop, past the write that woke C and its seal (seal_after, 1 s, later).
+        settled = run.converged(run.endpoints())
+        held = {file["name"] for file in settled["authority"]["files"]}
         run.stop("relay-b")
         run.stop("relay-a")
         run.start_relay("a")
@@ -854,7 +1049,7 @@ def main() -> int:
         again = {name: run.probe(*where) for name, where in run.endpoints().items()}
         for name in ("a", "b"):
             check(
-                again[name] == first[name],
+                again[name] == settled[name],
                 f"relay {name} answers differently after a restart",
             )
         # The next seals: the restarted relays follow them again, and C moves off its lagging voter.
@@ -877,6 +1072,7 @@ def main() -> int:
         run.a5()
         return 0
     except BaseException:
+        print(run.diagnosis(), flush=True)
         for log in sorted(run.directory.glob("*.log")):
             print(
                 f"--- {log.name}\n{log.read_text(errors='replace')[-3000:]}", flush=True

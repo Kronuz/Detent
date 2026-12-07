@@ -19,6 +19,9 @@ import time
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
+from ports import lease_ports  # noqa: E402
+
 CONTEXT = {
     "cluster": "63" + "00" * 15,
     "group": "67" + "00" * 15,
@@ -34,14 +37,6 @@ def has_ipv6() -> bool:
     except OSError:
         return False
     return True
-
-
-def free_port() -> int:
-    # Reserved on :: for both families, so no IPv4 listener holds the port the daemon binds.
-    with socket.socket(socket.AF_INET6) as reservation:
-        reservation.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
-        reservation.bind(("::", 0))
-        return int(reservation.getsockname()[1])
 
 
 def health(address: str, port: int, context: ssl.SSLContext) -> dict[str, Any]:
@@ -109,8 +104,11 @@ def authority_configuration(
     }
     if sys.platform.startswith("linux"):
         configuration["storage_backend"] = "native"
-    path = directory / "authority.json"
-    path.write_text(json.dumps(configuration))
+    secrets = directory / "authority-secrets.json"
+    secrets.write_text(json.dumps({"credentials": configuration.pop("credentials")}))
+    secrets.chmod(0o600)
+    path = directory / "detent-authority.json"
+    path.write_text(json.dumps(configuration | {"secrets": secrets.name}))
     path.chmod(0o600)
     return path
 
@@ -127,17 +125,21 @@ def relay_configuration(certificates: Path, directory: Path, port: int) -> Path:
             "directory": str(directory / "mirror"),
             "cluster": CONTEXT["cluster"],
             "namespaces": ["ns"],
-            "upstreams": [{"address": "::1", "port": free_port()}],
-            "token": TOKEN,
+            "upstreams": [{"address": "::1", "port": lease_ports(1, "::")[0]}],
             "timeout_ms": 2000,
         },
+        "secrets": "relay-secrets.json",
+    }
+    secrets = {
+        "upstream_token": TOKEN,
         "credentials": [
             {"token": "cd" * 16, "principal": "reader", "namespaces": ["ns"]}
         ],
     }
-    path = directory / "relay.json"
+    (directory / "relay-secrets.json").write_text(json.dumps(secrets))
+    (directory / "relay-secrets.json").chmod(0o600)
+    path = directory / "detent-relay.json"
     path.write_text(json.dumps(configuration))
-    path.chmod(0o600)
     return path
 
 
@@ -153,11 +155,11 @@ def main() -> int:
     directory = Path.cwd() / ".scratch" / f"dual-stack-{time.monotonic_ns()}"
     directory.mkdir(parents=True)
     context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
-    ports = [free_port() for _ in range(5)]
+    ports = lease_ports(5, "::")
     commands = {
         "authority": [
             str(authority),
-            "--authority",
+            "--config",
             str(authority_configuration(certificates, directory, ports[:3])),
             "--port",
             str(ports[3]),

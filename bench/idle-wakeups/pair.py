@@ -7,13 +7,16 @@ import json
 import os
 import shutil
 import signal
-import socket
 import ssl
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 from typing import Any, Self
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "support"))
+from ports import lease_ports
 
 CONTEXT = {
     "cluster": "63" + "00" * 15,
@@ -34,16 +37,34 @@ LAYOUT = {
 }
 
 
-def free_port() -> int:
-    with socket.socket() as reservation:
-        reservation.bind(("127.0.0.1", 0))
-        return int(reservation.getsockname()[1])
-
-
 def private(path: Path, value: dict[str, Any]) -> Path:
     path.write_text(json.dumps(value))
     path.chmod(0o600)
     return path
+
+
+def private_relay(path: Path, configuration: dict[str, Any]) -> Path:
+    """The relay's detent-relay.json beside its one private secrets file (`secrets`, by path)."""
+    mirror = dict(configuration["mirror"])
+    secrets = {
+        "credentials": configuration["credentials"],
+        "upstream_token": mirror.pop("token"),
+    }
+    secrets_path = private(path.with_name(f"{path.stem}-secrets.json"), secrets)
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    main |= {"mirror": mirror, "secrets": secrets_path.name}
+    path.write_text(json.dumps(main))
+    return path
+
+
+def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
+    """The authority's detent-authority.json beside its one private secrets file (`secrets`, by path)."""
+    secrets = private(
+        path.with_name(f"{path.stem}-secrets.json"),
+        {"credentials": configuration["credentials"]},
+    )
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    return private(path, main | {"secrets": secrets.name})
 
 
 class Pair:
@@ -62,7 +83,7 @@ class Pair:
         self.transactions = transactions
         self.interval_ms = interval_ms
         self.children: dict[str, subprocess.Popen[bytes]] = {}
-        self.authority_port, self.relay_port = free_port(), free_port()
+        self.authority_port, self.relay_port = lease_ports(2)
         scratch = self.source / ".scratch"
         scratch.mkdir(exist_ok=True)
         self.root = Path(tempfile.mkdtemp(prefix="idle-pair-", dir=scratch))
@@ -95,6 +116,17 @@ class Pair:
         body: dict[str, Any] | None = None,
         token: str = WRITER,
     ) -> tuple[int, bytes]:
+        status, _, answer = self.exchange(port, path, body, token)
+        return status, answer
+
+    def exchange(
+        self,
+        port: int,
+        path: str,
+        body: dict[str, Any] | None = None,
+        token: str = WRITER,
+    ) -> tuple[int, dict[str, str], bytes]:
+        """call(), with the answer's headers (lowercase names)."""
         connection = self.connection(port)
         try:
             headers = {"Connection": "close"}
@@ -105,7 +137,12 @@ class Pair:
                 headers["Content-Type"] = "application/json"
                 connection.request("POST", path, json.dumps(body), headers)
             response = connection.getresponse()
-            return response.status, response.read()
+            answer = response.read()
+            return (
+                response.status,
+                {name.lower(): value for name, value in response.getheaders()},
+                answer,
+            )
         finally:
             connection.close()
 
@@ -154,6 +191,40 @@ class Pair:
             time.sleep(0.02)
         raise RuntimeError("the authority's history never became available")
 
+    def layouts_seal(self, port: int, token: str) -> int | None:
+        """The seal of the upstream's layouts table, or None while it serves no history. Every
+        configuration here mirrors "a"."""
+        status, body = self.call(
+            port, "/v2/history/layouts", {"namespaces": ["a"]}, token
+        )
+        return int.from_bytes(body[24:32], "little") if status == 200 else None
+
+    def settle(self, timeout: float = 30) -> int:
+        """Waits until the authority owes no seal and the relay serves its seal; returns that seal.
+        It owes none once its layouts seal reaches the index it had applied in a health snapshot
+        captured after this call began, so after every write that returned before it. D136 seals a
+        change seal_after after it, so a check that no seal lands must start here."""
+        began = time.monotonic()
+        deadline = began + timeout
+        while time.monotonic() < deadline:
+            asked = time.monotonic()
+            health = self.health(self.authority_port) or {}
+            applied, age = health.get("applied"), health.get("snapshot_age_ms")
+            fresh = (
+                applied is not None
+                and age is not None
+                and asked - (age + 1) / 1000 > began
+            )
+            seal = self.layouts_seal(self.authority_port, MIRROR) if fresh else None
+            if (
+                seal is not None
+                and seal >= applied
+                and self.layouts_seal(self.relay_port, READER) == seal
+            ):
+                return seal
+            time.sleep(0.01)
+        raise RuntimeError("the authority's seal never settled at the relay")
+
     def launch(self, name: str, command: list[str]) -> None:
         with (self.root / f"{name}.log").open("wb") as log:
             self.children[name] = subprocess.Popen(
@@ -183,8 +254,8 @@ class Pair:
             "key": str(self.certificates / "one.key"),
             "ca": self.ca,
         }
-        authority = private(
-            self.root / "authority.json",
+        authority = private_authority(
+            self.root / "detent-authority.json",
             CONTEXT
             | {
                 "directory": str(self.root / "authority-data"),
@@ -208,7 +279,7 @@ class Pair:
             "authority",
             [
                 str(self.authority),
-                "--authority",
+                "--config",
                 str(authority),
                 "--port",
                 str(self.authority_port),
@@ -237,8 +308,8 @@ class Pair:
         # The history answers a few hundred ms after the last write; a relay started before then
         # fails its first sync and retries one interval later, a minute in the idle count.
         self.wait_history()
-        relay = private(
-            self.root / "relay.json",
+        relay = private_relay(
+            self.root / "detent-relay.json",
             {
                 "address": "127.0.0.1",
                 "port": self.relay_port,

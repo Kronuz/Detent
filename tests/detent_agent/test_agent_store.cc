@@ -2,11 +2,17 @@
 // publication and verified reuse.
 #include "agent_store_fixture.hh"
 #include "change_file.hh"
+#include "detent_local/layout.hh"
+#include <algorithm>
 #include <cerrno>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
 #include <dlfcn.h>
+#ifdef __APPLE__
+#include <spawn.h>
+#include <sys/wait.h>
+#endif
 #include <fcntl.h>
 #include <system_error>
 #include <sys/file.h>
@@ -49,7 +55,7 @@ std::filesystem::path fresh(const std::string &name) {
 	return path;
 }
 std::unique_ptr<l::AgentStore> open(const std::filesystem::path &root) {
-	return std::make_unique<l::AgentStore>(std::make_shared<c::PosixIO>(root, 0644), l::AgentStore::Options{profile});
+	return std::make_unique<l::AgentStore>(std::make_shared<c::PosixIO>(root, c::PosixIOOptions{c::FlushMode::full}, 0644), l::AgentStore::Options{profile});
 }
 std::array<l::PreparedGeneration, 1> one(const Generation &g) { return {g.prepared}; }
 ino_t inode(const std::filesystem::path &path) {
@@ -102,7 +108,7 @@ void derived_ids() {
 		check(variant != id);
 	// Pinned: two builds on any host name the same files, and the derivation never drifts silently.
 	const auto pinned = l::generation_name(l::derive_generation(profile, cursor('i', 9), zero, 0));
-	if (pinned != "generation-560af59f6e78605358004bdb201499f4")
+	if (pinned != "generation-a3a0f029e196353de7b1b9f816bc1ac4")
 		throw std::runtime_error("derivation drifted: " + pinned);
 	check(l::derive_segment(id, 0) == l::derive_segment(id, 0) && l::derive_segment(id, 0) != l::derive_segment(id, 1) &&
 		  l::derive_segment(id, 0) != l::derive_segment(base, 0));
@@ -134,11 +140,26 @@ void table_codec() {
 	}
 	refuses<l::TableRefused>([&] { l::decode_table(std::string_view(bytes).substr(0, bytes.size() - 1)); });
 	refuses<l::TableRefused>([&] { l::decode_table(std::string_view(bytes).substr(0, 64)); });
+	// Signs every page's digest into its index record, then the table digest over the header and index.
 	auto resign = [](std::string bytes) {
-		const auto sum = sha(std::string_view(bytes).substr(0, bytes.size() - 32));
-		std::copy(sum.begin(), sum.end(), bytes.end() - 32);
+		const auto pages = std::size_t(l::read_integer(bytes, 60, 4));
+		std::size_t index = 72;
+		for (std::size_t k = 0; k < pages; ++k)
+			index += 33 + std::size_t(std::uint8_t(bytes[index + 32]));
+		const auto first = index + 32;
+		for (std::size_t k = 0, record = 72; k < pages; ++k) {
+			const auto at = first + k * l::table_page_bytes;
+			const auto sum = sha(std::string_view(bytes).substr(at, std::min(l::table_page_bytes, bytes.size() - at)));
+			std::copy(sum.begin(), sum.end(), bytes.begin() + record);
+			record += 33 + std::size_t(std::uint8_t(bytes[record + 32]));
+		}
+		const auto sum = sha(std::string_view(bytes).substr(0, index));
+		std::copy(sum.begin(), sum.end(), bytes.begin() + index);
 		return bytes;
 	};
+	// One page after a 72-byte header, one index record naming its last entry, and the table digest.
+	const auto page = std::size_t(72 + 33 + std::string_view("gamma/delta").size() + 32);
+	check(bytes[page] == 5 && std::string_view(bytes).substr(page + 1, 5) == "alpha");
 	auto duplicate = table;
 	duplicate.entries[1].slot = duplicate.entries[0].slot;
 	refuses<l::TableRefused>([&] { l::decode_table(l::encode_table(duplicate)); });
@@ -146,7 +167,7 @@ void table_codec() {
 	layout[8] = 2;
 	refuses<l::TableRefused>([&] { l::decode_table(resign(layout)); });
 	auto unordered = bytes; // "alpha" and "beta" differ in their first byte; swap it to put beta first
-	unordered[64 + 1] = 'c';
+	unordered[page + 1] = 'c';
 	refuses<l::TableRefused>([&] { l::decode_table(resign(unordered)); });
 	check(l::decode_table(resign(bytes)) == table);
 	refuses<std::invalid_argument>([&] {
@@ -205,6 +226,28 @@ void one_directory() {
 	torn[20] ^= 1;
 	overwrite(root / "selected", torn);
 	refuses<l::TableRefused>([&] { open(root); });
+}
+
+// The store's profile is its table's: an open naming none takes it and derives the next cycle under it,
+// one naming another refuses the store, and a new store takes the default (correctness review R3-5).
+void table_profile() {
+	const auto root = fresh("profile");
+	const auto opened = [&](std::optional<d::Profile> wanted) {
+		return std::make_unique<l::AgentStore>(std::make_shared<c::PosixIO>(root, c::PosixIOOptions{c::FlushMode::full}, 0644), l::AgentStore::Options{wanted});
+	};
+	d::Profile semantic = profile;
+	semantic.semantic_id = 2;
+	check(opened(std::nullopt)->table().profile == profile);
+	auto store = opened(semantic);
+	const auto a = generation(semantic, "alpha", cursor('a', 4), {}, 0, {}, 1, 'a');
+	check(store->publish({identity('c'), 2}, one(a)) == 1);
+	store.reset();
+	store = opened(std::nullopt);
+	check(store->table().profile == semantic && store->failed().empty());
+	const auto next = generation(semantic, "alpha", cursor('a', 6), a.id, 0, {}, 1, 'n');
+	check(store->publish({identity('c'), 3}, one(next)) == 2 && l::decode_table(slurp(root / "selected")).profile == semantic);
+	store.reset();
+	refuses<l::StoreRefused>([&] { opened(profile); });
 }
 
 // W11, D8.3-4: files are linked from `.tmp-` names; a name the table reaches is reused when it verifies,
@@ -449,7 +492,7 @@ int passing_fcntl(int fd, int command) { return ::fcntl(fd, command); }
 void fail_syncs(c::PosixIO &io) { io.replace_sync_calls(&failing_fsync, &passing_fcntl); }
 #elif defined(__linux__)
 int passing_writeback(int) { return 0; }
-void fail_syncs(c::PosixIO &io) { io.replace_sync_calls(&failing_fsync, &passing_writeback); }
+void fail_syncs(c::PosixIO &io) { io.replace_sync_calls(&failing_fsync, nullptr, &passing_writeback); }
 #else
 void fail_syncs(c::PosixIO &io) { io.replace_sync_calls(&failing_fsync); }
 #endif
@@ -458,7 +501,7 @@ void failed_sync() {
 	const auto a = generation(profile, "alpha", cursor('a', 4), {}, 0, {}, 1, 'a');
 	const auto pack = root / std::string(l::detail::SegmentNames(a.prepared.segments[0].id).payload_name());
 	{
-		auto io = std::make_shared<c::PosixIO>(root, 0644);
+		auto io = std::make_shared<c::PosixIO>(root, c::PosixIOOptions{c::FlushMode::full}, 0644);
 		fail_syncs(*io);
 		l::AgentStore store(io, {profile});
 		// The pack's `.tmp-` inode is the one linked at its name; fail its fsync when it comes.
@@ -480,6 +523,64 @@ void failed_sync() {
 	store->publish({}, one(a));
 	check(inode(pack) != failed.second && slurp(pack) == a.prepared.segments[0].pack && table_verifies(root, store->table()));
 }
+#ifdef __APPLE__
+} // namespace
+extern "C" char **environ;
+namespace {
+// Grants `everyone allow write` on `path` through its ACL, or removes every ACL entry (chmod +a, -N).
+void grant(const std::filesystem::path &path, bool on) {
+	std::string a = "chmod", b = on ? "+a" : "-N", c = "everyone allow write", d = path.string();
+	std::vector<char *> argv{a.data(), b.data()};
+	if (on)
+		argv.push_back(c.data());
+	argv.push_back(d.data());
+	argv.push_back(nullptr);
+	pid_t child = 0;
+	check(::posix_spawn(&child, "/bin/chmod", nullptr, nullptr, argv.data(), environ) == 0);
+	int status = 0;
+	while (::waitpid(child, &status, 0) < 0)
+		check(errno == EINTR);
+	check(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+}
+// Every file the agent reads back passes the store files' one check, its ACL included: a granted
+// `.image`, `.read` or `.live` fails its namespace at startup, a granted `selected` refuses the open,
+// and a granted reached name refuses its reuse.
+void acl_grants() {
+	const auto root = fresh("acl");
+	const auto a = generation(profile, "alpha", cursor('a', 4), {}, 0, {}, 2, 'a');
+	open(root)->publish({}, one(a));
+	check(open(root)->failed().empty());
+	std::string accepted;
+	for (const auto suffix : {".image", ".read", ".live"}) {
+		const auto file = root / generation_file(a.id, suffix);
+		grant(file, true);
+		if (const auto reopened = open(root); !(reopened->failed().size() == 1 && reopened->failed()[0] == "alpha"))
+			accepted += std::string(" ") + suffix;
+		grant(file, false);
+		check(open(root)->failed().empty());
+	}
+	grant(root / "selected", true);
+	try {
+		open(root);
+		accepted += " selected";
+	} catch (const l::StoreRefused &) {
+	}
+	grant(root / "selected", false);
+	auto store = open(root);
+	const auto image = root / generation_file(a.id, ".image");
+	grant(image, true);
+	try {
+		store->publish({}, one(a));
+		accepted += " reused";
+	} catch (const l::ReachedNameMismatch &mismatch) {
+		check(mismatch.name == generation_file(a.id, ".image"));
+	}
+	grant(image, false);
+	store->publish({}, one(a));
+	if (!accepted.empty())
+		throw std::runtime_error("ACL grants accepted:" + accepted);
+}
+#endif
 } // namespace
 
 int main(int argc, char **argv) {
@@ -491,12 +592,16 @@ int main(int argc, char **argv) {
 		derived_ids();
 		table_codec();
 		one_directory();
+		table_profile();
 		publication();
 		short_change();
 		failed_sync();
 		collection();
 		held_lease();
 		lease_open_failure();
+#ifdef __APPLE__
+		acl_grants();
+#endif
 	} catch (const std::exception &error) {
 		std::fprintf(stderr, "test_agent_store: %s\n", error.what());
 		return 1;

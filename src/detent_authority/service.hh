@@ -57,7 +57,16 @@ struct ServiceOptions {
 	std::chrono::milliseconds timeout{5000};
 	std::optional<std::chrono::milliseconds> delivery_timeout;
 };
-ServiceOptions load_service_options(const std::filesystem::path &path);
+// With `main_only` it validates the whole main file and opens neither the secrets file nor a TLS key.
+ServiceOptions load_service_options(const std::filesystem::path &path, bool main_only = false);
+// What --status reads from the main file, after the whole file validates: where the publisher listens and how to verify it. It never opens the
+// secrets file or a TLS key, so an operator who cannot read them can still probe.
+struct StatusTarget {
+	asio::ip::address bind = asio::ip::make_address(detent_cli::kLoopbackHost);
+	std::optional<std::string> certificate_authority; // the publisher's TLS CA, when it serves HTTPS
+	std::string name = "localhost";
+};
+StatusTarget load_status_target(const std::filesystem::path &path);
 class Service final : public http::HttpHandler {
   public:
 	explicit Service(ServiceOptions options);
@@ -89,6 +98,7 @@ class Service final : public http::HttpHandler {
 		std::shared_ptr<ReplyAdmission> reservation;
 		// A binary body (a relay's layouts or history file) is never enveloped.
 		std::string_view content_type = "application/json";
+		std::vector<std::pair<std::string, std::string>> headers;
 	};
 	struct Admission;
 	struct Runtime;
@@ -134,11 +144,12 @@ class Service final : public http::HttpHandler {
 		std::chrono::steady_clock::time_point deadline;
 		std::chrono::steady_clock::time_point poll_deadline;
 		// W5 (version 2): the followed namespaces and their stores, `all`'s directory cursor, and
-		// the group revision of the last look for changes.
+		// the group revision of the last look for changes, and the request's seal stamp: a next with
+		// nothing new answers 204 at once while this voter's seal is above it.
 		bool frames = false, bound = false, compressed = false;
 		std::vector<Followed> follows;
 		std::optional<distribution::DirectoryCursor> all;
-		std::uint64_t looked = UINT64_MAX;
+		std::uint64_t looked = UINT64_MAX, seal = UINT64_MAX;
 		SessionPrincipal frames_principal;
 		std::optional<Reply> refused;
 	};

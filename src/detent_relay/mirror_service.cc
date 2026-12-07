@@ -1,5 +1,6 @@
 #include "detent_relay/mirror_service.hh"
 #include "detent_distribution/framing.hh"
+#include "detent_distribution_http/session_request.hh"
 #include <algorithm>
 #include <condition_variable>
 #include <deque>
@@ -7,6 +8,7 @@
 #include <map>
 #include <mutex>
 #include <openssl/rand.h>
+#include <stop_token>
 #include <thread>
 
 namespace detent::relay {
@@ -69,7 +71,18 @@ struct MirrorService::Impl {
 	std::deque<std::function<void()>> builds;
 	std::condition_variable build_wake;
 	bool built = false;
-	std::thread thread, builder;
+	// The watcher thread's wait on the upstream, under `mutex`: the positions and the seal stamp to
+	// wait on, set after a good sync; `woken` tells the mirror thread how the wait returned.
+	enum class Woken { No, Changed, Idle, Failed };
+	struct Watch {
+		std::vector<Position> positions;
+		std::uint64_t seal = 0;
+	};
+	std::optional<Watch> watch;
+	Woken woken = Woken::No;
+	std::condition_variable watch_wake;
+	std::stop_source unwatch;
+	std::thread thread, builder, watcher;
 
 	void finish(MirrorJob &job) {
 		job.done.store(true, std::memory_order_release);
@@ -145,9 +158,20 @@ struct MirrorService::Impl {
 		job.reply.content_type = "application/vnd.detent.frames";
 		job.reply.headers = {{"X-Detent-Session-Version", "2"},
 							 {"X-Detent-Session", hex(job.session)},
-							 {"X-Detent-Coding", session.compressed ? "zstd" : "raw"}};
+							 {"X-Detent-Coding", session.compressed ? "zstd" : "raw"},
+							 {std::string(distribution_http::seal_header), std::to_string(seal())}};
 		std::lock_guard lock(mutex);
 		++state.answers;
+	}
+	std::uint64_t seal() const { return relay->mirror().table().seal; }
+	// The mirror's seal is above the next's stamp: with nothing new, it answers 204 now
+	// (docs/mechanisms/relay-mirror-wait.md).
+	bool sealed(const MirrorJob &job) const { return seal() > job.seal; }
+	// A next's idle answer: 204, with the mirror's seal (D165).
+	void idle(MirrorJob &job) {
+		control(job, 204, {});
+		job.reply.headers = {{std::string(distribution_http::seal_header), std::to_string(seal())}};
+		count_idle();
 	}
 	// A next's answer now, or false while every followed namespace is current (it waits).
 	bool answer(MirrorJob &job, Session &session) {
@@ -204,13 +228,13 @@ struct MirrorService::Impl {
 			if (answer(job, *session))
 				break;
 			if (!job.wait_ms) {
-				control(job, 204, {});
-				count_idle();
+				idle(job);
 				break;
 			}
 			session->busy = true;
 			parked.push_back({held, now + std::chrono::milliseconds(std::min(job.wait_ms, options.maximum_wait_ms))});
-			return; // answered by a later sync, or idle at its deadline
+			count_parked();
+			return; // revisit answers it: a change, a seal above its stamp, or its deadline
 		}
 		case MirrorJob::Kind::Layouts: {
 			std::vector<std::string> names;
@@ -271,6 +295,10 @@ struct MirrorService::Impl {
 		std::lock_guard lock(mutex);
 		++state.idle;
 	}
+	void count_parked() {
+		std::lock_guard lock(mutex);
+		state.parked = parked.size();
+	}
 	// True when the mirror reached the upstream.
 	bool sync() {
 		try {
@@ -284,6 +312,7 @@ struct MirrorService::Impl {
 			state.reused_files += stats.files.reused_files;
 			state.collected_files += stats.files.collected_files;
 			state.failed_namespaces = relay->mirror().failed().size();
+			state.seal = seal();
 			state.error.clear();
 			return true;
 		} catch (const std::invalid_argument &error) {
@@ -303,7 +332,8 @@ struct MirrorService::Impl {
 		++state.sync_failures;
 		state.error = what;
 	}
-	// Each parked next after a sync: answered when something changed, idle at its deadline.
+	// Each parked next, at the end of every turn: answered when a sync changed something, and idle at
+	// its deadline or while the mirror's seal is above its stamp, so a relay reading this one syncs.
 	void revisit(Clock::time_point now, bool synced) {
 		for (std::size_t i = 0; i < parked.size();) {
 			auto &[job, deadline] = parked[i];
@@ -312,7 +342,8 @@ struct MirrorService::Impl {
 			if (!settled && found == sessions.end()) {
 				control(*job, 410, "{\"error\":\"session_expired\"}");
 				settled = true;
-			} else if (!settled && synced) {
+			}
+			if (!settled && synced) {
 				try {
 					settled = answer(*job, found->second);
 				} catch (const d::StoragePressure &) {
@@ -325,9 +356,8 @@ struct MirrorService::Impl {
 					settled = true;
 				}
 			}
-			if (!settled && now >= deadline) {
-				control(*job, 204, {});
-				count_idle();
+			if (!settled && (now >= deadline || sealed(*job))) {
+				idle(*job);
 				settled = true;
 			}
 			if (!settled) {
@@ -340,6 +370,7 @@ struct MirrorService::Impl {
 			parked[i] = std::move(parked.back());
 			parked.pop_back();
 		}
+		count_parked();
 	}
 	void build_loop() {
 		for (;;) {
@@ -358,10 +389,50 @@ struct MirrorService::Impl {
 			wake.notify_one();
 		}
 	}
+	void watch_loop() {
+		auto asked = Clock::time_point{};
+		for (;;) {
+			Watch asking;
+			{
+				std::unique_lock lock(mutex);
+				watch_wake.wait(lock, [&] { return stopping || watch; });
+				// At most one wait per interval, as polling made one sync per interval.
+				watch_wake.wait_until(lock, asked + options.interval, [&] { return stopping; });
+				if (stopping)
+					return;
+				asking = std::move(*std::exchange(watch, std::nullopt));
+			}
+			asked = Clock::now();
+			auto how = Woken::Failed;
+			try {
+				how = upstream->wait(asking.positions, asking.seal, std::chrono::milliseconds(options.maximum_wait_ms),
+									 unwatch.get_token())
+						  ? Woken::Changed
+						  : Woken::Idle;
+			} catch (const std::exception &) {
+				// A source that hangs, refuses or is gone: the sync reads the next one.
+			}
+			std::lock_guard lock(mutex);
+			woken = how;
+			wake.notify_one();
+		}
+	}
+	// Waits on every mirrored name from the ring's head (a name the upstream lacks, from no cursor),
+	// and on a seal above the one the last good sync read.
+	void watch_heads() {
+		Watch asking{{}, seal()};
+		for (const auto &name : options.namespaces)
+			asking.positions.push_back({name, relay->head(name)});
+		std::lock_guard lock(mutex);
+		watch = std::move(asking);
+		watch_wake.notify_one();
+	}
 	void run() {
 		builder = std::thread([this] { build_loop(); });
+		watcher = std::thread([this] { watch_loop(); });
 		try {
-			auto io = std::make_shared<kronuz::io::completion::PosixIO>(options.directory, 0644);
+			auto io = std::make_shared<kronuz::io::completion::PosixIO>(
+				options.directory, kronuz::io::completion::PosixIOOptions{kronuz::io::completion::FlushMode::full}, 0644);
 			relay.emplace(std::move(io), options.cluster, *upstream, MirrorStore::Options{},
 						  [this](std::function<void()> task) {
 							  std::lock_guard lock(mutex);
@@ -373,20 +444,32 @@ struct MirrorService::Impl {
 			state.failed = true;
 			state.error = std::string("relay mirror: ") + error.what();
 		}
-		auto next_sync = Clock::now();
+		// A sync no sooner than `next_sync`, and none while the watcher waits on the upstream; an idle
+		// answer waits again until `deadline`, maximum_wait_ms after the last good sync.
+		auto next_sync = Clock::now(), deadline = next_sync;
+		bool watching = false;
+		auto how = Woken::No;
 		unsigned failing = 0; // consecutive failed syncs: each doubles the wait, up to reconnect_maximum
 		for (;;) {
 			std::deque<std::shared_ptr<MirrorJob>> jobs;
 			{
 				std::unique_lock lock(mutex);
-				auto until = next_sync;
+				auto until = watching ? Clock::now() + std::chrono::hours(1) : next_sync;
 				for (const auto &each : parked)
 					until = std::min(until, each.deadline);
-				wake.wait_until(lock, until, [&] { return stopping || !incoming.empty() || state.failed || built; });
+				wake.wait_until(lock, until,
+								[&] { return stopping || !incoming.empty() || state.failed || built || woken != Woken::No; });
 				if (stopping || state.failed)
 					break;
 				jobs.swap(incoming);
+				how = std::exchange(woken, Woken::No);
 			}
+			if (how == Woken::Idle && Clock::now() < deadline)
+				watch_heads(); // nothing changed: wait again at the same heads
+			else if (how != Woken::No)
+				watching = false;
+			if (how == Woken::Failed)
+				upstream->skip(); // the sync reads past the source the wait failed at
 			const bool landed = take_built() && relay->collect();
 			auto now = Clock::now();
 			for (auto &job : jobs) {
@@ -402,12 +485,17 @@ struct MirrorService::Impl {
 					finish(*job);
 				}
 			}
-			const bool synced = now >= next_sync;
+			const bool synced = !watching && now >= next_sync;
 			if (synced) {
 				failing = sync() ? 0 : std::min(failing + 1, 16u);
 				now = Clock::now();
 				next_sync = now + std::min(options.interval * (1u << failing),
 										   options.reconnect_maximum);
+				if (!failing) {
+					deadline = now + std::chrono::milliseconds(options.maximum_wait_ms);
+					watch_heads();
+					watching = true;
+				}
 				std::erase_if(sessions, [&](const auto &entry) {
 					return !entry.second.busy && now - entry.second.used >= options.idle;
 				});
@@ -436,7 +524,10 @@ struct MirrorService::Impl {
 			stopping = true;
 			builds.clear();
 			build_wake.notify_one();
+			watch_wake.notify_one();
 		}
+		unwatch.request_stop();
+		watcher.join();
 		builder.join();
 	}
 	bool take_built() {
@@ -476,9 +567,13 @@ void MirrorService::submit(std::shared_ptr<MirrorJob> job) {
 		job->answered();
 }
 void MirrorService::close() noexcept {
-	std::lock_guard lock(impl_->mutex);
-	impl_->stopping = true;
-	impl_->wake.notify_one();
+	{
+		std::lock_guard lock(impl_->mutex);
+		impl_->stopping = true;
+		impl_->wake.notify_one();
+		impl_->watch_wake.notify_one();
+	}
+	impl_->unwatch.request_stop();
 }
 MirrorStatus MirrorService::status() const {
 	std::lock_guard lock(impl_->mutex);

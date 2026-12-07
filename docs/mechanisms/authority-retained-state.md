@@ -1,4 +1,4 @@
-> Status: CURRENT (2026-11-03) how the authority node's retained-state envelope is configured, validated and funded, read from `src/detent_authority/node.cc`, `node.hh` and `service.cc` on `phase/retained-state`.
+> Status: CURRENT (2026-11-03) how the authority node's retained-state envelope is configured, validated and funded, read from `src/detent_authority/node.cc`, `node.hh` and `service_options.cc` on `phase/retained-state`.
 
 # Retained-state envelope
 
@@ -8,7 +8,7 @@ A node holds recovered and replicated history that its operating limits no longe
 
 `NodeOptions::scheduling.retained` is the library's `RetainedStatePolicy`: `command_bytes`, `log_bytes`, `log_entries`, `batch_bytes` and `batch_entries`. Its default initializer copies the `kronuz::consensus::Limits` defaults (1 MiB, 64 MiB, 65,536 entries, 2 MiB, 256 entries), not the library ceilings, so lowering `consensus_limits` does not lower it.
 
-`load_service_options` reads the optional `retained_state` object in `authority.json`. Each member is an unsigned integer that overrides one field; unknown, duplicate, negative, fractional and string members are refused like the other configuration objects.
+`load_service_options` reads the optional `retained_state` object in `detent-authority.json`. Each member is an unsigned integer that overrides one field; unknown, duplicate, negative, fractional and string members are refused like the other configuration objects.
 
 `validate_node_options` (called by `load_service_options` and by the `Node` constructor) then checks, in order:
 
@@ -39,4 +39,4 @@ The library defaults the policy to its ceilings (16 GiB of log), which no replac
 
 ## Code
 
-`validate_retained_state`, `validate_replacement_funding` and `validate_node_options` in `src/detent_authority/node.cc`; `NodeOptions::scheduling` in `src/detent_authority/node.hh`; the `retained_state` block in `load_service_options`, `src/detent_authority/service.cc`. Design: [retained-state architecture](../RETAINED_STATE_ARCHITECTURE.md).
+`validate_retained_state`, `validate_replacement_funding` and `validate_node_options` in `src/detent_authority/node.cc`; `NodeOptions::scheduling` in `src/detent_authority/node.hh`; the `retained_state` block in `load_service_options`, `src/detent_authority/service_options.cc`. Design: [retained-state architecture](../RETAINED_STATE_ARCHITECTURE.md).

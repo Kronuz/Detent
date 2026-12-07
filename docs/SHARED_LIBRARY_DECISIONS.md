@@ -23,7 +23,7 @@ Detent would need to do to disagree.
 | A per-IO identity source for reproducible runs | `completion` | No: the default is today's behavior | None |
 | A recovery bound in consensus, as Detent asked | `consensus` | No | Confirm it is the bound Detent wanted |
 | The peer transport's version 2 (section 6) | `consensus`, reactor | No, until the coordinated restart | Agree to the restart in `DEPENDENCY_UPGRADES.md` |
-| Key files at 0640 when the group is the service's own | Xapiand | No | Consider the same rule (see 5) |
+| Key files shared with the service's own group | Xapiand | No | Consider the same rule (see 5) |
 
 ## 1. Peer identity: SPKI pins (SYS-2)
 
@@ -87,7 +87,7 @@ were already building on the shared one. A measurement decides it, not whoever b
 
 ## 5. Related to Detent
 
-1. **Key files at mode 0640.** Xapiand's `tls/d1-gate` candidate accepts group read only for the process's intended service group, including privileged startup before dropping groups. Xapiand master at the audit's `7e8cccb7d` still refuses group read; the candidate rule is not its published default. Detent currently permits group read for any group on checked configuration files and has no equivalent TLS-key trust check. Adopt the [shared checker and explicit service identity](CONSOLIDATION_RESPONSE.md) rather than copy either rule locally.
+1. **Key files shared with the service group.** Xapiand's `tls/d1-gate` candidate shares a key with the process's intended service group only, including privileged startup before dropping groups. Xapiand master at the audit's `7e8cccb7d` does not; the candidate rule is not its published default. Detent's rule for each file kind is its row in [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) (D175); it has no service-group exception. Adopt the [shared checker and explicit service identity](CONSOLIDATION_RESPONSE.md) rather than copy either rule locally.
 2. **Shared PKI.** `Kronuz/pki` issues certificates and prints SPKI pins. Any Detent adoption remains optional and separately qualified; it is not part of reactor.
 
 ## 6. The peer transport, revision 1 (strata `design/peer-transport`, 2026-10-17)
@@ -300,3 +300,15 @@ The owner authorizes the Detent campaign to take temporary ownership of this pin
 Journal's existing main `journal:5bbeedc` passes all executed jobs after its cancelled macOS ARM job is rerun (CI 41883608106). Work proceeds in isolated `maintenance/detent-completion-pin` and `maintenance/detent-journal-pin` worktrees, preserving the owner's working copies. The handback note records landed commits and CI results here, and the peer campaign receives the same summary through its agent inbox.
 
 Handback (November 5): `journal:e5f6ff1` is on main with branch CI 42027535122 and main CI 42028116518 green. `consensus:ab05507` is on main with branch CI 42027615149 and main CI 42028627552 green. Each commit changes one dependency declaration. Original working copies are preserved. Detent's production pins are unchanged; the owner narrows this campaign to Dense pages, so no further pin adoption or library work is scheduled here. Ownership returns to the Xapiand campaign.
+
+## The November pin wave (November 24)
+
+Detent moves every Kronuz pin in `cmake/dependencies.json` to its library's default-branch head.
+Asked in msg-358 with the heads named; the Xapiand lead's reply, relayed by the Detent lead:
+"Agreed: the wave at those heads, FlushMode::full at each PosixIO." Detent passes
+`PosixIOOptions{FlushMode::full}` at each PosixIO it builds.
+
+The Xapiand lead also asks that the wave cascade the libraries' own pins to heads first, bottom-up,
+so that each Detent pin equals what every declaring library pins. Detent's campaign makes one pin
+commit per library on its main, each level's CI green before the next; the table of repositories,
+old and new pins and CI runs is in `CHANGELOG.md`.

@@ -3,39 +3,48 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import json
-import socket
 import struct
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
 
-from authority import CONTEXT, READER_PRINCIPAL, READER_TOKEN, Authority
+from authority import CONTEXT, READER_PRINCIPAL, READER_TOKEN, Authority, lease_ports
 from capacity import CapacityProfile
 from runtime import Actor, Actors
 from writers import Writers
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "detent_delivery"))
+from verify_local_format import POSITION_AT, table_entries
 
 RELAY_TOKEN = "cd" * 16
 
 
 def table_positions(table: bytes) -> dict[str, int] | None:
-    """Each namespace's W1 position in the agent store's `selected` table (DTTABLE1, D8)."""
-    if (
-        len(table) < 64 + 32
-        or table[:8] != b"DTTABLE1"
-        or hashlib.sha256(table[:-32]).digest() != table[-32:]
-    ):
+    """Each namespace's W1 position in the agent store's `selected` table (D8)."""
+    entries = table_entries(table)
+    if entries is None:
         return None
-    positions: dict[str, int] = {}
-    at = 64
-    for _ in range(int.from_bytes(table[12:16], "big")):
-        length = table[at]
-        name = table[at + 1 : at + 1 + length].decode()
-        position = at + 1 + length + 32
-        positions[name] = int.from_bytes(table[position : position + 8], "big")
-        at += 137 + length
-    return positions
+    return {
+        name: int.from_bytes(fields[POSITION_AT : POSITION_AT + 8], "big")
+        for name, fields in entries.items()
+    }
+
+
+def relay_files(path: Path, configuration: dict[str, object]) -> None:
+    """The relay's detent-relay.json beside its one private secrets file (`secrets`, by path)."""
+    mirror = dict(configuration["mirror"])  # type: ignore[call-overload]
+    secrets = {
+        "credentials": configuration["credentials"],
+        "upstream_token": mirror.pop("token"),
+    }
+    secrets_path = path.with_name(f"{path.stem}-secrets.json")
+    secrets_path.write_text(json.dumps(secrets))
+    secrets_path.chmod(0o600)
+    main = {k: v for k, v in configuration.items() if k != "credentials"}
+    main |= {"mirror": mirror, "secrets": secrets_path.name}
+    path.write_text(json.dumps(main))
 
 
 class ManagedCohort:
@@ -59,7 +68,9 @@ class ManagedCohort:
         relay_count: int = 2,
         label: str = "",
         observe: Callable[[int, bytes], None] | None = None,
+        shutdown_timeout_ms: int | None = None,
     ) -> None:
+        self.shutdown_timeout_ms = shutdown_timeout_ms
         self.authority = authority
         self.capacity = capacity
         if relay_count not in (1, 2):
@@ -137,7 +148,7 @@ class ManagedCohort:
                 + 32,
             )
             configuration.update(
-                connections=active + 128,
+                max_clients=active + 128,
                 control_bytes=max(64 * 1024 * 1024, (active + 128) * 65536),
                 service_limits={
                     "opens": min(256, active + 64),
@@ -166,17 +177,12 @@ class ManagedCohort:
             for index in range(self.relay_count):
                 directory = self.directory / f"relay-{index}"
                 directory.mkdir(mode=0o700)
-                with socket.socket(
-                    socket.AF_INET6 if ":" in self.authority.address else socket.AF_INET
-                ) as reservation:
-                    reservation.bind((self.authority.address, 0))
-                    port = reservation.getsockname()[1]
+                (port,) = lease_ports(1, self.authority.address)
                 relay_ports.append(port)
-                config = directory / "relay.json"
-                config.write_text(
-                    json.dumps(self.relay_configuration(directory, port, endpoints))
+                config = directory / "detent-relay.json"
+                relay_files(
+                    config, self.relay_configuration(directory, port, endpoints)
                 )
-                config.chmod(0o600)
                 self.relays.append(
                     await self.actors.start(
                         f"{self.label}relay-{index}",
@@ -219,19 +225,21 @@ class ManagedCohort:
             managed.write_text(json.dumps(source))
             managed.chmod(0o600)
             self.source_paths.append(managed)
-            configuration = {
+            configuration: dict[str, object] = {
                 "managed_path": str(managed),
                 "generation_dir": str(directory / "generations"),
                 "runtime_dir": str(directory / "run"),
             }
-            config = directory / "agent.json"
+            if self.shutdown_timeout_ms is not None:
+                configuration["shutdown_timeout_ms"] = self.shutdown_timeout_ms
+            config = directory / "detent-agent.json"
             config.write_text(json.dumps(configuration))
             config.chmod(0o644)
             self.members.append(await self.start_agent(index, initialize=True))
 
     async def start_agent(self, index: int, *, initialize: bool) -> Actor:
         """Agent `index` on its configuration; a restart opens the store it holds."""
-        config = self.directory / f"agent-{index}" / "agent.json"
+        config = self.directory / f"agent-{index}" / "detent-agent.json"
         observe = self.observe
 
         def output(payload: bytes) -> None:

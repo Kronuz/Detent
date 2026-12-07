@@ -91,30 +91,33 @@ int main() {
 			Service service(options(directory));
 			const std::string open = "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"";
 			until([&] { return call(service, "/v2/open", "{" + authority + open + "}").code == 200; }, "open");
-			// Write until the layout names a file several times the bound.
+			// Write until the layout names a file several times the bound. A layout answers only once
+			// history has written the latest seal (503 before): each write waits for it, so the writes
+			// never outrun a slow disk's history and leave every layout unanswered.
 			std::uint64_t sequence = 0;
 			r::MirrorFile large;
-			until(
-				[&] {
-					std::string operations;
-					for (unsigned i = 0; i < 100; ++i)
-						operations += std::string(i ? "," : "") + "{\"key\":\"ns:k" + std::to_string(sequence * 100 + i) +
-									  "\",\"value\":{\"default\":" + std::to_string(sequence * 7 + i) + "}}";
-					const auto written = call(service, "/v2/transactions",
-											  "{" + authority + "\"generation\":1,\"sequence\":" +
-												  std::to_string(++sequence) +
-												  ",\"namespace\":\"ns\",\"operations\":[" + operations + "]}");
-					CHECK(written.code == 200);
-					const auto layouts = call(service, "/v2/history/layouts", "{\"namespaces\":[\"ns\"]}");
-					if (layouts.code != 200)
-						return false;
-					for (const auto &layout : r::decode_mirror_table(layouts.body).entries)
-						for (const auto &file : layout.files)
-							if (file.size > 4 * bound)
-								large = file;
-					return large.size > 0;
-				},
-				"a history file several times the reply bound");
+			while (large.size == 0) {
+				CHECK(sequence < 200);
+				std::string operations;
+				for (unsigned i = 0; i < 100; ++i)
+					operations += std::string(i ? "," : "") + "{\"key\":\"ns:k" + std::to_string(sequence * 100 + i) +
+								  "\",\"value\":{\"default\":" + std::to_string(sequence * 7 + i) + "}}";
+				const auto written = call(service, "/v2/transactions",
+										  "{" + authority + "\"generation\":1,\"sequence\":" + std::to_string(++sequence) +
+											  ",\"namespace\":\"ns\",\"operations\":[" + operations + "]}");
+				CHECK(written.code == 200);
+				detent_test::Writer layouts;
+				until(
+					[&] {
+						layouts = call(service, "/v2/history/layouts", "{\"namespaces\":[\"ns\"]}");
+						return layouts.code == 200;
+					},
+					"the layout at the latest seal");
+				for (const auto &layout : r::decode_mirror_table(layouts.body).entries)
+					for (const auto &file : layout.files)
+						if (file.size > 4 * bound)
+							large = file;
+			}
 			std::cout << "file " << large.name << ": " << large.size << " bytes, bound " << bound << "\n";
 
 			// The whole file is above the bound.

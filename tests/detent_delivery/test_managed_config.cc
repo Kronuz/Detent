@@ -208,6 +208,11 @@ int main(int argc, char **argv) {
 									 std::filesystem::perm_options::add);
 		rejected();
 		write();
+		// A secrets file (D125): group read is refused too, not only group write.
+		std::filesystem::permissions(configuration, std::filesystem::perms::group_read,
+									 std::filesystem::perm_options::add);
+		rejected();
+		write();
 		std::filesystem::create_hard_link(configuration, directory / "linked");
 		rejected();
 		std::filesystem::remove(directory / "linked");
