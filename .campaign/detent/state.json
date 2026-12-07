@@ -45562,15 +45562,11 @@
         "multi-voter-idle-wake"
       ],
       "provides": [],
-      "reason": "owner's wind-down until the 12-07 05:00 UTC quota reset (msg-633); implementation starts after, multi-voter-idle-wake landed at ad05c584",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "active",
       "title": "Voters serve history only after a leader-confirmed read",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-02T12:45:10",
+      "updated": "2026-12-06T21:55:49",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
