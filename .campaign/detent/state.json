@@ -27422,37 +27422,37 @@
           "verdict": "CHANGES"
         },
         "durability": {
-          "at": "2026-12-07T09:17:22",
+          "at": "2026-12-07T14:36:39",
           "base": "a2f10bfd152f569299509105a96814d8d7ca884d",
           "blobs": {
             "CHANGELOG.md": "100644:292c59f2d568cfa35f18725ad1b70e6497656ecc",
             "CMakeLists.txt": "100644:c861ac44e59aceef423761cffed0c042cc01a7ae",
             "docs/mechanisms/group-lifetime.md": "100644:34933f6e2a4f26b1a01ca6d1793957ccbc93355a",
-            "docs/mechanisms/host-delete.md": "100644:4fa01b61725fb07a277ad359a46dfe58a749050b",
-            "docs/mechanisms/sync-mode.md": "100644:77fc00514d59b52a10b480ecefa1758e6f074ade",
-            "include/journal/host.h": "100644:ce487a524f45027701ea267c490c44238a5b1582",
+            "docs/mechanisms/host-delete.md": "100644:e59b6433b92ca1cc3e5af9c8eca04abf0fbbf4b4",
+            "docs/mechanisms/sync-mode.md": "100644:20552ff1d44234aa945d2c3a0276f907c0391788",
+            "include/journal/host.h": "100644:a11315eeab16a18c5938e542f10a89cb7a597da5",
             "test/delete_bench.cc": "100644:526f51437e82b6155b3b8245636ddd35d2b35b29",
-            "test/host_delete_test.cc": "100644:88d5a3b4c743068aab7ddfa9d589abe06c984185",
+            "test/host_delete_test.cc": "100644:6d12970b4071ead92dd962eec2fc3736e8923d4b",
             "test/store_found_test.cc": "100644:4f77dc811240390e05e61aa2b02b9dc56959849a"
           },
           "by": "review",
-          "commit": "909f158fd169d35a2d2ed520caec8a872ffb28e1",
+          "commit": "518a2090d32fe7b6d9d12b5443778e416239e158",
           "criteria": "edce96fca67764dd",
           "diffs": {
             "CHANGELOG.md": "254800dcc571d510",
             "CMakeLists.txt": "8c0b5cd5b1f22f8a",
             "docs/mechanisms/group-lifetime.md": "215b4655c547e29c",
-            "docs/mechanisms/host-delete.md": "3ea0dff12e16149d",
-            "docs/mechanisms/sync-mode.md": "70f1bef1a0491b02",
-            "include/journal/host.h": "608ca5794685ba6e",
+            "docs/mechanisms/host-delete.md": "1e849ac2ba2e2795",
+            "docs/mechanisms/sync-mode.md": "99382d97654dd0ae",
+            "include/journal/host.h": "948c1aafea36bc27",
             "test/delete_bench.cc": "578b4cb1080b0024",
-            "test/host_delete_test.cc": "15983f2391cac04f",
+            "test/host_delete_test.cc": "76a418a029bac38e",
             "test/store_found_test.cc": "5de01f3020d1f8d9"
           },
           "findings": {},
           "note": "",
-          "review": "d06796e8c2d75b6d2174f5f566afb1e0d144f42c",
-          "reviewed": "909f158fd169d35a2d2ed520caec8a872ffb28e1",
+          "review": "6647943f8072c1814266e0880a17b9c7d095c411",
+          "reviewed": "518a2090d32fe7b6d9d12b5443778e416239e158",
           "verdict": "APPROVE"
         }
       },
@@ -27508,7 +27508,7 @@
       "risk": "high",
       "status": "review",
       "title": "Host::delete_group never tears its shard under a plain-mode power cut",
-      "updated": "2026-12-07T11:08:42",
+      "updated": "2026-12-07T14:36:39",
       "worktree": "../journal-wt/detent/journal-delete-power-atomic"
     },
     "journal-double-damage": {
