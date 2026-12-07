@@ -1,6 +1,6 @@
 # consensus-committed-membership: journal
 
-State: waiting on jobs 261207-120357-217c8d 261207-120403-de0060 261207-120410-39d3f8 261207-120416-fecaec 261207-120422-f23438 261207-120429-3a175b 261207-120436-0b9bf2 261207-120442-446335 261207-115241-07c592
+State: working (fix round 2: F1, F3; probes 261207-124421-6b6acc 261207-124427-a95ca6)
 Quest: .campaign/detent/quests/consensus-committed-membership.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,6 +20,17 @@ driver_test `committed_membership` (joiner fed by hand: append, commit, two trun
 simulation is not built with CONSENSUS_DRIVER_MUTANT, so its job copies the mutant core.h into
 the job's checkout). Docs: DRIVER.md "Membership in GroupState", CHANGELOG 2026-12-07 Added.
 Probe 261207-114105-dd1956 builds and runs them (no --for).
+
+## Fix round (correctness review CHANGES: F1 blocking, F3 nit)
+
+Code at consensus:8718094. F1 (class: the install's base-membership assignment; the retained-suffix
+branch already takes the node's own log, the non-retaining one was the only transition that kept
+a stale base): core.h `base_membership_ = operation.membership ? *operation.membership :
+fixed_membership(configuration_);`. Test: membership_test `install_back_to_founding` (P2's shape:
+checks committed and latest memberships after the install and after a reopen); mutant
+`install-keeps-base` (driver_mutants.py). F3: simulation `change_membership` choice 4 demotes a
+voter (promotion back can return to founding); counts founding returns and unnamed installs over a
+non-founding base. CHANGELOG 2026-12-07 Fixed.
 
 ## Next
 
