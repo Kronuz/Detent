@@ -1,146 +1,128 @@
 # completion-darwin-aio-wake review: correctness
 
-Commit: completion:56b18aa655e6 (quest/detent/completion-darwin-aio-wake; the code under review is
-16bbe29's, plus 56b18aa's `#ifdef SIGEV_KEVENT` guard in bench/aio_notify_probe.cc)
+Commit: completion:35250da (quest/detent/completion-darwin-aio-wake, 35250da92d4e; re-review of
+the fix range completion:56b18aa..35250da, and of the whole wake mechanism)
 Verdict: CHANGES
-Date: 2026-12-02
+Date: 2026-12-07
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
 blocking finding's fix and its test pass the suite at the fixed commit; with only nits, an APPROVE.
 REJECT: the approach is wrong; the quest is re-planned.
 
-The code is right: no lost or double completion found, ordering kept, the watchdog still reaps,
-Linux and FreeBSD safe. The one blocking item is evidence: A2 has none, because both exclusive A2
-jobs failed to build.
+The driver and queue code are right, and F1 is closed: section 10's numbers match the eight
+exclusive jobs. One thing blocks. The N1 fix's 100 ms bound in driver_watchdog_test times the
+whole write, and on this shared host the `pwrite` call alone sometimes takes over 100 ms. The
+test failed 1 run in 300 under load, and the trace shows the watchdog was not at fault.
 
 ## Evidence I relied on
 
-- 261202-042834-60075f (A1 fails-without, at bdc77ba): exits 1 with `failed: the finished primitive
-  wakes the descriptor within 2000 ms (waited 2001.74 ms)`. That is the right reason: a native
-  `SIGEV_NONE` write never makes the kqueue readable. It is not a crash or a build error.
-- 261202-042850-525fa4 (TSan, 16bbe29): completion_stress 200 rounds, 2940 primitives each
-  completed once, 812 runs finished and 388 cancelled. driver_watchdog: 20 writes with every wake
-  lost, slowest 2.80 ms. queue_wake and asio_seam pass. The `turn_running_` assertion text in the
-  log is asio_seam's forked child, which must abort.
-- 261202-042906-7a3df0 (suite, 16bbe29): 28/28, including queue_wake, stress and driver_watchdog.
-  56b18aa changes only a bench file, which this configuration does not build.
-- CI 46882919416 at 56b18aa: every job is green. The Linux (tsan, asan-ubsan, clang, arm64-gcc) and
-  FreeBSD jobs ran queue_wake, stress and driver_watchdog and passed. CI 46881587122 at 16bbe29
-  failed to build on macOS (F2).
+- 261206-220431-ef6576 (suite, light, 35250da): 28/28, including completion_queue_wake, stress
+  and driver_watchdog.
+- CI run 47760986756 at 35250da: success on every job.
+- 261206-220418-c2c0d1 (A1 fails-without, at the mutant with main's bsd_completion.h): exits 1
+  with `the finished primitive wakes the descriptor within 2000 ms (waited 2000.26 ms)`. That is
+  the right reason.
+- 261206-220423-99b317 (N1 fails-without, at mutant completion:3d0e90c, where the deadline is
+  250 ms): exits 1 with `a lost wake costs about the watchdog's period, not a stall`. That is the
+  right reason.
+- The code under include/ is identical at 56b18aa and 35250da: 35250da changes only docs and
+  test/driver_watchdog_test.cc. The round-1 probes at 56b18aa therefore still hold: race 20000
+  strict (261202-045804-f1afaf, 0 late wakes) and lost 500 strict (261202-045807-c2959a).
+- The two round-1 probes that failed, 261202-043742-81c832 and 261202-043803-625e97, are
+  root-caused. I read both logs whole. Both failed while building, before running: the
+  reviewer's own `wake_probe.cc:162` passed a `std::unique_ptr<File>&` to
+  `Stamped(std::shared_ptr<File>, bool)`, which has no matching constructor. That is a defect in
+  the probe, not in completion. The fixed probe passed at the same commit (c2959a and
+  261202-045811-332f83), and again at 35250da (below).
 
 ## What I checked myself
 
-The scripts are in `.scratch/detent/review-completion-darwin-aio-wake-correctness/`.
-`wake_probe.cc` has three modes, and `build.sh BUILD_DIR` builds it in a job checkout.
+The scripts are in `.scratch/detent/review-completion-darwin-aio-wake-correctness/`:
 
-- 261202-045804-f1afaf (strict, 56b18aa), `race 20000`. A real queue runs back-to-back 64-byte
-  writes, and the file call spins a random 0-40 us. That sweeps the worker's `EVFILT_USER` trigger
-  across the driver's submit, then `poll()`, then `async_wait` window: a trigger before the
-  registration, or EV_CLEAR coalescing.
-  - Wake stage (the file call's end to `complete()`): p50 7.3 us, p99 16.1 us, p99.9 30.7 us,
-    max 87.9 us.
-  - Zero of 20000 wakes took over 900 us, so no wake was lost to the deadline.
-- 261202-045811-332f83 (light, 56b18aa), `order 300`. Two operations on one file are spawned in the
-  same turn: A writes, and B syncs and then reads. In every round the worker ran A's write before
-  B's sync, and B read A's bytes. The queue has one slot, so a primitive is not submitted until
-  the previous one is reaped.
-- 261202-045807-c2959a and 261202-045809-fea55a (strict), `lost 500` at 56b18aa (deadline) and at
-  bdc77ba (steady_timer group). They measure the watchdog's period, as delivered, when every wake
-  is lost. Results: see "Watchdog period" below.
-- Reading of `bsd_completion.h`, `linux_completion.h`, `asio_completion.h` and task's `deadline`
-  and `await_asio` contracts (task:477a7d3, docs/mechanisms/deadlines.md and await-asio.md).
+- `wake_probe.cc` and `build.sh`: the race, lost and order modes. Round 2 adds a separate summary
+  of the watchdog-reaped writes and resume-after-I/O checks in the order mode.
+- `watchdog_trace.cc` and `build_trace.sh`: the watchdog test's run, with each write's stages
+  timed.
+- `watchdog_loop.sh`: runs the suite's own test N times.
+- `a2_table.py`: recomputes section 10 from the jobs' logs.
 
-### Answers to the lead's questions
+All probes ran at 35250da on fresh checkouts.
 
-1. Lost or double completion: none found.
-   - The worker publishes the result, then `ready_` (release), then triggers.
-   - `poll()` drains the kqueue and then reads `ready_` (acquire).
-   - The wait is registered right after a `poll()` that found nothing, with no yield on the
-     one-thread loop. A trigger after the drain is therefore either seen by the queued wait or
-     left as a stale event, which only causes a spurious wake (race probe: 0 of 20000 late).
-   - Once read, the single slot moves `pending_` and `result_` out, so a completion cannot be
-     delivered twice.
-   - The caller's token is read only at admission, and an issued primitive always completes.
-     A "cancel racing the finish" therefore exists only as the watchdog's cancel racing the wake.
-     await_asio then returns the real result, and the loop polls again either way.
-   - The stress test covers cancels: 388 cancelled under TSan. It does not cover close (N5).
-2. The deadline still reaps a lost wake. TSan's driver_watchdog shows 2.80 ms slowest, and the lost
-   probes give the period as delivered. A stuck primitive (one that never finishes) was never
-   surfaced, before or after: the driver polls it forever. The watchdog guards against a lost
-   wake, not against a stuck primitive.
-3. There is one worker per queue, already created on main for syncs, so no thread was added. There
-   is one slot per queue, so a write and then an fsync on the same file stay ordered (order probe).
-   Darwin's AIO already ran each request on a kernel thread, so no parallelism was lost.
-4. FreeBSD's `submit` is identical after the `#ifdef` reshuffle: native for
-   Write/Read/Sync/SyncData on a PosixFile, with `SIGEV_KEVENT`. Linux's queue is untouched. The
-   driver's wait (26d754e) changed on every platform; see A6R.
-5. Not answerable: no A2 job ran (F1). The only numbers are the journal's light-hold screens. The
-   claimed residual p50 gap (about 25-35 us, two thread wakes) is plausible against the race
-   probe's 7 us wake stage plus the worker's wake, but it is unmeasured at exclusive.
-6. Yes. See 60075f above.
+- **Ordering (risk 2): 261206-221648-ecbb02, light, order 300. Passed.**
+  - In every round, A's write ran before B's sync, and B read A's bytes.
+  - No step resumed before its file call ended: A's write, B's sync and B's read.
+  - B's sync never started before A resumed.
+  - B's read never started before B's sync resumed.
+- **Lost or coalesced wakes (risk 1): 261206-221658-18b863, light, race 20000, at load 32 on 16
+  CPUs.** No wake took over 900 us. The wake stage measured p50 13.8 us, p99 47.1 us, p99.9 192 us
+  and max 850 us.
+- **Delivered watchdog under load (risks 1 and 3): 261206-221653-4fb6e8, light, lost 2000, at
+  load 31 to 32.** 1614 writes were reaped by the watchdog. From the file call's end to the reap,
+  those writes measured min 0.92 ms, p50 1.95 ms, p99 3.04 ms and max 7.81 ms. 43 of them took
+  over 2.5 ms.
+- **The suite test under load: 261206-221702-3ee38b, light, driver_watchdog_test run 300 times.
+  It failed: 1 of 300 runs.**
+  - Run 272 failed the 100 ms check. The test exits before printing that run's slowest write.
+  - In the 299 runs that passed, the slowest write per run measured p50 2.52 ms, p99 37.4 ms and
+    max 47.3 ms. 31 of those runs had a write over 20 ms.
+  - One run did 20 polls for 20 writes, so in that run the watchdog never fired, and the test
+    still passed.
+- **Root cause: 261206-235649-afec66, light, `watchdog_trace` 1000 runs (20000 writes), at load
+  11 to 19.** 3768 writes took over 20 ms and 9 took over 100 ms; the worst took 1352 ms. In
+  every one of them the time was spent in the file call itself, a 256-byte `pwrite`: it averaged
+  32 ms, and the worst took 1350 ms. The driver was not the cause:
+  - The worker started the call within 0.03 ms of the submit.
+  - The watchdog kept polling: the widest gap between polls was 12.45 ms, and usually about
+    2.5 ms. The 1352 ms write was polled 677 times.
+  - Every write was reaped within 3.94 ms of its file call's end.
 
-### Watchdog period
-
-261202-045807-c2959a (strict, 56b18aa), with every wake lost:
-
-| Write | Time from the file call's end to the reap |
-|---|---|
-| p50 | 1.83 ms |
-| p99 | 2.43 ms |
-| max | 2.47 ms |
-
-295 of the 500 writes took over 900 us. In the rest, the poll that follows the submission
-already found the result. The watchdog works, but it reaps at about 1.8-2.5 ms, not at 1 ms
-"plus at most one tick". This is task's documented deadline slack (one tick plus the loop's wake
-latency).
-
-The baseline at bdc77ba, 261202-045809-fea55a (a 1 ms `steady_timer`), was still waiting for a
-strict slot at host load 73 when I wrote this. Its result, when it lands, gives the before
-number. Lost wakes did not occur in 20000 racing writes, so this is a latency bound on a rare
-path, not a correctness issue. N2 records the doc claim it contradicts.
+  This rules out a stall in the code. The bound is wrong: it measures the shared disk's write
+  latency, not the watchdog. That is B1. I cancelled the strict twin, 261206-235654-ed29d0,
+  because the light run settled the question.
+- **A2 numbers (risk 4): `a2_table.py` over the full logs of the eight jobs that section 10
+  cites.**
+  - Every table cell matches: the medians, the ranges, the paired gaps (23.4 us, 9.9-35.8, 24 of
+    24, and p99 49 us), the stage medians, the 15.4 us floor gap and the 1.6 us PosixIO-vs-worker
+    gap.
+  - The CHANGELOG's p99 change, 1.54 ms to 152 us, also matches.
+  - One prose number is off; see N9.
+- **Reading of the whole mechanism (risk 1).**
+  - The worker publishes the result, then sets `ready_` with a release store, then triggers
+    `EVFILT_USER` (bsd_completion.h:222-229).
+  - `poll()` drains the kqueue and only then loads `ready_` with acquire (:163-187).
+  - The driver's coroutine does not suspend between `submit`, `poll` and registering the
+    `async_wait` (asio_completion.h:283-317). Asio's reactor runs on the same thread, so it
+    cannot consume the outer kqueue event while no wait is queued.
+  - Each primitive gets one trigger, `EV_CLEAR` coalescing is harmless, and a stale trigger can
+    only cause a spurious wake.
+  - When the deadline fires, `await_asio` returns `operation_aborted` and does not throw (task
+    docs/mechanisms/await-asio.md, "Cancellation"). The loop then polls again.
+  - Shutdown with a primitive in flight still calls `std::terminate` in `~BsdCompletionQueue`,
+    as on main. That is the drain contract, unchanged by this quest.
 
 ## Findings
 
 | ID | Blocking | Kind | Finding | Evidence | Fix |
 |---|---|---|---|---|---|
-| F1 | yes | gap | A2 has no evidence. Both exclusive A2 jobs failed before measuring: `ninja: error: unknown target 'completion_write_latency_probe'`. The quest slot's `build-job` kept `COMPLETION_ASIO:BOOL=OFF` and `COMPLETION_TASK:BOOL=OFF` in its CMakeCache from the fails-without job 60075f, which configured the same directory with them OFF. As a result, question 5 is unanswered, and PLATFORM_FINDINGS section 10 still carries the light-hold screen. | 261202-042757-550569 and 261202-042822-2a1ba5 logs; `jobs/slots/detent-completion-darwin-aio-wake/build-job/CMakeCache.txt` | Resubmit both with `-DCOMPLETION_ASIO=ON -DCOMPLETION_TASK=ON` passed explicitly, or with their own build directory. Then replace the section 10 table with the exclusive rows, and state whether the driver-vs-inline-loop p50 gap is inside the trials' min-max spread. |
-| F2 | no (fixed) | defect | At 16bbe29, macOS CI failed to compile bench/aio_notify_probe.cc: `SIGEV_KEVENT` is undeclared in CI's SDK. 56b18aa guards it, and CI 46882919416 is green on every platform. | CI 46881587122, 46882919416 | Done. |
-| A6R | no | (reading check) | 26d754e is safe on io_uring and FreeBSD AIO. Details follow the table. | reading; CI 46882919416 | None needed. A test of the `notification_failed_` path would close N4. |
-| N1 | no | gap | driver_watchdog_test checks `slowest < 1000` ms. That is about 300x the period, so a watchdog firing at 500 ms would pass. | test/driver_watchdog_test.cc:157 | Bound it near the contract, for example `< 50` ms (TSan measured 2.8 ms). |
-| N2 | no | nit | docs/mechanisms/completion-wake.md says the deadline "fires one wheel tick (1 ms) late at most". As measured, a lost wake is reaped at p50 1.83 ms and max 2.47 ms after the file call ends, which is more than one tick late. task's deadline contract allows this: one tick plus the loop's wake latency. | 261202-045807-c2959a; completion-wake.md:9; task docs/mechanisms/deadlines.md "The contract" | State the measured 1.8-2.5 ms. Alternatively, arm the deadline at 0.5 ms if a 1 ms watchdog is wanted. |
-| N3 | no | nit | The CHANGELOG says "FreeBSD (AIO with SIGEV_KEVENT) and Linux are unchanged". However, 26d754e changes the driver's wait on every platform: a deadline replaces the parallel_group and timer, saving about 20 us per wake, and the watchdog may now fire up to a tick late. Xapiand consumes the driver. | CHANGELOG.md 2026-12-02 | Add one line for the driver wait change on all platforms. |
-| N4 | no | gap | The `notification_failed_` fallback (`task::sleep_for` polling) has no test, before or after this quest. | asio_completion.h:310-319 | Optional: a queue whose descriptor's wait errors, then check that writes still complete. |
-| N5 | no | gap | The stress test covers writes, reads, syncs and admission cancels, but not the Close primitive or a teardown with a primitive in flight. A3 does not ask for these. | test/completion_stress_test.cc | Optional. |
-| N6 | no | nit | `needs_native_polling()` is now false on every queue and has no callers. It is dead API, left for a follow-up because linux_completion.h is outside the file set. | bsd_completion.h:81, linux_completion.h:93 | Follow-up quest. |
-| N7 | no | nit | README.md:12-13, ARCHITECTURE.md:3 and AGENTS.md:18 still describe macOS as polled AIO. They are in the file set now. | journal "Blocked on" 2 | Fix at landing. |
-
-### A6R: why 26d754e is safe on io_uring and FreeBSD AIO
-
-- **The wake path is unchanged.**
-  - Linux: the CQE wakes through the eventfd registered with `IORING_REGISTER_EVENTFD`, and the
-    worker writes to the same eventfd.
-  - FreeBSD: AIO notifies through `SIGEV_KEVENT` on the queue's kqueue, and the worker triggers
-    `EVFILT_USER`.
-  - `poll()` drains the descriptor before every wait, so the race analysis in question 1 holds
-    for both.
-- **The deadline's cancel** reaches the `async_wait` through await_asio's cancellation slot, on the
-  loop thread. A cancel that loses to the wake returns the real result, and the loop polls again
-  either way.
-- **Linux's `kick()` retry is the one place the period matters.** When `io_uring_enter` returns
-  EAGAIN or EBUSY, the entry is retried on the next `poll()`, so the resubmission now waits about
-  1.8-2.5 ms (measured on macOS, c2959a) instead of about 1 ms. That costs latency under ring pressure only; it is not a correctness issue.
-- **`notification_failed_` is sticky.** Once set, the driver polls every 1 ms through
-  `task::sleep_for`, as the old steady_timer branch did, minus the old throw on a timer error. It
-  is safe.
-- **CI exercises the new wait.** Linux (TSan, ASan+UBSan, clang, arm64-gcc) and FreeBSD ran stress
-  and driver_watchdog green at 56b18aa.
+| B1 | yes | defect | driver_watchdog_test's `slowest < 100` ms check times each whole write, start to resume. On the shared host the `pwrite` inside it sometimes takes over 100 ms, so the test is flaky under load. It failed 1 of 300 runs, and the driver reaped every write within 3.94 ms of its file call's end. The suite and CI run this test under `ctest -j4`, so the flake will hit the suite and CI. The test also checks only `polls >= writes`, which every passing run satisfies. One run of 299 never fired the watchdog and still passed. | 261206-221702-3ee38b (run 272); 261206-235649-afec66 (trace); test/driver_watchdog_test.cc:155-159 | Time from the end of the file call to the reap: a File wrapper stamps the end of `write_at`, and `complete()` stamps the reap, as `watchdog_trace.cc` does. Keep the 100 ms bound on that interval. Make the watchdog path certain: hold `write_at` until the driver has polled once for that write, and check `polls >= 2 * writes`. Print the slowest interval before checking it. Fails-without: the 3d0e90c-style 250 ms deadline mutant must fail the new test. Rerun `watchdog_loop.sh BUILD 300` at light with 0 failures. |
+| F1 | no (fixed) | gap | A2 evidence. Section 10 now carries the exclusive before and after rows, and they match the eight jobs. | `a2_table.py` over aaf8a5, 1b1cec, 7989a1, a1db12, c450ab, 7ad8a9, 81166d, c1f664 | Done. |
+| F2 | no (fixed) | defect | The macOS CI build failure (`SIGEV_KEVENT`). | CI 47760986756 green | Done. |
+| N1 | no (fixed, see B1) | gap | The watchdog test's bound is now 100 ms, and the 250 ms mutant fails it (99b317). The bound measures the wrong interval. | 99b317 | Superseded by B1. |
+| N2 | no | nit | The docs give "1.8-2.5 ms", which is the p50 to max of all 500 writes in a quiet strict run. The writes the watchdog itself reaped measured 0.92-3.04 ms (min to p99) at load 32, with a max of 7.8 ms. | 4fb6e8; c2959a; completion-wake.md:9-11; PLATFORM_FINDINGS section 10 | Optional: "about 1-2.5 ms on a quiet host (one tick plus the loop's wake), longer under load". |
+| N3, N7 | no (fixed) | nit | The CHANGELOG now names the driver wait change on every platform. README, ARCHITECTURE and AGENTS no longer say macOS is polled. | 35250da diff | Done. |
+| N4 | no | gap | The `notification_failed_` fallback is still untested. | asio_completion.h:310-313 | Optional. |
+| N5 | no | gap | The stress test does not cover Close or teardown with a primitive in flight. | test/completion_stress_test.cc | Optional. |
+| N6 | no | nit | `needs_native_polling()` is dead API. | bsd_completion.h:81 | Follow-up quest. |
+| N8 | no | gap | A2's bar is not met. After the change, the driver's p50 is still 23.4 us above inline on the loop: higher in 24 of 24 paired trials, about 2.5% of Xapiand's 0.93 ms write. The docs state this honestly, and per the quest file the lead takes it to the owner. | PLATFORM_FINDINGS section 10 | The owner decides. |
+| N9 | no | nit | Section 10 says three "before" runs had p50 1306-1386 us. Run 1b1cec's trials reach down to 1196.7 us, so the range is 1197-1386 us. | `a2_table.py`; 261202-110245-1b1cec | Correct the number. |
 
 ## Not run
 
-- No A2 measurement of my own; F1 asks for the contributor's jobs to be rerun.
-- No Linux or FreeBSD timing (owner's ruling: A6 dropped).
-- macOS arm64 is covered by CI only, not probed locally.
-- TSan was not rerun at 56b18aa: 525fa4 at 16bbe29 covers identical code.
-- My probes are Release builds on x86_64 macOS 15.8.
-- The session title was not checked: this reviewer ran as a subagent of the lead's session, not a
-  session of its own.
+- Linux and FreeBSD were not probed: the owner's ruling. They are covered by CI 47760986756.
+- TSan at 35250da: A3's job 261206-220426-17789c was still queued when I finished, so I did not
+  read its result. The code under include/ is the same as at 16bbe29, where TSan job 525fa4
+  passed.
+- macOS arm64 is covered by CI only. My probes are Release builds on x86_64 macOS 15.8.
+- No exclusive re-measurement: the strict trace job was cancelled once the light trace settled
+  B1.
+- The session title was not checked: this reviewer ran as a subagent of the lead's session.
