@@ -9,15 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Round 1 code in consensus worker.h/driver.h, tests in driver_close_test.cc (close_modes,
+lazy_created_close, lazy_created_reopen, lazy_created_reopens, lazy_created_founding), mutants in
+driver_mutants.py; building in the worktree's .scratch/build under quiet light.
 
 ## Next
 
-1. <step>
+1. Build and run the new cases; then docs (lazy-noop.md, DRIVER note via CHANGELOG), commit, jobs.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
