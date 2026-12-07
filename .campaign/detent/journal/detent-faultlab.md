@@ -1,6 +1,6 @@
 # detent-faultlab: journal
 
-State: waiting on jobs 261207-134814-93ec2e 261207-134811-35b4e5 261207-134811-f8e605 261207-134811-cd707a, and the A4 gate (CI on the pushed branch); code at 065139e3
+State: ready for land at ca55dc19 (merged main, docs only); A1 and A3 reruns at the head; A4 is CI 47926959050 at 065139e3 (lead)
 Quest: .campaign/detent/quests/detent-faultlab.md (the lead's; never edit it)
 
 ## Doing
@@ -25,7 +25,7 @@ Nothing.
 | A2 (round 2, at 065139e3: review F1 fifth cut Entries::Resurrected, six cuts per event) | agent passing 261207-134814-93ec2e; paged passing 261207-134811-35b4e5; paged fails-without f2 261207-134811-f8e605, owners-unsynced 261207-134811-cd707a; agent n6 fails-without 261207-134900-c47f92 (forced at 065139e3) |
 | A2 (round 1) | one model: tests/support/power_cut.hh, used by both tests (c8a4a456). agent n6-rename-before-fsync fails-without 261207-111526-63663c (a cut kills it); paged: passing run at 51853dcb 261207-123551-7f5858, fails-without f2 261207-123913-eff2cc and owners-unsynced 261207-123918-22221d (the earlier 261207-111530-54ff69 and -361b6d failed at the counters, superseded) |
 | A3 | root CMakeLists.txt sets it once on `faultlab`; job 261207-111521-09985a (tests/support/check_faultlab_counts.py over compile_commands.json, authority and relay ON) |
-| A4 | CI macos-arm64 on the pushed branch (the gate's suite check) |
+| A4 | ci:47926959050 (CI green at 065139e3, macos-arm64 runs the suite; main merged only docs since) |
 
 msg-1 (lead: pins settled, merge main, reset State): done; main merged (5a6e4ba3), State and Blocked on reset, no pin moved.
 
