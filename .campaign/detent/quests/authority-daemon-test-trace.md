@@ -5,32 +5,26 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+test_authority_daemon failed silently on CI after 0.16 s (flake sweep, msg-777; 0 of 100 locally). The four `test_daemon*.sh` scripts source `tests/support/on_failure.sh`, whose ERR trap prints the failing line, the command and the tail of every log under `$root`, so the next CI failure says where it stopped. Taken over from the sweep's branch `fix/authority-daemon-test` (Detent:99f25d62).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The four daemon tests pass x20 under ctest -j4.
+- A2 A script made to fail under the trap prints its line, command and log tails (an injected `false` after the daemon starts).
+- A3 The suite, the pins check and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-06: owner's plan (msg-829 a) lands the sweep's branch through a low-risk quest; the lead does it, no contributor.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Nothing.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+The lead merges the branch and submits the jobs; checks green and the lead's diff read.
