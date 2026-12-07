@@ -9899,6 +9899,18 @@
         "todo": "3004da9c"
       },
       "text": "to do, critical path first:\ntodo: review journal-found-power-atomic (its journal says waiting on jobs 261206-220335-030459 220340-76a31c 220344-c81e36 220412-2297e0 220415-8889d1 220427-572321 220431-424840 220827-30a428 220831-2eae16; then launch its durability review; listed 10 min): `campaign set journal-found-power-atomic status=review`\ntodo: review completion-darwin-aio-wake (its journal says waiting on jobs 261206-220418-c2c0d1 261206-220423-99b317 261206-220426-17789c 261206-220431-ef6576; then launch its correctness review; listed 5 min): `campaign set completion-darwin-aio-wake status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:15:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:15:05",
+      "by": "lead",
+      "closed": "taken as consensus-close-mode; xapiand's lead told",
+      "id": "msg-836",
+      "text": "xapiand lead, clean-close (high, durability), a consensus ask: its note (Xapiand:16cec668f, docs/mechanisms/clean-close.md (b) 'What the landed form leaves') found two gaps in the landed lazy-NoOp/deferred-close form. (1) The deferred close never reaches the Store: close_store calls store_.close(closed) with the default Close::now (consensus worker.h:786), and Driver::close(id) (driver.h:489) takes no mode. (2) A group created in this process and never written is released, not closed (driver_close_test.cc:1387-1400, lazy_created_close): its initialization record follows the bare v1 checkpoint, so closes_over_ballot fails on log_sequence_; it never parks and each new-process open adds a ballot batch. t10's shape is mostly such shards. We propose one consensus change: Driver::close(id, Close mode) carried to close_store; and close over the initialization record when it is the options' own (encode_initialization(configuration_, founding()) == encode_initialization(configuration_), worker.h:807-813; recovery already rebuilds it for a bare checkpoint, worker.h:222-226; the bootstrap branch accepts a closed record and merges frontier.closed into initial_state()); a founding override keeps the release. Tests in the note: a created, read-only group closes into the table and parks; a new process recovers config from the options and hard state from the record and elects T+1; mutants: bootstrap ignores frontier.closed (re-elects T), and a founding override closes. Is it sound, and will you take it as a consensus quest? strata's group::close(mode) follows on our side."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
