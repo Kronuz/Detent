@@ -1,6 +1,6 @@
 # stash-fit: journal
 
-State: waiting on jobs 261207-083901-721d00 261207-083904-9054a3 261207-083853-a00d87 261207-083931-1a1b8a 261207-083934-6aee51 261207-083937-9fc545 261207-083941-02fe51
+State: waiting on jobs 261207-093437-60924f 261207-093438-9fa497 261207-093438-980b94 261207-093438-c43215 261207-093438-bf6dae
 Quest: .campaign/detent/quests/stash-fit.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,6 +19,16 @@ exported from ~/code/Kronuz when no --ref is given, so the quest's smoke check c
 - exclusive, after smoke and test: S1 261207-083931-1a1b8a; S2 261207-083934-6aee51;
   S3 P 1,4 261207-083937-9fc545; S3 P 14,64 261207-083941-02fe51 (40/40/10/10 rounds, 10 min each)
 Cancelled at once (malformed again by an unsplit shell variable): 261207-083847-1dce33, 261207-083850-a29e5e.
+Round 2 outcome (logs read whole): smoke d91172, gate a00d87, sanitizers 721d00 (ASan+UBSan and
+TSan, every arm ok) and memory 9054a3 passed. The four exclusive rows (1a1b8a 6aee51 9fc545
+02fe51) exit 125 "slot moved": the build slot was restamped by the light jobs between claim and run,
+so the command never ran (a measurement-infrastructure failure, not a code one). Rerun at 2f623128
+(journal-only commits after 22dc39d3) with `campaign job rerun`: smoke 261207-093437-60924f (the
+slot build), S1 261207-093438-9fa497, S2 261207-093438-980b94, S3 P 1,4 261207-093438-c43215,
+S3 P 14,64 261207-093438-bf6dae.
+Memory (9054a3), entry + peak heap bytes per key, b against the best alternative: uniform 24 h
+1,000 keys 716 vs m 24.5 (29x), 10,000 595 vs 34 (17x), 100,000 477 vs 29 (16x); tail 92 vs 29
+(3.2x); cluster 36.05 vs m 28.97 (1.24x, the only shape within 1.5x).
 Local smoke (not evidence) shows stash behind h and w on every arm at 2,000 keys.
 
 ## Next
