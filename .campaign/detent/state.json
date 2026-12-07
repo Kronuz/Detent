@@ -10481,6 +10481,21 @@
         "todo": "e5b05f9b"
       },
       "text": "to do, critical path first:\ntodo: resume journal-delete-power-atomic (its jobs ended: waiting on jobs c779fc c94271 7fc15c 3a0d51 b4be76 f9d424 34fb26 4c6afa 486b77 694b0f 6ecd28 17455b a5fdc7 78598b a08f83 7953c4 3ff6d4 87bdb5 7ebfcd 45d48d b18ced 0fb335 fbd39b bdd0c8 e9dc87; new): `campaign status journal-delete-power-atomic`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T08:34:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T08:34:56",
+      "by": "campaign",
+      "closed": "voter-read resumed by a fresh contributor to fit the cost model and set the gather",
+      "id": "msg-880",
+      "settles": {
+        "todo": "6509aae5"
+      },
+      "text": "to do, critical path first:\ntodo: resume voter-read-freshness (its journal waits on jobs 261207-052303-329328, 261207-052332-77dd1a, 261207-055231-242388, 261207-055233-3413a0, 261207-052319-f7fded, 261207-052348-fc3831, 261207-055242-596334 and 261207-055244-4ca27c, which passed 5 min ago; new): `campaign status voter-read-freshness`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
