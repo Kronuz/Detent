@@ -12043,11 +12043,48 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-close-mode",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-07T00:49:33",
+          "ci": {
+            "commit": "ba2ab65931742c3c0b659ea472402a4e61141a78",
+            "runs": [
+              47772128087
+            ]
+          },
+          "commit": "ba2ab65931742c3c0b659ea472402a4e61141a78",
+          "criteria": {
+            "A1": "261206-232701-4754f1; fails without: 261207-004731-e45b13, 261207-004733-c7cd42",
+            "A2": "261206-232701-4754f1",
+            "A3": "261206-232701-4754f1; fails without: 261206-232706-94d7f5, 261206-232711-90974c, 261206-232715-b591ca, 261206-232720-2fd46a, 261206-232725-cd1bc6, 261206-232730-99111b",
+            "A4": "261206-232701-4754f1",
+            "A5": "[artifact] consensus docs/mechanisms/lazy-noop.md, \"The close over the ballot\" (RFTHARD2), \"A created group closes over its founding record\", \"Close modes\", crash table rows",
+            "A6": "261206-232734-3ca6e7"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "ba2ab65931742c3c0b659ea472402a4e61141a78",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261206-232734-3ca6e7",
+              "level": "light",
+              "seconds": 1652.6,
+              "state": "done",
+              "what": "consensus-close-mode check suite at ba2ab6593174"
+            }
+          ],
+          "final": true,
+          "from": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+          "reason": "",
+          "tested": "ba2ab65931742c3c0b659ea472402a4e61141a78"
+        }
+      ],
       "lenses": [
         "durability"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [
@@ -12055,10 +12092,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A deferred close reaches the Store with its mode, and a created never-written group closes",
-      "updated": "2026-12-06T23:33:11",
-      "worktree": "../consensus-wt/detent/consensus-close-mode"
+      "updated": "2026-12-07T00:49:43",
+      "worktree": ""
     },
     "consensus-create-from-capture": {
       "accepted": {
