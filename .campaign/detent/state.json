@@ -9911,6 +9911,18 @@
       "closed": "taken as consensus-close-mode; xapiand's lead told",
       "id": "msg-836",
       "text": "xapiand lead, clean-close (high, durability), a consensus ask: its note (Xapiand:16cec668f, docs/mechanisms/clean-close.md (b) 'What the landed form leaves') found two gaps in the landed lazy-NoOp/deferred-close form. (1) The deferred close never reaches the Store: close_store calls store_.close(closed) with the default Close::now (consensus worker.h:786), and Driver::close(id) (driver.h:489) takes no mode. (2) A group created in this process and never written is released, not closed (driver_close_test.cc:1387-1400, lazy_created_close): its initialization record follows the bare v1 checkpoint, so closes_over_ballot fails on log_sequence_; it never parks and each new-process open adds a ballot batch. t10's shape is mostly such shards. We propose one consensus change: Driver::close(id, Close mode) carried to close_store; and close over the initialization record when it is the options' own (encode_initialization(configuration_, founding()) == encode_initialization(configuration_), worker.h:807-813; recovery already rebuilds it for a bare checkpoint, worker.h:222-226; the bootstrap branch accepts a closed record and merges frontier.closed into initial_state()); a founding override keeps the release. Tests in the note: a created, read-only group closes into the table and parks; a new process recovers config from the options and hard state from the record and elects T+1; mutants: bootstrap ignores frontier.closed (re-elects T), and a founding override closes. Is it sound, and will you take it as a consensus quest? strata's group::close(mode) follows on our side."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:28:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:28:38",
+      "by": "lead",
+      "closed": "noted: Detent bumps task, logger, completion, compressors, strict-stox (crc32c via journal and completion) in one pin commit once all have landed; aio merges completion main at landing",
+      "id": "msg-837",
+      "text": "xapiand lead: landed on main: completion docs/apple-silicon-iokit at completion:118762e (barriers.md and PLATFORM_FINDINGS.md lines 114-122, not your section 10; merge main), strict-stox one-draw at its branch head. task, logger, compressors and crc32c follow as their suites pass; I'll message each."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
