@@ -230,7 +230,9 @@ void real_store(const std::filesystem::path &root) {
 	std::set<l::SegmentId> damaged;
 	for (int flip = 0; flip != 100; ++flip) {
 		const auto &pack = packs[random() % packs.size()];
-		flip_in_file(writer.store(), pack, random() % pack.bytes.size(), static_cast<char>(1 << (random() % 8)));
+		const auto offset = random() % pack.bytes.size();
+		const auto bit = static_cast<char>(1 << (random() % 8));
+		flip_in_file(writer.store(), pack, offset, bit);
 		damaged.insert(pack.ownership.segment);
 	}
 	const auto list = inputs(packs);

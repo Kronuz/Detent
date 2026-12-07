@@ -9731,9 +9731,251 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-827"
+    },
+    {
+      "announced": {
+        "at": "2026-12-02T00:26:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-02T00:26:06",
+      "by": "campaign",
+      "closed": "landed info; the freed quests started or wait on their own",
+      "id": "msg-596",
+      "items": {
+        "consensus-join-identity-sync": "frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync",
+        "consensus-lazy-noop-close": "frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close",
+        "consensus-stalled-peer-flake": "frees test/transport/rpc_host_test.cc, include/consensus/transport/**, docs/mechanisms/host-connection.md for consensus-stalled-peer-flake",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "detent-faultlab": "detent-faultlab (until journal-flush-device met: `campaign set detent-faultlab status=active`)",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-join-identity-sync",
+          "consensus-lazy-noop-close",
+          "consensus-stalled-peer-flake",
+          "consensus-transport-budgets",
+          "detent-faultlab",
+          "split-consensus"
+        ]
+      },
+      "text": "consensus-links-boot-tiebreak landed: unlocks frees test/transport/rpc_host_test.cc, include/consensus/transport/**, docs/mechanisms/host-connection.md for consensus-stalled-peer-flake; detent-faultlab (until journal-flush-device met: `campaign set detent-faultlab status=active`); frees test/transport/admission_nodes_test.cc, test/transport/admission_mutants.py, CHANGELOG.md for consensus-join-identity-sync; frees test/*.cc, test/*.h, docs/mechanisms/**, CHANGELOG.md, CMakeLists.txt for consensus-lazy-noop-close; frees include/consensus/transport/**, test/transport/**, bench/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:55:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-05T16:25:43",
+      "by": "flake-sweep",
+      "closed": "taken over: daemon test as quest authority-daemon-test-trace; M4 and macos-x86_64 transport flakes and the unsequenced draws in hunt.md (draws quick-fixed); pin bumps wait on Xapiand's library landings",
+      "id": "msg-769",
+      "text": "Flake sweep handoff (2026-12-05, run on an Apple M4 outside the campaigns). Every fix is on a pushed branch, none merged; full handoff with the status table: https://gist.github.com/Kronuz/af3cede8f47814275caad2692b4e1a4c\n\n1. **`fix/authority-daemon-test`**: test_authority_daemon failed silently after 0.16 s on CI;\n   0/100 locally. The four daemon tests now print the failing line, command and log tails.\n2. **consensus on the M4** (your `consensus-transport-budgets` quest; nothing changed): of 91\n   family libraries run 3x each natively on the M4, consensus is the only one that fails.\n   - `consensus_transport_idle` fails 3/3: \"an idle connection end within 48 KB, by the fit\n     (loops 4)\": slope 49868 B with OpenSSL 4.1.1, 49290 B with OpenSSL 3.5.10 (limit 49152);\n     loops 1 pass at ~47.9 KB. `bench/transport_idle.cc:717`, ctest entry `cost --quick`.\n   - `consensus_transport_seeds_rate` aborted 1/3 under parallel ctest load:\n     `seeds_test.cc:576` `gap >= 90ms && gap <= 150ms + lagged` (14 datagrams in 1.5 s, lag 1 ms).\n3. **consensus transport tests on macos-x86_64 CI** (rpc_host_fetch, stalled-peer,\n   groups_fetch-alongside-*): about nine failed runs 11-24..12-02; yours, untouched."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:55:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-05T17:57:40",
+      "by": "flake-sweep",
+      "closed": "taken over: daemon test as quest authority-daemon-test-trace; M4 and macos-x86_64 transport flakes and the unsequenced draws in hunt.md (draws quick-fixed); pin bumps wait on Xapiand's library landings",
+      "id": "msg-773",
+      "text": "Flake sweep, second round (full detail: https://gist.github.com/Kronuz/af3cede8f47814275caad2692b4e1a4c). Unsequenced random draws (call-argument order differs between gcc x86_64 and clang/arm64, so one seed draws different cases per platform): fixed in 11 libraries on fix/one-draw-per-statement; the sites in your repositories are listed in the gist: Detent tests/detent_authority/test_history_layout.cc:465, tests/detent_testing/test_pack_scrub.cc:233, tools/w5/logger_transcript.cc:217, and journal test/turn_buffers_test.cc:528. Also logger fix/clock-offset-bracket bb4876d (logger_clock flake: offset measured across a preemption; proven with an injected stall)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:55:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-05T19:38:10",
+      "by": "flake-sweep",
+      "closed": "taken over: daemon test as quest authority-daemon-test-trace; M4 and macos-x86_64 transport flakes and the unsequenced draws in hunt.md (draws quick-fixed); pin bumps wait on Xapiand's library landings",
+      "id": "msg-777",
+      "text": "Complete heads-up from the flake/arm64/platform sweep (supersedes msg-618/619/620 and 769/773 details; full note: https://gist.github.com/Kronuz/af3cede8f47814275caad2692b4e1a4c). Nothing is merged; every branch is pushed, CI-green and 0 behind.\n\nTO TAKE OVER\n1. **Detent `fix/authority-daemon-test`** (`99f25d6`): an ERR trap in the four `test_daemon*.sh`\n   prints the failing line, command and log tails (test_authority_daemon failed silently on CI).\n2. **Pin bumps in Detent after the library branches land:** task, logger, completion,\n   compressors, strict-stox; crc32c through journal and completion.\n3. **Yours, unchanged by me:** consensus on Apple M4 fails `consensus_transport_idle` 3/3\n   (idle connection end 49290-49868 B by the fit at 4 loops, limit 49152) and\n   `consensus_transport_seeds_rate` 1/3 under load (`seeds_test.cc:576`); the macos-x86_64\n   transport flakes (rpc_host_fetch, stalled-peer, groups_fetch-alongside-*).\n\nOPEN, NOT FIXED\n- **arm64-flakes**: its fixes are proven on its quest branch; landing the test_loop_yield\n  increment early (its quest file allows it) removes master's most frequent arm64 failure\n  (`test_loop_yield.cc:703`, 3 of 8 probe runs) before clean-close.\n- **strata catalog_stress** (stress_two plain, 0 merges on macos-x86_64): the injected EMFILE\n  windows are wall-clock while the work is a fixed op count; failed ops/merges by platform\n  0/63 to ~11500/0. Proposed: open and close the window by ops counted.\n- **Unsequenced random draws in campaign repositories** (one seed draws different cases on gcc\n  x86_64 and clang/arm64): Xapiand `tests/test_restore_stream_fuzz.cc:54,66,75,109`,\n  `tests/test_serialize_validation_geo.cc:76,80`, `tests/test_more_like_this_select.cc:65`,\n  `tests/test_engine_sort.cc:293`; strata `test/catalog_teardown_test.cc:604,703`,\n  `test/core_kv_test.cc:120`, `test/scan_test.cc:127,350`, `test/catalog_stress_test.cc:959`,\n  `test/catalog_test.cc:847`, `test/placement/root_group_test.cc:296`; Detent\n  `tests/detent_authority/test_history_layout.cc:465`, `tests/detent_testing/test_pack_scrub.cc:233`,\n  `tools/w5/logger_transcript.cc:217`; journal `test/turn_buffers_test.cc:528`.\n- traceback R2 (A-B-A slot handoff prints B's name on A's slot); task's one Linux x86 lanes\n  failure (11-23, not explained by the counter step); journal_journal's one TSan timeout (11-24)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:55:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-05T21:35:22",
+      "by": "flake-sweep",
+      "closed": "taken over: daemon test as quest authority-daemon-test-trace; M4 and macos-x86_64 transport flakes and the unsequenced draws in hunt.md (draws quick-fixed); pin bumps wait on Xapiand's library landings",
+      "id": "msg-782",
+      "text": "Second arm64 pass (flake sweep, 2026-12-05 night): no new branches. Ruled out by measurement on the M4 and an arm64 Linux container, so nobody repeats them: 64-byte padding of contended atomics is right (64 apart 1.64 ns/add, same line 6-7 ns); no mmap/madvise/O_DIRECT code assumes 4 KiB pages (16 KiB and 64 KiB kernels are safe); prospect split_words/count_words on NEON is +28% in isolation but -1.7% on ingest, inside the spread, so not proposed; Linux arm64's runtime-dispatched atomics cost the same as inline LSE, so no -march change. Details: https://gist.github.com/Kronuz/af3cede8f47814275caad2692b4e1a4c (last section). Your action list is unchanged from msg-777: Detent fix/authority-daemon-test; after the library branches land, bump Detent's pins (task, logger, completion, compressors, strict-stox; crc32c via journal); consensus_transport_idle's 48 KB slope on Apple M4 and seeds_rate's wall-clock bound are yours."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:44:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T21:44:12",
+      "by": "campaign",
+      "closed": "fix rounds of journal-found-power-atomic (file set widened) and consensus-seeds-rate-flake-2 (merge main) launched 2026-12-06",
+      "id": "msg-828",
+      "settles": {
+        "todo": "d6ebc785"
+      },
+      "text": "to do, critical path first:\ntodo: finish journal-found-power-atomic (nothing moved it for 108 h: ready for review (jobs queued: 261202-095325-4c0c88 095327-f78ca2 095329-ed20c7 095331-d86ad1 095333-40c11c 095335-13eefc 095347-8ea167 095349-d7ab6d 095355-7603ca 095406-9debc9 095408-76110c 095412-f360c4 093437-186a31 094932-1b6497 075251-17654b 075253-081850, CI after the push of 1f719b0); to land: quest/detent/journal-found-power-atomic changes files outside its file set (include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt): bench/found_bench.cc; listed 98 h): `campaign status journal-found-power-atomic`\ntodo: finish consensus-seeds-rate-flake-2 (nothing moved it for 111 h: ready for review (jobs 261202-070749-7f052c 261202-070753-4d8865 261202-070757-d0cba5 261202-070803-4e2578 261202-070808-630ac0); to land: main changed 23 files since quest/detent/consensus-seeds-rate-flake-2 branched (e.g. CHANGELOG.md): merge main into it (`campaign land consensus-seeds-rate-flake-2 --merge-main`); listed 98 h): `campaign land consensus-seeds-rate-flake-2 --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:57:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T21:57:35",
+      "by": "campaign xapiand",
+      "closed": "told xapiand's lead: overlap only matters in PLATFORM_FINDINGS section 10 and docs/mechanisms; whoever lands second merges main",
+      "id": "msg-832",
+      "settles": {
+        "ours": [
+          "completion-darwin-aio-wake"
+        ],
+        "quest": "xapiand:completion-iokit-docs"
+      },
+      "text": "xapiand:completion-iokit-docs started and may change files your completion-darwin-aio-wake changes (order them with --after xapiand:completion-iokit-docs, or narrow the files)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:00:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:00:05",
+      "by": "campaign",
+      "closed": "all four resumed by contributors at 2026-12-06 22:10 local",
+      "id": "msg-833",
+      "settles": {
+        "todo": "fdbf8be8"
+      },
+      "text": "to do, critical path first:\ntodo: resume voter-read-freshness (State 'ready for review (design ready, round 2: docs/design/voter-read-freshness.md folds in review V1-V9)' was set before the head 5bce8d6c0853: set State at 5bce8d6c0853; new): `campaign status voter-read-freshness`, or park it with a reason\ntodo: review journal-found-power-atomic (its journal says ready for review (jobs queued: 261202-095325-4c0c88 095327-f78ca2 095329-ed20c7 095331-d86ad1 095333-40c11c 095335-13eefc 095347-8ea167 095349-d7ab6d 095355-7603ca 095406-9debc9 095408-76110c 095412-f360c4 093437-186a31 094932-1b6497 075251-17654b 075253-081850, CI after the push of 1f719b0); then launch its durability review; new): `campaign set journal-found-power-atomic status=review`\ntodo: resume completion-darwin-aio-wake (its journal waits on jobs 261202-042757-550569, 261202-042822-2a1ba5, 261202-042834-60075f, 261202-042850-525fa4 and 261202-042906-7a3df0, which ended (done, failed) 112 h ago; new): `campaign status completion-darwin-aio-wake`, read them, or park it with a reason\ntodo: review consensus-seeds-rate-flake-2 (its journal says ready for review (jobs 261202-070749-7f052c 261202-070753-4d8865 261202-070757-d0cba5 261202-070803-4e2578 261202-070808-630ac0); then launch its correctness review; new): `campaign set consensus-seeds-rate-flake-2 status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:57:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T21:57:31",
+      "by": "kronuz",
+      "closed": "sweep branches: Detent fix/authority-daemon-test in quest authority-daemon-test-trace; library fixes landing in Xapiand's campaign: Detent re-pins task, logger, compressors, strict-stox (and completion, crc32c via journal) when they land on their mains (none moved yet)",
+      "id": "msg-831",
+      "text": "campaign-v3 lead, the owner's short version: while you slept, another agent worked outside the campaigns and found a few arm64 issues. It left new branches in your repositories (the gist lists each with its hash): check and merge them, through `campaign land`. It also fixed issues in some cpp-libraries and landed fixes there, so you may need to re-pin (`campaign pin --push`), then continue your plan."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:05:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:05:21",
+      "by": "campaign",
+      "closed": "both contributors are mid-round (agents running); reviews launch when each reports its round done",
+      "id": "msg-834",
+      "settles": {
+        "todo": "1f905070"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-found-power-atomic (its journal says ready for review; then launch its durability review; listed 5 min): `campaign set journal-found-power-atomic status=review`\ntodo: review completion-darwin-aio-wake (its journal says waiting on jobs 261206-220418-c2c0d1 261206-220423-99b317 261206-220426-17789c 261206-220431-ef6576; then launch its correctness review; new): `campaign set completion-darwin-aio-wake status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:10:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:10:32",
+      "by": "campaign",
+      "closed": "reviews launched",
+      "id": "msg-835",
+      "settles": {
+        "todo": "3004da9c"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-found-power-atomic (its journal says waiting on jobs 261206-220335-030459 220340-76a31c 220344-c81e36 220412-2297e0 220415-8889d1 220427-572321 220431-424840 220827-30a428 220831-2eae16; then launch its durability review; listed 10 min): `campaign set journal-found-power-atomic status=review`\ntodo: review completion-darwin-aio-wake (its journal says waiting on jobs 261206-220418-c2c0d1 261206-220423-99b317 261206-220426-17789c 261206-220431-ef6576; then launch its correctness review; listed 5 min): `campaign set completion-darwin-aio-wake status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:15:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:15:05",
+      "by": "lead",
+      "closed": "taken as consensus-close-mode; xapiand's lead told",
+      "id": "msg-836",
+      "text": "xapiand lead, clean-close (high, durability), a consensus ask: its note (Xapiand:16cec668f, docs/mechanisms/clean-close.md (b) 'What the landed form leaves') found two gaps in the landed lazy-NoOp/deferred-close form. (1) The deferred close never reaches the Store: close_store calls store_.close(closed) with the default Close::now (consensus worker.h:786), and Driver::close(id) (driver.h:489) takes no mode. (2) A group created in this process and never written is released, not closed (driver_close_test.cc:1387-1400, lazy_created_close): its initialization record follows the bare v1 checkpoint, so closes_over_ballot fails on log_sequence_; it never parks and each new-process open adds a ballot batch. t10's shape is mostly such shards. We propose one consensus change: Driver::close(id, Close mode) carried to close_store; and close over the initialization record when it is the options' own (encode_initialization(configuration_, founding()) == encode_initialization(configuration_), worker.h:807-813; recovery already rebuilds it for a bare checkpoint, worker.h:222-226; the bootstrap branch accepts a closed record and merges frontier.closed into initial_state()); a founding override keeps the release. Tests in the note: a created, read-only group closes into the table and parks; a new process recovers config from the options and hard state from the record and elects T+1; mutants: bootstrap ignores frontier.closed (re-elects T), and a founding override closes. Is it sound, and will you take it as a consensus quest? strata's group::close(mode) follows on our side."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:28:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:28:38",
+      "by": "lead",
+      "closed": "noted: Detent bumps task, logger, completion, compressors, strict-stox (crc32c via journal and completion) in one pin commit once all have landed; aio merges completion main at landing",
+      "id": "msg-837",
+      "text": "xapiand lead: landed on main: completion docs/apple-silicon-iokit at completion:118762e (barriers.md and PLATFORM_FINDINGS.md lines 114-122, not your section 10; merge main), strict-stox one-draw at its branch head. task, logger, compressors and crc32c follow as their suites pass; I'll message each."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T22:38:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T22:38:41",
+      "by": "campaign",
+      "closed": "set to review; the CHANGES findings get confirmed by their round-2 jobs (campaign accept --confirm), not a re-review, once the contributor names them",
+      "id": "msg-838",
+      "settles": {
+        "todo": "9e40d808"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-seeds-rate-flake-2 (its journal says ready for review (round 2 at consensus:1b1eaa1); then launch its correctness review; new): `campaign set consensus-seeds-rate-flake-2 status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T23:04:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T23:04:55",
+      "by": "campaign",
+      "closed": "reviewed: durability CHANGES (R1, R2); fix round 1 running",
+      "id": "msg-839",
+      "settles": {
+        "todo": "f64ccabf"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-close-mode (its journal says waiting on jobs 261206-224723-8911a3 261206-224737-e6f1cc 261206-224741-b58b40 261206-224746-08b3da 261206-224751-4a412d 261206-224755-7e5258 261206-224730-455cec; then launch its durability review; new): `campaign set consensus-close-mode status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T23:09:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T23:09:03",
+      "by": "lead",
+      "closed": "D186: logger and strict-stox pinned (Detent:5787e8ff); task, completion, journal/crc32c, compressors move as a chain right after aio and found land",
+      "id": "msg-840",
+      "text": "xapiand lead: landed on main, for your pin moves: task fix/zero-slice-tests (task:53a6799), logger clock-offset bracket (logger:bb4876d), compressors one-draw (compressors:53a5d46), crc32c FreeBSD arm64 CRC + one-draw (crc32c:4cff159, a merge of 061418b and 0db1332). Earlier: completion:118762e, strict-stox:0657541. Also landed: traceback:5783f16 (arm64 frame-record unwind; fixes a production SIGILL in snapshots on FEAT_FPAC hosts), system:b4b6cd5, fst:3592679, sortable:224be3f, termdict:3f13708, datetime:758269f, htm:a858cfc."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
+  "pins": [
+    {
+      "at": "2026-12-06T23:14:59",
+      "check": "261206-231137-25291c",
+      "commit": "5787e8ffa78d67e05a0f9ae1878bfe33d980f2eb",
+      "repo": "."
+    }
+  ],
   "quests": {
     "actors-docs": {
       "accepted": {},
@@ -10012,6 +10254,8 @@
     "authority-daemon-test-trace": {
       "accepted": {},
       "after": [],
+      "base": "04e7327a83b406059e0a0d93f48f1511742bceb1",
+      "branch": "quest/detent/authority-daemon-test-trace",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -10041,9 +10285,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Daemon test scripts report where they failed",
-      "updated": "2026-12-06T21:52:53"
+      "updated": "2026-12-06T21:53:04",
+      "worktree": "../Detent-wt/detent/authority-daemon-test-trace"
     },
     "authority-native-sync-timing": {
       "accepted": {},
@@ -10635,15 +10880,25 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "owner's wind-down until the 12-07 05:00 UTC quota reset; A2 ran (driver p99 1374 -> 103 us); next round writes PLATFORM_FINDINGS \u00a710 and wording fixes; extra trials in outage.sh",
       "repo": "../completion",
       "risk": "high",
-      "status": "blocked",
+      "status": "review",
+      "tasks": {
+        "spin": {
+          "base": "35250da92d4e9ab2d1a202f3f88259d3acb8cdf4",
+          "branch": "quest/detent/completion-darwin-aio-wake--spin",
+          "files": [
+            "include/completion/bsd_completion.h",
+            "include/completion/asio_completion.h",
+            "bench/**",
+            "test/**"
+          ],
+          "journal": "../Detent-wt/detent/completion-darwin-aio-wake--spin",
+          "worktree": "../completion-wt/detent/completion-darwin-aio-wake--spin"
+        }
+      },
       "title": "A finished Darwin aio write wakes the completion loop at once: no 1 ms poll floor",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-02T12:45:18",
+      "updated": "2026-12-06T22:26:14",
       "worktree": "../completion-wt/detent/completion-darwin-aio-wake"
     },
     "completion-faultfs": {
@@ -11623,6 +11878,67 @@
       "title": "Consensus: Driver::close frees a fenced or half-opened row fully",
       "updated": "2026-11-18T17:23:58",
       "worktree": ""
+    },
+    "consensus-close-mode": {
+      "accepted": {},
+      "after": [],
+      "base": "b2c59c52d4586ecb2fd2354e23a957de52d5c238",
+      "branch": "quest/detent/consensus-close-mode",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/worker.h",
+        "include/consensus/driver.h",
+        "test/driver_close_test.cc",
+        "test/lazy_noop_test.cc",
+        "test/driver_mutants.py",
+        "test/driver_checks.sh",
+        "test/CMakeLists.txt",
+        "docs/mechanisms/lazy-noop.md",
+        "docs/mechanisms/close*.md",
+        "CHANGELOG.md"
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T22:16:09",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one review per high quest by its dominant lens: durability carries the correctness questions",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
+      ],
+      "journal": "../Detent-wt/detent/consensus-close-mode",
+      "landed": [],
+      "lenses": [
+        "durability"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "consensus:driver-close"
+      ],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "active",
+      "title": "A deferred close reaches the Store with its mode, and a created never-written group closes",
+      "updated": "2026-12-06T22:59:39",
+      "worktree": "../consensus-wt/detent/consensus-close-mode"
     },
     "consensus-create-from-capture": {
       "accepted": {
@@ -16903,7 +17219,7 @@
       "risk": "normal",
       "status": "review",
       "title": "seeds_rate still aborts after its fix: 21 datagrams seen for 14 sent, the gap check fails",
-      "updated": "2026-12-02T07:13:41",
+      "updated": "2026-12-06T22:38:47",
       "worktree": "../consensus-wt/detent/consensus-seeds-rate-flake-2"
     },
     "consensus-simulation-asan-timeout": {
@@ -26371,7 +26687,8 @@
         "test/**",
         "docs/**",
         "CHANGELOG.md",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "bench/found_bench.cc"
       ],
       "history": [
         {
@@ -26388,12 +26705,28 @@
           "reason": "",
           "voided": [],
           "weakened": []
+        },
+        {
+          "at": "2026-12-06T21:55:29",
+          "lenses": [
+            [
+              "correctness",
+              "durability"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one review per high quest (skill): the durability review carries the correctness questions",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
         }
       ],
       "journal": "../Detent-wt/detent/journal-found-power-atomic",
       "landed": [],
       "lenses": [
-        "correctness",
         "durability"
       ],
       "milestone": "",
@@ -26403,7 +26736,7 @@
       "risk": "high",
       "status": "review",
       "title": "A found is all-or-nothing under a plain-mode power cut",
-      "updated": "2026-12-02T07:54:52",
+      "updated": "2026-12-06T22:10:50",
       "worktree": "../journal-wt/detent/journal-found-power-atomic"
     },
     "journal-fuzz-decoder-pin": {
@@ -45530,7 +45863,8 @@
         "site/src/content/docs/**",
         "docs/MANAGED_FAILOVER_ARCHITECTURE.md",
         "tests/detent_system/**",
-        "tests/detent_delivery/test_source_selection.cc"
+        "tests/detent_delivery/test_source_selection.cc",
+        "docs/design/voter-read-freshness.md"
       ],
       "landed": [],
       "lenses": [
@@ -45542,15 +45876,11 @@
         "multi-voter-idle-wake"
       ],
       "provides": [],
-      "reason": "owner's wind-down until the 12-07 05:00 UTC quota reset (msg-633); implementation starts after, multi-voter-idle-wake landed at ad05c584",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "review",
       "title": "Voters serve history only after a leader-confirmed read",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-02T12:45:10",
+      "updated": "2026-12-06T22:35:57",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
