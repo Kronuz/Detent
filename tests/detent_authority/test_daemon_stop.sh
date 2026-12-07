@@ -16,6 +16,7 @@ cleanup() {
     rm -rf "$root"
 }
 trap cleanup EXIT
+source "$(dirname "$0")/../support/on_failure.sh"
 source "$(dirname "$0")/../support/bound_port.sh"
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
 token=authority-test-token-000000000000000000000000

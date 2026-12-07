@@ -29,3 +29,7 @@ Not applicable.
 ## Tasks
 
 One contributor: performance, strong tier, high effort; one correctness review.
+
+## Input from Xapiand (msg-841)
+
+Host::commit keeps 16 B per table slot first written (8 B nodes_[slot], 8 B orphans_[slot] capacity that clear() keeps; journal dbd0dc4 host.h:562-578): at most 4096 x 16 B = 64 KiB per host, plus ~481 B per destroyed group freed lazily into the next run. Measured by strata's footprint test (strata:a851295b, GROUP_FOOTPRINT_TRACE=8). Shrinking it is this quest's.

@@ -214,7 +214,9 @@ int main() {
 		for (int k = 0; k < 400; ++k) {
 			int a = static_cast<int>(rng());
 			double d = static_cast<double>(static_cast<long long>(rng())) / 977.0;
-			std::string s(rng() % 60, 'a' + static_cast<char>(rng() % 26));
+			const auto length = rng() % 60;
+			const char letter = 'a' + static_cast<char>(rng() % 26);
+			std::string s(length, letter);
 			switch (rng() % 4) {
 				case 0: L_INFO("r{} {} {}", k, a, s); break;
 				case 1: L_NOTICE("r{} {:.4f} {:>10}", k, d, s); break;

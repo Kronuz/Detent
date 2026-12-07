@@ -38,7 +38,7 @@
   {
     "name": "detent_logger",
     "repository": "https://github.com/Kronuz/logger.git",
-    "revision": "65994c94a0dac58827953e7bcfc364b24e868294",
+    "revision": "bb4876d801487b4a7aaeb7572ab2d5cc0752166c",
     "source_subdir": "."
   },
   {
@@ -122,7 +122,7 @@
   {
     "name": "strict_stox",
     "repository": "https://github.com/Kronuz/strict-stox.git",
-    "revision": "aebfcd9273cabd5c742270748b6e2179fb3a58cb",
+    "revision": "0657541a222f3251e68df1dd71aa19b5a0723774",
     "source_subdir": "."
   },
   {

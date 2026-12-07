@@ -461,8 +461,11 @@ void churn(std::uint64_t seed, LayoutPolicy policy) {
 		auto roll = random() % 10;
 		if (roll < 2)
 			run.write(name, key, std::nullopt);
-		else
-			run.write(name, key, static_cast<int>(random() % (roll == 2 ? 2 : 1000)), random() % 3);
+		else {
+			const auto value = static_cast<int>(random() % (roll == 2 ? 2 : 1000));
+			const auto lane = random() % 3;
+			run.write(name, key, value, lane);
+		}
 		if (i == 2000) {
 			// Drop "b"; its next write re-creates it under a new incarnation.
 			auto entry = run.state.namespace_entry("b");

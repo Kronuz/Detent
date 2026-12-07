@@ -30,3 +30,5 @@ The reproduction test, marked expected to fail.
 ## Tasks
 
 One contributor: implementation, strong tier, high effort; one durability review (correctness lens too).
+
+Lead, 2026-12-06 (found's durability re-review N8): both candidate delete fixes seen so far (jobs 261202-...-a9da74 and 261202-094932-1b6497) break strata on two disks with "the index is older than the journal"; a fix must pass strata's two-disk cases too.

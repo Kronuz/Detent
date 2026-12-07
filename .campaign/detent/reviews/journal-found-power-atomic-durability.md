@@ -1,103 +1,137 @@
 # journal-found-power-atomic review: durability (and correctness)
 
-Commit: journal:6e7d1ad26be701351ca8ba094269df18d538fe40
+Commit: journal:69207c114c9ef8857308926123bc56443e33854c
 Verdict: CHANGES
-Date: 2026-12-02
+Date: 2026-12-06
+
+Re-review of journal:6e7d1ad..69207c1 for round 1's F1, F2 and F3, and of the whole found
+mechanism: `Store::found` through `Host::commit`'s two founding flushes, the publication turn's
+two (`TurnDriver::start`, `completed`), and `Host::founding_`'s set and clear points.
 
 ## Evidence I relied on
 
-- 261202-065831-8c9cea (strata `crash plain two power distinct` at the pins, journal:dbd0dc4): fails
-  at journal cuts 53-55 (`the journal holds no group`) and 56-74 (`storage fenced outside
-  worker`), as the quest says. A1's reproduction holds.
-- 261202-075359-4ccfae (strata `crash full`, journal at the fix) and 261202-075401-7d0632 (strata's
-  other cases) pass.
-- 261202-075304-ea1953 (strata `crash plain`, journal at the fix): the filter keeps every name
-  holding " plain ", so it runs one and two disks, kill and power, distinct and equal ids, both
-  ack levels. Every distinct-id case passes, including `plain one power distinct none` and
-  `quorum`, the one-device case the lead named (msg-628). Both equal-id power cases fail (F3).
-- 261202-075351-ff3a20 (suite at the fix) and CI 46920288294 failed, all eight platforms (F1).
-- The cited 261202-075223-ccce53, -075225-76ccf8 and -075234-dc3fe9 were still queued when I
-  finished. My fresh-checkout reruns stand in for the first two (below). I did not rerun dc3fe9
-  (the parent).
+- 261206-220412-2297e0 (suite at 69207c1, Release): passes `journal_store_found_power`,
+  `_power_one`, `_cut`, `_whole`, `_refused`, `_abandoned`, `_failed_loop`, `_delete_tear`
+  (WILL_FAIL) and `journal_placement_repartition_damaged`.
+- 261206-220335-030459 (ASan+UBSan of store_found, placement, host, host_delete, sync_mode_host
+  at 69207c1): 75 of 75 pass, `power` and `power_one` included.
+- CI 46935002593 at journal:1f719b0: success on every platform, TSan included. 1f719b0..69207c1
+  changes only `bench/found_bench.cc` (one line), so the library and tests CI ran are the
+  head's. CI 47761044465 at 69207c1 was queued when I finished.
+- 261202-095329-ed20c7 and -095331-d86ad1 (`power` and `power_one` at the mutant journal:2c9f4ef,
+  the found's flushes removed): plain mode fails at cuts 20-41 (two devices) and 26-47 (one), 703
+  and 689 checks; full mode passes. A2's fails-without, for both layouts and both id shapes.
+- 261202-095335-13eefc (`delete_tear` at 1f719b0): fails by its checks, at cuts 5-19 of 43 (two
+  devices) and 11-25 of 52 (one), 119 checks, every one a torn delete shard.
+- Strata `group_refound_test` with journal at 1f719b0 (no library byte differs at 69207c1):
+  261202-130119-b37268 (`crash plain one`) and 261202-132227-81fc83 (`crash plain two`). Every
+  kill case and every distinct-id power case passes, at both ack levels. The only failures are
+  equal-id power, all "the journal holds no group": one disk at index cuts 53-67, two disks at
+  journal cuts 47-50 and index cut 17, at both ack levels.
+- 261202-093428-067b5e (strata equal, journal at the F1 fix, with prints): 40 failing restarts,
+  each printing `journal probe: shard slot 2923 node 1 damaged (torn)`. 40 is exactly the
+  failure count above (15+15 on one disk, 5+5 on two).
+- 261202-093432-a9da74 (the fix plus a device flush before every table commit's renames): the
+  one-disk equal cases pass, and the two-disk cuts 47-50 and 17 are gone. The cuts it adds
+  (journal 30-32, index 12-16, "the index is older than the journal") come from the probe's
+  extra flushes, not from the found (N8).
+- Round 1's probes still stand for code this range did not change (`TurnDriver`, the flush
+  points in `Host::commit`): the single-flush mutants m1-m3 (d958c1, d8044e, 6105d1) and the
+  flush-count probe 5074ab.
 
 ## What I checked myself
 
-The scripts are under `.scratch/detent/review-journal-found-power-atomic-durability/`. `build.sh`
-builds `store_found_test` and `probe_flush_test.cc` with at most one flush removed (MUT m1-m4).
-`mutant.sh` passes when `power` kills the mutant. `placement.sh` runs `repartition_damaged` three
-times.
+Scripts are under `.scratch/detent/review-journal-found-power-atomic-durability/`; round 2's are
+in `r2/`.
 
-- 261202-092236-aa5afc: `store_found_test power` at the fix, fresh checkout. 16,138 checks, 0
-  failures. The counts match the docs table (plain alone 720 absent and 72 whole; plain neighbor
-  763 and 29; 57 old-group tears each). Q1 journal side: every cut is absent or whole by value,
-  and the uncut run is whole.
-- 261202-092241-01139b: the same test at the mutant ref journal:9e29910. 412 failures at cuts
-  20-39 of 39 in plain mode only. The founded id reads `lost` (status 3), a re-found throws
-  `File exists`, a recover fails, and the uncut run reopens absent. It fails for the right
-  reason: the new test's torn-delete exemption covers the old group in every cut there, so each
-  failure is the founded group's.
-- Single-flush mutants. Each one is killed in plain mode for the reason its doc line gives, and
-  full mode passes:
-  - 261202-080022-d958c1 (m1, the commit flush before the renames): cuts 20-21, the founded id
-    `lost`.
-  - 261202-080024-d8044e (m2, the commit flush after the directory sync): cuts 23-38, a re-found
-    throws `create: File exists`.
-  - 261202-080025-6105d1 (m3, the turn flush before the write): cuts 38-41, the record survives
-    without its artifacts.
-  - 261202-080027-7035ad (m4, the flush after the barrier): cut 42, the uncut run reopens
-    absent.
+- 261206-232516-76304e (`r2/build_run.sh`: `r2/probe_loops_test.cc` and round 1's
+  `probe_flush_test.cc` at 69207c1, Release): 38 checks, 0 failures. The host runs at 4 loops,
+  then reopens at 2, 3 and 1 (repartition). In both modes, each found flushes 4 times. While it
+  is held, a group on its loop in another slot and a group on another loop commit and release
+  with 0 flushes, and after the publication 0 more. Round 1's probe gives the same counts at
+  the head: found 4; steady, after the found, other slots and a settled released founding 0.
+  The first run, 963cb8, aborted on my probe's own misuse: it closed a group with batches and
+  no checkpoint, which `Store::close` refuses with `logic_error`. It releases the group now.
+- 261206-221756-1f39f9 (`build.sh` with MUT=m4, the flush after the barrier removed; then
+  `mutant.sh`, which passes iff `power` kills the mutant): killed, 38 checks, all at the uncut
+  cut (42 of 42, 44 of 44): "the uncut run is never absent". The neighbor's batch after the
+  found does not kill it earlier (N1).
+- The A3 benches finished before I did. These are strict jobs, 50 founds each, two runs per
+  mode, median / p90 in ms:
 
-  None of the four flushes is redundant in plain mode, and none is missing from the found's path.
-- 261202-081907-5074ab (flush-count probe), plain and full. Q2: no leak into the steady path.
-  - A found makes exactly 4 device flushes.
-  - Create, append, checkpoint, close, settle and park make 0.
-  - After a found's publication returns, its group's appends, checkpoint and close make 0, and
-    so does a same-slot neighbor.
-  - While a founding is held, another slot's turns and commits make 0.
-  - Once a released founding settles, its slot's commits make 0.
-- 261202-081859-286034, -081902-c6ab65 and -081905-600b00 attribute F1. At the fix the test
-  segfaults 3 of 3 times; at the parent it passes 3 of 3; ASan gives the stack.
-- 261202-090017-eaf906 runs strata `crash plain power equal` at the pins, the baseline for F3.
-- 261202-090047-90d88a is a journal-side probe for equal ids: the founded id closed, then deleted
-  and founded again, cut at each of 41 mutations with 18 endings each.
+  | Arm | Full | Plain |
+  |---|---|---|
+  | before, 2eae16 (journal:76f7c2e) | 146.1 / 167.9; 186.1 / 206.8 | 1.10 / 1.43; 1.20 / 1.49 |
+  | after, 30a428 (journal:69207c1) | 166.0 / 187.8; 167.0 / 250.2 | 83.8 / 86.5; 84.7 / 88.9 |
+
+  Plain mode costs about 83 ms more per found, about 75 times the old cost, or about 21 ms per
+  flush. Full mode is unchanged within its run-to-run spread (146-186 before, 166-167 after),
+  as expected: its syncs already flush the drive.
+- F1 by reading: every `founding_` access now indexes by `host_detail::slot(group)`
+  (host.h:166, 262, 289, 293, 368, 500, 540), and the vector is sized to `host_detail::slots` at
+  construction (host.h:872), so `repartition()`'s commits inside `open()` read a sized set. The
+  set and clear points are unchanged: `create_group(g, true)` sets; `founded()` (after the
+  publication's checkpoint finishes), lose, settle-evict, delete and close clear. A slot belongs
+  to one loop, so each set is still touched by one loop only.
+- F3 by reading the jobs above and the test: `power` and `power_one` admit a lost id only in
+  plain mode, before the found's first flush took effect (the marker's flush excluded on one
+  device), with entry incarnation 0. Before that flush, the only shard rename on the device is
+  the delete's: the found's own commit has written and pushed its `.pending` but not renamed it.
+  `delete_tear` checks the same cases without the admission and fails only there.
+- A3's bench abort: `found_bench.cc` reserved `reserve_replacement(1024, 1u << 20)` and wrote a
+  4 KiB application chunk. `Store::write_chunk` refuses a chunk past the part's cap with
+  `length_error` (store.h:469). Every aborted bench (76110c, f360c4, 473d69, 7e6c80, a40028,
+  e99b01, ba6cee, f4f6b6, 47765c, f39ad1, 5d4151, 912947) ends with that message. This is a
+  misuse of the bench, not a journal defect. journal:69207c1 reserves each part at the
+  artifact's size, under `artifact_chunk_size` (64 KiB). The before arm, journal:76f7c2e, is
+  5453ae8 plus that one line, and its bench is byte-identical to the head's.
 
 ## Findings
 
 | ID | Blocking | Kind | Finding | Evidence | Fix |
 |---|---|---|---|---|---|
-| F1 | yes | defect | `Host::commit` reads `founding_[loop]` (host.h:539-542) before `open()` sizes it (host.h:695). `repartition()` calls `mark_bounds` and `mark_lost`, which commit at host.h:776 and :789, while `founding_` is still empty. The read is out of bounds. Any Host reopen that changes its loop count and bounds or loses a group crashes. | Suite 261202-075351-ff3a20: `journal_placement_repartition_damaged` SEGFAULT. CI 46920288294: the same test fails on all 8 platforms (TSan: `SEGV host.h:541:20`). 286034: 3 of 3 SEGV at the fix. c6ab65: 3 of 3 pass at the parent. ASan 600b00: `Host::commit host.h:541` ← `mark_bounds host.h:776` ← `repartition host.h:839` ← `open host.h:694`. | Size `founding_` before anything in `open()` can commit. Or make it one flat `std::set<std::uint64_t>` of foundings rather than per loop: `commit` already filters by slot, which removes the index hazard. The fails-without already exists: `journal_placement_repartition_damaged` fails at 6e7d1ad. |
-| F2 | yes | gap | A3's cost is not stated. group-lifetime.md item 4 says "the cost is under 'Cost'", and the CHANGELOG links `#cost`, but the Cost section has no found numbers. The four strict benches had not finished (2cb8ae running; e07b55, 17654b, 081850 queued). | `docs/mechanisms/group-lifetime.md:89-90, 211-220`; `campaign job list --quest journal-found-power-atomic` | A docs commit with each bench's median and p90, before and after, in both modes, from those four jobs. Say what the numbers do not cover: macOS APFS only, while on Linux each flush is a `syncfs` of the whole filesystem (N2). |
-| F3 | yes | gap | A4 ("equal ids still pass") is not met. At the fix, ea1953 fails `plain two power equal` (journal cuts 47-50 and index cut 17, both ack levels) and `plain one power equal` (index cuts 53-67 with `none`, 53-57 and on with `quorum`). **Two disks:** these fail at the pins too (eaf906: cuts 47-50, 55-74 and index 17); the fix removes 55-74 and leaves 47-50. The journal probe 90d88a explains the residue: in plain mode, a delete then a found of one id leaves the id `lost` at cuts 5-19 of 41 (57 of 270 outcomes). Every such outcome is before the found's first flush and has entry incarnation 0: the delete tore the shard both ids share. That is journal-delete-power-atomic's defect, not the found's. **One disk:** this case passes at the pins (eaf906) and fails at the fix, so it is a regression. Its 15-cut window matches the delete-tear window, but I have not shown that cause. | ea1953 vs eaf906 logs; 90d88a (`equal plain: ... lost before the first found flush 57, after 0; lost at cuts: 5-19`) | Root-cause the one-disk regression first. Run strata `crash plain power equal` with JOURNAL at the fix plus an ordering point in `Host::commit` (the contributor's option (a), or journal-delete-power-atomic's fix). If both equal cases pass, the cause is the delete tear. Then the lead picks one: (a) fold that ordering point into this quest, with the equal-id journal case (90d88a's `equal_ids`) as its fails-without; or (b) land this quest after journal-delete-power-atomic and pin both. |
-| N1 | no | gap | The flush after the barrier has two roles. Only "durable on return" is tested. Its other role, "the record durable before any later turn" (item 4), is not: no turn follows the publication inside the cut window, and m4 dies only at the uncut cut. | 7035ad (killed at cut 42 only) | Append a neighbor's batch after the publication in `power`, before the run ends. |
-| N2 | no | nit | In full mode, and on Linux in either mode, all four flushes are redundant: full syncs already make `F_FULLFSYNC`, and Linux's `fsync` already reaches the cache. On Linux each one is a `syncfs` of the whole filesystem, unmeasured under a busy index. In plain mode, three of the four only order writes, and only the flush after the barrier must be a full flush. | sync-mode.md table; m1-m4 | Owner's call: the lead accepted a flush in every mode. At least state the Linux cost (strata C6 measures ext4). |
-| N3 | no | gap | No suite case counts flushes. The 4-per-found count and Q2's steady-path 0 rest only on this review's probe. | 5074ab | Fold `probe_flush_test.cc`'s three cases into `store_found_test`. |
-| N4 | no | nit | `bench/found_bench.cc` is outside the quest's file set. | `campaign status` | Lead adds `bench/**`. |
-| N5 | no | gap | After a found returns, a later plain-mode commit of its slot (its own close, a neighbor's create or park) can still tear the shard and lose it: the same mechanism as the delete's tear. The found's "durable on return" therefore lasts only until the next such commit. This is plain mode's general promise, but journal-delete-power-atomic's scope names only `delete_group`. | 90d88a (same mechanism); contributor's journal, "Blocked on" | Lead: widen journal-delete-power-atomic to every `Host::commit`, as the contributor recommends. |
-| N6 | no | nit | Each cut samples 16 seeded endings plus 2 fixed ones, not every ending. The single-flush mutants show the samples still catch each flush's removal. | d958c1, d8044e, 6105d1, 7035ad | None needed. |
+| F1 | no | defect | Fixed. `founding_` is per slot and sized at construction, so `Host::commit` no longer reads past it during `open()`'s repartition. | Suite 2297e0 and ASan 030459 pass `repartition_damaged`; CI 46935002593 green on all platforms at the same library bytes; fails-without at 6e7d1ad: ff3a20, 286034, ASan 600b00 (round 1). | None. |
+| F2 | yes | gap | Still open. A3's cost is not stated at 69207c1. group-lifetime.md:89-90 says "the cost is under 'Cost'" and the CHANGELOG says the flushes are "measured in" `#cost`, but the Cost section (group-lifetime.md:228) has no found numbers. The numbers now exist (30a428 and 2eae16; the table above): in plain mode a found goes from about 1.1 ms to about 84 ms. | `docs/mechanisms/group-lifetime.md:89-90, 228-236`; `CHANGELOG.md:19-21`; 30a428, 2eae16 | The docs-only commit the journal plans: each arm's median and p90 per found, full and plain, before and after, from 30a428 and 2eae16, with the plain delta stated plainly (+83 ms, about 75 times). Say what it covers: macOS APFS on this machine only. On Linux each flush is a `syncfs` of the whole filesystem, unmeasured here (N2). No test needed: docs only. |
+| F3 | no | gap | Answered by the lead's decision (quest Decisions, 2026-12-02) and shown by cut. Every strata failure at the fix is the delete's torn shard: the 40 failing restarts each print the torn slot-2923 shard (067b5e), a flush before each commit's renames removes them (a9da74), and the journal side isolates the tear to cuts before the found's first flush, with entry incarnation 0 (`delete_tear`, 13eefc). The one-disk "regression" is a sampling effect: strata ends each cut one way (seed 1), and the journal side tears at the parent's code too (d86ad1: one device, equal ids, 173 and 184 torn outcomes). | b37268, 81fc83, 067b5e, a9da74, 13eefc, d86ad1 | None here. journal-delete-power-atomic flips `delete_tear` and reruns strata `crash plain power equal`. |
+| N1 | no | nit | Round 1's N1 is folded: a neighbor's batch now follows the found. m4 still dies only at the uncut cut, because the next turn's barrier, an ordering point, already orders the record ahead of later turns. The flush's load-bearing role is "durable on return". The doc's second role ("before any later turn") is true but not this flush's alone. | 1f39f9 | Optional: say in item 4 that the flush after the barrier is for return. |
+| N2 | no | nit | Unchanged from round 1. In full mode, and on Linux in either mode, all four flushes are redundant. On Linux each one is a `syncfs` of the whole filesystem. The lead accepted a flush in every mode. | sync-mode.md; round 1 | Owner's call. State the Linux cost when strata C6 measures ext4. |
+| N3 | no | gap | The suite still counts no flushes. The four flushes per found, and zero on the steady path and on other slots and loops, rest on reviewer probes (5074ab, 76304e). The contributor left this for the lead (journal ruling 8). | 5074ab, 76304e | Fold `probe_flush_test.cc` and `r2/probe_loops_test.cc` into `store_found_test`. |
+| N4 | no | nit | `bench/found_bench.cc` is outside the quest's file set. | `campaign status` | The lead adds `bench/**`. |
+| N5 | no | gap | Unchanged: after a found returns, a later plain-mode commit of its slot can tear its shard, the same mechanism as the delete's. | round 1, 90d88a | Widen journal-delete-power-atomic to every `Host::commit`. |
+| N6 | no | nit | Each cut samples 16 seeded endings plus 2 fixed ones. Strata ends each cut one way (seed 1), which is why its one-disk equal case passed at the pins by chance. | d86ad1 vs eaf906 | None here. |
+| N7 | no | nit | `journal_store_found_delete_tear` is WILL_FAIL, which passes on any nonzero exit, including an exception or a different check. 13eefc pins it to exit 1, but the suite does not. | CMakeLists.txt:62-67 | Optional: add `PASS_REGULAR_EXPRESSION` on "the delete tore the shard", or keep it as is until the delete quest flips it. |
+| N9 | no | nit | Owner's call: in plain mode the found's cost is about 83 ms (four flushes, about 21 ms each on this machine). Round 1's m1-m3 show that three of the four only order writes, and only the flush after the barrier must reach the media. Ordering points (`F_BARRIERFSYNC`) in their place might bring the found near one flush (about 21 ms), but I have not measured that. The lead accepted "a device flush per found, if measured", so keeping four is a valid choice. | 30a428, 2eae16; round 1 m1-m4 | Options: keep the four flushes (the simple shape, now measured), or keep the one after the barrier and turn the other three into ordering points, with m1-m3 as their tests. |
+| N8 | no | gap | For journal-delete-power-atomic: both candidate fixes break strata two disks. A device flush before every commit's renames (a9da74), and `order_files_and_directory` (1b6497, option a), each fail at journal cuts 28/30-32 and index cuts 12-16 with "the index is older than the journal": the old group's close commit becomes durable ahead of strata's index. | a9da74, 1b6497, 186a31 | The lead tells the delete quest. Not this quest's to fix. |
 
 ## Answers to the lead's questions
 
-1. Journal side, yes: every cut is absent or whole by value with or without a neighbor batch.
-   Each flush sits where it is needed and none is redundant in plain mode (aa5afc; m1-m4). The
-   host table agrees: no cut leaves the founded id `lost`. Strata at the fix: every distinct-id
-   case passes, one disk and two disks, both ack levels (ea1953). Equal ids do not (F3).
-2. No leak: 0 flushes outside a founding's lifetime in every probed path (5074ab).
-3. The cut model is faithful. It cuts every mutation, flushes included. faultfs keeps a rename
-   over torn sectors, and the checks are by value. Gaps: N1, N6. On one device, the journal
-   test models no flush from another writer; strata's `crash plain one` covers that case at
-   the fix.
-4. The mutant ref fails for the right reason (01139b). The parent run (dc3fe9) is unread and
-   still queued. strata `group_refound_test` passes `crash full` and its other cases with
-   journal at the fix, but not `crash plain` (F3). The suite fails (F1).
-5. The cost is not stated yet, and the benches are still pending (F2).
+1. No half-visible found under a plain-mode cut. On two devices and one, with distinct and
+   equal ids, with and without neighbor turns (the ack levels), every cut is absent or whole by
+   value, and no id the found takes reads `lost` after its first flush (2297e0, 030459; 4
+   layouts x 2 modes x 2 id shapes x 2 neighbor settings). Strata agrees for every distinct-id
+   case at both ack levels (b37268, 81fc83). The only `lost` outcomes are the delete's tear
+   before the found's first flush (F3).
+2. The four flushes cover the found's renames and names in order: the shard bytes before their
+   rename, the entry's rename before any artifact it reserves is named, the artifacts and names
+   before the record, and the record before return and before any later turn. m1-m4 each fail
+   without their flush (round 1; m4 at the head: 1f39f9). On macOS the device site is
+   `F_FULLFSYNC` through the owner fd. On Linux it is `syncfs` on the directory, where plain
+   syncs already reach the media (completion `posix.h:290-300`, `posix_sync.h`). faultfs's
+   `flush_device` makes durable only what was pushed (`filesystem.h:293-305`), which is
+   stricter than APFS's transaction flush. No real-device power cut was run.
+3. Full mode, kill, one disk and two, and distinct ids pass, journal side and strata. The
+   multi-loop and repartition shapes flush only for the founding's slot (76304e). The strata
+   equal-id failures are the delete's (F3).
+4. The bench abort was a bench misuse, not a journal defect (above). The cost is now measured:
+   plain mode goes from 1.1 to about 84 ms per found, and full mode is unchanged within noise.
+   The docs still do not state it (F2). Its size is the owner's to weigh (N9).
 
 ## Not run
 
-- The four strict benches: they were not finished, so I read no number from them.
-- dc3fe9 at the parent.
-- Sanitizers beyond CI's failing round and my one ASan build of `placement_test`.
-- Root cause of the one-disk equal-id regression (F3).
-- The `run()` driver path: the probes and tests use the blocking `commit()`, which shares
-  `completed()` with `run()`; strata's runs exercise `run()`.
+- The bench on Linux, or on any machine but this one.
+- CI at 69207c1 (47761044465, queued). I relied on 46935002593 at the same library bytes.
+- The contributor's head reruns 76a31c, 8889d1, c81e36, 572321 and 424840: queued. 2297e0,
+  030459 and the 1f719b0-era jobs cover them.
+- A real-device power cut, and any Linux run of the found path.
 - This reviewer ran as a subagent, not as a session titled
   `detent · reviewer journal-found-power-atomic durability`.
