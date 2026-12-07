@@ -29367,6 +29367,41 @@
       "updated": "2026-11-21T07:20:20",
       "worktree": ""
     },
+    "journal-record-order": {
+      "accepted": {},
+      "after": [
+        "journal-delete-power-atomic"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "durability"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "high",
+      "status": "planned",
+      "title": "No power cut in any mode leaves a journal record naming a file that is missing or torn",
+      "updated": "2026-12-07T10:54:58"
+    },
     "journal-recovery-refill": {
       "accepted": {
         "correctness": {
