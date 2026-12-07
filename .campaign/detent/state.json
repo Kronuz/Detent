@@ -25849,6 +25849,8 @@
     "http-client-adoption": {
       "accepted": {},
       "after": [],
+      "base": "e7b40fa48766a7f45cc73be008bafbf89d759063",
+      "branch": "quest/detent/http-client-adoption",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -26006,9 +26008,10 @@
       "reason": "not an owner decision: it re-measures its gate against the libraries at their heads, so it runs after pin-wave; its branch holds no code, so it frees its files (cmake/dependencies.json) for pin-wave",
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "EX-2: shared HTTP clients and common TLS",
-      "updated": "2026-11-24T14:21:35"
+      "updated": "2026-12-07T14:36:30",
+      "worktree": "../Detent-wt/detent/http-client-adoption"
     },
     "http-coroutines": {
       "accepted": {},
