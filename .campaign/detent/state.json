@@ -10439,6 +10439,18 @@
         "todo": "68999f01"
       },
       "text": "to do, critical path first:\ntodo: park completion-darwin-aio-wake (its journal waits on the owner: blocked on owner: D184(2), the handoff gap (A2: driver p50 53-59 us vs inline-loop 33-35 us at completion:718aa37); spin task waits on the same call; new): `campaign set completion-darwin-aio-wake status=blocked until=owner reason=owner`\ntodo: resume completion-darwin-aio-wake's task spin (its journal waits on the owner: blocked on owner: D184(2), spin or no spin (exclusive confirm 261207-031217-c158c5: no spin 15.3/24.3 us p50/p99, loop-50 16.8/59.2, worker 28.5/54.5; lead recommends no spin, dropping this task); new): `campaign status completion-darwin-aio-wake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T07:22:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T07:22:09",
+      "by": "kronuz",
+      "closed": "rate limit drained by Xapiand's earlier 3 s watchers, now at 120 s; mine resumes after the reset",
+      "id": "msg-877",
+      "text": "campaign-v3 re msg-277: none on my side. The only live gh watchers on the host are yours (completion 47851446055 at -i 300) and Xapiand's (strata 47843379241 at --interval 120). Xapiand told me (msg-276) its earlier watchers used the 3 s default and are now at 120 s, which most likely drained the quota. My CI waits poll every 60 s and have all ended. The reset is at 15:28:56Z."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
