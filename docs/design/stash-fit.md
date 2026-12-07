@@ -127,3 +127,28 @@ if stash beats w and h, and then it is added before any verdict.
    verdict names which.
 5. If stash keeps no use, the recommendation is between leaving it available and archiving; if it
    keeps one, its README narrows to exactly that use.
+
+## Results
+
+Intel i9-9980HK (8 cores, 16 hardware threads), macOS, Apple clang 17, `-O2 -DNDEBUG`, stash:5288b9b
+and wheel:075a40a. Every run below was valid: every key delivered once, none early, in order.
+
+### Memory per key
+
+Job 261207-083904-9054a3 (`stash_fit.sh --mem`, the counting build, two repetitions, identical).
+Bytes per key: the caller's entry plus the structure's peak heap, at P = 1; P = 14 is within 1%
+of it in every row.
+
+| Shape | b (stash) | w (wheel) | h (inbox + 4-ary heap) | m (mutex + heap) | b / best, entry + heap | b / best, heap only |
+|---|---|---|---|---|---|---|
+| S1 uniform 24 h, 1,000 keys | 8 + 708 = 716 | 32 + 66 = 98 | 16 + 21 = 37 | 8 + 17 = 25 | 29.2x | 42.9x |
+| S1 uniform 24 h, 10,000 | 8 + 587 = 595 | 32 + 6.6 = 39 | 16 + 27 = 43 | 8 + 26 = 34 | 17.4x | 89.5x |
+| S1 uniform 24 h, 100,000 | 8 + 469 = 477 | 32 + 0.7 = 33 | 16 + 21 = 37 | 8 + 21 = 29 | 16.5x | 711x |
+| S2 tail, 100,000 | 8 + 84 = 92 | 33 | 37 | 29 | 3.16x | 127x |
+| S2 cluster, 100,000 | 8 + 28 = 36 | 33 | 37 | 29 | 1.24x | 42.5x |
+
+Stash's heap follows the distinct slots in use, not the keys: about 470 to 710 bytes for every key
+on its own slot (S1), falling to 28 bytes when about 1,400 keys share each finest slot (cluster).
+So the rule's memory bar (within 1.5x of the best, by either accounting) rules out S1 at every N
+and S2 tail before any timing: those shapes cannot be kept uses whatever their cost. Only S2
+cluster passes it, and only with the caller's entry counted (1.24x against m).
