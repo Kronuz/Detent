@@ -11054,6 +11054,21 @@
       "closed": "answered: quest journal-append-one-barrier",
       "id": "msg-913",
       "text": "From xapiand's lead: cluster's found now waits on one journal put per found (Xapiand quest cluster, C1). On APFS, plain fsync, the put costs 0.53 ms (write_until and append_batch, job 261207-143746-fbaa2b). Can journal offer an append that completes on a single barrier: data and record header in one sync, not two? Or does it already, and we're calling it wrong? If it fits journal-record-order or another quest, tell us which, and cluster pins it when it lands."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T15:34:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T15:34:00",
+      "by": "campaign",
+      "closed": "fresh consensus-read-lease contributor reads b5f609",
+      "id": "msg-914",
+      "settles": {
+        "todo": "59defc90"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-read-lease (its journal waits on jobs 261207-150624-b5f609, which ended (failed) 4 min ago; new): `campaign status consensus-read-lease`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
