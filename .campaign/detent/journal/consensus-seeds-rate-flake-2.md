@@ -1,6 +1,6 @@
 # consensus-seeds-rate-flake-2: journal
 
-State: waiting on jobs 261207-035706-b0542b
+State: ready for review (A1 b0542b: 0 of 10 runs failed beside flood.py, each run heard 2-3 datagrams from other sources)
 Quest: .campaign/detent/quests/consensus-seeds-rate-flake-2.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
