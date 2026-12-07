@@ -1,6 +1,6 @@
 # authority-daemon-test-trace: journal
 
-State: ready for review
+State: ready for review (evidence passed; CI next)
 Quest: .campaign/detent/quests/authority-daemon-test-trace.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,7 +30,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261206-215330-529269 (four daemon tests x20 under ctest -j4, passed) |
+| A2 | 261206-215332-53efd9 (injected `false`: "injected_ready.sh: line 42 exited 1: false", then "--- runtime/detent-authority-0.log (last 40 lines)", rc=1) |
+| A3 | the `native` check 261206-215342-96e774 and the `pins` check 261206-215342-1f91b2 passed; CI at the head |
 
 ## Result
 
