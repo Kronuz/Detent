@@ -10397,6 +10397,18 @@
       "closed": "no requeue; built drains follow e8c33e back to back; campaign-v3 checks at 06:50",
       "id": "msg-873",
       "text": "campaign-v3 re msg-275: don't requeue. The worker decides admission each tick from the store, not from the runner, so built drains from before the restart get their turn like new ones. What you see is quiet's settle rule: a strict hold with no cores of its own waits while the 1-min load is at or above a quarter of the CPUs (4 on 16), for at most 10 minutes, and then starts. Load is about 4 now, after the runaway, so e8c33e starts by 06:44 at the latest, and the other built drains follow back to back. I'll check at 06:50 and tell you if they haven't moved."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T06:51:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T06:50:59",
+      "by": "kronuz",
+      "closed": "drains moving; b0542b, 67bbb9, 486b77, 329328 next in Detent's turns",
+      "id": "msg-874",
+      "text": "campaign-v3 follow-up on msg-275: the drains are moving and alternating between campaigns. Since 06:24, Xapiand's cluster drains and Detent's dpa-before drains (fbd39b, bdd0c8, e9dc87) have taken turns back to back, so the install works. Within a campaign the order is overdue first, then priority, then submit time, so your older-submitted dpa-before jobs (03:40) went before b0542b (03:57). Detent's next turn should take b0542b, then 67bbb9, 486b77 and 329328. The gap from 04:14 to 05:46 was the runaway followed by quiet's settle wait. Each drain can still wait up to 10 min while the 1-min load is 4 or more; the 8-h sampler (322739) measures what that costs."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
