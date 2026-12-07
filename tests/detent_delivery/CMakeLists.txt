@@ -6,6 +6,11 @@ add_executable(test_delivery_session_head_admission test_session_head_admission.
 target_link_libraries(test_delivery_session_head_admission PRIVATE detent::delivery_transport)
 add_test(NAME test_delivery_session_head_admission COMMAND test_delivery_session_head_admission)
 set_tests_properties(test_delivery_session_head_admission PROPERTIES TIMEOUT 30)
+# The session's and the health probe's request bytes and error classes on http's client.
+add_executable(test_delivery_client_wire test_client_wire.cc)
+target_link_libraries(test_delivery_client_wire PRIVATE detent::delivery_transport)
+add_test(NAME test_delivery_client_wire COMMAND test_delivery_client_wire ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture)
+set_tests_properties(test_delivery_client_wire PROPERTIES FIXTURES_REQUIRED delivery_tls TIMEOUT 60)
 find_program(DETENT_DELIVERY_TEST_OPENSSL openssl REQUIRED)
 add_test(NAME delivery_tls_certificates COMMAND ${CMAKE_COMMAND}
   -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/tls-fixture -DOPENSSL=${DETENT_DELIVERY_TEST_OPENSSL}
