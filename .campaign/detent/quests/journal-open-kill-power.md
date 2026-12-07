@@ -5,32 +5,26 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+From journal-delete-power-atomic's durability re-review N1 (reviews/journal-delete-power-atomic-durability.md): a process killed during an open, followed by a power cut during the next process's finishing open, leaves a whole group whose checkpoint names missing files. Pre-existing (fails in full mode at the delete fix's parent, 261207-041454-4cd435), documented in docs/mechanisms/host-delete.md as open. After this quest `mark_lost` orders its removal after what it depends on (the review names one ordering point before `remove_artifacts`), and no cut of that sequence leaves a checkpoint naming a missing file.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The kill-then-power-cut cases in plain and full mode (the review's probes 261207-091123-949acf and 261207-091126-cca8f6, as tests) pass at every cut, checked by value; they fail without the fix.
+- A2 docs/mechanisms/host-delete.md states the open's ordering without the 'open' caveat; a CHANGELOG line.
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None beyond the quest's own repository.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-07: filed from the durability re-review's N1; pre-existing, so it lands after journal-delete-power-atomic rather than holding it.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Tests only.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor.
