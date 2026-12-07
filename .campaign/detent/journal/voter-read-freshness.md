@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: blocked on lead: A3's gate is exceeded (M1); the design goes back per A3, or the gate changes
+State: blocked on lead: design check of the gather lifecycle table (docs/design/voter-read-freshness.md, "Gather"); A/B jobs 261207-052303-329328 261207-052332-77dd1a 261207-052319-f7fded 261207-052348-fc3831 queued
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,24 +35,29 @@ Fix round 1 jobs, read whole (session 3, head Detent:580e2896, the lead's docs_e
 
 ## Next
 
-1. Lead: the M1 decision (Blocked on). Meanwhile the clean A/B, strict, measure at Detent:d0076797: main 261207-052303-329328 261207-052332-77dd1a, branch 261207-052319-f7fded 261207-052348-fc3831. Read them whole (service_p50/p99, write_p50/p99, cpu_s) and add them to M1.
-2. Once the design is settled: State "ready for review" at the head, then rerun A2, A5 and the gate checks there (`campaign job rerun ...`, `campaign verify voter-read-freshness`), A3 strict at main and the head, and write the A3 numbers into docs/design/voter-read-freshness.md "Built".
+1. Read the clean A/B whole (strict, measure at Detent:d0076797: main 261207-052303-329328 261207-052332-77dd1a, branch 261207-052319-f7fded 261207-052348-fc3831; service_p50/p99, write_p50/p99, cpu_s). Gate still exceeded: set the gather values from them into the design's "Gather"; met: drop the gather and say so.
+2. After the design check passes: build the gather (service_runtime.cc `fresh.since`, the sleep deadline, the per-role `gather`), a test of its bound and batching in test_relay_read_round with a mutant (gather skipped: tasks per round falls to ~1), and write it into "Built".
+3. Then: State "ready for review" at the head, then rerun A2, A5 and the gate checks there (`campaign job rerun ...`, `campaign verify voter-read-freshness`), A3 strict at main and the head, and write the A3 numbers into docs/design/voter-read-freshness.md "Built".
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
+## Messages
+
+- msg-1 (lead, on Blocked 1-2): (2) A1 now cites D185 with D145 (Evidence). (1) Took option (a): the gather is drafted as a lifecycle table in docs/design/voter-read-freshness.md "Gather" for the design check, values pending the clean A/B; the consensus probe change is the proposed quest below; (b) and (c) left to the lead.
+
+## Proposed consensus quest (for the lead to create)
+
+consensus-read-probe-beside-flights. Outcome: a leader's read probe leaves at its admission even while data flights are out (a probe frame beside them, its acknowledgement matched by token), so a read under steady writes waits one RTT, not the persistence of the flight ahead of it; and a follower's forwarded read is admitted while its Core persists. File set: include/consensus/core.h (admit_read, needed_probe, replicate, receive_message(AppendResponse)), test/follower_read_test.cc, docs/mechanisms/follower-read.md. Criteria: A1 a test with a data flight held unanswered: a read admitted after it completes once a quorum answers its probe, before the flight's answer (mutant: probe waits for flights); A2 the `in-flight` and `randomized` cases and consensus_simulation pass (V5 correlation kept: a probe's acknowledgement counts only for reads admitted before it was sent); A3 strict: with a write every 50 ms, a follower read's latency p50 within one RTT plus one pass of the quiet case, against today's ~one write.
+
 ## Blocked on
 
-1. Lead (decision, A3's gate, M1): leader CPU is 22-27% above main's when the leader serves 333 Opens/s, and 25x main's (2.9 s vs 0.1 s per 20 s) when a follower does; A3 says the design goes back past 10%. Under steady writes a follower's Next also waits about one write for its round, so a Next-heavy follower falls behind (above). Options:
-   (a) The design goes back (my recommendation): coalesce rounds so one round carries many requests (a round submitted at most every few ms, or only while none flies plus a short gather), trading a bounded latency for leader CPU; and, for Next under writes, a consensus quest so the read probe goes beside the data flights instead of behind them (Kronuz/consensus, outside this file set). Then re-measure.
-   (b) Accept the cost and change A3's gate (owner): every confirmed read costs a round of 4-5 frames (~440 us leader CPU at 1.1 tasks per round), which is the price of D11's closure.
-   (c) Narrow the gate: confirm only layouts and Open (a relay sync's first request and an agent's adoption), and let a Next ride its session's earlier confirmation; that reopens D11 for Next and is the owner's.
-2. Lead: A1 names no row in PLAN.md's Decisions table; it needs one for the read-confirmation design (design review APPROVED round 2, docs/design/voter-read-freshness.md).
+1. Lead: design check of the gather lifecycle table (docs/design/voter-read-freshness.md, "Gather"), per msg-1 a delta for the design reviewer. Open point in it: under a follower's load no round meets A3's leader-CPU gate (main's leader does nothing for a follower's Open), so that gate's reading is the owner's.
 
 ## Evidence
 
 | Criterion | Evidence |
 |---|---|
-| A1 | docs/design/voter-read-freshness.md; design review APPROVED round 2; Decisions row pending (lead) |
+| A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md |
 | A2 | at code Detent:9977d062 (reruns at the head pending M1): 261207-010944-5129ca (20 of 20); fails-without 261207-010947-7f0eed, 261207-010949-b6d357 |
 | A3 | gate exceeded (M1): 261207-011006-adaf81 261207-011011-f8adf4 (main), 261207-011008-92b789 261207-011013-9e21d2 (branch); clean A/B queued 261207-052303-329328 261207-052332-77dd1a 261207-052319-f7fded 261207-052348-fc3831 |
 | A5 | at code Detent:9977d062 (reruns at the head pending M1): 261207-011016-0d5429 (8 of 8, 3.3-4.9 s); 261207-011018-e9e2af, 261207-011021-c1f02e, 261207-011023-a92559; 261207-011026-61a31e, 261207-011028-826e89, 261207-011031-6960e8; fails-without 261207-010957-5033c3 |
