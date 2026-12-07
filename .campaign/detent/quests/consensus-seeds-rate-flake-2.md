@@ -11,7 +11,7 @@ consensus-seeds-rate-flake landed (consensus:5341bd3) and bounded the gap by the
 
 - A1 A table in the journal of every failed run found (run, platform, the printed line, which bound failed), then a reproduction at main that fails with the printed line, and the cause named.
 - A2 The fix: the reproduction passes; a `--fails-without` job at the fix's parent fails it; a mutant that sends sooner than 90 ms still fails the check.
-- A3 50 runs beside 4 burners pass (strict jobs).
+- A3 50 runs beside 4 burners pass (light jobs: under the burners this host meets its CPU speed limit, 66-72%, which invalidates strict holds, jobs 261206-223759-c157be and 261207-030651-b6660a, both 0 failures).
 - A4 The suite passes and CI is green at the landed commit.
 
 ## Contracts
