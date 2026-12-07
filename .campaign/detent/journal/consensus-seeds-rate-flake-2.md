@@ -1,6 +1,6 @@
 # consensus-seeds-rate-flake-2: journal
 
-State: waiting on jobs 261207-034214-d2edd0
+State: waiting on jobs 261207-035706-b0542b
 Quest: .campaign/detent/quests/consensus-seeds-rate-flake-2.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -96,7 +96,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261206-223708-edce23 (the same reproduction passes at head); 261206-223702-c24b88 (fails without, at main consensus:b2c59c5, which has no sender filter: rate beside flood.py on 20000-39999, exits 1 only if a run aborts at the gap check, R1); table and cause above |
+| A1 | 261207-035706-b0542b (the same reproduction passes at head); 261206-223702-c24b88 (fails without, at main consensus:b2c59c5, which has no sender filter: rate beside flood.py on 20000-39999, exits 1 only if a run aborts at the gap check, R1); table and cause above |
 | A2 | 261206-223702-c24b88 (the parent fails); 261206-223708-edce23 (head beside flood.py on its ephemeral ports: all pass, half hear it); 261206-223716-38662c (fails without: the bound at 4fe9931); 261206-223724-c9203c (the bound at head, 20 pass); 261206-223731-7f7ace (fails without: mutant half-interval); 261206-223737-2e0e68 (fails without: mutant late); 261206-223742-240217 (fails without: mutant random-port, R2); 261206-223747-9819e8 (processes at head, 10 pass) |
 | A3 | 261207-034214-d2edd0 (50 rate runs beside 4 burners at head, light; strict runs 261206-223759-c157be and 261207-030651-b6660a passed every run but met the CPU speed limit) |
 | A4 | 261206-223751-2c9b86 (suite at 1b1eaa1); CI at the pushed head |
