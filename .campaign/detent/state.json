@@ -27019,6 +27019,43 @@
       "updated": "2026-11-11T15:55:18",
       "worktree": ""
     },
+    "journal-append-one-barrier": {
+      "accepted": {},
+      "after": [
+        "journal-record-order"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [
+        "journal:append"
+      ],
+      "repo": "../journal",
+      "risk": "high",
+      "status": "planned",
+      "title": "An append is durable on one barrier",
+      "updated": "2026-12-07T15:25:31"
+    },
     "journal-blocking-wake": {
       "accepted": {
         "correctness": {
