@@ -282,6 +282,7 @@ def main() -> int:
     try:
         run.voters()
         run.positioned()
+        run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         run.churn(12, 0)
         leader = run.settled()
         measure = Measure(run, arguments.rate, arguments.seconds, arguments.threads)

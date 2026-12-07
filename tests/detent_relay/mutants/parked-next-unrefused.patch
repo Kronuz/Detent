@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+index e7b78bdd..63455a12 100644
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -1837,7 +1837,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 						}
+ 						// A confirmed Next refuses, parked or new, once this voter knows no live leader: the
+ 						// reader moves to another source instead of waiting out `wait_ms` at a cut-off voter.
+-						if (task.kind == Task::Kind::SessionNext && !serving()) {
++						if (false && task.kind == Task::Kind::SessionNext && !serving()) {
+ 							complete(held, {503, "{\"error\":\"not_ready\"}"});
+ 							continue;
+ 						}
