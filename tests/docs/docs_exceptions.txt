@@ -10,7 +10,6 @@ source-only config publisher_user -- authority/managed/agent configuration key n
 source-only config reader_validation -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
 source-only config request_bytes -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
 source-only config string_bytes -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
-source-only error admission_full -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error authorization_timeout -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error body_bound -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error distribution_unavailable -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
@@ -21,7 +20,6 @@ source-only error producer_busy -- HTTP error name returned by the authority; th
 source-only error publish_forbidden -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error scope_forbidden -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error source_behind -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
-source-only error source_not_leader -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error unauthorized -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error unknown_endpoint -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only flag --quiet -- agent/daemon flag not on the CLI pages; the reference area quest documents it
