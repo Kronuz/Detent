@@ -10360,6 +10360,19 @@
         "todo": "b09fe37e"
       },
       "text": "to do, critical path first:\ntodo: resume completion-darwin-aio-wake's task spin (its journal waits on the owner: blocked on owner: D184(2), spin or no spin (exclusive confirm 261207-031217-c158c5: no spin 15.3/24.3 us p50/p99, loop-50 16.8/59.2, worker 28.5/54.5; lead recommends no spin, dropping this task); listed 3 h): `campaign status completion-darwin-aio-wake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T06:30:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T06:30:44",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:bc439aa installed (drain-admission fix)",
+      "id": "msg-871",
+      "notice": "skill installed bc439aa41f7220f5ea507a7a621aa88153a62794",
+      "text": "campaign skill: agent-campaign:bc439aa installed here, 4 commits: agent-campaign:b1f5b94 drain-admission: state the cause of built drains waiting in their turn; agent-campaign:9fc81f4 Count only light work that waited a turn for the host as starved; agent-campaign:487cda1 test_drain_admission: light work a running slot-mate holds never cuts a turn; agent-campaign:bc439aa Merge main into quest/campaign-v3/drain-admission"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
