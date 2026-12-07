@@ -11478,6 +11478,8 @@
             "test/**"
           ],
           "journal": "../Detent-wt/detent/completion-darwin-aio-wake--spin",
+          "reason": "D187(1): the owner accepts the handoff gap with no spin",
+          "status": "dropped",
           "worktree": "../completion-wt/detent/completion-darwin-aio-wake--spin"
         }
       },
@@ -11485,7 +11487,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-07T07:02:15",
+      "updated": "2026-12-07T07:13:04",
       "worktree": "../completion-wt/detent/completion-darwin-aio-wake"
     },
     "completion-faultfs": {
