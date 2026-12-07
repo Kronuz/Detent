@@ -13119,9 +13119,9 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "The Driver answers the committed membership next to the latest one",
-      "updated": "2026-12-07T11:29:28",
+      "updated": "2026-12-07T12:05:28",
       "worktree": "../consensus-wt/detent/consensus-committed-membership"
     },
     "consensus-create-from-capture": {
