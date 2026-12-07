@@ -9956,6 +9956,14 @@
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
+  "pins": [
+    {
+      "at": "2026-12-06T23:14:59",
+      "check": "261206-231137-25291c",
+      "commit": "5787e8ffa78d67e05a0f9ae1878bfe33d980f2eb",
+      "repo": "."
+    }
+  ],
   "quests": {
     "actors-docs": {
       "accepted": {},
