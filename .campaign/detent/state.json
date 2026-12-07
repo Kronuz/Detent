@@ -10821,8 +10821,22 @@
       "repo": "../completion",
       "risk": "high",
       "status": "review",
+      "tasks": {
+        "spin": {
+          "base": "35250da92d4e9ab2d1a202f3f88259d3acb8cdf4",
+          "branch": "quest/detent/completion-darwin-aio-wake--spin",
+          "files": [
+            "include/completion/bsd_completion.h",
+            "include/completion/asio_completion.h",
+            "bench/**",
+            "test/**"
+          ],
+          "journal": "../Detent-wt/detent/completion-darwin-aio-wake--spin",
+          "worktree": "../completion-wt/detent/completion-darwin-aio-wake--spin"
+        }
+      },
       "title": "A finished Darwin aio write wakes the completion loop at once: no 1 ms poll floor",
-      "updated": "2026-12-06T22:10:59",
+      "updated": "2026-12-06T22:26:14",
       "worktree": "../completion-wt/detent/completion-darwin-aio-wake"
     },
     "completion-faultfs": {
