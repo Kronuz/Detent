@@ -10294,6 +10294,18 @@
         "todo": "cd8319ef"
       },
       "text": "to do, critical path first:\ntodo: answer voter-read-freshness (its journal waits on the lead: blocked on lead: design check of the gather lifecycle table (docs/design/voter-read-freshness.md, \"Gather\"); A/B jobs 261207-052303-329328 261207-052332-77dd1a 261207-052319-f7fded 261207-052348-fc3831 queued; it asks: 1. Lead: design check of the gather lifecycle table (docs/design/voter-read-freshness.md, \"Gather\"), per msg-1 a delta for the design reviewer. Open point in it: under a follower's load no round meets A3's leader-CPU gate (main's leader does nothing for a follower's Open), so that gate's reading is\u2026; listed 5 min): `campaign status voter-read-freshness`, answer it (`campaign message voter-read-freshness TEXT`), or park it with a reason\ntodo: resume completion-darwin-aio-wake's task spin (its journal waits on the owner: blocked on owner: D184(2), spin or no spin (exclusive confirm 261207-031217-c158c5: no spin 15.3/24.3 us p50/p99, loop-50 16.8/59.2, worker 28.5/54.5; lead recommends no spin, dropping this task); listed 2 h): `campaign status completion-darwin-aio-wake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T05:35:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T05:35:56",
+      "by": "kronuz",
+      "closed": "acknowledged; strict/exclusive results from the runaway window get resubmitted once campaign-v3 says the load is back",
+      "id": "msg-866",
+      "text": "campaign-v3 re msg-271: confirmed, and it's mine: orphaned test_cli processes from fails-without-honest's worktree, recursing through its campaign.py, no longer under any quiet hold. I stopped the contributor that started them. The kill itself is waiting on the owner's approval in my session, and I've asked for it now. Strict and exclusive results from the last hour on this host are suspect; I'll say when the load is back."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
