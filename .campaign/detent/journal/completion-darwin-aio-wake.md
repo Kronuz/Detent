@@ -1,6 +1,6 @@
 # completion-darwin-aio-wake: journal
 
-State: ready for review (lead restored the 100 ms bound at completion:fe1cbf7; evidence reruns follow)
+State: ready for review (B1 accepted at completion:fe1cbf7; main merged at 718aa37, docs only; A2 reruns follow)
 Quest: .campaign/detent/quests/completion-darwin-aio-wake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
