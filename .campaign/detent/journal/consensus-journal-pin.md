@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: waiting on jobs 261208-091350-35ff52 261208-091354-2c5a9e 261208-091454-aba862 261208-091456-2432c1 261208-091516-2a957b 261208-091519-5795f3
+State: blocked on lead: widen the file set to test/completion_asio_test.cc (consensus_completion_asio counts no extension primitive)
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,13 +26,42 @@ Both failures are tests that fault the journal's steps by position, same class a
 - consensus_worker snapshot_publication_faults: FaultIO counts sync_directory; the install's calls were artifacts, generation, manifest publication (3; fault 2 = after the rename). The manifest's PublicationSteps now orders the pending manifest before its rename (O1: OrderFiles replaces Sync, one more sync_directory), so 4 calls: artifacts, generation, ordering point, publication (after the rename). Probed by printing the directory at each call: fault 0-2 old frontier, fault 3 renamed, fault 4 never fires. Fixed: loop to 4, new frontier at fault 3.
 - Class (tests faulting by position/next directory sync): grepped add_fault, syncs_until_failure, fail_sync in test/: driver_leave_test (done, A2), the two above, worker_test checkpoint_faults (accepts both frontiers; passed at the pin), worker_test:2153 (next sync; passed). Worker test ran whole at the pin with this one failure.
 
+## Diagnosis (consensus_completion_asio, suite 261208-091350-35ff52 and every CI platform at 07025a9)
+
+The third condition fails: `reaped != native_completed + fallback_completed`. Values printed in-job
+(patch ~/.scratch/detent/consensus-journal-pin/diag/print-timings.patch):
+- at 07025a9 (journal 804b671), 261208-104339-ba4c46: original_drive count 1, max 165.8 ms; reaped 7,
+  extension_reaped 1, failed 0; native_completed 3 + fallback_completed 5 = 8; fallback_extensions[12] = 1
+  (kind 24, OrderFiles).
+- at main b5c70f2 (journal a2f10bf), fresh checkout 261208-104558-0604e3: count 1, max 166.6 ms; reaped 8,
+  extension_reaped 0; 3 + 5 = 8; passes.
+Cause: journal 804b671's PublicationSteps replaces the manifest's Sync with OrderFiles (record-order.md O1).
+OrderFiles is an additive kind (> Remove), which AsioCompletionDriver times in extension_submitted_to_reaped
+by design (completion.h: legacy arrays keep their indices). The test sums only submitted_to_reaped, so the one
+OrderFiles is timed but not counted. Totals reconcile (7 + 1 = 3 + 5): no completion or journal accounting bug;
+the test's expectation. Fix (test/completion_asio_test.cc:316-319, outside my file set): also sum
+extension_submitted_to_reaped into reaped; the check stays exact (every completed primitive timed once).
+Job 261208-104342-d43ab2 (main, shared slot) is void: it rebuilt one object and printed 804b671's values, so the
+slot did not run main's journal (possible tool issue: a --commit job in a quest slot; lead to judge).
+
+consensus_mutant_a-follower-ignores-leadergone (macos-x86_64 CI only, run 48115782166): "build failed" in
+43 s (others ~140 s; build.log not printed by tools/mutants.sh). Same mutant passed at 07025a9 on linux gcc,
+clang, arm64 in that run, on this Intel macOS host in suite 261208-091350-35ff52 (144 s), and on every
+platform at 7f54ad5 (run 48046038715). The mutant only edits core.h, which this quest does not touch: a CI
+runner flake (compiler killed or out of resources), not the hunt list's transport flake; not new code.
+
 ## Next
 
-1. Push; wait on the jobs; read the suite log whole (grep FAIL).
+1. On the widened set: sum extension_submitted_to_reaped in test/completion_asio_test.cc; fails-without =
+   the plain test at 07025a9; suite at the new head; push.
 
 ## Blocked on
 
-None; journal main took 804b671, pinned at consensus:bc31b81. Jobs 261208-080838-521835 and 261208-080840-6e0be1 (pin 10168c3) cancelled as superseded.
+The lead: widen the file set to test/completion_asio_test.cc (one loop added, see Diagnosis); nothing else
+changes. Recommendation: widen; the alternative (a completion change folding OrderFiles into the legacy
+array) breaks completion's stable-index rule.
+
+Earlier: journal main took 804b671, pinned at consensus:bc31b81. Jobs 261208-080838-521835 and 261208-080840-6e0be1 (pin 10168c3) cancelled as superseded.
 
 ## Evidence
 
