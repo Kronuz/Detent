@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261207-225809-9b30aa 261207-230036-be21b7 261207-230040-9eb53c 261207-230043-3a4aa2 261207-230048-89ab47 261207-230051-cc3f0c 261207-230055-a91e99 261207-230059-c1ab08 261207-225925-bd615f 261207-225929-95b486 261207-225933-1fb493 261207-225937-4bed2e 261207-230125-accac3 261207-230128-64f610 261207-230137-266b8b 261207-230138-cd9891 261207-224229-3532d8 261207-224233-efe56a 261207-230620-a7382f
+State: ready for review
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,33 +9,28 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 2: http CI run 48003648347 (http:59505ef) failed on every platform; both causes fixed in
-http:fb99151 (pushed), Detent pins it (Detent:a1772e1). Worktrees (branch
-`quest/detent/http-client-adoption` in each): http `/Users/kronuz/code/Kronuz/http-wt/detent/http-client-adoption`
-(head http:fb99151), reactor `/Users/kronuz/code/Kronuz/reactor-wt/detent/http-client-adoption`
-(head reactor:9e966bd, unchanged), Detent (this one).
+Round 3 (Detent:6a70eb4, main merged at Detent:0ba071d): consensus pinned at consensus:f584487
+(its reactor pin is reactor:9e966bd, so one reactor pin serves Detent, http and consensus); the
+security nits S1, S4, S5 folded in (docs and checks only, no library or Detent product code).
 
-1. macOS and FreeBSD libc++ have no `std::stop_token` without `-fexperimental-library`:
-   `http::client::run` now takes `const task::cancel_token& stop` and registers a
-   `task::cancel_callback` (any thread, std::stop_callback's lifetime), the one cancellation
-   mechanism http already uses. Detent's relay attempt bridges the mirror's `std::stop_token` to a
-   `task::cancel_source` (Detent requires stop tokens anyway). New check: test_http_upstream idle,
-   "B's close ends a next parked at A within 1 s" (mutant detent-stop drops the bridge).
-2. Linux `pending`: the test server wrote its two records with two sends on a socket without
-   TCP_NODELAY; Nagle held the second until the client's delayed ACK of the first (~40 ms on
-   Linux), so at release it was neither read ahead nor on the socket (stats: retirements 0, live
-   1). The code under test was right; the fixture did not build the state its check names. The
-   server's sockets are TCP_NODELAY now; the checks are unchanged (D152). Proof is CI: the same
-   checks failed on all four Linux jobs at http:59505ef and must pass at http:fb99151.
-3. bench_client_paths.sh build now creates its output directory (smoke 261207-224455-0e445a failed
-   writing `a.configure.log`).
-
-Mutants (local branches `mutant/http-client-adoption/*`): http on http:fb99151: f1-unopened 2a66764,
-f3-past 9c615a9, f4-closed faa7d34, f5-executor b5f1446, f6-admit cafd37d, f7-thread e341479,
-f8-stop 90ed4c6 (run ignores its stop); reactor on reactor:9e966bd: p2-ssl-pending 0acc425,
-p3-fionread 30d9b39; Detent on Detent:a1772e1: detent-f6-admit 0be8b4f, detent-stop aaee384.
-Replay on a moved head with `.scratch/detent/http-client-adoption/rebase_mutant.sh` (home), or
-remake with `mutant.py`.
+1. Native gate 261207-230137-266b8b failed with "no matching function for call to 'run'": the
+   compile line included `ref-http/`, a stale http checkout in the job slot. Round 1's iteration
+   jobs (e.g. 261207-175000-46d41b) configured the slot's shared `.scratch/build` with
+   `-DFETCHCONTENT_SOURCE_DIR_HTTP_LIB=$JOB_REF_HTTP` (http:b994384, `std::stop_token`); the gate's
+   command does not unset it, and it ran first in round 2. The round's other jobs pass `-U` and
+   passed. No code change: the cache now has no override, and no job of mine sets one in
+   `.scratch/build` again (Ruling 9). The next native run is a clean configure of the pins.
+2. Pins gate 261207-230138-cd9891: "consensus declares reactor at d28e5e0; the manifest pins
+   9e966bd". Fixed by the consensus pin (lead's pin wave).
+3. S4: `client_adoption_checks.sh profiles HTTP OLD OUT` compares the server-only build's whole
+   `_deps` set with http:24d2416's, and checks the comparison sees a difference (the plaintext
+   client's set). S5: http:8d83536 (docs only, on http's quest branch above http:fb99151) points
+   AGENTS.md and docs/TRANSPORT.md at `reactor::tls::Stream` and lists the client headers. S1:
+   http-parser:f62ad38 (comment only, branch `quest/detent/http-client-adoption` on
+   http-parser:38950a0, main) says what a single `chunked, gzip` list does. Neither moves a pin:
+   Detent keeps http:fb99151 and http-parser:38950a0, both ancestors of those commits.
+4. The relay test's failure line starts with "FAIL http upstream:" (it printed "http upstream:
+   check failed at ..."; the detent-stop mutant job 261207-230128-64f610 shows the old line).
 
 ## Next
 
