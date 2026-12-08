@@ -35096,12 +35096,15 @@
         "resource-adoption"
       ],
       "provides": [],
-      "reason": "msgpack and resource-adoption both rewrite src/detent_distribution/**: serial",
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "blocked",
       "title": "EX-3: the bounded MessagePack lexer in msgpack",
-      "updated": "2026-11-25T05:00:19"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:09"
     },
     "multi-voter-idle-wake": {
       "accepted": {
