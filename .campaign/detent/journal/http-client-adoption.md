@@ -29,6 +29,10 @@ http `/Users/kronuz/code/Kronuz/http-wt/detent/http-client-adoption`, reactor
 Mutants for the round's fails-without jobs (local branches `mutant/http-client-adoption/*`):
 reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ahead`), P3 `30d9b39`
 (pending() on FIONREAD; `peer_fin`). Held until State is ready for review.
+http mutants on http:b994384 (`mutant/http-client-adoption/*`, remake if the base moves): f1-unopened
+b752ab4 (`client_tls_test connect`), f3-past 3f1ee9a (`reuse`), f4-closed 21c764d (`lifecycle`),
+f5-executor 9cdecd6 (`executor`), f7-thread 948b3cb (`client_test blocking`), f6-admit 8b793bd
+(`client_test callbacks`). Detent F6 (drop `parser.set_head_admission`) is made on the green head.
 
 ## Next
 
