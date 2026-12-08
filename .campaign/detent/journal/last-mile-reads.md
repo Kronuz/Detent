@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-114246-4dd39a 261208-114002-fd773e 261208-114003-5f87e2 261208-113223-a3cb9d 261208-113226-a7b219 261208-113528-5bc997 261208-113530-bb0691 261208-113634-681910
+State: waiting on jobs 261208-113520-4f2485 261208-114002-fd773e 261208-114003-5f87e2 261208-113223-a3cb9d 261208-113226-a7b219 261208-113528-5bc997 261208-113530-bb0691 261208-113634-681910
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -38,6 +38,8 @@ include, bindings or tests).
    1". Targeted mutant for moved_together itself: 4dd39a at mutant/lmr-carry-others (Detent:063f7449,
    follows only the looked-up namespace's moved entry). Smoke a64846 (light, loaded host): C2 S1000
    p50 changed 1.88 -> 0.91 ms, unchanged 1.89 -> 0.86 ms; S4 unchanged within noise.
+   4dd39a exit 8: the suite fails first at per_namespace (line 379, `t` stale after `v`'s first
+   attach), before moved_together runs; the class is covered by both.
 5. Step 3's proposal (`.read` folded into `.image`) written in the perf note for the design review.
 
 Ranked plan (expected gains are estimates from the marks):
