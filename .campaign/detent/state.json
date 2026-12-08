@@ -17108,9 +17108,7 @@
     },
     "consensus-journal-pin": {
       "accepted": {},
-      "after": [
-        "consensus-lazy-learner-rest"
-      ],
+      "after": [],
       "base": "83cb64e6a668a035facf1e7270981ac3a4a731ec",
       "branch": "quest/detent/consensus-journal-pin",
       "checks": [
@@ -17125,7 +17123,8 @@
         "journal:host"
       ],
       "files": [
-        "test/driver_leave_test.cc"
+        "test/driver_leave_test.cc",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/consensus-journal-pin",
       "landed": [],
@@ -17133,12 +17132,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "journal-record-order landed (journal:10168c3)",
+      "reason": "A1 is the journal pin in CMakeLists.txt; consensus-lazy-learner-rest is parked after release (D193), so finishing work does not wait on it",
       "repo": "../consensus",
       "risk": "normal",
       "status": "active",
       "title": "consensus runs on journal-record-order's journal",
-      "updated": "2026-12-08T08:06:36",
+      "updated": "2026-12-08T08:11:09",
       "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
