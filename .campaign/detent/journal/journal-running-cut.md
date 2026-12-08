@@ -1,6 +1,6 @@
 # journal-running-cut: journal
 
-State: waiting on jobs 261208-125714-d6c22a 261208-125717-413726 261208-125725-0099ec 261208-125727-9e83a1
+State: ready for review
 Quest: .campaign/detent/quests/journal-running-cut.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,6 +33,15 @@ Done (journal branch, not pushed: see Rulings):
   F_FULLFSYNC. `table()` unchanged (it compares completion's sync_call with faultlab's call_for,
   both moved together). record-order.md "The class": one paragraph on why `preallocate`'s create
   needs no ordering point (review N1). CHANGELOG: the pin entry. turn_log.h untouched.
+- journal:811d0ce (lead's message after the gate suite 261208-125727-9e83a1 failed, 186/187:
+  journal_completion's 6 native-count FAILs, native=0 fallback=10). Cause, by completion's code:
+  342e103 "Run every macOS primitive on the woken worker" (in the 9289796 pin) runs every macOS
+  primitive on BsdCompletionQueue's worker, so `native_*` stays 0 there; journal still issues
+  Read/Write primitives. completion_test now reads, on macOS only, the file primitives the queue
+  accepted (per-kind counters: Read, Write, Sync, SyncData, FreeBSD's AIO set) as native and the
+  rest as fallback, and checks that nothing ran natively; Linux and FreeBSD keep the queue's
+  counts unchanged. Mutant journal:656a5b5 (`mutant/journal-running-cut/sync-artifact-read`): an
+  artifact read done outside the queue.
 
 Diagnosis (A1): reproduced at strata:a6e6973b with journal by --ref at the dump branch
 (261208-112537-3eec46: k 0 coin seeds 3, 4, 5, the reviewer's 3 FAIL of 216). After strata's
