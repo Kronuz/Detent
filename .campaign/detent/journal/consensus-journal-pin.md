@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: waiting on jobs 261208-091350-35ff52 261208-091354-2c5a9e
+State: waiting on jobs 261208-091350-35ff52 261208-091354-2c5a9e 261208-091454-aba862 261208-091456-2432c1 261208-091516-2a957b 261208-091519-5795f3
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -45,8 +45,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261208-083019-b4875b |
-| A2 | 261208-025831-ea1d75; fails without: 261208-030352-e8d889, 261208-030355-37419b |
+| A1 | 261208-091454-aba862 (pin grep at consensus:07025a9) |
+| A2 | 261208-091456-2432c1 (plain leave test at 07025a9, real pin); fails without, mutated in-job by sed (sd 4 to 3, remove 2 to 3): 261208-091516-2a957b, 261208-091519-5795f3 |
 | A3 | 261208-091350-35ff52 (suite, plain, 60 min); fails without the fix (the two tests at consensus:bc31b81): 261208-091354-2c5a9e. TSan and CI after the push |
 
 Mutants read whole (grep FAIL): sd (sync_directory 4 to 3) fails "the unlinks' directory sync: ... artifacts left 4 of 4, expected 0 left"; rm (remove 2 to 3) fails "an artifact's unlink: ... artifacts left 3 of 4, expected 4 left". Each fails on the value its mutant moves.
@@ -58,6 +58,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+File set widened by the lead to driver_close_test.cc, worker_test.cc. A1/A2 evidence resubmitted fresh at consensus:07025a9 (the earlier jobs ran other code; `campaign job rerun` was denied to me and not worked around).
 
 The first A3 suite 261208-083023-654916 (30 min, `campaign verify`) timed out at 102/207 and failed the two tests above; examined, superseded by the 60-minute plain suite. Positions only, no consensus code changed.
 
