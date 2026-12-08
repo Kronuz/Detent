@@ -163,3 +163,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    `task::cancel_token` (http:fb99151); Linux `pending` traced to Nagle on the test server, fixed
    by TCP_NODELAY there, checks unchanged; Detent pins http:fb99151 with a relay stop bridge and its
    test; jobs and CI in State. The pins plan is in Next 2.
+6. Lead (round 3 brief: pins, native failure, S1-S5, A6/A7/A8/A13): consensus:f584487 pinned and
+   reverted, it does not build with Detent's journal (Doing 2, Blocked on 1); the native failure
+   was the slot's stale FetchContent override, not code (Doing 1, Ruling 9); round 2's jobs read
+   whole (Next 1); S1 http-parser:f62ad38, S4 the profiles check, S5 http:8d83536 (all docs or
+   checks), S2 not taken (Ruling 10); the bench's teardown hang fixed (Doing 5), A/B next.
