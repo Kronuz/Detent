@@ -11340,6 +11340,40 @@
         "todo": "3610c66e"
       },
       "text": "to do, critical path first:\ntodo: resume journal-record-order (the journal State is 'ready to land but A3 (untagged: waits on campaign-v3 ref-credit); every job ended, read whole; docs at journal:10168c3 (docs only, code at journal:8ffd0ea)': set State ready for review at 10168c3013f4; new): `campaign status journal-record-order`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:16:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:16:17",
+      "by": "campaign",
+      "closed": "acted on: voter-read-freshness unparked, journal-pin and transport-budgets started",
+      "id": "msg-928",
+      "items": {
+        "consensus-journal-pin": "frees CMakeLists.txt, test/driver_leave_test.cc for consensus-journal-pin",
+        "consensus-lazy-learner-rest": "frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-lazy-learner-rest",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "journal-delete-flush-by-mode": "frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode",
+        "journal-turnlog-shrink": "frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink",
+        "msgpack-adoption": "frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus",
+        "voter-read-freshness": "voter-read-freshness (until consensus-read-lease met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "consensus-journal-pin",
+          "consensus-lazy-learner-rest",
+          "consensus-transport-budgets",
+          "journal-delete-flush-by-mode",
+          "journal-turnlog-shrink",
+          "msgpack-adoption",
+          "split-consensus",
+          "voter-read-freshness"
+        ]
+      },
+      "text": "consensus-read-lease landed: unlocks voter-read-freshness (until consensus-read-lease met: `campaign set voter-read-freshness status=active`); frees CMakeLists.txt, test/driver_leave_test.cc for consensus-journal-pin; frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-lazy-learner-rest; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus; frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink; frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
