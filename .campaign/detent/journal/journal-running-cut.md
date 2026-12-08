@@ -82,7 +82,16 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | `docs/mechanisms/record-order.md` at journal:8c9e116: L1's row, "L1: a turn and the next, in plain mode" and "The class" (the fixes' rows follow the lead's ruling) |
+| A2 | <no evidence yet> |
+| A3 | <no evidence yet> |
+| A4 | <no evidence yet> |
+
+Other jobs examined (probes, no criterion): 261208-112356-c077eb (the dump's first build, a
+compile error in the dump), 261208-112537-3eec46 (the reproduction with the dump),
+261208-113114-a833dc (flushed test at the head, fails as expected), 261208-113117-dc8a90,
+261208-113943-cefc2f, 261208-114154-ad0399 (the ordering experiments), 261208-113102-4723b6
+(cancelled: it had superseded a833dc's first submission 261208-113058-1b7c89).
 
 ## Result
 
