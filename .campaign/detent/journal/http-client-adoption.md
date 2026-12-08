@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261208-081217-4afda9 261208-081218-69a5b3 261208-081219-60dcdd 261208-081222-bceba6 261208-081224-6d447d 261208-081226-537ea1 261208-081228-fdb0ec 261208-081230-f5254f 261208-074007-8d3da7
+State: blocked on lead: the consensus commit that pins journal:804b671 (consensus-journal-pin, Blocked on 6); waiting on job 261208-081357-95b59b
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -166,7 +166,9 @@ consensus:00207af (item 2, Blocked on 1).
    `bytes = read(name);` with `if (auto file = read(name)) bytes = file->read();` (the size check
    on the next lines stays). Options: (a) widen the set by that one file and I commit it; (b) the
    lead commits it on this branch. Recommend (a). Sent as msg-946. The round's build waits for it.
-6. The pins gate at the final pins (lead, msg-951): tools/check_pins.py reports "journal
+6. Ruled (lead, msg-951): journal:804b671 (journal main 10168c3 + the faultlab pin) -> consensus-
+   journal-pin pins it on consensus main -> this quest pins journal:804b671 and that consensus
+   commit, then the final-head evidence; this quest lands after consensus-journal-pin. Was: tools/check_pins.py reports "journal
    (CMakeLists.txt) declares faultlab at 0d1d33d; the manifest pins 86f9ce0". journal:a2f10bf
    (and journal main) declares faultlab only inside `if(CMAKE_SOURCE_DIR STREQUAL
    CMAKE_CURRENT_SOURCE_DIR)`, never configured as Detent's dependency. Options: (a) check_pins.py
@@ -175,7 +177,16 @@ consensus:00207af (item 2, Blocked on 1).
 
 ## Evidence
 
-Round 6 (code Detent:ea35e7d, State ready for review at Detent:10ed0fa; http:c483bc0,
+Round 6 superseded (lead, Blocked on 6): pins 261208-081218-69a5b3 failed on journal's faultlab
+declaration alone, as expected; cancelled while queued: 261208-081217-4afda9, -081219-60dcdd,
+-081222-bceba6, -081224-6d447d, -081226-537ea1, -081228-fdb0ec, -081230-f5254f. Probe for the
+coming journal pin: 261208-081357-95b59b (whole build and native suite with journal at journal
+main 10168c3 by FetchContent override, own build directory under $JOB_OUT, light).
+A6 probe experiment 2, 261208-074007-8d3da7 (exclusive, 9 rotating pairs, open:2000, median of
+per-pair ratios to b = http db4e734): A/A b2 0.973, c (no release-time MSG_PEEK) 0.961, d (no
+MSG_PEEK at all) 0.935; medians b 59.1, b2 61.4, c 59.8, d 56.5 us; allocations 30 and 10,402 B
+in every arm. The peeks cost at most about 4% of open beyond the A/A spread: after release.
+Was: round 6 (code Detent:ea35e7d, State ready for review at Detent:10ed0fa; http:c483bc0,
 consensus:b5c70f2, faultlab:86f9ce0; inputs src, include, tests, tools, cmake, benchmarks,
 examples, bindings): gates native 261208-081217-4afda9, pins 261208-081218-69a5b3 (expected to
 fail on Blocked on 6 alone); A1 261208-081219-60dcdd; A4/A12 261208-081222-bceba6; A5/A10
@@ -284,3 +295,10 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    faultlab:86f9ce0 and a consensus re-pin come; final-head evidence waits for them (Blocked on 3).
 8. msg-946 (mine to the lead, test_history_large_base.cc outside the set): ruled (a), closed by
    the lead; the one-line fix is committed (Doing, round 6).
+9. msg-951 (mine to the lead, journal's faultlab declaration): ruled, the journal wave (Blocked
+   on 6); superseded jobs cancelled; the journal 10168c3 probe submitted (95b59b).
+
+## After release
+
+1. A6: the pool's two MSG_PEEK `pending()` checks per pooled open cost at most about 4% of open
+   beyond the A/A spread (8d3da7). http's to weigh, not this quest's.
