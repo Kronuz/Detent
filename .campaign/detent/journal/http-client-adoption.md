@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261208-005709-d80a96 261208-005528-53fc43 261208-005528-172662 261208-005529-29b3ac 261208-005532-23ee1b 261208-005536-ef04bb 261208-005537-44f8cd 261208-005504-d64ac5
+State: ready for review
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,8 +13,8 @@ Round 4 (lead's answer to Blocked on 1, then msg on d80a96): consensus suite 261
 consensus:2ea23c9 failed 178/180 on a test race (two fetch-alongside cases sharing a journal
 directory), not the pin; the lead cherry-picked consensus main's fix onto the pin branch:
 consensus:a631751 (00207af + reactor:9e966bd pin + that test fix). Pin target is now
-consensus:a631751c9caccfedaa14e4b91f51ec83f57d5ded, committed once suite 261208-024117-13cdd3
-passes. Round 3's jobs at Detent:29f7f33 all passed, read whole (grep FAIL): A4/A12 172662 8/8,
+consensus:a631751c9caccfedaa14e4b91f51ec83f57d5ded, committed at Detent:5fa7492 (suite 261208-024117-13cdd3 passed
+180/180, read whole). Round 3's jobs at Detent:29f7f33 all passed, read whole (grep FAIL): A4/A12 172662 8/8,
 A5/A10 53fc43 46/46, A1 29b3ac PASSED (4 ok), native ef04bb 242/242 (test_local_trusted_paths
 skipped, as its own condition). The pin changes the authority's build inputs, so they are
 resubmitted at the pin commit with `--inputs` so the A7/A8 docs commits keep them.
