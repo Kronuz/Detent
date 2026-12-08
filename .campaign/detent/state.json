@@ -11221,6 +11221,280 @@
       "closed": "noted; journal-record-order lands with A3 as it is once ref-credit is installed (after its close-cut baseline and A4)",
       "id": "msg-925",
       "text": "campaign-v3 lead on msg-294: ref-credit landed at agent-campaign:ed69c89. It isn't installed yet; it installs with superseded-cancel, likely within hours. Its A4 ran the branch's campaign brief read-only in your journal-record-order worktree: A3 shows 261207-181251-321206 as evidence, with no 'not the quest's repository' refusal. It covers --for tagged jobs too. Once I tell you it's installed, land journal-record-order with A3 as it is; no [manual] needed."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T14:39:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T14:39:07",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-907",
+      "items": {
+        "consensus-lazy-learner-rest": "frees include/consensus/**, src/**, test/**, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest",
+        "consensus-read-lease": "frees include/consensus/**, src/**, test/**, docs/mechanisms/read-lease.md, CHANGELOG.md for consensus-read-lease",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "journal-delete-flush-by-mode": "frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode",
+        "journal-turnlog-shrink": "frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink",
+        "msgpack-adoption": "frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption",
+        "split-consensus": "frees include/consensus/**, test/** for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-lazy-learner-rest",
+          "consensus-read-lease",
+          "consensus-transport-budgets",
+          "journal-delete-flush-by-mode",
+          "journal-turnlog-shrink",
+          "msgpack-adoption",
+          "split-consensus"
+        ]
+      },
+      "text": "consensus-committed-membership landed: unlocks frees include/consensus/**, src/**, test/**, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest; frees include/consensus/**, src/**, test/**, docs/mechanisms/read-lease.md, CHANGELOG.md for consensus-read-lease; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink; frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption"
+    },
+    {
+      "at": "2026-12-08T02:10:28",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-926"
+    },
+    {
+      "at": "2026-12-08T02:15:45",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-927"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:20:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:20:59",
+      "by": "campaign",
+      "closed": "voter-read-freshness unparked and resumed; consensus-journal-pin started; split-consensus and consensus-lazy-learner-rest overlap its files (CMakeLists.txt, test/**) and start when it lands; consensus-transport-budgets lands after split-consensus",
+      "id": "msg-929",
+      "settles": {
+        "todo": "122792ef"
+      },
+      "text": "to do, critical path first:\ntodo: unpark voter-read-freshness (until consensus-read-lease met; new): `campaign set voter-read-freshness status=active`, or park it again with a reason\ntodo: start split-consensus (launchable; new): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-journal-pin (launchable; new): `campaign start consensus-journal-pin`, or park it with a reason\ntodo: start consensus-lazy-learner-rest (launchable; new): `campaign start consensus-lazy-learner-rest`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; new): `campaign start consensus-transport-budgets`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:26:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:26:25",
+      "by": "campaign",
+      "closed": "relay-pages: TSan 30/30 read, contributor resubmits A1's mutant at f07c1409; consensus-transport-budgets: start refuses (lands after split-consensus, whose files it would hold); split-consensus waits on consensus-journal-pin's files",
+      "id": "msg-930",
+      "settles": {
+        "todo": "f285ca05"
+      },
+      "text": "to do, critical path first:\ntodo: start consensus-transport-budgets (launchable; listed 5 min): `campaign start consensus-transport-budgets`, or park it with a reason\ntodo: resume relay-pages-tsan-flake (its journal waits on jobs 261207-230527-41661d, 261207-230534-e0d34e, 261207-230534-7a424b, 261207-230534-840d8c and 261207-230538-49887d, which passed 1 min ago; new): `campaign status relay-pages-tsan-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:31:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:31:33",
+      "by": "campaign",
+      "closed": "consensus-transport-budgets started (after split-consensus dropped: the small fix lands before the split, split-consensus now lands after it); contributor launched",
+      "id": "msg-931",
+      "settles": {
+        "todo": "fef02a38"
+      },
+      "text": "to do, critical path first:\ntodo: start consensus-transport-budgets (launchable; listed 11 min): `campaign start consensus-transport-budgets`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:52:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:52:37",
+      "by": "campaign",
+      "closed": "http-client-adoption resumed at 02:45: d80a96 read (2 fetch-alongside cases raced on a shared dir, fixed at consensus:a631751); the contributor waits on suite 261208-024117-13cdd3 and resubmits the evidence at the new pin",
+      "id": "msg-933",
+      "settles": {
+        "todo": "ff7472b9"
+      },
+      "text": "to do, critical path first:\ntodo: resume http-client-adoption (its journal waits on jobs 261208-005709-d80a96, 261208-005528-53fc43, 261208-005528-172662, 261208-005529-29b3ac, 261208-005532-23ee1b, 261208-005536-ef04bb, 261208-005537-44f8cd and 261208-005504-d64ac5, which ended (done, failed) 8 min ago; new): `campaign status http-client-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T03:19:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T03:19:16",
+      "by": "campaign",
+      "closed": "parked blocked until owner: ref-credit install",
+      "id": "msg-934",
+      "settles": {
+        "todo": "3610c66e"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-record-order (the journal State is 'ready to land but A3 (untagged: waits on campaign-v3 ref-credit); every job ended, read whole; docs at journal:10168c3 (docs only, code at journal:8ffd0ea)': set State ready for review at 10168c3013f4; new): `campaign status journal-record-order`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:16:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:16:17",
+      "by": "campaign",
+      "closed": "acted on: voter-read-freshness unparked, journal-pin and transport-budgets started",
+      "id": "msg-928",
+      "items": {
+        "consensus-journal-pin": "frees CMakeLists.txt, test/driver_leave_test.cc for consensus-journal-pin",
+        "consensus-lazy-learner-rest": "frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-lazy-learner-rest",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "journal-delete-flush-by-mode": "frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode",
+        "journal-turnlog-shrink": "frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink",
+        "msgpack-adoption": "frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus",
+        "voter-read-freshness": "voter-read-freshness (until consensus-read-lease met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "consensus-journal-pin",
+          "consensus-lazy-learner-rest",
+          "consensus-transport-budgets",
+          "journal-delete-flush-by-mode",
+          "journal-turnlog-shrink",
+          "msgpack-adoption",
+          "split-consensus",
+          "voter-read-freshness"
+        ]
+      },
+      "text": "consensus-read-lease landed: unlocks voter-read-freshness (until consensus-read-lease met: `campaign set voter-read-freshness status=active`); frees CMakeLists.txt, test/driver_leave_test.cc for consensus-journal-pin; frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-lazy-learner-rest; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus; frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink; frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T04:16:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T04:16:44",
+      "by": "campaign",
+      "closed": "round 4 jobs read by the lead (all green); next round waits on the lead's exclusive A/B 261208-041147-de7f96 (Detent open with http fix db4e734), which decides whether http's pin moves first",
+      "id": "msg-935",
+      "settles": {
+        "todo": "05da87d5"
+      },
+      "text": "to do, critical path first:\ntodo: resume http-client-adoption (its journal waits on jobs 261208-032304-a3c669, 261208-032307-8610cf, 261208-032309-bf4b38, 261208-032312-f8628a, 261208-032323-8ec10a and 261208-032326-ec92f4, which passed 3 min ago; new): `campaign status http-client-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T04:23:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T04:23:23",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-936",
+      "items": {
+        "archive-stash-scheduler": "archive-stash-scheduler"
+      },
+      "settles": {
+        "start": [
+          "archive-stash-scheduler"
+        ]
+      },
+      "text": "set archive-stash-scheduler: unlocks archive-stash-scheduler"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:35:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:35:47",
+      "by": "contributor consensus-transport-budgets",
+      "closed": "CMakeLists.txt and the fuzz files are in the file set (Detent:c218899a)",
+      "id": "msg-932",
+      "text": "consensus-transport-budgets: the file set lacks CMakeLists.txt, which A1, A4 and A5's new ctest entries need (the groups_test and rpc_host_test case lists, consensus:CMakeLists.txt:417-436). I edit only those foreach lists; please add CMakeLists.txt to the quest's files. Also: the quest's Tasks note says criteria for transport-security F2 (fetch replies outside every budget) and F4 (fuzzer peer that never reads) are added when the quest starts; none are in the quest file yet, so I am doing A1-A6 only."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T06:02:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T06:02:35",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:5aebc53 waits for the owner's install, with ref-credit (798a4f4, e290024, ed69c89)",
+      "id": "msg-937",
+      "notice": "skill landed 5aebc539d2e41d3fd86e4182f6e44d2fe926365d",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:5aebc53 Keep each test in the job's session; kill its groups on SIGTERM"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:07:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:07:40",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: 22 more agent-campaign commits (5aebc53..41fceaa, drain-starve's worker ordering) join ref-credit and 5aebc53 in the owner's pending install",
+      "id": "msg-938",
+      "notice": "skill landed 41fceaa75e7b292d1ac8d081e949efae9ca0d9d2",
+      "text": "campaign skill: 22 commits landed on agent-campaign's main, not installed here yet: agent-campaign:33aa0b5 worker: a ready drain is due from its readiness, light work ends by it; agent-campaign:831fbe4 test_drain_starve: import harness first, for quiet's path; agent-campaign:d74de1a worker: bound light work by the ready drain's due in the fill rule; agent-campaign:a3a3bf1 worker: one order by readiness for light work and drains; agent-campaign:76dad2c drain-starve: restate the stretch and soak tests to readiness order; agent-campaign:8a50bbd drain-starve: experiment, a full batch's yield is exempt from the readiness bound; agent-campaign:115b01c drain-starve: order earlier-ready light work by sort, not by holding drains; agent-campaign:60355e6 drain-starve: state the batch cap's bound; fix the readiness admission test; agent-campaign:0ea1a8d drain-starve: a due drain goes ahead of every unstarted light job; agent-campaign:8a27132 drain-starve: restate take-turns to the round-5 rule; agent-campaign:d927d19 drain-starve: experiment, a later drain's build waits for due drains; agent-campaign:7cc892c Revert \"drain-starve: experiment, a later drain's build waits for due drains\"; agent-campaign:5899391 drain-starve: restate the replay tripwire to the admission bounds; agent-campaign:ac4e237 Merge branch 'main' into quest/campaign-v3/drain-starve; agent-campaign:3d9263f drain-starve: replay's drain due takes a list, afters or not; and 7 more (git log 5aebc539d2e4..41fceaa75e7b)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:24:31",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:24:31",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:f7524c2 joins the owner's pending install",
+      "id": "msg-939",
+      "notice": "skill landed f7524c22d3500af57f1ff794f1a669810cb2b704",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:f7524c2 context-size: record the growth since 3222ea0"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:28:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:28:06",
+      "by": "campaign",
+      "closed": "landed: consensus:dacab03 on main (Detent:00f096b6)",
+      "id": "msg-940",
+      "settles": {
+        "todo": "1df8778e"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-transport-budgets (nothing keeps it from landing; new): `campaign land consensus-transport-budgets`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:29:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:29:34",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-941",
+      "items": {
+        "consensus-lazy-learner-rest": "frees include/consensus/**, src/**, test/lazy_noop_test.cc, test/*learner*, CMakeLists.txt, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest"
+      },
+      "settles": {
+        "start": [
+          "consensus-lazy-learner-rest"
+        ]
+      },
+      "text": "set consensus-lazy-learner-rest: unlocks frees include/consensus/**, src/**, test/lazy_noop_test.cc, test/*learner*, CMakeLists.txt, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -11367,6 +11641,8 @@
       "after": [
         "xapiand:task-lifecycle"
       ],
+      "base": "1fbc9b1eeb29c767b317a1a51d55389e594d8710",
+      "branch": "quest/detent/archive-stash-scheduler",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -11407,22 +11683,47 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T05:25:10",
+          "ci": {
+            "commit": "0c6869e54ac49b15d3a1f3faaa439a35ed83b57c",
+            "runs": [
+              48059670127
+            ]
+          },
+          "commit": "64333510f61484000bb936d26842d8960315719e",
+          "criteria": {
+            "A1": "manual: the lead, 2026-12-08, on the owner's word (\"Archive stash and scheduler\"): `gh repo archive Kronuz/stash` and `Kronuz/scheduler`, then `gh repo view` printed `\"isArchived\":true` for both",
+            "A2": "`docs/dev/superseded-libraries.md`: \"`stash` and `scheduler`, archived 2026-12-08 by the owner's decision\""
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "0c6869e54ac49b15d3a1f3faaa439a35ed83b57c",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "2ca29d4f0405d3ba621225cee0f4792f5502099f",
+          "reason": "",
+          "tested": "0c6869e54ac49b15d3a1f3faaa439a35ed83b57c"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [
         "stash-fit"
       ],
       "provides": [],
-      "reason": "D187(4): the owner holds the archive until stash-fit's verdict (where stash fits, or whether to leave it available); scheduler held with it",
       "repo": ".",
       "risk": "low",
-      "status": "blocked",
+      "status": "landed",
       "title": "archive the stash and scheduler repositories",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-07T07:14:57"
+      "updated": "2026-12-08T05:25:11",
+      "worktree": ""
     },
     "async-drivers": {
       "accepted": {},
@@ -16629,9 +16930,10 @@
     "consensus-journal-pin": {
       "accepted": {},
       "after": [
-        "journal-record-order",
-        "consensus-read-lease"
+        "consensus-lazy-learner-rest"
       ],
+      "base": "83cb64e6a668a035facf1e7270981ac3a4a731ec",
+      "branch": "quest/detent/consensus-journal-pin",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -16644,19 +16946,24 @@
         "journal:host"
       ],
       "files": [
-        "CMakeLists.txt",
         "test/driver_leave_test.cc"
       ],
+      "journal": "../Detent-wt/detent/consensus-journal-pin",
       "landed": [],
       "lenses": [],
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "A2 met (ea1d75, mutants e8d889 37419b); A1 pins journal at journal-record-order's landed commit, which waits on the owner's ref-credit install; CMakeLists.txt returns after consensus-transport-budgets lands",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "consensus runs on journal-record-order's journal",
-      "updated": "2026-12-07T16:04:03"
+      "until": [
+        "journal-record-order"
+      ],
+      "updated": "2026-12-08T07:29:36",
+      "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
       "accepted": {
@@ -16831,6 +17138,8 @@
       "after": [
         "consensus-lazy-membership-await"
       ],
+      "base": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+      "branch": "quest/detent/consensus-lazy-learner-rest",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -16843,10 +17152,13 @@
       "files": [
         "include/consensus/**",
         "src/**",
-        "test/**",
+        "test/lazy_noop_test.cc",
+        "test/*learner*",
+        "CMakeLists.txt",
         "docs/mechanisms/lazy-noop.md",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/consensus-lazy-learner-rest",
       "landed": [],
       "lenses": [
         "correctness"
@@ -16856,9 +17168,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A lazy leader with learners rests once every learner has matched its commit",
-      "updated": "2026-12-02T09:23:34"
+      "updated": "2026-12-08T07:29:39",
+      "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
       "accepted": {
@@ -18380,6 +18693,52 @@
     },
     "consensus-read-lease": {
       "accepted": {
+        "correctness": {
+          "at": "2026-12-08T02:15:45",
+          "base": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+          "blobs": {
+            "CHANGELOG.md": "100644:605e2e0258585f9e989be548a8a5c2d41050af9d",
+            "CMakeLists.txt": "100644:47273430b8ba0bb036c5b74b1ebceb8aea80d052",
+            "docs/mechanisms/read-lease.md": "100644:947e8ccb6f3623bc548c62233731e1f74db81141",
+            "include/consensus/core.h": "100644:a26772ee50819e120c21f47a51b04ebbf3b0e5f0",
+            "include/consensus/driver.h": "100644:d4764a93dd708ebbeaa482b8bee2f227455581b7",
+            "include/consensus/transport/codec.h": "100644:2633edd3bffed279c292b1b534c61af40ac0bc6c",
+            "include/consensus/transport/peers.h": "100644:e1058512e0df5414392f6ec17635cca4d7a907e9",
+            "include/consensus/types.h": "100644:caed29fd3ae457ba1ed2bb9b566ba473e2896a61",
+            "include/consensus/worker.h": "100644:b0d669351e477f26e068f91d92b2e953138d6528",
+            "test/driver_test.cc": "100644:0fb4bb6f3baac2edb33411d217e877bde12ab8f2",
+            "test/read_lease_mutants.py": "100755:adcb97c2379689ea42670a247ebe363fa0cd1cb5",
+            "test/read_lease_test.cc": "100644:6091240ebfd1c98cd1f72c01acc9469d800786c7",
+            "test/simulation_test.cc": "100644:bde43d2d07737d07d940055a504abef6bf3cba14",
+            "test/transport/codec_test.cc": "100644:a2244da7d906768ec7d646f96556b9080ed1967b",
+            "test/worker_test.cc": "100644:a6c5fa7eee4d2199e14fe6943f739c498263f594"
+          },
+          "by": "review",
+          "commit": "3b0552b8d6562e46e5b0907394bf7163ede8d45b",
+          "criteria": "f81616ccf027ebdc",
+          "diffs": {
+            "CHANGELOG.md": "e40c29c5e9d74d27",
+            "CMakeLists.txt": "a25f688d3e1ff492",
+            "docs/mechanisms/read-lease.md": "d2334cd820af34c8",
+            "include/consensus/core.h": "12956758a9ab8789",
+            "include/consensus/driver.h": "c6d1fd438577e8b8",
+            "include/consensus/transport/codec.h": "31008db45c4b69f6",
+            "include/consensus/transport/peers.h": "a5eb2231e1c45875",
+            "include/consensus/types.h": "a389c6da14e8a5df",
+            "include/consensus/worker.h": "4f27ec0ba42f6a05",
+            "test/driver_test.cc": "469e50a2ac74660b",
+            "test/read_lease_mutants.py": "facb1d9891b53983",
+            "test/read_lease_test.cc": "9088268a6fd5ee68",
+            "test/simulation_test.cc": "b0cbe3785e81816d",
+            "test/transport/codec_test.cc": "ca51357b094dafc4",
+            "test/worker_test.cc": "2824c64dd61eb4e3"
+          },
+          "findings": {},
+          "note": "",
+          "review": "c4f16a8402b7efb421e98d5d7828fa3ae6436deb",
+          "reviewed": "3b0552b8d6562e46e5b0907394bf7163ede8d45b",
+          "verdict": "APPROVE"
+        },
         "design": {
           "at": "2026-12-07T23:48:41",
           "base": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
@@ -18482,21 +18841,56 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/consensus-read-lease",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-08T02:16:09",
+          "ci": {
+            "commit": "3b0552b8d6562e46e5b0907394bf7163ede8d45b",
+            "runs": [
+              48023584681
+            ]
+          },
+          "commit": "3b0552b8d6562e46e5b0907394bf7163ede8d45b",
+          "criteria": {
+            "A1": "D192 (PLAN.md): the leader, follower and vote-guard tables accepted at Detent:ca82c984",
+            "A2": "261208-005126-dfc062, 261208-005140-51291c, 261208-005055-3b4ce7, 261208-005057-b37721; fails without: 261207-174844-f18b21, 261207-174849-bee1d5, 261207-174853-949244, 261207-174919-9a06c8, 261207-174923-8c59f1, 261207-174927-1f0611, 261207-174930-467db7, 261207-174933-87a709, 261207-174937-4c663c, 261207-174941-c6c753, 261207-174948-3a6a74, 261207-174951-e0f127, 261207-174955-d87b36, 261207-220909-1454f3, 261207-221036-275165, 261207-221044-2a312f, 261207-221048-2eec9c, 261208-000332-a79350, 261208-000334-b0c317, 261208-000337-ce31bd, 261208-000339-c79f26, 261208-005106-14fb06, 261208-005108-bfc8b7, 261208-005111-51a486, 261208-005114-7dea5e, 261208-005116-29c37b",
+            "A3": "261208-005053-1e5712",
+            "A4": "consensus `docs/mechanisms/read-lease.md` (bound, anchors, clock per platform, 32 bytes per append and 8 per answer, no message added); `CHANGELOG.md` 2026-12-07 Added"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "3b0552b8d6562e46e5b0907394bf7163ede8d45b",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-005126-dfc062",
+              "level": "light",
+              "seconds": 1321.6,
+              "state": "done",
+              "what": "consensus-read-lease check suite at 3b0552b8d656"
+            }
+          ],
+          "final": true,
+          "from": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+          "reason": "",
+          "tested": "3b0552b8d6562e46e5b0907394bf7163ede8d45b"
+        }
+      ],
       "lenses": [
         "design",
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A member holds a read lease that ends before any later-term leader can be elected",
-      "updated": "2026-12-07T23:48:41",
-      "worktree": "../consensus-wt/detent/consensus-read-lease"
+      "updated": "2026-12-08T02:16:16",
+      "worktree": ""
     },
     "consensus-recovered-over-limit-start": {
       "accepted": {
@@ -19916,11 +20310,65 @@
       "worktree": ""
     },
     "consensus-transport-budgets": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-08T06:34:51",
+          "base": "83cb64e6a668a035facf1e7270981ac3a4a731ec",
+          "blobs": {
+            "CHANGELOG.md": "100644:685a01d92ddfd1d95503605032e2fa009b4ab316",
+            "CMakeLists.txt": "100644:c7ec9e31adb9535a410182d1776a3d89448d74f5",
+            "bench/flow_bench.cc": "100644:744e2d6f84709072ab7cd4994f848dc7915fa118",
+            "bench/gap_drops.sh": "100755:beb1bea53d622a85a29153e479ec15700370fb71",
+            "docs/mechanisms/host-transport.md": "100644:db50e2b6dc2f7cef1191bb183209589810548043",
+            "docs/mechanisms/peer-fetch.md": "100644:e67faf97b1bd8e71911bd0d473f8c6a574278e03",
+            "docs/mechanisms/rpc-lane.md": "100644:709dbfcd1247050da4ba48401c3bbcee15217231",
+            "fuzz/rpc_fuzz.cc": "100644:1b6a5b4ac3ff02bb2a2adbb7e82bda3b68425382",
+            "include/consensus/transport/fetch.h": "100644:4c8f6c10f326fcf58b21749d894ab82f6fab7811",
+            "include/consensus/transport/host_transport.h": "100644:45ba6601eb463b13b8d745cec785476e4df12973",
+            "include/consensus/transport/peers.h": "100644:7879ea75f385de6f58dbfd80a39b6f0068e44a8e",
+            "test/transport/bulk_loops_stress_test.cc": "100644:9060759dc235363994902813453a9590d9f99610",
+            "test/transport/fetch_bench.cc": "100644:59ddb30a90a389d8ce3aada7751d1b40d270c4bb",
+            "test/transport/groups_test.cc": "100644:aa04dc23587974d6003dcfba040a7f1bf4cdd0b9",
+            "test/transport/mutant_commit.py": "100755:1a9e52c000a308f130eead2a534f834a34172204",
+            "test/transport/peers_test.cc": "100644:e25d70309d6adf3d44cdb388a07c3763b5cb9522",
+            "test/transport/rpc_host_test.cc": "100644:0d517f53c08c85ae65403a6b375bfe2d2bba83b1",
+            "test/transport/rpc_hosts.h": "100644:5f0962a88b2c19d227b859f0dd11a3546bb89e89"
+          },
+          "by": "review",
+          "commit": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+          "criteria": "72a993195b04074b",
+          "diffs": {
+            "CHANGELOG.md": "bc62d728b2a4897b",
+            "CMakeLists.txt": "d0282901b507d1c6",
+            "bench/flow_bench.cc": "d5af194c3a32f0b8",
+            "bench/gap_drops.sh": "0c478af76586ee1a",
+            "docs/mechanisms/host-transport.md": "227cea30e9881237",
+            "docs/mechanisms/peer-fetch.md": "d0588ab3449e3632",
+            "docs/mechanisms/rpc-lane.md": "5a1112209fbe0ef0",
+            "fuzz/rpc_fuzz.cc": "590636cbc7dc64c7",
+            "include/consensus/transport/fetch.h": "2dd3969323036d1b",
+            "include/consensus/transport/host_transport.h": "1d531a6e5df9a0d9",
+            "include/consensus/transport/peers.h": "6b4ce830d5c29f0c",
+            "test/transport/bulk_loops_stress_test.cc": "fdc0af4d90918ab5",
+            "test/transport/fetch_bench.cc": "d93a3e130b3029c6",
+            "test/transport/groups_test.cc": "14d669dfa0d8393d",
+            "test/transport/mutant_commit.py": "8daf43ff8cdc97df",
+            "test/transport/peers_test.cc": "a78988dea6643f81",
+            "test/transport/rpc_host_test.cc": "14ee6e1de1f99d68",
+            "test/transport/rpc_hosts.h": "0e6e086f8a05a080"
+          },
+          "findings": {},
+          "note": "",
+          "review": "cecc36b5f9c7ce240118f0aac77827a247e9a4a2",
+          "reviewed": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
-        "consensus-transport",
-        "split-consensus"
+        "consensus-transport"
       ],
+      "base": "83cb64e6a668a035facf1e7270981ac3a4a731ec",
+      "branch": "quest/detent/consensus-transport-budgets",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -19935,7 +20383,10 @@
         "test/transport/**",
         "bench/**",
         "docs/mechanisms/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "CMakeLists.txt",
+        "fuzz/rpc_fuzz.cc",
+        "fuzz/rpc_fuzz.sh"
       ],
       "history": [
         {
@@ -19965,16 +20416,54 @@
           ]
         }
       ],
-      "landed": [],
-      "lenses": [],
+      "journal": "../Detent-wt/detent/consensus-transport-budgets",
+      "landed": [
+        {
+          "at": "2026-12-08T07:27:57",
+          "ci": {
+            "commit": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+            "runs": [
+              48070873025
+            ]
+          },
+          "commit": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+          "criteria": {
+            "A1": "261208-053011-e81f7a",
+            "A2": "261208-053808-41ad63",
+            "A3": "261208-064053-a8ec8a; fails without: 261208-032707-164d83, 261208-053812-ffa3b8, 261208-063607-4d78ea",
+            "A4": "261208-053011-e81f7a; fails without: 261208-032709-8b5305",
+            "A5": "261208-053011-e81f7a",
+            "A6": "261208-053005-4970ac; fails without: 261208-053008-970818",
+            "A7": "261208-053011-e81f7a; fails without: 261208-032712-21dae9, 261208-053015-4c87ca",
+            "A8": "261208-053808-ac03b0"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "83cb64e6a668a035facf1e7270981ac3a4a731ec",
+          "reason": "",
+          "tested": "dacab0368eebbde2e9936fa8c0f7502a1384c686"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "landed",
       "title": "HostTransport's window and data queue count wire bytes, and the defaults hold the frames they name",
-      "updated": "2026-11-30T18:07:40"
+      "updated": "2026-12-08T07:28:34",
+      "worktree": "../consensus-wt/detent/consensus-transport-budgets"
     },
     "consensus-transport-test-flakes": {
       "accepted": {},
@@ -30603,11 +31092,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "ready to land except A3's crediting: its passing jobs ran in strata, which the installed tool does not credit; waits on the owner installing agent-campaign ref-credit (798a4f4, e290024, ed69c89)",
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "blocked",
       "title": "No power cut in any mode leaves a journal record naming a file that is missing or torn",
-      "updated": "2026-12-07T23:30:06",
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T03:19:23",
       "worktree": "../journal-wt/detent/journal-record-order"
     },
     "journal-recovery-refill": {
@@ -43851,17 +44344,51 @@
         "src/detent_relay/namespace_relay.hh",
         "tests/detent_relay/test_relay_pages.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T02:30:29",
+          "ci": {
+            "commit": "f07c14093123e39d9c468981f1b7b7a57bd90098",
+            "runs": [
+              48007725002
+            ]
+          },
+          "commit": "5e3a761d4ef3957ce76228446533e4b8dab6107c",
+          "criteria": {
+            "A1": "261207-230538-49887d; fails without: 261207-230527-41661d",
+            "A2": "261207-230534-e0d34e, 261207-230534-7a424b, 261207-230534-840d8c; fails without: 261207-230527-41661d",
+            "A3": "261207-230538-49887d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "4462840f2d078c0e1fde9de34253a89cb6e95a64",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261207-230538-49887d",
+              "level": "light",
+              "seconds": 687.8,
+              "state": "done",
+              "what": "relay-pages-tsan-flake check suite at 4462840f2d07"
+            }
+          ],
+          "final": true,
+          "from": "753ee142c72c6fbfde4e7c0636bda26d0365a415",
+          "reason": "",
+          "tested": "47056c64efb3047d53e5069377455fd87663894d"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "test_system_relay_pages passes under TSan every run",
-      "updated": "2026-12-07T16:56:22",
-      "worktree": "../Detent-wt/detent/relay-pages-tsan-flake"
+      "updated": "2026-12-08T02:30:39",
+      "worktree": ""
     },
     "relay-service-layouts-base-flake": {
       "accepted": {},
@@ -46398,7 +46925,8 @@
         "xapiand:consensus-request-install",
         "xapiand:split-check-members",
         "consensus-driver-flow",
-        "consensus-replica-delete"
+        "consensus-replica-delete",
+        "consensus-transport-budgets"
       ],
       "checks": [
         {
@@ -46451,7 +46979,7 @@
       "risk": "low",
       "status": "planned",
       "title": "Every source file in consensus is under 1,000 lines, split by moves only",
-      "updated": "2026-12-01T03:01:53"
+      "updated": "2026-12-08T02:31:53"
     },
     "split-detent": {
       "accepted": {},
@@ -47068,6 +47596,46 @@
       "title": "Stash on its own shape: fire-and-forget, wide horizon, before retirement",
       "updated": "2026-11-12T03:44:48",
       "worktree": ""
+    },
+    "strata-close-flush-both-devices": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "journal"
+      ],
+      "files": [
+        "include/strata/group/group.hh",
+        "include/strata/group/refound.hh",
+        "src/**",
+        "test/group/refound_test.cc",
+        "test/group/refound_mutants.py",
+        "docs/mechanisms/group-close.md",
+        "docs/mechanisms/refound.md",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [
+        "journal-record-order"
+      ],
+      "provides": [],
+      "repo": "../strata",
+      "risk": "high",
+      "status": "planned",
+      "title": "A plain close on two disks survives a power cut",
+      "updated": "2026-12-08T02:17:10"
     },
     "superseded-sweep": {
       "accepted": {},
@@ -48577,7 +49145,9 @@
         "site/src/content/docs/guides/managed-delivery.md",
         "site/src/content/docs/reference/configuration.md",
         "site/src/content/docs/reference/http-api/authority.md",
-        "tests/docs/docs_exceptions.txt"
+        "tests/docs/docs_exceptions.txt",
+        "tests/detent_relay/test_relay_read_lease.py",
+        "tests/detent_relay/read_lease_measure.py"
       ],
       "landed": [],
       "lenses": [
@@ -48589,15 +49159,15 @@
         "multi-voter-idle-wake"
       ],
       "provides": [],
-      "reason": "Lease design accepted (D192); implementation needs consensus-read-lease landed and pinned; that starts when consensus-committed-membership (in review) frees the consensus files",
+      "reason": "probe 31c6eb fails only in consensus worker.h (journal::Close, Store::found, Frontier::closed): consensus main needs journal a2f10bf and its sibling pins. Lead probe 261208-033350-ec0732 builds Detent with all of them; the pin set lands with http-client-adoption's next pin commit (it holds cmake/dependencies.json). Code is ready at Detent:538a3b47",
       "repo": ".",
       "risk": "high",
       "status": "blocked",
       "title": "Voters serve history only after a leader-confirmed read",
       "until": [
-        "consensus-read-lease"
+        "http-client-adoption"
       ],
-      "updated": "2026-12-07T14:46:27",
+      "updated": "2026-12-08T04:08:12",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
