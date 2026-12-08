@@ -11,8 +11,8 @@ publisher, process spawns and the profile hook), `last-mile-reads-python.py` and
 
 At the quest head (step 1 in, 2a reverted; "Steps measured" below): C2 S1000 meets the bar (0.47 ms
 p50, 0.73 to 0.93 ms p99); C2 S4's unchanged knob is over at p99 only (1.03 to 1.09 ms), from the CPU's
-lowest clock state after an idle sleep; C3 is over (1.7 to 2.8 ms p50); `detent get` waits on the
-owner's ruling on spawn.
+lowest clock state after an idle sleep; C3 is over (1.7 to 2.8 ms p50); `detent get` is held to the
+in-process read (D200), C1 and C3, with spawn to exit (5.19 ms resident, 7.06 ms evicted) beside it.
 
 At `main`, 27 of the 34 measured cases meet the bar; 7 are over it, in three groups:
 
@@ -209,8 +209,10 @@ the same spans: `page.verify` 618, `store_table` 388, `sequences` 332, `select_e
 exclusive 731a64) is 6.54 ms p50 (A/A -0.80 ms), and `lmr_probe` also loads Homebrew's `liblz4` and
 `libzstd`, outside the shared cache.
 
-Whether the 1 ms bar for `detent get` includes spawn and exec is the owner's question; the numbers
-above keep spawn to exit and the in-process read apart.
+The owner's ruling (D200): `detent get`'s 1 ms bar is the read in process (open the handle, look up,
+the value), not spawn and exec; spawn to exit is reported beside it, not held to the bar. That read is
+the core's `detent_open` and first `detent_get`, the calls the C1 and C3 cells time (`lmr_probe first`):
+0.43 ms in `detent get` resident (hooked, strict), as C1's 0.49 ms p50; evicted it is C3.
 
 ## Steps measured
 
@@ -287,8 +289,9 @@ the new generation's table opens, checks, maps and hashes them again. Plan step 
 
 Ranked by what each step closes. Gains are estimates from the marks until an exclusive A/A before and
 after measures them; each step lands with its own. Status: step 1 done (C2 S1000 met); 2a reverted;
-step 4's probe done (the slow mode is the clock); step 3 waits for a design review; step 5 for the
-owner; step 6's lifecycle table for a design check (`docs/mechanisms/reader-core.md`).
+step 4's probe done (the slow mode is the clock); step 3 waits for a design review; step 5 ruled
+(D200, no code); step 6 built after its design check (`docs/mechanisms/reader-core.md`), kept only on
+its exclusive before/after.
 
 1. Done. C2 S1000 (changed and unchanged, p50 and p99): refresh only what moved. `refresh_locked` carries
    each installed entry whose slot sequence has not moved into the new view as it is (no `find`, so no
@@ -327,8 +330,9 @@ owner; step 6's lifecycle table for a design check (`docs/mechanisms/reader-core
    84, the three record opens 173, the segment 143 us): cutting 100 to 150 us puts the slow mode
    under 1 ms; step 1 removes `get.refreshed`'s sort, step 3 one record open. Files:
    `docs/perf/last-mile-reads-probe.cc`, then as steps 1 and 3.
-5. `detent get`: in process it meets the bar resident (0.43 ms) and follows C3 evicted. If the owner's
-   bar includes spawn, no step reaches it (`true` alone is 1.93 ms); what remains is the 2.0 ms the
+5. Ruled (D200): `detent get`'s bar is the in-process read, which C1 and C3 measure; spawn to exit is
+   reported beside it. No code. In process it meets the bar resident (0.43 ms) and follows C3 evicted.
+   Had the bar included spawn, no step reaches it (`true` alone is 1.93 ms); what remains is the 2.0 ms the
    binary adds over `true` and the 0.1 ms teardown: leave without teardown after the print, then
    split exec with a minimal binary of the same link line before choosing between dead-stripping, a
    smaller text and fewer initialisers. Files: `src/detent_agent/main.cc` and the `detent` target in

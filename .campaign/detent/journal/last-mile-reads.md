@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: blocked on lead: design check of the lifecycle table (step 6, docs/mechanisms/reader-core.md "Proposed: segments shared"); waiting on jobs 261208-131357-fdbea4 261208-131401-41b913 261208-131402-91a0ad 261208-131410-d1d32a 261208-131414-966a98 261208-131429-4ec5e1
+State: ready for review
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,29 +9,34 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Session 5. Read every job of round 1 whole (no FAIL in any; native fd773e 240/240, pins 5f87e2 0
-mismatches). Recorded in docs/perf/last-mile-reads.md, "Steps measured":
-- Step 1 kept: C2 S1000 changed 1,164/1,803 -> 474/728 us p50/p99 (a3cb9d; A/A head -28/-48, all six
-  rounds -588 to -724); unchanged 1,141/1,818 -> 479/934 (A/A head -7/+78). C2 S4 unchanged within A/A
-  (a7b219).
-- 2a reverted (Detent:49de01cd): no row beyond its A/A (5bc997 C3 S4 +19/+67 us, faults unchanged; C3
-  S1000 -184 us from one round of six; bb0691 C4, C1, C2 S4 flat).
-- Step 4 (681910): C2 S4's slow mode is the clock: 35 of 37 slow reads ran after the calibration loop's
-  92.8 us state (median 46 us). Unchanged reads reopen and re-verify old segments (~100 us): plan step 6.
-- A5 mutant: test_reader_core takes test names (Detent:96001999, prints FAIL <test>); mutant rebuilt on
-  the head as mutant/lmr-carry-others-2 (Detent:e3649f95); fdbea4 runs moved_together alone there.
-- C3 attribution: page-out cell (Detent:9fee5fd8, msync MS_INVALIDATE, vnodes cached); smoke d1d32a,
-  exclusive 966a98 (S4: C3p, C3, C1) and 4ec5e1 (S1000: C3p, C3, C1).
-- Step 6 lifecycle table committed (Detent:aeaf2bd2) for the design check; no code until it passes.
+Session 5 (continued). Round 1 read and recorded (see the perf note's "Steps measured"): step 1 kept,
+2a reverted (Detent:49de01cd), step 4: C2 S4's p99 is the CPU's lowest clock state. Step 6 built after
+the lead's design check (Detent:c9769788): reference-counted segments offered by the previous
+generation, adopted by file identity; tests shared_segments, shared_chain, fork_adoption.
+Mutants: mutant/lmr-no-adopt (Detent:d0947958), mutant/lmr-chain-offers (Detent:d2e1532d),
+mutant/lmr-carry-others-2 (Detent:e3649f95). Probe build 9f0712 gates the round's evidence.
+
+msg-1 (lead: step 6 approved with four conditions; file set widened): done at Detent:c9769788.
+1. Identity: adoption `fstatat`s the segment's name and requires the device, inode and size recorded at
+   the donor's open; ids can be reused (derived from the generation id, so a collected generation
+   published again rewrites the same names): stated in reader-core.md; test shared_segments "replaced"
+   (every .pack replaced by a copy under its name: re-verifies, values checked).
+2. Chains: offers are the donor's slots only; bound stated (own segments plus the donor's mapped ones);
+   test shared_chain (twenty deltas; the first generation's full segment leaves when the second is
+   freed; mutant lmr-chain-offers must fail it).
+3. Kept only on the exclusive before/after beyond the A/A (jobs below); dropped otherwise.
+4. fork_adoption checks both processes' values and store mappings at baseline; ASan/TSan via CI on push.
+msg-2 (owner D200: `detent get`'s bar is the in-process read): recorded in the perf note (Verdict, the
+`detent get` section, plan step 5). That read is the core's detent_open + first detent_get, which the C1
+and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 needs no code.
 
 ## Next
 
-1. Read fdbea4 (want: "FAIL moved_together"), 41b913, 91a0ad, d1d32a, 966a98, 4ec5e1 whole.
-2. C3 split into vnode cost (C3 - C3p) and page-in cost (C3p - C1); record in the perf note; decide 2b
-   (overlap `.image`/`.read` reads) only if C3p minus C1 is the larger share.
-3. After the design check: step 6 code (lazy_page_access.cc/.hh, core.cc), its tests, before/after C2
-   S4 and S1000 exclusive.
-4. A4: C3's gap and cause for the owner, from 2's numbers.
+1. Read 9f0712; then the round's jobs (below) whole; fdbea4, d1d32a, 966a98, 4ec5e1 too.
+2. Step 6 keeps or reverts on its exclusive compare (C2 S4, C2 S1000 unchanged beyond A/A; W, C1, C3,
+   C4 not regressing).
+3. C3 attribution (966a98, 4ec5e1) into the perf note; A4's gap and cause for C3.
+4. A3 table at the final head.
 
 Ranked plan (expected gains are estimates from the marks):
 1. C2 S1000: refresh only entries whose slot sequence moved, merge instead of sort: walk 0.80 ms -> tens
@@ -49,11 +54,7 @@ Ranked plan (expected gains are estimates from the marks):
 
 ## Blocked on
 
-- The owner (via the lead): does `detent get`'s 1 ms bar include spawn and exec? (plan step 5)
-- The lead: design check of step 6's lifecycle table (reader-core.md, "Proposed: segments shared across
-  a namespace's generations"). Its code needs the file set widened to src/detent_local/lazy_page_access.hh
-  and docs/mechanisms/verified-page-bitmap.md. Recommendation: approve; it is the one lever found for
-  C2 S4's p99 (about 100 us of 470 at full clock).
+- Nothing. (Step 5 ruled by D200; step 6 approved, msg-1.)
 - Pushed at the round's head; its CI replaces the run at Detent:13fb3ecb.
 
 msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_core.cc: done at
@@ -87,6 +88,10 @@ cells, and the ranked plan. No product code changed. Open: A3 to A5, which need 
 - 2a reverted on the decision rule (wins beyond the A/A spread, no row regressing): no row won.
 - The reader test's runner takes test names so a fails-without reaches its target; the full run is
   unchanged (same order, atfork_refused first), and a failure prints `FAIL <test>: <what>`.
+- Every lookup checks a reference's length and key count against its own generation's bounds before
+  using a mark (two compares), so a mark set under the donor answers within the adopter's bounds.
+- An offered segment whose file changed is opened as an ordinary miss, never refused: the table's
+  generation is still valid.
 - C3p (page-out) is a measurement cell, not a redefinition of C3: A1's C3 stays the clone; C3p splits
   its cost.
 
