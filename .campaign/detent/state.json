@@ -47188,6 +47188,46 @@
       "updated": "2026-11-12T03:44:48",
       "worktree": ""
     },
+    "strata-close-flush-both-devices": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "journal"
+      ],
+      "files": [
+        "include/strata/group/group.hh",
+        "include/strata/group/refound.hh",
+        "src/**",
+        "test/group/refound_test.cc",
+        "test/group/refound_mutants.py",
+        "docs/mechanisms/group-close.md",
+        "docs/mechanisms/refound.md",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [
+        "journal-record-order"
+      ],
+      "provides": [],
+      "repo": "../strata",
+      "risk": "high",
+      "status": "planned",
+      "title": "A plain close on two disks survives a power cut",
+      "updated": "2026-12-08T02:17:10"
+    },
     "superseded-sweep": {
       "accepted": {},
       "after": [],
