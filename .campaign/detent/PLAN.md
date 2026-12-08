@@ -173,6 +173,7 @@ criteria. After release: parked, reason "after release (D193)".
 | rc5-release-candidate | release | A working install: narrowed to the clean installation and the agent's service lifecycle on the supported platforms; the matrix, upgrade and rollback are after release |
 | strata-close-flush-both-devices | release | No lost data: a plain close on two disks must reopen after a power cut |
 | journal-recovery-sync | release | No lost data: a kill, a recovery that serves, then a power cut loses what recovery served (msg-944); after journal-record-order |
+| journal-running-cut | release | No lost data: a write racing a checkpoint, then a plain two-disk power cut, loses the group 3 of 8 seeds at the base (261208-102151-27eeac); journal-side |
 | journal-record-order | finishing | Code on its branch; also no lost data. Waits on the owner's agent-campaign install (ref-credit) |
 | consensus-journal-pin | finishing | Code on its branch (A2 met); pins consensus to journal-record-order's journal |
 | http-client-adoption | finishing | Code on its branch, in its final round |
@@ -206,7 +207,7 @@ criteria. After release: parked, reason "after release (D193)".
 | split-consensus | after release | Moves only |
 | worker-pump-removal | after release | M1b |
 
-Release: 4 items (R1, R2, a working install, no lost data), served by 5 quests; finishing: 4; parked: 28.
+Release: 4 items (R1, R2, a working install, no lost data), served by 6 quests; finishing: 3 (journal-record-order landed); parked: 28. Held by the tool since `campaign config release="Release (D193)"` (2026-12-08).
 
 ## Milestones
 
