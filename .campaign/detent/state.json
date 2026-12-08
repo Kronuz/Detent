@@ -11912,6 +11912,21 @@
         "todo": "ffe131cb"
       },
       "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: widen the file set for the plan (Blocked on); owner question on `detent get`'s bar; it asks: - The lead: widen the file set to what the plan needs: src/detent_reader/core.cc (refresh_locked, read_table, open_store), docs/mechanisms/reader-core.md, src/detent_local/store_table.cc (PagedTable::map/find), src/detent_local/generation.cc (read_table, select_entry), src/detent_local/prepared_rea\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:40:14",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:40:14",
+      "by": "campaign",
+      "closed": "R2 is mid-plan (steps 1, 2a, 4 waiting on exclusive A/As); one review of the finished feature (D135) after steps 2 and 4 settle",
+      "id": "msg-973",
+      "settles": {
+        "todo": "406f4d8d"
+      },
+      "text": "to do, critical path first:\ntodo: review last-mile-reads (its journal says ready for review; then launch its correctness review; new): `campaign set last-mile-reads status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
