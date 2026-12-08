@@ -11756,6 +11756,21 @@
         "todo": "0fc551fb"
       },
       "text": "to do, critical path first:\ntodo: answer agent-no-tree-builds (its journal waits on the lead: blocked on lead: widen to sync_counters.hh and the D9 files; coordinator.{cc,hh} after http-client-adoption lands; it asks: Lead: files outside the widened set. - include/detent_delivery/coordinator.hh, src/detent_delivery/coordinator.cc: held by http-client-adoption; R1 waits for it to land (D2's site counts, mutant 2). - include/detent_local/sync_counters.hh: B8's count rides SyncCounters (`tables`, `table_bytes`) so\u2026; new): `campaign status agent-no-tree-builds`, answer it (`campaign message agent-no-tree-builds TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:42:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:42:40",
+      "by": "campaign",
+      "closed": "fresh consensus-journal-pin contributor is diagnosing completion_asio with all six results",
+      "id": "msg-962",
+      "settles": {
+        "todo": "a1471186"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-journal-pin (its journal waits on jobs 261208-091350-35ff52, 261208-091354-2c5a9e, 261208-091454-aba862, 261208-091456-2432c1, 261208-091516-2a957b and 261208-091519-5795f3, which ended (done, failed) 0 min ago; new): `campaign status consensus-journal-pin`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
