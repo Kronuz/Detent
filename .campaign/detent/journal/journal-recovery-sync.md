@@ -9,15 +9,19 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Reproducing on journal main (10168c3): strata 411c5956's `group_refound_test crash full kill
+later` built in the journal worktree's .scratch/journal-recovery-sync/strata against the worktree
+(FETCHCONTENT_SOURCE_DIR_JOURNAL), to find which bytes recovery reads unsynced.
 
 ## Next
 
-1. <step>
+1. A journal-level A1 test (test/record_order_test.cc style): kill at each mutation, reopen and
+   serve, cut with the losing draws, the served state kept; plain with the consumer's flush.
+2. The fix in recovery (segments and table), the mechanism doc's lifecycle, A3 mutants, A4 bench.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
