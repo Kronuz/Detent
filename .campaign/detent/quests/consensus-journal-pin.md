@@ -1,36 +1,41 @@
 # consensus-journal-pin: consensus runs on journal-record-order's journal
 
 Risk: normal. The lead writes this quest; contributors read it and never edit it. Its machine state
-(status, branch, checks, reviews) is in `state.json`: `campaign status consensus-journal-pin`.
+is in `state.json`: `campaign status consensus-journal-pin`.
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus pins journal at a2f10bf. Moving the pin to journal:518a209 (journal-delete-power-atomic)
+fails one test of 202: `consensus_driver_leave_past_commit`, job 261207-144206-8fb79c. Its fault
+table names the delete's steps by position (`fl::op::sync_directory, 2` for "the unlinks' directory
+sync"), and the delete now orders each split of its commits, so the second directory sync is a
+commit's ordering point and the case faults the wrong step. journal-record-order changes the
+delete's ordering again. After this quest consensus pins journal at journal-record-order's landing,
+and each `past_commit` case faults the step it names.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 consensus's `CMakeLists.txt` pins journal at journal-record-order's landed commit.
+- A2 Each `past_commit` case checks that the step it names is the one its fault hit (by the
+  faultfs operation trace or the failing call's path), so a shifted position fails the case by
+  value instead of testing another step; a mutant that moves one fault's position is killed
+  (--fails-without). The cases' checks themselves stay (D152).
+- A3 The suite, TSan and CI pass at the new pin.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes journal's Host delete (`journal:host`). No consensus API or format change.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead: one pin move after journal-record-order instead of two, since that quest changes the same
+  delete ordering; the parked pin commit is consensus branch `lead/journal-pin-518a209`. Then
+  Detent's pins (journal and consensus) move together.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None; one contributor (implementation, economical tier, medium effort).
