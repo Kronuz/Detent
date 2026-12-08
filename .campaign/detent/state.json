@@ -44567,11 +44567,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "blocked",
       "title": "test_relay_service: the layouts sometimes never reach a base (:790)",
-      "updated": "2026-11-25T04:38:16"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:31"
     },
     "relay-service-refused-sync-flake": {
       "accepted": {},
