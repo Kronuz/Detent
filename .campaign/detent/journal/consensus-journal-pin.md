@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: ready for review
+State: waiting on jobs 261208-080838-521835 261208-080840-6e0be1
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,9 +39,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <no evidence yet: waits on journal-record-order's landing> |
+| A1 | 261208-080838-521835 |
 | A2 | 261208-025831-ea1d75; fails without: 261208-030352-e8d889, 261208-030355-37419b |
-| A3 | <no evidence yet> |
+| A3 | 261208-080840-6e0be1 (suite at the pin; TSan and CI after the push) |
 
 Mutants read whole (grep FAIL): sd (sync_directory 4 to 3) fails "the unlinks' directory sync: ... artifacts left 4 of 4, expected 0 left"; rm (remove 2 to 3) fails "an artifact's unlink: ... artifacts left 3 of 4, expected 4 left". Each fails on the value its mutant moves.
 
