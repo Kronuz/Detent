@@ -32527,11 +32527,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": "../journal",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-02T06:55:16"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:01"
     },
     "last-mile-reads": {
       "accepted": {},
