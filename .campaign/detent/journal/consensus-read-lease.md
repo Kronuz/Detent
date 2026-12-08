@@ -1,6 +1,6 @@
 # consensus-read-lease: journal
 
-State: ready for review at 618109c
+State: waiting on jobs 261207-174837-17695b 261207-174840-36ddb0 261207-174844-f18b21 261207-174849-bee1d5 261207-174853-949244 261207-174858-ea4269 261207-174902-8ad843 261207-174907-275162 261207-174911-77f107 261207-174915-8e736d 261207-174919-9a06c8 261207-174923-8c59f1 261207-174927-1f0611 261207-174930-467db7 261207-174933-87a709 261207-174937-4c663c 261207-174941-c6c753 261207-174944-e1d116 261207-174948-3a6a74 261207-174951-e0f127 261207-174955-d87b36 261207-175002-2541ba
 Quest: .campaign/detent/quests/consensus-read-lease.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -29,14 +29,9 @@ case's clock while the Core's trailed by up to a heartbeat (test: a Tick first, 
 
 ## Next
 
-1. Read probe 261207-154743-54c591 (log and $JOB_OUT traces); fix until read_lease_test all,
-   codec and simulation (lease seeds included) pass.
-2. Mutants: `test/read_lease_mutants.py <code-sha> NAME` for each, then
-   `campaign job submit --quest consensus-read-lease --for A2 --fails-without --commit <mutant>
-   --build "<cmake>" -- build/consensus_read_lease_test CASE` (case from `--list`).
-3. Evidence: `--for A3` job running `build/consensus_read_lease_test all`; `--for A2` job running
-   the simulation (lease seeds) and liveness; `campaign verify consensus-read-lease`.
-4. State "ready for review at <sha>"; push.
+1. Read every job (whole logs): A3, A2 simulation and liveness, each mutant's fails-without, the
+   suite 261207-175002-2541ba. Fix any failure, then rerun at the new head.
+2. Branch pushed at consensus:618109c (CI runs TSan and the Linux matrix).
 
 ## Blocked on
 
@@ -48,9 +43,32 @@ ctest foreach beside lazy_noop and test/read_lease.sh is deleted (consensus:1838
 | Criterion | Evidence |
 |---|---|
 | A1 | D192 (PLAN.md): the leader, follower and vote-guard tables accepted at Detent:ca82c984 |
-| A2 | (pending) |
-| A3 | (pending) |
+| A2 | simulation 200 x 10000 with 100 lease seeds and liveness 20: 261207-174840-36ddb0; mutants (fails-without) listed below |
+| A3 | `consensus_read_lease_test all`: 261207-174837-17695b |
 | A4 | consensus `docs/mechanisms/read-lease.md` (bound, anchors, clock per platform, 32 bytes per append and 8 per answer, no message added); `CHANGELOG.md` 2026-12-07 Added |
+
+A2 mutants at consensus:618109c (test/read_lease_mutants.py):
+  - anchor-at-arrival (consensus:3b7025a): 261207-174844-f18b21
+  - duplicate-recorded (consensus:054aa6a): 261207-174849-bee1d5
+  - keepalive-commit-zero (consensus:2276f0d): 261207-174853-949244
+  - deadline-after-frame (consensus:3c090bf): 261207-174858-ea4269
+  - start-guard-dropped (consensus:463cd48): 261207-174902-8ad843
+  - frame-at-stale-tick (consensus:2dd647f): 261207-174907-275162
+  - earlier-tick-dropped (consensus:5c5cc21): 261207-174911-77f107
+  - leaving-unguarded (consensus:37b8627): 261207-174915-8e736d
+  - timeout-now-unguarded (consensus:c627dd1): 261207-174919-9a06c8
+  - timeout-now-at-lease-end (consensus:86eea27): 261207-174923-8c59f1
+  - trailing-counted (consensus:e13e759): 261207-174927-1f0611
+  - leader-outside-counted (consensus:3ef68df): 261207-174930-467db7
+  - abort-keeps-leading (consensus:467ad42): 261207-174933-87a709
+  - gone-clears-guard (consensus:ff95856): 261207-174937-4c663c
+  - token-alone (consensus:7c8c13d): 261207-174941-c6c753
+  - undominated-dropped (consensus:518a4ff): 261207-174944-e1d116
+  - lone-early (consensus:1b87203): 261207-174948-3a6a74
+  - void-records-early (consensus:7860ac3): 261207-174951-e0f127
+  - void-credits-early (consensus:913bf00): 261207-174955-d87b36
+
+Suite (campaign verify): 261207-175002-2541ba.
 
 Other jobs: 261207-150610-b6242d (cancelled: wrong codec target name); probes 261207-150624-b5f609 (failed: round 1), 261207-154743-54c591 (failed: keepalive, deadlines), 261207-165410-67691e.
 
