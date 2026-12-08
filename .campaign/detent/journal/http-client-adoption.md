@@ -9,9 +9,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 3 (Detent:6a70eb4, main merged at Detent:0ba071d): consensus pinned at consensus:f584487
-(its reactor pin is reactor:9e966bd, so one reactor pin serves Detent, http and consensus); the
-security nits S1, S4, S5 folded in (docs and checks only, no library or Detent product code).
+Round 3 (Detent:add9cb1, main merged at Detent:0ba071d): the security nits S1, S4, S5 folded in
+(docs and checks only, no library or Detent product code). The consensus pin stays at
+consensus:00207af (item 2, Blocked on 1).
 
 1. Native gate 261207-230137-266b8b failed with "no matching function for call to 'run'": the
    compile line included `ref-http/`, a stale http checkout in the job slot. Round 1's iteration
@@ -21,7 +21,12 @@ security nits S1, S4, S5 folded in (docs and checks only, no library or Detent p
    passed. No code change: the cache now has no override, and no job of mine sets one in
    `.scratch/build` again (Ruling 9). The next native run is a clean configure of the pins.
 2. Pins gate 261207-230138-cd9891: "consensus declares reactor at d28e5e0; the manifest pins
-   9e966bd". Fixed by the consensus pin (lead's pin wave).
+   9e966bd". Pinning consensus:f584487 (Detent:6a70eb4, as the lead asked) does not build: Docs CI
+   48022969781 at Detent:82c7380 fails in `consensus/worker.h` (`journal::Close`,
+   `Store::found`, `Frontier::closed`). consensus:f584487 is 93 commits past consensus:00207af and
+   also pins journal:a2f10bf, completion:9ca83cc and faultlab:0d1d33d (Detent: journal:e860d7b,
+   completion:834bbbd, faultlab:0b7a0b0), and faultlab:0d1d33d declares journal:a412175. Reverted
+   to consensus:00207af (Detent:add9cb1); its round 3 jobs were cancelled before they ran.
 3. S4: `client_adoption_checks.sh profiles HTTP OLD OUT` compares the server-only build's whole
    `_deps` set with http:24d2416's, and checks the comparison sees a difference (the plaintext
    client's set). S5: http:8d83536 (docs only, on http's quest branch above http:fb99151) points
@@ -34,14 +39,10 @@ security nits S1, S4, S5 folded in (docs and checks only, no library or Detent p
 
 ## Next
 
-1. Read every round 2 job whole when it ends (grep FAIL, never tail); fix what fails. http CI run
-   48006619911 at http:fb99151 is green on all nine jobs (Linux gcc, clang, arm64, asan, tsan:
-   client_tls passed; macOS x86_64 and arm64 and FreeBSD build and pass). reactor CI 48003580738
-   (reactor:9e966bd) green. Detent CI: the push of Detent:6f97671 (asan, tsan).
-2. Pins plan (the lead's, not mine): once http and reactor CI are green, the lead fast-forwards
-   reactor main to reactor:9e966bd and http main to http:fb99151, moves consensus's reactor pin
-   after the consensus suite passes, and names the consensus commit; then I pin it in Detent's
-   `cmake/dependencies.json` and rerun `campaign verify --for A1` (pins) and the affected jobs.
+1. Read round 3's jobs whole when they end (grep FAIL, never tail); fix what fails. Round 2's
+   were read whole: all passed or killed their mutant except the two gates (Doing 1, 2). F1's
+   mutant dies by an uncaught `system_error` (a crash, no FAIL line); the rest print FAIL lines.
+2. Once the lead rules on Blocked on 1, pin the consensus commit named and rerun the pins gate.
 3. Bench smoke 261207-230620-a7382f (the mkdir fix, a probe) gives each workload's time per op; then the exclusive A/B: `campaign job submit --level
    exclusive --for A6,A13 --ref base=<home>@e7b40fa --build 'tests/detent_delivery/bench_client_paths.sh
    build $JOB_REF_BASE $JOB_OUT/bench' -- bash -c 'tests/detent_delivery/bench_client_paths.sh run
@@ -51,15 +52,16 @@ security nits S1, S4, S5 folded in (docs and checks only, no library or Detent p
 
 ## Blocked on
 
-1. The pins gate (lead): consensus at its pin consensus:00207af declares reactor reactor:d28e5e0, and
-   http now declares reactor:9e966bd, so `tools/check_pins.py` cannot pass with any one reactor pin
-   (jobs 261207-224502-3620c6, round 2's 261207-230138-cd9891). Options: (a) land reactor's branch on reactor main by fast
-   forward (reactor:9e966bd's parent chain is on reactor:d28e5e0, main's head, so the SHA stays),
-   then a one-line consensus commit moving its reactor pin to reactor:9e966bd and Detent's consensus
-   pin to that commit; (b) hold the reactor change until consensus moves for another reason.
-   Recommend (a), in the same pin wave as http (also a fast forward of http main http:24d2416 to
-   http:fb99151, so Detent's pins already name main revisions after it, A1). Consensus is outside
-   this quest's file set and repositories.
+1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's
+   reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and
+   faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on
+   consensus:00207af moving only its reactor pin to reactor:9e966bd, pushed as a consensus branch or
+   tag, and Detent pins it: Detent's consensus code is unchanged, the gate passes, but the pin is
+   off consensus main until consensus-journal-pin's wave; (b) move Detent's consensus, journal,
+   completion and faultlab pins together now (consensus-journal-pin's planned "Detent's pins move
+   together", 93 consensus and 35 journal commits, and faultlab's journal declaration must agree
+   first); (c) land with the pins gate waived, recorded, until (b). Recommend (a): smallest, and
+   it keeps the gate unloosened (D152).
 2. A2 and A9 are the lead's: land http and reactor on their mains with CI green and name the runs.
 
 ## Evidence
@@ -120,6 +122,14 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    TCP_NODELAY on the test server's sockets and the checks are unchanged. Observation for the lead,
    not changed here: neither reactor's servers nor http's client set TCP_NODELAY, so a response or
    request written in more than one send can wait on a delayed ACK (~40 ms on Linux).
+
+9. No job of this quest configures the slot's shared `.scratch/build` with a FetchContent source
+   override: a job that builds against a ref uses its own build directory under `$JOB_OUT`. Round
+   1's overrides outlived their jobs in the CMake cache and failed round 2's native gate.
+10. S2 (no-certificate check) is not taken: it is an http code change after the security
+    acceptance, Detent's contexts cannot meet it (`configure` offers no aNULL suites), and its test
+    needs anonymous TLS 1.2 suites at security level 0, which CI's OpenSSL builds may not offer.
+    Recommend it as a follow-up in http.
 
 ## Messages
 
