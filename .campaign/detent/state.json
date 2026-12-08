@@ -48004,7 +48004,9 @@
     },
     "strata-close-flush-both-devices": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "xapiand:strata-refound-build"
+      ],
       "base": "85c64fbaa3d9a85ee10a01088302c1c4a01f8d21",
       "branch": "quest/detent/strata-close-flush-both-devices",
       "checks": [
@@ -48039,11 +48041,12 @@
         "journal-record-order"
       ],
       "provides": [],
+      "reason": "the fix builds on xapiand's strata-refound-build (strata:411c5956, merged at strata:1579303a): flush_around_commits and A1's baseline strata:9748b770 exist only there",
       "repo": "../strata",
       "risk": "high",
       "status": "review",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T08:31:57",
+      "updated": "2026-12-08T08:32:31",
       "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
     "superseded-sweep": {
