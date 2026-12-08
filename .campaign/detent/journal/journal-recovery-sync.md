@@ -1,6 +1,6 @@
 # journal-recovery-sync: journal
 
-State: waiting on jobs 261208-083221-4e6295 261208-083223-d4c0fa 261208-083228-7e4f82 261208-083246-3b15c5
+State: ready for review
 Quest: .campaign/detent/quests/journal-recovery-sync.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,22 +9,35 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Waiting on the round's jobs at journal:2446cb0 (d842da3 plus main's 804b671): suite
-261208-083221-4e6295 (A1 passing run, A4), fails-without at mutants 261208-083223-d4c0fa
-(served-turn-unordered, L7) and 261208-083228-7e4f82 (served-manifest-unsealed, O3), strata A2
-261208-083246-3b15c5. Branch pushed.
+Resubmitting A1's two fails-without jobs at journal:2446cb0 (no code change): the earlier ones
+(261208-083223-d4c0fa, 261208-083228-7e4f82) ran `test/mutants.py NAME`, which exits 0 when the
+mutant is killed, so campaign read a kill as "passed without the fix". The new jobs build the
+mutant in `--build` (`.scratch/detent/journal-recovery-sync/build-mutant.sh` in the home: applies
+the mutants.py entry, builds the test in Release, restores the source) and run the plain test.
 
 ## Next
 
-1. Fold the jobs' results into Evidence; answer the durability review's findings.
+1. Fold the fails-without results into Evidence; answer the correctness review's findings.
 
 ## Blocked on
 
-Nothing. The lead ruled option (a): the quest is re-scoped to the regression guard (A1 the served_*
-sweep with the L7 and O3 mutants, A2 strata, A3 the doc, A4 the suite). Previous finding: journal
-main 10168c3 already passes; journal-record-order's L7 (journal:08893ef) fixed strata's failure:
-strata `crash full|plain kill later` at 10168c3 0 FAIL, 0 BLOCKED; with L7 removed full 16 FAIL,
-plain 14 FAIL + 6 BLOCKED, job 261208-073236-710122's counts at a2f10bf.
+Nothing.
+
+## Rulings I made
+
+- The plain-mode sweep flushes the device after the restart serves, as a consumer that needs a
+  power-loss promise does: plain mode promises no acknowledged record over a power cut without it
+  (sync-mode.md), so recovered records get the same promise as acknowledged ones, no more.
+- A group the restart cannot recover (a found killed before its publication) counts as unserved
+  and is not checked.
+- No CHANGELOG entry: no behavior changes.
+- The mutant runs use mutants.py with `-DCMAKE_BUILD_TYPE=Release` (the sweep in Debug may pass
+  its 180 s bound).
+- The fails-without jobs apply the mutant from a script outside the checkout, not a `--build` mode
+  in test/mutants.py: a commit there (tried as 195575d, dropped unpushed) made the suite and
+  strata results "ran other code", which the lead ruled stand. A3's doc says "two kinds" of
+  unsynced state over a three-row table; kept: the owned manifest rename is a namespace change
+  of the owned journal's directory, the second kind.
 
 ## Evidence
 
@@ -58,14 +71,3 @@ record-order.md, order 3). Local mutant runs: L7 removed fails checkpoint/append
 recover's sync_directory) removed fails served_owned (kills 8, 32); T13 (the open's first ordering
 point) removed, or the new segment's preallocation sync_directory removed: every served case
 passes, the names reach the medium through another sync of the same open.
-
-## Rulings I made
-
-- The plain-mode sweep flushes the device after the restart serves, as a consumer that needs a
-  power-loss promise does: plain mode promises no acknowledged record over a power cut without it
-  (sync-mode.md), so recovered records get the same promise as acknowledged ones, no more.
-- A group the restart cannot recover (a found killed before its publication) counts as unserved
-  and is not checked.
-- No CHANGELOG entry: no behavior changes.
-- The mutant runs use mutants.py with `-DCMAKE_BUILD_TYPE=Release` (the sweep in Debug may pass
-  its 180 s bound).
