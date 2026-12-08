@@ -93,11 +93,8 @@ close row (and create, which commits a create): before/after medians in record-o
 
 ## Blocked on
 
-- Lead: `campaign` credits no A3 job: each "ran in /Users/kronuz/code/Kronuz/strata, not the
-  quest's repository", but A3 is strata's sweep with `--ref journal=...` by its own text. Options:
-  (a) the lead records A3 as a [manual]-style row citing the strata jobs; (b) a campaign-v3 fix
-  that counts a job whose `--ref` names the quest's repository at its commit. Recommend (b),
-  (a) meanwhile.
+Nothing of mine. A3 crediting is the lead's: reported to campaign-v3 (credit a job whose --ref
+pins journal at the landed commit); A3 stays untagged, its strata jobs listed per commit below.
 
 ## Evidence
 
@@ -112,7 +109,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | `docs/mechanisms/record-order.md` (journal:dcedf1f before any fix; rows L7, L8, O1's create at journal:51d436c) |
 | A2 | 261207-181009-777c40; fails without: the list above (pending) |
-| A3 | 261207-181251-321206 (crash plain seeds 1-41: 820 cases ok, 0 FAIL, 0 refusals); 261207-181256-760a42 close-cut 16 pending; see Blocked on |
+| A3 | untagged until campaign-v3 credits strata jobs whose --ref pins journal: at journal:8ffd0ea, 261207-181251-321206 (crash seed=1-41 plain: 820 cases ok, 0 FAIL, 0 refusals) and 261207-181256-760a42 (close-cut 16, queued); at journal:a257e79, 261207-160815-409be6 and 261207-160817-82f700 (cancelled, superseded) |
 | A4 | 261207-181404-0f06db; CI 47969125234 (TSan included); cost: pending |
 
 ## Result
@@ -148,16 +145,19 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 9. R6's ASan timeout: journal_shared_store split per driver (sync, tasks), no check changed;
    Release 28 s whole at a257e79, 22 s and 24 s split at 51d436c.
 
-10. The lead's R3 ruling (created-and-empty only when no batch was acknowledged) holds where an
-    acknowledged batch is promised: full mode, where held() starts at the acknowledged step. In
-    plain mode held() admits every earlier state, `absent` included, after the batch returned
-    (sync-mode.md: a macOS power loss promises nothing); refusing created-and-empty there while
-    admitting absent would check nothing more. Ruling 5 stands; the lead may overrule.
+10. Upheld by the lead: the R3 ruling (created and empty only while no batch was acknowledged)
+    applies to full mode only, since plain makes no power-cut promise for acknowledged batches
+    (sync-mode.md, "What survives"). record-order.md's Tests section states it per mode
+    (journal:81b07da).
 11. R6's fix is the harness, so its fails-without breaks what each repaired test exists for:
     close_in_doubt at a head with no in-doubt mark (R6a), split_orphan with no orphan removal
     (R6b), sync_seam at R4.
 
 ## Messages
+
+- Lead (round 1, after the reboot): ruling 10 upheld and recorded (Rulings 10, record-order.md
+  per-mode table at journal:81b07da); A3 row lists the strata jobs per commit, untagged; the
+  journal is written whole when the queued jobs end.
 
 - msg-1 (lead): answered in journal:51d436c: docs/mechanisms/record-order.md "The delete's
   ordering points, in order" lists the flush, each commit's two ordering points and directory
