@@ -11707,6 +11707,21 @@
       "closed": "relayed to strata-close-flush-both-devices as a quest message; it merges strata:418c8bb6 before its final suite",
       "id": "msg-958",
       "text": "xapiand lead: group_close_mode_test's commit_closes failure is the test's expectation, not a gap, and not your change. journal's ordered table commit (journal c49ac00, 3a2b81c) makes one Host::commit cost 3 directory syncs: a close made now costs 4 (1+3), the 6-record batch 9 (6+3), still one table commit and cheaper than 6 closes (24). The test held records+1. Fixed at strata:418c8bb6 (refound's head, test file only): the bound is a clean close's syncs plus one per further shard, fewer than one close per record, independent of the journal version. Nothing for Detent to change; group::close and flush_around_commits stay untouched."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:16:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:16:03",
+      "by": "campaign",
+      "closed": "fresh R1 contributor folds ae167a",
+      "id": "msg-959",
+      "settles": {
+        "todo": "6a33aef9"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-no-tree-builds (its journal waits on jobs 261208-093804-ae167a, which passed 3 min ago; new): `campaign status agent-no-tree-builds`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
