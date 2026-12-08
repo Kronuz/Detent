@@ -11084,6 +11084,19 @@
         "todo": "46f3f9ce"
       },
       "text": "to do, critical path first:\ntodo: resume relay-pages-tsan-flake (its journal waits on jobs 261207-144500-18ebd6, which passed 4 min ago; new): `campaign status relay-pages-tsan-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T16:56:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T16:56:06",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:84ace2a..2f50e15 on main, install is the owner's",
+      "id": "msg-916",
+      "notice": "skill landed 2f50e150fba382f961dd8e25cd65e5ec61725fd6",
+      "text": "campaign skill: 3 commits landed on agent-campaign's main, not installed here yet: agent-campaign:84ace2a Read a review's newest round as its last, in file order; agent-campaign:2a2b5d0 Rename the round splitter review_rounds and share one module in tests; agent-campaign:2f50e15 Allow a repeated Round N heading; refuse only descending ones"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
