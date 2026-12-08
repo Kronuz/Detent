@@ -79,6 +79,12 @@ def hooked(line: str) -> dict[str, object]:
     }
 
 
+def slowest(records: list[dict[str, object]], key: str) -> list[dict[str, object]]:
+    """The five slowest reads at or over 1 ms, with their phases and marks (the tail's profile)."""
+    slow = [r for r in records if r.get(key, 0) >= 1_000_000]
+    return sorted(slow, key=lambda r: r[key], reverse=True)[:5]
+
+
 def quantile(sorted_samples: list[int], q: float) -> int:
     return sorted_samples[min(len(sorted_samples) - 1, int(len(sorted_samples) * q))]
 
@@ -285,12 +291,11 @@ class Cell:
                 for k in records[0]
                 if isinstance(records[0][k], (int, float))
             }
-            result["slow"] = [
-                {k: v for k, v in r.items() if k != "marks"} for r in records if r.get("total_ns", 0) >= 1_000_000
-            ][:20]
+            result["slow"] = slowest(records, "total_ns")
         elif self.kind == "core-replace":
             result["publish_ns_median"] = statistics.median(r["publish_ns"] for r in records)
             result["first_minor_median"] = statistics.median(r["minor"] for r in records)
+            result["slow"] = slowest(records, "first_ns")
         elif self.kind in ("core-warm", "python-warm", "rust-warm"):
             result["timing"] = records[0]
         if records and "marks" in records[0]:
