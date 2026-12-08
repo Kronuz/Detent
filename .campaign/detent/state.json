@@ -12275,11 +12275,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "test_authority_restart_wake times out on main under a parallel suite",
-      "updated": "2026-12-02T18:37:48"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:34:42"
     },
     "authority-spki-pins": {
       "accepted": {},
