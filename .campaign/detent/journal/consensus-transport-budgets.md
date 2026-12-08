@@ -62,13 +62,17 @@ consensus:c193098.
 | Criterion | Evidence |
 |---|---|
 | A1 | 261208-053011-e81f7a (groups_budgets at dacab03) |
-| A2 | 261208-053808-41ad63 (rerun of 113cd9 at dacab03, base 83cb64e), pending |
-| A3 | 261208-053812-ffa3b8 fails-without at payload-budgets consensus:c23085d, pending |
+| A2 | 261208-053808-41ad63 (rerun of 113cd9 at dacab03, base 83cb64e: leader dropped 20 before, 0 after) |
+| A3 | 261208-053812-ffa3b8 (fails-without at payload-budgets consensus:c23085d: groups_budgets fails) |
 | A4 | 261208-053011-e81f7a (groups_post-bound); 261208-032709-8b5305 fails-without at post-unbounded |
 | A5 | 261208-053011-e81f7a (bulk_loops_stress x10, release); TSan in CI |
-| A6 | CI at dacab03 (run 48070873025), pending; R9's test 261208-053005-4970ac; fails without: 261208-053008-970818 |
+| A6 | CI at dacab03 (run 48070873025; macos-arm64 rerun after GitHub cancelled it unrun); R9's test 261208-053005-4970ac; fails without: 261208-053008-970818 |
 | A7 | 261208-053011-e81f7a (rpc_host fetch-budget); fails without: 261208-053015-4c87ca (and 21dae9 at 1f3f228) |
-| A8 | 261208-053808-ac03b0 (rerun of 0ab474 at dacab03), pending |
+| A8 | 261208-053808-ac03b0 (rerun of 0ab474 at dacab03: 0 crashes; refusal close 1, reserved_ 17, ++slots_ 141) |
+
+Also examined: 261208-054257-57d5b7, the correctness reviewer's first re-ask probe at dacab03, failed
+only on the probe's own deadline assumption; its rerun 261208-061147-72480f passed 18 of 18 (round 2,
+APPROVE).
 
 ## Result
 
