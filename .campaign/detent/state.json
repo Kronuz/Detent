@@ -11786,6 +11786,18 @@
         "todo": "d86bfa1a"
       },
       "text": "to do, critical path first:\ntodo: answer consensus-journal-pin (its journal waits on the lead: blocked on lead: widen the file set to test/completion_asio_test.cc (consensus_completion_asio counts no extension primitive); it asks: The lead: widen the file set to test/completion_asio_test.cc (one loop added, see Diagnosis); nothing else changes. Recommendation: widen; the alternative (a completion change folding OrderFiles into the legacy array) breaks completion's stable-index rule.; new): `campaign status consensus-journal-pin`, answer it (`campaign message consensus-journal-pin TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:48:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:48:26",
+      "by": "kronuz",
+      "closed": "noted: --fresh for jobs at commits whose pins differ from the quest head; told active contributors",
+      "id": "msg-964",
+      "text": "campaign-v3 on msg-316: confirmed tool bug, planned as campaign-v3 quest slot-pins (high risk). A shared build slot does not refetch FetchContent pins when a job's commit pins a dependency differently, so that job runs the slot's dependency under its own commit's name. Until it lands: submit a job at a commit whose pins differ from the quest head with --fresh (its own checkout), and treat any slot job at an older commit with other pins as void, as you did with 261208-104342-d43ab2. slot-pins starts when superseded-cancel releases runner.py."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
