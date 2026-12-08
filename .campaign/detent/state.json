@@ -26694,20 +26694,61 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/faultlab-plain-data-barrier",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-08T12:53:24",
+          "ci": {
+            "carried": true,
+            "commit": "1e9cf69a58ba311347f85c0f9b6e309f480bfe9e",
+            "runs": [
+              48148101401
+            ]
+          },
+          "commit": "1704d84029447c5c9d928e79a991a3f251d1be91",
+          "criteria": {
+            "A1": "261208-115708-9890b9 (passed at 1e9cf69a58ba; only 1 merge from main since, none touching its files); fails without: 261208-115710-0dff75",
+            "A2": "`docs/mechanisms/crash-model.md`, \"Plain and full syncs\": \"A plain `File::sync_data` on macOS is F_BARRIERFSYNC, as completion issues it (D198)\"; `docs/api.md`: \"set_flush_mode(flush_mode, sync_platform = host_platform)\"; CHANGELOG.md 2026-12-08 \"macOS plain `sync_data` is a barrier in the model\"",
+            "A3": "261208-115712-6dc76d (passed at 1e9cf69a58ba; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "1e9cf69a58ba311347f85c0f9b6e309f480bfe9e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-115712-6dc76d",
+              "level": "light",
+              "seconds": 40.0,
+              "state": "done",
+              "what": "faultlab-plain-data-barrier check suite at 1e9cf69a58ba"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "1e9cf69a58ba311347f85c0f9b6e309f480bfe9e",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "86f9ce0520ec772112a8b714418f509064282ff4",
+          "reason": "",
+          "tested": "1704d84029447c5c9d928e79a991a3f251d1be91"
+        }
+      ],
       "lenses": [
         "durability"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../faultlab",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "faultlab models macOS plain sync_data as a barrier",
-      "updated": "2026-12-08T12:42:04",
-      "worktree": "../faultlab-wt/detent/faultlab-plain-data-barrier"
+      "updated": "2026-12-08T12:53:25",
+      "worktree": ""
     },
     "first-read-1ms": {
       "accepted": {
