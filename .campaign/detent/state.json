@@ -17291,7 +17291,8 @@
         "test/driver_leave_test.cc",
         "CMakeLists.txt",
         "test/driver_close_test.cc",
-        "test/worker_test.cc"
+        "test/worker_test.cc",
+        "test/completion_asio_test.cc"
       ],
       "journal": "../Detent-wt/detent/consensus-journal-pin",
       "landed": [],
@@ -17299,12 +17300,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "journal-record-order's ordering points shift the fault positions driver_close and worker's publication faults address; test-only, checks unchanged",
+      "reason": "journal 804b671 publishes the manifest by OrderFiles, an extension primitive the asio driver times in extension_submitted_to_reaped; the test sums only submitted_to_reaped (check stays exact)",
       "repo": "../consensus",
       "risk": "normal",
       "status": "active",
       "title": "consensus runs on journal-record-order's journal",
-      "updated": "2026-12-08T09:14:37",
+      "updated": "2026-12-08T10:47:43",
       "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
