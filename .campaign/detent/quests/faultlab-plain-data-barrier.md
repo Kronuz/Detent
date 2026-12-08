@@ -3,34 +3,34 @@
 Risk: high. The lead writes this quest; contributors read it and never edit it. Its machine state
 (status, branch, checks, reviews) is in `state.json`: `campaign status faultlab-plain-data-barrier`.
 
+Release (D193): no lost data. D198: faultlab's `call_for` mirrors completion's `sync_call`; it
+must model completion-plain-data-barrier's change so journal and strata power-cut tests see the
+calls the host issues.
+
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+faultlab's `call_for(sync_site::data, flush_mode::plain, sync_platform::macos)` is
+`barrier_fsync`, a push that closes an ordering epoch and does not persist, exactly as
+completion issues it. Everything else in the table is unchanged.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test checks `call_for` by value for every site, mode and platform, and one power-cut case shows a plain macOS `sync_data` ordering its write ahead of a later write (the later write survives only if the earlier one does); it fails at the mutant that restores fsync (a fails-without job).
+- A2 [artifact] faultlab's docs name the change and D198; CHANGELOG.md names it.
+- A3 The suite passes.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides faultlab's model of completion's sync calls, consumed by journal and strata tests.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- D198, by the lead.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+- T1 The table change, its tests and mutant, the doc (implementation, strong, high).
