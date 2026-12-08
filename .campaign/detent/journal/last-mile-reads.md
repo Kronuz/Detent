@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-132236-9f0712 261208-132350-d34eb4 261208-132357-3eac27 261208-132404-cee6fc 261208-132405-a9dca6 261208-132407-e9dd46 261208-132413-acece6 261208-132419-16c7df 261208-131357-fdbea4 261208-131410-d1d32a 261208-131414-966a98 261208-131429-4ec5e1
+State: ready for review
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Session 5 (continued). Round 1 read and recorded (see the perf note's "Steps measured"): step 1 kept,
-2a reverted (Detent:49de01cd), step 4: C2 S4's p99 is the CPU's lowest clock state. Step 6 built after
-the lead's design check (Detent:c9769788): reference-counted segments offered by the previous
-generation, adopted by file identity; tests shared_segments, shared_chain, fork_adoption.
-Round jobs (after probe 9f0712): fails-without d34eb4 (shared_segments, no-adopt), 3eac27
-(shared_chain, chain-offers); native cee6fc, pins a9dca6; exclusive compares base Detent:aeaf2bd2: e9dd46
-(C2 S4, W S4), acece6 (C2 S1000), 16c7df (C4, C1, C3 S4). Superseded and cancelled: 131401-41b913.
-Mutants: mutant/lmr-no-adopt (Detent:d0947958), mutant/lmr-chain-offers (Detent:d2e1532d),
-mutant/lmr-carry-others-2 (Detent:e3649f95). Probe build 9f0712 gates the round's evidence.
+Session 6. fork_adoption failed in native cee6fc and probe 9f0712 (both at Detent:c9769788's code,
+status 768: the child's exit 3). Diagnosis job 261208-141320-bb1348 (Detent:a5334ef5, diag branch,
+every count printed): fork waited (ForkWaiting 1), values right, and both processes ended at 6 store
+mappings after close against a baseline of 5. The extra is the in-process writer's: it maps each
+namespace's newest image and segments, and the delta swapped gen 1's image for gen 2's and added the
+delta segment. The handle released everything; the adoption already runs inside the miss's
+preparation admission. Fix (Detent:1942a75c): the writer is gone before the fork; both processes must
+map no store file after close (0, stricter than the old baseline); the parent ends the park after the
+fork so a fork that does not wait fails on the child's mappings instead of hanging. New mutant
+mutant/lmr-adopt-unadmitted (Detent:6764f2fc: adoption outside the admission) for its fails-without.
+Class swept: every store-mapping baseline in tests/detent_reader (switch 244/318, cold_forks 586/672/696,
+capacity 710/724, core fork_adoption): only fork_adoption publishes in-process between its baseline and
+its check (the switch stress publishes from a child process).
+Docs CI (run 48164865475) failed on reader-core.md:97 "ACL" outside the file-permissions table (this
+quest's line): reworded to `check_generation_file` (Detent:f320e4fe). C3 attribution (966a98, 4ec5e1,
+d1d32a read whole) recorded in the perf note: page-in, not vnodes.
+Round 1's dependent jobs (d34eb4, 3eac27, e9dd46, acece6, 16c7df) were skipped when 9f0712 failed:
+rerun this round. fdbea4 (moved_together at mutant Detent:e3649f95): FAIL line 213, passes as
+fails-without.
 
 msg-1 (lead: step 6 approved with four conditions; file set widened): done at Detent:c9769788.
 1. Identity: adoption `fstatat`s the segment's name and requires the device, inode and size recorded at
