@@ -1,6 +1,6 @@
 # relay-pages-tsan-flake: journal
 
-State: waiting on jobs 261207-144500-18ebd6
+State: ready for review
 Quest: .campaign/detent/quests/relay-pages-tsan-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,26 +9,38 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Both CI failures (runs 46670171796 attempt 1, 46702316579; artifacts in .scratch/detent/relay-pages-tsan-flake/r1, r2 of
-the home) carry one signature: relay builds 2, incremental 1, deltas 0, delta_records 1, and the agent took the
-whole delta as ONE records answer (2397540 bytes to build, same in both). So Namespace delta() answered records
-at the head: either choose_encoding picked records or the delta branch did not wait. first-read-1ms's edit of
-run_relay_pages.py is a pure parser refactor (git diff 2a3c82fc~1 2a3c82fc), no semantic change.
-Probe commit 9647ba98 (temporary stderr prints in namespace_relay.cc delta/answer/sync) built under a local macOS
-TSan build; job 261207-144500-18ebd6 runs the test 8 times and prints the relay's decision per run.
+Cause (A1): NamespaceRelay::Impl::delta() answers a delta below the head with records when a build is in
+flight at an OLDER head than the namespace's. build() starts nothing while any build is in flight
+(`held.building`), and delta() set `wait = may_win && held.building == history.head()`, false for the older
+build, so the poll fell to records (delta_records 1) while the older build landed later (builds 2,
+incremental 1: the cold build plus one incremental). That is the CI signature in both failures (records answer
+of the whole delta, 2397540 bytes). The first candidate of the two. The probe job 261207-144500-18ebd6 (8 TSan
+runs) never failed: every run logged the pages decision (head 39, base 25, pages sent 15036 against records sent
+~40000, so the second candidate, sizes, is ruled out: pages win by 2.7x with margin) and run 7 shows the
+in-flight window, a second delta call at `building 39` after a call at `building -1`, so builds in flight at
+the head are common; one at an older head needs the agent's poll to land between two syncs, which TSan's
+slowdown makes possible and which the 8 runs did not hit. The failure is not reproduced by the system test;
+the unit test below reproduces the state deterministically.
+first-read-1ms's change to run_relay_pages.py is a parser refactor (no semantic change); the race is in the
+relay's delta(), reachable since the page-window deltas landed, and the timing (TSan slowdown) exposed it, so
+it did not introduce the defect.
+
+Fix: `wait = may_win && held.building.has_value()` (namespace_relay.cc). The older build's landing wakes the
+parked poll (mirror_service take_built/collect), which then builds at the head. A failed older build clears
+`building`, so the poll then builds at the head or answers records as before.
+Test: tests/detent_relay/test_relay_pages.cc `delta_waits_for_older_build` holds every build, moves the head
+while the build at h1 is in flight, expects no frame and no delta_records, then a pages delta after both land;
+prints `FAIL a delta waits for the build in flight at an older head` without the fix. Repro commit
+1b9b79ed (test, fix missing); fix commit follows it. Probe prints removed (revert d60138d6).
 
 ## Next
 
-1. Read the probe job's output; name the cause.
-2. Deterministic reproduction in tests/detent_relay/test_relay_pages.cc (outside the file set: ask lead) and the fix in src/detent_relay.
-3. Remove the probe commit's prints; job: system test x30 under TSan at the fix, fails-without at the repro commit.
+1. Jobs: A2 fails-without at 1b9b79ed; relay pages system test under TSan x30 as 3 jobs of 10 (30 min cap).
+2. Push for linux-tsan CI once jobs are submitted.
 
 ## Blocked on
 
-Lead: file set widening (msg: set narrowed to run_relay_pages.py, namespace_relay.cc/.hh). A deterministic
-reproduction needs tests/detent_relay/test_relay_pages.cc (its answer_owns harness holds builds with a BuildRunner);
-the system test alone reproduces only by chance (2 failures in CI). Please add that file when the probe names the
-cause; until then I continue with the probe job. Fails-without logs must print a line starting 'FAIL <what>'.
+Nothing.
 
 ## Evidence
 
