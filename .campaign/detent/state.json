@@ -27974,11 +27974,15 @@
       "provides": [
         "journal:append"
       ],
+      "reason": "after release (D193)",
       "repo": "../journal",
       "risk": "high",
-      "status": "planned",
+      "status": "blocked",
       "title": "An append is durable on one barrier",
-      "updated": "2026-12-07T15:25:31"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:34:57"
     },
     "journal-blocking-wake": {
       "accepted": {
