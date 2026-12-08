@@ -16773,12 +16773,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "lead: CMakeLists.txt goes to consensus-transport-budgets (new ctest entries) until it lands; this quest pins journal only after journal-record-order lands, and returns to CMakeLists.txt then",
+      "reason": "A2 met (ea1d75, mutants e8d889 37419b); A1 pins journal at journal-record-order's landed commit, which waits on the owner's ref-credit install; CMakeLists.txt returns after consensus-transport-budgets lands",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "blocked",
       "title": "consensus runs on journal-record-order's journal",
-      "updated": "2026-12-08T02:41:59",
+      "until": [
+        "journal-record-order"
+      ],
+      "updated": "2026-12-08T04:09:54",
       "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
