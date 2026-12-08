@@ -13699,20 +13699,61 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/completion-plain-data-barrier",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-08T12:42:19",
+          "ci": {
+            "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+            "runs": [
+              48155127670
+            ]
+          },
+          "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+          "criteria": {
+            "A1": "261208-123444-8c3144; fails without: 261208-115412-1576bb",
+            "A2": "`docs/mechanisms/flush-mode.md`, \"`sync_data` in plain mode: a barrier per turn\": \"On macOS in plain mode `File::sync_data` ... issues `F_BARRIERFSYNC`, still one call per turn (D198)\"; CHANGELOG.md 2026-12-08 \"macOS plain mode orders each turn\"",
+            "A3": "`docs/mechanisms/flush-mode.md` \"Cost\": fsync p50 34.2 us, p99 96.5 us; F_BARRIERFSYNC p50 245.0 us, p99 1,779.4 us (strict job 261208-122754-d793df, issued call checked per arm)",
+            "A4": "261208-123338-190fb4"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-123338-190fb4",
+              "level": "light",
+              "seconds": 38.7,
+              "state": "done",
+              "what": "completion-plain-data-barrier check suite at 928979661291"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "718aa37136920f9ad353ab4c8a6fc31c4f9dbfc9",
+          "reason": "",
+          "tested": "9289796612910bf2cb95d2cfa98094e46ae6a85e"
+        }
+      ],
       "lenses": [
         "durability"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../completion",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "macOS plain sync_data orders the turn (F_BARRIERFSYNC)",
-      "updated": "2026-12-08T12:42:00",
-      "worktree": "../completion-wt/detent/completion-plain-data-barrier"
+      "updated": "2026-12-08T12:42:22",
+      "worktree": ""
     },
     "completion-sync-data": {
       "accepted": {
