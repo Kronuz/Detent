@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: ready for review (round 4 at strata:90384831, A4's table at strata:58ec681a docs only; every job read whole)
+State: ready for review (round 4 at strata:90384831, A4 table at strata:58ec681a docs only; evidence complete). Probes 261208-141604-746479, 261208-141606-979cad (CI gcc attach flake) queued, not evidence
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
