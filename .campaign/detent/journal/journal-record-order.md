@@ -1,6 +1,6 @@
 # journal-record-order: journal
 
-State: fixing R1-R6 (durability review, fix round 1 of 2): code at journal:51d436c, probe 261207-170922-c11644 (build and whole suite)
+State: ready for review at journal:8ffd0ea (A2-A4 jobs being submitted)
 Quest: .campaign/detent/quests/journal-record-order.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
