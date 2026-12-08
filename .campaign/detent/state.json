@@ -11665,6 +11665,21 @@
         "todo": "a37b208a"
       },
       "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the consensus commit that pins journal:804b671 (consensus-journal-pin, Blocked on 6); waiting on job 261208-081357-95b59b; it asks: 1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on consensus:00207af moving onl\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T09:13:14",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T09:13:14",
+      "by": "campaign",
+      "closed": "parked until consensus-journal-pin lands",
+      "id": "msg-956",
+      "settles": {
+        "todo": "b164d29b"
+      },
+      "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the consensus commit that pins journal:804b671 (consensus-journal-pin, Blocked on 6); it asks: 6. The consensus commit that pins journal:804b671 (journal main 10168c3 + the faultlab pin), from consensus-journal-pin, on consensus main (lead, msg-951). Then this quest pins journal:804b671 and that consensus commit and submits the final-head evidence; it lands after consensus-journal-pin. Deten\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
