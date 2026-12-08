@@ -20110,7 +20110,10 @@
         "test/transport/**",
         "bench/**",
         "docs/mechanisms/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "CMakeLists.txt",
+        "fuzz/rpc_fuzz.cc",
+        "fuzz/rpc_fuzz.sh"
       ],
       "history": [
         {
@@ -20146,12 +20149,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "lead: the small budget fix lands before the split refactor, so it starts now beside consensus-journal-pin",
       "repo": "../consensus",
       "risk": "normal",
       "status": "active",
       "title": "HostTransport's window and data queue count wire bytes, and the defaults hold the frames they name",
-      "updated": "2026-12-08T02:31:58",
+      "updated": "2026-12-08T02:42:02",
       "worktree": "../consensus-wt/detent/consensus-transport-budgets"
     },
     "consensus-transport-test-flakes": {
