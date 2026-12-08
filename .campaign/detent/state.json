@@ -42701,11 +42701,15 @@
       "milestone": "M2 Integration (RC-1)",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "blocked",
       "title": "RC-1: the remaining required integration and its closure",
-      "updated": "2026-11-08T15:37:58"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:20"
     },
     "rc2-client-performance": {
       "accepted": {},
