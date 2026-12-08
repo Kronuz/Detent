@@ -36273,6 +36273,8 @@
     "macos-native-counts": {
       "accepted": {},
       "after": [],
+      "base": "021b4df875fe60b516628c6f7c6e052b2de9574c",
+      "branch": "quest/detent/macos-native-counts",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -36299,9 +36301,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Detent's authority tests count macOS file primitives where the queue counts none native",
-      "updated": "2026-12-08T15:41:23"
+      "updated": "2026-12-08T15:41:36",
+      "worktree": "../Detent-wt/detent/macos-native-counts"
     },
     "managed-failover": {
       "accepted": {},
