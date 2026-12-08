@@ -45,6 +45,14 @@ both R5 commits.
    Evidence table; A4 strict runs must not overlap (began/ended in `campaign job show`).
 2. Cost section in record-order.md (A4: before plain runs 1-2 pre-reboot, 3-4 after; after
    plain 1-4, full before/after) and the CHANGELOG entry (scratch changelog.md); docs-only commit, push.
+3. Then the lead accepts durability: R1-R6 confirm with suite 261207-181404-0f06db once each
+   finding's fails-without (list above, "Finding to job") reads failed-as-expected.
+
+At 23:30 (session 2's end, context spent): no quest job finished since 22:45. Four strict A4
+jobs (e3f3d0, d4e046, 1847a1, 80230a) show "running", built at 22:23, never begun: quiet's
+strict drain waits on the machine-wide light queue (115 queued). Every A2 fails-without and
+A3 close-cut are still queued. Code and docs are done but the Cost section; journal:81b07da
+(docs only) is the branch head, and the suite and A2 still count there ("ignores docs-only").
 
 Session 2 (fresh contributor, after the 21:55 reboot), 22:40:
 - hand_mutant.py applied only the last edit per file (each edit re-read the head's blob), so the
