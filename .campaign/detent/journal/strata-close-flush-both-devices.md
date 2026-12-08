@@ -1,25 +1,26 @@
 # strata-close-flush-both-devices: journal
 
-State: waiting on jobs 261208-083129-69a6e3 261208-083134-8f6bbf 261208-083147-6d207b 261208-083152-069a4d 261208-083156-6af67e 261208-083201-6cefc8 261208-083206-af7ee1
+State: round 2 (D196) in progress: merged base strata:941e2e7a (journal 804b671 pinned), every
+fresh checkpoint flushes both devices; building and running close-cut/checkpoint-cut locally.
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
 
-Round 1 at strata:7720186a, jobs (journal 10168c3 as a ref unless named):
-- 261208-083129-69a6e3 A1/A2: close-cut 16 and 41, 0 FAIL, flushes by value
-- 261208-083134-8f6bbf A1 fails-without: close-cut 16 at strata:9748b770
-- 261208-083147-6d207b A2 fails-without: mutant close-unbarriered, close-cut 16
-- 261208-083152-069a4d A2 fails-without: mutant close-index-unflushed, close-cut 16
-- 261208-083156-6af67e A2 fails-without: mutant close-flush-early, its re-found case
-- 261208-083201-6cefc8 A4: crash seed=1-41 plain
-- 261208-083206-af7ee1 A4: check suite (pinned journal a2f10bf)
-- 261208-083213-ed4fa6 probe for Blocked on 3: checkpoint-cut 16 (expected to fail)
+Round 2 at the next quest commit (journal 804b671 from the tree's pin, no --ref):
+- D196: `sync_and_commit` flushes the journal device before and the index device after every
+  fresh checkpoint's commit (it runs only for a new artifact), not only a close's.
+- checkpoint-cut checks the ordinary checkpoint's flushes by value (1/1 on two disks);
+  close-cut and checkpoint-cut 16 in ctest.
+- A4: refound_cost `checkpoint` mode (per checkpoint, per checkpointing close); before at the
+  base 941e2e7a with the same bench file, after at the fix, plain, strict.
+Kept from round 1: 261208-083134-8f6bbf (A1 fails-without at 9748b770, journal 10168c3),
+261208-083213-ed4fa6 (checkpoint-cut 16 at 7720186a: A2's fails-without if it shows FAIL lines).
 
 ## Next
 
-1. Read round 1's jobs; fill the Evidence table.
-2. After the lead's rulings (Blocked on 1-4): the ordinary checkpoint's hazard, the A3 bench, the
-   pin bump with close-cut in ctest.
+1. Local close-cut 16 / checkpoint-cut 16; commit; State ready for review; submit A1-A5 jobs.
+2. group_close_mode_test pre-existing question: read xapiand's 261208-084326-ec54b1 (ctest at
+   941e2e7a, journal 804b671) before a probe of my own (msg from lead).
 
 ## Blocked on
 
