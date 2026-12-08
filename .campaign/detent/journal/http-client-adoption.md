@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261207-174956-94069d 261207-175000-46d41b (iteration builds, r4)
+State: ready for review
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
