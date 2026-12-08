@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: blocked on lead: widen to sync_counters.hh and the D9 files; coordinator.{cc,hh} after http-client-adoption lands
+State: working
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,15 +18,30 @@ Code so far: C2's test (tests/detent_system/run_agent_build_sites.py, test_agent
 registered DISABLED in tests/detent_system/CMakeLists.txt until D2's line exists), written against
 D2's pinned log line. Mutant 1 is the existing forcing/relay-root-forced.patch (no new file).
 
+Round 3 (lead widened the set, 2026-12-08): D9 and B8 built at Detent:3e29ac3b.
+- D9: `PagedSnapshotPlanBuilder` over a `ValidatedSnapshot` at the base's own cursor (not a
+  repair) checks profile and counts, then `compare()` walks the base's `StateCursor` beside a new
+  `StateCursor(shared_ptr<const ValidatedSnapshot>)` row by row under the budget; equal returns
+  unchanged with the proof bound to the base and the name it would build; any difference throws
+  as before. Nothing is encoded or validated.
+- C2b in test_paged_snapshot_plan.cc, by value: `built_hash_counts()` page+pack bytes unchanged
+  across the unchanged plan; > 0 across the forward plan and each repair; an override-only
+  difference ("beta" -> "betz") refused.
+- B8: `SyncCounters::tables`, `table_bytes`, counted at agent_store.cc's table write; the same
+  test checks one table per publication, `table_bytes` == size of `selected`, total = startup + 1,
+  and +1 after the forward publication.
+- Mutant: local branch `mutant/agent-no-tree-builds-d9` (Detent:7dfb2da8) = head with
+  paged_snapshot_plan.{hh,cc} at main's encode-first order.
+
 ## Next
 
+0. Iterate job 261208-104135-5616fa; then A2 fails-without at mutant/agent-no-tree-builds-d9,
+   the suite (`campaign verify`), push, State.
 1. When http-client-adoption lands and coordinator.{cc,hh} join the file set: D2's site counts
    and outcomes, managed_host.cc's build-sites line, mutant 2
    (mutants/agent-build-outside-sites.patch, written against the landed coordinator.cc); enable
    C2; its job plus two `--fails-without` jobs (A2, A3).
-2. With sync_counters.hh: B8's `tables`/`table_bytes` in agent_store.cc.
-3. With the D9 files: D9 and C2b (`--fails-without` at D9's base).
-4. C3's exclusive A/B with an A/A (A4).
+2. C3's exclusive A/B with an A/A (A4).
 
 ## Messages
 
@@ -54,19 +69,21 @@ D2's pinned log line. Mutant 1 is the existing forcing/relay-root-forced.patch (
 
 ## Blocked on
 
-Lead: files outside the widened set.
-- include/detent_delivery/coordinator.hh, src/detent_delivery/coordinator.cc: held by
-  http-client-adoption; R1 waits for it to land (D2's site counts, mutant 2).
-- include/detent_local/sync_counters.hh: B8's count rides SyncCounters (`tables`, `table_bytes`)
-  so it reaches the diagnostic through DiskStore::sync_stats() with no coordinator or disk-store
-  change. agent_store.hh is then unchanged.
-- F5's fix (D9): src/detent_local/state_cursor.hh, src/detent_local/state_cursor.cc (a cursor over
-  a ValidatedSnapshot), src/detent_local/paged_snapshot_plan.hh, src/detent_local/paged_snapshot_plan.cc
-  (compare first), tests/detent_local/test_paged_snapshot_plan.cc (C2b).
-- No longer needed: tests/detent_system/mutants/agent-relay-boot-records.patch (the forcing
-  patch covers it).
-Recommendation: widen to sync_counters.hh and the D9 files now; coordinator.{cc,hh} after
-http-client-adoption.
+Lead: include/detent_delivery/coordinator.hh and src/detent_delivery/coordinator.cc, held by
+http-client-adoption (itself blocked until consensus-journal-pin). Waiting on them, exactly:
+1. D2's site counts in the coordinator's diagnostic (`records_delta`, `records_full_copy`,
+   `compaction`, `pages_full_copy`, `pages_delta`: count and bytes each, the site fixed at the
+   `build()` submission, `coordinator.cc:390-415`) and the outcomes (`plans`, `unchanged`,
+   `failed`), in coordinator.hh's status struct.
+2. managed_host.cc's build-sites line: it prints those fields (plus `state.hash.built_bytes()` and
+   `state.sync.total.tables`/`table_bytes`, which exist now), so it cannot be written before (1).
+3. Mutant 2, tests/detent_system/mutants/agent-build-outside-sites.patch, against the landed
+   coordinator.cc.
+4. Enabling C2 (drop DISABLED in tests/detent_system/CMakeLists.txt), its job and the two
+   `--fails-without` jobs (A2, A3), then C3's exclusive A/B (A4).
+Not waiting: B8's count (done), D9 and C2b (done), C2's runner (done, disabled).
+Outside the set, for the lead: docs/mechanisms/sync-groups.md describes SyncCounters' fields and
+does not yet name `tables`/`table_bytes`.
 
 ## Evidence
 
@@ -111,6 +128,17 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   strict job: no probe took the path, and D9 removes it; C2b measures its bytes (0 against B2's).
 - B8's count goes in SyncCounters rather than a new AgentStore accessor: the counters already
   flow store -> DiskStore -> coordinator status -> agent log, so no coordinator change is needed.
+- D9's walk sits in `PagedSnapshotPlanBuilder::compare`, not `StateEquivalence`: that class
+  compares state commitments, which a snapshot's rows do not carry (computing one hashes the
+  namespace, D9's rejected alternative), and state_equivalence.{hh,cc} are outside the set. The
+  proof is minted by the builder (a friend of `StateEquivalenceProof`), its target the derived
+  name with no checksum, as `PagedPlanState::derive` names a plan before its root.
+- D9 rejects a different profile or row count before walking; a copy out of key order differs
+  from the base at its first misplaced row, so the encoder's order check is not lost.
+- B8's check rides test_paged_snapshot_plan.cc (in the set; it publishes three times through a
+  DiskStore) rather than a new agent-store test.
+- The D9 mutant is a local branch built with plumbing (head plus main's two plan files), not a
+  patch file: tests/detent_local/mutants/ is outside the set.
 - C2 uses one namespace (run_relay_pages.py's cohort), so boot counts are 1, not 4.
 - Hash-line readings are running totals printed only when a publication's sync shape changes;
   the doc quotes them as lower bounds and uses the samples as the per-phase measure.
