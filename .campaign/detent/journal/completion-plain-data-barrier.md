@@ -1,6 +1,6 @@
 # completion-plain-data-barrier: journal
 
-State: waiting on jobs 261208-115728-401911 261208-115730-302ce6 261208-115418-0270c1
+State: waiting on jobs 261208-122754-d793df 261208-122749-dfc09e
 Quest: .campaign/detent/quests/completion-plain-data-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,11 +9,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code at completion:2d5217a, mutant f1 re-anchored at completion:70f2742 (tools/mutants.py, by the lead's instruction after suite 76b2c2 failed only completion_mutants_anchors). Fails-without 1576bb at mutant completion:b05b2e2d (refs/mutants/completion-plain-data-barrier-fsync) passed: "FAIL sync_call(data, plain, macos) is fsync, want barrier_fsync". A1 2482bc cancelled (superseded by the head's). Pushed 70f2742; A1 401911 and suite 302ce6 at it; A3 0270c1 (strict, at 2d5217a, same headers and probe) stays queued.
+Session 2 (after a context-limit stop). Review durability: CHANGES, R1 fixed at completion:70f2742 (suite 302ce6 passed; the lead accepts). A3 job 0270c1 was invalid: both arms printed "sync_data issues barrier_fsync". Cause: its build read `$JOB_REF_base`, unset (the runner exports `$JOB_REF_BASE`), and `cd ""` left the before tree at the head's checkout. completion:5481b63 fixes test/sync_data_cost.sh (refuses a missing or repeated tree; each probe includes its own tree's posix_sync.h by path; the run fails when both trees name the same call) and the probe (records through the seam the call each timed sync_data issues; "FAIL arm" and exit 1 when it is not the one its table names), plus R2 (README.md:80) and R5. A3 rerun d793df (strict, 16 x 1000, ref base=718aa37); negative probe dfc09e (both arms at the head, must print "FAIL arm").
 
 ## Next
 
-1. Read the round's jobs whole; fill A3's numbers into docs/mechanisms/flush-mode.md "Cost" (COST_PENDING) and the Evidence table.
+1. Fill A3's numbers from d793df into flush-mode.md "Cost"; commit; push; `campaign verify --for A4` at the final head.
 
 ## Blocked on
 
