@@ -1,6 +1,6 @@
 # completion-plain-data-barrier: journal
 
-State: ready for review
+State: waiting on jobs 261208-115728-401911 261208-115730-302ce6 261208-115418-0270c1
 Quest: .campaign/detent/quests/completion-plain-data-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code at completion:2d5217a, mutant f1 re-anchored at completion:70f2742 (tools/mutants.py, by the lead's instruction after suite 76b2c2 failed only completion_mutants_anchors). Fails-without 1576bb at mutant completion:b05b2e2d (refs/mutants/completion-plain-data-barrier-fsync) passed: "FAIL sync_call(data, plain, macos) is fsync, want barrier_fsync". A1 2482bc cancelled (superseded by the head's). Resubmitting A1 and the suite at 70f2742; A3 0270c1 (strict, at 2d5217a, same headers and probe) stays queued.
+Round 1 code at completion:2d5217a, mutant f1 re-anchored at completion:70f2742 (tools/mutants.py, by the lead's instruction after suite 76b2c2 failed only completion_mutants_anchors). Fails-without 1576bb at mutant completion:b05b2e2d (refs/mutants/completion-plain-data-barrier-fsync) passed: "FAIL sync_call(data, plain, macos) is fsync, want barrier_fsync". A1 2482bc cancelled (superseded by the head's). Pushed 70f2742; A1 401911 and suite 302ce6 at it; A3 0270c1 (strict, at 2d5217a, same headers and probe) stays queued.
 
 ## Next
 
