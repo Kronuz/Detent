@@ -42771,11 +42771,15 @@
       "milestone": "M4 Capacity and restoration (RC-3, RC-4)",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "critical",
-      "status": "planned",
+      "status": "blocked",
       "title": "RC-4: failure and restoration",
-      "updated": "2026-11-08T15:38:01"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:27"
     },
     "rc5-release-candidate": {
       "accepted": {},
