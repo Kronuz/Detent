@@ -33799,12 +33799,15 @@
         "namespace-s3b"
       ],
       "provides": [],
-      "reason": "site-core moved website/ to site/ (Detent:b5399ea6 pure rename, Detent:07deafa7)",
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "Legacy I: one local image format; flat-v1, image_format and legacy_anchor removed",
-      "updated": "2026-11-24T12:39:33"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:07"
     },
     "legacy-wave2": {
       "accepted": {},
