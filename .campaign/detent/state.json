@@ -11823,6 +11823,21 @@
       "id": "msg-966",
       "notice": "skill installed 2db5482218e4969d7f3c835852d91cdee1b10e5c",
       "text": "campaign skill: agent-campaign:2db5482 installed here, 5 commits: agent-campaign:3bc135c Add a release scope: after-release quests need a recorded reason; agent-campaign:677025f Test the release scope's launchable lists as sets; agent-campaign:30e3110 Filter after-release quests in overview; let a lead narrow finishing; agent-campaign:f10826d Show the release's growth since it was set; agent-campaign:2db5482 ci: give the test jobs 45 minutes"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:58:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:58:25",
+      "by": "campaign",
+      "closed": "release set to Release (D193); milestones on all 6 release quests; tool's finishing set (consensus-journal-pin, http-client-adoption, voter-read-freshness) matches PLAN; consensus-lazy-learner-rest after release",
+      "id": "msg-967",
+      "settles": {
+        "todo": "cd007181"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-recovery-sync (its journal waits on jobs 261208-103238-51b14f, 261208-103242-00bdcf and 261208-103246-62bdd7, which passed 25 min ago; new): `campaign status journal-recovery-sync`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
