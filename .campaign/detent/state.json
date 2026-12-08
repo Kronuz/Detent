@@ -17094,15 +17094,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "A2 met (ea1d75, mutants e8d889 37419b); A1 pins journal at journal-record-order's landed commit, which waits on the owner's ref-credit install; CMakeLists.txt returns after consensus-transport-budgets lands",
+      "reason": "journal-record-order landed (journal:10168c3)",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "blocked",
+      "status": "active",
       "title": "consensus runs on journal-record-order's journal",
-      "until": [
-        "journal-record-order"
-      ],
-      "updated": "2026-12-08T07:29:36",
+      "updated": "2026-12-08T08:06:36",
       "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
