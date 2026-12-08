@@ -31808,21 +31808,56 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/journal-recovery-sync",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-08T11:17:17",
+          "ci": {
+            "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+            "runs": [
+              48130096563
+            ]
+          },
+          "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+          "criteria": {
+            "A1": "261208-102516-8f600d; fails without: 261208-103238-51b14f, 261208-103242-00bdcf, 261208-103246-62bdd7",
+            "A2": "261208-102534-c9b145",
+            "A3": "`docs/mechanisms/recovery-sync.md` (journal:125047b): what a kill leaves unsynced, the existing syncs that make it durable, \"The minimum\" (no sync added; a clean reopen makes the same calls)",
+            "A4": "261208-102516-8f600d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-102516-8f600d",
+              "level": "light",
+              "seconds": 103.7,
+              "state": "done",
+              "what": "journal-recovery-sync check suite at 125047b892c7"
+            }
+          ],
+          "final": true,
+          "from": "804b671bed1e70bdd5b331c71c75c195f1e4b27a",
+          "reason": "",
+          "tested": "125047b892c7ee7990db507cb3a73b132a92dc06"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "high",
       "scope": "finishing",
-      "status": "review",
+      "status": "landed",
       "title": "A recovered group serves only what recovery made durable: recovery syncs what it read",
-      "updated": "2026-12-08T11:17:01",
-      "worktree": "../journal-wt/detent/journal-recovery-sync"
+      "updated": "2026-12-08T11:17:26",
+      "worktree": ""
     },
     "journal-reopen-closed": {
       "accepted": {
