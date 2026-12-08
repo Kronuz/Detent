@@ -13544,6 +13544,8 @@
     "completion-plain-data-barrier": {
       "accepted": {},
       "after": [],
+      "base": "718aa37136920f9ad353ab4c8a6fc31c4f9dbfc9",
+      "branch": "quest/detent/completion-plain-data-barrier",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -13566,6 +13568,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/completion-plain-data-barrier",
       "landed": [],
       "lenses": [
         "correctness"
@@ -13575,9 +13578,10 @@
       "provides": [],
       "repo": "../completion",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "macOS plain sync_data orders the turn (F_BARRIERFSYNC)",
-      "updated": "2026-12-08T11:45:35"
+      "updated": "2026-12-08T11:46:11",
+      "worktree": "../completion-wt/detent/completion-plain-data-barrier"
     },
     "completion-sync-data": {
       "accepted": {
