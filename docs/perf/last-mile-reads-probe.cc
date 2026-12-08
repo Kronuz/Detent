@@ -7,6 +7,7 @@
 //   lmr_probe replace DIR S4|S1000 COUNT          C2: publish to a namespace, time its first read
 //       (LMR_CALIBRATE=1: a fixed CPU loop timed just before each read, as calibration_ns)
 //   lmr_probe touch DIR S4|S1000 COUNT            C4: first reads of COUNT keys in a fresh handle
+//   lmr_probe pageout DIR                         C3p: evict DIR's file pages (vnodes stay cached), one JSON line
 //   lmr_probe spawn COUNT OUT -- CMD...           wall time of COUNT runs of CMD, spawn to exit
 //   lmr_probe hook COUNT LIBRARY -- CMD...        as spawn, LIBRARY inserted and FRP set: one JSON line per
 //       run with the spawn, the child's hook and FRP marks on the shared clock, and the child's rusage
@@ -54,7 +55,10 @@ __attribute__((constructor)) void hook_start() {
 #include <spawn.h>
 #include <stdexcept>
 #include <string>
+#include <filesystem>
+#include <sys/mman.h>
 #include <sys/resource.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <thread>
 #include <unistd.h>
@@ -436,6 +440,36 @@ int hook(std::size_t count, const std::string &library, char **command) {
 std::size_t count(const char *text) { return std::stoull(text); }
 } // namespace
 
+// C3p: every file page of DIR dropped from the page cache (msync MS_INVALIDATE on a shared mapping,
+// as vmtouch -e does on macOS) while the files' vnodes stay cached; mincore counts what stayed.
+int pageout(const std::string &dir) {
+	const auto page = std::size_t(::getpagesize());
+	std::size_t files = 0, pages = 0, resident = 0;
+	for (const auto &entry : std::filesystem::directory_iterator(dir)) {
+		if (!entry.is_regular_file())
+			continue;
+		const int fd = ::open(entry.path().c_str(), O_RDONLY | O_CLOEXEC);
+		struct stat info{};
+		if (fd < 0 || ::fstat(fd, &info) != 0)
+			throw std::runtime_error("cannot open " + entry.path().string());
+		const auto length = std::size_t(info.st_size);
+		if (length) {
+			void *map = ::mmap(nullptr, length, PROT_READ, MAP_SHARED, fd, 0);
+			if (map == MAP_FAILED || ::msync(map, length, MS_INVALIDATE) != 0)
+				throw std::runtime_error("cannot evict " + entry.path().string());
+			std::vector<char> in((length + page - 1) / page);
+			if (::mincore(map, length, in.data()) != 0)
+				throw std::runtime_error("mincore " + entry.path().string());
+			pages += in.size();
+			resident += std::size_t(std::count_if(in.begin(), in.end(), [](char c) { return c & 1; }));
+			::munmap(map, length);
+		}
+		::close(fd);
+		++files;
+	}
+	std::cout << "{\"files\":" << files << ",\"pages\":" << pages << ",\"resident_after\":" << resident << "}\n";
+	return 0;
+}
 int main(int argc, char **argv) try {
 	const std::string mode = argc > 1 ? argv[1] : "";
 	if (mode == "generate" && argc == 4) return generate(argv[2], shape(argv[3]));
@@ -445,6 +479,7 @@ int main(int argc, char **argv) try {
 	if (mode == "warm" && argc == 6) return warm(argv[2], shape(argv[3]), count(argv[4]), argv[5]);
 	if (mode == "replace" && argc == 5) return replace(argv[2], shape(argv[3]), count(argv[4]));
 	if (mode == "touch" && argc == 5) return touch(argv[2], shape(argv[3]), count(argv[4]));
+	if (mode == "pageout" && argc == 3) return pageout(argv[2]);
 	if (mode == "spawn" && argc > 5 && std::string(argv[4]) == "--") return spawn(count(argv[2]), argv[3], argv + 5);
 	if (mode == "hook" && argc > 5 && std::string(argv[4]) == "--") return hook(count(argv[2]), argv[3], argv + 5);
 	throw std::invalid_argument("see the usage at the top of docs/perf/last-mile-reads-probe.cc");

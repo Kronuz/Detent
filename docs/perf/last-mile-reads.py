@@ -31,6 +31,7 @@ CELLS = [
     "core-first:S4:stopped",
     "core-first:S4:publishing",
     "core-evict:S4",
+    "core-pageout:S4",
     "core-replace:S4",
     "core-touch:S4",
     "core-warm:S1000:stopped",
@@ -38,6 +39,7 @@ CELLS = [
     "core-first:S1000:stopped",
     "core-first:S1000:publishing",
     "core-evict:S1000",
+    "core-pageout:S1000",
     "core-replace:S1000",
     "python-warm:S4",
     "python-first:S4",
@@ -192,6 +194,20 @@ class Cell:
                     fresh = self.clone(f"{tag}-{r}")
                     records.append(json.loads(self.probe(*self.first_command(fresh, KEYS[r % len(KEYS)]))))
                     shutil.rmtree(fresh)
+                samples["read"] = [rec["total_ns"] for rec in records]
+            elif self.kind == "core-pageout":
+                # C3p: the same store's pages evicted before each sample; its vnodes stay cached.
+                self.resident(store)
+                for i in KEYS[:2]:
+                    self.probe(*self.first_command(store, i))
+                for r in range(reads // 2 if self.shape == "S4" else reads // 8):
+                    evicted = json.loads(self.probe(self.bin / "lmr_probe", "pageout", store))
+                    if evicted["resident_after"] * 10 > evicted["pages"]:
+                        print(f"FAIL pageout: {evicted['resident_after']} of {evicted['pages']} pages stayed", flush=True)
+                        raise RuntimeError("pageout left the store resident")
+                    record = json.loads(self.probe(*self.first_command(store, KEYS[r % len(KEYS)])))
+                    record["evicted_pages"], record["resident_after"] = evicted["pages"], evicted["resident_after"]
+                    records.append(record)
                 samples["read"] = [rec["total_ns"] for rec in records]
             elif self.kind in ("core-warm", "python-warm", "rust-warm"):
                 self.resident(store)
