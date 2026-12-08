@@ -108,6 +108,18 @@ void detail::record_opened(std::string_view name) noexcept {
 	}
 }
 namespace {
+// Starts reading a regular file's bytes into the page cache and returns at once, so the faults that
+// follow wait for one read rather than one each (a cold `selected` at S1000 is 36 pages).
+void advise_read(int fd, const struct stat &info) noexcept {
+	if (!S_ISREG(info.st_mode) || info.st_size <= 0)
+		return;
+#ifdef __APPLE__
+	radvisory advice{0, int(std::min<off_t>(info.st_size, std::numeric_limits<int>::max()))};
+	(void)::fcntl(fd, F_RDADVISE, &advice);
+#else
+	(void)::posix_fadvise(fd, 0, info.st_size, POSIX_FADV_WILLNEED);
+#endif
+}
 // nullopt when a publish renamed the next table over `selected` since its open: read it again.
 std::optional<PagedTable> read_table(int directory, uid_t owner, std::uint64_t bound,
                                      std::shared_ptr<distribution::StorageLedger> account = {}) {
@@ -118,6 +130,7 @@ std::optional<PagedTable> read_table(int directory, uid_t owner, std::uint64_t b
 	detail::record_opened("selected");
 	struct stat info{};
 	require(table_file.fd >= 0 && ::fstat(table_file.fd, &info) == 0);
+	advise_read(table_file.fd, info);
 	if (!detail::checked_or_unlinked(table_file.fd, owner, std::uint64_t(info.st_size)))
 		return std::nullopt;
 	require(info.st_size > 0 && std::uint64_t(info.st_size) <= bound);

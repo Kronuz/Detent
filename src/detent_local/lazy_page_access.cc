@@ -8,6 +8,7 @@
 #include "paged_node_step.hh"
 #include "segment_names.hh"
 #include "verified_pages.hh"
+#include <algorithm>
 #include <atomic>
 #include <cerrno>
 #include <bit>
@@ -15,12 +16,24 @@
 #include <sys/mman.h>
 #include <system_error>
 #include <thread>
+#include <unistd.h>
 #include <vector>
 
 namespace detent::local::detail {
 namespace d = distribution;
 namespace p = paged;
 namespace {
+// A first touch's page, faulted in by one read before its header is decoded and its bytes hashed,
+// rather than by a fault per cluster (a cold 64 KB page took five).
+void advise_page(std::span<const char> extent, const p::Reference &reference) noexcept {
+	if (reference.offset >= extent.size())
+		return;
+	const auto page = std::uintptr_t(::getpagesize());
+	const auto start = std::uintptr_t(extent.data() + reference.offset) & ~(page - 1);
+	const auto last = std::min<std::size_t>(extent.size(), std::size_t(reference.offset) + reference.length);
+	const auto end = std::uintptr_t(extent.data() + last);
+	(void)::madvise(reinterpret_cast<void *>(start), end - start, MADV_WILLNEED);
+}
 std::atomic<void (*)(LazyPageWindow, void *) noexcept> window_hook{nullptr};
 std::atomic<void *> window_context{nullptr};
 void window(LazyPageWindow at) noexcept {
@@ -233,6 +246,8 @@ struct PageTable::State {
 			throw ReadSourceFailure("local generation failed verification");
 		try {
 			const auto &mapped = segment(reference.segment);
+			if (!mapped.verified.test(reference.offset))
+				advise_page(mapped.bytes, reference);
 			const auto bounds = paged_limits(limits, p::root_bytes);
 			const auto bytes = verified_page_bytes(
 			    mapped.bytes, &mapped.verified, reference, bounds,
