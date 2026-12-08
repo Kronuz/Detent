@@ -13605,9 +13605,9 @@
       "provides": [],
       "repo": "../completion",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "macOS plain sync_data orders the turn (F_BARRIERFSYNC)",
-      "updated": "2026-12-08T11:46:11",
+      "updated": "2026-12-08T11:54:24",
       "worktree": "../completion-wt/detent/completion-plain-data-barrier"
     },
     "completion-sync-data": {
