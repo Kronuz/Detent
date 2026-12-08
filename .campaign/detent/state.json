@@ -12034,6 +12034,21 @@
         "todo": "75e35eb0"
       },
       "text": "to do, critical path first:\ntodo: review journal-running-cut (its journal says ready for review; then launch its durability review; new): `campaign set journal-running-cut status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T13:19:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T13:19:45",
+      "by": "campaign",
+      "closed": "answered last-mile-reads: step 6 approved, files widened; step 5 waits on the owner",
+      "id": "msg-981",
+      "settles": {
+        "todo": "b5c3105f"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: design check of the lifecycle table (step 6, docs/mechanisms/reader-core.md \"Proposed: segments shared\"); waiting on jobs 261208-131357-fdbea4 261208-131401-41b913 261208-131402-91a0ad 261208-131410-d1d32a 261208-131414-966a98 261208-131429-4ec5e1; it asks: - The owner (via the lead): does `detent get`'s 1 ms bar include spawn and exec? (plan step 5) - The lead: design check of step 6's lifecycle table (reader-core.md, \"Proposed: segments shared across a namespace's generations\"). Its code needs the file set widened to src/detent_local/lazy_page_acces\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
