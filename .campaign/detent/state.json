@@ -11069,6 +11069,21 @@
         "todo": "59defc90"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-read-lease (its journal waits on jobs 261207-150624-b5f609, which ended (failed) 4 min ago; new): `campaign status consensus-read-lease`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T16:00:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T16:00:06",
+      "by": "campaign",
+      "closed": "fresh contributor reads 18ebd6",
+      "id": "msg-915",
+      "settles": {
+        "todo": "46f3f9ce"
+      },
+      "text": "to do, critical path first:\ntodo: resume relay-pages-tsan-flake (its journal waits on jobs 261207-144500-18ebd6, which passed 4 min ago; new): `campaign status relay-pages-tsan-flake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
