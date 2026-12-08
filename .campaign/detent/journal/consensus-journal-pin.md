@@ -53,4 +53,4 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+Lead's ruling: file set widened to test/driver_leave_test.cc and CMakeLists.txt (the journal pin is A1); the `after` on consensus-lazy-learner-rest is removed (parked after release, D193). The pin is the one-line CMakeLists change at consensus:1073b54.
