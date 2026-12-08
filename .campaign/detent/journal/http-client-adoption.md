@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: working
+State: waiting on jobs 261207-155008-43cd3e 261207-155552-b2878b (iteration builds; the host is under another campaign's exclusive A3 series)
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,13 +32,34 @@ reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ah
 
 ## Next
 
-1. Fix what the iteration jobs show (http, Detent).
-2. Mutants for F1, F3, F4, F5, F7 (http) and F6 (Detent); pins to the pushed quest branches.
-3. EXTRACTION_CHECKLIST EX-2 row and inventory (A8, A14); measurements (A6, A7, A13).
+1. Read iteration jobs 261207-155008-43cd3e (http suite, reactor ref 9e966bd, slot
+   `http-client-adoption-http`) and 261207-155552-b2878b (Detent client-path targets and tests,
+   refs http f3aa973 and reactor 9e966bd); fix what they show. Later http and reactor jobs use
+   their own `--slot` (one slot across three repositories re-clones it each time).
+2. Mutants (`.scratch/detent/http-client-adoption/mutant.py`) on the green http head: F1 handshake
+   builds the stream on an unopened socket (`client_tls_test connect`); F3 bytes past the response
+   accepted (`client_tls_test reuse`); F4 release ignores close() (`lifecycle`); F5 no executor
+   check (`executor`); F7 no task-thread check (`client_test blocking`); F6 http no admit()
+   (`client_test callbacks`); F6 Detent no `set_head_admission` (`test_delivery_session_head_admission`).
+3. Push the http and reactor quest branches; pin `cmake/dependencies.json` http_lib and reactor to
+   them; then State ready for review and the round's jobs: A1 build-and-grep (no http_parser,
+   connection_cache, asio::ssl::stream in the client paths), `campaign verify --for A3`, A4/A12
+   (`test_delivery_client_wire`, `test_http_upstream`, `test_authority_transport_https`), A5/A10
+   (client paths, coordinator, relay, authority suites), A11 (configure per profile: Detent
+   managed-agent-only fetches no radix_router; http `HTTP_BUILD_SERVER=OFF` fetches neither router
+   nor compressors, and with OpenSSL disabled builds `http::client` without `http::client_tls`;
+   `HTTP_BUILD_CLIENT=OFF` fetches what main does), and the fails-without jobs.
+4. A6/A7/A13: `tests/detent_delivery/bench_client_paths.cc` (caller CPU per op on the client
+   thread, allocations, connections; workloads pooled open, 100K next raw and zstd, relay fetch,
+   health TLS and plain), A/B against main with `--ref base=`, exclusive; `docs/perf/http-client-adoption.md`.
+5. EX-2 row in `docs/EXTRACTION_CHECKLIST.md` (A8) once the pins and numbers exist.
 
 ## Blocked on
 
-Nothing.
+1. Widening, not blocking: `docs/mechanisms/status-probe.md` (outside the file set) says the probe
+   "feeds the reply to `http_parser` in 4096-byte reads"; with this quest it runs `http::client::run`
+   and `exchange` (16 KiB reads, `ResponseParser` limits). Ask: add it to the file set, or the lead
+   edits that sentence at landing.
 
 ## Evidence
 
@@ -68,6 +89,13 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 3. `include/detent_transport/await_io.hh` (`await_io`, `run_until_done`) stays: generic task
    helpers used by the authority, the agent and tests, not HTTP machinery.
 4. tools/w5/w5_http_parser.cc stays: a pin-identity probe of http-parser, not a client.
+5. The bench for A6/A13 lives in `tests/detent_delivery/bench_client_paths.cc` (in the file set),
+   built only with `DETENT_BUILD_BENCHMARKS`, not under `benchmarks/` (outside it).
+6. Error mapping kept by class, not by text: the relay's step names its UpstreamUnavailable
+   ("connect: ...", "TLS handshake: ...", "deadline", "the response was cut", "invalid HTTP", "a
+   response above its bound"); the session keeps SourceUnavailableError / SourceTrustError /
+   std::invalid_argument; the probe keeps its four messages. The relay now also bounds heads (64 KiB,
+   128 fields) and refuses HTTP versions other than 1.x, as UpstreamUnavailable.
 
 ## Messages
 
