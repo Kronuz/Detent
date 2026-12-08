@@ -28074,9 +28074,109 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T14:22:52",
+          "ci": {
+            "commit": "17198600d4864e58c49aff9fcff48bf9b867333a",
+            "runs": [
+              48158690510,
+              48158689602
+            ]
+          },
+          "commit": "cc69a84a1e36d64b3c31811756e36875e5f714d3",
+          "criteria": {
+            "A1": "261208-125123-6369b2 (passed at 7463025c8d51; ignores docs-only docs/perf/http-client-adoption.md), 261208-125124-a6d4c1 (passed at 7463025c8d51; ignores docs-only docs/perf/http-client-adoption.md), 261208-125131-ec4726",
+            "A10": "261208-125137-26a48d",
+            "A11": "261208-125139-935a5d",
+            "A12": "261208-125134-27554c",
+            "A13": "261208-125142-9b934e, 261208-125145-75f221",
+            "A14": "[artifact] `docs/EXTRACTION_CHECKLIST.md`, \"EX-2 inventory\" (Detent:e858230)",
+            "A2": "[manual] lead: http and reactor on their mains, CI runs named",
+            "A3": "261208-125123-6369b2 (passed at 7463025c8d51; ignores docs-only docs/perf/http-client-adoption.md), 261208-125124-a6d4c1 (passed at 7463025c8d51; ignores docs-only docs/perf/http-client-adoption.md)",
+            "A4": "261208-125134-27554c",
+            "A5": "261208-125137-26a48d; fails without: 261207-230125-accac3, 261207-230128-64f610",
+            "A6": "261208-125142-9b934e, 261208-125145-75f221",
+            "A7": "[artifact] `docs/perf/http-client-adoption.md`, \"Exclusive A/B (A6, A13)\" (Detent:3bc5a0d)",
+            "A8": "[artifact] `docs/EXTRACTION_CHECKLIST.md`, EX-2's row (Detent:49a1ca3)",
+            "A9": "[manual] lead names the http commit (http:fb99151) and its CI run (48006619911, green)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "49a1ca38a204b869a59e12f22fde9e5f881d4608",
+              "docs": [
+                "docs/perf/http-client-adoption.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-125123-6369b2",
+              "level": "light",
+              "seconds": 1590.9,
+              "state": "done",
+              "what": "http-client-adoption check native at 49a1ca38a204"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "49a1ca38a204b869a59e12f22fde9e5f881d4608",
+              "docs": [
+                "docs/perf/http-client-adoption.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-125124-a6d4c1",
+              "level": "none",
+              "seconds": 6.0,
+              "state": "done",
+              "what": "http-client-adoption check pins at 49a1ca38a204"
+            },
+            {
+              "check": "asan",
+              "ci": "ci:linux-asan-ubsan",
+              "commit": "17198600d4864e58c49aff9fcff48bf9b867333a",
+              "state": "done"
+            },
+            {
+              "check": "tsan",
+              "ci": "ci:linux-tsan",
+              "commit": "17198600d4864e58c49aff9fcff48bf9b867333a",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "68524b001baf2eb13b0f6f8f25b77ed64f262572",
+          "reason": "",
+          "tested": "ac6b92e769a642b5490d4bfd18f47093decc9ce4"
+        }
+      ],
       "lenses": [
         "security"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-07T14:47:48",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "cc69a84a1e36",
+          "at": "2026-12-07T14:47:48",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead answers: 1. Xapiand lead agreed (msg-911) on four conditions, now in the quest's Contracts (Detent:e1baa74f); record them in docs/SHARED_LIBRARY_DECISIONS.md. 2. Design review of the pool lifecycle, the header-byte charge (Limit 2), the blocking-caller driver and the TLS move is running; its file will be .campaign/detent/reviews/http-client-adoption-design.md. 3. File set widened: src/detent_relay/http_upstream.*, src/detent_relay/CMakeLists.txt, src/detent_relay/main.cc, src/detent_authority/main.cc, tests/detent_relay/test_http_upstream*, tests/detent_authority/test_transport_https.cc, docs/SHARED_LIBRARY_DECISIONS.md. tests/detent_relay/CMakeLists.txt stays with voter-read-freshness; ask if you need it."
+        },
+        {
+          "announced": {
+            "at": "2026-12-08T08:10:44",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "cc69a84a1e36",
+          "at": "2026-12-08T08:10:44",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "lead: Blocked on 3 answered: final pins consensus:b5c70f2 (consensus main), faultlab:86f9ce0 (faultlab main), http:c483bc0 (http main). Blocked on 1 was ruled earlier by the brief's pin set. Update the journal's Blocked on."
+        }
       ],
       "milestone": "M2 Integration (RC-1)",
       "needs": [
@@ -28086,9 +28186,9 @@
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "review",
+      "status": "landed",
       "title": "EX-2: shared HTTP clients and common TLS",
-      "updated": "2026-12-08T14:21:38",
+      "updated": "2026-12-08T14:23:06",
       "worktree": "../Detent-wt/detent/http-client-adoption"
     },
     "http-coroutines": {
