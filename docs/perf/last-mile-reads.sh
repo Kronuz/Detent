@@ -6,6 +6,9 @@
 #       probe crate, the S4 and S1000 stores under OUT
 #   last-mile-reads.sh measure OUT CELL...   exclusive: six A/A pairs per cell (last-mile-reads.py)
 #   last-mile-reads.sh smoke OUT          light: every cell at its smallest size
+#   last-mile-reads.sh profile-prepare OUT   light: the probe and the core with first-read-probe.py's
+#       marks under OUT/profile (the marked sources are restored after the build)
+#   last-mile-reads.sh profile OUT CELL...   as measure, with the marked build; runs carry mark medians
 set -euo pipefail
 llvm=/usr/local/opt/llvm/bin
 python=/usr/local/bin/python3
@@ -72,9 +75,37 @@ EOF
 	echo '{}' > "$out/detent-agent.json"
 }
 
+profile_prepare() {
+	local tree=$PWD out build files="src/detent_reader/core.cc src/detent_local/prepared_reader.cc src/detent_local/lazy_page_access.cc"
+	out=$(cd "$1" && pwd)
+	build=$tree/.scratch/lmr-profile-build
+	mkdir -p "$out/profile/bin"
+	# shellcheck disable=SC2086
+	git -C "$tree" diff --quiet -- $files || { echo "profile-prepare: marked files have local changes" >&2; return 1; }
+	cat > "$out/profile/targets.cmake" <<TARGETS
+add_executable(lmr_probe "$probes/last-mile-reads-probe.cc")
+target_compile_definitions(lmr_probe PRIVATE LMR_FRP=1)
+target_compile_options(lmr_probe PRIVATE -include "$out/profile/frp.hh")
+target_link_libraries(lmr_probe PRIVATE detent::reader detent::testing_store)
+TARGETS
+	echo "cmake_language(DEFER CALL include \"$out/profile/targets.cmake\")" > "$out/profile/defer.cmake"
+	# shellcheck disable=SC2064,SC2086
+	trap "git -C '$tree' checkout -- $files" RETURN
+	"$python" -I "$probes/first-read-probe.py" mark "$tree" "$out/profile/frp.hh"
+	cmake -S "$tree" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PROJECT_detent_INCLUDE="$out/profile/defer.cmake" \
+		-DCMAKE_CXX_COMPILER="$llvm/clang++" -DCMAKE_C_COMPILER="$llvm/clang" -DCMAKE_OSX_SYSROOT="$sdk" \
+		-DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF \
+		-DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=OFF -DDETENT_READ_COUNTERS=OFF >/dev/null
+	cmake --build "$build" -j4 --target lmr_probe
+	cp "$build/lmr_probe" "$out/profile/bin/"
+	cp "$out/bin/detent" "$out/bin/lmr_rust" "$out/profile/bin/"
+}
+
 case ${1:-} in
 prepare) prepare "${2:?OUT}" ;;
+profile-prepare) profile_prepare "${2:?OUT}" ;;
+profile) LMR_BIN=$(cd "${2:?OUT}" && pwd)/profile/bin "$python" -I "$probes/last-mile-reads.py" measure "$2" "${@:3}" ;;
 measure) "$python" -I "$probes/last-mile-reads.py" measure "${2:?OUT}" "${@:3}" ;;
 smoke) "$python" -I "$probes/last-mile-reads.py" smoke "${2:?OUT}" "${@:3}" ;;
-*) echo "usage: $0 prepare OUT | measure OUT CELL... | smoke OUT [CELL...]" >&2; exit 2 ;;
+*) echo "usage: $0 prepare OUT | measure OUT CELL... | smoke OUT [CELL...] | profile-prepare OUT | profile OUT CELL..." >&2; exit 2 ;;
 esac

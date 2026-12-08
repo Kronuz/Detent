@@ -54,12 +54,14 @@ class Cell:
         parts = spec.split(":")
         self.kind, self.shape = parts[0], parts[1]
         self.publisher = parts[2] if len(parts) > 2 else "stopped"
-        self.bin, self.store = out / "bin", out / f"store-{self.shape}"
+        self.bin, self.store = Path(os.environ.get("LMR_BIN", out / "bin")), out / f"store-{self.shape}"
         self.runs = out / "runs"
         self.env = dict(os.environ, PYTHONPATH=str(out / "python"))
 
     def probe(self, *args: object, capture: bool = True) -> str:
-        result = subprocess.run([str(a) for a in args], capture_output=True, text=True, env=self.env, timeout=300)
+        result = subprocess.run(
+            [str(a) for a in args], capture_output=True, text=True, env=self.env, timeout=300, check=False
+        )
         if result.returncode:
             raise RuntimeError(f"{args[0]} exit {result.returncode}: {result.stderr[-600:]}")
         return result.stdout
@@ -190,12 +192,24 @@ class Cell:
             # Phase medians, and the reads at or over 1 ms with their phases.
             result["phase_medians"] = {k: statistics.median(r[k] for r in records) for k in records[0]
                                        if isinstance(records[0][k], (int, float))}
-            result["slow"] = [r for r in records if r.get("total_ns", 0) >= 1_000_000][:20]
+            result["slow"] = [
+                {k: v for k, v in r.items() if k != "marks"} for r in records if r.get("total_ns", 0) >= 1_000_000
+            ][:20]
         elif self.kind == "core-replace":
             result["publish_ns_median"] = statistics.median(r["publish_ns"] for r in records)
             result["first_minor_median"] = statistics.median(r["minor"] for r in records)
         elif self.kind in ("core-warm", "python-warm", "rust-warm"):
             result["timing"] = records[0]
+        if records and "marks" in records[0]:
+            # Profile build: each mark's median and p90 over the run's reads, in microseconds.
+            labels = list(dict.fromkeys(k for r in records for k in r["marks"]))
+            result["marks_us"] = {}
+            for label in labels:
+                values = sorted(r["marks"].get(label, 0) for r in records)
+                result["marks_us"][label] = [
+                    round(statistics.median(values) / 1e3, 1),
+                    round(values[int(len(values) * 0.9)] / 1e3, 1),
+                ]
         result["_samples"] = samples
         return result
 

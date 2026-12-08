@@ -64,6 +64,35 @@ Usage usage() {
 	const auto us = [](const timeval &t) { return std::int64_t(t.tv_sec) * 1000000 + t.tv_usec; };
 	return {us(u.ru_utime), us(u.ru_stime), u.ru_minflt, u.ru_majflt, u.ru_inblock};
 }
+// The profile build (`last-mile-reads.sh profile-prepare`) includes first-read-probe.py's marks: each
+// timed read starts them afresh and prints each label's summed nanoseconds.
+#ifdef LMR_FRP
+void marks_reset() {
+	frp::count = 0;
+	FRP("start");
+}
+int frp_count() { return frp::count; }
+void marks_print(std::size_t limit = 256) {
+	mach_timebase_info_data_t base{};
+	mach_timebase_info(&base);
+	std::vector<std::pair<std::string, unsigned long long>> sums;
+	for (int i = 1; i < std::min<int>(frp::count, int(limit)); ++i) {
+		const std::string label = frp::marks[i].label;
+		const auto delta = (frp::marks[i].t - frp::marks[i - 1].t) * base.numer / base.denom;
+		auto at = std::find_if(sums.begin(), sums.end(), [&](const auto &p) { return p.first == label; });
+		if (at == sums.end()) sums.emplace_back(label, delta);
+		else at->second += delta;
+	}
+	std::cout << ",\"marks\":{";
+	for (std::size_t i = 0; i != sums.size(); ++i)
+		std::cout << (i ? "," : "") << '"' << sums[i].first << "\":" << sums[i].second;
+	std::cout << '}';
+}
+#else
+void marks_reset() {}
+int frp_count() { return 0; }
+void marks_print(std::size_t = 256) {}
+#endif
 detent_reader *open(const std::string &store) {
 	const detent_open_options options{sizeof options, {store.data(), store.size()}, nullptr, 0, std::uint32_t(::getuid())};
 	detent_reader *reader = nullptr;
@@ -132,6 +161,7 @@ std::vector<std::string> scope(const Shape &s) {
 // One fresh-process first read: the open and the first get, each with its wall, CPU and faults.
 int first(const std::string &store, const std::string &key, std::int64_t low, std::int64_t high, const char *hash) {
 	const std::string h = hash ? hash : "";
+	marks_reset();
 	const auto u0 = usage();
 	const auto t0 = Clock::now();
 	auto *reader = open(store);
@@ -151,6 +181,7 @@ int first(const std::string &store, const std::string &key, std::int64_t low, st
 	std::cout << "{\"total_ns\":" << ns(t0, t2);
 	phase("open", ns(t0, t1), u0, u1);
 	phase("get", ns(t1, t2), u1, u2);
+	marks_print();
 	std::cout << "}\n";
 	detent_close(reader);
 	return 0;
@@ -230,10 +261,12 @@ int replace(const std::string &store, const Shape &s, std::size_t count) {
 		std::size_t i = (random() % (knobs / s.namespaces)) * s.namespaces + j;
 		const auto key = changed ? space(s, j) + ":tick" : name(s, i);
 		const auto u0 = usage();
+		marks_reset();
 		const auto a = Clock::now();
 		const auto value = get(reader, key);
 		const auto b = Clock::now();
 		const auto u1 = usage();
+		const std::size_t first_marks = std::size_t(frp_count());
 		(void)get(reader, key);
 		const auto c = Clock::now();
 		if (changed ? value != tick : (check(i, value, false), false))
@@ -241,7 +274,9 @@ int replace(const std::string &store, const Shape &s, std::size_t count) {
 		std::cout << "{\"kind\":\"" << (changed ? "changed" : "unchanged") << "\",\"first_ns\":" << ns(a, b)
 				  << ",\"second_ns\":" << ns(b, c) << ",\"publish_ns\":" << publish_ns
 				  << ",\"user_us\":" << u1.user_us - u0.user_us << ",\"system_us\":" << u1.system_us - u0.system_us
-				  << ",\"minor\":" << u1.minor - u0.minor << ",\"major\":" << u1.major - u0.major << "}\n";
+				  << ",\"minor\":" << u1.minor - u0.minor << ",\"major\":" << u1.major - u0.major;
+		marks_print(first_marks);
+		std::cout << "}\n";
 	}
 	detent_close(reader);
 	return 0;
