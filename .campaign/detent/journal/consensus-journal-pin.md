@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+A2 code done at consensus:7f54ad5 (test/driver_leave_test.cc only): each past_commit case now checks the
+leave's state when its fault fires (artifacts left, renames, file syncs) against the step it names.
+Positions at journal:10168c3: unlink = remove 2 (the first artifact; remove 1 is the first commit's),
+unlinks' directory sync = sync_directory 4 (was 2: the first commit's ordering point now holds 2 and 3),
+second commit's sync = sync 2, rename = replace 2. Mutants (branches in this repo, worktrees under
+~/.scratch/detent/consensus-journal-pin): mutant/detent/consensus-journal-pin-sd (sd 4->3), -rm (remove 2->3).
+Jobs use journal via --ref journal=../journal@10168c3 and -DFETCHCONTENT_SOURCE_DIR_JOURNAL (CMakeLists.txt is
+not in my file set until consensus-transport-budgets lands). Untagged run 261208-025831-ea1d75 passed all cases
+(3468 checks) at 7f54ad5.
 
 ## Next
 
-1. <step>
+1. When the lead names journal-record-order's landed commit and CMakeLists.txt is back in my set: pin it (A1),
+   rerun the leave test (positions may move again), then A3 (campaign verify).
+2. Push the branch once evidence is submitted.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+A1 and A3 wait on journal-record-order landing and CMakeLists.txt returning to this quest.
 
 ## Evidence
 
