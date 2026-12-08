@@ -31263,15 +31263,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "ready to land except A3's crediting: its passing jobs ran in strata, which the installed tool does not credit; waits on the owner installing agent-campaign ref-credit (798a4f4, e290024, ed69c89)",
+      "reason": "agent-campaign:f7524c2 installed (msg-949): A3's strata job credits",
       "repo": "../journal",
       "risk": "high",
-      "status": "blocked",
+      "status": "review",
       "title": "No power cut in any mode leaves a journal record naming a file that is missing or torn",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-08T03:19:23",
+      "updated": "2026-12-08T08:05:34",
       "worktree": "../journal-wt/detent/journal-record-order"
     },
     "journal-recovery-refill": {
