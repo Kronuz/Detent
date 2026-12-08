@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: ready for review (round 5: correctness r1 F1-F3 at Detent:e49cf175)
+State: waiting on jobs 261208-150012-45ebb7 261208-150013-3afaeb 261208-150019-0faba5 261208-150023-f868ed 261208-150037-1080bc 261208-150046-3ea8ae 261208-150056-0c6d12 261208-150100-e9a654 261208-150104-03d0b0 261208-150112-c32b77 261208-150121-1000af 261208-150130-1b0cde 261208-150155-666719 261208-150217-83bae3 261208-150227-58aba3 261208-150237-7d5255 (F1=261208-150037-1080bc)
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -59,19 +59,22 @@ agent-no-tree-builds-correctness.md): Detent:e49cf175.
 
 ## Next
 
-0. Read whole (grep FAIL): suite 261208-144103-868ba7 (pins 261208-144103-b53a9b passed);
-   C2 261208-144111-72d898 (A2, A3); its fails-without 261208-144112-5639cf (relay-root-forced,
-   A2) and 261208-144114-583d89 (agent-build-outside-sites, A3); C2b 261208-144123-653272 and
-   its fails-without 261208-144126-c9552c at mutant Detent:fdda799e (A2); A1's reruns
-   261208-144134-d92b47, -144137-db395b, -144140-ec6ac8, -144144-bc586d, -144147-af07d5,
-   -144150-778bab; CI attribution 261208-144159-641091 (head) and 261208-144207-581867 (main),
-   test_authority_frames_service x100 each. CI at Detent:368bb1cf (pushed).
-1. Paste `campaign brief`'s evidence table into Evidence.
-2. C3 (A4), exclusive, 1M relay, steady 60 s, 3 runs each, no sampler, convergence taken before
-   the phase stops (.scratch/agent-no-tree-builds/ab.sh, ab_probe.py = probe.py with those two
-   changes): 261208-144331-6c37fc (main), 261208-144338-9bb206 (head), 261208-144347-b35b46 (main
-   again, the A/A, after both). Compare agent CPU, peak RSS, converge_after_writes_s, store bytes
-   and page-transfer bytes per phase; write the table into the doc's C3.
+0. Read whole (grep FAIL), round 5 at Detent:3da2befa: F1=261208-150037-1080bc (mutant 2 in the
+   pages-delta job; its FAIL line must read `relayed-0 pages delta (D2 invariant)`, the phase
+   counts holding); C2 261208-150019-0faba5 (A2, A3); relay-root-forced fails-without
+   261208-150046-3ea8ae (A2); C2b 261208-150023-f868ed (A2; fails-without c9552c at Detent:fdda799e
+   holds: the plan files are unchanged); suite 261208-150012-45ebb7, pins 261208-150013-3afaeb;
+   A1 reruns 0c6d12, e9a654 (smokes), 03d0b0 (P1), c32b77 (P2), 1000af (P3), 1b0cde (B8 table
+   step), all 261208-150…; CI attribution 261208-144159-641091 (head r4, authority code
+   unchanged) and 261208-144207-581867 (main).
+1. Reviewer's probes 261208-145006-f69fba (head) and 261208-145008-31281d (D9 mutant): diff the
+   outcome column of the two probe.txt files; any difference is blocking. Read the `mutant2
+   snippet` line (composes without throwing?).
+2. C3 (A4): seed 261208-150155-666719 (light, fixtures/1000000), then exclusive, 2 runs each,
+   chained: 261208-150217-83bae3 (main), 261208-150227-58aba3 (head), 261208-150237-7d5255 (main
+   again, the A/A). Compare agent CPU, peak RSS, converge_after_writes_s, store bytes and
+   page-transfer bytes per phase; write the table into the doc's C3.
+3. Paste `campaign brief`'s evidence table into Evidence.
 
 ## Messages
 
@@ -120,10 +123,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | `docs/design/agent-no-tree-builds.md`; jobs 261208-093804-ae167a (B8 table step at 4..100,000 entries, strict, exit 0 at `Detent:338c3037`), 261208-074440-ae7065, 261208-074453-a81dab (light smokes), 261208-074457-077091 (P1), 261208-074501-69b46e (P2), 261208-074505-ffc2ca (P3), those five exit 0 at `Detent:b6368ffd` |
-| A2 | D9 (B9 avoidable, now gone): 261208-104417-bf45f2 (test_local_paged_snapshot_plan at head: 0 build bytes unchanged, > 0 forward and repair); 261208-104415-5ecadf (fails-without at mutant/agent-no-tree-builds-d9, Detent:7dfb2da8). D2's counter and C2 wait on coordinator.{cc,hh} |
-| A3 | Pending: C2 (same) |
-| A4 | Pending: C3's exclusive A/B (same) |
+| A1 | `docs/design/agent-no-tree-builds.md`; jobs at Detent:3da2befa (queued): 261208-150130-1b0cde (B8 table step, strict), 261208-150056-0c6d12, 261208-150100-e9a654 (light smokes), 261208-150104-03d0b0 (P1), 261208-150112-c32b77 (P2), 261208-150121-1000af (P3) |
+| A2 | 261208-150023-f868ed (C2b at head, queued); 261208-144126-c9552c (C2b fails-without at the D9 mutant Detent:fdda799e, `FAIL snapshot plan invariant at 151`); 261208-150019-0faba5 (C2, queued); 261208-150046-3ea8ae (C2 fails-without, relay-root-forced, queued) |
+| A3 | 261208-150019-0faba5 (C2, queued); 261208-150037-1080bc (C2 fails-without, mutant 2 in the pages-delta job, queued) |
+| A4 | 261208-150013-3afaeb (pins), 261208-150012-45ebb7 (suite, queued); C3: 261208-150227-58aba3 (head) against 261208-150217-83bae3 and 261208-150237-7d5255 (main), queued |
 
 Job 261208-104135-5616fa (light, exit 0 at 3e29ac3b, read whole): iterate build; snapshot-plan,
 state-equivalence, publication-artifacts, store-startup tests 4/4 passed; no warning from the
@@ -172,6 +175,19 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   the doc quotes them as lower bounds and uses the samples as the per-phase measure.
 - B3's pages-delta receive is left unmeasured for R1 (C4 reruns with a partial bulk): it is not a
   build, and D3's saving is bounded without it (660 ms a minute at 1M, an upper bound).
+- F1's class (a mutant whose phase predicate also fails, masking the invariant): relay boot
+  (`built == 0`: masked, so mutant 2 moved out), pages delta (counts only: the invariant alone),
+  scattered updates, compaction and restart (counts and site bytes, never `built`: the invariant
+  alone). Mutant 2 adds bytes to a verifying site, so both invariant clauses fail; a build outside
+  every job (clause 1 alone) has no mutant: a new patch file is outside the set.
+- F2 has no mutant of its own (a new patch file is outside the set); the outcome sum is checked in
+  every phase of C2's head run.
+- F3 moves two lines (the count after `replace`, before its fault primitive), not one: done anyway,
+  since it is the whole fix and C2b's table checks cover it.
+- C3 runs 2 per arm, not 3: P1's 1M run took 4.9 min with 125 s of sampling, so 3 unsampled runs
+  (about 2.8 min each) would graze the 10-minute exclusive bound.
+- The old smokes 261208-144134-d92b47 and 261208-144137-db395b stay queued: `rerun` kept them
+  because the P1-P3 reruns wait on them.
 
 ## Hunt row suggestions (not R1 work)
 
