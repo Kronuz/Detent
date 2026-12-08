@@ -2,6 +2,7 @@
 #include "detent_local/derived_ids.hh"
 #include "detent_local/layout.hh"
 #include "detent_local/read_counters.hh"
+#include "generation_file_access.hh"
 #include "verified_pages.hh"
 #include <algorithm>
 #include <atomic>
@@ -335,6 +336,7 @@ std::size_t PagedTable::check(std::size_t k, std::span<std::uint16_t> offsets, s
 	const bool marked = marks && marks->test(page.offset - pages_begin_);
 	if (!marked) {
 		DETENT_COUNT(bytes_hashed, in.size());
+		detail::record_opened("selected page");
 		const auto sum = digest(in);
 		refuse(std::equal(sum.begin(), sum.end(), bytes_.begin() + page.index), "page digest");
 		state_->verified.fetch_add(1, std::memory_order_relaxed);

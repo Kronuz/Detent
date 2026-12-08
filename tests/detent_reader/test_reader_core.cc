@@ -195,6 +195,63 @@ std::uint32_t slot_of(const std::filesystem::path &store, std::string_view name)
 			return entry.slot;
 	throw std::runtime_error("no entry " + std::string(name));
 }
+// Two attached namespaces published before a lookup and a third left alone: the refresh the first
+// lookup runs follows both moved entries and carries the third (reader-core.md, "The walk across a
+// publish"), so the second answers its new value without another refresh and the third its old one.
+void moved_together(const std::filesystem::path &root) {
+	const auto store = root / "moved-together";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer.publish_json(knob_json({{"a:k", 1}, {"b:k", 1}, {"c:k", 1}})) == 1);
+	Opened r(store);
+	CHECK(get(r.handle, "a:k", DETENT_OK) == 1 && get(r.handle, "b:k", DETENT_OK) == 1 &&
+	      get(r.handle, "c:k", DETENT_OK) == 1);
+	CHECK(writer.publish_delta({"a", "b", "c"}, "a", {{"a:k", 2}}, {}) == 2);
+	CHECK(writer.publish_delta({"a", "b", "c"}, "b", {{"b:k", 3}}, {}) == 3);
+	const auto before = t::stats(r.handle).publishes;
+	CHECK(get(r.handle, "a:k", DETENT_OK) == 2 && t::stats(r.handle).publishes == before + 1);
+	CHECK(get(r.handle, "b:k", DETENT_OK) == 3 && get(r.handle, "c:k", DETENT_OK) == 1);
+	CHECK(t::stats(r.handle).publishes == before + 1);
+	std::uint64_t revision = 0;
+	CHECK(detent_revision(r.handle, S("b"), &revision) == DETENT_OK && revision == 3);
+	CHECK(detent_revision(r.handle, S("c"), &revision) == DETENT_OK && revision == 1);
+	CHECK(writer.publish_delta({"a", "b", "c"}, "c", {{"c:k", 4}}, {}) == 4);
+	CHECK(get(r.handle, "c:k", DETENT_OK) == 4 && get(r.handle, "a:k", DETENT_OK) == 2 &&
+	      get(r.handle, "b:k", DETENT_OK) == 3);
+}
+// R2 A5's bound: the first lookup after one namespace's publish reaches and hashes one page of the
+// new `selected`, however many namespaces the handle holds (300 here, over a dozen table pages).
+void refresh_pages(const std::filesystem::path &root) {
+	const auto store = root / "refresh-pages";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	const auto name = [](int i) { return "n" + std::string(i < 10 ? "00" : i < 100 ? "0" : "") + std::to_string(i); };
+	std::vector<std::pair<std::string, std::int64_t>> all;
+	std::vector<std::string> scope;
+	for (int i = 0; i != 300; ++i) {
+		all.emplace_back(name(i) + ":k", i);
+		scope.push_back(name(i));
+	}
+	CHECK(writer.publish_json(knob_json(all)) == 1);
+	unsigned pages = 0;
+	x::RecordTesting::install([](std::string_view what, void *context) {
+		if (what == "selected page")
+			++*static_cast<unsigned *>(context);
+	}, &pages);
+	struct Reset {
+		~Reset() { x::RecordTesting::install(nullptr, nullptr); }
+	} reset;
+	Opened r(store);
+	for (int i = 0; i != 300; ++i)
+		CHECK(get(r.handle, name(i) + ":k", DETENT_OK) == i);
+	const auto table_pages = pages;
+	CHECK(table_pages >= 8); // every page, reached once by the first attaches
+	CHECK(writer.publish_delta(scope, name(150), {{name(150) + ":k", 1000}}, {}) == 2);
+	pages = 0;
+	CHECK(get(r.handle, name(150) + ":k", DETENT_OK) == 1000);
+	if (pages != 1)
+		throw std::runtime_error("FAIL refresh_pages: one publish reached " + std::to_string(pages) + " of " +
+		                         std::to_string(table_pages) + " table pages, bound 1");
+	CHECK(get(r.handle, name(0) + ":k", DETENT_OK) == 0 && get(r.handle, name(299) + ":k", DETENT_OK) == 299);
+}
 // A dropped namespace re-added at a new slot: the handles that held it follow its new entry and the
 // publishes after it, without detent_refresh, on a listed handle and an unlisted one.
 void regrow(const std::filesystem::path &root) {
@@ -1014,6 +1071,8 @@ int main() {
 	per_namespace(root);
 	adding_namespace(root);
 	entry_failure(root);
+	moved_together(root);
+	refresh_pages(root);
 	regrow(root);
 	slot_reused(root);
 	readd_same_generation(root);

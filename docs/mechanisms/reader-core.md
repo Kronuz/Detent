@@ -112,6 +112,6 @@ Required regular files (`change`, selected records, leases and packs) open with 
 
 ## Test seams
 
-`RecordTesting` provides a hook, on the installing thread, after a record open and before its trust check. The replacement regression publishes revision 2 in that window while opening revision 1, then requires the C reader to answer value 2 and revision 2. A check that rejects the now-unlinked descriptor without retrying fails this test.
+`RecordTesting` provides a hook, on the installing thread, after a record open and before its trust check. It also names each page of `selected` a reader hashes on its first reach (`selected page`): `refresh_pages` holds the first lookup after one namespace's publish, among 300 attached, to one page. The replacement regression publishes revision 2 in that window while opening revision 1, then requires the C reader to answer value 2 and revision 2. A check that rejects the now-unlinked descriptor without retrying fails this test.
 
 Built only into `detent_reader_hooked` (`DETENT_READER_TEST_HOOKS`): park windows `ForkPrepared`, `BeforePin`, `Pinned`, `Refreshing`, `AfterFree`, `Attaching`, `Freeing`, `ChangeMapped`, `Registering`, per-handle stats (live views, publishes, refused, attached, generations, `current`, the mapping cap and its charge) and `refuse_atfork` (a failed fork-handler registration).
