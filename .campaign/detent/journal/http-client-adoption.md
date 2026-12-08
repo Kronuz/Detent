@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261207-165823-262b07 261207-165825-47c470 (iteration builds, r3)
+State: waiting on jobs 261207-165823-262b07 261207-165825-47c470 (iteration builds, r3; queued behind another campaign's exclusive A4 A/B series)
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,7 @@ reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ah
 ## Next
 
 1. Read iteration jobs 261207-165823-262b07 (http suite at http:f3aa973, reactor ref 9e966bd) and
-   261207-165825-47c470 (Detent client paths at Detent:2961ff3, refs http f3aa973, reactor 9e966bd);
+   261207-165825-47c470 (Detent client paths at Detent:0f36d2c, refs http f3aa973, reactor 9e966bd);
    fix what they show. 261207-155008-43cd3e and 261207-161837-b1863b built nothing: `cmake --build
    -k 0` is not a cmake option (`Unknown argument -k`); r3 passes `-- -k 0` to Ninja.
 2. Mutants (`.scratch/detent/http-client-adoption/mutant.py`) on the green http head: F1 handshake
@@ -41,6 +41,10 @@ reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ah
    accepted (`client_tls_test reuse`); F4 release ignores close() (`lifecycle`); F5 no executor
    check (`executor`); F7 no task-thread check (`client_test blocking`); F6 http no admit()
    (`client_test callbacks`); F6 Detent no `set_head_admission` (`test_delivery_session_head_admission`).
+   Edits (http_client.h / http_client_tls.h / http_response_parser.h): F1 `Stream stream(std::move(socket),`
+   -> a fresh unopened socket; F3 `if (n && parser.feed(input.data(), n) < n) {` -> feed without the
+   check; F4 drop `&& !closed_` in release(); F5 drop the `caller != executor_` line; F7 drop the
+   `task::current()` line in run(); F6 `if (admission_) { admission_(bytes); }` -> nothing.
 3. Push the http and reactor quest branches; pin `cmake/dependencies.json` http_lib and reactor to
    them; then State ready for review and the round's jobs: A1 build-and-grep (no http_parser,
    connection_cache, asio::ssl::stream in the client paths), `campaign verify --for A3`, A4/A12
