@@ -377,8 +377,19 @@ int main() {
 			std::this_thread::sleep_for(std::chrono::milliseconds(10));
 		}
 		assert(health.code == 200 && health.body.find("\"storage_async\":true") != std::string::npos);
+#ifdef __APPLE__
+		// macOS runs every primitive on the queue's worker: the file primitives accepted are the
+		// work (Write 0, Sync 1, Read 5 of the per-primitive counts), and none ran natively.
+		rapidjson::Document counts;
+		counts.Parse(health.body.c_str());
+		assert(!counts.HasParseError() && counts["io_native_submitted"].GetUint64() == 0);
+		const auto &fallback = counts["io_fallback_by_primitive"];
+		assert(fallback.IsArray() && fallback.Size() > 5 &&
+			   fallback[0].GetUint64() + fallback[1].GetUint64() + fallback[5].GetUint64() > 0);
+#else
 		assert(health.body.find("\"io_native_submitted\":") != std::string::npos &&
 			   health.body.find("\"io_native_submitted\":0") == std::string::npos);
+#endif
 #endif
 
 		auto read = call(service, "/v2/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");

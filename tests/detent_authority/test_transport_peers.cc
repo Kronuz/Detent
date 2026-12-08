@@ -25,6 +25,19 @@ Fingerprint pin(const std::filesystem::path &path) {
 		PEM_read_bio_X509(input.get(), nullptr, nullptr, nullptr), X509_free);
 	return certificate_fingerprint(cert.get());
 }
+#ifdef __APPLE__
+// The queue's accepted file primitives (Read, Write, Sync, SyncData), native or fallback.
+std::uint64_t file_primitives(const kronuz::journal::CompletionStats &stats) {
+	using kronuz::journal::PrimitiveKind;
+	std::uint64_t total = 0;
+	for (auto kind : {PrimitiveKind::Read, PrimitiveKind::Write, PrimitiveKind::Sync, PrimitiveKind::SyncData}) {
+		const auto index = static_cast<std::size_t>(kind), legacy = stats.native_by_primitive.size();
+		total += index < legacy ? stats.native_by_primitive[index] + stats.fallback_by_primitive[index]
+								: stats.native_extensions[index - legacy] + stats.fallback_extensions[index - legacy];
+	}
+	return total;
+}
+#endif
 int main(int argc, char **argv) {
 	assert(argc == 2 || (argc == 3 && std::string_view(argv[2]) == "--completion-storage"));
 	const bool completion_storage = argc == 3;
@@ -242,10 +255,19 @@ int main(int argc, char **argv) {
 					for (auto &queue : queues) {
 						assert(!queue->busy());
 						const auto stats = queue->stats();
+#ifdef __APPLE__
+						// macOS runs every primitive on the queue's worker: the file primitives
+						// accepted are the work, and none ran natively.
+						const auto files = file_primitives(stats);
+						assert(files > 0 && stats.native_submitted == 0 &&
+							   stats.fallback_submitted == stats.fallback_completed);
+						std::cout << "native=" << files << " fallback=" << stats.fallback_completed - files << '\n';
+#else
 						assert(stats.native_completed > 0 &&
 							   stats.native_submitted == stats.native_completed);
 						std::cout << "native=" << stats.native_completed
 								  << " fallback=" << stats.fallback_completed << '\n';
+#endif
 					}
 				co_return;
 			}
