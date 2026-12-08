@@ -76,6 +76,51 @@ The Dekker pair: a reader's seq_cst increment and recheck against the publisher'
 
 Each handle charges one ledger, the mapping cap `detent_open_options.mapping_bytes` (reader.md D3, D143): 512 MiB when zero or when the caller's options struct ends before the field, as main's client mapping account (`src/detent_local/view.cc`). It counts each segment mapping rounded to pages and every allocation of each generation's page table: the segment table, the segment objects and the verified bitmaps. The page table takes it as both its heap and its mapping account; the core has no heap ledger. A cap below `DETENT_MINIMUM_MAPPING_BYTES`, one full pack and its bitmap, fails `detent_open` with `DETENT_INVALID_ARGUMENT`. An attach whose segment table the cap cannot hold fails with `DETENT_NO_MEMORY`, remembered like any attach failure. A cold miss past the cap maps nothing and fails that lookup alone with the fallback and `DETENT_NO_MEMORY` (the page access raises `ReadAdmissionRefused`, a `ReadSourceFailure` to its other callers); the generation keeps answering from the segments it holds. Nothing is evicted: segments leave with their generation, when a refresh frees its last view (step 1 of a refresh), as on main's client, whose default account refuses the same way. A full read of a store larger than the cap needs a raised cap: `tests/detent_reader/reader_capacity_probe.cc` reads a store at the default and at a raised cap. `change` is not charged; it is mapped whole.
 
+## Proposed: segments shared across a namespace's generations (R2 step 6)
+
+Not built; waits for a design check. A delta publish writes a namespace's changed path into a new
+segment and keeps the rest of its pages in the segments earlier generations wrote. Today the new
+generation's `PageTable` opens, checks, maps and hashes those again on first reference, though the
+previous generation's table holds them mapped and verified: an unchanged knob's first read after a
+publish spends about 100 us of its 0.47 ms there (`docs/perf/last-mile-reads.md`, "Step 4").
+
+**Rule.** When a refresh attaches generation B of a namespace whose installed generation is A
+(`attach(found, previous)` with `previous` = A), B's page table is built with A's as its donor if all
+hold: the refresh is not `detent_refresh`; B's cursor has A's identity and a position at or past A's
+(A4 already refuses a regression within an identity); B's `maximum_overrides` is at least A's; both
+tables charge the handle's one ledger. B then holds a reference to each segment published in A's
+slots (its **offers**, sorted by id, fixed after construction). A miss in B on a segment it was offered
+**adopts** it: B admits it against its own pack-count and extent bounds exactly as a segment it maps
+itself, takes a reference, and publishes it into its slot; no open, check, `mmap` or hash. A segment
+becomes reference-counted: each slot and each offer holding it is one reference, and the last release
+unmaps it and returns its charge.
+
+Why a bit set under A answers for B: a mark says the page's bytes hashed to its header's digest and
+passed first-touch checks at A's root position and override bound. B compares the reached header with
+its own reference before using any mark, as today, and its checks are implied by A's: a namespace
+node's revision at most the root position, a definition's revision at most its namespace's and its
+override count at most the bound all hold at a larger position and bound.
+
+| Segment S | B built from A | Miss in B on S | B reaches a page of S | A freed (refresh step 1) | B freed | Fork prepare |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mapped by A only | offered to B: +1 reference; B's counts unchanged | - (not offered) | - | released: unmapped | - | as today |
+| Offered to B, not adopted | - | adopt: B's bounds admit it (refusal as for a new mapping), +1 reference, slot CAS; a lost CAS drops it and answers from the winner | - | A's slot reference dropped; S stays mapped by the offer | offer released: unmapped if A is gone | adoption runs inside the miss's preparation admission, so a fork waits for it or it backs out before its reference |
+| Adopted by B | - | a hit | marked: header compare only; unmarked: first touch under B's root and limits, then the bit | stays (B's slot and offer) | both released | - |
+| Mapped by B itself | - | - | as today | - | released: unmapped | as today |
+| Offered, A's generation failed verification | offered as any (a page fails before its bit is set, so no mark is wrong) | adopt | first touch of unmarked pages | as above | as above | - |
+
+A lookup answers: B's slot hit as today; a miss consults B's offers (binary search by id) before the
+directory. Neither `detent_refresh` nor a change of identity offers anything, so both re-verify from
+the files. What it changes: segments leave with the last page table holding them, not with their
+generation; a segment offered and never adopted stays mapped until B is freed (at most the previous
+generation's segments, already charged), and one mapping charged to two generations is charged once.
+Files: `src/detent_local/lazy_page_access.cc` and `.hh` (reference counts, offers, adopt), `core.cc`
+(the donor in `attach`), `docs/mechanisms/verified-page-bitmap.md` (a mark outlives its first table).
+Tests, each checking values: an unchanged read after a delta adopts its segment (no second segment
+open, no second verification, the old value); a changed identity or `detent_refresh` adopts nothing;
+A freed while B reads an adopted segment (ASan); the mapping charge after both are freed returns to
+the baseline; a fork during an adoption leaves the child's mappings at the baseline.
+
 ## Fork (D10)
 
 The first open registers `pthread_atfork` handlers; a refused registration fails that open with `DETENT_NO_MEMORY`, and the next open tries again. Later opens read one atomic flag and take no lock, so a child forked while another thread is inside `detent_open` opens too. Live handles sit on a list under one mutex that open and close take. Prepare takes the mutex, then every handle's `refreshing` (waiting out any refresh in progress). Parent releases each and the mutex. Child zeroes every counter of every slot of every handle (its one thread is not inside a lookup, D1 item 8), releases each `refreshing` and the mutex. The child's lease descriptors share the parent's open file descriptions.

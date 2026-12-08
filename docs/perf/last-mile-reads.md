@@ -9,7 +9,12 @@ publisher, process spawns and the profile hook), `last-mile-reads-python.py` and
 
 ## Verdict
 
-27 of the 34 measured cases meet the bar; 7 are over it, in three groups:
+At the quest head (step 1 in, 2a reverted; "Steps measured" below): C2 S1000 meets the bar (0.47 ms
+p50, 0.73 to 0.93 ms p99); C2 S4's unchanged knob is over at p99 only (1.03 to 1.09 ms), from the CPU's
+lowest clock state after an idle sleep; C3 is over (1.7 to 2.8 ms p50); `detent get` waits on the
+owner's ruling on spawn.
+
+At `main`, 27 of the 34 measured cases meet the bar; 7 are over it, in three groups:
 
 1. C3, the first read after eviction, in the core: 2.27 ms p50 (S4) and 2.82 ms (S1000).
 2. C2, the first read after a republish, in the core: S1000 at 1.06 to 1.07 ms p50, 1.56 to 1.82 ms p99;
@@ -207,12 +212,85 @@ exclusive 731a64) is 6.54 ms p50 (A/A -0.80 ms), and `lmr_probe` also loads Home
 Whether the 1 ms bar for `detent get` includes spawn and exec is the owner's question; the numbers
 above keep spawn to exit and the in-process read apart.
 
+## Steps measured
+
+Each before/after is one exclusive job of six rounds, each round base, head, head', base' (the
+driver's `compare`): every build has its own A/A beside the difference, and the round differences show
+whether one round carries it. Microseconds unless marked; A/A is the second arm minus the first, p50 /
+p99.
+
+### Step 1: carry the entries whose slot did not move (kept)
+
+Base Detent:7d26757b (`main` merged), head Detent:bc88219c. C2 S1000: 261208-113223-a3cb9d; C2 S4:
+261208-113226-a7b219.
+
+| Cell | Case | Base p50 / p99 | Head p50 / p99 | A/A base | A/A head | Round p50 differences |
+|---|---|---|---|---|---|---|
+| C2 S1000 | changed | 1,164 / 1,803 | 474 / 728 | +15 / -547 | -28 / -48 | -588 to -724 (all six) |
+| C2 S1000 | unchanged | 1,141 / 1,818 | 479 / 934 | +28 / -568 | -7 / +78 | -626 to -725 (all six) |
+| C2 S1000 | second | 3.3 / 5.1 | 3.2 / 5.2 | +0.1 / -0.4 | +0.0 / +0.4 | -0.2 to +0.2 |
+| C2 S4 | changed | 475 / 873 | 424 / 882 | +4 / -58 | -78 / -1 | -197 to +130 |
+| C2 S4 | unchanged | 606 / 1,082 | 512 / 1,065 | -101 / +19 | -27 / -16 | -178 to +93 |
+
+C2 S1000 falls 0.69 ms at p50 and 1.08 ms at p99 (changed), far past every A/A: the walk no longer
+reaches the new table's pages (minor faults per read 36 to 4). C2 S4 does not move beyond its A/A
+(four entries, no sort to save worth measuring). The unchanged knob's head' arm reached 1.01 ms p99,
+so S1000's unchanged p99 meets the bar with little margin.
+
+### Experiment 2a: advise each cold range before faulting it (reverted)
+
+Base Detent:bc88219c, head Detent:5ddb61d4 (`F_RDADVISE` on `selected`, `MADV_WILLNEED` on the
+`change` words and a first touch's page). C3: 261208-113528-5bc997; regressions: 261208-113530-bb0691.
+
+| Cell | Case | Base p50 / p99 | Head p50 / p99 | A/A base | A/A head | Round p50 differences |
+|---|---|---|---|---|---|---|
+| C3 S4 | read | 1,689 / 2,896 | 1,708 / 2,963 | -6 / -238 | -9 / -52 | -24 to +85 |
+| C3 S1000 | read | 2,403 / 3,615 | 2,219 / 5,007 | +14 / -191 | -59 / +1,371 | +171 to -874 |
+| C4 S4 | first touch | 18 / 41 | 18 / 38 | -0.6 / -9.5 | -0.6 / +3.6 | -0.5 to +0.2 |
+| C1 S4 stopped | read | 427 / 657 | 418 / 654 | -10 / -29 | +37 / +7 | -60 to +43 |
+| C2 S4 | changed | 317 / 895 | 331 / 868 | -6 / -7 | +11 / +10 | -160 to +167 |
+| C2 S4 | unchanged | 398 / 1,102 | 415 / 1,088 | -7 / +20 | +7 / -6 | -89 to +95 |
+
+No row wins beyond its A/A. C3 S4 keeps its 2 major faults in the open and 5 in the get at head, so
+the advice did not change how the pages arrive. C3 S1000's -184 us is one round's -874 us (the other
+five +171 to -170): the `selected` advice moved about 120 us into the open and took about 270 us out of
+the get, a phase shift within the cell's spread. Reverted at Detent:49de01cd. The advice runs just
+before the fault it serves, so there is nothing for it to overlap; overlap needs the reads issued
+before the first of them waits (plan step 2b), and the clones' CPU alone is near the bar (below).
+
+C3 S4 at this base is 1.69 ms p50, against 2.27 ms in the baseline job hours earlier at the same
+cold-path code; within each job the arms agree, so cross-job differences of this size are the host's.
+
+### Step 4: what C2 S4's slow mode is
+
+Detent:4f45531a, exclusive 261208-113634-681910 with `LMR_CALIBRATE=1`: a fixed 20,000-step xorshift
+loop timed just before each read. C2 S4 there: changed 358 / 839 us (A/A +32 / +22), unchanged 466 /
+1,030 us (A/A +41 / +24).
+
+The loop's time takes four values, 30.4, 46.4, 60.3 and 92.8 us (ratios 1 : 1.53 : 1.98 : 3.05): the
+core's clock states. Of the 37 unchanged reads at or over 0.9 ms among each run's five slowest, 35 ran
+right after a loop of 92.8 us or more, twice its run median of about 46 us; the other two are a 1.05 ms
+read after 60.3 us and one 18 ms preemption. In three of the four runs whose slowest reads ran at
+faster states, p99 is 0.69 to 0.76 ms (the fourth's is that preemption). A preceding `collect` is not
+the cause: 27 of those 35 reads followed none. So C2 S4's p99 is its median work (about 0.47 ms) run at half clock after the probe's
+2 ms sleep, the state an idle reader process wakes in. Under the bar it needs its work cut by 10% at
+least, 20% for margin: about 100 us at full clock.
+
+The marks (28056a) show where an unchanged read spends that 100 us more than a changed one: it opens,
+checks and maps two segments to the changed read's one (`seg.*` 126 against 62 us) and verifies the
+pages it reaches there again (`page.verify` 52 against 21, first touch 8 against 1). The delta publish
+writes the changed path into a new segment and keeps the rest in the segments earlier generations
+wrote, which the reader already holds mapped and verified under the previous generation's page table;
+the new generation's table opens, checks, maps and hashes them again. Plan step 6 shares them.
+
 ## Plan
 
 Ranked by what each step closes. Gains are estimates from the marks until an exclusive A/A before and
-after measures them; each step lands with its own.
+after measures them; each step lands with its own. Status: step 1 done (C2 S1000 met); 2a reverted;
+step 4's probe done (the slow mode is the clock); step 3 waits for a design review; step 5 for the
+owner; step 6's lifecycle table for a design check (`docs/mechanisms/reader-core.md`).
 
-1. C2 S1000 (changed and unchanged, p50 and p99): refresh only what moved. `refresh_locked` carries
+1. Done. C2 S1000 (changed and unchanged, p50 and p99): refresh only what moved. `refresh_locked` carries
    each installed entry whose slot sequence has not moved into the new view as it is (no `find`, so no
    table page reached or hashed), finds and attaches only the moved ones and `want`, and merges into
    the sorted entries instead of sorting. The walk's 0.80 ms becomes a copy of 1,000 entries (tens of
@@ -222,7 +300,11 @@ after measures them; each step lands with its own.
    that changes, removes or reassigns a namespace moves its slot's sequence, as lookups already trust
    (`core.cc`, the entry's `sequence` check). Files: `src/detent_reader/core.cc`,
    `docs/mechanisms/reader-core.md`.
-2. C3 S4 and S1000: overlap the cold reads, no format change. Advise `change` and `selected` together
+2. Open. C3 S4 and S1000: overlap the cold reads, no format change. 2a (advice before each fault) won
+   nothing; 2b would issue the reads of `.image` and `.read` before either waits. First, the attribution
+   `core-pageout` measures: C3 clones the store, so each file is a new vnode as well as uncached data;
+   C3p evicts the pages of the same files and keeps their vnodes. C3 minus C3p is the vnode cost, which
+   no overlap removes; C3p minus C1 the page-in cost overlap can hide. Advise `change` and `selected` together
    at open (`F_RDADVISE` or `MADV_WILLNEED` on both before the first load; at S1000 the whole 8 KB of
    `change`), and in `attach` open `.image`, `.lease` and `.read` and advise them together before
    reading any, then advise the segment page as soon as the root names it. Expected: two to three of
@@ -238,7 +320,8 @@ after measures them; each step lands with its own.
    publisher's writer of the records. With 2 and 3, C3 S4 is about 1.2 to 1.4 ms p50: its CPU alone
    is about 1.0 ms, so C3 is the likely A4 gap unless the cold CPU (system 0.80 ms against C1's
    0.31 ms) also falls.
-4. C2 S4 unchanged, p99: first find the slow mode's cause, probe only: tag each C2 record with its
+4. Probed: the slow mode is the CPU's lowest clock state ("Step 4" above); the lever is step 6. C2 S4
+   unchanged, p99: first find the slow mode's cause, probe only: tag each C2 record with its
    publish index and whether `collect` preceded it, and time a fixed calibration loop just before the
    read. If it is the clock, the lever is the per-publish fixed path of about 0.45 ms (`store_table`
    84, the three record opens 173, the segment 143 us): cutting 100 to 150 us puts the slow mode
@@ -250,6 +333,15 @@ after measures them; each step lands with its own.
    split exec with a minimal binary of the same link line before choosing between dead-stripping, a
    smaller text and fewer initialisers. Files: `src/detent_agent/main.cc` and the `detent` target in
    `src/CMakeLists.txt`.
+6. C2 unchanged (S4 p99, S1000 p99 margin): a namespace's generations share the segments they both
+   reference. A new generation's page table takes the previous generation's mapped segments, each with
+   its verified bitmap, and adopts one at its first reference to it instead of opening, checking,
+   mapping and hashing it again. Expected: about 100 us off an unchanged read at full clock (the
+   second segment's 62 us and the 38 us of re-verifying its pages), so the slow mode falls from about
+   1.0 to about 0.8 ms. It adds a mechanism (segments outlive the page table that mapped them), so
+   its lifecycle table comes first: `docs/mechanisms/reader-core.md`, "Proposed: segments shared
+   across a namespace's generations". Files: `src/detent_local/lazy_page_access.cc` and `.hh`,
+   `src/detent_reader/core.cc`, `tests/detent_reader/test_reader_core.cc`.
 
 ### Step 3, proposed for a design review: the reader metadata in the image record
 
