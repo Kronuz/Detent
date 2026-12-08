@@ -11259,6 +11259,12 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-926"
+    },
+    {
+      "at": "2026-12-08T02:15:45",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-927"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -16670,6 +16676,8 @@
         "journal-record-order",
         "consensus-read-lease"
       ],
+      "base": "83cb64e6a668a035facf1e7270981ac3a4a731ec",
+      "branch": "quest/detent/consensus-journal-pin",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -16685,6 +16693,7 @@
         "CMakeLists.txt",
         "test/driver_leave_test.cc"
       ],
+      "journal": "../Detent-wt/detent/consensus-journal-pin",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -16692,9 +16701,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "consensus runs on journal-record-order's journal",
-      "updated": "2026-12-07T16:04:03"
+      "updated": "2026-12-08T02:21:52",
+      "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
       "accepted": {
