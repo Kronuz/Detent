@@ -5,7 +5,7 @@
 // open: a session open over a warm pooled TLS connection; next-raw, next-zstd: an open and a next
 // answered with one namespace's 100K-record full copy, pooled; relay: the relay's blocking upstream
 // fetching a 1 MiB file, a TLS connection per request; health-tls, health-plain: the CLI probe.
-// Prints one JSON line. It builds against Detent main's client too, for the A/B baseline.
+// Prints one JSON line; ledger_peak is the admitted peak of the session ledger. It builds against Detent main's client too, for the A/B baseline.
 #include "namespace_server_fixture.hh"
 #include "detent_delivery/namespace_session.hh"
 #include "detent_transport/await_io.hh"
@@ -257,9 +257,9 @@ int main(int argc, char **argv) {
 	getrusage(RUSAGE_SELF, &usage);
 	std::printf("{\"workload\":\"%s\",\"count\":%d,\"caller_cpu_ns_per_op\":%.0f,\"allocations_per_op\":%.1f,"
 				"\"allocated_bytes_per_op\":%.0f,\"connections_per_op\":%.3f,\"response_bytes\":%zu,\"records\":%llu,"
-				"\"max_rss\":%ld}\n",
+				"\"max_rss\":%ld,\"ledger_peak\":%zu}\n",
 				workload.c_str(), count, double(cpu) / count, double(allocations) / count, double(allocated) / count,
 				double(server.connections - warm_connections) / count, response_bytes,
-				static_cast<unsigned long long>(store.records), static_cast<long>(usage.ru_maxrss));
+				static_cast<unsigned long long>(store.records), static_cast<long>(usage.ru_maxrss), ledger->peak());
 	return 0;
 }
