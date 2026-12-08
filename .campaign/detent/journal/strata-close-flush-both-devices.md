@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: ready for review (round 4 at strata:90384831 code; evidence being submitted)
+State: waiting on jobs 261208-123619-01932e 261208-123637-1ab6f3 261208-123640-6f74ea 261208-123643-18a36e 261208-123647-066461 261208-123650-ca6796 261208-123653-f0b9e4 261208-123657-a22bd4 261208-123718-a0b971 261208-123722-00daff 261208-123725-eef36e 261208-123728-185c8a (round 4 evidence at strata:90384831, pushed)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -44,7 +44,7 @@ Round 4 (lead: the install path's V5 sweep, table first):
   `mark_damaged` on the two damage paths). Test `install_test plain` (activation cut at each op
   and after its end, coin, 8 seeds; a damaged stage's activation, 64 seeds). Mutants:
   install_mutants `install-unordered`, `holder-unordered-plain`, `sweep-unordered` (plain);
-  refound_mutants `activation-unordered` (release-cut 8). `holder-unordered` retargeted.
+  refound_mutants `activation-unordered`. `holder-unordered` retargeted.
 - Cancelled superseded at 894eb94c: c9b45b (release-cut 8), 9ede8d (crash seeds). Read whole:
   4451ad release-unflushed killed (release-cut 2, 16 FAIL); 8d1929 install-unflushed killed (4
   FAIL, index-drive and coin ends); 9bccc8 close-unbarriered killed (close-cut 16, 74 FAIL).
@@ -55,21 +55,22 @@ Round 4 (lead: the install path's V5 sweep, table first):
 
 ## Next
 
-1. Probe 550f64 green, then State ready for review; evidence at the head: A7 release-cut 256 +
-   running-cut, A5 suite + crash seeds 1-41 plain, mutants for each ordering point.
-2. The whole-mechanism re-review.
+1. Read each round-4 job whole when it ends; fill the Evidence table's pending cells.
+2. The whole-mechanism re-review (the lead's), the install path's table included.
 
-## Evidence (round 3, strata:2e2194fc, journal pin 804b671)
+## Evidence
+
+Round 4, strata:90384831 (journal pin 804b671). Round 3's jobs at strata:2e2194fc are superseded.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261208-112920-9b3079 (done: close-cut 16 256 cases ok, 41 656 ok, 0 FAIL, 0 holds-no-group); fails-without 261208-112957-fb397a (9748b770, journal 804b671: exit 1, 7 "two disk, a write" FAIL) |
-| A2 | 261208-112920-9b3079 (checkpoint-cut 16: 128 cases ok); fails-without 261208-113002-9ba721 (7720186a, journal 804b671: exit 1, 10 FAIL); D196's base run 261208-102151-27eeac (941e2e7a: 19 "index older than the journal") |
-| A3 | 261208-112920-9b3079 (flushes by value); mutants 261208-112933-9bccc8 (close-unbarriered), 261208-112937-128495 (close-index-unflushed) |
-| A4 | 261208-113018-144d52 (strict, done): checkpoint 6 -> 49 ms, checkpointing close 5 -> 32 ms, head-moving release 0.9 -> 22 ms per group, flushes 2/2/1; group-close.md at strata:894eb94c |
-| A6 | group-close.md "strata's head never passes the journal's flushed log", table at strata:4878322a |
-| A7 | 261208-112924-c9b45b (release-cut 8, running-cut 8); mutants 261208-112941-4451ad (release-unflushed), 261208-112945-8d1929 (install-unflushed) |
-| A5 | 261208-113006-9ede8d (crash seed=1-41 plain); suite 261208-113010-765444 |
+| A1 | 261208-123650-ca6796 (close-cut 16, close-cut 41: pending); fails-without 261208-112957-fb397a (9748b770, journal 804b671: exit 1, 7 "two disk, a write" FAIL) |
+| A2 | 261208-123650-ca6796 (checkpoint-cut 16: pending); fails-without 261208-123718-a0b971 (close-index-unflushed on checkpoint-cut 16: pending); D196's base run 261208-102151-27eeac (941e2e7a: 19 "index older than the journal") |
+| A3 | 261208-123650-ca6796 (flushes by value: pending); mutants 261208-123722-00daff (close-unbarriered, close-cut 16), 261208-123718-a0b971 (close-index-unflushed, checkpoint-cut 16): pending |
+| A4 | 261208-113018-144d52 (strict, done): checkpoint 6 -> 49 ms, checkpointing close 5 -> 32 ms, head-moving release 0.9 -> 22 ms per group, flushes 2/2/1; group-close.md at strata:894eb94c. Round 4 adds no device flush (ordering points on an install's activation only), so the numbers stand |
+| A6 | group-close.md at strata:90384831: "strata's head never passes the journal's flushed log" (D197's commit sites) and "The install path on the index's device" (13 rows; table first at strata:dd61f3d2) |
+| A7 | 261208-123619-01932e (release-cut 256, running-cut 32, install_test plain: pending); fails-without 261208-123725-eef36e (release-unflushed), 261208-123728-185c8a (install-unflushed), 261208-123637-1ab6f3 (activation-unordered, release-cut 64), 261208-123640-6f74ea (install-unordered), 261208-123643-18a36e (holder-unordered-plain), 261208-123647-066461 (sweep-unordered): pending; base 261208-115749-697ae3 (894eb94c: 28 install-coin FAIL of 2304) |
+| A5 | 261208-123653-f0b9e4 (crash seed=1-41 plain: pending); suite 261208-123657-a22bd4 (pending) |
 
 ## Messages
 
