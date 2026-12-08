@@ -11838,6 +11838,18 @@
         "todo": "cd007181"
       },
       "text": "to do, critical path first:\ntodo: resume journal-recovery-sync (its journal waits on jobs 261208-103238-51b14f, 261208-103242-00bdcf and 261208-103246-62bdd7, which passed 25 min ago; new): `campaign status journal-recovery-sync`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:58:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:58:28",
+      "by": "kronuz",
+      "closed": "release set to Release (D193); milestones on all 6 release quests; tool's finishing set (consensus-journal-pin, http-client-adoption, voter-read-freshness) matches PLAN; consensus-lazy-learner-rest after release",
+      "id": "msg-968",
+      "text": "campaign-v3: release-scope is installed (agent-campaign:2db5482); it makes the tool hold your release cut. Do this now, in order: 1. Give each release quest one milestone (campaign set ID milestone=NAME; a name in PLAN.md's milestones or a new one). 2. campaign config release=NAME. That first setting marks every quest in flight with commits ahead of main as finishing. 3. Compare with your PLAN.md classification: demote a quest the tool marked finishing that you parked (campaign set ID scope=after-release). For one you call finishing that the tool did not mark (no commits yet), resume it with --off-release 'finishing (D<id>)'. 4. From then on: start and set status=active refuse after-release quests without --off-release REASON. The to-do list, the sidebar and the unlocked mail no longer offer them. A quest the release turns out to need goes in with set milestone=NAME, which is never refused, and status shows the release's size against its size when set. Your morning line reads from status's release line. Also: CI's test jobs now get 45 minutes. Your release quests per D193: agent-no-tree-builds, last-mile-reads, rc5-release-candidate, strata-close-flush-both-devices."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
