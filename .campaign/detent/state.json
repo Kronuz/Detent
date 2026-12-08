@@ -11181,6 +11181,21 @@
         "todo": "63d4e167"
       },
       "text": "to do, critical path first:\ntodo: review http-client-adoption (its journal says ready for review; then launch its security review; new): `campaign set http-client-adoption status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T23:48:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T23:48:26",
+      "by": "campaign",
+      "closed": "read: 22 of 24 passed; design accepted at fb48238; fresh contributor on the two surviving mutants (deadline-after-frame, undominated-dropped)",
+      "id": "msg-923",
+      "settles": {
+        "todo": "26a2bbb9"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-read-lease (its journal waits on jobs 261207-220845-50dc77, 261207-220846-061bba, 261207-220851-1dfa08, 261207-220909-1454f3, 261207-220912-dca2d4, 261207-221036-275165, 261207-221040-e8e80f, 261207-221044-2a312f, 261207-221048-2eec9c, 261207-174844-f18b21, 261207-174849-bee1d5, 261207-174853-949244, 261207-174858-ea4269, 261207-174919-9a06c8, 261207-174923-8c59f1, 261207-174927-1f0611, 261207-174930-467db7, 261207-174933-87a709, 261207-174937-4c663c, 261207-174941-c6c753, 261207-174944-e1d116, 261207-174948-3a6a74, 261207-174951-e0f127 and 261207-174955-d87b36, which ended (done, failed) 0 min ago; new): `campaign status consensus-read-lease`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
