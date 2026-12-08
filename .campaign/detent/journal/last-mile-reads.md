@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: working
+State: waiting on jobs 261208-113215-a64846 261208-113223-a3cb9d 261208-113226-a7b219 261208-113518-7ea577 261208-113520-4f2485 261208-113528-5bc997 261208-113530-bb0691 261208-113634-681910; blocked on lead: the test file (Blocked on)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,17 +10,29 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 Session 4 (lead rulings 1-4: A2 is [artifact]; file set widened; steps 1, 2, 4 go ahead; step 3 a
-proposal only; step 5 waits for the owner). Merged main (99 commits, none in src/include/bindings/tests).
-Step 1: the refresh walk's lifecycle table is in docs/mechanisms/reader-core.md ("The walk across a
-publish"); lead ruling 3 sequences the code right after it, so the design check runs with the review.
+proposal only; step 5 waits for the owner). Merged main at Detent:7d26757b (99 commits, none in src,
+include, bindings or tests).
+
+- Step 1 (Detent:d78b0180 table, Detent:bc88219c code): the walk carries entries whose slot did not
+  move, keeps the installed order, inserts `want` in place (no sort). Before/after (base main, head
+  bc88219c), exclusive: a3cb9d (C2 S1000), a7b219 (C2 S4), after smoke a64846.
+- Experiment 2a (Detent:5ddb61d4): advise each cold range before faulting it (F_RDADVISE on
+  `selected`, MADV_WILLNEED on `change`'s loaded words and on a first touch's page). Before/after
+  (base bc88219c, head 5ddb61d4), exclusive: 5bc997 (C3 S4, S1000), bb0691 (C4, C1, C2 S4 regressions),
+  after smoke 4f2485. Reader tests at 5ddb61d4: 7ea577 (light; covers step 1 too).
+- Step 4 probe (Detent:4f45531a): C2 records tagged with the collect before them and a calibration
+  loop; exclusive 681910 (C2 S4, LMR_CALIBRATE=1).
+- Probe modes: `last-mile-reads.sh prepare-core` (C probe only) and `compare OUT BASE CELL...` (rounds
+  of base, head, head', base': each build's A/A and head minus base, pooled and per round).
 
 ## Next
 
-1. Step 1 code in core.cc: carry entries whose slot did not move, keep the installed order (no sort).
-2. Exclusive before/after A/A on C2 S1000 (and S4) with the driver's base/head arms.
-3. Test `moved_together` (needs tests/detent_reader/test_reader_core.cc: Blocked on), its
-   `--fails-without` job at the mutant (carry ignoring the sequence).
-4. Step 2 (overlap the cold reads) with its own exclusive A/A; then step 4's probe.
+1. Read 681910, a3cb9d, a7b219, 5bc997, bb0691 whole; record before/after in docs/perf/last-mile-reads.md.
+2. 2a keeps or reverts by its numbers (each span's share in a marked profile if attribution is unclear).
+3. Experiment 2b: overlap `.image` and `.read` (advise both before reading either).
+4. With the test file: `moved_together` (value test) and its `--fails-without` at the mutant (carry
+   without the sequence compare), A5's bound test; then State ready for review and `campaign verify`.
+5. Step 3's proposal (`.read` folded into `.image`) written in the perf note for the design review.
 
 Ranked plan (expected gains are estimates from the marks):
 1. C2 S1000: refresh only entries whose slot sequence moved, merge instead of sort: walk 0.80 ms -> tens
@@ -66,6 +78,17 @@ holds the exclusive baseline (27 of 34 cells meet 1 ms), where the time goes in 
 cells, and the ranked plan. No product code changed. Open: A3 to A5, which need the file set above.
 
 ## Rulings I made
+
+- Lead ruling 3 sequences step 1's code right after its lifecycle table, so the design check of the
+  table runs with the quest's review rather than as a stop.
+- The carry rule: not `detent_refresh`; same `change` file (device and inode); the entry watches its
+  own generation's slot; its sequence loaded before the new table equals `seen`. A failed attach at
+  its generation's slot is carried without retrying until its slot moves or `detent_refresh`, as
+  reader-core.md already states; before, every refresh retried it.
+- Before/after jobs measure the quest head against its base in one exclusive job, four arms a round
+  (base, head, head', base'), so each build has its own A/A beside the difference.
+- Step 4's probe runs at the quest head: the slow mode is the same at main (the baseline), and the
+  probe changes only the probe.
 
 - Release workload: 100K int64 knobs in two shapes, S4 (4 x 25,000, the pinned 100K corpus's shape)
   and S1000 (1,000 x 100); 5M is after release (D193). Written by GenerationWriter, the agent's own
