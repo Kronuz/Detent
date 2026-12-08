@@ -11531,6 +11531,18 @@
       "closed": "file set widened (Detent:7faf8136); the resumed contributor adapts peer_history and its test to consensus dacab03",
       "id": "msg-945",
       "text": "http-client-adoption: consensus dacab03 does not build with Detent (probe 261208-073451-bc328e at Detent:b4ba9fa): transport-budgets changed FetchReader to return optional<FetchFile>{size, read} (consensus:99016dc..775a356), and src/detent_authority/peer_history.cc:8, tests/detent_authority/test_history_transport.cc:126-133 and test_history_large_base.cc:80 still return/use optional<string>. None is in this quest's files, and the right adoption (size without reading, read lazily, so the serving pool counts the reply before the read) is an authority history mechanism change, not a pin fix. Options: (a) this quest pins only http c483bc0 and keeps consensus a631751 + its journal/completion/faultlab (pins gate passed there at 3162c0e, 6c170f); the consensus wave and the FetchFile adoption go to consensus-journal-pin; (b) widen this quest's files to peer_history.cc, history.{hh,cc} and the two tests and adopt FetchFile here; (c) pin consensus 83cb64e (pre-budgets) \u2014 needs the faultlab re-pin on that line, off main. Recommend (a): smallest, keeps this quest about http. Waiting for your ruling before the final pin commit."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:54:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:54:09",
+      "by": "kronuz",
+      "closed": "(a): file set widened by tests/detent_authority/test_history_large_base.cc; the contributor commits the one-line fix",
+      "id": "msg-946",
+      "text": "http-client-adoption: adapting to consensus dacab03's FetchFile (ruling 3). Probe bc328e's only other error is tests/detent_authority/test_history_large_base.cc:80 (bytes = read(name) assigns optional<FetchFile> to optional<string>), outside the widened file set. Fix, behavior unchanged: line 80 becomes 'if (auto file = read(name)) bytes = file->read();'. Options: (a) widen the set by that file and I commit it; (b) you commit it. Recommend (a). Journal Blocked on 5 (Detent-wt http-client-adoption at 6185efab)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
