@@ -43339,7 +43339,7 @@
         "correctness",
         "design"
       ],
-      "milestone": "M5 Release candidate (RC-5)",
+      "milestone": "Release (D193)",
       "needs": [
         "rc1-integration",
         "resource-adoption",
@@ -43348,11 +43348,12 @@
         "persistent-map-adoption"
       ],
       "provides": [],
+      "reason": "release item per D193's classification",
       "repo": ".",
       "risk": "critical",
       "status": "planned",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-11-08T15:38:09"
+      "updated": "2026-12-08T10:58:48"
     },
     "reactor-abortlist-thread": {
       "accepted": {},
