@@ -26491,7 +26491,38 @@
       "worktree": ""
     },
     "faultlab-plain-data-barrier": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-08T12:42:04",
+          "base": "0d1d33d663ad17e1b5c1c22dcc3072eb33fb3dc9",
+          "blobs": {
+            "CHANGELOG.md": "100644:ef10705295bd331d36b6c2a276f1bf375ebff01e",
+            "docs/api.md": "100644:213d27a141a36a2d394a0813f54ad2360f6baca6",
+            "docs/mechanisms/crash-model.md": "100644:c2a3b7f5079833d8307f56f67dac50ccc0f18cb6",
+            "include/faultlab/faultfs/file.h": "100644:aa0c53fc3ba3bc32886494cd2866fd6052eabc9c",
+            "include/faultlab/faultfs/filesystem.h": "100644:7cd99ed468117c04c0e0ddecfd05131dc5ec2998",
+            "include/faultlab/faultfs/types.h": "100644:591722741fa3d1bfe876f4757a532082007cd72d",
+            "test/model_test.cc": "100644:7dcb1c029f71f44beb13d97aec4c3c262ea60f5a"
+          },
+          "by": "review",
+          "commit": "1e9cf69a58ba311347f85c0f9b6e309f480bfe9e",
+          "criteria": "20396ad207283e85",
+          "diffs": {
+            "CHANGELOG.md": "b80ce654794104c2",
+            "docs/api.md": "74784dc4c6d6c953",
+            "docs/mechanisms/crash-model.md": "e690b94927b3db2a",
+            "include/faultlab/faultfs/file.h": "82aa33b9b59683d9",
+            "include/faultlab/faultfs/filesystem.h": "c4dac6748446d7f0",
+            "include/faultlab/faultfs/types.h": "4adeab0d3d1d5c2f",
+            "test/model_test.cc": "4425cb2173817e50"
+          },
+          "findings": {},
+          "note": "",
+          "review": "8217b3bf94f151159b1035df5f58782c52345748",
+          "reviewed": "1e9cf69a58ba311347f85c0f9b6e309f480bfe9e",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "0d1d33d663ad17e1b5c1c22dcc3072eb33fb3dc9",
       "branch": "quest/detent/faultlab-plain-data-barrier",
@@ -26550,7 +26581,7 @@
       "risk": "high",
       "status": "review",
       "title": "faultlab models macOS plain sync_data as a barrier",
-      "updated": "2026-12-08T12:41:43",
+      "updated": "2026-12-08T12:42:04",
       "worktree": "../faultlab-wt/detent/faultlab-plain-data-barrier"
     },
     "first-read-1ms": {
