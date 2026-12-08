@@ -9,15 +9,27 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+T1: reproduce the reviewer's running-cut (k 0, coin end, seeds 3, 4, 5 at strata:a6e6973b) with a
+dump of the turn log at the cut: a scratch branch `scratch/running-cut-dump` of journal (not the
+quest branch) prints, under `JOURNAL_DUMP=1`, each staged turn, each ordering point and device
+flush, and the recovered items when recovery finds damage. Scripts in the worktree's
+`.scratch/detent/journal-running-cut/`.
+
+Hypothesis (unconfirmed): in plain mode a turn's barrier is `fsync`, which neither flushes nor
+orders on macOS, so two turns written after the last ordering point can persist out of order
+(a later turn's sector new, an earlier one's old); recovery's rule 6 (turn-log-damage.md) reads
+that as damage and bounds, then loses, the group, though its records through the last device
+flush were durable.
 
 ## Next
 
-1. <step>
+1. Read the dump; write A1 (record-order.md) with the cut point and the missing ordering point.
+2. Decide where the fix lives (journal, or completion's plain `sync_data` call); stop if it is
+   outside journal's file set or changes a format.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
