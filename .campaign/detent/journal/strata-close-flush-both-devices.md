@@ -1,7 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: round 2 (D196) in progress: merged base strata:941e2e7a (journal 804b671 pinned), every
-fresh checkpoint flushes both devices; building and running close-cut/checkpoint-cut locally.
+State: ready for review (round 2 at strata:a6e6973b)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
