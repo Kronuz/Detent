@@ -21,12 +21,14 @@ auto error, fixed in 1f3f228; its 11 tests passed).
    macos-x86_64 groups fetch-alongside-consensus and -leader-sync each 15 of 16 exact, one fetch
    "Resource temporarily unavailable". Cause (R9): node 1's second fetch of a round waits on its
    lane for the 1 MiB `calling` pool the first holds whole; a machine-wide stall (both processes
-   failed within 0.3 s of wall time, 63.75 s vs 64.03 s from ctest's start; journal operations of
-   2.9-6.0 s; rpc-lane.md's CI shape, a sendto held 5.2 s on macos-15-intel) ended node 1's two
-   Bulk links (6 links vs 5, 0 Control links gone). The sent fetch ended connection_aborted at
+   failed within 0.3 s of wall time, 12:25:03.76 and 12:25:04.03 on the runner; journal operations of
+   2.9-6.0 s; rpc-lane.md's CI shape, a sendto held 5.2 s on macos-15-intel) ended the Bulk links
+   (links established 6/5/5 against 4/3/3 in passing runs, probe 261208-044821-72e696: three
+   links re-established, 0 Control links gone). The sent fetch ended connection_aborted at
    both ends (1 and 1) and was asked again; the waiting one ended not_processed at node 1 (its
    server counted 0 aborted), reported try_again, never asked again. Not the new `overloaded`:
-   node 3 serves 2 x 8 MiB a round of its 64 MiB pool. ask()'s done is unchanged from main
+   node 3 serves 2 x 8 MiB a round of its 64 MiB pool (probe 72e696: high water 16 MiB on nodes 2
+   and 3 over 12 passing runs at 1f3f228). ask()'s done is unchanged from main
    83cb64e: pre-existing, exposed by the stall. Fix consensus:dacab03 (adds no mechanism: one
    predicate in ask()'s done; the review has not seen it, the lead decides whether it goes back).
 
