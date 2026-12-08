@@ -124,8 +124,9 @@ consensus:00207af (item 2, Blocked on 1).
 
 ## Next
 
-1. CI 48158690510: macos-x86_64 and macos-arm64 were still running when the round was set ready;
-   every other job, asan and tsan included, passed.
+1. CI 48158690510 at Detent:1719860 completed green (macOS x86_64 and arm64, Linux gcc/clang/
+   arm64, asan-ubsan, tsan, pin-check, bindings; freebsd and headers skipped by its plan). Later
+   commits are docs and journal only.
 2. The lead's review and the owner's call on A6's open gap (Result).
 
 ## Blocked on
