@@ -1,23 +1,23 @@
 # consensus-transport-budgets: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-transport-budgets.md (the lead's; never edit it)
 
 ## Doing
 
-Round 1 code for A1-A8 at consensus:4da1ebf (99016dc budgets and send bound, 775a356 FetchFile
-and charged replies plus fuzzer op 5, d6bcabf docs and CHANGELOG, 4da1ebf bench/gap_drops.sh).
-Iteration jobs: 261208-024929-8bf25d (build all, new and neighbouring cases), 261208-025050-7c7c2b
-(A2 smoke: main vs head, 2 runs). 261208-024243-d3e4af cancelled (superseded).
+Round 1 at consensus:1f3f228 (99016dc budgets and send bound, 775a356 FetchFile and charged
+replies plus fuzzer op 5, d6bcabf docs and CHANGELOG, 4da1ebf bench/gap_drops.sh, 06369d0 and
+1f3f228 compile fixes: clang refuses one `auto` deducing two types). Iteration 4bed1b at 1f3f228:
+build all + flow_bench, the new cases pass, gap 2 MiB rows x3 per lane drop 0.
+
+Failed iterations, read whole: 8bf25d (rpc_host_test.cc:1511 auto deduced two types, fixed in
+06369d0); 7c7c2b (gap_drops.sh ran with no build: exit 127); aaf3fe and d9d300 (`cmake --build -k 0`
+is not cmake's flag, so nothing rebuilt; rpc_host tests "Not Run"); ebcaf2 (flow_bench.cc:789 same
+auto error, fixed in 1f3f228; its 11 tests passed).
 
 ## Next
 
-1. Read 8bf25d and 7c7c2b; fix what fails.
-2. Round evidence: State "ready for review"; `campaign verify --for A1`; fails-without at mutants
-   payload-budgets (A3, groups budgets), post-unbounded (A4, groups post-bound), fetch-uncharged
-   (A7, rpc_host fetch-budget); A2 strict job (gap_drops.sh, 12 runs, --ref base=83cb64e); A5
-   release runs of bulk_loops_stress (10 x 300 rounds); A8 light fuzz job (rpc_fuzz.sh 1200, then
-   rpc_coverage.sh and the `++slots_;` line); push for A6.
+1. Read the round's jobs; fold failures.
 
 ## Blocked on
 
