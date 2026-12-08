@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: blocked on lead: the consensus commit that pins journal:804b671 (consensus-journal-pin, Blocked on 6)
+State: ready for review
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,15 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Round 7 (resume brief, lead: consensus-journal-pin landed at consensus:8b10980 on journal:804b671):
+pins at Detent:042b564 (consensus 8b10980, journal 804b671; http c483bc0, reactor 9e966bd,
+faultlab 86f9ce0 unchanged); consensus b5c70f2..8b10980 changes no public header.
+tools/check_pins.py there: 32 libraries, 43 shared declarations, 0 mismatches. `campaign pin
+--push` does not apply: Detent main pins consensus 00207af and reactor d28e5e0, and 8b10980 needs
+this quest's reactor move and FetchFile adaptation, so the pin lands with the quest. Main merged
+at Detent:03f9cee (docs only). EX-2's row brought to the final pins (A8). Evidence: the round 6
+jobs rerun at this head, `campaign verify`; A7's A/B section is written from the A/B's logs.
 
 Round 6 (resume brief, lead rulings): D193 release cut, finish as scoped, non-blocking findings
 go to "After release". Pins: http_lib -> http:c483bc0; faultlab:86f9ce0 and consensus:b5c70f2
@@ -130,11 +139,7 @@ consensus:00207af (item 2, Blocked on 1).
 
 ## Blocked on
 
-6. The consensus commit that pins journal:804b671 (journal main 10168c3 + the faultlab pin), from
-   consensus-journal-pin, on consensus main (lead, msg-951). Then this quest pins journal:804b671
-   and that consensus commit and submits the final-head evidence; it lands after
-   consensus-journal-pin. Detent needs no code change for journal 10168c3: probe
-   261208-081357-95b59b passed, native suite 242/242 (lead's read).
+Nothing. (6 cleared: consensus-journal-pin landed at consensus:8b10980, pinned at Detent:042b564.)
 
 ## Evidence
 
@@ -262,6 +267,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 10. msg-2 (lead: Blocked on 3 answered, final pins; Blocked on 1 ruled earlier): pins committed
     at Detent:55dc203; Blocked on 1-5 removed as ruled, only 6 stays open.
+
+11. msg-1 and msg-2 (lead, re-listed at the round 7 resume): both already answered above (1 and
+    10); round 7 changes nothing for either.
 
 ## After release
 
