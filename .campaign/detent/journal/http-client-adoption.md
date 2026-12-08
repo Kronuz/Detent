@@ -119,18 +119,12 @@ consensus:00207af (item 2, Blocked on 1).
    first); (c) land with the pins gate waived, recorded, until (b). Recommend (a): smallest, and
    it keeps the gate unloosened (D152).
 2. A2 and A9 are the lead's: land http and reactor on their mains with CI green and name the runs.
-3. The pins gate at the brief's pin set (lead): faultlab:0d1d33d's CMakeLists.txt declares
-   `journal_src` at journal:a412175 (the MemoryIO fixture generator, under the OFF option
-   FAULTLAB_REGENERATE_MEMORY_IO), so check_pins reports it against journal:a2f10bf. pin-wave's
-   ruling 13 had moved it to test/fixtures/memory_io_gen.cmake (faultlab:535f606, skipped by the
-   check); faultlab:08dcfcb..0d1d33d brought it back into CMakeLists.txt, and faultlab main is
-   0d1d33d. consensus:dacab03 pins the same faultlab, so no main pin set passes. Neither faultlab
-   nor tools/ is in this quest's files. Options: (a) faultlab commit moving the declare back
-   under test/ (as 535f606), then consensus and Detent pin it: the gate stays as it is, but it
-   costs a consensus re-pin; (b) check_pins skips a declare whose name differs from the
-   manifest's (`journal_src` is not `journal`) or one under an OFF option: a tools/ change for
-   the lead; (c) waive this one line, recorded. Recommend (a) as faultlab's own fix if consensus
-   re-pins soon anyway, else (b). Detent builds and the rest of the round proceed.
+3. The pins gate (lead, ruled (a) on msg-943): faultlab:0d1d33d's CMakeLists.txt declares
+   `journal_src` at journal:a412175 against the manifest's journal:a2f10bf. The lead reapplies
+   pin-wave's move as faultlab:86f9ce0 (suite 261208-073820-b770b0), pushes faultlab main, then
+   re-pins faultlab in consensus and pushes consensus main. Waiting for those two commits: they
+   go in one more pin commit (f3cf908 is already committed; no rewrite). The final-head evidence
+   (verify, A1, A4/A12, A5/A10, A11, A13, the exclusive A/Bs) waits for them; A6's probes go on.
 
 ## Evidence
 
@@ -230,3 +224,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    was the slot's stale FetchContent override, not code (Doing 1, Ruling 9); round 2's jobs read
    whole (Next 1); S1 http-parser:f62ad38, S4 the profiles check, S5 http:8d83536 (all docs or
    checks), S2 not taken (Ruling 10); the bench's teardown hang fixed (Doing 5), A/B next.
+7. msg-943 (mine to the lead, the faultlab journal_src pin): answered by the lead, option (a):
+   faultlab:86f9ce0 and a consensus re-pin come; final-head evidence waits for them (Blocked on 3).
