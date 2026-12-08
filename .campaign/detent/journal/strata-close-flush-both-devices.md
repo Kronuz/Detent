@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: waiting on jobs 261208-123805-d89abe 261208-123619-01932e 261208-123637-1ab6f3 261208-123640-6f74ea 261208-123643-18a36e 261208-123647-066461 261208-123650-ca6796 261208-123653-f0b9e4 261208-123657-a22bd4 261208-123718-a0b971 261208-123722-00daff 261208-123725-eef36e 261208-123728-185c8a (round 4 evidence at strata:90384831, pushed)
+State: waiting on jobs 261208-123805-d89abe 261208-123619-01932e 261208-123637-1ab6f3 261208-123640-6f74ea 261208-123643-18a36e 261208-123647-066461 261208-123653-f0b9e4 261208-123657-a22bd4 261208-123722-00daff 261208-123725-eef36e 261208-123728-185c8a (round 4 evidence at strata:90384831, pushed)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -64,9 +64,9 @@ Round 4, strata:90384831 (journal pin 804b671). Round 3's jobs at strata:2e2194f
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261208-123650-ca6796 (close-cut 16, close-cut 41: pending); fails-without 261208-112957-fb397a (9748b770, journal 804b671: exit 1, 7 "two disk, a write" FAIL) |
-| A2 | 261208-123650-ca6796 (checkpoint-cut 16: pending); fails-without 261208-123718-a0b971 (close-index-unflushed on checkpoint-cut 16: pending); D196's base run 261208-102151-27eeac (941e2e7a: 19 "index older than the journal") |
-| A3 | 261208-123650-ca6796 (flushes by value: pending); mutants 261208-123722-00daff (close-unbarriered, close-cut 16), 261208-123718-a0b971 (close-index-unflushed, checkpoint-cut 16): pending |
+| A1 | 261208-123650-ca6796 (done: close-cut 16 256 cases ok, 41 656 ok, 0 FAIL, 0 holds-no-group); fails-without 261208-112957-fb397a (9748b770, journal 804b671: exit 1, 7 "two disk, a write" FAIL) |
+| A2 | 261208-123650-ca6796 (checkpoint-cut 16: 128 cases ok); fails-without 261208-123718-a0b971 (close-index-unflushed on checkpoint-cut 16: killed, 72 FAIL); D196's base run 261208-102151-27eeac (941e2e7a: 19 "index older than the journal") |
+| A3 | 261208-123650-ca6796 (flushes by value, done); mutants 261208-123718-a0b971 (close-index-unflushed, checkpoint-cut 16: killed, 72 FAIL), 261208-123722-00daff (close-unbarriered, close-cut 16: pending) |
 | A4 | rerun at the head 261208-123805-d89abe (strict, pending); 261208-113018-144d52 (strict, done): checkpoint 6 -> 49 ms, checkpointing close 5 -> 32 ms, head-moving release 0.9 -> 22 ms per group, flushes 2/2/1; group-close.md at strata:894eb94c. Round 4 adds no device flush (ordering points on an install's activation only), so the numbers stand |
 | A6 | group-close.md at strata:90384831: "strata's head never passes the journal's flushed log" (D197's commit sites) and "The install path on the index's device" (13 rows; table first at strata:dd61f3d2) |
 | A7 | 261208-123619-01932e (release-cut 256, running-cut 32, install_test plain: pending); fails-without 261208-123725-eef36e (release-unflushed), 261208-123728-185c8a (install-unflushed), 261208-123637-1ab6f3 (activation-unordered, release-cut 64), 261208-123640-6f74ea (install-unordered), 261208-123643-18a36e (holder-unordered-plain), 261208-123647-066461 (sweep-unordered): pending; base 261208-115749-697ae3 (894eb94c: 28 install-coin FAIL of 2304) |
