@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: design fix round 2 done; confirm R1-R3 by jobs 261207-111628-4162c6 261207-111633-4545d1 261207-111637-203f11 (as reviewed: 261207-111704-edd554 261207-111708-0a2b77 261207-111713-01ea54)
+State: waiting on jobs 261208-022452-f4d48b 261208-023704-31c6eb
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,17 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+### Lease implementation (session 8, D191, D192; consensus-read-lease landed at consensus:3b0552b)
+
+Main merged (Detent:88733e37). Code against consensus main (consensus:83cb64e) through a FetchContent override, since cmake/dependencies.json is http-client-adoption's (pins consensus:00207af):
+
+- Detent:748f8df9: the round and gather removed; `LeaseClock` (CLOCK_BOOTTIME / CLOCK_MONOTONIC_RAW / CLOCK_MONOTONIC, ms since the runtime's start) drives Ticks, `PeerOptions::clock` (frames' `Receive::at`) and the check; the Tick before Start is now (start guard), replay ticks frozen there; `lease_drift` 10,000 set in the runtime; gate `leased()` = `Worker::lease_until(applied) > ceil(now)` after composing: Open (before `open()`, nothing composed) `source_not_leader`, a Next's export, idle 204 and parked visit `not_ready`, layouts and files `not_ready`; parked Nexts wake at the lease end; `/v1/health` `lease_ms`, `lease_refusals`, `lease_left_ns`. v1 role checks, `Node::start`'s nonce and `Node::output_pending` kept.
+- test_relay_read_round.py rewritten for the lease (name kept: the new names are outside the file set, Blocked 2): idle (follower, leader, single voter; p50 <= 20 ms), behind (50 Opens/s at the follower under writes, all 200), stopped (follower 3 s stopped, leader stopped at its resume: refuses on queued grants; answers once the leader resumes), cut off (no layouts sent after cut + 0.977 s answers 200; the parked Next 503 `not_ready` by cut + 1.227 s; Open `source_not_leader`, Next and layouts `not_ready`), single voter Open before any write within 10 s. test_relay_service: late_round and rounds() removed, A5's `refuses` checks both history routes again, D's timeout back to 1000 ms.
+- Detent:acddbd17: mutants lease-unchecked, parked-next-unleased; the round's 8 mutants deleted; service_mutant.sh takes SERVICE_MUTANT_CMAKE_ARGS (the override); read_round_measure reports `lease_refusals` and `lease_left_mean_ms`.
+- Detent:538a3b47: USAGE:203 and both site copies, the authority reference, namespace-s8, the failover discovery bound and the design status/answer gate per D191.
+
+Jobs: 261208-022452-f4d48b, Detent main (fb44f6b1) suite with consensus at 83cb64e: what breaks between 00207af and consensus main, for the lead's pin decision. 261208-023704-31c6eb, probe: this branch built with consensus 83cb64e, test_relay_read_round and test_relay_service (no criterion; the round's evidence waits for the pin).
 
 ### Lease design fix round 2 (session 7, review CHANGES at Detent:23ea40b8)
 
@@ -107,12 +118,17 @@ Fix round 1 jobs, read whole (session 3, head Detent:580e2896, the lead's docs_e
 
 ## Next
 
-1. Lead: confirm R1-R3 by the jobs in "Lease design fix round 2" (`git diff 23ea40b8 1e77b4cc -- docs/design/`); the owner's ruling on L5; update consensus-read-lease to the proposal below (R1-R3 changed items 2, 3, 6, A2's mutants and A3's tests).
-2. On APPROVE and the consensus pin: remove the round and gather (design "What is removed"), add the gate, parked-Next deadline, `lease_ms`/`lease_refusals`, `lease_clock()`; rename test_relay_read_round to test_relay_read_lease and read_round_measure to read_lease_measure; tests incl. lone voter before any write (L1) and apply one heartbeat behind (L6); mutants lease-unchecked, parked-next-unleased; docs (USAGE:203 per the owner's L5, MANAGED_FAILOVER_ARCHITECTURE:29, namespace-s8:79, authority reference 197/203/210). Then State ready for review, push, A2/A5 reruns, A3 strict against the main band, verify.
+1. Read 261208-022452-f4d48b whole; record exactly what breaks at consensus main, then report to the lead (pin bump's home is the lead's).
+2. Read probe 261208-023704-31c6eb; fix what fails (iteration).
+3. Once the pin lands (or the lead says how to run evidence with the override): State ready for review, push, then A2 (test_relay_service x20 under load; test_relay_read_round; fails-without lease-unchecked and parked-next-unleased via service_mutant.sh), A5 reruns (forced probe 8 of 8, partition and failover x50 plain and TSan), A3 strict against the main band with read_round_measure, check native and pins (verify).
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
 ## Messages
+
+- msg-6 (lead: Lease design accepted, D192; park until consensus-read-lease lands and its pin): consensus-read-lease landed (consensus:3b0552b, main consensus:83cb64e); the implementation is built against consensus main through a FetchContent override while the pin's home is decided (Doing, session 8).
+
+- msg-5 (lead: L5 settled, D191, bounded-stale follower answers; update USAGE and the authority reference): done at Detent:538a3b47 (USAGE:203 and its two site copies, the authority reference's session and history paragraphs, namespace-s8, the failover discovery bound).
 
 - msg-4 (lead: Lease review running; consensus-read-lease created, this quest after it; park): parked until the verdict (CHANGES), then this fix round. The consensus quest as created predates the fix: the proposal below supersedes its design points (L1-L4, L6, N2, N3); the pin bump in cmake/dependencies.json stays the lead's.
 
@@ -143,9 +159,10 @@ Withdrawn: consensus-read-probe-beside-flights (proposed in session 3 for the ro
 
 ## Blocked on
 
-1. Lead: confirm R1-R3 by jobs (State) and update consensus-read-lease (above). Implementation waits for both and the pin.
-2. Owner (via the lead), L5: are bounded-stale follower answers (about 1 s, 988 ms real) acceptable? Options: (a) accept, restate A2 (a cut-off voter refuses within l_F of its last answer to its leader and never answers state older than about 1 s) and USAGE:203; (b) keep linearizable follower answers, which needs a round per read and fails D187(2) (session 4's fit). Recommend (a), D189's intent. The design is written as (a).
+1. Lead: where the consensus pin bump lands (cmake/dependencies.json is http-client-adoption's; it moves to consensus:2ea23c9, which has no lease). Job 261208-022452-f4d48b records what Detent main breaks at consensus:83cb64e. Until the pin carries the lease, this branch builds only with `-DFETCHCONTENT_SOURCE_DIR_CONSENSUS`.
+2. Lead: the design renames test_relay_read_round.py to test_relay_read_lease.py and read_round_measure.py to read_lease_measure.py; the new names are outside the file set, so the files keep their names. Options: (a) add the two new names to the file set and I rename; (b) keep the names. Recommend (a).
 
+Resolved: the former Blocked 1-2 (R1-R3 confirmation, L5): D192 accepted the design, D191 settled L5 as (a).
 Resolved: the former Blocked 1 (D187(2) unreachable for follower-served Opens): the owner chose leases (D189), which removes the round.
 
 ## Evidence
@@ -195,3 +212,10 @@ Built: the read round (Detent:c49b09d4) and fix round 1 (Detent:5f6673f4, Detent
 29. R3: option (a), the leader waits until its clock passes s_g + E - d, with s_g the newest s_q granted (not the last grant's: a membership change can lower s_q, and the model's last-grant variant misses by 270 ms); k stays dropped. Why: see "Lease design fix round 2".
 30. The R rows' fails-without runs are `--as-reviewed` jobs at the fixed commit, which pass only when the row catches the reviewed rule, not `--fails-without` at 23ea40b8: the model was not in the repository there, and `--fails-without` needs a criterion while A1 is a [decision].
 31. Folded nits N-b to N-f into the design text; none changes a rule but N-c, which makes `lease_drift` with `Flow::pipeline` above 14 invalid (the ring of 16).
+32. Every Next refusal is `not_ready` (main's, ruling 11), new or parked; only an Open refuses `source_not_leader`. The design's gate table said a new Next refuses `source_not_leader`; it now says `not_ready`. The agent rotates on both (`client.cc`: `not_ready` is Unavailable).
+33. Files are gated by the lease too (main gated them with `serving()`; the round did not): the Outcome names files, and the check is one clock read.
+34. An Open checks its lease before `open()`: nothing is composed from applied state, and a refusal after `open()` would leave a session to expire.
+35. `lease_drift` is set in the runtime (`service_runtime.cc`), not in `service_options.cc`, which is outside the file set; Detent always serves leased reads, so it is not a configuration key.
+36. The Ticks during replay stay at the Tick before Start (as they stayed at 0), so replay drives no election; the main loop's first Tick jumps to now, as before.
+37. The lease left at each answer is a histogram (`lease_left_ns`), for A3's "lease time left at each answer"; `lease_ms` is the lease left at the applied state when health is published.
+38. Mutant round-output-untaken is deleted with the round: no test kills it without rounds. `Node::output_pending` stays in the sleep condition (the design's "Kept"), covering proposals made after the flush.
