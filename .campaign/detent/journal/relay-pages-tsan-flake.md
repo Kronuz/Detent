@@ -1,6 +1,6 @@
 # relay-pages-tsan-flake: journal
 
-State: ready for review
+State: waiting on jobs 261207-230527-41661d 261207-230534-e0d34e 261207-230534-7a424b 261207-230534-840d8c 261207-230538-49887d
 Quest: .campaign/detent/quests/relay-pages-tsan-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -71,9 +71,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] cause above, from the CI artifacts of runs 46670171796 and 46702316579 (both: builds 2, incremental 1, relocations 0, delta_records 1) and the unit reproduction 359466 at b277e80f (F4) |
-| A2 | 261207-172005-359466 (fails-without at b277e80f); 261207-172007-db6caf, 261207-172009-19f97e, 261207-172011-f5a229 (TSan x30 at the fix) |
-| A3 | 261207-172013-7f977f (suite); CI on the pushed branch |
+| A1 | [artifact] cause above, from the CI artifacts of runs 46670171796 and 46702316579 (both: builds 2, incremental 1, relocations 0, delta_records 1) and the unit reproduction at mutant b9502990 (261207-230527-41661d, tagged A2); suite 261207-230538-49887d |
+| A2 | 261207-230527-41661d (fails-without at mutant b9502990); 261207-230534-e0d34e, 261207-230534-7a424b, 261207-230534-840d8c (TSan system x30 at 4462840f) |
+| A3 | 261207-230538-49887d (suite); CI on the pushed branch at 4462840f |
 
 Round 1, second pass: 261207-170307-4390e9 and suite 261207-172013-7f977f failed at 353bceaa's test
 (the salt, see Doing; 7f977f's only failure is test_relay_pages); 261207-172005-359466 (fails-without at
