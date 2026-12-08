@@ -44603,11 +44603,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "test_relay_service: relay C never counts a sync failure on a source that refused",
-      "updated": "2026-11-23T23:48:01"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:34"
     },
     "relay-service-test-flake": {
       "accepted": {
