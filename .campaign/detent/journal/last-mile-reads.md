@@ -54,8 +54,7 @@ Ranked plan (expected gains are estimates from the marks):
   a namespace's generations"). Its code needs the file set widened to src/detent_local/lazy_page_access.hh
   and docs/mechanisms/verified-page-bitmap.md. Recommendation: approve; it is the one lever found for
   C2 S4's p99 (about 100 us of 470 at full clock).
-- The lead: CI on the pushed branch (not pushed this round: the round's code is a revert, a test runner
-  and a probe; push after the design check's code round).
+- Pushed at the round's head; its CI replaces the run at Detent:13fb3ecb.
 
 msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_core.cc: done at
 Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
