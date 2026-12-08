@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261207-224429-635152 261207-224433-44a5a1 261207-224437-95d50c 261207-224441-2f7330 261207-224133-cc7c78 261207-224501-83a026 261207-224502-3620c6 261207-224455-0e445a 261207-224153-12e4ec 261207-224158-df8ca8 261207-224203-f98e61 261207-224208-1bb0d8 261207-224212-e6e500 261207-224218-3878bb 261207-224229-3532d8 261207-224233-efe56a 261207-224446-e7e8b3
+State: ready for review
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,25 +9,33 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 of the implementation, after the design review's fix round (`.campaign/detent/reviews/
-http-client-adoption-design.md`, CHANGES; F1-F7 answered in http `docs/design/client.md` rev 2,
-http:5529f6b). Worktrees (branch `quest/detent/http-client-adoption` in each, all pushed): http
-`/Users/kronuz/code/Kronuz/http-wt/detent/http-client-adoption` (head http:59505ef), reactor
-`/Users/kronuz/code/Kronuz/reactor-wt/detent/http-client-adoption` (head reactor:9e966bd), Detent
-(this one; code head Detent:38cf876, pins http_lib http:59505ef and reactor reactor:9e966bd).
+Round 2: http CI run 48003648347 (http:59505ef) failed on every platform; both causes fixed in
+http:fb99151 (pushed), Detent pins it (Detent:a1772e1). Worktrees (branch
+`quest/detent/http-client-adoption` in each): http `/Users/kronuz/code/Kronuz/http-wt/detent/http-client-adoption`
+(head http:fb99151), reactor `/Users/kronuz/code/Kronuz/reactor-wt/detent/http-client-adoption`
+(head reactor:9e966bd, unchanged), Detent (this one).
 
-Done this session: r4 iteration logs read whole (261207-174956-94069d: http 16/16; 261207-175000-46d41b:
-Detent client paths 11/11; warnings only Asio's OpenSSL 4.1 deprecations and LZ4's); reactor branch
-pushed; http pins reactor:9e966bd (http:59505ef) and is pushed; Detent pins both (Detent:65e0814);
-`tests/detent_delivery/client_adoption_checks.sh` (A1 `private`, A11 `profiles`; Detent:288c8d1);
-the bench builds both arms with Apple Clang and reports the ledger's peak (Detent:38cf876). No job
-of this quest was cut by the 18:15-21:55 freeze (none timed out or was interrupted).
+1. macOS and FreeBSD libc++ have no `std::stop_token` without `-fexperimental-library`:
+   `http::client::run` now takes `const task::cancel_token& stop` and registers a
+   `task::cancel_callback` (any thread, std::stop_callback's lifetime), the one cancellation
+   mechanism http already uses. Detent's relay attempt bridges the mirror's `std::stop_token` to a
+   `task::cancel_source` (Detent requires stop tokens anyway). New check: test_http_upstream idle,
+   "B's close ends a next parked at A within 1 s" (mutant detent-stop drops the bridge).
+2. Linux `pending`: the test server wrote its two records with two sends on a socket without
+   TCP_NODELAY; Nagle held the second until the client's delayed ACK of the first (~40 ms on
+   Linux), so at release it was neither read ahead nor on the socket (stats: retirements 0, live
+   1). The code under test was right; the fixture did not build the state its check names. The
+   server's sockets are TCP_NODELAY now; the checks are unchanged (D152). Proof is CI: the same
+   checks failed on all four Linux jobs at http:59505ef and must pass at http:fb99151.
+3. bench_client_paths.sh build now creates its output directory (smoke 261207-224455-0e445a failed
+   writing `a.configure.log`).
 
-Mutants (local branches `mutant/http-client-adoption/*`, one commit on each head):
-http on http:59505ef: f1-unopened bf2f5f9, f3-past 9fb2c5f, f4-closed 54914a9, f5-executor 6b5886a,
-f6-admit 658b8ca, f7-thread 8e00a2e; reactor on reactor:9e966bd: p2-ssl-pending 0acc425,
-p3-fionread 30d9b39; Detent on Detent:38cf876: detent-f6-admit eb0ee68 (drops `set_head_admission`).
-Remake with `.scratch/detent/http-client-adoption/mutant.py` (home) if a head moves.
+Mutants (local branches `mutant/http-client-adoption/*`): http on http:fb99151: f1-unopened 2a66764,
+f3-past 9c615a9, f4-closed faa7d34, f5-executor b5f1446, f6-admit cafd37d, f7-thread e341479,
+f8-stop 90ed4c6 (run ignores its stop); reactor on reactor:9e966bd: p2-ssl-pending 0acc425,
+p3-fionread 30d9b39; Detent on Detent:a1772e1: detent-f6-admit 0be8b4f, detent-stop aaee384.
+Replay on a moved head with `.scratch/detent/http-client-adoption/rebase_mutant.sh` (home), or
+remake with `mutant.py`.
 
 ## Next
 
