@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: ready for review
+State: waiting on jobs 261208-104415-5ecadf 261208-104417-bf45f2 261208-104422-8ba728 261208-104422-67e9a3
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,8 +35,9 @@ Round 3 (lead widened the set, 2026-12-08): D9 and B8 built at Detent:3e29ac3b.
 
 ## Next
 
-0. Iterate job 261208-104135-5616fa; then A2 fails-without at mutant/agent-no-tree-builds-d9,
-   the suite (`campaign verify`), push, State.
+0. Read whole: 261208-104415-5ecadf (A2 fails-without at mutant/agent-no-tree-builds-d9),
+   261208-104417-bf45f2 (A2 plain at head), 261208-104422-8ba728 (native suite),
+   261208-104422-67e9a3 (pins); then the correctness review of this round.
 1. When http-client-adoption lands and coordinator.{cc,hh} join the file set: D2's site counts
    and outcomes, managed_host.cc's build-sites line, mutant 2
    (mutants/agent-build-outside-sites.patch, written against the landed coordinator.cc); enable
@@ -97,9 +98,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/design/agent-no-tree-builds.md`; jobs 261208-093804-ae167a (B8 table step at 4..100,000 entries, strict, exit 0 at `Detent:338c3037`), 261208-074440-ae7065, 261208-074453-a81dab (light smokes), 261208-074457-077091 (P1), 261208-074501-69b46e (P2), 261208-074505-ffc2ca (P3), those five exit 0 at `Detent:b6368ffd` |
-| A2 | Pending: no build is avoidable (D194, D195); D2's counter and C2's test wait on the file set |
+| A2 | D9 (B9 avoidable, now gone): 261208-104417-bf45f2 (test_local_paged_snapshot_plan at head: 0 build bytes unchanged, > 0 forward and repair); 261208-104415-5ecadf (fails-without at mutant/agent-no-tree-builds-d9, Detent:7dfb2da8). D2's counter and C2 wait on coordinator.{cc,hh} |
 | A3 | Pending: C2 (same) |
 | A4 | Pending: C3's exclusive A/B (same) |
+
+Job 261208-104135-5616fa (light, exit 0 at 3e29ac3b, read whole): iterate build; snapshot-plan,
+state-equivalence, publication-artifacts, store-startup tests 4/4 passed; no warning from the
+changed files.
 
 Job 261208-103131-01d5fb (light, exit 0 at 7f548e82, read whole): the tree configures, C2's
 test is registered (#238) and disabled with a 420 s timeout, and the runner imports.
