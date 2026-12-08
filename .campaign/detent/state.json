@@ -16735,7 +16735,6 @@
         "journal:host"
       ],
       "files": [
-        "CMakeLists.txt",
         "test/driver_leave_test.cc"
       ],
       "journal": "../Detent-wt/detent/consensus-journal-pin",
@@ -16744,11 +16743,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "lead: CMakeLists.txt goes to consensus-transport-budgets (new ctest entries) until it lands; this quest pins journal only after journal-record-order lands, and returns to CMakeLists.txt then",
       "repo": "../consensus",
       "risk": "normal",
       "status": "active",
       "title": "consensus runs on journal-record-order's journal",
-      "updated": "2026-12-08T02:21:52",
+      "updated": "2026-12-08T02:41:59",
       "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
