@@ -44082,11 +44082,15 @@
         "reader-s6"
       ],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "blocked",
       "title": "Reader S7-S9: `detent get` on the core, Python and Rust over the C ABI",
-      "updated": "2026-11-08T15:38:09"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:29"
     },
     "reader-yield-stall": {
       "accepted": {},
