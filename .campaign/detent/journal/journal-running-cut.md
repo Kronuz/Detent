@@ -1,6 +1,6 @@
 # journal-running-cut: journal
 
-State: blocked on lead: where a plain turn is ordered after the previous one (options A-D under Blocked on)
+State: ready for review
 Quest: .campaign/detent/quests/journal-running-cut.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Stopped at the fix: its first half is outside journal's file set (see Blocked on).
+Round 1 under D198 (option A): member 2 in journal; member 1 is completion-plain-data-barrier's
+and faultlab-plain-data-barrier's (this quest lands after them).
 
-Done so far (journal branch, not pushed: see Rulings):
-- journal:df3b706, ac9d2ce: `journal_turn_log_power_flushed` (A3's test; T9's workload, plain,
-  device flushed before turn 30 of 60, a cut after each later mutation; each group must keep what
-  it held at the flush, no damage). Fails at the head: 1,693 of 2,951 cuts lose a group or report
-  damage (261208-113114-a833dc).
-- journal:331ca11, 8c9e116: A1 in docs/mechanisms/record-order.md, L1's row and the section "L1: a
-  turn and the next, in plain mode" with "The class".
+Done (journal branch, not pushed: see Rulings):
+- journal:df3b706, ac9d2ce: `journal_turn_log_power_flushed` (T9's workload, plain, device
+  flushed before turn 30 of 60, a cut after each later mutation; each group keeps what it held at
+  the flush, no damage). Red until both members land (1,693 of 2,951 cuts at journal:ac9d2ce,
+  261208-113114-a833dc).
+- journal:331ca11, 8c9e116: A1 in docs/mechanisms/record-order.md, L1's row, "L1: a turn and the
+  next, in plain mode" and "The class".
+- journal:6aa7ec3: member 2. `TurnLog::reclaim` ends with `order_files_and_directory({})` in place
+  of `sync_directory()` (one ordering point per reclaim; the same call in full mode and on Linux).
+  `journal_turn_log_power_reclaim`: the flushed sweep with each turn's barrier ordered by the
+  test's IO (`TurnIO`, as D198's sync_data does), so it isolates member 2 at the current pins.
+  record-order.md: the fixes' L1 (D198) and L5 rows, the class's fixes, the Tests note;
+  CHANGELOG.md. Mutant: journal:b92ce5e (`mutant/journal-running-cut/reclaim-sync`, the
+  reclaim's trailing `sync_directory()` restored).
 
 Diagnosis (A1): reproduced at strata:a6e6973b with journal by --ref at the dump branch
 (261208-112537-3eec46: k 0 coin seeds 3, 4, 5, the reviewer's 3 FAIL of 216). After strata's
@@ -42,34 +50,19 @@ dumped single cases).
 
 ## Next
 
-1. On the lead's ruling: under A, this quest pins the completion and faultlab change, adds member
-   2's ordering point (`reclaim`: `order_files_and_directory({})` in place of its trailing
-   `sync_directory()`), updates L1/L5 and The fixes, then the round: A2 (`running_cut.sh 64` at
-   strata:a6e6973b, journal by --ref; fails-without at 804b671), A3 (flushed test; fails-without
-   at a mutant removing member 2's point, and at the pre-pin faultlab for member 1), A4 (verify).
+1. Wait on round 1's A3 jobs (member 2's test at the head, its fails-without at the mutant).
+2. When the lead says completion-plain-data-barrier and faultlab-plain-data-barrier landed: pin
+   both (CMakeLists.txt), then A2 (`running_cut.sh 64` at strata:a6e6973b, journal by --ref;
+   fails-without at journal 804b671), A3 (`flushed` green), A4 (`campaign verify --for A4`, strata
+   crash seeds 1-41 plain with this journal). Before then, `flushed` green with both members by a
+   --fresh job at a scratch commit pinning the two quest branches, once they have pushed commits.
 
 ## Blocked on
 
-Lead (a contract and another repository's code): where member 1's ordering point lives. The
-journal cannot tell plain from full through `IO`, and the cheap place is completion's.
-
-- A (recommended). completion: on macOS plain, `File::sync_data` (`SyncSite::data` in
-  `sync_call`) issues `F_BARRIERFSYNC` in place of `fsync`: still one call per turn, and the barrier
-  then orders each turn ahead of every later write, which recovery's rule 6 and manifest rule
-  already assume. Full mode and Linux unchanged. faultlab: `call_for(data, plain, macos)` =
-  `barrier_fsync`, a push that closes an epoch. This quest: the pins, member 2 (journal-side; same
-  calls in full mode and on Linux, one barrier per reclaim on macOS plain), docs, tests. Cost to
-  measure in completion's quest: `F_BARRIERFSYNC` against `fsync` per plain turn.
-- B. journal alone, mode-blind: an ordering point before every turn's write (covers both
-  members). Full mode pays a second `F_FULLFSYNC` per turn (about 20 ms each on this host,
-  completion's commit-barriers.md), Linux a directory fsync per turn. Not recommended.
-- C. journal with the mode: B only in plain mode, the mode from a new completion `IO` query or a
-  journal option the consumer sets again: two calls per plain turn and a second place naming the
-  mode.
-- D. recovery reads a plain reorder as a torn tail: needs the mode at recovery, drops rule 6's
-  lost-write detection, changes what plain mode promises. Not recommended.
-
-No format change in any option.
+Nothing. msg/ruling: the lead ruled option A (D198 in PLAN.md): member 1 moves to completion's
+`sync_call` and faultlab's `call_for` (quests completion-plain-data-barrier,
+faultlab-plain-data-barrier); this quest adds member 2 in journal and pins both when they land.
+Done as ruled: member 2 at journal:6aa7ec3, completion and faultlab untouched.
 
 ## Evidence
 
