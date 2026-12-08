@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: ready for review
+State: waiting on jobs 261208-032304-a3c669 261208-032307-8610cf 261208-032309-bf4b38 261208-032312-f8628a 261208-032323-8ec10a 261208-032326-ec92f4 261208-032332-5e80b5 261208-032332-6c170f
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,8 +20,22 @@ skipped, as its own condition). The pin changes the authority's build inputs, so
 resubmitted at the pin commit with `--inputs` so the A7/A8 docs commits keep them.
 Bench smoke d64ac5 (1 pair, light): B/A caller CPU open +23% (151 vs 122 us; 41 KB vs 8 KB
 allocated per op, 30 vs 27 allocations), next-raw -3%, next-zstd -2%, relay -2%, health-tls ~0,
-health-plain ~0. Profile probe 261208-024337-809606 samples both arms of open. A/B counts: open:2000
-next-raw:20 next-zstd:20 relay:200 health-tls:500 health-plain:2000, 9 pairs, two jobs.
+health-plain ~0. Profile probe 261208-024337-809606 (light, `sample` 4 s of open, 30000 ops per arm): A 139 us,
+B 160 us caller CPU per open; B alone shows `madvise` (78 samples, A none) and 41 KB vs 8 KB
+allocated per op. Lead candidate: http's `client::exchange` keeps `std::array<char, 16384>` in
+its coroutine frame, so each exchange allocates and frees a >16 KiB frame (macOS's small zone
+returns its pages by madvise on free). Closing it is an http change after the security
+acceptance and shared with Xapiand, so it is the owner's call (A6), not made here.
+Round 4 submitted at Detent:3162c0e (code Detent:5fa7492), inputs src, include, tests, tools,
+cmake, benchmarks, examples, bindings: A1 261208-032304-a3c669, A4/A12 261208-032307-8610cf,
+A5/A10 261208-032309-bf4b38, A11 261208-032312-f8628a; A6/A13 exclusive A/B (9 rotating pairs,
+base Detent@e7b40fa = main's code): session paths open:2000 next-raw:20 next-zstd:20
+261208-032323-8ec10a, relay and probes relay:200 health-tls:500 health-plain:2000
+261208-032326-ec92f4; gates native 261208-032332-5e80b5, pins 261208-032332-6c170f; CI
+48049315265 (Docs 48049314718). CI 48024240056 at Detent:29f7f33 failed only pin-check (the
+reactor mismatch this pin fixes); asan, tsan and the platform jobs passed there.
+Superseded, all ended (nothing to cancel): round 3's 29b3ac, 172662, 53fc43, 23ee1b, ef04bb,
+44f8cd (pins, failed), smoke d64ac5.
 
 Round 3 (Detent:add9cb1, main merged at Detent:0ba071d): the security nits S1, S4, S5 folded in
 (docs and checks only, no library or Detent product code). The consensus pin stays at
