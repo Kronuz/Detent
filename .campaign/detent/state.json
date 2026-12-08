@@ -32803,9 +32803,57 @@
         }
       ],
       "journal": "../Detent-wt/detent/journal-running-cut",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T14:05:02",
+          "ci": {
+            "commit": "811d0ceca984a292393db3eb291103f6b98f2b43",
+            "runs": [
+              48163682790
+            ]
+          },
+          "commit": "811d0ceca984a292393db3eb291103f6b98f2b43",
+          "criteria": {
+            "A1": "`docs/mechanisms/record-order.md` at journal:8c9e116: L1's row, \"L1: a turn and the next, in plain mode\" and \"The class\" (the fixes' rows follow the lead's ruling)",
+            "A2": "261208-134106-8409be; fails without: 261208-125717-413726",
+            "A3": "261208-134101-a85219; fails without: 261208-115137-d0280a",
+            "A4": "261208-131816-6df97f; fails without: 261208-131818-42e0e8"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "811d0ceca984a292393db3eb291103f6b98f2b43",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-131816-6df97f",
+              "level": "light",
+              "seconds": 203.1,
+              "state": "done",
+              "what": "journal-running-cut check suite at 811d0ceca984"
+            }
+          ],
+          "final": true,
+          "from": "125047b892c7ee7990db507cb3a73b132a92dc06",
+          "reason": "",
+          "tested": "811d0ceca984a292393db3eb291103f6b98f2b43"
+        }
+      ],
       "lenses": [
         "durability"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-08T12:23:59",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "811d0ceca984",
+          "at": "2026-12-08T12:23:59",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "When you pin completion past 2d5217a: journal's test/sync_mode_test.cc (`follows` at line 226 and `table()`) encodes plain macOS sync_data as fsync and will fail; update it to D198's barrier_fsync (completion-plain-data-barrier review R3)."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [
@@ -32814,9 +32862,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A plain two-disk power cut during a write racing a checkpoint keeps the group",
-      "updated": "2026-12-08T14:04:53",
+      "updated": "2026-12-08T14:05:04",
       "worktree": "../journal-wt/detent/journal-running-cut"
     },
     "journal-store-found": {
