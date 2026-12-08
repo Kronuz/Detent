@@ -48055,12 +48055,11 @@
         "journal-record-order"
       ],
       "provides": [],
-      "reason": "D196: the checkpoint flush and its cost (A4) need the refound cost bench",
       "repo": "../strata",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T08:43:07",
+      "updated": "2026-12-08T09:04:49",
       "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
     "superseded-sweep": {
