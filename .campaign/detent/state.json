@@ -48880,11 +48880,15 @@
         "multi-voter-idle-wake"
       ],
       "provides": [],
+      "reason": "probe 31c6eb fails only in consensus worker.h (journal::Close, Store::found, Frontier::closed): consensus main needs journal a2f10bf and its sibling pins. Lead probe 261208-033350-ec0732 builds Detent with all of them; the pin set lands with http-client-adoption's next pin commit (it holds cmake/dependencies.json). Code is ready at Detent:538a3b47",
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "blocked",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-08T02:48:01",
+      "until": [
+        "http-client-adoption"
+      ],
+      "updated": "2026-12-08T04:08:12",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
