@@ -11897,6 +11897,21 @@
         "todo": "b1a1944c"
       },
       "text": "to do, critical path first:\ntodo: review agent-no-tree-builds (its journal says waiting on jobs 261208-104415-5ecadf 261208-104417-bf45f2 261208-104422-8ba728 261208-104422-67e9a3; then launch its correctness review; new): `campaign set agent-no-tree-builds status=review`\ntodo: resume last-mile-reads (its journal waits on jobs 261208-101859-127c8e, 261208-101905-28056a, 261208-101910-3c4120 and 261208-101916-731a64, which passed 4 min ago; new): `campaign status last-mile-reads`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:24:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:24:32",
+      "by": "campaign",
+      "closed": "widened for plan steps 1, 2, 4; fresh contributor launched; step 3 waits for a design review, step 5 for the owner",
+      "id": "msg-972",
+      "settles": {
+        "todo": "ffe131cb"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: widen the file set for the plan (Blocked on); owner question on `detent get`'s bar; it asks: - The lead: widen the file set to what the plan needs: src/detent_reader/core.cc (refresh_locked, read_table, open_store), docs/mechanisms/reader-core.md, src/detent_local/store_table.cc (PagedTable::map/find), src/detent_local/generation.cc (read_table, select_entry), src/detent_local/prepared_rea\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
