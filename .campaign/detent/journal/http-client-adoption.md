@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261208-073438-555ef3 261208-073451-bc328e
+State: blocked on lead: consensus dacab03 does not build with Detent (Blocked on 4, msg-945); waiting on job 261208-074007-8d3da7
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -125,7 +125,16 @@ consensus:00207af (item 2, Blocked on 1).
    re-pins faultlab in consensus and pushes consensus main. Waiting for those two commits: they
    go in one more pin commit (f3cf908 is already committed; no rewrite), with http_lib at
    http:c483bc0 (lead: http main; `git diff db4e734 c483bc0` touches only CMakeLists.txt, the
-   TSan skip and FreeBSD libexecinfo of client_alloc_test, so the A6 probes at db4e734 hold). The final-head evidence
+   TSan skip and FreeBSD libexecinfo of client_alloc_test, so the A6 probes at db4e734 hold).
+4. consensus:dacab03 does not build with Detent (build probe 261208-073451-bc328e, Detent:b4ba9fa):
+   transport-budgets (consensus:99016dc..775a356) makes FetchReader return
+   optional<FetchFile{size, read}>; src/detent_authority/peer_history.cc:8,
+   tests/detent_authority/test_history_transport.cc:126-133 and test_history_large_base.cc:80 use
+   optional<string>. None is in this quest's files, and the adoption (size without reading, read
+   lazily, so the serving pool counts the reply first) is an authority mechanism change. Options
+   (msg-945): (a) pin only http c483bc0, keep consensus a631751 and its wave pins (the pins gate
+   passed there, 6c170f), the wave and FetchFile go to consensus-journal-pin; (b) widen the files
+   and adopt FetchFile here; (c) consensus 83cb64e, off main with a faultlab re-pin. Recommend (a). The final-head evidence
    (verify, A1, A4/A12, A5/A10, A11, A13, the exclusive A/Bs) waits for them; A6's probes go on.
 
 ## Evidence
