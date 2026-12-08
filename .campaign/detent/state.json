@@ -12177,7 +12177,9 @@
         "src/detent_local/state_cursor.cc",
         "src/detent_local/paged_snapshot_plan.hh",
         "src/detent_local/paged_snapshot_plan.cc",
-        "tests/detent_local/test_paged_snapshot_plan.cc"
+        "tests/detent_local/test_paged_snapshot_plan.cc",
+        "include/detent_delivery/coordinator.hh",
+        "src/detent_delivery/coordinator.cc"
       ],
       "landed": [],
       "lenses": [
@@ -12186,13 +12188,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "R1 design r2: B8's table count (sync_counters.hh) and D9, removing B9 (a records full copy at the agent's own cursor encoded then discarded); mutant 1 reuses forcing/relay-root-forced.patch",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
       "status": "active",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T10:33:51",
+      "updated": "2026-12-08T14:30:00",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
