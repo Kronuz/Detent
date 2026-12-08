@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-113953-c37899 261208-113958-cabf87 261208-114002-fd773e 261208-114003-5f87e2 261208-113223-a3cb9d 261208-113226-a7b219 261208-113528-5bc997 261208-113530-bb0691 261208-113634-681910
+State: ready for review
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
