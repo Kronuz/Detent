@@ -26758,11 +26758,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "History batches open at most a bounded number of files at once, inside the descriptor reserve",
-      "updated": "2026-12-01T12:38:06"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:34:55"
     },
     "how-it-works": {
       "accepted": {},
