@@ -11912,6 +11912,7 @@
       "reason": "R1 design r2: B8's table count (sync_counters.hh) and D9, removing B9 (a records full copy at the agent's own cursor encoded then discarded); mutant 1 reuses forcing/relay-root-forced.patch",
       "repo": ".",
       "risk": "high",
+      "scope": "finishing",
       "status": "active",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
       "updated": "2026-12-08T10:33:51",
@@ -17355,6 +17356,7 @@
       "reason": "journal 804b671 publishes the manifest by OrderFiles, an extension primitive the asio driver times in extension_submitted_to_reaped; the test sums only submitted_to_reaped (check stays exact)",
       "repo": "../consensus",
       "risk": "normal",
+      "scope": "finishing",
       "status": "active",
       "title": "consensus runs on journal-record-order's journal",
       "updated": "2026-12-08T10:47:43",
@@ -27479,6 +27481,7 @@
       "reason": "pins consensus-journal-pin's landed consensus commit (journal:804b671); lands after it",
       "repo": ".",
       "risk": "high",
+      "scope": "finishing",
       "status": "blocked",
       "title": "EX-2: shared HTTP clients and common TLS",
       "until": [
@@ -31776,6 +31779,7 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
+      "scope": "finishing",
       "status": "review",
       "title": "A recovered group serves only what recovery made durable: recovery syncs what it read",
       "updated": "2026-12-08T10:34:13",
@@ -33114,6 +33118,7 @@
       "reason": "R2's baseline probes (C++, Python, Rust clients and their driver) live beside the results doc so the numbers are reproducible",
       "repo": ".",
       "risk": "high",
+      "scope": "finishing",
       "status": "active",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
       "updated": "2026-12-08T09:24:37",
@@ -48357,6 +48362,7 @@
       "reason": "release item per D193's classification",
       "repo": "../strata",
       "risk": "high",
+      "scope": "finishing",
       "status": "review",
       "title": "A plain close on two disks survives a power cut",
       "updated": "2026-12-08T10:58:52",
@@ -49887,6 +49893,7 @@
       "reason": "probe 31c6eb fails only in consensus worker.h (journal::Close, Store::found, Frontier::closed): consensus main needs journal a2f10bf and its sibling pins. Lead probe 261208-033350-ec0732 builds Detent with all of them; the pin set lands with http-client-adoption's next pin commit (it holds cmake/dependencies.json). Code is ready at Detent:538a3b47",
       "repo": ".",
       "risk": "high",
+      "scope": "finishing",
       "status": "blocked",
       "title": "Voters serve history only after a leader-confirmed read",
       "until": [
@@ -50540,6 +50547,10 @@
       "updated": "2026-12-08T07:35:36"
     }
   },
+  "release": [
+    "Release (D193)"
+  ],
+  "release_size": 6,
   "suite": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
   "suites": {
     "allocators": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
