@@ -43512,9 +43512,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "active",
       "title": "test_system_relay_pages passes under TSan every run",
-      "updated": "2026-12-07T16:09:49",
+      "updated": "2026-12-07T16:56:22",
       "worktree": "../Detent-wt/detent/relay-pages-tsan-flake"
     },
     "relay-service-layouts-base-flake": {
