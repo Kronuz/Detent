@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,6 +36,12 @@ consensus:00207af (item 2, Blocked on 1).
    Detent keeps http:fb99151 and http-parser:38950a0, both ancestors of those commits.
 4. The relay test's failure line starts with "FAIL http upstream:" (it printed "http upstream:
    check failed at ..."; the detent-stop mutant job 261207-230128-64f610 shows the old line).
+5. The bench hung at teardown (smoke 261207-230620-a7382f, cancelled): `sample` of the B arm's
+   `open 200` showed main in `~Replay` joining the server thread, which sat in a blocking TLS read
+   of the pool's kept-alive connection; the pool outlives `server` (declared before it). The bench
+   now drops `options.connections` before returning and flushes its line (Detent:71d2c9d). Smoke
+   again: 261208-005504-d64ac5 (probe, builds into the slot's `.scratch/bench` so the A/B's build
+   step is incremental).
 
 ## Next
 
