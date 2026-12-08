@@ -1,6 +1,6 @@
 # consensus-read-lease: journal
 
-State: waiting on jobs 261208-000327-2847c0 261208-000328-52f6f8 261208-000330-00c2be 261208-000332-a79350 261208-000334-b0c317 261208-000335-67ed94 261208-000337-ce31bd 261208-000339-c79f26 261208-000345-c83170 261208-000347-acfbd8 261208-000348-e5ffb9 261208-000355-1cb72b
+State: ready for review
 Quest: .campaign/detent/quests/consensus-read-lease.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,6 +9,36 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
+Correctness round 1, second pass at consensus:3b0552b (the lead: suite 261208-000355-1cb72b at
+44faa14 failed 202/203, consensus_read_lease's lone and at-zero). Fresh contributor (subagent).
+- lone: C1's guard applied at term 0, so a fresh lone voter's Start stamped its guard and it never
+  led ("a fresh lone voter leads" FAIL). Fix: the quorum-1 deferral needs `hard_.term` > 0: a
+  voter at term 0 answered no leader, so no lease rests on it. lone's second subcase is a
+  restarted lone voter (recovered term 1), so under C1 it leads only at Start + E: it now ticks 60
+  and 1049 (new check: still a term-1 follower), then campaigns at 1050; the same checks follow,
+  the lease end shifted from 60 + l_L to 1050 + l_L (ruling 20). lone-restart unchanged.
+- at-zero: the expectation was right, the scenario wrong; the C3 code is right. Value: at 44faa14
+  both runs answer 0 heartbeats and next deadline 1750 (probe e5ffb9, the review's scenario). A
+  Tick at 1650 is admitted (now_ <= 1500), so the heartbeat is due and heartbeat_deadline_ moves
+  to 1750; 0 sends means each peer still has a flight inside its rpc timeout (core.h drive:
+  `peer.flights.empty() && heartbeat`). The case cleared the wire at 1500, dropping the answers
+  to the last appends; at 618109c frames' Receive::at moved node 1's clock, which happened to
+  leave no flight open at 1500. main sends no heartbeat over an open flight either. Fix (test):
+  deliver every frame in flight before the PreVote, so the heartbeat it checks is due; the check
+  is unchanged (2 heartbeats, 1750, stamped or not). The failure lines now print both runs.
+- Untracked test/transport/__pycache__/mutant_commit.cpython-315.pyc, committed by mistake at
+  44faa14 (mutants now generated with PYTHONDONTWRITEBYTECODE=1).
+- Jobs at 44faa14 read whole: A3 2847c0 failed only lone (4 lines) and at-zero (1 line), every
+  other case ok, lone-restart ok. A2 simulation 52f6f8 passed: 0 failures (leases 100 seeds,
+  1,117,285 leased node-steps). Probes c83170 (C1) ok and acfbd8 (C2) ok: plain and batched
+  pre-votes at 550 refused. Probe e5ffb9 (C3) failed only its first check (the unstamped run
+  heartbeats: 0), as above; its C3 check (stamped equals unstamped) held. Mutants a79350
+  (deadline-after-frame) killed by abort's "a deadline a frame's time passed is due at once:
+  4220"; b0c317 (undominated-dropped) killed by staircase's "and the later-ending entry above it
+  stays". 00c2be, 67ed94, ce31bd, c79f26 had not finished at 3b0552b; all are superseded below.
+  Cancelling the superseded 44faa14 jobs was refused by the permission classifier: the lead's.
+
+Round 1, first pass at consensus:44faa14:
 Correctness round 1 of 2 (review CHANGES at consensus:618109c, C1-C5; msg from the lead) at
 consensus:44faa14. Fresh contributor session (subagent of the lead, not its own titled session).
 - C1 (core.h drive): with a lease a quorum-1 campaign waits while `heard_from_leader()`: its
@@ -166,3 +196,11 @@ Other jobs: 261207-235551-2b502a (probe of the new cases at 44faa14, cancelled: 
     so every ring `a` still precedes the answer the leader counts.
 19. The review's N1 (Start before any Tick) stays a doc line (the host ticks before Start); N3
     (follower acknowledgement clause) not taken this round: non-blocking.
+20. A lone voter at term 0 campaigns at once with a lease: it answered no leader, so nothing rests
+    on its guard (a fresh group leads, as the lone case's first subcase requires). Any prior term
+    waits out the start guard (the lead's C1 rule), so lone's restarted subcase (recovered term 1)
+    now campaigns at Start + E = 1050 and its lease end check reads 1050 + l_L for 60 + l_L: the
+    same check moved with the scenario, plus a new one that it does not campaign at 1049.
+21. at-zero (a case new this round) keeps its expectation; its scenario delivers the wire instead
+    of clearing it: the cleared answers left a flight open, which holds back any heartbeat on main
+    too.
