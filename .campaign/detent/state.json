@@ -16927,7 +16927,8 @@
         "journal:host"
       ],
       "files": [
-        "test/driver_leave_test.cc"
+        "test/driver_leave_test.cc",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/consensus-journal-pin",
       "landed": [],
@@ -16943,7 +16944,7 @@
       "until": [
         "journal-record-order"
       ],
-      "updated": "2026-12-08T04:09:54",
+      "updated": "2026-12-08T07:29:05",
       "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
