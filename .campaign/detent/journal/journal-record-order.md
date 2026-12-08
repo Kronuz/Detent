@@ -1,6 +1,6 @@
 # journal-record-order: journal
 
-State: waiting on jobs 261207-155422-4dc4e4 261207-160815-409be6 261207-160817-82f700 261207-160828-acb417 261207-160829-931294 261207-160831-e6aaa4 and the 18 A2 fails-without jobs below (ready for review at a257e79)
+State: fixing R1-R6 (durability review, fix round 1 of 2): code at journal:51d436c, probe 261207-170922-c11644 (build and whole suite)
 Quest: .campaign/detent/quests/journal-record-order.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,48 +9,36 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Code round 1: table journal:dcedf1f; test journal:aad3de8 (record_order_test, 16 cases x
-plain/full); fixes F1 c49ac00 (every table commit ordered, Host::Order gone), F2 5aa67e7
-(layout replace ordered), F6 f5d6763 (open begins with an ordering point, N1), F3 08d2242
-(a checkpoint publication's turn orders before its write), F4 ccd6fad (ordering point before
-every segment release), F5 1061207 (reclaim orders before its first removal), F7 f93bd33 (owned
-manifest OrderFiles before rename); docs+bench 5c2b2e5; build fix journal:575f6d5 (F3's enum
-took the name of class TurnBarrier: renamed TurnOrder). A4 before commit 22530b0 (main + bench,
-ref refs/mutants/journal-record-order/a4-before).
-Harness fix journal:a257e79: before-fix probe 261207-145858-09b2a6 (aad3de8, exit 1, 1,763
-failures) showed bounds/lose never built their base (searched the whole 3,000-byte batch across
-block headers) and layout_new/transition (full, cuts 19-21 / 13-15) refused a new group
-recovered created and empty, a legitimate state. Every other plain case failed at cuts past its
-operation's first commit; open_killed failed at kill 7 in both modes (N1).
-Probe 261207-145850-a6db3e failed to build (the TurnBarrier name clash, 4 errors, all in
-turn_driver.h). Head probe 261207-155422-4dc4e4 (a257e79; 17c168 at 575f6d5 cancelled). A4 before (strict, plain, 22530b0):
-261207-150934-8fadc1, 261207-150936-770d7c: close median 0.435/0.467 ms, checkpoint
-0.758/0.834, reclaim 0.585/0.648, create 0.530/0.566.
-Mutants: .scratch/detent/journal-record-order/mutants.sh (F3's by hand: the rename touches its
-lines), case->fix map cases.txt there.
+Fix round 1 (review .campaign/detent/reviews/journal-record-order-durability.md, Detent:17f24613).
+Round-0 jobs at a257e79 superseded and cancelled (17 fails-without, 2 A3); its A4 after benches
+failed to run (exit 125, slot moved).
+
+Fix commits (journal):
+- R4 journal:3a2b81c: every table commit and replace_file end with sync_directory() after the
+  post-rename ordering point (the contract's ordering point is not durable). Same commit, R6's
+  fault hooks: RecordingIO forwards order_files_and_directory (sync_fails arms the post-rename
+  sync), split_orphan faults the 2nd directory call, sync_seam counts orders (2 per commit, 1 dir sync).
+- R1 journal:08893ef: TurnLog orders the segment of the newest epoch's last item read before its
+  open record (L7).
+- R2 journal:3fd7b29: a checkpoint record's turn is ordered, staged or sealed (`turn_order` in
+  the driver); enqueue_turn asks only `flushed` for a founding (L8; F3's rule moved here).
+- R5 journal:a99092d: owned create reserves nothing; manifest rename is the commit point; a
+  directory without `manifest` takes a create over leftovers (lock, data file); journal_test's
+  initialization_failures pins both sides.
+- R3+tests journal:ca62b69: sweeps count acked steps (held(): full = acked or in-flight state,
+  plain = prefix); cases killed_checkpoint, killed_reclaim, sealed, staged, owned_create;
+  shared_store split into _sync and _tasks CTest entries (R6 ASan timeout).
+- Docs journal:51d436c: rows L7, L8, O1's create, order 4; the delete's ordering points (msg-1).
 
 ## Next
 
-1. Read the jobs whole (grep FAIL, never tail): A2 head 261207-155422-4dc4e4 (every case, both
-   modes, --for A2); fails-without per row at refs/mutants/journal-record-order/F<n> (below);
-   A3 261207-160815-409be6 (crash seed=1-41 plain), 261207-160817-82f700 (close-cut 16), strata
-   9748b770 with --ref journal=journal@a257e79; A4 suite 261207-160828-acb417, after benches
-   (strict, plain) 261207-160829-931294 261207-160831-e6aaa4. CI: branch pushed at a257e79.
-2. Write A4's before/after medians into record-order.md (a "Cost" section) and the CHANGELOG
-   entry (draft .scratch/detent/journal-record-order/changelog.md, COST placeholder); a docs-only
-   commit.
-3. Paste `campaign brief`'s Evidence table.
-
-A2 fails-without (fix, case, mode, row, job; each --after the head job):
-F2 layout_new plain T1 261207-160728-0f726e; F2 layout_repartition plain T2 261207-160730-f4ec09;
-F1 close plain T3 261207-160733-e7e6e0; F1 commit_closes plain T4 261207-160735-73eac2;
-F1 park plain T5 261207-160737-6f4878; F1 transition plain T6 261207-160739-e94d74;
-F1 block plain T7 261207-160741-03bad6; F1 bounds plain T8 261207-160744-3db5f4;
-F1 lose plain T9-T10 261207-160746-97b659; F6 open_killed plain T13 261207-160748-dda4a7;
-F6 open_killed full T13 261207-160750-03647b; F3 checkpoint plain L3 261207-160752-9d7cb9;
-F3 block plain L3 261207-160754-736a44; F4 segment plain L5 261207-160756-2f1448;
-F5 reclaim plain L6 261207-160758-873558; F7 owned_append plain O1 261207-160800-6ff28f;
-F7 owned_checkpoint plain O1 261207-160802-8363a2; F5 owned_reclaim plain O2 261207-160804-36ddd0.
+1. Read probe 261207-170922-c11644 whole (grep FAIL); fix what fails.
+2. Mutants at the head (scratch mutants.sh; F1, F2 and F3/R2 by hand, their lines moved) and A2
+   fails-without per row; A2 head job (every case both modes, --for A2).
+3. A3 strata 9748b770 seeds 1-41 plain and close-cut 16 with --ref journal=...@head.
+4. A4: after benches (strict, plain x2, full x1; before full at 22530b0), Cost section in
+   record-order.md and CHANGELOG (draft scratch changelog.md).
+5. State "ready for review at <sha>", campaign verify; push the branch.
 
 ## For the reviewer: Host::Order is gone
 
