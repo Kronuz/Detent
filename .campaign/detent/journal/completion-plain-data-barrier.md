@@ -1,6 +1,6 @@
 # completion-plain-data-barrier: journal
 
-State: ready for review
+State: waiting on jobs 261208-123338-190fb4
 Quest: .campaign/detent/quests/completion-plain-data-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
