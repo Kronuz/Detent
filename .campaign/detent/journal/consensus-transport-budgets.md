@@ -63,7 +63,7 @@ consensus:c193098.
 |---|---|
 | A1 | 261208-053011-e81f7a (groups_budgets at dacab03) |
 | A2 | 261208-053808-41ad63 (rerun of 113cd9 at dacab03, base 83cb64e: leader dropped 20 before, 0 after) |
-| A3 | 261208-063607-4d78ea (fails-without at payload-budgets consensus:c23085d, with --build; ffa3b8 and 164d83 failed the same way but built inside the command, so the tool does not count them), pending |
+| A3 | 261208-064053-a8ec8a (groups_budgets at dacab03); 261208-063607-4d78ea (fails-without at payload-budgets consensus:c23085d, with --build; ffa3b8 and 164d83 failed the same way but built inside the command, so the tool does not count them) |
 | A4 | 261208-053011-e81f7a (groups_post-bound); 261208-032709-8b5305 fails-without at post-unbounded |
 | A5 | 261208-053011-e81f7a (bulk_loops_stress x10, release); TSan in CI |
 | A6 | CI at dacab03 (run 48070873025; macos-arm64 rerun after GitHub cancelled it unrun); R9's test 261208-053005-4970ac; fails without: 261208-053008-970818 |
