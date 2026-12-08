@@ -9,13 +9,19 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 4 (new session, lead's answer to Blocked on 1): pin consensus:2ea23c9 (consensus:00207af plus
-reactor:9e966bd as its reactor pin, branch lead/detent-reactor-pin-00207af) once its suite
-261208-005709-d80a96 passes (still queued at 01:20; the pin is one line in
-cmake/dependencies.json, 00207afb... to 2ea23c99997e87f8f7ef304e49c3057a72a6fac8, not yet made). The pin changes the code the authority
-builds, so round 3's queued jobs at Detent:29f7f33 are resubmitted at the pin commit; the
-evidence jobs and the A/B declare `--inputs` (src, include, tests, tools, cmake) so the A7/A8 docs
-commits keep them.
+Round 4 (lead's answer to Blocked on 1, then msg on d80a96): consensus suite 261208-005709-d80a96 at
+consensus:2ea23c9 failed 178/180 on a test race (two fetch-alongside cases sharing a journal
+directory), not the pin; the lead cherry-picked consensus main's fix onto the pin branch:
+consensus:a631751 (00207af + reactor:9e966bd pin + that test fix). Pin target is now
+consensus:a631751c9caccfedaa14e4b91f51ec83f57d5ded, committed once suite 261208-024117-13cdd3
+passes. Round 3's jobs at Detent:29f7f33 all passed, read whole (grep FAIL): A4/A12 172662 8/8,
+A5/A10 53fc43 46/46, A1 29b3ac PASSED (4 ok), native ef04bb 242/242 (test_local_trusted_paths
+skipped, as its own condition). The pin changes the authority's build inputs, so they are
+resubmitted at the pin commit with `--inputs` so the A7/A8 docs commits keep them.
+Bench smoke d64ac5 (1 pair, light): B/A caller CPU open +23% (151 vs 122 us; 41 KB vs 8 KB
+allocated per op, 30 vs 27 allocations), next-raw -3%, next-zstd -2%, relay -2%, health-tls ~0,
+health-plain ~0. Profile probe 261208-024337-809606 samples both arms of open. A/B counts: open:2000
+next-raw:20 next-zstd:20 relay:200 health-tls:500 health-plain:2000, 9 pairs, two jobs.
 
 Round 3 (Detent:add9cb1, main merged at Detent:0ba071d): the security nits S1, S4, S5 folded in
 (docs and checks only, no library or Detent product code). The consensus pin stays at
