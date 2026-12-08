@@ -26192,7 +26192,8 @@
         "tests/detent_relay/test_http_upstream*",
         "tests/detent_authority/test_transport_https.cc",
         "docs/SHARED_LIBRARY_DECISIONS.md",
-        "docs/mechanisms/status-probe.md"
+        "docs/mechanisms/status-probe.md",
+        "include/detent_delivery/namespace_session.hh"
       ],
       "history": [
         {
@@ -26310,7 +26311,7 @@
       "risk": "high",
       "status": "active",
       "title": "EX-2: shared HTTP clients and common TLS",
-      "updated": "2026-12-07T16:31:29",
+      "updated": "2026-12-07T17:06:34",
       "worktree": "../Detent-wt/detent/http-client-adoption"
     },
     "http-coroutines": {
