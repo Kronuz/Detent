@@ -1,6 +1,6 @@
 # journal-recovery-sync: journal
 
-State: ready for review
+State: waiting on jobs 261208-102503-8f37e5 261208-102507-86f0d8 261208-102512-9cf0bf 261208-102516-8f600d 261208-102534-c9b145
 Quest: .campaign/detent/quests/journal-recovery-sync.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -27,7 +27,8 @@ reviewed 2446cb0):
 
 ## Next
 
-1. Submit the three fails-without jobs and the suite at 125047b; fold them in as C1/C2.
+1. Fold in the jobs at 125047b; then `campaign accept journal-recovery-sync correctness --confirm
+   F1=261208-102503-8f37e5 F2=261208-102512-9cf0bf` with the suite, if the lead asks.
 
 ## Blocked on
 
@@ -62,12 +63,20 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | suite 261208-083221-4e6295 (passed at 2446cb0; its served_* entries, both modes); fails-without 261208-085030-5d2ead (L7 mutant, served_append full) and 261208-085034-63676c (O3 mutant, served_owned full), pending |
-| A2 | strata 261208-083246-3b15c5 (passed; 411c5956, --ref journal@2446cb0; the four sweeps) |
-| A3 | `docs/mechanisms/recovery-sync.md` (journal:d842da3): what a kill leaves unsynced, the existing syncs that make it durable, "The minimum" (no sync added; a clean reopen makes the same calls) |
-| A4 | suite 261208-083221-4e6295 (passed at 2446cb0) |
+| A1 | suite 261208-102516-8f600d (served_* entries, both modes); fails-without 261208-102503-8f37e5 (L7, served_append full), 261208-102507-86f0d8 (O3, served_owned full), 261208-102512-9cf0bf (T13+L7+PREALLOC, served_close full); all at 125047b, pending |
+| A2 | strata 261208-102534-c9b145 (411c5956, journal 125047b; the four sweeps), pending |
+| A3 | `docs/mechanisms/recovery-sync.md` (journal:125047b): what a kill leaves unsynced, the existing syncs that make it durable, "The minimum" (no sync added; a clean reopen makes the same calls) |
+| A4 | suite 261208-102516-8f600d, pending |
 
-Examined: 261208-083223-d4c0fa and 261208-083228-7e4f82 (mutants.py at L7 and O3,
+Review findings (correctness round 1):
+
+| Finding | Fix | Job |
+|---|---|---|
+| C1 (F1) | fails-without built by `mutants.py --build`, the plain test as the command | 261208-102503-8f37e5 (L7), 261208-102507-86f0d8 (O3); at 2446cb0 already 261208-085030-5d2ead (76 FAIL), 261208-085034-63676c (16 FAIL) |
+| C2 (F2) | `host_serve` serves a closed group's status; mutant `served-names-unsealed` | 261208-102512-9cf0bf (fails-without), suite 261208-102516-8f600d |
+
+Examined: 261208-085030-5d2ead and 261208-085034-63676c (passed at 2446cb0, superseded by the
+test change), 261208-083246-3b15c5 and 261208-083221-4e6295 (passed at 2446cb0; rerun at 125047b), 261208-083223-d4c0fa and 261208-083228-7e4f82 (mutants.py at L7 and O3,
 "failed": mutants.py exits 0 on a kill, so the fails-without read it as a pass; the L7 log shows
 76 FAIL lines; superseded by 5d2ead and 63676c), 261208-082834-a66363 (suite at d842da3, passed; superseded by the merge),
 261208-082835-6708ed and 261208-082839-811061 (mutants at d842da3, cancelled: superseded).
