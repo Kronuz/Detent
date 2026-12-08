@@ -41324,12 +41324,15 @@
         "legacy-h"
       ],
       "provides": [],
-      "reason": "shares source files with legacy-h, which is parked only for the owner's fix-round decision",
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "paged reads: one first-touch page check",
-      "updated": "2026-11-24T03:25:48"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:18"
     },
     "peers-busy-roundtrip-bound": {
       "accepted": {},
