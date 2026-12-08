@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: working
+State: waiting on jobs 261208-074453-a81dab 261208-074457-077091 261208-074501-69b46e 261208-074505-ffc2ca
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,16 +9,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-T1 (design): the inventory of what detent-agent builds from fetched data, in
-docs/design/agent-no-tree-builds.md. Code read: coordinator build paths
-(src/detent_delivery/coordinator.cc:425-548), plan builders in src/detent_local. Probes: a
-harness in .scratch/agent-no-tree-builds/ (probe.py, row.sh, attrib.py) samples the agent with
-macOS `sample` per phase (boot, steady, bulk, restart), relay (pages) and direct (records).
+T1 (design): the inventory in docs/design/agent-no-tree-builds.md, drafted with B1-B7, D1-D7, Q1-Q2
+and the 100K relay smoke's numbers (ae7065). Probe harness in .scratch/agent-no-tree-builds/
+(probe.py, row.sh, attrib.py; never edit them while their jobs are queued: the jobs pin their bytes).
 
 ## Next
 
-1. Submit the probe jobs at main (smoke light 100K, then strict 1M relay, 1M direct, 100K bulk).
-2. Fold the attributed costs into the doc's inventory table; commit; State ready for review.
+1. Fold P1 (077091), P2 (69b46e), P3 (ffc2ca) and smoke a81dab into the doc's PENDING cells: B1's
+   packer share and per-update cost at 1M, B2's direct-arm boot build, B3's pages-delta receive
+   (P3 bulk), B4 compaction, B7 restart; then the summary; drop PENDING; commit.
+2. State "ready for review" (lens design); hand back with Q1, Q2 for the lead.
 
 ## Blocked on
 
