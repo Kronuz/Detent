@@ -559,9 +559,21 @@ Outcome refresh_locked(detent_reader &handle, std::string_view want, bool force)
 			return status;
 		};
 		if (table) {
-			// Every attached namespace follows its entry; one that left the table keeps its generation.
+			// Every attached namespace follows its entry; one that left the table keeps its generation. One
+			// whose slot has not moved is carried without reaching the table: the agent moves the slot of
+			// every entry it changes, drops or reassigns (reader-core.md, "The walk across a publish").
+			const bool carry = !force && installed && installed->change &&
+			                   installed->change->mapping.device() == change->mapping.device() &&
+			                   installed->change->mapping.inode() == change->mapping.inode();
+			built->entries.reserve((installed ? installed->entries.size() : 0) + 1);
 			if (installed)
 				for (const auto &had : installed->entries) {
+					const auto slot = had.generation->slot;
+					if (carry && slot < table->sequences.size() && table->sequences[slot] == had.seen &&
+					    had.sequence == installed->change->mapping.sequence(slot)) {
+						add(had.generation, slot);
+						continue;
+					}
 					l::TableEntryView listed;
 					try {
 						listed = table->store.find(had.name);
@@ -586,17 +598,21 @@ Outcome refresh_locked(detent_reader &handle, std::string_view want, bool force)
 					}
 					add(generation, listed.slot());
 				}
+			// The walk kept the installed order, sorted by name; a first attach is moved to its place.
 			if (first)
 				try {
-					if (const auto listed = table->store.find(want))
+					if (const auto listed = table->store.find(want)) {
 						add(attach(listed, nullptr), listed.slot());
+						auto &entries = built->entries;
+						const auto at = std::lower_bound(entries.begin(), entries.end() - 1, want,
+						                                 [](const Entry &entry, std::string_view key) { return entry.name < key; });
+						std::rotate(at, entries.end() - 1, entries.end());
+					}
 				} catch (...) {
 					// Remembered at this store word, as a whole failed refresh is.
 					handle.failed_status.store(failed_attach(), std::memory_order_relaxed);
 					want_failed = true;
 				}
-			std::sort(built->entries.begin(), built->entries.end(),
-			          [](const Entry &a, const Entry &b) { return a.name < b.name; });
 		}
 		const auto same_table = [](const Table *a, const Table *b) {
 			return a == b || (a && b && a->store == b->store);

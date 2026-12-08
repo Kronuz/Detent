@@ -4,7 +4,10 @@
 # and measures the read cells.
 #   last-mile-reads.sh prepare OUT        light: Release build (LLVM 23.1.2, Python binding), the Rust
 #       probe crate, the S4 and S1000 stores under OUT
+#   last-mile-reads.sh prepare-core OUT   light: as prepare, the C probe alone (no bindings, no `detent`)
 #   last-mile-reads.sh measure OUT CELL...   exclusive: six A/A pairs per cell (last-mile-reads.py)
+#   last-mile-reads.sh compare OUT BASE CELL...   exclusive: six rounds per cell of base, head, head', base'
+#       (BASE and OUT from prepare or prepare-core; OUT's stores; each arm its own build's probe)
 #   last-mile-reads.sh smoke OUT          light: every cell at its smallest size
 #   last-mile-reads.sh profile-prepare OUT   light: the probe, the core and `detent` with first-read-probe.py's
 #       marks (absolute times; `detent get` marked too) and the spawn hook library under OUT/profile (the
@@ -19,7 +22,7 @@ sdk=$(sed -n 's/^-isysroot //p' "$("$llvm/clang++" --version | sed -n 's/^Config
 probes=$(cd "$(dirname "$0")" && pwd)
 
 prepare() {
-	local tree=$PWD out build
+	local tree=$PWD out build core=${2:-}
 	mkdir -p "$1"
 	out=$(cd "$1" && pwd)
 	build=$tree/.scratch/lmr-build
@@ -39,8 +42,15 @@ EOF
 	grep -Eq '^CMAKE_BUILD_TYPE:[A-Z]+=Release$' "$build/CMakeCache.txt"
 	grep -Eq '^DETENT_READ_COUNTERS:[A-Z]+=OFF$' "$build/CMakeCache.txt"
 	grep -Eq 'set\(CMAKE_CXX_COMPILER_VERSION "23\.1\.2[".]' "$build"/CMakeFiles/*/CMakeCXXCompiler.cmake
-	cmake --build "$build" -j4 --target lmr_probe detent-reader detent_python detent_reader_shared
 	mkdir -p "$out/bin" "$out/python"
+	if [[ $core ]]; then
+		cmake --build "$build" -j4 --target lmr_probe
+		cp "$build/lmr_probe" "$out/bin/"
+		file "$out/bin/lmr_probe"
+		stores "$out"
+		return
+	fi
+	cmake --build "$build" -j4 --target lmr_probe detent-reader detent_python detent_reader_shared
 	cp "$build/lmr_probe" "$build/src/detent" "$out/bin/"
 	cp "$build"/bindings/python/detent*.so "$out/python/"
 	cp "$build"/src/detent_reader/libdetent_reader*.dylib "$out/python/"
@@ -68,12 +78,17 @@ EOF
 		--manifest-path "$out/rust/Cargo.toml"
 	cp "$out/rust/target/release/lmr-rust" "$out/bin/lmr_rust"
 	file "$out"/bin/* "$out"/python/*
+	stores "$out"
+	echo '{}' > "$out/detent-agent.json"
+}
+
+stores() {
+	local out=$1 shape
 	for shape in S4 S1000; do
 		rm -rf "$out/store-$shape"
 		"$out/bin/lmr_probe" generate "$out/store-$shape" "$shape" | tee "$out/store-$shape.json"
 		du -sk "$out/store-$shape" | tee -a "$out/store-$shape.json"
 	done
-	echo '{}' > "$out/detent-agent.json"
 }
 
 profile_prepare() {
@@ -157,10 +172,12 @@ MARK
 
 case ${1:-} in
 prepare) prepare "${2:?OUT}" ;;
+prepare-core) prepare "${2:?OUT}" core ;;
+compare) LMR_BASE=$(cd "${3:?BASE}" && pwd) "$python" -I "$probes/last-mile-reads.py" measure "${2:?OUT}" "${@:4}" ;;
 profile-prepare) profile_prepare "${2:?OUT}" ;;
 profile) LMR_BIN=$(cd "${2:?OUT}" && pwd)/profile/bin LMR_HOOK=$(cd "$2" && pwd)/profile/bin/liblmr_hook.dylib "$python" -I "$probes/last-mile-reads.py" measure "$2" "${@:3}" ;;
 profile-smoke) LMR_BIN=$(cd "${2:?OUT}" && pwd)/profile/bin LMR_HOOK=$(cd "$2" && pwd)/profile/bin/liblmr_hook.dylib "$python" -I "$probes/last-mile-reads.py" smoke "$2" "${@:3}" ;;
 measure) "$python" -I "$probes/last-mile-reads.py" measure "${2:?OUT}" "${@:3}" ;;
 smoke) "$python" -I "$probes/last-mile-reads.py" smoke "${2:?OUT}" "${@:3}" ;;
-*) echo "usage: $0 prepare OUT | measure OUT CELL... | smoke OUT [CELL...] | profile-prepare OUT | profile OUT CELL... | profile-smoke OUT CELL..." >&2; exit 2 ;;
+*) echo "usage: $0 prepare OUT | prepare-core OUT | measure OUT CELL... | compare OUT BASE CELL... | smoke OUT [CELL...] | profile-prepare OUT | profile OUT CELL... | profile-smoke OUT CELL..." >&2; exit 2 ;;
 esac
