@@ -25,7 +25,7 @@ if(TARGET detent::relay_mirror AND TARGET detent::delivery_transport)
   find_package(OpenSSL 3.0 REQUIRED)
   add_library(detent_relay_mirror_service STATIC mirror_service.cc http_upstream.cc)
   target_link_libraries(detent_relay_mirror_service PUBLIC detent::relay_mirror detent::delivery_transport
-    PRIVATE http_parser::http_parser OpenSSL::Crypto)
+    PRIVATE http::client_tls OpenSSL::Crypto)
   add_library(detent::relay_mirror_service ALIAS detent_relay_mirror_service)
 endif()
 # The relay's HTTPS side: its credentials, admission lanes and routes, every one answered by the mirror,

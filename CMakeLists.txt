@@ -93,7 +93,15 @@ FetchContent_MakeAvailable(
 if(DETENT_BUILD_AUTHORITY OR DETENT_BUILD_MANAGED_AGENT OR DETENT_BUILD_RELAY)
   FetchContent_MakeAvailable(reactor task)
 endif()
-if(DETENT_BUILD_AUTHORITY OR DETENT_BUILD_RELAY)
+# http's server (http::http) serves the authority and the relay; its client (http::client_tls) every
+# delivery and probe caller. A build without either daemon fetches neither the router nor its codecs.
+if(DETENT_BUILD_AUTHORITY OR DETENT_BUILD_MANAGED_AGENT OR DETENT_BUILD_RELAY)
+  if(DETENT_BUILD_AUTHORITY OR DETENT_BUILD_RELAY)
+    set(HTTP_BUILD_SERVER ON CACHE BOOL "" FORCE)
+  else()
+    set(HTTP_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+  endif()
+  set(HTTP_BUILD_CLIENT ON CACHE BOOL "" FORCE)
   FetchContent_MakeAvailable(http_lib)
 endif()
 # completion loads first, with its asio driver: journal, which consensus loads, sets COMPLETION_ASIO OFF.

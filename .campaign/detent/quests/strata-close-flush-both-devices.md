@@ -28,6 +28,8 @@ the close's.
 - A2 `checkpoint-cut 16` (an ordinary checkpoint, then a power cut, plain, two disks) passes: 0 FAIL; it fails at strata:7720186a (a fails-without job).
 - A3 The flush is the minimum: a checkpoint or close that commits a new artifact flushes the journal device before strata's commit and the index device after it; a clean close, deferred or not, writes and flushes nothing (docs/mechanisms/group-close.md's table, checked by value); a mutant dropping either flush fails close-cut or checkpoint-cut (one fails-without job per mutant).
 - A4 [artifact] The cost in plain mode on two disks, before and after, strict: per checkpoint and per checkpointing close, in `docs/mechanisms/group-close.md` (bench/refound/refound_cost.cc).
+- A6 [artifact] The commit-site table (D197, V5 table-first): every place strata's head moves (checkpoint, close, `release_superseded`, the stale release queued at recover, `release_pins_held` at a deferred close, and any other the sweep finds), each with the journal device flush before it and the index flush after, in `docs/mechanisms/group-close.md`, one row per site with file:line.
+- A7 A release cut: a multi-node plain two-disk cut that moves strata's head by a pin release passes (0 FAIL, 0 "journal older than the index" refusals); it fails without the release's journal flush (a fails-without job at a mutant dropping it).
 - A5 The suite and the refound sweeps (crash seeds 1-41, plain) pass at the landed code.
 
 ## Contracts

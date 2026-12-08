@@ -1001,7 +1001,8 @@ task::task<void> Coordinator::Impl::candidate_loop() {
 	try {
 		if (!options.source.connections)
 			options.source.connections =
-				make_connection_cache(options.source.scheduler->executor(), 1, options.source.limits.storage_account);
+				ConnectionPool::make(options.source.scheduler->executor(), 1,
+									 d::StorageAllocator<std::byte>(options.source.limits.storage_account));
 		while (!closing && store->status() == l::StoreStatus::Starting)
 			co_await wait_candidate(std::chrono::steady_clock::time_point::max());
 		if (!closing) {
@@ -1148,6 +1149,8 @@ task::task<void> Coordinator::Impl::candidate_loop() {
 			std::terminate();
 		fence(fatal);
 	}
+	if (options.source.connections)
+		options.source.connections->close(); // on its executor, before the loop stops
 	options.source.connections.reset();
 	close();
 	followed.clear();
