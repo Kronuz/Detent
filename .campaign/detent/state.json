@@ -11954,6 +11954,21 @@
       "closed": "widened faultlab-plain-data-barrier to include/faultlab/faultfs/** (the epoch a barrier closes is in filesystem.h)",
       "id": "msg-975",
       "text": "faultlab-plain-data-barrier: the file set (types.h, src/**, test/**, docs/**, CHANGELOG.md) cannot hold the change. call_for alone makes plain macOS sync_data a push, which closes no epoch: the ordering point it must close is made in include/faultlab/faultfs/file.h (file::flush) and filesystem.h (marks_, push, order_pushed). Ask: add include/faultlab/faultfs/file.h and include/faultlab/faultfs/filesystem.h to its files. I proceed with completion meanwhile and keep faultlab's change inside types.h/test/docs until then."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T12:21:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T12:21:26",
+      "by": "campaign",
+      "closed": "journal-running-cut is in durability review (probe 742d93 read: suite passes without the flushed sweep); it resumes when D198's two quests land and it takes their pins",
+      "id": "msg-976",
+      "settles": {
+        "todo": "4cb92ab7"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-running-cut (its journal waits on jobs 261208-115151-742d93, which passed 3 min ago; new): `campaign status journal-running-cut`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
