@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: waiting on jobs 261208-090341-15b3e7 261208-090401-d24cea 261208-090426-e40512 261208-090439-8eeabc 261208-090450-7dd318 261208-090455-a21c2c 261208-090507-7b6ee0 261208-083134-8f6bbf
+State: round 3 (D197, V5 table-first) under way: A6 table committed at strata:102e319a; class sweep next
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
