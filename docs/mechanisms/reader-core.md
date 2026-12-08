@@ -130,8 +130,9 @@ Tests (`test_reader_core`): `shared_segments` (an unchanged knob after a delta v
 after `detent_refresh`, or with every segment file replaced by a copy under its name, it verifies its
 pages again; values checked), `shared_chain` (twenty deltas: the first generation's full segment leaves
 once the second is freed, and no later publish holds as much), `fork_adoption` (a fork while a lookup
-adopts: both processes' values, and each one's store mappings back at the baseline after close). ASan
-and TSan cover them in CI.
+adopts: both processes' values, and no file of the store mapped in either once it closes the handle,
+counted after the in-process writer, which maps its newest generations, is gone). ASan and TSan cover
+them in CI.
 
 ## Fork (D10)
 

@@ -19,6 +19,7 @@
 #include <iterator>
 #include <span>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <fcntl.h>
@@ -1178,20 +1179,22 @@ void shared_chain(const std::filesystem::path &root) {
 	CHECK(get(r.handle, "a:k12345", DETENT_OK) == 12345);
 }
 // A fork while a lookup adopts a segment: the fork waits for the adoption or the adoption for the fork,
-// and each process's mappings of the store return to the baseline when it closes the handle.
+// and neither process maps any file of the store once it closes the handle. The writer maps its newest
+// generations, so it is gone before the fork: what the count sees then is the handle's alone.
 struct ForkAdoption {
 	std::atomic<int> parked{0}; // 1 parked at Publish, 2 released
 };
 thread_local bool adopting = false;
 void fork_adoption(const std::filesystem::path &root) {
 	const auto store = root / "shared-fork";
-	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
-	CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
-	const auto baseline = mappings(store);
+	std::optional<detent::testing::GenerationWriter> writer(std::in_place, store,
+	                                                       detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer->publish_json(knob_json(wide_namespace())) == 1);
 	auto *r = new Opened(store);
 	CHECK(get(r->handle, "a:k12345", DETENT_OK) == 12345);
-	CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", -5}}, {}) == 2);
+	CHECK(writer->publish_delta({"a", "b"}, "a", {{"a:k00005", -5}}, {}) == 2);
 	CHECK(get(r->handle, "a:k00005", DETENT_OK) == -5); // maps the delta's segment; the next miss adopts
+	writer.reset();
 	ForkAdoption race;
 	x::LazyPageTesting::install([](x::LazyPageWindow at, void *context) noexcept {
 		auto &race = *static_cast<ForkAdoption *>(context);
@@ -1214,20 +1217,33 @@ void fork_adoption(const std::filesystem::path &root) {
 	CHECK(child >= 0);
 	if (child == 0) {
 		::alarm(30);
-		const bool ok = get(r->handle, "a:k12345", DETENT_OK) == 12345 && get(r->handle, "a:k00005", DETENT_OK) == -5;
+		bool ok = false;
+		try {
+			ok = get(r->handle, "a:k12345", DETENT_OK) == 12345 && get(r->handle, "a:k00005", DETENT_OK) == -5;
+		} catch (const std::exception &) {
+			// The child never unwinds into the parent's test loop: a wrong status is wrong values.
+		}
 		detent_close(std::exchange(r->handle, nullptr));
-		std::_Exit(ok && mappings(store) == baseline ? 0 : 3);
+		const auto left = mappings(store);
+		if (left)
+			std::fprintf(stderr, "fork adoption: the child maps %zu files of the store after close\n", left);
+		std::_Exit(!ok ? 3 : left ? 4 : 0);
 	}
+	race.parked = 2; // a fork that did not wait still ends the reader's park
 	reader.join();
 	x::LazyPageTesting::install(nullptr, nullptr);
 	int status = 0;
 	CHECK(::waitpid(child, &status, 0) == child);
-	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
-		throw std::runtime_error("the child's values or mappings after an adoption across fork, status " +
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+		const char *what = !WIFEXITED(status)         ? "a signal"
+		                   : WEXITSTATUS(status) == 3 ? "wrong values"
+		                                              : "store mappings left after close";
+		throw std::runtime_error(std::string("the child after an adoption across fork: ") + what + ", status " +
 		                         std::to_string(status));
+	}
 	CHECK(read == 12345);
 	delete r;
-	CHECK(mappings(store) == baseline);
+	CHECK(mappings(store) == 0);
 }
 // The wide store, built once for the tests that share it.
 std::filesystem::path wide(const std::filesystem::path &root) {
