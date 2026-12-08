@@ -1127,7 +1127,7 @@ int main(int argc, char **argv) {
 		std::cout << "http upstream: ok\n";
 		return 0;
 	} catch (const std::exception &error) {
-		std::cerr << "http upstream: " << error.what() << "\n";
+		std::cerr << "FAIL http upstream: " << error.what() << "\n";
 		return 1;
 	}
 }

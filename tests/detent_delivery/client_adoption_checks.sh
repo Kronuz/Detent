@@ -2,7 +2,9 @@
 # The build checks of http-client-adoption. A failed check prints "FAIL <what>"; the exit is 1.
 #   client_adoption_checks.sh private BUILD             no private HTTP client machinery in src/ and include/;
 #                                                       BUILD fetched http and reactor at the manifest's pins
-#   client_adoption_checks.sh profiles HTTP_SRC OUT     configure each dependency profile into OUT
+#   client_adoption_checks.sh profiles HTTP_SRC OLD_HTTP_SRC OUT
+#                                                       configure each dependency profile into OUT; a server-only
+#                                                       build fetches exactly what OLD_HTTP_SRC's server-only build does
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
@@ -13,6 +15,7 @@ check() { # check OK WHAT
 pin() { python3 -c 'import json,sys; print(next(d["revision"] for d in json.load(open(sys.argv[1])) if d["name"] == sys.argv[2]))' \
 	"$root/cmake/dependencies.json" "$1"; }
 fetched() { [ -d "$1/_deps/$2-src" ]; }
+fetches() { (cd "$1/_deps" && command ls -d -- *-src | sort | tr '\n' ' '); }
 compiler=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT=)
 
 case "${1:-}" in
@@ -29,7 +32,7 @@ private)
 	! grep -qE '^FETCHCONTENT_SOURCE_DIR_[A-Z_]+:[A-Z]+=.+' "$build/CMakeCache.txt"; check $? "no FetchContent source override"
 	;;
 profiles)
-	http="$2" out="$3"
+	http="$2" old="$3" out="$4"
 	# Detent with the managed agent alone: http's client, not its server.
 	cmake -S "$root" -B "$out/agent" "${compiler[@]}" -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF \
 		-DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_TESTS=OFF >"$out/agent.log" 2>&1
@@ -54,16 +57,20 @@ profiles)
 	! grep -q 'client_tls_test' "$out/plain/build.ninja"; check $? "http plaintext client: no http::client_tls"
 	cmake --build "$out/plain" --target client_test >>"$out/plain.log" 2>&1 && "$out/plain/client_test" >>"$out/plain.log" 2>&1
 	check $? "http plaintext client: builds and passes client_test"
-	# http server-only: what the server fetched before the client existed.
+	# http server-only: exactly what the server fetched before the client existed, nothing new.
 	cmake -S "$http" -B "$out/server" "${compiler[@]}" -DHTTP_BUILD_CLIENT=OFF >"$out/server.log" 2>&1
 	check $? "http server-only: configures"
-	for dep in radix_router http_parser compressors asio task reactor; do
-		fetched "$out/server" $dep; check $? "http server-only: fetches $dep"
-	done
+	cmake -S "$old" -B "$out/old-server" "${compiler[@]}" -DHTTP_BUILD_CLIENT=OFF >"$out/old-server.log" 2>&1
+	check $? "old http server-only: configures"
+	have="$(fetches "$out/server")" want="$(fetches "$out/old-server")"
+	echo "INFO http server-only fetches: $have"
+	[ -n "$want" ] && [ "$have" = "$want" ]; check $? "http server-only: fetches the old pin's set${want:+ ($want)}"
+	# The comparison sees a difference: the plaintext client's set is not the server's.
+	[ "$(fetches "$out/plain")" != "$want" ]; check $? "fetch sets compare: the plaintext client's differs from the server's"
 	! grep -qE 'client_test|client_tls_test' "$out/server/build.ninja"; check $? "http server-only: no client targets"
 	;;
 *)
-	echo "usage: $0 private BUILD | profiles HTTP_SRC OUT" >&2
+	echo "usage: $0 private BUILD | profiles HTTP_SRC OLD_HTTP_SRC OUT" >&2
 	exit 2
 	;;
 esac
