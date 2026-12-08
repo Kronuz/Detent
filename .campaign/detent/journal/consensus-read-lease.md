@@ -1,6 +1,6 @@
 # consensus-read-lease: journal
 
-State: waiting on jobs 261207-220845-50dc77 261207-220846-061bba 261207-220851-1dfa08 261207-220909-1454f3 261207-220912-dca2d4 261207-221036-275165 261207-221040-e8e80f 261207-221044-2a312f 261207-221048-2eec9c 261207-174844-f18b21 261207-174849-bee1d5 261207-174853-949244 261207-174858-ea4269 261207-174919-9a06c8 261207-174923-8c59f1 261207-174927-1f0611 261207-174930-467db7 261207-174933-87a709 261207-174937-4c663c 261207-174941-c6c753 261207-174944-e1d116 261207-174948-3a6a74 261207-174951-e0f127 261207-174955-d87b36
+State: ready for review
 Quest: .campaign/detent/quests/consensus-read-lease.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,8 +9,34 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Fix round 1 (design review CHANGES at consensus:618109c) at consensus:fb48238; session
-rebuilt after the host reboot (~21:55).
+Correctness round 1 of 2 (review CHANGES at consensus:618109c, C1-C5; msg from the lead) at
+consensus:44faa14. Fresh contributor session (subagent of the lead, not its own titled session).
+- C1 (core.h drive): with a lease a quorum-1 campaign waits while `heard_from_leader()`: its
+  election is due at `leader_contact_ + election_min` (X5 at Start included). Case
+  `read_lease_test lone-restart` (the probe's scenario; checks the first later election follows
+  1's lease end, 2 then leads and writes); mutant lone-unguarded. Class (campaigns that skip the
+  guard): quorum-1 drive (fixed), pre-vote self-grant (its own timer >= election_min from contact),
+  TimeoutNow (R3). One fix covers the class.
+- C2 (worker.h): `hold()` keeps `held_at_`, the newest `Receive::at` of the held appends;
+  `submit_held()` steps the merged Receive at it. `worker_test --lease-held` (also in the default
+  run): unbatched and batched pre-votes stamped 550 are refused. Mutant held-unstamped. Class
+  (Receive built without `at`): peers.h stamps; snapshot_channel's SnapshotResponse is leader-side
+  (no guard or anchor reads its receipt); host_transport is the Driver's, which refuses leases (D1).
+- C3 (core.h Receive), the review's option (a): `now_ = max(now_, at)` only with a lease; without
+  one only Ticks move the clock, as main. Case `at-zero` (heartbeats 2 and next deadline 1750,
+  stamped or not); mutant stamped-without-lease. Class (lease_drift 0 differs from main): the Tick
+  rule and next_deadline's filter already key on `held_`; with Receive::at ignored nothing else
+  reads it.
+- C4 (gap): staircase adds grant (2, 1147) below (4, 1198): checks 2, 3 answer 1147 and 4, 9 still
+  1198. At the mutant the later entry is erased (lease_until(4) 1147).
+- C5 (gap): abort adds a heartbeat-900 cluster: after a heartbeat at `beat`, TransferLeadership
+  waits to `wait` (< beat + 500); a PreVoteRequest stamped `wait + 10` and no Tick leaves
+  `next_deadline() == wait`; the Tick then sends the TimeoutNow. At the mutant it answers the
+  flights' timeout (beat + 500).
+- Docs: read-lease.md Clock (Receive::at only with a lease; Worker held appends), vote guard (lone
+  voter's ballot); CHANGELOG line.
+
+Done: design fix round 1 (design review CHANGES at consensus:618109c) at consensus:fb48238, accepted.
 - D1 (consensus:74e9ef5): `Driver::open` throws `invalid_argument` for `lease_drift` (its
   Scheduler clock, steady_clock, stops in suspend); `Driver::lease_until` and the Driver's
   `Receive::at` stamping removed; read-lease.md Clock says so. Test `driver_test lease_refused`
