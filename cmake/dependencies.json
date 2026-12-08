@@ -74,7 +74,7 @@
   {
     "name": "http_lib",
     "repository": "https://github.com/Kronuz/http.git",
-    "revision": "24d24168aa110bf8dcc6167e1f2e0afc3c5fc277",
+    "revision": "59505efffd47bd6f02082172ade717892c66525b",
     "source_subdir": "."
   },
   {
@@ -104,7 +104,7 @@
   {
     "name": "reactor",
     "repository": "https://github.com/Kronuz/reactor.git",
-    "revision": "d28e5e024b64f2fd706b44fa628741d5700a925b",
+    "revision": "9e966bd6c7924a777158b46dec344897c60bbbb0",
     "source_subdir": "."
   },
   {
