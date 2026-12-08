@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review
+State: blocked on lead: design check of the lifecycle table (step 6, docs/mechanisms/reader-core.md "Proposed: segments shared"); waiting on jobs 261208-131357-fdbea4 261208-131401-41b913 261208-131402-91a0ad 261208-131410-d1d32a 261208-131414-966a98 261208-131429-4ec5e1
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,38 +9,29 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Session 4 (lead rulings 1-4: A2 is [artifact]; file set widened; steps 1, 2, 4 go ahead; step 3 a
-proposal only; step 5 waits for the owner). Merged main at Detent:7d26757b (99 commits, none in src,
-include, bindings or tests).
-
-- Step 1 (Detent:d78b0180 table, Detent:bc88219c code): the walk carries entries whose slot did not
-  move, keeps the installed order, inserts `want` in place (no sort). Before/after (base main, head
-  bc88219c), exclusive: a3cb9d (C2 S1000), a7b219 (C2 S4), after smoke a64846.
-- Experiment 2a (Detent:5ddb61d4): advise each cold range before faulting it (F_RDADVISE on
-  `selected`, MADV_WILLNEED on `change`'s loaded words and on a first touch's page). Before/after
-  (base bc88219c, head 5ddb61d4), exclusive: 5bc997 (C3 S4, S1000), bb0691 (C4, C1, C2 S4 regressions),
-  after smoke 4f2485. Reader tests at 5ddb61d4: 7ea577 (light; covers step 1 too).
-- Step 4 probe (Detent:4f45531a): C2 records tagged with the collect before them and a calibration
-  loop; exclusive 681910 (C2 S4, LMR_CALIBRATE=1).
-- Probe modes: `last-mile-reads.sh prepare-core` (C probe only) and `compare OUT BASE CELL...` (rounds
-  of base, head, head', base': each build's A/A and head minus base, pooled and per round).
+Session 5. Read every job of round 1 whole (no FAIL in any; native fd773e 240/240, pins 5f87e2 0
+mismatches). Recorded in docs/perf/last-mile-reads.md, "Steps measured":
+- Step 1 kept: C2 S1000 changed 1,164/1,803 -> 474/728 us p50/p99 (a3cb9d; A/A head -28/-48, all six
+  rounds -588 to -724); unchanged 1,141/1,818 -> 479/934 (A/A head -7/+78). C2 S4 unchanged within A/A
+  (a7b219).
+- 2a reverted (Detent:49de01cd): no row beyond its A/A (5bc997 C3 S4 +19/+67 us, faults unchanged; C3
+  S1000 -184 us from one round of six; bb0691 C4, C1, C2 S4 flat).
+- Step 4 (681910): C2 S4's slow mode is the clock: 35 of 37 slow reads ran after the calibration loop's
+  92.8 us state (median 46 us). Unchanged reads reopen and re-verify old segments (~100 us): plan step 6.
+- A5 mutant: test_reader_core takes test names (Detent:96001999, prints FAIL <test>); mutant rebuilt on
+  the head as mutant/lmr-carry-others-2 (Detent:e3649f95); fdbea4 runs moved_together alone there.
+- C3 attribution: page-out cell (Detent:9fee5fd8, msync MS_INVALIDATE, vnodes cached); smoke d1d32a,
+  exclusive 966a98 (S4: C3p, C3, C1) and 4ec5e1 (S1000: C3p, C3, C1).
+- Step 6 lifecycle table committed (Detent:aeaf2bd2) for the design check; no code until it passes.
 
 ## Next
 
-1. Read 681910, a3cb9d, a7b219, 5bc997, bb0691 whole; record before/after in docs/perf/last-mile-reads.md.
-2. 2a keeps or reverts by its numbers (each span's share in a marked profile if attribution is unclear).
-3. Experiment 2b: overlap `.image` and `.read` (advise both before reading either).
-4. Tests at Detent:8fbe4de8: A5 fails-without c37899 (moved_together at mutant/lmr-carry-moved,
-   Detent:3894d954) and cabf87 (refresh_pages at mutant/lmr-walk-all, Detent:599187d9); verify
-   native fd773e, pins 5f87e2.
-   Results: c37899 exit 8, test_reader_core failed at selected_reads (line 114: a moved `t` answered
-   its old value); cabf87 exit 8, "FAIL refresh_pages: one publish reached 11 of 11 table pages, bound
-   1". Targeted mutant for moved_together itself: 4dd39a at mutant/lmr-carry-others (Detent:063f7449,
-   follows only the looked-up namespace's moved entry). Smoke a64846 (light, loaded host): C2 S1000
-   p50 changed 1.88 -> 0.91 ms, unchanged 1.89 -> 0.86 ms; S4 unchanged within noise.
-   4dd39a exit 8: the suite fails first at per_namespace (line 379, `t` stale after `v`'s first
-   attach), before moved_together runs; the class is covered by both.
-5. Step 3's proposal (`.read` folded into `.image`) written in the perf note for the design review.
+1. Read fdbea4 (want: "FAIL moved_together"), 41b913, 91a0ad, d1d32a, 966a98, 4ec5e1 whole.
+2. C3 split into vnode cost (C3 - C3p) and page-in cost (C3p - C1); record in the perf note; decide 2b
+   (overlap `.image`/`.read` reads) only if C3p minus C1 is the larger share.
+3. After the design check: step 6 code (lazy_page_access.cc/.hh, core.cc), its tests, before/after C2
+   S4 and S1000 exclusive.
+4. A4: C3's gap and cause for the owner, from 2's numbers.
 
 Ranked plan (expected gains are estimates from the marks):
 1. C2 S1000: refresh only entries whose slot sequence moved, merge instead of sort: walk 0.80 ms -> tens
@@ -59,6 +50,12 @@ Ranked plan (expected gains are estimates from the marks):
 ## Blocked on
 
 - The owner (via the lead): does `detent get`'s 1 ms bar include spawn and exec? (plan step 5)
+- The lead: design check of step 6's lifecycle table (reader-core.md, "Proposed: segments shared across
+  a namespace's generations"). Its code needs the file set widened to src/detent_local/lazy_page_access.hh
+  and docs/mechanisms/verified-page-bitmap.md. Recommendation: approve; it is the one lever found for
+  C2 S4's p99 (about 100 us of 470 at full clock).
+- The lead: CI on the pushed branch (not pushed this round: the round's code is a revert, a test runner
+  and a probe; push after the design check's code round).
 
 msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_core.cc: done at
 Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
@@ -74,7 +71,7 @@ baselines resubmitted behind it.
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
 | A3 | <no evidence yet> |
 | A4 | <no evidence yet> |
-| A5 | <no evidence yet> |
+| A5 | suite: native 261208-131401-41b913, pins 261208-131402-91a0ad (at Detent:aeaf2bd2); fails without: 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
 
 Other jobs examined: 261208-101859-127c8e (light smoke of the profile instrument, exit 0; loaded host,
 numbers not used); 261208-080523-734423 (marked C1 smoke). Cancelled as superseded: 261208-101739-aeda72,
@@ -87,6 +84,12 @@ holds the exclusive baseline (27 of 34 cells meet 1 ms), where the time goes in 
 cells, and the ranked plan. No product code changed. Open: A3 to A5, which need the file set above.
 
 ## Rulings I made
+
+- 2a reverted on the decision rule (wins beyond the A/A spread, no row regressing): no row won.
+- The reader test's runner takes test names so a fails-without reaches its target; the full run is
+  unchanged (same order, atfork_refused first), and a failure prints `FAIL <test>: <what>`.
+- C3p (page-out) is a measurement cell, not a redefinition of C3: A1's C3 stays the clone; C3p splits
+  its cost.
 
 - Lead ruling 3 sequences step 1's code right after its lifecycle table, so the design check of the
   table runs with the quest's review rather than as a stop.
