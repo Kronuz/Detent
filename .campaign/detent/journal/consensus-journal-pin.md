@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: ready for review
+State: waiting on jobs 261208-025831-ea1d75 261208-030352-e8d889 261208-030355-37419b
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
