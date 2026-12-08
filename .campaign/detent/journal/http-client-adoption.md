@@ -123,7 +123,9 @@ consensus:00207af (item 2, Blocked on 1).
    `journal_src` at journal:a412175 against the manifest's journal:a2f10bf. The lead reapplies
    pin-wave's move as faultlab:86f9ce0 (suite 261208-073820-b770b0), pushes faultlab main, then
    re-pins faultlab in consensus and pushes consensus main. Waiting for those two commits: they
-   go in one more pin commit (f3cf908 is already committed; no rewrite). The final-head evidence
+   go in one more pin commit (f3cf908 is already committed; no rewrite), with http_lib at
+   http:c483bc0 (lead: http main; `git diff db4e734 c483bc0` touches only CMakeLists.txt, the
+   TSan skip and FreeBSD libexecinfo of client_alloc_test, so the A6 probes at db4e734 hold). The final-head evidence
    (verify, A1, A4/A12, A5/A10, A11, A13, the exclusive A/Bs) waits for them; A6's probes go on.
 
 ## Evidence
