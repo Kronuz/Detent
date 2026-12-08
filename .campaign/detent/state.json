@@ -11582,15 +11582,12 @@
         "stash-fit"
       ],
       "provides": [],
-      "reason": "D187(4): the owner holds the archive until stash-fit's verdict (where stash fits, or whether to leave it available); scheduler held with it",
+      "reason": "owner (2026-12-08): archive stash and scheduler",
       "repo": ".",
       "risk": "low",
-      "status": "blocked",
+      "status": "planned",
       "title": "archive the stash and scheduler repositories",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-07T07:14:57"
+      "updated": "2026-12-08T04:23:23"
     },
     "async-drivers": {
       "accepted": {},
