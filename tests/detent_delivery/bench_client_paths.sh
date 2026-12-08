@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The A/B of bench_client_paths: Detent at BASE (main's private clients) against this tree.
 #   bench_client_paths.sh build BASE_SRC OUT [CMAKE_ARGS...]   build both into OUT/{a,b}
-#   bench_client_paths.sh run OUT PAIRS WORKLOAD:COUNT...     PAIRS alternating-order pairs per workload
+#   bench_client_paths.sh run OUT PAIRS WORKLOAD:COUNT...     PAIRS rotating-order rounds (A, B, A) per workload
 # BASE_SRC gets this tree's bench source and a CMake rule; main's https_client.hh needs http-parser.
-# run prints one JSON line per process, tagged "arm":"a"|"b" and "pair":N.
+# run prints one JSON line per process, tagged "arm":"a"|"b"|"a2" (A again, the A/A) and "pair":N.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
@@ -35,10 +35,11 @@ run)
 	for spec in "$@"; do
 		workload="${spec%%:*}" count="${spec##*:}"
 		for ((pair = 1; pair <= pairs; pair++)); do
-			order=(a b)
-			((pair % 2)) || order=(b a)
+			# A, B and A again (the A/A), the order rotating each pair.
+			arms=(a b a2)
+			order=("${arms[@]:pair % 3}" "${arms[@]:0:pair % 3}")
 			for arm in "${order[@]}"; do
-				line="$("$out/$arm/tests/detent_delivery/bench_client_paths" "$out/certs" "$workload" "$count")"
+				line="$("$out/${arm%2}/tests/detent_delivery/bench_client_paths" "$out/certs" "$workload" "$count")"
 				echo "{\"arm\":\"$arm\",\"pair\":$pair,${line#\{}"
 			done
 		done
