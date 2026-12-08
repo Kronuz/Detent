@@ -11310,6 +11310,21 @@
         "todo": "fef02a38"
       },
       "text": "to do, critical path first:\ntodo: start consensus-transport-budgets (launchable; listed 11 min): `campaign start consensus-transport-budgets`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:52:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:52:37",
+      "by": "campaign",
+      "closed": "http-client-adoption resumed at 02:45: d80a96 read (2 fetch-alongside cases raced on a shared dir, fixed at consensus:a631751); the contributor waits on suite 261208-024117-13cdd3 and resubmits the evidence at the new pin",
+      "id": "msg-933",
+      "settles": {
+        "todo": "ff7472b9"
+      },
+      "text": "to do, critical path first:\ntodo: resume http-client-adoption (its journal waits on jobs 261208-005709-d80a96, 261208-005528-53fc43, 261208-005528-172662, 261208-005529-29b3ac, 261208-005532-23ee1b, 261208-005536-ef04bb, 261208-005537-44f8cd and 261208-005504-d64ac5, which ended (done, failed) 8 min ago; new): `campaign status http-client-adoption`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
