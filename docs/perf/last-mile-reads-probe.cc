@@ -1,0 +1,309 @@
+// Last-mile read probe (docs/design/last-mile-reads.md, docs/perf/last-mile-reads.md): the release
+// workload's stores and the reader core's warm and cold cells, timed with steady_clock per call.
+//   lmr_probe generate DIR S4|S1000               the store: 100,000 int knobs and NS:tick per namespace
+//   lmr_probe publish DIR S4|S1000 PERIOD_MS      a one-knob delta per period, round-robin, until killed
+//   lmr_probe first DIR NAME LOW HIGH [HASH]      C1/C3: detent_open and the first detent_get, one JSON line
+//   lmr_probe warm DIR S4|S1000 CALLS OUT         W: hot, scattered and hashed loops; samples to OUT.<case>
+//   lmr_probe replace DIR S4|S1000 COUNT          C2: publish to a namespace, time its first read
+//   lmr_probe touch DIR S4|S1000 COUNT            C4: first reads of COUNT keys in a fresh handle
+//   lmr_probe spawn COUNT OUT -- CMD...           wall time of COUNT runs of CMD, spawn to exit
+#include "detent/reader.h"
+#include "detent_testing/generation_writer.hh"
+#include <algorithm>
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <fcntl.h>
+#include <fstream>
+#include <iostream>
+#include <random>
+#include <spawn.h>
+#include <stdexcept>
+#include <string>
+#include <sys/resource.h>
+#include <sys/wait.h>
+#include <thread>
+#include <unistd.h>
+#include <vector>
+
+extern char **environ;
+
+namespace {
+using Clock = std::chrono::steady_clock;
+constexpr std::size_t knobs = 100'000;
+
+std::int64_t ns(Clock::time_point from, Clock::time_point to) {
+	return std::chrono::duration_cast<std::chrono::nanoseconds>(to - from).count();
+}
+struct Shape {
+	std::size_t namespaces;
+	std::string prefix;
+	int width;
+};
+Shape shape(const std::string &name) {
+	if (name == "S4") return {4, "load", 1};
+	if (name == "S1000") return {1000, "n", 3};
+	throw std::invalid_argument("shape must be S4 or S1000");
+}
+std::string pad(std::size_t value, int width) {
+	auto text = std::to_string(value);
+	return std::string(text.size() < std::size_t(width) ? width - text.size() : 0, '0') + text;
+}
+std::string space(const Shape &s, std::size_t j) { return s.prefix + pad(j, s.width); }
+// Knob i: NS(i % namespaces):k<i, 7 digits> = 3i + 1; one in ten rolls out 3i + 2 to half the hashes.
+std::string name(const Shape &s, std::size_t i) { return space(s, i % s.namespaces) + ":k" + pad(i, 7); }
+bool rollout(std::size_t i) { return i % 10 == 9; }
+
+struct Usage {
+	std::int64_t user_us, system_us, minor, major, inblock;
+};
+Usage usage() {
+	rusage u{};
+	::getrusage(RUSAGE_SELF, &u);
+	const auto us = [](const timeval &t) { return std::int64_t(t.tv_sec) * 1000000 + t.tv_usec; };
+	return {us(u.ru_utime), us(u.ru_stime), u.ru_minflt, u.ru_majflt, u.ru_inblock};
+}
+detent_reader *open(const std::string &store) {
+	const detent_open_options options{sizeof options, {store.data(), store.size()}, nullptr, 0, std::uint32_t(::getuid())};
+	detent_reader *reader = nullptr;
+	if (const auto status = detent_open(&options, &reader); status != DETENT_OK)
+		throw std::runtime_error(std::string("detent_open: ") + detent_status_name(status));
+	return reader;
+}
+std::int64_t get(detent_reader *reader, const std::string &name, const std::string *hash = nullptr) {
+	std::int64_t value = -1;
+	const detent_str h = hash ? detent_str{hash->data(), hash->size()} : detent_str{};
+	if (const auto status = detent_get(reader, {name.data(), name.size()}, h, {}, -1, &value); status != DETENT_OK)
+		throw std::runtime_error("detent_get " + name + ": " + detent_status_name(status));
+	return value;
+}
+void check(std::size_t i, std::int64_t value, bool hashed) {
+	const auto low = std::int64_t(3 * i + 1);
+	if (value != low && !(hashed && rollout(i) && value == low + 1))
+		throw std::runtime_error("value differs for knob " + std::to_string(i));
+}
+
+int generate(const std::string &store, const Shape &s) {
+	detent::Snapshot snapshot;
+	snapshot.source_id = "last-mile-reads";
+	detent::flat_map_builder<detent::KnobName, detent::KnobDef, std::less<>> builder(snapshot.knobs);
+	builder.reserve(knobs + s.namespaces);
+	for (std::size_t i = 0; i != knobs; ++i) {
+		detent::KnobDef def;
+		def.default_value = std::int64_t(3 * i + 1);
+		if (rollout(i)) {
+			def.rollout_pct = 50;
+			def.rollout_value = def.default_value + 1;
+		}
+		builder.push(name(s, i), std::move(def));
+	}
+	for (std::size_t j = 0; j != s.namespaces; ++j)
+		builder.push(space(s, j) + ":tick", detent::KnobDef{});
+	if (builder.finish())
+		throw std::logic_error("duplicate knob");
+	const auto start = Clock::now();
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	const auto revision = writer.publish(snapshot);
+	std::cout << "{\"revision\":" << revision << ",\"namespaces\":" << s.namespaces << ",\"knobs\":" << knobs
+			  << ",\"publish_ns\":" << ns(start, Clock::now()) << "}\n";
+	return 0;
+}
+std::vector<std::string> scope(const Shape &s) {
+	std::vector<std::string> names;
+	for (std::size_t j = 0; j != s.namespaces; ++j)
+		names.push_back(space(s, j));
+	std::sort(names.begin(), names.end());
+	return names;
+}
+[[noreturn]] void publish(const std::string &store, const Shape &s, int period_ms) {
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	const auto names = scope(s);
+	for (std::int64_t tick = 1;; ++tick) {
+		const auto &target = names[std::size_t(tick) % names.size()];
+		writer.publish_delta(names, target, {{target + ":tick", tick}}, {});
+		if (tick == 1)
+			std::cout << "publishing" << std::endl;
+		if (tick % 16 == 0)
+			writer.collect();
+		std::this_thread::sleep_for(std::chrono::milliseconds(period_ms));
+	}
+}
+// One fresh-process first read: the open and the first get, each with its wall, CPU and faults.
+int first(const std::string &store, const std::string &key, std::int64_t low, std::int64_t high, const char *hash) {
+	const std::string h = hash ? hash : "";
+	const auto u0 = usage();
+	const auto t0 = Clock::now();
+	auto *reader = open(store);
+	const auto t1 = Clock::now();
+	const auto u1 = usage();
+	const auto value = get(reader, key, hash ? &h : nullptr);
+	const auto t2 = Clock::now();
+	const auto u2 = usage();
+	if (value < low || value > high)
+		throw std::runtime_error("first value differs");
+	const auto phase = [](const char *label, std::int64_t wall, const Usage &a, const Usage &b) {
+		std::cout << ",\"" << label << "_ns\":" << wall << ",\"" << label << "_user_us\":" << b.user_us - a.user_us
+				  << ",\"" << label << "_system_us\":" << b.system_us - a.system_us << ",\"" << label
+				  << "_minor\":" << b.minor - a.minor << ",\"" << label << "_major\":" << b.major - a.major << ",\""
+				  << label << "_inblock\":" << b.inblock - a.inblock;
+	};
+	std::cout << "{\"total_ns\":" << ns(t0, t2);
+	phase("open", ns(t0, t1), u0, u1);
+	phase("get", ns(t1, t2), u1, u2);
+	std::cout << "}\n";
+	detent_close(reader);
+	return 0;
+}
+void save(const std::string &path, std::vector<std::uint32_t> &samples) {
+	std::ofstream out(path, std::ios::binary);
+	out.write(reinterpret_cast<const char *>(samples.data()), std::streamsize(samples.size() * sizeof samples[0]));
+	if (!out)
+		throw std::runtime_error("cannot write " + path);
+}
+// Warm loops on one handle: every key read once before timing; one sample per call.
+int warm(const std::string &store, const Shape &s, std::size_t calls, const std::string &out) {
+	std::mt19937_64 random(0x4c4d52);
+	std::vector<std::size_t> scattered(10'000), hashed(10'000);
+	for (auto &i : scattered)
+		i = random() % knobs;
+	for (auto &i : hashed)
+		i = (random() % (knobs / 10)) * 10 + 9;
+	std::vector<std::string> names, hashes;
+	auto *reader = open(store);
+	const auto t0 = Clock::now();
+	for (const auto *set : {&scattered, &hashed})
+		for (const auto i : *set)
+			check(i, get(reader, name(s, i)), false);
+	for (std::size_t j = 0; j != hashed.size(); ++j)
+		hashes.push_back("user-" + std::to_string(j));
+	const auto warmup_ns = ns(t0, Clock::now());
+	const std::size_t hot = 12'345;
+	struct Case {
+		const char *label;
+		const std::vector<std::size_t> *keys;
+		bool hashed;
+	};
+	const std::vector<std::size_t> hot_keys{hot};
+	std::cout << "{\"warmup_ns\":" << warmup_ns;
+	for (const Case c : {Case{"hot", &hot_keys, false}, Case{"scattered", &scattered, false}, Case{"hashed", &hashed, true}}) {
+		std::vector<std::string> keys;
+		for (const auto i : *c.keys)
+			keys.push_back(name(s, i));
+		std::vector<std::uint32_t> samples(calls);
+		const auto start = Clock::now();
+		for (std::size_t n = 0; n != calls; ++n) {
+			const auto k = n % keys.size();
+			const auto *h = c.hashed ? &hashes[k] : nullptr;
+			const auto a = Clock::now();
+			const auto value = get(reader, keys[k], h);
+			const auto b = Clock::now();
+			samples[n] = std::uint32_t(ns(a, b));
+			check((*c.keys)[k], value, c.hashed);
+		}
+		std::cout << ",\"" << c.label << "_loop_ns\":" << ns(start, Clock::now());
+		save(out + "." + c.label, samples);
+	}
+	std::cout << "}\n";
+	detent_close(reader);
+	return 0;
+}
+// C2: each sample publishes a one-knob delta to a namespace, then times the first read in it (the
+// changed knob or an unchanged one, alternately) and a second read of the same key.
+int replace(const std::string &store, const Shape &s, std::size_t count) {
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	const auto names = scope(s);
+	auto *reader = open(store);
+	std::mt19937_64 random(0x43325f);
+	for (std::size_t j = 0; j != s.namespaces; ++j)
+		(void)get(reader, space(s, j) + ":tick");
+	for (std::size_t n = 0; n != count; ++n) {
+		const auto j = std::size_t(random() % s.namespaces);
+		const auto tick = std::int64_t(writer.revision() + 1);
+		const auto t0 = Clock::now();
+		writer.publish_delta(names, space(s, j), {{space(s, j) + ":tick", tick}}, {});
+		const auto publish_ns = ns(t0, Clock::now());
+		if ((n + 1) % 16 == 0)
+			writer.collect();
+		std::this_thread::sleep_for(std::chrono::milliseconds(2));
+		const bool changed = n % 2 == 0;
+		std::size_t i = (random() % (knobs / s.namespaces)) * s.namespaces + j;
+		const auto key = changed ? space(s, j) + ":tick" : name(s, i);
+		const auto u0 = usage();
+		const auto a = Clock::now();
+		const auto value = get(reader, key);
+		const auto b = Clock::now();
+		const auto u1 = usage();
+		(void)get(reader, key);
+		const auto c = Clock::now();
+		if (changed ? value != tick : (check(i, value, false), false))
+			throw std::runtime_error("replaced value differs");
+		std::cout << "{\"kind\":\"" << (changed ? "changed" : "unchanged") << "\",\"first_ns\":" << ns(a, b)
+				  << ",\"second_ns\":" << ns(b, c) << ",\"publish_ns\":" << publish_ns
+				  << ",\"user_us\":" << u1.user_us - u0.user_us << ",\"system_us\":" << u1.system_us - u0.system_us
+				  << ",\"minor\":" << u1.minor - u0.minor << ",\"major\":" << u1.major - u0.major << "}\n";
+	}
+	detent_close(reader);
+	return 0;
+}
+// C4: attach every namespace, then the first read of each of COUNT distinct keys.
+int touch(const std::string &store, const Shape &s, std::size_t count) {
+	auto *reader = open(store);
+	for (std::size_t j = 0; j != s.namespaces; ++j)
+		(void)get(reader, space(s, j) + ":tick");
+	std::mt19937_64 random(0x43345f);
+	std::vector<std::size_t> keys(knobs);
+	for (std::size_t i = 0; i != knobs; ++i)
+		keys[i] = i;
+	std::shuffle(keys.begin(), keys.end(), random);
+	for (std::size_t n = 0; n != count; ++n) {
+		const auto key = name(s, keys[n]);
+		const auto u0 = usage();
+		const auto a = Clock::now();
+		const auto value = get(reader, key);
+		const auto b = Clock::now();
+		const auto u1 = usage();
+		check(keys[n], value, false);
+		std::cout << "{\"first_ns\":" << ns(a, b) << ",\"minor\":" << u1.minor - u0.minor << "}\n";
+	}
+	detent_close(reader);
+	return 0;
+}
+// Spawn to exit of CMD, COUNT times, its output to /dev/null; samples to OUT.
+int spawn(std::size_t count, const std::string &out, char **command) {
+	posix_spawn_file_actions_t actions;
+	posix_spawn_file_actions_init(&actions);
+	posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0);
+	std::vector<std::uint32_t> samples(count);
+	for (std::size_t n = 0; n != count; ++n) {
+		pid_t pid = 0;
+		const auto a = Clock::now();
+		if (const int error = posix_spawn(&pid, command[0], &actions, nullptr, command, environ); error != 0)
+			throw std::runtime_error(std::string("posix_spawn: ") + std::strerror(error));
+		int status = 0;
+		if (::waitpid(pid, &status, 0) != pid || !WIFEXITED(status) || WEXITSTATUS(status) != 0)
+			throw std::runtime_error(std::string(command[0]) + " failed");
+		samples[n] = std::uint32_t(ns(a, Clock::now()));
+	}
+	posix_spawn_file_actions_destroy(&actions);
+	save(out, samples);
+	return 0;
+}
+std::size_t count(const char *text) { return std::stoull(text); }
+} // namespace
+
+int main(int argc, char **argv) try {
+	const std::string mode = argc > 1 ? argv[1] : "";
+	if (mode == "generate" && argc == 4) return generate(argv[2], shape(argv[3]));
+	if (mode == "publish" && argc == 5) publish(argv[2], shape(argv[3]), int(count(argv[4])));
+	if (mode == "first" && (argc == 6 || argc == 7))
+		return first(argv[2], argv[3], std::stoll(argv[4]), std::stoll(argv[5]), argc == 7 ? argv[6] : nullptr);
+	if (mode == "warm" && argc == 6) return warm(argv[2], shape(argv[3]), count(argv[4]), argv[5]);
+	if (mode == "replace" && argc == 5) return replace(argv[2], shape(argv[3]), count(argv[4]));
+	if (mode == "touch" && argc == 5) return touch(argv[2], shape(argv[3]), count(argv[4]));
+	if (mode == "spawn" && argc > 5 && std::string(argv[4]) == "--") return spawn(count(argv[2]), argv[3], argv + 5);
+	throw std::invalid_argument("see the usage at the top of docs/perf/last-mile-reads-probe.cc");
+} catch (const std::exception &e) {
+	std::cerr << "lmr_probe: " << e.what() << '\n';
+	return 1;
+}
