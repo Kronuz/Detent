@@ -27299,12 +27299,15 @@
         "pin-wave"
       ],
       "provides": [],
-      "reason": "msg-946: consensus dacab03's FetchFile also breaks test_history_large_base.cc:80 (probe 261208-073451-bc328e)",
+      "reason": "pins consensus-journal-pin's landed consensus commit (journal:804b671); lands after it",
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "blocked",
       "title": "EX-2: shared HTTP clients and common TLS",
-      "updated": "2026-12-08T07:59:09",
+      "until": [
+        "consensus-journal-pin"
+      ],
+      "updated": "2026-12-08T09:13:22",
       "worktree": "../Detent-wt/detent/http-client-adoption"
     },
     "http-coroutines": {
