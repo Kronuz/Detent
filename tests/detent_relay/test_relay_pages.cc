@@ -454,6 +454,58 @@ void answer_owns(const std::filesystem::path &scratch) {
 	std::fprintf(stderr, "answer owns: the copy a frame names outlives its replacement within the answer\n");
 }
 
+// A delta below the head waits for the build in flight, also when that build is at an older head: the
+// answer is no frame, never the records the build was to save. The runner holds every build.
+void delta_waits_for_older_build(const std::filesystem::path &scratch) {
+	prepare(scratch / "waits");
+	Upstream up;
+	up.create("app", 3000);
+	std::vector<std::size_t> all(3000);
+	for (std::size_t i = 0; i < all.size(); ++i)
+		all[i] = i;
+	const std::vector<std::string> names{"app"};
+	std::vector<std::function<void()>> queued;
+	auto run_queued = [&] {
+		auto now = std::move(queued);
+		queued.clear();
+		for (auto &task : now)
+			task();
+	};
+	r::NamespaceRelay relay(std::make_shared<c::PosixIO>(scratch / "waits", c::PosixIOOptions{c::FlushMode::full}, 0644), cluster, up, {},
+							[&](std::function<void()> task) { queued.push_back(std::move(task)); });
+	auto fail = [](const char *what) {
+		std::fprintf(stderr, "FAIL %s\n", what);
+		throw std::runtime_error(what);
+	};
+	relay.sync(names);
+	answer(relay, {{"app", std::nullopt, true}});
+	run_queued();
+	relay.collect();
+	const auto base = decode(answer(relay, {{"app", std::nullopt, true}}));
+	check(base.size() == 1 && base[0].kind == d::FrameKind::Pages);
+	const auto from = base[0].to;
+	// The agent asks at the head h1: its build starts and the answer waits.
+	up.write("app", all, 100000);
+	relay.sync(names);
+	check(decode(answer(relay, {{"app", from, true}})).empty() && queued.size() == 1);
+	// The head moves to h2 while the build at h1 is in flight: the answer still waits.
+	up.write("app", all, 200000);
+	relay.sync(names);
+	const auto records = relay.pages().delta_records;
+	if (!decode(answer(relay, {{"app", from, true}})).empty() || relay.pages().delta_records != records)
+		fail("a delta waits for the build in flight at an older head");
+	// The build at h1 lands, the next at h2 starts and lands, and the delta goes as pages.
+	run_queued();
+	relay.collect();
+	check(decode(answer(relay, {{"app", from, true}})).empty() && queued.size() == 1);
+	run_queued();
+	relay.collect();
+	const auto sent = decode(answer(relay, {{"app", from, true}}));
+	check(sent.size() == 1 && sent[0].kind == d::FrameKind::Pages && sent[0].after == from.position);
+	check(relay.pages().deltas == 1 && relay.pages().delta_records == records);
+	std::fprintf(stderr, "delta waits: a build in flight at an older head holds the delta back\n");
+}
+
 // D8: a reader that holds a prefix of the transfer the relay answers with gets the rest from its
 // offset; any other prefix gets the whole transfer. D1: a records frame names the head's root when
 // the relay holds a generation at the head, and none otherwise.
@@ -712,6 +764,7 @@ int main(int argc, char **argv) {
 		deltas(scratch);
 		incremental(scratch);
 		answer_owns(scratch);
+		delta_waits_for_older_build(scratch);
 		resume_and_roots(scratch);
 		repair_floor(scratch);
 		large_base(scratch);
