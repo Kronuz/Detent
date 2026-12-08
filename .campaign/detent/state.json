@@ -44010,17 +44010,51 @@
         "src/detent_relay/namespace_relay.hh",
         "tests/detent_relay/test_relay_pages.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T02:30:29",
+          "ci": {
+            "commit": "f07c14093123e39d9c468981f1b7b7a57bd90098",
+            "runs": [
+              48007725002
+            ]
+          },
+          "commit": "5e3a761d4ef3957ce76228446533e4b8dab6107c",
+          "criteria": {
+            "A1": "261207-230538-49887d; fails without: 261207-230527-41661d",
+            "A2": "261207-230534-e0d34e, 261207-230534-7a424b, 261207-230534-840d8c; fails without: 261207-230527-41661d",
+            "A3": "261207-230538-49887d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "4462840f2d078c0e1fde9de34253a89cb6e95a64",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261207-230538-49887d",
+              "level": "light",
+              "seconds": 687.8,
+              "state": "done",
+              "what": "relay-pages-tsan-flake check suite at 4462840f2d07"
+            }
+          ],
+          "final": true,
+          "from": "753ee142c72c6fbfde4e7c0636bda26d0365a415",
+          "reason": "",
+          "tested": "47056c64efb3047d53e5069377455fd87663894d"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "test_system_relay_pages passes under TSan every run",
-      "updated": "2026-12-07T16:56:22",
-      "worktree": "../Detent-wt/detent/relay-pages-tsan-flake"
+      "updated": "2026-12-08T02:30:39",
+      "worktree": ""
     },
     "relay-service-layouts-base-flake": {
       "accepted": {},
