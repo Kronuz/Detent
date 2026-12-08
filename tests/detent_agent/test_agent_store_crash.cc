@@ -1,172 +1,30 @@
-// T7 on the agent store (namespace-delivery D8, D11): the disk is modelled from completion's sync seam,
-// which records what each fsync and device flush made durable. A power cut after every primitive of a
-// publication, a repair, a collection (each removal) and a startup keeps only that; a process kill keeps every name and byte, whose
-// restart then publishes again and is cut at every step. `change` is never synced, so a cut keeps it
+// T7 on the agent store (namespace-delivery D8, D11): the disk is modelled by faultlab's faultfs through
+// tests/support/power_cut.hh, which records what each fsync and device flush made durable. A power cut
+// after every primitive of a publication, a repair, a collection (each removal) and a startup keeps only
+// that; a process kill keeps every name and byte, whose restart then publishes again and is cut at every
+// step. `change` is never synced, so a cut keeps it
 // empty or at its size. Each recovered store must open, reach only files that exist and verify, never
 // revert a table it served, and publish again (no wedge).
 #include "agent_store_fixture.hh"
+#include "power_cut.hh"
 #include <chrono>
 #include <cstdio>
-#include <fcntl.h>
 #include <map>
 #include <set>
-#include <sys/stat.h>
-#include <unistd.h>
 
 using namespace fixture;
 namespace c = kronuz::io::completion;
 namespace {
 const d::Profile profile{};
 
-struct Inode {
-	std::string staged, durable; // bytes an fsync staged, and bytes a device flush made durable
-};
-// The disk at one instant: the kernel's view (names, inodes and bytes) and what survives a power cut.
-struct Disk {
-	std::map<std::string, std::pair<int, std::string>> live; // name -> (inode, bytes)
-	std::map<std::string, int> staged, durable;              // directory entries
-	bool directory_staged = false;
-	std::vector<Inode> inodes;
-	std::uint64_t served = 0; // the newest table sequence a reader was told of
-};
-enum class Entries { Durable, All };
-enum class Data { Truncate, Zeros };
+namespace pc = power_cut;
+namespace fl = kronuz::faultlab;
+using Files = pc::Files;
+using pc::Data;
 
-// Seam recording. One recorded store at a time.
-struct Recorder {
-	std::filesystem::path root;
-	std::pair<dev_t, ino_t> directory{};
-	std::map<std::pair<dev_t, ino_t>, int> ids;
-	Disk disk;
-	std::vector<Disk> events;
-	std::vector<std::string> labels;
-} *g = nullptr;
-
-bool outside(const std::string &name) { return name == "owner.lock"; }
-std::pair<dev_t, ino_t> key(const struct stat &status) { return {status.st_dev, status.st_ino}; }
-int fresh_inode() {
-	g->disk.inodes.emplace_back();
-	return int(g->disk.inodes.size()) - 1;
-}
-void scan() {
-	std::map<std::string, std::pair<int, std::string>> live;
-	for (const auto &name : listing(g->root)) {
-		if (outside(name))
-			continue;
-		struct stat status{};
-		check(::lstat((g->root / name).c_str(), &status) == 0);
-		auto found = g->ids.find(key(status));
-		// Every file the store creates starts as a new `.tmp-` name: a fresh inode even if the
-		// filesystem reuses a freed inode number.
-		if (found == g->ids.end() || (name.starts_with(".tmp-") && !g->disk.live.contains(name)))
-			found = g->ids.insert_or_assign(key(status), fresh_inode()).first;
-		// `change` words never decide a recovery; the model keeps its length alone.
-		live[name] = {found->second, name == "change" ? std::string(std::filesystem::file_size(g->root / name), '\0')
-													  : slurp(g->root / name)};
-	}
-	g->disk.live = std::move(live);
-}
-void note(const char *label) {
-	scan();
-	g->events.push_back(g->disk);
-	g->labels.emplace_back(label);
-}
-void hook(void *, const char *label) noexcept {
-	if (g)
-		note(label);
-}
-void device_flushed() {
-	for (auto &inode : g->disk.inodes)
-		inode.durable = inode.staged;
-	if (g->disk.directory_staged)
-		g->disk.durable = g->disk.staged;
-}
-int record_fsync(int fd) {
-	struct stat status{};
-	check(::fstat(fd, &status) == 0);
-	scan();
-	if (key(status) == g->directory) {
-		g->disk.staged.clear();
-		for (const auto &[name, entry] : g->disk.live)
-			g->disk.staged[name] = entry.first;
-		g->disk.directory_staged = true;
-#ifndef __APPLE__
-		g->disk.durable = g->disk.staged;
-#endif
-		note("fsync directory");
-		return 0;
-	}
-	auto found = g->ids.find(key(status));
-	check(found != g->ids.end());
-	std::string bytes(std::size_t(status.st_size), '\0');
-	check(::pread(fd, bytes.data(), bytes.size(), 0) == ssize_t(bytes.size()));
-	auto &inode = g->disk.inodes[found->second];
-	inode.staged = bytes;
-#ifndef __APPLE__
-	inode.durable = bytes;
-#endif
-	note("fsync file");
-	return 0;
-}
-int skip_fsync(int) { return 0; }
-#ifdef __APPLE__
-int record_fcntl(int, int command) {
-	check(command == F_FULLFSYNC || command == F_BARRIERFSYNC);
-	device_flushed();
-	note("device flush");
-	return 0;
-}
-int skip_fcntl(int, int) { return 0; }
-void record(c::PosixIO &io) { io.replace_sync_calls(&record_fsync, &record_fcntl); }
-void skip(c::PosixIO &io) { io.replace_sync_calls(&skip_fsync, &skip_fcntl); }
-#elif defined(__linux__)
-int skip_writeback(int) { return 0; }
-void record(c::PosixIO &io) { io.replace_sync_calls(&record_fsync, nullptr, &skip_writeback); }
-void skip(c::PosixIO &io) { io.replace_sync_calls(&skip_fsync, nullptr, &skip_writeback); }
-#else
-void record(c::PosixIO &io) { io.replace_sync_calls(&record_fsync); }
-void skip(c::PosixIO &io) { io.replace_sync_calls(&skip_fsync); }
-#endif
-
-void write_file(const std::filesystem::path &path, std::string_view bytes) {
-	std::ofstream out(path, std::ios::binary | std::ios::trunc);
-	out.write(bytes.data(), std::streamsize(bytes.size()));
-	out.close();
-	check(bool(out) && ::chmod(path.c_str(), 0644) == 0);
-}
-void prepare(const std::filesystem::path &root) {
-	std::filesystem::remove_all(root);
-	std::filesystem::create_directories(root);
-	check(::chmod(root.c_str(), 0700) == 0);
-	write_file(root / "owner.lock", {});
-}
-// What a power cut leaves: durable names (or every name, when metadata reached the disk first) holding
-// only durable bytes (cut short, or zero-filled to their size).
-std::map<std::string, std::string> after_power_cut(const Disk &disk, Entries entries, Data data) {
-	std::map<std::string, int> names = disk.durable;
-	if (entries == Entries::All)
-		for (const auto &[name, entry] : disk.live)
-			names[name] = entry.first;
-	std::map<int, std::size_t> sizes;
-	for (const auto &[name, entry] : disk.live)
-		sizes[entry.first] = entry.second.size();
-	std::map<std::string, std::string> files;
-	for (const auto &[name, id] : names) {
-		auto bytes = disk.inodes[id].durable;
-		if (data == Data::Zeros && sizes.contains(id) && sizes[id] > bytes.size())
-			bytes.resize(sizes[id], '\0');
-		files[name] = std::move(bytes);
-	}
-	return files;
-}
-void materialize(const std::filesystem::path &root, const std::map<std::string, std::string> &files) {
-	prepare(root);
-	for (const auto &[name, bytes] : files)
-		write_file(root / name, bytes);
-}
 std::shared_ptr<c::PosixIO> unrecorded(const std::filesystem::path &root) {
 	auto io = std::make_shared<c::PosixIO>(root, c::PosixIOOptions{c::FlushMode::full}, 0644);
-	skip(*io);
+	pc::attach(*io); // no recording is alive: no syncs
 	return io;
 }
 
@@ -226,7 +84,7 @@ void recovered(const std::filesystem::path &root, const std::map<std::string, st
 		auto found = g_outcomes.find(key);
 		if (found == g_outcomes.end()) {
 			++counts.distinct;
-			materialize(root, files);
+			pc::restore(root, files);
 			l::AgentStore store(unrecorded(root), {profile});
 			const auto opened = store.table();
 			auto trusted = opened;
@@ -253,95 +111,40 @@ void recovered(const std::filesystem::path &root, const std::map<std::string, st
 }
 
 struct Run {
-	std::vector<Disk> events;
-	std::vector<std::string> labels;
+	std::vector<pc::Event> events;
 	Lineage lineage;
 };
-// Records a store opening `root` (whose disk the model already holds) and publishing `cycles` in order.
-Run record_run(const std::filesystem::path &root, Disk start, std::span<const Cycle> cycles, Lineage lineage) {
-	Recorder recorder;
-	recorder.root = root;
-	struct stat status{};
-	check(::stat(root.c_str(), &status) == 0);
-	recorder.directory = key(status);
-	recorder.disk = std::move(start);
-	g = &recorder;
-	l::AgentStoreTesting::install(&hook, nullptr);
-	// Map the files on disk to the model's inodes by name.
-	for (const auto &name : listing(root)) {
-		if (outside(name))
-			continue;
-		check(::lstat((root / name).c_str(), &status) == 0);
-		recorder.ids[key(status)] = recorder.disk.live.at(name).first;
-	}
-	note("start");
-	try {
+// Records a store opening `root` (whose files `start` models) and publishing `cycles` in order.
+Run record_run(const std::filesystem::path &root, fl::filesystem start, std::span<const Cycle> cycles,
+			   Lineage lineage) {
+	l::AgentStoreTesting::install(&pc::hook, nullptr);
+	struct Uninstall {
+		~Uninstall() { l::AgentStoreTesting::install(nullptr, nullptr); }
+	} uninstall;
+	// `change` words never decide a recovery; the model keeps its length alone.
+	pc::Recording recording(root, std::move(start), {"change"});
+	{
 		auto io = std::make_shared<c::PosixIO>(root, c::PosixIOOptions{c::FlushMode::full}, 0644);
-		record(*io);
+		pc::attach(*io);
 		l::AgentStore store(io, {profile});
-		recorder.disk.served = store.table().sequence;
+		recording.served = store.table().sequence;
 		lineage.tables.push_back(store.table());
 		for (const auto &cycle : cycles) {
 			publish(store, cycle, lineage);
-			recorder.disk.served = store.table().sequence;
-		}
-	} catch (...) {
-		l::AgentStoreTesting::install(nullptr, nullptr);
-		g = nullptr;
-		throw;
-	}
-	note("end");
-	l::AgentStoreTesting::install(nullptr, nullptr);
-	g = nullptr;
-	return {std::move(recorder.events), std::move(recorder.labels), std::move(lineage)};
-}
-// A process kill: every name and byte stays; what was durable stays durable.
-Disk after_kill(const Disk &disk) {
-	Disk next;
-	std::map<int, int> carried;
-	auto carry = [&](int id) {
-		auto [at, inserted] = carried.emplace(id, int(next.inodes.size()));
-		if (inserted)
-			next.inodes.push_back(disk.inodes[id]);
-		return at->second;
-	};
-	for (const auto &[name, entry] : disk.live)
-		next.live[name] = {carry(entry.first), entry.second};
-	for (const auto &[name, id] : disk.durable)
-		next.durable[name] = carry(id);
-	for (const auto &[name, id] : disk.staged)
-		next.staged[name] = carry(id);
-	next.directory_staged = disk.directory_staged;
-	next.served = disk.served;
-	return next;
-}
-// Materializes a disk whose names are all present: one file per name (hard links become copies).
-void materialize_live(const std::filesystem::path &root, Disk &disk) {
-	prepare(root);
-	std::map<int, int> copies;
-	for (auto &[name, entry] : disk.live) {
-		write_file(root / name, entry.second);
-		if (!copies.emplace(entry.first, 0).second) {
-			disk.inodes.push_back(disk.inodes[entry.first]);
-			entry.first = int(disk.inodes.size()) - 1;
+			recording.served = store.table().sequence;
 		}
 	}
+	recording.note("end");
+	return {std::move(recording.events), std::move(lineage)};
 }
-
-// A disk's state up to `.tmp-` names, which startup removes unread.
-std::string disk_key(const Disk &disk) {
-	std::map<std::string, std::string> live, staged, durable;
-	for (const auto &[name, entry] : disk.live)
-		live[name] = entry.second;
-	for (const auto &[name, id] : disk.staged)
-		staged[name] = disk.inodes[id].staged;
-	for (const auto &[name, id] : disk.durable)
-		durable[name] = disk.inodes[id].durable;
-	std::map<std::string, std::string> inodes; // bytes staged or durable per live name
-	for (const auto &[name, entry] : disk.live)
-		inodes[name] = disk.inodes[entry.first].staged + "|" + disk.inodes[entry.first].durable;
-	return "kill#" + fingerprint(live) + "#" + fingerprint(staged) + "#" + fingerprint(durable) + "#" +
-		   fingerprint(inodes) + (disk.directory_staged ? "#s" : "#");
+// A model's state up to `.tmp-` names, which startup removes unread: what a kill leaves, and what a power
+// cut leaves of it at the extremes.
+std::string state_key(const fl::filesystem &state) {
+	auto key = "kill#" + fingerprint(pc::files(state));
+	for (auto entries : pc::all_entries)
+		for (auto data : {Data::Truncate, Data::Zeros})
+			key += "#" + fingerprint(pc::after_power_cut(state, entries, data));
+	return key;
 }
 // Power cuts after every event of `run`; for each distinct cut, optionally a recovery that publishes
 // `again`, recorded and cut in turn.
@@ -349,56 +152,46 @@ void matrix(const std::filesystem::path &scratch, const Run &run, const Cycle &a
 			const std::string &name) {
 	std::set<std::string> seen;
 	// A kill between `change`'s creation and its sizing leaves every name, `change` empty (D59, F1).
-	if (const auto &start = run.events.front(); !start.live.contains("change")) {
-		std::map<std::string, std::string> files{{"change", ""}};
-		for (const auto &[file, entry] : start.live)
-			files[file] = entry.second;
-		recovered(scratch / "cut", files, start.served, &again, run.lineage, name + " kill before sizing change");
+	if (auto files = pc::files(run.events.front().state); !files.contains("change")) {
+		files["change"] = "";
+		recovered(scratch / "cut", files, run.events.front().served, &again, run.lineage,
+				  name + " kill before sizing change");
 	}
 	for (std::size_t i = 0; i < run.events.size(); ++i) {
-		for (auto entries : {Entries::Durable, Entries::All})
+		const auto &event = run.events[i];
+		for (auto entries : pc::all_entries)
 			for (auto data : {Data::Truncate, Data::Zeros}) {
-				const auto files = after_power_cut(run.events[i], entries, data);
+				const auto files = pc::after_power_cut(event.state, entries, data);
 				const bool first = seen.insert(fingerprint(files)).second;
-				const auto where = name + " power cut after event " + std::to_string(i) + " (" + run.labels[i] + ")";
+				const auto where = name + " power cut after event " + std::to_string(i) + " (" + event.label + ")";
 				const auto root = scratch / "cut";
-				recovered(root, files, run.events[i].served, &again, run.lineage, where);
+				recovered(root, files, event.served, &again, run.lineage, where);
 				if (!nested || !first)
 					continue;
 				// Restart then republish over the reused names, cut at every step.
-				materialize(root, files);
-				Disk start;
-				for (const auto &[file, bytes] : files) {
-					start.inodes.push_back({bytes, bytes});
-					start.live[file] = {int(start.inodes.size()) - 1, bytes};
-					start.durable[file] = start.staged[file] = int(start.inodes.size()) - 1;
-				}
-				start.directory_staged = true;
-				start.served = 0;
-				Lineage lineage = run.lineage;
-				const auto inner = record_run(root, start, std::span(&again, 1), lineage);
+				const auto inner = record_run(root, pc::durable(root, files), std::span(&again, 1), run.lineage);
 				for (std::size_t j = 0; j < inner.events.size(); ++j)
-					for (auto inner_entries : {Entries::Durable, Entries::All}) {
-						const auto cut = after_power_cut(inner.events[j], inner_entries, Data::Zeros);
+					for (auto inner_entries : pc::all_entries) {
+						const auto cut = pc::after_power_cut(inner.events[j].state, inner_entries, Data::Zeros);
 						recovered(scratch / "inner", cut, inner.events[j].served, nullptr, inner.lineage,
 								  where + ", restart, power cut after event " + std::to_string(j) + " (" +
-									  inner.labels[j] + ")");
+									  inner.events[j].label + ")");
 					}
 			}
-		if (!nested || !seen.insert(disk_key(run.events[i])).second)
+		if (!nested || !seen.insert(state_key(event.state)).second)
 			continue;
 		// A process kill here, then a restart that publishes `again`, cut at every step (D11's startup
 		// barrier syncs no file: an unsynced table renamed before the kill would surface here, N6).
-		auto killed = after_kill(run.events[i]);
 		const auto root = scratch / "killed";
-		materialize_live(root, killed);
-		const auto inner = record_run(root, killed, std::span(&again, 1), run.lineage);
+		pc::killed(root, event.state);
+		const auto inner = record_run(root, event.state.snapshot(), std::span(&again, 1), run.lineage);
 		for (std::size_t j = 0; j < inner.events.size(); ++j)
-			for (auto entries : {Entries::Durable, Entries::All}) {
-				const auto cut = after_power_cut(inner.events[j], entries, Data::Zeros);
+			for (auto entries : pc::all_entries) {
+				const auto cut = pc::after_power_cut(inner.events[j].state, entries, Data::Zeros);
 				recovered(scratch / "inner", cut, inner.events[j].served, nullptr, inner.lineage,
-						  name + " kill after event " + std::to_string(i) + " (" + run.labels[i] +
-							  "), restart, power cut after event " + std::to_string(j) + " (" + inner.labels[j] + ")");
+						  name + " kill after event " + std::to_string(i) + " (" + event.label +
+							  "), restart, power cut after event " + std::to_string(j) + " (" +
+							  inner.events[j].label + ")");
 			}
 	}
 }
@@ -444,8 +237,8 @@ int main(int argc, char **argv) {
 		const auto root = scratch / "run";
 
 		// 1. The first publication into a new store, then republishing the same and a rebuilt input.
-		prepare(root);
-		const auto run1 = record_run(root, {}, std::span(&first, 1), {});
+		const Files empty{{"owner.lock", ""}};
+		const auto run1 = record_run(root, pc::durable(root, empty), std::span(&first, 1), {});
 		const auto started = std::chrono::steady_clock::now();
 		auto progress = [&](const char *what, std::size_t events) {
 			std::fprintf(stderr, "%s: %zu events, %zu cases, %zu distinct, %.1f s\n", what, events, counts.cases,
@@ -458,44 +251,24 @@ int main(int argc, char **argv) {
 		progress("first, rebuilt", run1.events.size());
 
 		// 2. A catch-up cycle on a published store.
-		prepare(root);
-		auto base = record_run(root, {}, std::span(&first, 1), {});
-		const auto published = base.events.back();
-		Disk start;
-		for (const auto &[name, entry] : published.live) {
-			start.inodes.push_back({entry.second, entry.second});
-			start.live[name] = {int(start.inodes.size()) - 1, entry.second};
-			start.durable[name] = start.staged[name] = int(start.inodes.size()) - 1;
-		}
-		start.directory_staged = true;
-		materialize(root, {});
-		for (const auto &[name, entry] : start.live)
-			write_file(root / name, entry.second);
-		const auto run2 = record_run(root, start, std::span(&next, 1), base.lineage);
+		const auto base = record_run(root, pc::durable(root, empty), std::span(&first, 1), {});
+		const auto published = pc::files(base.events.back().state);
+		const auto run2 = record_run(root, pc::durable(root, published), std::span(&next, 1), base.lineage);
 		matrix(scratch, run2, next, true, "catch-up");
 		progress("catch-up", run2.events.size());
 
 		// 3. A repair: alpha's reached `.read` is corrupt, so the store fails alpha and the cycle
 		// republishes it at the next ordinal.
-		materialize(root, {});
-		for (const auto &[name, entry] : start.live)
-			write_file(root / name, name == generation_file(alpha.id, ".read") ? std::string(192, 'z') : entry.second);
-		Disk corrupt = start;
-		for (auto &[name, entry] : corrupt.live)
-			if (name == generation_file(alpha.id, ".read")) {
-				entry.second = std::string(192, 'z');
-				corrupt.inodes[entry.first] = {entry.second, entry.second};
-			}
+		auto corrupt = published;
+		corrupt[generation_file(alpha.id, ".read")] = std::string(192, 'z');
 		const auto repair = cycle_of("repair", {generation(profile, "alpha", cursor('a', 4), {}, 0, {}, 2, 'a')},
 									 {generation(profile, "alpha", cursor('a', 4), {}, 1, {}, 2, 'a')});
+		pc::restore(root, corrupt);
 		{
 			l::AgentStore probe(unrecorded(root), {profile});
 			check(probe.failed().size() == 1);
 		}
-		materialize(root, {});
-		for (const auto &[name, entry] : corrupt.live)
-			write_file(root / name, entry.second);
-		const auto run3 = record_run(root, corrupt, std::span(&repair, 1), base.lineage);
+		const auto run3 = record_run(root, pc::durable(root, corrupt), std::span(&repair, 1), base.lineage);
 		check(counts.repaired > 0);
 		g_corrupt = {"alpha"};
 		matrix(scratch, run3, repair, true, "repair");

@@ -13,6 +13,7 @@ Xapiand's ask (msg-624): journal's TurnLog keeps host-wide pools at their peak a
 - A2 No allocation on the steady path: a turn at a stable group count allocates nothing (counted), before and after.
 - A3 Measured: retained bytes after a peak of 64 and of 4,096 groups that then leave, before and after; turn latency at steady state within noise (strict).
 - A4 The suite, the sanitizers and CI pass.
+- A5 Segment rotation allocates nothing: spares_ is a fixed ring sized by spare_segments (FIFO order kept: begin_segment derives segment_ from it). Done as a quick fix at journal:a2f10bf: `spare_ring_steady` holds the live heap constant over 300 rotations after 100 of warm-up at spare_segments 1 and 4 (6032..6032 and 6056..6056 bytes); without the fix (journal:9c4a458) every Linux and FreeBSD CI row fails it, 7494..8006 (FreeBSD 10144..14248), CI 47814872054 green with it, suite job 261207-035537-c6886e (msg-848; strata run 47789024843). Skipped under TSan, which owns operator new.
 
 ## Contracts
 
@@ -23,6 +24,8 @@ None changed.
 Lead, 2026-12-02: after journal-found-power-atomic (shared turn_log.h).
 
 ## May land early
+
+- A5 landed first, alone, at journal:a2f10bf for Xapiand's strata-refound-build pin (msg-848).
 
 Not applicable.
 

@@ -164,8 +164,9 @@ endif()
 
 if(TARGET detent::local_publication)
   add_executable(test_local_paged_publication_artifacts test_paged_publication_artifacts.cc)
-  target_include_directories(test_local_paged_publication_artifacts PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
-  target_link_libraries(test_local_paged_publication_artifacts PRIVATE detent::local_publication)
+  target_include_directories(test_local_paged_publication_artifacts PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local"
+    "${PROJECT_SOURCE_DIR}/tests/support")
+  target_link_libraries(test_local_paged_publication_artifacts PRIVATE detent::local_publication faultlab::faultlab)
   add_test(NAME test_local_paged_publication_artifacts COMMAND test_local_paged_publication_artifacts)
 endif()
 

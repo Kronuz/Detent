@@ -35,6 +35,13 @@ Sources: `docs/handoffs/http-clients.md` (the release-blocker brief, 2026-10-23)
 Consumes `http`'s client API and `reactor`'s TLS; changes no Detent wire format. Library API
 changes are shared with Xapiand and need the Xapiand lead's agreement first.
 
+Agreed by the Xapiand lead (msg-911) on http:60e952e `docs/design/client.md`, on four conditions this
+quest holds: (1) `http::http` keeps its name, `HTTP_BUILD_SERVER` stays default ON, and a server-only
+build fetches nothing new; (2) reactor's TLS is its own target (`reactor::tls`), so a reactor user
+without TLS links no OpenSSL; (3) the server's TLS behavior and bytes do not change (handshake,
+ALPN, record sizes, close_notify), and Xapiand reruns its http and TLS-required suites at the pin
+move; (4) no forwarding header at the old TlsStream path: callers move in the same landing.
+
 ## Decisions
 
 1. D5 and D7. Started only after `resource-adoption` (EXTRACTION_CHECKLIST order EX-1, EX-2).
@@ -47,6 +54,9 @@ changes are shared with Xapiand and need the Xapiand lead's agreement first.
    "HTTP reconciliation (October 27)". Earlier uncommitted variants sit in the laptop's
    `Detent/.scratch/library-adoption-20261017/` worktrees (http-client-extraction, http-parser-client-extraction,
    compressors-http-bounds); their code files match blobs on GitHub, only README and doc edits do not.
+4. Lead, 2026-12-07: http:bd3e8e1 is 144 commits behind http main; it is a source of tests only.
+   Its prerequisites (http-parser, compressors, allocators) served the deleted polling client and are
+   dropped. A6's gap is re-measured on the three current client paths.
 
 ## May land early
 
