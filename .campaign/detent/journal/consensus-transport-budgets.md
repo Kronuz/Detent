@@ -17,7 +17,7 @@ auto error, fixed in 1f3f228; its 11 tests passed).
 
 ## Next
 
-1. Read the round's jobs whole (grep FAIL) and CI at 1f3f228 (pushed); fold failures; fill Evidence.
+1. Wait for the jobs and the correctness review of consensus:1f3f228; read the round's jobs whole (grep FAIL) and CI at 1f3f228 (pushed); fold failures; fill Evidence.
 
 ## Blocked on
 
@@ -84,7 +84,8 @@ consensus:c193098.
   ended served call keeps its slot until its last small frame goes, line `++slots_;`). The refusal
   close is `the peer does not read its refusals`, the outgoing wait `reserved_ += c.reserved = size;`.
   Counted by `fuzz/rpc_coverage.sh` over the run's corpus, plus a grep of its rpc.txt for
-  `++slots_;` (rpc_coverage.sh is outside the file set). Lead: say if A4 meant another bound.
+  `++slots_;` (rpc_coverage.sh is outside the file set). Lead confirmed: A8 now names rpc.h's
+  per-lane bound (`++slots_`, security F1), Detent:de1f5589.
 - R8 The fuzzer's op 5 toggles reading (op = byte % 6); every checked-in corpus record uses ops
   0-4, so the replay corpus keeps its meaning.
 - R4 flow_bench gap's top_up keeps per group its window's frames and one more undelivered (it
