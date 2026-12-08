@@ -11374,6 +11374,21 @@
         ]
       },
       "text": "consensus-read-lease landed: unlocks voter-read-freshness (until consensus-read-lease met: `campaign set voter-read-freshness status=active`); frees CMakeLists.txt, test/driver_leave_test.cc for consensus-journal-pin; frees include/consensus/**, src/**, test/**, CHANGELOG.md for consensus-lazy-learner-rest; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus; frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink; frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T04:16:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T04:16:44",
+      "by": "campaign",
+      "closed": "round 4 jobs read by the lead (all green); next round waits on the lead's exclusive A/B 261208-041147-de7f96 (Detent open with http fix db4e734), which decides whether http's pin moves first",
+      "id": "msg-935",
+      "settles": {
+        "todo": "05da87d5"
+      },
+      "text": "to do, critical path first:\ntodo: resume http-client-adoption (its journal waits on jobs 261208-032304-a3c669, 261208-032307-8610cf, 261208-032309-bf4b38, 261208-032312-f8628a, 261208-032323-8ec10a and 261208-032326-ec92f4, which passed 3 min ago; new): `campaign status http-client-adoption`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
