@@ -12064,6 +12064,21 @@
         "todo": "93c9e384"
       },
       "text": "to do, critical path first:\ntodo: review http-client-adoption (its journal says waiting on jobs 261208-125123-6369b2 261208-125131-ec4726 261208-125134-27554c 261208-125137-26a48d 261208-125139-935a5d 261208-125142-9b934e 261208-125145-75f221; then launch its security review; new): `campaign set http-client-adoption status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T14:07:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T14:07:37",
+      "by": "campaign",
+      "closed": "strata: fresh contributor reads round 4 and fills evidence; last-mile-reads: fresh contributor fixing fork_adoption, review after",
+      "id": "msg-983",
+      "settles": {
+        "todo": "df093f7a"
+      },
+      "text": "to do, critical path first:\ntodo: resume strata-close-flush-both-devices (its journal waits on jobs 261208-123805-d89abe, 261208-123619-01932e, 261208-123637-1ab6f3, 261208-123640-6f74ea, 261208-123643-18a36e, 261208-123647-066461, 261208-123653-f0b9e4, 261208-123657-a22bd4, 261208-123722-00daff, 261208-123725-eef36e and 261208-123728-185c8a, which passed 0 min ago; new): `campaign status strata-close-flush-both-devices`, read them, or park it with a reason\ntodo: review last-mile-reads (its journal says waiting on jobs 261208-132236-9f0712 261208-132350-d34eb4 261208-132357-3eac27 261208-132404-cee6fc 261208-132405-a9dca6 261208-132407-e9dd46 261208-132413-acece6 261208-132419-16c7df 261208-131357-fdbea4 261208-131410-d1d32a 261208-131414-966a98 261208-131429-4ec5e1; then launch its correctness review; new): `campaign set last-mile-reads status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
