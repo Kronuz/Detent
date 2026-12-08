@@ -1,6 +1,6 @@
 # journal-recovery-sync: journal
 
-State: blocked on lead: the hazard is already fixed on main by journal-record-order's L7 (A1's fails-without base, A3, A4); waiting on jobs 261208-083221-4e6295 261208-083223-d4c0fa 261208-083228-7e4f82 261208-083246-3b15c5
+State: waiting on jobs 261208-083221-4e6295 261208-083223-d4c0fa 261208-083228-7e4f82 261208-083246-3b15c5
 Quest: .campaign/detent/quests/journal-recovery-sync.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,39 +9,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Waiting on the round's jobs at journal:2446cb0 (d842da3 plus main's 804b671, merged as the lead
-asked): suite 261208-083221-4e6295 (A1, A5), fails-without at mutants 261208-083223-d4c0fa
-(served-turn-unordered) and 261208-083228-7e4f82 (served-manifest-unsealed), strata A2
-261208-083246-3b15c5. Blocked on the lead's ruling below.
+Waiting on the round's jobs at journal:2446cb0 (d842da3 plus main's 804b671): suite
+261208-083221-4e6295 (A1 passing run, A4), fails-without at mutants 261208-083223-d4c0fa
+(served-turn-unordered, L7) and 261208-083228-7e4f82 (served-manifest-unsealed, O3), strata A2
+261208-083246-3b15c5. Branch pushed.
 
 ## Next
 
-1. On the lead's ruling: (a) fold the jobs into Evidence, A4 as the lead rules; (b) close.
+1. Fold the jobs' results into Evidence; answer the durability review's findings.
 
 ## Blocked on
 
-Lead. Finding: journal main (10168c3) already passes the quest's outcome; journal-record-order's
-L7 fix (journal:08893ef, the TurnLog constructor's ordering point over the killed process's last
-segment) is what fixed strata's failure. Evidence (local runs, `quiet light`, strata 411c5956
-built against the worktree in .scratch/journal-recovery-sync/strata):
-- strata `crash full kill later` and `crash plain kill later` at journal 10168c3: 0 FAIL, 0 BLOCKED,
-  8 cases ok each.
-- The same with L7 removed: full 16 FAIL, plain 14 FAIL + 6 BLOCKED: exactly job
-  261208-073236-710122's counts at a2f10bf.
-- The new served_* sweep (below) passes at 10168c3 in both modes and fails with L7 removed
-  (served_checkpoint kill 31, served_append 17/19/21, served_found 33; both modes).
-So A1's "fails at journal-record-order's landed commit" cannot hold: nothing fails there.
-Options:
-(a) Re-scope to the regression guard (recommended): land d842da3's served_* sweep and
-    docs/mechanisms/recovery-sync.md (what a kill leaves unsynced, which existing syncs make it
-    durable before a group serves). A1's fails-without runs at the L7 and O3 mutants instead of
-    10168c3 (jobs queued); A2 is the strata job at this journal; A3: no sync is added, so a clean
-    reopen makes the same calls (the doc's "The minimum"); the segment mutant fails A1; there is no
-    single "table sync" to mutate (below); A4 dropped or a doc row "no change", since no code
-    changes cost. Strata pins journal >= 10168c3 and moves `later` back into its sweep.
-(b) Close the quest as done by journal-record-order; only the strata job as proof. Loses the
-    journal-level guard: record-order's killed_* cases cut during the open and accept either
-    state, so they never check that what a restart served survives.
+Nothing. The lead ruled option (a): the quest is re-scoped to the regression guard (A1 the served_*
+sweep with the L7 and O3 mutants, A2 strata, A3 the doc, A4 the suite). Previous finding: journal
+main 10168c3 already passes; journal-record-order's L7 (journal:08893ef) fixed strata's failure:
+strata `crash full|plain kill later` at 10168c3 0 FAIL, 0 BLOCKED; with L7 removed full 16 FAIL,
+plain 14 FAIL + 6 BLOCKED, job 261208-073236-710122's counts at a2f10bf.
 
 ## Evidence
 
@@ -54,16 +37,17 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: suite 261208-083221-4e6295 (served_* entries); fails-without 261208-083223-d4c0fa, 261208-083228-7e4f82 |
-| A2 | pending: strata 261208-083246-3b15c5 (411c5956, --ref journal@2446cb0) |
-| A3 | pending the ruling: mutant 261208-083223-d4c0fa; `docs/mechanisms/recovery-sync.md` "The minimum" |
-| A4 | pending the ruling: no code change |
-| A5 | pending: suite 261208-083221-4e6295 |
+| A1 | suite 261208-083221-4e6295 (the served_* entries, pending); fails-without 261208-083223-d4c0fa (L7), 261208-083228-7e4f82 (O3), pending |
+| A2 | strata 261208-083246-3b15c5 (411c5956, --ref journal@2446cb0; the four sweeps), pending |
+| A3 | `docs/mechanisms/recovery-sync.md` (journal:d842da3): what a kill leaves unsynced, the existing syncs that make it durable, "The minimum" (no sync added; a clean reopen makes the same calls) |
+| A4 | suite 261208-083221-4e6295, pending |
 
 Examined: 261208-082834-a66363 (suite at d842da3, passed; superseded by the merge),
 261208-082835-6708ed and 261208-082839-811061 (mutants at d842da3, cancelled: superseded).
 Lead's message (merge 804b671 before evidence): done, journal:2446cb0; jobs at d842da3 cancelled
 and resubmitted at the merge.
+Lead's message (option (a), re-scoped criteria): done; the queued jobs all still prove a
+criterion (suite retagged A1,A4 by `campaign verify --for A1,A4`, reused), none cancelled.
 
 ## Result
 
