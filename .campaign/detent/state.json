@@ -11771,6 +11771,21 @@
         "todo": "a1471186"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-journal-pin (its journal waits on jobs 261208-091350-35ff52, 261208-091354-2c5a9e, 261208-091454-aba862, 261208-091456-2432c1, 261208-091516-2a957b and 261208-091519-5795f3, which ended (done, failed) 0 min ago; new): `campaign status consensus-journal-pin`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:47:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:47:49",
+      "by": "campaign",
+      "closed": "widened to test/completion_asio_test.cc; contributor resumed",
+      "id": "msg-963",
+      "settles": {
+        "todo": "d86bfa1a"
+      },
+      "text": "to do, critical path first:\ntodo: answer consensus-journal-pin (its journal waits on the lead: blocked on lead: widen the file set to test/completion_asio_test.cc (consensus_completion_asio counts no extension primitive); it asks: The lead: widen the file set to test/completion_asio_test.cc (one loop added, see Diagnosis); nothing else changes. Recommendation: widen; the alternative (a completion change folding OrderFiles into the legacy array) breaks completion's stable-index rule.; new): `campaign status consensus-journal-pin`, answer it (`campaign message consensus-journal-pin TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
