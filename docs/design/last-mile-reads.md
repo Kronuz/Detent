@@ -31,7 +31,7 @@ and every read path above reads the mapped store. A socket read path is not part
   SHA-NI: SHA-256 runs the sha256 library's portable kernel), 32 GiB, APFS on the internal SSD,
   macOS 15 (Darwin 24.6).
 - Build: Release, Homebrew LLVM 23.1.2, the SDK its config file names, `DETENT_READ_COUNTERS=OFF`,
-  the first-read gate's settings (`docs/perf/first-read-gate.md`). Python 3.14
+  the first-read gate's settings (`docs/perf/first-read-gate.md`). Python 3.15.2
   (`/usr/local/bin/python3`) for the binding; the system `cargo`/`rustc` for the Rust crate,
   `--release`.
 - Linux and FreeBSD are measured once on the version that lands (measurement.md: other platforms

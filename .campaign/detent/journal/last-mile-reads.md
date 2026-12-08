@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-080523-734423 261208-080528-fe0fc1 261208-080531-0a601b 261208-080535-50b50f 261208-080539-104a2d
+State: waiting on jobs 261208-101859-127c8e 261208-101905-28056a 261208-101910-3c4120 261208-101916-731a64
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,24 +9,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-T1, A2's baseline. Smoke 1 (261208-075030-dc2f7a, light) ran every core cell; it failed on the Python
-probe's module path (fixed at 74948f10). Smoke 2 (261208-080243-06d0e4) failed: lmr_rust had no
-rpath (a dependency's rustc-link-arg does not reach the binary; install_name_tool cannot fit it),
-fixed at e119516b with RUSTFLAGS; its four baselines were skipped behind it. Smoke 3
-(261208-080523-734423, light): Rust, `detent get`, S1000 eviction, one profile cell. Baseline,
-exclusive, at main with the probes from e119516b (`--ref PROBE`), each after smoke 3:
-- 261208-080528-fe0fc1: S4 core cells (W stopped/publishing, C1 stopped/publishing, C3, C2, C4)
-- 261208-080531-0a601b: S1000 W and C1
-- 261208-080535-50b50f: S1000 C3 and C2
-- 261208-080539-104a2d: Python, Rust, `detent get`, spawn baselines
+T1, A2's baseline: done. The four exclusive baselines (fe0fc1, 0a601b, 50b50f, 104a2d) are tabulated
+in docs/perf/last-mile-reads.md: 27 of 34 cases meet the bar, 7 over (C3 S4 and S1000, C2 S1000
+changed and unchanged, C2 S4 unchanged at p99, `detent get` resident and evicted).
 
-Smoke 1 numbers (light, loaded host, one pair; not evidence): C1 S4 p50 0.93 ms, C3 S4 2.8 ms (2+5
-major faults: the clone is cold), C2 S4 0.55-0.63 ms, C2 S1000 2.0 ms, C4 42 us, W 1-2 us.
+Profiles of the over-bar cells, at main d5347372 with probes 12d3801d (session 2 resumed here):
+- 261208-101859-127c8e (light): smoke of the hook, the marked `detent`, C2 per kind, spawn-first
+- 261208-101905-28056a (strict, after it): marks for C3 S4, C2 S4, C3 S1000
+- 261208-101910-3c4120 (strict, after it): marks for C2 S1000; hooked `detent get` resident and evicted,
+  `--help`, spawn-first
+- 261208-101916-731a64 (exclusive, after it): spawn-first S4 baseline (a C client process, spawn to exit)
+Cancelled, superseded by these: 261208-101739-aeda72, 101753-60f460, 101759-862100, 101804-b884e5.
 
 ## Next
 
-1. Profile job (profile-prepare, then `profile` on every cell over 1 ms) once the baseline names them.
-2. Write docs/perf/last-mile-reads.md; State ready for review.
+1. Read the profiles whole; fill "Where the time goes" in docs/perf/last-mile-reads.md with the file
+   and function per over-bar cell.
+2. Write the ranked plan per over-bar cell here; name the files it needs under Blocked on.
 
 ## Blocked on
 
@@ -66,6 +65,12 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - Probes live beside the perf note as docs/perf/last-mile-reads{.sh,.py,-probe.cc,-python.py,-rust.rs}
   (the quest allows probes that change no behaviour to land early); they are outside the named file
   set, which the lead may widen to them. Jobs run at main with the probes from this branch.
+- Profile instrument: the marked build also marks `detent get`'s main.cc (main, config, args, open,
+  lookup, print) in the job's checkout, restored after the build like first-read-probe.py's marks, and
+  dumps marks with absolute times; a hook library (the probe built with LMR_HOOK, inserted with
+  DYLD_INSERT_LIBRARIES) gives exec and exit times on the same clock. /usr/bin/true is a platform
+  binary (dyld ignores the hook), so it stays an unhooked reference.
+- design note: Python is 3.15.2 (what /usr/local/bin/python3 is and the binding was built for), not 3.14.
 - Reused: first-read-probe.py's marks (the core's phase profile) and the first-read gate's toolchain
   and build settings. reader_bench and first_read_core do not cover p99.9, C2-C4, the bindings or
   `detent get`, so the probe is new.
