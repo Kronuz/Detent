@@ -46975,11 +46975,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "after release (test)",
       "repo": "../consensus",
       "risk": "low",
-      "status": "planned",
+      "status": "blocked",
       "title": "Every source file in consensus is under 1,000 lines, split by moves only",
-      "updated": "2026-12-08T02:31:53"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:33:11"
     },
     "split-detent": {
       "accepted": {},
