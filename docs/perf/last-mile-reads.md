@@ -250,3 +250,25 @@ after measures them; each step lands with its own.
    split exec with a minimal binary of the same link line before choosing between dead-stripping, a
    smaller text and fewer initialisers. Files: `src/detent_agent/main.cc` and the `detent` target in
    `src/CMakeLists.txt`.
+
+### Step 3, proposed for a design review: the reader metadata in the image record
+
+Not built; a change to bytes on disk, so it waits for a design review (the quest's contract).
+
+- **Today.** A generation's first attach reads two records after its lease: `.image` (the 320-byte
+  paged root, whose SHA-256 the table entry carries) in `select_entry`, then `.read` (the 192-byte
+  reader metadata: generation id, root checksum, counts, physical bytes) in `PreparedReader::attach`.
+  Each is its own name lookup, open, owner, link and ACL check, and data read: `attach.metadata` is
+  243 us of C3 S4's 2,028 us (12%), 225 us at S1000, and 35 to 47 us of every C2 read.
+- **Proposed.** One record: `.image` holds the root, then the reader metadata (512 bytes). The table
+  entry's root checksum still covers the root's 320 bytes alone; the reader checks the metadata
+  against the root exactly as now (`metadata.root_checksum == descriptor.checksum`, the counts against
+  the root's). The `.read` file goes away; the publisher writes and syncs one file fewer per
+  generation, and collection and recovery count one name fewer.
+- **Expected.** C3 0.20 to 0.25 ms p50 less (one cold lookup, open and read gone); C2 35 to 47 us.
+- **Touches.** The writer (`paged_publication_artifacts.cc`, `agent_store.cc`), the store's census and
+  recovery (`disk_store.cc`, `trusted_restart.cc`), the names (`names.hh`), the readers
+  (`generation.cc` `select_entry`, `prepared_reader.cc` `attach` and `metadata_ready`), and the image
+  extent the record check requires. Greenfield: no reader of the two-file layout remains.
+- **Without it.** Plan step 2 can overlap the two reads (advise `.read` before reading `.image`), which
+  keeps the second lookup and check but hides most of its device wait.
