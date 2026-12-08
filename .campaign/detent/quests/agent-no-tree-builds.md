@@ -5,32 +5,36 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Release item R1 (D193): detent-agent builds no trees. On the release workload the agent fetches,
+verifies and serves what its sources publish; it never builds a page tree, an index, a root or any
+other derived structure that a source could have built once and shipped. Each build that remains is
+listed in `docs/design/agent-no-tree-builds.md` with the reason it cannot be avoided, and a counter
+shows the agent performs only those.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 [artifact] The inventory: every place detent-agent builds a tree (pages, roots, indexes, maps, sorted or hashed structures derived from fetched data) on the release workload, each with what it builds, when, its cost (CPU, memory, I/O, measured), and either the change that removes it or the reason it cannot be avoided: `docs/design/agent-no-tree-builds.md`.
+- A2 Each build the inventory marks avoidable is gone: a build counter (or allocation probe) on the release workload reads 0 for each, and a test fails if one comes back (a `--fails-without` job at the base).
+- A3 The remaining builds are exactly A1's listed ones, checked by the same counter by value.
+- A4 Reads, bytes on disk and on the wire are unchanged or better: the suite passes, and an exclusive A/B against main on the release workload records CPU, memory and latency with an A/A.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes the publication format as shipped. If removing a build needs a source to publish more
+(a format or wire change), that is a design decision recorded here before code, and the format
+review applies.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead: the first step is the inventory (A1) as a design assignment, writing only the design doc;
+  the file set widens to the code it names once the design is accepted. A change to bytes on disk
+  or on the wire goes to a design review before code.
+- The release workload is the one last-mile-reads defines; the two quests use the same one.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+The inventory doc (A1) and counters that change no behaviour.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+T1 The inventory and the design (docs/design/agent-no-tree-builds.md; design, strong, high).

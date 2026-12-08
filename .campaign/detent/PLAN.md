@@ -13,6 +13,46 @@ public roadmap `website/src/content/docs/roadmap.md`.
 
 ## Goals
 
+The first release is two items (D193, the owner's release cut of 2026-12-08, verbatim in its row):
+
+- R1. detent-agent builds no trees. Each build that remains is listed with the reason it cannot be
+  avoided. Quest: agent-no-tree-builds.
+- R2. Last-mile reads, warm and cold, are under 1 ms at p50 and p99 (or very close), measured on the
+  release workload; the measured numbers and the gap are recorded. Quest: last-mile-reads.
+
+Before the release, besides R1 and R2, only what the release needs to ship them safely, each with
+its reason:
+
+- A working install: a clean installation and the service lifecycle of the agent on the supported
+  platforms (rc5-release-candidate, narrowed to these).
+- No lost data: no power cut leaves a record naming a missing or torn file (journal-record-order),
+  and a plain close on two disks reopens after a power cut (strata-close-flush-both-devices).
+- Main's required CI green, and docs that match the landed tree for what ships.
+
+`status` and the morning report lead with one line: "release: N of M items met; finishing: X;
+parked: Y". New work is a quest only for a release item or a bug that blocks one; everything else,
+review findings included, is a hunt row marked "after release" and is not launched.
+
+### After the first release
+
+One line each; none is before the release unless the release cannot ship without it.
+
+- RC-1 Required integration (EX-1 resources, EX-3 bounded MessagePack, EX-4 persistent map, CL-2 owner-mode forwarding, the asynchronous authority/relay HTTP log completion); EX-2 finishes as in-flight work.
+- RC-2 Client performance and updates beyond R2: first-read repeatability, incremental refresh, retained-reader behaviour, daemon startup attribution.
+- RC-3 Sustained capacity: the ingestion calibration, the 500/2k/10k-session ladder, amplification, the mixed-pressure soak, sustained 5M and the published operating envelope.
+- RC-4 Failure and restoration: the fresh three-voter restore under a new epoch, combined failures, receipts and resource conservation.
+- RC-5 beyond a working install: the full platform and sanitizer matrix, upgrade and rollback.
+- The scale targets (`docs/SCALE_TARGETS.md`): 1M knobs (5M qualified, 10M exploratory), 10k+ publishers, 250k+ agents.
+- M1b's remaining async-drivers steps (Detent on the drivers, the Worker pump removal) and consensus's idle and size work.
+- Namespace S6 and S9-S10, legacy I and the legacy H docs, the unprefixed API (D190), SPKI pins, multicast seeds.
+- The docs-site refresh beyond what ships, the Ninja-only guard, and the CI flakes no release item hits.
+- The public roadmap (`website/src/content/docs/roadmap.md`), when the owner schedules it.
+
+The history below (the roadmap to Stage 6, M1 to M5) is kept as the record of how the work got here;
+RC-1 to RC-5 no longer define the release (D193).
+
+### History: the release as it stood before D193
+
 Release Detent. Detent is in Stage 6, release qualification (`docs/RELEASE_PLAN.md`); the release
 is the five exits of its remaining checklist, on the Kronuz libraries at their heads (lead plan
 `Detent:7c007ce`, Goal). Each exit stays open until its recorded evidence passes:
@@ -118,6 +158,53 @@ What the product is goes to `docs/` of the repository it describes, never to `.c
 (`docs/SHARED_LIBRARY_DECISIONS.md`). The ledgers in `docs/status/` and the handoffs in
 `docs/handoffs/` are history from the earlier skill; journals replace ledgers. Notes about running
 the campaign go to `.campaign/detent/`.
+
+## Release scope (D193)
+
+Every quest not landed on 2026-12-08, classified once. Release: serves R1, R2 or what shipping them
+safely needs (the reason). Finishing: in flight with code on its branch; finishes as scoped, no new
+criteria. After release: parked, reason "after release (D193)".
+
+| Quest | Class | Why |
+|---|---|---|
+| agent-no-tree-builds | release | R1 |
+| last-mile-reads | release | R2 |
+| rc5-release-candidate | release | A working install: narrowed to the clean installation and the agent's service lifecycle on the supported platforms; the matrix, upgrade and rollback are after release |
+| strata-close-flush-both-devices | release | No lost data: a plain close on two disks must reopen after a power cut |
+| journal-record-order | finishing | Code on its branch; also no lost data. Waits on the owner's agent-campaign install (ref-credit) |
+| consensus-journal-pin | finishing | Code on its branch (A2 met); pins consensus to journal-record-order's journal |
+| http-client-adoption | finishing | Code on its branch, in its final round |
+| voter-read-freshness | finishing | Code on its branch; waits on http-client-adoption's pins |
+| api-unprefixed | after release | No code; serves neither item |
+| authority-native-sync-timing | after release | No code; serves neither item |
+| authority-restart-wake-timeout | after release | A CI flake no release item hits |
+| authority-spki-pins | after release | No code; serves neither item |
+| consensus-lazy-learner-rest | after release | Started 2026-12-08 with no code; its contributor was stopped |
+| detent-multicast-seeds | after release | No code; serves neither item |
+| detent-on-drivers | after release | M1b |
+| docs-site-start | after release | The install docs ship with rc5-release-candidate |
+| history-batch-descriptors | after release | No code; serves neither item |
+| journal-append-one-barrier | after release | A durability-cost optimization, not a loss |
+| journal-delete-flush-by-mode | after release | A durability-cost optimization, not a loss |
+| journal-turnlog-shrink | after release | No code; serves neither item |
+| legacy-h-lifecycle-docs | after release | Docs of a removal |
+| legacy-i | after release | No code; serves neither item |
+| msgpack-adoption | after release | RC-1 |
+| namespace-s6-authority-delete | after release | No code; serves neither item |
+| namespace-s9-s10 | after release | No code; serves neither item |
+| ninja-only | after release | Tooling |
+| paged-first-touch-one-shape | after release | A read-path shape change with no measured latency claim; last-mile-reads takes it in if its profile points there |
+| rc1-integration | after release | RC-1 |
+| rc2-client-performance | after release | R2 replaces its read goal; the rest is after release |
+| rc3-sustained-capacity | after release | RC-3 |
+| rc4-restoration | after release | RC-4 |
+| reader-s7-s9 | after release | `detent get` over the C ABI; last-mile-reads takes it in only if the release workload reads through it |
+| relay-service-layouts-base-flake | after release | A CI flake no release item hits |
+| relay-service-refused-sync-flake | after release | A CI flake no release item hits |
+| split-consensus | after release | Moves only |
+| worker-pump-removal | after release | M1b |
+
+Release: 4 items (R1, R2, a working install, no lost data); finishing: 4; parked: 28.
 
 ## Milestones
 
@@ -371,4 +458,5 @@ A `[decision]` criterion's evidence names a row's ID here.
 | D190 | 2026-12-07 | Detent's HTTP routes carry no `/vN/` prefix; versioning arrives only when a breaking change needs it, as an optional header or field whose absence means the original. The session `version` field and `X-Detent-Session-Version` go with it once namespace-s6-authority-delete leaves one session protocol (lead, under D43). Quest api-unprefixed, after s6 and voter-read-freshness | Owner ("Remove the prefix", on the lead's recommendation) | The prefix versions the whole tree while changes come one route at a time (`/v1/health` beside eleven `/v2/` routes, no `/v1/read`); a header can be added later without breaking a client, a prefix cannot; Xapiand has none |
 | D191 | 2026-12-07 | voter-read-freshness L5: version 2 session answers from a follower holding a read lease are bounded-stale, not linearizable: each holds every write acknowledged more than about 988 ms of real time before it; no read-your-writes across members; a session never moves backwards; a cut-off voter stops within about 957 ms. Leader answers, version 1 sessions, strong reads and result lookups stay linearizable. The vote guard stays (D189), which is what makes leader answers linearizable. The quest's Outcome, A2 and A3 restate this; docs/USAGE.md says it | Owner ("I go with your recommendation") | Lease design review rounds 1-2 (reviews/voter-read-freshness-design-lease.md): D144's intent, an isolated voter refusing, holds within the lease; a per-read round was the cost D189 removed |
 | D192 | 2026-12-07 | voter-read-freshness's Lease design (docs/design/voter-read-freshness.md "Lease", the leader, follower and vote-guard tables) is accepted at Detent:ca82c984, satisfying voter-read-freshness A1 for the lease and consensus-read-lease A1. Round 2's review (reviews/voter-read-freshness-design-lease.md, CHANGES at Detent:23ea40b8) closed L2, L3, L4, L6; its blocking R1-R3 and the reopened L1 are confirmed by the committed model's rows at the fix, each with the reviewed rule caught: R1 261207-111628-4162c6 (old 72,562 violations, fixed 0; caught 261207-111704-edd554), R2 261207-111633-4545d1 (1,893 / 0; 261207-111708-0a2b77), R3 261207-111637-203f11 (0, min margin 3.375 ms; 261207-111713-01ea54), L1 261207-111642-f30cf6 (42,248 / 0). No third review (two fix rounds; fixes confirmed by jobs). R3 takes TimeoutNow after s_g + E - d with k dropped | Lead | `campaign accept` takes only the quest's lens files and the design lens is the round design's (D185); the lease review is a delta file, so its acceptance is recorded here |
+| D193 | 2026-12-08 | The first release is R1 and R2 (Goals). The owner's words, verbatim: "detent-agent should not be building trees if it can help it, and the last mile reads (including cold reads) should be sub-millisecond (or very close to that)." R1: detent-agent builds no trees; each build that remains is listed with the reason it cannot be avoided. R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 (or very close) on the release workload, the measured numbers and the gap recorded. RC-1 to RC-5 no longer define the release; what the release needs to ship R1 and R2 safely (a working install, no lost data) stays, each with its reason; the rest is after the release. Every quest not landed is classified once (Release scope, below): release, finishing (in-flight code finishes as scoped, no new criteria or follow-ups unless they serve a release item) or after release (parked, reason "after release (D193)"). New work only for a release item or a bug that blocks one; the rest goes to the hunt list as "after release". | owner | The owner's release cut (msg-942, relayed by campaign-v3's lead at the owner's request): ship the two properties users feel, not the five exits |
 - Before starting http-client-, msgpack-, persistent-map- or resource-adoption: size their check budgets (native 120, asan 180, tsan 240) to measured run time; the shared queue reserves the whole budget (msg-120).
