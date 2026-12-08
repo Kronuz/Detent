@@ -27040,7 +27040,10 @@
         "tests/detent_authority/test_transport_https.cc",
         "docs/SHARED_LIBRARY_DECISIONS.md",
         "docs/mechanisms/status-probe.md",
-        "include/detent_delivery/namespace_session.hh"
+        "include/detent_delivery/namespace_session.hh",
+        "src/detent_authority/peer_history.cc",
+        "src/detent_authority/peer_history.hh",
+        "tests/detent_authority/test_history_transport.cc"
       ],
       "history": [
         {
@@ -27154,11 +27157,12 @@
         "pin-wave"
       ],
       "provides": [],
+      "reason": "consensus:dacab03 (the brief's pin set) changes transport FetchReader and FetchFile; probe 261208-073451-bc328e fails to build Detent's peer history against it",
       "repo": ".",
       "risk": "high",
       "status": "review",
       "title": "EX-2: shared HTTP clients and common TLS",
-      "updated": "2026-12-07T23:34:52",
+      "updated": "2026-12-08T07:51:15",
       "worktree": "../Detent-wt/detent/http-client-adoption"
     },
     "http-coroutines": {
