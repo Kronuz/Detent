@@ -1,6 +1,6 @@
 # faultlab-plain-data-barrier: journal
 
-State: ready for review
+State: waiting on jobs 261208-115708-9890b9 261208-115710-0dff75 261208-115712-6dc76d
 Quest: .campaign/detent/quests/faultlab-plain-data-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code at faultlab:1e9cf69 (mutant faultlab:52a288b1, refs/mutants/faultlab-plain-data-barrier-fsync: call_for's data row back to fsync). Submitting its jobs.
+Round 1 code at faultlab:1e9cf69 (mutant faultlab:52a288b1, refs/mutants/faultlab-plain-data-barrier-fsync: call_for's data row back to fsync). Pushed. Jobs: A1 9890b9 (model_test at head), A1 fails-without 0dff75 (mutant), A3 suite 6dc76d.
 
 ## Next
 
