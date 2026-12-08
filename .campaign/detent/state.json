@@ -47140,7 +47140,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "after release (test)",
+      "reason": "after release (D193)",
       "repo": "../consensus",
       "risk": "low",
       "status": "blocked",
@@ -47148,7 +47148,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:33:11"
+      "updated": "2026-12-08T07:35:46"
     },
     "split-detent": {
       "accepted": {},
