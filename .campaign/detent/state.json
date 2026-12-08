@@ -37529,12 +37529,15 @@
       "milestone": "N1",
       "needs": [],
       "provides": [],
-      "reason": "site-core moved website/ to site/ (Detent:b5399ea6 pure rename, Detent:07deafa7)",
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
-      "updated": "2026-11-24T12:39:39"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:11"
     },
     "namespace-s6-cutover": {
       "accepted": {
