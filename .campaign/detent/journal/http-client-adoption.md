@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: ready for review
+State: waiting on jobs 261208-081217-4afda9 261208-081218-69a5b3 261208-081219-60dcdd 261208-081222-bceba6 261208-081224-6d447d 261208-081226-537ea1 261208-081228-fdb0ec 261208-081230-f5254f 261208-074007-8d3da7
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -174,6 +174,15 @@ consensus:00207af (item 2, Blocked on 1).
    then consensus and Detent re-pin journal; (c) waive the one mismatch, recorded. Recommend (a).
 
 ## Evidence
+
+Round 6 (code Detent:ea35e7d, State ready for review at Detent:10ed0fa; http:c483bc0,
+consensus:b5c70f2, faultlab:86f9ce0; inputs src, include, tests, tools, cmake, benchmarks,
+examples, bindings): gates native 261208-081217-4afda9, pins 261208-081218-69a5b3 (expected to
+fail on Blocked on 6 alone); A1 261208-081219-60dcdd; A4/A12 261208-081222-bceba6; A5/A10
+261208-081224-6d447d; A11 261208-081226-537ea1 (http ref http:c483bc0, old http:24d2416); A6/A13
+exclusive A/B, base Detent@83e510c (main's code), 9 rotating pairs: session paths
+261208-081228-fdb0ec, relay and probes 261208-081230-f5254f. A6 probe experiment 2:
+261208-074007-8d3da7 (running). CI: the push of this head.
 
 Round 3 jobs (Detent at Detent:71d2c9d, State at Detent:29f7f33; http at http:fb99151):
 A1 261208-005529-29b3ac, A4/A12 261208-005528-172662, A5/A10 261208-005528-53fc43, A11
