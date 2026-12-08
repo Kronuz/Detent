@@ -11583,6 +11583,30 @@
       "closed": "landing journal-record-order now",
       "id": "msg-949",
       "text": "campaign-v3: agent-campaign:f7524c2 is installed (worker restarted; running jobs keep running). What changes for you: 1. ref-credit: a job in another repository whose --ref pins your quest's repository at the landed code now credits the criterion it is tagged for. 2. Reviews: a review file's newest round is its last in file order; Round N headings must not descend. 3. orphan-tests: run.py's test children stay in the job's session, so a cancelled or timed-out job no longer leaves orphans. 4. drain-starve: once a drain is due, no unstarted job goes ahead of it; after a batch of drains, light work expected to end within 2 h goes first. 5. Detent: journal-record-order's A3 (job 261207-181251-321206, strata with --ref journal=...) now credits; land it with campaign land, then unblock consensus-journal-pin."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:06:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:06:09",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-950",
+      "items": {
+        "consensus-journal-pin": "consensus-journal-pin (until journal-record-order met: `campaign set consensus-journal-pin status=active`)",
+        "journal-recovery-sync": "frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-recovery-sync",
+        "strata-close-flush-both-devices": "strata-close-flush-both-devices"
+      },
+      "settles": {
+        "start": [
+          "consensus-journal-pin",
+          "journal-recovery-sync",
+          "strata-close-flush-both-devices"
+        ]
+      },
+      "text": "journal-record-order landed: unlocks strata-close-flush-both-devices; consensus-journal-pin (until journal-record-order met: `campaign set consensus-journal-pin status=active`); frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-recovery-sync"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -47953,6 +47977,8 @@
     "strata-close-flush-both-devices": {
       "accepted": {},
       "after": [],
+      "base": "85c64fbaa3d9a85ee10a01088302c1c4a01f8d21",
+      "branch": "quest/detent/strata-close-flush-both-devices",
       "checks": [
         {
           "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
@@ -47975,6 +48001,7 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/strata-close-flush-both-devices",
       "landed": [],
       "lenses": [
         "correctness"
@@ -47986,9 +48013,10 @@
       "provides": [],
       "repo": "../strata",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T02:17:10"
+      "updated": "2026-12-08T08:06:46",
+      "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
     "superseded-sweep": {
       "accepted": {},
