@@ -6,9 +6,12 @@
 #       probe crate, the S4 and S1000 stores under OUT
 #   last-mile-reads.sh measure OUT CELL...   exclusive: six A/A pairs per cell (last-mile-reads.py)
 #   last-mile-reads.sh smoke OUT          light: every cell at its smallest size
-#   last-mile-reads.sh profile-prepare OUT   light: the probe and the core with first-read-probe.py's
-#       marks under OUT/profile (the marked sources are restored after the build)
-#   last-mile-reads.sh profile OUT CELL...   as measure, with the marked build; runs carry mark medians
+#   last-mile-reads.sh profile-prepare OUT   light: the probe, the core and `detent` with first-read-probe.py's
+#       marks (absolute times; `detent get` marked too) and the spawn hook library under OUT/profile (the
+#       marked sources are restored after the build)
+#   last-mile-reads.sh profile OUT CELL...   as measure, with the marked build; runs carry mark medians, and
+#       process cells run under the hook (exec, the child's marks, exit and reap on one clock)
+#   last-mile-reads.sh profile-smoke OUT CELL...   light: as smoke, with the marked build and the hook
 set -euo pipefail
 llvm=/usr/local/opt/llvm/bin
 python=/usr/local/bin/python3
@@ -74,7 +77,7 @@ EOF
 }
 
 profile_prepare() {
-	local tree=$PWD out build files="src/detent_reader/core.cc src/detent_local/prepared_reader.cc src/detent_local/lazy_page_access.cc"
+	local tree=$PWD out build files="src/detent_reader/core.cc src/detent_local/prepared_reader.cc src/detent_local/lazy_page_access.cc src/detent_agent/main.cc"
 	out=$(cd "$1" && pwd)
 	build=$tree/.scratch/lmr-profile-build
 	mkdir -p "$out/profile/bin"
@@ -85,25 +88,79 @@ add_executable(lmr_probe "$probes/last-mile-reads-probe.cc")
 target_compile_definitions(lmr_probe PRIVATE LMR_FRP=1)
 target_compile_options(lmr_probe PRIVATE -include "$out/profile/frp.hh")
 target_link_libraries(lmr_probe PRIVATE detent::reader detent::testing_store)
+add_library(lmr_hook SHARED "$probes/last-mile-reads-probe.cc")
+target_compile_definitions(lmr_hook PRIVATE LMR_HOOK=1)
 TARGETS
 	echo "cmake_language(DEFER CALL include \"$out/profile/targets.cmake\")" > "$out/profile/defer.cmake"
 	# shellcheck disable=SC2064,SC2086
 	trap "git -C '$tree' checkout -- $files" RETURN
 	"$python" -I "$probes/first-read-probe.py" mark "$tree" "$out/profile/frp.hh"
+	# The same marks, dumped with absolute times (the hook's clock) as one LMRFRP line.
+	cat > "$out/profile/frp.hh" <<'HEADER'
+#pragma once
+// Last-mile profile marks (docs/perf/last-mile-reads.sh): first-read-probe.py's, dumped to stderr at exit
+// with absolute mach_absolute_time nanoseconds when FRP is set.
+#include <cstdio>
+#include <cstdlib>
+#include <mach/mach_time.h>
+namespace frp {
+struct M { const char *label; unsigned long long t; };
+inline M marks[256];
+inline int count = 0;
+inline void mark(const char *label) {
+	if (count < 256)
+		marks[count++] = {label, mach_absolute_time()};
+}
+struct Dump {
+	~Dump() {
+		if (!std::getenv("FRP") || count < 1)
+			return;
+		mach_timebase_info_data_t b{};
+		mach_timebase_info(&b);
+		std::fprintf(stderr, "LMRFRP [");
+		for (int i = 0; i < count; ++i)
+			std::fprintf(stderr, "%s[\"%s\",%llu]", i ? "," : "", marks[i].label, marks[i].t * b.numer / b.denom);
+		std::fprintf(stderr, "]\n");
+	}
+};
+inline Dump dump;
+} // namespace frp
+#define FRP(label) frp::mark(label)
+HEADER
+	# `detent get`'s own steps: main, the configuration, the read's arguments, the lookup, the print.
+	"$python" -I - "$tree/src/detent_agent/main.cc" "$out/profile/frp.hh" <<'MARK'
+import sys
+from pathlib import Path
+path, header = Path(sys.argv[1]), sys.argv[2]
+text = f'#include "{header}"\n' + path.read_text()
+for old, new in [
+    ("\tg_executable = argv[0];\n", "\tFRP(\"main\");\n\tg_executable = argv[0];\n"),
+    ("\t\tg_config = detent_agent::load_config(args);\n", "\t\tg_config = detent_agent::load_config(args);\n\t\tFRP(\"cli.config\");\n"),
+    ("\tconst detent::Reader reader(*g_generation_dir,", "\tFRP(\"cli.args\");\n\tconst detent::Reader reader(*g_generation_dir,"),
+    ("\tauto found = read();\n", "\tFRP(\"cli.open\");\n\tauto found = read();\n\tFRP(\"cli.lookup\");\n"),
+    ("\t\tstd::printf(\"%lld\\n\", static_cast<long long>(found.value));\n",
+     "\t\tstd::printf(\"%lld\\n\", static_cast<long long>(found.value));\n\t\tFRP(\"cli.print\");\n"),
+]:
+    if text.count(old) != 1:
+        sys.exit(f"main.cc: no single anchor {old!r}")
+    text = text.replace(old, new)
+path.write_text(text)
+MARK
 	cmake -S "$tree" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PROJECT_detent_INCLUDE="$out/profile/defer.cmake" \
 		-DCMAKE_CXX_COMPILER="$llvm/clang++" -DCMAKE_C_COMPILER="$llvm/clang" -DCMAKE_OSX_SYSROOT="$sdk" \
 		-DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF \
 		-DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=OFF -DDETENT_READ_COUNTERS=OFF >/dev/null
-	cmake --build "$build" -j4 --target lmr_probe
-	cp "$build/lmr_probe" "$out/profile/bin/"
-	cp "$out/bin/detent" "$out/bin/lmr_rust" "$out/profile/bin/"
+	cmake --build "$build" -j4 --target lmr_probe detent-reader lmr_hook
+	cp "$build/lmr_probe" "$build/src/detent" "$build/liblmr_hook.dylib" "$out/profile/bin/"
+	cp "$out/bin/lmr_rust" "$out/profile/bin/"
 }
 
 case ${1:-} in
 prepare) prepare "${2:?OUT}" ;;
 profile-prepare) profile_prepare "${2:?OUT}" ;;
-profile) LMR_BIN=$(cd "${2:?OUT}" && pwd)/profile/bin "$python" -I "$probes/last-mile-reads.py" measure "$2" "${@:3}" ;;
+profile) LMR_BIN=$(cd "${2:?OUT}" && pwd)/profile/bin LMR_HOOK=$(cd "$2" && pwd)/profile/bin/liblmr_hook.dylib "$python" -I "$probes/last-mile-reads.py" measure "$2" "${@:3}" ;;
+profile-smoke) LMR_BIN=$(cd "${2:?OUT}" && pwd)/profile/bin LMR_HOOK=$(cd "$2" && pwd)/profile/bin/liblmr_hook.dylib "$python" -I "$probes/last-mile-reads.py" smoke "$2" "${@:3}" ;;
 measure) "$python" -I "$probes/last-mile-reads.py" measure "${2:?OUT}" "${@:3}" ;;
 smoke) "$python" -I "$probes/last-mile-reads.py" smoke "${2:?OUT}" "${@:3}" ;;
-*) echo "usage: $0 prepare OUT | measure OUT CELL... | smoke OUT [CELL...] | profile-prepare OUT | profile OUT CELL..." >&2; exit 2 ;;
+*) echo "usage: $0 prepare OUT | measure OUT CELL... | smoke OUT [CELL...] | profile-prepare OUT | profile OUT CELL... | profile-smoke OUT CELL..." >&2; exit 2 ;;
 esac

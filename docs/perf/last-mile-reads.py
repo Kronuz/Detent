@@ -24,18 +24,59 @@ SHAPES = {"S4": (4, "load", 1), "S1000": (1000, "n", 3)}
 KEYS = [(j * 7919) % KNOBS for j in range(40)]
 PYTHON = "/usr/local/bin/python3"
 CELLS = [
-    "core-warm:S4:stopped", "core-warm:S4:publishing", "core-first:S4:stopped", "core-first:S4:publishing",
-    "core-evict:S4", "core-replace:S4", "core-touch:S4",
-    "core-warm:S1000:stopped", "core-warm:S1000:publishing", "core-first:S1000:stopped",
-    "core-first:S1000:publishing", "core-evict:S1000", "core-replace:S1000",
-    "python-warm:S4", "python-first:S4", "rust-warm:S4", "rust-first:S4",
-    "cli-get:S4", "cli-evict:S4", "cli-help:S4", "spawn-true:S4",
+    "core-warm:S4:stopped",
+    "core-warm:S4:publishing",
+    "core-first:S4:stopped",
+    "core-first:S4:publishing",
+    "core-evict:S4",
+    "core-replace:S4",
+    "core-touch:S4",
+    "core-warm:S1000:stopped",
+    "core-warm:S1000:publishing",
+    "core-first:S1000:stopped",
+    "core-first:S1000:publishing",
+    "core-evict:S1000",
+    "core-replace:S1000",
+    "python-warm:S4",
+    "python-first:S4",
+    "rust-warm:S4",
+    "rust-first:S4",
+    "cli-get:S4",
+    "cli-evict:S4",
+    "cli-help:S4",
+    "spawn-true:S4",
+    "spawn-first:S4",
 ]
+# The profile build's spawn hook (last-mile-reads.sh profile): process cells run under it.
+HOOK = os.environ.get("LMR_HOOK")
 
 
 def name(shape: str, i: int) -> str:
     namespaces, prefix, width = SHAPES[shape]
     return f"{prefix}{i % namespaces:0{width}d}:k{i:07d}"
+
+
+def hooked(line: str) -> dict[str, object]:
+    """One `lmr_probe hook` run: the spans between spawn, the hook's constructor, the child's marks, the
+    hook's exit handler and the reap, each named by the point that ends it."""
+    run = json.loads(line)
+    hook, frp = run["hook"], run["frp"] or []
+    points = [("exec", hook["init"]), *((label, t) for label, t in frp), ("exit", hook["exit"]), ("reap", run["t1"])]
+    marks: dict[str, int] = {}
+    previous = run["t0"]
+    for label, t in points:
+        marks[label] = marks.get(label, 0) + t - previous
+        previous = t
+    return {
+        "total_ns": run["t1"] - run["t0"],
+        "user_us": run["user_us"],
+        "system_us": run["system_us"],
+        "minor": run["minor"],
+        "major": run["major"],
+        "exec_minor": hook["init_minor"],
+        "exec_major": hook["init_major"],
+        "marks": marks,
+    }
 
 
 def quantile(sorted_samples: list[int], q: float) -> int:
@@ -44,8 +85,7 @@ def quantile(sorted_samples: list[int], q: float) -> int:
 
 def summary(samples: list[int]) -> dict[str, int]:
     s = sorted(samples)
-    return {"n": len(s), "p50": quantile(s, 0.50), "p99": quantile(s, 0.99), "p999": quantile(s, 0.999),
-            "max": s[-1]}
+    return {"n": len(s), "p50": quantile(s, 0.50), "p99": quantile(s, 0.99), "p999": quantile(s, 0.999), "max": s[-1]}
 
 
 class Cell:
@@ -81,14 +121,32 @@ class Cell:
     def first_command(self, store: Path, i: int) -> list[object]:
         key, low = name(self.shape, i), 3 * i + 1
         if self.kind == "python-first":
-            return [PYTHON, "-I", Path(__file__).parent / "last-mile-reads-python.py", "first", store, key, low, low + 1]
+            return [
+                PYTHON,
+                "-I",
+                Path(__file__).parent / "last-mile-reads-python.py",
+                "first",
+                store,
+                key,
+                low,
+                low + 1,
+            ]
         if self.kind == "rust-first":
             return [self.bin / "lmr_rust", "first", store, key, low, low + 1]
         return [self.bin / "lmr_probe", "first", store, key, low, low + 1]
 
     def cli(self, store: Path, i: int) -> list[object]:
-        return [self.bin / "detent", "get", name(self.shape, i), "--config", self.out / "detent-agent.json",
-                "--generation-dir", store, "--publisher-user", os.getuid()]
+        return [
+            self.bin / "detent",
+            "get",
+            name(self.shape, i),
+            "--config",
+            self.out / "detent-agent.json",
+            "--generation-dir",
+            store,
+            "--publisher-user",
+            os.getuid(),
+        ]
 
     def run(self, arm: str, index: int) -> dict[str, object]:
         reads = 20 if self.smoke else 200
@@ -100,8 +158,9 @@ class Cell:
         started = time.monotonic()
         try:
             if self.publisher == "publishing":
-                publisher = subprocess.Popen([self.bin / "lmr_probe", "publish", store, self.shape, "100"],
-                                             stdout=subprocess.PIPE, text=True)
+                publisher = subprocess.Popen(
+                    [self.bin / "lmr_probe", "publish", store, self.shape, "100"], stdout=subprocess.PIPE, text=True
+                )
                 if publisher.stdout.readline().strip() != "publishing":
                     raise RuntimeError("publisher did not start")
             if self.kind in ("core-first", "python-first", "rust-first"):
@@ -129,8 +188,16 @@ class Cell:
                 elif self.kind == "rust-warm":
                     command = [self.bin / "lmr_rust", "warm", store, self.shape, calls, base]
                 else:
-                    command = [PYTHON, "-I", Path(__file__).parent / "last-mile-reads-python.py", "warm", store,
-                               self.shape, calls, base]
+                    command = [
+                        PYTHON,
+                        "-I",
+                        Path(__file__).parent / "last-mile-reads-python.py",
+                        "warm",
+                        store,
+                        self.shape,
+                        calls,
+                        base,
+                    ]
                 records.append(json.loads(self.probe(*command)))
                 for case in ("hot", "scattered", "hashed"):
                     path = Path(f"{base}.{case}")
@@ -151,7 +218,7 @@ class Cell:
                 out = self.probe(self.bin / "lmr_probe", "touch", store, self.shape, reads * 2)
                 records = [json.loads(line) for line in out.splitlines()]
                 samples["first_touch"] = [rec["first_ns"] for rec in records]
-            elif self.kind in ("cli-get", "cli-help", "spawn-true"):
+            elif self.kind in ("cli-get", "cli-help", "spawn-true", "spawn-first"):
                 self.resident(store)
                 if self.kind == "cli-get":
                     i = KEYS[index % len(KEYS)]
@@ -161,23 +228,41 @@ class Cell:
                     command = self.cli(store, i)
                 elif self.kind == "cli-help":
                     command = [self.bin / "detent", "--help"]
+                elif self.kind == "spawn-first":
+                    command = self.first_command(store, KEYS[index % len(KEYS)])
                 else:
                     command = ["/usr/bin/true"]
                 path = self.runs / f"{tag}.spawn"
-                self.probe(self.bin / "lmr_probe", "spawn", 5, path, "--", *command)
-                self.probe(self.bin / "lmr_probe", "spawn", reads, path, "--", *command)
-                data = array("I")
-                data.frombytes(path.read_bytes())
-                samples["process"] = data.tolist()
-                path.unlink()
+                if HOOK and self.kind != "spawn-true":
+                    # /usr/bin/true is a platform binary: dyld ignores the inserted hook there.
+                    self.probe(self.bin / "lmr_probe", "hook", 5, HOOK, "--", *command)
+                    out = self.probe(self.bin / "lmr_probe", "hook", reads, HOOK, "--", *command)
+                    records = [hooked(line) for line in out.splitlines()]
+                    samples["process"] = [rec["total_ns"] for rec in records]
+                else:
+                    self.probe(self.bin / "lmr_probe", "spawn", 5, path, "--", *command)
+                    self.probe(self.bin / "lmr_probe", "spawn", reads, path, "--", *command)
+                    data = array("I")
+                    data.frombytes(path.read_bytes())
+                    samples["process"] = data.tolist()
+                    path.unlink()
             elif self.kind == "cli-evict":
                 for r in range(reads // 4):
                     fresh = self.clone(f"{tag}-{r}")
                     path = self.runs / f"{tag}.spawn"
-                    self.probe(self.bin / "lmr_probe", "spawn", 1, path, "--", *self.cli(fresh, KEYS[r % len(KEYS)]))
-                    data = array("I")
-                    data.frombytes(path.read_bytes())
-                    samples.setdefault("process", []).extend(data.tolist())
+                    if HOOK:
+                        out = self.probe(
+                            self.bin / "lmr_probe", "hook", 1, HOOK, "--", *self.cli(fresh, KEYS[r % len(KEYS)])
+                        )
+                        records.append(hooked(out))
+                        samples.setdefault("process", []).append(records[-1]["total_ns"])
+                    else:
+                        self.probe(
+                            self.bin / "lmr_probe", "spawn", 1, path, "--", *self.cli(fresh, KEYS[r % len(KEYS)])
+                        )
+                        data = array("I")
+                        data.frombytes(path.read_bytes())
+                        samples.setdefault("process", []).extend(data.tolist())
                     shutil.rmtree(fresh)
             else:
                 raise ValueError(f"unknown cell {self.spec}")
@@ -186,13 +271,20 @@ class Cell:
                 publisher.kill()
                 publisher.wait()
             shutil.rmtree(store, ignore_errors=True)
-        result: dict[str, object] = {"cell": self.spec, "arm": arm, "index": index,
-                                     "seconds": round(time.monotonic() - started, 2),
-                                     "cases": {case: summary(s) for case, s in samples.items()}}
-        if records and "open_ns" in records[0]:
+        result: dict[str, object] = {
+            "cell": self.spec,
+            "arm": arm,
+            "index": index,
+            "seconds": round(time.monotonic() - started, 2),
+            "cases": {case: summary(s) for case, s in samples.items()},
+        }
+        if records and ("open_ns" in records[0] or "exec_minor" in records[0]):
             # Phase medians, and the reads at or over 1 ms with their phases.
-            result["phase_medians"] = {k: statistics.median(r[k] for r in records) for k in records[0]
-                                       if isinstance(records[0][k], (int, float))}
+            result["phase_medians"] = {
+                k: statistics.median(r[k] for r in records)
+                for k in records[0]
+                if isinstance(records[0][k], (int, float))
+            }
             result["slow"] = [
                 {k: v for k, v in r.items() if k != "marks"} for r in records if r.get("total_ns", 0) >= 1_000_000
             ][:20]
@@ -202,15 +294,25 @@ class Cell:
         elif self.kind in ("core-warm", "python-warm", "rust-warm"):
             result["timing"] = records[0]
         if records and "marks" in records[0]:
-            # Profile build: each mark's median and p90 over the run's reads, in microseconds.
-            labels = list(dict.fromkeys(k for r in records for k in r["marks"]))
-            result["marks_us"] = {}
-            for label in labels:
-                values = sorted(r["marks"].get(label, 0) for r in records)
-                result["marks_us"][label] = [
-                    round(statistics.median(values) / 1e3, 1),
-                    round(values[int(len(values) * 0.9)] / 1e3, 1),
-                ]
+            # Profile build: each mark's median and p90 over the run's reads, in microseconds; per kind
+            # where the reads have kinds (C2's changed and unchanged knobs).
+            def medians(group: list[dict[str, object]]) -> dict[str, list[float]]:
+                labels = list(dict.fromkeys(k for r in group for k in r["marks"]))
+                table = {}
+                for label in labels:
+                    values = sorted(r["marks"].get(label, 0) for r in group)
+                    table[label] = [
+                        round(statistics.median(values) / 1e3, 1),
+                        round(values[int(len(values) * 0.9)] / 1e3, 1),
+                    ]
+                return table
+
+            kinds = list(dict.fromkeys(r.get("kind", "") for r in records))
+            result["marks_us"] = (
+                medians(records)
+                if kinds == [""]
+                else {k: medians([r for r in records if r.get("kind") == k]) for k in kinds}
+            )
         result["_samples"] = samples
         return result
 
@@ -220,13 +322,22 @@ def measure(out: Path, specs: list[str], smoke: bool) -> int:
     out = out.resolve()
     output = Path(os.environ.get("JOB_OUT", out))
     (out / "runs").mkdir(exist_ok=True)
-    print(json.dumps({"host": os.uname().nodename, "load": os.getloadavg(),
-                      "commit": (out / "commit.txt").read_text().strip(), "pairs": pairs}), flush=True)
+    print(
+        json.dumps(
+            {
+                "host": os.uname().nodename,
+                "load": os.getloadavg(),
+                "commit": (out / "commit.txt").read_text().strip(),
+                "pairs": pairs,
+            }
+        ),
+        flush=True,
+    )
     for spec in specs:
         cell = Cell(out, spec, smoke)
         runs = []
         for pair in range(pairs):
-            for arm in (("a", "b") if pair % 2 == 0 else ("b", "a")):
+            for arm in ("a", "b") if pair % 2 == 0 else ("b", "a"):
                 result = cell.run(arm, pair)
                 runs.append(result)
                 print("LMR run " + json.dumps({k: v for k, v in result.items() if k != "_samples"}), flush=True)
@@ -236,12 +347,18 @@ def measure(out: Path, specs: list[str], smoke: bool) -> int:
             for arm in ("a", "b"):
                 mine = [r for r in runs if r["arm"] == arm]
                 pooled = [x for r in mine for x in r["_samples"][case]]
-                arms[arm] = dict(summary(pooled), run_p50=[r["cases"][case]["p50"] for r in mine],
-                                 run_p99=[r["cases"][case]["p99"] for r in mine])
+                arms[arm] = dict(
+                    summary(pooled),
+                    run_p50=[r["cases"][case]["p50"] for r in mine],
+                    run_p99=[r["cases"][case]["p99"] for r in mine],
+                )
             both = summary([x for r in runs for x in r["_samples"][case]])
             report["cases"][case] = {
-                "pooled": both, "a": arms["a"], "b": arms["b"],
-                "aa_p50_ns": arms["b"]["p50"] - arms["a"]["p50"], "aa_p99_ns": arms["b"]["p99"] - arms["a"]["p99"],
+                "pooled": both,
+                "a": arms["a"],
+                "b": arms["b"],
+                "aa_p50_ns": arms["b"]["p50"] - arms["a"]["p50"],
+                "aa_p99_ns": arms["b"]["p99"] - arms["a"]["p99"],
                 "under_1ms": both["p50"] < 1_000_000 and both["p99"] < 1_000_000,
             }
         print("LMR cell " + json.dumps(report), flush=True)

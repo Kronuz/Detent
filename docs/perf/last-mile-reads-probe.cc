@@ -7,6 +7,37 @@
 //   lmr_probe replace DIR S4|S1000 COUNT          C2: publish to a namespace, time its first read
 //   lmr_probe touch DIR S4|S1000 COUNT            C4: first reads of COUNT keys in a fresh handle
 //   lmr_probe spawn COUNT OUT -- CMD...           wall time of COUNT runs of CMD, spawn to exit
+//   lmr_probe hook COUNT LIBRARY -- CMD...        as spawn, LIBRARY inserted and FRP set: one JSON line per
+//       run with the spawn, the child's hook and FRP marks on the shared clock, and the child's rusage
+// Built with LMR_HOOK, this file is that library: its constructor and exit handler print their times.
+#ifdef LMR_HOOK
+#include <cstdio>
+#include <cstdlib>
+#include <mach/mach_time.h>
+#include <sys/resource.h>
+
+namespace {
+unsigned long long hook_ns() {
+	mach_timebase_info_data_t base{};
+	mach_timebase_info(&base);
+	return mach_absolute_time() * base.numer / base.denom;
+}
+unsigned long long init_ns = 0;
+rusage init_usage{};
+void hook_exit() {
+	const auto exit_ns = hook_ns();
+	rusage u{};
+	::getrusage(RUSAGE_SELF, &u);
+	std::fprintf(stderr, "LMRHOOK {\"init\":%llu,\"exit\":%llu,\"init_minor\":%ld,\"init_major\":%ld,\"minor\":%ld,\"major\":%ld}\n",
+				 init_ns, exit_ns, init_usage.ru_minflt, init_usage.ru_majflt, u.ru_minflt, u.ru_majflt);
+}
+__attribute__((constructor)) void hook_start() {
+	init_ns = hook_ns();
+	::getrusage(RUSAGE_SELF, &init_usage);
+	std::atexit(hook_exit);
+}
+} // namespace
+#else
 #include "detent/reader.h"
 #include "detent_testing/generation_writer.hh"
 #include <algorithm>
@@ -17,6 +48,7 @@
 #include <fcntl.h>
 #include <fstream>
 #include <iostream>
+#include <mach/mach_time.h>
 #include <random>
 #include <spawn.h>
 #include <stdexcept>
@@ -324,6 +356,64 @@ int spawn(std::size_t count, const std::string &out, char **command) {
 	save(out, samples);
 	return 0;
 }
+std::uint64_t now_ns() {
+	mach_timebase_info_data_t base{};
+	mach_timebase_info(&base);
+	return mach_absolute_time() * base.numer / base.denom;
+}
+std::string line_after(const std::string &text, const std::string &tag) {
+	const auto at = text.find(tag);
+	if (at == std::string::npos)
+		return "null";
+	const auto from = at + tag.size();
+	return text.substr(from, text.find('\n', from) - from);
+}
+// The hook (this file built with LMR_HOOK) reports its constructor and exit times; the child's FRP dump
+// its marks; the parent its spawn and reap times and the child's rusage, all on mach_absolute_time.
+int hook(std::size_t count, const std::string &library, char **command) {
+	std::vector<std::string> variables{"DYLD_INSERT_LIBRARIES=" + library, "FRP=1"};
+	for (char **e = environ; *e; ++e)
+		variables.emplace_back(*e);
+	std::vector<char *> env;
+	for (auto &v : variables)
+		env.push_back(v.data());
+	env.push_back(nullptr);
+	for (std::size_t n = 0; n != count; ++n) {
+		int fds[2];
+		if (::pipe(fds) != 0)
+			throw std::runtime_error("pipe");
+		posix_spawn_file_actions_t actions;
+		posix_spawn_file_actions_init(&actions);
+		posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0);
+		posix_spawn_file_actions_adddup2(&actions, fds[1], 2);
+		posix_spawn_file_actions_addclose(&actions, fds[0]);
+		posix_spawn_file_actions_addclose(&actions, fds[1]);
+		pid_t pid = 0;
+		const auto t0 = now_ns();
+		if (const int error = posix_spawn(&pid, command[0], &actions, nullptr, command, env.data()); error != 0)
+			throw std::runtime_error(std::string("posix_spawn: ") + std::strerror(error));
+		::close(fds[1]);
+		std::string err;
+		char buffer[4096];
+		for (ssize_t got; (got = ::read(fds[0], buffer, sizeof buffer)) > 0;)
+			err.append(buffer, std::size_t(got));
+		::close(fds[0]);
+		int status = 0;
+		rusage u{};
+		if (::wait4(pid, &status, 0, &u) != pid || !WIFEXITED(status) || WEXITSTATUS(status) != 0)
+			throw std::runtime_error(std::string(command[0]) + " failed: " + err);
+		const auto t1 = now_ns();
+		posix_spawn_file_actions_destroy(&actions);
+		const auto times = line_after(err, "LMRHOOK ");
+		if (times == "null")
+			throw std::runtime_error("the hook did not run (DYLD_INSERT_LIBRARIES ignored?): " + err);
+		const auto us = [](const timeval &t) { return std::int64_t(t.tv_sec) * 1000000 + t.tv_usec; };
+		std::cout << "{\"t0\":" << t0 << ",\"t1\":" << t1 << ",\"user_us\":" << us(u.ru_utime)
+				  << ",\"system_us\":" << us(u.ru_stime) << ",\"minor\":" << u.ru_minflt << ",\"major\":" << u.ru_majflt
+				  << ",\"hook\":" << times << ",\"frp\":" << line_after(err, "LMRFRP ") << "}\n";
+	}
+	return 0;
+}
 std::size_t count(const char *text) { return std::stoull(text); }
 } // namespace
 
@@ -337,8 +427,10 @@ int main(int argc, char **argv) try {
 	if (mode == "replace" && argc == 5) return replace(argv[2], shape(argv[3]), count(argv[4]));
 	if (mode == "touch" && argc == 5) return touch(argv[2], shape(argv[3]), count(argv[4]));
 	if (mode == "spawn" && argc > 5 && std::string(argv[4]) == "--") return spawn(count(argv[2]), argv[3], argv + 5);
+	if (mode == "hook" && argc > 5 && std::string(argv[4]) == "--") return hook(count(argv[2]), argv[3], argv + 5);
 	throw std::invalid_argument("see the usage at the top of docs/perf/last-mile-reads-probe.cc");
 } catch (const std::exception &e) {
 	std::cerr << "lmr_probe: " << e.what() << '\n';
 	return 1;
 }
+#endif
