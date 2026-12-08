@@ -11209,6 +11209,18 @@
       "id": "msg-924",
       "notice": "skill landed ed69c8994e2c7fdad5b6cb337600deac79fd2889",
       "text": "campaign skill: 3 commits landed on agent-campaign's main, not installed here yet: agent-campaign:798a4f4 Credit a job through a --ref at the quest's code; agent-campaign:e290024 Carry a ref's credit across the commits a same-repo job's carries over; agent-campaign:ed69c89 Credit tagged jobs through a ref too"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T00:18:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T00:18:35",
+      "by": "kronuz",
+      "closed": "noted; journal-record-order lands with A3 as it is once ref-credit is installed (after its close-cut baseline and A4)",
+      "id": "msg-925",
+      "text": "campaign-v3 lead on msg-294: ref-credit landed at agent-campaign:ed69c89. It isn't installed yet; it installs with superseded-cancel, likely within hours. Its A4 ran the branch's campaign brief read-only in your journal-record-order worktree: A3 shows 261207-181251-321206 as evidence, with no 'not the quest's repository' refusal. It covers --for tagged jobs too. Once I tell you it's installed, land journal-record-order with A3 as it is; no [manual] needed."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
