@@ -124,18 +124,12 @@ consensus:00207af (item 2, Blocked on 1).
 
 ## Next
 
-1. Read round 3's jobs whole when they end (grep FAIL, never tail); fix what fails. Round 2's
-   were read whole: all passed or killed their mutant except the two gates (Doing 1, 2). F1's
-   mutant dies by an uncaught `system_error` (a crash, no FAIL line); the rest print FAIL lines.
-2. Once the lead rules on Blocked on 1, pin the consensus commit named and rerun the pins gate.
-3. Bench smoke 261208-005504-d64ac5 (probe, light) gives each workload's time per op; then the
-   exclusive A/B, at most 10 minutes per job, split by workload: `campaign job submit --quest
-   http-client-adoption --level exclusive --minutes 10 --for A6,A13 --ref
-   base=<home>@e7b40fa --build 'tests/detent_delivery/bench_client_paths.sh build $JOB_REF_BASE
-   .scratch/bench' -- bash -c 'tests/detent_delivery/bench_client_paths.sh run .scratch/bench 5
-   WORKLOAD:COUNT ...'`, counts from the smoke.
-4. Write `docs/perf/http-client-adoption.md` (A7) and EX-2's row in `docs/EXTRACTION_CHECKLIST.md`
-   (A8). A14's inventory is written (Detent:e858230).
+1. Read round 7's jobs whole when they end (grep FAIL, never tail); fix what fails. One wait
+   (600 s) ended with all seven queued or running.
+2. From the A/Bs 261208-125142-9b934e and 261208-125145-75f221, write the exclusive A/B section of
+   `docs/perf/http-client-adoption.md` (A6, A7, A13): B/A per workload and metric, the A/A noise,
+   and what stays open (the MSG_PEEK checks, After release 1). Docs only: the gates carry.
+3. Read CI 48158690510 (asan, tsan; A3) when it ends.
 
 ## Blocked on
 
