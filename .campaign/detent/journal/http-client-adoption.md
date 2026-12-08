@@ -176,9 +176,9 @@ mutant jobs stay A5's fails-without.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261208-125131-ec4726 (`client_adoption_checks.sh private`); gate pins 261208-125124-a6d4c1 |
+| A1 | 261208-125131-ec4726 (`client_adoption_checks.sh private`); gate pins 261208-125124-a6d4c1 (passed, read whole: 32 libraries, 43 shared declarations, 0 mismatches) |
 | A2 | [manual] lead: http and reactor on their mains, CI runs named |
-| A3 | gate native 261208-125123-6369b2; asan, tsan: Detent CI on the push of this head |
+| A3 | gate native 261208-125123-6369b2; asan, tsan: Detent CI 48158690510 (Docs 48158689602) at Detent:1719860 |
 | A4 | 261208-125134-27554c |
 | A5 | 261208-125137-26a48d; fails-without: F1 261207-230036-be21b7, F2a 261207-224229-3532d8, F2b 261207-224233-efe56a, F3 261207-230040-9eb53c, F4 261207-230043-3a4aa2, F5 261207-230048-89ab47, F6 http 261207-230051-cc3f0c, F6 Detent 261207-230125-accac3, F7 261207-230055-a91e99, run's stop token 261207-230059-c1ab08, relay stop bridge 261207-230128-64f610 |
 | A6 | exclusive A/B, base Detent@83e510c (main's code), 9 rotating pairs: session paths 261208-125142-9b934e, relay and probes 261208-125145-75f221 |
