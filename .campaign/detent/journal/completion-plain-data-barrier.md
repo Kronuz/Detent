@@ -1,6 +1,6 @@
 # completion-plain-data-barrier: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/completion-plain-data-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,35 +9,32 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Round 1 code at completion:2d5217a (mutant completion:b05b2e2d, refs/mutants/completion-plain-data-barrier-fsync: the data row back to fsync). Submitting its jobs.
 
 ## Next
 
-1. <step>
+1. Read the round's jobs whole; fill A3's numbers into docs/mechanisms/flush-mode.md "Cost" (COST_PENDING) and the Evidence table.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending |
+| A2 | `docs/mechanisms/flush-mode.md`, "`sync_data` in plain mode: a barrier per turn": "On macOS in plain mode `File::sync_data` ... issues `F_BARRIERFSYNC`, still one call per turn (D198)"; CHANGELOG.md 2026-12-08 "macOS plain mode orders each turn" |
+| A3 | pending |
+| A4 | pending |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Pending the round's jobs.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- A `sync_data` barrier does not raise the barrier warning: a `PosixFile` cannot reach its backend's `note_barrier_volume` without growing the 16-byte file or changing the API; the volume warns at the backend's first ordering point. Stated in barriers.md "Limits".
+- A3's probe is test/sync_data_cost_probe.cc, built by test/sync_data_cost.sh against each tree through a generated CMake project (bench/ and CMakeLists.txt are outside the file set). Turns overwrite a preallocated, synced file, 4 KiB each, as a preallocated turn log does.
+- timing_calls' macOS seam now slows `fcntl` too (the turn's SyncData is now an fcntl), and timing_flush_device checks the timed call on macOS as well.
+- errno_rule covers the sync_data barrier's failure (errno, no full flush), unsupported fallback (full flush) and EINTR retry: the transitions the new call site adds.
