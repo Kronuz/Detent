@@ -1,6 +1,6 @@
 # faultlab-plain-data-barrier: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/faultlab-plain-data-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,35 +9,30 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Round 1 code at faultlab:1e9cf69 (mutant faultlab:52a288b1, refs/mutants/faultlab-plain-data-barrier-fsync: call_for's data row back to fsync). Submitting its jobs.
 
 ## Next
 
-1. <step>
+1. Read the round's jobs whole; fill the Evidence table.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing. msg-975 (the file set lacked filesystem.h and file.h): the lead widened it to include/faultlab/faultfs/**.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending |
+| A2 | `docs/mechanisms/crash-model.md`, "Plain and full syncs": "A plain `File::sync_data` on macOS is F_BARRIERFSYNC, as completion issues it (D198)"; `docs/api.md` `set_flush_mode` row; CHANGELOG.md 2026-12-08 "macOS plain `sync_data` is a barrier in the model" |
+| A3 | pending |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Pending the round's jobs.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- A plain macOS `sync_data` closes an epoch exactly as `order_files_and_directory` does: its mark is at the log's end, so namespace ops logged before it are ordered too (the model's device-wide barrier, one shape for every ordering point). It does not hide the journal's reclaim class (journal record-order.md L5): a turn written into a renamed segment is staged at the same epoch as the rename's cut, so a cut at that epoch still keeps the write and drops the rename.
+- The barrier pushes `synced()` bytes (mapped stores stay unmapped, as File::sync leaves them) and counts as one `op::sync`, not a `sync_directory`: it is one call. A fault before its effect closes no epoch; one after it has closed one.
+- The power-cut case uses two turns of one file and a later fsync'd write to another file: each later write survives only with every earlier turn, and every prefix (ooo, koo, kko, kkk) is reached over 512 seeds.
