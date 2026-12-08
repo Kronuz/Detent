@@ -1,6 +1,6 @@
 # consensus-read-lease: journal
 
-State: waiting on jobs 261207-165410-67691e
+State: ready for review at 618109c
 Quest: .campaign/detent/quests/consensus-read-lease.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -23,8 +23,9 @@ consensus:4628fac:
   deadline-after-frame (abort).
 - unconfirmed read the grants before the first one was sent (test). grants pins ruling 11 (mutant
   duplicate-recorded).
-Probe 261207-165410-67691e: read_lease all, codec, simulation 20 x 3000 with 40 lease seeds,
-liveness 20.
+Probe 261207-165410-67691e at consensus:4628fac: codec, simulation 20 x 3000 with 40 lease seeds
+(324,173 leased node-steps checked) and liveness 20 pass; abort read its transfer's end from the
+case's clock while the Core's trailed by up to a heartbeat (test: a Tick first, consensus:618109c).
 
 ## Next
 
