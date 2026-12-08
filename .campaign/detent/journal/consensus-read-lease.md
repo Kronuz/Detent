@@ -1,6 +1,6 @@
 # consensus-read-lease: journal
 
-State: ready for review
+State: waiting on jobs 261208-000327-2847c0 261208-000328-52f6f8 261208-000330-00c2be 261208-000332-a79350 261208-000334-b0c317 261208-000335-67ed94 261208-000337-ce31bd 261208-000339-c79f26 261208-000345-c83170 261208-000347-acfbd8 261208-000348-e5ffb9 261208-000355-1cb72b
 Quest: .campaign/detent/quests/consensus-read-lease.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -62,11 +62,25 @@ Done: design fix round 1 (design review CHANGES at consensus:618109c) at consens
 
 ## Next
 
-1. Read every job whole as it finishes (grep FAIL): A3 261207-220845-50dc77, A2
-   261207-220846-061bba, suite 261207-220851-1dfa08, D1 261207-220912-dca2d4 and mutant
-   261207-220909-1454f3, the 19 mutants; CI on fb48238. Fix any failure, then rerun at the head.
-2. The suite job at 618109c (261207-175002-2541ba) was running and is superseded; my cancel was
-   refused by the permission classifier: the lead cancels it.
+1. Read every job at consensus:44faa14 whole as it finishes (grep FAIL): A3 261208-000327-2847c0,
+   A2 simulation 261208-000328-52f6f8, worker --lease-held 261208-000330-00c2be, suite
+   261208-000355-1cb72b, the five mutants and three probes below; CI on 44faa14 (pushed). The new
+   cases ran in no probe before submission (the machine was held exclusive): a failing check at
+   the head is a test to fix, then rerun its mutant at the new head.
+2. The lead: `campaign accept consensus-read-lease correctness --confirm` with the C mapping below.
+
+C mapping (each fix's confirming jobs at consensus:44faa14; the probe failed at 618109c):
+  - C1: probe2.sh 261208-000345-c83170 (failed at 618109c: 261207-183439-58a207); case
+    lone-restart in A3 261208-000327-2847c0; mutant lone-unguarded (consensus:9db2216)
+    261208-000335-67ed94.
+  - C2: probe.sh 261208-000347-acfbd8 (failed at 618109c: 261207-221050-505815); worker_test
+    --lease-held 261208-000330-00c2be; mutant held-unstamped (consensus:6c0d82d)
+    261208-000339-c79f26.
+  - C3: probe_at0_r2.sh 261208-000348-e5ffb9 (failed at 618109c: 261207-221053-b0ad5f); case at-zero
+    in A3; mutant stamped-without-lease (consensus:70462da) 261208-000337-ce31bd.
+  - C4: mutant undominated-dropped (consensus:98cefd4, staircase) 261208-000334-b0c317.
+  - C5: mutant deadline-after-frame (consensus:0b8f4cd, abort) 261208-000332-a79350.
+  - Suite at 44faa14: 261208-000355-1cb72b.
 
 ## Blocked on
 
@@ -78,15 +92,15 @@ ctest foreach beside lazy_noop and test/read_lease.sh is deleted (consensus:1838
 | Criterion | Evidence |
 |---|---|
 | A1 | D192 (PLAN.md): the leader, follower and vote-guard tables accepted at Detent:ca82c984 |
-| A2 | simulation 200 x 10000 with 100 lease seeds and liveness 20: 261207-220846-061bba; mutants (fails-without) listed below |
-| A3 | `consensus_read_lease_test all`: 261207-220845-50dc77 |
+| A2 | simulation 200 x 10000 with 100 lease seeds and liveness 20: 261208-000328-52f6f8 (at fb48238: 261207-220846-061bba); worker_test --lease-held 261208-000330-00c2be; mutants (fails-without) listed below |
+| A3 | `consensus_read_lease_test all`: 261208-000327-2847c0 (at fb48238: 261207-220845-50dc77) |
 | A4 | consensus `docs/mechanisms/read-lease.md` (bound, anchors, clock per platform, 32 bytes per append and 8 per answer, no message added); `CHANGELOG.md` 2026-12-07 Added |
 
 A2 mutants (test/read_lease_mutants.py), on consensus:618109c unless named:
   - anchor-at-arrival (consensus:3b7025a): 261207-174844-f18b21
   - duplicate-recorded (consensus:054aa6a): 261207-174849-bee1d5
   - keepalive-commit-zero (consensus:2276f0d): 261207-174853-949244
-  - deadline-after-frame (consensus:3c090bf): 261207-174858-ea4269
+  - deadline-after-frame (consensus:0b8f4cd, on 44faa14): 261208-000332-a79350 (at 3c090bf it survived: 261207-174858-ea4269, C5)
   - start-guard-dropped (consensus:84fa1de, on fb48238): 261207-221036-275165
   - frame-at-stale-tick (consensus:3a24c24, on fb48238): 261207-221040-e8e80f
   - earlier-tick-dropped (consensus:95b93b0, on fb48238): 261207-221044-2a312f
@@ -98,15 +112,18 @@ A2 mutants (test/read_lease_mutants.py), on consensus:618109c unless named:
   - abort-keeps-leading (consensus:467ad42): 261207-174933-87a709
   - gone-clears-guard (consensus:ff95856): 261207-174937-4c663c
   - token-alone (consensus:7c8c13d): 261207-174941-c6c753
-  - undominated-dropped (consensus:518a4ff): 261207-174944-e1d116
+  - undominated-dropped (consensus:98cefd4, on 44faa14): 261208-000334-b0c317 (at 518a4ff it survived: 261207-174944-e1d116, C4)
   - lone-early (consensus:1b87203): 261207-174948-3a6a74
   - void-records-early (consensus:7860ac3): 261207-174951-e0f127
   - void-credits-early (consensus:913bf00): 261207-174955-d87b36
+  - lone-unguarded (C1, consensus:9db2216, on 44faa14; lone-restart): 261208-000335-67ed94
+  - held-unstamped (C2, consensus:6c0d82d, on 44faa14; `worker_test --lease-held`): 261208-000339-c79f26
+  - stamped-without-lease (C3, consensus:70462da, on 44faa14; at-zero): 261208-000337-ce31bd
   - driver-serves-leases (D1, consensus:e29eb5a, on fb48238; `driver_test lease_refused`): 261207-220909-1454f3; the plain test at fb48238: 261207-220912-dca2d4
 
-Suite (campaign verify) at fb48238: 261207-220851-1dfa08 (confirms D1, D2 for `campaign accept design`). At 618109c: 261207-175002-2541ba (superseded).
+Suite (campaign verify) at 44faa14: 261208-000355-1cb72b. At fb48238: 261207-220851-1dfa08 (confirms D1, D2 for `campaign accept design`). At 618109c: 261207-175002-2541ba (superseded).
 
-Other jobs: cancelled as superseded at 618109c: 261207-174837-17695b, 261207-174840-36ddb0, guards mutants 261207-174902-8ad843, 261207-174907-275162, 261207-174911-77f107, 261207-174915-8e736d. 261207-150610-b6242d (cancelled: wrong codec target name); probes 261207-150624-b5f609 (failed: round 1), 261207-154743-54c591 (failed: keepalive, deadlines), 261207-165410-67691e.
+Other jobs: 261207-235551-2b502a (probe of the new cases at 44faa14, cancelled: superseded by the evidence). Cancelled as superseded at 618109c: 261207-174837-17695b, 261207-174840-36ddb0, guards mutants 261207-174902-8ad843, 261207-174907-275162, 261207-174911-77f107, 261207-174915-8e736d. 261207-150610-b6242d (cancelled: wrong codec target name); probes 261207-150624-b5f609 (failed: round 1), 261207-154743-54c591 (failed: keepalive, deadlines), 261207-165410-67691e.
 
 ## Result
 
@@ -142,3 +159,10 @@ Other jobs: cancelled as superseded at 618109c: 261207-174837-17695b, 261207-174
     owns the move); reverted on this branch, CMakeLists.txt being in its file set.
 15. The design-review nits N1-N3 are doc lines; N1 documents the lazy clear rather than clearing
     in `leader_lost` (no code change, safe per the review).
+16. C1's fix sits in `drive()`'s quorum-1 path, not at X5: one place covers every lone-voter
+    campaign; its election moves to `leader_contact_ + election_min`, so no Tick spins.
+17. C3, the review's option (a): `Receive::at` moves the clock only with a lease.
+18. C2's merged Receive steps at the newest `at` of its appends: each answer goes out after it,
+    so every ring `a` still precedes the answer the leader counts.
+19. The review's N1 (Start before any Tick) stays a doc line (the host ticks before Start); N3
+    (follower acknowledgement clause) not taken this round: non-blocking.
