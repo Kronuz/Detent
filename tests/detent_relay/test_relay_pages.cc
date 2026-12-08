@@ -454,6 +454,95 @@ void answer_owns(const std::filesystem::path &scratch) {
 	std::fprintf(stderr, "answer owns: the copy a frame names outlives its replacement within the answer\n");
 }
 
+// A relay over 45000 keys whose runner holds each build until `land`, and the cold base it built.
+struct HeldRelay {
+	Upstream up;
+	std::vector<std::function<void()>> queued;
+	std::unique_ptr<r::NamespaceRelay> relay;
+	d::NamespaceCursor base;
+	explicit HeldRelay(const std::filesystem::path &dir) {
+		prepare(dir);
+		up.create("app", 45000);
+		relay = std::make_unique<r::NamespaceRelay>(
+			std::make_shared<c::PosixIO>(dir, c::PosixIOOptions{c::FlushMode::full}, 0644), cluster, up,
+			r::MirrorStore::Options{}, [this](std::function<void()> task) { queued.push_back(std::move(task)); });
+		relay->sync(names);
+		answer(*relay, {{"app", std::nullopt, true}});
+		land();
+		const auto cold = decode(answer(*relay, {{"app", std::nullopt, true}}));
+		check(cold.size() == 1 && cold[0].kind == d::FrameKind::Pages);
+		base = cold[0].to;
+	}
+	// One seal rewriting keys [first, last) to `salt + key`; the relay syncs it. Returns the head.
+	d::NamespaceCursor write(std::size_t first, std::size_t last, int salt) {
+		std::vector<std::size_t> keys;
+		for (auto key = first; key < last; ++key)
+			keys.push_back(key);
+		up.write("app", keys, salt);
+		relay->sync(names);
+		return *relay->head("app");
+	}
+	void land() {
+		auto now = std::move(queued);
+		queued.clear();
+		for (auto &task : now)
+			task();
+		relay->collect();
+	}
+	std::vector<Frame> poll(const d::NamespaceCursor &from) { return decode(answer(*relay, {{"app", from, true}})); }
+	const r::PagesStats &stats() const { return relay->pages(); }
+	const std::vector<std::string> names{"app"};
+};
+
+// The system run's race (run_relay_pages.py): a clustered rewrite, each key once, whose delta D6 sends
+// as pages (deltas' clustered step), reaches the relay in two heads, h1 and h2, and the head moves to
+// h2 while the build at h1 is in flight. Builds over the base keep it in the window, so the delta
+// waits for both builds and goes as pages. A delta waits two builds at most: when the head moves
+// again during the build at the head, it goes as records at once.
+void delta_waits_for_older_build(const std::filesystem::path &scratch) {
+	auto fail = [](const char *what) {
+		std::fprintf(stderr, "FAIL %s\n", what);
+		throw std::runtime_error(what);
+	};
+	HeldRelay race(scratch / "waits");
+	// The agent polls at h1: the build at h1 starts and the answer waits.
+	race.write(0, 18000, 2000);
+	check(race.poll(race.base).empty() && race.queued.size() == 1);
+	// The head moves to h2 while the build at h1 is in flight: the answer still waits.
+	const auto h2 = race.write(18000, 36000, 2000);
+	const auto records = race.stats().delta_records;
+	if (!race.poll(race.base).empty() || race.stats().delta_records != records)
+		fail("a delta waits for the first build past its base when the head moved during it");
+	// The build at h1 lands over the base, which stays in the window; the build at h2 starts.
+	race.land();
+	check(race.stats().incremental == 1 && race.stats().relocations == 0);
+	check(race.poll(race.base).empty() && race.queued.size() == 1);
+	race.land();
+	const auto sent = race.poll(race.base);
+	if (sent.size() != 1 || sent[0].kind != d::FrameKind::Pages)
+		fail("the delta from the base goes as pages once both builds land");
+	check(sent[0].after == race.base.position && sent[0].to == h2);
+	check(race.stats().deltas == 1 && race.stats().delta_records == records);
+	// The bound, over a fresh base and builds that keep it in the window: the delta waits for the build
+	// at h1 and, past it, for the build at h2; when the head moves to h3 during that one, it goes as
+	// records at once.
+	HeldRelay bound(scratch / "bound");
+	bound.write(9000, 12000, 100000);
+	check(bound.poll(bound.base).empty() && bound.queued.size() == 1);
+	bound.write(12000, 15000, 100000);
+	check(bound.poll(bound.base).empty() && bound.queued.size() == 1);
+	bound.land();
+	check(bound.stats().incremental == 1 && bound.stats().relocations == 0);
+	check(bound.poll(bound.base).empty() && bound.queued.size() == 1);
+	const auto waited = bound.stats().delta_records;
+	bound.write(15000, 18000, 100000);
+	const auto bounded = bound.poll(bound.base);
+	check(bounded.size() == 1 && bounded[0].kind != d::FrameKind::Pages && bounded[0].after == bound.base.position);
+	check(bound.stats().delta_records == waited + 1);
+	bound.land();
+	std::fprintf(stderr, "delta waits: the first build past its base, then the build at the head, at most\n");
+}
+
 // D8: a reader that holds a prefix of the transfer the relay answers with gets the rest from its
 // offset; any other prefix gets the whole transfer. D1: a records frame names the head's root when
 // the relay holds a generation at the head, and none otherwise.
@@ -712,6 +801,7 @@ int main(int argc, char **argv) {
 		deltas(scratch);
 		incremental(scratch);
 		answer_owns(scratch);
+		delta_waits_for_older_build(scratch);
 		resume_and_roots(scratch);
 		repair_floor(scratch);
 		large_base(scratch);
