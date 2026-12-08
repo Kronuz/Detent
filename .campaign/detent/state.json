@@ -11265,6 +11265,21 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-927"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:20:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:20:59",
+      "by": "campaign",
+      "closed": "voter-read-freshness unparked and resumed; consensus-journal-pin started; split-consensus and consensus-lazy-learner-rest overlap its files (CMakeLists.txt, test/**) and start when it lands; consensus-transport-budgets lands after split-consensus",
+      "id": "msg-929",
+      "settles": {
+        "todo": "122792ef"
+      },
+      "text": "to do, critical path first:\ntodo: unpark voter-read-freshness (until consensus-read-lease met; new): `campaign set voter-read-freshness status=active`, or park it again with a reason\ntodo: start split-consensus (launchable; new): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-journal-pin (launchable; new): `campaign start consensus-journal-pin`, or park it with a reason\ntodo: start consensus-lazy-learner-rest (launchable; new): `campaign start consensus-lazy-learner-rest`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; new): `campaign start consensus-transport-budgets`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
