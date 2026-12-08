@@ -68,6 +68,20 @@ struct RepairStatus {
 struct TransferStatus {
 	std::uint64_t received = 0, refused = 0, bytes = 0, diverged = 0;
 };
+// Worker build jobs by site (agent-no-tree-builds D2), the site fixed at submission by frame kind or
+// compaction: each job's count and the bytes it hashed to build, whatever its outcome. The verifying
+// sites compose nothing, so their bytes stay 0 and `hash.built_bytes()` equals the build sites' sum.
+// Outcomes: a plan, none (an unchanged frame or a compaction that chose no segment), or a throw.
+struct BuildSite {
+	std::uint64_t count = 0, bytes = 0;
+	bool operator==(const BuildSite &) const = default;
+};
+struct BuildStatus {
+	BuildSite records_delta, records_full_copy, compaction; // build sites
+	BuildSite pages_full_copy, pages_delta;                 // verifying sites
+	std::uint64_t plans = 0, unchanged = 0, failed = 0;
+	bool operator==(const BuildStatus &) const = default;
+};
 struct NamespaceStatus {
 	std::string name;
 	std::optional<distribution::NamespaceCursor> cursor; // none: no generation of it
@@ -93,6 +107,7 @@ struct CoordinatorStatus {
 	ScrubStatus scrub;
 	RepairStatus repair;
 	TransferStatus transfers;
+	BuildStatus builds;
 	local::SyncStats sync;
 	// Everything this process (the tier) has hashed.
 	HashStats hash;

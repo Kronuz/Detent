@@ -6,11 +6,15 @@
 #include "paged_snapshot_plan.hh"
 #include "store_core.hh"
 #include <completion/native_completion.h>
+#include <iostream>
 #include <source_location>
 #include <thread>
 void check(bool value, std::source_location location = std::source_location::current()) {
-	if (!value)
-		throw std::runtime_error("snapshot plan invariant at " + std::to_string(location.line()));
+	if (value)
+		return;
+	const auto what = "snapshot plan invariant at " + std::to_string(location.line());
+	std::cout << "FAIL " << what << std::endl;
+	throw std::runtime_error(what);
 }
 void drive(const std::shared_ptr<l::DiskStore> &store) {
 	// The store's work runs here, as the coordinator's worker runs it; advance() settles it.

@@ -309,7 +309,7 @@ def main() -> None:
     try:
         asyncio.run(run(arguments))
     except Exception as error:
-        print(f"run_agent_build_sites: {error!r}", file=sys.stderr, flush=True)
+        print(f"FAIL agent build sites: {error}", flush=True)
         raise SystemExit(1) from error
 
 
