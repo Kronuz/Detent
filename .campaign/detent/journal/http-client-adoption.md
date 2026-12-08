@@ -9,6 +9,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
+Round 4 (new session, lead's answer to Blocked on 1): pin consensus:2ea23c9 (consensus:00207af plus
+reactor:9e966bd as its reactor pin, branch lead/detent-reactor-pin-00207af) once its suite
+261208-005709-d80a96 passes; the edit waits uncommitted. The pin changes the code the authority
+builds, so round 3's queued jobs at Detent:29f7f33 are resubmitted at the pin commit; the
+evidence jobs and the A/B declare `--inputs` (src, include, tests, tools, cmake) so the A7/A8 docs
+commits keep them.
+
 Round 3 (Detent:add9cb1, main merged at Detent:0ba071d): the security nits S1, S4, S5 folded in
 (docs and checks only, no library or Detent product code). The consensus pin stays at
 consensus:00207af (item 2, Blocked on 1).
