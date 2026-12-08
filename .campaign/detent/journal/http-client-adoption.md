@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261208-005528-53fc43 261208-005528-172662 261208-005529-29b3ac 261208-005532-23ee1b 261208-005536-ef04bb 261208-005537-44f8cd 261208-005504-d64ac5
+State: waiting on jobs 261208-005709-d80a96 261208-005528-53fc43 261208-005528-172662 261208-005529-29b3ac 261208-005532-23ee1b 261208-005536-ef04bb 261208-005537-44f8cd 261208-005504-d64ac5
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -11,7 +11,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 Round 4 (new session, lead's answer to Blocked on 1): pin consensus:2ea23c9 (consensus:00207af plus
 reactor:9e966bd as its reactor pin, branch lead/detent-reactor-pin-00207af) once its suite
-261208-005709-d80a96 passes; the edit waits uncommitted. The pin changes the code the authority
+261208-005709-d80a96 passes (still queued at 01:20; the pin is one line in
+cmake/dependencies.json, 00207afb... to 2ea23c99997e87f8f7ef304e49c3057a72a6fac8, not yet made). The pin changes the code the authority
 builds, so round 3's queued jobs at Detent:29f7f33 are resubmitted at the pin commit; the
 evidence jobs and the A/B declare `--inputs` (src, include, tests, tools, cmake) so the A7/A8 docs
 commits keep them.
