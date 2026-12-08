@@ -1,6 +1,6 @@
 # journal-record-order: journal
 
-State: ready for review at a257e79 (proof jobs queued behind probe 261207-155422-4dc4e4)
+State: waiting on jobs 261207-155422-4dc4e4 261207-160815-409be6 261207-160817-82f700 261207-160828-acb417 261207-160829-931294 261207-160831-e6aaa4 and the 18 A2 fails-without jobs below (ready for review at a257e79)
 Quest: .campaign/detent/quests/journal-record-order.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,14 +31,26 @@ lines), case->fix map cases.txt there.
 
 ## Next
 
-1. Read both probes; fix the test or code until the head passes and the before probe fails
-   per row.
-2. Mutant commits (head minus one fix each, refs/mutants/journal-record-order/F<n>), then
-   fails-without jobs per row (plain; open_killed also full).
-3. State ready for review; A2 at head, A3 strata 9748b770 `group_refound_test crash
-   seed=1-41 plain` and `close-cut 16` with `--ref journal=/Users/kronuz/code/Kronuz/journal@<head>`
-   (`-DFETCHCONTENT_SOURCE_DIR_JOURNAL=$JOB_REF_JOURNAL`); A4 campaign verify + strict after
-   benches; CHANGELOG with A4's cost.
+1. Read the jobs whole (grep FAIL, never tail): A2 head 261207-155422-4dc4e4 (every case, both
+   modes, --for A2); fails-without per row at refs/mutants/journal-record-order/F<n> (below);
+   A3 261207-160815-409be6 (crash seed=1-41 plain), 261207-160817-82f700 (close-cut 16), strata
+   9748b770 with --ref journal=journal@a257e79; A4 suite 261207-160828-acb417, after benches
+   (strict, plain) 261207-160829-931294 261207-160831-e6aaa4. CI: branch pushed at a257e79.
+2. Write A4's before/after medians into record-order.md (a "Cost" section) and the CHANGELOG
+   entry (draft .scratch/detent/journal-record-order/changelog.md, COST placeholder); a docs-only
+   commit.
+3. Paste `campaign brief`'s Evidence table.
+
+A2 fails-without (fix, case, mode, row, job; each --after the head job):
+F2 layout_new plain T1 261207-160728-0f726e; F2 layout_repartition plain T2 261207-160730-f4ec09;
+F1 close plain T3 261207-160733-e7e6e0; F1 commit_closes plain T4 261207-160735-73eac2;
+F1 park plain T5 261207-160737-6f4878; F1 transition plain T6 261207-160739-e94d74;
+F1 block plain T7 261207-160741-03bad6; F1 bounds plain T8 261207-160744-3db5f4;
+F1 lose plain T9-T10 261207-160746-97b659; F6 open_killed plain T13 261207-160748-dda4a7;
+F6 open_killed full T13 261207-160750-03647b; F3 checkpoint plain L3 261207-160752-9d7cb9;
+F3 block plain L3 261207-160754-736a44; F4 segment plain L5 261207-160756-2f1448;
+F5 reclaim plain L6 261207-160758-873558; F7 owned_append plain O1 261207-160800-6ff28f;
+F7 owned_checkpoint plain O1 261207-160802-8363a2; F5 owned_reclaim plain O2 261207-160804-36ddd0.
 
 ## For the reviewer: Host::Order is gone
 
