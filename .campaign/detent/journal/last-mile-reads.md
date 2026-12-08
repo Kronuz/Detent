@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review
+State: waiting on jobs 261208-113953-c37899 261208-113958-cabf87 261208-114002-fd773e 261208-114003-5f87e2 261208-113223-a3cb9d 261208-113226-a7b219 261208-113528-5bc997 261208-113530-bb0691 261208-113634-681910
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,8 +30,9 @@ include, bindings or tests).
 1. Read 681910, a3cb9d, a7b219, 5bc997, bb0691 whole; record before/after in docs/perf/last-mile-reads.md.
 2. 2a keeps or reverts by its numbers (each span's share in a marked profile if attribution is unclear).
 3. Experiment 2b: overlap `.image` and `.read` (advise both before reading either).
-4. With the test file: `moved_together` (value test) and its `--fails-without` at the mutant (carry
-   without the sequence compare), A5's bound test; then State ready for review and `campaign verify`.
+4. Tests at Detent:8fbe4de8: A5 fails-without c37899 (moved_together at mutant/lmr-carry-moved,
+   Detent:3894d954) and cabf87 (refresh_pages at mutant/lmr-walk-all, Detent:599187d9); verify
+   native fd773e, pins 5f87e2.
 5. Step 3's proposal (`.read` folded into `.image`) written in the perf note for the design review.
 
 Ranked plan (expected gains are estimates from the marks):
