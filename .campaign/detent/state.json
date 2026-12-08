@@ -11722,6 +11722,25 @@
         "todo": "6a33aef9"
       },
       "text": "to do, critical path first:\ntodo: resume agent-no-tree-builds (its journal waits on jobs 261208-093804-ae167a, which passed 3 min ago; new): `campaign status agent-no-tree-builds`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:24:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:24:47",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "agent-campaign:2db5482 (CI timeout only); installing is the owner's",
+      "id": "msg-960",
+      "notice": "skill landed 2db5482218e4969d7f3c835852d91cdee1b10e5c",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:2db5482 ci: give the test jobs 45 minutes"
+    },
+    {
+      "at": "2026-12-08T10:16:31",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-959"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
