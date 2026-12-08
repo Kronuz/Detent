@@ -1,6 +1,6 @@
 # consensus-transport-budgets: journal
 
-State: fix for CI at 1f3f228 committed (consensus:dacab03); iterating, job 261208-045308-ea9237; probe 261208-044821-72e696 (serving pool high water at 1f3f228)
+State: ready for review at consensus:dacab03 (round 2: CI fix R9; iteration 261208-045308-ea9237 passed)
 Quest: .campaign/detent/quests/consensus-transport-budgets.md (the lead's; never edit it)
 
 ## Doing
