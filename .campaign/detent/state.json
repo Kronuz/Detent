@@ -11812,8 +11812,13 @@
         "tests/detent_system/run_agent_build_sites.py",
         "tests/detent_system/test_agent_build_sites.sh",
         "tests/detent_system/CMakeLists.txt",
-        "tests/detent_system/mutants/agent-relay-boot-records.patch",
-        "tests/detent_system/mutants/agent-build-outside-sites.patch"
+        "tests/detent_system/mutants/agent-build-outside-sites.patch",
+        "include/detent_local/sync_counters.hh",
+        "src/detent_local/state_cursor.hh",
+        "src/detent_local/state_cursor.cc",
+        "src/detent_local/paged_snapshot_plan.hh",
+        "src/detent_local/paged_snapshot_plan.cc",
+        "tests/detent_local/test_paged_snapshot_plan.cc"
       ],
       "landed": [],
       "lenses": [
@@ -11822,12 +11827,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "R1's D2 counters and C2 system test with its two mutants (design r2); coordinator.{cc,hh} join once http-client-adoption, which changes coordinator.cc, lands",
+      "reason": "R1 design r2: B8's table count (sync_counters.hh) and D9, removing B9 (a records full copy at the agent's own cursor encoded then discarded); mutant 1 reuses forcing/relay-root-forced.patch",
       "repo": ".",
       "risk": "high",
       "status": "active",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T10:21:04",
+      "updated": "2026-12-08T10:33:51",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
