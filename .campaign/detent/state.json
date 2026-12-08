@@ -31725,8 +31725,8 @@
     "journal-recovery-sync": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-08T10:34:13",
-          "base": "10168c3013f46b8762e42472ac663486072791ce",
+          "at": "2026-12-08T11:17:01",
+          "base": "804b671bed1e70bdd5b331c71c75c195f1e4b27a",
           "blobs": {
             "CMakeLists.txt": "100644:34947722e91c5dedc9cd618785a51aae7161f346",
             "docs/mechanisms/record-order.md": "100644:21868c50bb6340954acf599e9d3e7167495b101b",
@@ -31738,7 +31738,7 @@
           "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
           "criteria": "9f2e9289be6d4cf3",
           "diffs": {
-            "CMakeLists.txt": "e78558f0940c7785",
+            "CMakeLists.txt": "cf8153238c0c17e9",
             "docs/mechanisms/record-order.md": "4b6521800af9ac57",
             "docs/mechanisms/recovery-sync.md": "54537dec698dc3fb",
             "test/mutants.py": "2c9da42f79d51d0a",
@@ -31821,7 +31821,7 @@
       "scope": "finishing",
       "status": "review",
       "title": "A recovered group serves only what recovery made durable: recovery syncs what it read",
-      "updated": "2026-12-08T10:34:13",
+      "updated": "2026-12-08T11:17:01",
       "worktree": "../journal-wt/detent/journal-recovery-sync"
     },
     "journal-reopen-closed": {
