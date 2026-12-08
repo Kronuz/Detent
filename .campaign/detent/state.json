@@ -11097,6 +11097,21 @@
       "id": "msg-916",
       "notice": "skill landed 2f50e150fba382f961dd8e25cd65e5ec61725fd6",
       "text": "campaign skill: 3 commits landed on agent-campaign's main, not installed here yet: agent-campaign:84ace2a Read a review's newest round as its last, in file order; agent-campaign:2a2b5d0 Rename the round splitter review_rounds and share one module in tests; agent-campaign:2f50e15 Allow a repeated Round N heading; refuse only descending ones"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T16:57:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T16:57:00",
+      "by": "campaign",
+      "closed": "http: fresh contributor reads the failed builds; record-order and relay-pages: fix round 1 contributors running after CHANGES reviews",
+      "id": "msg-917",
+      "settles": {
+        "todo": "749ffe18"
+      },
+      "text": "to do, critical path first:\ntodo: resume http-client-adoption (its journal waits on jobs 261207-155008-43cd3e and 261207-161837-b1863b, which ended (failed) 3 min ago; new): `campaign status http-client-adoption`, read them, or park it with a reason\ntodo: review journal-record-order (its journal says waiting on jobs 261207-155422-4dc4e4 261207-160815-409be6 261207-160817-82f700 261207-160828-acb417 261207-160829-931294 261207-160831-e6aaa4 and the 18 A2 fails-without jobs below (ready for review at a257e79); then launch its durability review; new): `campaign set journal-record-order status=review`\ntodo: resume relay-pages-tsan-flake (its journal waits on jobs 261207-161029-dc8942, 261207-161031-603cf0, 261207-161034-178d28, 261207-161037-d2c311 and 261207-161055-395ba5, which ended (cancelled, done, failed) 0 min ago; new): `campaign status relay-pages-tsan-flake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
