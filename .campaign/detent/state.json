@@ -17680,9 +17680,43 @@
         "test/worker_test.cc",
         "test/completion_asio_test.cc"
       ],
-      "journal": "../Detent-wt/detent/consensus-journal-pin",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-08T12:47:55",
+          "ci": {
+            "commit": "8b10980dc74d4da2e438fc1038ec9698a1ae9d9f",
+            "runs": [
+              48134596059
+            ]
+          },
+          "commit": "8b10980dc74d4da2e438fc1038ec9698a1ae9d9f",
+          "criteria": {
+            "A1": "261208-105909-dbcf0c",
+            "A2": "261208-105915-dfb1a4; fails without: 261208-030352-e8d889, 261208-030355-37419b, 261208-091516-2a957b, 261208-091519-5795f3",
+            "A3": "261208-122822-20f3f6, 261208-104814-c49dd9; fails without: 261208-104855-577d85, 261208-104858-28dca5"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "8b10980dc74d4da2e438fc1038ec9698a1ae9d9f",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-122822-20f3f6",
+              "level": "light",
+              "seconds": 841.4,
+              "state": "done",
+              "what": "consensus-journal-pin check suite at 8b10980dc74d"
+            }
+          ],
+          "final": true,
+          "from": "b5c70f22cd597255051ab97b88d6ddaeeb72d6f9",
+          "reason": "",
+          "tested": "8b10980dc74d4da2e438fc1038ec9698a1ae9d9f"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -17690,10 +17724,10 @@
       "repo": "../consensus",
       "risk": "normal",
       "scope": "finishing",
-      "status": "active",
+      "status": "landed",
       "title": "consensus runs on journal-record-order's journal",
-      "updated": "2026-12-08T10:47:43",
-      "worktree": "../consensus-wt/detent/consensus-journal-pin"
+      "updated": "2026-12-08T12:47:59",
+      "worktree": ""
     },
     "consensus-late-append": {
       "accepted": {
