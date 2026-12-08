@@ -14,6 +14,7 @@ case "$1" in
 build)
 	base="$2" out="$3"
 	shift 3
+	mkdir -p "$out"
 	cp "$here/bench_client_paths.cc" "$base/tests/detent_delivery/bench_client_paths.cc"
 	if ! grep -q bench_client_paths "$base/tests/detent_delivery/CMakeLists.txt"; then
 		cat >>"$base/tests/detent_delivery/CMakeLists.txt" <<'CMAKE'

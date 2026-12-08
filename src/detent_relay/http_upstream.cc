@@ -7,6 +7,7 @@
 #include <map>
 #include <openssl/evp.h>
 #include <rapidjson/document.h>
+#include <stop_token>
 #include <thread>
 
 namespace detent::relay {
@@ -109,9 +110,12 @@ struct HttpUpstream::Impl {
 		http::ResponseParser parser({.body_bytes = options.maximum_bytes});
 		const auto &at = options.endpoints.at(endpoint);
 		const char *step = "connect";
+		// The mirror thread's stop, as the client's token.
+		task::cancel_source stopped;
+		const std::stop_callback on_stop(stop, [&] { stopped.request(); });
 		try {
 			http::client::run<void>(
-				Clock::now() + options.timeout, stop,
+				Clock::now() + options.timeout, stopped.token(),
 				[&](task::asio_scheduler &scheduler, task::cancel_token token) -> task::task<void> {
 					auto socket = co_await http::client::connect(scheduler.executor(), at, token);
 					step = "TLS handshake";

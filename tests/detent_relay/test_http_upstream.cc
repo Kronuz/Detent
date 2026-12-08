@@ -13,7 +13,8 @@
 // moved: a seal between a sync's layouts and its file request (the voter answers 404, as the layout no
 // longer names the file) makes the sync read the layouts again, up to its attempts, not fail it.
 // idle: relay B waits on A for a change instead of polling: no sync between deadlines at rest, a
-// change wakes it, and A's stop and return go through the backoff (relay-mirror-idle-wake A3).
+// change wakes it, and A's stop and return go through the backoff (relay-mirror-idle-wake A3); B's
+// close ends a next parked at A at once (the mirror's stop reaches the client's exchange).
 //
 //    test_http_upstream CERTIFICATES
 #include "detent/owner_loop.hh"
@@ -823,10 +824,12 @@ class Hooked final : public r::Upstream {
 			idle_ = false;
 			++failures_;
 			failure_ = error.what();
+			ended_ = Clock::now();
 			throw;
 		}
 		std::lock_guard lock(mutex_);
 		idle_ = !changed;
+		ended_ = Clock::now();
 		return changed;
 	}
 	void before_wait(std::function<void()> hook) {
@@ -842,6 +845,11 @@ class Hooked final : public r::Upstream {
 		std::lock_guard lock(mutex_);
 		return {failures_, failure_};
 	}
+	// When the last wait returned or threw.
+	Clock::time_point ended() {
+		std::lock_guard lock(mutex_);
+		return ended_;
+	}
 
   private:
 	r::HttpUpstream inner_;
@@ -850,6 +858,7 @@ class Hooked final : public r::Upstream {
 	bool idle_ = false; // the last wait answered idle
 	int failures_ = 0;
 	std::string failure_;
+	Clock::time_point ended_{};
 };
 // An idle relay asks its upstream at most once an interval, however short each parked wait (A parks
 // a next at most 200 ms; interval 1 s), and a late idle answer is idle, not a failed wait: A holds
@@ -999,6 +1008,16 @@ void idle(Fixture &f, const std::filesystem::path &root) {
 	} catch (const std::runtime_error &error) {
 		throw std::runtime_error(std::string(error.what()) + ": \"" + b.status().error + "\"");
 	}
+	// B closes with its next parked at A: the mirror's stop cancels the exchange, so the wait ends at
+	// once, not when A answers the 2 s park.
+	until([&] { return a->status().parked == 1; }, "B's next parked at A");
+	const auto closing = Clock::now();
+	b.close();
+	until([&] { return hooked->ended() > closing; }, "B's parked wait ending at its close");
+	const auto ended = hooked->ended() - closing;
+	std::cout << "idle: B's parked wait ended " << std::chrono::duration_cast<std::chrono::milliseconds>(ended).count()
+			  << " ms after its close\n";
+	check(ended < 1000ms);
 }
 // Late park (review R4-1): A takes B's next 800 ms late, its mirror thread held in a sync, so A's
 // seal at +1.3 s answers it after B's 1 s park, counted from B's send. That 204 carries A's seal,
