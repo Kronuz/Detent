@@ -476,10 +476,10 @@ std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<
 		s.io->sync_files(sync);
 		++s.synced.files;
 		++s.synced.device_flushes;
-		++s.synced.tables;
-		s.synced.table_bytes += bytes.size();
 		primitive("sync table");
 		s.io->replace(name, selected);
+		++s.synced.tables;
+		s.synced.table_bytes += bytes.size();
 		primitive("rename table");
 		if (s.table_size)
 			s.usage.bytes -= s.table_size;

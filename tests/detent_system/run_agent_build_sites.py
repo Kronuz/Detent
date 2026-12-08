@@ -19,7 +19,6 @@ import random
 import re
 import signal
 import ssl
-import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -51,10 +50,14 @@ SETTLE_S = 15.0
 
 @dataclass(frozen=True)
 class Builds:
-    """One build-sites line: the process-wide build bytes, each site's (count, bytes), the tables."""
+    """One build-sites line: the process-wide build bytes, each site's (count, bytes), the jobs'
+    outcomes, the tables."""
 
     built: int
     sites: dict[str, tuple[int, int]]
+    plans: int
+    unchanged: int
+    failed: int
     tables: int
     table_bytes: int
 
@@ -65,16 +68,22 @@ class Builds:
         return self.sites[site][1]
 
     def holds(self) -> bool:
-        """D2's invariant."""
-        return self.built == sum(self.bytes(site) for site in BUILD_SITES) and all(
-            self.bytes(site) == 0 for site in VERIFYING_SITES
+        """D2's invariant; each job counts one site and one outcome."""
+        return (
+            self.built == sum(self.bytes(site) for site in BUILD_SITES)
+            and all(self.bytes(site) == 0 for site in VERIFYING_SITES)
+            and self.plans + self.unchanged + self.failed
+            == sum(count for count, _ in self.sites.values())
         )
 
     def __str__(self) -> str:
         sites = ", ".join(
             f"{site} {n} ({b} bytes)" for site, (n, b) in self.sites.items()
         )
-        return f"built {self.built}; {sites}; {self.tables} tables ({self.table_bytes} bytes)"
+        return (
+            f"built {self.built}; {sites}; {self.plans} plans, {self.unchanged} unchanged, "
+            f"{self.failed} failed; {self.tables} tables ({self.table_bytes} bytes)"
+        )
 
 
 class Logs:
@@ -99,7 +108,7 @@ class Logs:
         found = LINE.findall(text)
         if not found:
             return None
-        built, sites, _plans, _unchanged, _failed, tables, table_bytes = found[-1]
+        built, sites, plans, unchanged, failed, tables, table_bytes = found[-1]
         parsed = {
             name.decode(): (int(count), int(size))
             for name, count, size in SITE.findall(sites)
@@ -107,7 +116,15 @@ class Logs:
         missing = set(BUILD_SITES + VERIFYING_SITES) - parsed.keys()
         if missing:
             raise RuntimeError(f"{agent}: build-sites line lacks {sorted(missing)}")
-        return Builds(int(built), parsed, int(tables), int(table_bytes))
+        return Builds(
+            int(built),
+            parsed,
+            int(plans),
+            int(unchanged),
+            int(failed),
+            int(tables),
+            int(table_bytes),
+        )
 
     async def expect(self, agent: str, what: str, predicate) -> Builds:
         """Waits up to SETTLE_S for the agent's latest line to satisfy `predicate` and D2's invariant
@@ -119,7 +136,19 @@ class Logs:
                 print(f"{agent} {what}: {builds}", flush=True)
                 return builds
             if time.monotonic() >= deadline:
-                raise RuntimeError(f"{agent} {what}: {builds}")
+                failed = (
+                    "no line"
+                    if builds is None
+                    else ", ".join(
+                        name
+                        for name, ok in (
+                            ("D2 invariant", builds.holds()),
+                            ("phase counts", predicate(builds)),
+                        )
+                        if not ok
+                    )
+                )
+                raise RuntimeError(f"{agent} {what} ({failed}): {builds}")
             await asyncio.sleep(0.1)
 
 

@@ -1,5 +1,5 @@
 diff --git a/src/detent_delivery/coordinator.cc b/src/detent_delivery/coordinator.cc
-index ffd651fb..8cbfc5be 100644
+index ffd651fb..9df6bb82 100644
 --- a/src/detent_delivery/coordinator.cc
 +++ b/src/detent_delivery/coordinator.cc
 @@ -9,6 +9,7 @@
@@ -10,19 +10,19 @@ index ffd651fb..8cbfc5be 100644
  #include "paged_snapshot_plan.hh"
  #include "delta_transfer.hh"
  #include "paged_navigation.hh"
-@@ -474,6 +475,15 @@ struct Coordinator::Impl {
- 				l::detail::PagedSnapshotPlanBuilder candidate(std::move(image), std::move(actual), directory, factory,
- 															  heap, limits, repair);
- 				drive(candidate, result.control);
-+				{ // mutant: composes one page on the verifying path, outside the build sites
-+					l::detail::PagedPacker packer(heap);
-+					const std::vector<char> body(4096, 'm');
-+					packer.push({l::paged::PageKind::Definition, 0, 1, "m", "m", {}}, body);
-+					l::ValidationBudget budget{SIZE_MAX, SIZE_MAX};
-+					packer.step(budget);
-+					while (!packer.discard(budget))
-+						budget = {SIZE_MAX, SIZE_MAX};
-+				}
- 				if (candidate.unchanged()) {
- 					candidate.take_unchanged_proof();
- 					result.unchanged = true;
+@@ -560,6 +561,15 @@ struct Coordinator::Impl {
+ 			l::detail::PagedTransferPlanBuilder candidate(base, std::move(*receipt.received), target, factory, heap,
+ 														  bounds);
+ 			drive(candidate, result.control);
++			{ // mutant: composes one page on the verifying path, outside the build sites
++				l::detail::PagedPacker packer(heap);
++				const std::vector<char> body(4096, 'm');
++				packer.push({l::paged::PageKind::Definition, 0, 1, "m", "m", {}}, body);
++				l::ValidationBudget budget{SIZE_MAX, SIZE_MAX};
++				packer.step(budget);
++				while (!packer.discard(budget))
++					budget = {SIZE_MAX, SIZE_MAX};
++			}
+ 			result.plan.emplace(candidate.take());
+ 		});
+ 	}
