@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review
+State: waiting on jobs 261208-141813-13df91 261208-141813-5994ca 261208-141813-72fad4 261208-141813-99536c 261208-141818-427436 261208-141820-6ee97f 261208-141826-7e7390 261208-141829-f50551 261208-141829-84b844 261208-141832-7e27c9
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,7 +26,11 @@ Docs CI (run 48164865475) failed on reader-core.md:97 "ACL" outside the file-per
 quest's line): reworded to `check_generation_file` (Detent:f320e4fe). C3 attribution (966a98, 4ec5e1,
 d1d32a read whole) recorded in the perf note: page-in, not vnodes.
 Round 1's dependent jobs (d34eb4, 3eac27, e9dd46, acece6, 16c7df) were skipped when 9f0712 failed:
-rerun this round. fdbea4 (moved_together at mutant Detent:e3649f95): FAIL line 213, passes as
+rerun this round. Round jobs at Detent:bc51db1d: gate 13df91 (reader core whole, switch); exclusive
+compares against Detent:aeaf2bd2, after the gate: 5994ca (C2 S4, W S4), 72fad4 (C2 S1000), 99536c (C4,
+C1, C3 S4); fails-without 427436 (shared_segments, Detent:d0947958), 6ee97f (shared_chain,
+Detent:d2e1532d), 7e7390 (fork_adoption, Detent:6764f2fc); native f50551, pins 84b844; docs 7e27c9.
+fdbea4 (moved_together at mutant Detent:e3649f95): FAIL line 213, passes as
 fails-without.
 
 msg-1 (lead: step 6 approved with four conditions; file set widened): done at Detent:c9769788.
@@ -45,11 +49,11 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. Read 9f0712; then the round's jobs (below) whole; fdbea4, d1d32a, 966a98, 4ec5e1 too.
-2. Step 6 keeps or reverts on its exclusive compare (C2 S4, C2 S1000 unchanged beyond A/A; W, C1, C3,
-   C4 not regressing).
-3. C3 attribution (966a98, 4ec5e1) into the perf note; A4's gap and cause for C3.
-4. A3 table at the final head.
+1. Read the round's jobs whole (grep FAIL). Step 6 keeps or reverts on 5994ca, 72fad4, 99536c (wins
+   beyond A/A on C2 unchanged, no row regressing).
+2. Record the compares and the step 6 verdict in the perf note; A4's gap and cause for C3 (attribution
+   recorded).
+3. A3 table at the final head.
 
 Ranked plan (expected gains are estimates from the marks):
 1. C2 S1000: refresh only entries whose slot sequence moved, merge instead of sort: walk 0.80 ms -> tens
@@ -84,7 +88,7 @@ baselines resubmitted behind it.
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
 | A3 | <no evidence yet> |
 | A4 | <no evidence yet> |
-| A5 | suite: native 261208-132404-cee6fc, pins 261208-132405-a9dca6 (at Detent:dc3aa78d); fails without: 261208-132350-d34eb4 (shared_segments), 261208-132357-3eac27 (shared_chain), 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
+| A5 | suite: native 261208-141829-f50551, pins 261208-141829-84b844 (at Detent:bc51db1d); fails without: 261208-141818-427436 (shared_segments), 261208-141820-6ee97f (shared_chain), 261208-141826-7e7390 (fork_adoption, mutant Detent:6764f2fc), 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
 
 Other jobs examined: 261208-101859-127c8e (light smoke of the profile instrument, exit 0; loaded host,
 numbers not used); 261208-080523-734423 (marked C1 smoke). Cancelled as superseded: 261208-101739-aeda72,
@@ -98,6 +102,10 @@ cells, and the ranked plan. No product code changed. Open: A3 to A5, which need 
 
 ## Rulings I made
 
+- fork_adoption's check is "no store file mapped after close" with the writer gone, not the baseline
+  before the delta: the baseline counted the writer's mappings, which the delta publish changes
+  (diagnosis bb1348). Stricter than before (0), not loosened (D152). The parent ends the reader's park
+  after the fork so the mutant that does not wait fails rather than hangs.
 - 2a reverted on the decision rule (wins beyond the A/A spread, no row regressing): no row won.
 - The reader test's runner takes test names so a fails-without reaches its target; the full run is
   unchanged (same order, atfork_refused first), and a failure prints `FAIL <test>: <what>`.
