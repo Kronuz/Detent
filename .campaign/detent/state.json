@@ -31256,9 +31256,61 @@
         "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/journal-record-order",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T08:06:03",
+          "ci": {
+            "commit": "10168c3013f46b8762e42472ac663486072791ce",
+            "runs": [
+              48037945673
+            ]
+          },
+          "commit": "10168c3013f46b8762e42472ac663486072791ce",
+          "criteria": {
+            "A1": "`docs/mechanisms/record-order.md` (journal:dcedf1f before any fix; rows L7, L8, O1's create at journal:51d436c)",
+            "A2": "261207-181009-777c40 (passed at 8ffd0eab0c23; ignores docs-only CHANGELOG.md, docs/mechanisms/record-order.md); fails without: 261207-181021-694ac1",
+            "A3": "261207-181251-321206",
+            "A4": "261207-181404-0f06db (passed at 8ffd0eab0c23; ignores docs-only CHANGELOG.md, docs/mechanisms/record-order.md)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "8ffd0eab0c23fc7e3feb23289d1fd0a4091ccf2d",
+              "docs": [
+                "CHANGELOG.md",
+                "docs/mechanisms/record-order.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261207-181404-0f06db",
+              "level": "light",
+              "seconds": 392.7,
+              "state": "done",
+              "what": "journal-record-order check suite at 8ffd0eab0c23"
+            }
+          ],
+          "final": true,
+          "from": "518a2090d32fe7b6d9d12b5443778e416239e158",
+          "reason": "",
+          "tested": "10168c3013f46b8762e42472ac663486072791ce"
+        }
+      ],
       "lenses": [
         "durability"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-07T16:04:18",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "10168c3013f4",
+          "at": "2026-12-07T16:04:18",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "lead: consensus's driver_leave_past_commit (consensus test/driver_leave_test.cc:532) faults the delete's steps by position and fails at journal:518a209 (job 261207-144206-8fb79c); quest consensus-journal-pin adapts it after you land. Name in docs/mechanisms/record-order.md the delete's ordering points in order, so that quest can target them."
+        }
       ],
       "milestone": "",
       "needs": [],
@@ -31266,9 +31318,9 @@
       "reason": "agent-campaign:f7524c2 installed (msg-949): A3's strata job credits",
       "repo": "../journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "No power cut in any mode leaves a journal record naming a file that is missing or torn",
-      "updated": "2026-12-08T08:05:34",
+      "updated": "2026-12-08T08:06:09",
       "worktree": "../journal-wt/detent/journal-record-order"
     },
     "journal-recovery-refill": {
