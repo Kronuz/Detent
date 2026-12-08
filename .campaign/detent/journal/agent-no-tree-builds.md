@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: waiting on jobs 261208-092922-c40a38 261208-092922-a4187a
+State: waiting on jobs 261208-093804-ae167a
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -14,13 +14,27 @@ in (no PENDING), D1-D7, C1-C4, Q1-Q2 ruled. Every build stays (D194, D195): none
 no code removes one. Probe harness in .scratch/agent-no-tree-builds/ (probe.py, row.sh, attrib.py
 pinned by the jobs; read/ holds the readers who.py, site.py, under.py used on the samples).
 
+Design review r1 (CHANGES, F1-F4) folded into the doc; branch merged with main (338c3037) so
+b6368ffd is an ancestor. F1's S1000 number waits on ae167a (strict bench: table step at 4..100000
+entries; .scratch/agent-no-tree-builds/table_bench.{cc,sh}).
+
 ## Next
 
-1. Design review of the inventory (lens design), then the lead widens the file set for D2-C3.
+1. Fold ae167a into B8's row and D8 (drop PENDING; a hunt row if S1000 is material), commit,
+   State ready for review: the same reviewer re-reads, then the lead widens the file set.
 2. D2's per-site counters (coordinator diagnostic, agent log line), C2's system test and its
    `--fails-without` mutant (A2, A3), C3's exclusive A/B with an A/A (A4).
 
 ## Messages
+
+- Lead, design review r1 CHANGES (.campaign/detent/reviews/agent-no-tree-builds-design.md):
+  F1 B8 row (the `selected` table) and D8 (stays: names this agent's generations), D1 lists the
+  structures outside `count_build_hash` with reasons, S1000 bench job ae167a; F2 C2's restart
+  expects B4 (forced via `CoordinatorAccess::request_compaction`: compaction 1, bytes equal),
+  Q3 records the B4-at-restart ruling; F3 D2's invariant (built bytes = build sites' sum,
+  verifying sites 0), C2 adds the direct-arm boot and a partial rewrite for `pages_delta`, a
+  second mutant composing outside the sites; F4 B1 is ~26% of the agent's CPU and 2.2% of a core,
+  syscall samples labelled wall time. Nits N1-N3, N5, N6 fixed in the doc; N4 in B4's row and Q3.
 
 - Lead (Q1, Q2 rulings): recorded as PLAN.md D194 (B1 stays) and D195 (direct arm stays, B2
   listed); cited in the doc's D3, D4, inventory verdicts and "Questions ruled". A2's avoidable set
@@ -29,9 +43,10 @@ pinned by the jobs; read/ holds the readers who.py, site.py, under.py used on th
 ## Blocked on
 
 Lead: A2-A4 need code outside the file set (docs/design/agent-no-tree-builds.md only). D2 and C2
-name src/detent_delivery/coordinator.cc, include/detent_delivery/coordinator.hh (the diagnostic),
-src/detent_agent/managed_host.cc (the log line) and a new test under tests/detent_system (plus
-its CMakeLists.txt). Recommendation: accept the design, widen to those files, and continue as
+need exactly: include/detent_delivery/coordinator.hh, src/detent_delivery/coordinator.cc,
+include/detent_local/agent_store.hh, src/detent_local/agent_store.cc (B8's count),
+src/detent_agent/managed_host.cc, tests/detent_system/test_agent_build_sites.cc (new),
+tests/detent_system/CMakeLists.txt. store_table.cc stays unchanged. Recommendation: accept the design, widen to those files, and continue as
 the doc's First steps; the counters change no byte on disk or on the wire.
 
 ## Evidence
@@ -45,7 +60,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | `docs/design/agent-no-tree-builds.md`; jobs 261208-074440-ae7065, 261208-074453-a81dab (light smokes), 261208-074457-077091 (P1), 261208-074501-69b46e (P2), 261208-074505-ffc2ca (P3), all exit 0 at `Detent:b6368ffd` |
+| A1 | `docs/design/agent-no-tree-builds.md`; jobs 261208-093804-ae167a (B8 at S1000, pending), 261208-074440-ae7065, 261208-074453-a81dab (light smokes), 261208-074457-077091 (P1), 261208-074501-69b46e (P2), 261208-074505-ffc2ca (P3), all exit 0 at `Detent:b6368ffd` |
 | A2 | Pending: no build is avoidable (D194, D195); D2's counter and C2's test wait on the file set |
 | A3 | Pending: C2 (same) |
 | A4 | Pending: C3's exclusive A/B (same) |
