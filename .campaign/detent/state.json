@@ -46591,7 +46591,8 @@
         "xapiand:consensus-request-install",
         "xapiand:split-check-members",
         "consensus-driver-flow",
-        "consensus-replica-delete"
+        "consensus-replica-delete",
+        "consensus-transport-budgets"
       ],
       "checks": [
         {
@@ -46644,7 +46645,7 @@
       "risk": "low",
       "status": "planned",
       "title": "Every source file in consensus is under 1,000 lines, split by moves only",
-      "updated": "2026-12-01T03:01:53"
+      "updated": "2026-12-08T02:31:53"
     },
     "split-detent": {
       "accepted": {},
