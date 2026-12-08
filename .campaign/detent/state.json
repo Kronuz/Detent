@@ -17215,11 +17215,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "blocked",
       "title": "A lazy leader with learners rests once every learner has matched its commit",
-      "updated": "2026-12-08T07:29:39",
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:34:46",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
