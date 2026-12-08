@@ -39911,11 +39911,15 @@
         "namespace-s8"
       ],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "blocked",
       "title": "Namespace S9-S10: detent-image seeding and the group count",
-      "updated": "2026-11-22T22:05:42"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:13"
     },
     "ninja-only": {
       "accepted": {},
