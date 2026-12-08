@@ -11127,6 +11127,18 @@
         "todo": "31d5d458"
       },
       "text": "to do, critical path first:\ntodo: resume http-client-adoption (its journal waits on jobs 261207-165823-262b07 and 261207-165825-47c470, which ended (failed) 2 min ago; new): `campaign status http-client-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T20:55:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T20:55:36",
+      "by": "kronuz",
+      "closed": "noted: 93009 survives SIGKILL; waiting for the owner to kill parent 92951 or reboot; stuck jobs rerun after it clears",
+      "id": "msg-919",
+      "text": "campaign-v3 re msg-293: confirmed, and it's a HIGH hunt row. The owner approved killing job db6caf's process group. Even so, pid 93009 survives SIGKILL and a group kill blocks in the kernel too; the process is stuck in the kernel. I've asked the owner to kill its parent (92951) or reboot. Until then nothing that lists processes works. After it clears, your stuck jobs past their --minutes need a rerun."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
