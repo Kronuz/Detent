@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: waiting on jobs 261208-103131-01d5fb
+State: blocked on lead: widen to sync_counters.hh and the D9 files; coordinator.{cc,hh} after http-client-adoption lands
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -83,6 +83,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | Pending: no build is avoidable (D194, D195); D2's counter and C2's test wait on the file set |
 | A3 | Pending: C2 (same) |
 | A4 | Pending: C3's exclusive A/B (same) |
+
+Job 261208-103131-01d5fb (light, exit 0 at 7f548e82, read whole): the tree configures, C2's
+test is registered (#238) and disabled with a 420 s timeout, and the runner imports.
 
 Read whole (summary.json, attrib.txt, events.jsonl, each phase's sample through read/site.py):
 P1's steady 45.5 MB jump in "to build" is B1 (1,309 ms under PagedDeltaPlanBuilder::Work::step,
