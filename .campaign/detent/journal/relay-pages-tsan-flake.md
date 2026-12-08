@@ -1,6 +1,6 @@
 # relay-pages-tsan-flake: journal
 
-State: ready for review at 353bceaa
+State: waiting on jobs 261207-170307-4390e9 261207-172005-359466 261207-172007-db6caf 261207-172009-19f97e 261207-172011-f5a229 261207-172013-7f977f
 Quest: .campaign/detent/quests/relay-pages-tsan-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -42,8 +42,10 @@ Reproducing commit Detent:b277e80f (test, main's rule).
 
 ## Next
 
-1. Probe 261207-170307-4390e9 (unit test at the fix); then A2 fails-without at b277e80f, verify (suite),
-   TSan system test x30 as jobs at the fix.
+1. Read the jobs: probe 4390e9 (unit test at the fix); A2 fails-without 359466 at b277e80f; A2 TSan system
+   x30 db6caf, 19f97e, f5a229 at the fix; suite 7f977f (A3). Then CI on the pushed branch.
+2. Residual: a head move during the second build still answers records (the bound). If a TSan run shows it,
+   the remaining step is the test's setup (wait for every voter at 39 before SIGCONT), not a longer wait.
 
 ## Blocked on
 
@@ -60,7 +62,24 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | [artifact] cause above, from the CI artifacts of runs 46670171796 and 46702316579 (both: builds 2, incremental 1, relocations 0, delta_records 1) and the unit reproduction 359466 at b277e80f (F4) |
+| A2 | 261207-172005-359466 (fails-without at b277e80f); 261207-172007-db6caf, 261207-172009-19f97e, 261207-172011-f5a229 (TSan x30 at the fix) |
+| A3 | 261207-172013-7f977f (suite); CI on the pushed branch |
+
+Superseded: 261207-161029-dc8942 (old test), 261207-160415-aa32d0 and 261207-161055-395ba5 (suite red with the
+old test, F1), cancelled 603cf0, 178d28, d2c311 (TSan at the unbounded rule). 395ba5 also timed out
+test_authority_restart_wake (F6, its own quest).
+
+## Review findings
+
+- F1 fixed (b277e80f): the test writes each key once, as the system run does; probe 4390e9 at the fix.
+- F2 fixed (b277e80f, 353bceaa): the unit test in the system's shape ends in a pages delta at the fix and
+  prints FAIL at the parent (359466); the base stays in the window (incremental 1, relocations 0 checked).
+- F3 fixed (353bceaa): the wait is bounded at two builds; the test's last phase shows records at once when the
+  head moves during the second build. The previous unbounded rule is gone.
+- F4: A1's row cites the CI artifacts.
+- F5 fixed: the test checks `to == h2`.
+- F6: not this diff.
 
 ## Result
 
@@ -70,4 +89,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- The bound is in builds, not head moves: a delta from the window's head waits for the build in flight (the
+  first past its base), then for the one at the head; a build that never lands holds it as it holds copy()
+  and main's at-head wait today (the runner lands, fails, or is cancelled at stop).
+- Stateless rule (window head == base) over a per-namespace flag: no new state, so no lifecycle table.
+- The file set names src/detent_relay/namespace_relay.hh; the header is include/detent_relay/namespace_relay.hh.
+  Not needed.
