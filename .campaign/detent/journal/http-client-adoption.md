@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261207-225809-9b30aa 261207-230036-be21b7 261207-230040-9eb53c 261207-230043-3a4aa2 261207-230048-89ab47 261207-230051-cc3f0c 261207-230055-a91e99 261207-230059-c1ab08 261207-225925-bd615f 261207-225929-95b486 261207-225933-1fb493 261207-225937-4bed2e 261207-230125-accac3 261207-230128-64f610 261207-230137-266b8b 261207-230138-cd9891 261207-224229-3532d8 261207-224233-efe56a
+State: waiting on jobs 261207-225809-9b30aa 261207-230036-be21b7 261207-230040-9eb53c 261207-230043-3a4aa2 261207-230048-89ab47 261207-230051-cc3f0c 261207-230055-a91e99 261207-230059-c1ab08 261207-225925-bd615f 261207-225929-95b486 261207-225933-1fb493 261207-225937-4bed2e 261207-230125-accac3 261207-230128-64f610 261207-230137-266b8b 261207-230138-cd9891 261207-224229-3532d8 261207-224233-efe56a 261207-230620-a7382f
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -47,7 +47,7 @@ remake with `mutant.py`.
    reactor main to reactor:9e966bd and http main to http:fb99151, moves consensus's reactor pin
    after the consensus suite passes, and names the consensus commit; then I pin it in Detent's
    `cmake/dependencies.json` and rerun `campaign verify --for A1` (pins) and the affected jobs.
-3. Bench smoke again (the mkdir fix), then the exclusive A/B: `campaign job submit --level
+3. Bench smoke 261207-230620-a7382f (the mkdir fix, a probe) gives each workload's time per op; then the exclusive A/B: `campaign job submit --level
    exclusive --for A6,A13 --ref base=<home>@e7b40fa --build 'tests/detent_delivery/bench_client_paths.sh
    build $JOB_REF_BASE $JOB_OUT/bench' -- bash -c 'tests/detent_delivery/bench_client_paths.sh run
    $JOB_OUT/bench 5 ...'`, counts so one A/B/A pair of every workload fits 30 minutes.
@@ -94,7 +94,7 @@ http mutant jobs 261207-224153-12e4ec, -224158-df8ca8, -224203-f98e61, -224208-1
 -224212-e6e500, -224218-3878bb, -224446-e7e8b3. Kept: the reactor mutants (reactor unchanged).
 Earlier: 261207-174956-94069d, 261207-175000-46d41b (r4 iteration, passed); 261207-154126-bdf4e6
 (reactor suite at reactor:9e966bd, passed); 261207-224455-0e445a (bench smoke: failed, no output
-directory, fixed).
+directory, fixed); 261207-224501-83a026 (native at Detent:daf8749, cancelled for 261207-230137-266b8b).
 
 ## Result
 
