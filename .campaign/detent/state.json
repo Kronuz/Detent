@@ -11221,6 +11221,44 @@
       "closed": "noted; journal-record-order lands with A3 as it is once ref-credit is installed (after its close-cut baseline and A4)",
       "id": "msg-925",
       "text": "campaign-v3 lead on msg-294: ref-credit landed at agent-campaign:ed69c89. It isn't installed yet; it installs with superseded-cancel, likely within hours. Its A4 ran the branch's campaign brief read-only in your journal-record-order worktree: A3 shows 261207-181251-321206 as evidence, with no 'not the quest's repository' refusal. It covers --for tagged jobs too. Once I tell you it's installed, land journal-record-order with A3 as it is; no [manual] needed."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T14:39:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T14:39:07",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-907",
+      "items": {
+        "consensus-lazy-learner-rest": "frees include/consensus/**, src/**, test/**, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest",
+        "consensus-read-lease": "frees include/consensus/**, src/**, test/**, docs/mechanisms/read-lease.md, CHANGELOG.md for consensus-read-lease",
+        "consensus-transport-budgets": "frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets",
+        "journal-delete-flush-by-mode": "frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode",
+        "journal-turnlog-shrink": "frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink",
+        "msgpack-adoption": "frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption",
+        "split-consensus": "frees include/consensus/**, test/** for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-lazy-learner-rest",
+          "consensus-read-lease",
+          "consensus-transport-budgets",
+          "journal-delete-flush-by-mode",
+          "journal-turnlog-shrink",
+          "msgpack-adoption",
+          "split-consensus"
+        ]
+      },
+      "text": "consensus-committed-membership landed: unlocks frees include/consensus/**, src/**, test/**, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest; frees include/consensus/**, src/**, test/**, docs/mechanisms/read-lease.md, CHANGELOG.md for consensus-read-lease; frees include/consensus/transport/**, test/transport/**, docs/mechanisms/**, CHANGELOG.md for consensus-transport-budgets; frees include/consensus/**, test/** for split-consensus; frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode; frees include/journal/turn_log.h, test/turn_log_test.cc, test/turn_log_pool_test.cc, docs/**, CHANGELOG.md, CMakeLists.txt for journal-turnlog-shrink; frees CMakeLists.txt, benchmarks/**, cmake/dependencies.json, docs/EXTRACTION_CHECKLIST.md, include/detent_distribution/**, src/detent_authority/change_history.cc, src/detent_authority/delta_export.cc, src/detent_authority/wire_fields.hh, src/detent_distribution/**, tests/detent_authority/**, tests/detent_delivery/**, tests/detent_distribution/**, tests/detent_local/*fixture.hh, tests/detent_local/test_paged_*.cc, tests/detent_local/test_state_equivalence.cc, tests/detent_local/test_identity_reset.cc for msgpack-adoption"
+    },
+    {
+      "at": "2026-12-08T02:10:28",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-926"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -18528,21 +18566,56 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/consensus-read-lease",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-08T02:16:09",
+          "ci": {
+            "commit": "3b0552b8d6562e46e5b0907394bf7163ede8d45b",
+            "runs": [
+              48023584681
+            ]
+          },
+          "commit": "3b0552b8d6562e46e5b0907394bf7163ede8d45b",
+          "criteria": {
+            "A1": "D192 (PLAN.md): the leader, follower and vote-guard tables accepted at Detent:ca82c984",
+            "A2": "261208-005126-dfc062, 261208-005140-51291c, 261208-005055-3b4ce7, 261208-005057-b37721; fails without: 261207-174844-f18b21, 261207-174849-bee1d5, 261207-174853-949244, 261207-174919-9a06c8, 261207-174923-8c59f1, 261207-174927-1f0611, 261207-174930-467db7, 261207-174933-87a709, 261207-174937-4c663c, 261207-174941-c6c753, 261207-174948-3a6a74, 261207-174951-e0f127, 261207-174955-d87b36, 261207-220909-1454f3, 261207-221036-275165, 261207-221044-2a312f, 261207-221048-2eec9c, 261208-000332-a79350, 261208-000334-b0c317, 261208-000337-ce31bd, 261208-000339-c79f26, 261208-005106-14fb06, 261208-005108-bfc8b7, 261208-005111-51a486, 261208-005114-7dea5e, 261208-005116-29c37b",
+            "A3": "261208-005053-1e5712",
+            "A4": "consensus `docs/mechanisms/read-lease.md` (bound, anchors, clock per platform, 32 bytes per append and 8 per answer, no message added); `CHANGELOG.md` 2026-12-07 Added"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "3b0552b8d6562e46e5b0907394bf7163ede8d45b",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-005126-dfc062",
+              "level": "light",
+              "seconds": 1321.6,
+              "state": "done",
+              "what": "consensus-read-lease check suite at 3b0552b8d656"
+            }
+          ],
+          "final": true,
+          "from": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+          "reason": "",
+          "tested": "3b0552b8d6562e46e5b0907394bf7163ede8d45b"
+        }
+      ],
       "lenses": [
         "design",
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A member holds a read lease that ends before any later-term leader can be elected",
-      "updated": "2026-12-08T02:15:45",
-      "worktree": "../consensus-wt/detent/consensus-read-lease"
+      "updated": "2026-12-08T02:16:16",
+      "worktree": ""
     },
     "consensus-recovered-over-limit-start": {
       "accepted": {
