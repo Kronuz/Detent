@@ -11609,8 +11609,36 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T05:25:10",
+          "ci": {
+            "commit": "0c6869e54ac49b15d3a1f3faaa439a35ed83b57c",
+            "runs": [
+              48059670127
+            ]
+          },
+          "commit": "64333510f61484000bb936d26842d8960315719e",
+          "criteria": {
+            "A1": "manual: the lead, 2026-12-08, on the owner's word (\"Archive stash and scheduler\"): `gh repo archive Kronuz/stash` and `Kronuz/scheduler`, then `gh repo view` printed `\"isArchived\":true` for both",
+            "A2": "`docs/dev/superseded-libraries.md`: \"`stash` and `scheduler`, archived 2026-12-08 by the owner's decision\""
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "0c6869e54ac49b15d3a1f3faaa439a35ed83b57c",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "2ca29d4f0405d3ba621225cee0f4792f5502099f",
+          "reason": "",
+          "tested": "0c6869e54ac49b15d3a1f3faaa439a35ed83b57c"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [
         "stash-fit"
@@ -11618,10 +11646,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "review",
+      "status": "landed",
       "title": "archive the stash and scheduler repositories",
-      "updated": "2026-12-08T04:24:33",
-      "worktree": "../Detent-wt/detent/archive-stash-scheduler"
+      "updated": "2026-12-08T05:25:11",
+      "worktree": ""
     },
     "async-drivers": {
       "accepted": {},
