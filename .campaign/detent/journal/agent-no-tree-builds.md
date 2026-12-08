@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: waiting on jobs 261208-144103-868ba7 261208-144111-72d898 261208-144112-5639cf 261208-144114-583d89 261208-144123-653272 261208-144126-c9552c 261208-144134-d92b47 261208-144137-db395b 261208-144140-ec6ac8 261208-144144-bc586d 261208-144147-af07d5 261208-144150-778bab
+State: waiting on jobs 261208-144103-868ba7 261208-144111-72d898 261208-144112-5639cf 261208-144114-583d89 261208-144123-653272 261208-144126-c9552c 261208-144134-d92b47 261208-144137-db395b 261208-144140-ec6ac8 261208-144144-bc586d 261208-144147-af07d5 261208-144150-778bab 261208-144331-6c37fc 261208-144338-9bb206 261208-144347-b35b46
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -53,8 +53,11 @@ packs one page inside the pages full-copy job.
    -144150-778bab; CI attribution 261208-144159-641091 (head) and 261208-144207-581867 (main),
    test_authority_frames_service x100 each. CI at Detent:368bb1cf (pushed).
 1. Paste `campaign brief`'s evidence table into Evidence.
-2. C3's exclusive A/B with an A/A (A4): probe.py must take convergence before it stops the
-   sampler (design C3).
+2. C3 (A4), exclusive, 1M relay, steady 60 s, 3 runs each, no sampler, convergence taken before
+   the phase stops (.scratch/agent-no-tree-builds/ab.sh, ab_probe.py = probe.py with those two
+   changes): 261208-144331-6c37fc (main), 261208-144338-9bb206 (head), 261208-144347-b35b46 (main
+   again, the A/A, after both). Compare agent CPU, peak RSS, converge_after_writes_s, store bytes
+   and page-transfer bytes per phase; write the table into the doc's C3.
 
 ## Messages
 
