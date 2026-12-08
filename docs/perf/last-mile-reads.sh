@@ -41,10 +41,7 @@ EOF
 	cp "$build/lmr_probe" "$build/src/detent" "$out/bin/"
 	cp "$build"/bindings/python/detent*.so "$out/python/"
 	cp "$build"/src/detent_reader/libdetent_reader*.dylib "$out/python/"
-	# The extension and the Rust probe find libdetent_reader beside them.
-	for so in "$out"/python/detent*.so; do
-		install_name_tool -add_rpath "$out/python" "$so" 2>/dev/null || true
-	done
+	# The extension keeps its build-tree rpath; the Rust probe finds libdetent_reader under python/.
 	# The Rust probe: a crate that depends on bindings/rust by path, built --release offline.
 	rm -rf "$out/rust"
 	mkdir -p "$out/rust/src"
@@ -62,10 +59,11 @@ detent-rust = { path = "$tree/bindings/rust" }
 debug = false
 EOF
 	cargo --version | tee -a "$out/toolchain.txt"
-	DETENT_BUILD_DIR=$build CARGO_TARGET_DIR=$out/rust/target cargo build --release --offline \
+	# A dependency's rustc-link-arg does not reach the binary: the rpath is given here.
+	DETENT_BUILD_DIR=$build CARGO_TARGET_DIR=$out/rust/target RUSTFLAGS="-C link-arg=-Wl,-rpath,$out/python" \
+		cargo build --release --offline \
 		--manifest-path "$out/rust/Cargo.toml"
 	cp "$out/rust/target/release/lmr-rust" "$out/bin/lmr_rust"
-	install_name_tool -add_rpath "$out/python" "$out/bin/lmr_rust" 2>/dev/null || true
 	file "$out"/bin/* "$out"/python/*
 	for shape in S4 S1000; do
 		rm -rf "$out/store-$shape"
