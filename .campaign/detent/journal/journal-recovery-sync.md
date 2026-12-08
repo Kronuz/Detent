@@ -1,6 +1,6 @@
 # journal-recovery-sync: journal
 
-State: waiting on jobs 261208-085030-5d2ead 261208-085034-63676c
+State: ready for review
 Quest: .campaign/detent/quests/journal-recovery-sync.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Resubmitting A1's two fails-without jobs at journal:2446cb0 (no code change): the earlier ones
-(261208-083223-d4c0fa, 261208-083228-7e4f82) ran `test/mutants.py NAME`, which exits 0 when the
-mutant is killed, so campaign read a kill as "passed without the fix". The new jobs build the
-mutant in `--build` (`.scratch/detent/journal-recovery-sync/build-mutant.sh` in the home: applies
-the mutants.py entry, builds the test in Release, restores the source) and run the plain test.
+Correctness review round 1 (CHANGES, F1 and F2) folded in at journal:125047b (the reviewer
+reviewed 2446cb0):
+- F1 (mutants.py exits 0 on a kill, so its fails-without jobs recorded failed): 261208-085030-5d2ead
+  (L7, 76 FAIL lines) and 261208-085034-63676c (O3, 16 FAIL lines) passed at 2446cb0 with the
+  mutant built in `--build`. 125047b changes the test, so both run again at 125047b with
+  `--build "python3 test/mutants.py --build NAME -DCMAKE_BUILD_TYPE=Release"` (new build-only mode).
+- F2 (served_close cannot fail on the table commit): `host_serve` serves a closed group by its
+  status, not by opening it (the reviewer's STATUS patch); new mutant `served-names-unsealed`
+  (T13, L7 and the preallocation's sync_directory removed together; one alone survives). Local:
+  served_close 0 failures in both modes at the code; at the mutant failing kill 11, 6 FAIL lines
+  per mode. Class: every served case whose serve could hide a namespace change by writing its
+  own; only a closed group's open commits on a serve (an open group's open writes no table
+  record), so served_close is the one case, and served_found keeps failing through L7.
+- N1: the doc says O3 syncs before `recover` returns. N2, N3, N4: no change (lead's or
+  record-order's).
 
 ## Next
 
-1. Fold the fails-without results into Evidence; answer the correctness review's findings.
+1. Submit the three fails-without jobs and the suite at 125047b; fold them in as C1/C2.
 
 ## Blocked on
 
@@ -33,11 +43,13 @@ Nothing.
 - No CHANGELOG entry: no behavior changes.
 - The mutant runs use mutants.py with `-DCMAKE_BUILD_TYPE=Release` (the sweep in Debug may pass
   its 180 s bound).
-- The fails-without jobs apply the mutant from a script outside the checkout, not a `--build` mode
-  in test/mutants.py: a commit there (tried as 195575d, dropped unpushed) made the suite and
-  strata results "ran other code", which the lead ruled stand. A3's doc says "two kinds" of
-  unsynced state over a three-row table; kept: the owned manifest rename is a namespace change
-  of the owned journal's directory, the second kind.
+- mutants.py gets a `--build NAME` mode (build only, restore the source) for fails-without jobs,
+  and a mutant may list several edits; both modes now restore the source after the build. The
+  first round's script outside the checkout (`.scratch/detent/journal-recovery-sync/build-mutant.sh`
+  in the home) is retired once F2's test change forced a new commit.
+- 16 older mutants.py entries no longer match main's sources (wake-ignores-claim, open-skips-mark,
+  group-blind-names, ...): pre-existing, outside this quest's criteria, left as they are.
+- served_close's serve reads a closed group's status instead of opening it.
 
 ## Evidence
 
