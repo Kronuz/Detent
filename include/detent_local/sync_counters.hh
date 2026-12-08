@@ -11,10 +11,12 @@ struct SyncCounters {
 	std::uint64_t directory_syncs = 0;  // DirectorySync requests and the directory step of each group
 	std::uint64_t device_flushes = 0;
 	std::uint64_t groups = 0;           // SyncFiles and OrderFiles requests
+	std::uint64_t tables = 0;           // `selected` tables encoded and made durable (a build, not a fetch)
+	std::uint64_t table_bytes = 0;      // their encoded bytes
 	friend bool operator==(const SyncCounters &, const SyncCounters &) = default;
 	friend SyncCounters operator-(const SyncCounters &a, const SyncCounters &b) noexcept {
 		return {a.files - b.files, a.directory_syncs - b.directory_syncs, a.device_flushes - b.device_flushes,
-				a.groups - b.groups};
+				a.groups - b.groups, a.tables - b.tables, a.table_bytes - b.table_bytes};
 	}
 };
 // Since the store opened (`total`), until its startup finished (`startup`: the census barrier, or
