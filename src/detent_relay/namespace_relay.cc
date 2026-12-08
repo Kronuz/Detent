@@ -4,7 +4,6 @@
 #include "page_copy.hh"
 #include <algorithm>
 #include <atomic>
-#include <cstdio>
 #include <deque>
 #include <limits>
 #include <mutex>
@@ -310,7 +309,6 @@ SyncStats NamespaceRelay::Impl::attempt(std::span<const std::string> names) {
 		stats.entries += entries.size();
 		ring.entries.merge(entries);
 		ring.head = sink.heads[name];
-		std::fprintf(stderr, "PROBE sync: %s ring head %llu (+%zu entries)\n", name.c_str(), (unsigned long long)ring.head, entries.size());
 	}
 	return stats;
 }
@@ -397,8 +395,6 @@ std::optional<std::string> NamespaceRelay::Impl::answer(std::span<const Position
 		if (position.pages) {
 			const auto chosen = d::select_answer(history, position.cursor, position.repair);
 			bool wait = false;
-			std::fprintf(stderr, "PROBE answer: kind %d cursor %lld head %llu\n", int(chosen.kind),
-						 position.cursor ? (long long)position.cursor->position : -1LL, (unsigned long long)history.head().position);
 			if (chosen.kind == d::AnswerKind::FullCopy) {
 				// A repair's copy is at or above its floor (D139); a lower one leaves it to records.
 				auto full = copy(position.name, history, wait);
@@ -607,11 +603,6 @@ std::optional<NamespaceRelay::Impl::Delta> NamespaceRelay::Impl::delta(const std
 	if (held.head->at() != history.head()) {
 		const auto records = d::encode_session_frames(std::nullopt, {&request, 1});
 		const bool may_win = held.head->tree().length <= delivery::shortcut_ratio * records.size();
-		std::fprintf(stderr, "PROBE delta: base %llu held %llu history %llu building %lld may_win %d tree %llu records %zu\n",
-					 (unsigned long long)base.position, (unsigned long long)held.head->at().position,
-					 (unsigned long long)history.head().position,
-					 held.building ? (long long)held.building->position : -1LL, int(may_win),
-					 (unsigned long long)held.head->tree().length, records.size());
 		if (may_win)
 			build(name, history, held);
 		if (held.head->at() != history.head()) {
@@ -631,13 +622,7 @@ std::optional<NamespaceRelay::Impl::Delta> NamespaceRelay::Impl::delta(const std
 			return std::nullopt;
 		auto transfer = std::make_shared<const std::vector<char>>(delta_transfer(*diff, *head));
 		const auto records = d::encode_session_frames(std::nullopt, {&request, 1});
-		const auto choice = delivery::choose_encoding(*transfer, records);
-		std::fprintf(stderr, "PROBE choice: head %llu base %llu pages raw %llu sent %llu records raw %llu sent %llu shortcut %d -> %s\n",
-					 (unsigned long long)head->at().position, (unsigned long long)base.position,
-					 (unsigned long long)choice.pages_raw, (unsigned long long)choice.pages_sent,
-					 (unsigned long long)choice.records_raw, (unsigned long long)choice.records_sent, int(choice.shortcut),
-					 choice.encoding == delivery::Encoding::Pages ? "pages" : "records");
-		if (choice.encoding != delivery::Encoding::Pages)
+		if (delivery::choose_encoding(*transfer, records).encoding != delivery::Encoding::Pages)
 			transfer.reset();
 		const auto size = transfer ? transfer->size() : 0;
 		if (held.answer_bytes + size > head->page_bytes()) {
