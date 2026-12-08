@@ -11389,6 +11389,26 @@
         "todo": "05da87d5"
       },
       "text": "to do, critical path first:\ntodo: resume http-client-adoption (its journal waits on jobs 261208-032304-a3c669, 261208-032307-8610cf, 261208-032309-bf4b38, 261208-032312-f8628a, 261208-032323-8ec10a and 261208-032326-ec92f4, which passed 3 min ago; new): `campaign status http-client-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T04:23:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T04:23:23",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-936",
+      "items": {
+        "archive-stash-scheduler": "archive-stash-scheduler"
+      },
+      "settles": {
+        "start": [
+          "archive-stash-scheduler"
+        ]
+      },
+      "text": "set archive-stash-scheduler: unlocks archive-stash-scheduler"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -11535,6 +11555,8 @@
       "after": [
         "xapiand:task-lifecycle"
       ],
+      "base": "1fbc9b1eeb29c767b317a1a51d55389e594d8710",
+      "branch": "quest/detent/archive-stash-scheduler",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -11585,9 +11607,10 @@
       "reason": "owner (2026-12-08): archive stash and scheduler",
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "archive the stash and scheduler repositories",
-      "updated": "2026-12-08T04:23:23"
+      "updated": "2026-12-08T04:23:31",
+      "worktree": "../Detent-wt/detent/archive-stash-scheduler"
     },
     "async-drivers": {
       "accepted": {},
