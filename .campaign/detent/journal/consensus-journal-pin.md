@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: waiting on jobs 261208-083019-b4875b 261208-083023-654916
+State: ready for review
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,10 +19,16 @@ Jobs use journal via --ref journal=../journal@10168c3 and -DFETCHCONTENT_SOURCE_
 not in my file set until consensus-transport-budgets lands). Untagged run 261208-025831-ea1d75 passed all cases
 (3468 checks) at 7f54ad5.
 
+## Diagnosis (A3 suite 261208-083023-654916 at consensus:bc31b81)
+
+Both failures are tests that fault the journal's steps by position, same class as driver_leave_test; no consensus code changes.
+- consensus_driver_close failed_close and second_driver: `add_fault({sync_directory})` meant "the close's directory sync after its renames". The close's table commit now makes ordering point 1 (sd), renames, ordering point 2 (sd), sync_directory (record-order.md "The delete's ordering points", T3), so "the next" hit ordering point 1, before the rename: the group was not closed after the power cut. Fixed: `{sync_directory, 3}` (consensus:07025a9).
+- consensus_worker snapshot_publication_faults: FaultIO counts sync_directory; the install's calls were artifacts, generation, manifest publication (3; fault 2 = after the rename). The manifest's PublicationSteps now orders the pending manifest before its rename (O1: OrderFiles replaces Sync, one more sync_directory), so 4 calls: artifacts, generation, ordering point, publication (after the rename). Probed by printing the directory at each call: fault 0-2 old frontier, fault 3 renamed, fault 4 never fires. Fixed: loop to 4, new frontier at fault 3.
+- Class (tests faulting by position/next directory sync): grepped add_fault, syncs_until_failure, fail_sync in test/: driver_leave_test (done, A2), the two above, worker_test checkpoint_faults (accepts both frontiers; passed at the pin), worker_test:2153 (next sync; passed). Worker test ran whole at the pin with this one failure.
+
 ## Next
 
-1. Merged consensus main (b5c70f2) and pinned journal at 10168c3 (consensus:1073b54; CMakeLists.txt one line, as the lead's quest A1 requires although the file set lists the test only).
-2. Submit A1 (grep job) and A3 (campaign verify: suite at the pin, plain, no --ref), then push the branch.
+1. Submit the suite (plain, 60 min) and fails-without for the two tests at consensus:bc31b81, then push.
 
 ## Blocked on
 
