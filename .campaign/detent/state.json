@@ -30800,9 +30800,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "No power cut in any mode leaves a journal record naming a file that is missing or torn",
-      "updated": "2026-12-07T23:30:06",
+      "updated": "2026-12-08T03:16:23",
       "worktree": "../journal-wt/detent/journal-record-order"
     },
     "journal-recovery-refill": {
