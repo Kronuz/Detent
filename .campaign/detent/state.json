@@ -18319,9 +18319,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A member holds a read lease that ends before any later-term leader can be elected",
-      "updated": "2026-12-07T15:20:15",
+      "updated": "2026-12-07T18:00:25",
       "worktree": "../consensus-wt/detent/consensus-read-lease"
     },
     "consensus-recovered-over-limit-start": {
