@@ -1,6 +1,6 @@
 # journal-record-order: journal
 
-State: waiting on jobs 261207-175802-778efb 261207-181009-777c40 261207-181404-0f06db 261207-181251-321206 261207-181256-760a42 261207-181332-0daa62 261207-181337-e3f3d0 261207-181342-d4e046 261207-181347-1847a1 and the 29 A2 fails-without jobs below (ready for review at journal:8ffd0ea)
+State: waiting on jobs (round 1 at journal:8ffd0ea): F1 fails-without 261207-224425-1c43ea 261207-224429-c6af6b 261207-224433-02dd71 261207-224437-b9ec9f 261207-224441-13c636 261207-224446-204e8a 261207-224450-e878ee; R6 261207-224636-29fd50 261207-224639-040ba4 261207-224643-99ab36; A3 261207-181251-321206 261207-181256-760a42; A4 261207-181337-e3f3d0 261207-181342-d4e046 261207-181347-1847a1 261207-224508-80230a 261207-224513-090404 261207-224516-c48f0c 261207-224520-bda578; and the queued A2 fails-without below
 Quest: .campaign/detent/quests/journal-record-order.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,15 +41,39 @@ both R5 commits.
 
 ## Next
 
-1. Read every job whole (grep FAIL, never tail): probe 261207-175802-778efb; A2 head
-   261207-181009-777c40; fails-without below; A3 261207-181251-321206 (crash seed=1-41 plain),
-   261207-181256-760a42 (close-cut 16); suite 261207-181404-0f06db; A4 after plain
-   261207-181332-0daa62, 261207-181337-e3f3d0, after full 261207-181342-d4e046, before full
-   261207-181347-1847a1 (before plain: 261207-150934-8fadc1, 261207-150936-770d7c). CI: pushed at 8ffd0ea.
-2. Cost section in record-order.md and the CHANGELOG entry (scratch changelog.md); docs-only commit, push.
-3. Paste `campaign brief`'s Evidence table.
+1. Read every job whole when it ends (grep FAIL, never tail), fill "Finding to job" below and the
+   Evidence table; A4 strict runs must not overlap (began/ended in `campaign job show`).
+2. Cost section in record-order.md (A4: before plain runs 1-2 pre-reboot, 3-4 after; after
+   plain 1-4, full before/after) and the CHANGELOG entry (scratch changelog.md); docs-only commit, push.
 
-A2 fails-without (mutant, case, mode, row, job; each --after the head job): F2 layout_new plain T1 261207-181021-694ac1; F2 layout_repartition plain T2 261207-181026-397842; F1 close plain T3 261207-181032-df39ee; F1 commit_closes plain T4 261207-181038-2d8200; F1 park plain T5 261207-181043-9c4b6e; F1 transition plain T6 261207-181048-df9078; F1 block plain T7 261207-181053-7ccb49; F1 bounds plain T8 261207-181058-afe2ac; F1 lose plain T9-T10 261207-181103-026181; F6 open_killed plain T13 261207-181108-a1a361; F6 open_killed full T13 261207-181113-c20169; F3 checkpoint plain L3 261207-181118-471f73; F3 block plain L3 261207-181122-2dbcb2; F3 sealed plain L8 261207-181127-202df4; F3 staged plain L8 261207-181131-1630c3; F4 segment plain L5 261207-181136-8142b8; F5 reclaim plain L6 261207-181140-5794f9; F5 owned_reclaim plain O2 261207-181143-e8d2bb; F7 owned_append plain O1 261207-181147-cfb2bc; F7 owned_checkpoint plain O1 261207-181150-9f6332; R1 killed_checkpoint plain L7 261207-181153-fe4de5; R1 killed_checkpoint full L7 261207-181156-9524d6; R1 killed_reclaim plain L7 261207-181159-b0f676; R1 killed_reclaim full L7 261207-181202-8ef433; R4 close full T3-R4 261207-181206-45588b; R4 commit_closes full T4-R4 261207-181209-922754; R4 park full T5-R4 261207-181213-a8ac20; R5 owned_create plain O1-R5 261207-181217-242952; R5 owned_create full O1-R5 261207-181222-0c234a
+Session 2 (fresh contributor, after the 21:55 reboot), 22:40:
+- hand_mutant.py applied only the last edit per file (each edit re-read the head's blob), so the
+  F1 mutant journal:f8ee02e kept the pre-rename ordering point: close, commit_closes and park
+  passed there (261207-181032-df39ee, 261207-181038-2d8200, 261207-181043-9c4b6e: exit 0, no
+  failing cut; the jobs "failed" as fails-without). Fixed the script (edits accumulate per path);
+  F1 is now journal:7a576b7 (sync_files before the renames, sync_directory alone after: main's
+  unordered commit plus R4's sync). Cancelled the four queued F1 jobs at f8ee02e (T6-T10) and
+  resubmitted T3-T10 at 7a576b7. F2, F3 have one edit each; the mutants.sh ones revert whole diffs.
+- R6 had no fails-without: R6a journal:493eb50 (close_into_table marks nothing in doubt),
+  R6b journal:34bb50a (commit removes no orphans), and sync_seam at the R4 mutant.
+- A4 after plain run 1 (261207-181332-0daa62, 22:26, post-reboot): close median 1.401 ms,
+  checkpoint 1.335 ms, against 0.435/0.467 and 0.758/0.834 before (15:09, pre-reboot). Before
+  plain runs 3-4 queued after the reboot, interleaved with after plain 3-4, so the comparison is
+  under one boot.
+- CI at 8ffd0ea: run 47969125234 green on all 9 platforms, linux-tsan included.
+- Suite 261207-181404-0f06db: 175 of 175 pass, 0 FAIL lines. A2 head 261207-181009-777c40: 42 of
+  42. Probe 261207-175802-778efb: 9 of 9 (owned_create both modes, journal and store tests).
+
+A2 fails-without (mutant, case, mode, row, job; each --after the head job): F2 layout_new plain T1 261207-181021-694ac1; F2 layout_repartition plain T2 261207-181026-397842; F1 (7a576b7) close plain T3 261207-224425-1c43ea; F1 commit_closes plain T4 261207-224429-c6af6b; F1 park plain T5 261207-224433-02dd71; F1 transition plain T6 261207-224437-b9ec9f; F1 block plain T7 261207-224441-13c636; F1 bounds plain T8 261207-224446-204e8a; F1 lose plain T9-T10 261207-224450-e878ee; F6 open_killed plain T13 261207-181108-a1a361; F6 open_killed full T13 261207-181113-c20169; F3 checkpoint plain L3 261207-181118-471f73; F3 block plain L3 261207-181122-2dbcb2; F3 sealed plain L8 261207-181127-202df4; F3 staged plain L8 261207-181131-1630c3; F4 segment plain L5 261207-181136-8142b8; F5 reclaim plain L6 261207-181140-5794f9; F5 owned_reclaim plain O2 261207-181143-e8d2bb; F7 owned_append plain O1 261207-181147-cfb2bc; F7 owned_checkpoint plain O1 261207-181150-9f6332; R1 killed_checkpoint plain L7 261207-181153-fe4de5; R1 killed_checkpoint full L7 261207-181156-9524d6; R1 killed_reclaim plain L7 261207-181159-b0f676; R1 killed_reclaim full L7 261207-181202-8ef433; R4 close full T3-R4 261207-181206-45588b; R4 commit_closes full T4-R4 261207-181209-922754; R4 park full T5-R4 261207-181213-a8ac20; R5 owned_create plain O1-R5 261207-181217-242952; R5 owned_create full O1-R5 261207-181222-0c234a; R6a close_in_doubt 261207-224636-29fd50; R6b split_orphan 261207-224639-040ba4; R4 sync_seam 261207-224643-99ab36
+
+Finding to job (pass at 8ffd0ea; fails without), for `campaign accept ... --confirm`:
+- R1: suite 261207-181404-0f06db; killed_checkpoint, killed_reclaim plain and full at R1.
+- R2: suite; sealed, staged plain at F3 (F3 reverts R2's turn_order too).
+- R3: suite; the strict full check fails at R4 (close, commit_closes, park full).
+- R4: suite; close, commit_closes, park full and sync_seam at R4.
+- R5: suite; owned_create plain and full at R5.
+- R6: suite (close_in_doubt, split_orphan, sync_seam, shared_store_sync/_tasks pass; CI
+  47969125234 ASan green); close_in_doubt at R6a, split_orphan at R6b, sync_seam at R4.
 
 ## For the reviewer: Host::Order is gone
 
@@ -64,7 +88,11 @@ close row (and create, which commits a create): before/after medians in record-o
 
 ## Blocked on
 
-Nothing.
+- Lead: `campaign` credits no A3 job: each "ran in /Users/kronuz/code/Kronuz/strata, not the
+  quest's repository", but A3 is strata's sweep with `--ref journal=...` by its own text. Options:
+  (a) the lead records A3 as a [manual]-style row citing the strata jobs; (b) a campaign-v3 fix
+  that counts a job whose `--ref` names the quest's repository at its commit. Recommend (b),
+  (a) meanwhile.
 
 ## Evidence
 
@@ -77,7 +105,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | `docs/mechanisms/record-order.md` (journal:dcedf1f before any fix; rows L7, L8, O1's create at journal:51d436c) |
+| A2 | 261207-181009-777c40; fails without: the list above (pending) |
+| A3 | 261207-181251-321206, 261207-181256-760a42 (pending; see Blocked on) |
+| A4 | 261207-181404-0f06db; CI 47969125234 (TSan included); cost: pending |
 
 ## Result
 
@@ -111,6 +142,15 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    initialization" pin becomes its two sides (a manifest refuses; none takes over).
 9. R6's ASan timeout: journal_shared_store split per driver (sync, tasks), no check changed;
    Release 28 s whole at a257e79, 22 s and 24 s split at 51d436c.
+
+10. The lead's R3 ruling (created-and-empty only when no batch was acknowledged) holds where an
+    acknowledged batch is promised: full mode, where held() starts at the acknowledged step. In
+    plain mode held() admits every earlier state, `absent` included, after the batch returned
+    (sync-mode.md: a macOS power loss promises nothing); refusing created-and-empty there while
+    admitting absent would check nothing more. Ruling 5 stands; the lead may overrule.
+11. R6's fix is the harness, so its fails-without breaks what each repaired test exists for:
+    close_in_doubt at a head with no in-doubt mark (R6a), split_orphan with no orphan removal
+    (R6b), sync_seam at R4.
 
 ## Messages
 
