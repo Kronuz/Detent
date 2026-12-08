@@ -48349,16 +48349,17 @@
       "lenses": [
         "correctness"
       ],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [
         "journal-record-order"
       ],
       "provides": [],
+      "reason": "release item per D193's classification",
       "repo": "../strata",
       "risk": "high",
       "status": "review",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T09:04:49",
+      "updated": "2026-12-08T10:58:52",
       "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
     "superseded-sweep": {
