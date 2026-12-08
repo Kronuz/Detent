@@ -1,6 +1,6 @@
 # consensus-transport-budgets: journal
 
-State: waiting on jobs 261208-053005-4970ac, 261208-053008-970818, 261208-053011-e81f7a, 261208-053015-4c87ca, 261208-032726-0ab474; CI at consensus:dacab03 (pushed)
+State: waiting on jobs 261208-053808-41ad63 (A2), 261208-053808-ac03b0 (A8), 261208-053812-ffa3b8 (A3); CI at consensus:dacab03 (run 48070873025)
 Quest: .campaign/detent/quests/consensus-transport-budgets.md (the lead's; never edit it)
 
 ## Doing
@@ -32,11 +32,13 @@ auto error, fixed in 1f3f228; its 11 tests passed).
    83cb64e: pre-existing, exposed by the stall. Fix consensus:dacab03 (adds no mechanism: one
    predicate in ask()'s done; the review has not seen it, the lead decides whether it goes back).
 
-1. Read round 2's jobs whole (grep FAIL) and CI at dacab03; fill Evidence. Round 2 at
-   consensus:dacab03: 4970ac (A6, R9's test: fetch-waiting alone, fetch-alongside both x3),
-   970818 (fails-without at mutant fetch-waiting-not-asked-again consensus:2172c05), e81f7a
-   (A1 A4 A5 A7 cases plus rpc_host fetch, stress x10), 4c87ca (A7 fails-without at
-   fetch-uncharged consensus:14ea5a9). A3 and A4's mutants hold (their code is unchanged).
+1. Round 2 at consensus:dacab03, read whole: 4970ac passed (fetch-waiting: dead 1, asked again 2,
+   reads 2 and 1, both exact; fetch-alongside both x3 pass); 970818 at mutant
+   fetch-waiting-not-asked-again consensus:2172c05 fails as CI did (asked again 1, second read 0
+   times, "Resource temporarily unavailable"); e81f7a passed (budgets, post-bound, fetch-budget,
+   fetch, stress x10); 4c87ca at fetch-uncharged consensus:14ea5a9 fails (256 read, 0
+   overloaded). Remaining: A2 rerun 41ad63, A8 rerun ac03b0, A3 tagged ffa3b8 (164d83 carried no
+   criterion), CI run 48070873025.
 2. R9 changes ask()'s done, code the correctness review saw; it adds no mechanism (one predicate).
    The lead decides whether it goes back to the reviewer.
 
@@ -59,14 +61,14 @@ consensus:c193098.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261208-032655-0d0655 (groups_budgets); CI macos-arm64 suite at 1f3f228 |
-| A2 | 261208-032724-113cd9 strict, bench/gap_drops.sh base=consensus:83cb64e vs 1f3f228, 10 runs x 2 lanes |
-| A3 | 261208-032707-164d83 fails-without at payload-budgets |
-| A4 | 261208-032655-0d0655 (groups_post-bound); 261208-032709-8b5305 fails-without at post-unbounded |
-| A5 | 261208-032655-0d0655 (bulk_loops_stress x10, release); TSan in CI at 1f3f228 |
-| A6 | CI at 1f3f228 (pushed) |
-| A7 | 261208-032655-0d0655 (rpc_host fetch-budget); 261208-032712-21dae9 fails-without at fetch-uncharged |
-| A8 | 261208-032726-0ab474 (rpc_fuzz.sh 1200 s, rpc_coverage.sh counts and `++slots_;`) |
+| A1 | 261208-053011-e81f7a (groups_budgets at dacab03) |
+| A2 | 261208-053808-41ad63 (rerun of 113cd9 at dacab03, base 83cb64e), pending |
+| A3 | 261208-053812-ffa3b8 fails-without at payload-budgets consensus:c23085d, pending |
+| A4 | 261208-053011-e81f7a (groups_post-bound); 261208-032709-8b5305 fails-without at post-unbounded |
+| A5 | 261208-053011-e81f7a (bulk_loops_stress x10, release); TSan in CI |
+| A6 | CI at dacab03 (run 48070873025), pending; R9's test 261208-053005-4970ac; fails without: 261208-053008-970818 |
+| A7 | 261208-053011-e81f7a (rpc_host fetch-budget); fails without: 261208-053015-4c87ca (and 21dae9 at 1f3f228) |
+| A8 | 261208-053808-ac03b0 (rerun of 0ab474 at dacab03), pending |
 
 ## Result
 
