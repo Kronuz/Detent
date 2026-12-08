@@ -1,6 +1,6 @@
 # completion-plain-data-barrier: journal
 
-State: ready for review
+State: waiting on jobs 261208-115410-2482bc 261208-115412-1576bb 261208-115418-0270c1 261208-115420-76b2c2
 Quest: .campaign/detent/quests/completion-plain-data-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code at completion:2d5217a (mutant completion:b05b2e2d, refs/mutants/completion-plain-data-barrier-fsync: the data row back to fsync). Submitting its jobs.
+Round 1 code at completion:2d5217a, pushed (mutant completion:b05b2e2d, refs/mutants/completion-plain-data-barrier-fsync: the data row back to fsync). Jobs: A1 2482bc (tests at head), A1 fails-without 1576bb (mutant), A3 0270c1 (strict, before 718aa37 vs after), A4 suite 76b2c2.
 
 ## Next
 
