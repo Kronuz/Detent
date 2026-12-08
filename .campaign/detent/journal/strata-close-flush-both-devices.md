@@ -1,61 +1,51 @@
 # strata-close-flush-both-devices: journal
 
-State: round 3 (D197, V5 table-first) under way: A6 table committed at strata:102e319a; class sweep next
+State: round 3: sweep and tests committed (strata:ecea6bb8); waiting on probes 261208-104112-c02956 261208-104246-79fbdd 261208-104249-ef1899
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
 
-Round 2 at strata:a6e6973b (base strata:941e2e7a merged at strata:4f06a409; journal 804b671 from
-the tree's pin, so no --ref except at older commits):
-- 261208-090341-15b3e7 A1, A2, A3 (values): close-cut 16, close-cut 41, checkpoint-cut 16; 0 FAIL,
-  0 "holds no group"; each close's and the ordinary checkpoint's device flushes checked by value
-- 261208-083134-8f6bbf A1 fails-without (kept): close-cut 16 at strata:9748b770, journal 10168c3
-- 261208-090401-d24cea A2 fails-without: checkpoint-cut 16 at strata:7720186a, journal 804b671
-  (replaces 261208-083213-ed4fa6, cancelled: the tool has no tag command, and it ran journal 10168c3)
-- 261208-090426-e40512 A3 fails-without: mutant close-unbarriered (journal flush before the
-  commit dropped), close-cut 16
-- 261208-090439-8eeabc A3 fails-without: mutant close-index-unflushed (index flush after the
-  commit dropped), checkpoint-cut 16
-- 261208-090450-7dd318 A5: crash seed=1-41 plain
-- 261208-090455-a21c2c A5: check suite (`campaign verify`), ctest now with close-cut and
-  checkpoint-cut 16
-- 261208-090507-7b6ee0 A4 measurement (strict): refound_cost 50 checkpoint plain, base 941e2e7a
-  with this bench file vs the fix, two runs each, alternated
-- group_close_mode_test pre-existing question: xapiand's 261208-084326-ec54b1 (ctest at
-  941e2e7a, journal 804b671, no fix) answers it with a21c2c; no probe of my own.
+Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
+- strata:102e319a A6 table first (group-close.md "strata's head never passes the journal's
+  flushed log"), committed before code; strata:ecea6bb8 the table at the swept state.
+- strata:777b2da1 the class sweep: `group::commit_at(head, commit)` flushes the journal device when
+  `head` > `manifest().applied_index`, then commits; every group site goes through it (checkpoint
+  commit and pin, flight pin, stale and superseded releases, close's release, install activation).
+  Tests: `running-cut` (F2's probe; the coin's "turn log lost this group" counted apart, for
+  journal-running-cut) and `release-cut` (A7: superseded, stale, install; each cut end).
+  Mutants retargeted (`commit_at(0, ...)`); new `release-unflushed`.
+- strata:4374193a msg-1: merged xapiand's refound head strata:418c8bb6.
+- strata:23b6e89a refound_cost `release` mode (F3's release cost).
+- Probes queued: 261208-104112-c02956 (release-cut 2, running-cut 2), 261208-104246-79fbdd
+  (bench release mode), 261208-104249-ef1899 (release-cut at release-unflushed).
 
 ## Next
 
-1. Read the jobs; fill Evidence; A4's numbers into group-close.md and its journal row.
-2. If group_close_mode_test fails at ec54b1 too: "pre-existing, xapiand's pin move".
+1. Read the probes; fix; then evidence at the head: A1-A3 values + A7 + running-cut, mutants
+   (close-unbarriered, close-index-unflushed, release-unflushed), A5 crash 1-41 and the suite,
+   A4/F3 release measurement (strict, <= 10 min).
+2. F3: A4's numbers into group-close.md (job 7b6ee0, one device).
+
+## Messages
+
+- msg-1 (lead, merge refound head 418c8bb6 before the final suite): merged at strata:4374193a.
+- Lead's F2 ruling (the base run 261208-102151-27eeac fails the same 3 of 8 "turn log lost this
+  group", k 0, coin end): pre-existing and journal-side, quest journal-running-cut; not fixed
+  here. running-cut is in ctest with that failure counted apart, and 27eeac (19 "index older" and
+  the journal-older refusals at the base) is D196's fails-without for it.
 
 ## Blocked on
 
-Nothing. Round 1's four items were ruled by the lead (base order, the pin in the base, D196,
-the bench in the file set).
-
-## Evidence
-
-| Criterion | Evidence |
-|---|---|
-| A1 | 261208-090341-15b3e7; fails-without 261208-083134-8f6bbf |
-| A2 | 261208-090341-15b3e7; fails-without 261208-090401-d24cea |
-| A3 | values 261208-090341-15b3e7; mutants 261208-090426-e40512, 261208-090439-8eeabc |
-| A4 | [artifact] pending 261208-090507-7b6ee0 |
-| A5 | 261208-090450-7dd318, 261208-090455-a21c2c |
-
-Local (not evidence) at journal 804b671 with the fix: checkpoint-cut 16 128 cases ok, close-cut
-16 256 cases ok; refound_cost 10 checkpoint plain (loaded machine): 2 device flushes per
-checkpoint and per checkpointing close, ~45 ms per group inside them.
-
-## Result
-
-strata:53827a41: `sync_and_commit` (run only for a fresh checkpoint, a new artifact) flushes the
-journal's device before strata's commit and the index's after it, every time (D196); a clean
-close commits and flushes nothing. checkpoint-cut checks the ordinary checkpoint's 1/1 flushes;
-close-cut and checkpoint-cut 16 in ctest. strata:a6e6973b: refound_cost `checkpoint` mode (A4).
-Docs: strata docs/mechanisms/group-close.md "Two devices: every checkpoint commit flushes both",
-refound.md, CHANGELOG.md.
+1. The catalog's `commit` hook (catalog_transitions.hh:437, 510, 530, 637) commits a group's index
+   bare and can move P_H past the journal's flushed log with the group running (A6's last row).
+   It is the host's hook (catalog.hh, group-catalog.md, group_catalog_test.cc), outside the file
+   set, and the contract says no new API. Options: (a) the group exports its ordered commit
+   (`group::commit()`, commit_at around `ix.commit()`) and group-catalog.md tells a group's host to
+   set the hook to it; (b) a core hook in `basic_index::commit` before a head move, which the group
+   sets on the borrowed index; (c) defer to its own quest. Recommendation: (a), a follow-up quest;
+   only test hosts use a group under the catalog today (no Detent host does).
+2. `campaign job cancel` was denied by the permission classifier: superseded jobs at a6e6973b
+   (15b3e7, e40512, 8eeabc, 7dd318, a21c2c) are still queued/running; the lead cancels them.
 
 ## Rulings I made
 
@@ -74,3 +64,12 @@ refound.md, CHANGELOG.md.
    wall time includes the harness's consensus timing, which would hide a few ms. The machine has
    one drive, so "two disks" is two directories on one APFS volume; the flush count per device is
    the mechanism's, the time is one drive's.
+7. D197's one path is `commit_at(head, commit)` with the head the commit records: `b.position`
+   for a checkpoint, a flight's pin and an install, `applied()` for a release. It reads the
+   durable head from `manifest()`, so it holds no state and a commit that keeps the head (a pin at
+   the bundle, a release at the checkpoint) flushes nothing.
+8. No index flush after a release or an install: only a checkpoint's publication moves the
+   journal's base; a lost release leaves P_H at a head the base never passed, and a lost install
+   leaves the complete stage the binding accepts (group-close.md).
+9. A6's table went in first (strata:102e319a) without a separate design-check stop: the lead's
+   assignment ordered table, then sweep.
