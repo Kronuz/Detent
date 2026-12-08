@@ -1,6 +1,6 @@
 # relay-pages-tsan-flake: journal
 
-State: waiting on jobs 261207-230527-41661d 261207-230534-e0d34e 261207-230534-7a424b 261207-230534-840d8c 261207-230538-49887d
+State: ready for review
 Quest: .campaign/detent/quests/relay-pages-tsan-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -51,8 +51,7 @@ refs/campaign-mutants/relay-pages-tsan-flake in the home keeps it).
 
 ## Next
 
-1. Read the round's jobs at 75c0c8c3: A2 fails-without at mutant b9502990; A2 TSan system x30 (parts 1-3);
-   suite (A1, A3). Then CI on the pushed branch.
+1. Lead: review; CI on the pushed branch (A1's mutant job 41661d is the identical one, reused for A1: b9502990 differs from f07c1409 only in namespace_relay.cc).
 2. Residual: a head move during the second build still answers records (the bound). If a TSan run shows it,
    the remaining step is the test's setup (wait for every voter at 39 before SIGCONT), not a longer wait.
 
@@ -71,9 +70,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] cause above, from the CI artifacts of runs 46670171796 and 46702316579 (both: builds 2, incremental 1, relocations 0, delta_records 1) and the unit reproduction at mutant b9502990 (261207-230527-41661d, tagged A2); suite 261207-230538-49887d |
-| A2 | 261207-230527-41661d (fails-without at mutant b9502990); 261207-230534-e0d34e, 261207-230534-7a424b, 261207-230534-840d8c (TSan system x30 at 4462840f) |
-| A3 | 261207-230538-49887d (suite); CI on the pushed branch at 4462840f |
+| A1 | 261207-230538-49887d; fails without: 261207-230527-41661d. Cause: [artifact] above, from the CI artifacts of runs 46670171796 and 46702316579 |
+| A2 | 261207-230534-e0d34e, 261207-230534-7a424b, 261207-230534-840d8c; fails without: 261207-230527-41661d |
+| A3 | 261207-230538-49887d |
 
 Round 1, second pass: 261207-170307-4390e9 and suite 261207-172013-7f977f failed at 353bceaa's test
 (the salt, see Doing; 7f977f's only failure is test_relay_pages); 261207-172005-359466 (fails-without at
