@@ -20079,6 +20079,8 @@
       "after": [
         "consensus-transport"
       ],
+      "base": "83cb64e6a668a035facf1e7270981ac3a4a731ec",
+      "branch": "quest/detent/consensus-transport-budgets",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -20123,6 +20125,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/consensus-transport-budgets",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -20131,9 +20134,10 @@
       "reason": "lead: the small budget fix lands before the split refactor, so it starts now beside consensus-journal-pin",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "HostTransport's window and data queue count wire bytes, and the defaults hold the frames they name",
-      "updated": "2026-12-08T02:31:48"
+      "updated": "2026-12-08T02:31:58",
+      "worktree": "../consensus-wt/detent/consensus-transport-budgets"
     },
     "consensus-transport-test-flakes": {
       "accepted": {},
