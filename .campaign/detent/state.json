@@ -11409,6 +11409,18 @@
         ]
       },
       "text": "set archive-stash-scheduler: unlocks archive-stash-scheduler"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:35:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:35:47",
+      "by": "contributor consensus-transport-budgets",
+      "closed": "CMakeLists.txt and the fuzz files are in the file set (Detent:c218899a)",
+      "id": "msg-932",
+      "text": "consensus-transport-budgets: the file set lacks CMakeLists.txt, which A1, A4 and A5's new ctest entries need (the groups_test and rpc_host_test case lists, consensus:CMakeLists.txt:417-436). I edit only those foreach lists; please add CMakeLists.txt to the quest's files. Also: the quest's Tasks note says criteria for transport-security F2 (fetch replies outside every budget) and F4 (fuzzer peer that never reads) are added when the quest starts; none are in the quest file yet, so I am doing A1-A6 only."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
