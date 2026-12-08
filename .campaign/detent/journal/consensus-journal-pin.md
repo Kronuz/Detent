@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: ready for review
+State: waiting on jobs 261208-091350-35ff52 261208-091354-2c5a9e
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -28,7 +28,7 @@ Both failures are tests that fault the journal's steps by position, same class a
 
 ## Next
 
-1. Submit the suite (plain, 60 min) and fails-without for the two tests at consensus:bc31b81, then push.
+1. Push; wait on the jobs; read the suite log whole (grep FAIL).
 
 ## Blocked on
 
@@ -47,7 +47,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261208-083019-b4875b |
 | A2 | 261208-025831-ea1d75; fails without: 261208-030352-e8d889, 261208-030355-37419b |
-| A3 | 261208-083023-654916 (suite at the pin consensus:bc31b81; TSan and CI after the push) |
+| A3 | 261208-091350-35ff52 (suite, plain, 60 min); fails without the fix (the two tests at consensus:bc31b81): 261208-091354-2c5a9e. TSan and CI after the push |
 
 Mutants read whole (grep FAIL): sd (sync_directory 4 to 3) fails "the unlinks' directory sync: ... artifacts left 4 of 4, expected 0 left"; rm (remove 2 to 3) fails "an artifact's unlink: ... artifacts left 3 of 4, expected 4 left". Each fails on the value its mutant moves.
 
@@ -58,5 +58,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+The first A3 suite 261208-083023-654916 (30 min, `campaign verify`) timed out at 102/207 and failed the two tests above; examined, superseded by the 60-minute plain suite. Positions only, no consensus code changed.
 
 Lead's ruling: file set widened to test/driver_leave_test.cc and CMakeLists.txt (the journal pin is A1); the `after` on consensus-lazy-learner-rest is removed (parked after release, D193). The pin is the one-line CMakeLists change at consensus:1073b54.
