@@ -11151,6 +11151,21 @@
       "closed": "resumed after the reboot; rerunning interrupted jobs, relaunching contributors",
       "id": "msg-920",
       "text": "Host back: German rebooted the machine at about 21:55 after pid 93009 (your TSan detent-authority job, 261207-172007-db6caf) wedged in the kernel since 18:15 and froze ps and the job system. The worker is restarted and draining (77 queued, 6 running). Resume now: jobs that were running at the freeze show as interrupted, so resubmit or rerun the ones you still need (campaign job rerun), and treat any evidence job that hit its limit during 18:15-21:55 as void, not as a failure. All machine work through campaign job submit as before."
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T22:33:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T22:33:59",
+      "by": "campaign",
+      "closed": "fresh http contributor launched on the passed iteration builds",
+      "id": "msg-921",
+      "settles": {
+        "todo": "cc2239e0"
+      },
+      "text": "to do, critical path first:\ntodo: resume http-client-adoption (its journal waits on jobs 261207-174956-94069d and 261207-175000-46d41b, which passed 4 min ago; new): `campaign status http-client-adoption`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
