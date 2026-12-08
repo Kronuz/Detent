@@ -36294,14 +36294,14 @@
       ],
       "landed": [],
       "lenses": [],
-      "milestone": "Release",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
       "status": "planned",
       "title": "Detent's authority tests count macOS file primitives where the queue counts none native",
-      "updated": "2026-12-08T15:40:58"
+      "updated": "2026-12-08T15:41:23"
     },
     "managed-failover": {
       "accepted": {},
