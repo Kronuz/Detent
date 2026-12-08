@@ -28523,11 +28523,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
-      "status": "planned",
+      "status": "blocked",
       "title": "The delete flushes the device only where a sync stays in the drive's cache",
-      "updated": "2026-12-07T09:17:57"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:34:59"
     },
     "journal-delete-power-atomic": {
       "accepted": {
