@@ -11664,11 +11664,15 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "HTTP routes carry no /vN/ prefix and sessions no protocol version",
-      "updated": "2026-12-07T10:36:53"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:34:38"
     },
     "archive-stash-scheduler": {
       "accepted": {},
