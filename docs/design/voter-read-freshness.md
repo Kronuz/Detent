@@ -1,4 +1,4 @@
-> Status: LEASE DESIGN FOR REVIEW, FIX ROUND 2 (2026-12-07). D189 (owner) replaces the read round with a read lease: "Lease" is the design under review, with the design reviews' findings (CHANGES at `Detent:444fc1a0` and at `Detent:23ea40b8`) folded in; their model is `voter-read-freshness-model/lease_model.py`. The Abstract, "The mechanism", "Gather", "Cost model", "Interaction with D1 and D9", "Cost", "Discovery bound", "Limits", "Built" and "Status" describe the round (approved at round 2, D185; built; its cost fit at `Detent:f48075c7`), which "Lease" removes.
+> Status: LEASE BUILT (2026-12-08). D189 (owner) replaced the read round with a read lease; the design reviews (CHANGES at `Detent:444fc1a0` and `Detent:23ea40b8`) are folded in and the design accepted (D192); D191 (owner) settled L5: follower answers are bounded-stale. Consensus's part landed as consensus-read-lease (`consensus:3b0552b`, `docs/mechanisms/read-lease.md` there); Detent's is "Answer gate" in `service_runtime.cc`, tested by `tests/detent_relay/test_relay_read_round.py`. The Abstract, "The mechanism", "Gather", "Cost model", "Interaction with D1 and D9", "Cost", "Discovery bound", "Limits", "Built" and "Status" describe the round (approved at round 2, D185; built; its cost fit at `Detent:f48075c7`), which "Lease" removed.
 
 # Voter read freshness
 
@@ -120,12 +120,12 @@ Every transition that could let a member counted in an `s_q` vote early (the cla
 
 Answer gate (service, on the owner):
 
-| Request \ event | Arrives or is answered (Open, a new Next, layouts) | Parked Next answers (change or idle `204`) | Lease ends while parked | Owner sleeps |
+| Request \ event | Arrives or is answered (Open, a Next, layouts, a file) | Parked Next answers (change or idle `204`) | Lease ends while parked | Owner sleeps |
 | --- | --- | --- | --- | --- |
 | Leased: `lease_until(applied) > lease_now()`, read after the answer is composed | answers | answers | (not reached) | while a Next is parked, the sleep ends by `lease_until(applied)`, one value per member |
-| Not leased | sessions `503 source_not_leader`, layouts `503 not_ready` | `503 not_ready` | every parked Next `503 not_ready` at that deadline | as above |
+| Not leased | an Open `503 source_not_leader`; a Next, layouts and a file `503 not_ready` | `503 not_ready` | every parked Next `503 not_ready` at that deadline | as above |
 
-The check reads the clock after the answer is composed from state at `applied`, so a stall between the two counts against the lease; a stall after the check only delays bytes whose state was current when checked. The refusals are today's, so no client changes: an agent rotates on `source_not_leader`, a relay skips on `not_ready` (D9), and a parked Next keeps main's `not_ready` (ruling 11). A task never waits for a lease: a member without one refuses at once and the client moves on. A leader in Unconfirmed, for the 100-200 ms after each election until its lease starts, refuses sessions `source_not_leader` too, so agents rotate off a new leader in that window, where the round's leader `NotReady` answered `outcome_unknown`; one refusal name per route is kept.
+The check reads the clock after the answer is composed from state at `applied`, so a stall between the two counts against the lease; a stall after the check only delays bytes whose state was current when checked. The refusals are today's, so no client changes: an agent rotates on `source_not_leader` and on `not_ready` (an unavailable member, `client.cc`), a relay skips on `not_ready` (D9), and every Next keeps main's `not_ready` (ruling 11). A file is gated too: the Outcome names it, and the check costs one clock read. A task never waits for a lease: a member without one refuses at once and the client moves on. A leader in Unconfirmed, for the 100-200 ms after each election until its lease starts, refuses sessions `source_not_leader` too, so agents rotate off a new leader in that window, where the round's leader `NotReady` answered `outcome_unknown`; one refusal name per route is kept.
 
 ### Cases
 
