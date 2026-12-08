@@ -1,6 +1,6 @@
 # consensus-transport-budgets: journal
 
-State: waiting on jobs 261208-032655-0d0655, 261208-032707-164d83, 261208-032709-8b5305, 261208-032712-21dae9, 261208-032724-113cd9, 261208-032726-0ab474; CI at consensus:1f3f228
+State: investigating CI at consensus:1f3f228 (macos-x86_64: groups fetch-alongside-consensus and -leader-sync, 15 of 16 exact, one fetch "Resource temporarily unavailable"); probes 261208-044821-72e696 (1f3f228) and 261208-044823-6e1776 (main 83cb64e)
 Quest: .campaign/detent/quests/consensus-transport-budgets.md (the lead's; never edit it)
 
 ## Doing
@@ -16,6 +16,14 @@ is not cmake's flag, so nothing rebuilt; rpc_host tests "Not Run"); ebcaf2 (flow
 auto error, fixed in 1f3f228; its 11 tests passed).
 
 ## Next
+
+0. Session 2 (resumed after the previous contributor stopped). CI run 48049955908 at 1f3f228 failed
+   on macos-x86_64 only. Reading: in both cases node 1 re-established two Bulk links (6 links vs 5),
+   0 Control links gone, and the failed fetch's pair had no connection_aborted call at the server:
+   a fetch waiting for `calling` credit when its connection ends ends not_processed, which also
+   reads try_again (not asked again). The new overloaded refusal cannot fire there without ~56 MiB
+   held of the 64 MiB serving pool. Probe .scratch/ci-fix/probe.sh (worktree) samples link ends
+   and call outcomes per loop with times, at 1f3f228 and main.
 
 1. Wait for the jobs and the correctness review of consensus:1f3f228; read the round's jobs whole (grep FAIL) and CI at 1f3f228 (pushed); fold failures; fill Evidence.
 
