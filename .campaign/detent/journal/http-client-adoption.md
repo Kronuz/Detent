@@ -49,10 +49,12 @@ consensus:00207af (item 2, Blocked on 1).
    were read whole: all passed or killed their mutant except the two gates (Doing 1, 2). F1's
    mutant dies by an uncaught `system_error` (a crash, no FAIL line); the rest print FAIL lines.
 2. Once the lead rules on Blocked on 1, pin the consensus commit named and rerun the pins gate.
-3. Bench smoke 261207-230620-a7382f (the mkdir fix, a probe) gives each workload's time per op; then the exclusive A/B: `campaign job submit --level
-   exclusive --for A6,A13 --ref base=<home>@e7b40fa --build 'tests/detent_delivery/bench_client_paths.sh
-   build $JOB_REF_BASE $JOB_OUT/bench' -- bash -c 'tests/detent_delivery/bench_client_paths.sh run
-   $JOB_OUT/bench 5 ...'`, counts so one A/B/A pair of every workload fits 30 minutes.
+3. Bench smoke 261208-005504-d64ac5 (probe, light) gives each workload's time per op; then the
+   exclusive A/B, at most 10 minutes per job, split by workload: `campaign job submit --quest
+   http-client-adoption --level exclusive --minutes 10 --for A6,A13 --ref
+   base=<home>@e7b40fa --build 'tests/detent_delivery/bench_client_paths.sh build $JOB_REF_BASE
+   .scratch/bench' -- bash -c 'tests/detent_delivery/bench_client_paths.sh run .scratch/bench 5
+   WORKLOAD:COUNT ...'`, counts from the smoke.
 4. Write `docs/perf/http-client-adoption.md` (A7) and EX-2's row in `docs/EXTRACTION_CHECKLIST.md`
    (A8). A14's inventory is written (Detent:e858230).
 
