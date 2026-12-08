@@ -26362,6 +26362,8 @@
     "faultlab-plain-data-barrier": {
       "accepted": {},
       "after": [],
+      "base": "0d1d33d663ad17e1b5c1c22dcc3072eb33fb3dc9",
+      "branch": "quest/detent/faultlab-plain-data-barrier",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -26384,6 +26386,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/faultlab-plain-data-barrier",
       "landed": [],
       "lenses": [
         "correctness"
@@ -26393,9 +26396,10 @@
       "provides": [],
       "repo": "../faultlab",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "faultlab models macOS plain sync_data as a barrier",
-      "updated": "2026-12-08T11:45:38"
+      "updated": "2026-12-08T11:46:15",
+      "worktree": "../faultlab-wt/detent/faultlab-plain-data-barrier"
     },
     "first-read-1ms": {
       "accepted": {
