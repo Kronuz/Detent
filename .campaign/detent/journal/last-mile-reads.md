@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review
+State: waiting on jobs 261208-132236-9f0712 261208-132350-d34eb4 261208-132357-3eac27 261208-132404-cee6fc 261208-132405-a9dca6 261208-132407-e9dd46 261208-132413-acece6 261208-132419-16c7df 261208-131357-fdbea4 261208-131410-d1d32a 261208-131414-966a98 261208-131429-4ec5e1
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,6 +13,9 @@ Session 5 (continued). Round 1 read and recorded (see the perf note's "Steps mea
 2a reverted (Detent:49de01cd), step 4: C2 S4's p99 is the CPU's lowest clock state. Step 6 built after
 the lead's design check (Detent:c9769788): reference-counted segments offered by the previous
 generation, adopted by file identity; tests shared_segments, shared_chain, fork_adoption.
+Round jobs (after probe 9f0712): fails-without d34eb4 (shared_segments, no-adopt), 3eac27
+(shared_chain, chain-offers); native cee6fc, pins a9dca6; exclusive compares base Detent:aeaf2bd2: e9dd46
+(C2 S4, W S4), acece6 (C2 S1000), 16c7df (C4, C1, C3 S4). Superseded and cancelled: 131401-41b913.
 Mutants: mutant/lmr-no-adopt (Detent:d0947958), mutant/lmr-chain-offers (Detent:d2e1532d),
 mutant/lmr-carry-others-2 (Detent:e3649f95). Probe build 9f0712 gates the round's evidence.
 
@@ -71,7 +74,7 @@ baselines resubmitted behind it.
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
 | A3 | <no evidence yet> |
 | A4 | <no evidence yet> |
-| A5 | suite: native 261208-131401-41b913, pins 261208-131402-91a0ad (at Detent:aeaf2bd2); fails without: 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
+| A5 | suite: native 261208-132404-cee6fc, pins 261208-132405-a9dca6 (at Detent:dc3aa78d); fails without: 261208-132350-d34eb4 (shared_segments), 261208-132357-3eac27 (shared_chain), fails without: 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
 
 Other jobs examined: 261208-101859-127c8e (light smoke of the profile instrument, exit 0; loaded host,
 numbers not used); 261208-080523-734423 (marked C1 smoke). Cancelled as superseded: 261208-101739-aeda72,
