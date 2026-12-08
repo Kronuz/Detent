@@ -11543,6 +11543,21 @@
       "closed": "(a): file set widened by tests/detent_authority/test_history_large_base.cc; the contributor commits the one-line fix",
       "id": "msg-946",
       "text": "http-client-adoption: adapting to consensus dacab03's FetchFile (ruling 3). Probe bc328e's only other error is tests/detent_authority/test_history_large_base.cc:80 (bytes = read(name) assigns optional<FetchFile> to optional<string>), outside the widened file set. Fix, behavior unchanged: line 80 becomes 'if (auto file = read(name)) bytes = file->read();'. Options: (a) widen the set by that file and I commit it; (b) you commit it. Recommend (a). Journal Blocked on 5 (Detent-wt http-client-adoption at 6185efab)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:00:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:00:01",
+      "by": "campaign",
+      "closed": "answered: Blocked on 1 was ruled earlier (the brief's pin set); Blocked on 3 waits on consensus:b5c70f2's suite 261208-073842-a5c924 and CI, then the lead messages the commits",
+      "id": "msg-947",
+      "settles": {
+        "todo": "792807d2"
+      },
+      "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the final consensus and faultlab commits (Blocked on 3; lead messages when consensus:b5c70f2 is on consensus main); waiting on job 261208-074007-8d3da7; it asks: 1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on consensus:00207af moving onl\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
