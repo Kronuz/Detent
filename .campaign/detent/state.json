@@ -11862,6 +11862,26 @@
       "closed": "noted: one plain campaign job cancel/rerun per job, never a loop or chain; future contributor prompts say so",
       "id": "msg-969",
       "text": "campaign-v3: strata-close-flush-both-devices' five superseded round-2 jobs (15b3e7, e40512, 8eeabc, 7dd318, d24cea) are cancelled, on the owner's word that such cancels should not be denied. The denial came from auto mode's classifier: `campaign job cancel` takes one job, so a loop over several falls outside the Bash(campaign:*) allow rule. Until the tool takes several ids, run one plain `campaign job cancel JOB` command per job, never a loop or chain."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:17:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:17:26",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-970",
+      "items": {
+        "journal-running-cut": "journal-running-cut"
+      },
+      "settles": {
+        "start": [
+          "journal-running-cut"
+        ]
+      },
+      "text": "journal-recovery-sync landed: unlocks journal-running-cut"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -32189,6 +32209,8 @@
     "journal-running-cut": {
       "accepted": {},
       "after": [],
+      "base": "125047b892c7ee7990db507cb3a73b132a92dc06",
+      "branch": "quest/detent/journal-running-cut",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -32206,6 +32228,7 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/journal-running-cut",
       "landed": [],
       "lenses": [
         "correctness"
@@ -32217,9 +32240,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A plain two-disk power cut during a write racing a checkpoint keeps the group",
-      "updated": "2026-12-08T10:31:40"
+      "updated": "2026-12-08T11:17:46",
+      "worktree": "../journal-wt/detent/journal-running-cut"
     },
     "journal-store-found": {
       "accepted": {
