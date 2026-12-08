@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-113215-a64846 261208-113223-a3cb9d 261208-113226-a7b219 261208-113518-7ea577 261208-113520-4f2485 261208-113528-5bc997 261208-113530-bb0691 261208-113634-681910; blocked on lead: the test file (Blocked on)
+State: ready for review
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -50,9 +50,10 @@ Ranked plan (expected gains are estimates from the marks):
 
 ## Blocked on
 
-- The lead: the A5 and step 1 tests need `tests/detent_reader/test_reader_core.cc` in the file set
-  (`moved_together`, a value test of the carried walk; A5's bound test). Recommendation: widen to it.
 - The owner (via the lead): does `detent get`'s 1 ms bar include spawn and exec? (plan step 5)
+
+msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_core.cc: done at
+Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 
 ## Evidence
 
