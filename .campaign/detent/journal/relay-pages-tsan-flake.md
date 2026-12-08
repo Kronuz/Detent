@@ -1,6 +1,6 @@
 # relay-pages-tsan-flake: journal
 
-State: waiting on jobs 261207-170307-4390e9 261207-172005-359466 261207-172007-db6caf 261207-172009-19f97e 261207-172011-f5a229 261207-172013-7f977f
+State: ready for review
 Quest: .campaign/detent/quests/relay-pages-tsan-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Fix round 1 (review .campaign/detent/reviews/relay-pages-tsan-flake-correctness.md, F1-F6).
+Fix round 1 (review .campaign/detent/reviews/relay-pages-tsan-flake-correctness.md, F1-F6), second
+pass after the host reboot (~21:55): a fresh contributor rebuilt from this journal and the jobs.
 
 Cause (A1), re-derived from the CI artifacts (runs 46670171796, 46702316579; events.jsonl under
 .scratch/detent/review-relay-pages-tsan-flake-correctness/). Both failures end with relay counters builds 2,
@@ -27,23 +28,31 @@ write, which strands the older build's segment and evicts the base; the system r
 The reviewer's reading of the 176,780-byte second build as a second records step is not needed for the
 cause: both readings require a build in flight at a head older than the answer's.
 
-Fix (Detent:353bceaa): wait = may_win && building && (building == head || window head == base). A delta
-from the window's head waits for the first build past its base even when the head moved past it; any other
-delta waits only for a build at the head, as on main. Bound: two builds (the first past the base, then the
-one at the head); a head move during the second answers records at once. The previous unbounded rule
-(34fe1f45, building.has_value()) is replaced.
-Test: tests/detent_relay/test_relay_pages.cc delta_waits_for_older_build, rewritten in the system's shape
-(45000 keys, clustered rewrite of keys 9000-33000 each once in two heads h1, h2; head moves to h2 during the
-build at h1): checks no frame and no delta_records while the build at h1 is in flight (prints `FAIL a delta
-waits for the first build past its base when the head moved during it` at the parent), incremental 1 and
-relocations 0 after it lands, then a Pages frame after == base, to == h2 (F5). Then the bound: from h2 the
-delta waits for h3's build and past it for h4's, and goes as records when the head moves to h5 during h4's.
-Reproducing commit Detent:b277e80f (test, main's rule).
+Fix (Detent:353bceaa, unchanged): wait = may_win && building && (building == head || window head == base).
+A delta from the window's head waits for the first build past its base even when the head moved past it;
+any other delta waits only for a build at the head, as on main. Bound: two builds.
+
+Why the probe 4390e9, the suite 7f977f and CI on 298b2c84 failed: the test, not the fix. All fail the
+same line deterministically, on every platform (`FAIL the delta from the base goes as pages once both
+builds land`; CI run 47961753015: linux-tsan, asan-ubsan, arm64-gcc, x86_64-gcc/clang, macos-arm64,
+macos-x86_64). Probe 261207-224425-0bc416 (the race with stats, 4 shapes, each also as one build with no
+race): never a relocation, the base stays in the window, and D6 picks records by size even from a single
+build: values `100000 + key` make the records answer win (24000 keys: records 658,451 raw). Probe
+261207-225715-11c358: at salt 2000 (the deltas test's clustered step) every shape, split or single, ends in
+a Pages frame (keys 0-36000: transfer 925,831 vs records 930,506); at salt 100000 records again.
+Test fix (Detent:75c0c8c3): the race rewrites keys 0-36000 to 2000 + key, split at 18000 into h1 and h2.
+The bound phase moved to its own relay and base (3000-key writes, salt 100000, which 0bc416 showed keep
+incremental 2, relocations 0 with both polls waiting): on the race's relay, after the 36000-key rewrite,
+the poll from h2 did not wait for the build at h4 (probe 261207-230012-e78958, line 526; not probed
+further, the likely reading is a relocation at h3 evicting h2).
+HeldRelay holds the shared setup. Probe 261207-230304-0c5361: test_relay_pages ok at 75c0c8c3.
+Mutant Detent:b9502990 = 75c0c8c3 with main's namespace_relay.cc (ref
+refs/campaign-mutants/relay-pages-tsan-flake in the home keeps it).
 
 ## Next
 
-1. Read the jobs: probe 4390e9 (unit test at the fix); A2 fails-without 359466 at b277e80f; A2 TSan system
-   x30 db6caf, 19f97e, f5a229 at the fix; suite 7f977f (A3). Then CI on the pushed branch.
+1. Read the round's jobs at 75c0c8c3: A2 fails-without at mutant b9502990; A2 TSan system x30 (parts 1-3);
+   suite (A1, A3). Then CI on the pushed branch.
 2. Residual: a head move during the second build still answers records (the bound). If a TSan run shows it,
    the remaining step is the test's setup (wait for every voter at 39 before SIGCONT), not a longer wait.
 
@@ -66,15 +75,26 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | 261207-172005-359466 (fails-without at b277e80f); 261207-172007-db6caf, 261207-172009-19f97e, 261207-172011-f5a229 (TSan x30 at the fix) |
 | A3 | 261207-172013-7f977f (suite); CI on the pushed branch |
 
+Round 1, second pass: 261207-170307-4390e9 and suite 261207-172013-7f977f failed at 353bceaa's test
+(the salt, see Doing; 7f977f's only failure is test_relay_pages); 261207-172005-359466 (fails-without at
+b277e80f) is superseded by the mutant at 75c0c8c3. TSan part 3 261207-172011-f5a229 at 54f33240 (the fix's
+code): 10 of 10, every run builds 2, incremental 1, deltas 1 (the race did not hit). Parts 1 and 2 at
+54f33240 (db6caf, 19f97e) were interrupted by the reboot; db6caf had left a TSan detent-authority wedged in
+the kernel for 3.5 h before it. This session saw no hung process (part 3's runs each took ~1:40 and
+exited). CI run 47961753015 at 298b2c84: test_relay_pages failed everywhere (the salt);
+test_system_relay_pages passed on linux-tsan; test_authority_restart_wake failed on macos-x86_64 (F6, its
+own quest authority-restart-wake-timeout).
 Superseded: 261207-161029-dc8942 (old test), 261207-160415-aa32d0 and 261207-161055-395ba5 (suite red with the
 old test, F1), cancelled 603cf0, 178d28, d2c311 (TSan at the unbounded rule). 395ba5 also timed out
 test_authority_restart_wake (F6, its own quest).
 
 ## Review findings
 
-- F1 fixed (b277e80f): the test writes each key once, as the system run does; probe 4390e9 at the fix.
-- F2 fixed (b277e80f, 353bceaa): the unit test in the system's shape ends in a pages delta at the fix and
-  prints FAIL at the parent (359466); the base stays in the window (incremental 1, relocations 0 checked).
+- F1 fixed (b277e80f, 75c0c8c3): the test writes each key once, as the system run does, with values whose
+  delta D6 sends as pages (75c0c8c3; 4390e9 failed at b277e80f's salt 100000, see Doing); 0c5361 ok.
+- F2 fixed (75c0c8c3, 353bceaa): the unit test in the system's shape ends in a pages delta at the fix
+  (0c5361) and prints FAIL at the mutant b9502990 (fails-without below); the base stays in the window
+  (incremental 1, relocations 0 checked).
 - F3 fixed (353bceaa): the wait is bounded at two builds; the test's last phase shows records at once when the
   head moves during the second build. The previous unbounded rule is gone.
 - F4: A1's row cites the CI artifacts.
