@@ -11280,6 +11280,21 @@
         "todo": "122792ef"
       },
       "text": "to do, critical path first:\ntodo: unpark voter-read-freshness (until consensus-read-lease met; new): `campaign set voter-read-freshness status=active`, or park it again with a reason\ntodo: start split-consensus (launchable; new): `campaign start split-consensus`, or park it with a reason\ntodo: start consensus-journal-pin (launchable; new): `campaign start consensus-journal-pin`, or park it with a reason\ntodo: start consensus-lazy-learner-rest (launchable; new): `campaign start consensus-lazy-learner-rest`, or park it with a reason\ntodo: start consensus-transport-budgets (launchable; new): `campaign start consensus-transport-budgets`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T02:26:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T02:26:25",
+      "by": "campaign",
+      "closed": "relay-pages: TSan 30/30 read, contributor resubmits A1's mutant at f07c1409; consensus-transport-budgets: start refuses (lands after split-consensus, whose files it would hold); split-consensus waits on consensus-journal-pin's files",
+      "id": "msg-930",
+      "settles": {
+        "todo": "f285ca05"
+      },
+      "text": "to do, critical path first:\ntodo: start consensus-transport-budgets (launchable; listed 5 min): `campaign start consensus-transport-budgets`, or park it with a reason\ntodo: resume relay-pages-tsan-flake (its journal waits on jobs 261207-230527-41661d, 261207-230534-e0d34e, 261207-230534-7a424b, 261207-230534-840d8c and 261207-230538-49887d, which passed 1 min ago; new): `campaign status relay-pages-tsan-flake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
