@@ -32855,7 +32855,12 @@
       "consumes": [],
       "files": [
         "docs/design/last-mile-reads.md",
-        "docs/perf/last-mile-reads.md"
+        "docs/perf/last-mile-reads.md",
+        "docs/perf/last-mile-reads-probe.cc",
+        "docs/perf/last-mile-reads-python.py",
+        "docs/perf/last-mile-reads-rust.rs",
+        "docs/perf/last-mile-reads.py",
+        "docs/perf/last-mile-reads.sh"
       ],
       "landed": [],
       "lenses": [
@@ -32864,11 +32869,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "R2's baseline probes (C++, Python, Rust clients and their driver) live beside the results doc so the numbers are reproducible",
       "repo": ".",
       "risk": "high",
       "status": "active",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-08T07:36:00",
+      "updated": "2026-12-08T09:24:37",
       "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
