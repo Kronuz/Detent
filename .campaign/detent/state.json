@@ -32329,7 +32329,10 @@
     },
     "journal-running-cut": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "completion-plain-data-barrier",
+        "faultlab-plain-data-barrier"
+      ],
       "base": "125047b892c7ee7990db507cb3a73b132a92dc06",
       "branch": "quest/detent/journal-running-cut",
       "checks": [
@@ -32363,7 +32366,7 @@
       "risk": "high",
       "status": "active",
       "title": "A plain two-disk power cut during a write racing a checkpoint keeps the group",
-      "updated": "2026-12-08T11:17:46",
+      "updated": "2026-12-08T11:45:57",
       "worktree": "../journal-wt/detent/journal-running-cut"
     },
     "journal-store-found": {
