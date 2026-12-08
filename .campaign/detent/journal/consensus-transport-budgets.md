@@ -1,6 +1,6 @@
 # consensus-transport-budgets: journal
 
-State: ready for review at consensus:dacab03 (round 2: CI fix R9; iteration 261208-045308-ea9237 passed)
+State: waiting on jobs 261208-053005-4970ac, 261208-053008-970818, 261208-053011-e81f7a, 261208-053015-4c87ca, 261208-032726-0ab474; CI at consensus:dacab03 (pushed)
 Quest: .campaign/detent/quests/consensus-transport-budgets.md (the lead's; never edit it)
 
 ## Doing
@@ -32,7 +32,13 @@ auto error, fixed in 1f3f228; its 11 tests passed).
    83cb64e: pre-existing, exposed by the stall. Fix consensus:dacab03 (adds no mechanism: one
    predicate in ask()'s done; the review has not seen it, the lead decides whether it goes back).
 
-1. Wait for the jobs and the correctness review of consensus:1f3f228; read the round's jobs whole (grep FAIL) and CI at 1f3f228 (pushed); fold failures; fill Evidence.
+1. Read round 2's jobs whole (grep FAIL) and CI at dacab03; fill Evidence. Round 2 at
+   consensus:dacab03: 4970ac (A6, R9's test: fetch-waiting alone, fetch-alongside both x3),
+   970818 (fails-without at mutant fetch-waiting-not-asked-again consensus:2172c05), e81f7a
+   (A1 A4 A5 A7 cases plus rpc_host fetch, stress x10), 4c87ca (A7 fails-without at
+   fetch-uncharged consensus:14ea5a9). A3 and A4's mutants hold (their code is unchanged).
+2. R9 changes ask()'s done, code the correctness review saw; it adds no mechanism (one predicate).
+   The lead decides whether it goes back to the reviewer.
 
 ## Blocked on
 
