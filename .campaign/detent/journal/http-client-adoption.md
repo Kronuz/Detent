@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: blocked on lead: msg-946 (test_history_large_base.cc, Blocked on 5) and the final consensus and faultlab commits (Blocked on 3); waiting on job 261208-074007-8d3da7
+State: ready for review
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,7 +21,12 @@ tests/detent_authority/test_history_large_base.cc:80, is outside the widened set
 Adaptation committed at Detent:5e1dab9. Local check under `quiet light` at consensus:dacab03
 (`.scratch/hca/build`): detent_authority_service and test_authority_history_transport build with
 no errors; authority_tls_certificates and test_authority_history_transport pass (2/2).
-Next, once the lead's message names the final commits: one pin commit (http_lib http:c483bc0,
+Blocked on 3 cleared (lead): pins committed at Detent:55dc203 (http_lib http:c483bc0, consensus
+consensus:b5c70f2 = consensus main, faultlab faultlab:86f9ce0 = faultlab main); the large-base fix
+at Detent:8599fab; main merged at Detent:ea35e7d (campaign files only). Whole local build at
+consensus:dacab03 passed and the ten authority history tests passed (`ctest -R authority_history`).
+tools/check_pins.py at the final pins: one mismatch, journal's top-level-only faultlab declaration
+(Blocked on 6, msg-951). Was planned, once the lead's message names the final commits: one pin commit (http_lib http:c483bc0,
 consensus final, faultlab 86f9ce0 or as named), the large-base line (Blocked on 5), then the round:
 State ready for review, `campaign verify --for A1`, the evidence jobs (A1, A4/A12, A5/A10, A11)
 and the exclusive A/Bs (A6/A13), State waiting on jobs.
@@ -154,12 +159,19 @@ consensus:00207af (item 2, Blocked on 1).
    passed there, 6c170f), the wave and FetchFile go to consensus-journal-pin; (b) widen the files
    and adopt FetchFile here; (c) consensus 83cb64e, off main with a faultlab re-pin. Recommend (a). The final-head evidence
    (verify, A1, A4/A12, A5/A10, A11, A13, the exclusive A/Bs) waits for them; A6's probes go on.
-5. tests/detent_authority/test_history_large_base.cc is outside the widened file set and fails to
+5. Ruled (a) on msg-946 (lead, closed): the set holds test_history_large_base.cc; its line 80
+   reads `file->read()` (Doing). Was: tests/detent_authority/test_history_large_base.cc is outside the widened file set and fails to
    build at consensus:dacab03 (probe bc328e, line 80: `bytes = read(name)` assigns
    optional<FetchFile> to optional<string>). The fix, behavior unchanged, replaces line 80
    `bytes = read(name);` with `if (auto file = read(name)) bytes = file->read();` (the size check
    on the next lines stays). Options: (a) widen the set by that one file and I commit it; (b) the
    lead commits it on this branch. Recommend (a). Sent as msg-946. The round's build waits for it.
+6. The pins gate at the final pins (lead, msg-951): tools/check_pins.py reports "journal
+   (CMakeLists.txt) declares faultlab at 0d1d33d; the manifest pins 86f9ce0". journal:a2f10bf
+   (and journal main) declares faultlab only inside `if(CMAKE_SOURCE_DIR STREQUAL
+   CMAKE_CURRENT_SOURCE_DIR)`, never configured as Detent's dependency. Options: (a) check_pins.py
+   skips that top-level-only block (tools/, outside the set); (b) journal re-pins its test faultlab,
+   then consensus and Detent re-pin journal; (c) waive the one mismatch, recorded. Recommend (a).
 
 ## Evidence
 
@@ -261,3 +273,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    checks), S2 not taken (Ruling 10); the bench's teardown hang fixed (Doing 5), A/B next.
 7. msg-943 (mine to the lead, the faultlab journal_src pin): answered by the lead, option (a):
    faultlab:86f9ce0 and a consensus re-pin come; final-head evidence waits for them (Blocked on 3).
+8. msg-946 (mine to the lead, test_history_large_base.cc outside the set): ruled (a), closed by
+   the lead; the one-line fix is committed (Doing, round 6).
