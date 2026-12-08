@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: round 3: sweep and tests committed (strata:ecea6bb8); waiting on probes 261208-104112-c02956 261208-104246-79fbdd 261208-104249-ef1899
+State: ready for review (round 3, strata:2e2194fc)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -16,19 +16,24 @@ Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
   Mutants retargeted (`commit_at(0, ...)`); new `release-unflushed`.
 - strata:4374193a msg-1: merged xapiand's refound head strata:418c8bb6.
 - strata:23b6e89a refound_cost `release` mode (F3's release cost).
-- Probes queued: 261208-104112-c02956 (release-cut 2, running-cut 2), 261208-104246-79fbdd
-  (bench release mode), 261208-104249-ef1899 (release-cut at release-unflushed).
+- Probes read whole: 261208-104246-79fbdd (release mode: 1.00 flush, 21.3 of 23.1 ms per group);
+  261208-104249-ef1899 (release-cut 2 at release-unflushed: 20 FAIL, killed); 261208-104112-c02956
+  (running-cut 2: 54 cases ok, 0 turn-log losses; release-cut 2: status 1, 4 FAIL, all the install
+  case at the index-drive and coin ends: the learner reopens at P_H = 0 under the journal's base 7;
+  the job's exit 0 is its sh loop's, not the test's).
+- strata:4878322a the stage fix: `stage_image` flushes the index device after a complete, checked
+  stage, before `validated` (consensus records the image as the journal's base on that answer).
+  Table row added, rule text fixed (two records move the journal's base: a checkpoint's
+  publication and an install); mutant `install-unflushed`; CHANGELOG names D197's sites.
+- strata:2e2194fc `close-index-unflushed` anchored (its text matched the new flush too).
 
 ## Next
 
-1. Read the probes; fix; then evidence at the head: A1-A3 values + A7 + running-cut, mutants
-   (close-unbarriered, close-index-unflushed, release-unflushed), A5 crash 1-41 and the suite,
-   A4/F3 release measurement (strict, <= 10 min).
-2. F3: A4's numbers into group-close.md (job 7b6ee0, one device).
+1. Evidence at strata:2e2194fc (jobs below), then the whole-mechanism re-review.
 
 ## Messages
 
-- msg-1 (lead, merge refound head 418c8bb6 before the final suite): merged at strata:4374193a.
+- msg-1 (lead, merge xapiand's refound head strata:418c8bb6, group_close_mode_test's fixed bound): merged at strata:4374193a, before the round's suite (the suite at a6e6973b failed group_close_mode_modes, job 261208-090455-a21c2c).
 - Lead's F2 ruling (the base run 261208-102151-27eeac fails the same 3 of 8 "turn log lost this
   group", k 0, coin end): pre-existing and journal-side, quest journal-running-cut; not fixed
   here. running-cut is in ctest with that failure counted apart, and 27eeac (19 "index older" and
@@ -44,8 +49,6 @@ Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
    set the hook to it; (b) a core hook in `basic_index::commit` before a head move, which the group
    sets on the borrowed index; (c) defer to its own quest. Recommendation: (a), a follow-up quest;
    only test hosts use a group under the catalog today (no Detent host does).
-2. `campaign job cancel` was denied by the permission classifier: superseded jobs at a6e6973b
-   (15b3e7, e40512, 8eeabc, 7dd318, a21c2c) are still queued/running; the lead cancels them.
 
 ## Rulings I made
 
@@ -68,8 +71,15 @@ Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
    for a checkpoint, a flight's pin and an install, `applied()` for a release. It reads the
    durable head from `manifest()`, so it holds no state and a commit that keeps the head (a pin at
    the bundle, a release at the checkpoint) flushes nothing.
-8. No index flush after a release or an install: only a checkpoint's publication moves the
-   journal's base; a lost release leaves P_H at a head the base never passed, and a lost install
-   leaves the complete stage the binding accepts (group-close.md).
+8. No index flush after a release or an install's activation: a lost release leaves P_H at a head
+   the journal's base never passed, and a lost activation leaves the complete stage, flushed
+   before `validated` (ruling 10), which the binding accepts (group-close.md).
 9. A6's table went in first (strata:102e319a) without a separate design-check stop: the lead's
    assignment ordered table, then sweep.
+10. Round 3's install FAIL (c02956) is D197's other direction, in the quest's class ("index older
+    than the journal"): the journal's base moves on a learner's `validated` with the stage in the
+    index drive's cache. Fixed at the stage, not the activation: the answer is what lets consensus
+    move the base, and the activation's own loss already falls back to the stage.
+11. The running-cut ctest case needs no expected-failure mark: the coin's "turn log lost this
+    group" is counted apart (printed, not failed) for journal-running-cut, and 27eeac at the base
+    (941e2e7a) is D196's fails-without (19 "index older than the journal" refusals).
