@@ -32480,7 +32480,34 @@
       "worktree": ""
     },
     "journal-running-cut": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-08T12:36:33",
+          "base": "125047b892c7ee7990db507cb3a73b132a92dc06",
+          "blobs": {
+            "CHANGELOG.md": "100644:766bf27a99b00f2a57ff1ac49b0bafbfd1aca7fe",
+            "CMakeLists.txt": "100644:9dafab6463a805f71f5b1f38576edfe903622e7d",
+            "docs/mechanisms/record-order.md": "100644:da6fb62124ab1a68e215a92e3ac335f051ffad22",
+            "include/journal/turn_log.h": "100644:97775ed1379bd03a7989ffc0ffa7e365c10dbea1",
+            "test/turn_log_power_test.cc": "100644:89ddf1995d75458fcd440916a34947bcaa8c55c1"
+          },
+          "by": "review",
+          "commit": "6aa7ec33cece6c6ca60e8f55aa1fc7f51f2c1fb6",
+          "criteria": "cff008f4a616da42",
+          "diffs": {
+            "CHANGELOG.md": "52e446e6c9ae979f",
+            "CMakeLists.txt": "dbf728999281aa6d",
+            "docs/mechanisms/record-order.md": "badfa5104123be97",
+            "include/journal/turn_log.h": "6e71b8dd6ad23d2a",
+            "test/turn_log_power_test.cc": "e9a0fa2826860881"
+          },
+          "findings": {},
+          "note": "",
+          "review": "ee5861182cfbc5938fb14025abe1f780a9f8c39b",
+          "reviewed": "6aa7ec33cece6c6ca60e8f55aa1fc7f51f2c1fb6",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "completion-plain-data-barrier",
         "faultlab-plain-data-barrier"
@@ -32507,7 +32534,8 @@
       "journal": "../Detent-wt/detent/journal-running-cut",
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "durability"
       ],
       "milestone": "Release (D193)",
       "needs": [
@@ -32518,7 +32546,7 @@
       "risk": "high",
       "status": "review",
       "title": "A plain two-disk power cut during a write racing a checkpoint keeps the group",
-      "updated": "2026-12-08T12:18:45",
+      "updated": "2026-12-08T12:36:33",
       "worktree": "../journal-wt/detent/journal-running-cut"
     },
     "journal-store-found": {
