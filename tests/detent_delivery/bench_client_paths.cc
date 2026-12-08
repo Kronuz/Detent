@@ -21,17 +21,36 @@
 #include <filesystem>
 #include <new>
 #include <time.h>
+#if __APPLE__
+#include <execinfo.h>
+#include <mach-o/dyld.h>
+#endif
 
 namespace t = detent::delivery;
 using namespace namespace_server;
 
 namespace {
-thread_local bool counting = false;
+thread_local bool counting = false, tracing = false;
 std::uint64_t allocations = 0, allocated = 0;
+// Prints an allocation's size and its callers' unslid addresses (for atos) to stderr.
+void trace(std::size_t size) {
+#if __APPLE__
+	tracing = false;
+	void *frames[10];
+	const int depth = backtrace(frames, 10);
+	std::fprintf(stderr, "alloc %zu", size);
+	for (int i = 1; i < depth; ++i)
+		std::fprintf(stderr, " 0x%lx", reinterpret_cast<std::uintptr_t>(frames[i]) - _dyld_get_image_vmaddr_slide(0));
+	std::fprintf(stderr, "\n");
+	tracing = true;
+#endif
+}
 } // namespace
 void *operator new(std::size_t size) {
 	if (counting)
 		++allocations, allocated += size;
+	if (tracing)
+		trace(size);
 	if (void *p = std::malloc(size ? size : 1))
 		return p;
 	throw std::bad_alloc();
@@ -262,6 +281,11 @@ int main(int argc, char **argv) {
 				double(server.connections - warm_connections) / count, response_bytes,
 				static_cast<unsigned long long>(store.records), static_cast<long>(usage.ru_maxrss), ledger->peak());
 	std::fflush(stdout);
+	if (std::getenv("BENCH_TRACE_ALLOCATIONS")) { // one more operation, its allocations on stderr
+		tracing = true;
+		op();
+		tracing = false;
+	}
 	// Closes the pooled connection first, so the server's blocking read ends and ~Replay's join returns.
 	options.connections = {};
 	return 0;

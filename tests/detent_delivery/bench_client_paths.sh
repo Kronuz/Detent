@@ -24,12 +24,18 @@ target_link_libraries(bench_client_paths PRIVATE detent::delivery_transport dete
 target_compile_definitions(bench_client_paths PRIVATE DETENT_BENCH_RELAY=1)
 CMAKE
 	fi
-	cmake -S "$base" -B "$out/a" "${flags[@]}" >"$out/a.configure.log"
-	cmake -S "$root" -B "$out/b" "${flags[@]}" "$@" >"$out/b.configure.log"
+	# -U drops an override an earlier build left in a reused cache; B's CMAKE_ARGS may set one again.
+	unset_overrides=(-UFETCHCONTENT_SOURCE_DIR_HTTP_LIB -UFETCHCONTENT_SOURCE_DIR_REACTOR)
+	cmake -S "$base" -B "$out/a" "${flags[@]}" "${unset_overrides[@]}" >"$out/a.configure.log"
+	cmake -S "$root" -B "$out/b" "${flags[@]}" "${unset_overrides[@]}" "$@" >"$out/b.configure.log"
 	cmake --build "$out/a" -j4 --target bench_client_paths
 	cmake --build "$out/b" -j4 --target bench_client_paths
 	OPENSSL_CONF="$root/tests/detent_authority/tls_ambient.cnf" cmake -DOUTPUT="$out/certs" -DOPENSSL="$(command -v openssl)" \
 		-P "$root/tests/detent_authority/tls_certificates.cmake"
+	for arm in a b; do
+		source_dir="$(sed -n 's/^FETCHCONTENT_SOURCE_DIR_HTTP_LIB:[A-Z]*=//p' "$out/$arm/CMakeCache.txt")"
+		echo "arm $arm: http ${source_dir:-pinned} at $(git -C "${source_dir:-$out/$arm/_deps/http_lib-src}" rev-parse HEAD 2>/dev/null || echo unknown)"
+	done
 	;;
 run)
 	out="$2" pairs="$3"
