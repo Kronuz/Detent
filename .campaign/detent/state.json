@@ -11166,6 +11166,21 @@
         "todo": "cc2239e0"
       },
       "text": "to do, critical path first:\ntodo: resume http-client-adoption (its journal waits on jobs 261207-174956-94069d and 261207-175000-46d41b, which passed 4 min ago; new): `campaign status http-client-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-07T23:00:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-07T23:00:27",
+      "by": "campaign",
+      "closed": "not yet: http CI 48003648347 is red on every platform and a contributor is changing the TLS pending()/read-ahead and cancellation code; the security review launches at the fixed, CI-green head",
+      "id": "msg-922",
+      "settles": {
+        "todo": "63d4e167"
+      },
+      "text": "to do, critical path first:\ntodo: review http-client-adoption (its journal says ready for review; then launch its security review; new): `campaign set http-client-adoption status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
