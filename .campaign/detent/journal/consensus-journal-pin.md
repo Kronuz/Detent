@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: waiting on journal-record-order's landing for A1
+State: ready for review
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,13 +21,12 @@ not in my file set until consensus-transport-budgets lands). Untagged run 261208
 
 ## Next
 
-1. When the lead names journal-record-order's landed commit and CMakeLists.txt is back in my set: pin it (A1),
-   rerun the leave test (positions may move again), then A3 (campaign verify).
-2. Push the branch once evidence is submitted.
+1. Merged consensus main (b5c70f2) and pinned journal at 10168c3 (consensus:1073b54; CMakeLists.txt one line, as the lead's quest A1 requires although the file set lists the test only).
+2. Submit A1 (grep job) and A3 (campaign verify: suite at the pin, plain, no --ref), then push the branch.
 
 ## Blocked on
 
-A1 and A3 wait on journal-record-order landing and CMakeLists.txt returning to this quest.
+None.
 
 ## Evidence
 
