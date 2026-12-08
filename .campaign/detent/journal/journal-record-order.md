@@ -1,6 +1,6 @@
 # journal-record-order: journal
 
-State: waiting on jobs (round 1 at journal:8ffd0ea): F1 fails-without 261207-224425-1c43ea 261207-224429-c6af6b 261207-224433-02dd71 261207-224437-b9ec9f 261207-224441-13c636 261207-224446-204e8a 261207-224450-e878ee; R6 261207-224636-29fd50 261207-224639-040ba4 261207-224643-99ab36; A3 261207-181256-760a42; A4 261207-181337-e3f3d0 261207-181342-d4e046 261207-181347-1847a1 261207-224508-80230a 261207-224513-090404 261207-224516-c48f0c 261207-224520-bda578; and the queued A2 fails-without below
+State: waiting on jobs (round 1 at journal:8ffd0ea): F1 fails-without 261207-224425-1c43ea 261207-224429-c6af6b 261207-224433-02dd71 261207-224437-b9ec9f 261207-224441-13c636 261207-224446-204e8a 261207-224450-e878ee; R6 261207-224636-29fd50 261207-224639-040ba4 261207-224643-99ab36; A3 baseline probe 261207-233339-dc5dd0; A4 261207-181337-e3f3d0 261207-181342-d4e046 261207-181347-1847a1 261207-224508-80230a 261207-224513-090404 261207-224516-c48f0c 261207-224520-bda578; and the queued A2 fails-without below
 Quest: .campaign/detent/quests/journal-record-order.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -76,6 +76,23 @@ Session 2 (fresh contributor, after the 21:55 reboot), 22:40:
 - CI at 8ffd0ea: run 47969125234 green on all 9 platforms, linux-tsan included.
 - Suite 261207-181404-0f06db: 175 of 175 pass, 0 FAIL lines. A2 head 261207-181009-777c40: 42 of
   42. Probe 261207-175802-778efb: 9 of 9 (owned_create both modes, journal and store tests).
+
+Session 3 (fresh contributor), 23:35, code untouched (journal:81b07da head):
+- Strict A4 so far: after plain run 1 261207-181332-0daa62 (22:26:04-22:26:06) and run 2
+  261207-181337-e3f3d0 (23:19:38-23:19:40) done, exit 0, no overlap; 181342-d4e046 (after full),
+  181347-1847a1 (before full), 224508-80230a (before plain 3) show "running" with no began time,
+  224513-090404, 224516-c48f0c, 224520-bda578 queued. No before-plain run 1-2 post-reboot yet.
+  Every A2 fails-without above (F1 T3-T10, R6a/R6b/R4) is still queued: nothing to read yet.
+- DEFECT SIGNAL (lead): A3's close-cut probe 261207-181256-760a42 (strata:9748b770, journal
+  8ffd0ea, `group_refound_test close-cut 16`) FAILED: 128 cases, 7 FAIL lines, 0 "holds no
+  group" refusals: six "close cut, two disk, a write" seeds 3,4,5,7,11,14 "strata's durable head
+  P_H = 5 is below the recovered log's base (6): the index is older than the journal", one
+  (seed 16) "P_H = 6 past the recovered log's end E = 5: the journal is older than the index".
+  A3's own criterion (crash seeds 1-41 plain, 261207-181256-321206) passed, 820 cases. Baseline
+  at journal main 518a209 queued: 261207-233339-dc5dd0 (same command). If it passes there, the
+  quest's ordering moved a close cut across strata's index/journal pair; if it fails too, it is
+  pre-existing.
+- CHANGELOG entry (scratch changelog.md) and the Cost section wait for the strict numbers.
 
 A2 fails-without (mutant, case, mode, row, job; each --after the head job): F2 layout_new plain T1 261207-181021-694ac1; F2 layout_repartition plain T2 261207-181026-397842; F1 (7a576b7) close plain T3 261207-224425-1c43ea; F1 commit_closes plain T4 261207-224429-c6af6b; F1 park plain T5 261207-224433-02dd71; F1 transition plain T6 261207-224437-b9ec9f; F1 block plain T7 261207-224441-13c636; F1 bounds plain T8 261207-224446-204e8a; F1 lose plain T9-T10 261207-224450-e878ee; F6 open_killed plain T13 261207-181108-a1a361; F6 open_killed full T13 261207-181113-c20169; F3 checkpoint plain L3 261207-181118-471f73; F3 block plain L3 261207-181122-2dbcb2; F3 sealed plain L8 261207-181127-202df4; F3 staged plain L8 261207-181131-1630c3; F4 segment plain L5 261207-181136-8142b8; F5 reclaim plain L6 261207-181140-5794f9; F5 owned_reclaim plain O2 261207-181143-e8d2bb; F7 owned_append plain O1 261207-181147-cfb2bc; F7 owned_checkpoint plain O1 261207-181150-9f6332; R1 killed_checkpoint plain L7 261207-181153-fe4de5; R1 killed_checkpoint full L7 261207-181156-9524d6; R1 killed_reclaim plain L7 261207-181159-b0f676; R1 killed_reclaim full L7 261207-181202-8ef433; R4 close full T3-R4 261207-181206-45588b; R4 commit_closes full T4-R4 261207-181209-922754; R4 park full T5-R4 261207-181213-a8ac20; R5 owned_create plain O1-R5 261207-181217-242952; R5 owned_create full O1-R5 261207-181222-0c234a; R6a close_in_doubt 261207-224636-29fd50; R6b split_orphan 261207-224639-040ba4; R4 sync_seam 261207-224643-99ab36
 
