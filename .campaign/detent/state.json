@@ -11604,12 +11604,11 @@
         "stash-fit"
       ],
       "provides": [],
-      "reason": "owner (2026-12-08): archive stash and scheduler",
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "review",
       "title": "archive the stash and scheduler repositories",
-      "updated": "2026-12-08T04:23:31",
+      "updated": "2026-12-08T04:24:33",
       "worktree": "../Detent-wt/detent/archive-stash-scheduler"
     },
     "async-drivers": {
