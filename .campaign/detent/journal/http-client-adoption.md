@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261208-032304-a3c669 261208-032307-8610cf 261208-032309-bf4b38 261208-032312-f8628a 261208-032323-8ec10a 261208-032326-ec92f4
+State: waiting on jobs 261208-073438-555ef3 261208-073451-bc328e
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,19 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Round 5 (resume brief, lead): main merged (Detent:d59f86b); pins at Detent:f3cf908: http
+db4e734 (one read buffer per connection), consensus dacab03 (main), journal a2f10bf, completion
+9ca83cc, faultlab 0d1d33d; reactor 9e966bd, task 477a7d3 unchanged. tools/check_pins.py at that
+commit: one mismatch, "faultlab (CMakeLists.txt) declares journal at a412175; the manifest pins
+a2f10bf" (Blocked on 3). Bench (Detent:b4ba9fa): both arms clear stale http/reactor overrides,
+the build prints each arm's http commit, and BENCH_TRACE_ALLOCATIONS traces one extra op's
+allocations after the measured loop. A6 experiment 1: 261208-073438-555ef3 (strict probe:
+open's allocations by caller, main-thread `sample` profile, main e7b40fa vs head). Build probe
+at the new pins: 261208-073451-bc328e. Lead's A/B e57d27 summarized (median of per-pair ratios):
+open B/A 0.906 (59.6 -> 54.6 us), 41,074 -> 10,402 B, 30 allocations both; next-raw 1.026.
+Round 4's 8ec10a vs main: open A 47.0 us, B 57.9 us (B/A 1.224); 27 vs 30 allocations, 8,068 vs
+41,074 B.
 
 Round 4 (lead's answer to Blocked on 1, then msg on d80a96): consensus suite 261208-005709-d80a96 at
 consensus:2ea23c9 failed 178/180 on a test race (two fetch-alongside cases sharing a journal
@@ -106,6 +119,18 @@ consensus:00207af (item 2, Blocked on 1).
    first); (c) land with the pins gate waived, recorded, until (b). Recommend (a): smallest, and
    it keeps the gate unloosened (D152).
 2. A2 and A9 are the lead's: land http and reactor on their mains with CI green and name the runs.
+3. The pins gate at the brief's pin set (lead): faultlab:0d1d33d's CMakeLists.txt declares
+   `journal_src` at journal:a412175 (the MemoryIO fixture generator, under the OFF option
+   FAULTLAB_REGENERATE_MEMORY_IO), so check_pins reports it against journal:a2f10bf. pin-wave's
+   ruling 13 had moved it to test/fixtures/memory_io_gen.cmake (faultlab:535f606, skipped by the
+   check); faultlab:08dcfcb..0d1d33d brought it back into CMakeLists.txt, and faultlab main is
+   0d1d33d. consensus:dacab03 pins the same faultlab, so no main pin set passes. Neither faultlab
+   nor tools/ is in this quest's files. Options: (a) faultlab commit moving the declare back
+   under test/ (as 535f606), then consensus and Detent pin it: the gate stays as it is, but it
+   costs a consensus re-pin; (b) check_pins skips a declare whose name differs from the
+   manifest's (`journal_src` is not `journal`) or one under an OFF option: a tools/ change for
+   the lead; (c) waive this one line, recorded. Recommend (a) as faultlab's own fix if consensus
+   re-pins soon anyway, else (b). Detent builds and the rest of the round proceed.
 
 ## Evidence
 
