@@ -1,11 +1,19 @@
 # strata-close-flush-both-devices: journal
 
-State: ready for review
+State: waiting on jobs 261208-083129-69a6e3 261208-083134-8f6bbf 261208-083147-6d207b 261208-083152-069a4d 261208-083156-6af67e 261208-083201-6cefc8 261208-083206-af7ee1
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
 
-Round 1 at strata:7720186a: fix (strata:6a70be46) and docs (strata:7720186a) committed; jobs next.
+Round 1 at strata:7720186a, jobs (journal 10168c3 as a ref unless named):
+- 261208-083129-69a6e3 A1/A2: close-cut 16 and 41, 0 FAIL, flushes by value
+- 261208-083134-8f6bbf A1 fails-without: close-cut 16 at strata:9748b770
+- 261208-083147-6d207b A2 fails-without: mutant close-unbarriered, close-cut 16
+- 261208-083152-069a4d A2 fails-without: mutant close-index-unflushed, close-cut 16
+- 261208-083156-6af67e A2 fails-without: mutant close-flush-early, its re-found case
+- 261208-083201-6cefc8 A4: crash seed=1-41 plain
+- 261208-083206-af7ee1 A4: check suite (pinned journal a2f10bf)
+- 261208-083213-ed4fa6 probe for Blocked on 3: checkpoint-cut 16 (expected to fail)
 
 ## Next
 
