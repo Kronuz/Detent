@@ -1,6 +1,6 @@
 # journal-record-order: journal
 
-State: working
+State: ready for review at a257e79 (proof jobs queued behind probe 261207-155422-4dc4e4)
 Quest: .campaign/detent/quests/journal-record-order.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,9 +17,13 @@ every segment release), F5 1061207 (reclaim orders before its first removal), F7
 manifest OrderFiles before rename); docs+bench 5c2b2e5; build fix journal:575f6d5 (F3's enum
 took the name of class TurnBarrier: renamed TurnOrder). A4 before commit 22530b0 (main + bench,
 ref refs/mutants/journal-record-order/a4-before).
+Harness fix journal:a257e79: before-fix probe 261207-145858-09b2a6 (aad3de8, exit 1, 1,763
+failures) showed bounds/lose never built their base (searched the whole 3,000-byte batch across
+block headers) and layout_new/transition (full, cuts 19-21 / 13-15) refused a new group
+recovered created and empty, a legitimate state. Every other plain case failed at cuts past its
+operation's first commit; open_killed failed at kill 7 in both modes (N1).
 Probe 261207-145850-a6db3e failed to build (the TurnBarrier name clash, 4 errors, all in
-turn_driver.h). Probes now: 261207-154116-17c168 (head 575f6d5, every case both modes),
-261207-145858-09b2a6 (aad3de8, before fixes). A4 before (strict, plain, 22530b0):
+turn_driver.h). Head probe 261207-155422-4dc4e4 (a257e79; 17c168 at 575f6d5 cancelled). A4 before (strict, plain, 22530b0):
 261207-150934-8fadc1, 261207-150936-770d7c: close median 0.435/0.467 ms, checkpoint
 0.758/0.834, reclaim 0.585/0.648, create 0.530/0.566.
 Mutants: .scratch/detent/journal-record-order/mutants.sh (F3's by hand: the rename touches its
@@ -76,3 +80,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    T13): the cut there leaves the older record naming a missing file, the quest's class.
 2. No design-check stop for the table: the fixes extend the delete's ordered commit (D2) to
    every commit and add ordering points at existing sites; no new state machine.
+3. A new group may recover created and empty in layout_new and transition (its create is its
+   own record; the batch after it was never acknowledged at any cut that leaves it out).
+4. Mutants are head minus one fix's include/ diff (mutants.sh); F3's is one line by hand
+   (the checkpoint publication's order `none`), since journal:575f6d5 renamed its lines.
