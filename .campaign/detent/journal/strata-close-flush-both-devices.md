@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: waiting on jobs 261208-112920-9b3079 261208-112924-c9b45b 261208-112933-9bccc8 261208-112937-128495 261208-112941-4451ad 261208-112945-8d1929 261208-112957-fb397a 261208-113002-9ba721 261208-113006-9ede8d 261208-113010-765444 261208-113018-144d52 (round 3 ready for review at strata:2e2194fc)
+State: waiting on jobs 261208-112924-c9b45b 261208-112933-9bccc8 261208-112937-128495 261208-112941-4451ad 261208-112945-8d1929 261208-113006-9ede8d 261208-113010-765444 (round 3 ready for review at strata:2e2194fc; strata:894eb94c adds A4's numbers, docs only)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -35,10 +35,10 @@ Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261208-112920-9b3079 (close-cut 16, 41); fails-without 261208-112957-fb397a (9748b770, journal 804b671) |
-| A2 | 261208-112920-9b3079 (checkpoint-cut 16); fails-without 261208-113002-9ba721 (7720186a, journal 804b671); D196's base run 261208-102151-27eeac (941e2e7a: 19 "index older than the journal") |
+| A1 | 261208-112920-9b3079 (done: close-cut 16 256 cases ok, 41 656 ok, 0 FAIL, 0 holds-no-group); fails-without 261208-112957-fb397a (9748b770, journal 804b671: exit 1, 7 "two disk, a write" FAIL) |
+| A2 | 261208-112920-9b3079 (checkpoint-cut 16: 128 cases ok); fails-without 261208-113002-9ba721 (7720186a, journal 804b671: exit 1, 10 FAIL); D196's base run 261208-102151-27eeac (941e2e7a: 19 "index older than the journal") |
 | A3 | 261208-112920-9b3079 (flushes by value); mutants 261208-112933-9bccc8 (close-unbarriered), 261208-112937-128495 (close-index-unflushed) |
-| A4 | 261208-113018-144d52 (strict: checkpoint, checkpointing close, release; before 941e2e7a, after head) -> group-close.md |
+| A4 | 261208-113018-144d52 (strict, done): checkpoint 6 -> 49 ms, checkpointing close 5 -> 32 ms, head-moving release 0.9 -> 22 ms per group, flushes 2/2/1; group-close.md at strata:894eb94c |
 | A6 | group-close.md "strata's head never passes the journal's flushed log", table at strata:4878322a |
 | A7 | 261208-112924-c9b45b (release-cut 8, running-cut 8); mutants 261208-112941-4451ad (release-unflushed), 261208-112945-8d1929 (install-unflushed) |
 | A5 | 261208-113006-9ede8d (crash seed=1-41 plain); suite 261208-113010-765444 |
