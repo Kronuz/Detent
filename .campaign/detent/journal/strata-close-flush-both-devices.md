@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: ready for review (round 4 at strata:90384831, cost table at strata:58ec681a; every job read whole)
+State: waiting on jobs 261208-141207-1128d4 261208-141209-314ae7 261208-141211-37e8ed 261208-141213-8b634c 261208-141214-a24182 261208-141216-bda7a4 261208-141218-7049e1 261208-141219-63737d (the 8 mutants again at strata:58ec681a); round 4 otherwise ready for review
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -55,7 +55,11 @@ Round 4 (lead: the install path's V5 sweep, table first):
 
 ## Next
 
-1. The whole-mechanism re-review (the lead's, V5 at max), the install path's table included.
+1. Read the 8 mutant reruns whole; swap their ids into A2, A3 and A7. The docs-only commit
+   strata:58ec681a (A4's table) staled the round-4 mutants: `campaign` moves a script-applied
+   mutant with any change to the file set, docs included, while `job submit` called them identical
+   (it returned the old ids; resubmitted with --force). Tool issue for the lead to route.
+2. The whole-mechanism re-review (the lead's, V5 at max), the install path's table included.
 
 ## Evidence
 
