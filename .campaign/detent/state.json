@@ -12077,11 +12077,15 @@
       "milestone": "M5 Release candidate (RC-5)",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "blocked",
       "title": "storage_wait_ns counts native job syncs on Linux io_uring and FreeBSD AIO",
-      "updated": "2026-12-01T17:32:35"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:34:40"
     },
     "authority-pages-design": {
       "accepted": {},
