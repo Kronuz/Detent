@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261208-125123-6369b2 261208-125131-ec4726 261208-125134-27554c 261208-125137-26a48d 261208-125139-935a5d 261208-125142-9b934e 261208-125145-75f221
+State: ready for review
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -124,12 +124,9 @@ consensus:00207af (item 2, Blocked on 1).
 
 ## Next
 
-1. Read round 7's jobs whole when they end (grep FAIL, never tail); fix what fails. One wait
-   (600 s) ended with all seven queued or running.
-2. From the A/Bs 261208-125142-9b934e and 261208-125145-75f221, write the exclusive A/B section of
-   `docs/perf/http-client-adoption.md` (A6, A7, A13): B/A per workload and metric, the A/A noise,
-   and what stays open (the MSG_PEEK checks, After release 1). Docs only: the gates carry.
-3. Read CI 48158690510 (asan, tsan; A3) when it ends.
+1. CI 48158690510: macos-x86_64 and macos-arm64 were still running when the round was set ready;
+   every other job, asan and tsan included, passed.
+2. The lead's review and the owner's call on A6's open gap (Result).
 
 ## Blocked on
 
@@ -170,19 +167,19 @@ mutant jobs stay A5's fails-without.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261208-125131-ec4726 (`client_adoption_checks.sh private`); gate pins 261208-125124-a6d4c1 (passed, read whole: 32 libraries, 43 shared declarations, 0 mismatches) |
+| A1 | 261208-125131-ec4726 (`client_adoption_checks.sh private`: PASSED, 4 ok); gate pins 261208-125124-a6d4c1 (32 libraries, 43 shared declarations, 0 mismatches) |
 | A2 | [manual] lead: http and reactor on their mains, CI runs named |
-| A3 | gate native 261208-125123-6369b2; asan, tsan: Detent CI 48158690510 (Docs 48158689602) at Detent:1719860 |
-| A4 | 261208-125134-27554c |
-| A5 | 261208-125137-26a48d; fails-without: F1 261207-230036-be21b7, F2a 261207-224229-3532d8, F2b 261207-224233-efe56a, F3 261207-230040-9eb53c, F4 261207-230043-3a4aa2, F5 261207-230048-89ab47, F6 http 261207-230051-cc3f0c, F6 Detent 261207-230125-accac3, F7 261207-230055-a91e99, run's stop token 261207-230059-c1ab08, relay stop bridge 261207-230128-64f610 |
-| A6 | exclusive A/B, base Detent@83e510c (main's code), 9 rotating pairs: session paths 261208-125142-9b934e, relay and probes 261208-125145-75f221 |
-| A7 | [artifact] `docs/perf/http-client-adoption.md`: its exclusive A/B section is written from 9b934e and 75f221 when they end |
+| A3 | gate native 261208-125123-6369b2 (242/242, test_local_trusted_paths skipped by its own condition); asan, tsan: Detent CI 48158690510 at Detent:1719860, linux-asan-ubsan and linux-tsan green |
+| A4 | 261208-125134-27554c (8/8) |
+| A5 | 261208-125137-26a48d (46/46); fails-without: F1 261207-230036-be21b7, F2a 261207-224229-3532d8, F2b 261207-224233-efe56a, F3 261207-230040-9eb53c, F4 261207-230043-3a4aa2, F5 261207-230048-89ab47, F6 http 261207-230051-cc3f0c, F6 Detent 261207-230125-accac3, F7 261207-230055-a91e99, run's stop token 261207-230059-c1ab08, relay stop bridge 261207-230128-64f610 |
+| A6 | exclusive A/B, base Detent@83e510c (main's code), 9 rotating pairs: 261208-125142-9b934e, 261208-125145-75f221. The +13.2% full copy is closed (next-raw 0.924, next-zstd 0.910); the open's gap remains, 1.234 (56.2 -> 65.6 us, A/A 0.160), brought to the owner (Result) |
+| A7 | [artifact] `docs/perf/http-client-adoption.md`, "Exclusive A/B (A6, A13)" (Detent:3bc5a0d) |
 | A8 | [artifact] `docs/EXTRACTION_CHECKLIST.md`, EX-2's row (Detent:49a1ca3) |
 | A9 | [manual] lead names the http commit (http:fb99151) and its CI run (48006619911, green) |
-| A10 | 261208-125137-26a48d |
-| A11 | 261208-125139-935a5d (`client_adoption_checks.sh profiles`, http ref http:c483bc0, old http:24d2416) |
-| A12 | 261208-125134-27554c |
-| A13 | 261208-125142-9b934e, 261208-125145-75f221 |
+| A10 | 261208-125137-26a48d (46/46) |
+| A11 | 261208-125139-935a5d (`client_adoption_checks.sh profiles`: PASSED, 16 ok; http ref http:c483bc0, old http:24d2416) |
+| A12 | 261208-125134-27554c (8/8) |
+| A13 | 261208-125142-9b934e, 261208-125145-75f221: allocations, bytes, connections, peak RSS and admitted ledger peak per path (`docs/perf/http-client-adoption.md`) |
 | A14 | [artifact] `docs/EXTRACTION_CHECKLIST.md`, "EX-2 inventory" (Detent:e858230) |
 
 Round 1 (superseded by round 2's heads, cancelled while queued): 261207-224429-635152,
@@ -195,9 +192,19 @@ directory, fixed); 261207-224501-83a026 (native at Detent:daf8749, cancelled for
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Detent's private HTTP clients are deleted; the session, the relay upstream and the probes run on
+`http::client` (http:c483bc0) over `reactor::tls` (reactor:9e966bd), with consensus:8b10980 and
+journal:804b671. Round 7's jobs all passed, each log read whole (grep FAIL): native 242/242, A1
+and A11 PASSED, A4/A12 8/8, A5/A10 46/46, pins 0 mismatches. Costs against main
+(`docs/perf/http-client-adoption.md`, 9b934e and 75f221): the 100K-record copy 8-9% less caller
+CPU (A6's +13.2% closed); relay and probes within A/A noise.
+
+For the owner (A6): the session open still costs a median 9.4 us (+23%) more caller CPU than main
+(56.2 -> 65.6 us, A/A noise 0.160, per-pair 1.00-2.02), 30 vs 27 allocations, 10,402 vs 8,068 B.
+The pool's MSG_PEEK checks explain at most about 4%; the rest is not attributed. An open runs
+once per session, not per record. Options: (a) land with the gap recorded and attribute it in
+http after release (recommended); (b) hold the landing for an attribution round (a `sample`
+profile and allocation trace of open at http:c483bc0 vs main).
 
 ## Rulings I made
 
