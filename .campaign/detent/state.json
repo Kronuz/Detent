@@ -20181,9 +20181,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "HostTransport's window and data queue count wire bytes, and the defaults hold the frames they name",
-      "updated": "2026-12-08T02:42:02",
+      "updated": "2026-12-08T03:31:27",
       "worktree": "../consensus-wt/detent/consensus-transport-budgets"
     },
     "consensus-transport-test-flakes": {
