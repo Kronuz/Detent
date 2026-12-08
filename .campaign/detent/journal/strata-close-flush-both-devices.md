@@ -60,7 +60,13 @@ Round 4 (lead: the install path's V5 sweep, table first):
    strata:58ec681a (A4's table) staled the round-4 mutants: `campaign` moves a script-applied
    mutant with any change to the file set, docs included, while `job submit` called them identical
    (it returned the old ids; resubmitted with --force). Tool issue for the lead to route.
-2. The whole-mechanism re-review (the lead's, V5 at max), the install path's table included.
+2. CI at strata:90384831 (run 48155915684; 58ec681a is docs only, no new run): 10 of 11 jobs
+   green, linux-x86_64-gcc failed one test, group_catalog_attach "five groups opened while the
+   first wrote: 5, 0 writes" (a timing check: a writer thread must land a write while five
+   groups open, 0.02 s). The same job passed it in run 48114036222 and main's CI is green.
+   Failed job rerun once on GitHub; probes 261208-141604-746479 (attach x500 at the head) and
+   261208-141606-979cad (at main 85c64fba) say whether it is a flake and whose.
+3. The whole-mechanism re-review (the lead's, V5 at max), the install path's table included.
 
 ## Evidence
 
