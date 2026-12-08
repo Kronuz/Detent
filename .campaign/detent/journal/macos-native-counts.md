@@ -1,6 +1,6 @@
 # macos-native-counts: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/macos-native-counts.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,11 +9,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Both tests count the macOS file primitives (Read, Write, Sync, SyncData) the queue accepted as the
+work and require that nothing ran natively; Linux and FreeBSD keep the queue's counts. Jobs submitted
+at the code commit.
 
 ## Next
 
-1. <step>
+1. Record the job ids, then read each log whole (grep FAIL) and fill the Evidence table.
 
 ## Blocked on
 
@@ -40,4 +42,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- test_service: health carries only the aggregate and the 12 legacy per-primitive arrays (SyncData is an extension, not exposed). macOS checks `io_native_submitted == 0` and Write+Sync+Read of `io_fallback_by_primitive` > 0.
+- test_transport_peers: macOS requires the accepted file primitives > 0, `native_submitted == 0` and `fallback_submitted == fallback_completed` (drained), the analog of `native_completed > 0 && submitted == completed`.
