@@ -13608,7 +13608,9 @@
         "src/**",
         "test/**",
         "docs/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "tools/mutants.py",
+        "README.md"
       ],
       "journal": "../Detent-wt/detent/completion-plain-data-barrier",
       "landed": [],
@@ -13618,11 +13620,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "D198 review R1: mutant f1's anchor in tools/mutants.py is on the changed line; R2: README.md:80 states plain sync_data",
       "repo": "../completion",
       "risk": "high",
       "status": "review",
       "title": "macOS plain sync_data orders the turn (F_BARRIERFSYNC)",
-      "updated": "2026-12-08T11:54:24",
+      "updated": "2026-12-08T12:23:38",
       "worktree": "../completion-wt/detent/completion-plain-data-barrier"
     },
     "completion-sync-data": {
