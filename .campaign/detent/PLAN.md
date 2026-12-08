@@ -26,7 +26,8 @@ its reason:
 - A working install: a clean installation and the service lifecycle of the agent on the supported
   platforms (rc5-release-candidate, narrowed to these).
 - No lost data: no power cut leaves a record naming a missing or torn file (journal-record-order),
-  and a plain close on two disks reopens after a power cut (strata-close-flush-both-devices).
+  a plain close on two disks reopens after a power cut (strata-close-flush-both-devices), and a
+  recovered group serves only what recovery made durable (journal-recovery-sync).
 - Main's required CI green, and docs that match the landed tree for what ships.
 
 `status` and the morning report lead with one line: "release: N of M items met; finishing: X;
@@ -171,6 +172,7 @@ criteria. After release: parked, reason "after release (D193)".
 | last-mile-reads | release | R2 |
 | rc5-release-candidate | release | A working install: narrowed to the clean installation and the agent's service lifecycle on the supported platforms; the matrix, upgrade and rollback are after release |
 | strata-close-flush-both-devices | release | No lost data: a plain close on two disks must reopen after a power cut |
+| journal-recovery-sync | release | No lost data: a kill, a recovery that serves, then a power cut loses what recovery served (msg-944); after journal-record-order |
 | journal-record-order | finishing | Code on its branch; also no lost data. Waits on the owner's agent-campaign install (ref-credit) |
 | consensus-journal-pin | finishing | Code on its branch (A2 met); pins consensus to journal-record-order's journal |
 | http-client-adoption | finishing | Code on its branch, in its final round |
@@ -204,7 +206,7 @@ criteria. After release: parked, reason "after release (D193)".
 | split-consensus | after release | Moves only |
 | worker-pump-removal | after release | M1b |
 
-Release: 4 items (R1, R2, a working install, no lost data); finishing: 4; parked: 28.
+Release: 4 items (R1, R2, a working install, no lost data), served by 5 quests; finishing: 4; parked: 28.
 
 ## Milestones
 
