@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: ready for review
+State: waiting on jobs 261208-144103-868ba7 261208-144111-72d898 261208-144112-5639cf 261208-144114-583d89 261208-144123-653272 261208-144126-c9552c 261208-144134-d92b47 261208-144137-db395b 261208-144140-ec6ac8 261208-144144-bc586d 261208-144147-af07d5 261208-144150-778bab
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -45,12 +45,16 @@ packs one page inside the pages full-copy job.
 
 ## Next
 
-0. Read whole: 261208-143636-994a99
-   (frames_service x100 at main, CI attribution).
-1. Evidence at the final head: suite, pins, C2 (A2, A3) and its two fails-without jobs
-   (relay-root-forced, agent-build-outside-sites), C2b plain and its fails-without at
-   mutant/agent-no-tree-builds-d9-r4, A1's six jobs rerun; then cancel superseded jobs.
-2. C3's exclusive A/B with an A/A (A4).
+0. Read whole (grep FAIL): suite 261208-144103-868ba7 (pins 261208-144103-b53a9b passed);
+   C2 261208-144111-72d898 (A2, A3); its fails-without 261208-144112-5639cf (relay-root-forced,
+   A2) and 261208-144114-583d89 (agent-build-outside-sites, A3); C2b 261208-144123-653272 and
+   its fails-without 261208-144126-c9552c at mutant Detent:fdda799e (A2); A1's reruns
+   261208-144134-d92b47, -144137-db395b, -144140-ec6ac8, -144144-bc586d, -144147-af07d5,
+   -144150-778bab; CI attribution 261208-144159-641091 (head) and 261208-144207-581867 (main),
+   test_authority_frames_service x100 each. CI at Detent:368bb1cf (pushed).
+1. Paste `campaign brief`'s evidence table into Evidence.
+2. C3's exclusive A/B with an A/A (A4): probe.py must take convergence before it stops the
+   sampler (design C3).
 
 ## Messages
 
@@ -85,8 +89,8 @@ CI at Detent:125530fa (run 48133838081): two failures, neither this quest's. bin
 "not acquired by Runner of type hosted" (main's run 48133001544 failed the same way). macos-arm64:
 test_authority_frames_service, `frames service invariant at 309` (the first `next` answered
 neither 200 nor 204); the quest touches no authority or session code, and the test is the known
-flake of the dropped quest frames-session-busy-flake (journal authority-restart-wake:130). Job
-261208-143636-994a99 runs it 100 times at main.
+flake of the dropped quest frames-session-busy-flake (journal authority-restart-wake:130). Jobs
+261208-144207-581867 (main) and 261208-144159-641091 (head) run it 100 times each.
 
 ## Evidence
 
