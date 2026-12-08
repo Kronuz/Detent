@@ -12106,6 +12106,18 @@
       "closed": "http-client-adoption landed at Detent:cc69a84a; pins agree at Detent:7532da52",
       "id": "msg-943",
       "text": "http-client-adoption: the brief's pin set fails tools/check_pins.py on one line: faultlab:0d1d33d's CMakeLists.txt declares journal_src at journal:a412175 (MemoryIO fixture generator, OFF option) vs the manifest's journal:a2f10bf. pin-wave ruling 13 had moved it under test/ (faultlab:535f606); faultlab:08dcfcb..0d1d33d put it back, and consensus:dacab03 pins that faultlab. Options in the journal's Blocked on 3: (a) faultlab fix + consensus re-pin, (b) check_pins skips a declare named differently from the manifest entry, (c) waive the line. The rest of the round proceeds at Detent:f3cf908."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:08:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:08:58",
+      "by": "kronuz",
+      "closed": "http-client-adoption landed at Detent:cc69a84a; pins agree at Detent:7532da52",
+      "id": "msg-951",
+      "text": "http-client-adoption: pins committed (Detent-wt http-client-adoption 55dc203f: http c483bc0, consensus b5c70f2, faultlab 86f9ce0). tools/check_pins.py there reports 1 mismatch: 'journal (CMakeLists.txt) declares faultlab at 0d1d33d; the manifest pins 86f9ce0'. journal:a2f10bf (and journal main) declares faultlab inside if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR), top-level only, never configured as Detent's dependency. Options: (a) check_pins.py skips declarations in that top-level-only block (tools/, outside my set; yours or widen me); (b) journal re-pins its test faultlab to 86f9ce0, then consensus and Detent re-pin journal (cascade); (c) waive the one mismatch, recorded. Recommend (a). Until ruled I submit verify and the evidence jobs at the next head (the pins gate will fail on this alone); say if you want me to hold them."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
