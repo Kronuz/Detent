@@ -10,11 +10,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 T1. A1's workload is committed in docs/design/last-mile-reads.md (agent-no-tree-builds reads it).
-Writing the probes (docs/perf/last-mile-reads.*) for the cells no existing harness covers.
+Probes committed (docs/perf/last-mile-reads{.sh,.py,-probe.cc,-python.py,-rust.rs}); smoke job
+261208-075030-dc2f7a (light: build, stores, profile build, every cell at its smallest).
 
 ## Next
 
-1. Probes: C/C++ core cells (W, C1, C2, C3, C4), Python, Rust, `detent get`; smoke under light.
+1. Smoke passes; fix what it finds.
 2. Baseline jobs at main, exclusive, <= 10 min each; A/A in every cell.
 3. Profile each cell over 1 ms; write docs/perf/last-mile-reads.md; State ready for review.
 
@@ -50,3 +51,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   is recorded as absent, not measured.
 - C3 (eviction) uses a fresh APFS clone per sample: `purge` needs root, and a clone's data is not in
   the page cache under its new vnodes.
+- Probes live beside the perf note as docs/perf/last-mile-reads{.sh,.py,-probe.cc,-python.py,-rust.rs}
+  (the quest allows probes that change no behaviour to land early); they are outside the named file
+  set, which the lead may widen to them. Jobs run at main with the probes from this branch.
+- Reused: first-read-probe.py's marks (the core's phase profile) and the first-read gate's toolchain
+  and build settings. reader_bench and first_read_core do not cover p99.9, C2-C4, the bindings or
+  `detent get`, so the probe is new.
