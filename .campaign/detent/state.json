@@ -31506,9 +31506,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A recovered group serves only what recovery made durable: recovery syncs what it read",
-      "updated": "2026-12-08T08:06:40",
+      "updated": "2026-12-08T08:29:13",
       "worktree": "../journal-wt/detent/journal-recovery-sync"
     },
     "journal-reopen-closed": {
