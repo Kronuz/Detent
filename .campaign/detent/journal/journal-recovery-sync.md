@@ -1,6 +1,6 @@
 # journal-recovery-sync: journal
 
-State: ready for review
+State: ready for review (journal:2446cb0, main's 804b671 merged)
 Quest: .campaign/detent/quests/journal-recovery-sync.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
