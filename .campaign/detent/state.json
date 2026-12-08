@@ -42724,11 +42724,15 @@
       "milestone": "M3 Client performance (RC-2)",
       "needs": [],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "blocked",
       "title": "RC-2: client performance and updates",
-      "updated": "2026-11-08T15:37:59"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:22"
     },
     "rc3-sustained-capacity": {
       "accepted": {},
