@@ -5,22 +5,19 @@ Quest: .campaign/detent/quests/consensus-transport-budgets.md (the lead's; never
 
 ## Doing
 
-Round 1 code for A1-A5 at consensus:99016dc; iteration job 261208-024243-d3e4af (build, budgets,
-post-bound, stress and neighbours). Next: A7 (fetch replies in the serving budget) and A8 (fuzzer
-non-reading peer), then the round's evidence.
+Round 1 code for A1-A8 at consensus:4da1ebf (99016dc budgets and send bound, 775a356 FetchFile
+and charged replies plus fuzzer op 5, d6bcabf docs and CHANGELOG, 4da1ebf bench/gap_drops.sh).
+Iteration jobs: 261208-024929-8bf25d (build all, new and neighbouring cases), 261208-025050-7c7c2b
+(A2 smoke: main vs head, 2 runs). 261208-024243-d3e4af cancelled (superseded).
 
 ## Next
 
-1. Read job 261208-024243-d3e4af; fix what fails.
-2. A7: serve_fetch charges a reply's size to `serving_` before reading; `overloaded` when it does
-   not fit; over `fetch_bytes` refused before reading; test with a non-reading peer and 256 fetches;
-   mutant charging only queued frames.
-3. A8: rpc_fuzz op that skips draining `next()`; coverage counters for the refusal close, a
-   `reserved_` wait and A4's bound; 20-minute run.
-4. Docs: host-transport.md (budgets in wire frames, the send bound, Tables, Checks rows),
-   rpc-lane.md (A7); CHANGELOG.
-5. Round evidence: suite (A1), A3/A4 fails-without at mutants payload-budgets and post-unbounded,
-   A2 strict A/B job, A5 release runs, push for A6.
+1. Read 8bf25d and 7c7c2b; fix what fails.
+2. Round evidence: State "ready for review"; `campaign verify --for A1`; fails-without at mutants
+   payload-budgets (A3, groups budgets), post-unbounded (A4, groups post-bound), fetch-uncharged
+   (A7, rpc_host fetch-budget); A2 strict job (gap_drops.sh, 12 runs, --ref base=83cb64e); A5
+   release runs of bulk_loops_stress (10 x 300 rounds); A8 light fuzz job (rpc_fuzz.sh 1200, then
+   rpc_coverage.sh and the `++slots_;` line); push for A6.
 
 ## Blocked on
 
@@ -61,6 +58,24 @@ Nothing.
   connection's loop queued the post (a post back, as the receive bound's grant). It so never drops
   a frame the connection's queue would have taken from the same post. A frame dropped there counts
   in the group loop's `dropped`.
+- R5 A7 needs the size before the read, so `FetchReader` returns `FetchFile{size, read}`
+  (fetch.h) for HostTransport and Peers alike (one shape; Detent is greenfield, and no caller
+  outside consensus builds a FetchReader: Xapiand/src has none). `in_memory(bytes)` wraps bytes;
+  the tests' readers go through `bytes_reader` (rpc_hosts.h, groups_test.cc), which builds the
+  bytes at lookup as before, so their timing (sleeps, SIGSTOP in the reader) is unchanged. A read
+  whose size differs from the file's answers handler_failed. `overloaded` maps to
+  resource_unavailable_try_again at the fetcher (it was io_error, which reads as a failed reader).
+- R6 groups_test fetch-alongside set `serving_bytes` to its 1 MiB budget beside 8 MiB replies;
+  with replies charged that would answer `overloaded`. It now sizes `serving_bytes` to the replies
+  a node serves at once (8 x 8 MiB: `fetches` 4 from each of two peers); outgoing and calling stay
+  1 MiB, and every check is unchanged (D152).
+- R7 A8's "A4's bound" read as the bound that closed security F1 in rpc.h (consensus:9bbd632: an
+  ended served call keeps its slot until its last small frame goes, line `++slots_;`). The refusal
+  close is `the peer does not read its refusals`, the outgoing wait `reserved_ += c.reserved = size;`.
+  Counted by `fuzz/rpc_coverage.sh` over the run's corpus, plus a grep of its rpc.txt for
+  `++slots_;` (rpc_coverage.sh is outside the file set). Lead: say if A4 meant another bound.
+- R8 The fuzzer's op 5 toggles reading (op = byte % 6); every checked-in corpus record uses ops
+  0-4, so the replay corpus keeps its meaning.
 - R4 flow_bench gap's top_up keeps per group its window's frames and one more undelivered (it
   checks the data queue admits that) instead of a total over four groups, and "leader dropped"
   sums every loop of node 1 (main's summed the group loops only, missing the bulk loop's).
