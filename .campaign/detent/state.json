@@ -33219,7 +33219,13 @@
         "docs/perf/last-mile-reads-python.py",
         "docs/perf/last-mile-reads-rust.rs",
         "docs/perf/last-mile-reads.py",
-        "docs/perf/last-mile-reads.sh"
+        "docs/perf/last-mile-reads.sh",
+        "src/detent_reader/core.cc",
+        "docs/mechanisms/reader-core.md",
+        "src/detent_local/store_table.cc",
+        "src/detent_local/generation.cc",
+        "src/detent_local/prepared_reader.cc",
+        "src/detent_local/lazy_page_access.cc"
       ],
       "landed": [],
       "lenses": [
@@ -33228,13 +33234,13 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "R2's baseline probes (C++, Python, Rust clients and their driver) live beside the results doc so the numbers are reproducible",
+      "reason": "R2 plan steps 1, 2 and 4: the reader's refresh walk and the cold path's serial reads; step 3 (a format change) waits for a design review, step 5 for the owner",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
       "status": "active",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-08T09:24:37",
+      "updated": "2026-12-08T11:24:16",
       "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
