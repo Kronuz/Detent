@@ -18339,7 +18339,87 @@
       "worktree": ""
     },
     "consensus-read-lease": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-07T23:48:41",
+          "base": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+          "blobs": {
+            "CHANGELOG.md": "100644:bb269b2b9f7ed40b416ba307edabd0c8be6aa744",
+            "CMakeLists.txt": "100644:47273430b8ba0bb036c5b74b1ebceb8aea80d052",
+            "docs/mechanisms/read-lease.md": "100644:043e593ca916ec66c7affc026379216c9c8e669e",
+            "include/consensus/core.h": "100644:040a0f360d0fb01d3f6a048dc71a96bf1b208dcd",
+            "include/consensus/driver.h": "100644:d4764a93dd708ebbeaa482b8bee2f227455581b7",
+            "include/consensus/transport/codec.h": "100644:2633edd3bffed279c292b1b534c61af40ac0bc6c",
+            "include/consensus/transport/peers.h": "100644:e1058512e0df5414392f6ec17635cca4d7a907e9",
+            "include/consensus/types.h": "100644:caed29fd3ae457ba1ed2bb9b566ba473e2896a61",
+            "include/consensus/worker.h": "100644:f8418b33b8fd9f1e5e15bc7ce38bf00d332cd3b1",
+            "test/driver_test.cc": "100644:0fb4bb6f3baac2edb33411d217e877bde12ab8f2",
+            "test/read_lease_mutants.py": "100755:e9346045bbf6f11af4bb63e7e3355a67b1629971",
+            "test/read_lease_test.cc": "100644:78d002eebdf658e0e329d92cecb3df214dda9849",
+            "test/simulation_test.cc": "100644:bde43d2d07737d07d940055a504abef6bf3cba14",
+            "test/transport/codec_test.cc": "100644:a2244da7d906768ec7d646f96556b9080ed1967b"
+          },
+          "by": "review",
+          "commit": "fb4823840aad7f9ef34ebdf739afb49b01232fba",
+          "criteria": "f81616ccf027ebdc",
+          "diffs": {
+            "CHANGELOG.md": "99649030577849a5",
+            "CMakeLists.txt": "a25f688d3e1ff492",
+            "docs/mechanisms/read-lease.md": "48cdd63a6b76261e",
+            "include/consensus/core.h": "5bd2164789c1429e",
+            "include/consensus/driver.h": "c6d1fd438577e8b8",
+            "include/consensus/transport/codec.h": "31008db45c4b69f6",
+            "include/consensus/transport/peers.h": "a5eb2231e1c45875",
+            "include/consensus/types.h": "a389c6da14e8a5df",
+            "include/consensus/worker.h": "72ecc611d8914682",
+            "test/driver_test.cc": "469e50a2ac74660b",
+            "test/read_lease_mutants.py": "55e8ce86b2d49eb5",
+            "test/read_lease_test.cc": "4cb3f7368c03db14",
+            "test/simulation_test.cc": "b0cbe3785e81816d",
+            "test/transport/codec_test.cc": "ca51357b094dafc4"
+          },
+          "findings": {
+            "D1": {
+              "jobs": [
+                {
+                  "cmd": "build/consensus_driver_test lease_refused",
+                  "commit": "fb4823840aad7f9ef34ebdf739afb49b01232fba",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261207-220912-dca2d4",
+                  "level": "light",
+                  "seconds": 1.3,
+                  "state": "done",
+                  "what": "D1: driver_test lease_refused at the fix"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "D2": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "fb4823840aad7f9ef34ebdf739afb49b01232fba",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261207-220851-1dfa08",
+                  "level": "light",
+                  "seconds": 1572.1,
+                  "state": "done",
+                  "what": "consensus-read-lease check suite at fb4823840aad"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "fc76918c1a38529b547e5d81d67cbb5603cc035c",
+          "reviewed": "",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "consensus-lazy-membership-await"
       ],
@@ -18375,7 +18455,7 @@
       "risk": "high",
       "status": "review",
       "title": "A member holds a read lease that ends before any later-term leader can be elected",
-      "updated": "2026-12-07T18:00:25",
+      "updated": "2026-12-07T23:48:41",
       "worktree": "../consensus-wt/detent/consensus-read-lease"
     },
     "consensus-recovered-over-limit-start": {
