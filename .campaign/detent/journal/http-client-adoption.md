@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: blocked on lead: the consensus commit that pins journal:804b671 (consensus-journal-pin, Blocked on 6); waiting on job 261208-081357-95b59b
+State: blocked on lead: the consensus commit that pins journal:804b671 (consensus-journal-pin, Blocked on 6)
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -130,50 +130,11 @@ consensus:00207af (item 2, Blocked on 1).
 
 ## Blocked on
 
-1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's
-   reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and
-   faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on
-   consensus:00207af moving only its reactor pin to reactor:9e966bd, pushed as a consensus branch or
-   tag, and Detent pins it: Detent's consensus code is unchanged, the gate passes, but the pin is
-   off consensus main until consensus-journal-pin's wave; (b) move Detent's consensus, journal,
-   completion and faultlab pins together now (consensus-journal-pin's planned "Detent's pins move
-   together", 93 consensus and 35 journal commits, and faultlab's journal declaration must agree
-   first); (c) land with the pins gate waived, recorded, until (b). Recommend (a): smallest, and
-   it keeps the gate unloosened (D152).
-2. A2 and A9 are the lead's: land http and reactor on their mains with CI green and name the runs.
-3. The pins gate (lead, ruled (a) on msg-943): faultlab:0d1d33d's CMakeLists.txt declares
-   `journal_src` at journal:a412175 against the manifest's journal:a2f10bf. The lead reapplies
-   pin-wave's move as faultlab:86f9ce0 (suite 261208-073820-b770b0), pushes faultlab main, then
-   re-pins faultlab in consensus and pushes consensus main. Waiting for those two commits: they
-   go in one more pin commit (f3cf908 is already committed; no rewrite), with http_lib at
-   http:c483bc0 (lead: http main; `git diff db4e734 c483bc0` touches only CMakeLists.txt, the
-   TSan skip and FreeBSD libexecinfo of client_alloc_test, so the A6 probes at db4e734 hold).
-4. Ruled by the lead (resume brief 3): widen the files, adapt with behavior unchanged (Doing,
-   round 6). Was: consensus:dacab03 does not build with Detent (build probe 261208-073451-bc328e, Detent:b4ba9fa):
-   transport-budgets (consensus:99016dc..775a356) makes FetchReader return
-   optional<FetchFile{size, read}>; src/detent_authority/peer_history.cc:8,
-   tests/detent_authority/test_history_transport.cc:126-133 and test_history_large_base.cc:80 use
-   optional<string>. None is in this quest's files, and the adoption (size without reading, read
-   lazily, so the serving pool counts the reply first) is an authority mechanism change. Options
-   (msg-945): (a) pin only http c483bc0, keep consensus a631751 and its wave pins (the pins gate
-   passed there, 6c170f), the wave and FetchFile go to consensus-journal-pin; (b) widen the files
-   and adopt FetchFile here; (c) consensus 83cb64e, off main with a faultlab re-pin. Recommend (a). The final-head evidence
-   (verify, A1, A4/A12, A5/A10, A11, A13, the exclusive A/Bs) waits for them; A6's probes go on.
-5. Ruled (a) on msg-946 (lead, closed): the set holds test_history_large_base.cc; its line 80
-   reads `file->read()` (Doing). Was: tests/detent_authority/test_history_large_base.cc is outside the widened file set and fails to
-   build at consensus:dacab03 (probe bc328e, line 80: `bytes = read(name)` assigns
-   optional<FetchFile> to optional<string>). The fix, behavior unchanged, replaces line 80
-   `bytes = read(name);` with `if (auto file = read(name)) bytes = file->read();` (the size check
-   on the next lines stays). Options: (a) widen the set by that one file and I commit it; (b) the
-   lead commits it on this branch. Recommend (a). Sent as msg-946. The round's build waits for it.
-6. Ruled (lead, msg-951): journal:804b671 (journal main 10168c3 + the faultlab pin) -> consensus-
-   journal-pin pins it on consensus main -> this quest pins journal:804b671 and that consensus
-   commit, then the final-head evidence; this quest lands after consensus-journal-pin. Was: tools/check_pins.py reports "journal
-   (CMakeLists.txt) declares faultlab at 0d1d33d; the manifest pins 86f9ce0". journal:a2f10bf
-   (and journal main) declares faultlab only inside `if(CMAKE_SOURCE_DIR STREQUAL
-   CMAKE_CURRENT_SOURCE_DIR)`, never configured as Detent's dependency. Options: (a) check_pins.py
-   skips that top-level-only block (tools/, outside the set); (b) journal re-pins its test faultlab,
-   then consensus and Detent re-pin journal; (c) waive the one mismatch, recorded. Recommend (a).
+6. The consensus commit that pins journal:804b671 (journal main 10168c3 + the faultlab pin), from
+   consensus-journal-pin, on consensus main (lead, msg-951). Then this quest pins journal:804b671
+   and that consensus commit and submits the final-head evidence; it lands after
+   consensus-journal-pin. Detent needs no code change for journal 10168c3: probe
+   261208-081357-95b59b passed, native suite 242/242 (lead's read).
 
 ## Evidence
 
@@ -181,7 +142,8 @@ Round 6 superseded (lead, Blocked on 6): pins 261208-081218-69a5b3 failed on jou
 declaration alone, as expected; cancelled while queued: 261208-081217-4afda9, -081219-60dcdd,
 -081222-bceba6, -081224-6d447d, -081226-537ea1, -081228-fdb0ec, -081230-f5254f. Probe for the
 coming journal pin: 261208-081357-95b59b (whole build and native suite with journal at journal
-main 10168c3 by FetchContent override, own build directory under $JOB_OUT, light).
+main 10168c3 by FetchContent override, own build directory under $JOB_OUT, light): passed,
+242/242; Detent needs no code change for that journal.
 A6 probe experiment 2, 261208-074007-8d3da7 (exclusive, 9 rotating pairs, open:2000, median of
 per-pair ratios to b = http db4e734): A/A b2 0.973, c (no release-time MSG_PEEK) 0.961, d (no
 MSG_PEEK at all) 0.935; medians b 59.1, b2 61.4, c 59.8, d 56.5 us; allocations 30 and 10,402 B
@@ -297,6 +259,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    the lead; the one-line fix is committed (Doing, round 6).
 9. msg-951 (mine to the lead, journal's faultlab declaration): ruled, the journal wave (Blocked
    on 6); superseded jobs cancelled; the journal 10168c3 probe submitted (95b59b).
+
+10. msg-2 (lead: Blocked on 3 answered, final pins; Blocked on 1 ruled earlier): pins committed
+    at Detent:55dc203; Blocked on 1-5 removed as ruled, only 6 stays open.
 
 ## After release
 
