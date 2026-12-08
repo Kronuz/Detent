@@ -1,6 +1,6 @@
 # journal-running-cut: journal
 
-State: waiting on jobs 261208-125717-413726 261208-125725-0099ec 261208-131816-6df97f 261208-131818-42e0e8 261208-131528-34b23d 261208-131540-95db1a
+State: waiting on jobs 261208-125717-413726 261208-125725-0099ec 261208-131818-42e0e8 261208-131528-34b23d 261208-131540-95db1a
 Quest: .campaign/detent/quests/journal-running-cut.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -97,7 +97,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A1 | `docs/mechanisms/record-order.md` at journal:8c9e116: L1's row, "L1: a turn and the next, in plain mode" and "The class" (the fixes' rows follow the lead's ruling) |
 | A2 | 261208-125714-d6c22a (strata:a6e6973b running cut 64 seeds, journal ca9d559 + completion 9289796 + faultlab 1704d84: 1,728 cases, 0 FAIL, 0 "lost this group"; journal 811d0ce differs only in test/completion_test.cc); fails without: 261208-125717-413726 (same command, journal 804b671 + completion 9ca83cc + faultlab 86f9ce0) |
 | A3 | 261208-115129-5d51b7 (reclaim sweep at journal:6aa7ec3: 0 of 3,911 cuts lose a group, 0 failures), 261208-115137-d0280a (fails-without at the mutant journal:b92ce5e: 14 of 3,911 cuts, all at 512-byte blocks, seeds 3, 6, 7, lose every group; 28 FAIL lines); `flushed` at the pins: in the suite job 261208-131816-6df97f |
-| A4 | pending: 261208-131816-6df97f (gate suite at journal:811d0ce), fails without: 261208-131818-42e0e8 (journal_completion at the mutant journal:656a5b5), 261208-125725-0099ec (strata:a6e6973b refound crash seeds 1-41 plain, journal ca9d559 + its pins) |
+| A4 | 261208-131816-6df97f (gate suite at journal:811d0ce: 187 of 187 passed, 0 FAIL), pending: fails without: 261208-131818-42e0e8 (journal_completion at the mutant journal:656a5b5), 261208-125725-0099ec (strata:a6e6973b refound crash seeds 1-41 plain, journal ca9d559 + its pins) |
 
 Other jobs examined (probes, no criterion): 261208-125727-9e83a1 (gate suite at journal:ca9d559: 186/187, journal_completion 6 FAIL, the macOS native counts; fixed at 811d0ce), 261208-131528-34b23d and 261208-131540-95db1a (journal_completion at ca9d559 with completion 2d5217a and 718aa37: attribution, queued), 261208-131524-448574 (cancelled by the tool: superseded by 34b23d; resubmitted as 95db1a), 261208-115151-742d93 (the suite at journal:6aa7ec3 without the flushed sweep: 186 of 186 passed, 0 FAIL), 261208-112356-c077eb (the dump's first build, a
 compile error in the dump), 261208-112537-3eec46 (the reproduction with the dump),
