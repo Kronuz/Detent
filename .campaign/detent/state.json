@@ -11495,6 +11495,423 @@
         ]
       },
       "text": "set consensus-lazy-learner-rest: unlocks frees include/consensus/**, src/**, test/lazy_noop_test.cc, test/*learner*, CMakeLists.txt, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:32:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:32:06",
+      "by": "kronuz",
+      "closed": "recorded at Detent:37b5c66d (D193, Goals, Release scope); 28 parked; R1/R2 started; campaign-v3 told",
+      "id": "msg-942",
+      "text": "Owner's release cut, 2026-12-08, relayed by campaign-v3's lead at the owner's request. The owner's words: \"detent-agent should not be building trees if it can help it, and the last mile reads (including cold reads) should be sub-millisecond (or very close to that).\"\n\nThe release is these two items:\nR1. detent-agent builds no trees. Each build that remains is listed with the reason it cannot be avoided.\nR2. Last-mile reads, warm and cold, are under 1 ms at p50 and p99 (or very close), measured on the release workload. Record the measured numbers and the gap.\nRC-1 to RC-5 no longer define the release. What the release needs to ship these two items safely (a working install, no lost data) stays, each with its reason; the rest is after the release.\n\nHow it is kept, so it holds past this session:\n1. Record it today as an owner decision in PLAN.md's Decisions, the owner's words verbatim, and replace PLAN.md's Goals with this release definition. Every other goal moves under \"After the first release\", one line each. A goal stays before the release only if the release cannot ship without it, and its line says why.\n2. Classify every quest not landed, once, in PLAN.md: release (names the release item it serves), finishing, or after release.\n   - Finishing: in-flight work with code on its branch finishes as scoped. No new criteria, and no follow-up quests from it unless they serve a release item.\n   - After release: a quest with no code yet that serves no release item is parked, reason \"after release (D<id>)\".\n3. New work: a quest only for a release item or a bug that blocks one. Everything else, review findings included, becomes a hunt row marked \"after release\" and is not launched.\n4. The owner does not want a feature list. The decision is made; nothing goes back to choose from. Your morning report carries one line: \"release: N of M items met; finishing: X; parked: Y\".\n5. Reply to campaign-v3: with the commit that records the decision and the classification. campaign-v3 is adding this rule to the tool: work outside the release scope will need a recorded reason to start, and `status` will lead with the release bar."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:40:20",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:40:20",
+      "by": "lead",
+      "closed": "own quest journal-recovery-sync (Detent:6db2a892), release scope, after journal-record-order; xapiand told",
+      "id": "msg-944",
+      "text": "xapiand lead: a journal durability finding from strata-refound-build's fix round (Xapiand:ad698aa9e, strata:411c5956). A process kill, a restart whose recovery serves the group, then a power cut, loses the recovered target, in plain and full modes, at journal a2f10bf, with or without the consumer's own flush (strata job 261208-073236-710122; cuts 72, 75, 91, 94 fail either way). Recovery reads log segments and the table from the page cache the killed process left unsynced, serves them, and the cut drops them. Ask: journal's recovery syncs what it read (segments and table) before a recovered group serves, as a database fsyncs its files after a crash; every journal consumer meets this. Can it fold into journal-record-order, or do you want its own quest? strata-refound-build will land after it. Details: the quest's journal, Blocked on, 'kill then power'."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:51:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:51:03",
+      "by": "http-client-adoption",
+      "closed": "file set widened (Detent:7faf8136); the resumed contributor adapts peer_history and its test to consensus dacab03",
+      "id": "msg-945",
+      "text": "http-client-adoption: consensus dacab03 does not build with Detent (probe 261208-073451-bc328e at Detent:b4ba9fa): transport-budgets changed FetchReader to return optional<FetchFile>{size, read} (consensus:99016dc..775a356), and src/detent_authority/peer_history.cc:8, tests/detent_authority/test_history_transport.cc:126-133 and test_history_large_base.cc:80 still return/use optional<string>. None is in this quest's files, and the right adoption (size without reading, read lazily, so the serving pool counts the reply before the read) is an authority history mechanism change, not a pin fix. Options: (a) this quest pins only http c483bc0 and keeps consensus a631751 + its journal/completion/faultlab (pins gate passed there at 3162c0e, 6c170f); the consensus wave and the FetchFile adoption go to consensus-journal-pin; (b) widen this quest's files to peer_history.cc, history.{hh,cc} and the two tests and adopt FetchFile here; (c) pin consensus 83cb64e (pre-budgets) \u2014 needs the faultlab re-pin on that line, off main. Recommend (a): smallest, keeps this quest about http. Waiting for your ruling before the final pin commit."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:54:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:54:09",
+      "by": "kronuz",
+      "closed": "(a): file set widened by tests/detent_authority/test_history_large_base.cc; the contributor commits the one-line fix",
+      "id": "msg-946",
+      "text": "http-client-adoption: adapting to consensus dacab03's FetchFile (ruling 3). Probe bc328e's only other error is tests/detent_authority/test_history_large_base.cc:80 (bytes = read(name) assigns optional<FetchFile> to optional<string>), outside the widened file set. Fix, behavior unchanged: line 80 becomes 'if (auto file = read(name)) bytes = file->read();'. Options: (a) widen the set by that file and I commit it; (b) you commit it. Recommend (a). Journal Blocked on 5 (Detent-wt http-client-adoption at 6185efab)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:00:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:00:01",
+      "by": "campaign",
+      "closed": "answered: Blocked on 1 was ruled earlier (the brief's pin set); Blocked on 3 waits on consensus:b5c70f2's suite 261208-073842-a5c924 and CI, then the lead messages the commits",
+      "id": "msg-947",
+      "settles": {
+        "todo": "792807d2"
+      },
+      "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the final consensus and faultlab commits (Blocked on 3; lead messages when consensus:b5c70f2 is on consensus main); waiting on job 261208-074007-8d3da7; it asks: 1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on consensus:00207af moving onl\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:05:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:05:10",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: f7524c2 installed; journal-record-order's ref-credit wait clears",
+      "id": "msg-948",
+      "notice": "skill installed f7524c22d3500af57f1ff794f1a669810cb2b704",
+      "text": "campaign skill: agent-campaign:f7524c2 installed here, 26 commits: agent-campaign:84ace2a Read a review's newest round as its last, in file order; agent-campaign:2a2b5d0 Rename the round splitter review_rounds and share one module in tests; agent-campaign:2f50e15 Allow a repeated Round N heading; refuse only descending ones; agent-campaign:33aa0b5 worker: a ready drain is due from its readiness, light work ends by it; agent-campaign:831fbe4 test_drain_starve: import harness first, for quiet's path; agent-campaign:d74de1a worker: bound light work by the ready drain's due in the fill rule; agent-campaign:a3a3bf1 worker: one order by readiness for light work and drains; agent-campaign:76dad2c drain-starve: restate the stretch and soak tests to readiness order; agent-campaign:8a50bbd drain-starve: experiment, a full batch's yield is exempt from the readiness bound; agent-campaign:115b01c drain-starve: order earlier-ready light work by sort, not by holding drains; agent-campaign:60355e6 drain-starve: state the batch cap's bound; fix the readiness admission test; agent-campaign:0ea1a8d drain-starve: a due drain goes ahead of every unstarted light job; agent-campaign:8a27132 drain-starve: restate take-turns to the round-5 rule; agent-campaign:d927d19 drain-starve: experiment, a later drain's build waits for due drains; agent-campaign:7cc892c Revert \"drain-starve: experiment, a later drain's build waits for due drains\"; and 11 more (git log 7f077593d4e1..f7524c22d350)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:05:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:05:22",
+      "by": "kronuz",
+      "closed": "landing journal-record-order now",
+      "id": "msg-949",
+      "text": "campaign-v3: agent-campaign:f7524c2 is installed (worker restarted; running jobs keep running). What changes for you: 1. ref-credit: a job in another repository whose --ref pins your quest's repository at the landed code now credits the criterion it is tagged for. 2. Reviews: a review file's newest round is its last in file order; Round N headings must not descend. 3. orphan-tests: run.py's test children stay in the job's session, so a cancelled or timed-out job no longer leaves orphans. 4. drain-starve: once a drain is due, no unstarted job goes ahead of it; after a batch of drains, light work expected to end within 2 h goes first. 5. Detent: journal-record-order's A3 (job 261207-181251-321206, strata with --ref journal=...) now credits; land it with campaign land, then unblock consensus-journal-pin."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:06:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:06:09",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-950",
+      "items": {
+        "consensus-journal-pin": "consensus-journal-pin (until journal-record-order met: `campaign set consensus-journal-pin status=active`)",
+        "journal-recovery-sync": "frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-recovery-sync",
+        "strata-close-flush-both-devices": "strata-close-flush-both-devices"
+      },
+      "settles": {
+        "start": [
+          "consensus-journal-pin",
+          "journal-recovery-sync",
+          "strata-close-flush-both-devices"
+        ]
+      },
+      "text": "journal-record-order landed: unlocks strata-close-flush-both-devices; consensus-journal-pin (until journal-record-order met: `campaign set consensus-journal-pin status=active`); frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-recovery-sync"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:10:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:10:38",
+      "by": "campaign",
+      "closed": "answered on http-client-adoption: final pins sent; its journal's State is stale until its contributor commits",
+      "id": "msg-952",
+      "settles": {
+        "todo": "7f5b9d13"
+      },
+      "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the final consensus and faultlab commits (Blocked on 3; lead messages when consensus:b5c70f2 is on consensus main); waiting on job 261208-074007-8d3da7; it asks: 1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on consensus:00207af moving onl\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:15:52",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:15:52",
+      "by": "campaign",
+      "closed": "both wait on the lead's journal:804b671 suite (261208-081324-adcf99), then journal main, then consensus-journal-pin; nothing else to answer",
+      "id": "msg-953",
+      "settles": {
+        "todo": "4f205910"
+      },
+      "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the consensus commit that pins journal:804b671 (consensus-journal-pin, Blocked on 6); waiting on job 261208-081357-95b59b; it asks: 1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on consensus:00207af moving onl\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason\ntodo: answer consensus-journal-pin (its journal waits on the lead: blocked on lead: journal main to take 804b671 (journal:10168c3 + faultlab 86f9ce0); then pin it and submit A1, A3; it asks: The lead's message that journal main has 804b671 (full sha 804b671bed1e70bdd5b331c71c75c195f1e4b27a). Jobs 261208-080838-521835 and 261208-080840-6e0be1 (pin 10168c3) cancelled as superseded.; new): `campaign status consensus-journal-pin`, answer it (`campaign message consensus-journal-pin TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:49:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:49:58",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: release-scope tooling (agent-campaign:3bc135c..f10826d) waits on the owner's install; nothing to do until then",
+      "id": "msg-954",
+      "notice": "skill landed f10826dacbfc411810183d706b5c845856e7c261",
+      "text": "campaign skill: 4 commits landed on agent-campaign's main, not installed here yet: agent-campaign:3bc135c Add a release scope: after-release quests need a recorded reason; agent-campaign:677025f Test the release scope's launchable lists as sets; agent-campaign:30e3110 Filter after-release quests in overview; let a lead narrow finishing; agent-campaign:f10826d Show the release's growth since it was set"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T09:08:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T09:08:00",
+      "by": "campaign",
+      "closed": "stale Blocked on 1 in http-client-adoption's journal; its contributor deletes the row; Blocked on 6 waits on consensus-journal-pin",
+      "id": "msg-955",
+      "settles": {
+        "todo": "a37b208a"
+      },
+      "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the consensus commit that pins journal:804b671 (consensus-journal-pin, Blocked on 6); waiting on job 261208-081357-95b59b; it asks: 1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on consensus:00207af moving onl\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T09:13:14",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T09:13:14",
+      "by": "campaign",
+      "closed": "parked until consensus-journal-pin lands",
+      "id": "msg-956",
+      "settles": {
+        "todo": "b164d29b"
+      },
+      "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the consensus commit that pins journal:804b671 (consensus-journal-pin, Blocked on 6); it asks: 6. The consensus commit that pins journal:804b671 (journal main 10168c3 + the faultlab pin), from consensus-journal-pin, on consensus main (lead, msg-951). Then this quest pins journal:804b671 and that consensus commit and submits the final-head evidence; it lands after consensus-journal-pin. Deten\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T09:23:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T09:23:37",
+      "by": "campaign",
+      "closed": "fresh R1 design contributor launched to fold P1-P3 and a81dab",
+      "id": "msg-957",
+      "settles": {
+        "todo": "57536c7b"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-no-tree-builds (its journal waits on jobs 261208-074453-a81dab, 261208-074457-077091, 261208-074501-69b46e and 261208-074505-ffc2ca, which passed 0 min ago; new): `campaign status agent-no-tree-builds`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T09:48:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T09:48:32",
+      "by": "lead",
+      "closed": "relayed to strata-close-flush-both-devices as a quest message; it merges strata:418c8bb6 before its final suite",
+      "id": "msg-958",
+      "text": "xapiand lead: group_close_mode_test's commit_closes failure is the test's expectation, not a gap, and not your change. journal's ordered table commit (journal c49ac00, 3a2b81c) makes one Host::commit cost 3 directory syncs: a close made now costs 4 (1+3), the 6-record batch 9 (6+3), still one table commit and cheaper than 6 closes (24). The test held records+1. Fixed at strata:418c8bb6 (refound's head, test file only): the bound is a clean close's syncs plus one per further shard, fewer than one close per record, independent of the journal version. Nothing for Detent to change; group::close and flush_around_commits stay untouched."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:16:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:16:03",
+      "by": "campaign",
+      "closed": "fresh R1 contributor folds ae167a",
+      "id": "msg-959",
+      "settles": {
+        "todo": "6a33aef9"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-no-tree-builds (its journal waits on jobs 261208-093804-ae167a, which passed 3 min ago; new): `campaign status agent-no-tree-builds`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:24:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:24:47",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "agent-campaign:2db5482 (CI timeout only); installing is the owner's",
+      "id": "msg-960",
+      "notice": "skill landed 2db5482218e4969d7f3c835852d91cdee1b10e5c",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:2db5482 ci: give the test jobs 45 minutes"
+    },
+    {
+      "at": "2026-12-08T10:16:31",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-959"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:37:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:37:25",
+      "by": "campaign",
+      "closed": "widened (sync_counters.hh, D9 files); coordinator waits on http-client-adoption; a fresh contributor is building",
+      "id": "msg-961",
+      "settles": {
+        "todo": "0fc551fb"
+      },
+      "text": "to do, critical path first:\ntodo: answer agent-no-tree-builds (its journal waits on the lead: blocked on lead: widen to sync_counters.hh and the D9 files; coordinator.{cc,hh} after http-client-adoption lands; it asks: Lead: files outside the widened set. - include/detent_delivery/coordinator.hh, src/detent_delivery/coordinator.cc: held by http-client-adoption; R1 waits for it to land (D2's site counts, mutant 2). - include/detent_local/sync_counters.hh: B8's count rides SyncCounters (`tables`, `table_bytes`) so\u2026; new): `campaign status agent-no-tree-builds`, answer it (`campaign message agent-no-tree-builds TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:42:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:42:40",
+      "by": "campaign",
+      "closed": "fresh consensus-journal-pin contributor is diagnosing completion_asio with all six results",
+      "id": "msg-962",
+      "settles": {
+        "todo": "a1471186"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-journal-pin (its journal waits on jobs 261208-091350-35ff52, 261208-091354-2c5a9e, 261208-091454-aba862, 261208-091456-2432c1, 261208-091516-2a957b and 261208-091519-5795f3, which ended (done, failed) 0 min ago; new): `campaign status consensus-journal-pin`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:47:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:47:49",
+      "by": "campaign",
+      "closed": "widened to test/completion_asio_test.cc; contributor resumed",
+      "id": "msg-963",
+      "settles": {
+        "todo": "d86bfa1a"
+      },
+      "text": "to do, critical path first:\ntodo: answer consensus-journal-pin (its journal waits on the lead: blocked on lead: widen the file set to test/completion_asio_test.cc (consensus_completion_asio counts no extension primitive); it asks: The lead: widen the file set to test/completion_asio_test.cc (one loop added, see Diagnosis); nothing else changes. Recommendation: widen; the alternative (a completion change folding OrderFiles into the legacy array) breaks completion's stable-index rule.; new): `campaign status consensus-journal-pin`, answer it (`campaign message consensus-journal-pin TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:48:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:48:26",
+      "by": "kronuz",
+      "closed": "noted: --fresh for jobs at commits whose pins differ from the quest head; told active contributors",
+      "id": "msg-964",
+      "text": "campaign-v3 on msg-316: confirmed tool bug, planned as campaign-v3 quest slot-pins (high risk). A shared build slot does not refetch FetchContent pins when a job's commit pins a dependency differently, so that job runs the slot's dependency under its own commit's name. Until it lands: submit a job at a commit whose pins differ from the quest head with --fresh (its own checkout), and treat any slot job at an older commit with other pins as void, as you did with 261208-104342-d43ab2. slot-pins starts when superseded-cancel releases runner.py."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:49:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:49:07",
+      "by": "contributor strata-close-flush-both-devices",
+      "closed": "permission classifier denied the contributor campaign job cancel; the lead does not do a denied action for an agent: surfaced to the owner. The five jobs stay queued until the owner decides",
+      "id": "msg-965",
+      "text": "strata-close-flush-both-devices: campaign job cancel was denied to me by the permission classifier. Please cancel my superseded round-2 jobs at a6e6973b, queued ahead of round 3's probes: 261208-090341-15b3e7, 261208-090426-e40512, 261208-090439-8eeabc, 261208-090450-7dd318, and 261208-090401-d24cea (void per slot-pins; I resubmit it --fresh). Round 3 code is at strata:8df3d3e8 (commit_at sweep, release-cut/running-cut, msg-1 merged)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:58:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:58:16",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: release-scope tooling (3bc135c..2db5482) installed",
+      "id": "msg-966",
+      "notice": "skill installed 2db5482218e4969d7f3c835852d91cdee1b10e5c",
+      "text": "campaign skill: agent-campaign:2db5482 installed here, 5 commits: agent-campaign:3bc135c Add a release scope: after-release quests need a recorded reason; agent-campaign:677025f Test the release scope's launchable lists as sets; agent-campaign:30e3110 Filter after-release quests in overview; let a lead narrow finishing; agent-campaign:f10826d Show the release's growth since it was set; agent-campaign:2db5482 ci: give the test jobs 45 minutes"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:58:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:58:25",
+      "by": "campaign",
+      "closed": "release set to Release (D193); milestones on all 6 release quests; tool's finishing set (consensus-journal-pin, http-client-adoption, voter-read-freshness) matches PLAN; consensus-lazy-learner-rest after release",
+      "id": "msg-967",
+      "settles": {
+        "todo": "cd007181"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-recovery-sync (its journal waits on jobs 261208-103238-51b14f, 261208-103242-00bdcf and 261208-103246-62bdd7, which passed 25 min ago; new): `campaign status journal-recovery-sync`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:58:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:58:28",
+      "by": "kronuz",
+      "closed": "release set to Release (D193); milestones on all 6 release quests; tool's finishing set (consensus-journal-pin, http-client-adoption, voter-read-freshness) matches PLAN; consensus-lazy-learner-rest after release",
+      "id": "msg-968",
+      "text": "campaign-v3: release-scope is installed (agent-campaign:2db5482); it makes the tool hold your release cut. Do this now, in order: 1. Give each release quest one milestone (campaign set ID milestone=NAME; a name in PLAN.md's milestones or a new one). 2. campaign config release=NAME. That first setting marks every quest in flight with commits ahead of main as finishing. 3. Compare with your PLAN.md classification: demote a quest the tool marked finishing that you parked (campaign set ID scope=after-release). For one you call finishing that the tool did not mark (no commits yet), resume it with --off-release 'finishing (D<id>)'. 4. From then on: start and set status=active refuse after-release quests without --off-release REASON. The to-do list, the sidebar and the unlocked mail no longer offer them. A quest the release turns out to need goes in with set milestone=NAME, which is never refused, and status shows the release's size against its size when set. Your morning line reads from status's release line. Also: CI's test jobs now get 45 minutes. Your release quests per D193: agent-no-tree-builds, last-mile-reads, rc5-release-candidate, strata-close-flush-both-devices."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:02:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:02:09",
+      "by": "kronuz",
+      "closed": "noted: one plain campaign job cancel/rerun per job, never a loop or chain; future contributor prompts say so",
+      "id": "msg-969",
+      "text": "campaign-v3: strata-close-flush-both-devices' five superseded round-2 jobs (15b3e7, e40512, 8eeabc, 7dd318, d24cea) are cancelled, on the owner's word that such cancels should not be denied. The denial came from auto mode's classifier: `campaign job cancel` takes one job, so a loop over several falls outside the Bash(campaign:*) allow rule. Until the tool takes several ids, run one plain `campaign job cancel JOB` command per job, never a loop or chain."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:17:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:17:26",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-970",
+      "items": {
+        "journal-running-cut": "journal-running-cut"
+      },
+      "settles": {
+        "start": [
+          "journal-running-cut"
+        ]
+      },
+      "text": "journal-recovery-sync landed: unlocks journal-running-cut"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:19:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:19:12",
+      "by": "campaign",
+      "closed": "last-mile-reads: fresh contributor running on the profiles; agent-no-tree-builds: not reviewable until coordinator.{cc,hh} join after http-client-adoption lands; review then",
+      "id": "msg-971",
+      "settles": {
+        "todo": "b1a1944c"
+      },
+      "text": "to do, critical path first:\ntodo: review agent-no-tree-builds (its journal says waiting on jobs 261208-104415-5ecadf 261208-104417-bf45f2 261208-104422-8ba728 261208-104422-67e9a3; then launch its correctness review; new): `campaign set agent-no-tree-builds status=review`\ntodo: resume last-mile-reads (its journal waits on jobs 261208-101859-127c8e, 261208-101905-28056a, 261208-101910-3c4120 and 261208-101916-731a64, which passed 4 min ago; new): `campaign status last-mile-reads`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:24:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:24:32",
+      "by": "campaign",
+      "closed": "widened for plan steps 1, 2, 4; fresh contributor launched; step 3 waits for a design review, step 5 for the owner",
+      "id": "msg-972",
+      "settles": {
+        "todo": "ffe131cb"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: widen the file set for the plan (Blocked on); owner question on `detent get`'s bar; it asks: - The lead: widen the file set to what the plan needs: src/detent_reader/core.cc (refresh_locked, read_table, open_store), docs/mechanisms/reader-core.md, src/detent_local/store_table.cc (PagedTable::map/find), src/detent_local/generation.cc (read_table, select_entry), src/detent_local/prepared_rea\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -11538,7 +11955,9 @@
     },
     "agent-no-tree-builds": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "http-client-adoption"
+      ],
       "base": "10e7a38641e2e79ddb410da55e7c2b5fae2cd9cd",
       "branch": "quest/detent/agent-no-tree-builds",
       "checks": [
@@ -11557,7 +11976,20 @@
       ],
       "consumes": [],
       "files": [
-        "docs/design/agent-no-tree-builds.md"
+        "docs/design/agent-no-tree-builds.md",
+        "include/detent_local/agent_store.hh",
+        "src/detent_local/agent_store.cc",
+        "src/detent_agent/managed_host.cc",
+        "tests/detent_system/run_agent_build_sites.py",
+        "tests/detent_system/test_agent_build_sites.sh",
+        "tests/detent_system/CMakeLists.txt",
+        "tests/detent_system/mutants/agent-build-outside-sites.patch",
+        "include/detent_local/sync_counters.hh",
+        "src/detent_local/state_cursor.hh",
+        "src/detent_local/state_cursor.cc",
+        "src/detent_local/paged_snapshot_plan.hh",
+        "src/detent_local/paged_snapshot_plan.cc",
+        "tests/detent_local/test_paged_snapshot_plan.cc"
       ],
       "landed": [],
       "lenses": [
@@ -11566,11 +11998,13 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "R1 design r2: B8's table count (sync_counters.hh) and D9, removing B9 (a records full copy at the agent's own cursor encoded then discarded); mutant 1 reuses forcing/relay-root-forced.patch",
       "repo": ".",
       "risk": "high",
+      "scope": "finishing",
       "status": "active",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T07:35:53",
+      "updated": "2026-12-08T10:33:51",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
@@ -16981,9 +17415,7 @@
     },
     "consensus-journal-pin": {
       "accepted": {},
-      "after": [
-        "consensus-lazy-learner-rest"
-      ],
+      "after": [],
       "base": "83cb64e6a668a035facf1e7270981ac3a4a731ec",
       "branch": "quest/detent/consensus-journal-pin",
       "checks": [
@@ -16998,7 +17430,11 @@
         "journal:host"
       ],
       "files": [
-        "test/driver_leave_test.cc"
+        "test/driver_leave_test.cc",
+        "CMakeLists.txt",
+        "test/driver_close_test.cc",
+        "test/worker_test.cc",
+        "test/completion_asio_test.cc"
       ],
       "journal": "../Detent-wt/detent/consensus-journal-pin",
       "landed": [],
@@ -17006,15 +17442,13 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "A2 met (ea1d75, mutants e8d889 37419b); A1 pins journal at journal-record-order's landed commit, which waits on the owner's ref-credit install; CMakeLists.txt returns after consensus-transport-budgets lands",
+      "reason": "journal 804b671 publishes the manifest by OrderFiles, an extension primitive the asio driver times in extension_submitted_to_reaped; the test sums only submitted_to_reaped (check stays exact)",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "blocked",
+      "scope": "finishing",
+      "status": "active",
       "title": "consensus runs on journal-record-order's journal",
-      "until": [
-        "journal-record-order"
-      ],
-      "updated": "2026-12-08T07:29:36",
+      "updated": "2026-12-08T10:47:43",
       "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
@@ -17206,7 +17640,6 @@
         "src/**",
         "test/lazy_noop_test.cc",
         "test/*learner*",
-        "CMakeLists.txt",
         "docs/mechanisms/lazy-noop.md",
         "CHANGELOG.md"
       ],
@@ -17218,7 +17651,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "after release (D193)",
+      "reason": "parked after release (D193) with no code; frees consensus CMakeLists.txt for consensus-journal-pin's journal pin; widen again when it resumes",
       "repo": "../consensus",
       "risk": "high",
       "status": "blocked",
@@ -17226,7 +17659,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:46",
+      "updated": "2026-12-08T08:11:07",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
@@ -27016,7 +27449,11 @@
         "tests/detent_authority/test_transport_https.cc",
         "docs/SHARED_LIBRARY_DECISIONS.md",
         "docs/mechanisms/status-probe.md",
-        "include/detent_delivery/namespace_session.hh"
+        "include/detent_delivery/namespace_session.hh",
+        "src/detent_authority/peer_history.cc",
+        "src/detent_authority/peer_history.hh",
+        "tests/detent_authority/test_history_transport.cc",
+        "tests/detent_authority/test_history_large_base.cc"
       ],
       "history": [
         {
@@ -27130,11 +27567,16 @@
         "pin-wave"
       ],
       "provides": [],
+      "reason": "pins consensus-journal-pin's landed consensus commit (journal:804b671); lands after it",
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "scope": "finishing",
+      "status": "blocked",
       "title": "EX-2: shared HTTP clients and common TLS",
-      "updated": "2026-12-07T23:34:52",
+      "until": [
+        "consensus-journal-pin"
+      ],
+      "updated": "2026-12-08T09:13:22",
       "worktree": "../Detent-wt/detent/http-client-adoption"
     },
     "http-coroutines": {
@@ -31163,22 +31605,71 @@
         "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/journal-record-order",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T08:06:03",
+          "ci": {
+            "commit": "10168c3013f46b8762e42472ac663486072791ce",
+            "runs": [
+              48037945673
+            ]
+          },
+          "commit": "10168c3013f46b8762e42472ac663486072791ce",
+          "criteria": {
+            "A1": "`docs/mechanisms/record-order.md` (journal:dcedf1f before any fix; rows L7, L8, O1's create at journal:51d436c)",
+            "A2": "261207-181009-777c40 (passed at 8ffd0eab0c23; ignores docs-only CHANGELOG.md, docs/mechanisms/record-order.md); fails without: 261207-181021-694ac1",
+            "A3": "261207-181251-321206",
+            "A4": "261207-181404-0f06db (passed at 8ffd0eab0c23; ignores docs-only CHANGELOG.md, docs/mechanisms/record-order.md)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "8ffd0eab0c23fc7e3feb23289d1fd0a4091ccf2d",
+              "docs": [
+                "CHANGELOG.md",
+                "docs/mechanisms/record-order.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261207-181404-0f06db",
+              "level": "light",
+              "seconds": 392.7,
+              "state": "done",
+              "what": "journal-record-order check suite at 8ffd0eab0c23"
+            }
+          ],
+          "final": true,
+          "from": "518a2090d32fe7b6d9d12b5443778e416239e158",
+          "reason": "",
+          "tested": "10168c3013f46b8762e42472ac663486072791ce"
+        }
+      ],
       "lenses": [
         "durability"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-07T16:04:18",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "10168c3013f4",
+          "at": "2026-12-07T16:04:18",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "lead: consensus's driver_leave_past_commit (consensus test/driver_leave_test.cc:532) faults the delete's steps by position and fails at journal:518a209 (job 261207-144206-8fb79c); quest consensus-journal-pin adapts it after you land. Name in docs/mechanisms/record-order.md the delete's ordering points in order, so that quest can target them."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "ready to land except A3's crediting: its passing jobs ran in strata, which the installed tool does not credit; waits on the owner installing agent-campaign ref-credit (798a4f4, e290024, ed69c89)",
+      "reason": "agent-campaign:f7524c2 installed (msg-949): A3's strata job credits",
       "repo": "../journal",
       "risk": "high",
-      "status": "blocked",
+      "status": "landed",
       "title": "No power cut in any mode leaves a journal record naming a file that is missing or torn",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-08T03:19:23",
+      "updated": "2026-12-08T08:06:09",
       "worktree": "../journal-wt/detent/journal-record-order"
     },
     "journal-recovery-refill": {
@@ -31279,6 +31770,143 @@
       "status": "landed",
       "title": "a crash never wedges an owned store: recovery refills replacement before it can fund a checkpoint",
       "updated": "2026-11-24T21:56:23",
+      "worktree": ""
+    },
+    "journal-recovery-sync": {
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-08T11:17:01",
+          "base": "804b671bed1e70bdd5b331c71c75c195f1e4b27a",
+          "blobs": {
+            "CMakeLists.txt": "100644:34947722e91c5dedc9cd618785a51aae7161f346",
+            "docs/mechanisms/record-order.md": "100644:21868c50bb6340954acf599e9d3e7167495b101b",
+            "docs/mechanisms/recovery-sync.md": "100644:8c7e57d13fdf5ba015dbf5393726c7c585dd9806",
+            "test/mutants.py": "100644:59ab5592a882d3c0839fffb66e25d6bad2c8647e",
+            "test/record_order_test.cc": "100644:35192586d533186816648fa48128518c7744e082"
+          },
+          "by": "review",
+          "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+          "criteria": "9f2e9289be6d4cf3",
+          "diffs": {
+            "CMakeLists.txt": "cf8153238c0c17e9",
+            "docs/mechanisms/record-order.md": "4b6521800af9ac57",
+            "docs/mechanisms/recovery-sync.md": "54537dec698dc3fb",
+            "test/mutants.py": "2c9da42f79d51d0a",
+            "test/record_order_test.cc": "1ec94ae590db8ae1"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": ".scratch/m-served-turn-unordered/journal_record_order_test served_append full",
+                  "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261208-103238-51b14f",
+                  "level": "light",
+                  "seconds": 1.3,
+                  "state": "done",
+                  "what": "fails-without: L7 mutant (served-turn-unordered), served_append full"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": ".scratch/m-served-names-unsealed/journal_record_order_test served_close full",
+                  "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261208-103246-62bdd7",
+                  "level": "light",
+                  "seconds": 1.2,
+                  "state": "done",
+                  "what": "fails-without: T13+L7+PREALLOC mutant (served-names-unsealed), served_close full"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "4cb586c84e13c399f514e7cee6e1e41dcac355a5",
+          "reviewed": "2446cb0574abaa3af846aac398a6ab7b765a5d83",
+          "verdict": "CHANGES"
+        }
+      },
+      "after": [
+        "journal-record-order"
+      ],
+      "base": "10168c3013f46b8762e42472ac663486072791ce",
+      "branch": "quest/detent/journal-recovery-sync",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-08T11:17:17",
+          "ci": {
+            "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+            "runs": [
+              48130096563
+            ]
+          },
+          "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+          "criteria": {
+            "A1": "261208-102516-8f600d; fails without: 261208-103238-51b14f, 261208-103242-00bdcf, 261208-103246-62bdd7",
+            "A2": "261208-102534-c9b145",
+            "A3": "`docs/mechanisms/recovery-sync.md` (journal:125047b): what a kill leaves unsynced, the existing syncs that make it durable, \"The minimum\" (no sync added; a clean reopen makes the same calls)",
+            "A4": "261208-102516-8f600d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-102516-8f600d",
+              "level": "light",
+              "seconds": 103.7,
+              "state": "done",
+              "what": "journal-recovery-sync check suite at 125047b892c7"
+            }
+          ],
+          "final": true,
+          "from": "804b671bed1e70bdd5b331c71c75c195f1e4b27a",
+          "reason": "",
+          "tested": "125047b892c7ee7990db507cb3a73b132a92dc06"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "high",
+      "scope": "finishing",
+      "status": "landed",
+      "title": "A recovered group serves only what recovery made durable: recovery syncs what it read",
+      "updated": "2026-12-08T11:17:26",
       "worktree": ""
     },
     "journal-reopen-closed": {
@@ -31607,6 +32235,45 @@
       "title": "Rule-5 damage survives a power cut at epoch open",
       "updated": "2026-12-01T17:51:16",
       "worktree": ""
+    },
+    "journal-running-cut": {
+      "accepted": {},
+      "after": [],
+      "base": "125047b892c7ee7990db507cb3a73b132a92dc06",
+      "branch": "quest/detent/journal-running-cut",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "journal": "../Detent-wt/detent/journal-running-cut",
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "journal-recovery-sync"
+      ],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "high",
+      "status": "active",
+      "title": "A plain two-disk power cut during a write racing a checkpoint keeps the group",
+      "updated": "2026-12-08T11:17:46",
+      "worktree": "../journal-wt/detent/journal-running-cut"
     },
     "journal-store-found": {
       "accepted": {
@@ -32543,6 +33210,8 @@
     "last-mile-reads": {
       "accepted": {},
       "after": [],
+      "base": "ab4714a5aa53cbd834c92e9f735dc8b48223486d",
+      "branch": "quest/detent/last-mile-reads",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -32560,7 +33229,18 @@
       "consumes": [],
       "files": [
         "docs/design/last-mile-reads.md",
-        "docs/perf/last-mile-reads.md"
+        "docs/perf/last-mile-reads.md",
+        "docs/perf/last-mile-reads-probe.cc",
+        "docs/perf/last-mile-reads-python.py",
+        "docs/perf/last-mile-reads-rust.rs",
+        "docs/perf/last-mile-reads.py",
+        "docs/perf/last-mile-reads.sh",
+        "src/detent_reader/core.cc",
+        "docs/mechanisms/reader-core.md",
+        "src/detent_local/store_table.cc",
+        "src/detent_local/generation.cc",
+        "src/detent_local/prepared_reader.cc",
+        "src/detent_local/lazy_page_access.cc"
       ],
       "landed": [],
       "lenses": [
@@ -32569,11 +33249,14 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "R2 plan steps 1, 2 and 4: the reader's refresh walk and the cold path's serial reads; step 3 (a format change) waits for a design review, step 5 for the owner",
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "scope": "finishing",
+      "status": "active",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-08T07:34:02"
+      "updated": "2026-12-08T11:24:16",
+      "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
       "accepted": {
@@ -42795,7 +43478,7 @@
         "correctness",
         "design"
       ],
-      "milestone": "M5 Release candidate (RC-5)",
+      "milestone": "Release (D193)",
       "needs": [
         "rc1-integration",
         "resource-adoption",
@@ -42804,11 +43487,12 @@
         "persistent-map-adoption"
       ],
       "provides": [],
+      "reason": "release item per D193's classification",
       "repo": ".",
       "risk": "critical",
       "status": "planned",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-11-08T15:38:09"
+      "updated": "2026-12-08T10:58:48"
     },
     "reactor-abortlist-thread": {
       "accepted": {},
@@ -47771,7 +48455,11 @@
     },
     "strata-close-flush-both-devices": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "xapiand:strata-refound-build"
+      ],
+      "base": "85c64fbaa3d9a85ee10a01088302c1c4a01f8d21",
+      "branch": "quest/detent/strata-close-flush-both-devices",
       "checks": [
         {
           "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
@@ -47792,22 +48480,27 @@
         "docs/mechanisms/group-close.md",
         "docs/mechanisms/refound.md",
         "CHANGELOG.md",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "bench/refound/refound_cost.cc"
       ],
+      "journal": "../Detent-wt/detent/strata-close-flush-both-devices",
       "landed": [],
       "lenses": [
         "correctness"
       ],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [
         "journal-record-order"
       ],
       "provides": [],
+      "reason": "release item per D193's classification",
       "repo": "../strata",
       "risk": "high",
-      "status": "planned",
+      "scope": "finishing",
+      "status": "review",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T02:17:10"
+      "updated": "2026-12-08T10:58:52",
+      "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
     "superseded-sweep": {
       "accepted": {},
@@ -49334,6 +50027,7 @@
       "reason": "probe 31c6eb fails only in consensus worker.h (journal::Close, Store::found, Frontier::closed): consensus main needs journal a2f10bf and its sibling pins. Lead probe 261208-033350-ec0732 builds Detent with all of them; the pin set lands with http-client-adoption's next pin commit (it holds cmake/dependencies.json). Code is ready at Detent:538a3b47",
       "repo": ".",
       "risk": "high",
+      "scope": "finishing",
       "status": "blocked",
       "title": "Voters serve history only after a leader-confirmed read",
       "until": [
@@ -49987,6 +50681,10 @@
       "updated": "2026-12-08T07:35:36"
     }
   },
+  "release": [
+    "Release (D193)"
+  ],
+  "release_size": 6,
   "suite": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
   "suites": {
     "allocators": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
