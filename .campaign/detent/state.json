@@ -17131,7 +17131,9 @@
       "files": [
         "include/consensus/**",
         "src/**",
-        "test/**",
+        "test/lazy_noop_test.cc",
+        "test/*learner*",
+        "CMakeLists.txt",
         "docs/mechanisms/lazy-noop.md",
         "CHANGELOG.md"
       ],
@@ -17146,7 +17148,7 @@
       "risk": "high",
       "status": "planned",
       "title": "A lazy leader with learners rests once every learner has matched its commit",
-      "updated": "2026-12-02T09:23:34"
+      "updated": "2026-12-08T07:29:34"
     },
     "consensus-lazy-membership-await": {
       "accepted": {
