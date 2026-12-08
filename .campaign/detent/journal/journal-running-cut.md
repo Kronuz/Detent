@@ -1,6 +1,6 @@
 # journal-running-cut: journal
 
-State: waiting on jobs 261208-115151-742d93
+State: ready for review
 Quest: .campaign/detent/quests/journal-running-cut.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,6 +26,13 @@ Done (journal branch, not pushed: see Rulings):
   record-order.md: the fixes' L1 (D198) and L5 rows, the class's fixes, the Tests note;
   CHANGELOG.md. Mutant: journal:b92ce5e (`mutant/journal-running-cut/reclaim-sync`, the
   reclaim's trailing `sync_directory()` restored).
+- journal:ca9d559 (round 2, after D198's landings): CMakeLists.txt pins completion 9289796 and
+  faultlab 1704d84 (both mains; their own task/allocators/completion pins agree with journal's).
+  sync_mode_test's `follows` (msg-1): a plain macOS turn barrier is exactly one F_BARRIERFSYNC
+  (was: plain requires a bare fsync); a plain publication still requires an fsync and never
+  F_FULLFSYNC. `table()` unchanged (it compares completion's sync_call with faultlab's call_for,
+  both moved together). record-order.md "The class": one paragraph on why `preallocate`'s create
+  needs no ordering point (review N1). CHANGELOG: the pin entry. turn_log.h untouched.
 
 Diagnosis (A1): reproduced at strata:a6e6973b with journal by --ref at the dump branch
 (261208-112537-3eec46: k 0 coin seeds 3, 4, 5, the reviewer's 3 FAIL of 216). After strata's
@@ -50,12 +57,9 @@ dumped single cases).
 
 ## Next
 
-1. Read the suite probe 261208-115151-742d93 (queued); A3's member-2 jobs passed.
-2. When the lead says completion-plain-data-barrier and faultlab-plain-data-barrier landed: pin
-   both (CMakeLists.txt), then A2 (`running_cut.sh 64` at strata:a6e6973b, journal by --ref;
-   fails-without at journal 804b671), A3 (`flushed` green), A4 (`campaign verify --for A4`, strata
-   crash seeds 1-41 plain with this journal). Before then, `flushed` green with both members by a
-   --fresh job at a scratch commit pinning the two quest branches, once they have pushed commits.
+1. Read round 2's jobs (ids under Evidence) whole (grep FAIL); fill A2-A4 rows from `campaign brief`.
+2. N2 (optional, review): a `reopen` mode in turn_log_power_test.cc; not taken this round (outside
+   the review's accepted scope: pins, test table, docs).
 
 ## Blocked on
 
@@ -63,6 +67,12 @@ Nothing. msg/ruling: the lead ruled option A (D198 in PLAN.md): member 1 moves t
 `sync_call` and faultlab's `call_for` (quests completion-plain-data-barrier,
 faultlab-plain-data-barrier); this quest adds member 2 in journal and pins both when they land.
 Done as ruled: member 2 at journal:6aa7ec3, completion and faultlab untouched.
+
+msg-1 (lead: sync_mode_test encodes plain macOS sync_data as fsync): done at journal:ca9d559.
+`follows` now requires a plain turn barrier to equal {F_BARRIERFSYNC}, a literal check of D198's
+value beside the existing `sync_call` equality; no other check changed strength (the publication
+window keeps "has fsync, no F_FULLFSYNC"). `table()` needed no edit: it reads both libraries'
+tables, which moved together.
 
 ## Evidence
 
@@ -97,5 +107,10 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - A2's strata side is strata:a6e6973b (the reviewer's commit with strata's close and checkpoint
   flushes, quest strata-close-flush-both-devices): at strata:941e2e7a the probe also shows 19
   strata-side "index is older than the journal" FAILs that journal cannot remove.
-- Not pushed: the branch adds `journal_turn_log_power_flushed`, which fails until member 1's fix
-  lands, so a push now only starts a red CI run on the shared runners.
+- Not pushed in round 1: `journal_turn_log_power_flushed` failed until member 1 landed. Round 2
+  pins it and pushes.
+- A2's and A4's strata jobs pass completion and faultlab by --ref (FETCHCONTENT_SOURCE_DIR_*):
+  strata declares completion and faultlab before journal, so its own pins (9ca83cc, 0d1d33d) win
+  over journal's and a journal ref alone would test the old barrier. The pass jobs use journal
+  ca9d559 with its pins; the fails-without uses journal 804b671 with its pins (completion 9ca83cc,
+  faultlab 86f9ce0): each run is a journal commit with the stack it pins.
