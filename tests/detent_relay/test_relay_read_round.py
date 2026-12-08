@@ -1,25 +1,24 @@
-"""A voter's read round (voter-read-freshness.md, "Authority" and "Gather"), one check per transition.
+"""A member's read lease (voter-read-freshness.md, "Lease", "Answer gate"), one check per transition.
 
-Three detent-authority voters, history written, then nothing else:
+Three detent-authority voters, history written:
 
 1. Idle: at a follower, then at the leader, SAMPLES sequential layouts requests and SAMPLES v2 Opens
-   (each Closed), GAP_S apart on a kept connection, so each is the only work its voter has: each
-   answers 200, at a p50 within IDLE_MS. The owner takes a round's frames and completion in the
-   pass after it submits the round, never at an unrelated wake (about 94 ms each before that), and
-   it sleeps to the gather's end (without that deadline, an idle task waits for the 250 ms health
-   tick). Each takes at least its role's gather: the round waits for it.
-2. Gathered: STREAM_RATE Opens per second at the leader, open-loop from STREAM_THREADS threads, for
-   STREAM_S: its rounds carry at least GATHERED tasks each (1 + rate x gather is 2; about 1.1 when
-   a round leaves with its first task).
-3. Behind: with the leader stopped, layouts A at the follower sends a round that waits, and B waits
-   behind it. While they wait the follower's owner makes at most BEHIND_PASSES passes in 0.5 s,
-   where polling for B made about one per millisecond.
-4. Cut off: the two other voters stop, and at once, while the follower still counts its leader
-   alive, it answers a v2 Open and a v2 Next 503 `source_not_leader` and layouts 503 `not_ready`,
-   each within two rounds of `election_max` (one may be in flight) and a margin: its round, not its
-   leader's absence, refuses them.
+   (each Closed), GAP_S apart on a kept connection: each answers 200 at a p50 within IDLE_MS, with
+   no round to wait for.
+2. Behind: a writer commits at the leader while the follower answers STREAM_RATE Opens per second
+   for STREAM_S: every one answers 200, so a follower whose apply trails the newest grant answers
+   from an older entry.
+3. Stopped: the follower stops for STOP_S while the leader writes; then the leader stops and the
+   follower resumes and steps the frames queued during its stop, whose grants echo its answers from
+   before it: it refuses layouts for HELD_S. Once the leader resumes the follower answers again.
+4. Cut off: a Next parks at the follower (wait_ms PARK_MS) and a poller asks layouts every POLL_S;
+   the two other voters stop at T. No layouts answer sent after T + LEASE_S is 200 (the follower's
+   lease ends `l_F` after its last answer to its leader, which precedes T); the parked Next answers
+   503 `not_ready` by T + LEASE_S + PASS_S; then an Open refuses `source_not_leader`, and a Next
+   and layouts `not_ready`.
 
-Then the idle checks at a single voter, whose round completes inside the read.
+Then a single voter, before any write: an Open answers 200 within START_S of its start (a lone voter
+is leased once its election commits, L1), and the idle checks.
 
     test_relay_read_round.py DETENT-AUTHORITY DETENT-RELAY RELAY-PROBE CERTIFICATES
 """
@@ -41,165 +40,184 @@ import test_relay_service as t
 SAMPLES = 12
 GAP_S = 0.3
 IDLE_MS = 20.0
-BEHIND_PASSES = 50
-GATHER_MS = {
-    "leader": 5.0,
-    "follower": 1.0,
-}  # service_runtime.cc leader_gather, follower_gather
-STREAM_RATE = 200
-STREAM_THREADS = 4
-STREAM_S = 2.0
-GATHERED = 1.5
-REFUSED_S = (
-    2 * 2.0 + 1.0
-)  # two rounds of election_max (one may be in flight) and a margin
+STREAM_RATE = 50
+STREAM_S = 3.0
+STOP_S = 3.0
+HELD_S = 0.5
+BACK_S = 5.0
+POLL_S = 0.01
+PARK_MS = 5000
+# l_F = l_L - d = 976 ms (consensus docs/mechanisms/read-lease.md, election_min 1,000 ms, drift 1%),
+# and 1 ms for the anchor's truncation to the Core's ms.
+LEASE_S = 0.977
+PASS_S = 0.25  # the owner's wake at the lease's end, on a loaded host
+START_S = 10.0
 
 OPEN = {"version": 2, "profile": 1, "coding": "raw", "namespaces": [["z"]]}
 
 
-def sample(run: t.Run, port: int, kind: str) -> list[float]:
-    """SAMPLES requests of `kind` at `port`, GAP_S apart; each must answer 200."""
-    connection = http.client.HTTPSConnection(
-        "localhost", port, context=run.context, timeout=30
-    )
+class Client:
+    """One kept HTTPS connection to a voter."""
 
-    def call(path: str, body: dict[str, Any]) -> tuple[int, bytes]:
-        connection.request(
+    def __init__(self, run: t.Run, port: int) -> None:
+        self.connection = http.client.HTTPSConnection(
+            "localhost", port, context=run.context, timeout=30
+        )
+
+    def call(self, path: str, body: dict[str, Any]) -> tuple[int, bytes]:
+        self.connection.request(
             "POST",
             path,
             json.dumps(body),
             {"Authorization": f"Bearer {t.MIRROR}", "Content-Type": "application/json"},
         )
-        response = connection.getresponse()
+        response = self.connection.getresponse()
         return response.status, response.read()
 
-    samples = []
+    def open(self) -> tuple[int, bytes]:
+        """An Open, Closed at once when it answers."""
+        status, body = self.call("/v2/distribution/session/open", OPEN)
+        if status == 200:
+            self.call(
+                "/v2/distribution/session/close",
+                {"version": 2, "session": json.loads(body)["session"]},
+            )
+        return status, body
+
+    def close(self) -> None:
+        self.connection.close()
+
+
+def next_body(session: str, wait_ms: int) -> dict[str, Any]:
+    return {
+        "version": 2,
+        "session": session,
+        "namespaces": [["z"]],
+        "wait_ms": wait_ms,
+        "seal": 2**64 - 1,
+    }
+
+
+def lease(run: t.Run, port: int) -> dict[str, Any]:
+    """The voter's lease counters from `/v1/health`, for the log."""
+    health = run.health(port) or {}
+    left = health.get("lease_left_ns") or {}
+    return {
+        "lease_ms": health.get("lease_ms"),
+        "lease_refusals": health.get("lease_refusals"),
+        "answers": left.get("count"),
+        "mean_left_ms": round(left["sum_ns"] / left["count"] / 1e6, 1)
+        if left.get("count")
+        else None,
+    }
+
+
+def idle(run: t.Run, where: str, port: int) -> None:
+    client = Client(run, port)
     try:
-        for _ in range(SAMPLES):
-            time.sleep(GAP_S)
-            began = time.monotonic()
-            if kind == "layouts":
-                status, body = call("/v2/history/layouts", {"namespaces": t.NAMES})
-            else:
-                status, body = call("/v2/distribution/session/open", OPEN)
-            samples.append((time.monotonic() - began) * 1000)
-            t.check(status == 200, f"{kind} at {port} answered {status} {body[:80]!r}")
-            if kind == "open":
-                call(
-                    "/v2/distribution/session/close",
-                    {"version": 2, "session": json.loads(body)["session"]},
-                )
-    finally:
-        connection.close()
-    return samples
-
-
-def idle(run: t.Run, where: str, port: int, role: str) -> None:
-    for kind in ("layouts", "open"):
-        samples = sample(run, port, kind)
-        p50 = sorted(samples)[len(samples) // 2]
-        run.log(
-            f"idle: {where} {kind} p50 {p50:.2f} ms, samples {[round(s, 2) for s in samples]}"
-        )
-        t.check(p50 <= IDLE_MS, f"{where} {kind}: p50 {p50:.2f} ms above {IDLE_MS} ms")
-        t.check(
-            min(samples) >= GATHER_MS[role],
-            f"{where} {kind}: {min(samples):.2f} ms, under the {role} gather of {GATHER_MS[role]} ms",
-        )
-
-
-def gathered(run: t.Run, port: int) -> None:
-    before = run.rounds(port)
-    began = time.monotonic() + 0.2
-    total = int(STREAM_RATE * STREAM_S)
-    statuses: list[int] = []
-
-    def stream(offset: int) -> None:
-        connection = http.client.HTTPSConnection(
-            "localhost", port, context=run.context, timeout=30
-        )
-        headers = {
-            "Authorization": f"Bearer {t.MIRROR}",
-            "Content-Type": "application/json",
-        }
-        try:
-            for index in range(offset, total, STREAM_THREADS):
-                pause = began + index / STREAM_RATE - time.monotonic()
-                if pause > 0:
-                    time.sleep(pause)
-                connection.request(
-                    "POST", "/v2/distribution/session/open", json.dumps(OPEN), headers
-                )
-                response = connection.getresponse()
-                body = response.read()
-                statuses.append(response.status)
-                if response.status == 200:
-                    connection.request(
-                        "POST",
-                        "/v2/distribution/session/close",
-                        json.dumps(
-                            {"version": 2, "session": json.loads(body)["session"]}
-                        ),
-                        headers,
+        for kind in ("layouts", "open"):
+            samples = []
+            for _ in range(SAMPLES):
+                time.sleep(GAP_S)
+                began = time.monotonic()
+                if kind == "layouts":
+                    status, body = client.call(
+                        "/v2/history/layouts", {"namespaces": t.NAMES}
                     )
-                    connection.getresponse().read()
-        finally:
-            connection.close()
-
-    threads = [
-        threading.Thread(target=stream, args=(offset,))
-        for offset in range(STREAM_THREADS)
-    ]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
-    after = run.rounds(port)
-    rounds = after["fresh_rounds"] - before["fresh_rounds"]
-    tasks = after["fresh_round_tasks"] - before["fresh_round_tasks"]
-    per_round = tasks / max(1, rounds)
-    run.log(
-        f"gathered: {tasks} tasks in {rounds} rounds at the leader, {per_round:.2f} per round"
-    )
-    t.check(statuses.count(200) == total, f"gathered: answers {sorted(set(statuses))}")
-    t.check(
-        per_round >= GATHERED,
-        f"gathered: {per_round:.2f} tasks per round at {STREAM_RATE}/s, under {GATHERED}",
-    )
+                else:
+                    status, body = client.open()
+                samples.append((time.monotonic() - began) * 1000)
+                t.check(
+                    status == 200, f"{where} {kind} answered {status} {body[:80]!r}"
+                )
+            p50 = sorted(samples)[len(samples) // 2]
+            run.log(
+                f"idle: {where} {kind} p50 {p50:.2f} ms, samples {[round(s, 2) for s in samples]}"
+            )
+            t.check(
+                p50 <= IDLE_MS, f"{where} {kind}: p50 {p50:.2f} ms above {IDLE_MS} ms"
+            )
+    finally:
+        client.close()
+    run.log(f"idle: {where} lease {lease(run, port)}")
 
 
-def passes(run: t.Run, port: int) -> int:
-    return int(((run.health(port) or {}).get("owner_turn_ns") or {}).get("count", 0))
-
-
-def behind(run: t.Run, leader: int, follower: int) -> None:
+def behind(run: t.Run, follower: int) -> None:
     port = run.http[follower]
-    rounds = run.rounds(port)["fresh_rounds"]
+    writing = threading.Event()
+    writes = [0]
 
-    def ask() -> None:
-        run.call(port, "/v2/history/layouts", {"namespaces": t.NAMES}, t.MIRROR)
+    def writer() -> None:
+        while not writing.is_set():
+            writes[0] += 1
+            run.churn(1, 200 + writes[0])
 
-    asks = [threading.Thread(target=ask) for _ in range(2)]
-    run.pause(leader)
+    thread = threading.Thread(target=writer)
+    thread.start()
+    statuses: dict[int, int] = {}
+    client = Client(run, port)
     try:
-        asks[0].start()
-        deadline = time.monotonic() + 0.5
-        while (run.health(port) or {}).get("fresh_rounds", 0) <= rounds:
-            t.check(time.monotonic() < deadline, "behind: A's round was never sent")
-            time.sleep(0.02)
-        asks[1].start()
-        time.sleep(0.05)
-        first = passes(run, port)
-        time.sleep(0.5)
-        made = passes(run, port) - first
+        began = time.monotonic()
+        for index in range(int(STREAM_RATE * STREAM_S)):
+            pause = began + index / STREAM_RATE - time.monotonic()
+            if pause > 0:
+                time.sleep(pause)
+            status, body = client.open()
+            statuses[status] = statuses.get(status, 0) + 1
+            t.check(
+                status == 200,
+                f"behind: Open {index} at the follower answered {status} {body[:80]!r}",
+            )
+    finally:
+        client.close()
+        writing.set()
+        thread.join()
+    run.log(
+        f"behind: {statuses} Opens at the follower under {writes[0]} writes; lease {lease(run, port)}"
+    )
+
+
+def stopped(run: t.Run, leader: int, follower: int) -> None:
+    port = run.http[follower]
+    run.pause(follower)
+    salt = 300
+    stop_ends = time.monotonic() + STOP_S
+    while time.monotonic() < stop_ends:
+        salt += 1
+        run.churn(1, salt)
+    run.pause(leader)
+    answers: list[tuple[int, bytes]] = []
+    try:
+        run.resume(follower)
+        held = time.monotonic() + HELD_S
+        while time.monotonic() < held:
+            answers.append(
+                run.call(port, "/v2/history/layouts", {"namespaces": t.NAMES}, t.MIRROR)
+            )
+            time.sleep(POLL_S)
     finally:
         run.resume(leader)
-    for thread in asks:
-        thread.join()
-    run.log(f"behind: B waited behind A's round; the owner made {made} passes in 0.5 s")
     t.check(
-        made <= BEHIND_PASSES,
-        f"behind: the owner made {made} passes in 0.5 s while B waited behind a round",
+        bool(answers)
+        and all(status == 503 and b'"not_ready"' in body for status, body in answers),
+        f"stopped: the resumed follower answered {sorted({status for status, _ in answers})} "
+        f"while only its queued frames reached it",
+    )
+    resumed = time.monotonic()
+    while True:
+        status, body = run.call(
+            port, "/v2/history/layouts", {"namespaces": t.NAMES}, t.MIRROR
+        )
+        if status == 200:
+            break
+        t.check(
+            time.monotonic() - resumed < BACK_S,
+            f"stopped: the follower never answered once its leader resumed: {status} {body[:80]!r}",
+        )
+        time.sleep(POLL_S)
+    run.log(
+        f"stopped: the follower refused {len(answers)} layouts after {STOP_S} s stopped, and answered "
+        f"{time.monotonic() - resumed:.2f} s after its leader resumed"
     )
 
 
@@ -210,90 +228,155 @@ def cut_off(run: t.Run, follower: int) -> None:
         status == 200, f"cut off: the open before the cut answered {status} {body!r}"
     )
     session = json.loads(body)["session"]
-    asks: dict[str, tuple[str, dict[str, Any], bytes]] = {
+    polled: list[tuple[float, int]] = []  # (sent, status)
+    parked: list[tuple[int, bytes, float]] = []
+    polling = threading.Event()
+
+    def poll() -> None:
+        client = Client(run, port)
+        try:
+            while not polling.is_set():
+                sent = time.monotonic()
+                status, _ = client.call("/v2/history/layouts", {"namespaces": t.NAMES})
+                polled.append((sent, status))
+                time.sleep(POLL_S)
+        finally:
+            client.close()
+
+    def park() -> None:
+        client = Client(run, port)
+        try:
+            status, body = client.call(
+                "/v2/distribution/session/next", next_body(session, PARK_MS)
+            )
+            parked.append((status, body, time.monotonic()))
+        finally:
+            client.close()
+
+    poller = threading.Thread(target=poll)
+    parker = threading.Thread(target=park)
+    poller.start()
+    parker.start()
+    time.sleep(0.3)  # the Next is parked and the poller answers
+    t.check(not parked, f"cut off: the Next answered before the cut: {parked}")
+    others = [index for index in range(3) if index != follower]
+    cut = time.monotonic()
+    for index in others:
+        run.pause(index)
+    asks = {
         "open": ("/v2/distribution/session/open", OPEN, b'"source_not_leader"'),
         "next": (
             "/v2/distribution/session/next",
-            {
-                "version": 2,
-                "session": session,
-                "namespaces": [["z"]],
-                "wait_ms": 0,
-                "seal": 2**64 - 1,
-            },
-            b'"source_not_leader"',
+            next_body(session, 0),
+            b'"not_ready"',
         ),
         "layouts": ("/v2/history/layouts", {"namespaces": t.NAMES}, b'"not_ready"'),
     }
-    answers: dict[str, tuple[int, bytes, float]] = {}
-
-    def ask(name: str) -> None:
-        path, fields, _ = asks[name]
-        began = time.monotonic()
-        status, body = run.call(port, path, fields, t.MIRROR)
-        answers[name] = (status, body, time.monotonic() - began)
-
-    others = [index for index in range(3) if index != follower]
-    threads = [threading.Thread(target=ask, args=(name,)) for name in asks]
-    for index in others:
-        run.pause(index)
     try:
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join()
+        parker.join(PARK_MS / 1000 + 5)
+        time.sleep(0.3)
+        answers = {
+            name: run.call(port, path, fields, t.MIRROR)
+            for name, (path, fields, _) in asks.items()
+        }
     finally:
+        polling.set()
+        poller.join()
         for index in others:
             run.resume(index)
+    late = [status for sent, status in polled if sent > cut + LEASE_S]
+    last = max((sent - cut for sent, status in polled if status == 200), default=None)
+    run.log(
+        f"cut off: the last layouts answered was sent {last} s after the cut; {len(late)} sent past "
+        f"{LEASE_S} s; lease {lease(run, port)}"
+    )
+    t.check(
+        bool(late) and all(status == 503 for status in late),
+        f"cut off: layouts sent past the lease's end answered {sorted(set(late))}",
+    )
+    t.check(
+        bool(parked) and parked[0][0] == 503 and b'"not_ready"' in parked[0][1],
+        f"cut off: the parked Next answered {parked[:1]}",
+    )
+    took = parked[0][2] - cut
+    t.check(
+        took <= LEASE_S + PASS_S,
+        f"cut off: the parked Next refused {took:.3f} s after the cut, past {LEASE_S + PASS_S} s",
+    )
     for name, (_, _, refusal) in asks.items():
-        status, body, took = answers[name]
+        status, body = answers[name]
         t.check(
-            status == 503 and refusal in body and took < REFUSED_S,
-            f"cut off: {name} answered {status} {body!r} after {took:.2f} s",
+            status == 503 and refusal in body,
+            f"cut off: {name} answered {status} {body!r}",
         )
     run.log(
-        "cut off: open, next and layouts refused "
-        + ", ".join(f"{name} after {answers[name][2]:.2f} s" for name in asks)
+        f"cut off: the parked Next refused {took:.3f} s after the cut; open, next and layouts refused"
     )
 
 
-def group(paths: list[Path], count: int) -> None:
-    run = t.Run(*paths)
-    try:
-        run.voters(count)
-        run.positioned()
-        run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
-        run.churn(12, 0)
-        if count == 1:
-            idle(run, "single voter", run.http[0], "leader")
-            return
-        leader = run.settled()
-        follower = (leader + 1) % 3
-        idle(run, "follower", run.http[follower], "follower")
-        idle(run, "leader", run.http[leader], "leader")
-        gathered(run, run.http[leader])
-        t.check(run.leader() == leader, "the leader changed while idle")
-        behind(run, leader, follower)
-        cut_off(run, follower)
-    except BaseException:
-        for log in sorted(run.directory.glob("*.log")):
-            print(
-                f"--- {log.name}\n{log.read_text(errors='replace')[-3000:]}", flush=True
+def single(run: t.Run) -> None:
+    run.voters(1)
+    started = time.monotonic()
+    while True:
+        try:
+            status, body = run.call(
+                run.http[0], "/v2/distribution/session/open", OPEN, t.MIRROR
             )
-        raise
-    finally:
-        for name in list(run.children):
-            try:
-                run.stop(name)
-            except AssertionError:
-                pass
-        shutil.rmtree(run.directory, ignore_errors=True)
+        except (OSError, http.client.HTTPException):
+            status, body = 0, b""
+        if status == 200:
+            break
+        t.check(
+            time.monotonic() - started < START_S,
+            f"single voter: no Open answered within {START_S} s: {status} {body[:80]!r}",
+        )
+        time.sleep(0.02)
+    run.log(
+        f"single voter: an Open answered {time.monotonic() - started:.2f} s after its start, "
+        f"before any write"
+    )
+    run.positioned()
+    run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+    run.churn(12, 0)
+    idle(run, "single voter", run.http[0])
+
+
+def group(run: t.Run) -> None:
+    run.voters()
+    run.positioned()
+    run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+    run.churn(12, 0)
+    leader = run.settled()
+    follower = (leader + 1) % 3
+    idle(run, "follower", run.http[follower])
+    idle(run, "leader", run.http[leader])
+    behind(run, follower)
+    t.check(run.leader() == leader, "the leader changed while idle or writing")
+    stopped(run, leader, follower)
+    leader = run.settled()
+    cut_off(run, (leader + 1) % 3)
 
 
 def main() -> int:
     paths = [Path(argument).resolve() for argument in sys.argv[1:5]]
-    group(paths, 3)
-    group(paths, 1)
+    for scenario in (group, single):
+        run = t.Run(*paths)
+        try:
+            scenario(run)
+        except BaseException:
+            for log in sorted(run.directory.glob("*.log")):
+                print(
+                    f"--- {log.name}\n{log.read_text(errors='replace')[-3000:]}",
+                    flush=True,
+                )
+            raise
+        finally:
+            for name in list(run.children):
+                try:
+                    run.stop(name)
+                except AssertionError:
+                    pass
+            shutil.rmtree(run.directory, ignore_errors=True)
     return 0
 
 

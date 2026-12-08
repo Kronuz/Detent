@@ -23,6 +23,7 @@
 #include <cerrno>
 #include <fcntl.h>
 #include <http_owned_stream.h>
+#include <time.h>
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 #include <completion/asio_completion.h>
 #include <completion/native_completion.h>
@@ -163,11 +164,35 @@ int timed_fsync(int fd) noexcept {
 // The wait each slot's sync calls report to: a runtime holds one slot, and its journal's and history's
 // files sync through that slot's calls, so a sync on a storage worker reaches the owner awaiting it.
 constexpr std::size_t sync_slots = 64;
-// The read round's gather (voter-read-freshness.md, "Gather"): a round leaves once its oldest task has
-// waited the role's gather, or once `gather_tasks` wait (a trigger, not a cap).
-constexpr auto leader_gather = std::chrono::microseconds(5000);
-constexpr auto follower_gather = std::chrono::microseconds(1000);
-constexpr std::size_t gather_tasks = 64;
+// The read lease's drift bound, parts per million (voter-read-freshness.md, "Clocks"): 1%.
+constexpr std::uint64_t lease_drift = 10000;
+// The Core's clock (voter-read-freshness.md, "Clocks"): Ticks, frames' `Receive::at` and the lease
+// check read it, in ms since `origin_`. It is monotonic and counts system suspend, which
+// `steady_clock` does not on Linux or macOS. Ticks and frames round down, the check rounds up.
+class LeaseClock {
+  public:
+	std::uint64_t floor() const noexcept { return (read() - origin_) / 1000000; }
+	std::uint64_t ceil() const noexcept { return (read() - origin_ + 999999) / 1000000; }
+	// The owner's sleep deadline for Core time `at`.
+	Clock::time_point steady(std::uint64_t at) const noexcept {
+		const auto now = floor();
+		return Clock::now() + std::chrono::milliseconds(at > now ? at - now : 0);
+	}
+
+  private:
+	static std::uint64_t read() noexcept {
+		timespec at{};
+#if defined(__linux__)
+		::clock_gettime(CLOCK_BOOTTIME, &at);
+#elif defined(__APPLE__)
+		::clock_gettime(CLOCK_MONOTONIC_RAW, &at);
+#else
+		::clock_gettime(CLOCK_MONOTONIC, &at);
+#endif
+		return std::uint64_t(at.tv_sec) * 1000000000 + std::uint64_t(at.tv_nsec);
+	}
+	std::uint64_t origin_ = read();
+};
 std::array<std::atomic<StorageWait *>, sync_slots> sync_sinks{};
 template <std::size_t Slot, StorageWait::Queue Queue> int slot_fsync(int fd) noexcept {
 	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fsync_call(fd); });
@@ -583,23 +608,26 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	std::optional<Clock::time_point> unsealed_since;
 	Clock::time_point sealing_at{};
 	kronuz::metrics::Counter frames_answers, frames_idle, frames_held_back, frames_errors;
-	// Voter read freshness (docs/design/voter-read-freshness.md): a v2 Open or Next and a history layouts
-	// answer only after a read round sent after its arrival. `waiting` joins the next round; `batch` is
-	// the round in flight, `request` its read, at most one at a time; `since` is when `waiting` last
-	// became non-empty, and a round leaves at `since` + the gather.
-	struct FreshRound {
-		Tasks waiting, batch;
-		std::uint64_t request = 0;
-		Clock::time_point since{};
-	} fresh;
-	kronuz::metrics::Counter fresh_rounds, fresh_round_tasks, fresh_refusals;
-	auto await_round = [&](const std::shared_ptr<Task> &task) {
-		if (!task->quorum_pending) {
-			task->quorum_pending = true;
-			if (fresh.waiting.empty())
-				fresh.since = Clock::now();
-			fresh.waiting.push_back(task);
-		}
+	// Voter read freshness (docs/design/voter-read-freshness.md, "Lease"): a v2 Open or Next and the history
+	// routes answer only while this member's read lease covers its applied state, checked against the
+	// clock read after the answer is composed. `lease_left` is the lease left at each answer.
+	const LeaseClock lease_clock;
+	kronuz::metrics::Counter lease_refusals;
+	kronuz::metrics::DurationHistogram<> lease_left;
+	auto lease_until = [&] { return owned_node->worker().lease_until(owned_node->state().applied_index()); };
+	// The lease left at the applied state, in ms; 0 for none.
+	auto lease_ms = [&] {
+		const auto until = lease_until(), now = lease_clock.ceil();
+		return until > now ? until - now : 0;
+	};
+	// Whether an answer composed before this call may leave: each answer counts as a refusal or by its lease left.
+	auto leased = [&] {
+		const auto left = lease_ms();
+		if (!left)
+			lease_refusals.add();
+		else
+			lease_left.observe(left * 1000000);
+		return left != 0;
 	};
 	using SessionTasks =
 		std::vector<std::shared_ptr<Task>, distribution::StorageAllocator<std::shared_ptr<Task>>>;
@@ -908,9 +936,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"frames_idle\":" + std::to_string(frames_idle.get()) +
 			",\"frames_held_back\":" + std::to_string(frames_held_back.get()) +
 			",\"frames_errors\":" + std::to_string(frames_errors.get()) +
-			",\"fresh_rounds\":" + std::to_string(fresh_rounds.get()) +
-			",\"fresh_round_tasks\":" + std::to_string(fresh_round_tasks.get()) +
-			",\"fresh_refusals\":" + std::to_string(fresh_refusals.get()) +
+			",\"lease_ms\":" + std::to_string(lease_ms()) +
+			",\"lease_refusals\":" + std::to_string(lease_refusals.get()) +
+			",\"lease_left_ns\":" + duration_json(lease_left.snapshot()) +
 			",\"owner_turn_ns\":" + duration_json(owner_turn.snapshot()) +
 			",\"owner_turn_cpu_ns\":" + duration_json(owner_cpu.snapshot()) +
 			",\"owner_cpu_clock_errors\":" + std::to_string(cpu_clock_errors.get()) +
@@ -974,6 +1002,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 		const bool unstamped = check_storage_format(options_.directory, history_directory);
 		auto node_options = options_.node;
+		// The member serves v2 reads under a read lease (voter-read-freshness.md, "Lease").
+		node_options.timing.lease_drift = lease_drift;
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 		node_options.scheduling.async_storage = true;
 #else
@@ -998,6 +1028,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 												  peer_options->fetch_bytes);
 			// Frames and events Peers leaves the owner wake it, as do answered history fetches (D124).
 			peer_options->wake = [wake = wake] { wake.raise(); };
+			// Each frame is stepped at its receipt on the Core's clock, not at the owner's next Tick.
+			peer_options->clock = [lease_clock] { return lease_clock.floor(); };
 			history::Fetch fetch = [&fetching, wake = wake, fetch = peer_history->fetch()](
 									   const std::string &name, history::Check good, history::Fetched done) {
 				++fetching;
@@ -1043,7 +1075,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 		// A directory with a journal and no stamp is read by replay: one that does not read as this
 		// format is format 1; one that does is stamped.
-		Clock::time_point origin;
 		try {
 			if (std::filesystem::exists(options_.directory / "manifest")) {
 				node.recover();
@@ -1058,7 +1089,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				}
 				node.create(id);
 			}
-			origin = Clock::now();
 			while (!node.worker().ready()) {
 				wake.begin_turn();
 				CommandWorkBudget budget;
@@ -1075,8 +1105,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					co_await task::yield();
 			}
 			// Seed the first deadline before Start. Later Tick samples affect future
-			// resets and cannot randomize a deadline that is already in force.
-			node.service({0, election_delay()});
+			// resets and cannot randomize a deadline that is already in force. The Tick
+			// before Start is now: the vote guard runs from it (read-lease.md, "Clock").
+			const auto started_at = lease_clock.floor();
+			node.service({started_at, election_delay()});
 			node.start();
 			// Storage readiness precedes incremental committed application replay.
 			// Finish that replay before admitting live requests.
@@ -1087,7 +1119,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				wake.begin_turn();
 				const auto applied = node.state().applied_index();
 				CommandWorkBudget budget;
-				node.service({0, election_delay()}, budget);
+				node.service({started_at, election_delay()}, budget);
 				dispatch(owned_node);
 				if (node.worker().fenced())
 					throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
@@ -1157,8 +1189,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				}
 			}
 			auto now = Clock::now();
-			auto tick = static_cast<std::uint64_t>(
-				std::chrono::duration_cast<std::chrono::milliseconds>(now - origin).count());
+			auto tick = lease_clock.floor();
 			// Fresh independent entropy avoids repeated split votes after partitions.
 			last_tick = tick;
 			if (peers)
@@ -1204,35 +1235,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			}
 			for (unsigned callbacks = 0; completion_cursor < held_completions.size() && callbacks < 8;) {
 				auto &completion = held_completions[completion_cursor];
-				if (fresh.request && completion.request == fresh.request) {
-					fresh.request = 0;
-					const bool refused = completion.rejection || node.worker().fenced();
-					if (refused)
-						fresh_refusals.add();
-					for (auto &task : fresh.batch) {
-						task->quorum_pending = false;
-						if (task->settled)
-							continue;
-						if (refused)
-							complete(task, task->kind == Task::Kind::HistoryLayouts
-											   ? Reply{503, "{\"error\":\"not_ready\"}"}
-											   : Reply{503, read_failure(completion, node.worker().fenced())});
-						else
-							task->quorum_ready = true;
-					}
-					// Confirmed layouts go back to the queue's head, in order, to be answered there.
-					{
-						std::lock_guard lock(mutex_);
-						for (auto task = fresh.batch.rbegin(); task != fresh.batch.rend(); ++task)
-							if ((*task)->kind == Task::Kind::HistoryLayouts && !(*task)->settled)
-								queue_.push_front(*task);
-					}
-					fresh.batch.clear();
-					++completion_cursor;
-					completion_task = 0;
-					++callbacks;
-					continue;
-				}
 				auto session = session_pending.find(completion.request);
 				if (session != session_pending.end()) {
 					auto task = session->second;
@@ -1838,19 +1840,14 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							complete(held, result == SessionResult::Accepted ? Reply{204, {}} : session_reply(result));
 							continue;
 						}
-						// An Open or a Next answers once a round sent after its arrival confirms this voter
-						// current; a Next stays confirmed while it parks (voter-read-freshness.md, "Authority").
-						if (!task.quorum_ready) {
-							await_round(held);
-							continue;
-						}
-						// A confirmed Next refuses, parked or new, once this voter knows no live leader: the
-						// reader moves to another source instead of waiting out `wait_ms` at a cut-off voter.
-						if (task.kind == Task::Kind::SessionNext && !serving()) {
-							complete(held, {503, "{\"error\":\"not_ready\"}"});
-							continue;
-						}
+						// An Open or a Next answers only under a read lease (voter-read-freshness.md, "Answer gate"):
+						// a member without one refuses at once, an agent rotates and a reader moves on.
+						const Reply unleased{503, "{\"error\":\"not_ready\"}"};
 						if (task.kind == Task::Kind::SessionOpen) {
+							if (!leased()) {
+								complete(held, {503, "{\"error\":\"source_not_leader\"}"});
+								continue;
+							}
 							const auto result =
 								frames_sessions->open(task.session, task.frames_principal, task.compressed, now);
 							if (result != SessionResult::Accepted)
@@ -1884,6 +1881,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								throw;
 							}
 							if (framing->exporter) {
+								if (!leased()) {
+									framing.reset();
+									complete(held, unleased);
+									continue;
+								}
 								framing->task = held;
 								task.exporting = true;
 								continue;
@@ -1891,8 +1893,16 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							framing.reset();
 						}
 						if (now >= task.poll_deadline || sealed) {
+							if (!leased()) {
+								complete(held, unleased);
+								continue;
+							}
 							frames_idle.add();
 							complete(held, idle());
+						} else if (!lease_ms()) {
+							// A parked Next refuses at its member's lease end, and a new one at once.
+							lease_refusals.add();
+							complete(held, unleased);
 						}
 					} catch (const std::exception &error) {
 						frames_errors.add();
@@ -1900,16 +1910,17 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						complete(held, {static_cast<int>(failure.status), std::string(failure.body)});
 					}
 				}
-				// A next looked at this applied index waits for the next one (a publish wakes the owner) or
-				// its deadlines; any other is visited again at once. An export is `framing`'s.
+				// A next looked at this applied index waits for the next one (a publish wakes the owner), its
+				// deadlines or its member's lease end; any other is visited again at once. An export is `framing`'s.
+				const auto lease_end = lease_clock.steady(lease_until());
 				for (const auto &held : frames_tasks) {
 					const auto &task = *held;
-					if (task.exporting || (task.quorum_pending && !task.settled))
+					if (task.exporting)
 						continue;
 					if (task.settled || task.looked != node.state().applied_index())
 						frames_busy = true;
 					else
-						frames_until = std::min({frames_until, task.poll_deadline, task.deadline});
+						frames_until = std::min({frames_until, task.poll_deadline, task.deadline, lease_end});
 				}
 				// The cutover's enabling entry, proposed by the leader as it leads: every consumer is a W5
 				// session, which a follower answers only once positions are enabled. A durable leader waits
@@ -2194,17 +2205,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						queue_.pop_front();
 					}
 				}
-				if (first && first->kind == Task::Kind::HistoryLayouts && !first->quorum_ready) {
-					// W8: layouts answer once a round confirms this voter current; a voter that cannot
-					// confirm refuses, and the relay reads another.
-					await_round(first);
-					first.reset();
-				}
 				if (first && (first->kind == Task::Kind::HistoryLayouts || first->kind == Task::Kind::HistoryFile)) {
-					// W8: this voter's own history, by name. A file answers only names in the current layout,
-					// which the relay checks against the layout's digest, so it needs no round.
-					complete(first, Service::history_reply(*first, node, layout_export, held_file,
-														   options_.reply_bytes - 256));
+					// W8: this voter's own history, by name, answered only under a read lease; a member
+					// without one refuses, and the relay reads another.
+					auto reply = Service::history_reply(*first, node, layout_export, held_file, options_.reply_bytes - 256);
+					complete(first, leased() ? std::move(reply) : Reply{503, "{\"error\":\"not_ready\"}"});
 					first.reset();
 				}
 				if (first && first->kind != Task::Kind::Command &&
@@ -2345,38 +2350,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					}
 				}
 			}
-			// One round per pass, for every task that arrived before it; one that arrives while a round flies
-			// waits for the next (voter-read-freshness.md, "Authority"). It leaves once gathered ("Gather").
-			std::optional<Clock::time_point> gathering; // until when waiting tasks gather, none in flight
-			bool fresh_due = false;
-			{
-				const auto expired = [&](const std::shared_ptr<Task> &task) {
-					if (!task->settled && (node.worker().fenced() || now >= task->deadline))
-						complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
-					return task->settled;
-				};
-				std::erase_if(fresh.waiting, expired);
-				for (const auto &task : fresh.batch)
-					expired(task);
-				if (!fresh.request && !fresh.waiting.empty()) {
-					const auto due =
-						fresh.since + (node.worker().role() == kronuz::consensus::Role::Leader ? leader_gather : follower_gather);
-					fresh_due = fresh.waiting.size() >= gather_tasks || Clock::now() >= due;
-					if (!fresh_due)
-						gathering = due;
-				}
-				if (fresh_due) {
-					check(next < (std::uint64_t{1} << 63) - 1, "authority local request exhaustion");
-					const auto id = ++next;
-					if (node.read(id) == kronuz::consensus::SubmitResult::Accepted) {
-						fresh.request = id;
-						fresh_rounds.add();
-						fresh_round_tasks.add(fresh.waiting.size());
-						fresh.batch.swap(fresh.waiting);
-						fresh_due = false;
-					}
-				}
-			}
 			if (Clock::now() - last_health >= std::chrono::milliseconds(250)) {
 				publish_health();
 			}
@@ -2421,7 +2394,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								   queued || !pending.empty() || !session_pending.empty() || read_count ||
 								   reading || delivering || framing || preparing || carry_task || control_count ||
 								   session_retirement->count || close_authorization->count ||
-								   session_authorization->count || frames_busy || fresh_due;
+								   session_authorization->count || frames_busy;
 			const auto occupied = static_cast<std::size_t>(
 				std::count_if(session_tasks.begin(), session_tasks.end(), [](const auto &task) { return !!task; }));
 			if (!transient && rescan) {
@@ -2446,9 +2419,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				subscriptions->collect(options_.subscriptions.sessions, now);
 				frames_sessions->collect(now, options_.subscriptions.sessions);
 				until = std::min({last_health + std::chrono::milliseconds(250), parked_until, frames_until});
-				// The worker's next Tick (heartbeats, elections), in `tick`'s milliseconds since origin.
+				// The worker's next Tick (heartbeats, elections), in Core time.
 				if (const auto deadline = node.worker().next_deadline(); deadline != std::numeric_limits<std::uint64_t>::max())
-					until = std::min(until, origin + std::chrono::milliseconds(deadline));
+					until = std::min(until, lease_clock.steady(deadline));
 				// A leader's own entries are due at their deadlines: the enabling entry's retry and D136's seal.
 				if (node.worker().role() == kronuz::consensus::Role::Leader &&
 					(!node.history() || node.history()->ready())) {
@@ -2458,8 +2431,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						until = std::min(until, std::max(*unsealed_since + options_.seal_after, sealing_at));
 				}
 			}
-			if (gathering)
-				until = std::min(until, *gathering);
 			scheduled_wakeup = until;
 			slept_from = Clock::now();
 			slept_until = until;
@@ -2621,16 +2592,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 		pending.erase(current);
 	}
-	fresh.waiting.insert(fresh.waiting.end(), fresh.batch.begin(), fresh.batch.end());
-	fresh.batch.clear();
-	for (auto &task : fresh.waiting) {
-		complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
-		if (++terminal_callbacks == 8) {
-			terminal_callbacks = 0;
-			co_await task::yield();
-		}
-	}
-	fresh.waiting.clear();
 	// Core and storage originals drain before session read reservations release.
 	session_pending.clear();
 	active_session_requests.clear();
