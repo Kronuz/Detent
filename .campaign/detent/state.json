@@ -28063,9 +28063,9 @@
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "active",
+      "status": "review",
       "title": "EX-2: shared HTTP clients and common TLS",
-      "updated": "2026-12-08T12:48:17",
+      "updated": "2026-12-08T14:03:50",
       "worktree": "../Detent-wt/detent/http-client-adoption"
     },
     "http-coroutines": {
