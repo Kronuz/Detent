@@ -18380,6 +18380,52 @@
     },
     "consensus-read-lease": {
       "accepted": {
+        "correctness": {
+          "at": "2026-12-08T02:15:45",
+          "base": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
+          "blobs": {
+            "CHANGELOG.md": "100644:605e2e0258585f9e989be548a8a5c2d41050af9d",
+            "CMakeLists.txt": "100644:47273430b8ba0bb036c5b74b1ebceb8aea80d052",
+            "docs/mechanisms/read-lease.md": "100644:947e8ccb6f3623bc548c62233731e1f74db81141",
+            "include/consensus/core.h": "100644:a26772ee50819e120c21f47a51b04ebbf3b0e5f0",
+            "include/consensus/driver.h": "100644:d4764a93dd708ebbeaa482b8bee2f227455581b7",
+            "include/consensus/transport/codec.h": "100644:2633edd3bffed279c292b1b534c61af40ac0bc6c",
+            "include/consensus/transport/peers.h": "100644:e1058512e0df5414392f6ec17635cca4d7a907e9",
+            "include/consensus/types.h": "100644:caed29fd3ae457ba1ed2bb9b566ba473e2896a61",
+            "include/consensus/worker.h": "100644:b0d669351e477f26e068f91d92b2e953138d6528",
+            "test/driver_test.cc": "100644:0fb4bb6f3baac2edb33411d217e877bde12ab8f2",
+            "test/read_lease_mutants.py": "100755:adcb97c2379689ea42670a247ebe363fa0cd1cb5",
+            "test/read_lease_test.cc": "100644:6091240ebfd1c98cd1f72c01acc9469d800786c7",
+            "test/simulation_test.cc": "100644:bde43d2d07737d07d940055a504abef6bf3cba14",
+            "test/transport/codec_test.cc": "100644:a2244da7d906768ec7d646f96556b9080ed1967b",
+            "test/worker_test.cc": "100644:a6c5fa7eee4d2199e14fe6943f739c498263f594"
+          },
+          "by": "review",
+          "commit": "3b0552b8d6562e46e5b0907394bf7163ede8d45b",
+          "criteria": "f81616ccf027ebdc",
+          "diffs": {
+            "CHANGELOG.md": "e40c29c5e9d74d27",
+            "CMakeLists.txt": "a25f688d3e1ff492",
+            "docs/mechanisms/read-lease.md": "d2334cd820af34c8",
+            "include/consensus/core.h": "12956758a9ab8789",
+            "include/consensus/driver.h": "c6d1fd438577e8b8",
+            "include/consensus/transport/codec.h": "31008db45c4b69f6",
+            "include/consensus/transport/peers.h": "a5eb2231e1c45875",
+            "include/consensus/types.h": "a389c6da14e8a5df",
+            "include/consensus/worker.h": "4f27ec0ba42f6a05",
+            "test/driver_test.cc": "469e50a2ac74660b",
+            "test/read_lease_mutants.py": "facb1d9891b53983",
+            "test/read_lease_test.cc": "9088268a6fd5ee68",
+            "test/simulation_test.cc": "b0cbe3785e81816d",
+            "test/transport/codec_test.cc": "ca51357b094dafc4",
+            "test/worker_test.cc": "2824c64dd61eb4e3"
+          },
+          "findings": {},
+          "note": "",
+          "review": "c4f16a8402b7efb421e98d5d7828fa3ae6436deb",
+          "reviewed": "3b0552b8d6562e46e5b0907394bf7163ede8d45b",
+          "verdict": "APPROVE"
+        },
         "design": {
           "at": "2026-12-07T23:48:41",
           "base": "890b6e685581f2ad72e6ea157490a83bdd6b36a4",
@@ -18495,7 +18541,7 @@
       "risk": "high",
       "status": "review",
       "title": "A member holds a read lease that ends before any later-term leader can be elected",
-      "updated": "2026-12-07T23:48:41",
+      "updated": "2026-12-08T02:15:45",
       "worktree": "../consensus-wt/detent/consensus-read-lease"
     },
     "consensus-recovered-over-limit-start": {
