@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261207-225809-9b30aa 261207-230036-be21b7 261207-230040-9eb53c 261207-230043-3a4aa2 261207-230048-89ab47 261207-230051-cc3f0c 261207-230055-a91e99 261207-230059-c1ab08 261207-225925-bd615f 261207-225929-95b486 261207-225933-1fb493 261207-225937-4bed2e 261207-230125-accac3 261207-230128-64f610 261207-230137-266b8b 261207-230138-cd9891 261207-224229-3532d8 261207-224233-efe56a; CI http 48006619911
+State: waiting on jobs 261207-225809-9b30aa 261207-230036-be21b7 261207-230040-9eb53c 261207-230043-3a4aa2 261207-230048-89ab47 261207-230051-cc3f0c 261207-230055-a91e99 261207-230059-c1ab08 261207-225925-bd615f 261207-225929-95b486 261207-225933-1fb493 261207-225937-4bed2e 261207-230125-accac3 261207-230128-64f610 261207-230137-266b8b 261207-230138-cd9891 261207-224229-3532d8 261207-224233-efe56a
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -40,9 +40,9 @@ remake with `mutant.py`.
 ## Next
 
 1. Read every round 2 job whole when it ends (grep FAIL, never tail); fix what fails. http CI run
-   48006619911 (http:fb99151; `gh run watch 48006619911 -R Kronuz/http -i 120`): the Linux
-   `pending` checks and the macOS/FreeBSD builds must pass; rerun FreeBSD once only if it fails
-   on the qemu apt 404 again. Detent CI: the push of this commit (asan, tsan).
+   48006619911 at http:fb99151 is green on all nine jobs (Linux gcc, clang, arm64, asan, tsan:
+   client_tls passed; macOS x86_64 and arm64 and FreeBSD build and pass). reactor CI 48003580738
+   (reactor:9e966bd) green. Detent CI: the push of Detent:6f97671 (asan, tsan).
 2. Pins plan (the lead's, not mine): once http and reactor CI are green, the lead fast-forwards
    reactor main to reactor:9e966bd and http main to http:fb99151, moves consensus's reactor pin
    after the consensus suite passes, and names the consensus commit; then I pin it in Detent's
@@ -77,11 +77,11 @@ Round 2 jobs (Detent at Detent:de8e1c7, State ready for review; http at http:fb9
 | A2 | [manual] lead: http and reactor on their mains, CI runs named |
 | A3 | gates: native 261207-230137-266b8b; asan, tsan in Detent CI on this push |
 | A4 | 261207-225929-95b486 |
-| A5 | 261207-225925-bd615f (Detent suites); 261207-225809-9b30aa (http suite at http:fb99151, reactor from its pin); fails-without: F1 261207-230036-be21b7, F2a 261207-224229-3532d8, F2b 261207-224233-efe56a, F3 261207-230040-9eb53c, F4 261207-230043-3a4aa2, F5 261207-230048-89ab47, F6 http 261207-230051-cc3f0c, F6 Detent 261207-230125-accac3, F7 261207-230055-a91e99, run's stop token 261207-230059-c1ab08, relay stop bridge 261207-230128-64f610; Linux `pending`: http CI 48003648347 failed at http:59505ef, 48006619911 at http:fb99151 |
+| A5 | 261207-225925-bd615f (Detent suites); 261207-225809-9b30aa (http suite at http:fb99151, reactor from its pin); fails-without: F1 261207-230036-be21b7, F2a 261207-224229-3532d8, F2b 261207-224233-efe56a, F3 261207-230040-9eb53c, F4 261207-230043-3a4aa2, F5 261207-230048-89ab47, F6 http 261207-230051-cc3f0c, F6 Detent 261207-230125-accac3, F7 261207-230055-a91e99, run's stop token 261207-230059-c1ab08, relay stop bridge 261207-230128-64f610; Linux `pending` and the macOS/FreeBSD builds: http CI 48003648347 failed at http:59505ef, 48006619911 green at http:fb99151 |
 | A6 | pending: exclusive A/B (Next 3) |
 | A7 | pending: `docs/perf/http-client-adoption.md` |
 | A8 | pending: EX-2 row in `docs/EXTRACTION_CHECKLIST.md` |
-| A9 | [manual] lead names the http commit (http:fb99151) and its CI run (48006619911) |
+| A9 | [manual] lead names the http commit (http:fb99151) and its CI run (48006619911, green) |
 | A10 | 261207-225925-bd615f |
 | A11 | 261207-225937-4bed2e (`client_adoption_checks.sh profiles`, http at http:fb99151) |
 | A12 | 261207-225929-95b486 |
