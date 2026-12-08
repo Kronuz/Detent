@@ -1,6 +1,6 @@
 # journal-recovery-sync: journal
 
-State: ready for review
+State: waiting on jobs 261208-085030-5d2ead 261208-085034-63676c
 Quest: .campaign/detent/quests/journal-recovery-sync.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -50,12 +50,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | suite 261208-083221-4e6295 (the served_* entries, pending); fails-without 261208-083223-d4c0fa (L7), 261208-083228-7e4f82 (O3), pending |
-| A2 | strata 261208-083246-3b15c5 (411c5956, --ref journal@2446cb0; the four sweeps), pending |
+| A1 | suite 261208-083221-4e6295 (passed at 2446cb0; its served_* entries, both modes); fails-without 261208-085030-5d2ead (L7 mutant, served_append full) and 261208-085034-63676c (O3 mutant, served_owned full), pending |
+| A2 | strata 261208-083246-3b15c5 (passed; 411c5956, --ref journal@2446cb0; the four sweeps) |
 | A3 | `docs/mechanisms/recovery-sync.md` (journal:d842da3): what a kill leaves unsynced, the existing syncs that make it durable, "The minimum" (no sync added; a clean reopen makes the same calls) |
-| A4 | suite 261208-083221-4e6295, pending |
+| A4 | suite 261208-083221-4e6295 (passed at 2446cb0) |
 
-Examined: 261208-082834-a66363 (suite at d842da3, passed; superseded by the merge),
+Examined: 261208-083223-d4c0fa and 261208-083228-7e4f82 (mutants.py at L7 and O3,
+"failed": mutants.py exits 0 on a kill, so the fails-without read it as a pass; the L7 log shows
+76 FAIL lines; superseded by 5d2ead and 63676c), 261208-082834-a66363 (suite at d842da3, passed; superseded by the merge),
 261208-082835-6708ed and 261208-082839-811061 (mutants at d842da3, cancelled: superseded).
 Lead's message (merge 804b671 before evidence): done, journal:2446cb0; jobs at d842da3 cancelled
 and resubmitted at the merge.
