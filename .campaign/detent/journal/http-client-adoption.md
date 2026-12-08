@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: ready for review
+State: waiting on jobs 261208-005528-53fc43 261208-005528-172662 261208-005529-29b3ac 261208-005532-23ee1b 261208-005536-ef04bb 261208-005537-44f8cd 261208-005504-d64ac5
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -71,6 +71,14 @@ consensus:00207af (item 2, Blocked on 1).
 2. A2 and A9 are the lead's: land http and reactor on their mains with CI green and name the runs.
 
 ## Evidence
+
+Round 3 jobs (Detent at Detent:71d2c9d, State at Detent:29f7f33; http at http:fb99151):
+A1 261208-005529-29b3ac, A4/A12 261208-005528-172662, A5/A10 261208-005528-53fc43, A11
+261208-005532-23ee1b, gates native 261208-005536-ef04bb and pins 261208-005537-44f8cd (fails:
+Blocked on 1), Detent CI 48024240056 (asan, tsan). Round 3 cancelled before running (superseded):
+261208-004723-*, 261208-004726-e2f4e7, 261208-004728-*, 261208-005313-*, 261208-005316-cac552,
+261208-005319-1e25e9; 261208-005319-d5d3a2 (pins at Detent:4582e22: the same reactor mismatch).
+The table below is round 2's until round 3's jobs pass.
 
 Round 2 jobs (Detent at Detent:de8e1c7, State ready for review; http at http:fb99151):
 
