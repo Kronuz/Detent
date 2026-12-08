@@ -48041,9 +48041,9 @@
       "provides": [],
       "repo": "../strata",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T08:06:46",
+      "updated": "2026-12-08T08:31:57",
       "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
     "superseded-sweep": {
