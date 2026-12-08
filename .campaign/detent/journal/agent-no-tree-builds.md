@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: waiting on jobs 261208-144103-868ba7 261208-144111-72d898 261208-144112-5639cf 261208-144114-583d89 261208-144123-653272 261208-144126-c9552c 261208-144134-d92b47 261208-144137-db395b 261208-144140-ec6ac8 261208-144144-bc586d 261208-144147-af07d5 261208-144150-778bab 261208-144331-6c37fc 261208-144338-9bb206 261208-144347-b35b46
+State: ready for review (round 5: correctness r1 F1-F3 at Detent:e49cf175)
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -42,6 +42,20 @@ ready), a throw as `failed`. `CoordinatorStatus::builds`. managed_host.cc logs D
 tuple (builds, built bytes, tables, table bytes) changes and no worker job is pending. C2 enabled;
 it and test_paged_snapshot_plan print `FAIL <what>` on a failed check. Mutant 2 at Detent:d358be97
 packs one page inside the pages full-copy job.
+
+Round 5 (correctness review r1 CHANGES at Detent:368bb1cf, .campaign/detent/reviews/
+agent-no-tree-builds-correctness.md): Detent:e49cf175.
+- F1 (blocking): mutant 2 packs its page in the pages-delta job (coordinator.cc's
+  PagedTransferPlanBuilder lambda), not the pages full copy: the relay boot's `built == 0` masked
+  the invariant. The pages-delta phase checks counts only, so D2's invariant is the one check
+  that fails. `Logs.expect` names the failing check in its FAIL line: `(D2 invariant)` or
+  `(phase counts)`.
+- F2: `holds()` also checks plans + unchanged + failed == the sites' counts summed.
+- F3: `tables`/`table_bytes` counted after `replace` (the rename), before its primitive.
+- C3: fixture `1000000-main` is authority storage format 1, refused since main's format bump
+  (both arms failed). seed.sh/seed.py (docs/measurements/dense-sync-stack-20261118/seed.py with
+  `src/detent-authority`) seed .scratch/agent-no-tree-builds/fixtures/1000000 in a job at head;
+  ab.sh reads fixtures/ beside itself.
 
 ## Next
 
