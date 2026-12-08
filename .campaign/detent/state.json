@@ -26395,7 +26395,7 @@
       ],
       "consumes": [],
       "files": [
-        "include/faultlab/faultfs/types.h",
+        "include/faultlab/faultfs/**",
         "src/**",
         "test/**",
         "docs/**",
@@ -26409,11 +26409,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "D198: the epoch a barrier closes is modeled in filesystem.h, not call_for (msg-975)",
       "repo": "../faultlab",
       "risk": "high",
       "status": "active",
       "title": "faultlab models macOS plain sync_data as a barrier",
-      "updated": "2026-12-08T11:46:15",
+      "updated": "2026-12-08T11:52:39",
       "worktree": "../faultlab-wt/detent/faultlab-plain-data-barrier"
     },
     "first-read-1ms": {
