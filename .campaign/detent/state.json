@@ -11539,6 +11539,8 @@
     "agent-no-tree-builds": {
       "accepted": {},
       "after": [],
+      "base": "10e7a38641e2e79ddb410da55e7c2b5fae2cd9cd",
+      "branch": "quest/detent/agent-no-tree-builds",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -11566,9 +11568,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T07:34:00"
+      "updated": "2026-12-08T07:35:53",
+      "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
       "accepted": {},
