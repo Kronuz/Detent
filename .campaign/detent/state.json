@@ -48832,7 +48832,9 @@
         "site/src/content/docs/guides/managed-delivery.md",
         "site/src/content/docs/reference/configuration.md",
         "site/src/content/docs/reference/http-api/authority.md",
-        "tests/docs/docs_exceptions.txt"
+        "tests/docs/docs_exceptions.txt",
+        "tests/detent_relay/test_relay_read_lease.py",
+        "tests/detent_relay/read_lease_measure.py"
       ],
       "landed": [],
       "lenses": [
@@ -48848,7 +48850,7 @@
       "risk": "high",
       "status": "active",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-08T02:21:57",
+      "updated": "2026-12-08T02:48:01",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
