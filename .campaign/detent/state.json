@@ -24659,12 +24659,15 @@
         "namespace-s3b"
       ],
       "provides": [],
-      "reason": "site-core moved website/ to site/ (Detent:b5399ea6 pure rename, Detent:07deafa7)",
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "blocked",
       "title": "Docs refresh: features and quick start",
-      "updated": "2026-11-24T12:39:20"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:34:53"
     },
     "docs-site-usage": {
       "accepted": {},
