@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: waiting on jobs 261208-104415-5ecadf 261208-104417-bf45f2 261208-104422-8ba728 261208-104422-67e9a3
+State: working
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,18 +30,26 @@ Round 3 (lead widened the set, 2026-12-08): D9 and B8 built at Detent:3e29ac3b.
 - B8: `SyncCounters::tables`, `table_bytes`, counted at agent_store.cc's table write; the same
   test checks one table per publication, `table_bytes` == size of `selected`, total = startup + 1,
   and +1 after the forward publication.
-- Mutant: local branch `mutant/agent-no-tree-builds-d9` (Detent:7dfb2da8) = head with
-  paged_snapshot_plan.{hh,cc} at main's encode-first order.
+- Mutant: local branch `mutant/agent-no-tree-builds-d9-r4` (Detent:fdda799e) = Detent:d358be97
+  with paged_snapshot_plan.{hh,cc} at main's encode-first order (round 3's was Detent:7dfb2da8).
+
+Round 4 (lead, 2026-12-08: http-client-adoption landed, coordinator.{hh,cc} in the set): main
+merged (Detent:69ebd12a, no conflict). D2 at Detent:f4c522aa: `build(site, work)` takes the site
+as a `BuildStatus` member at each of the five submissions; the worker takes
+`hash_stats().built_bytes()` before and after the job into `BuildResult::built_bytes`; the owner
+counts site count, bytes and outcome after `settle` (which returns or throws only once the job is
+ready), a throw as `failed`. `CoordinatorStatus::builds`. managed_host.cc logs D2's line when the
+tuple (builds, built bytes, tables, table bytes) changes and no worker job is pending. C2 enabled;
+it and test_paged_snapshot_plan print `FAIL <what>` on a failed check. Mutant 2 at Detent:d358be97
+packs one page inside the pages full-copy job.
 
 ## Next
 
-0. Read whole: 261208-104415-5ecadf (A2 fails-without at mutant/agent-no-tree-builds-d9),
-   261208-104417-bf45f2 (A2 plain at head), 261208-104422-8ba728 (native suite),
-   261208-104422-67e9a3 (pins); then the correctness review of this round.
-1. When http-client-adoption lands and coordinator.{cc,hh} join the file set: D2's site counts
-   and outcomes, managed_host.cc's build-sites line, mutant 2
-   (mutants/agent-build-outside-sites.patch, written against the landed coordinator.cc); enable
-   C2; its job plus two `--fails-without` jobs (A2, A3).
+0. Read whole: 261208-143623-29e972 (C2 iterate at Detent:d358be97), 261208-143636-994a99
+   (frames_service x100 at main, CI attribution).
+1. Evidence at the final head: suite, pins, C2 (A2, A3) and its two fails-without jobs
+   (relay-root-forced, agent-build-outside-sites), C2b plain and its fails-without at
+   mutant/agent-no-tree-builds-d9-r4, A1's six jobs rerun; then cancel superseded jobs.
 2. C3's exclusive A/B with an A/A (A4).
 
 ## Messages
@@ -70,21 +78,15 @@ Round 3 (lead widened the set, 2026-12-08): D9 and B8 built at Detent:3e29ac3b.
 
 ## Blocked on
 
-Lead: include/detent_delivery/coordinator.hh and src/detent_delivery/coordinator.cc, held by
-http-client-adoption (itself blocked until consensus-journal-pin). Waiting on them, exactly:
-1. D2's site counts in the coordinator's diagnostic (`records_delta`, `records_full_copy`,
-   `compaction`, `pages_full_copy`, `pages_delta`: count and bytes each, the site fixed at the
-   `build()` submission, `coordinator.cc:390-415`) and the outcomes (`plans`, `unchanged`,
-   `failed`), in coordinator.hh's status struct.
-2. managed_host.cc's build-sites line: it prints those fields (plus `state.hash.built_bytes()` and
-   `state.sync.total.tables`/`table_bytes`, which exist now), so it cannot be written before (1).
-3. Mutant 2, tests/detent_system/mutants/agent-build-outside-sites.patch, against the landed
-   coordinator.cc.
-4. Enabling C2 (drop DISABLED in tests/detent_system/CMakeLists.txt), its job and the two
-   `--fails-without` jobs (A2, A3), then C3's exclusive A/B (A4).
-Not waiting: B8's count (done), D9 and C2b (done), C2's runner (done, disabled).
-Outside the set, for the lead: docs/mechanisms/sync-groups.md describes SyncCounters' fields and
-does not yet name `tables`/`table_bytes`.
+Nothing. Outside the set, for the lead: docs/mechanisms/sync-groups.md describes SyncCounters'
+fields and does not yet name `tables`/`table_bytes`.
+
+CI at Detent:125530fa (run 48133838081): two failures, neither this quest's. bindings-macos-15:
+"not acquired by Runner of type hosted" (main's run 48133001544 failed the same way). macos-arm64:
+test_authority_frames_service, `frames service invariant at 309` (the first `next` answered
+neither 200 nor 204); the quest touches no authority or session code, and the test is the known
+flake of the dropped quest frames-session-busy-flake (journal authority-restart-wake:130). Job
+261208-143636-994a99 runs it 100 times at main.
 
 ## Evidence
 
