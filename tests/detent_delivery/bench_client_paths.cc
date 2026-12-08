@@ -120,6 +120,7 @@ struct Discard final : t::FramePreparer {
 	struct Frame final : Prepared {
 		Discard &owner;
 		explicit Frame(Discard &d) : owner(d) {}
+		void piece(d::PieceKind, std::uint64_t, std::uint64_t) override {}
 		void record(std::string_view, std::uint64_t, const KnobDef *) override { ++owner.records; }
 		std::size_t bytes() const noexcept override { return 64; }
 		void publish() override {}
