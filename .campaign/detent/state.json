@@ -11325,6 +11325,21 @@
         "todo": "ff7472b9"
       },
       "text": "to do, critical path first:\ntodo: resume http-client-adoption (its journal waits on jobs 261208-005709-d80a96, 261208-005528-53fc43, 261208-005528-172662, 261208-005529-29b3ac, 261208-005532-23ee1b, 261208-005536-ef04bb, 261208-005537-44f8cd and 261208-005504-d64ac5, which ended (done, failed) 8 min ago; new): `campaign status http-client-adoption`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T03:19:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T03:19:16",
+      "by": "campaign",
+      "closed": "parked blocked until owner: ref-credit install",
+      "id": "msg-934",
+      "settles": {
+        "todo": "3610c66e"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-record-order (the journal State is 'ready to land but A3 (untagged: waits on campaign-v3 ref-credit); every job ended, read whole; docs at journal:10168c3 (docs only, code at journal:8ffd0ea)': set State ready for review at 10168c3013f4; new): `campaign status journal-record-order`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
