@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: ready for review
+State: waiting on jobs 261208-092922-c40a38 261208-092922-a4187a
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
