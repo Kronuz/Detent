@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: working
+State: waiting on jobs 261208-080243-06d0e4 261208-080249-12dde4 261208-080253-a59d6d 261208-080257-539221 261208-080300-31637f
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-T1. A1's workload is committed in docs/design/last-mile-reads.md (agent-no-tree-builds reads it).
-Probes committed (docs/perf/last-mile-reads{.sh,.py,-probe.cc,-python.py,-rust.rs}); smoke job
-261208-075030-dc2f7a (light: build, stores, profile build, every cell at its smallest).
+T1, A2's baseline. Smoke 1 (261208-075030-dc2f7a, light) ran every core cell; it failed on the Python
+probe's module path (fixed at 74948f10). Smoke 2 (261208-080243-06d0e4, light): bindings, `detent
+get`, S1000 eviction, one profile cell. Baseline, exclusive, at main 5d1d98b8 with the probes from
+74948f10 (`--ref PROBE`), each after smoke 2:
+- 261208-080249-12dde4: S4 core cells (W stopped/publishing, C1 stopped/publishing, C3, C2, C4)
+- 261208-080253-a59d6d: S1000 W and C1
+- 261208-080257-539221: S1000 C3 and C2
+- 261208-080300-31637f: Python, Rust, `detent get`, spawn baselines
+
+Smoke 1 numbers (light, loaded host, one pair; not evidence): C1 S4 p50 0.93 ms, C3 S4 2.8 ms (2+5
+major faults: the clone is cold), C2 S4 0.55-0.63 ms, C2 S1000 2.0 ms, C4 42 us, W 1-2 us.
 
 ## Next
 
-1. Smoke passes; fix what it finds.
-2. Baseline jobs at main, exclusive, <= 10 min each; A/A in every cell.
-3. Profile each cell over 1 ms; write docs/perf/last-mile-reads.md; State ready for review.
+1. Profile job (profile-prepare, then `profile` on every cell over 1 ms) once the baseline names them.
+2. Write docs/perf/last-mile-reads.md; State ready for review.
 
 ## Blocked on
 
