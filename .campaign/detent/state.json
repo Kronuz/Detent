@@ -11942,6 +11942,18 @@
         "todo": "3010fcbd"
       },
       "text": "to do, critical path first:\ntodo: answer journal-running-cut (its journal waits on the lead: blocked on lead: where a plain turn is ordered after the previous one (options A-D under Blocked on); it asks: Lead (a contract and another repository's code): where member 1's ordering point lives. The journal cannot tell plain from full through `IO`, and the cheap place is completion's.; new): `campaign status journal-running-cut`, answer it (`campaign message journal-running-cut TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:50:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:50:30",
+      "by": "contributor completion/faultlab-plain-data-barrier",
+      "closed": "widened faultlab-plain-data-barrier to include/faultlab/faultfs/** (the epoch a barrier closes is in filesystem.h)",
+      "id": "msg-975",
+      "text": "faultlab-plain-data-barrier: the file set (types.h, src/**, test/**, docs/**, CHANGELOG.md) cannot hold the change. call_for alone makes plain macOS sync_data a push, which closes no epoch: the ordering point it must close is made in include/faultlab/faultfs/file.h (file::flush) and filesystem.h (marks_, push, order_pushed). Ask: add include/faultlab/faultfs/file.h and include/faultlab/faultfs/filesystem.h to its files. I proceed with completion meanwhile and keep faultlab's change inside types.h/test/docs until then."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
