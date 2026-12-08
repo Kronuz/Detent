@@ -3,7 +3,8 @@
   first STORE NAME LOW HIGH        C1: import, then Reader() and the first get, one JSON line
   warm STORE SHAPE CALLS OUT       W: hot and scattered loops, one sample per call, to OUT.<case>
 
-Each sample is time.perf_counter_ns around the one call, the clock's own cost included."""
+Each sample is time.perf_counter_ns around the one call, the clock's own cost included. The binding
+is imported from $LMR_PYTHON (the interpreter runs with -I, which ignores PYTHONPATH)."""
 
 from __future__ import annotations
 
@@ -69,6 +70,7 @@ def warm(store: str, shape: str, calls: int, out: str) -> None:
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, os.environ["LMR_PYTHON"])
     if sys.argv[1] == "first":
         first(sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]))
     elif sys.argv[1] == "warm":

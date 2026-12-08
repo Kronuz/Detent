@@ -56,7 +56,7 @@ class Cell:
         self.publisher = parts[2] if len(parts) > 2 else "stopped"
         self.bin, self.store = Path(os.environ.get("LMR_BIN", out / "bin")), out / f"store-{self.shape}"
         self.runs = out / "runs"
-        self.env = dict(os.environ, PYTHONPATH=str(out / "python"))
+        self.env = dict(os.environ, LMR_PYTHON=str(out / "python"))
 
     def probe(self, *args: object, capture: bool = True) -> str:
         result = subprocess.run(
@@ -114,7 +114,8 @@ class Cell:
                     records.append(json.loads(self.probe(*self.first_command(store, KEYS[r % len(KEYS)]))))
                 samples["read"] = [rec["total_ns"] for rec in records]
             elif self.kind == "core-evict":
-                for r in range(reads // 2):
+                # Each sample clones the whole store: S1000's 1,000 namespaces take seconds a clone.
+                for r in range(reads // 2 if self.shape == "S4" else max(2, reads // 33)):
                     fresh = self.clone(f"{tag}-{r}")
                     records.append(json.loads(self.probe(*self.first_command(fresh, KEYS[r % len(KEYS)]))))
                     shutil.rmtree(fresh)
