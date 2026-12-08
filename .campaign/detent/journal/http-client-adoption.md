@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: blocked on lead: consensus dacab03 does not build with Detent (Blocked on 4, msg-945); waiting on job 261208-074007-8d3da7
+State: working: adapting the authority's history reader to consensus dacab03's FetchFile (lead ruling 3); waiting on job 261208-074007-8d3da7
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,17 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Round 6 (resume brief, lead rulings): D193 release cut, finish as scoped, non-blocking findings
+go to "After release". Pins: http_lib -> http:c483bc0; faultlab:86f9ce0 and consensus:b5c70f2
+(dacab03 + the faultlab re-pin) come from the lead by message; final-head evidence (verify, the
+exclusive A/Bs) waits for that message. Blocked on 4 ruled (b): the file set now holds
+peer_history.{cc,hh} and test_history_transport.cc (Detent:7faf8136). Adaptation, behavior
+unchanged: `history_reader` still reads the file whole through `history::serve` and offers it as
+`transport::in_memory(bytes)`; the transport test reads `file->read()` inside its timed region,
+flips voter two's byte as before, and returns `in_memory`. The probe's other error,
+tests/detent_authority/test_history_large_base.cc:80, is outside the widened set (Blocked on 5).
+Local build at dacab03: `.scratch/hca/build` under `quiet light`.
 
 Round 5 (resume brief, lead): main merged (Detent:d59f86b); pins at Detent:f3cf908: http
 db4e734 (one read buffer per connection), consensus dacab03 (main), journal a2f10bf, completion
@@ -126,7 +137,8 @@ consensus:00207af (item 2, Blocked on 1).
    go in one more pin commit (f3cf908 is already committed; no rewrite), with http_lib at
    http:c483bc0 (lead: http main; `git diff db4e734 c483bc0` touches only CMakeLists.txt, the
    TSan skip and FreeBSD libexecinfo of client_alloc_test, so the A6 probes at db4e734 hold).
-4. consensus:dacab03 does not build with Detent (build probe 261208-073451-bc328e, Detent:b4ba9fa):
+4. Ruled by the lead (resume brief 3): widen the files, adapt with behavior unchanged (Doing,
+   round 6). Was: consensus:dacab03 does not build with Detent (build probe 261208-073451-bc328e, Detent:b4ba9fa):
    transport-budgets (consensus:99016dc..775a356) makes FetchReader return
    optional<FetchFile{size, read}>; src/detent_authority/peer_history.cc:8,
    tests/detent_authority/test_history_transport.cc:126-133 and test_history_large_base.cc:80 use
@@ -136,6 +148,12 @@ consensus:00207af (item 2, Blocked on 1).
    passed there, 6c170f), the wave and FetchFile go to consensus-journal-pin; (b) widen the files
    and adopt FetchFile here; (c) consensus 83cb64e, off main with a faultlab re-pin. Recommend (a). The final-head evidence
    (verify, A1, A4/A12, A5/A10, A11, A13, the exclusive A/Bs) waits for them; A6's probes go on.
+5. tests/detent_authority/test_history_large_base.cc is outside the widened file set and fails to
+   build at consensus:dacab03 (probe bc328e, line 80: `bytes = read(name)` assigns
+   optional<FetchFile> to optional<string>). The fix, behavior unchanged, replaces line 80
+   `bytes = read(name);` with `if (auto file = read(name)) bytes = file->read();` (the size check
+   on the next lines stays). Options: (a) widen the set by that one file and I commit it; (b) the
+   lead commits it on this branch. Recommend (a). The round's build waits for it.
 
 ## Evidence
 
