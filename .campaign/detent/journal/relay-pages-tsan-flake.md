@@ -1,6 +1,6 @@
 # relay-pages-tsan-flake: journal
 
-State: fixing F1 F2 F3 F5
+State: ready for review at 353bceaa
 Quest: .campaign/detent/quests/relay-pages-tsan-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
