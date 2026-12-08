@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261208-032304-a3c669 261208-032307-8610cf 261208-032309-bf4b38 261208-032312-f8628a 261208-032323-8ec10a 261208-032326-ec92f4 261208-032332-5e80b5 261208-032332-6c170f
+State: waiting on jobs 261208-032304-a3c669 261208-032307-8610cf 261208-032309-bf4b38 261208-032312-f8628a 261208-032323-8ec10a 261208-032326-ec92f4
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,6 +36,13 @@ base Detent@e7b40fa = main's code): session paths open:2000 next-raw:20 next-zst
 reactor mismatch this pin fixes); asan, tsan and the platform jobs passed there.
 Superseded, all ended (nothing to cancel): round 3's 29b3ac, 172662, 53fc43, 23ee1b, ef04bb,
 44f8cd (pins, failed), smoke d64ac5.
+Lead (A6): the http fix (one read buffer per connection) is the lead's, on http
+`fix/client-exchange-buffer` from http:fb99151; a pin bump and a security re-acceptance follow.
+A7/A8 written at Detent:b5461f7 (docs only): EX-2's row, and docs/perf/http-client-adoption.md
+with method, smoke and the open profile; its A/B section waits on 8ec10a and ec92f4. That
+commit changes the code tree, so the gates at Detent:3162c0e (native 261208-032332-5e80b5, pins
+261208-032332-6c170f) no longer count; the evidence jobs and the A/B keep counting (inputs). The
+gates run once at the head after the http pin bump.
 
 Round 3 (Detent:add9cb1, main merged at Detent:0ba071d): the security nits S1, S4, S5 folded in
 (docs and checks only, no library or Detent product code). The consensus pin stays at
