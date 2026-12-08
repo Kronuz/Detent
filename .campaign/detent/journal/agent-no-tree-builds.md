@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -45,7 +45,7 @@ packs one page inside the pages full-copy job.
 
 ## Next
 
-0. Read whole: 261208-143623-29e972 (C2 iterate at Detent:d358be97), 261208-143636-994a99
+0. Read whole: 261208-143636-994a99
    (frames_service x100 at main, CI attribution).
 1. Evidence at the final head: suite, pins, C2 (A2, A3) and its two fails-without jobs
    (relay-root-forced, agent-build-outside-sites), C2b plain and its fails-without at
