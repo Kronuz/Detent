@@ -12094,6 +12094,18 @@
         "todo": "c27d70a7"
       },
       "text": "to do, critical path first:\ntodo: unpark voter-read-freshness (until http-client-adoption met; new): `campaign set voter-read-freshness status=active`, or park it again with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:35:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:35:19",
+      "by": "http-client-adoption",
+      "closed": "http-client-adoption landed at Detent:cc69a84a; pins agree at Detent:7532da52",
+      "id": "msg-943",
+      "text": "http-client-adoption: the brief's pin set fails tools/check_pins.py on one line: faultlab:0d1d33d's CMakeLists.txt declares journal_src at journal:a412175 (MemoryIO fixture generator, OFF option) vs the manifest's journal:a2f10bf. pin-wave ruling 13 had moved it under test/ (faultlab:535f606); faultlab:08dcfcb..0d1d33d put it back, and consensus:dacab03 pins that faultlab. Options in the journal's Blocked on 3: (a) faultlab fix + consensus re-pin, (b) check_pins skips a declare named differently from the manifest entry, (c) waive the line. The rest of the round proceeds at Detent:f3cf908."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
