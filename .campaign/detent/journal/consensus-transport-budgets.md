@@ -1,6 +1,6 @@
 # consensus-transport-budgets: journal
 
-State: ready for review
+State: waiting on jobs 261208-032655-0d0655, 261208-032707-164d83, 261208-032709-8b5305, 261208-032712-21dae9, 261208-032724-113cd9, 261208-032726-0ab474; CI at consensus:1f3f228
 Quest: .campaign/detent/quests/consensus-transport-budgets.md (the lead's; never edit it)
 
 ## Doing
@@ -17,7 +17,7 @@ auto error, fixed in 1f3f228; its 11 tests passed).
 
 ## Next
 
-1. Read the round's jobs; fold failures.
+1. Read the round's jobs whole (grep FAIL) and CI at 1f3f228 (pushed); fold failures; fill Evidence.
 
 ## Blocked on
 
@@ -32,9 +32,20 @@ Nothing.
 
 ## Evidence
 
+At consensus:1f3f228 (pending until the jobs end). Mutants from test/transport/mutant_commit.py
+at 1f3f228: payload-budgets consensus:9210404, post-unbounded consensus:1ae992f, fetch-uncharged
+consensus:c193098.
+
 | Criterion | Evidence |
 |---|---|
-| A1-A8 | none yet |
+| A1 | 261208-032655-0d0655 (groups_budgets); CI macos-arm64 suite at 1f3f228 |
+| A2 | 261208-032724-113cd9 strict, bench/gap_drops.sh base=consensus:83cb64e vs 1f3f228, 10 runs x 2 lanes |
+| A3 | 261208-032707-164d83 fails-without at payload-budgets |
+| A4 | 261208-032655-0d0655 (groups_post-bound); 261208-032709-8b5305 fails-without at post-unbounded |
+| A5 | 261208-032655-0d0655 (bulk_loops_stress x10, release); TSan in CI at 1f3f228 |
+| A6 | CI at 1f3f228 (pushed) |
+| A7 | 261208-032655-0d0655 (rpc_host fetch-budget); 261208-032712-21dae9 fails-without at fetch-uncharged |
+| A8 | 261208-032726-0ab474 (rpc_fuzz.sh 1200 s, rpc_coverage.sh counts and `++slots_;`) |
 
 ## Result
 
