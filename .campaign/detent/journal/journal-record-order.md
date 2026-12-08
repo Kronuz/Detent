@@ -1,6 +1,6 @@
 # journal-record-order: journal
 
-State: waiting on jobs (round 1 at journal:8ffd0ea): F1 fails-without 261207-224425-1c43ea 261207-224429-c6af6b 261207-224433-02dd71 261207-224437-b9ec9f 261207-224441-13c636 261207-224446-204e8a 261207-224450-e878ee; R6 261207-224636-29fd50 261207-224639-040ba4 261207-224643-99ab36; A3 261207-181251-321206 261207-181256-760a42; A4 261207-181337-e3f3d0 261207-181342-d4e046 261207-181347-1847a1 261207-224508-80230a 261207-224513-090404 261207-224516-c48f0c 261207-224520-bda578; and the queued A2 fails-without below
+State: waiting on jobs (round 1 at journal:8ffd0ea): F1 fails-without 261207-224425-1c43ea 261207-224429-c6af6b 261207-224433-02dd71 261207-224437-b9ec9f 261207-224441-13c636 261207-224446-204e8a 261207-224450-e878ee; R6 261207-224636-29fd50 261207-224639-040ba4 261207-224643-99ab36; A3 261207-181256-760a42; A4 261207-181337-e3f3d0 261207-181342-d4e046 261207-181347-1847a1 261207-224508-80230a 261207-224513-090404 261207-224516-c48f0c 261207-224520-bda578; and the queued A2 fails-without below
 Quest: .campaign/detent/quests/journal-record-order.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -60,6 +60,11 @@ Session 2 (fresh contributor, after the 21:55 reboot), 22:40:
   checkpoint 1.335 ms, against 0.435/0.467 and 0.758/0.834 before (15:09, pre-reboot). Before
   plain runs 3-4 queued after the reboot, interleaved with after plain 3-4, so the comparison is
   under one boot.
+- A3 crash seed=1-41 plain 261207-181251-321206 (strata:9748b770, journal 8ffd0ea): "820 cases:
+  ok", 0 FAIL lines, 0 "holds no group" refusals (counted over the whole refound.out).
+- A4 strict jobs 261207-181337-e3f3d0, -181342-d4e046, -181347-1847a1 and -224508-80230a all
+  show "running" (built, claimed 22:23) with no began time at 23:00: they wait for quiet's strict
+  drain behind the light queue. Check began/ended for overlap before citing any of them.
 - CI at 8ffd0ea: run 47969125234 green on all 9 platforms, linux-tsan included.
 - Suite 261207-181404-0f06db: 175 of 175 pass, 0 FAIL lines. A2 head 261207-181009-777c40: 42 of
   42. Probe 261207-175802-778efb: 9 of 9 (owned_create both modes, journal and store tests).
@@ -107,7 +112,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | `docs/mechanisms/record-order.md` (journal:dcedf1f before any fix; rows L7, L8, O1's create at journal:51d436c) |
 | A2 | 261207-181009-777c40; fails without: the list above (pending) |
-| A3 | 261207-181251-321206, 261207-181256-760a42 (pending; see Blocked on) |
+| A3 | 261207-181251-321206 (crash plain seeds 1-41: 820 cases ok, 0 FAIL, 0 refusals); 261207-181256-760a42 close-cut 16 pending; see Blocked on |
 | A4 | 261207-181404-0f06db; CI 47969125234 (TSan included); cost: pending |
 
 ## Result
