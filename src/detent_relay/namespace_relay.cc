@@ -588,9 +588,8 @@ std::shared_ptr<const CanonicalCopy> NamespaceRelay::Impl::copy(const std::strin
 
 // D6 for a base the page window holds: the transfer to the head when it is smaller as sent than the
 // records answer from that base, decided once per base and head (D2). Below the head, the delta waits
-// (`wait`) for the build in flight, at the head or at an older head that the next poll builds past,
-// unless D6 rule 1 already picks records against a lower bound of the pages: every delta carries a
-// root page, estimated by the newest build's.
+// (`wait`) for the build at the head unless D6 rule 1 already picks records against a lower bound of
+// the pages: every delta carries a root page, estimated by the newest build's.
 std::optional<NamespaceRelay::Impl::Delta> NamespaceRelay::Impl::delta(const std::string &name,
 																	   const d::NamespaceHistory &history,
 																	   const d::NamespaceCursor &base, bool &wait) {
@@ -607,7 +606,7 @@ std::optional<NamespaceRelay::Impl::Delta> NamespaceRelay::Impl::delta(const std
 		if (may_win)
 			build(name, history, held);
 		if (held.head->at() != history.head()) {
-			wait = may_win && held.building.has_value();
+			wait = may_win && held.building == history.head();
 			if (!wait)
 				++pages_stats.delta_records;
 			return std::nullopt;
