@@ -12019,6 +12019,21 @@
         ]
       },
       "text": "consensus-journal-pin landed: unlocks http-client-adoption (until consensus-journal-pin met: `campaign set http-client-adoption status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T12:58:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T12:58:02",
+      "by": "campaign",
+      "closed": "set to review; durability already accepted, re-accepting at the new head",
+      "id": "msg-980",
+      "settles": {
+        "todo": "75e35eb0"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-running-cut (its journal says ready for review; then launch its durability review; new): `campaign set journal-running-cut status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
