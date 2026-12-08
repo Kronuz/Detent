@@ -19,6 +19,7 @@
 #include <span>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <fcntl.h>
 #include <spawn.h>
 #include <sys/resource.h>
@@ -248,7 +249,7 @@ void refresh_pages(const std::filesystem::path &root) {
 	pages = 0;
 	CHECK(get(r.handle, name(150) + ":k", DETENT_OK) == 1000);
 	if (pages != 1)
-		throw std::runtime_error("FAIL refresh_pages: one publish reached " + std::to_string(pages) + " of " +
+		throw std::runtime_error("one publish reached " + std::to_string(pages) + " of " +
 		                         std::to_string(table_pages) + " table pages, bound 1");
 	CHECK(get(r.handle, name(0) + ":k", DETENT_OK) == 0 && get(r.handle, name(299) + ":k", DETENT_OK) == 299);
 }
@@ -1055,8 +1056,13 @@ void opens(const std::filesystem::path &root) {
 		CHECK(Opened(store).status == DETENT_SOURCE_FAILURE);
 	}
 }
+// The wide store, built once for the tests that share it.
+std::filesystem::path wide(const std::filesystem::path &root) {
+	static const auto store = wide_store(root);
+	return store;
+}
 } // namespace
-int main() {
+int main(int argc, char **argv) {
 	const auto root = std::filesystem::current_path() / ".scratch" / ("reader-core-" + std::to_string(::getpid()));
 	std::filesystem::remove_all(root);
 	std::filesystem::create_directories(root);
@@ -1064,33 +1070,47 @@ int main() {
 		std::filesystem::path path;
 		~Cleanup() { std::filesystem::remove_all(path); }
 	} cleanup{root};
-	atfork_refused(root); // first: the fork handlers register at the first open that succeeds
-	fork_mid_open(root);
-	replaced_selected(root);
-	selected_reads(root);
-	per_namespace(root);
-	adding_namespace(root);
-	entry_failure(root);
-	moved_together(root);
-	refresh_pages(root);
-	regrow(root);
-	slot_reused(root);
-	readd_same_generation(root);
-	unreadable_table(root);
-	damaged_page(root);
-	damaged_attached(root);
-	refresh_memo(root);
-	replaced_change(root);
-	const auto wide = wide_store(root);
-	transient_miss(wide);
-	capped(wide);
-	retained(root);
-	values(root);
-	wrapper(root);
-	opens(root);
+	using Test = void (*)(const std::filesystem::path &);
+	const std::pair<std::string_view, Test> tests[] = {
+	    {"atfork_refused", atfork_refused}, // first: the fork handlers register at the first open that succeeds
+	    {"fork_mid_open", fork_mid_open},
+	    {"replaced_selected", replaced_selected},
+	    {"selected_reads", selected_reads},
+	    {"per_namespace", per_namespace},
+	    {"adding_namespace", adding_namespace},
+	    {"entry_failure", entry_failure},
+	    {"moved_together", moved_together},
+	    {"refresh_pages", refresh_pages},
+	    {"regrow", regrow},
+	    {"slot_reused", slot_reused},
+	    {"readd_same_generation", readd_same_generation},
+	    {"unreadable_table", unreadable_table},
+	    {"damaged_page", damaged_page},
+	    {"damaged_attached", damaged_attached},
+	    {"refresh_memo", refresh_memo},
+	    {"replaced_change", replaced_change},
+	    {"transient_miss", [](const std::filesystem::path &root) { transient_miss(wide(root)); }},
+	    {"capped", [](const std::filesystem::path &root) { capped(wide(root)); }},
+	    {"retained", retained},
+	    {"values", values},
+	    {"wrapper", wrapper},
+	    {"opens", opens},
 #ifdef __APPLE__
-	acl_grants(root);
+	    {"acl_grants", acl_grants},
 #endif
+	};
+	// Named tests run alone, in this order (a targeted --fails-without); none named runs them all.
+	const std::vector<std::string_view> only(argv + 1, argv + argc);
+	for (const auto &[name, test] : tests) {
+		if (!only.empty() && std::find(only.begin(), only.end(), name) == only.end())
+			continue;
+		try {
+			test(root);
+		} catch (const std::exception &e) {
+			std::cout << "FAIL " << name << ": " << e.what() << std::endl;
+			return 1;
+		}
+	}
 	std::cout << "ok\n";
 	return 0;
 }
