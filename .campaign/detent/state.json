@@ -11607,6 +11607,21 @@
         ]
       },
       "text": "journal-record-order landed: unlocks strata-close-flush-both-devices; consensus-journal-pin (until journal-record-order met: `campaign set consensus-journal-pin status=active`); frees include/journal/**, src/**, test/**, docs/**, CHANGELOG.md, CMakeLists.txt for journal-recovery-sync"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:10:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:10:38",
+      "by": "campaign",
+      "closed": "answered on http-client-adoption: final pins sent; its journal's State is stale until its contributor commits",
+      "id": "msg-952",
+      "settles": {
+        "todo": "7f5b9d13"
+      },
+      "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the final consensus and faultlab commits (Blocked on 3; lead messages when consensus:b5c70f2 is on consensus main); waiting on job 261208-074007-8d3da7; it asks: 1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on consensus:00207af moving onl\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
