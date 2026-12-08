@@ -74,7 +74,7 @@ baselines resubmitted behind it.
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
 | A3 | <no evidence yet> |
 | A4 | <no evidence yet> |
-| A5 | suite: native 261208-132404-cee6fc, pins 261208-132405-a9dca6 (at Detent:dc3aa78d); fails without: 261208-132350-d34eb4 (shared_segments), 261208-132357-3eac27 (shared_chain), fails without: 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
+| A5 | suite: native 261208-132404-cee6fc, pins 261208-132405-a9dca6 (at Detent:dc3aa78d); fails without: 261208-132350-d34eb4 (shared_segments), 261208-132357-3eac27 (shared_chain), 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
 
 Other jobs examined: 261208-101859-127c8e (light smoke of the profile instrument, exit 0; loaded host,
 numbers not used); 261208-080523-734423 (marked C1 smoke). Cancelled as superseded: 261208-101739-aeda72,
