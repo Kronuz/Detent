@@ -27,4 +27,4 @@ A page that is not DTPAGE03 fails first touch and marks the generation failed. S
 
 ## Lifetime and diagnostics
 
-The retirement domain releases mappings and their admitted verification maps after readers finish. A page's mark lasts for that exact mapping. `mapped_segments()` counts published segments; `page_verifications()` counts completed first touches. `LazyPageTesting::install` exposes the miss, publish and mark windows for concurrency tests and is installed before lookups.
+The retirement domain releases mappings and their admitted verification maps after readers finish. A page's mark lasts for that exact mapping. In the reader core, a namespace's next generation may adopt a segment its previous generation mapped, with its marks, when the directory still names the same file; the mapping then lives until the last table holding it is freed ([reader core](reader-core.md#segments-shared-across-a-namespaces-generations-r2-step-6)). `mapped_segments()` counts published segments; `page_verifications()` counts completed first touches. `LazyPageTesting::install` exposes the miss, publish and mark windows for concurrency tests and is installed before lookups.

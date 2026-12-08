@@ -8,11 +8,13 @@
 #include "paged_node_step.hh"
 #include "segment_names.hh"
 #include "verified_pages.hh"
+#include <algorithm>
 #include <atomic>
 #include <cerrno>
 #include <bit>
 #include <cstring>
 #include <sys/mman.h>
+#include <sys/stat.h>
 #include <system_error>
 #include <thread>
 #include <vector>
@@ -50,21 +52,25 @@ void LazyPageTesting::install(void (*hook)(LazyPageWindow, void *) noexcept, voi
 struct Mapping {
 	std::span<const char> bytes;
 	d::StorageLedger::Ticket ticket;
+	std::uint64_t device = 0, inode = 0; // the file mapped, checked again before another table adopts it
 	Mapping() = default;
 	Mapping(Mapping &&other) noexcept
-	    : bytes(std::exchange(other.bytes, {})), ticket(std::move(other.ticket)) {}
+	    : bytes(std::exchange(other.bytes, {})), ticket(std::move(other.ticket)), device(other.device),
+	      inode(other.inode) {}
 	~Mapping() {
 		if (!bytes.empty())
 			::munmap(const_cast<char *>(bytes.data()), bytes.size());
 	}
 };
 struct PageTable::State {
-	// A mapped segment and its verified-page bitmap; immutable once published except for the bits.
+	// A mapped segment and its verified-page bitmap; immutable once published except for the bits and
+	// `holders`: one per slot and offer holding it, across the handle's tables (reader-core.md).
 	struct Segment {
 		SegmentId identity;
 		Mapping mapping;
 		std::span<const char> bytes;
 		VerifiedPages verified;
+		std::atomic<std::uint32_t> holders{1};
 		Segment(const SegmentId &id, Mapping held, const std::shared_ptr<d::StorageLedger> &account)
 		    : identity(id), mapping(std::move(held)), bytes(mapping.bytes),
 		      verified(bytes.size(), account) {}
@@ -76,6 +82,8 @@ struct PageTable::State {
 	ViewLimits limits;
 	std::shared_ptr<d::StorageLedger> heap, mapping_account;
 	mutable std::vector<Slot, d::StorageAllocator<Slot>> slots;
+	// The previous generation's segments this table may adopt, sorted by identity; fixed once built.
+	std::vector<Segment *, d::StorageAllocator<Segment *>> offers;
 	mutable std::atomic<std::uint64_t> mapped_bytes{0}, published{0}, verifications{0};
 	mutable std::atomic<bool> failed{false};
 	mutable std::atomic<bool> frozen{false};
@@ -102,7 +110,7 @@ struct PageTable::State {
 	      std::shared_ptr<d::StorageLedger> account, std::shared_ptr<d::StorageLedger> mappings)
 	    : directory(fd), publisher(uid), root(selected), limits(bounds),
 	      heap(std::move(account)), mapping_account(std::move(mappings)),
-	      slots(slot_count(root.segments), d::StorageAllocator<Slot>(heap)) {
+	      slots(slot_count(root.segments), d::StorageAllocator<Slot>(heap)), offers(d::StorageAllocator<Segment *>(heap)) {
 		if (directory < 0 || !heap || !mapping_account)
 			throw std::invalid_argument("lazy reader requires pinned resources");
 		p::encode_root(root, paged_limits(limits, p::root_bytes));
@@ -111,7 +119,30 @@ struct PageTable::State {
 		while (release_one())
 			;
 	}
-	void destroy(Segment *segment) const noexcept {
+	// Offers this table `donor`'s published segments when a mark there answers here: same files and
+	// ledgers, the same identity at a position and override bound at or past the donor's. Only the
+	// donor's slots, never its offers, so a table holds at most its own and its donor's segments.
+	void offer_from(const State &donor) noexcept {
+		if (donor.directory != directory || donor.publisher != publisher || donor.heap != heap ||
+		    donor.mapping_account != mapping_account || !root.cursor.same_identity(donor.root.cursor) ||
+		    root.cursor.position < donor.root.cursor.position || limits.overrides < donor.limits.overrides)
+			return;
+		try {
+			offers.reserve(donor.published.load(std::memory_order_acquire));
+			for (const auto &slot : donor.slots)
+				if (auto segment = slot.load(std::memory_order_acquire); segment && offers.size() != offers.capacity()) {
+					segment->holders.fetch_add(1, std::memory_order_relaxed);
+					offers.push_back(segment);
+				}
+		} catch (...) {
+			// No offers is always correct: every miss opens its segment.
+		}
+		std::sort(offers.begin(), offers.end(), [](const Segment *a, const Segment *b) { return a->identity < b->identity; });
+	}
+	// Drops one holder; the last unmaps the segment and returns its charge.
+	void release(Segment *segment) const noexcept {
+		if (segment->holders.fetch_sub(1, std::memory_order_acq_rel) != 1)
+			return;
 		d::StorageAllocator<Segment> allocator(heap);
 		std::destroy_at(segment);
 		allocator.deallocate(segment, 1);
@@ -119,10 +150,29 @@ struct PageTable::State {
 	bool release_one() noexcept {
 		for (; retired != slots.size(); ++retired)
 			if (auto segment = slots[retired].exchange(nullptr, std::memory_order_acquire)) {
-				destroy(segment);
+				release(segment);
 				return true;
 			}
+		if (!offers.empty()) {
+			release(offers.back());
+			offers.pop_back();
+			return true;
+		}
 		return false;
+	}
+	// The offer of `identity` whose directory entry still names the file it maps, else null.
+	Segment *offered(const SegmentId &identity) const {
+		const auto at = std::lower_bound(offers.begin(), offers.end(), identity,
+		                                 [](const Segment *segment, const SegmentId &key) { return segment->identity < key; });
+		if (at == offers.end() || (*at)->identity != identity)
+			return nullptr;
+		const SegmentNames names(identity);
+		struct stat named{};
+		if (::fstatat(directory, names.payload.data(), &named, AT_SYMLINK_NOFOLLOW) != 0 ||
+		    std::uint64_t(named.st_dev) != (*at)->mapping.device || std::uint64_t(named.st_ino) != (*at)->mapping.inode ||
+		    named.st_size < 0 || std::uint64_t(named.st_size) != (*at)->bytes.size())
+			return nullptr;
+		return *at;
 	}
 	const char *excess(std::uint64_t segments, std::uint64_t bytes, std::size_t length) const noexcept {
 		if (segments > root.segments)
@@ -172,6 +222,8 @@ struct PageTable::State {
 		if (::fstatat(directory, names.payload.data(), &named, AT_SYMLINK_NOFOLLOW) != 0 ||
 		    named.st_dev != held.st_dev || named.st_ino != held.st_ino)
 			throw ReadSourceFailure("segment payload changed during attachment");
+		mapped.device = std::uint64_t(held.st_dev);
+		mapped.inode = std::uint64_t(held.st_ino);
 		return mapped;
 	}
 	// Slots publish with a release compare-and-swap and are read with acquire loads, so a reader
@@ -197,15 +249,23 @@ struct PageTable::State {
 		d::StorageAllocator<Segment> allocator(heap);
 		window(LazyPageWindow::Miss);
 		const Segment *raced = nullptr;
-		auto mapping = open_mapping(identity, probe, raced);
-		if (raced)
-			return *raced;
-		auto mine = allocator.allocate(1);
-		try {
-			std::construct_at(mine, identity, std::move(mapping), heap);
-		} catch (...) {
-			allocator.deallocate(mine, 1);
-			throw;
+		Segment *mine = offered(identity);
+		if (mine) {
+			// Adopted: this table's bounds admit it as a mapping of its own; no open, check or map.
+			if ((raced = admit(identity, probe, mine->bytes.size())))
+				return *raced;
+			mine->holders.fetch_add(1, std::memory_order_relaxed);
+		} else {
+			auto mapping = open_mapping(identity, probe, raced);
+			if (raced)
+				return *raced;
+			mine = allocator.allocate(1);
+			try {
+				std::construct_at(mine, identity, std::move(mapping), heap);
+			} catch (...) {
+				allocator.deallocate(mine, 1);
+				throw;
+			}
 		}
 		window(LazyPageWindow::Publish);
 		const auto mask = slots.size() - 1;
@@ -221,19 +281,22 @@ struct PageTable::State {
 				return *mine;
 			}
 			if (found->identity == identity) {
-				destroy(mine);
+				release(mine);
 				return *found;
 			}
 		}
-		destroy(mine);
+		release(mine);
 		throw ReadSourceFailure("local generation exceeds its pack count");
 	}
 	std::span<const char> resolve(const p::Reference &reference) const {
 		if (failed.load(std::memory_order_relaxed))
 			throw ReadSourceFailure("local generation failed verification");
 		try {
-			const auto &mapped = segment(reference.segment);
 			const auto bounds = paged_limits(limits, p::root_bytes);
+			// A page marked under an earlier table answers for this one within this one's bounds.
+			if (reference.length > bounds.bytes || reference.keys > std::uint64_t(bounds.records) + bounds.namespaces)
+				throw ReadSourceFailure("local page reference exceeds its generation's bounds");
+			const auto &mapped = segment(reference.segment);
 			const auto bytes = verified_page_bytes(
 			    mapped.bytes, &mapped.verified, reference, bounds,
 			    [&](std::span<const char> page, const p::PageHeader &header) {
@@ -265,9 +328,13 @@ struct PageTable::State {
 	}
 };
 PageTable::PageTable(int fd, uid_t publisher, p::Root root, ViewLimits limits,
-                     std::shared_ptr<d::StorageLedger> heap, std::shared_ptr<d::StorageLedger> mappings)
+                     std::shared_ptr<d::StorageLedger> heap, std::shared_ptr<d::StorageLedger> mappings,
+                     const PageTable *donor)
     : state_(d::make_storage_owner<State>(heap, std::malloc, std::free, fd, publisher, root, limits,
-                                          heap, std::move(mappings))) {}
+                                          heap, std::move(mappings))) {
+	if (donor && donor->state_)
+		state_->offer_from(*donor->state_);
+}
 PageTable::~PageTable() = default;
 PageTable::PageTable(PageTable &&) noexcept = default;
 std::span<const char> PageTable::resolve(const p::Reference &reference) const { return state_->resolve(reference); }

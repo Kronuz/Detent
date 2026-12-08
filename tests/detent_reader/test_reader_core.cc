@@ -6,6 +6,7 @@
 #include "detent_testing/generation_writer.hh"
 #include "change_file.hh"
 #include "generation_file_access.hh"
+#include "lazy_page_access.hh"
 #include "prepared_reader.hh"
 #include "testing.hh"
 #include <algorithm>
@@ -29,6 +30,11 @@
 #include <unistd.h>
 #include <utility>
 #include <vector>
+#ifdef __APPLE__
+#include <libproc.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
+#endif
 
 // UBSan's vtable check on Linux reads through a pipe, so it aborts once descriptors run out.
 extern "C" [[gnu::weak]] void __ubsan_handle_dynamic_type_cache_miss(void *, std::uintptr_t, std::uintptr_t);
@@ -1056,6 +1062,173 @@ void opens(const std::filesystem::path &root) {
 		CHECK(Opened(store).status == DETENT_SOURCE_FAILURE);
 	}
 }
+// The process's file-backed mappings of `store`'s files.
+std::size_t mappings(const std::filesystem::path &store) {
+	const auto prefix = std::filesystem::canonical(store).string();
+	std::size_t count = 0;
+#ifdef __APPLE__
+	mach_vm_address_t address = 0;
+	for (;;) {
+		mach_vm_size_t size = 0;
+		vm_region_extended_info_data_t info;
+		mach_msg_type_number_t length = VM_REGION_EXTENDED_INFO_COUNT;
+		mach_port_t object;
+		if (mach_vm_region(mach_task_self(), &address, &size, VM_REGION_EXTENDED_INFO, vm_region_info_t(&info),
+		                   &length, &object) != KERN_SUCCESS)
+			break;
+		char path[PROC_PIDPATHINFO_MAXSIZE];
+		if (info.external_pager && proc_regionfilename(::getpid(), address, path, sizeof path) > 0 &&
+		    std::string_view(path).starts_with(prefix))
+			++count;
+		address += size;
+	}
+#else
+	std::ifstream maps("/proc/self/maps");
+	for (std::string line; std::getline(maps, line);)
+		count += line.find(prefix) != std::string::npos;
+#endif
+	return count;
+}
+// One namespace of 20,000 knobs (`a:k00000` = 0 ...) and one of one, so `a`'s first generation
+// writes a segment far larger than a one-knob delta's.
+std::vector<std::pair<std::string, std::int64_t>> wide_namespace() {
+	std::vector<std::pair<std::string, std::int64_t>> all;
+	for (int i = 0; i != 20'000; ++i) {
+		auto digits = std::to_string(i);
+		all.emplace_back("a:k" + std::string(5 - digits.size(), '0') + digits, i);
+	}
+	all.emplace_back("b:k", 1);
+	return all;
+}
+// The largest segment file in `store`, in bytes.
+std::uintmax_t largest_segment(const std::filesystem::path &store) {
+	std::uintmax_t largest = 0;
+	for (const auto &file : std::filesystem::directory_iterator(store))
+		if (file.path().extension() == ".pack")
+			largest = std::max(largest, file.file_size());
+	return largest;
+}
+// Counts the pages a lookup verifies on first touch.
+struct Marks {
+	std::atomic<unsigned> count{0};
+	Marks() {
+		x::LazyPageTesting::install([](x::LazyPageWindow at, void *context) noexcept {
+			if (at == x::LazyPageWindow::Mark)
+				++*static_cast<std::atomic<unsigned> *>(context);
+		}, &count);
+	}
+	~Marks() { x::LazyPageTesting::install(nullptr, nullptr); }
+};
+// R2 step 6 (reader-core.md, shared segments): after a delta, an unchanged knob's read adopts the
+// segment the previous generation mapped and verified, so none of its pages is verified again. Nothing
+// is adopted at detent_refresh or when the directory names another file under the segment's name.
+void shared_segments(const std::filesystem::path &root) {
+	for (const std::string variant : {"adopted", "refreshed", "replaced"}) {
+		const auto store = root / ("shared-" + variant);
+		detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+		CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
+		Opened r(store);
+		Marks marks;
+		CHECK(get(r.handle, "a:k12345", DETENT_OK) == 12345 && get(r.handle, "a:k00005", DETENT_OK) == 5);
+		CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", -5}}, {}) == 2);
+		if (variant == "replaced")
+			// The same bytes under each segment's name, as a new file.
+			for (const auto &file : std::filesystem::directory_iterator(store))
+				if (file.path().extension() == ".pack") {
+					const auto copy = file.path().string() + ".copy";
+					std::filesystem::copy_file(file.path(), copy);
+					std::filesystem::rename(copy, file.path());
+				}
+		if (variant == "refreshed")
+			CHECK(detent_refresh(r.handle) == DETENT_OK);
+		CHECK(get(r.handle, "a:k00005", DETENT_OK) == -5);
+		marks.count = 0;
+		CHECK(get(r.handle, "a:k12345", DETENT_OK) == 12345);
+		const auto verified = marks.count.load();
+		if ((variant == "adopted") != (verified == 0))
+			throw std::runtime_error(variant + ": the unchanged knob's read verified " + std::to_string(verified) +
+			                         " pages, want " + (variant == "adopted" ? "none" : "its pages again"));
+		CHECK(get(r.handle, "a:k19999", DETENT_OK) == 19999 && get(r.handle, "b:k", DETENT_OK) == 1);
+	}
+}
+// The chain bound: generation N is offered only N-1's mapped segments, never N-1's offers, so the full
+// segment the first generation mapped leaves once the second, which never adopted it, is freed; the
+// handle then holds at most two deltas' segments however many publishes follow.
+void shared_chain(const std::filesystem::path &root) {
+	const auto store = root / "shared-chain";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
+	const auto full = largest_segment(store);
+	Opened r(store);
+	CHECK(get(r.handle, "a:k00005", DETENT_OK) == 5);
+	const auto first = t::stats(r.handle).mapped_bytes;
+	CHECK(first > full);
+	std::uint64_t second = 0;
+	for (std::int64_t n = 2; n != 22; ++n) {
+		CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", n}}, {}) == std::uint64_t(n));
+		CHECK(get(r.handle, "a:k00005", DETENT_OK) == n);
+		const auto charged = t::stats(r.handle).mapped_bytes;
+		if (n == 2) {
+			second = charged; // the first generation's segments, offered, and this one's own
+			CHECK(second < 2 * first);
+		} else if (charged >= second) // without the full segment, two deltas' segments are less
+			throw std::runtime_error("publish " + std::to_string(n) + " holds " + std::to_string(charged) +
+			                         " mapped bytes, the full segment (" + std::to_string(full) + ") still among them");
+	}
+	CHECK(get(r.handle, "a:k12345", DETENT_OK) == 12345);
+}
+// A fork while a lookup adopts a segment: the fork waits for the adoption or the adoption for the fork,
+// and each process's mappings of the store return to the baseline when it closes the handle.
+struct ForkAdoption {
+	std::atomic<int> parked{0}; // 1 parked at Publish, 2 released
+};
+thread_local bool adopting = false;
+void fork_adoption(const std::filesystem::path &root) {
+	const auto store = root / "shared-fork";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
+	const auto baseline = mappings(store);
+	auto *r = new Opened(store);
+	CHECK(get(r->handle, "a:k12345", DETENT_OK) == 12345);
+	CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", -5}}, {}) == 2);
+	CHECK(get(r->handle, "a:k00005", DETENT_OK) == -5); // maps the delta's segment; the next miss adopts
+	ForkAdoption race;
+	x::LazyPageTesting::install([](x::LazyPageWindow at, void *context) noexcept {
+		auto &race = *static_cast<ForkAdoption *>(context);
+		if (at == x::LazyPageWindow::ForkWaiting)
+			race.parked = 2;
+		if (at != x::LazyPageWindow::Publish || !adopting || race.parked.load() != 0)
+			return;
+		race.parked = 1;
+		while (race.parked.load() != 2)
+			std::this_thread::yield();
+	}, &race);
+	std::int64_t read = 0;
+	std::thread reader([&] {
+		adopting = true;
+		read = get(r->handle, "a:k12345", DETENT_OK);
+	});
+	while (race.parked.load() != 1)
+		std::this_thread::yield();
+	const auto child = ::fork();
+	CHECK(child >= 0);
+	if (child == 0) {
+		::alarm(30);
+		const bool ok = get(r->handle, "a:k12345", DETENT_OK) == 12345 && get(r->handle, "a:k00005", DETENT_OK) == -5;
+		detent_close(std::exchange(r->handle, nullptr));
+		std::_Exit(ok && mappings(store) == baseline ? 0 : 3);
+	}
+	reader.join();
+	x::LazyPageTesting::install(nullptr, nullptr);
+	int status = 0;
+	CHECK(::waitpid(child, &status, 0) == child);
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+		throw std::runtime_error("the child's values or mappings after an adoption across fork, status " +
+		                         std::to_string(status));
+	CHECK(read == 12345);
+	delete r;
+	CHECK(mappings(store) == baseline);
+}
 // The wide store, built once for the tests that share it.
 std::filesystem::path wide(const std::filesystem::path &root) {
 	static const auto store = wide_store(root);
@@ -1081,6 +1254,9 @@ int main(int argc, char **argv) {
 	    {"entry_failure", entry_failure},
 	    {"moved_together", moved_together},
 	    {"refresh_pages", refresh_pages},
+	    {"shared_segments", shared_segments},
+	    {"shared_chain", shared_chain},
+	    {"fork_adoption", fork_adoption},
 	    {"regrow", regrow},
 	    {"slot_reused", slot_reused},
 	    {"readd_same_generation", readd_same_generation},

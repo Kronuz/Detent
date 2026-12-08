@@ -115,10 +115,11 @@ struct Generation {
 	x::PageTable pages;
 	x::PagedReadState state;
 	std::size_t views = 0; // views holding it; changed only by the holder of `refreshing`
+	// With a donor (the namespace's previous generation), its mapped segments are offered to this one.
 	Generation(const l::TableEntry &entry, x::AttachedGeneration generation, int directory, uid_t publisher,
-	           const std::shared_ptr<d::StorageLedger> &mappings)
+	           const std::shared_ptr<d::StorageLedger> &mappings, const Generation *donor)
 	    : name(entry.name), slot(entry.slot), attached(std::move(generation)),
-	      pages(directory, publisher, attached.root, attached.limits, mappings, mappings),
+	      pages(directory, publisher, attached.root, attached.limits, mappings, mappings, donor ? &donor->pages : nullptr),
 	      state{attached.root, {}, std::shared_ptr<const x::PagedPageAccess>(std::shared_ptr<void>(), &pages)} {}
 };
 // One mapping of `change`, a member of every view built over it (reader.md D4 rule 4).
@@ -539,7 +540,9 @@ Outcome refresh_locked(detent_reader &handle, std::string_view want, bool force)
 					throw Failure{DETENT_SOURCE_FAILURE};
 			}
 			fresh.push_back(nullptr);
-			fresh.back() = new Generation(entry, std::move(attached), handle.directory, handle.publisher, handle.mappings);
+			// detent_refresh re-verifies from the files: it offers nothing.
+			fresh.back() = new Generation(entry, std::move(attached), handle.directory, handle.publisher, handle.mappings,
+			                              force ? nullptr : previous);
 			return fresh.back();
 		};
 		// Watches `slot` from the sequence loaded before the table.
