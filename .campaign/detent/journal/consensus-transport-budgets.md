@@ -1,6 +1,6 @@
 # consensus-transport-budgets: journal
 
-State: investigating CI at consensus:1f3f228 (macos-x86_64: groups fetch-alongside-consensus and -leader-sync, 15 of 16 exact, one fetch "Resource temporarily unavailable"); probes 261208-044821-72e696 (1f3f228) and 261208-044823-6e1776 (main 83cb64e)
+State: fix for CI at 1f3f228 committed (consensus:dacab03); iterating, job 261208-045308-ea9237; probe 261208-044821-72e696 (serving pool high water at 1f3f228)
 Quest: .campaign/detent/quests/consensus-transport-budgets.md (the lead's; never edit it)
 
 ## Doing
@@ -17,13 +17,18 @@ auto error, fixed in 1f3f228; its 11 tests passed).
 
 ## Next
 
-0. Session 2 (resumed after the previous contributor stopped). CI run 48049955908 at 1f3f228 failed
-   on macos-x86_64 only. Reading: in both cases node 1 re-established two Bulk links (6 links vs 5),
-   0 Control links gone, and the failed fetch's pair had no connection_aborted call at the server:
-   a fetch waiting for `calling` credit when its connection ends ends not_processed, which also
-   reads try_again (not asked again). The new overloaded refusal cannot fire there without ~56 MiB
-   held of the 64 MiB serving pool. Probe .scratch/ci-fix/probe.sh (worktree) samples link ends
-   and call outcomes per loop with times, at 1f3f228 and main.
+0. Session 2 (resumed after the previous contributor stopped). CI run 48049955908 at 1f3f228:
+   macos-x86_64 groups fetch-alongside-consensus and -leader-sync each 15 of 16 exact, one fetch
+   "Resource temporarily unavailable". Cause (R9): node 1's second fetch of a round waits on its
+   lane for the 1 MiB `calling` pool the first holds whole; a machine-wide stall (both processes
+   failed within 0.3 s of wall time, 63.75 s vs 64.03 s from ctest's start; journal operations of
+   2.9-6.0 s; rpc-lane.md's CI shape, a sendto held 5.2 s on macos-15-intel) ended node 1's two
+   Bulk links (6 links vs 5, 0 Control links gone). The sent fetch ended connection_aborted at
+   both ends (1 and 1) and was asked again; the waiting one ended not_processed at node 1 (its
+   server counted 0 aborted), reported try_again, never asked again. Not the new `overloaded`:
+   node 3 serves 2 x 8 MiB a round of its 64 MiB pool. ask()'s done is unchanged from main
+   83cb64e: pre-existing, exposed by the stall. Fix consensus:dacab03 (adds no mechanism: one
+   predicate in ask()'s done; the review has not seen it, the lead decides whether it goes back).
 
 1. Wait for the jobs and the correctness review of consensus:1f3f228; read the round's jobs whole (grep FAIL) and CI at 1f3f228 (pushed); fold failures; fill Evidence.
 
@@ -60,6 +65,13 @@ consensus:c193098.
 <pending>
 
 ## Rulings I made
+
+- R9 A fetch's connection ends under it whether its Call left (connection_aborted) or still
+  waited on the lane for `calling` credit when the lane closed (not_processed with
+  `peer.lane` gone and the host not draining); a drain's refusal keeps the lane and still ends
+  try_again, and an ask past its one retry or deadline ends connection_aborted, as rpc-lane.md's
+  table says. The test is rpc_host_test fetch-waiting, in `fetch`'s ctest case (fetch_ends), with
+  mutant fetch-waiting-not-asked-again; groups_test is unchanged (D152).
 
 - R1 Default sizing: the lead's "N x (rpc_bytes + header)" read as N x the largest data frame a
   node of default limits sends, `data_frame_bound() = frame_header + control_frame_bound(Limits{})`
