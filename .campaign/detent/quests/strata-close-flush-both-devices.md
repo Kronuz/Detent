@@ -19,10 +19,16 @@ neither, and each drive orders only its own cache.
 
 ## Acceptance criteria
 
-- A1 `group_refound_test close-cut 16` and `close-cut 41` at the quest's journal pin (journal-record-order's landed commit): 0 FAIL lines and 0 "holds no group" refusals; the same command at strata:9748b770 with that journal prints the "close cut, two disk, a write" FAIL lines (a fails-without job).
-- A2 The flush is the minimum: only a close that commits a checkpoint with a new artifact flushes; a clean close, deferred or not, writes and flushes nothing (docs/mechanisms/group-close.md's table); a mutant dropping either flush (journal before, index after) fails close-cut: one fails-without job per mutant.
-- A3 [artifact] The close's cost in plain mode on two disks, before and after, strict, in `docs/mechanisms/group-close.md`: one device flush per side per checkpointing close.
-- A4 The suite and the refound sweeps (crash seeds 1-41, plain) pass at the landed code.
+Widened by D196 (2026-12-08): the contributor found the same hazard after an ordinary checkpoint
+(a write, a checkpoint, a power cut: `checkpoint-cut 16` fails 10 of 128 at strata:7720186a, probe
+261208-083213-ed4fa6). Every checkpoint commit that adds an artifact flushes both devices, not only
+the close's.
+
+- A1 `group_refound_test close-cut 16` and `close-cut 41` at the quest's journal (journal:804b671, passed by `--ref`): 0 FAIL lines and 0 "holds no group" refusals; the same command at strata:9748b770 prints the "close cut, two disk, a write" FAIL lines (a fails-without job).
+- A2 `checkpoint-cut 16` (an ordinary checkpoint, then a power cut, plain, two disks) passes: 0 FAIL; it fails at strata:7720186a (a fails-without job).
+- A3 The flush is the minimum: a checkpoint or close that commits a new artifact flushes the journal device before strata's commit and the index device after it; a clean close, deferred or not, writes and flushes nothing (docs/mechanisms/group-close.md's table, checked by value); a mutant dropping either flush fails close-cut or checkpoint-cut (one fails-without job per mutant).
+- A4 [artifact] The cost in plain mode on two disks, before and after, strict: per checkpoint and per checkpointing close, in `docs/mechanisms/group-close.md` (bench/refound/refound_cost.cc).
+- A5 The suite and the refound sweeps (crash seeds 1-41, plain) pass at the landed code.
 
 ## Contracts
 
