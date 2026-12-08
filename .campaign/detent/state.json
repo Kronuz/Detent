@@ -39977,11 +39977,15 @@
         "dense-distribution-build"
       ],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "blocked",
       "title": "Detent configures with Ninja only: a configure guard refuses any other generator",
-      "updated": "2026-11-21T09:23:23"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:35:16"
     },
     "observability-core": {
       "accepted": {},
