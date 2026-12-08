@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: working
+State: waiting on jobs 261208-103131-01d5fb
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
