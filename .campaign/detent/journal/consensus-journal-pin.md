@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: ready for review
+State: waiting on jobs 261208-104814-c49dd9 261208-104816-651b5f
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -73,7 +73,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261208-091454-aba862 (pin grep at consensus:07025a9) |
 | A2 | 261208-091456-2432c1 (plain leave test at 07025a9, real pin); fails without, mutated in-job by sed (sd 4 to 3, remove 2 to 3): 261208-091516-2a957b, 261208-091519-5795f3 |
-| A3 | 261208-091350-35ff52 (suite, plain, 60 min); fails without the fix (the two tests at consensus:bc31b81): 261208-091354-2c5a9e. TSan and CI after the push |
+| A3 | 261208-104814-c49dd9 (suite at consensus:8b10980, 60 min); fails without: 261208-104816-651b5f (asio test unfixed at 07025a9), 261208-091354-2c5a9e (close and worker tests at bc31b81). TSan and CI: run on the push of 8b10980 |
 
 Mutants read whole (grep FAIL): sd (sync_directory 4 to 3) fails "the unlinks' directory sync: ... artifacts left 4 of 4, expected 0 left"; rm (remove 2 to 3) fails "an artifact's unlink: ... artifacts left 3 of 4, expected 4 left". Each fails on the value its mutant moves.
 
