@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: waiting on jobs 261208-104814-c49dd9 261208-104816-651b5f 261208-104855-577d85 261208-104858-28dca5
+State: waiting on jobs 261208-104814-c49dd9 261208-104816-651b5f 261208-104855-577d85 261208-104858-28dca5 261208-105909-dbcf0c 261208-105915-dfb1a4
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -53,7 +53,7 @@ Lead's ruling: recorded as a runner flake. Void job 261208-104342-d43ab2: the le
 
 ## Next
 
-1. Wait on the A3 suite and fails-without at consensus:8b10980; push; watch CI (gh run watch -i 120).
+1. Wait on the jobs at consensus:8b10980 (pushed; CI run 48134596059 queued); read the suite log whole; watch CI (gh run watch -i 120).
 
 ## Blocked on
 
@@ -71,8 +71,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261208-091454-aba862 (pin grep at consensus:07025a9) |
-| A2 | 261208-091456-2432c1 (plain leave test at 07025a9, real pin); fails without, mutated in-job by sed (sd 4 to 3, remove 2 to 3): 261208-091516-2a957b, 261208-091519-5795f3 |
+| A1 | 261208-105909-dbcf0c (pin grep at consensus:8b10980) |
+| A2 | 261208-105915-dfb1a4 (plain leave test at 8b10980, real pin); fails without, mutated in-job by sed (sd 4 to 3, remove 2 to 3): 261208-091516-2a957b, 261208-091519-5795f3 |
 | A3 | 261208-104814-c49dd9 (suite at consensus:8b10980, 60 min); fails without, each --fresh: 261208-104816-651b5f (asio test unfixed at 07025a9), 261208-104855-577d85 (close tests fault the next directory sync, reverted in-job at 8b10980), 261208-104858-28dca5 (worker install expects the new frontier at fault 2, reverted in-job). TSan and CI: run on the push of 8b10980 |
 
 Mutants read whole (grep FAIL): sd (sync_directory 4 to 3) fails "the unlinks' directory sync: ... artifacts left 4 of 4, expected 0 left"; rm (remove 2 to 3) fails "an artifact's unlink: ... artifacts left 3 of 4, expected 4 left". Each fails on the value its mutant moves.
