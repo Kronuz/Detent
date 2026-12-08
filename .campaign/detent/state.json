@@ -17182,7 +17182,9 @@
       ],
       "files": [
         "test/driver_leave_test.cc",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "test/driver_close_test.cc",
+        "test/worker_test.cc"
       ],
       "journal": "../Detent-wt/detent/consensus-journal-pin",
       "landed": [],
@@ -17190,12 +17192,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "A1 is the journal pin in CMakeLists.txt; consensus-lazy-learner-rest is parked after release (D193), so finishing work does not wait on it",
+      "reason": "journal-record-order's ordering points shift the fault positions driver_close and worker's publication faults address; test-only, checks unchanged",
       "repo": "../consensus",
       "risk": "normal",
       "status": "active",
       "title": "consensus runs on journal-record-order's journal",
-      "updated": "2026-12-08T08:11:09",
+      "updated": "2026-12-08T09:14:37",
       "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
