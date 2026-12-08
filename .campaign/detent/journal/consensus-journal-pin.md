@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: waiting on jobs 261208-104814-c49dd9 261208-104816-651b5f
+State: waiting on jobs 261208-104814-c49dd9 261208-104816-651b5f 261208-104855-577d85 261208-104858-28dca5
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,7 +49,7 @@ consensus_mutant_a-follower-ignores-leadergone (macos-x86_64 CI only, run 481157
 clang, arm64 in that run, on this Intel macOS host in suite 261208-091350-35ff52 (144 s), and on every
 platform at 7f54ad5 (run 48046038715). The mutant only edits core.h, which this quest does not touch: a CI
 runner flake (compiler killed or out of resources), not the hunt list's transport flake; not new code.
-Lead's ruling: recorded as a runner flake. Void job 261208-104342-d43ab2: the lead reported it to campaign-v3 as a slot bug.
+Lead's ruling: recorded as a runner flake. Void job 261208-104342-d43ab2: the lead reported it to campaign-v3 as a slot bug (slot-pins); until it lands, jobs at other pins go --fresh. 261208-091354-2c5a9e (bc31b81, slot) is no longer credited; replaced by the two in-job reverts above.
 
 ## Next
 
@@ -73,7 +73,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261208-091454-aba862 (pin grep at consensus:07025a9) |
 | A2 | 261208-091456-2432c1 (plain leave test at 07025a9, real pin); fails without, mutated in-job by sed (sd 4 to 3, remove 2 to 3): 261208-091516-2a957b, 261208-091519-5795f3 |
-| A3 | 261208-104814-c49dd9 (suite at consensus:8b10980, 60 min); fails without: 261208-104816-651b5f (asio test unfixed at 07025a9), 261208-091354-2c5a9e (close and worker tests at bc31b81). TSan and CI: run on the push of 8b10980 |
+| A3 | 261208-104814-c49dd9 (suite at consensus:8b10980, 60 min); fails without, each --fresh: 261208-104816-651b5f (asio test unfixed at 07025a9), 261208-104855-577d85 (close tests fault the next directory sync, reverted in-job at 8b10980), 261208-104858-28dca5 (worker install expects the new frontier at fault 2, reverted in-job). TSan and CI: run on the push of 8b10980 |
 
 Mutants read whole (grep FAIL): sd (sync_directory 4 to 3) fails "the unlinks' directory sync: ... artifacts left 4 of 4, expected 0 left"; rm (remove 2 to 3) fails "an artifact's unlink: ... artifacts left 3 of 4, expected 4 left". Each fails on the value its mutant moves.
 
