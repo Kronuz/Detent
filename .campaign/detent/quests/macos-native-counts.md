@@ -5,32 +5,31 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Detent main's macOS CI is green again after the pin bump to completion 9289796 (Detent:7532da52).
+completion:342e103 runs every macOS primitive on the queue's worker, so the queue counts nothing
+native there. test_authority_service (test_service.cc:381) and
+test_authority_transport_peers_completion (test_transport_peers.cc:246) asserted native counts
+above zero. On macOS they now count the file primitives the queue accepted (Read, Write, Sync,
+SyncData) as native work and require that nothing ran natively, exactly as journal:811d0ce did
+for completion_test. Linux and FreeBSD keep the queue's own counts. No check is loosened (D152):
+each still requires the same work to have run.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 Both tests pass on macOS at the landed code, and the native suite passes: the native check job.
+- A2 Each check still fails when its work does not run: a fails-without job per test at a mutant
+  that skips the storage I/O the check counts.
+- A3 [ci] Detent CI is green on macos-arm64 and macos-x86_64 at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead (2026-12-08): the fix follows journal:811d0ce's shape; the counts come from
+`CompletionStats::native_by_primitive`/`fallback_by_primitive` (and the extensions).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
-
-## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
