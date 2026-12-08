@@ -1,6 +1,6 @@
 # consensus-read-lease: journal
 
-State: waiting on jobs 261207-154743-54c591
+State: waiting on jobs 261207-165410-67691e
 Quest: .campaign/detent/quests/consensus-read-lease.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 compiled (probe 261207-150624-b5f609: builds; failures in lone, abort, unconfirmed,
-transfer-wait and the lease simulation, seed 3). Fixed at consensus:1838440: the follower's ring
-records only an rpc's first answer (ruling 11; the likely cause of seed 3's stale follower lease);
-lone checked after its NoOp committed (test); transfer-wait's leader lost its first pre-vote to the
-start guards on its fast clock, so 2 led (test: delay 1100); unconfirmed timed the commit at the
-next delivery instead of its step (test). abort's two failures are unexplained: the probe
-261207-154743-54c591 writes traces (READ_LEASE_TRACE) of abort, unconfirmed and transfer-wait.
-read_lease_test is a ctest target (consensus_read_lease, beside lazy_noop); test/read_lease.sh is
-gone. The simulation's fail() lines start with FAIL.
+Probe 261207-154743-54c591 at consensus:1838440: lone and transfer-wait pass. Found and fixed at
+consensus:4628fac:
+- Snapshot keepalives recorded commit 0, so a lease anchored at one covered state below
+  acknowledged writes (seed 3: node 3 leased at 3 after write 4; the heal's liveness failure
+  followed from the oracle's). Keepalives record the commit index. Mutant keepalive-commit-zero
+  (simulation).
+- With leases a frame's time moves the clock without a drive, and next_deadline dropped deadlines
+  at or below the clock: the transfer aborted at the next heartbeat (abort's two failures). A
+  deadline is done only once a drive passed it (`driven_`, ruling 12). Class: every `later()`
+  deadline of next_deadline's leader branch (CheckQuorum, transfer end, TimeoutNow wait,
+  retry_after, rpc_timeout, snapshot timers) goes through the one filter. Mutant
+  deadline-after-frame (abort).
+- unconfirmed read the grants before the first one was sent (test). grants pins ruling 11 (mutant
+  duplicate-recorded).
+Probe 261207-165410-67691e: read_lease all, codec, simulation 20 x 3000 with 40 lease seeds,
+liveness 20.
 
 ## Next
 
@@ -44,7 +51,7 @@ ctest foreach beside lazy_noop and test/read_lease.sh is deleted (consensus:1838
 | A3 | (pending) |
 | A4 | consensus `docs/mechanisms/read-lease.md` (bound, anchors, clock per platform, 32 bytes per append and 8 per answer, no message added); `CHANGELOG.md` 2026-12-07 Added |
 
-Other jobs: 261207-150610-b6242d (cancelled: wrong codec target name); probes 261207-150624-b5f609 (failed: round 1), 261207-154743-54c591.
+Other jobs: 261207-150610-b6242d (cancelled: wrong codec target name); probes 261207-150624-b5f609 (failed: round 1), 261207-154743-54c591 (failed: keepalive, deadlines), 261207-165410-67691e.
 
 ## Result
 
@@ -72,3 +79,5 @@ Other jobs: 261207-150610-b6242d (cancelled: wrong codec target name); probes 26
 11. A follower's ring records only an rpc's first answer: an answer to an rpc at or below the
     newest it answered of that start (a duplicate or reordered append) joins nothing, so `a`
     precedes every answer the leader may have counted (the design assumes it; duplicates break it).
+12. With leases, next_deadline keeps a deadline until a drive passes it (`driven_`): a frame's time
+    moves the clock without one. Without leases the filter stays the clock (`now_`), unchanged.
