@@ -122,7 +122,10 @@ int main(int argc, char **argv) {
 			if (i == 0 && name == failing)
 				throw std::runtime_error("unreadable history file");
 			const auto started = std::chrono::steady_clock::now();
-			auto bytes = read(name);
+			auto file = read(name);
+			std::optional<std::string> bytes;
+			if (file)
+				bytes = file->read();
 			if (i == 1 && bytes && !bytes->empty()) {
 				(*bytes)[bytes->size() / 2] ^= 1;
 				++rotten;
@@ -131,7 +134,7 @@ int main(int argc, char **argv) {
 				slowest_read_ms,
 				std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count());
 			largest = std::max(largest, bytes ? bytes->size() : 0);
-			return bytes;
+			return bytes ? std::optional(kronuz::consensus::transport::in_memory(std::move(*bytes))) : std::nullopt;
 		};
 		peers[i] = std::make_shared<AuthorityPeers>(io.get_executor(), nodes[i], peer_configuration(configurations[i]),
 													options);
