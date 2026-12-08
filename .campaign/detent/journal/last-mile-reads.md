@@ -27,6 +27,15 @@ Cancelled, superseded by these: 261208-101739-aeda72, 101753-60f460, 101759-8621
    and function per over-bar cell.
 2. Write the ranked plan per over-bar cell here; name the files it needs under Blocked on.
 
+Hypotheses the profiles test (from the baseline phases and src/detent_reader/core.cc, unmeasured):
+- C2 S1000: the probe's `replace` attaches all 1,000 namespaces first, and refresh_locked
+  (core.cc) walks every installed entry on any publish (table->store.find + attach per entry, then a
+  sort): O(attached namespaces) per refresh, plus the new table's 36 minor faults.
+- C3: ~1.6 ms of 2.27 ms is device wait (CPU only +190 us over C1; 7 major faults); the marks place
+  it among trust_walk, change_open, store_table, attach and page.verify.
+- `detent get`: exec of the 817 KB binary is ~2 ms over /usr/bin/true (--help 3.92 vs 1.93 ms); the
+  read adds 1.27 ms over --help, 0.49 ms of it the core's C1.
+
 ## Blocked on
 
 Nothing.
