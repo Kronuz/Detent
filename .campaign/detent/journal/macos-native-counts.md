@@ -1,6 +1,6 @@
 # macos-native-counts: journal
 
-State: ready for review
+State: waiting on jobs 261208-154607-43f624 261208-154610-0baa20 261208-154612-d4dbc1 261208-154617-2fa944 261208-154618-a616bd
 Quest: .campaign/detent/quests/macos-native-counts.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,7 +32,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | native 261208-154617-2fa944, pins 261208-154618-a616bd; plain run of both tests 261208-154607-43f624 |
+| A2 | --fails-without: test_authority_service 261208-154610-0baa20 (async_storage off in service_runtime.cc), test_authority_transport_peers_completion 261208-154612-d4dbc1 (async_storage off in the test) |
+| A3 | CI on the pushed branch |
 
 ## Result
 
