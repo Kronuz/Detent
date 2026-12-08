@@ -9,15 +9,20 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+T1 (design): the inventory of what detent-agent builds from fetched data, in
+docs/design/agent-no-tree-builds.md. Code read: coordinator build paths
+(src/detent_delivery/coordinator.cc:425-548), plan builders in src/detent_local. Probes: a
+harness in .scratch/agent-no-tree-builds/ (probe.py, row.sh, attrib.py) samples the agent with
+macOS `sample` per phase (boot, steady, bulk, restart), relay (pages) and direct (records).
 
 ## Next
 
-1. <step>
+1. Submit the probe jobs at main (smoke light 100K, then strict 1M relay, 1M direct, 100K bulk).
+2. Fold the attributed costs into the doc's inventory table; commit; State ready for review.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -40,4 +45,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Release workload, until last-mile-reads' A1 lands: the capacity fixture `1000000-main` (1M keys,
+  4 namespaces), authority -> mirror relay (pages) -> one agent, steady 1- and 10-key
+  transactions; the relay-less arm (agent on the authority, records) priced beside it.
+- The probe harness lives in the worktree's .scratch (outside the quest's file set, a doc only);
+  jobs name it by absolute path, so their identity holds its bytes.
