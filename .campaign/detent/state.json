@@ -32431,9 +32431,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A plain two-disk power cut during a write racing a checkpoint keeps the group",
-      "updated": "2026-12-08T11:45:57",
+      "updated": "2026-12-08T12:18:45",
       "worktree": "../journal-wt/detent/journal-running-cut"
     },
     "journal-store-found": {
