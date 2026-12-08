@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261207-155008-43cd3e 261207-155552-b2878b (iteration builds; the host is under another campaign's exclusive A3 series)
+State: waiting on jobs 261207-155008-43cd3e 261207-161837-b1863b (iteration builds; the host is under another campaign's exclusive A3 series)
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,7 @@ reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ah
 ## Next
 
 1. Read iteration jobs 261207-155008-43cd3e (http suite, reactor ref 9e966bd, slot
-   `http-client-adoption-http`) and 261207-155552-b2878b (Detent client-path targets and tests,
+   `http-client-adoption-http`) and 261207-161837-b1863b (Detent client-path targets and tests,
    refs http f3aa973 and reactor 9e966bd); fix what they show. Later http and reactor jobs use
    their own `--slot` (one slot across three repositories re-clones it each time).
 2. Mutants (`.scratch/detent/http-client-adoption/mutant.py`) on the green http head: F1 handshake
@@ -49,7 +49,8 @@ reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ah
    managed-agent-only fetches no radix_router; http `HTTP_BUILD_SERVER=OFF` fetches neither router
    nor compressors, and with OpenSSL disabled builds `http::client` without `http::client_tls`;
    `HTTP_BUILD_CLIENT=OFF` fetches what main does), and the fails-without jobs.
-4. A6/A7/A13: `tests/detent_delivery/bench_client_paths.cc` (caller CPU per op on the client
+4. A6/A7/A13: `tests/detent_delivery/bench_client_paths.cc` (written, Detent:cd1d42c; A/B driver
+   `bench_client_paths.sh build|run`; compile-checked by 261207-161837-b1863b) (caller CPU per op on the client
    thread, allocations, connections; workloads pooled open, 100K next raw and zstd, relay fetch,
    health TLS and plain), A/B against main with `--ref base=`, exclusive; `docs/perf/http-client-adoption.md`.
 5. EX-2 row in `docs/EXTRACTION_CHECKLIST.md` (A8) once the pins and numbers exist.
