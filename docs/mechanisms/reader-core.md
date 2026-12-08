@@ -94,7 +94,7 @@ in A's slots (its **offers**, sorted by id, fixed after construction), never A's
 on a segment it was offered **adopts** it when the directory still names the file A mapped: the
 segment's name, `fstatat`ed, has the device, inode and size recorded at A's open. B then admits it
 against its own pack-count and extent bounds exactly as a segment it maps itself, takes a reference and
-publishes it into its slot: no open, `fstat`, ACL check, `mmap` or hash. Any mismatch opens the file as
+publishes it into its slot: no open, `fstat`, `check_generation_file`, `mmap` or hash. Any mismatch opens the file as
 a miss does. A segment is reference-counted: each slot and each offer holding it is one reference, and
 the last release unmaps it and returns its charge.
 

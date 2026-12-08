@@ -285,10 +285,35 @@ writes the changed path into a new segment and keeps the rest in the segments ea
 wrote, which the reader already holds mapped and verified under the previous generation's page table;
 the new generation's table opens, checks, maps and hashes them again. Plan step 6 shares them.
 
+### C3's attribution: page-in, not vnodes
+
+Detent:3b576520, exclusive, six A/A pairs: S4 261208-131414-966a98, S1000 261208-131429-4ec5e1 (smoke
+261208-131410-d1d32a). C3 reads a fresh clone (new vnodes, uncached data); C3p pages out the same files'
+data (704 pages at S4, 5,037 at S1000; none resident after) and keeps their vnodes; C1 is the resident
+first read. Pooled p50 / p99 in microseconds, A/A b minus a; phases are medians of the twelve runs.
+
+| Cell | C3 (clone) | C3p (page-out) | C1 (resident) | A/A C3 / C3p / C1 (p50) |
+|---|---|---|---|---|
+| S4 | 2,185 / 4,154 | 2,235 / 3,907 | 382 / 655 | +123 / -161 / +5 |
+| S1000 | 2,370 / 6,294 | 2,585 / 4,451 | 381 / 684 | -85 / -59 / +18 |
+
+| Phase (median) | C3p S4 | C1 S4 | C3p S1000 | C1 S1000 |
+|---|---|---|---|---|
+| open: wall, user + system us, major faults | 1,021, 104 + 298, 2 | 203, 68 + 138, 0 | 1,493, 112 + 309, 3 | 221, 77 + 146, 0 |
+| get: wall, user + system us, major faults | 1,272, 126 + 385, 5 | 171, 70 + 102, 0 | 1,098, 108 + 377, 3 | 155, 60 + 95, 0 |
+
+The clone's new vnodes cost nothing measurable: C3 minus C3p is -50 us at S4 (inside the A/A) and
+-215 us at S1000 (C3 there has 72 samples); the clone is never the slower. All of C3's excess over C1 (1.85 ms at S4, 2.2 ms at S1000) is paging in
+uncached file data: about 1.4 to 1.6 ms waiting on seven (S4) or six (S1000) serial major faults, and
+about 0.53 ms more CPU, nearly all system time on the fault path (683 against 240 us at S4). The
+levers are the ones plan steps 2b and 3 name: overlap the faults, fault fewer files. The cold CPU
+alone is 0.91 ms, so C3 stays near the bar even with every wait hidden.
+
 ## Plan
 
 Ranked by what each step closes. Gains are estimates from the marks until an exclusive A/A before and
 after measures them; each step lands with its own. Status: step 1 done (C2 S1000 met); 2a reverted;
+step 2's attribution done (C3 is page-in, not vnodes: "C3's attribution" above);
 step 4's probe done (the slow mode is the clock); step 3 waits for a design review; step 5 ruled
 (D200, no code); step 6 built after its design check (`docs/mechanisms/reader-core.md`), kept only on
 its exclusive before/after.
