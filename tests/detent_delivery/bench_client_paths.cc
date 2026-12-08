@@ -261,5 +261,8 @@ int main(int argc, char **argv) {
 				workload.c_str(), count, double(cpu) / count, double(allocations) / count, double(allocated) / count,
 				double(server.connections - warm_connections) / count, response_bytes,
 				static_cast<unsigned long long>(store.records), static_cast<long>(usage.ru_maxrss), ledger->peak());
+	std::fflush(stdout);
+	// Closes the pooled connection first, so the server's blocking read ends and ~Replay's join returns.
+	options.connections = {};
 	return 0;
 }
