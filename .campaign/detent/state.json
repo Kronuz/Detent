@@ -31598,7 +31598,69 @@
       "worktree": ""
     },
     "journal-recovery-sync": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-08T10:34:13",
+          "base": "10168c3013f46b8762e42472ac663486072791ce",
+          "blobs": {
+            "CMakeLists.txt": "100644:34947722e91c5dedc9cd618785a51aae7161f346",
+            "docs/mechanisms/record-order.md": "100644:21868c50bb6340954acf599e9d3e7167495b101b",
+            "docs/mechanisms/recovery-sync.md": "100644:8c7e57d13fdf5ba015dbf5393726c7c585dd9806",
+            "test/mutants.py": "100644:59ab5592a882d3c0839fffb66e25d6bad2c8647e",
+            "test/record_order_test.cc": "100644:35192586d533186816648fa48128518c7744e082"
+          },
+          "by": "review",
+          "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+          "criteria": "9f2e9289be6d4cf3",
+          "diffs": {
+            "CMakeLists.txt": "e78558f0940c7785",
+            "docs/mechanisms/record-order.md": "4b6521800af9ac57",
+            "docs/mechanisms/recovery-sync.md": "54537dec698dc3fb",
+            "test/mutants.py": "2c9da42f79d51d0a",
+            "test/record_order_test.cc": "1ec94ae590db8ae1"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": ".scratch/m-served-turn-unordered/journal_record_order_test served_append full",
+                  "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261208-103238-51b14f",
+                  "level": "light",
+                  "seconds": 1.3,
+                  "state": "done",
+                  "what": "fails-without: L7 mutant (served-turn-unordered), served_append full"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": ".scratch/m-served-names-unsealed/journal_record_order_test served_close full",
+                  "commit": "125047b892c7ee7990db507cb3a73b132a92dc06",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261208-103246-62bdd7",
+                  "level": "light",
+                  "seconds": 1.2,
+                  "state": "done",
+                  "what": "fails-without: T13+L7+PREALLOC mutant (served-names-unsealed), served_close full"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "4cb586c84e13c399f514e7cee6e1e41dcac355a5",
+          "reviewed": "2446cb0574abaa3af846aac398a6ab7b765a5d83",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "journal-record-order"
       ],
@@ -31633,7 +31695,7 @@
       "risk": "high",
       "status": "review",
       "title": "A recovered group serves only what recovery made durable: recovery syncs what it read",
-      "updated": "2026-12-08T08:29:13",
+      "updated": "2026-12-08T10:34:13",
       "worktree": "../journal-wt/detent/journal-recovery-sync"
     },
     "journal-reopen-closed": {
