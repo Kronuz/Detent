@@ -26,6 +26,7 @@ Nothing. msg-975 (the file set lacked filesystem.h and file.h): the lead widened
 | A1 | pending |
 | A2 | `docs/mechanisms/crash-model.md`, "Plain and full syncs": "A plain `File::sync_data` on macOS is F_BARRIERFSYNC, as completion issues it (D198)"; `docs/api.md`: "set_flush_mode(flush_mode, sync_platform = host_platform)"; CHANGELOG.md 2026-12-08 "macOS plain `sync_data` is a barrier in the model" |
 | A3 | pending |
+- Lead: 261208-120318-eb4e6b and 261208-120320-237ee1 (the durability reviewer's consumer probes) exit non-zero on 3 journal_sync_mode tests "Not Run": the probe built only named targets; its base run shows the same 3, so they say nothing about this change.
 
 ## Result
 
