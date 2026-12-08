@@ -16489,6 +16489,38 @@
       "updated": "2026-12-02T03:34:09",
       "worktree": ""
     },
+    "consensus-journal-pin": {
+      "accepted": {},
+      "after": [
+        "journal-record-order",
+        "consensus-read-lease"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "journal:host"
+      ],
+      "files": [
+        "CMakeLists.txt",
+        "test/driver_leave_test.cc"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "planned",
+      "title": "consensus runs on journal-record-order's journal",
+      "updated": "2026-12-07T16:04:03"
+    },
     "consensus-late-append": {
       "accepted": {
         "correctness": {
