@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-080243-06d0e4 261208-080249-12dde4 261208-080253-a59d6d 261208-080257-539221 261208-080300-31637f
+State: waiting on jobs 261208-080523-734423 261208-080528-fe0fc1 261208-080531-0a601b 261208-080535-50b50f 261208-080539-104a2d
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,13 +10,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 T1, A2's baseline. Smoke 1 (261208-075030-dc2f7a, light) ran every core cell; it failed on the Python
-probe's module path (fixed at 74948f10). Smoke 2 (261208-080243-06d0e4, light): bindings, `detent
-get`, S1000 eviction, one profile cell. Baseline, exclusive, at main 5d1d98b8 with the probes from
-74948f10 (`--ref PROBE`), each after smoke 2:
-- 261208-080249-12dde4: S4 core cells (W stopped/publishing, C1 stopped/publishing, C3, C2, C4)
-- 261208-080253-a59d6d: S1000 W and C1
-- 261208-080257-539221: S1000 C3 and C2
-- 261208-080300-31637f: Python, Rust, `detent get`, spawn baselines
+probe's module path (fixed at 74948f10). Smoke 2 (261208-080243-06d0e4) failed: lmr_rust had no
+rpath (a dependency's rustc-link-arg does not reach the binary; install_name_tool cannot fit it),
+fixed at e119516b with RUSTFLAGS; its four baselines were skipped behind it. Smoke 3
+(261208-080523-734423, light): Rust, `detent get`, S1000 eviction, one profile cell. Baseline,
+exclusive, at main with the probes from e119516b (`--ref PROBE`), each after smoke 3:
+- 261208-080528-fe0fc1: S4 core cells (W stopped/publishing, C1 stopped/publishing, C3, C2, C4)
+- 261208-080531-0a601b: S1000 W and C1
+- 261208-080535-50b50f: S1000 C3 and C2
+- 261208-080539-104a2d: Python, Rust, `detent get`, spawn baselines
 
 Smoke 1 numbers (light, loaded host, one pair; not evidence): C1 S4 p50 0.93 ms, C3 S4 2.8 ms (2+5
 major faults: the clone is cold), C2 S4 0.55-0.63 ms, C2 S1000 2.0 ms, C4 42 us, W 1-2 us.
@@ -31,6 +33,9 @@ major faults: the clone is cold), C2 S4 0.55-0.63 ms, C2 S1000 2.0 ms, C4 42 us,
 Nothing.
 
 ## Evidence
+
+msg (lead, smoke 2's rpath failure): fixed at e119516b (RUSTFLAGS rpath); smoke 3 and the four
+baselines resubmitted behind it.
 
 Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
 Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
