@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: waiting on jobs 261208-093804-ae167a
+State: ready for review
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -14,14 +14,17 @@ in (no PENDING), D1-D7, C1-C4, Q1-Q2 ruled. Every build stays (D194, D195): none
 no code removes one. Probe harness in .scratch/agent-no-tree-builds/ (probe.py, row.sh, attrib.py
 pinned by the jobs; read/ holds the readers who.py, site.py, under.py used on the samples).
 
-Design review r1 (CHANGES, F1-F4) folded into the doc; branch merged with main (338c3037) so
-b6368ffd is an ancestor. F1's S1000 number waits on ae167a (strict bench: table step at 4..100000
-entries; .scratch/agent-no-tree-builds/table_bench.{cc,sh}).
+Design review r1 (CHANGES, F1-F4, N1-N6) folded into the doc, fix round 1 of 2; branch merged
+with main (338c3037). F1's S1000 number from ae167a (strict, read whole): the table step is
+478.6 us at 1,000 entries (147,840 bytes), 3.09 us at 4, 49.6 ms at 100,000; in B8's row and D8.
+Listing D2/C2's files corrected C2: system tests drive real processes in Python, so the test is
+run_agent_build_sites.py + test_agent_build_sites.sh, not a .cc; `CoordinatorAccess` is
+in-process, and managed cohorts disable compaction (managed.py:208), so C2 sets 1,000 ms and
+checks restart by D2's invariant; the site counts get a log line of their own on change.
 
 ## Next
 
-1. Fold ae167a into B8's row and D8 (drop PENDING; a hunt row if S1000 is material), commit,
-   State ready for review: the same reviewer re-reads, then the lead widens the file set.
+1. The design reviewer re-reads r1's fixes; then the lead widens the file set (Blocked on).
 2. D2's per-site counters (coordinator diagnostic, agent log line), C2's system test and its
    `--fails-without` mutant (A2, A3), C3's exclusive A/B with an A/A (A4).
 
@@ -43,11 +46,18 @@ entries; .scratch/agent-no-tree-builds/table_bench.{cc,sh}).
 ## Blocked on
 
 Lead: A2-A4 need code outside the file set (docs/design/agent-no-tree-builds.md only). D2 and C2
-need exactly: include/detent_delivery/coordinator.hh, src/detent_delivery/coordinator.cc,
-include/detent_local/agent_store.hh, src/detent_local/agent_store.cc (B8's count),
-src/detent_agent/managed_host.cc, tests/detent_system/test_agent_build_sites.cc (new),
-tests/detent_system/CMakeLists.txt. store_table.cc stays unchanged. Recommendation: accept the design, widen to those files, and continue as
-the doc's First steps; the counters change no byte on disk or on the wire.
+need exactly:
+- include/detent_delivery/coordinator.hh, src/detent_delivery/coordinator.cc (site counts, bytes,
+  the copied table count)
+- include/detent_local/agent_store.hh, src/detent_local/agent_store.cc (B8's count at
+  `encode_table`'s caller; store_table.cc stays unchanged)
+- src/detent_agent/managed_host.cc (the build-sites log line)
+- tests/detent_system/run_agent_build_sites.py, tests/detent_system/test_agent_build_sites.sh
+  (new), tests/detent_system/CMakeLists.txt (registration)
+- tests/detent_system/mutants/agent-relay-boot-records.patch,
+  tests/detent_system/mutants/agent-build-outside-sites.patch (new, the two mutants)
+C3 adds .scratch only. Recommendation: accept the design, widen to those files, continue as the
+doc's First steps; the counters change no byte on disk or on the wire.
 
 ## Evidence
 
@@ -60,7 +70,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | `docs/design/agent-no-tree-builds.md`; jobs 261208-093804-ae167a (B8 at S1000, pending), 261208-074440-ae7065, 261208-074453-a81dab (light smokes), 261208-074457-077091 (P1), 261208-074501-69b46e (P2), 261208-074505-ffc2ca (P3), all exit 0 at `Detent:b6368ffd` |
+| A1 | `docs/design/agent-no-tree-builds.md`; jobs 261208-093804-ae167a (B8 table step at 4..100,000 entries, strict, exit 0 at `Detent:338c3037`), 261208-074440-ae7065, 261208-074453-a81dab (light smokes), 261208-074457-077091 (P1), 261208-074501-69b46e (P2), 261208-074505-ffc2ca (P3), those five exit 0 at `Detent:b6368ffd` |
 | A2 | Pending: no build is avoidable (D194, D195); D2's counter and C2's test wait on the file set |
 | A3 | Pending: C2 (same) |
 | A4 | Pending: C3's exclusive A/B (same) |
@@ -80,6 +90,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
+- B8 at S1000 stays in R1 (D8) and goes to the hunt list: 0.48% of a core at 10/s, but a fifth
+  of B1's per-transaction cost at 1M and 148 KB rewritten per update.
+- C2's restart: no deterministic force from a process test; expected `compaction` 0 or 1 with
+  build bytes equal to compaction's (F2's first form), plus a 1,000 ms compaction phase that must
+  count one.
 - Hash-line readings are running totals printed only when a publication's sync shape changes;
   the doc quotes them as lower bounds and uses the samples as the per-phase measure.
 - B3's pages-delta receive is left unmeasured for R1 (C4 reruns with a partial bulk): it is not a
@@ -93,6 +108,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    updates (P1): does compaction (one namespace a minute) keep up?
 3. The first compaction check is due at start, so every restart compacts one namespace at once.
 4. The direct arm logs "managed local store ready, 0 namespaces selected" before selecting (P2).
+5. B8 (D8): the `selected` table is re-encoded whole per publication, 478.6 us and 147,840 bytes
+   written at S1000 per one-knob update (ae167a): an incremental table reusing unchanged pages.
 
 - Release workload, until last-mile-reads' A1 lands: the capacity fixture `1000000-main` (1M keys,
   4 namespaces), authority -> mirror relay (pages) -> one agent, steady 1- and 10-key
