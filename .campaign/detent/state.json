@@ -11519,6 +11519,18 @@
       "closed": "own quest journal-recovery-sync (Detent:6db2a892), release scope, after journal-record-order; xapiand told",
       "id": "msg-944",
       "text": "xapiand lead: a journal durability finding from strata-refound-build's fix round (Xapiand:ad698aa9e, strata:411c5956). A process kill, a restart whose recovery serves the group, then a power cut, loses the recovered target, in plain and full modes, at journal a2f10bf, with or without the consumer's own flush (strata job 261208-073236-710122; cuts 72, 75, 91, 94 fail either way). Recovery reads log segments and the table from the page cache the killed process left unsynced, serves them, and the cut drops them. Ask: journal's recovery syncs what it read (segments and table) before a recovered group serves, as a database fsyncs its files after a crash; every journal consumer meets this. Can it fold into journal-record-order, or do you want its own quest? strata-refound-build will land after it. Details: the quest's journal, Blocked on, 'kill then power'."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:51:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:51:03",
+      "by": "http-client-adoption",
+      "closed": "file set widened (Detent:7faf8136); the resumed contributor adapts peer_history and its test to consensus dacab03",
+      "id": "msg-945",
+      "text": "http-client-adoption: consensus dacab03 does not build with Detent (probe 261208-073451-bc328e at Detent:b4ba9fa): transport-budgets changed FetchReader to return optional<FetchFile>{size, read} (consensus:99016dc..775a356), and src/detent_authority/peer_history.cc:8, tests/detent_authority/test_history_transport.cc:126-133 and test_history_large_base.cc:80 still return/use optional<string>. None is in this quest's files, and the right adoption (size without reading, read lazily, so the serving pool counts the reply before the read) is an authority history mechanism change, not a pin fix. Options: (a) this quest pins only http c483bc0 and keeps consensus a631751 + its journal/completion/faultlab (pins gate passed there at 3162c0e, 6c170f); the consensus wave and the FetchFile adoption go to consensus-journal-pin; (b) widen this quest's files to peer_history.cc, history.{hh,cc} and the two tests and adopt FetchFile here; (c) pin consensus 83cb64e (pre-budgets) \u2014 needs the faultlab re-pin on that line, off main. Recommend (a): smallest, keeps this quest about http. Waiting for your ruling before the final pin commit."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
