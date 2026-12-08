@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: iterating: probe 261208-122633-550f64 (install_test all, release-cut 256) at strata:fd9565c6; then ready for review and the round's evidence
+State: ready for review (round 4 at strata:90384831 code; evidence being submitted)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -48,6 +48,10 @@ Round 4 (lead: the install path's V5 sweep, table first):
 - Cancelled superseded at 894eb94c: c9b45b (release-cut 8), 9ede8d (crash seeds). Read whole:
   4451ad release-unflushed killed (release-cut 2, 16 FAIL); 8d1929 install-unflushed killed (4
   FAIL, index-drive and coin ends); 9bccc8 close-unbarriered killed (close-cut 16, 74 FAIL).
+
+- Probe 261208-122633-550f64 at fd9565c6 (read whole): install_test all ok (plain: 240 activation
+  cuts over 28 ops, 64 damaged-stage cuts, 44 marked); release-cut 256: 2304 cases ok, 0 FAIL.
+- strata:90384831 `activation-unordered` runs release-cut 64 (about 1 in 9 coin seeds fail).
 
 ## Next
 
