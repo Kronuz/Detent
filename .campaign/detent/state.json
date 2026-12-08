@@ -24080,11 +24080,15 @@
         "consensus-transport"
       ],
       "provides": [],
+      "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "blocked",
       "title": "async-drivers 6: Detent's authority on the drivers and host transport",
-      "updated": "2026-11-15T23:08:11"
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-08T07:34:50"
     },
     "detent-refuse-old-format": {
       "accepted": {},
