@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-141813-13df91 261208-141813-5994ca 261208-141813-72fad4 261208-141813-99536c 261208-141818-427436 261208-141820-6ee97f 261208-141826-7e7390 261208-141829-f50551 261208-141829-84b844 261208-141832-7e27c9
+State: waiting on jobs 261208-141813-13df91 261208-141813-5994ca 261208-141813-72fad4 261208-141813-99536c 261208-141818-427436 261208-141820-6ee97f 261208-141829-f50551
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,6 +30,8 @@ rerun this round. Round jobs at Detent:bc51db1d: gate 13df91 (reader core whole,
 compares against Detent:aeaf2bd2, after the gate: 5994ca (C2 S4, W S4), 72fad4 (C2 S1000), 99536c (C4,
 C1, C3 S4); fails-without 427436 (shared_segments, Detent:d0947958), 6ee97f (shared_chain,
 Detent:d2e1532d), 7e7390 (fork_adoption, Detent:6764f2fc); native f50551, pins 84b844; docs 7e27c9.
+Done: 7e7390 FAIL fork_adoption at the mutant ("the child maps 1 files of the store after close"),
+as a fails-without should; pins 84b844 "0 mismatches"; docs 7e27c9 "0 unlisted" (logs read whole).
 fdbea4 (moved_together at mutant Detent:e3649f95): FAIL line 213, passes as
 fails-without.
 
