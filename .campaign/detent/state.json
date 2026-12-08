@@ -20377,18 +20377,52 @@
         }
       ],
       "journal": "../Detent-wt/detent/consensus-transport-budgets",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T07:27:57",
+          "ci": {
+            "commit": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+            "runs": [
+              48070873025
+            ]
+          },
+          "commit": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+          "criteria": {
+            "A1": "261208-053011-e81f7a",
+            "A2": "261208-053808-41ad63",
+            "A3": "261208-064053-a8ec8a; fails without: 261208-032707-164d83, 261208-053812-ffa3b8, 261208-063607-4d78ea",
+            "A4": "261208-053011-e81f7a; fails without: 261208-032709-8b5305",
+            "A5": "261208-053011-e81f7a",
+            "A6": "261208-053005-4970ac; fails without: 261208-053008-970818",
+            "A7": "261208-053011-e81f7a; fails without: 261208-032712-21dae9, 261208-053015-4c87ca",
+            "A8": "261208-053808-ac03b0"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "83cb64e6a668a035facf1e7270981ac3a4a731ec",
+          "reason": "",
+          "tested": "dacab0368eebbde2e9936fa8c0f7502a1384c686"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "HostTransport's window and data queue count wire bytes, and the defaults hold the frames they name",
-      "updated": "2026-12-08T06:34:51",
+      "updated": "2026-12-08T07:28:34",
       "worktree": "../consensus-wt/detent/consensus-transport-budgets"
     },
     "consensus-transport-test-flakes": {
