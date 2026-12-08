@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: ready for review
+State: waiting on jobs 261207-225809-9b30aa 261207-230036-be21b7 261207-230040-9eb53c 261207-230043-3a4aa2 261207-230048-89ab47 261207-230051-cc3f0c 261207-230055-a91e99 261207-230059-c1ab08 261207-225925-bd615f 261207-225929-95b486 261207-225933-1fb493 261207-225937-4bed2e 261207-230125-accac3 261207-230128-64f610 261207-230137-266b8b 261207-230138-cd9891 261207-224229-3532d8 261207-224233-efe56a; CI http 48006619911
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,57 +39,62 @@ remake with `mutant.py`.
 
 ## Next
 
-1. Read every job below whole when it ends (grep FAIL, never tail); fix what fails.
-2. The bench smoke (261207-224455-0e445a) gives each workload's time per op: pick counts so one
-   A/B/A pair of every workload fits an exclusive hold (30 min cap; split by workload if not), then
-   `campaign job submit --level exclusive --for A6,A13 --ref base=<home>@e7b40fa --build
-   'tests/detent_delivery/bench_client_paths.sh build $JOB_REF_BASE $JOB_OUT/bench' -- bash -c
-   'tests/detent_delivery/bench_client_paths.sh run $JOB_OUT/bench 5 ...'`. Base is the quest's
-   merge base with main (Detent:e7b40fa), so the A/B is this change alone.
-3. Write `docs/perf/http-client-adoption.md` (A7: before/after with the A/A, caller CPU per op, the
-   +13.2% and 8-9 us questions answered or the gap to the owner with numbers), then EX-2's row in
-   `docs/EXTRACTION_CHECKLIST.md` (A8). A14's inventory is written (Detent:e858230).
-4. CI: Detent run 48004803983 (asan, tsan; push of Detent:daf8749), http run 48003648347 (http:59505ef),
-   reactor run 48003580738 (reactor:9e966bd, success).
+1. Read every round 2 job whole when it ends (grep FAIL, never tail); fix what fails. http CI run
+   48006619911 (http:fb99151; `gh run watch 48006619911 -R Kronuz/http -i 120`): the Linux
+   `pending` checks and the macOS/FreeBSD builds must pass; rerun FreeBSD once only if it fails
+   on the qemu apt 404 again. Detent CI: the push of this commit (asan, tsan).
+2. Pins plan (the lead's, not mine): once http and reactor CI are green, the lead fast-forwards
+   reactor main to reactor:9e966bd and http main to http:fb99151, moves consensus's reactor pin
+   after the consensus suite passes, and names the consensus commit; then I pin it in Detent's
+   `cmake/dependencies.json` and rerun `campaign verify --for A1` (pins) and the affected jobs.
+3. Bench smoke again (the mkdir fix), then the exclusive A/B: `campaign job submit --level
+   exclusive --for A6,A13 --ref base=<home>@e7b40fa --build 'tests/detent_delivery/bench_client_paths.sh
+   build $JOB_REF_BASE $JOB_OUT/bench' -- bash -c 'tests/detent_delivery/bench_client_paths.sh run
+   $JOB_OUT/bench 5 ...'`, counts so one A/B/A pair of every workload fits 30 minutes.
+4. Write `docs/perf/http-client-adoption.md` (A7) and EX-2's row in `docs/EXTRACTION_CHECKLIST.md`
+   (A8). A14's inventory is written (Detent:e858230).
 
 ## Blocked on
 
 1. The pins gate (lead): consensus at its pin consensus:00207af declares reactor reactor:d28e5e0, and
    http now declares reactor:9e966bd, so `tools/check_pins.py` cannot pass with any one reactor pin
-   (job 261207-224502-3620c6 shows it). Options: (a) land reactor's branch on reactor main by fast
+   (jobs 261207-224502-3620c6, round 2's 261207-230138-cd9891). Options: (a) land reactor's branch on reactor main by fast
    forward (reactor:9e966bd's parent chain is on reactor:d28e5e0, main's head, so the SHA stays),
    then a one-line consensus commit moving its reactor pin to reactor:9e966bd and Detent's consensus
    pin to that commit; (b) hold the reactor change until consensus moves for another reason.
    Recommend (a), in the same pin wave as http (also a fast forward of http main http:24d2416 to
-   http:59505ef, so Detent's pins already name main revisions after it, A1). Consensus is outside
+   http:fb99151, so Detent's pins already name main revisions after it, A1). Consensus is outside
    this quest's file set and repositories.
 2. A2 and A9 are the lead's: land http and reactor on their mains with CI green and name the runs.
 
 ## Evidence
 
-Round 1 jobs, at Detent:38cf876 unless noted (State ready for review at Detent:daf8749):
+Round 2 jobs (Detent at Detent:de8e1c7, State ready for review; http at http:fb99151):
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261207-224437-95d50c (`client_adoption_checks.sh private`); pins gate 261207-224502-3620c6 (blocked, above) |
+| A1 | 261207-225933-1fb493 (`client_adoption_checks.sh private`); gates native 261207-230137-266b8b, pins 261207-230138-cd9891 (blocked, below) |
 | A2 | [manual] lead: http and reactor on their mains, CI runs named |
-| A3 | gates: native 261207-224501-83a026; asan, tsan in CI run 48004803983 |
-| A4 | 261207-224433-44a5a1 (`test_delivery_client_wire`, `test_http_upstream`, `test_authority_transport_https`, session tests) |
-| A5 | 261207-224429-635152 (Detent suites); 261207-224133-cc7c78 (http suite at http:59505ef, reactor from its pin); fails-without: F1 261207-224153-12e4ec, F2a 261207-224229-3532d8, F2b 261207-224233-efe56a, F3 261207-224158-df8ca8, F4 261207-224203-f98e61, F5 261207-224208-1bb0d8, F6 http 261207-224212-e6e500, F6 Detent 261207-224446-e7e8b3, F7 261207-224218-3878bb |
-| A6 | pending: exclusive A/B (Next 2) |
+| A3 | gates: native 261207-230137-266b8b; asan, tsan in Detent CI on this push |
+| A4 | 261207-225929-95b486 |
+| A5 | 261207-225925-bd615f (Detent suites); 261207-225809-9b30aa (http suite at http:fb99151, reactor from its pin); fails-without: F1 261207-230036-be21b7, F2a 261207-224229-3532d8, F2b 261207-224233-efe56a, F3 261207-230040-9eb53c, F4 261207-230043-3a4aa2, F5 261207-230048-89ab47, F6 http 261207-230051-cc3f0c, F6 Detent 261207-230125-accac3, F7 261207-230055-a91e99, run's stop token 261207-230059-c1ab08, relay stop bridge 261207-230128-64f610; Linux `pending`: http CI 48003648347 failed at http:59505ef, 48006619911 at http:fb99151 |
+| A6 | pending: exclusive A/B (Next 3) |
 | A7 | pending: `docs/perf/http-client-adoption.md` |
 | A8 | pending: EX-2 row in `docs/EXTRACTION_CHECKLIST.md` |
-| A9 | [manual] lead names the http commit (http:59505ef) and its CI run (48003648347 in progress) |
-| A10 | 261207-224429-635152 (session, relay, health probe callers; authority and relay servers; managed system tests) |
-| A11 | 261207-224441-2f7330 (`client_adoption_checks.sh profiles`, http at http:59505ef) |
-| A12 | 261207-224433-44a5a1 |
-| A13 | pending: exclusive A/B (Next 2) |
+| A9 | [manual] lead names the http commit (http:fb99151) and its CI run (48006619911) |
+| A10 | 261207-225925-bd615f |
+| A11 | 261207-225937-4bed2e (`client_adoption_checks.sh profiles`, http at http:fb99151) |
+| A12 | 261207-225929-95b486 |
+| A13 | pending: exclusive A/B (Next 3) |
 | A14 | [artifact] `docs/EXTRACTION_CHECKLIST.md`, "EX-2 inventory" (Detent:e858230) |
 
-Other jobs examined: 261207-174956-94069d, 261207-175000-46d41b (r4 iteration, passed);
-261207-154126-bdf4e6 (reactor suite at reactor:9e966bd, passed); 261207-224455-0e445a (bench smoke,
-a probe). Cancelled as superseded by the bench commit: 261207-224056-c93050, 261207-224106-c35a59,
-261207-224111-a5ad72, 261207-224121-baf9db, 261207-224240-eb9a85.
+Round 1 (superseded by round 2's heads, cancelled while queued): 261207-224429-635152,
+261207-224433-44a5a1, 261207-224437-95d50c, 261207-224441-2f7330, 261207-224133-cc7c78 and the
+http mutant jobs 261207-224153-12e4ec, -224158-df8ca8, -224203-f98e61, -224208-1bb0d8,
+-224212-e6e500, -224218-3878bb, -224446-e7e8b3. Kept: the reactor mutants (reactor unchanged).
+Earlier: 261207-174956-94069d, 261207-175000-46d41b (r4 iteration, passed); 261207-154126-bdf4e6
+(reactor suite at reactor:9e966bd, passed); 261207-224455-0e445a (bench smoke: failed, no output
+directory, fixed).
 
 ## Result
 
@@ -114,6 +119,13 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    std::invalid_argument; the probe keeps its four messages. The relay now also bounds heads (64 KiB,
    128 fields) and refuses HTTP versions other than 1.x, as UpstreamUnavailable.
 
+7. One cancellation mechanism in http: `run()` takes `task::cancel_token` (cross-thread, the library's
+   own), not `std::stop_token`; Detent, which requires stop tokens, bridges at its relay boundary.
+8. The Linux `pending` failure was the fixture (Nagle on the test server), not the pool; the fix is
+   TCP_NODELAY on the test server's sockets and the checks are unchanged. Observation for the lead,
+   not changed here: neither reactor's servers nor http's client set TCP_NODELAY, so a response or
+   request written in more than one send can wait on a delayed ACK (~40 ms on Linux).
+
 ## Messages
 
 1. msg-1 (lead): done. The four conditions are recorded in `docs/SHARED_LIBRARY_DECISIONS.md`,
@@ -128,3 +140,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    rerun (none timed out or was interrupted 18:15-21:55). The pins gate is blocked on consensus's
    reactor pin (Blocked on 1). Session not titled `detent · contributor http-client-adoption`: this
    contributor runs as a subagent of the lead.
+5. Lead (round 2 brief: http CI 48003648347 failed): macOS/FreeBSD `std::stop_token` replaced by
+   `task::cancel_token` (http:fb99151); Linux `pending` traced to Nagle on the test server, fixed
+   by TCP_NODELAY there, checks unchanged; Detent pins http:fb99151 with a relay stop bridge and its
+   test; jobs and CI in State. The pins plan is in Next 2.
