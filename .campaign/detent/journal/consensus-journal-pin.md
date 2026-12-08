@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: blocked on lead: journal main to take 804b671 (journal:10168c3 + faultlab 86f9ce0); then pin it and submit A1, A3
+State: ready for review
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
