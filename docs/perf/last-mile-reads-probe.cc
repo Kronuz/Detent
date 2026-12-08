@@ -5,6 +5,7 @@
 //   lmr_probe first DIR NAME LOW HIGH [HASH]      C1/C3: detent_open and the first detent_get, one JSON line
 //   lmr_probe warm DIR S4|S1000 CALLS OUT         W: hot, scattered and hashed loops; samples to OUT.<case>
 //   lmr_probe replace DIR S4|S1000 COUNT          C2: publish to a namespace, time its first read
+//       (LMR_CALIBRATE=1: a fixed CPU loop timed just before each read, as calibration_ns)
 //   lmr_probe touch DIR S4|S1000 COUNT            C4: first reads of COUNT keys in a fresh handle
 //   lmr_probe spawn COUNT OUT -- CMD...           wall time of COUNT runs of CMD, spawn to exit
 //   lmr_probe hook COUNT LIBRARY -- CMD...        as spawn, LIBRARY inserted and FRP set: one JSON line per
@@ -271,9 +272,19 @@ int warm(const std::string &store, const Shape &s, std::size_t calls, const std:
 	detent_close(reader);
 	return 0;
 }
+// A fixed CPU-bound loop: when it runs slow beside a slow read, the CPU is slow, not the read's path.
+std::uint64_t calibrate() {
+	std::uint64_t x = 0x9e3779b97f4a7c15ull;
+	for (int k = 0; k != 20000; ++k)
+		x ^= x << 13, x ^= x >> 7, x ^= x << 17;
+	return x;
+}
 // C2: each sample publishes a one-knob delta to a namespace, then times the first read in it (the
-// changed knob or an unchanged one, alternately) and a second read of the same key.
+// changed knob or an unchanged one, alternately) and a second read of the same key. Each record
+// carries its publish index and whether the writer collected right before it.
 int replace(const std::string &store, const Shape &s, std::size_t count) {
+	const bool calibrating = std::getenv("LMR_CALIBRATE") != nullptr;
+	volatile std::uint64_t sink = 0;
 	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
 	const auto names = scope(s);
 	auto *reader = open(store);
@@ -286,10 +297,17 @@ int replace(const std::string &store, const Shape &s, std::size_t count) {
 		const auto t0 = Clock::now();
 		writer.publish_delta(names, space(s, j), {{space(s, j) + ":tick", tick}}, {});
 		const auto publish_ns = ns(t0, Clock::now());
-		if ((n + 1) % 16 == 0)
+		const bool collected = (n + 1) % 16 == 0;
+		if (collected)
 			writer.collect();
 		std::this_thread::sleep_for(std::chrono::milliseconds(2));
 		const bool changed = n % 2 == 0;
+		std::int64_t calibration_ns = 0;
+		if (calibrating) {
+			const auto k0 = Clock::now();
+			sink = sink + calibrate();
+			calibration_ns = ns(k0, Clock::now());
+		}
 		std::size_t i = (random() % (knobs / s.namespaces)) * s.namespaces + j;
 		const auto key = changed ? space(s, j) + ":tick" : name(s, i);
 		const auto u0 = usage();
@@ -306,7 +324,8 @@ int replace(const std::string &store, const Shape &s, std::size_t count) {
 		std::cout << "{\"kind\":\"" << (changed ? "changed" : "unchanged") << "\",\"first_ns\":" << ns(a, b)
 				  << ",\"second_ns\":" << ns(b, c) << ",\"publish_ns\":" << publish_ns
 				  << ",\"user_us\":" << u1.user_us - u0.user_us << ",\"system_us\":" << u1.system_us - u0.system_us
-				  << ",\"minor\":" << u1.minor - u0.minor << ",\"major\":" << u1.major - u0.major;
+				  << ",\"minor\":" << u1.minor - u0.minor << ",\"major\":" << u1.major - u0.major << ",\"index\":" << n
+				  << ",\"after_collect\":" << int(collected) << ",\"calibration_ns\":" << calibration_ns;
 		marks_print(first_marks);
 		std::cout << "}\n";
 	}

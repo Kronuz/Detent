@@ -304,6 +304,25 @@ class Cell:
             result["publish_ns_median"] = statistics.median(r["publish_ns"] for r in records)
             result["first_minor_median"] = statistics.median(r["minor"] for r in records)
             result["slow"] = slowest(records, "first_ns")
+            # The unchanged reads split by whether the writer collected right before them, with the
+            # calibration loop's time beside each (0 unless LMR_CALIBRATE is set).
+            unchanged = [r for r in records if r["kind"] == "unchanged"]
+            result["unchanged_by_collect"] = {
+                side: {
+                    "first": summary([r["first_ns"] for r in group]),
+                    "calibration": summary([r["calibration_ns"] for r in group]),
+                    "system_us_median": statistics.median(r["system_us"] for r in group),
+                }
+                for side, group in (
+                    ("after", [r for r in unchanged if r["after_collect"]]),
+                    ("other", [r for r in unchanged if not r["after_collect"]]),
+                )
+                if group
+            }
+            result["calibration_slow_vs_fast"] = [
+                (r["first_ns"], r["calibration_ns"], r["after_collect"], r["index"])
+                for r in sorted(unchanged, key=lambda r: r["first_ns"])[-5:]
+            ]
         elif self.kind in ("core-warm", "python-warm", "rust-warm"):
             result["timing"] = records[0]
         if records and "marks" in records[0]:
