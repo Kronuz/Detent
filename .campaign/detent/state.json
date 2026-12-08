@@ -11984,6 +11984,21 @@
         "todo": "89247b6d"
       },
       "text": "to do, critical path first:\ntodo: land completion-plain-data-barrier (nothing keeps it from landing; new): `campaign land completion-plain-data-barrier`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T12:47:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T12:47:42",
+      "by": "campaign",
+      "closed": "landed consensus:8b10980",
+      "id": "msg-978",
+      "settles": {
+        "todo": "2cafd6d5"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-journal-pin (nothing keeps it from landing; new): `campaign land consensus-journal-pin`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
