@@ -11622,6 +11622,21 @@
         "todo": "7f5b9d13"
       },
       "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the final consensus and faultlab commits (Blocked on 3; lead messages when consensus:b5c70f2 is on consensus main); waiting on job 261208-074007-8d3da7; it asks: 1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on consensus:00207af moving onl\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:15:52",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:15:52",
+      "by": "campaign",
+      "closed": "both wait on the lead's journal:804b671 suite (261208-081324-adcf99), then journal main, then consensus-journal-pin; nothing else to answer",
+      "id": "msg-953",
+      "settles": {
+        "todo": "4f205910"
+      },
+      "text": "to do, critical path first:\ntodo: answer http-client-adoption (its journal waits on the lead: blocked on lead: the consensus commit that pins journal:804b671 (consensus-journal-pin, Blocked on 6); waiting on job 261208-081357-95b59b; it asks: 1. The pins gate (lead): consensus:00207af declares reactor:d28e5e0 against the manifest's reactor:9e966bd, and consensus main (consensus:f584487) carries a journal, completion and faultlab wave Detent has not taken (Doing 2). Options: (a) a one-line consensus commit on consensus:00207af moving onl\u2026; new): `campaign status http-client-adoption`, answer it (`campaign message http-client-adoption TEXT`), or park it with a reason\ntodo: answer consensus-journal-pin (its journal waits on the lead: blocked on lead: journal main to take 804b671 (journal:10168c3 + faultlab 86f9ce0); then pin it and submit A1, A3; it asks: The lead's message that journal main has 804b671 (full sha 804b671bed1e70bdd5b331c71c75c195f1e4b27a). Jobs 261208-080838-521835 and 261208-080840-6e0be1 (pin 10168c3) cancelled as superseded.; new): `campaign status consensus-journal-pin`, answer it (`campaign message consensus-journal-pin TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
