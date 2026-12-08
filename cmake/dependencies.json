@@ -182,7 +182,7 @@
   {
     "name": "consensus",
     "repository": "https://github.com/Kronuz/consensus.git",
-    "revision": "00207afbe0b64a570b55e259903179797b1e3ab7",
+    "revision": "a631751c9caccfedaa14e4b91f51ec83f57d5ded",
     "source_subdir": "."
   },
   {
