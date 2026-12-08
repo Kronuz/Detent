@@ -9,26 +9,35 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-T1 (design) done: docs/design/agent-no-tree-builds.md holds B1-B7 with P1-P3 and both smokes folded
-in (no PENDING), D1-D7, C1-C4, Q1-Q2 ruled. Every build stays (D194, D195): none is avoidable, so
-no code removes one. Probe harness in .scratch/agent-no-tree-builds/ (probe.py, row.sh, attrib.py
-pinned by the jobs; read/ holds the readers who.py, site.py, under.py used on the samples).
+Design: B1-B9, D1-D9, C1-C4, Q1-Q3 in docs/design/agent-no-tree-builds.md. Review r1 (F1-F4) and
+r2 (F5, F6, N7-N9; no third review) folded. B9 (records full copy at the base's own cursor:
+encodes the namespace, then discards it as unchanged) is the one avoidable build: D9 compares
+through StateCursor before encoding. Probe harness in .scratch/agent-no-tree-builds/.
 
-Design review r1 (CHANGES, F1-F4, N1-N6) folded into the doc, fix round 1 of 2; branch merged
-with main (338c3037). F1's S1000 number from ae167a (strict, read whole): the table step is
-478.6 us at 1,000 entries (147,840 bytes), 3.09 us at 4, 49.6 ms at 100,000; in B8's row and D8.
-Listing D2/C2's files corrected C2: system tests drive real processes in Python, so the test is
-run_agent_build_sites.py + test_agent_build_sites.sh, not a .cc; `CoordinatorAccess` is
-in-process, and managed cohorts disable compaction (managed.py:208), so C2 sets 1,000 ms and
-checks restart by D2's invariant; the site counts get a log line of their own on change.
+Code so far: C2's test (tests/detent_system/run_agent_build_sites.py, test_agent_build_sites.sh,
+registered DISABLED in tests/detent_system/CMakeLists.txt until D2's line exists), written against
+D2's pinned log line. Mutant 1 is the existing forcing/relay-root-forced.patch (no new file).
 
 ## Next
 
-1. The design reviewer re-reads r1's fixes; then the lead widens the file set (Blocked on).
-2. D2's per-site counters (coordinator diagnostic, agent log line), C2's system test and its
-   `--fails-without` mutant (A2, A3), C3's exclusive A/B with an A/A (A4).
+1. When http-client-adoption lands and coordinator.{cc,hh} join the file set: D2's site counts
+   and outcomes, managed_host.cc's build-sites line, mutant 2
+   (mutants/agent-build-outside-sites.patch, written against the landed coordinator.cc); enable
+   C2; its job plus two `--fails-without` jobs (A2, A3).
+2. With sync_counters.hh: B8's `tables`/`table_bytes` in agent_store.cc.
+3. With the D9 files: D9 and C2b (`--fails-without` at D9's base).
+4. C3's exclusive A/B with an A/A (A4).
 
 ## Messages
+
+- Lead, design review r2 CHANGES (F5, F6; N7-N9), fix round 2 of 2: F5 B5 split by frame (pages
+  only); B9 row (records full copy at own cursor, B2's cost by code from P2, no probe took it),
+  ruled avoidable (D9: StateEquivalence over a StateCursor on the snapshot before encoding); D2
+  attributes each build() job's bytes to the site fixed at submission, outcomes counted beside,
+  exact by the single worker (managed_host.cc:175). F6: only C2's compaction phase runs at 1 s;
+  the restart rewrites managed.json to 60,000 first. N7 sum over the three build sites, tables
+  separate; N8 skipped (optional; the invariant plus mutant 2 cover a duplicated build outside
+  B2's job); N9 C2 reuses run_relay_pages.py's widen. Code: C2's test, wrapper, registration.
 
 - Lead, design review r1 CHANGES (.campaign/detent/reviews/agent-no-tree-builds-design.md):
   F1 B8 row (the `selected` table) and D8 (stays: names this agent's generations), D1 lists the
@@ -45,19 +54,19 @@ checks restart by D2's invariant; the site counts get a log line of their own on
 
 ## Blocked on
 
-Lead: A2-A4 need code outside the file set (docs/design/agent-no-tree-builds.md only). D2 and C2
-need exactly:
-- include/detent_delivery/coordinator.hh, src/detent_delivery/coordinator.cc (site counts, bytes,
-  the copied table count)
-- include/detent_local/agent_store.hh, src/detent_local/agent_store.cc (B8's count at
-  `encode_table`'s caller; store_table.cc stays unchanged)
-- src/detent_agent/managed_host.cc (the build-sites log line)
-- tests/detent_system/run_agent_build_sites.py, tests/detent_system/test_agent_build_sites.sh
-  (new), tests/detent_system/CMakeLists.txt (registration)
-- tests/detent_system/mutants/agent-relay-boot-records.patch,
-  tests/detent_system/mutants/agent-build-outside-sites.patch (new, the two mutants)
-C3 adds .scratch only. Recommendation: accept the design, widen to those files, continue as the
-doc's First steps; the counters change no byte on disk or on the wire.
+Lead: files outside the widened set.
+- include/detent_delivery/coordinator.hh, src/detent_delivery/coordinator.cc: held by
+  http-client-adoption; R1 waits for it to land (D2's site counts, mutant 2).
+- include/detent_local/sync_counters.hh: B8's count rides SyncCounters (`tables`, `table_bytes`)
+  so it reaches the diagnostic through DiskStore::sync_stats() with no coordinator or disk-store
+  change. agent_store.hh is then unchanged.
+- F5's fix (D9): src/detent_local/state_cursor.hh, src/detent_local/state_cursor.cc (a cursor over
+  a ValidatedSnapshot), src/detent_local/paged_snapshot_plan.hh, src/detent_local/paged_snapshot_plan.cc
+  (compare first), tests/detent_local/test_paged_snapshot_plan.cc (C2b).
+- No longer needed: tests/detent_system/mutants/agent-relay-boot-records.patch (the forcing
+  patch covers it).
+Recommendation: widen to sync_counters.hh and the D9 files now; coordinator.{cc,hh} after
+http-client-adoption.
 
 ## Evidence
 
@@ -93,8 +102,13 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - B8 at S1000 stays in R1 (D8) and goes to the hunt list: 0.48% of a core at 10/s, but a fifth
   of B1's per-transaction cost at 1M and 148 KB rewritten per update.
 - C2's restart: no deterministic force from a process test; expected `compaction` 0 or 1 with
-  build bytes equal to compaction's (F2's first form), plus a 1,000 ms compaction phase that must
-  count one.
+  build bytes equal to compaction's (F2's first form), at the 60 s default (F6), after a 1,000 ms
+  compaction phase that must count one.
+- B9's cost is given by code identity with B2 (P2's encoder and validator) rather than a new
+  strict job: no probe took the path, and D9 removes it; C2b measures its bytes (0 against B2's).
+- B8's count goes in SyncCounters rather than a new AgentStore accessor: the counters already
+  flow store -> DiskStore -> coordinator status -> agent log, so no coordinator change is needed.
+- C2 uses one namespace (run_relay_pages.py's cohort), so boot counts are 1, not 4.
 - Hash-line readings are running totals printed only when a publication's sync shape changes;
   the doc quotes them as lower bounds and uses the samples as the per-phase measure.
 - B3's pages-delta receive is left unmeasured for R1 (C4 reruns with a partial bulk): it is not a
