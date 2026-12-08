@@ -11969,6 +11969,21 @@
         "todo": "4cb92ab7"
       },
       "text": "to do, critical path first:\ntodo: resume journal-running-cut (its journal waits on jobs 261208-115151-742d93, which passed 3 min ago; new): `campaign status journal-running-cut`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T12:42:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T12:42:22",
+      "by": "campaign",
+      "closed": "landed completion:9289796",
+      "id": "msg-977",
+      "settles": {
+        "todo": "89247b6d"
+      },
+      "text": "to do, critical path first:\ntodo: land completion-plain-data-barrier (nothing keeps it from landing; new): `campaign land completion-plain-data-barrier`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
