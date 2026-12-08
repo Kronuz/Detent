@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: waiting on jobs 261208-112924-c9b45b 261208-112933-9bccc8 261208-112937-128495 261208-112941-4451ad 261208-112945-8d1929 261208-113006-9ede8d 261208-113010-765444 (round 3 ready for review at strata:2e2194fc; strata:894eb94c adds A4's numbers, docs only)
+State: waiting on jobs 261208-115749-697ae3 261208-115751-e78134 261208-115755-2761e5 (attribution of the suite's release-cut FAIL), and the round's 261208-112924-c9b45b 261208-112933-9bccc8 261208-112937-128495 261208-112941-4451ad 261208-112945-8d1929 261208-113006-9ede8d
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -29,7 +29,24 @@ Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
 
 ## Next
 
-1. Evidence at strata:2e2194fc (jobs below), then the whole-mechanism re-review.
+1. Attribution of suite 261208-113010-765444's FAIL (read whole: 1 test, group_refound_release-cut,
+   2 FAIL lines, both "install, both by the coin": seed 6 "P_H = 0 below the recovered log's base
+   (7, term 1)", seed 7 "the bundle is past strata's durable head"). Read from the source: the
+   activation (install.hh `activate`) commits strata's manifest record through the appender's
+   `sync_data`, then removes the staged manifest, renames `ia.*` into place and sweeps the marker,
+   each with a plain `sync_directory`; on macOS plain nothing orders the record ahead of those, so
+   the coin keeps the marker's removal (or the renames) and drops the record. D198 ("the manifest
+   rule assume[s]" sync_data orders) is that ordering. Jobs (release-cut 256, running-cut 32):
+   - 261208-115749-697ae3 current pins (strata:894eb94c, journal 804b671, faultlab 0d1d33d);
+   - 261208-115751-e78134 D198: journal-running-cut 6aa7ec3, completion barrier 70f2742, faultlab
+     barrier 1e9cf69 ("Model macOS plain sync_data as F_BARRIERFSYNC");
+   - 261208-115755-2761e5 site probe: current pins plus `dir.order_files_and_directory({})` after
+     the activation's `ix.install` (scratch probe_install_barrier.py; not a fix);
+   - 261208-115753-016b9f (my faultfs D198 emulation) cancelled: faultlab's own model reached its
+     branch a minute before.
+   Passes with D198, fails without: D198's; the install-by-coin case waits on journal-running-cut.
+   Fails with D198: strata's, fixed with a mutant-killed test and the class swept.
+2. Evidence at strata:2e2194fc (jobs below), then the whole-mechanism re-review.
 
 ## Evidence (round 3, strata:2e2194fc, journal pin 804b671)
 
