@@ -1,6 +1,6 @@
 # consensus-transport-budgets: journal
 
-State: waiting on jobs 261208-053808-41ad63 (A2), 261208-053808-ac03b0 (A8), 261208-053812-ffa3b8 (A3); CI at consensus:dacab03 (run 48070873025)
+State: waiting on CI at consensus:dacab03 (run 48070873025: macos-arm64 rerun, GitHub cancelled it unrun); every criterion met, correctness accepted at dacab03
 Quest: .campaign/detent/quests/consensus-transport-budgets.md (the lead's; never edit it)
 
 ## Doing
