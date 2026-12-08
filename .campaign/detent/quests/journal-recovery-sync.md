@@ -17,11 +17,16 @@ the table from the page cache the killed process left unsynced, serves them, and
 
 ## Acceptance criteria
 
-- A1 A journal-level crash test: kill (no sync), restart and recover, serve a read of the recovered state, then a power cut (the page cache lost); the reopened group holds every record recovery served, in plain and full modes, over a seed sweep; it fails at journal-record-order's landed commit (a `--fails-without` job, with a passing run tagged A1).
-- A2 strata's close-cut and refound sweeps that failed (job 261208-073236-710122, cuts 72, 75, 91, 94) pass with this journal (a job in strata with a `--ref journal=` override).
-- A3 The sync is the minimum: a clean reopen (the previous process synced and closed) syncs nothing more; a mutant dropping the segment sync or the table sync fails A1 (one fails-without job per mutant).
-- A4 [artifact] The cost: a reopen after a kill, before and after, strict, and that a clean reopen is unchanged, in `docs/mechanisms/` (the recovery mechanism's doc).
-- A5 The suite passes.
+The contributor found (journal Blocked on, 2026-12-08) that journal-record-order's L7 fix
+(journal:08893ef, the TurnLog constructor's ordering point over the killed process's last segment)
+already makes what a restart serves durable: strata's `crash full/plain kill later` pass at journal
+10168c3 (0 FAIL) and fail with L7 removed at job 261208-073236-710122's counts. The quest lands the
+journal-level guard that was missing (record-order's killed_* cases accept either state).
+
+- A1 The served_* sweep (kill, restart and recover, serve, power cut; plain and full) passes: every record a restart served survives the cut; it fails at the L7 mutant and at the O3 mutant (one `--fails-without` job each, with a passing run tagged A1).
+- A2 strata's kill-then-power cuts that failed at journal a2f10bf (job 261208-073236-710122, cuts 72, 75, 91, 94) pass with this journal (a job in strata with a `--ref journal=` override).
+- A3 [artifact] `docs/mechanisms/recovery-sync.md` names what a kill leaves unsynced and which existing syncs make it durable before a recovered group serves, and that a clean reopen makes no added calls (no sync is added).
+- A4 The suite passes.
 
 ## Contracts
 
@@ -32,6 +37,9 @@ format change.
 
 - Lead: its own quest, not folded into journal-record-order (which is finishing as scoped, D193).
   Lands after journal-record-order.
+- Lead, 2026-12-08: re-scoped to the regression guard (option (a) of the journal's Blocked on): the
+  hazard is fixed by journal-record-order's L7; the old A1 (fails at 10168c3) and A4 (the sync's
+  cost) cannot hold, since no sync is added.
 
 ## May land early
 
