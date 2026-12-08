@@ -11927,6 +11927,21 @@
         "todo": "406f4d8d"
       },
       "text": "to do, critical path first:\ntodo: review last-mile-reads (its journal says ready for review; then launch its correctness review; new): `campaign set last-mile-reads status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:45:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:45:31",
+      "by": "campaign",
+      "closed": "D198: option A; completion-plain-data-barrier and faultlab-plain-data-barrier started, journal-running-cut after them; its reclaim half goes ahead now",
+      "id": "msg-974",
+      "settles": {
+        "todo": "3010fcbd"
+      },
+      "text": "to do, critical path first:\ntodo: answer journal-running-cut (its journal waits on the lead: blocked on lead: where a plain turn is ordered after the previous one (options A-D under Blocked on); it asks: Lead (a contract and another repository's code): where member 1's ordering point lives. The journal cannot tell plain from full through `IO`, and the cheap place is completion's.; new): `campaign status journal-running-cut`, answer it (`campaign message journal-running-cut TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
