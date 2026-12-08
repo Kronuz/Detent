@@ -48959,6 +48959,44 @@
       "updated": "2026-12-08T12:45:04",
       "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
+    "strata-flush-cost": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "journal"
+      ],
+      "files": [
+        "include/strata/**",
+        "src/**",
+        "test/group/**",
+        "bench/refound/**",
+        "docs/mechanisms/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "strata-close-flush-both-devices"
+      ],
+      "provides": [],
+      "repo": "../strata",
+      "risk": "high",
+      "status": "planned",
+      "title": "strata's no-loss flushes cost a barrier on one device and nothing extra in full mode",
+      "updated": "2026-12-08T12:50:37"
+    },
     "superseded-sweep": {
       "accepted": {},
       "after": [],
