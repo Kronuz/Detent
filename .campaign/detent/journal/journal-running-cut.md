@@ -9,23 +9,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-T1: reproduce the reviewer's running-cut (k 0, coin end, seeds 3, 4, 5 at strata:a6e6973b) with a
-dump of the turn log at the cut: a scratch branch `scratch/running-cut-dump` of journal (not the
-quest branch) prints, under `JOURNAL_DUMP=1`, each staged turn, each ordering point and device
-flush, and the recovered items when recovery finds damage. Scripts in the worktree's
-`.scratch/detent/journal-running-cut/`.
+T1 diagnosed (A1 written, journal:331ca11, record-order.md "L1: a turn and the next, in plain
+mode"). Reproduced: 261208-112537-3eec46 (strata:a6e6973b, journal by --ref at the dump branch
+`scratch/running-cut-dump` 599f5b7) shows k 0 coin seeds 3, 4, 5 lost, 3 FAIL of 216. The cut keeps
+turn 18's sector 4 over turn 16's sector 3 (both after the checkpoint record's ordering point, no
+ordering point between them); rule 6 reads turn 16 incomplete before complete turns as damage;
+block 1's manifest names group 5 through 17, so group 5 is bounded at 17 and lost, durable
+through 15.
 
-Hypothesis (unconfirmed): in plain mode a turn's barrier is `fsync`, which neither flushes nor
-orders on macOS, so two turns written after the last ordering point can persist out of order
-(a later turn's sector new, an earlier one's old); recovery's rule 6 (turn-log-damage.md) reads
-that as damage and bounds, then loses, the group, though its records through the last device
-flush were durable.
+Now: journal-side reproduction `journal_turn_log_power_flushed` (journal:df3b706) at the head,
+job 261208-113114-a833dc (expected to fail), and the experiment `scratch/running-cut-ordered`
+(7a61a21: an ordering point after every turn's barrier, mode-blind) job 261208-113117-dc8a90
+(does ordering every turn close the whole class?).
 
 ## Next
 
-1. Read the dump; write A1 (record-order.md) with the cut point and the missing ordering point.
-2. Decide where the fix lives (journal, or completion's plain `sync_data` call); stop if it is
-   outside journal's file set or changes a format.
+1. Read both jobs; if ordering every turn closes the class, put the fix choice to the lead (the
+   cheap place is completion's plain `sync_data`, outside this file set).
 
 ## Blocked on
 
