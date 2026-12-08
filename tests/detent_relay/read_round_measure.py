@@ -1,20 +1,19 @@
-"""The read round's cost (voter-read-freshness A3; docs/design/voter-read-freshness.md, "Cost").
+"""The read lease's cost (voter-read-freshness A3; docs/design/voter-read-freshness.md, "Cost").
 
 Three voters as test_relay_service starts them, with history written. For a follower, then the
 leader, each phase runs `--seconds` of open-loop load at `--rate` requests per second from
 `--threads` threads on kept connections, latency counted from each request's scheduled time:
 
-1. open: version 2 Open, each closed after (Close needs no round); the Open's latency.
+1. open: version 2 Open, each closed after; the Open's latency.
 2. next: version 2 Next with `wait_ms` 0 on sessions opened before, while a writer commits a
-   transaction every 50 ms at the leader; arrival to answer, and each write's latency (`write_`),
-   the scale of a round's wait under writes.
+   transaction every 50 ms at the leader; arrival to answer, and each write's latency (`write_`).
 3. layouts: `/v2/history/layouts` at 10 per second, a relay sync's first request.
 
 Each phase reports p50 and p99 in ms from the schedule and from the send (`service_`, which a
 client behind its schedule does not inflate), every voter's CPU seconds (`ps`), the CPU per request
-at the target and at the leader, and the target's round counters (`fresh_rounds`, `fresh_round_tasks`,
-absent before the round exists) against its owner passes (`owner_turn_ns` count). One JSON
-document goes to stdout and `$JOB_OUT/read_round.json`.
+at the target and at the leader, the target's owner passes (`owner_turn_ns` count), and its lease
+refusals and mean lease left at each answer (`lease_refusals`, `lease_left_ns`; absent before the
+lease exists). One JSON document goes to stdout and `$JOB_OUT/read_lease.json`.
 
     read_round_measure.py DETENT-AUTHORITY CERTIFICATES [--rate N] [--seconds S] [--threads T]
 """
@@ -37,9 +36,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_relay_service as service
 
-NAMES = [
-    ["z"]
-]  # a name nothing writes: each answer is the round and an idle look, no export
+NAMES = [["z"]]  # a name nothing writes: each answer is an idle look, no export
 
 
 class Client:
@@ -113,11 +110,14 @@ class Measure:
         self.writes = 0
 
     def counters(self, port: int) -> dict[str, int]:
-        counted = self.run.rounds(port)
+        """The target's counters, from a health snapshot (every 250 ms) taken after the load."""
+        time.sleep(0.6)
         health = self.run.health(port) or {}
+        left = health.get("lease_left_ns") or {}
         return {
-            "fresh_rounds": counted.get("fresh_rounds") or 0,
-            "fresh_round_tasks": counted.get("fresh_round_tasks") or 0,
+            "lease_refusals": health.get("lease_refusals") or 0,
+            "lease_answers": left.get("count") or 0,
+            "lease_left_ns": left.get("sum_ns") or 0,
             "passes": health.get("owner_turn_ns", {}).get("count", 0),
         }
 
@@ -181,9 +181,8 @@ class Measure:
         cpu = [cpu_seconds(pid) - start for pid, start in zip(self.pids, cpu_before)]
         after = self.counters(port)
         requests = len(latencies)
-        rounds = after["fresh_rounds"] - before["fresh_rounds"]
-        tasks = after["fresh_round_tasks"] - before["fresh_round_tasks"]
-        passes = after["passes"] - before["passes"]
+        answers = after["lease_answers"] - before["lease_answers"]
+        left_ns = after["lease_left_ns"] - before["lease_left_ns"]
         result = {
             "phase": name,
             "target": "leader" if target == leader else "follower",
@@ -200,9 +199,11 @@ class Measure:
             "cpu_s": [round(value, 3) for value in cpu],
             "target_cpu_us_per_request": round(cpu[target] * 1e6 / max(1, requests), 1),
             "leader_cpu_us_per_request": round(cpu[leader] * 1e6 / max(1, requests), 1),
-            "rounds": rounds,
-            "tasks_per_round": round(tasks / rounds, 2) if rounds else None,
-            "rounds_per_pass": round(rounds / passes, 4) if passes else None,
+            "passes": after["passes"] - before["passes"],
+            "lease_refusals": after["lease_refusals"] - before["lease_refusals"],
+            "lease_left_mean_ms": round(left_ns / answers / 1e6, 1)
+            if answers
+            else None,
         }
         print(json.dumps(result), flush=True)
         return result
@@ -322,7 +323,7 @@ def main() -> int:
         )
         print(document)
         if os.environ.get("JOB_OUT"):
-            Path(os.environ["JOB_OUT"], "read_round.json").write_text(document)
+            Path(os.environ["JOB_OUT"], "read_lease.json").write_text(document)
         return 0
     except BaseException:
         print(run.diagnosis(), flush=True)

@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+index 23aa7818..d9945b2c 100644
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -622,7 +622,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 	};
+ 	// Whether an answer composed before this call may leave: each answer counts as a refusal or by its lease left.
+ 	auto leased = [&] {
+-		const auto left = lease_ms();
++		const auto left = std::max<std::uint64_t>(lease_ms(), 1); // mutant: every answer leaves, leased or not
+ 		if (!left)
+ 			lease_refusals.add();
+ 		else
