@@ -13584,7 +13584,73 @@
       "worktree": ""
     },
     "completion-plain-data-barrier": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-08T12:35:03",
+          "base": "718aa37136920f9ad353ab4c8a6fc31c4f9dbfc9",
+          "blobs": {
+            "CHANGELOG.md": "100644:e730c918ad631d7a4ab97b0884bc6a803cabb369",
+            "README.md": "100644:cc21bb58c56dafd867c11f5525038716c2529161",
+            "docs/mechanisms/barriers.md": "100644:66bbde602808f9bb9c155d8ac42159ccf1dc7227",
+            "docs/mechanisms/completion-seam.md": "100644:aaf4fdbcbcd32120af920e38aef2cfeb6e017ad6",
+            "docs/mechanisms/flush-mode.md": "100644:55608ad41fbaf1d4363553c4d7c4ee5217089d7f",
+            "include/completion/posix_sync.h": "100644:73d1c470003e14b96cb3b3c0c3cdba206df26989",
+            "test/sync_calls_test.cc": "100644:803eefebff3b0e4eb48b8e133001147bba4440af",
+            "test/sync_data_cost.sh": "100755:17f40fdb38ed11bb2f8db9495a42f90a3c8f845c",
+            "test/sync_data_cost_probe.cc": "100644:6ac9454488bdd3ddd76aa5d6f7297058dfeede93",
+            "test/sync_primitives_test.cc": "100644:d94cb4339660db654a953f5449376b5b093e2a84",
+            "test/sync_seam_test.cc": "100644:c723b5b5cc69cd2e8490c3c9be16d1ce5fc56019",
+            "tools/mutants.py": "100644:67342d6f49c0ff51a029ee32639620ec5340535b"
+          },
+          "by": "review",
+          "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+          "criteria": "9d01dacbd87cd391",
+          "diffs": {
+            "CHANGELOG.md": "a8fd21828dca7f14",
+            "README.md": "7f08462ee492e877",
+            "docs/mechanisms/barriers.md": "3176265018244706",
+            "docs/mechanisms/completion-seam.md": "a9c0c87bbaffb904",
+            "docs/mechanisms/flush-mode.md": "4f731708bead2938",
+            "include/completion/posix_sync.h": "a8e74c10f50720eb",
+            "test/sync_calls_test.cc": "ad96eb02d2f11be2",
+            "test/sync_data_cost.sh": "a26338955d845f57",
+            "test/sync_data_cost_probe.cc": "96919e0d8e134739",
+            "test/sync_primitives_test.cc": "56b8a289c6bacd9e",
+            "test/sync_seam_test.cc": "80fbbd683f6a31b2",
+            "tools/mutants.py": "51b884f35c6637b5"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261208-123338-190fb4",
+                  "level": "light",
+                  "seconds": 38.7,
+                  "state": "done",
+                  "what": "completion-plain-data-barrier check suite at 928979661291"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "README.md",
+              "tools/mutants.py"
+            ],
+            "reason": "R1's fix re-anchors mutant f1 (tools/mutants.py) on the new table cell; README.md and the cost probe are docs and measurement, no mechanism"
+          },
+          "note": "",
+          "review": "8b608a612082b6b7927f62d346ba93d87ed7768e",
+          "reviewed": "2d5217a762483c1dbde73cf9f60c148898a03432",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "718aa37136920f9ad353ab4c8a6fc31c4f9dbfc9",
       "branch": "quest/detent/completion-plain-data-barrier",
@@ -13615,7 +13681,8 @@
       "journal": "../Detent-wt/detent/completion-plain-data-barrier",
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "durability"
       ],
       "milestone": "Release (D193)",
       "needs": [],
@@ -13625,7 +13692,7 @@
       "risk": "high",
       "status": "review",
       "title": "macOS plain sync_data orders the turn (F_BARRIERFSYNC)",
-      "updated": "2026-12-08T12:23:38",
+      "updated": "2026-12-08T12:35:03",
       "worktree": "../completion-wt/detent/completion-plain-data-barrier"
     },
     "completion-sync-data": {
