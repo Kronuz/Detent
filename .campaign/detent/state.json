@@ -17330,7 +17330,6 @@
         "src/**",
         "test/lazy_noop_test.cc",
         "test/*learner*",
-        "CMakeLists.txt",
         "docs/mechanisms/lazy-noop.md",
         "CHANGELOG.md"
       ],
@@ -17342,7 +17341,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "after release (D193)",
+      "reason": "parked after release (D193) with no code; frees consensus CMakeLists.txt for consensus-journal-pin's journal pin; widen again when it resumes",
       "repo": "../consensus",
       "risk": "high",
       "status": "blocked",
@@ -17350,7 +17349,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:46",
+      "updated": "2026-12-08T08:11:07",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
