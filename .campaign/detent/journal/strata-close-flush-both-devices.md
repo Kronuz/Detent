@@ -1,77 +1,61 @@
 # strata-close-flush-both-devices: journal
 
-State: ready for review (round 2 at strata:a6e6973b)
+State: waiting on jobs 261208-090341-15b3e7 261208-090401-d24cea 261208-090426-e40512 261208-090439-8eeabc 261208-090450-7dd318 261208-090455-a21c2c 261208-090507-7b6ee0 261208-083134-8f6bbf
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
 
-Round 2 at the next quest commit (journal 804b671 from the tree's pin, no --ref):
-- D196: `sync_and_commit` flushes the journal device before and the index device after every
-  fresh checkpoint's commit (it runs only for a new artifact), not only a close's.
-- checkpoint-cut checks the ordinary checkpoint's flushes by value (1/1 on two disks);
-  close-cut and checkpoint-cut 16 in ctest.
-- A4: refound_cost `checkpoint` mode (per checkpoint, per checkpointing close); before at the
-  base 941e2e7a with the same bench file, after at the fix, plain, strict.
-Kept from round 1: 261208-083134-8f6bbf (A1 fails-without at 9748b770, journal 10168c3),
-261208-083213-ed4fa6 (checkpoint-cut 16 at 7720186a: A2's fails-without if it shows FAIL lines).
+Round 2 at strata:a6e6973b (base strata:941e2e7a merged at strata:4f06a409; journal 804b671 from
+the tree's pin, so no --ref except at older commits):
+- 261208-090341-15b3e7 A1, A2, A3 (values): close-cut 16, close-cut 41, checkpoint-cut 16; 0 FAIL,
+  0 "holds no group"; each close's and the ordinary checkpoint's device flushes checked by value
+- 261208-083134-8f6bbf A1 fails-without (kept): close-cut 16 at strata:9748b770, journal 10168c3
+- 261208-090401-d24cea A2 fails-without: checkpoint-cut 16 at strata:7720186a, journal 804b671
+  (replaces 261208-083213-ed4fa6, cancelled: the tool has no tag command, and it ran journal 10168c3)
+- 261208-090426-e40512 A3 fails-without: mutant close-unbarriered (journal flush before the
+  commit dropped), close-cut 16
+- 261208-090439-8eeabc A3 fails-without: mutant close-index-unflushed (index flush after the
+  commit dropped), checkpoint-cut 16
+- 261208-090450-7dd318 A5: crash seed=1-41 plain
+- 261208-090455-a21c2c A5: check suite (`campaign verify`), ctest now with close-cut and
+  checkpoint-cut 16
+- 261208-090507-7b6ee0 A4 measurement (strict): refound_cost 50 checkpoint plain, base 941e2e7a
+  with this bench file vs the fix, two runs each, alternated
+- group_close_mode_test pre-existing question: xapiand's 261208-084326-ec54b1 (ctest at
+  941e2e7a, journal 804b671, no fix) answers it with a21c2c; no probe of my own.
 
 ## Next
 
-1. Local close-cut 16 / checkpoint-cut 16; commit; State ready for review; submit A1-A5 jobs.
-2. group_close_mode_test pre-existing question: read xapiand's 261208-084326-ec54b1 (ctest at
-   941e2e7a, journal 804b671) before a probe of my own (msg from lead).
+1. Read the jobs; fill Evidence; A4's numbers into group-close.md and its journal row.
+2. If group_close_mode_test fails at ec54b1 too: "pre-existing, xapiand's pin move".
 
 ## Blocked on
 
-The lead (work on A1, A2, A4 goes on):
-
-1. Base: refound.hh, refound_test.cc (close-cut), refound_mutants.py, refound.md and
-   `flush_around_commits` exist only on xapiand's quest/xapiand/strata-refound-build (in review,
-   not on strata main). The quest branch merged its head strata:411c5956 (merge strata:1579303a),
-   so this quest lands only after xapiand:strata-refound-build does: order it
-   `--after xapiand:strata-refound-build`. Options: (a) that order (recommended: the file set and
-   A1's baseline strata:9748b770 are that branch's); (b) hand the fix to strata-refound-build.
-2. Journal pin: my edit of CMakeLists.txt's journal pin (a2f10bf to 10168c3013f4) was refused by
-   this session's permission check, so the jobs pass journal 10168c3 as a ref
-   (`-DFETCHCONTENT_SOURCE_DIR_JOURNAL`). The bump should also add `group_refound_test close-cut`
-   to ctest and drop the crash-plain exit-77 gate. Found while checking it: at journal 10168c3,
-   `group_close_mode_test modes` fails its commit_closes relation (6 staged records: host 9 syncs,
-   bound 7) with or without this fix (my change touches no clean close); group_close_mode_test.cc
-   is outside this file set. Lead: bump it, or let this contributor (with that test in the set).
-3. The ordinary checkpoint's hazard (A2 versus the Outcome). `checkpoint-cut 16` (a write, an
-   ordinary `checkpoint()`, then a clean close, power cut, two disks): 10 FAIL of 128 with the
-   fix, both directions ("index older" seeds 3, 4, 5, 7, 11, 14; deferred 7, 9; "journal older"
-   seed 16 now and deferred). The clean close flushes nothing (A2), so the ordinary checkpoint's
-   unordered commit is still exposed when the close returns; refound.md already names this
-   quest for it. Options: (a) every checkpoint flushes both devices around its commit (a clean
-   close stays flush-free, A2 holds literally for closes; ordinary checkpoints pay 2 device
-   flushes; also covers a cut while running); (b) a close flushes journal then index when the
-   index's last commit is unflushed (cheapest; A2's "clean close flushes nothing" holds only for
-   a close over a flushed commit); (c) leave it out (Outcome unmet for that case). Recommend (a)
-   if plain-mode power cuts while running must reopen too (D193), else (b).
-4. A3's bench: strata has no close-cost bench; bench/** is outside the file set. Recommend adding
-   a `close` mode to bench/refound/refound_cost.cc (real PosixIO directories, counted syncs and
-   flushes) to the file set.
+Nothing. Round 1's four items were ruled by the lead (base order, the pin in the base, D196,
+the bench in the file set).
 
 ## Evidence
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending round 1 |
-| A2 | pending round 1 |
-| A3 | blocked (Blocked on 4) |
-| A4 | pending round 1 |
+| A1 | 261208-090341-15b3e7; fails-without 261208-083134-8f6bbf |
+| A2 | 261208-090341-15b3e7; fails-without 261208-090401-d24cea |
+| A3 | values 261208-090341-15b3e7; mutants 261208-090426-e40512, 261208-090439-8eeabc |
+| A4 | [artifact] pending 261208-090507-7b6ee0 |
+| A5 | 261208-090450-7dd318, 261208-090455-a21c2c |
 
-Local (not evidence): with the fix and journal 10168c3, close-cut 16: 256 cases ok, 0 FAIL;
-device flushes per close on two disks: clean 0/0, with a write 1/1 (journal/index), both modes.
+Local (not evidence) at journal 804b671 with the fix: checkpoint-cut 16 128 cases ok, close-cut
+16 256 cases ok; refound_cost 10 checkpoint plain (loaded machine): 2 device flushes per
+checkpoint and per checkpointing close, ~45 ms per group inside them.
 
 ## Result
 
-strata:6a70be46: `sync_and_commit` flushes the journal's device before strata's commit and the
-index's after it whenever `closing_` is set; `flush_around_commits()` and `flush_around_` are gone
-(the re-found's close is a close). close-cut checks each close's flushes by value and runs deferred
-closes; `checkpoint-cut` holds the open hazard (Blocked on 3). Docs: strata
-docs/mechanisms/group-close.md "Two devices", refound.md, CHANGELOG.md.
+strata:53827a41: `sync_and_commit` (run only for a fresh checkpoint, a new artifact) flushes the
+journal's device before strata's commit and the index's after it, every time (D196); a clean
+close commits and flushes nothing. checkpoint-cut checks the ordinary checkpoint's 1/1 flushes;
+close-cut and checkpoint-cut 16 in ctest. strata:a6e6973b: refound_cost `checkpoint` mode (A4).
+Docs: strata docs/mechanisms/group-close.md "Two devices: every checkpoint commit flushes both",
+refound.md, CHANGELOG.md.
 
 ## Rulings I made
 
@@ -83,3 +67,10 @@ docs/mechanisms/group-close.md "Two devices", refound.md, CHANGELOG.md.
    them in full mode. Full mode's dirty close: +1 host and +1 directory sync (group-close.md).
 4. Mutants retargeted to the new lines: `close-unbarriered` (journal before), `close-index-unflushed`
    (index after, one line now), `close-flush-early` (journal flushed once at close's start).
+5. The close mutants keep their names (docs/design/ names them, outside the file set); their
+   strings now drop the unconditional flushes. A3's jobs name close-cut / checkpoint-cut as the
+   case; their default case stays the base's "crash plain".
+6. A4 prices the flushes by the time inside the flush calls as well as wall time: the bench's
+   wall time includes the harness's consensus timing, which would hide a few ms. The machine has
+   one drive, so "two disks" is two directories on one APFS volume; the flush count per device is
+   the mechanism's, the time is one drive's.
