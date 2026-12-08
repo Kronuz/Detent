@@ -48871,7 +48871,10 @@
         "docs/mechanisms/refound.md",
         "CHANGELOG.md",
         "CMakeLists.txt",
-        "bench/refound/refound_cost.cc"
+        "bench/refound/refound_cost.cc",
+        "include/strata/group/install.hh",
+        "test/group/install_test.cc",
+        "test/group/install_mutants.py"
       ],
       "journal": "../Detent-wt/detent/strata-close-flush-both-devices",
       "landed": [],
@@ -48883,13 +48886,12 @@
         "journal-record-order"
       ],
       "provides": [],
-      "reason": "release item per D193's classification",
       "repo": "../strata",
       "risk": "high",
       "scope": "finishing",
       "status": "review",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T10:58:52",
+      "updated": "2026-12-08T12:45:04",
       "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
     "superseded-sweep": {
