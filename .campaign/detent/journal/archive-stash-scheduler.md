@@ -1,43 +1,40 @@
 # archive-stash-scheduler: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/archive-stash-scheduler.md (the lead's; never edit it)
-
-Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
-status` reads State and the first step under Next. State is one of: working, waiting on jobs <ids>,
-ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Nothing: both repositories archived, the doc updated.
 
 ## Next
 
-1. <step>
+1. Land (low risk: checks green, the lead reads the diff).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | manual: the lead, 2026-12-08, on the owner's word ("Archive stash and scheduler"): `gh repo archive Kronuz/stash` and `Kronuz/scheduler`, then `gh repo view` printed `"isArchived":true` for both |
+| A2 | `docs/dev/superseded-libraries.md`: "`stash` and `scheduler`, archived 2026-12-08 by the owner's decision" |
+
+Before archiving, the doc's sweep grep over every main checkout under `~/code/Kronuz` found no
+build pin on either: logger fetches Kronuz/wheel (`logger/CMakeLists.txt:10`); Xapiand, prism,
+http-log and Detent's build carry no stash or scheduler entry. The one remaining fetch is Detent's
+historical harness `docs/design/async-drivers-bench/CMakeLists.txt:22,41`, which keeps resolving
+on an archived repository (D73). task's `scheduler.hh` is task's own header.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Kronuz/stash and Kronuz/scheduler are archived; `docs/dev/superseded-libraries.md` moves them to
+"Already archived", re-sweeps at Xapiand:6d1ffbe06, logger:bb4876d, prism:5487d43,
+http-log:5d440ca and Detent:04a2ce6c, and leaves cluster as the one superseded, unarchived row.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Left the async-drivers-bench harness pinned to the archived repositories: it is a record of a
+  past measurement, and its pins still resolve.
