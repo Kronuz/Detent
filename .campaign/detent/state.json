@@ -11765,7 +11765,9 @@
     },
     "agent-no-tree-builds": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "http-client-adoption"
+      ],
       "base": "10e7a38641e2e79ddb410da55e7c2b5fae2cd9cd",
       "branch": "quest/detent/agent-no-tree-builds",
       "checks": [
@@ -11784,7 +11786,15 @@
       ],
       "consumes": [],
       "files": [
-        "docs/design/agent-no-tree-builds.md"
+        "docs/design/agent-no-tree-builds.md",
+        "include/detent_local/agent_store.hh",
+        "src/detent_local/agent_store.cc",
+        "src/detent_agent/managed_host.cc",
+        "tests/detent_system/run_agent_build_sites.py",
+        "tests/detent_system/test_agent_build_sites.sh",
+        "tests/detent_system/CMakeLists.txt",
+        "tests/detent_system/mutants/agent-relay-boot-records.patch",
+        "tests/detent_system/mutants/agent-build-outside-sites.patch"
       ],
       "landed": [],
       "lenses": [
@@ -11793,11 +11803,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "R1's D2 counters and C2 system test with its two mutants (design r2); coordinator.{cc,hh} join once http-client-adoption, which changes coordinator.cc, lands",
       "repo": ".",
       "risk": "high",
       "status": "active",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T07:35:53",
+      "updated": "2026-12-08T10:21:04",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
