@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: ready for review
+State: waiting on jobs 261208-125123-6369b2 261208-125131-ec4726 261208-125134-27554c 261208-125137-26a48d 261208-125139-935a5d 261208-125142-9b934e 261208-125145-75f221
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -170,23 +170,25 @@ Blocked on 1), Detent CI 48024240056 (asan, tsan). Round 3 cancelled before runn
 261208-005319-1e25e9; 261208-005319-d5d3a2 (pins at Detent:4582e22: the same reactor mismatch).
 The table below is round 2's until round 3's jobs pass.
 
-Round 2 jobs (Detent at Detent:de8e1c7, State ready for review; http at http:fb99151):
+Round 7 (code Detent:49a1ca3; pins Detent:042b564: http c483bc0, reactor 9e966bd, consensus
+8b10980, journal 804b671, faultlab 86f9ce0). Round 2's table (Detent:de8e1c7) is superseded; its
+mutant jobs stay A5's fails-without.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261207-225933-1fb493 (`client_adoption_checks.sh private`); gates native 261207-230137-266b8b, pins 261207-230138-cd9891 (blocked, below) |
+| A1 | 261208-125131-ec4726 (`client_adoption_checks.sh private`); gate pins 261208-125124-a6d4c1 |
 | A2 | [manual] lead: http and reactor on their mains, CI runs named |
-| A3 | gates: native 261207-230137-266b8b; asan, tsan in Detent CI on this push |
-| A4 | 261207-225929-95b486 |
-| A5 | 261207-225925-bd615f (Detent suites); 261207-225809-9b30aa (http suite at http:fb99151, reactor from its pin); fails-without: F1 261207-230036-be21b7, F2a 261207-224229-3532d8, F2b 261207-224233-efe56a, F3 261207-230040-9eb53c, F4 261207-230043-3a4aa2, F5 261207-230048-89ab47, F6 http 261207-230051-cc3f0c, F6 Detent 261207-230125-accac3, F7 261207-230055-a91e99, run's stop token 261207-230059-c1ab08, relay stop bridge 261207-230128-64f610; Linux `pending` and the macOS/FreeBSD builds: http CI 48003648347 failed at http:59505ef, 48006619911 green at http:fb99151 |
-| A6 | pending: exclusive A/B (Next 3) |
-| A7 | pending: `docs/perf/http-client-adoption.md` |
-| A8 | pending: EX-2 row in `docs/EXTRACTION_CHECKLIST.md` |
+| A3 | gate native 261208-125123-6369b2; asan, tsan: Detent CI on the push of this head |
+| A4 | 261208-125134-27554c |
+| A5 | 261208-125137-26a48d; fails-without: F1 261207-230036-be21b7, F2a 261207-224229-3532d8, F2b 261207-224233-efe56a, F3 261207-230040-9eb53c, F4 261207-230043-3a4aa2, F5 261207-230048-89ab47, F6 http 261207-230051-cc3f0c, F6 Detent 261207-230125-accac3, F7 261207-230055-a91e99, run's stop token 261207-230059-c1ab08, relay stop bridge 261207-230128-64f610 |
+| A6 | exclusive A/B, base Detent@83e510c (main's code), 9 rotating pairs: session paths 261208-125142-9b934e, relay and probes 261208-125145-75f221 |
+| A7 | [artifact] `docs/perf/http-client-adoption.md`: its exclusive A/B section is written from 9b934e and 75f221 when they end |
+| A8 | [artifact] `docs/EXTRACTION_CHECKLIST.md`, EX-2's row (Detent:49a1ca3) |
 | A9 | [manual] lead names the http commit (http:fb99151) and its CI run (48006619911, green) |
-| A10 | 261207-225925-bd615f |
-| A11 | 261207-225937-4bed2e (`client_adoption_checks.sh profiles`, http at http:fb99151) |
-| A12 | 261207-225929-95b486 |
-| A13 | pending: exclusive A/B (Next 3) |
+| A10 | 261208-125137-26a48d |
+| A11 | 261208-125139-935a5d (`client_adoption_checks.sh profiles`, http ref http:c483bc0, old http:24d2416) |
+| A12 | 261208-125134-27554c |
+| A13 | 261208-125142-9b934e, 261208-125145-75f221 |
 | A14 | [artifact] `docs/EXTRACTION_CHECKLIST.md`, "EX-2 inventory" (Detent:e858230) |
 
 Round 1 (superseded by round 2's heads, cancelled while queued): 261207-224429-635152,
