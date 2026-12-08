@@ -1,6 +1,6 @@
 # journal-running-cut: journal
 
-State: ready for review
+State: waiting on jobs 261208-115129-5d51b7 261208-115137-d0280a 261208-115151-742d93
 Quest: .campaign/detent/quests/journal-running-cut.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -77,10 +77,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | `docs/mechanisms/record-order.md` at journal:8c9e116: L1's row, "L1: a turn and the next, in plain mode" and "The class" (the fixes' rows follow the lead's ruling) |
 | A2 | <no evidence yet> |
-| A3 | <no evidence yet> |
+| A3 | 261208-115129-5d51b7 (reclaim sweep at journal:6aa7ec3, running), 261208-115137-d0280a (fails-without at the mutant journal:b92ce5e, running); `flushed` at the pins: pending D198's landings |
 | A4 | <no evidence yet> |
 
-Other jobs examined (probes, no criterion): 261208-112356-c077eb (the dump's first build, a
+Other jobs examined (probes, no criterion): 261208-115151-742d93 (the suite at journal:6aa7ec3 without the flushed sweep, running), 261208-112356-c077eb (the dump's first build, a
 compile error in the dump), 261208-112537-3eec46 (the reproduction with the dump),
 261208-113114-a833dc (flushed test at the head, fails as expected), 261208-113117-dc8a90,
 261208-113943-cefc2f, 261208-114154-ad0399 (the ordering experiments), 261208-113102-4723b6
