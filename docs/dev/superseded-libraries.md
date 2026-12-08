@@ -5,18 +5,15 @@ uses them, and what each user must change before the repository is archived (D73
 archivable when its Users column is empty (D72's first condition); the other D72 conditions
 (a separate replacement, proven better on every current use) are tracked by their own quests.
 
-Swept 2026-11-11 against the main checkouts under `~/code/Kronuz/*`: stash
-(`Kronuz/stash:d249352`), scheduler (`Kronuz/scheduler:73e582c`), cluster
-(`Kronuz/cluster:141ebe0`), wheel (`Kronuz/wheel:4eff806`), Xapiand (`Kronuz/Xapiand:e8933b269`),
-logger (`Kronuz/logger:b13724b`), prism (`Kronuz/prism:e0aea0e`), http-log
-(`Kronuz/http-log:b652bb5`), Detent (`Kronuz/Detent:7db895a7`).
+Swept 2026-12-08 against the main checkouts under `~/code/Kronuz/*`: Xapiand
+(`Kronuz/Xapiand:6d1ffbe06`), logger (`Kronuz/logger:bb4876d`), prism (`Kronuz/prism:5487d43`),
+http-log (`Kronuz/http-log:5d440ca`), Detent (`Kronuz/Detent:04a2ce6c`), and every other main
+checkout.
 
 ## Superseded
 
 | Library | Successor | Evidence | Users | Migration still needed |
 |---|---|---|---|---|
-| stash | Kronuz/wheel | D70 (stash retired as a timer wheel; Linux VM: 3.6-30x slower on the loop, 12-25x slower cross-thread, `docs/design/wheel-evidence.md`); D72 (stash retires); `wheel/README.md`: "The successor to stash and the timer side of scheduler". The stash-niche quest (one more measurement on stash's own shape) can keep a narrow use before the archive. | See [stash users](#stash-users) | The users of scheduler, below, are stash's only users: they leave when logger and Xapiand leave scheduler. Then Detent drops its pin. |
-| scheduler | Kronuz/wheel | D70 (scheduler moves onto the wheel); D72 (scheduler retires); `wheel/README.md` as above | See [scheduler users](#scheduler-users) | logger-on-wheel, Xapiand's moves, Detent's pins (D72's quest list), then the logger bump in prism and http-log. |
 | cluster | Kronuz/consensus for the Raft half only (see the caveat) | `cluster/README.md:89-90` ("Durable consensus: ... Use consensus"); `cpp-libraries/AGENTS.md`, cluster entry ("The durable storage and consensus that grew here moved to completion, journal, consensus, and metrics"; "otherwise use `consensus`"); `cluster/AGENTS.md:69-71`. No PLAN decision. | None | Nothing: no repository pulls or includes it. |
 
 cluster is a row at the owner's request (D73 says "likely"), and it is a partial supersession.
@@ -27,49 +24,6 @@ wherever durability matters, which is every current consumer: Detent pins `conse
 in any library; only Xapiand's discovery frames are wire-compatible with them, and Xapiand does
 not pull the repository. The owner decides whether archiving cluster also retires the multicast
 bus (see Proposed).
-
-### stash users
-
-Every row is a build dependency; stash's only first-party includer is scheduler.
-
-| User | Where | Kind |
-|---|---|---|
-| scheduler | `CMakeLists.txt:14` (FetchContent `Kronuz/stash`, pin `b7d887678a21`), `scheduler.h:38` (`#include "stash.h"`) | direct |
-| Detent | `cmake/dependencies.json:117` (pin `b7d887678a21`) | pin only: `cmake/DependencyPins.cmake` declares it first so logger's scheduler fetches this revision; no Detent source includes stash |
-| Xapiand | `CMakeLists.txt:942-944` (puts the stash source dir on the include path, "scheduler.h includes stash.h"), `CMakeLists.txt:969` (`STASH_TRACE_HEADER="xapiand_stash_trace.h"`), `src/xapiand_stash_trace.h` | transitive via scheduler; no `#include "stash.h"` under `src/` |
-
-### scheduler users
-
-| User | Where | Kind |
-|---|---|---|
-| logger | `CMakeLists.txt:15` (FetchContent, pin `d57e8fc051097d`), `:48` and `:118` (`scheduler::scheduler` linked), `logger.h:50` (`#include "scheduler.h"`), `logger.h:558` (`Logging` is a `ScheduledTask<Scheduler<...>>`), `test/frozen/logger.h:42` | direct |
-| Xapiand | `CMakeLists.txt:550` (FetchContent, pin `d57e8fc051097d`), `:553` (`SCHEDULER_TRACE_HEADER`), `src/xapiand_scheduler_trace.h`; `src/manager.h:40` (`debouncer.h`, the manager Debouncer), `src/xapiand_fsyncher.h:42` (`make_unique_debouncer`, the WAL fsync Debouncer), `src/debounce_or_run.h` (used by `src/database/wal.cc:44`) | direct |
-| Detent | `cmake/dependencies.json:106` (pin `d57e8fc051097d`) | pin only, as for stash; Detent reaches scheduler through `detent_logger` (`cmake/dependencies.json:39`, `CMakeLists.txt:101`) |
-| prism | `CMakeLists.txt:29` (logger pin `765528e977b5`; the comment at `:27` names scheduler) | transitive via logger |
-| http-log | `CMakeLists.txt:23` (logger pin `f61d8df44ee5`) | transitive via logger |
-
-Xapiand also pulls logger (`CMakeLists.txt:561`), which carries scheduler a second time through
-the same pin. Detent's `logger::logger` links (`src/CMakeLists.txt:72`, `:86`, `:120`) reach
-scheduler the same way.
-
-Not users: documentation links in cpp-libraries (`README.md`, `AGENTS.md`, `docs/`), logger
-(`README.md:80`, `ARCHITECTURE.md`), queue and varint (`AGENTS.md`), strata
-(`docs/reviews/background-merges.md`), completion (`docs/MEASUREMENTS.md`), and Detent's
-`benchmarks/library-adoption-*.json`, `docs/status/post-w2.md` and `.campaign/` records. They
-name the repositories; none fetches or includes them. The cpp-libraries index (README table and
-"What's here", AGENTS entries and "Pick by task" rows) lists all three and changes when the
-lead archives them (D73).
-
-### Migration order
-
-1. wheel-lib, then task-wheel (D72).
-2. logger-on-wheel: logger drops `scheduler` for `wheel` (`CMakeLists.txt`, `logger.h:50`, `:558`).
-3. Xapiand's moves (its lead): the manager and WAL-fsync Debouncers, the two trace headers and
-   the `CMakeLists.txt:542-553` and `:942-969` blocks.
-4. prism and http-log bump their logger pin; Detent bumps `detent_logger` and removes the
-   `scheduler` and `stash` entries (`cmake/dependencies.json:105-122`).
-5. Re-run this sweep's greps; archive the repositories whose users are empty. A FetchContent pin
-   on an archived repository keeps resolving (D73), so a missed pin breaks nothing at archive time.
 
 ## Proposed
 
@@ -88,6 +42,14 @@ Nothing here has a decision or a README statement; the owner decides.
    the non-C++ implementations.
 
 ## Already archived
+
+`stash` and `scheduler`, archived 2026-12-08 by the owner's decision (D187(4), after
+`docs/design/stash-fit.md`: stash wins no measured shape; the wheel is 4.5x to 5.5x faster).
+Their successor is `Kronuz/wheel` (D70, D72; `wheel/README.md`: "The successor to stash and the
+timer side of scheduler"). No build pins either: logger, Xapiand, prism, http-log and Detent left
+them. The only remaining fetch is Detent's historical comparison harness,
+`docs/design/async-drivers-bench/CMakeLists.txt:22` and `:41`; a pin on an archived repository
+keeps resolving (D73).
 
 `server` (libev prototype; `cpp-libraries/README.md:214`, AGENTS entry `### server`). Nothing
 pulls `Kronuz/server`: the two hits are comments in `http/CMakeLists.txt:40` and
@@ -114,7 +76,7 @@ strata: successor of Xapiand, not of a library). No decision other than D70-D73 
   journal, consensus, prism, pki.
 - Domain: cartesian, htm, double-metaphone, soundex, string-similarity, namegen, unicode,
   snowball, analysis, boolean-parser, queryparser, automata (new 2026-11-10, no users yet),
-  logger (current; it moves off scheduler, it is not superseded), term-color, traceback,
+  logger (current; it runs on the wheel), term-color, traceback,
   located-exception, errno-names, metrics.
 - Search and storage engines: prospect, strata, strata-oracle.
 
@@ -134,6 +96,6 @@ git grep -n -I -E 'Kronuz/logger|logger::logger' -- '*CMakeLists.txt' '*.cmake' 
 git grep -n -I -E 'Kronuz/(fantasyname|automata)' -- '*CMakeLists.txt' '*.cmake' '*dependencies.json'
 ```
 
-The first grep finds, outside the three libraries themselves, only logger, Xapiand and Detent;
-the second adds prism and http-log as the transitive users. It finds no `Kronuz/cluster` user in
-any repository.
+The first grep finds, outside the three libraries themselves, only Detent's
+`docs/design/async-drivers-bench/` harness (stash and scheduler, archived) and task's own
+`scheduler.hh` (not Kronuz/scheduler). It finds no `Kronuz/cluster` user in any repository.
