@@ -20077,8 +20077,7 @@
     "consensus-transport-budgets": {
       "accepted": {},
       "after": [
-        "consensus-transport",
-        "split-consensus"
+        "consensus-transport"
       ],
       "checks": [
         {
@@ -20129,11 +20128,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "lead: the small budget fix lands before the split refactor, so it starts now beside consensus-journal-pin",
       "repo": "../consensus",
       "risk": "normal",
       "status": "planned",
       "title": "HostTransport's window and data queue count wire bytes, and the defaults hold the frames they name",
-      "updated": "2026-11-30T18:07:40"
+      "updated": "2026-12-08T02:31:48"
     },
     "consensus-transport-test-flakes": {
       "accepted": {},
