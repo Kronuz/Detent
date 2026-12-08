@@ -22,7 +22,6 @@
 #include <optional>
 #include <pthread.h>
 #include <string>
-#include <sys/mman.h>
 #include <sys/stat.h>
 #include <system_error>
 #include <time.h>
@@ -417,9 +416,6 @@ void open_store(detent_reader &handle, Change *&change) {
 			throw Failure{DETENT_SOURCE_FAILURE};
 		throw l::GenerationUnavailable("store has no change file yet");
 	}
-	// The words the first table read loads, faulted in by one read rather than a fault per page.
-	(void)::madvise(const_cast<x::ChangeWord *>(&mapping.store()),
-	                (std::min(handle.slots, mapping.slots()) + 1) * sizeof(x::ChangeWord), MADV_WILLNEED);
 	DETENT_WINDOW(ChangeMapped);
 	change = new Change{std::move(mapping), 0};
 }
