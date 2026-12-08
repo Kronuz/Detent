@@ -1,6 +1,6 @@
 # relay-pages-tsan-flake: journal
 
-State: ready for review
+State: waiting on jobs 261207-161029-dc8942 261207-161031-603cf0 261207-161034-178d28 261207-161037-d2c311 261207-161055-395ba5
 Quest: .campaign/detent/quests/relay-pages-tsan-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
