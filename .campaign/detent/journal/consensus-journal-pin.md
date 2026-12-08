@@ -1,6 +1,6 @@
 # consensus-journal-pin: journal
 
-State: blocked on lead: widen the file set to test/completion_asio_test.cc (consensus_completion_asio counts no extension primitive)
+State: ready for review
 Quest: .campaign/detent/quests/consensus-journal-pin.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,19 +49,16 @@ consensus_mutant_a-follower-ignores-leadergone (macos-x86_64 CI only, run 481157
 clang, arm64 in that run, on this Intel macOS host in suite 261208-091350-35ff52 (144 s), and on every
 platform at 7f54ad5 (run 48046038715). The mutant only edits core.h, which this quest does not touch: a CI
 runner flake (compiler killed or out of resources), not the hunt list's transport flake; not new code.
+Lead's ruling: recorded as a runner flake. Void job 261208-104342-d43ab2: the lead reported it to campaign-v3 as a slot bug.
 
 ## Next
 
-1. On the widened set: sum extension_submitted_to_reaped in test/completion_asio_test.cc; fails-without =
-   the plain test at 07025a9; suite at the new head; push.
+1. Wait on the A3 suite and fails-without at consensus:8b10980; push; watch CI (gh run watch -i 120).
 
 ## Blocked on
 
-The lead: widen the file set to test/completion_asio_test.cc (one loop added, see Diagnosis); nothing else
-changes. Recommendation: widen; the alternative (a completion change folding OrderFiles into the legacy
-array) breaks completion's stable-index rule.
-
-Earlier: journal main took 804b671, pinned at consensus:bc31b81. Jobs 261208-080838-521835 and 261208-080840-6e0be1 (pin 10168c3) cancelled as superseded.
+None. The lead widened the set to test/completion_asio_test.cc; fix at consensus:8b10980 (sum
+extension_submitted_to_reaped into reaped). Earlier: journal main took 804b671, pinned at consensus:bc31b81. Jobs 261208-080838-521835 and 261208-080840-6e0be1 (pin 10168c3) cancelled as superseded.
 
 ## Evidence
 
