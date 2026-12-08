@@ -1,6 +1,6 @@
 # journal-record-order: journal
 
-State: waiting on jobs (round 1 at journal:8ffd0ea): F1 fails-without 261207-224425-1c43ea 261207-224429-c6af6b 261207-224433-02dd71 261207-224437-b9ec9f 261207-224441-13c636 261207-224446-204e8a 261207-224450-e878ee; R6 261207-224636-29fd50 261207-224639-040ba4 261207-224643-99ab36; A3 baseline probe 261207-233339-dc5dd0; A4 261207-181337-e3f3d0 261207-181342-d4e046 261207-181347-1847a1 261207-224508-80230a 261207-224513-090404 261207-224516-c48f0c 261207-224520-bda578; and the queued A2 fails-without below
+State: ready to land but A3 (untagged: waits on campaign-v3 ref-credit); every job ended, read whole; docs at journal:10168c3 (docs only, code at journal:8ffd0ea)
 Quest: .campaign/detent/quests/journal-record-order.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,12 +41,9 @@ both R5 commits.
 
 ## Next
 
-1. Read every job whole when it ends (grep FAIL, never tail), fill "Finding to job" below and the
-   Evidence table; A4 strict runs must not overlap (began/ended in `campaign job show`).
-2. Cost section in record-order.md (A4: before plain runs 1-2 pre-reboot, 3-4 after; after
-   plain 1-4, full before/after) and the CHANGELOG entry (scratch changelog.md); docs-only commit, push.
-3. Then the lead accepts durability: R1-R6 confirm with suite 261207-181404-0f06db once each
-   finding's fails-without (list above, "Finding to job") reads failed-as-expected.
+1. Nothing of mine. The lead credits A3 (campaign-v3 ref-credit: strata job 261207-181251-321206 at
+   journal:8ffd0ea), creates the follow-up quest below, and lands: the head is docs only over
+   journal:8ffd0ea, whose suite 261207-181404-0f06db, A2 head and CI 47969125234 passed.
 
 At 23:30 (session 2's end, context spent): no quest job finished since 22:45. Four strict A4
 jobs (e3f3d0, d4e046, 1847a1, 80230a) show "running", built at 22:23, never begun: quiet's
@@ -94,16 +91,51 @@ Session 3 (fresh contributor), 23:35, code untouched (journal:81b07da head):
   pre-existing.
 - CHANGELOG entry (scratch changelog.md) and the Cost section wait for the strict numbers.
 
+Session 4 (fresh contributor), after the queue drained; code untouched:
+- Every A2 fails-without ended and was read whole (grep FAIL; commit and `after` checked in
+  `campaign job show`): each FAILs at its mutant with the value the finding names (lost group,
+  torn artifact, "a's acknowledged close is durable", "a create where no manifest is succeeds",
+  sync_seam's 3 failures of 57), except R1's killed_checkpoint plain 261207-181153-fe4de5: it ran
+  at the R1 mutant and PASSED ("failing cuts: none", 0 failures of 15578): job state "failed".
+  killed_checkpoint plain does not distinguish R1; killed_checkpoint full 261207-181156-9524d6,
+  killed_reclaim plain 261207-181159-b0f676 and full 261207-181202-8ef433 do (R1's three).
+- A4: all strict runs done, none overlapped another strict or exclusive run (checked over every
+  job in the jobs directory). Cost section in record-order.md and the CHANGELOG entry at
+  journal:10168c3: plain close 0.40 -> 1.38 ms (3.5x), checkpoint 0.75 -> 1.23 ms, create 0.51 ->
+  1.44 ms, reclaim 0.55 -> 0.98 ms; full mode unchanged within noise (one run each, 20 ms p90
+  spreads).
+- A3 close-cut probe at 8ffd0ea (760a42, FAIL: 7 lines, 0 refusals) against main 518a209
+  (dc5dd0, FAIL: 30 lines, 11 "holds no group"): pre-existing and improved by this quest. At
+  main the log lists lost groups (status 3, "journal holds no group under P_H = 5"), "artifact
+  metadata read made invalid progress" and "faultfs open: No such file": all gone at 8ffd0ea.
+  What remains is only "close cut, two disk, a write": P_H = 5 below the journal's base 6 (seeds
+  3, 4, 5, 7, 11, 14; main shows seed 2) and P_H = 6 past the journal's end E = 5 (seed 16; main
+  seed 10): see "Proposed follow-up quest" below.
+
 A2 fails-without (mutant, case, mode, row, job; each --after the head job): F2 layout_new plain T1 261207-181021-694ac1; F2 layout_repartition plain T2 261207-181026-397842; F1 (7a576b7) close plain T3 261207-224425-1c43ea; F1 commit_closes plain T4 261207-224429-c6af6b; F1 park plain T5 261207-224433-02dd71; F1 transition plain T6 261207-224437-b9ec9f; F1 block plain T7 261207-224441-13c636; F1 bounds plain T8 261207-224446-204e8a; F1 lose plain T9-T10 261207-224450-e878ee; F6 open_killed plain T13 261207-181108-a1a361; F6 open_killed full T13 261207-181113-c20169; F3 checkpoint plain L3 261207-181118-471f73; F3 block plain L3 261207-181122-2dbcb2; F3 sealed plain L8 261207-181127-202df4; F3 staged plain L8 261207-181131-1630c3; F4 segment plain L5 261207-181136-8142b8; F5 reclaim plain L6 261207-181140-5794f9; F5 owned_reclaim plain O2 261207-181143-e8d2bb; F7 owned_append plain O1 261207-181147-cfb2bc; F7 owned_checkpoint plain O1 261207-181150-9f6332; R1 killed_checkpoint plain L7 261207-181153-fe4de5; R1 killed_checkpoint full L7 261207-181156-9524d6; R1 killed_reclaim plain L7 261207-181159-b0f676; R1 killed_reclaim full L7 261207-181202-8ef433; R4 close full T3-R4 261207-181206-45588b; R4 commit_closes full T4-R4 261207-181209-922754; R4 park full T5-R4 261207-181213-a8ac20; R5 owned_create plain O1-R5 261207-181217-242952; R5 owned_create full O1-R5 261207-181222-0c234a; R6a close_in_doubt 261207-224636-29fd50; R6b split_orphan 261207-224639-040ba4; R4 sync_seam 261207-224643-99ab36
 
 Finding to job (pass at 8ffd0ea; fails without), for `campaign accept ... --confirm`:
-- R1: suite 261207-181404-0f06db; killed_checkpoint, killed_reclaim plain and full at R1.
-- R2: suite; sealed, staged plain at F3 (F3 reverts R2's turn_order too).
-- R3: suite; the strict full check fails at R4 (close, commit_closes, park full).
-- R4: suite; close, commit_closes, park full and sync_seam at R4.
-- R5: suite; owned_create plain and full at R5.
+- R1: suite 261207-181404-0f06db; killed_checkpoint full 261207-181156-9524d6, killed_reclaim plain
+  261207-181159-b0f676 and full 261207-181202-8ef433 fail at R1. killed_checkpoint plain
+  261207-181153-fe4de5 PASSED at the R1 mutant (a failed fails-without job; it does not kill R1).
+- R2: suite; sealed plain 261207-181127-202df4, staged plain 261207-181131-1630c3 fail at F3 (F3
+  reverts R2's turn_order too).
+- R3: suite; the strict full check fails at R4 (close 261207-181206-45588b, commit_closes
+  261207-181209-922754, park 261207-181213-a8ac20, full).
+- R4: suite; close, commit_closes, park full (the three above) and sync_seam 261207-224643-99ab36 at R4.
+- R5: suite; owned_create plain 261207-181217-242952 and full 261207-181222-0c234a fail at R5.
 - R6: suite (close_in_doubt, split_orphan, sync_seam, shared_store_sync/_tasks pass; CI
-  47969125234 ASan green); close_in_doubt at R6a, split_orphan at R6b, sync_seam at R4.
+  47969125234 ASan green); close_in_doubt at R6a 261207-224636-29fd50, split_orphan at R6b 261207-224639-040ba4, sync_seam at
+  R4 261207-224643-99ab36.
+- F1: close 261207-224425-1c43ea, commit_closes -224429-c6af6b, park -224433-02dd71, transition
+  -224437-b9ec9f, block -224441-13c636, bounds -224446-204e8a, lose -224450-e878ee, all plain at
+  journal:7a576b7. F2: layout_new 261207-181021-694ac1, layout_repartition -181026-397842. F3:
+  checkpoint -181118-471f73, block -181122-2dbcb2. F4: segment -181136-8142b8. F5: reclaim
+  -181140-5794f9, owned_reclaim -181143-e8d2bb. F6: open_killed plain -181108-a1a361, full
+  -181113-c20169. F7: owned_append -181147-cfb2bc, owned_checkpoint -181150-9f6332.
+- A3 close-cut (not A3's criterion, which is the crash sweep 261207-181251-321206): at 8ffd0ea
+  261207-181256-760a42, 7 FAIL, 0 refusals; at main 518a209 261207-233339-dc5dd0, 30 FAIL, 11
+  refusals. Pre-existing, reduced by this quest; the rest is the follow-up below.
 
 ## For the reviewer: Host::Order is gone
 
@@ -116,9 +148,42 @@ flush (host.h `delete_group`): it covers the slot's earlier unflushed commits th
 quest's ordering, and A4 does not measure it redundant. A4's cost of ordering every commit is the
 close row (and create, which commits a create): before/after medians in record-order.md.
 
+## Proposed follow-up quest: strata-close-flush-both-devices (the lead creates it)
+
+Outcome: a plain-mode power cut after a `group::close` on two disks reopens the group, never
+refused as "index older than the journal" or "journal older than the index".
+
+Cause (read from strata:9748b770, test/group/refound_test.cc `close_cut` and
+docs/mechanisms/refound.md, not yet reproduced with a mutant): a re-found's close flushes the
+journal device before each checkpoint's strata commit and the index device after it
+(`group::flush_around_commits`, set by `refound()`); a plain `group::close` does neither. With
+the journal's close now durable on return (this quest's R4), a cut can keep the journal's record
+(base 6) over an index drive that lost its commit (P_H = 5), or the index commit (P_H = 6) over
+a journal drive that lost the checkpoint's log (E = 5). Each drive orders only its own cache.
+Seen only in "close cut, two disk, a write" (a close that checkpoints a new artifact).
+
+Repository: strata. File set: include/strata/group/group.hh, include/strata/group/refound.hh,
+src/** the close path writes through, test/group/refound_test.cc, test/group/refound_mutants.py,
+docs/mechanisms/group-close.md, docs/mechanisms/refound.md, CHANGELOG.md. Consumes journal at
+journal:8ffd0ea or later (a pin bump after journal-record-order lands).
+
+Criteria:
+- B1 [job] `group_refound_test close-cut 16` (and 41) at the new journal pin: 0 FAIL lines, 0
+  "holds no group" refusals; at strata:9748b770 plus this journal it prints the 7 FAIL lines above
+  (the job at the old commit with `--fails-without`).
+- B2 [job] The flush is the minimum: only a close that commits a checkpoint with a new artifact
+  flushes (a clean close, deferred or not, writes and flushes nothing: docs/mechanisms/group-close.md's
+  table), and a mutant that drops either flush (journal before, index after) fails close-cut.
+- B3 [artifact] The close's cost in plain mode on two disks, before and after (strict), in
+  group-close.md; one device flush each side per checkpointing close.
+- B4 [job] The suite and the existing refound sweeps (seeds 1-41 plain) still pass.
+Option for the lead: a journal-side fix (a close record ordered after the caller's files on
+another device) is the owner's: ruling 7 here keeps the caller's other-device files out of the
+journal's ordering (`flushed` covers them), so the strata side is the recommendation.
+
 ## Blocked on
 
-Nothing of mine. A3 crediting is the lead's: reported to campaign-v3 (credit a job whose --ref
+Nothing of mine; what keeps the quest from landing is A3 only. A3 crediting is the lead's: reported to campaign-v3 (credit a job whose --ref
 pins journal at the landed commit); A3 stays untagged, its strata jobs listed per commit below.
 
 ## Evidence
@@ -133,15 +198,17 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/mechanisms/record-order.md` (journal:dcedf1f before any fix; rows L7, L8, O1's create at journal:51d436c) |
-| A2 | 261207-181009-777c40; fails without: the list above (pending) |
+| A2 | 261207-181009-777c40 (42 of 42); fails without: each row of "Finding to job" (all ended, read whole; 261207-181153-fe4de5 passed at its mutant, named there) |
 | A3 | untagged until campaign-v3 credits strata jobs whose --ref pins journal: at journal:8ffd0ea, 261207-181251-321206 (crash seed=1-41 plain: 820 cases ok, 0 FAIL, 0 refusals) and 261207-181256-760a42 (close-cut 16, queued); at journal:a257e79, 261207-160815-409be6 and 261207-160817-82f700 (cancelled, superseded) |
-| A4 | 261207-181404-0f06db; CI 47969125234 (TSan included); cost: pending |
+| A4 | 261207-181404-0f06db (175 of 175); CI 47969125234 (TSan included); cost: record-order.md "Cost" (journal:10168c3), strict runs 261207-181332-0daa62, -181337-e3f3d0, -224513-090404, -224520-bda578 (after plain), -181342-d4e046 (after full), -224508-80230a, -224516-c48f0c (before plain), -181347-1847a1 (before full), no overlap |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Every table commit, the layout's replacement, checkpoint records, releases and reclaims, the owned
+manifest and the open are ordered (docs/mechanisms/record-order.md; CHANGELOG 2026-12-08). Cost in
+plain mode on macOS: close 0.40 -> 1.38 ms, checkpoint 0.75 -> 1.23 ms, create 0.51 -> 1.44 ms,
+reclaim 0.55 -> 0.98 ms; full mode unchanged within noise. Leaves open: A3's crediting, and the
+two-disk close cut's head mismatch (follow-up above), pre-existing.
 
 ## Rulings I made
 
