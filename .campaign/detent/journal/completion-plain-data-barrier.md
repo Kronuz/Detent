@@ -1,6 +1,6 @@
 # completion-plain-data-barrier: journal
 
-State: waiting on jobs 261208-123338-190fb4
+State: ready for review
 Quest: .campaign/detent/quests/completion-plain-data-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,7 +13,7 @@ Session 2 (after a context-limit stop). Review durability: CHANGES, R1 fixed at 
 
 ## Next
 
-1. Read the suite at completion:9289796 whole; paste the brief's Evidence table.
+1. Lead: correctness review and CI run 48155127670 (queued) at completion:9289796.
 
 ## Blocked on
 
@@ -23,14 +23,16 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending |
+| A1 | 261208-123444-8c3144; fails without: 261208-115412-1576bb |
 | A2 | `docs/mechanisms/flush-mode.md`, "`sync_data` in plain mode: a barrier per turn": "On macOS in plain mode `File::sync_data` ... issues `F_BARRIERFSYNC`, still one call per turn (D198)"; CHANGELOG.md 2026-12-08 "macOS plain mode orders each turn" |
 | A3 | `docs/mechanisms/flush-mode.md` "Cost": fsync p50 34.2 us, p99 96.5 us; F_BARRIERFSYNC p50 245.0 us, p99 1,779.4 us (strict job 261208-122754-d793df, issued call checked per arm) |
-| A4 | pending |
+| A4 | 261208-123338-190fb4 |
 
 ## Result
 
-Pending the round's jobs.
+completion:9289796. Plain macOS `sync_data` issues F_BARRIERFSYNC (include/completion/posix_sync.h); table test test/sync_primitives_test.cc `table_rows`; mutant f1 in tools/mutants.py; docs/mechanisms/flush-mode.md ("sync_data in plain mode", "Cost"), barriers.md, README.md, CHANGELOG.md; cost probe test/sync_data_cost.sh and test/sync_data_cost_probe.cc. Suite 28/28 at the head. Cost: +211 us per turn at p50 (7.2x), +1.7 ms at p99 (18x).
+
+
 
 ## Rulings I made
 
