@@ -1,8 +1,12 @@
 # journal-record-order review: durability
 
-Commit: journal:a257e79f92b647c0d6fde52bfdbe66637eab5214
-Verdict: CHANGES
+Commit: journal:81b07da45b46
+Verdict: APPROVE
 Date: 2026-12-07
+
+The verdict is the fix review's (section "Fix review" at the end): R1-R6 fixed, each with a test,
+code at journal:8ffd0ea (81b07da adds docs only). The first review below was at
+journal:a257e79f92b647c0d6fde52bfdbe66637eab5214, verdict CHANGES; its rows stand as written.
 
 The whole mechanism, at a257e79: record-order.md (the three orders, rows T1-T13, L1-L6, O1-O3, the
 fixes and tests tables); `Host::commit` (host.h:541-605), `update`, `close_into_table`,
@@ -131,3 +135,108 @@ Results:
   model and PosixIO's full mode differ.
 - Kills inside the open itself (a kill during its own writes, then a cut) and inside a table
   commit: the kills I swept are the delete's (open_killed) and a checkpoint's (my probe).
+
+## Fix review
+
+Commit: journal:81b07da45b46 (code at journal:8ffd0ea; 81b07da is record-order.md only).
+Verdict: APPROVE
+
+A second reviewer, fresh context, run as a subagent of the lead (no session title of its
+own). Read: the whole a257e79..81b07da diff (include/journal/host.h, host_table.h, journal.h,
+store.h, turn_driver.h, turn_log.h; test/record_order_test.cc, host_idle_test.cc, host_support.h,
+journal_test.cc, sync_seam_test.cc; CMakeLists.txt; record-order.md), `Host::commit` and
+`Host::open` whole, the TurnLog constructor and `recover`, `TurnDriver::start`, the owned
+`create`, `recover` and `publish`/`PublicationSteps`, `Store::create`, and the mutant commits'
+diffs against 8ffd0ea. Lead rulings respected: R3's created-and-empty admission holds only while
+no batch was acknowledged, and only in full mode (ruling 10; plain promises no acknowledged batch
+across a power cut, record-order.md's per-mode table).
+
+### Evidence I relied on (read whole, grep FAIL)
+
+- Suite 261207-181404-0f06db at 8ffd0ea: 175 of 175, 0 FAIL lines; every new case (killed_*,
+  sealed, staged, owned_create, both modes), sync_seam, close_in_doubt, split_orphan and the split
+  shared_store_sync/_tasks among them.
+- A2 head 261207-181009-777c40 at 8ffd0ea: 42 of 42 record_order cases, 0 FAIL lines.
+- CI run 47969125234 at 8ffd0ea (checked with `gh run view`): success on all 9 platforms,
+  linux-tsan and linux-asan-ubsan included (R6's ASan timeout gone).
+- A3 261207-181251-321206 (strata:9748b770, journal 8ffd0ea, crash seed=1-41 plain): "820 cases:
+  ok", 0 FAIL lines, 0 "holds no group" refusals. It runs strata's sealed index checkpoint end to
+  end on R2's fix, which the first review left as "Not run".
+- Fails without: the first review's probes are the same cases run at a257e79 (every fix but
+  R1-R6) and failed there: killed_checkpoint/killed_reclaim (a09747, R1), sealed and staged_none
+  plain (616ba7, R2), the strict `ack` check on close/commit_closes/park full (616ba7, R3/R4),
+  owned_create both modes (616ba7, R5), and the three R6 tests red in 160828-acb417. The tagged
+  fails-without jobs per finding (journal "Finding to job") are still queued; I checked each
+  mutant's diff against 8ffd0ea instead: R1 bb9e297 drops only the L7 ordering point and
+  `newest_segment_`; R4 687aae8 drops only the two `sync_directory()` calls; R5 92ce773 reverts
+  both R5 commits; F3 83c1f24 makes `turn_order` return none (R2's raise and L3's both); R6a
+  493eb50 drops the close's in-doubt mark; R6b 34bb50a drops `remove_orphans`; F1 7a576b7 is the
+  rebuilt one. Each is head minus exactly its fix. F2's two read failed-as-expected
+  (181021-694ac1, 181026-397842, exit 1).
+
+### Each finding
+
+- R1 fixed. The TurnLog constructor orders the segment holding the newest epoch's last item
+  (turn_log.h:68, found in `recover` at turn_log.h:565) before `begin_segment` writes the open
+  record; one turn is in flight, so that segment holds the only bytes a killed process may not have
+  synced. Row L7 and order 3's wording ("an ordering point that covers them") added. Tests:
+  killed_checkpoint, killed_reclaim, both modes. My probe killed_open (below) adds a second kill
+  inside the next open: clean.
+- R2 fixed by option (a) without an API change: `TurnDriver::start` raises a turn to at least
+  `ordered` when it carries any Checkpoint record, staged or sealed (`turn_order`,
+  turn_driver.h:60 and 524); `enqueue_turn` keeps only `flushed` for a founding. Row L8 added.
+  Tests: sealed, staged (plain fails at a257e79). A3 confirms strata's sealed checkpoint.
+- R3 fixed. `held()` (record_order_test.cc:170) requires in full mode the state the last returned
+  step acknowledged or the step in flight's; plain admits any prefix (ruling 10). layout_new and
+  transition admit created-and-empty only before the batch returned in full; close, commit_closes
+  and park require `closed` once the close returned; lose requires lost once it returned.
+- R4 fixed by option (a): `Host::commit` (host.h:582) and `replace_file` (host_table.h:183) end
+  with `sync_directory()` after the post-rename ordering point; `sync_directory` is the contract's
+  durable step. A failure there lands inside `close_into_table`'s in-doubt handling (the commit
+  throws, host.h:370 and 499). Cost (a third device flush per full-mode commit) is A4's, pending.
+- R5 fixed by option (a) without `link` (ruling 8): `create` reserves nothing; the owner lock
+  excludes other creators, the scan refuses a `manifest`, leftovers (lock, initial data file,
+  pending manifests) are removed and the manifest's rename is the commit point, ordered after the
+  data file's sync and the directory (PublicationSteps' OrderFiles). `Store::create` admits only
+  leftover names. Tests: owned_create both modes; journal_test's interrupted-initialization pin
+  now checks both sides. My probe takeover (below) sweeps the takeover itself: clean.
+- R6 fixed. RecordingIO forwards `order_files_and_directory` unfaulted, so `sync_fails` reaches the
+  post-rename `sync_directory()` (close_in_doubt); split_orphan faults the second directory call
+  (the post-rename ordering point); sync_seam pins two ordering points and one directory sync per
+  commit; shared_store split per driver (ASan green in CI).
+
+### What I checked myself
+
+Scripts in `.scratch/detent/review-journal-record-order-durability/fix/` (`run.sh` as the first
+review's; `probe_fix.cc` inside record_order_test.cc's TU). Job 261207-232702-818122 at 81b07da
+(fresh checkout), log read whole: 0 failures in every case.
+
+- `killed_open` plain and full: b's checkpoint killed after each of its 25 mutations, the next
+  open killed after each of its own (216 double kills), then a third open cut after each mutation
+  under the twelve draws (120 crashes each); the host opens, b holds b-state or b-new (b-new in full
+  once the checkpoint returned), a and c whole. 156,312 checks, 0 failures per mode. This is the
+  first review's "Not run" kill inside the open itself, on L7's mechanism.
+- `takeover` plain and full: every cut of a create (identity 7) and its first append that leaves
+  no `manifest`, under six draws (74 leftover sets plain, 46 full: the lock alone, the data file
+  alone, the lock, data file and a pending manifest, or nothing), then a create under identity 9
+  and its first append swept (1,411 cuts plain, 876 full, twelve draws each). Checks: with no
+  manifest, a third create succeeds and recovers empty under its own identity; with one, it
+  recovers identity 9's held state (never identity 7's data under 9's manifest) and a create over
+  it is refused. 0 failures.
+
+### Findings of the fix review
+
+| ID | Blocking | Kind | Finding | Evidence | Fix |
+|---|---|---|---|---|---|
+| F-N1 | no | gap | The tagged fails-without jobs for R1-R6 (181153-fe4de5 through 181222-0c234a, 224636-29fd50, 224639-040ba4, 224643-99ab36) and F1's (224425-1c43ea onward) are queued; `land` waits on them. The first review's runs at a257e79 already show each case failing without its fix. | `campaign status journal-record-order` | Read them whole when they end. |
+| F-N2 | no | gap | A4's Cost section is still pending (the first review's N2): R4 adds a device flush per full-mode commit and R1 one ordering point per loop per open. | journal "Next" 2 | As planned. |
+| F-N3 | no | nit | `Journal::create` takes the lock (`acquire_owner(true)` when none exists) before it scans for `manifest`, so a refused create over a store that lost its lock leaves a fresh `owner.lock` there; and called directly (not through `Store::create`) with no manifest, it proceeds past names that are not leftovers. Neither is a crash outcome. | journal.h:241-246 | Optional: scan before taking the lock, and refuse a non-leftover name in `Journal::create` as `Store::create` does. |
+| F-N4 | no | gap | The TurnLog runs `known.settle` (the host's `settle_damage`: mark_bounds and mark_lost commits) before L7's ordering point, so a mark can rest on a killed process's unsynced last turn. It is conservative (it loses or bounds, never names a missing file) and outside the quest's class; I did not probe a kill whose last turn is what makes earlier damage count. | turn_log.h:59 and 68, host.h:757 | Optionally order before `settle`; a probe with damage plus a kill if the owner wants it settled. |
+
+## Not run (fix review)
+
+- The queued fails-without jobs (F-N1) and A4's strict benches; I read none of their results.
+- A two-device layout (a caller's files on another device than the turn log): `ordered` does not
+  order across devices; ruling 7 states it, nothing probes `flushed` there.
+- Real hardware: every result is faultfs's model of the IO contract.
+- Strata's close-cut A3 job (261207-181256-760a42), queued.

@@ -30324,7 +30324,60 @@
       "worktree": ""
     },
     "journal-record-order": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-07T23:30:06",
+          "base": "518a2090d32fe7b6d9d12b5443778e416239e158",
+          "blobs": {
+            "CMakeLists.txt": "100644:c13cfecad57847d96d8315799e3145b68347932c",
+            "docs/mechanisms/host-delete.md": "100644:ddc1ca96cd091f05ba060f930451bf0773a6d9d1",
+            "docs/mechanisms/record-order.md": "100644:8567e2190bbf6c40361c269b74c1643df99c8c8b",
+            "docs/mechanisms/sync-mode.md": "100644:9e9b30b040a354057a59d5c7c706b9e53e24ce1c",
+            "include/journal/host.h": "100644:c8eeaa89140df9a1a8dca325968e12703d7f45f8",
+            "include/journal/host_table.h": "100644:b75be57f015854d0d5bf9f840dd288418a1b28d3",
+            "include/journal/journal.h": "100644:f01da2f974f86e5cde5469bc9e312a6e46d78c99",
+            "include/journal/mutation.h": "100644:a841c2bce866c4f950d8b9f6aac463489d76f913",
+            "include/journal/reclamation.h": "100644:8228ed9e5bb693e9aea1b5053fff2623da3110d3",
+            "include/journal/store.h": "100644:687cd512bc82837bb09d356e83f9de2b66b05b1b",
+            "include/journal/turn_driver.h": "100644:7a4ae4fc720880c984ef024702c5bc30dcbd1f88",
+            "include/journal/turn_log.h": "100644:8e6558b4a8779d19d258d28a6e22a2b5b0e8b0d5",
+            "test/host_idle_test.cc": "100644:e16b3a85c5393a48678144f66553712a20fc95be",
+            "test/host_support.h": "100644:583134954958942b9f7a70dec928ee5d2e3a87dd",
+            "test/journal_test.cc": "100644:530d73d6866cf78f4be366171782438d15c16186",
+            "test/record_order_bench.cc": "100644:ae58ded4ba2e4ce75b79807c4967791ff4a4aa57",
+            "test/record_order_test.cc": "100644:78132538da12747891c4408814b653a4dbdfbe48",
+            "test/sync_seam_test.cc": "100644:8758b7ca6c740edf75747103befc6363354f13f0"
+          },
+          "by": "review",
+          "commit": "81b07da45b46cbd1fd5a2ca63abcb750fab4d40a",
+          "criteria": "59bae76ef98a3629",
+          "diffs": {
+            "CMakeLists.txt": "23e6bc85cfffb331",
+            "docs/mechanisms/host-delete.md": "a1a1c79b67e42ac9",
+            "docs/mechanisms/record-order.md": "2f76e55efcd7f699",
+            "docs/mechanisms/sync-mode.md": "5066a3afdddb4360",
+            "include/journal/host.h": "72812c67609e432c",
+            "include/journal/host_table.h": "6b15996c91b38447",
+            "include/journal/journal.h": "6e784e5d74d119db",
+            "include/journal/mutation.h": "9c49a92289f560e7",
+            "include/journal/reclamation.h": "ce0a33a9db4738ce",
+            "include/journal/store.h": "234cead79c390467",
+            "include/journal/turn_driver.h": "8d6cd1bd6487f737",
+            "include/journal/turn_log.h": "ab896b0cfbc34ca4",
+            "test/host_idle_test.cc": "566327d2278d4c54",
+            "test/host_support.h": "492c172f1ef875ea",
+            "test/journal_test.cc": "711e53c4b12ffbb4",
+            "test/record_order_bench.cc": "c9505b21adba6195",
+            "test/record_order_test.cc": "208d0039cfa4e6d6",
+            "test/sync_seam_test.cc": "ece97ced9ae14b98"
+          },
+          "findings": {},
+          "note": "",
+          "review": "e1dcc141c7ec3d2d9f54e10cc3d9913219c8625b",
+          "reviewed": "81b07da45b46cbd1fd5a2ca63abcb750fab4d40a",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "journal-delete-power-atomic"
       ],
@@ -30359,7 +30412,7 @@
       "risk": "high",
       "status": "active",
       "title": "No power cut in any mode leaves a journal record naming a file that is missing or torn",
-      "updated": "2026-12-07T16:54:09",
+      "updated": "2026-12-07T23:30:06",
       "worktree": "../journal-wt/detent/journal-record-order"
     },
     "journal-recovery-refill": {
