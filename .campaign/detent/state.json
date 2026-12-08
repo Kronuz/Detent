@@ -11741,6 +11741,21 @@
       "by": "campaign",
       "closed": "its to-do is done",
       "id": "msg-959"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T10:37:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T10:37:25",
+      "by": "campaign",
+      "closed": "widened (sync_counters.hh, D9 files); coordinator waits on http-client-adoption; a fresh contributor is building",
+      "id": "msg-961",
+      "settles": {
+        "todo": "0fc551fb"
+      },
+      "text": "to do, critical path first:\ntodo: answer agent-no-tree-builds (its journal waits on the lead: blocked on lead: widen to sync_counters.hh and the D9 files; coordinator.{cc,hh} after http-client-adoption lands; it asks: Lead: files outside the widened set. - include/detent_delivery/coordinator.hh, src/detent_delivery/coordinator.cc: held by http-client-adoption; R1 waits for it to land (D2's site counts, mutant 2). - include/detent_local/sync_counters.hh: B8's count rides SyncCounters (`tables`, `table_bytes`) so\u2026; new): `campaign status agent-no-tree-builds`, answer it (`campaign message agent-no-tree-builds TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
