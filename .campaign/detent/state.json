@@ -32728,29 +32728,33 @@
     "journal-running-cut": {
       "accepted": {
         "durability": {
-          "at": "2026-12-08T13:40:56",
+          "at": "2026-12-08T14:04:53",
           "base": "125047b892c7ee7990db507cb3a73b132a92dc06",
           "blobs": {
-            "CHANGELOG.md": "100644:766bf27a99b00f2a57ff1ac49b0bafbfd1aca7fe",
-            "CMakeLists.txt": "100644:9dafab6463a805f71f5b1f38576edfe903622e7d",
-            "docs/mechanisms/record-order.md": "100644:da6fb62124ab1a68e215a92e3ac335f051ffad22",
+            "CHANGELOG.md": "100644:0d963c093d1c18c1ca087bb350d6a7bd4823c19e",
+            "CMakeLists.txt": "100644:2b720fefac3ce3c0df703466db72e9938a68f0d0",
+            "docs/mechanisms/record-order.md": "100644:9edaeb3d6a2c5dd1af979c84da5e116eb9aa9f81",
             "include/journal/turn_log.h": "100644:97775ed1379bd03a7989ffc0ffa7e365c10dbea1",
+            "test/completion_test.cc": "100644:6e0b2aef02facd0bfb5551fe1d087139b0f6e87c",
+            "test/sync_mode_test.cc": "100644:aa3c03ee73d8f086a7a2e1d4507543fe337e3915",
             "test/turn_log_power_test.cc": "100644:89ddf1995d75458fcd440916a34947bcaa8c55c1"
           },
           "by": "review",
-          "commit": "6aa7ec33cece6c6ca60e8f55aa1fc7f51f2c1fb6",
+          "commit": "811d0ceca984a292393db3eb291103f6b98f2b43",
           "criteria": "cff008f4a616da42",
           "diffs": {
-            "CHANGELOG.md": "52e446e6c9ae979f",
-            "CMakeLists.txt": "dbf728999281aa6d",
-            "docs/mechanisms/record-order.md": "badfa5104123be97",
+            "CHANGELOG.md": "6b4cb5a0148736cb",
+            "CMakeLists.txt": "4dbebc4d595ffb3a",
+            "docs/mechanisms/record-order.md": "cac77c90361d831b",
             "include/journal/turn_log.h": "6e71b8dd6ad23d2a",
+            "test/completion_test.cc": "b32403146fff9a1a",
+            "test/sync_mode_test.cc": "8f50b89bb463571f",
             "test/turn_log_power_test.cc": "e9a0fa2826860881"
           },
           "findings": {},
           "note": "",
-          "review": "ee5861182cfbc5938fb14025abe1f780a9f8c39b",
-          "reviewed": "6aa7ec33cece6c6ca60e8f55aa1fc7f51f2c1fb6",
+          "review": "f0a97e570e7e7e11b6ae88139f2ec2b3f512daaa",
+          "reviewed": "811d0ceca984a292393db3eb291103f6b98f2b43",
           "verdict": "APPROVE"
         }
       },
@@ -32812,7 +32816,7 @@
       "risk": "high",
       "status": "review",
       "title": "A plain two-disk power cut during a write racing a checkpoint keeps the group",
-      "updated": "2026-12-08T13:40:56",
+      "updated": "2026-12-08T14:04:53",
       "worktree": "../journal-wt/detent/journal-running-cut"
     },
     "journal-store-found": {
