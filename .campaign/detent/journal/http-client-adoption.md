@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261207-155008-43cd3e 261207-161837-b1863b (iteration builds; the host is under another campaign's exclusive A3 series)
+State: waiting on jobs 261207-165823-262b07 261207-165825-47c470 (iteration builds, r3)
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,10 +32,10 @@ reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ah
 
 ## Next
 
-1. Read iteration jobs 261207-155008-43cd3e (http suite, reactor ref 9e966bd, slot
-   `http-client-adoption-http`) and 261207-161837-b1863b (Detent client-path targets and tests,
-   refs http f3aa973 and reactor 9e966bd); fix what they show. Later http and reactor jobs use
-   their own `--slot` (one slot across three repositories re-clones it each time).
+1. Read iteration jobs 261207-165823-262b07 (http suite at http:f3aa973, reactor ref 9e966bd) and
+   261207-165825-47c470 (Detent client paths at Detent:2961ff3, refs http f3aa973, reactor 9e966bd);
+   fix what they show. 261207-155008-43cd3e and 261207-161837-b1863b built nothing: `cmake --build
+   -k 0` is not a cmake option (`Unknown argument -k`); r3 passes `-- -k 0` to Ninja.
 2. Mutants (`.scratch/detent/http-client-adoption/mutant.py`) on the green http head: F1 handshake
    builds the stream on an unopened socket (`client_tls_test connect`); F3 bytes past the response
    accepted (`client_tls_test reuse`); F4 release ignores close() (`lifecycle`); F5 no executor
@@ -57,10 +57,12 @@ reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ah
 
 ## Blocked on
 
-1. Widening, not blocking: `docs/mechanisms/status-probe.md` (outside the file set) says the probe
-   "feeds the reply to `http_parser` in 4096-byte reads"; with this quest it runs `http::client::run`
-   and `exchange` (16 KiB reads, `ResponseParser` limits). Ask: add it to the file set, or the lead
-   edits that sentence at landing.
+1. Widening, not blocking: `include/detent_delivery/namespace_session.hh` (outside the file set)
+   gains `FramesResponseDecoder::parser()` and a forward declaration of `http::ResponseParser`, so
+   the session's exchange reads into the decoder's parser (Detent:dbf7c28). Options: (a) add the
+   header to the file set (recommended: a 5-line change to the decoder the session already owns);
+   (b) a friend accessor, still a header change; (c) the decoder copies bytes from a second parser
+   (a copy per read). Recommend (a).
 
 ## Evidence
 
@@ -103,3 +105,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 1. msg-1 (lead): done. The four conditions are recorded in `docs/SHARED_LIBRARY_DECISIONS.md`,
    "Shared HTTP clients and common TLS (December 7)"; the design review's F1-F7 are answered in
    http `docs/design/client.md` rev 2 (http:5529f6b); the widened file set is used.
+2. Resume brief (lead): `docs/mechanisms/status-probe.md` brought to http's client (Detent:2961ff3);
+   the failed builds were the job command (`cmake --build -k 0`), resubmitted as r3.
