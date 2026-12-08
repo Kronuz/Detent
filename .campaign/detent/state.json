@@ -11475,6 +11475,26 @@
         "todo": "1df8778e"
       },
       "text": "to do, critical path first:\ntodo: land consensus-transport-budgets (nothing keeps it from landing; new): `campaign land consensus-transport-budgets`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:29:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:29:34",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-941",
+      "items": {
+        "consensus-lazy-learner-rest": "frees include/consensus/**, src/**, test/lazy_noop_test.cc, test/*learner*, CMakeLists.txt, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest"
+      },
+      "settles": {
+        "start": [
+          "consensus-lazy-learner-rest"
+        ]
+      },
+      "text": "set consensus-lazy-learner-rest: unlocks frees include/consensus/**, src/**, test/lazy_noop_test.cc, test/*learner*, CMakeLists.txt, docs/mechanisms/lazy-noop.md, CHANGELOG.md for consensus-lazy-learner-rest"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -17118,6 +17138,8 @@
       "after": [
         "consensus-lazy-membership-await"
       ],
+      "base": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+      "branch": "quest/detent/consensus-lazy-learner-rest",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -17136,6 +17158,7 @@
         "docs/mechanisms/lazy-noop.md",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/consensus-lazy-learner-rest",
       "landed": [],
       "lenses": [
         "correctness"
@@ -17145,9 +17168,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A lazy leader with learners rests once every learner has matched its commit",
-      "updated": "2026-12-08T07:29:34"
+      "updated": "2026-12-08T07:29:39",
+      "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
       "accepted": {
