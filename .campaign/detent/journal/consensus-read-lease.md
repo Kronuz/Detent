@@ -1,6 +1,6 @@
 # consensus-read-lease: journal
 
-State: ready for review
+State: waiting on jobs 261207-220845-50dc77 261207-220846-061bba 261207-220851-1dfa08 261207-220909-1454f3 261207-220912-dca2d4 261207-221036-275165 261207-221040-e8e80f 261207-221044-2a312f 261207-221048-2eec9c 261207-174844-f18b21 261207-174849-bee1d5 261207-174853-949244 261207-174858-ea4269 261207-174919-9a06c8 261207-174923-8c59f1 261207-174927-1f0611 261207-174930-467db7 261207-174933-87a709 261207-174937-4c663c 261207-174941-c6c753 261207-174944-e1d116 261207-174948-3a6a74 261207-174951-e0f127 261207-174955-d87b36
 Quest: .campaign/detent/quests/consensus-read-lease.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,29 +9,38 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Probe 261207-154743-54c591 at consensus:1838440: lone and transfer-wait pass. Found and fixed at
-consensus:4628fac:
-- Snapshot keepalives recorded commit 0, so a lease anchored at one covered state below
-  acknowledged writes (seed 3: node 3 leased at 3 after write 4; the heal's liveness failure
-  followed from the oracle's). Keepalives record the commit index. Mutant keepalive-commit-zero
-  (simulation).
-- With leases a frame's time moves the clock without a drive, and next_deadline dropped deadlines
-  at or below the clock: the transfer aborted at the next heartbeat (abort's two failures). A
-  deadline is done only once a drive passed it (`driven_`, ruling 12). Class: every `later()`
-  deadline of next_deadline's leader branch (CheckQuorum, transfer end, TimeoutNow wait,
-  retry_after, rpc_timeout, snapshot timers) goes through the one filter. Mutant
-  deadline-after-frame (abort).
-- unconfirmed read the grants before the first one was sent (test). grants pins ruling 11 (mutant
-  duplicate-recorded).
-Probe 261207-165410-67691e at consensus:4628fac: codec, simulation 20 x 3000 with 40 lease seeds
-(324,173 leased node-steps checked) and liveness 20 pass; abort read its transfer's end from the
-case's clock while the Core's trailed by up to a heartbeat (test: a Tick first, consensus:618109c).
+Fix round 1 (design review CHANGES at consensus:618109c) at consensus:fb48238; session
+rebuilt after the host reboot (~21:55).
+- D1 (consensus:74e9ef5): `Driver::open` throws `invalid_argument` for `lease_drift` (its
+  Scheduler clock, steady_clock, stops in suspend); `Driver::lease_until` and the Driver's
+  `Receive::at` stamping removed; read-lease.md Clock says so. Test `driver_test lease_refused`
+  (refusal, no row left, the id opens without leases); mutant driver-serves-leases.
+- D2 (consensus:74e9ef5): FreeBSD row names `CLOCK_MONOTONIC`, and why not `CLOCK_UPTIME` nor
+  `CLOCK_BOOTTIME` (= `CLOCK_UPTIME` on 13.x). macOS row says not `CLOCK_UPTIME_RAW`.
+- N1, N2, N3 doc lines (consensus:74e9ef5): follower ring/entries clear lazily per (term,
+  leader), lookups 0 while the leader is dropped; the host ticks before Start; the wire fields
+  ride with `lease_drift` 0 too. N4 left to C3 (correctness review). N3's xapiand:cluster notice
+  is the lead's (status warning).
+- CI run 47965865740 at 618109c (read whole, .scratch/detent/consensus-read-lease/ci-47965865740.log):
+  not a transport flake. freebsd's "ssh exited with code 8" is ctest's failure carried over ssh.
+  Two real failures: (1) `consensus_read_lease` under ASan and TSan: heap-use-after-free in
+  `guards` (read_lease_test.cc:578, a `find` pointer into a temporary step result), fixed at
+  consensus:2665013; class: every `find` on a temporary `Actions` (only that one in the file);
+  `find(Actions&&)` is deleted so none compiles again. (2) `consensus_driver_leave_past_commit` on
+  every platform: caused by consensus:176bf81 (journal pin 518a209) riding this branch; the lead
+  parked that pin on lead/journal-pin-518a209 for consensus-journal-pin. Reverted at
+  consensus:fb48238 (pin back at a2f10bf, as main).
+- Jobs at 618109c after the reboot: none had run (all queued); no void jobs to rerun. A3 and A2
+  reran at fb48238 (old ones superseded). The four guards mutants regenerated on fb48238 (their
+  case's test changed) and rerun; the other 15 mutants' code (core.h) and cases are unchanged.
 
 ## Next
 
-1. Read every job (whole logs): A3, A2 simulation and liveness, each mutant's fails-without, the
-   suite 261207-175002-2541ba. Fix any failure, then rerun at the new head.
-2. Branch pushed at consensus:618109c (CI runs TSan and the Linux matrix).
+1. Read every job whole as it finishes (grep FAIL): A3 261207-220845-50dc77, A2
+   261207-220846-061bba, suite 261207-220851-1dfa08, D1 261207-220912-dca2d4 and mutant
+   261207-220909-1454f3, the 19 mutants; CI on fb48238. Fix any failure, then rerun at the head.
+2. The suite job at 618109c (261207-175002-2541ba) was running and is superseded; my cancel was
+   refused by the permission classifier: the lead cancels it.
 
 ## Blocked on
 
@@ -43,19 +52,19 @@ ctest foreach beside lazy_noop and test/read_lease.sh is deleted (consensus:1838
 | Criterion | Evidence |
 |---|---|
 | A1 | D192 (PLAN.md): the leader, follower and vote-guard tables accepted at Detent:ca82c984 |
-| A2 | simulation 200 x 10000 with 100 lease seeds and liveness 20: 261207-174840-36ddb0; mutants (fails-without) listed below |
-| A3 | `consensus_read_lease_test all`: 261207-174837-17695b |
+| A2 | simulation 200 x 10000 with 100 lease seeds and liveness 20: 261207-220846-061bba; mutants (fails-without) listed below |
+| A3 | `consensus_read_lease_test all`: 261207-220845-50dc77 |
 | A4 | consensus `docs/mechanisms/read-lease.md` (bound, anchors, clock per platform, 32 bytes per append and 8 per answer, no message added); `CHANGELOG.md` 2026-12-07 Added |
 
-A2 mutants at consensus:618109c (test/read_lease_mutants.py):
+A2 mutants (test/read_lease_mutants.py), on consensus:618109c unless named:
   - anchor-at-arrival (consensus:3b7025a): 261207-174844-f18b21
   - duplicate-recorded (consensus:054aa6a): 261207-174849-bee1d5
   - keepalive-commit-zero (consensus:2276f0d): 261207-174853-949244
   - deadline-after-frame (consensus:3c090bf): 261207-174858-ea4269
-  - start-guard-dropped (consensus:463cd48): 261207-174902-8ad843
-  - frame-at-stale-tick (consensus:2dd647f): 261207-174907-275162
-  - earlier-tick-dropped (consensus:5c5cc21): 261207-174911-77f107
-  - leaving-unguarded (consensus:37b8627): 261207-174915-8e736d
+  - start-guard-dropped (consensus:84fa1de, on fb48238): 261207-221036-275165
+  - frame-at-stale-tick (consensus:3a24c24, on fb48238): 261207-221040-e8e80f
+  - earlier-tick-dropped (consensus:95b93b0, on fb48238): 261207-221044-2a312f
+  - leaving-unguarded (consensus:431601b, on fb48238): 261207-221048-2eec9c
   - timeout-now-unguarded (consensus:c627dd1): 261207-174919-9a06c8
   - timeout-now-at-lease-end (consensus:86eea27): 261207-174923-8c59f1
   - trailing-counted (consensus:e13e759): 261207-174927-1f0611
@@ -67,10 +76,11 @@ A2 mutants at consensus:618109c (test/read_lease_mutants.py):
   - lone-early (consensus:1b87203): 261207-174948-3a6a74
   - void-records-early (consensus:7860ac3): 261207-174951-e0f127
   - void-credits-early (consensus:913bf00): 261207-174955-d87b36
+  - driver-serves-leases (D1, consensus:e29eb5a, on fb48238; `driver_test lease_refused`): 261207-220909-1454f3; the plain test at fb48238: 261207-220912-dca2d4
 
-Suite (campaign verify): 261207-175002-2541ba.
+Suite (campaign verify) at fb48238: 261207-220851-1dfa08 (confirms D1, D2 for `campaign accept design`). At 618109c: 261207-175002-2541ba (superseded).
 
-Other jobs: 261207-150610-b6242d (cancelled: wrong codec target name); probes 261207-150624-b5f609 (failed: round 1), 261207-154743-54c591 (failed: keepalive, deadlines), 261207-165410-67691e.
+Other jobs: cancelled as superseded at 618109c: 261207-174837-17695b, 261207-174840-36ddb0, guards mutants 261207-174902-8ad843, 261207-174907-275162, 261207-174911-77f107, 261207-174915-8e736d. 261207-150610-b6242d (cancelled: wrong codec target name); probes 261207-150624-b5f609 (failed: round 1), 261207-154743-54c591 (failed: keepalive, deadlines), 261207-165410-67691e.
 
 ## Result
 
@@ -91,8 +101,8 @@ Other jobs: 261207-150610-b6242d (cancelled: wrong codec target name); probes 26
    `lease_drift`, so `lease_drift` 0 keeps the Core and Driver exactly as they were.
 7. `wire_version` stays 1: the formats are open until the first release (greenfield).
 8. The follower's ring and entries are keyed by (term, leader) and cleared on either change.
-9. FreeBSD's lease clock is `CLOCK_BOOTTIME` (an alias of `CLOCK_MONOTONIC`), which its
-   `clock_gettime(2)` says counts suspend; not `CLOCK_UPTIME`.
+9. FreeBSD's lease clock is `CLOCK_MONOTONIC` (counts suspend per `clock_gettime(2)`); not
+   `CLOCK_UPTIME`, nor `CLOCK_BOOTTIME`, which is `CLOCK_UPTIME` on 13.x (D2, the lead's pick).
 10. Construction rejects `lease_drift` >= 10^6, with quiesce, with pipeline > 14 (ring 16), or with
     `election_min` <= d.
 11. A follower's ring records only an rpc's first answer: an answer to an rpc at or below the
@@ -100,3 +110,9 @@ Other jobs: 261207-150610-b6242d (cancelled: wrong codec target name); probes 26
     precedes every answer the leader may have counted (the design assumes it; duplicates break it).
 12. With leases, next_deadline keeps a deadline until a drive passes it (`driven_`): a frame's time
     moves the clock without one. Without leases the filter stays the clock (`now_`), unchanged.
+13. D1, the lead's option (a): the Driver refuses `lease_drift`; with it, `Driver::lease_until`
+    and the Driver's `Receive::at` stamp are dead and removed, not kept for a later clock.
+14. The journal pin commit consensus:176bf81 does not belong to this quest (consensus-journal-pin
+    owns the move); reverted on this branch, CMakeLists.txt being in its file set.
+15. The design-review nits N1-N3 are doc lines; N1 documents the lazy clear rather than clearing
+    in `leader_lost` (no code change, safe per the review).
