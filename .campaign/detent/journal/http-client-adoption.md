@@ -1,6 +1,6 @@
 # http-client-adoption: journal
 
-State: waiting on jobs 261207-165823-262b07 261207-165825-47c470 (iteration builds, r3; queued behind another campaign's exclusive A4 A/B series)
+State: waiting on jobs 261207-174956-94069d 261207-175000-46d41b (iteration builds, r4)
 Quest: .campaign/detent/quests/http-client-adoption.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,10 +32,14 @@ reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ah
 
 ## Next
 
-1. Read iteration jobs 261207-165823-262b07 (http suite at http:f3aa973, reactor ref 9e966bd) and
-   261207-165825-47c470 (Detent client paths at Detent:0f36d2c, refs http f3aa973, reactor 9e966bd);
-   fix what they show. 261207-155008-43cd3e and 261207-161837-b1863b built nothing: `cmake --build
-   -k 0` is not a cmake option (`Unknown argument -k`); r3 passes `-- -k 0` to Ninja.
+1. Read iteration jobs 261207-174956-94069d (http suite at http:b994384, reactor 9e966bd) and
+   261207-175000-46d41b (Detent client paths at Detent:241e714, refs http b994384, reactor 9e966bd);
+   fix what they show. r3 (261207-165823-262b07, 261207-165825-47c470) failed to compile:
+   `ResponseParser(Limits limits = {})` (clang: a nested class's member initializers in the
+   enclosing class's default argument; every TU including the parser), client_test copied the
+   move-only `http::Request`, and the bench's `Discard::Frame` lacked `piece`. Fixed in
+   http:b994384 and Detent:241e714. The other suites of http passed in r3 (14 of 16; client and
+   client_tls not built).
 2. Mutants (`.scratch/detent/http-client-adoption/mutant.py`) on the green http head: F1 handshake
    builds the stream on an unopened socket (`client_tls_test connect`); F3 bytes past the response
    accepted (`client_tls_test reuse`); F4 release ignores close() (`lifecycle`); F5 no executor
@@ -61,12 +65,7 @@ reactor P2 `0acc425` (pending() on SSL_pending; `reactor_tls_stream_test read_ah
 
 ## Blocked on
 
-1. Widening, not blocking: `include/detent_delivery/namespace_session.hh` (outside the file set)
-   gains `FramesResponseDecoder::parser()` and a forward declaration of `http::ResponseParser`, so
-   the session's exchange reads into the decoder's parser (Detent:dbf7c28). Options: (a) add the
-   header to the file set (recommended: a 5-line change to the decoder the session already owns);
-   (b) a friend accessor, still a header change; (c) the decoder copies bytes from a second parser
-   (a copy per read). Recommend (a).
+Nothing.
 
 ## Evidence
 
@@ -111,3 +110,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    http `docs/design/client.md` rev 2 (http:5529f6b); the widened file set is used.
 2. Resume brief (lead): `docs/mechanisms/status-probe.md` brought to http's client (Detent:2961ff3);
    the failed builds were the job command (`cmake --build -k 0`), resubmitted as r3.
+3. Lead (after r3): r3's two logs read whole and fixed (http:b994384, Detent:241e714), r4 submitted;
+   `include/detent_delivery/namespace_session.hh` is now in the file set, so the widening is closed.
