@@ -20,6 +20,12 @@ and the 100K relay smoke's numbers (ae7065). Probe harness in .scratch/agent-no-
    (P3 bulk), B4 compaction, B7 restart; then the summary; drop PENDING; commit.
 2. State "ready for review" (lens design); hand back with Q1, Q2 for the lead.
 
+## Messages
+
+- Lead (Q1, Q2 rulings): recorded as PLAN.md D194 (B1 stays) and D195 (direct arm stays, B2
+  listed); cited in the doc's D3, D4, inventory verdicts and "Questions ruled". A2's avoidable set
+  is what the inventory shows after the 1M probes; none so far, so A2 reads the listed builds.
+
 ## Blocked on
 
 Nothing.
