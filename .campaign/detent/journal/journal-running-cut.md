@@ -1,6 +1,6 @@
 # journal-running-cut: journal
 
-State: waiting on jobs 261208-115129-5d51b7 261208-115137-d0280a 261208-115151-742d93
+State: waiting on jobs 261208-115151-742d93
 Quest: .campaign/detent/quests/journal-running-cut.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -50,7 +50,7 @@ dumped single cases).
 
 ## Next
 
-1. Wait on round 1's A3 jobs (member 2's test at the head, its fails-without at the mutant).
+1. Read the suite probe 261208-115151-742d93 (queued); A3's member-2 jobs passed.
 2. When the lead says completion-plain-data-barrier and faultlab-plain-data-barrier landed: pin
    both (CMakeLists.txt), then A2 (`running_cut.sh 64` at strata:a6e6973b, journal by --ref;
    fails-without at journal 804b671), A3 (`flushed` green), A4 (`campaign verify --for A4`, strata
@@ -77,7 +77,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | `docs/mechanisms/record-order.md` at journal:8c9e116: L1's row, "L1: a turn and the next, in plain mode" and "The class" (the fixes' rows follow the lead's ruling) |
 | A2 | <no evidence yet> |
-| A3 | 261208-115129-5d51b7 (reclaim sweep at journal:6aa7ec3, running), 261208-115137-d0280a (fails-without at the mutant journal:b92ce5e, running); `flushed` at the pins: pending D198's landings |
+| A3 | 261208-115129-5d51b7 (reclaim sweep at journal:6aa7ec3: 0 of 3,911 cuts lose a group, 0 failures), 261208-115137-d0280a (fails-without at the mutant journal:b92ce5e: 14 of 3,911 cuts, all at 512-byte blocks, seeds 3, 6, 7, lose every group; 28 FAIL lines); `flushed` at the pins: pending D198's landings |
 | A4 | <no evidence yet> |
 
 Other jobs examined (probes, no criterion): 261208-115151-742d93 (the suite at journal:6aa7ec3 without the flushed sweep, running), 261208-112356-c077eb (the dump's first build, a
