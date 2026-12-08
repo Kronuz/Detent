@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: waiting on jobs 261208-115749-697ae3 261208-115751-e78134 261208-115755-2761e5 (attribution of the suite's release-cut FAIL), and the round's 261208-112924-c9b45b 261208-112933-9bccc8 261208-112937-128495 261208-112941-4451ad 261208-112945-8d1929 261208-113006-9ede8d
+State: iterating: probe 261208-122633-550f64 (install_test all, release-cut 256) at strata:fd9565c6; then ready for review and the round's evidence
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -27,26 +27,33 @@ Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
   publication and an install); mutant `install-unflushed`; CHANGELOG names D197's sites.
 - strata:2e2194fc `close-index-unflushed` anchored (its text matched the new flush too).
 
+Round 4 (lead: the install path's V5 sweep, table first):
+- Attribution read whole: 261208-115749-697ae3 (current pins) and 261208-115751-e78134 (D198 pins:
+  journal 6aa7ec3, completion 70f2742, faultlab 1e9cf69) each 28 FAIL, all "[release cut, install,
+  both by the coin]" (22 "P_H = 0 below the recovered log's base (7, term 1)", 6 "the bundle is
+  past strata's durable head"); running-cut 32 ok in both (14 turn-log losses at current pins, 0
+  with D198). Strata's, not D198's. Site probe 261208-115755-2761e5 (an ordering point after
+  `ix.install`): release-cut 256 0 FAIL of 2304. Cause: the activation's rollover lands its
+  manifest by a rename that a plain `sync_directory` does not order, so a cut keeps the later
+  removals (stage marker) and loses strata's install.
+- strata:dd61f3d2 the install-path table (group-close.md "The install path on the index's
+  device"), committed before code: 13 rows, 4 without ordering in plain mode.
+- strata:fd9565c6 the fix: ordering points (`order_files_and_directory`, a barrier, not a device
+  flush) after `ix.install`, after the staged manifest's removal (was `sync_directory`), and at
+  `sweep`'s start before the marker's removal (covers the renames, `clear_damaged`, and
+  `mark_damaged` on the two damage paths). Test `install_test plain` (activation cut at each op
+  and after its end, coin, 8 seeds; a damaged stage's activation, 64 seeds). Mutants:
+  install_mutants `install-unordered`, `holder-unordered-plain`, `sweep-unordered` (plain);
+  refound_mutants `activation-unordered` (release-cut 8). `holder-unordered` retargeted.
+- Cancelled superseded at 894eb94c: c9b45b (release-cut 8), 9ede8d (crash seeds). Read whole:
+  4451ad release-unflushed killed (release-cut 2, 16 FAIL); 8d1929 install-unflushed killed (4
+  FAIL, index-drive and coin ends); 9bccc8 close-unbarriered killed (close-cut 16, 74 FAIL).
+
 ## Next
 
-1. Attribution of suite 261208-113010-765444's FAIL (read whole: 1 test, group_refound_release-cut,
-   2 FAIL lines, both "install, both by the coin": seed 6 "P_H = 0 below the recovered log's base
-   (7, term 1)", seed 7 "the bundle is past strata's durable head"). Read from the source: the
-   activation (install.hh `activate`) commits strata's manifest record through the appender's
-   `sync_data`, then removes the staged manifest, renames `ia.*` into place and sweeps the marker,
-   each with a plain `sync_directory`; on macOS plain nothing orders the record ahead of those, so
-   the coin keeps the marker's removal (or the renames) and drops the record. D198 ("the manifest
-   rule assume[s]" sync_data orders) is that ordering. Jobs (release-cut 256, running-cut 32):
-   - 261208-115749-697ae3 current pins (strata:894eb94c, journal 804b671, faultlab 0d1d33d);
-   - 261208-115751-e78134 D198: journal-running-cut 6aa7ec3, completion barrier 70f2742, faultlab
-     barrier 1e9cf69 ("Model macOS plain sync_data as F_BARRIERFSYNC");
-   - 261208-115755-2761e5 site probe: current pins plus `dir.order_files_and_directory({})` after
-     the activation's `ix.install` (scratch probe_install_barrier.py; not a fix);
-   - 261208-115753-016b9f (my faultfs D198 emulation) cancelled: faultlab's own model reached its
-     branch a minute before.
-   Passes with D198, fails without: D198's; the install-by-coin case waits on journal-running-cut.
-   Fails with D198: strata's, fixed with a mutant-killed test and the class swept.
-2. Evidence at strata:2e2194fc (jobs below), then the whole-mechanism re-review.
+1. Probe 550f64 green, then State ready for review; evidence at the head: A7 release-cut 256 +
+   running-cut, A5 suite + crash seeds 1-41 plain, mutants for each ordering point.
+2. The whole-mechanism re-review.
 
 ## Evidence (round 3, strata:2e2194fc, journal pin 804b671)
 
@@ -70,14 +77,7 @@ Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
 
 ## Blocked on
 
-1. The catalog's `commit` hook (catalog_transitions.hh:437, 510, 530, 637) commits a group's index
-   bare and can move P_H past the journal's flushed log with the group running (A6's last row).
-   It is the host's hook (catalog.hh, group-catalog.md, group_catalog_test.cc), outside the file
-   set, and the contract says no new API. Options: (a) the group exports its ordered commit
-   (`group::commit()`, commit_at around `ix.commit()`) and group-catalog.md tells a group's host to
-   set the hook to it; (b) a core hook in `basic_index::commit` before a head move, which the group
-   sets on the borrowed index; (c) defer to its own quest. Recommendation: (a), a follow-up quest;
-   only test hosts use a group under the catalog today (no Detent host does).
+Nothing. (The catalog `commit` hook row: lead ruled it after release, hunt row Detent:34aa0a6f.)
 
 ## Rulings I made
 
@@ -112,3 +112,18 @@ Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
 11. The running-cut ctest case needs no expected-failure mark: the coin's "turn log lost this
     group" is counted apart (printed, not failed) for journal-running-cut, and 27eeac at the base
     (941e2e7a) is D196's fails-without (19 "index older than the journal" refusals).
+12. The install path's fixes are ordering points, not device flushes: every step after `validated`
+    is on the index's one device, so a barrier (F_BARRIERFSYNC on macOS plain) orders it; the
+    journal's side is `commit_at`'s flush, unchanged. No cost run: no device flush is added and
+    an activation is not a hot path (one barrier set per install).
+13. The fix is in install.hh, install_test.cc and install_mutants.py, outside the quest's file
+    set: the lead's round-4 assignment names install.hh's `activate`, `stage_image` and `sweep`.
+    The lead widens the file set (include/strata/group/install.hh, test/group/install_test.cc,
+    test/group/install_mutants.py).
+14. One ordering point at `sweep`'s start (only when a marker is there), not one per caller: it
+    orders every caller's state (an activation's renames and `clear_damaged`, either damage
+    path's `mark_damaged`) ahead of the marker's removal. `sweep`'s own `sync_directory` after
+    the marker stays: the other names' removal needs no order (no marker vouches for them).
+15. The stage start's marker removal and the stage's marker rename need no ordering: a marker
+    there never names the journal's base, and one a cut keeps without its bytes waits above the
+    restored bundle (group-close.md rows 1-2).
