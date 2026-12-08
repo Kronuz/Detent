@@ -16,7 +16,7 @@ msg-190 (xapiand track-c-gates): with the 25-byte frame header, HostTransportOpt
 - A5 The fetch-off reviewer's stress test (remove/admit churn, calls, fetches and numbered frames on both lanes, then stop(); .scratch/detent/review-consensus-fetch-off-group-loops-correctness/stress.cc) joins test/transport, release and TSan, checking every call and fetch ends exactly once and frames arrive in order (review F4): jobs
 - A6 CI passes
 - A7 A served fetch reply's bytes count in the serving budget before the file is read (transport-security F2, the review's option (a), lead's ruling): a reply that does not fit answers `overloaded`, and a file larger than `fetch_bytes` is refused before it is read; a test where a peer that never reads keeps 256 large fetch Calls in flight checks by value that the host holds at most the budget, and an honest caller's fetches still complete; a mutant that charges only the queued frames fails it: jobs
-- A8 The rpc fuzzer has an op that skips draining `next()`, modelling a peer that does not read (transport-security F4); a 20-minute run reaches the refusal close, an outgoing wait holding room (`reserved_`) and A4's bound at least once each, by the fuzzer's coverage counters: jobs
+- A8 The rpc fuzzer has an op that skips draining `next()`, modelling a peer that does not read (transport-security F4); a 20-minute run reaches the refusal close, an outgoing wait holding room (`reserved_`) and rpc.h's per-lane bound (`++slots_`, security F1) at least once each, by the fuzzer's coverage counters: jobs
 
 ## Contracts
 
