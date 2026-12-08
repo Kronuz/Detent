@@ -16910,8 +16910,7 @@
     "consensus-journal-pin": {
       "accepted": {},
       "after": [
-        "journal-record-order",
-        "consensus-read-lease"
+        "consensus-lazy-learner-rest"
       ],
       "base": "83cb64e6a668a035facf1e7270981ac3a4a731ec",
       "branch": "quest/detent/consensus-journal-pin",
@@ -16943,7 +16942,7 @@
       "until": [
         "journal-record-order"
       ],
-      "updated": "2026-12-08T07:29:32",
+      "updated": "2026-12-08T07:29:36",
       "worktree": "../consensus-wt/detent/consensus-journal-pin"
     },
     "consensus-late-append": {
