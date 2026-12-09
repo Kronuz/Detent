@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261209-045140-241cb6 261209-045141-354f69 261209-045142-191492 261209-045143-0043c4 261209-045144-927b04 261209-045146-4cb955 261209-045147-e3cc43 261209-045154-e64aab 261209-045155-3e1ce1 261209-045156-35dbff 261209-045157-d47571 261209-045158-9f1ce8
+State: blocked on lead: widen the file set to step 3's sites outside it (msg-1010 to the lead; jobs 261209-061938-9b9b7a 261209-061943-a6ad0c queued)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,18 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 13 (lead: step 3 approved at e372732b; record C3; build step 3; tests by value with mutants;
+verify; measure C2 S4 p99 before/after; then ready for review). Fresh contributor (the last one's
+context filled). Done:
+- C3 with residency in the perf note's release table and Verdict (d47571 S4, 9f1ce8 S1000; read whole,
+  exit 0, no FAIL) and dense-pages.md:46 (any other layout refused once and refetched) at Detent:0d32e11c.
+- Step 3 in the file set at Detent:e81150c5: `.image` = root (320) + metadata (192), `.read` gone,
+  layout 4, collection by `parse_generation_id` (any suffix), residency wires `.image` only, the peak
+  four files, `PreparedReader::metadata_ready` gone. Local (quiet light): 32 targeted tests pass;
+  the two out-of-set tests below do not compile.
+- Mutant branches (parent Detent:e81150c5): mutant/lmr-s3-{verify-root-only, reuse-root-only,
+  layout-3, collect-known, separate-record}.
 
 Session 12 (lead: build residency now; design review CHANGES F1-F4; F1+F2 one rule). Built:
 - Layout rule (review F1, F2 as the lead's one rule, rc5 D5) at Detent:a9cd77ef: `PagedTable` refuses
@@ -121,10 +133,17 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Blocked on
 
-- Lead: step 3 code waits on the review's acceptance (F1-F4 fixed here; F2's newer half on the owner).
-- Lead: `docs/mechanisms/dense-pages.md:46` still says "A newer layout fences like damage"; outside
-  the file set. Options: widen to it (one sentence: another layout, older or newer, is refused once
-  and refetched), or leave it to rc5-freeze. Recommend widening.
+- Lead (msg-1010): step 3 needs sites outside the file set. Needed to compile once `ReaderMetadata`
+  leaves names.hh: `tests/detent_system/prepared_client_probe.cc` (writes a `.read`; becomes `.image`'s
+  tail) and `tests/detent_testing/test_trusted_restart.cc` (`read_path`, "flip in .read", "missing
+  .read" become the record's metadata half and a root-only record). Decision 6's dead code:
+  `src/detent_local/prepared_reader.hh` (`metadata_ready`'s declaration; its definition is gone),
+  `src/detent_local/reader_metadata.{cc,hh}` (`validate_reader_metadata_prefix`, and its `.read`
+  comment). Comments: `src/detent_local/paged_publication_artifacts.hh`, `trusted_restart.hh`. Docs
+  naming `.read`: LOCAL_IMAGE_FORMAT.md, HOW_IT_WORKS.md, DISK_LIFECYCLE_ARCHITECTURE.md, mechanisms
+  trusted-restart.md, generation-writer.md, sync-groups.md, read-counters.md (and ACTORS.md,
+  PREPARED_ACTIVATION_ARCHITECTURE.md, READER_CAPSULE_ARCHITECTURE.md if they describe the files).
+  Recommend widening to all; the suite job waits on the two tests.
 - Owner (review N2): residency has no cap of its own (macOS RLIMIT_MEMLOCK unlimited; Linux one
   mapping per file toward vm.max_map_count). Kept as D201 states; a cap option is the owner's call.
 
@@ -132,6 +151,9 @@ msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_cor
 Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 
 ## Evidence
+
+Session 13 (step 3, Detent:e81150c5): smoke 261209-061938-9b9b7a (light, core-replace:S4 at head and
+at e372732b), then exclusive 261209-061943-a6ad0c (C2 S4 head vs e372732b, 10 min).
 
 msg (lead, smoke 2's rpath failure): fixed at e119516b (RUSTFLAGS rpath); smoke 3 and the four
 baselines resubmitted behind it.
@@ -173,6 +195,17 @@ holds the exclusive baseline (27 of 34 cells meet 1 ms), where the time goes in 
 cells, and the ranked plan. No product code changed. Open: A3 to A5, which need the file set above.
 
 ## Rulings I made
+
+- Step 3's pin: `derived_ids` hashes the layout, so test_agent_store's pinned name moves with layout 4
+  (generation-a3a0f029... to generation-3b8e0e8b...): the design's intended change, not a drift.
+- The reader tests that hid `.read` to fail an attach hide `.image` (same GenerationUnavailable). The
+  race in `values` hides the fifth record after the hook's publish, not before: the GenerationWriter
+  recovers its selected generation (`.image` and lease) to publish over it ("managed recovery selection
+  changed" otherwise). Its checks are unchanged (t:rev 6, four attaches).
+- test_read_counters: an open reads three records, not four (512 bytes either way): tighter.
+- `describe` stays (decision 6 corrected in the design): trusted_records.hh and the probe use it.
+- test_paged_root_partial_reclaim's generation limit 400 -> 600: 513 cut records (0 to 512) instead of
+  321; a capacity, not a check.
 
 - Residency is off by default in `AgentStore::Options` and `DiskStoreOptions`; the managed host turns
   it on. `GenerationWriter` (outside the file set) keeps it off, so reader tests that count a store's
