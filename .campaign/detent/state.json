@@ -12885,13 +12885,17 @@
       "lenses": [],
       "milestone": "Release (D193)",
       "needs": [],
+      "parked": "2026-12-09T06:46:30",
       "provides": [],
-      "reason": "D204: release item, lands before rc5's freeze",
+      "reason": "D204: starts after s6-authority-delete lands (its set covers src, include, tests, docs)",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "blocked",
       "title": "HTTP routes carry no /vN/ prefix and sessions no protocol version",
-      "updated": "2026-12-09T06:45:05"
+      "until": [
+        "namespace-s6-authority-delete"
+      ],
+      "updated": "2026-12-09T06:46:30"
     },
     "archive-stash-scheduler": {
       "accepted": {},
