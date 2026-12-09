@@ -15,7 +15,7 @@ Detent would need to do to disagree.
 
 | Decision | Library | Detent's code changes? | Detent's action |
 |---|---|---|---|
-| Peers authenticate by public-key (SPKI) pins | `consensus` | No: certificate pins keep working | Review; adopt SPKI pins when convenient |
+| Peers authenticate by public-key (SPKI) pins | `consensus` | Yes: `voters` carry `spki_sha256`, the one pin kind | Landed with authority-spki-pins |
 | Wire protocol accepts one version back (N and N-1) | `consensus` | No | Do not freeze the consensus wire format before Track C finishes it |
 | No journal backend removed before Track C's T6 | `journal` | No | Join the decision once T6's numbers exist |
 | UDP receive loop survives a handler exception | `reactor` | No: a fix | None |

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import http.client
 import json
 import socket
@@ -123,13 +122,13 @@ class Authority:
         names = ("one", "two", "three")
         voters = []
         for index, name in enumerate(names):
-            der = ssl.PEM_cert_to_DER_cert((certificates / f"{name}.pem").read_text())
+            pin = (certificates / f"{name}.spki").read_text().strip()
             voters.append(
                 {
                     "id": index + 1,
                     "host": address,
                     "port": self.ports[index],
-                    "certificate_sha256": hashlib.sha256(der).hexdigest(),
+                    "spki_sha256": pin,
                 }
             )
         for index, name in enumerate(names):

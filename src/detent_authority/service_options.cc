@@ -275,15 +275,15 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
 			  "fixed voter count: an odd number of voters, at least 3, within the voter limit");
 		std::set<std::pair<std::string, std::uint64_t>> addresses;
 		for (const auto &voter : voters.GetArray()) {
-			fields(voter, {"id", "host", "port", "certificate_sha256"});
+			fields(voter, {"id", "host", "port", "spki_sha256"});
 			auto id = number(field(voter, "id")), port = number(field(voter, "port"));
 			check(id && port && port <= 65535, "voter ID or port");
 			auto host = text(field(voter, "host"), 1024);
 			voter_host(host);
 			check(addresses.emplace(host, port).second, "duplicate voter host and port");
-			auto hex = text(field(voter, "certificate_sha256"));
-			check(hex.size() == 64, "certificate fingerprint length");
-			kronuz::consensus::transport::Fingerprint fingerprint;
+			auto hex = text(field(voter, "spki_sha256"));
+			check(hex.size() == 64, "voter key pin length");
+			kronuz::consensus::transport::Fingerprint pin;
 			auto nibble = [](char c) -> unsigned {
 				if (c >= '0' && c <= '9')
 					return c - '0';
@@ -291,12 +291,12 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
 					return c - 'a' + 10;
 				if (c >= 'A' && c <= 'F')
 					return c - 'A' + 10;
-				throw std::invalid_argument("certificate fingerprint hex");
+				throw std::invalid_argument("voter key pin hex");
 			};
-			for (unsigned i = 0; i != fingerprint.size(); ++i)
-				fingerprint[i] =
+			for (unsigned i = 0; i != pin.size(); ++i)
+				pin[i] =
 					static_cast<unsigned char>((nibble(hex[2 * i]) << 4) | nibble(hex[2 * i + 1]));
-			check(peers.pins.emplace(id, fingerprint).second, "duplicate voter");
+			check(peers.pins.emplace(id, pin).second, "duplicate voter");
 			o.node.configuration.voters.push_back(id);
 			if (id == o.node.configuration.local) {
 				// A name is not resolved to bind: the local voter listens on the wildcard.

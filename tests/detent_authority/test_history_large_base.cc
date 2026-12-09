@@ -51,7 +51,7 @@ ServiceOptions load() {
 	const auto key = key_file(config);
 	auto voter = [](unsigned id) {
 		return "{\"id\":" + std::to_string(id) + ",\"host\":\"127.0.0." + std::to_string(id) +
-			   "\",\"port\":7001,\"certificate_sha256\":\"" + std::string(64, 'a') + "\"}";
+			   "\",\"port\":7001,\"spki_sha256\":\"" + std::string(64, 'a') + "\"}";
 	};
 	{
 		std::ofstream file(config);

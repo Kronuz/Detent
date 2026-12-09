@@ -10,7 +10,6 @@ usage: test_dns_voters.py DETENT_AUTHORITY TLS_FIXTURE (names | unresolvable)
 
 from __future__ import annotations
 
-import hashlib
 import http.client
 import json
 import os
@@ -48,13 +47,13 @@ def configure(
     ports = lease_ports(6)
     voters = []
     for index, name in enumerate(NAMES):
-        der = ssl.PEM_cert_to_DER_cert((certificates / f"{name}.pem").read_text())
+        pin = (certificates / f"{name}.spki").read_text().strip()
         voters.append(
             {
                 "id": index + 1,
                 "host": hosts[index],
                 "port": ports[index],
-                "certificate_sha256": hashlib.sha256(der).hexdigest(),
+                "spki_sha256": pin,
             }
         )
     configurations = []

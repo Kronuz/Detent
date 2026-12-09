@@ -8,7 +8,6 @@ Each daemon listens on "::" (the `[::]` wildcard); the test sends HTTPS /v1/heal
 
 from __future__ import annotations
 
-import hashlib
 import json
 import shutil
 import socket
@@ -78,13 +77,13 @@ def authority_configuration(
 ) -> Path:
     voters = []
     for index, name in enumerate(["one", "two", "three"]):
-        der = ssl.PEM_cert_to_DER_cert((certificates / f"{name}.pem").read_text())
+        pin = (certificates / f"{name}.spki").read_text().strip()
         voters.append(
             {
                 "id": index + 1,
                 "host": "::1",
                 "port": ports[index],
-                "certificate_sha256": hashlib.sha256(der).hexdigest(),
+                "spki_sha256": pin,
             }
         )
     tls = {

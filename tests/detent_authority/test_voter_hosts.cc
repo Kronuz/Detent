@@ -10,12 +10,13 @@
 
 using namespace detent::authority;
 namespace {
-const std::string fingerprint(64, 'a');
+const std::string pin(64, 'a');
+std::string pin_key = "spki_sha256";
 std::filesystem::path config;
 
 std::string voter(unsigned id, const std::string &host, unsigned port) {
 	return "{\"id\":" + std::to_string(id) + ",\"host\":\"" + host + "\",\"port\":" + std::to_string(port) +
-		   ",\"certificate_sha256\":\"" + fingerprint + "\"}";
+		   ",\"" + pin_key + "\":\"" + pin + "\"}";
 }
 // Writes the TLS private key beside `config` at 0600 and returns its file name.
 std::string key_file(const std::filesystem::path &config) {
@@ -103,6 +104,13 @@ int main() {
 	assert(refusal("a.invalid", "a.invalid", "c.invalid", nullptr, 7001) == "duplicate voter host and port");
 	assert(refusal("127.0.0.1", "127.0.0.1", "127.0.0.1", nullptr, 7001) == "duplicate voter host and port");
 	assert(refusal("a.invalid", "a.invalid", "a.invalid", nullptr, 7002).empty()); // same host, other ports
+
+	// The one pin kind is the key's SPKI SHA-256: 64 hex digits under `spki_sha256`; the certificate
+	// pin's key is no field.
+	pin_key = "certificate_sha256";
+	assert(refusal("127.0.0.1", "127.0.0.2", "127.0.0.3") == "unknown or duplicate field");
+	pin_key = "spki_sha256";
+	assert(refusal("127.0.0.1", "127.0.0.2", "127.0.0.3").empty());
 
 	std::filesystem::remove(config);
 	std::filesystem::remove(config.parent_path() / (config.stem().string() + "-secrets.json"));

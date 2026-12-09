@@ -166,9 +166,9 @@ between peers, and TLS for publishers:
   "directory": "authority-data",
   "node": 1,
   "voters": [
-    { "id": 1, "host": "10.0.0.1", "port": 9317, "certificate_sha256": "<64 hex digits>" },
-    { "id": 2, "host": "10.0.0.2", "port": 9317, "certificate_sha256": "<64 hex digits>" },
-    { "id": 3, "host": "10.0.0.3", "port": 9317, "certificate_sha256": "<64 hex digits>" }
+    { "id": 1, "host": "10.0.0.1", "port": 9317, "spki_sha256": "<64 hex digits>" },
+    { "id": 2, "host": "10.0.0.2", "port": 9317, "spki_sha256": "<64 hex digits>" },
+    { "id": 3, "host": "10.0.0.3", "port": 9317, "spki_sha256": "<64 hex digits>" }
   ],
   "peer_tls": { "certificate": "peer.pem", "key": "peer.key", "ca": "ca.pem" },
   "publisher_tls": { "certificate": "pub.pem", "key": "pub.key", "ca": "ca.pem" },

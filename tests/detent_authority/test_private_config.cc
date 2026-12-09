@@ -37,7 +37,7 @@ int main(int argc, char **argv) {
 				 << R"("node":1,"voters":[)";
 			for (int id = 1; id <= 3; ++id)
 				file << (id > 1 ? "," : "") << R"({"id":)" << id << R"(,"host":"127.0.0.1","port":)" << 7000 + id
-					 << R"(,"certificate_sha256":")" << fingerprint << R"("})";
+					 << R"(,"spki_sha256":")" << fingerprint << R"("})";
 			file << R"(],"peer_tls":)" << tls_object(peer_key) << R"(,"publisher_tls":)" << tls_object(publisher_key)
 				 << "}";
 		}
