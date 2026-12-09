@@ -85,15 +85,17 @@ while the mode shows no group or other write; then it asserts that Detent refuse
 whose first assertion fails proves nothing and fails. Each leg has its own mutant: the FreeBSD legs
 `acceptable_acl` returning `true` on FreeBSD; the Linux leg Q9's new check removed.
 
-**The Linux NFSv4 leg.** knfsd stores an NFSv4 ACL as a POSIX ACL on the exported file system, whose
-mask is the mode's group bits, so a write grant to anyone but the owner shows in the mode and the
-`0022` check already refuses it. Probe job 261209-053034-0c0cb0 (below, "Probe") records what a
-loopback knfsd export shows. A green leg against knfsd would therefore prove the mode check, not the
-ACL rule. The leg instead mounts, from a Linux client, an export of the FreeBSD guest's ZFS
-dataset (`aclmode=passthrough`, NFSv4 on port 2049), where a named-user write ACE leaves the mode at
-`0644`, and records the ACL as `nfs4_getfacl` shows it on the client. It runs on the hosted Ubuntu
-runner that hosts the FreeBSD guest, reaching it through the action's port forwarding; if that
-mount fails, it runs on the committed qemu pair.
+**The Linux NFSv4 leg.** knfsd cannot show the condition. It stores an NFSv4 ACL as a POSIX ACL
+on the exported file system, whose mask is the mode's group bits, so every effective write grant
+shows in the mode. Probe job 261209-053034-0c0cb0 ("Probe") found no exception: each case where
+uid 2001's write succeeded had mode 664 or 666, which the `0022` check refuses; each case at mode
+644 denied the write. A leg against knfsd would therefore prove the mode check, not an ACL rule, and
+its first assertion fails. The leg instead mounts, from a Linux client, an export of the FreeBSD
+guest's ZFS dataset (`aclmode=passthrough`, NFSv4 on port 2049), where a named-user write ACE need
+not change the group bits, and records the ACL as `nfs4_getfacl` shows it on the client. It runs on
+the hosted Ubuntu runner that hosts the FreeBSD guest, through the action's port forwarding; if that
+mount fails, on the committed qemu pair. If ZFS also reflects every grant in the mode, the leg
+records that and Q9 is moot.
 
 ## D3. What freezes at the tag, and its proof (F6, N5, N6, N12)
 
@@ -313,9 +315,9 @@ Each has options, a recommendation, and what deferring it costs. D1's order foll
 9. **Linux NFSv4 ACLs** (if quest 1's leg shows a grant Detent accepts). (a) Refuse a file whose
    `system.nfs4_acl` is non-trivial (any ACE beyond `OWNER@`, `GROUP@` and `EVERYONE@` matching the
    mode), the rule FreeBSD applies (`acl_is_trivial_np`). (b) Refuse any file carrying
-   `system.nfs4_acl`, which refuses every NFSv4-mounted file. (c) Document NFSv4 mounts as
-   unsupported. **Recommend (a)**: one rule on both systems. Deferring: quest 1's Linux leg stays
-   red.
+   `system.nfs4_acl`, which refuses every NFSv4-mounted file (the probe's case A carries one).
+   (c) Document NFSv4 mounts as unsupported. **Recommend (a)**: one rule on both systems.
+   Deferring: quest 1's Linux leg stays red.
 10. **The tag (A8).** (a) `v1.0.0`. (b) `v0.1.0`, with the docs stating that 0.x carries D5 for the
     frozen list. **Recommend (a)**: under SemVer 0.x promises nothing, and D5 promises a freeze.
     The install page calls the tap at `Detent:323b971` a pre-release (D22). Deferring: none until
@@ -331,11 +333,23 @@ Each has options, a recommendation, and what deferring it costs. D1's order foll
 
 ## Probe
 
-Job 261209-053034-0c0cb0 (light, at Detent:6d3fc4b0) boots a throwaway Ubuntu VM, exports an ext4
-directory over knfsd, mounts it as NFSv4.2 on loopback, and for each ACL shape records the client's
-mode, `system.posix_acl_access` and `system.nfs4_acl`, the server's POSIX ACL, Detent's two checks
-and whether uid 2001 can write. Scripts: `~/.scratch/detent/rc5-release-candidate/`
-(`run_probe.sh`, `guest_probe.sh`).
+Job 261209-053034-0c0cb0 (light, at Detent:6d3fc4b0, exit 0): a throwaway Ubuntu VM (kernel
+6.8.0-142, `nfs-kernel-server` 2.6.4) exports an ext4 directory over knfsd and mounts it as NFSv4.2
+on loopback. Scripts: `~/.scratch/detent/rc5-release-candidate/` (`run_probe.sh`,
+`guest_probe.sh`).
+
+| Case | Client mode | `0022` check | uid 2001 write |
+|---|---|---|---|
+| A: 0644, no ACE | 644 | pass | denied |
+| B: `A::2001:rwa` added on the client | 664 | refuse | succeeds |
+| C: B, then `chmod 0644` | 644 | pass | denied (mask `r--`) |
+| D: `A::EVERYONE@:rwa` added | 666 | refuse | succeeds |
+| E: whole ACL, named write, `GROUP@` and `EVERYONE@` read only | 664 | refuse | succeeds |
+| F: server POSIX ACL `u:2001:rw`, mask `r` | 644 | pass | denied |
+
+On every case the client's `system.posix_acl_access` is `ENOTSUP`, so `no_extended_acl` passes,
+and `system.nfs4_acl` is present (80 bytes for the trivial ACL of case A), so Q9 (b) refuses every
+NFSv4-mounted file.
 
 ## First steps
 

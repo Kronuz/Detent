@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: waiting on jobs 261209-053034-0c0cb0
+State: blocked on owner: questions 1-10 in docs/design/release-candidate.md (via the lead)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,12 +10,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 Design revision for review `reviews/rc5-release-candidate-design.md` (CHANGES, F1-F10 blocking):
-`docs/design/release-candidate.md` rewritten; the knfsd probe (F8) is the one job left.
+`docs/design/release-candidate.md` rewritten, probes run. Round done.
 
 ## Next
 
-1. Read probe 261209-053034-0c0cb0 whole; put its result into D2 "The Linux NFSv4 leg" and "Probe".
-2. Lead: the owner's questions 1-10 (design, "Questions for the owner"), then split per D1.
+1. Lead: the owner's questions 1-10 (design, "Questions for the owner"), then split per D1.
 
 ## Blocked on
 
@@ -50,9 +49,15 @@ leg), N11 (D5 skew), N12 (D3 CLI row).
 Probe jobs (no `--for`):
 
 - 261209-053034-0c0cb0 (light, at Detent:6d3fc4b0): knfsd NFSv4 ACL probe for F8; scripts in
-  `~/.scratch/detent/rc5-release-candidate/` (`run_probe.sh`, `guest_probe.sh`). Pending.
-- The review's overlap probe, rerun on the revised D1 with refreshed sets (local run "disjoint as
-  claimed"; job id below once submitted).
+  `~/.scratch/detent/rc5-release-candidate/` (`run_probe.sh`, `guest_probe.sh`). Done, exit 0, read
+  whole: six cases; every successful foreign write had mode 664 or 666 (refused by `0022`), every
+  mode-644 case denied it; client `system.posix_acl_access` ENOTSUP, `system.nfs4_acl` always
+  present. knfsd cannot show F8's condition (design "Probe").
+- 261209-054057-85300e (none, at Detent:b5c508c2, exit 0): the review's `overlap.py` on the revised
+  D1 with sets refreshed from `campaign get <quest> files` (`~/.scratch/detent/rc5-release-candidate/overlap/`):
+  "disjoint as claimed"; quests 4-5 overlap only voter-read-freshness, as sequenced; parked
+  after-release quests overlap (api-unprefixed all five; history-batch-descriptors and
+  paged-first-touch-one-shape `src/detent_relay/mirror.cc`), all after the tag.
 
 Sources checked: main CI run 48241557516 at Detent:35c64670; job 261208-125139-935a5d (profile
 configure checks).
