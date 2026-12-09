@@ -22,6 +22,11 @@ Round 5 (review Detent:8849a4a1, V5 third round: table, class sweep, fixes):
   flush; `unlink_through` stops there. Mutants: retire-unflushed (F1), activation-unflushed
   (F6), release-unflushed split into release-stale-unflushed and release-superseded-unflushed
   (F9). Table rows' states, F7's note on D197 row 7, CHANGELOG.
+- Confirmations so far: F1=261208-164821-b35650 (mutant probe; a fails-without once release-cut
+  passes at the head), F5=261208-164354-d31a95 (release-cut 8 with the damage check: F4's
+  "missing file" reopens expected as FAIL until core's fix), F6=261208-164823-22a93e; F2, F3,
+  F4: blocked. Not evidence yet: the head fails release-cut, mid-cut, kill-cut and
+  quarantine-cut by F2-F4.
 - Reviewer's probes 261208-145320-484280 and 261208-152231-20f97c: still queued, not read.
 
 Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
