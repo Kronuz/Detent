@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: round 5b at strata:201eda36: smoke probe 261208-180422-7d6d00 running; evidence jobs next (listed in Doing)
+State: ready for review at strata:72d171ee (round 5b)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
