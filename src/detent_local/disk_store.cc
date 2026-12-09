@@ -352,8 +352,6 @@ void DiskStore::begin_cycle(std::span<const std::pair<std::string, detail::Paged
 					   file && file->generation == descriptor.generation) {
 				if (file->kind == detail::GenerationFile::Image)
 					generation.image = artifact.bytes();
-				else if (file->kind == detail::GenerationFile::ReaderMetadata)
-					generation.read = artifact.bytes();
 				else if (file->kind == detail::GenerationFile::Live)
 					generation.live = artifact.bytes();
 				else

@@ -57,15 +57,18 @@ int main() {
 	}
 	auto image = builder.take();
 	install(root, image);
-	// What cut publications leave: generations the table does not reach, their files cut short.
-	const auto bytes = std::span<const char>(image.bytes()->data(), image.bytes()->size());
-	for (unsigned length = 0; length <= l::paged::root_bytes; ++length) {
+	// What cut publications leave: generations the table does not reach, their `.image` records (root,
+	// then metadata) cut at every length; and a `.read` beside each, as a refused layout 3 store leaves.
+	for (unsigned length = 0; length <= l::image_record_bytes; ++length) {
 		const auto id = identity(length);
 		const auto name = l::generation_name(id);
-		write(root / (name + ".lease"), {});
-		write(root / (name + ".image"), bytes.first(length));
 		const auto metadata = l::detail::encode_reader_metadata(
 			{id, image.descriptor().checksum, {}, l::paged::root_bytes});
+		std::vector<char> record(image.bytes()->data(), image.bytes()->data() + image.bytes()->size());
+		record.insert(record.end(), metadata.begin(), metadata.end());
+		check(record.size() == l::image_record_bytes);
+		write(root / (name + ".lease"), {});
+		write(root / (name + ".image"), std::span(record).first(length));
 		write(root / (name + ".read"), std::span(metadata).first(std::min<std::size_t>(length, metadata.size())));
 	}
 	const auto pinned_name = l::generation_name(identity(159));
@@ -77,7 +80,7 @@ int main() {
 	auto domain = runtime.domain(account, 64);
 	const auto initial = account->used();
 	l::DiskStoreOptions options;
-	options.limits = {64 * l::paged::segment_bytes, 2000, 400};
+	options.limits = {64 * l::paged::segment_bytes, 2000, 600};
 	options.recovery_limits.retirement_domain = &domain;
 	options.recovery_limits.mapping_account =
 		std::make_shared<d::StorageLedger>(16 * l::paged::segment_bytes);
@@ -86,8 +89,9 @@ int main() {
 	store->request_collection();
 	drive(store);
 	check(store->status() == l::StoreStatus::Ready && store->stats().used == census(root));
-	// Collection removes every unreached generation but the one a reader holds, whatever its files hold.
-	for (unsigned length = 0; length <= l::paged::root_bytes; ++length)
+	// Collection removes every unreached generation, every name of it, but the one a reader holds,
+	// whatever its files hold.
+	for (unsigned length = 0; length <= l::image_record_bytes; ++length)
 		for (const auto *suffix : {".lease", ".image", ".read"})
 			check(std::filesystem::exists(root / (l::generation_name(identity(length)) + suffix)) == (length == 159));
 	check(store->stats().used.generations == 2);

@@ -32,7 +32,7 @@ struct PreparedGeneration {
 	NamespaceCursor cursor;
 	GenerationId base{};
 	std::uint32_t ordinal = 0;
-	std::string_view image, read, live;
+	std::string_view image, live; // image: the root, then the reader metadata (image_record_bytes)
 	// The segments this build wrote. The `.live` rows name these and the base's, which the table reaches.
 	std::vector<Segment> segments;
 };
@@ -83,7 +83,7 @@ class AgentStore {
 		bool residency = false;
 	};
 	// Takes `owner.lock` (creating it and `change` in a new store), then D11's startup: one barrier, the
-	// `.tmp-` names removed, the table read and each entry's `.image`, `.read` and `.live` checked against
+	// `.tmp-` names removed, the table read and each entry's `.image` and `.live` checked against
 	// it, and every `change` word bumped. A table that does not decode refuses the store; an entry whose
 	// files do not verify fails that namespace alone.
 	AgentStore(std::shared_ptr<kronuz::io::completion::PosixIO>, Options);

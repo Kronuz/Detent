@@ -78,7 +78,7 @@ void overwrite(const std::filesystem::path &path, std::string_view bytes) {
 std::vector<std::string> expected_names(std::initializer_list<const Generation *> generations) {
 	std::vector<std::string> names{"change", "owner.lock", "selected"};
 	for (const auto *g : generations) {
-		for (auto suffix : {".image", ".lease", ".live", ".read"})
+		for (auto suffix : {".image", ".lease", ".live"})
 			names.push_back(generation_file(g->id, suffix));
 		for (const auto &segment : g->segments) {
 			const l::detail::SegmentNames segment_names(segment.id);
@@ -108,7 +108,7 @@ void derived_ids() {
 		check(variant != id);
 	// Pinned: two builds on any host name the same files, and the derivation never drifts silently.
 	const auto pinned = l::generation_name(l::derive_generation(profile, cursor('i', 9), zero, 0));
-	if (pinned != "generation-a3a0f029e196353de7b1b9f816bc1ac4")
+	if (pinned != "generation-3b8e0e8b6639d2af0206e26091101bda")
 		throw std::runtime_error("derivation drifted: " + pinned);
 	check(l::derive_segment(id, 0) == l::derive_segment(id, 0) && l::derive_segment(id, 0) != l::derive_segment(id, 1) &&
 		  l::derive_segment(id, 0) != l::derive_segment(base, 0));
@@ -194,8 +194,11 @@ void one_directory() {
 	check(table == store->table() && table.sequence == 1 && table.directory.position == 2);
 	check(table.entries.size() == 2 && table.entries[0].name == "alpha" && table.entries[1].name == "beta");
 	check(table.entries[0].generation == a.id && table.entries[0].cursor == a.prepared.cursor &&
-		  table.entries[0].root == sha(a.prepared.image) && table.entries[0].read == sha(a.prepared.read) &&
-		  table.entries[0].root_length == 320);
+		  table.entries[0].root == sha(a.prepared.image.substr(0, 320)) &&
+		  table.entries[0].read == sha(a.prepared.image.substr(320)) && table.entries[0].root_length == 320);
+	// One record a generation: the root, then its metadata; no `.read`.
+	check(slurp(root / generation_file(a.id, ".image")) == a.prepared.image && a.prepared.image.size() == 512 &&
+		  !std::filesystem::exists(root / generation_file(a.id, ".read")));
 	// Slots in first-appearance order within the cycle; the store word and each changed slot move once.
 	check(table.entries[1].slot == 0 && table.entries[0].slot == 1);
 	check(store->change_word(0) == words + 1 && store->change_word(1) == 1 && store->change_word(2) == 1);
@@ -258,7 +261,7 @@ void publication() {
 	const auto a = generation(profile, "alpha", cursor('a', 4), {}, 0, {}, 2, 'a');
 
 	// An orphan a crash left at a derived name (unsynced bytes, here garbage) is unlinked and relinked.
-	const auto orphan = root / generation_file(a.id, ".read");
+	const auto orphan = root / generation_file(a.id, ".live");
 	overwrite(orphan, std::string(192, 'x'));
 	const auto pack = root / std::string(l::detail::SegmentNames(a.prepared.segments[0].id).payload_name());
 	overwrite(pack, a.prepared.segments[0].pack.substr(0, 100));
@@ -267,7 +270,7 @@ void publication() {
 	overwrite(image, a.prepared.image);
 	const auto stale = inode(image);
 	store->publish({}, one(a));
-	check(slurp(orphan) == a.prepared.read && slurp(pack) == a.prepared.segments[0].pack && inode(image) != stale);
+	check(slurp(orphan) == a.prepared.live && slurp(pack) == a.prepared.segments[0].pack && inode(image) != stale);
 	check(table_verifies(root, store->table()) && listing(root) == expected_names({&a}));
 
 	// Republishing the same generation reuses every name: nothing is replaced.
@@ -293,20 +296,25 @@ void publication() {
 	store->publish({}, one(next));
 	check(store->table().find("alpha")->generation == next.id && table_verifies(root, store->table()));
 
-	// A `.live` that does not bind its generation is refused; nothing is written.
+	// A `.live` that does not bind its generation's metadata, or an `.image` that is not a root and its
+	// metadata, is refused; nothing is written.
 	const auto published = listing(root);
 	auto unbound = generation(profile, "beta", cursor('b', 1), {}, 0, {}, 1, 'b');
-	auto flipped = std::string(unbound.prepared.read);
-	flipped[0] ^= 1;
-	unbound.prepared.read = flipped;
+	auto flipped = std::string(unbound.prepared.image);
+	flipped[320] ^= 1;
+	unbound.prepared.image = flipped;
+	refuses<std::invalid_argument>([&] { store->publish({}, one(unbound)); });
+	const auto root_only = std::string(unbound.bytes->image.substr(0, 320));
+	unbound.prepared.image = root_only;
 	refuses<std::invalid_argument>([&] { store->publish({}, one(unbound)); });
 	check(listing(root) == published);
 
-	// Corruption on a name the table reaches fails that namespace at startup (D10); publishing the same
-	// names refuses and leaves the table, and a repair at the next ordinal publishes new names.
+	// Corruption on a name the table reaches (here `.image`'s metadata) fails that namespace at startup
+	// (D10); publishing the same names refuses and leaves the table, and a repair at the next ordinal
+	// publishes new names.
 	store.reset();
-	const auto read = root / generation_file(next.id, ".read");
-	overwrite(read, std::string(192, 'z'));
+	const auto image_path = root / generation_file(next.id, ".image");
+	overwrite(image_path, std::string(next.prepared.image.substr(0, 320)) + std::string(192, 'z'));
 	store = open(root);
 	check(store->failed().size() == 1 && store->failed()[0] == "alpha");
 	const auto table = store->table();
@@ -314,7 +322,7 @@ void publication() {
 		store->publish({}, one(next));
 		check(false);
 	} catch (const l::ReachedNameMismatch &mismatch) {
-		check(mismatch.name == generation_file(next.id, ".read") && mismatch.space == "alpha");
+		check(mismatch.name == generation_file(next.id, ".image") && mismatch.space == "alpha");
 	}
 	check(store->table() == table && l::decode_table(slurp(root / "selected")) == table);
 	for (const auto &name : listing(root))
@@ -375,7 +383,7 @@ void collection() {
 	const auto before = store->usage();
 	const auto removed = store->collect();
 	check(listing(root) == expected_names({&b, &next}) && store->usage() == census(root));
-	check(removed.generations == 1 && removed.entries == 4 + 2 && removed.bytes == before.bytes - store->usage().bytes);
+	check(removed.generations == 1 && removed.entries == 3 + 2 && removed.bytes == before.bytes - store->usage().bytes);
 	check(table_verifies(root, store->table()));
 
 	// Orphans of a cut cycle (no lease, or a lease nobody holds) go too; names the store does not own stay.
@@ -391,6 +399,44 @@ void collection() {
 	kept.push_back("unrelated");
 	std::sort(kept.begin(), kept.end());
 	check(listing(root) == kept && store->usage() == census(root));
+	store.reset();
+	store = open(root);
+	check(store->failed().empty() && table_verifies(root, store->table()));
+}
+
+// Collection removes every `generation-<32 hex>.<suffix>` name with its generation, whatever the suffix:
+// a refused older store's `.read` files go with their generations, and a stray one beside a reached
+// generation goes alone. A name that is not a generation's stays.
+void collection_suffixes() {
+	const auto root = fresh("collection-suffixes");
+	auto store = open(root);
+	const auto a = generation(profile, "alpha", cursor('a', 4), {}, 0, {}, 1, 'a');
+	store->publish({}, one(a));
+	const auto old = generation(profile, "alpha", cursor('a', 2), {}, 0, {}, 1, 'o');
+	overwrite(root / generation_file(old.id, ".image"), std::string(320, 'o'));
+	overwrite(root / generation_file(old.id, ".lease"), "");
+	overwrite(root / generation_file(old.id, ".read"), std::string(192, 'o'));
+	overwrite(root / generation_file(old.id, ".live"), "x");
+	overwrite(root / generation_file(a.id, ".read"), std::string(192, 'r'));
+	overwrite(root / generation_file(a.id, ".other"), "y");
+	const auto foreign = "generation-" + std::string(32, 'z') + ".read";
+	overwrite(root / foreign, "kept");
+	store.reset();
+	store = open(root);
+	check(store->usage() == census(root) && store->failed().empty());
+	const auto before = store->usage();
+	const auto removed = store->collect();
+	auto kept = expected_names({&a});
+	kept.push_back(foreign);
+	std::sort(kept.begin(), kept.end());
+	if (listing(root) != kept) {
+		std::string left;
+		for (const auto &name : listing(root))
+			left += " " + name;
+		throw std::runtime_error("collection_suffixes: left" + left);
+	}
+	check(removed.entries == 6 && removed.generations == 1 && removed.bytes == 320 + 192 + 1 + 192 + 1 &&
+		  before.bytes - store->usage().bytes == removed.bytes && store->usage() == census(root));
 	store.reset();
 	store = open(root);
 	check(store->failed().empty() && table_verifies(root, store->table()));
@@ -543,7 +589,7 @@ void grant(const std::filesystem::path &path, bool on) {
 	check(WIFEXITED(status) && WEXITSTATUS(status) == 0);
 }
 // Every file the agent reads back passes the store files' one check, its ACL included: a granted
-// `.image`, `.read` or `.live` fails its namespace at startup, a granted `selected` refuses the open,
+// `.image` or `.live` fails its namespace at startup, a granted `selected` refuses the open,
 // and a granted reached name refuses its reuse.
 void acl_grants() {
 	const auto root = fresh("acl");
@@ -551,7 +597,7 @@ void acl_grants() {
 	open(root)->publish({}, one(a));
 	check(open(root)->failed().empty());
 	std::string accepted;
-	for (const auto suffix : {".image", ".read", ".live"}) {
+	for (const auto suffix : {".image", ".live"}) {
 		const auto file = root / generation_file(a.id, suffix);
 		grant(file, true);
 		if (const auto reopened = open(root); !(reopened->failed().size() == 1 && reopened->failed()[0] == "alpha"))
@@ -597,6 +643,7 @@ int main(int argc, char **argv) {
 		short_change();
 		failed_sync();
 		collection();
+		collection_suffixes();
 		held_lease();
 		lease_open_failure();
 #ifdef __APPLE__

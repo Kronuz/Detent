@@ -28,7 +28,7 @@ struct TableEntry {
 	GenerationId generation{};
 	std::uint32_t ordinal = 0; // build ordinal: 0, or r + 1 for a repair of ordinal r
 	std::uint64_t root_length = 0;
-	std::array<char, 32> root{}, read{}; // SHA-256 of `.image` and `.read`
+	std::array<char, 32> root{}, read{}; // SHA-256 of `.image`'s root (`root_length` bytes) and of its metadata
 	bool operator==(const TableEntry &) const = default;
 };
 // An entry of a verified table page, read in place, or none: like main's `const TableEntry *`, it borrows

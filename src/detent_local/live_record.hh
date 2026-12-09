@@ -21,7 +21,7 @@ struct LiveRow {
 // Bytes 16-31 of the record are reserved and zero: the record holds nothing host-specific.
 struct LiveRecord {
 	GenerationId generation{};
-	paged::Digest root_checksum{}, read_digest{};
+	paged::Digest root_checksum{}, read_digest{}; // the root's SHA-256 and that of `.image`'s metadata
 	std::array<std::uint32_t, 257> histogram{};
 	std::vector<LiveRow> rows; // strictly ascending by segment id
 };

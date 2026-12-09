@@ -42,8 +42,8 @@ std::unique_ptr<l::AgentStore> open(const std::filesystem::path &root) {
 	return std::make_unique<l::AgentStore>(
 		std::make_shared<c::PosixIO>(root, c::PosixIOOptions{c::FlushMode::full}, 0644), options);
 }
-// The files the store's readers read, summed here: `selected`, `change`, each entry's `.image` and
-// `.read`, and the packs its `.live` names.
+// The files the store's readers read, summed here: `selected`, `change`, each entry's `.image` (root
+// and metadata), and the packs its `.live` names.
 struct Wanted {
 	std::vector<std::string> names;
 	std::uint64_t bytes = 0;
@@ -62,7 +62,6 @@ Wanted wanted(const std::filesystem::path &root, const std::set<std::string> &fa
 		if (failed.contains(entry.name))
 			continue; // a failed namespace's files are not read
 		add(generation_file(entry.generation, ".image"));
-		add(generation_file(entry.generation, ".read"));
 		const auto live = l::detail::decode_live_record(slurp(root / generation_file(entry.generation, ".live")), 1u << 20);
 		for (const auto &row : live.rows)
 			packs.emplace(l::detail::SegmentNames(row.segment).payload_name());
@@ -185,8 +184,7 @@ void granted(const std::filesystem::path &real, const std::filesystem::path &roo
 	// The next publish replaces `selected` and a1; the test keeps their files open past the collection.
 	std::vector<std::unique_ptr<Fd>> left;
 	left.push_back(std::make_unique<Fd>(dir / "selected"));
-	for (const auto *suffix : {".image", ".read"})
-		left.push_back(std::make_unique<Fd>(dir / generation_file(a1.id, suffix)));
+	left.push_back(std::make_unique<Fd>(dir / generation_file(a1.id, ".image")));
 	for (const auto &segment : a1.segments)
 		left.push_back(std::make_unique<Fd>(dir / std::string(l::detail::SegmentNames(segment.id).payload_name())));
 	const auto a2 = generation(profile, "a", cursor('i', 2), {}, 0, {}, 1, 'x');

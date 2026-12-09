@@ -36,9 +36,9 @@ void PagedPublicationArtifacts::populate(const PagedPlan &plan) {
 		if (artifacts_.get_allocator() != Allocator(plan.bytes()->account()))
 			throw std::invalid_argument("paged artifact account mismatch");
 		const auto segments = plan.segments();
-		if (segments.size() > (std::numeric_limits<std::size_t>::max() - 5) / 2)
+		if (segments.size() > (std::numeric_limits<std::size_t>::max() - 4) / 2)
 			throw std::length_error("paged publication artifact count exceeded");
-		artifacts_.reserve(2 * segments.size() + 5);
+		artifacts_.reserve(2 * segments.size() + 4);
 		const auto registry = plan.registry();
 		reused_.reserve(registry ? registry->inputs().size() : 0);
 		LiveRecord live;
@@ -71,11 +71,16 @@ void PagedPublicationArtifacts::populate(const PagedPlan &plan) {
 		const auto descriptor = plan.descriptor();
 		for (const auto &segment : segments)
 			append(SegmentNames(segment.ownership.segment).payload_name(), {}, segment.bytes);
-		append(GenerationName(descriptor.generation, GenerationFile::Image).view(), {}, plan.bytes(), true);
 		const auto metadata = encode_reader_metadata({descriptor.generation,
 		                                              descriptor.checksum, plan.counts(), physical_bytes_});
-		auto metadata_buffer = d::make_owned_buffer(plan.bytes()->account(), metadata.size());
-		metadata_buffer->append({metadata.data(), metadata.size()});
+		const auto root = plan.bytes()->view();
+		if (root.size() != paged::root_bytes)
+			throw std::invalid_argument("paged publication root size");
+		// One record: the root, then the reader metadata, so a reader takes both from one inode.
+		auto image = d::make_owned_buffer(plan.bytes()->account(), image_record_bytes);
+		image->append(root);
+		image->append({metadata.data(), metadata.size()});
+		append(GenerationName(descriptor.generation, GenerationFile::Image).view(), {}, std::move(image), true);
 		// The live record binds the reader metadata's digest, so a swapped pair is refused.
 		live.generation = descriptor.generation;
 		live.root_checksum = descriptor.checksum;
@@ -89,8 +94,6 @@ void PagedPublicationArtifacts::populate(const PagedPlan &plan) {
 		auto live_buffer = d::make_owned_buffer(plan.bytes()->account(), live_bytes.size());
 		live_buffer->append({live_bytes.data(), live_bytes.size()});
 		append(GenerationName(descriptor.generation, GenerationFile::Live).view(), {}, std::move(live_buffer));
-		append(GenerationName(descriptor.generation, GenerationFile::ReaderMetadata).view(), {},
-		       std::move(metadata_buffer));
 		descriptor_ = descriptor;
 		base_descriptor_ = plan.selected_base();
 		directory_ = plan.directory_identity();

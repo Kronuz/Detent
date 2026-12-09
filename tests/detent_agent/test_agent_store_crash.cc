@@ -257,10 +257,12 @@ int main(int argc, char **argv) {
 		matrix(scratch, run2, next, true, "catch-up");
 		progress("catch-up", run2.events.size());
 
-		// 3. A repair: alpha's reached `.read` is corrupt, so the store fails alpha and the cycle
-		// republishes it at the next ordinal.
+		// 3. A repair: alpha's reached `.image` holds its root and a corrupt metadata half, so the store
+		// fails alpha and the cycle, whose reuse check reads the whole record, republishes it at the next
+		// ordinal.
 		auto corrupt = published;
-		corrupt[generation_file(alpha.id, ".read")] = std::string(192, 'z');
+		const auto alpha_image = generation_file(alpha.id, ".image");
+		corrupt[alpha_image] = corrupt.at(alpha_image).substr(0, 320) + std::string(192, 'z');
 		const auto repair = cycle_of("repair", {generation(profile, "alpha", cursor('a', 4), {}, 0, {}, 2, 'a')},
 									 {generation(profile, "alpha", cursor('a', 4), {}, 1, {}, 2, 'a')});
 		pc::restore(root, corrupt);

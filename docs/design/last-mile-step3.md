@@ -35,8 +35,9 @@ stays.
    and binds it to the root (`metadata.root_checksum == descriptor.checksum`, the counts against the
    root's), as it binds `.read` now. Both halves come from one open of one file, so they cannot come
    from two incarnations of a name.
-6. **Dead code goes.** `PreparedReader::describe` and `metadata_ready` have no caller; nor has
-   `validate_reader_metadata_prefix` outside its own test. Step 3 removes them.
+6. **Dead code goes.** `PreparedReader::metadata_ready` has no caller; nor has
+   `validate_reader_metadata_prefix` outside its own test. Step 3 removes them. `describe` stays: the
+   tests' record helpers (`trusted_records.hh`, `prepared_client_probe.cc`) build metadata with it.
 
 ## Sites
 

@@ -1,8 +1,8 @@
 #pragma once
 #include "detent_local/disk_store.hh"
 // Test support: installs a hand-built generation as the store's one namespace, the files a publication
-// leaves (docs/status/namespace-s7.md). A paged generation's `.read` and `.live` come from one full
-// recovery of what was installed, the way a publication derives them from its plan.
+// leaves (docs/status/namespace-s7.md). A paged generation's reader metadata (`.image`'s tail) and `.live`
+// come from one full recovery of what was installed, the way a publication derives them from its plan.
 #include "detent_distribution/retirement.hh"
 #include "detent_local/derived_ids.hh"
 #include "detent_local/generation.hh"
@@ -62,7 +62,7 @@ inline std::array<char, 32> sha(std::span<const char> bytes) {
 	return out;
 }
 // Writes the table naming `descriptor` as the one namespace, replaced by rename so a reader sees the old
-// table or the new one. The entry binds `read`'s digest (empty for a staged generation).
+// table or the new one. The entry binds `read`, the reader metadata's digest (empty for a staged generation).
 inline void select(const std::filesystem::path &directory, const detent::local::Descriptor &descriptor,
 				   std::span<const char> read = {}) {
 	namespace l = detent::local;
@@ -82,12 +82,15 @@ inline void select(const std::filesystem::path &directory, const detent::local::
 	put(directory / ".tmp-selected", bytes);
 	std::filesystem::rename(directory / ".tmp-selected", directory / "selected");
 }
-// Writes a generation's `.image`, empty `.lease` and segments, and selects it: what recovery reads.
+// Writes a generation's `.image` (`root`, then zeros where its metadata goes), empty `.lease` and segments,
+// and selects it: what a full recovery reads.
 inline void stage(const std::filesystem::path &directory, const detent::local::Descriptor &descriptor,
-				  std::span<const char> image, std::span<const Segment> segments = {}) {
+				  std::span<const char> root, std::span<const Segment> segments = {}) {
 	namespace l = detent::local;
 	namespace x = l::detail;
 	const auto id = descriptor.generation;
+	std::vector<char> image(root.begin(), root.end());
+	image.resize(image.size() + l::prepared_metadata_bytes);
 	put(directory / std::string(x::GenerationName(id, x::GenerationFile::Image).view()), image);
 	put(directory / std::string(x::GenerationName(id, x::GenerationFile::Lease).view()), {});
 	for (const auto &segment : segments) {
@@ -97,7 +100,8 @@ inline void stage(const std::filesystem::path &directory, const detent::local::D
 	}
 	select(directory, descriptor);
 }
-// The `.read` and `.live` of the generation `directory` selects, from one full recovery.
+// The reader metadata (written after the root in `.image`) and `.live` of the generation `directory`
+// selects, from one full recovery.
 inline void derive(const std::filesystem::path &directory, const detent::local::Descriptor &descriptor,
 				   detent::local::ViewLimits limits) {
 	namespace d = detent::distribution;
@@ -128,14 +132,19 @@ inline void derive(const std::filesystem::path &directory, const detent::local::
 		std::vector<char> bytes(x::live_record_size(live.rows.size()));
 		x::encode_live_record(live, bytes);
 		const auto id = descriptor.generation;
-		put(directory / std::string(x::GenerationName(id, x::GenerationFile::ReaderMetadata).view()), metadata);
+		const auto image_path = directory / std::string(x::GenerationName(id, x::GenerationFile::Image).view());
+		auto image = slurp(image_path);
+		if (image.size() != l::image_record_bytes)
+			throw std::runtime_error("derive: the staged .image is not a root and its metadata");
+		std::copy(metadata.begin(), metadata.end(), image.begin() + l::paged::root_bytes);
+		put(image_path, image);
 		put(directory / std::string(x::GenerationName(id, x::GenerationFile::Live).view()), bytes);
 		select(directory, descriptor, metadata);
 	}
 	domain.close().wait();
 }
 // Writes `directory` as the store a publication of `descriptor` leaves: `owner.lock`, the table, the
-// generation's `.image`, `.lease`, `.read` and `.live`, and every segment's pack and owner record.
+// generation's `.image`, `.lease` and `.live`, and every segment's pack and owner record.
 inline void install(const std::filesystem::path &directory, const detent::local::Descriptor &descriptor,
 					std::span<const char> image, std::span<const Segment> segments = {},
 					detent::local::ViewLimits limits = {}) {

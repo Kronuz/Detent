@@ -33,6 +33,8 @@ struct Descriptor {
 	bool operator==(const Descriptor &) const = default;
 };
 inline constexpr std::size_t prepared_metadata_bytes = 192;
+// A generation's `.image`: its paged root, then its reader metadata.
+inline constexpr std::size_t image_record_bytes = paged::root_bytes + prepared_metadata_bytes;
 // A nonzero generation over a valid cursor and profile; throws otherwise.
 void validate_descriptor(const Descriptor &descriptor);
 // One generation: equal but for the build ordinal, which its derived id binds (D8.1) and which a

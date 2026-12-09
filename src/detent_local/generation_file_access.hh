@@ -71,8 +71,10 @@ inline void read_generation_record(int fd, std::span<char> bytes) {
 // when the image it names is gone, so the table moved on and the caller reads it again.
 struct Selected {
 	Descriptor descriptor;
-	// The image select_entry read: attach checks it, not reads it again.
+	// The `.image` record select_entry read, its root and its reader metadata: attach checks both, from
+	// that one read of one inode.
 	std::array<char, paged::root_bytes> image{};
+	std::array<char, prepared_metadata_bytes> metadata{};
 };
 // The table entry `name` (D8), or the table's only entry when `name` is empty.
 std::optional<Selected> read_selected(int directory, uid_t owner, std::string_view name = {});

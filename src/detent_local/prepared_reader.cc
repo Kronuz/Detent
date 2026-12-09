@@ -28,21 +28,6 @@ int open_record(int directory, std::string_view name) {
 	std::copy(name.begin(), name.end(), terminated.begin());
 	return ::openat(directory, terminated.data(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW);
 }
-template <std::size_t N> std::array<char, N> record(int directory, std::string_view name, uid_t owner) {
-	// A collection may unlink a record after its open: the read opens it again.
-	for (unsigned attempt = 0; attempt != 3; ++attempt) {
-		RecoveryFile file(open_record(directory, name));
-		record_opened(name);
-		if (file.fd < 0 && errno == ENOENT && name.ends_with(".read"))
-			throw GenerationUnavailable("publisher has not prepared a selected generation");
-		if (!checked_or_unlinked(file.fd, owner, N))
-			continue;
-		std::array<char, N> bytes{};
-		read_generation_record(file.fd, bytes);
-		return bytes;
-	}
-	throw GenerationUnavailable("publisher replaced the record during the read");
-}
 paged::Digest checksum(std::span<const char> bytes) {
 	DETENT_COUNT(bytes_hashed, bytes.size());
 	SHA256 hash;
@@ -69,27 +54,6 @@ ReaderMetadata PreparedReader::describe(const RecoveredGeneration &generation) {
 		throw std::overflow_error("prepared generation physical bytes overflow");
 	return {generation.descriptor().generation, generation.descriptor().checksum,
 	        base.counts(), physical + paged::root_bytes};
-}
-bool PreparedReader::metadata_ready(const std::filesystem::path &path,
-                                    const RecoveredGeneration &generation, uid_t publisher) {
-    const auto expected = encode_reader_metadata(describe(generation));
-    RecoveryFile directory(open_publisher_directory(path, publisher));
-    struct stat held{};
-    require(directory.fd >= 0 && ::fstat(directory.fd, &held) == 0 && S_ISDIR(held.st_mode) &&
-            held.st_uid == publisher && !(held.st_mode & 0022) &&
-            internal::acceptable_acl(directory.fd, internal::AclPolicy::DenialsAllowed));
-    const auto identity = generation.directory_identity();
-    require(std::uint64_t(held.st_dev) == identity.device && std::uint64_t(held.st_ino) == identity.inode);
-    const GenerationName name(generation.descriptor().generation, GenerationFile::ReaderMetadata);
-    RecoveryFile file(open_record(directory.fd, name.view()));
-    if (file.fd < 0 && errno == ENOENT)
-        return false;
-    check_generation_file(file.fd, publisher, reader_metadata_bytes);
-    std::array<char, reader_metadata_bytes> bytes{};
-    read_generation_record(file.fd, bytes);
-    decode_reader_metadata(bytes);
-    require(bytes == expected);
-    return true;
 }
 AttachedGeneration::AttachedGeneration(AttachedGeneration &&other) noexcept
     : lease(std::exchange(other.lease, -1)), descriptor(other.descriptor), root(other.root), metadata(other.metadata), limits(std::move(other.limits)) {}
@@ -145,9 +109,7 @@ AttachedGeneration PreparedReader::attach(int directory, uid_t publisher, ViewLi
 		require(checksum(image) == descriptor.checksum);
 		const auto root = paged::decode_root(image, paged_format_limits());
 		require(root.cursor == descriptor.cursor && root.profile == descriptor.profile);
-		const GenerationName metadata_name(descriptor.generation, GenerationFile::ReaderMetadata);
-		const auto metadata = decode_reader_metadata(
-		    record<reader_metadata_bytes>(directory, metadata_name.view(), publisher));
+		const auto metadata = decode_reader_metadata(table->metadata); // `.image`'s, read with its root
 		require(metadata.generation == descriptor.generation &&
 		        metadata.root_checksum == descriptor.checksum &&
 		        metadata.counts.records == root.records &&

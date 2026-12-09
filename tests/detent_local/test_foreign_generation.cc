@@ -71,13 +71,13 @@ void foreign_install(const std::filesystem::path &directory) {
 	const auto image = builder.take();
 	install(directory, image);
 	const auto name = l::generation_name(generation);
-	auto root = read(directory / (name + ".image"));
-	root[7] = static_cast<char>('0' + foreign_layout);
-	l::write_integer(root, 8, foreign_layout, 4);
-	write(directory / (name + ".image"), root);
+	auto record = read(directory / (name + ".image")); // the root, then its metadata
+	record[7] = static_cast<char>('0' + foreign_layout);
+	l::write_integer(record, 8, foreign_layout, 4);
+	write(directory / (name + ".image"), record);
 	auto descriptor = image.descriptor();
-	descriptor.checksum = l::paged::metadata_commitment(root);
-	trusted_records::select(directory, descriptor, read(directory / (name + ".read")));
+	descriptor.checksum = l::paged::metadata_commitment(std::span(record).first(l::paged::root_bytes));
+	trusted_records::select(directory, descriptor, std::span(record).subspan(l::paged::root_bytes));
 	for (const auto &segment : image.segments()) {
 		const l::detail::SegmentNames names(segment.ownership.segment);
 		auto pack = read(directory / names.payload_name());

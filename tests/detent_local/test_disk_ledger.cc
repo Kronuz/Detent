@@ -36,23 +36,24 @@ struct AllocationProbe {
 #include "support/allocation_probe.hh"
 int main() {
 	try {
-		// A generation's image, `.read` and `.live`, its empty `.lease`, and the table staged beside `selected`.
+		// A generation's `.image` (root and metadata) and `.live`, its empty `.lease`, and the table staged
+		// beside `selected`: four files.
 		constexpr std::uint64_t table = 64 + 137 + 255 + 32;
-		check(l::DiskLedger::generation_peak(320, 0, 160) == l::DiskUsage{320 + 160 + table, 5, 1});
-		check(l::DiskLedger::paged_peak({}, 1184) == l::DiskUsage{320 + 192 + 1184 + table, 5, 1});
+		check(l::DiskLedger::generation_peak(512, 160) == l::DiskUsage{512 + 160 + table, 4, 1});
+		check(l::DiskLedger::paged_peak({}, 1184) == l::DiskUsage{320 + 192 + 1184 + table, 4, 1});
 		const std::array<std::uint64_t, 2> packs{1000, l::paged::segment_bytes};
 		const auto paged_peak = l::DiskLedger::paged_peak(packs, 1328);
-		check(paged_peak == l::DiskUsage{320 + 192 + 1328 + table + 1000 + l::paged::segment_bytes + 256, 9, 1});
+		check(paged_peak == l::DiskUsage{320 + 192 + 1328 + table + 1000 + l::paged::segment_bytes + 256, 8, 1});
 		for (const auto invalid :
 			 {std::uint64_t{0}, std::uint64_t{l::paged::segment_bytes + 1}, UINT64_MAX}) {
 			const std::array lengths{invalid};
 			rejects([&] { l::DiskLedger::paged_peak(lengths, 1184); });
 		}
 		const auto maximum = std::numeric_limits<std::uint64_t>::max();
-		rejects([&] { l::DiskLedger::generation_peak(maximum, 0, 0); });
-		rejects([&] { l::DiskLedger::generation_peak(319, 0, 0); });
-		rejects([&] { l::DiskLedger::generation_peak(320, (1u << 16) + 1, 0); });
-		check(l::DiskLedger::generation_peak(maximum - table, 0, 0).bytes == maximum);
+		rejects([&] { l::DiskLedger::generation_peak(maximum, 0); });
+		rejects([&] { l::DiskLedger::generation_peak(511, 0); });
+		rejects([&] { l::DiskLedger::generation_peak(512, (std::uint64_t(1) << 40) + 1); });
+		check(l::DiskLedger::generation_peak(maximum - table, 0).bytes == maximum);
 		for (unsigned dimension = 0; dimension < 3; ++dimension) {
 			l::DiskLimits limits{paged_peak.bytes, paged_peak.entries, paged_peak.generations};
 			if (dimension == 0)
@@ -68,7 +69,7 @@ int main() {
 			same(before, ledger.stats());
 		}
 		// The census replaces `used`; a reservation holds its peak until it settles.
-		const auto peak = l::DiskLedger::generation_peak(1000, 0, 160);
+		const auto peak = l::DiskLedger::generation_peak(1000, 160);
 		l::DiskLedger ledger({4000, 20, 4});
 		rejects([&] { ledger.reserve(peak); });
 		ledger.initialize({64, 2, 0});
@@ -79,7 +80,7 @@ int main() {
 		check(ledger.stats().used == l::DiskUsage{1224, 6, 1} && ledger.stats().reserved == l::DiskUsage{});
 		rejects([&] { ledger.settle(first); });
 		auto second = ledger.reserve(peak);
-		check(ledger.stats().peak == l::DiskUsage{1224 + peak.bytes, 11, 2});
+		check(ledger.stats().peak == l::DiskUsage{1224 + peak.bytes, 10, 2});
 		ledger.settle(second, l::DiskUsage{2384, 10, 2});
 		ledger.observe({1224, 6, 1}); // A collection removed the superseded generation.
 		check(ledger.stats().used == l::DiskUsage{1224, 6, 1} && ledger.stats().peak.bytes == 1224 + peak.bytes);

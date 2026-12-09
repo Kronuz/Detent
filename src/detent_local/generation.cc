@@ -145,13 +145,15 @@ std::optional<detail::Selected> detail::select_entry(int directory, uid_t owner,
 	File image(::openat(directory, terminated.data(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW));
 	if (image.fd < 0 && errno == ENOENT)
 		return std::nullopt;
-	if (!detail::checked_or_unlinked(image.fd, owner, entry.root_length))
+	if (!detail::checked_or_unlinked(image.fd, owner, image_record_bytes))
 		return std::nullopt;
-	std::array<char, paged::root_bytes> prefix{};
-	read_record(image.fd, prefix);
+	std::array<char, image_record_bytes> record{};
+	read_record(image.fd, record);
 	DETENT_COUNT(record_opens, 1);
 	detail::Selected selected;
-	selected.image = prefix;
+	std::copy_n(record.begin(), selected.image.size(), selected.image.begin());
+	std::copy_n(record.begin() + selected.image.size(), selected.metadata.size(), selected.metadata.begin());
+	const auto &prefix = selected.image;
 	auto &descriptor = selected.descriptor;
 	// A whole root of an older format: its digest is the entry's and its magic an older root's.
 	const auto digit = [&](std::size_t at) { return prefix[at] >= '0' && prefix[at] <= '9'; };
@@ -392,8 +394,8 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 			if (named_lease.st_dev != lease_info.st_dev || named_lease.st_ino != lease_info.st_ino)
 				continue;
 			mapping->image = ::openat(dir->fd, (name + ".image").c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW);
-			trusted_file(mapping->image, directory_info.st_uid, descriptor.length);
-			mapping->length = descriptor.length;
+			trusted_file(mapping->image, directory_info.st_uid, image_record_bytes);
+			mapping->length = descriptor.length; // the root: the record's first `length` bytes
 			if (!context.admission)
 				mapping->ticket = mapping->account->admit(mapping_capacity(descriptor.length));
 			mapping->address = ::mmap(nullptr, mapping->length, PROT_READ, MAP_SHARED, mapping->image, 0);
@@ -562,7 +564,7 @@ RecoveredGeneration detail::RecoveryEngine::recover(const std::filesystem::path 
 							detail::SegmentFileIdentity{std::uint64_t(named.st_dev),
 														std::uint64_t(named.st_ino)} == segment->identity());
 				}
-				trusted_file(mapping->image, directory_info.st_uid, descriptor.length);
+				trusted_file(mapping->image, directory_info.st_uid, image_record_bytes);
 				trusted_file(mapping->lease, directory_info.st_uid, 0);
 				struct stat held_image{}, named_image{}, named_anchor{};
 				require(

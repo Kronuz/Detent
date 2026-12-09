@@ -300,7 +300,9 @@ void close_while_running(d::RetirementRuntime &runtime, const std::shared_ptr<d:
 	check(l::read_generation_selection(directory).descriptor.cursor.position == 42);
 }
 // D43: a store of another layout, older or newer, synthesized from current bytes, is refused once and
-// opens empty for a full copy, which the next open keeps; damage still fences.
+// opens empty for a full copy, which the next open keeps; damage still fences. A store as layout 3 wrote
+// it (a 320-byte `.image` and the metadata in `.read`) is refused the same way, and collection leaves
+// none of its files, `.read` included.
 void other_layouts(d::RetirementRuntime &runtime, const std::shared_ptr<d::StorageLedger> &account,
 				   const std::filesystem::path &root) {
 	auto replace = [](const std::filesystem::path &path, std::span<const char> bytes) {
@@ -310,7 +312,7 @@ void other_layouts(d::RetirementRuntime &runtime, const std::shared_ptr<d::Stora
 	auto table_of = [](const std::filesystem::path &directory) {
 		return l::decode_table(trusted_records::slurp(directory / "selected"));
 	};
-	for (const auto change : {"table layout", "root format", "root damage", "newer table"}) {
+	for (const auto change : {"table layout", "layout 3", "root format", "root damage", "newer table"}) {
 		const auto directory = fresh(root, change);
 		{
 			Store s(runtime, account, directory, l::StoreOpenMode::FreshEmpty);
@@ -318,8 +320,18 @@ void other_layouts(d::RetirementRuntime &runtime, const std::shared_ptr<d::Stora
 		}
 		auto table = table_of(directory);
 		const auto image = directory / (l::generation_name(table.entries.front().generation) + ".image");
+		const auto read = directory / (l::generation_name(table.entries.front().generation) + ".read");
 		const bool newer = std::string_view(change) == "newer table";
-		if (std::string_view(change) == "table layout" || newer) {
+		if (std::string_view(change) == "layout 3") {
+			// Layout 3's files: its table's field 3, the root alone in `.image`, the metadata in `.read`.
+			auto bytes = trusted_records::slurp(directory / "selected");
+			l::write_integer(bytes, 8, 3, 4);
+			replace(directory / "selected", bytes);
+			const auto record = trusted_records::slurp(image);
+			check(record.size() == l::image_record_bytes);
+			replace(image, std::span(record).first(l::paged::root_bytes));
+			replace(read, std::span(record).subspan(l::paged::root_bytes));
+		} else if (std::string_view(change) == "table layout" || newer) {
 			// An older layout, or a newer one: the current table with only its layout field rewritten, as a
 			// table of the previous layout is to this one.
 			auto bytes = trusted_records::slurp(directory / "selected");
@@ -333,7 +345,7 @@ void other_layouts(d::RetirementRuntime &runtime, const std::shared_ptr<d::Stora
 			l::write_integer(bytes, 8, l::paged::format_version - 1, 4);
 			replace(image, bytes);
 			if (std::string_view(change) == "root format") {
-				table.entries.front().root = trusted_records::sha(bytes);
+				table.entries.front().root = trusted_records::sha(std::span(bytes).first(l::paged::root_bytes));
 				replace(directory / "selected", l::encode_table(table));
 			}
 		}
@@ -351,7 +363,10 @@ void other_layouts(d::RetirementRuntime &runtime, const std::shared_ptr<d::Stora
 		reopened.publish(reopened.build(43));
 		reopened.store->request_collection();
 		drive(reopened.store);
-		check(!std::filesystem::exists(image) && reopened.store->stats().used == census(directory));
+		check(!std::filesystem::exists(image) && !std::filesystem::exists(read) &&
+			  reopened.store->stats().used == census(directory));
+		for (const auto &entry : std::filesystem::directory_iterator(directory))
+			check(entry.path().extension() != ".read");
 		check(table_of(directory).entries.front().cursor.position == 43);
 		// Refused once: the refetched store opens as itself and recovers its generation.
 		const auto refetched = reopened.store->selection().descriptor;
@@ -394,7 +409,6 @@ void residency_reported(d::RetirementRuntime &runtime, const std::shared_ptr<d::
 		for (const auto &entry : l::decode_table(table_bytes).entries) {
 			const auto generation = l::generation_name(entry.generation);
 			add(generation + ".image");
-			add(generation + ".read");
 			std::ifstream live_in(directory / (generation + ".live"), std::ios::binary);
 			const std::string live{std::istreambuf_iterator<char>(live_in), {}};
 			for (const auto &row : l::detail::decode_live_record(live, 1u << 20).rows)

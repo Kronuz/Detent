@@ -9,8 +9,8 @@ bounds").
 ## What is wired
 
 The files a reader reads, of the table the store holds: `selected` (once it exists), `change`, and
-for each entry that did not fail, its `.image` (and `.read` until step 3) and the packs its `.live`
-names. Not `.live`, owner records, `.lease` (empty), `owner.lock`, or a failed namespace's files:
+for each entry that did not fail, its `.image` (the root and the reader metadata, 512 bytes) and the
+packs its `.live` names. Not `.live`, owner records, `.lease` (empty), `owner.lock`, or a failed namespace's files:
 no reader reads them. At S4 that is about 2.8 MB, at S1000 about 4.8 MB.
 
 Each wired file is one read-only `MAP_SHARED` mapping of the whole file, then `mlock` of it, held in

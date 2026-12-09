@@ -174,15 +174,15 @@ void entry_failure(const std::filesystem::path &root) {
 	CHECK(get(only_t.handle, "t:k", DETENT_OK) == 1);
 	CHECK(writer.publish_delta({"t", "u"}, "u", {{"u:k", 2}}, {}) == 2);
 	const auto u2 = x::PreparedReader::selection(store, ::getuid(), "u").descriptor.generation;
-	const auto metadata = store / (detent::local::generation_name(u2) + ".read");
-	std::filesystem::rename(metadata, root / "entry-failure.read");
+	const auto record = store / (detent::local::generation_name(u2) + ".image");
+	std::filesystem::rename(record, root / "entry-failure.image");
 	for (const std::int64_t v : {3, 4}) {
 		CHECK(writer.publish_delta({"t", "u"}, "t", {{"t:k", v}}, {}) == std::uint64_t(v));
 		CHECK(get(both.handle, "t:k", DETENT_OK) == v && get(only_t.handle, "t:k", DETENT_OK) == v);
 		CHECK(get(both.handle, "u:k", DETENT_OK) == 1); // its last generation, without retrying
 	}
 	CHECK(detent_refresh(both.handle) == DETENT_UNAVAILABLE && get(both.handle, "t:k", DETENT_OK) == 4);
-	std::filesystem::rename(root / "entry-failure.read", metadata);
+	std::filesystem::rename(root / "entry-failure.image", record);
 	CHECK(get(both.handle, "u:k", DETENT_OK) == 1); // remembered at the sequence it failed at
 	CHECK(detent_refresh(both.handle) == DETENT_OK && get(both.handle, "u:k", DETENT_OK) == 2);
 	CHECK(writer.publish_delta({"t", "u"}, "t", {{"t:k", 5}}, {}) == 5);
@@ -440,7 +440,7 @@ void damaged_page(const std::filesystem::path &root) {
 	std::ifstream in(store / "selected", std::ios::binary);
 	std::string bytes{std::istreambuf_iterator<char>(in), {}};
 	in.close();
-	// The last byte of n060's `.read` digest: its page (the third) still decodes.
+	// The last byte of n060's metadata digest (the entry's `read`): its page (the third) still decodes.
 	const auto at = bytes.rfind(name(60)) - 1;
 	CHECK(bytes[at] == 4);
 	bytes[at + detent::local::table_entry_bytes(4) - 1] ^= 1;
@@ -510,14 +510,53 @@ void refresh_memo(const std::filesystem::path &root) {
 	Opened r(store);
 	CHECK(r.status == DETENT_OK);
 	const auto selected = x::PreparedReader::selection(store, ::getuid(), "t").descriptor.generation;
-	const auto metadata = store / (detent::local::generation_name(selected) + ".read");
-	std::filesystem::rename(metadata, root / "memo-hidden.read");
+	const auto record = store / (detent::local::generation_name(selected) + ".image");
+	std::filesystem::rename(record, root / "memo-hidden.image");
 	CHECK(get(r.handle, "t:rev", DETENT_UNAVAILABLE) == -7);
 	CHECK(get(r.handle, "t:rev", DETENT_UNAVAILABLE) == -7); // remembered
-	std::filesystem::rename(root / "memo-hidden.read", metadata);
+	std::filesystem::rename(root / "memo-hidden.image", record);
 	CHECK(get(r.handle, "t:rev", DETENT_UNAVAILABLE) == -7); // still remembered: the word holds
 	CHECK(detent_refresh(r.handle) == DETENT_OK);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 1 && t::stats(r.handle).attached == 1);
+}
+// A generation's root and reader metadata are one 512-byte `.image` record, read once: a `.read` beside
+// it (a refused layout 3 store's leftover) is never read, and a record of the root alone does not attach.
+void image_record(const std::filesystem::path &root) {
+	const auto store = root / "image-record";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer.publish_json(knobs(1)) == 1);
+	const auto selected = x::PreparedReader::selection(store, ::getuid(), "t").descriptor.generation;
+	const auto record = store / (detent::local::generation_name(selected) + ".image");
+	const auto stray = store / (detent::local::generation_name(selected) + ".read");
+	CHECK(std::filesystem::file_size(record) == detent::local::image_record_bytes && !std::filesystem::exists(stray));
+	{
+		std::ofstream out(stray, std::ios::binary);
+		out << std::string(detent::local::prepared_metadata_bytes, 'z');
+	}
+	{
+		Opened r(store);
+		CHECK(r.status == DETENT_OK && get(r.handle, "t:rev", DETENT_OK) == 1);
+	}
+	std::filesystem::remove(stray);
+	// The root alone, under the record's name: the record's size is refused, nothing attaches.
+	std::ifstream in(record, std::ios::binary);
+	const std::string whole{std::istreambuf_iterator<char>(in), {}};
+	in.close();
+	const auto saved = root / "image-record.saved";
+	std::filesystem::rename(record, saved);
+	{
+		std::ofstream out(record, std::ios::binary);
+		out << whole.substr(0, detent::local::paged::root_bytes);
+	}
+	{
+		Opened r(store);
+		std::int64_t out = 0;
+		CHECK(r.status != DETENT_OK || detent_get(r.handle, S("t:rev"), none, none, -7, &out) != DETENT_OK);
+	}
+	std::filesystem::remove(record);
+	std::filesystem::rename(saved, record);
+	Opened r(store);
+	CHECK(r.status == DETENT_OK && get(r.handle, "t:rev", DETENT_OK) == 1);
 }
 // A store of two packs: the first lookup maps one, and some key lives only in the other.
 constexpr int wide_knobs = 60000;
@@ -820,15 +859,15 @@ void values(const std::filesystem::path &root) {
 	CHECK(get(listed.handle, "t:rev", DETENT_NOT_OPENED) == -7);
 	CHECK(get(listed.handle, "u:all", DETENT_OK, -7, S("x")) == 1);
 	CHECK(detent_revision(listed.handle, S("t"), &revision) == DETENT_NOT_OPENED);
-	// A failed switch keeps the installed view (D4): hide the new generation's reader metadata.
+	// A failed switch keeps the installed view (D4): hide the new generation's image record.
 	CHECK(writer.publish_json(knobs(4)) == 4);
 	const auto selected = x::PreparedReader::selection(store, ::getuid(), "t").descriptor.generation;
-	const auto metadata = store / (detent::local::generation_name(selected) + ".read");
-	std::filesystem::rename(metadata, root / "hidden.read");
+	const auto record = store / (detent::local::generation_name(selected) + ".image");
+	std::filesystem::rename(record, root / "hidden.image");
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 3);
 	CHECK(detent_refresh(r.handle) == DETENT_UNAVAILABLE);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 3);
-	std::filesystem::rename(root / "hidden.read", metadata);
+	std::filesystem::rename(root / "hidden.image", record);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 3); // remembered until the store word moves or a refresh
 	CHECK(detent_refresh(r.handle) == DETENT_OK);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 4);
@@ -836,17 +875,16 @@ void values(const std::filesystem::path &root) {
 	// attempt moves the word past the memo, so the lookup retries at once and answers the new generation.
 	struct Race {
 		detent::testing::GenerationWriter &writer;
-		std::filesystem::path store, hidden;
+		std::filesystem::path store, hidden, fifth, fifth_hidden;
 		std::filesystem::path metadata{};
 		int fired = 0;
-	} race{writer, store, root / "raced.read"};
-	auto selected_metadata = [](const std::filesystem::path &at) {
+	} race{writer, store, root / "raced.image", {}, root / "fifth.image"};
+	auto selected_record = [](const std::filesystem::path &at) {
 		const auto generation = x::PreparedReader::selection(at, ::getuid(), "t").descriptor.generation;
-		return at / (detent::local::generation_name(generation) + ".read");
+		return at / (detent::local::generation_name(generation) + ".image");
 	};
 	CHECK(writer.publish_json(knobs(5)) == 5);
-	const auto fifth = selected_metadata(store);
-	std::filesystem::rename(fifth, root / "fifth.read");
+	race.fifth = selected_record(store);
 	t::install(
 	    [](t::Window at, void *context) noexcept {
 		    auto &race = *static_cast<Race *>(context);
@@ -859,10 +897,14 @@ void values(const std::filesystem::path &root) {
 			    return;
 		    }
 		    try {
+			    // The writer recovers its selected generation to publish over it, so the fifth's record
+			    // goes only after the publish (or with the publish's collection), before the attempt reads it.
 			    if (race.writer.publish_json(knobs(6)) != 6)
 				    std::abort();
+			    std::error_code collected;
+			    std::filesystem::rename(race.fifth, race.fifth_hidden, collected);
 			    const auto generation = x::PreparedReader::selection(race.store, ::getuid(), "t").descriptor.generation;
-			    race.metadata = race.store / (detent::local::generation_name(generation) + ".read");
+			    race.metadata = race.store / (detent::local::generation_name(generation) + ".image");
 			    std::filesystem::rename(race.metadata, race.hidden);
 		    } catch (...) {
 			    std::abort();
@@ -872,7 +914,7 @@ void values(const std::filesystem::path &root) {
 	// Attaches: t's failed attempt and u's fifth, which publishes alone; then t's and u's sixth.
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 6 && race.fired == 4);
 	t::install(nullptr, nullptr);
-	std::filesystem::remove(root / "fifth.read");
+	std::filesystem::remove(race.fifth_hidden);
 	CHECK(t::stats(r.handle).generations == 2);
 }
 #ifdef __APPLE__
@@ -925,13 +967,13 @@ void acl_grants(const std::filesystem::path &root) {
 		}
 	};
 	CHECK(reads() && recovers());
-	// Each kind of file each path reads: `selected`, `.image`, `.lease` and packs by both; `change` and
-	// `.read` by the reader; `.owner` by the recovery; the directory by both (the walk and the open).
+	// Each kind of file each path reads: `selected`, `.image`, `.lease` and packs by both; `change` by the
+	// reader; `.owner` by the recovery; the directory by both (the walk and the open).
 	const struct {
 		std::string_view kind;
 		bool reader, recovery;
 	} kinds[] = {{"selected", true, true}, {".image", true, true}, {".lease", true, true}, {".pack", true, true},
-	             {"change", true, false},  {".read", true, false}, {".owner", false, true}, {"", true, true}};
+	             {"change", true, false},  {".owner", false, true}, {"", true, true}};
 	std::string accepted;
 	for (const auto &kind : kinds) {
 		std::vector<std::filesystem::path> granted;
@@ -954,7 +996,7 @@ void acl_grants(const std::filesystem::path &root) {
 		throw std::runtime_error("ACL grants accepted by" + accepted);
 	// The one helper every store file's check goes through.
 	{
-		const auto record = files_of(store, ".read").front();
+		const auto record = files_of(store, ".image").front();
 		struct stat info{};
 		CHECK(::stat(record.c_str(), &info) == 0);
 		x::RecoveryFile fd(::open(record.c_str(), O_RDONLY | O_CLOEXEC));
@@ -1291,6 +1333,7 @@ int main(int argc, char **argv) {
 	    {"damaged_page", damaged_page},
 	    {"damaged_attached", damaged_attached},
 	    {"refresh_memo", refresh_memo},
+	    {"image_record", image_record},
 	    {"replaced_change", replaced_change},
 	    {"transient_miss", [](const std::filesystem::path &root) { transient_miss(wide(root)); }},
 	    {"capped", [](const std::filesystem::path &root) { capped(wide(root)); }},
