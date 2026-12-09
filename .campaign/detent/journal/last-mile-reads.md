@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-161822-b9d646 261208-161826-2913e7 261208-161828-f63b51 261208-161832-3c65db 261208-161835-aac2b3 261208-161839-941bfe 261208-161842-eca74c 261208-141818-427436 261208-141820-6ee97f
+State: waiting on jobs 261208-161822-b9d646 261208-161826-2913e7 261208-161828-f63b51 261208-161832-3c65db 261208-161835-aac2b3 261208-161839-941bfe 261208-161842-eca74c
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,6 +22,9 @@ A3 round at Detent:d6251ad5 (pushed), seven exclusive compares, head vs main Det
 src, include, bindings, cmake, probes (so macos-native-counts' test-only merge keeps them): b9d646 (S4
 warm, first, touch), 2913e7 (S4 evict, replace), f63b51 (S1000 warm), 3c65db (S1000 first), aac2b3
 (S1000 evict), 941bfe (S1000 replace), eca74c (Python, Rust, detent get).
+Fails-without done (state done, exit 1, read whole): 427436 "FAIL shared_segments: adopted: the
+unchanged knob's read verified 3 pages, want none"; 6ee97f "FAIL shared_chain: publish 3 holds 487684
+mapped bytes, the full segment (471956) still among them".
 
 Session 6 (fork_adoption): the extra mapping was the in-process writer's (diagnosis bb1348); fix
 Detent:1942a75c (writer gone before the fork, no store file mapped after close in either process);
@@ -50,7 +53,6 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
    the perf note's Verdict.
 2. Final suite after macos-native-counts lands (main's test_authority_service and
    test_authority_transport_peers_completion fail on macOS until then): merge main, campaign verify.
-3. Read fails-without 427436 and 6ee97f when they run.
 
 Ranked plan (expected gains are estimates from the marks):
 1. C2 S1000: refresh only entries whose slot sequence moved, merge instead of sort: walk 0.80 ms -> tens
