@@ -17,10 +17,13 @@ stays.
    the paged root everywhere (reuse, compaction, recovery, `metadata.root_checksum`). The entry's
    `read` and `.live`'s `read_digest` become the SHA-256 of `.image`'s bytes 320 to 511. No table or
    `.live` encoder changes.
-3. **The layout moves: `agent_store_layout` 3 to 4.** It is the one format marker. A store of layout 3
-   is refused once (`LayoutRefused`), its `selected` removed, and the agent bootstraps a full copy
-   (`docs/mechanisms/dense-pages.md`'s rule). Generation ids hash the layout (`derive_generation`), so
-   no name of a layout 3 store is ever a layout 4 generation's.
+3. **The layout moves: `agent_store_layout` 3 to 4.** It is the one format marker. A table of any
+   other layout, older or newer, is refused once (`LayoutRefused`) on its layout field alone, with no
+   check of that layout's shape: `selected` is removed and the agent bootstraps a full copy (D43; rc5's
+   design D5). `PagedTable` decides it (`store_table.cc`), built ahead of step 3 with the review's F1
+   test: the current table with only its layout field lowered or raised is refused once and
+   refetched. Generation ids hash the layout (`derive_generation`), so no name of a layout 3 store is
+   ever a layout 4 generation's.
 4. **Collection takes every name of a generation.** `parse_generation_name` keeps the three suffixes
    it writes (`.lease`, `.image`, `.live`) for every check, and collection treats any other
    `generation-<32 hex>.<suffix>` as its generation's: a refused store's `.read` files are removed
@@ -47,11 +50,14 @@ Sources, about 45 sites in 14 files:
 | `src/detent_local/disk_store.cc` | the artifact census (no `ReaderMetadata` kind) |
 | `include/detent_local/disk_ledger.hh` | `generation_peak`: one file fewer (4 entries, not 5) |
 | `src/detent_local/trusted_restart.cc` | metadata from `.image`'s tail, not `.read`; `live.read_digest` over the tail |
-| `src/detent_local/generation.cc` | `select_entry` reads and checks 512 bytes; the recovery's `.image` mapping (`trusted_file` size, the root hash over the first 320 bytes) |
+| `src/detent_local/generation.cc` | `select_entry` reads and checks 512 bytes; the recovery's `.image` mapping (both `trusted_file` sites' size, the root hash over the first 320 bytes) |
 | `src/detent_local/generation_file_access.hh` | `Selected` carries the metadata bytes beside the root |
 | `src/detent_local/prepared_reader.cc`, `.hh` | `attach` decodes `Selected`'s metadata (no open); `record`'s `.read` case; dead code (decision 6) |
 | `src/detent_local/names.hh` | the suffix; collection's generation rule (decision 4) |
 | `include/detent_local/derived_ids.hh` | the layout |
+| `src/detent_local/store_table.cc` | another layout is `LayoutRefused` on its field alone (built: review F1) |
+| `src/detent_local/reader_metadata.cc`, `.hh` | `validate_reader_metadata_prefix` goes (decision 6) |
+| `docs/DISK_LIFECYCLE_ARCHITECTURE.md` | startup checks `.image`'s two halves, not `.read` |
 | `include/detent_local/store_table.hh`, `src/detent_local/live_record.hh` | the `read` field's comment |
 
 Tests, about 80 sites in 16 files: `test_reader_metadata.cc` (17; the prefix cases go with decision
@@ -60,11 +66,25 @@ the same `GenerationUnavailable` outcome), `test_agent_store.cc` (12), `test_pag
 (7), `test_paged_root_partial_reclaim.cc` (6: cut `.image` records of every length 0 to 512),
 `trusted_records.hh`, `agent_store_fixture.hh`, `test_agent_store_crash.cc`, `test_trusted_restart.cc`,
 `test_foreign_generation.cc`, `test_prepared_collection.cc`, `test_paged_root_reclaim.cc`,
-`test_read_counters.cc`, `prepared_client_probe.cc`, `derived_names_grep.sh`,
+`test_read_counters.cc`, `prepared_client_probe.cc`, `derived_names_grep.sh`, `test_disk_store.cc`
+(F1's layout cases),
 `tests/detent_delivery/verify_local_format.py` (layout 4, a 512-byte `.image`, no `.read`), and the
 CMake list. Docs naming `.read`: `docs/LOCAL_IMAGE_FORMAT.md`, `docs/HOW_IT_WORKS.md`, the mechanisms
 (`trusted-restart.md`, `dense-pages.md`, `generation-writer.md`, `sync-groups.md`, `read-counters.md`).
 A diff of 300 to 500 lines.
+
+## Upgrade and rollback
+
+1. **Upgrade (layout 3 store, layout 4 agent):** the agent refuses the table once, opens empty and
+   refetches; the old generations' files go at collection unless a reader holds them.
+2. **Rollback (layout 4 store, a layout 3 agent that carries the rule):** the same, in the other
+   direction. A rollback to a binary without the rule (`main` before this quest lands) fences on a
+   newer table: rolling back to it means removing the store directory, which the RC states.
+3. **Readers across the skew:** an in-process reader of the old library keeps answering from the
+   generations it leases (D4) and fails each new attach on a table of the other layout; a reader of
+   the new library fails against the old table until the agent has refused it and published.
+4. **Between the refusal and the first publish** readers get `GenerationUnavailable`: there is no
+   `selected`.
 
 ## Crash and atomicity
 
@@ -105,10 +125,13 @@ Step 3 does not touch the other three; each is a check the tests require (`share
 
 ## Expected
 
-- **C2 S4 unchanged, p99:** 1,027 - 83 = about 0.94 ms; 0.94 to 0.96 ms with the 512-byte read and
-  the noise of fac827's runs (A/A at p99 about 5 us). Margin 40 to 60 us: thin. The head's 16
-  slowest unchanged reads in c7d73e sat at 1.00 to 1.19 ms, so some runs' p99 may stay over;
-  the exclusive before/after decides, against the same rule as steps 6 and 7.
+- **C2 S4 unchanged, p99:** about 0.94 to 0.99 ms. 83 us is the marks build's slow median (c7d73e),
+  subtracted from a non-marks p99 (fac827); the p99 read's own `attach.metadata` may be smaller, and
+  the 512-byte read stays one page. Margin 10 to 60 us: thin. The head's 16 slowest unchanged reads
+  in c7d73e sat at 1.00 to 1.19 ms, so some runs' p99 may stay over. The exclusive before/after
+  measures it. Step 3 stays either way (owner-ruled); on a miss, C2 S4 becomes A4's gap, and the next
+  levers are skipping the adoption's re-check (about 20 us slow, which `replaced` forbids today) or a
+  collection count in `change` (another format change).
 - **C2 S4 changed, p99:** 862 us to about 0.78 to 0.80 ms. **C2 S1000:** 35 to 47 us off p50.
 - **C3, unlocked:** 0.20 to 0.25 ms off p50 (`attach.metadata` is 243 us of S4's 2,028 us of marks,
   225 us at S1000): still over, 2.0 and 2.4 ms. **C3 with residency** (D201 (a)): 36 to 83 us more

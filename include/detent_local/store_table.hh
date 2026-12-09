@@ -65,7 +65,7 @@ class TableRefused : public std::runtime_error {
   public:
 	using std::runtime_error::runtime_error;
 };
-// A whole store of an older layout: a table of an older layout, or a root it names in an older format.
+// A whole store of another layout: a table of another layout, or a root it names in an older format.
 // No other layout is read (D43): the agent refuses the store once and bootstraps a fresh copy. A newer
 // layout is not this agent's to remove: it fences like damage.
 class LayoutRefused : public TableRefused {
@@ -83,7 +83,7 @@ static_assert(table_entry_bytes(255) < table_page_bytes);
 // verifies a page. With an account, a verified page is marked (VerifiedPages) and not hashed again.
 class PagedTable {
   public:
-	// Throws TableRefused, LayoutRefused for a whole table of an older layout.
+	// Throws TableRefused, LayoutRefused for a table of another layout (its layout field alone decides).
 	explicit PagedTable(std::vector<char> bytes, std::shared_ptr<distribution::StorageLedger> account = {});
 	// The table `size` bytes long open at `fd`, mapped read-only as segments are: a read touches only the
 	// header, the index and the pages it reaches. Throws std::system_error when it cannot map.
