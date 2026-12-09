@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: waiting on jobs at strata:8d56bf06 (pushed): 203614-5aaafa 203617-aed11a 203621-eeba2f 203625-111734 203629-5bc1e6 203634-08401a, suite 203819-a98b06, 22 fails-without 203650..203814 (all 261208-, listed in Doing)
+State: waiting on jobs at strata:8d56bf06 (pushed), A4 rerun 221412-49223c (records-only round: evidence table filled, review file removed from the branch): 203614-5aaafa 203617-aed11a 203621-eeba2f 203625-111734 203629-5bc1e6 203634-08401a, suite 203819-a98b06, 22 fails-without 203650..203814 (all 261208-, listed in Doing)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -232,18 +232,29 @@ Round 4 (lead: the install path's V5 sweep, table first):
 
 ## Evidence
 
-Round 4, strata:90384831 (journal pin 804b671); A4's table re-recorded at strata:58ec681a (docs
-only), the mutants rerun there. Every log read whole (FAIL lines grouped, result lines). Round 3's jobs are superseded.
+Round 6, strata:8d56bf06 (the brief's table; ids are 261208-). A mutant job's exit 1 is its
+mutant killed (the lead read the FAIL lines). A4's rerun at 8d56bf06 is queued.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261208-123650-ca6796: close-cut 16 256 cases ok, close-cut 41 656 ok, 0 FAIL, 0 "holds no group"; fails-without 261208-112957-fb397a (9748b770, journal 804b671: 7 "close cut, two disk, a write" FAIL), 261208-083134-8f6bbf |
-| A2 | 261208-123650-ca6796: checkpoint-cut 16 128 cases ok, 0 FAIL; fails-without 261208-141207-1128d4 (close-index-unflushed: 72 FAIL, 64 "flushes each device once: journal 1, index 0", 8 "index older than the journal" P_H 5 < base 6); D196's base 261208-102151-27eeac (941e2e7a: 19 "index older than the journal") |
-| A3 | 261208-123650-ca6796 (flush counts checked by value in close-cut and checkpoint-cut); mutants 261208-141207-1128d4 (close-index-unflushed, above) and 261208-141209-314ae7 (close-unbarriered, close-cut 16: 74 FAIL, 64 "flushes each device 1 times: journal 0, index 1", 10 "journal older than the index" P_H 6 > E 5); table in docs/mechanisms/group-close.md |
-| A4 | docs/mechanisms/group-close.md at strata:58ec681a, from 261208-123805-d89abe (strict, 941e2e7a vs 90384831, two runs alternated, ms per group): checkpoint 12.05/5.79 -> 49.98/51.90, checkpointing close 8.06/4.74 -> 33.65/36.25, head-moving release 1.55/1.03 -> 22.57/22.63; device flushes 0 -> 2/2/1; syncs unchanged (25.10, 21.12, 4.00). Reduction is strata-flush-cost's (D199) |
+| A1 | 203614-5aaafa; fails without: 083134-8f6bbf, 112957-fb397a |
+| A2 | 203614-5aaafa; fails without: 203650-822ae7 |
+| A3 | 203614-5aaafa; fails without: 203650-822ae7, 203654-84271d, 203657-9eebe2 |
+| A4 | 221412-49223c (rerun of 123805-d89abe at 8d56bf06, base 941e2e7a; queued); docs/mechanisms/group-close.md. Reduction is strata-flush-cost's (D199) |
+| A5 | 203819-a98b06 (suite), 203634-08401a; fails without: 203810-29122e, 203814-6fc278 |
 | A6 | docs/mechanisms/group-close.md at strata:58ec681a: "strata's head never passes the journal's flushed log" (D197 commit sites, 11 rows) and "The install path on the index's device" (13 rows, table first at strata:dd61f3d2); every file:line checked against the head |
-| A7 | 261208-123619-01932e: release-cut 256 2304 cases ok, 1536 head-moving releases, 0 FAIL, 0 "journal older"; running-cut 32 864 ok, 0 FAIL (14 coin cuts counted apart for journal-running-cut); install_test plain ok (240 activation cuts over 28 ops, 64 damaged-stage cuts). Fails-without: 261208-141211-37e8ed (release-unflushed, release-cut 2: 16 FAIL, 12 "flushes the journal's device first: 0", 4 "journal older than the index"), 261208-141213-8b634c (install-unflushed: 4 FAIL "index older than the journal" P_H 0), 261208-141214-a24182 (activation-unordered, release-cut 64: 3 FAIL P_b > P_H), 261208-141216-bda7a4 (install-unordered: 13 FAIL P_b > P_H), 261208-141218-7049e1 (holder-unordered-plain: 4 FAIL staged file missing), 261208-141219-63737d (sweep-unordered: 27 FAIL); base 261208-115749-697ae3 (894eb94c: 28 install-coin FAIL of 2304) |
-| A5 | 261208-123653-f0b9e4 (crash seed=1-41 plain: 820 cases ok, 0 FAIL); suite 261208-123657-a22bd4 (157 of 157 passed, 0 failed) |
+| A7 | 203617-aed11a, 203621-eeba2f, 203625-111734, 203629-5bc1e6; fails without: 203701-5085a6, 203704-a6d4f0, 203708-aca015, 203711-76d592, 203715-1d6f0e, 203719-4abb67, 203723-b70ca6, 203727-2224ae, 203731-9ce193, 203736-4682c0, 203740-6c0d35, 203744-4a680a, 203748-4b4a84, 203752-3d38c4, 203756-9aa9bd, 203800-683528, 203805-fd39f5 |
+
+Review findings (round 5, each by its mutant's fails-without at 8d56bf06):
+
+| Finding | Evidence |
+|---|---|
+| F1 | 203711-76d592 |
+| F2 | 203719-4abb67 |
+| F3 | 203723-b70ca6, 203727-2224ae |
+| F4 | 203731-9ce193, 203736-4682c0, 203740-6c0d35, 203805-fd39f5 |
+| F5 | 203748-4b4a84 |
+| F6 | 203708-aca015 |
 
 ## Messages
 
@@ -348,3 +359,5 @@ Nothing. (Round 5's F2-F4 file-set block cleared: the lead widened the set.)
 29. Round 6 adds row 12's two mutants (`unlink-unbarriered`, `found-unflushed`, strata-refound-build's)
     to the fails-without, for A5: the merge's rows are the found path's, and they check both of
     row 12's ordering points at this head.
+30. The lead widened the file set with include/strata/core/index_checkpoint.hh: strata:201eda36
+    changed it (+1 line, F4's retention gate, ruling 24).
