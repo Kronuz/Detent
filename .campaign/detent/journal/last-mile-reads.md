@@ -183,6 +183,7 @@ Session 14 (step 3 finished, Detent:143ea8e6; State ready for review at Detent:b
 - Suite: native 261209-064056-0e4e8f, pins 261209-064057-013d77.
 - Measurement: smoke 261209-064058-eaf5c4 (light), exclusive 261209-064100-8719ce (C2 S4
   core-replace, head vs e372732b, 10 min).
+- Residency head tests rerun at the head: 261209-064141-de44a2 (of 241cb6).
 - Cancelled as superseded: 261209-061938-9b9b7a, 261209-061943-a6ad0c.
 
 Session 13 (step 3, Detent:e81150c5): smoke 261209-061938-9b9b7a (light, core-replace:S4 at head and
