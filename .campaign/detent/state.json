@@ -49935,7 +49935,62 @@
       "worktree": ""
     },
     "strata-flush-cost": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-09T02:34:12",
+          "base": "986202711303017c51e3b338421682ffc2c0cb62",
+          "blobs": {
+            "CHANGELOG.md": "100644:8c4c71c194d6e813197fe92f4f2f9e1c24432982",
+            "CMakeLists.txt": "100644:c0dc3f639b138264622944190cbcfb190be5f596",
+            "bench/refound/refound_cost.cc": "100644:67d0e9d09cf0318bade03a0bef980a9ba2037bb6",
+            "docs/mechanisms/group-close.md": "100644:c5f184e7b254248bdd87575bbed1e9cd17c571a7",
+            "include/strata/group/group.hh": "100644:17797255ec759f94b6b3804d967cad646e16b656",
+            "include/strata/group/refound.hh": "100644:c1d386eab857c92e26bb113fdc8fb5a2df751612",
+            "test/group/host_io.hh": "100644:2ef48026860dbc2b897cc4b5deba8ad91b1662e6",
+            "test/group/refound_mutants.py": "100755:5a44baad41b6926d1de121e617c10c08358d2629",
+            "test/group/refound_test.cc": "100644:34e27faddc97e7e6dbc3a46840c34e986ee9820b",
+            "test/group/world.hh": "100644:2714ff20af29aa9829d9144f89693f1774897d45"
+          },
+          "by": "review",
+          "commit": "4fdfaa23c4ee6617cc872aa0041ee9cf2734fec3",
+          "criteria": "537ba2507dba7c9d",
+          "diffs": {
+            "CHANGELOG.md": "8bfc3bb290507b39",
+            "CMakeLists.txt": "90f40dc06cb3c544",
+            "bench/refound/refound_cost.cc": "225698422eb67aef",
+            "docs/mechanisms/group-close.md": "43071cfca2e42df3",
+            "include/strata/group/group.hh": "3eabe763b8c1c656",
+            "include/strata/group/refound.hh": "7ff4507e4615bd5e",
+            "test/group/host_io.hh": "68df1246690e6bc9",
+            "test/group/refound_mutants.py": "6731433177fbb9ca",
+            "test/group/refound_test.cc": "a8ffd18fa5d928e3",
+            "test/group/world.hh": "cdf3ff8015334b50"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'f=docs/mechanisms/group-close.md; bad=$(grep -n \"flush_journal\\|head-moving release\\|release moves strata\\|publication.s turn is not synced\" \"$f\" | grep -v \"^135:.*22x per head-moving release\"); if [ -n \"$bad\" ]; then printf \"%s\\n\" \"$bad\" | while IFS= read -r l; do echo \"FAIL stale: $l\"; done; exit 1; fi; echo \"ok: only the before-D199 cost line remains\"'",
+                  "commit": "4fdfaa23c4ee6617cc872aa0041ee9cf2734fec3",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-023001-93121b",
+                  "level": "light",
+                  "seconds": 2.5,
+                  "state": "done",
+                  "what": "bash -c 'f=docs/mechanisms/group-close.md; bad=$(grep -n \"fl at 4fdfaa23c4ee"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "621151b605371a58ae1f5d1da539969458ccd030",
+          "reviewed": "1ec987cd2c4c545b69d3186562fb605b0081ac2e",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "986202711303017c51e3b338421682ffc2c0cb62",
       "branch": "quest/detent/strata-flush-cost",
@@ -49973,7 +50028,7 @@
       "risk": "high",
       "status": "review",
       "title": "strata's no-loss flushes cost a barrier on one device and nothing extra in full mode",
-      "updated": "2026-12-09T01:29:34",
+      "updated": "2026-12-09T02:34:12",
       "worktree": "../strata-wt/detent/strata-flush-cost"
     },
     "superseded-sweep": {
