@@ -44,7 +44,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending the consensus pin bump: `test_authority_spki_pins` (tests/detent_authority/test_spki_pins.py: a renewed certificate on the same key is admitted, all three ready; a CA-signed certificate with three's subject on another key is refused, nodes 1 and 2 ready and node 3 never ready for 6 s), plus the config-key check in test_voter_hosts.cc. Not run: at the old pin `Peers` compares certificate digests. |
+| A2 | 261209-072219-f3e9d4 (grep job at b722b956: no `certificate_sha256` in src, include, docs, site or tests but the one rejection check in test_voter_hosts.cc) |
+| A3 | pending the pin bump |
+
+Examined, no criterion: 261209-071952-5750e3, a build and ctest of voter_hosts, private_config and history_large_base at 1871e721 (queued).
 
 ## Result
 
