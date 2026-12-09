@@ -105,6 +105,36 @@ lowest clock. The changed read, which maps one segment, meets the bar (862 us p9
 read maps and verifies a second one, the full segment, when the previous generation's reads never
 mapped it ("Step 6": its offers are only what the donor mapped).
 
+### What would move each miss under 1 ms
+
+Estimates from the phases above until a before/after measures them; none is built.
+
+1. C2 S4 unchanged, p99 (80 us over). Offers carried forward: a new table is offered the donor's
+   offers it did not adopt as well as what the donor mapped, so a namespace's full segment stays
+   mapped and checked while its generations reference it. The unchanged read then opens one segment,
+   as the changed read does (862 us p99, met): `seg.*` 62 us at full clock, about 120 us in the slow
+   mode, so p99 about 0.93 to 0.96 ms; the unverified leaf's `page.verify` stays. Cost: one round in
+   `lazy_page_access.cc` and `core.cc`, the lifecycle table in `reader-core.md` first (the bound becomes
+   the segments the namespace's live generations reference), a value test (an unchanged read after a
+   changed one verifies no new segment). Plan step 3 (`.read` in `.image`, format change) adds 35 to
+   47 us (70 to 95 us slow) of margin.
+2. C3 S4 and S1000 (1.2 to 1.6 ms over at p50, 3.3 to 3.9 ms at p99). Waiting is 1.27 to 1.67 ms on
+   6 to 7 serial faults, CPU 0.88 to 1.0 ms. Advice issued just before each fault won nothing (2a), so
+   page-in has to overlap or shrink:
+   - Parallel page-in (plan step 2b): issue `change` and `selected` together, then `.image`, `.lease`
+     and `.read` together, then the segment page. The names form three dependent levels, so at best
+     three waits of about 0.2 ms remain: about 0.6 ms of wait plus the CPU, 1.5 ms p50 (S4). Cost: one
+     round in five reader files, no format change.
+   - One read for the segment's first 64 KB page instead of its five serial faults (`page.verify`,
+     486 us of S4's 2,028 us marks): about 0.3 ms. Cost: small, in `lazy_page_access.cc`.
+   - Plan step 3 (format change, design review): one cold file fewer, 0.2 to 0.25 ms.
+   - Together, C3 S4 lands near 1.0 to 1.2 ms p50; p99 stays over, since it is the same work at half
+     clock (2.2 ms CPU alone in the slowest 60 reads). The oracle cell (`core-oracle`) bounds the
+     overlap: every range the cold read pulls in, preread in parallel from the timed start.
+   - Not a reader change: the agent keeps the live generation's reader files resident (`mlock`, 2.8 MB
+     at S4, about 20 MB at S1000, or the reader's pages only), so C3 happens only before the agent
+     maps them; or the owner sets the cold bar apart from 1 ms. Both are owner decisions.
+
 ## The runs
 
 Host `kronuz` (the reference host of the design note: i9-9980HK, macOS 15.6, APFS), Homebrew LLVM
