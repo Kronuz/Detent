@@ -34483,7 +34483,157 @@
       "updated": "2026-12-09T01:28:56"
     },
     "last-mile-reads": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-09T05:49:08",
+          "base": "a9ab5ac4d89cbf3d09a4667bc1dd460c9c38fe34",
+          "blobs": {
+            "docs/design/last-mile-reads.md": "100644:da48828f876801838c9f0e70ee6589470575f71d",
+            "docs/design/last-mile-step3.md": "100644:9cec72a53e24d3421e59f636fa5117fe763942a2",
+            "docs/mechanisms/reader-core.md": "100644:99cf98aa7404e143deff4e228d10c316f5d12708",
+            "docs/mechanisms/store-residency.md": "100644:423287c5c237ee4e2d508384f5feaf915fe62110",
+            "docs/mechanisms/verified-page-bitmap.md": "100644:521bbf76cf4430f2e5c9b7683e98f2e79321d4d7",
+            "docs/perf/last-mile-reads-probe.cc": "100644:a9e39c0e6a011cacb1db5541740973da8c14c2d0",
+            "docs/perf/last-mile-reads-python.py": "100644:99df7920690e7545321603cff8b2b5eba356f434",
+            "docs/perf/last-mile-reads-rust.rs": "100644:fe630ad383783cefd70bd5287ff05cb06e000689",
+            "docs/perf/last-mile-reads.md": "100644:5e275e5961028e3eceb7203f09c212e2bc083e55",
+            "docs/perf/last-mile-reads.py": "100644:597bb1abe9ab53b5a0948cf12f69a3cb0ef6783a",
+            "docs/perf/last-mile-reads.sh": "100755:46e0322918136a6a4af5b5295d4bd4cd8613916f",
+            "include/detent_delivery/coordinator.hh": "100644:4b69cc3bc4a5c7b51e046aba63c3dcf3533a59dc",
+            "include/detent_local/agent_store.hh": "100644:f605207ef71e4cf5ab90e6a17558aa0d43dc1fc0",
+            "include/detent_local/disk_store.hh": "100644:4ee8da0817a06b895ab97952c571aae37fc1a8ab",
+            "include/detent_local/store_residency.hh": "100644:438ab5152a0e7cf070f87371976e1488d43d9608",
+            "include/detent_local/store_table.hh": "100644:b2d1cd98d955e3f77f515198e5b36591eddc034c",
+            "src/detent_agent/managed_host.cc": "100644:1fe8e935ae4a9f034d31d3171fb3e0183ea00c0e",
+            "src/detent_delivery/coordinator.cc": "100644:1c8083e2cd4911dd466c9f404701fec92b5b175a",
+            "src/detent_local/CMakeLists.txt": "100644:bc59f29c9e862e9d4c8df041f5cbda1fe90f24e2",
+            "src/detent_local/agent_store.cc": "100644:70a7f9eaea5ea40986f2c99527a474b6f7e71a0d",
+            "src/detent_local/disk_store.cc": "100644:902bf4f6355753acff7ab07021cadd45d41618f6",
+            "src/detent_local/lazy_page_access.cc": "100644:0e576bcdee048cc2f857ecddba5771c611f42fa8",
+            "src/detent_local/lazy_page_access.hh": "100644:d29a038c908d1096b59652e07771bc24f83f0f56",
+            "src/detent_local/store_residency.cc": "100644:33b9d028624c78cc6b3999bfa36b4f7ab694054c",
+            "src/detent_local/store_residency.hh": "100644:fe7c33b899b1967e0feae49b097894568a468b40",
+            "src/detent_local/store_table.cc": "100644:90fd903f89825d8e4bc9be6c7e73656a3b3855e9",
+            "src/detent_reader/core.cc": "100644:b81a8f287999870c68180c97624c990692e033c0",
+            "tests/detent_agent/CMakeLists.txt": "100644:21e216e402f18a45a9131df07b230d38d7a4e73a",
+            "tests/detent_agent/test_store_residency.cc": "100644:ce2bce097e2f666525c8d2927ba18ad33c836550",
+            "tests/detent_local/test_disk_store.cc": "100644:a5c562912ef709ca228753e34a4a8fa0ca879d55",
+            "tests/detent_local/test_table_pages.cc": "100644:9c5c28da21f12300cb91d551bfde76cbbcfd811e",
+            "tests/detent_reader/test_reader_core.cc": "100644:af6cefbd432760d3de58bbee3d2faa56f4de25c9"
+          },
+          "by": "review",
+          "commit": "e372732bf48308b7628766d842f2c4553d94b0cf",
+          "criteria": "badb9f836ac9dab4",
+          "diffs": {
+            "docs/design/last-mile-reads.md": "946cb69ba31d66d7",
+            "docs/design/last-mile-step3.md": "96e92f1bfe241981",
+            "docs/mechanisms/reader-core.md": "3e4b546a47771f6b",
+            "docs/mechanisms/store-residency.md": "b27c06c6275a1e73",
+            "docs/mechanisms/verified-page-bitmap.md": "ffa2d2538397524e",
+            "docs/perf/last-mile-reads-probe.cc": "a3d3ec1ed600a319",
+            "docs/perf/last-mile-reads-python.py": "93de041e6db11ea8",
+            "docs/perf/last-mile-reads-rust.rs": "e55eedad76d9d1fc",
+            "docs/perf/last-mile-reads.md": "084592993ee9c045",
+            "docs/perf/last-mile-reads.py": "42b103aae2b56f0f",
+            "docs/perf/last-mile-reads.sh": "a26d7535cedc3390",
+            "include/detent_delivery/coordinator.hh": "493a6b94e0437db2",
+            "include/detent_local/agent_store.hh": "0151e08824780d8f",
+            "include/detent_local/disk_store.hh": "4f872a99b107b053",
+            "include/detent_local/store_residency.hh": "3af42bf10482d561",
+            "include/detent_local/store_table.hh": "88e73a2a8d6c7bdc",
+            "src/detent_agent/managed_host.cc": "279b52f7dbdaca48",
+            "src/detent_delivery/coordinator.cc": "71271be16af9737b",
+            "src/detent_local/CMakeLists.txt": "c8fa37692d37f1d7",
+            "src/detent_local/agent_store.cc": "2ac16389da85cf33",
+            "src/detent_local/disk_store.cc": "619621d12531ed25",
+            "src/detent_local/lazy_page_access.cc": "cb23df6a375bf9b5",
+            "src/detent_local/lazy_page_access.hh": "6fef92bba66c25fb",
+            "src/detent_local/store_residency.cc": "c54bff0535b01d17",
+            "src/detent_local/store_residency.hh": "1ef74205d6080815",
+            "src/detent_local/store_table.cc": "de5ce4cf3dd44e69",
+            "src/detent_reader/core.cc": "8dc66fe2b46113fa",
+            "tests/detent_agent/CMakeLists.txt": "2428734049039f34",
+            "tests/detent_agent/test_store_residency.cc": "fa8163e9ba61c7e9",
+            "tests/detent_local/test_disk_store.cc": "4f4b0c9221dcde42",
+            "tests/detent_local/test_table_pages.cc": "6689b9e4f9c5c376",
+            "tests/detent_reader/test_reader_core.cc": "8579144359133138"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/rbuild -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null && cmake --build .scratch/rbuild -j4 --target test_store_residency test_local_disk_store test_local_table_pages test_agent_store && ctest --test-dir .scratch/rbuild -R '\"'\"'^(test_store_residency|test_local_disk_store|test_local_table_pages|test_agent_store)$'\"'\"' --output-on-failure'",
+                  "commit": "71bcffee651af6bf507e769a81b4ef0aa6e4e5ab",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-045140-241cb6",
+                  "level": "light",
+                  "seconds": 44.4,
+                  "state": "done",
+                  "what": "residency and layout rule: store residency, disk store, table pages, agent store tests at head"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/rbuild -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null && cmake --build .scratch/rbuild -j4 --target test_store_residency test_local_disk_store test_local_table_pages test_agent_store && ctest --test-dir .scratch/rbuild -R '\"'\"'^(test_store_residency|test_local_disk_store|test_local_table_pages|test_agent_store)$'\"'\"' --output-on-failure'",
+                  "commit": "71bcffee651af6bf507e769a81b4ef0aa6e4e5ab",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-045140-241cb6",
+                  "level": "light",
+                  "seconds": 44.4,
+                  "state": "done",
+                  "what": "residency and layout rule: store residency, disk store, table pages, agent store tests at head"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/rbuild -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null && cmake --build .scratch/rbuild -j4 --target test_store_residency test_local_disk_store test_local_table_pages test_agent_store && ctest --test-dir .scratch/rbuild -R '\"'\"'^(test_store_residency|test_local_disk_store|test_local_table_pages|test_agent_store)$'\"'\"' --output-on-failure'",
+                  "commit": "71bcffee651af6bf507e769a81b4ef0aa6e4e5ab",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-045140-241cb6",
+                  "level": "light",
+                  "seconds": 44.4,
+                  "state": "done",
+                  "what": "residency and layout rule: store residency, disk store, table pages, agent store tests at head"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F4": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/rbuild -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null && cmake --build .scratch/rbuild -j4 --target test_store_residency test_local_disk_store test_local_table_pages test_agent_store && ctest --test-dir .scratch/rbuild -R '\"'\"'^(test_store_residency|test_local_disk_store|test_local_table_pages|test_agent_store)$'\"'\"' --output-on-failure'",
+                  "commit": "71bcffee651af6bf507e769a81b4ef0aa6e4e5ab",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-045140-241cb6",
+                  "level": "light",
+                  "seconds": 44.4,
+                  "state": "done",
+                  "what": "residency and layout rule: store residency, disk store, table pages, agent store tests at head"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "4ee3d5ade9b3e9edd3d3d70ea6268e5bdfe5df90",
+          "reviewed": "",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "ab4714a5aa53cbd834c92e9f735dc8b48223486d",
       "branch": "quest/detent/last-mile-reads",
@@ -34548,7 +34698,8 @@
       ],
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "design"
       ],
       "milestone": "Release (D193)",
       "needs": [],
@@ -34559,7 +34710,7 @@
       "scope": "finishing",
       "status": "active",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-09T04:56:21",
+      "updated": "2026-12-09T05:49:08",
       "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
