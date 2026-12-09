@@ -44764,19 +44764,17 @@
       ],
       "milestone": "Release (D193)",
       "needs": [
-        "rc1-integration",
         "resource-adoption",
         "http-client-adoption",
-        "msgpack-adoption",
         "persistent-map-adoption"
       ],
       "provides": [],
-      "reason": "release item per D193's classification",
+      "reason": "D203: owner approved rc5; rc1-integration and msgpack-adoption after release",
       "repo": ".",
       "risk": "critical",
       "status": "planned",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-08T10:58:48"
+      "updated": "2026-12-09T04:26:00"
     },
     "reactor-abortlist-thread": {
       "accepted": {},
