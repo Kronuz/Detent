@@ -5,16 +5,22 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus `transport::Peers` authenticates a voter by the SHA-256 of its certificate's
+SubjectPublicKeyInfo (`key_pin`, as `NodePins` already does), not by the whole certificate's
+digest. A renewed certificate on the same key is accepted; a certificate on another key is
+refused, whoever signed it. `certificate_fingerprint` and its uses go (greenfield, D43). Detent's
+authority-spki-pins (D208) needs it before release 1's tag: Detent's voters authenticate through
+`Peers` (Detent service_runtime.cc:963).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 `Peers` (tls.h `validate_peer_identity`, `authenticated_voter`) pins by SPKI: tests by value that a
+  renewed certificate on the same key is accepted and a CA-signed certificate on another key is
+  refused, each failing without the fix (--fails-without).
+- A2 `certificate_fingerprint` is gone from include, test, bench and docs: a grep job.
+- A3 A mutant that compares the certificate digest again is killed.
+- A4 [artifact] `docs/mechanisms/admission.md` states the pin (what is hashed, what renewal keeps).
+- A5 The suite, TSan and CI pass.
 
 ## Contracts
 
@@ -23,12 +29,13 @@ quest depending on it can start before it lands.>
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-09): split from authority-spki-pins, whose contributor found `Peers` still pins
+  whole certificates (consensus 1c52e445); msg-274 had deferred it to worker-pump-removal, which
+  is after release. Small and before the tag (D208).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None: security surface.
 
 ## Tasks
 
