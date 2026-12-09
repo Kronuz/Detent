@@ -21,8 +21,9 @@ struct LazyPageTesting {
 };
 // Lock-free page resolution: one segment table per generation and a verified bit per page
 // (docs/mechanisms/verified-page-bitmap.md). Destruction drops its hold on every segment; the last
-// table holding one unmaps it. With a donor (the namespace's previous generation), a miss adopts the
-// donor's mapped segment when the directory still names that file (reader-core.md, shared segments).
+// table holding one unmaps it. With a donor (the namespace's previous generation), a miss adopts a
+// segment the donor mapped or was offered when the directory still names that file (reader-core.md,
+// shared segments).
 class PageTable final : public PagedPageAccess {
   public:
 	PageTable(int directory_fd, uid_t publisher, paged::Root, ViewLimits,

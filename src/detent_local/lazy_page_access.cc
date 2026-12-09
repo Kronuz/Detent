@@ -120,24 +120,44 @@ struct PageTable::State {
 			;
 	}
 	// Offers this table `donor`'s published segments when a mark there answers here: same files and
-	// ledgers, the same identity at a position and override bound at or past the donor's. Only the
-	// donor's slots, never its offers, so a table holds at most its own and its donor's segments.
+	// ledgers, the same identity at a position and override bound at or past the donor's. The donor's
+	// unadopted offers are carried while the directory names their files, so a segment stays offered
+	// while the store holds it (reader-core.md, shared segments).
 	void offer_from(const State &donor) noexcept {
 		if (donor.directory != directory || donor.publisher != publisher || donor.heap != heap ||
 		    donor.mapping_account != mapping_account || !root.cursor.same_identity(donor.root.cursor) ||
 		    root.cursor.position < donor.root.cursor.position || limits.overrides < donor.limits.overrides)
 			return;
+		const auto by_identity = [](const Segment *a, const Segment *b) { return a->identity < b->identity; };
 		try {
-			offers.reserve(donor.published.load(std::memory_order_acquire));
+			offers.reserve(donor.published.load(std::memory_order_acquire) + donor.offers.size());
 			for (const auto &slot : donor.slots)
 				if (auto segment = slot.load(std::memory_order_acquire); segment && offers.size() != offers.capacity()) {
 					segment->holders.fetch_add(1, std::memory_order_relaxed);
 					offers.push_back(segment);
 				}
+			std::sort(offers.begin(), offers.end(), by_identity);
+			const auto mapped = offers.size();
+			for (auto *segment : donor.offers)
+				if (offers.size() != offers.capacity() &&
+				    !std::binary_search(offers.begin(), offers.begin() + std::ptrdiff_t(mapped), segment, by_identity) &&
+				    named(*segment)) {
+					segment->holders.fetch_add(1, std::memory_order_relaxed);
+					offers.push_back(segment);
+				}
 		} catch (...) {
-			// No offers is always correct: every miss opens its segment.
+			// Fewer offers is always correct: every miss not offered opens its segment.
 		}
-		std::sort(offers.begin(), offers.end(), [](const Segment *a, const Segment *b) { return a->identity < b->identity; });
+		std::sort(offers.begin(), offers.end(), by_identity);
+	}
+	// Whether the directory still names the file `segment` maps: device, inode and size as at its open.
+	bool named(const Segment &segment) const noexcept {
+		const SegmentNames names(segment.identity);
+		struct stat entry{};
+		return ::fstatat(directory, names.payload.data(), &entry, AT_SYMLINK_NOFOLLOW) == 0 &&
+		       std::uint64_t(entry.st_dev) == segment.mapping.device &&
+		       std::uint64_t(entry.st_ino) == segment.mapping.inode && entry.st_size >= 0 &&
+		       std::uint64_t(entry.st_size) == segment.bytes.size();
 	}
 	// Drops one holder; the last unmaps the segment and returns its charge.
 	void release(Segment *segment) const noexcept {
@@ -164,13 +184,7 @@ struct PageTable::State {
 	Segment *offered(const SegmentId &identity) const {
 		const auto at = std::lower_bound(offers.begin(), offers.end(), identity,
 		                                 [](const Segment *segment, const SegmentId &key) { return segment->identity < key; });
-		if (at == offers.end() || (*at)->identity != identity)
-			return nullptr;
-		const SegmentNames names(identity);
-		struct stat named{};
-		if (::fstatat(directory, names.payload.data(), &named, AT_SYMLINK_NOFOLLOW) != 0 ||
-		    std::uint64_t(named.st_dev) != (*at)->mapping.device || std::uint64_t(named.st_ino) != (*at)->mapping.inode ||
-		    named.st_size < 0 || std::uint64_t(named.st_size) != (*at)->bytes.size())
+		if (at == offers.end() || (*at)->identity != identity || !named(**at))
 			return nullptr;
 		return *at;
 	}

@@ -1120,11 +1120,12 @@ struct Marks {
 	}
 	~Marks() { x::LazyPageTesting::install(nullptr, nullptr); }
 };
-// R2 step 6 (reader-core.md, shared segments): after a delta, an unchanged knob's read adopts the
-// segment the previous generation mapped and verified, so none of its pages is verified again. Nothing
-// is adopted at detent_refresh or when the directory names another file under the segment's name.
+// R2 steps 6 and 7 (reader-core.md, shared segments): after a delta, an unchanged knob's read adopts
+// the segment an earlier generation mapped and verified, so none of its pages is verified again; also
+// two deltas later, when the generation between read only the changed knob (`carried`). Nothing is
+// adopted at detent_refresh or when the directory names another file under the segment's name.
 void shared_segments(const std::filesystem::path &root) {
-	for (const std::string variant : {"adopted", "refreshed", "replaced"}) {
+	for (const std::string variant : {"adopted", "carried", "refreshed", "replaced"}) {
 		const auto store = root / ("shared-" + variant);
 		detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
 		CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
@@ -1132,6 +1133,10 @@ void shared_segments(const std::filesystem::path &root) {
 		Marks marks;
 		CHECK(get(r.handle, "a:k12345", DETENT_OK) == 12345 && get(r.handle, "a:k00005", DETENT_OK) == 5);
 		CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", -5}}, {}) == 2);
+		if (variant == "carried") {
+			CHECK(get(r.handle, "a:k00005", DETENT_OK) == -5); // maps the delta's segment alone
+			CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", -6}}, {}) == 3);
+		}
 		if (variant == "replaced")
 			// The same bytes under each segment's name, as a new file.
 			for (const auto &file : std::filesystem::directory_iterator(store))
@@ -1142,19 +1147,21 @@ void shared_segments(const std::filesystem::path &root) {
 				}
 		if (variant == "refreshed")
 			CHECK(detent_refresh(r.handle) == DETENT_OK);
-		CHECK(get(r.handle, "a:k00005", DETENT_OK) == -5);
+		CHECK(get(r.handle, "a:k00005", DETENT_OK) == (variant == "carried" ? -6 : -5));
 		marks.count = 0;
 		CHECK(get(r.handle, "a:k12345", DETENT_OK) == 12345);
 		const auto verified = marks.count.load();
-		if ((variant == "adopted") != (verified == 0))
+		const bool adopts = variant == "adopted" || variant == "carried";
+		if (adopts != (verified == 0))
 			throw std::runtime_error(variant + ": the unchanged knob's read verified " + std::to_string(verified) +
-			                         " pages, want " + (variant == "adopted" ? "none" : "its pages again"));
+			                         " pages, want " + (adopts ? "none" : "its pages again"));
 		CHECK(get(r.handle, "a:k19999", DETENT_OK) == 19999 && get(r.handle, "b:k", DETENT_OK) == 1);
 	}
 }
-// The chain bound: generation N is offered only N-1's mapped segments, never N-1's offers, so the full
-// segment the first generation mapped leaves once the second, which never adopted it, is freed; the
-// handle then holds at most two deltas' segments however many publishes follow.
+// The chain bound (reader-core.md, shared segments): a table is offered its donor's segments and the
+// donor's unadopted offers whose files the store still holds. With collection after each delta, the
+// full segment stays offered while every superseded delta's segment leaves: the charge stops growing
+// once the chain is long, and an unchanged read after twenty deltas maps nothing more.
 void shared_chain(const std::filesystem::path &root) {
 	const auto store = root / "shared-chain";
 	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
@@ -1162,21 +1169,25 @@ void shared_chain(const std::filesystem::path &root) {
 	const auto full = largest_segment(store);
 	Opened r(store);
 	CHECK(get(r.handle, "a:k00005", DETENT_OK) == 5);
-	const auto first = t::stats(r.handle).mapped_bytes;
-	CHECK(first > full);
-	std::uint64_t second = 0;
+	CHECK(t::stats(r.handle).mapped_bytes > full);
+	std::uint64_t steady = 0;
 	for (std::int64_t n = 2; n != 22; ++n) {
 		CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", n}}, {}) == std::uint64_t(n));
+		writer.collect();
 		CHECK(get(r.handle, "a:k00005", DETENT_OK) == n);
 		const auto charged = t::stats(r.handle).mapped_bytes;
-		if (n == 2) {
-			second = charged; // the first generation's segments, offered, and this one's own
-			CHECK(second < 2 * first);
-		} else if (charged >= second) // without the full segment, two deltas' segments are less
+		if (n == 11)
+			steady = charged; // the full segment and the deltas collection has not removed yet
+		else if (n > 11 && charged > steady)
 			throw std::runtime_error("publish " + std::to_string(n) + " holds " + std::to_string(charged) +
-			                         " mapped bytes, the full segment (" + std::to_string(full) + ") still among them");
+			                         " mapped bytes, more than the tenth delta's " + std::to_string(steady) +
+			                         ": a collected delta's segment is still offered");
 	}
+	const auto before = t::stats(r.handle).mapped_bytes;
 	CHECK(get(r.handle, "a:k12345", DETENT_OK) == 12345);
+	if (const auto after = t::stats(r.handle).mapped_bytes; after != before)
+		throw std::runtime_error("the unchanged read after twenty deltas mapped " + std::to_string(after - before) +
+		                         " bytes more: the full segment (" + std::to_string(full) + ") was not offered");
 }
 // A fork while a lookup adopts a segment: the fork waits for the adoption or the adoption for the fork,
 // and neither process maps any file of the store once it closes the handle. The writer maps its newest
