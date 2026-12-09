@@ -9,7 +9,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-T1 step 2: the code (`loop::durability`, `settle(io)`, release gate), A3 test, mutants.
+T1 step 2: code at strata:330339dc (settle, release gate, rule-table, mutants, bench); probe 261209-005059-6614bf (build, rule-table, release-cut 2, held-cut 2, checkpoint-cut 2) pending.
+Local `quiet light` build was denied by the permission classifier: every build and run goes through `campaign job submit`.
 
 ## Next
 
@@ -33,6 +34,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | <A1> | <from `campaign brief`> |
+
+Probes (no criterion): 261209-005059-6614bf (strata:330339dc, first build and quick cases).
 
 ## Result
 
