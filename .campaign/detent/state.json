@@ -46514,6 +46514,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "low",
@@ -46522,7 +46523,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:31"
+      "updated": "2026-12-09T01:29:19"
     },
     "relay-service-refused-sync-flake": {
       "accepted": {},
