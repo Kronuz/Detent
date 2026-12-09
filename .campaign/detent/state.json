@@ -12350,6 +12350,19 @@
       "id": "msg-1000",
       "notice": "skill installed a5b25e7cbaa7cce25975a0a844ffb63b0750a945",
       "text": "campaign skill: agent-campaign:a5b25e7 installed here, 5 commits: agent-campaign:b594d6b Take the question an owner park waits on; agent-campaign:1387c6c Clear an owner park when a decision cites its question id; agent-campaign:3160724 Park the legacy-park test on a quote, not an answered id; agent-campaign:3c5138e Merge main into owner-park-question; agent-campaign:a5b25e7 Park with a question in the release-scope and views tests"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T01:27:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T01:27:15",
+      "by": "campaign-v3: kronuz",
+      "closed": "applied: last-mile-reads parked on the owner with its question",
+      "id": "msg-1001",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: two changes installed (agent-campaign:a5b25e7). 1) An owner park now names its question: `campaign set ID status=blocked until=owner question=Qn reason=R` (Qn an id from your PLAN's open questions) or `question=\"the question text\"`. A bare until=owner is refused. When a PLAN decision row cites Qn the park clears by itself; a quoted question shows '(answered? Dn)' in brief. Your existing bare owner parks stay valid but list as 'no question' under 'parked on the owner': add the question to each (set it again with question=). brief lists owner parks oldest first, over 7 days under 'waiting on the owner'. 2) `campaign land ID --record COMMIT --on REF` records a quest landed on a release branch or tag that never merges to main; status then checks the commit against REF (xapiand: xapiand-final-release at v1.0.0-alpha.11 can be recorded this way)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
