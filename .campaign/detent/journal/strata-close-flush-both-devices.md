@@ -259,10 +259,6 @@ Nothing. (Round 5's F2-F4 file-set block cleared: the lead widened the set.)
 
 ## Rulings I made
 
-29. Round 6 adds row 12's two mutants (`unlink-unbarriered`, `found-unflushed`, strata-refound-build's)
-    to the fails-without, for A5: the merge's rows are the found path's, and they check both of
-    row 12's ordering points at this head.
-
 1. Base on strata-refound-build's head (411c5956), not 9748b770: its later commits carry the
    mutant runner by case (`refound_mutants.py`), which A2's mutants need.
 2. The flag is `closing_` read once per `sync_and_commit`, not a second flag: every close orders,
@@ -349,3 +345,6 @@ Nothing. (Round 5's F2-F4 file-set block cleared: the lead widened the set.)
     fix and the resubmission in this round. The design lens should read that table.
 28. Merge outputs and requeued posted deletes leave `reclaim_ordered_` as it is: no head named a
     merge output, and a requeued file was ordered before its post.
+29. Round 6 adds row 12's two mutants (`unlink-unbarriered`, `found-unflushed`, strata-refound-build's)
+    to the fails-without, for A5: the merge's rows are the found path's, and they check both of
+    row 12's ordering points at this head.
