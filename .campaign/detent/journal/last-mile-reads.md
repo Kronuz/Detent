@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review
+State: waiting on jobs 261208-181231-5e1aeb 261208-181825-2e9f28 261208-184951-f0683d 261208-184952-cc1260 261208-184958-fac827 (residency exclusive; step 7 test, fails-without x2, C2 S4 compare)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -68,8 +68,12 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. Read 261208-172923-9f0acf (smoke) and 261208-172930-226fa0 (exclusive oracle) whole; put the oracle's
-   p50 / p99 against cold in the perf note's "What would move each miss" (C3 bound).
+1. Read 261208-181231-5e1aeb (residency, exclusive) whole: perf note "C3's bounds", Residency, p50 / p99
+   of core-locked against core-pageout and C1, bytes wired (smoke 66a7b6 exit 0, no FAIL: 2,802,822
+   bytes, 27 files at S4; refused 0; locked reads 0 major faults, 1.16 ms p50 on a loaded host).
+2. Read 2e9f28 (test_reader_core at Detent:5b4c85f0), f0683d (carry-none must FAIL shared_segments
+   carried), cc1260 (carry-unnamed must FAIL shared_chain), fac827 (C2 S4 compare); record step 7's
+   before/after in the perf note; keep or revert on the rule.
 2. Final suite after macos-native-counts lands (still active, its A1-A2 jobs queued at 17:29): merge
    main, `campaign verify last-mile-reads`.
 3. The lead takes the options (perf note, "What would move each miss under 1 ms") to the owner.
