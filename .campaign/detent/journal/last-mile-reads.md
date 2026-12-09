@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-161822-b9d646 261208-161826-2913e7 261208-161828-f63b51 261208-161832-3c65db 261208-161835-aac2b3 261208-161839-941bfe 261208-161842-eca74c
+State: working (A3 read; oracle page-in probe for the C3 options)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,12 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 8. A3 compares read whole (all seven exit 0, no FAIL): release table in the perf note
+("Release table (A3)"): 28 of 31 in-process cases meet 1 ms at head; misses C3 S4 (2.24 / 4.27 ms),
+C3 S1000 (2.60 / 4.88 ms), C2 S4 unchanged p99 (1.08 ms). C2 S1000 meets at head (0.46 / 0.71-0.96 ms),
+over at main (1.14 / 1.57 ms). Next: an oracle probe (every page the cold read pulls in, prefetched in
+parallel at t0) bounds what any page-in overlap can do for C3; then the options per miss; then merge main.
 
 Session 7. Round jobs read whole (grep FAIL): gate 13df91 exit 0 (reader core "ok", switch passed);
 compares 5994ca, 72fad4, 99536c exit 0. Step 6 KEPT (perf note "Step 6", Detent:7aefbfe9): C2 S1000
