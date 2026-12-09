@@ -166,11 +166,11 @@ cells, and the ranked plan. No product code changed. Open: A3 to A5, which need 
   holding a layout field: the lead's rule (no per-version shape check) makes them refused-and-refetched,
   not fenced. Not a loosening (D152): each is still refused, by the rule the lead set; the case under
   12 bytes stays damage.
-- The F3 test runs under an exact limit in a spawned child: on this host (x86_64 macOS) a limit
-  lowered by setrlimit in the running process did not stop a double lock (the mutant passed), while one
-  inherited at exec does (the refused test and the reviewer's probe both set it before the locks).
-  The store-level case replaces `selected` with nothing more to wire, so the double lock is the pass's
-  peak; `change`'s growth is tested on the class directly.
+- The F3 test runs each remap under a limit of exactly the pages wired after it, at a pass whose
+  peak is the remap: the first version (a publish adding a namespace) let the double-lock mutant pass,
+  since the new namespace's files came after `change` and left headroom. The store-level case replaces
+  `selected` with nothing more to wire; `change`'s growth is tested on the class directly. Each runs in
+  a spawned child so the limit is the process's from its start.
 - The core-resident compare's base arm is C3p: the probe's `agent` mode compiles out without
   residency, so before (Detent:a9f59af6) and after run in one exclusive job.
 - No reader change for C2 S4's last 27 us: each candidate either fails shared_chain (a loosened

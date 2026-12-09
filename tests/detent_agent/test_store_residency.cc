@@ -202,7 +202,8 @@ void granted(const std::filesystem::path &real, const std::filesystem::path &roo
 
 // A file renamed over (`selected`) or grown under its name (`change`) is remapped without locking a
 // page twice (review F3). Each case runs in a child spawned under a limit of exactly the pages wired
-// after it, which a double lock would exceed; `renamed` measures its limit on a twin store first.
+// after it, at a pass whose peak is the remap, so a double lock exceeds it; `renamed` measures its
+// limit on a twin store first.
 const std::array<l::PreparedGeneration, 3> &three() {
 	static const auto a = generation(profile, "a", cursor('i', 1), {}, 0, {}, 2, 'a');
 	static const auto b = generation(profile, "b", cursor('j', 1), {}, 0, {}, 1, 'p');

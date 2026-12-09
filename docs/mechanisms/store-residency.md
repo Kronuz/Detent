@@ -77,7 +77,6 @@ leave wired pages) and counts resident pages with `mincore` on fresh mappings:
    the pages wired after it, which a second lock of the same pages would exceed: a store whose last
    publish replaces `selected` and wires nothing more (a twin store measures the limit) stays on; a
    `change` grown from one page to two under a two-page limit stays on with both pages resident.
-   macOS applies `RLIMIT_MEMLOCK` to a process's wiring at exec, so the limit is set before the spawn.
 3. **Failed namespace and skipped file** (review F4): a store whose namespace lost a pack opens with
    that namespace failed and wires the rest, on with no refusal; a wanted name that does not exist is
    skipped and counted apart, and the rest is wired.
