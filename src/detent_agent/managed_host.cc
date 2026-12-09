@@ -13,6 +13,7 @@
 #include <lifecycle.hh>
 #include <optional>
 #include <sysexits.h>
+#include <tuple>
 
 namespace detent_agent {
 namespace d = detent::distribution;
@@ -34,6 +35,7 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 	std::uint64_t failures = 0, rotations = 0, refresh_failures = 0, damaged_packs = 0;
 	l::SyncCounters published_sync;
 	t::TransferStatus transfers;
+	std::optional<std::tuple<t::BuildStatus, std::uint64_t, std::uint64_t, std::uint64_t>> builds;
 	std::optional<std::chrono::steady_clock::time_point> quorum_open;
 	while (!coordinator->drained()) {
 		const auto state = coordinator->status();
@@ -81,6 +83,21 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 			transfers = state.transfers;
 			L_INFO("detent-agent: page transfers {} received ({} bytes), {} refused", transfers.received,
 				   transfers.bytes, transfers.refused);
+		}
+		// The build-sites line (agent-no-tree-builds D2) at the first status and whenever it changes,
+		// between worker jobs, so a job's bytes and its site's count are read together.
+		if (const auto now = std::tuple(state.builds, state.hash.built_bytes(), state.sync.total.tables,
+										state.sync.total.table_bytes);
+			!state.worker_pending && builds != now) {
+			builds = now;
+			const auto &b = state.builds;
+			L_INFO("detent-agent: builds since start: {} bytes hashed to build; records_delta {} ({} bytes), "
+				   "records_full_copy {} ({} bytes), compaction {} ({} bytes), pages_full_copy {} ({} bytes), "
+				   "pages_delta {} ({} bytes); {} plans, {} unchanged, {} failed; {} tables ({} bytes)",
+				   state.hash.built_bytes(), b.records_delta.count, b.records_delta.bytes, b.records_full_copy.count,
+				   b.records_full_copy.bytes, b.compaction.count, b.compaction.bytes, b.pages_full_copy.count,
+				   b.pages_full_copy.bytes, b.pages_delta.count, b.pages_delta.bytes, b.plans, b.unchanged, b.failed,
+				   state.sync.total.tables, state.sync.total.table_bytes);
 		}
 		if (state.scrub.damaged_packs != damaged_packs) {
 			L_WARNING("detent-agent: managed scrub found {} damaged packs in the selected generation after {} "
