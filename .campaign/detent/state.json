@@ -29681,16 +29681,12 @@
       "provides": [
         "journal:append"
       ],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "D208: release item",
+      "reason": "D208: lands before the tag",
       "repo": "../journal",
       "risk": "high",
-      "status": "blocked",
+      "status": "planned",
       "title": "An append is durable on one barrier",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T07:11:03"
+      "updated": "2026-12-09T07:11:16"
     },
     "journal-blocking-wake": {
       "accepted": {
