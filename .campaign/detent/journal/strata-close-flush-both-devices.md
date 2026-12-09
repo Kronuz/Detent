@@ -1,9 +1,37 @@
 # strata-close-flush-both-devices: journal
 
-State: waiting on jobs at strata:72d171ee (pushed): 181158-453453 181200-fb992a 181202-dcdcb3 181204-c9b274 181206-834b5a 181208-366801 181300-957c5f and 20 fails-without 181217..181256 (all 261208-, listed in Doing); smoke probe 180422-7d6d00 at 201eda36
+State: ready for review at strata:8d56bf06 (merge of main strata:3d4700ae, row 12 reworded)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
+
+Round 6 (lead: merge main strata:3d4700ae, check the found path's rows, resubmit):
+- strata:72f1da33 merged origin/main, no conflicts: main's one commit since strata:418c8bb6 (merged
+  in round 3) is test-only (refound_test.cc `crash_run` checks the acknowledged write after the
+  old group settles, `acked_kept`); it lands after our `opened()` early return, unchanged.
+  The found path's dropped flush came with 418c8bb6: group.hh:286 `founded`, 314
+  `if (!founded) { flush_journal(); }`, unchanged by the merge.
+- Table check (group-close.md): row 12 (the marker's removal, group.hh:315 -> refound_marker.hh:163)
+  is the only row main's change touches. Both cases keep an ordering point on one disk and two,
+  plain and full: a found that returned (`create_from_capture`, group.hh:284) is durable on return
+  (journal 804b671 `Store::found` flushes the device in every mode, L7); a found recovered after a
+  kill gets `flush_journal()` at 314 before the unlink (one disk: the same device). Row 12 cited
+  314 as "a found that returned flushed", which is the other case: reworded at strata:8d56bf06,
+  naming 284 and 314, `crash` in both modes and layouts, mutants `unlink-unbarriered`,
+  `found-unflushed`. No other row cites refound_test.cc or a line the merge moved.
+- Cancelled superseded at 72d171ee (14 queued fails-without): 181229-647841 181231-cabcfb
+  181233-3017c4 181235-2e75da 181237-753a9e 181239-a6761d 181242-930b67 181244-d4442b
+  181246-f0029a 181248-6bb25f 181250-50ea4c 181252-dbbf29 181254-7202fc 181256-ed9337.
+- Read whole at 72d171ee (all 261208-, 0 `^FAIL` in each passing run): 181158-453453 close-cut 16
+  256 ok, 41 656 ok, checkpoint-cut 16 128 ok; 181200-fb992a release-cut 256 4608 ok, running-cut
+  32 1728 ok (28 coin cuts counted apart for journal-running-cut); 181202-dcdcb3 install_test
+  plain ok (240 activation cuts over 28 ops, 64 damaged-stage, 21 marked); 181204-c9b274
+  retire-cut 16 256 ok, quarantine-cut 32 256 ok; 181206-834b5a kill-cut 4 720 ok, mid-cut 4 688
+  ok; 181208-366801 crash seed=1-41 plain 820 ok; suite 181300-957c5f 161 of 161; smoke
+  180422-7d6d00 ok. Mutants killed: 181217-0f0f6a close-index-unflushed (72 FAIL), 181219-affb1f
+  close-unbarriered (74), 181221-2d3cc3 close-flush-early (64), 181223-d0ffba
+  release-stale-unflushed (17), 181225-a8f74b release-superseded-unflushed (76), 181227-f4a094
+  activation-unflushed (88). Superseded by the merge's test change; resubmitted below.
 
 Round 5b (lead: suite 261208-170913-811f74 at faa98db1 failed 3 of 161, read whole):
 - quarantine-cut, one disk, 16 FAIL "a manifest file to damage": world.hh's `names_in`, `marked`,
