@@ -5,6 +5,10 @@ Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; n
 
 ## Doing
 
+Round 5 (review Detent:8849a4a1, V5 third round: table, class sweep, fixes):
+- strata:2ecfec9e the table: group-close.md "Every removal and rename, and the record it
+  relies on", 23 rows over group and core, checked against 58ec681a before any fix.
+
 Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
 - strata:102e319a A6 table first (group-close.md "strata's head never passes the journal's
   flushed log"), committed before code; strata:ecea6bb8 the table at the swept state.
