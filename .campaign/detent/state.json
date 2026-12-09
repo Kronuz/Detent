@@ -12198,6 +12198,21 @@
         "todo": "2a7cbae4"
       },
       "text": "to do, critical path first:\ntodo: resume last-mile-reads (its journal waits on jobs 261208-181231-5e1aeb, 261208-181825-2e9f28, 261208-184951-f0683d, 261208-184952-cc1260 and 261208-184958-fac827, which passed 1 min ago; new): `campaign status last-mile-reads`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T20:31:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T20:31:17",
+      "by": "campaign",
+      "closed": "waits on owner: residency (mlock) and step 3 format change; brought to owner with numbers and recommendations",
+      "id": "msg-991",
+      "settles": {
+        "todo": "9bf4d608"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: owner decisions, residency (mlock, not built) and step 3 (format change, design review); perf note \"Step 7's remainder\" and \"C3's bounds\"; it asks: - Nothing. (Step 5 ruled by D200; step 6 approved, msg-1.) - Pushed at the round's head; its CI replaces the run at Detent:13fb3ecb.; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
