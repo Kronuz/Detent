@@ -19739,6 +19739,8 @@
     "consensus-peers-spki": {
       "accepted": {},
       "after": [],
+      "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
+      "branch": "quest/detent/consensus-peers-spki",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -19762,6 +19764,7 @@
         "docs/mechanisms/admission.md",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/consensus-peers-spki",
       "landed": [],
       "lenses": [
         "correctness"
@@ -19771,11 +19774,13 @@
       "provides": [
         "consensus:transport"
       ],
+      "reason": "started by force: consensus-lazy-learner-rest is parked after release (D193); nothing writes its files now",
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "consensus transport::Peers authenticates voters by SPKI pin",
-      "updated": "2026-12-09T07:16:14"
+      "updated": "2026-12-09T07:16:59",
+      "worktree": "../consensus-wt/detent/consensus-peers-spki"
     },
     "consensus-peers-wake": {
       "accepted": {
