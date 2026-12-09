@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: ready for review (round 4 at strata:90384831, A4 table at strata:58ec681a docs only; evidence complete). Probes 261208-141604-746479, 261208-141606-979cad (CI gcc attach flake) queued, not evidence
+State: ready for review (round 5 at strata:faa98db1: F1-F5 fixed, F2-F4 by the widened file set; evidence being submitted)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -117,27 +117,7 @@ only), the mutants rerun there. Every log read whole (FAIL lines grouped, result
 
 ## Blocked on
 
-Files outside the quest's set (V5 step 6); each fix is ready to write once the set holds it:
-1. F2 (table row 3): include/strata/group/file_set.hh. `recover` removes the names the restored
-   bundle omits; the group must flush the journal's device before the first removal, only when
-   one is due. Options: (a) `recover(named, before_first_removal)`, a callback the group passes
-   (`flush_journal`); (b) a `strays(named)` query, the group flushing when it is non-empty;
-   (c) no widening: flush the journal before every `recover` (a device flush per group open and
-   activation: thousands at a host's start). Recommend (a): one place, no flush unless removing.
-2. F3 (rows 5-9): include/strata/group/repair.hh. `mark_damaged` orders its reason's bytes
-   ahead of the rename (`order_files_and_directory` over the file, as `write_marker`) and the
-   rename ahead of the caller's next change (an ordering point after it). One place covers
-   `open_index`'s quarantine and every caller.
-3. F4 (rows 16-19): strata core, include/strata/core/index_commit.hh, index_storage.hh,
-   index_open.hh and index.hh (a member). An ordering point before a reclaim round's first
-   truncation or removal (`reclaim_files`, `reclaim_posted`) whenever the head changed since the
-   last one (set by `append_edit`, `roll_over` and an open's inherited head). The review rules F4
-   pre-existing but in scope (blocking); moving it to another quest needs the owner's
-   `campaign accept --deferred`. Recommend widening: the group's cut tests already reach rows 16
-   and 19 (mid-cut, kill-cut, release-cut fail on it at the head).
-Until then the head fails release-cut, mid-cut and kill-cut (F4, F2) and quarantine-cut (F3) by
-design: the tests are not loosened (D152). (The catalog `commit` hook row: lead ruled it after
-release, hunt row Detent:34aa0a6f.)
+Nothing. (Round 5's F2-F4 file-set block cleared: the lead widened the set.)
 
 ## Rulings I made
 
