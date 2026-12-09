@@ -12428,6 +12428,21 @@
         "todo": "c4401d75"
       },
       "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: step 3 design ready for review (docs/design/last-mile-step3.md); residency lifecycle table for its design check (docs/mechanisms/store-residency.md); file set widening for both; it asks: - Lead: step 3's design review (docs/design/last-mile-step3.md). No step 3 code until it approves. - Lead: residency's lifecycle table, design check (docs/mechanisms/store-residency.md, \"Lifecycle\"). - Lead: file set widening. Residency: src/detent_local/store_residency.{hh,cc} (new), src/detent_lo\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T04:45:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T04:45:36",
+      "by": "campaign",
+      "closed": "stale journal line: widened, design-reviewed (CHANGES F1-F4 relayed), contributor fixing; its journal updates on its next commit",
+      "id": "msg-1006",
+      "settles": {
+        "todo": "50e523f0"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: step 3 design ready for review (docs/design/last-mile-step3.md); residency lifecycle table for its design check (docs/mechanisms/store-residency.md); file set widening for both; it asks: - Lead: step 3's design review (docs/design/last-mile-step3.md). No step 3 code until it approves. - Lead: residency's lifecycle table, design check (docs/mechanisms/store-residency.md, \"Lifecycle\"). - Lead: file set widening. Residency: src/detent_local/store_residency.{hh,cc} (new), src/detent_lo\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
