@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-141813-13df91 261208-141813-5994ca 261208-141813-72fad4 261208-141813-99536c 261208-141818-427436 261208-141820-6ee97f 261208-141829-f50551
+State: ready for review
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,31 +9,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Session 6. fork_adoption failed in native cee6fc and probe 9f0712 (both at Detent:c9769788's code,
-status 768: the child's exit 3). Diagnosis job 261208-141320-bb1348 (Detent:a5334ef5, diag branch,
-every count printed): fork waited (ForkWaiting 1), values right, and both processes ended at 6 store
-mappings after close against a baseline of 5. The extra is the in-process writer's: it maps each
-namespace's newest image and segments, and the delta swapped gen 1's image for gen 2's and added the
-delta segment. The handle released everything; the adoption already runs inside the miss's
-preparation admission. Fix (Detent:1942a75c): the writer is gone before the fork; both processes must
-map no store file after close (0, stricter than the old baseline); the parent ends the park after the
-fork so a fork that does not wait fails on the child's mappings instead of hanging. New mutant
-mutant/lmr-adopt-unadmitted (Detent:6764f2fc: adoption outside the admission) for its fails-without.
-Class swept: every store-mapping baseline in tests/detent_reader (switch 244/318, cold_forks 586/672/696,
-capacity 710/724, core fork_adoption): only fork_adoption publishes in-process between its baseline and
-its check (the switch stress publishes from a child process).
-Docs CI (run 48164865475) failed on reader-core.md:97 "ACL" outside the file-permissions table (this
-quest's line): reworded to `check_generation_file` (Detent:f320e4fe). C3 attribution (966a98, 4ec5e1,
-d1d32a read whole) recorded in the perf note: page-in, not vnodes.
-Round 1's dependent jobs (d34eb4, 3eac27, e9dd46, acece6, 16c7df) were skipped when 9f0712 failed:
-rerun this round. Round jobs at Detent:bc51db1d: gate 13df91 (reader core whole, switch); exclusive
-compares against Detent:aeaf2bd2, after the gate: 5994ca (C2 S4, W S4), 72fad4 (C2 S1000), 99536c (C4,
-C1, C3 S4); fails-without 427436 (shared_segments, Detent:d0947958), 6ee97f (shared_chain,
-Detent:d2e1532d), 7e7390 (fork_adoption, Detent:6764f2fc); native f50551, pins 84b844; docs 7e27c9.
-Done: 7e7390 FAIL fork_adoption at the mutant ("the child maps 1 files of the store after close"),
-as a fails-without should; pins 84b844 "0 mismatches"; docs 7e27c9 "0 unlisted" (logs read whole).
-fdbea4 (moved_together at mutant Detent:e3649f95): FAIL line 213, passes as
-fails-without.
+Session 7. Round jobs read whole (grep FAIL): gate 13df91 exit 0 (reader core "ok", switch passed);
+compares 5994ca, 72fad4, 99536c exit 0. Step 6 KEPT (perf note "Step 6", Detent:7aefbfe9): C2 S1000
+p50 -29 us changed, -32 us unchanged (A/A at most 13 / 6 us; five of six rounds), C4 -1.0 us (A/A
+0.45); no row regresses past its A/A (largest: C2 S4 unchanged p99 +31 us, A/A 59 / 61). Its target,
+C2 S4 unchanged p99, did not move (0.99 base, 1.02 ms head): the offers rule misses about half of the
+probe's unchanged reads (a changed read maps only its delta segment); recorded, not measured.
+Native f50551 failed only test_authority_restart_wake (its own quest authority-restart-wake-timeout);
+the lead's rerun bf5886 at Detent:de0fbc80: 100% of 240 passed (test_local_trusted_paths skipped).
+Main merged at Detent:2b848c3d (git merge; no reader, local or binding file changed by main).
+A3 round: seven exclusive compares, head vs main Detent:299d16cf, every release cell.
+
+Session 6 (fork_adoption): the extra mapping was the in-process writer's (diagnosis bb1348); fix
+Detent:1942a75c (writer gone before the fork, no store file mapped after close in either process);
+fails-without 7e7390 at mutant Detent:6764f2fc (FAIL "the child maps 1 files of the store after
+close"). Class swept: every store-mapping baseline in tests/detent_reader (switch 244/318, cold_forks
+586/672/696, capacity 710/724, core fork_adoption); only fork_adoption publishes in-process between
+its baseline and its check. Docs CI fix Detent:f320e4fe; pins 84b844 "0 mismatches", docs 7e27c9.
 
 msg-1 (lead: step 6 approved with four conditions; file set widened): done at Detent:c9769788.
 1. Identity: adoption `fstatat`s the segment's name and requires the device, inode and size recorded at
@@ -51,11 +43,11 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. Read the round's jobs whole (grep FAIL). Step 6 keeps or reverts on 5994ca, 72fad4, 99536c (wins
-   beyond A/A on C2 unchanged, no row regressing).
-2. Record the compares and the step 6 verdict in the perf note; A4's gap and cause for C3 (attribution
-   recorded).
-3. A3 table at the final head.
+1. Read the A3 compares whole; write the final table against 1 ms (A3) and the gaps with causes (A4) in
+   the perf note's Verdict.
+2. Final suite after macos-native-counts lands (main's test_authority_service and
+   test_authority_transport_peers_completion fail on macOS until then): merge main, campaign verify.
+3. Read fails-without 427436 and 6ee97f when they run.
 
 Ranked plan (expected gains are estimates from the marks):
 1. C2 S1000: refresh only entries whose slot sequence moved, merge instead of sort: walk 0.80 ms -> tens
@@ -90,7 +82,7 @@ baselines resubmitted behind it.
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
 | A3 | <no evidence yet> |
 | A4 | <no evidence yet> |
-| A5 | suite: native 261208-141829-f50551, pins 261208-141829-84b844 (at Detent:bc51db1d); fails without: 261208-141818-427436 (shared_segments), 261208-141820-6ee97f (shared_chain), 261208-141826-7e7390 (fork_adoption, mutant Detent:6764f2fc), 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
+| A5 | suite: native 261208-143549-bf5886 (at Detent:de0fbc80; replaces f50551), pins 261208-141829-84b844 (at Detent:bc51db1d); fails without: 261208-141818-427436 (shared_segments), 261208-141820-6ee97f (shared_chain), 261208-141826-7e7390 (fork_adoption, mutant Detent:6764f2fc), 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
 
 Other jobs examined: 261208-101859-127c8e (light smoke of the profile instrument, exit 0; loaded host,
 numbers not used); 261208-080523-734423 (marked C1 smoke). Cancelled as superseded: 261208-101739-aeda72,
