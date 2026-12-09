@@ -13619,7 +13619,10 @@
         "tests/detent_authority/**",
         "tests/detent_system/**",
         "docs/**",
-        "site/src/content/docs/**"
+        "site/src/content/docs/**",
+        "docs/design/async-drivers-bench/peers_cost.cc",
+        "cmake/dependencies.json",
+        "cmake/DependencyPins.cmake"
       ],
       "history": [
         {
@@ -13654,12 +13657,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "D208: Detent's voters authenticate through consensus Peers, which pins whole certificates",
+      "reason": "the consensus pin bump: peers_cost.cc:72 calls the removed certificate_fingerprint",
       "repo": ".",
       "risk": "normal",
       "status": "active",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "updated": "2026-12-09T07:16:21",
+      "updated": "2026-12-09T07:28:24",
       "worktree": "../Detent-wt/detent/authority-spki-pins"
     },
     "authority-test-reliability": {
