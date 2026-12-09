@@ -104,11 +104,11 @@ if(TARGET detent::relay_mirror_service AND TARGET detent-authority AND TARGET de
   endforeach()
   # voter-read-freshness: a voter answers v2 sessions and history only under its read lease, idle at once
   # and behind its grants under writes; a resumed or cut-off follower refuses once its lease ends.
-  add_test(NAME test_relay_read_round
-    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_relay_read_round.py
+  add_test(NAME test_relay_read_lease
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_relay_read_lease.py
       $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-relay> $<TARGET_FILE:test_relay_probe>
       ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture)
-  set_tests_properties(test_relay_read_round PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 240)
+  set_tests_properties(test_relay_read_lease PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 240)
   # D179: the authority's and the relay's --status answer with their secrets file and TLS key unreadable.
   add_test(NAME test_status_unreadable
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_status_unreadable.py

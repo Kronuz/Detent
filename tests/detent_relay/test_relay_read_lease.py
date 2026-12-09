@@ -5,9 +5,11 @@ Three detent-authority voters, history written:
 1. Idle: at a follower, then at the leader, SAMPLES sequential layouts requests and SAMPLES v2 Opens
    (each Closed), GAP_S apart on a kept connection: each answers 200 at a p50 within IDLE_MS, with
    no round to wait for.
-2. Behind: a writer commits at the leader while the follower answers STREAM_RATE Opens per second
-   for STREAM_S: every one answers 200, so a follower whose apply trails the newest grant answers
-   from an older entry.
+2. Behind: a writer commits at the leader while the follower answers STREAM_RATE requests per
+   second for STREAM_S, Opens and layouts in turn: every one answers 200, so a follower whose apply
+   trails the newest grant answers from an older entry. A poller reads the leader's layouts, whose
+   answers are linearizable: each follower layouts answer's seal is at least every seal the leader
+   answered more than BOUND_S before it was sent (D191's bound, by value).
 3. Stopped: the follower stops for STOP_S while the leader writes; then the leader stops and the
    follower resumes and steps the frames queued during its stop, whose grants echo its answers from
    before it: it refuses layouts for HELD_S. Once the leader resumes the follower answers again.
@@ -20,7 +22,7 @@ Three detent-authority voters, history written:
 Then a single voter, before any write: an Open answers 200 within START_S of its start (a lone voter
 is leased once its election commits, L1), and the idle checks.
 
-    test_relay_read_round.py DETENT-AUTHORITY DETENT-RELAY RELAY-PROBE CERTIFICATES
+    test_relay_read_lease.py DETENT-AUTHORITY DETENT-RELAY RELAY-PROBE CERTIFICATES
 """
 
 from __future__ import annotations
@@ -50,6 +52,8 @@ PARK_MS = 5000
 # l_F = l_L - d = 976 ms (consensus docs/mechanisms/read-lease.md, election_min 1,000 ms, drift 1%),
 # and 1 ms for the anchor's truncation to the Core's ms.
 LEASE_S = 0.977
+# D191: a follower's answer holds every write acknowledged more than 988 ms before it.
+BOUND_S = 0.988
 PASS_S = 0.25  # the owner's wake at the lease's end, on a loaded host
 START_S = 10.0
 
@@ -142,19 +146,43 @@ def idle(run: t.Run, where: str, port: int) -> None:
     run.log(f"idle: {where} lease {lease(run, port)}")
 
 
-def behind(run: t.Run, follower: int) -> None:
+def seal(body: bytes) -> int:
+    """The seal in a layouts answer's DTMIRR01 header (magic, layout, count, sequence, seal)."""
+    t.check(body[:8] == b"DTMIRR01", f"layouts answer is no table: {body[:16]!r}")
+    return int.from_bytes(body[24:32], "little")
+
+
+def behind(run: t.Run, leader: int, follower: int) -> None:
     port = run.http[follower]
     writing = threading.Event()
     writes = [0]
+    sealed: list[tuple[float, int]] = []  # (received, seal) at the leader
 
     def writer() -> None:
         while not writing.is_set():
             writes[0] += 1
             run.churn(1, 200 + writes[0])
 
-    thread = threading.Thread(target=writer)
-    thread.start()
+    def poll_leader() -> None:
+        client = Client(run, run.http[leader])
+        try:
+            while not writing.is_set():
+                status, body = client.call(
+                    "/v2/history/layouts", {"namespaces": t.NAMES}
+                )
+                t.check(
+                    status == 200, f"behind: the leader's layouts answered {status}"
+                )
+                sealed.append((time.monotonic(), seal(body)))
+                time.sleep(POLL_S)
+        finally:
+            client.close()
+
+    threads = [threading.Thread(target=writer), threading.Thread(target=poll_leader)]
+    for thread in threads:
+        thread.start()
     statuses: dict[int, int] = {}
+    answered: list[tuple[float, int]] = []  # (sent, seal) at the follower
     client = Client(run, port)
     try:
         began = time.monotonic()
@@ -162,18 +190,50 @@ def behind(run: t.Run, follower: int) -> None:
             pause = began + index / STREAM_RATE - time.monotonic()
             if pause > 0:
                 time.sleep(pause)
-            status, body = client.open()
+            sent = time.monotonic()
+            if index % 2:
+                status, body = client.call(
+                    "/v2/history/layouts", {"namespaces": t.NAMES}
+                )
+                if status == 200:
+                    answered.append((sent, seal(body)))
+            else:
+                status, body = client.open()
             statuses[status] = statuses.get(status, 0) + 1
             t.check(
                 status == 200,
-                f"behind: Open {index} at the follower answered {status} {body[:80]!r}",
+                f"behind: request {index} at the follower answered {status} {body[:80]!r}",
             )
     finally:
         client.close()
         writing.set()
-        thread.join()
+        for thread in threads:
+            thread.join()
+    # Staleness seen: a follower answer at seal s sent at S trails a newer leader seal received at R
+    # by at least S - R.
+    stale = [
+        sent - min((received for received, newer in sealed if newer > at), default=sent)
+        for sent, at in answered
+    ]
+    for sent, at in answered:
+        owed = max(
+            (newer for received, newer in sealed if received <= sent - BOUND_S),
+            default=0,
+        )
+        t.check(
+            at >= owed,
+            f"behind: a follower layouts answer at seal {at} trails seal {owed}, which the leader "
+            f"answered more than {BOUND_S} s before it",
+        )
+    t.check(
+        bool(answered) and len(sealed) > 1 and sealed[-1][1] > sealed[0][1],
+        f"behind: no seal moved under the writes ({len(answered)} follower layouts, "
+        f"leader seals {sealed[:1]}..{sealed[-1:]})",
+    )
     run.log(
-        f"behind: {statuses} Opens at the follower under {writes[0]} writes; lease {lease(run, port)}"
+        f"behind: {statuses} at the follower under {writes[0]} writes; seals {sealed[0][1]}.."
+        f"{sealed[-1][1]}; staleness seen max {max(stale) * 1000:.1f} ms over {len(answered)} "
+        f"layouts; lease {lease(run, port)}"
     )
 
 
@@ -350,7 +410,7 @@ def group(run: t.Run) -> None:
     follower = (leader + 1) % 3
     idle(run, "follower", run.http[follower])
     idle(run, "leader", run.http[leader])
-    behind(run, follower)
+    behind(run, leader, follower)
     t.check(run.leader() == leader, "the leader changed while idle or writing")
     stopped(run, leader, follower)
     leader = run.settled()

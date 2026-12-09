@@ -15,7 +15,7 @@ at the target and at the leader, the target's owner passes (`owner_turn_ns` coun
 refusals and mean lease left at each answer (`lease_refusals`, `lease_left_ns`; absent before the
 lease exists). One JSON document goes to stdout and `$JOB_OUT/read_lease.json`.
 
-    read_round_measure.py DETENT-AUTHORITY CERTIFICATES [--rate N] [--seconds S] [--threads T]
+    read_lease_measure.py DETENT-AUTHORITY CERTIFICATES [--rate N] [--seconds S] [--threads T]
 """
 
 from __future__ import annotations
