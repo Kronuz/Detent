@@ -34507,7 +34507,8 @@
         "src/detent_local/CMakeLists.txt",
         "tests/detent_local/**",
         "tests/detent_delivery/**",
-        "tests/detent_agent/**"
+        "tests/detent_agent/**",
+        "docs/mechanisms/dense-pages.md"
       ],
       "landed": [],
       "lenses": [
@@ -34516,13 +34517,13 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "D201: residency (store-residency.md) and step 3 (last-mile-step3.md Sites) need agent, store, coordinator and test files",
+      "reason": "layout rule (review F1/F2): dense-pages.md:46 still says a newer layout fences",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
       "status": "active",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-09T04:29:42",
+      "updated": "2026-12-09T04:56:21",
       "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
