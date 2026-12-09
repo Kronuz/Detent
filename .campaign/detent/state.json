@@ -39837,11 +39837,11 @@
       ],
       "landed": [],
       "lenses": [],
-      "milestone": "N1",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
+      "reason": "D204: release item",
       "repo": ".",
       "risk": "normal",
       "status": "blocked",
@@ -39849,7 +39849,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-09T01:29:03"
+      "updated": "2026-12-09T06:44:56"
     },
     "namespace-s6-cutover": {
       "accepted": {
