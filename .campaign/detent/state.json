@@ -45167,18 +45167,13 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
-      "parked": "2026-12-09T05:52:58",
       "provides": [],
-      "question": "rc5 Q1-Q10 (docs/design/release-candidate.md, Questions for the owner): scope, rollback rule, unstable surfaces, --version, residency cap, packaging, NFSv4 ACLs, tag; all recommended",
-      "reason": "owner",
+      "reason": "D204-D208 answered Q1-Q10",
       "repo": ".",
       "risk": "critical",
-      "status": "blocked",
+      "status": "planned",
       "title": "RC-5: the composed release candidate",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T05:52:58",
+      "updated": "2026-12-09T07:12:23",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "reactor-abortlist-thread": {
