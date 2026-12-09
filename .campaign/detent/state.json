@@ -18460,7 +18460,8 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "parked after release (D193) with no code; frees consensus CMakeLists.txt for consensus-journal-pin's journal pin; widen again when it resumes",
+      "question": "D193: held until the release ships; start it before?",
+      "reason": "after release (D193)",
       "repo": "../consensus",
       "risk": "high",
       "status": "blocked",
@@ -18468,7 +18469,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T08:11:07",
+      "updated": "2026-12-09T01:28:43",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
