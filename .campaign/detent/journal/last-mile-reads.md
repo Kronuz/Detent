@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261209-064038-c56513 261209-064040-25bcc3 261209-064042-ead6b0 261209-064044-097823 261209-064046-9bb19a 261209-064048-7e2ded 261209-064056-0e4e8f 261209-064057-013d77 261209-064058-eaf5c4 261209-064100-8719ce 261209-064141-de44a2
+State: fixing L1-L4, T1, P1 (correctness review CHANGES at Detent:bc37e3ce)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,12 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 15 (lead: correctness review CHANGES, L1 blocking; table-first: every path that reads an
+agent-store table before knowing its layout, refusal inside `AgentStore::startup` under `owner.lock`
+(closes L3); a wide-table test per row with fails-without; L2, L4, T1; then one code commit,
+measurements resubmitted at the head, suite, C2 S4 and C3 against 1 ms honestly (P1)). Fresh
+contributor (the last one's context filled).
 
 Session 14 (lead answered msg-1010: file set widened to every outside site; finish step 3). Fresh
 contributor (the last one's context filled). Done locally:
@@ -172,6 +178,18 @@ msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_cor
 Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 
 ## Evidence
+
+Session 15 (pending at Detent:74571fcd when the fix round started; cited before the head moves):
+- A3 exclusive compares queued by the lead at Detent:74571fcd: 261209-065153-4c7653 (core S4 warm,
+  first, touch), 261209-065159-ba920a (S4 evict, replace), 261209-065205-92745f (S1000 warm),
+  261209-065211-464969 (S1000 first), 261209-065217-b3c13d (S1000 evict), 261209-065223-7f1b31
+  (S1000 replace), 261209-065229-e15339 (Python, Rust, detent get).
+- C2 S4 step 3 before/after 261209-064100-8719ce (exclusive, at bc37e3ce), smoke 261209-064058-eaf5c4.
+- Suite at bc37e3ce: native 261209-064056-0e4e8f (exit 0), pins 261209-064057-013d77 (exit 0).
+- Step 3 fails-without: 261209-064040-25bcc3 (exit 8, fails as it must), 261209-064042-ead6b0,
+  261209-064044-097823, 261209-064046-9bb19a, 261209-064048-7e2ded; residency head rerun
+  261209-064141-de44a2.
+- Review probe 261209-064703-33a6a2 (reviewer's, at bc37e3ce): N=40 foreign table, exit 1 = L1.
 
 Session 14 (step 3 finished, Detent:143ea8e6; State ready for review at Detent:bc37e3ce):
 - A5 head tests 261209-064038-c56513 (light: crash, agent store, disk store, reader metadata, trusted
