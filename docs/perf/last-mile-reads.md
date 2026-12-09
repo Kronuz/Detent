@@ -309,14 +309,51 @@ about 0.53 ms more CPU, nearly all system time on the fault path (683 against 24
 levers are the ones plan steps 2b and 3 name: overlap the faults, fault fewer files. The cold CPU
 alone is 0.91 ms, so C3 stays near the bar even with every wait hidden.
 
+### Step 6: segments shared across a namespace's generations (kept)
+
+Base Detent:aeaf2bd2, head Detent:bc51db1d (step 6 and its tests; `src/` differs only in
+`lazy_page_access.cc` and `.hh` and `core.cc`). C2 S4 and W S4: 261208-141813-5994ca; C2 S1000:
+261208-141813-72fad4; C4, C1 and C3 S4: 261208-141813-99536c; every one exit 0, logs read whole.
+Microseconds unless marked.
+
+| Cell | Case | Base p50 / p99 | Head p50 / p99 | A/A base | A/A head | Round p50 differences |
+|---|---|---|---|---|---|---|
+| C2 S1000 | changed | 453 / 740 | 425 / 673 | +13 / +70 | +8 / -208 | -54 to +7 (five of six below 0) |
+| C2 S1000 | unchanged | 447 / 813 | 415 / 707 | +6 / +248 | +5 / +9 | -61 to +4 (five of six below 0) |
+| C2 S1000 | second | 3.2 / 5.5 | 3.1 / 5.2 | +0.02 / -0.6 | +0.01 / +0.1 | -0.27 to +0.10 |
+| C2 S4 | changed | 339 / 841 | 349 / 837 | -8 / -30 | +9 / +6 | -82 to +132 |
+| C2 S4 | unchanged | 437 / 989 | 430 / 1,020 | +5 / +59 | -13 / -61 | -86 to +96 |
+| C2 S4 | second | 3.5 / 7.4 | 3.6 / 7.4 | +0.08 / -0.01 | -0.09 / -0.36 | -0.59 to +0.65 |
+| C4 S4 | first touch | 20.4 / 34.3 | 19.4 / 32.9 | +0.03 / +4.2 | +0.45 / +0.43 | -3.0 to -0.2 (all six) |
+| C1 S4 stopped | read | 453 / 695 | 428 / 697 | +27 / +136 | +22 / -19 | -69 to +44 |
+| C3 S4 | read | 2,008 / 3,817 | 2,005 / 3,609 | -21 / +70 | +0.3 / +198 | -218 to +211 |
+| W S4 stopped | hot (ns) | 552 / 595 | 554 / 600 | 0 / 0 | -1 / 0 | -4 to +19 |
+| W S4 stopped | scattered (ns) | 606 / 817 | 601 / 813 | -1 / +4 | -16 / -16 | -53 to +8 |
+| W S4 stopped | hashed (ns) | 881 / 1,100 | 873 / 1,081 | +9 / +28 | +8 / +50 | -52 to +69 |
+
+Kept on the rule (a win beyond the A/A, no row regressing beyond its A/A): C2 S1000 falls 29 us
+(changed) and 32 us (unchanged) at p50, past both arms' A/A (13 and 6 us at most), in five of six
+rounds each; C4 falls 1.0 us at p50 past its A/A (0.45 us), in all six. The largest increase is C2 S4
+unchanged at p99, +31 us against A/As of 59 and 61 us.
+
+The step's target did not move: C2 S4's unchanged read, expected about 100 us faster, is 7 us faster
+at p50 (inside its A/A) and its p99 stays at the bar (0.99 ms base, 1.02 ms head). By the rule, a table is offered only the segments its donor mapped, and a changed read maps
+only its delta's segment: in this probe, which alternates changed and unchanged reads over random
+namespaces, about half the unchanged reads follow a changed read in their namespace and find the full
+segment not offered. The unchanged read's leaf, one of 25,000 random knobs, was never verified under
+any table, so its `page.verify` stays. Neither share is measured (the build has no read counters). C2
+S1000's changed reads gain as much as its unchanged ones though they reach only the new segment, so
+adoption is not the whole of S1000's gain; a candidate, not measured, is the refresh releasing the
+previous generation without unmapping the segments the new one holds.
+
 ## Plan
 
 Ranked by what each step closes. Gains are estimates from the marks until an exclusive A/A before and
 after measures them; each step lands with its own. Status: step 1 done (C2 S1000 met); 2a reverted;
 step 2's attribution done (C3 is page-in, not vnodes: "C3's attribution" above);
 step 4's probe done (the slow mode is the clock); step 3 waits for a design review; step 5 ruled
-(D200, no code); step 6 built after its design check (`docs/mechanisms/reader-core.md`), kept only on
-its exclusive before/after.
+(D200, no code); step 6 kept on its exclusive before/after ("Step 6" above: C2 S1000 -30 us p50; C2
+S4's p99 did not move).
 
 1. Done. C2 S1000 (changed and unchanged, p50 and p99): refresh only what moved. `refresh_locked` carries
    each installed entry whose slot sequence has not moved into the new view as it is (no `find`, so no
