@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: blocked on lead: step 3 design ready for review (docs/design/last-mile-step3.md); residency lifecycle table for its design check (docs/mechanisms/store-residency.md); file set widening for both
+State: ready for review
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,24 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 12 (lead: build residency now; design review CHANGES F1-F4; F1+F2 one rule). Built:
+- Layout rule (review F1, F2 as the lead's one rule, rc5 D5) at Detent:a9cd77ef: `PagedTable` refuses
+  any table whose layout field is not this build's, older or newer, as `LayoutRefused`, no per-version
+  shape check; the store removes `selected` and refetches. Tests: `test_disk_store` other_layouts (an
+  older and a newer current-shape table, only the field rewritten: refused once, refetched, reopened
+  without refusal, generation recovered); `test_table_pages` (layouts 1, 2 and newer: `L` at any size
+  holding the field, damaged too; under 12 bytes `T`).
+- Residency (D201 a) at Detent:818049d4 and Detent:aeb7892a: `detail::StoreResidency` in the agent
+  store; counters AgentStore -> DiskStore -> CoordinatorStatus; managed host turns it on and logs at a
+  new state, refusal or skip (N3). F3: a remap unmaps before it locks; F4: open/stat/map failures are
+  skips counted apart, only mlock's ENOMEM/EPERM/EAGAIN stop the walk; failed namespaces not wanted.
+  Tests `tests/detent_agent/test_store_residency.cc` (granted, remaps under exact limits, failed
+  namespace, skipped file, refused under RLIMIT_MEMLOCK 0 with every knob read, report) and
+  `test_disk_store` residency_reported. Local runs (quiet light): head passes; mutants double-lock,
+  unreported, skip-stops, refusal-throws each fail it.
+- Design doc (F1 text, F2 upgrade/rollback, N1 0.94-0.99 ms and the miss, N5 sites) and residency doc
+  (F3, F4, N2-N4, N6) updated. Measurement: probe `agent` mode, cell `core-resident`.
 
 Session 11 (lead: D201, residency (a) and step 3 (b); step 3's design first). Main merged at
 Detent:881bac88 (git merge; agent-no-tree-builds and others, no reader file). Step 3 design written:
@@ -93,31 +111,20 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-0. Lead: launch the design review of docs/design/last-mile-step3.md; design-check the residency
-   lifecycle table (docs/mechanisms/store-residency.md); widen the file set (Blocked on).
-1. Residency, once widened: StoreResidency in the agent store, counters to CoordinatorStatus and the
-   monitor's log line; tests granted / refused / report; mutants residency-unreported and
-   residency-refusal-throws with fails-without jobs; light test job.
-2. Measure C3 with the agent's residency on, exclusive, at most 10 min a job, before (quest head
-   before residency) and after: C3p S4 and S1000 with the publisher alive, beside C1; update the
-   release table.
-3. Step 3 only after the review approves: one round, its fails-without, the exclusive before/after of
-   C2 S4 and C3.
-4. Final suite (`campaign verify last-mile-reads`) at the round's head.
-
-Ranked plan: superseded by D201 (residency and step 3); the old plan is the perf note's "Plan".
+1. Read the round's jobs whole (Evidence, session 12): head tests, six fails-without, suite, smoke,
+   then the two exclusive compares of core-resident; release table and A4 with the honest magnitude.
+2. Step 3 only once the lead says the review approves: one round, its fails-without, the exclusive
+   before/after of C2 S4 and C3.
+3. Final suite at the round's head.
 
 ## Blocked on
 
-- Lead: step 3's design review (docs/design/last-mile-step3.md). No step 3 code until it approves.
-- Lead: residency's lifecycle table, design check (docs/mechanisms/store-residency.md, "Lifecycle").
-- Lead: file set widening. Residency: src/detent_local/store_residency.{hh,cc} (new),
-  src/detent_local/agent_store.cc, include/detent_local/agent_store.hh, src/detent_local/disk_store.cc,
-  include/detent_local/disk_store.hh, src/detent_local/CMakeLists.txt, src/detent_delivery/coordinator.cc,
-  include/detent_delivery/coordinator.hh, src/detent_agent/managed_host.cc,
-  tests/detent_local/test_store_residency.cc (new), tests/detent_local/CMakeLists.txt,
-  docs/mechanisms/store-residency.md. Step 3 (after review): the design's "Sites" table and test
-  list, plus docs/design/last-mile-step3.md and the docs naming `.read`.
+- Lead: step 3 code waits on the review's acceptance (F1-F4 fixed here; F2's newer half on the owner).
+- Lead: `docs/mechanisms/dense-pages.md:46` still says "A newer layout fences like damage"; outside
+  the file set. Options: widen to it (one sentence: another layout, older or newer, is refused once
+  and refetched), or leave it to rc5-freeze. Recommend widening.
+- Owner (review N2): residency has no cap of its own (macOS RLIMIT_MEMLOCK unlimited; Linux one
+  mapping per file toward vm.max_map_count). Kept as D201 states; a cap option is the owner's call.
 
 msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_core.cc: done at
 Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
@@ -152,6 +159,20 @@ cells, and the ranked plan. No product code changed. Open: A3 to A5, which need 
 
 ## Rulings I made
 
+- Residency is off by default in `AgentStore::Options` and `DiskStoreOptions`; the managed host turns
+  it on. `GenerationWriter` (outside the file set) keeps it off, so reader tests that count a store's
+  mappings by path (test_reader_core, test_reader_switch) count the reader's alone.
+- `test_table_pages`' older-layout cases changed from `T` (damage) to `L` for short or damaged tables
+  holding a layout field: the lead's rule (no per-version shape check) makes them refused-and-refetched,
+  not fenced. Not a loosening (D152): each is still refused, by the rule the lead set; the case under
+  12 bytes stays damage.
+- The F3 test runs under an exact limit in a spawned child: on this host (x86_64 macOS) a limit
+  lowered by setrlimit in the running process did not stop a double lock (the mutant passed), while one
+  inherited at exec does (the refused test and the reviewer's probe both set it before the locks).
+  The store-level case replaces `selected` with nothing more to wire, so the double lock is the pass's
+  peak; `change`'s growth is tested on the class directly.
+- The core-resident compare's base arm is C3p: the probe's `agent` mode compiles out without
+  residency, so before (Detent:a9f59af6) and after run in one exclusive job.
 - No reader change for C2 S4's last 27 us: each candidate either fails shared_chain (a loosened
   bound, D152) or rests on the lease instead of the name check `replaced` asserts and closes about
   20 us on half the reads. Measured cause and options in the perf note; the format changes are the
