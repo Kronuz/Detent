@@ -12413,6 +12413,21 @@
         ]
       },
       "text": "set rc5-release-candidate: unlocks frees docs/design/release-candidate.md for rc5-release-candidate"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T04:29:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T04:29:37",
+      "by": "campaign",
+      "closed": "file set widened; design review of step 3 and residency launched; fresh contributor builds residency now",
+      "id": "msg-1005",
+      "settles": {
+        "todo": "c4401d75"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: step 3 design ready for review (docs/design/last-mile-step3.md); residency lifecycle table for its design check (docs/mechanisms/store-residency.md); file set widening for both; it asks: - Lead: step 3's design review (docs/design/last-mile-step3.md). No step 3 code until it approves. - Lead: residency's lifecycle table, design check (docs/mechanisms/store-residency.md, \"Lifecycle\"). - Lead: file set widening. Residency: src/detent_local/store_residency.{hh,cc} (new), src/detent_lo\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
