@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: ready for review
+State: waiting on jobs 261208-204242-0ff774 261208-204245-c0c78b 261208-204246-264859 261208-204247-c73d78 261208-204248-22418d 261208-204249-cc903f 261208-204250-ce5d34
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -93,11 +93,15 @@ Round 6 (read round 5 whole, 2026-12-08): Detent:013bfdfe.
 
 ## Next
 
-0. Head is Detent:d7b78572: origin/main merged (Detent:07cc2307, macos-native-counts' two test
-   files; no conflict, no quest file touched). Superseded and cancelled: P2 192210-8c2685 (running
-   at f59dff0a) and the 100K re-seed 192411-3dc9f0 (queued; it would rewrite the fixture the
-   smokes read). Evidence resubmitted once at the merged head (ids in Evidence). C3's A/B
-   (main c0954a 742d56 e85701, head bab9d8 e8b1ca 530979) stands as cost evidence, not rerun.
+0. Head is Detent:d7b78572 (journal Detent:6805bdbe): origin/main merged (Detent:07cc2307,
+   macos-native-counts' two authority test files; no conflict). Cancelled as superseded: P2
+   192210-8c2685 (running at f59dff0a) and the 100K re-seed 192411-3dc9f0 (it would rewrite the
+   fixture the smokes read). `campaign job rerun` at the merged head (all 261208-): suite
+   204242-0ff774, B8 204245-c0c78b, smokes 204246-264859 and 204247-c73d78, P1 204248-22418d,
+   P2 204249-cc903f, P3 204250-ce5d34. Reused at this code (the merge changes nothing they
+   build): pins 192409-7ce621, C2 192408-b88517, C2b 192409-93f37b. The two mutants were not
+   resubmitted: the tool rules a1dbad and ba5bc3 still hold (the code they revert is
+   unchanged). C3's A/B stands as cost evidence, not rerun.
 1. Read each whole (grep FAIL): suite, pins, C2, C2b, B8, smokes, P1-P3, both mutants.
 2. Refresh the doc's B1 and B4 cost cells from the merged head's P1-P3 build-sites lines (exact
    bytes per site; the B1 row still quotes the hash line's lower bound, 48,182,236, from a
@@ -168,10 +172,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | `docs/design/agent-no-tree-builds.md`; its probes at Detent:f59dff0a (queued): 261208-192155-5a7139, 261208-192200-a7b815 (smokes), 261208-192205-2c89e2 (P1), 261208-192210-8c2685 (P2), 261208-192215-38c4a4 (P3), 261208-192410-efa358 (B8 table step) |
-| A2 | 261208-192408-b88517 (C2, queued), 261208-192409-93f37b (C2b, queued); fails without: 261208-144126-c9552c (D9 mutant Detent:fdda799e, `FAIL snapshot plan invariant at 151`), 261208-150046-3ea8ae (relay-root-forced, `relayed-0 boot (phase counts)`) |
-| A3 | 261208-192408-b88517 (C2, queued); fails without: 261208-150037-1080bc (mutant 2 in the pages-delta job, `relayed-0 pages delta (D2 invariant)`), 261208-192302-a1dbad (agent-build-outside-jobs, queued at Detent:20c841ce), 261208-192308-ba5bc3 (agent-build-outcome-uncounted, queued at Detent:20c841ce) |
-| A4 | 261208-192411-dae438 (suite, queued), 261208-192409-7ce621 (pins, queued); C3 exclusive, interleaved: 261208-192221-c0954a, 261208-192231-742d56, 261208-192242-e85701 (main Detent:7a5d9197) against 261208-192227-bab9d8, 261208-192237-e8b1ca, 261208-192247-530979 (head Detent:f59dff0a), queued |
+| A1 | `docs/design/agent-no-tree-builds.md`; its probes at Detent:6805bdbe (queued): 261208-204246-264859, 261208-204247-c73d78 (smokes), 261208-204248-22418d (P1), 261208-204249-cc903f (P2), 261208-204250-ce5d34 (P3), 261208-204245-c0c78b (B8 table step) |
+| A2 | 261208-192408-b88517 (C2), 261208-192409-93f37b (C2b), passed, reused at Detent:6805bdbe; fails without: 261208-144126-c9552c (D9 mutant Detent:fdda799e, `FAIL snapshot plan invariant at 151`), 261208-150046-3ea8ae (relay-root-forced, `relayed-0 boot (phase counts)`) |
+| A3 | 261208-192408-b88517 (C2, passed, reused); fails without: 261208-150037-1080bc (mutant 2 in the pages-delta job, `relayed-0 pages delta (D2 invariant)`), 261208-192302-a1dbad (agent-build-outside-jobs), 261208-192308-ba5bc3 (agent-build-outcome-uncounted), both exit 8 on the D2 invariant alone and still holding |
+| A4 | 261208-204242-0ff774 (suite, queued), 261208-192409-7ce621 (pins, passed, reused); C3 exclusive, interleaved, passed: 261208-192221-c0954a, 261208-192231-742d56, 261208-192242-e85701 (main Detent:7a5d9197) against 261208-192227-bab9d8, 261208-192237-e8b1ca, 261208-192247-530979 (head Detent:f59dff0a): steady agent CPU 5.07/5.24/5.15 s against 5.11/5.25/5.26 s, medians 5.15 against 5.25, gap 0.10 s inside main's A/A range 0.17 s |
 
 A1's probes read the format-2 fixtures in the worktree's .scratch: 1M seeded by
 261208-150155-666719 (at Detent:3da2befa; a fixture, not proof), 100K by 261208-191028-be588f.
@@ -191,7 +195,7 @@ Review r1 (correctness, CHANGES at Detent:368bb1cf), confirmations:
 - Reviewer's probes: 261208-145006-f69fba (head) and 261208-145008-31281d (D9 mutant): outcome
   columns identical on all 124 lines; `mutant2 snippet built 4133 bytes, no throw`.
 
-Examined and not evidence: 261208-150012-45ebb7 (suite at Detent:3da2befa, exit 8: the three
+Examined and not evidence: 261208-192411-dae438 (suite at Detent:799115be, exit 8: only the two macOS native-count tests, fixed on main and merged); 261208-192210-8c2685 and 261208-192411-3dc9f0 (cancelled, superseded); 261208-192155-5a7139, 261208-192200-a7b815, 261208-192205-2c89e2, 261208-192215-38c4a4 (A1 probes at Detent:f59dff0a, passed; rerun at the merged head); 261208-150012-45ebb7 (suite at Detent:3da2befa, exit 8: the three
 pre-existing authority failures, see Round 6); 261208-150104-03d0b0, 261208-150112-c32b77,
 261208-150121-1000af, 261208-150056-0c6d12, 261208-150100-e9a654, 261208-144134-d92b47,
 261208-144137-db395b (exit 0, but every authority member exited on a format-1 fixture: false
