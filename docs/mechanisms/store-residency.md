@@ -62,6 +62,9 @@ pages with `mincore` on fresh mappings:
    counters say off, `refusals` 1 after open, `last_errno` the refusal's, `limit` 0.
 3. **The report:** the log line's text at on and at off.
 
+The lever holds on this host: light job 261209-042854-eddf61 (exit 0) wired 64 KiB of a file in
+children under `RLIMIT_MEMLOCK` 0, 16 KiB and unlimited: `EAGAIN`, `EAGAIN`, granted.
+
 Mutants, each with a fails-without job: `residency-unreported` (the refusal not counted: test 2
 fails on the counters) and `residency-refusal-throws` (a refusal fails the publish: test 2 fails on
 the publish).
