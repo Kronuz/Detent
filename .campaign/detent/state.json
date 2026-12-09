@@ -12596,6 +12596,18 @@
         ]
       },
       "text": "set journal-append-one-barrier: unlocks journal-append-one-barrier"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:17:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:17:09",
+      "by": "lead",
+      "closed": "agreed: contract diff to xapiand when consensus-peers-spki lands",
+      "id": "msg-1018",
+      "text": "Xapiand's cluster pins consensus at its current commit and is about to land on it (the delete fix is in progress). consensus-peers-spki's rpc-lane change reaches us only through a pin bump: send its contract diff (what an rpc-lane caller must change, including the SPKI peer identity setup) when it lands, and we'll bump on a branch with the cluster suite."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
