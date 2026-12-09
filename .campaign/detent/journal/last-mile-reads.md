@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review
+State: waiting on jobs 261209-064038-c56513 261209-064040-25bcc3 261209-064042-ead6b0 261209-064044-097823 261209-064046-9bb19a 261209-064048-7e2ded 261209-064056-0e4e8f 261209-064057-013d77 261209-064058-eaf5c4 261209-064100-8719ce
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,6 +24,11 @@ contributor (the last one's context filled). Done locally:
   every republished one must reach `.image`s that are whole built records (`one_record`), beside
   `table_verifies`. Test 2 (layout 3 refused, refetched): test_disk_store other_layouts "layout 3".
   Test 3 (no `.read` survives collection): test_agent_store collection_suffixes, other_layouts.
+- Local (quiet light): 21 targeted tests pass (t3, t4); the refusals test's SR2 shape decoded the whole
+  512-byte `.image` as a root: it decodes the first 320 now. Mutant reuse-root-only fails the crash
+  test at the republish check (`one_record`/`table_verifies`, "repair power cut after event 0").
+- Mutants rebuilt from Detent:143ea8e6 (refs mutant/lmr-s3-*). Superseded measurement jobs 9b9b7a,
+  a6ad0c (queued at e81150c5, whose src changed) cancelled; resubmitted at the head.
 
 Session 13 (lead: step 3 approved at e372732b; record C3; build step 3; tests by value with mutants;
 verify; measure C2 S4 p99 before/after; then ready for review). Fresh contributor (the last one's
@@ -141,16 +146,15 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. Once the lead widens the set (msg-1010): apply the outside sites (drafts for the two tests in
-   .scratch/last-mile-reads/outside), decision 6's removals, the docs; build, local suite.
-2. Head tests (light), the five fails-without at mutant/lmr-s3-*, `campaign verify last-mile-reads`.
-3. Read 9b9b7a and a6ad0c whole: C2 S4 p99 before/after in the perf note, honest magnitude; if over
-   1 ms, the phase breakdown and stop.
-4. State "ready for review": one correctness review of residency, the layout rule and step 3.
+1. Read each job whole (grep FAIL): head tests c56513, the five fails-without, native 0e4e8f, pins
+   013d77; smoke eaf5c4, then exclusive 8719ce: C2 S4 p99 before/after in the perf note, honest
+   magnitude; if over 1 ms, the phase breakdown and stop.
+2. State "ready for review": one correctness review of residency, the layout rule and step 3.
 
 ## Blocked on
 
-- Lead (msg-1010): step 3 needs sites outside the file set. Needed to compile once `ReaderMetadata`
+- (answered: msg-1010, the lead widened the file set to every site below; done at Detent:143ea8e6.)
+- Lead (msg-1010, historical): step 3 needs sites outside the file set. Needed to compile once `ReaderMetadata`
   leaves names.hh: `tests/detent_system/prepared_client_probe.cc` (writes a `.read`; becomes `.image`'s
   tail) and `tests/detent_testing/test_trusted_restart.cc` (`read_path`, "flip in .read", "missing
   .read" become the record's metadata half and a root-only record). Decision 6's dead code:
@@ -168,6 +172,18 @@ msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_cor
 Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 
 ## Evidence
+
+Session 14 (step 3 finished, Detent:143ea8e6; State ready for review at Detent:bc37e3ce):
+- A5 head tests 261209-064038-c56513 (light: crash, agent store, disk store, reader metadata, trusted
+  restart x6, reader core, partial reclaim, read counters).
+- Fails-without (after c56513), each its rule's test at mutant/lmr-s3-*: 261209-064040-25bcc3
+  (verify-root-only: test_agent_store), 261209-064042-ead6b0 (reuse-root-only: test_agent_store_crash),
+  261209-064044-097823 (layout-3: test_local_disk_store), 261209-064046-9bb19a (collect-known:
+  test_agent_store), 261209-064048-7e2ded (separate-record: test_reader_core).
+- Suite: native 261209-064056-0e4e8f, pins 261209-064057-013d77.
+- Measurement: smoke 261209-064058-eaf5c4 (light), exclusive 261209-064100-8719ce (C2 S4
+  core-replace, head vs e372732b, 10 min).
+- Cancelled as superseded: 261209-061938-9b9b7a, 261209-061943-a6ad0c.
 
 Session 13 (step 3, Detent:e81150c5): smoke 261209-061938-9b9b7a (light, core-replace:S4 at head and
 at e372732b), then exclusive 261209-061943-a6ad0c (C2 S4 head vs e372732b, 10 min).
@@ -212,6 +228,14 @@ holds the exclusive baseline (27 of 34 cells meet 1 ms), where the time goes in 
 cells, and the ranked plan. No product code changed. Open: A3 to A5, which need the file set above.
 
 ## Rulings I made
+
+- test_reader_metadata's prefix cases go with `validate_reader_metadata_prefix` (decision 6); its two
+  field checks (offset 68 nonzero, maximum overrides 0) move to the decoder under a resealed digest,
+  so the decoder's own range checks are tested, not only its digest.
+- READER_CAPSULE_ARCHITECTURE.md is marked superseded, not built (the capsule extended `.read`); its
+  body is left as the proposal it was. Design docs outside the set still name `.read`:
+  docs/design/{agent-no-tree-builds,dense-pages,namespace-delivery,reader}.md, docs/dev/docs-site-audit.md
+  (decision records; the lead's to touch).
 
 - Step 3's pin: `derived_ids` hashes the layout, so test_agent_store's pinned name moves with layout 4
   (generation-a3a0f029... to generation-3b8e0e8b...): the design's intended change, not a drift.
