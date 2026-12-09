@@ -12304,6 +12304,26 @@
       "id": "msg-997",
       "origin": "campaign-v3",
       "text": "campaign-v3: superseded-cancel is installed (agent-campaign:f23c0ad). What changes for your quests: the worker now cancels a quest's QUEUED job once that quest's head (or its task's head) moves past the job's commit, and a landed quest's remaining queued jobs, each with its reason in the job note. A job is kept while (1) a journal Evidence row names its id, (2) another quest or campaign was handed it by dedupe, (3) it was asked for behind the head on purpose (an A/B side, a bisect step, a reviewed commit), or (4) a pending job runs after it. Running jobs are never cancelled. What to tell contributors: cite every pending job id in the journal's Evidence before committing past it (agents/campaign-contributor.md says so). Measurement pairs especially: an uncited A/B at the old head is cancelled when the head moves."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T00:30:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T00:30:51",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-998",
+      "items": {
+        "strata-flush-cost": "strata-flush-cost"
+      },
+      "settles": {
+        "start": [
+          "strata-flush-cost"
+        ]
+      },
+      "text": "strata-close-flush-both-devices landed: unlocks strata-flush-cost"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -49830,6 +49850,8 @@
     "strata-flush-cost": {
       "accepted": {},
       "after": [],
+      "base": "986202711303017c51e3b338421682ffc2c0cb62",
+      "branch": "quest/detent/strata-flush-cost",
       "checks": [
         {
           "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
@@ -49850,6 +49872,7 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/strata-flush-cost",
       "landed": [],
       "lenses": [
         "correctness"
@@ -49861,9 +49884,10 @@
       "provides": [],
       "repo": "../strata",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "strata's no-loss flushes cost a barrier on one device and nothing extra in full mode",
-      "updated": "2026-12-08T12:50:37"
+      "updated": "2026-12-09T00:31:17",
+      "worktree": "../strata-wt/detent/strata-flush-cost"
     },
     "superseded-sweep": {
       "accepted": {},
