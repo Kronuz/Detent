@@ -4,9 +4,9 @@
 one, on its widened history. After each phase the test reads each agent's build-sites line
 (docs/design/agent-no-tree-builds.md D2) and checks its counts and D2's invariant: the bytes hashed
 to build equal the build sites' sum (`records_delta`, `records_full_copy`, `compaction`), and the
-verifying sites (`pages_full_copy`, `pages_delta`) hash nothing to build. Phases: cold boot, scattered
-updates, a clustered rewrite while the relay is paused (a pages delta), a compaction phase at a
-1 s interval, and a restart at the 60 s default, where only the start's check can compact.
+verifying sites (`pages_full_copy`, `pages_delta`) hash nothing to build. Phases: cold boot, a
+clustered rewrite while the relay is paused (a pages delta), scattered updates, a compaction phase
+at a 1 s interval, and a restart at the 60 s default, where only the start's check can compact.
 """
 
 from __future__ import annotations
@@ -227,26 +227,9 @@ async def run(arguments: argparse.Namespace) -> None:
             ),
         )
 
-        # Scattered updates: records deltas on both arms, each building the changed paths (B1).
-        ordinals = rng.sample(range(arguments.records), 200)
-        for offset in range(0, len(ordinals), 10):
-            await rewrite(writers, ordinals[offset : offset + 10])
-        await direct.verify(writers)
-        await relayed.verify(writers)
-        for agent in ("direct-0", "relayed-0"):
-            await logs.expect(
-                agent,
-                "scattered updates",
-                lambda b: b.count("records_delta") > 0 and b.bytes("records_delta") > 0,
-            )
-        steady = logs.builds("relayed-0")
-        check(
-            steady is not None and steady.tables > boot.tables,
-            f"no table per publication: {steady}",
-        )
-        assert steady is not None
-
         # A clustered rewrite while the relay is paused reaches the relayed agent as one pages delta.
+        # It runs from the cold boot's position: the relay's page window holds the full copy there,
+        # and a base the window lacks gets records (the relay builds a head only for a large delta).
         clustered = [i for i in range(arguments.records) if str(i)[0] in "12345"]
         relay_pages = health(context, authority.address, relayed.relay_ports[0])[
             "mirror"
@@ -265,15 +248,33 @@ async def run(arguments: argparse.Namespace) -> None:
         ]
         check(
             after["deltas"] == relay_pages["deltas"] + 1,
-            "the relay did not send the delta as pages",
+            f"the relay did not send the delta as pages: {relay_pages} then {after}",
         )
-        await logs.expect(
+        delta = await logs.expect(
             "relayed-0",
             "pages delta",
             lambda b: (
                 b.count("pages_delta") == 1
-                and b.count("records_delta") == steady.count("records_delta")
+                and b.count("records_delta") == boot.count("records_delta")
             ),
+        )
+
+        # Scattered updates: records deltas on both arms, each building the changed paths (B1).
+        ordinals = rng.sample(range(arguments.records), 200)
+        for offset in range(0, len(ordinals), 10):
+            await rewrite(writers, ordinals[offset : offset + 10])
+        await direct.verify(writers)
+        await relayed.verify(writers)
+        for agent in ("direct-0", "relayed-0"):
+            await logs.expect(
+                agent,
+                "scattered updates",
+                lambda b: b.count("records_delta") > 0 and b.bytes("records_delta") > 0,
+            )
+        steady = logs.builds("relayed-0")
+        check(
+            steady is not None and steady.tables > delta.tables,
+            f"no table per publication: {steady}",
         )
 
         # Compaction, the only phase at 1 s: scattered updates until a compaction is counted (B4).
