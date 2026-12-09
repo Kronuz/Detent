@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Design ready for review: `docs/design/release-candidate.md` (lens `design`). No product code.
 
 ## Next
 
-1. <step>
+1. Lead: design review, then the owner's Q1-Q7 (Q1 scope against the D193 row, Q2 routes at the
+   freeze, Q3 Linux NFSv4 ACL rule, Q4 packaging, Q5 `--version`, Q6 upgrade contract, Q7 tag).
+2. Lead: split per D1 into rc5-platforms, rc5-install, rc5-services (beside R2), rc5-freeze and
+   rc5-docs (after last-mile-reads and voter-read-freshness), plus the A6 and A8 rows.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+The lead: design review and the owner's Q1-Q7 (the design's "Questions for the owner").
 
 ## Evidence
 
@@ -30,14 +33,22 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1-A8 | none yet: this round is the design; criteria are proved by the split quests (D1's evidence table) |
+
+Sources checked: main CI run 48241557516 at Detent:35c64670 (14 jobs green, FreeBSD and headers
+skipped; no code change on main since); job 261208-125139-935a5d (profile configure checks).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+`docs/design/release-candidate.md`: the split (D1), where legs run (D2), the freeze and its proof (D3),
+the A1-A4 inventory (D4), the upgrade/rollback contract (D5), step 3 and rollback (D6), memlock in
+the templates (D7), standalone release workflows (D8); inputs weighed; owner questions Q1-Q7.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. Release legs that need root on Linux and macOS run on GitHub-hosted runners (public repository,
+   no cost); FreeBSD and the ACL legs run in local qemu VMs (D2).
+2. A newer agent store layout is refused once and rebuilt, as an older one is (D5); built by rc5-freeze.
+3. The service templates raise the memory-lock limit for R2's residency (D7).
+4. The "legacy consumer" install profile is dropped: the legacy formats are removed from source.
+5. Session title: this contributor runs as a subagent of the lead, not its own titled session.
