@@ -58,10 +58,11 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. Read the A3 compares whole; write the final table against 1 ms (A3) and the gaps with causes (A4) in
-   the perf note's Verdict.
-2. Final suite after macos-native-counts lands (main's test_authority_service and
-   test_authority_transport_peers_completion fail on macOS until then): merge main, campaign verify.
+1. Read 261208-172923-9f0acf (smoke) and 261208-172930-226fa0 (exclusive oracle) whole; put the oracle's
+   p50 / p99 against cold in the perf note's "What would move each miss" (C3 bound).
+2. Final suite after macos-native-counts lands (still active, its A1-A2 jobs queued at 17:29): merge
+   main, `campaign verify last-mile-reads`.
+3. The lead takes the options (perf note, "What would move each miss under 1 ms") to the owner.
 
 Ranked plan (expected gains are estimates from the marks):
 1. C2 S1000: refresh only entries whose slot sequence moved, merge instead of sort: walk 0.80 ms -> tens
