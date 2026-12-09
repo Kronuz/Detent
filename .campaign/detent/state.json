@@ -25282,6 +25282,7 @@
         "legacy-h"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -25290,7 +25291,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:48"
+      "updated": "2026-12-09T01:28:44"
     },
     "detent-on-drivers": {
       "accepted": {},
