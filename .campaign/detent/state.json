@@ -13592,16 +13592,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "D208: release item",
+      "reason": "D208: lands before the tag",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "planned",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T07:10:51"
+      "updated": "2026-12-09T07:10:56"
     },
     "authority-test-reliability": {
       "accepted": {},
