@@ -30022,6 +30022,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
@@ -30030,7 +30031,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:59"
+      "updated": "2026-12-09T01:28:54"
     },
     "journal-delete-power-atomic": {
       "accepted": {
