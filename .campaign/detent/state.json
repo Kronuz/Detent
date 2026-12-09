@@ -44756,7 +44756,9 @@
       "after": [],
       "checks": [],
       "consumes": [],
-      "files": [],
+      "files": [
+        "docs/design/release-candidate.md"
+      ],
       "landed": [],
       "lenses": [
         "correctness",
@@ -44769,12 +44771,12 @@
         "persistent-map-adoption"
       ],
       "provides": [],
-      "reason": "D203: owner approved rc5; rc1-integration and msgpack-adoption after release",
+      "reason": "design phase first (D203): the design names the split and its file sets",
       "repo": ".",
       "risk": "critical",
       "status": "planned",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-09T04:26:00"
+      "updated": "2026-12-09T04:26:09"
     },
     "reactor-abortlist-thread": {
       "accepted": {},
