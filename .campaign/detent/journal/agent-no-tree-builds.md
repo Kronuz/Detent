@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: ready for review
+State: waiting on jobs 261208-190952-aa5c99 261208-190953-0ea61f 261208-191000-677587 261208-191001-c23817 261208-191008-29fa03 261208-191028-be588f 261208-191040-087101 261208-191043-7c0298 261208-191045-c91e5a 261208-191048-957258 261208-191050-d47470 261208-191053-8cb2b8 261208-191104-a20562 261208-191106-e7da79 261208-191109-17e83c 261208-191111-ab2263 261208-191113-c090ed 261208-191116-2c3ca2
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -93,7 +93,12 @@ Round 6 (read round 5 whole, 2026-12-08): Detent:013bfdfe.
 
 ## Next
 
-0. Submit round 6's jobs (below), then State "waiting on jobs".
+0. Round 6's jobs, all at Detent:9b789050 unless named: C2 aa5c99, C2b 0ea61f, suite 677587, pins
+   c23817; main (Detent:7a5d9197) authority attribution 29fa03 (passes iff the native-count tests
+   fail there; prints restart_wake's 10-run result); A1: 100K seed be588f, smokes 087101 and
+   7c0298, P1 c91e5a, P2 957258, P3 d47470, B8 8cb2b8 (slot agent-no-tree-builds-probe); C3
+   (exclusive, chained after P1): main a20562, head e7da79, main 17e83c, head ab2263, main c090ed,
+   head 2c3ca2 (all 261208-19…).
 1. Read each whole (grep FAIL): C2 at head under the new order; F1 and relay-root-forced
    fails-without again; C2b; suite and pins; the main job for the three authority tests; the
    100K seed, smokes, P1-P3 and B8 at head (A1); C3's six interleaved exclusive runs.
@@ -154,10 +159,32 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | `docs/design/agent-no-tree-builds.md`; jobs at Detent:3da2befa (queued): 261208-150130-1b0cde (B8 table step, strict), 261208-150056-0c6d12, 261208-150100-e9a654 (light smokes), 261208-150104-03d0b0 (P1), 261208-150112-c32b77 (P2), 261208-150121-1000af (P3) |
-| A2 | 261208-150023-f868ed (C2b at head, queued); 261208-144126-c9552c (C2b fails-without at the D9 mutant Detent:fdda799e, `FAIL snapshot plan invariant at 151`); 261208-150019-0faba5 (C2, queued); 261208-150046-3ea8ae (C2 fails-without, relay-root-forced, queued) |
-| A3 | 261208-150019-0faba5 (C2, queued); 261208-150037-1080bc (C2 fails-without, mutant 2 in the pages-delta job, queued) |
-| A4 | 261208-150013-3afaeb (pins), 261208-150012-45ebb7 (suite, queued); C3: 261208-150227-58aba3 (head) against 261208-150217-83bae3 and 261208-150237-7d5255 (main), queued |
+| A1 | `docs/design/agent-no-tree-builds.md`; its probes at Detent:9b789050 (queued): 261208-191040-087101, 261208-191043-7c0298 (smokes), 261208-191045-c91e5a (P1), 261208-191048-957258 (P2), 261208-191050-d47470 (P3), 261208-191053-8cb2b8 (B8 table step), on the format-2 fixtures of 261208-150155-666719 (1M) and 261208-191028-be588f (100K, queued) |
+| A2 | 261208-190952-aa5c99 (C2 at head, queued), 261208-190953-0ea61f (C2b at head, queued); fails without: 261208-144126-c9552c (D9 mutant Detent:fdda799e, `FAIL snapshot plan invariant at 151`), 261208-150046-3ea8ae (relay-root-forced, `relayed-0 boot (phase counts)`) |
+| A3 | 261208-190952-aa5c99 (C2 at head, queued); fails without: 261208-150037-1080bc (mutant 2 in the pages-delta job, `relayed-0 pages delta (D2 invariant)`) |
+| A4 | 261208-191000-677587 (suite, queued), 261208-191001-c23817 (pins, queued); C3 exclusive, interleaved: 261208-191104-a20562, 261208-191109-17e83c, 261208-191113-c090ed (main Detent:7a5d9197) against 261208-191106-e7da79, 261208-191111-ab2263, 261208-191116-2c3ca2 (head), queued |
+
+Review r1 (correctness, CHANGES at Detent:368bb1cf), confirmations:
+- F1 (blocking): confirmed by 261208-150037-1080bc: its FAIL line reads `relayed-0 pages delta (D2
+  invariant)`, pages_delta 1 with 4133 bytes against a verifying site's 0, the phase counts
+  holding. Its class (masked phase predicates) is in Rulings.
+- F2: `holds()` checks plans + unchanged + failed == the sites' counts in every phase; 261208-150019-0faba5
+  (C2 at Detent:3da2befa) passed it, and 261208-190952-aa5c99 reruns it at head. No mutant of its
+  own: Blocked on (b).
+- F3: the table count follows `replace`; 261208-150023-f868ed (C2b at Detent:3da2befa) passed its
+  table checks (`table_bytes` == the file's size, one table per publication), and
+  261208-190953-0ea61f reruns it at head.
+- Reviewer's probes: 261208-145006-f69fba (head) and 261208-145008-31281d (D9 mutant): outcome
+  columns identical on all 124 lines; `mutant2 snippet built 4133 bytes, no throw`.
+
+Examined and not evidence: 261208-150012-45ebb7 (suite at Detent:3da2befa, exit 8: the three
+pre-existing authority failures, see Round 6); 261208-150104-03d0b0, 261208-150112-c32b77,
+261208-150121-1000af, 261208-150056-0c6d12, 261208-150100-e9a654, 261208-144134-d92b47,
+261208-144137-db395b (exit 0, but every authority member exited on a format-1 fixture: false
+passes); 261208-150130-1b0cde (B8 at Detent:3da2befa, passed: S1000 435.78 us, 147,840 bytes);
+261208-150217-83bae3 (C3 arm A, timeout: history table not cloned), 261208-150227-58aba3 and
+261208-150237-7d5255 (skipped behind it); 261208-144159-641091 and 261208-144207-581867
+(frames service 100/100 at head and main).
 
 Job 261208-104135-5616fa (light, exit 0 at 3e29ac3b, read whole): iterate build; snapshot-plan,
 state-equivalence, publication-artifacts, store-startup tests 4/4 passed; no warning from the
