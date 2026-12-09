@@ -1,9 +1,50 @@
 # strata-close-flush-both-devices: journal
 
-State: ready for review (round 5 at strata:faa98db1: F1-F5 fixed, F2-F4 by the widened file set; evidence being submitted)
+State: waiting on jobs at strata:faa98db1: 59bced 43e467 07450a b08170 789624 f0e940 811f74 065b9e a25105 2edb34 e7bd87 ab77fc 1404d3 85e2ec 729894 00b3e8 38fd22 5aa02d 839895 920112 1787d4 f13e27 34be22 78942e 34a1e4 (261208-1708*/1709* ids, listed in Doing)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
+
+Round 5 fixes (lead widened the set: file_set.hh, repair.hh, core index_commit/storage/open/index.hh),
+strata:3965b92e..faa98db1, pushed:
+- strata:3965b92e F2 (rows 3): `file_set::recover(named, before_first_removal)`; `adopt` passes
+  `flush_journal`: one journal device flush, only when a removal is due.
+- strata:9a26004b F3 (rows 5-9): `mark_damaged` orders the reason's file before the rename
+  (`order_files_and_directory(written)`) and the rename before the caller's next change
+  (`order_files_and_directory({})`, then the existing `sync_directory`). One place: open_index's
+  quarantine, recovery's damage, `become_damaged`, install's `sweep` paths.
+- strata:50a59a90 F4 (rows 16-19): `order_reclaim()` at `reclaim_files`' top (posted deletes
+  included): one ordering point per head change; `append_edit` and `roll_over` clear
+  `reclaim_ordered_`, an open starts unordered; with the open's head owed, the point is
+  retention's gate, `sync_inherited()`, now an ordering point over the inherited log (sync_dir
+  keeps the durable `sync_inherited(true)`).
+- strata:132c5509 tests: `kill-cut` also kills before the retiring checkpoint (F2's window: the
+  second bundle cached, up-900 retired, not unlinked) and runs `strata().reclaim()` after the
+  kill's reopen, before any commit (row 19's gate); `quarantine-cut` checks the reopened reason
+  equals the marker's, by value. Mutants: recover-unflushed (kill-cut 4), damage-reason-unordered
+  (quarantine-cut 64), damage-rename-unordered (quarantine-cut 32), reclaim-unordered (mid-cut 4),
+  inherited-unordered (kill-cut 4).
+- strata:faa98db1 table rows 1-10, 16-19 at the fixed file:line, cost note; D197 tables' group.hh
+  lines shifted +3 past 1408; CHANGELOG.
+- Cancelled superseded probes: 261208-164821-b35650, 261208-164354-d31a95, 261208-164823-22a93e,
+  261208-164352-58aaab.
+
+Jobs at strata:faa98db1 (all 261208-, submitted once):
+- Cases: A1-A3 170815-59bced (close-cut 16, 41, checkpoint-cut 16); A7 170817-43e467 (release-cut
+  256, running-cut 32), 170819-07450a (install_test plain), 170821-b08170 (retire-cut 16,
+  quarantine-cut 32), 170823-789624 (kill-cut 4, mid-cut 4); A5 170825-f0e940 (crash seed=1-41
+  plain), suite 170913-811f74.
+- Fails-without: close-index-unflushed 170834-065b9e, close-unbarriered 170836-a25105,
+  close-flush-early 170838-2edb34, release-stale-unflushed 170840-e7bd87,
+  release-superseded-unflushed 170842-ab77fc, activation-unflushed 170844-1404d3 (F6),
+  retire-unflushed 170846-85e2ec (F1), install-unflushed 170848-729894, activation-unordered
+  170850-00b3e8, recover-unflushed 170852-38fd22 (F2), damage-reason-unordered 170854-5aa02d and
+  damage-rename-unordered 170856-839895 (F3), reclaim-unordered 170858-920112 (F4, mid-cut 4) and
+  170900-1787d4 (F5: release-cut 64, the damage check sees it), inherited-unordered 170902-f13e27
+  (F4 row 19), install-unordered 170905-34be22, holder-unordered-plain 170907-78942e,
+  sweep-unordered 170909-34a1e4.
+- Confirmations (pending the jobs): F1=170846-85e2ec F2=170852-38fd22 F3=170854-5aa02d,170856-839895
+  F4=170858-920112,170902-f13e27 F5=170900-1787d4; F6=170844-1404d3; F7 noted in D197 row 7.
 
 Round 5 (review Detent:8849a4a1, V5 third round: table, class sweep, fixes):
 - strata:2ecfec9e the table: group-close.md "Every removal and rename, and the record it
@@ -185,3 +226,18 @@ Nothing. (Round 5's F2-F4 file-set block cleared: the lead widened the set.)
     one edit in two runners (refound_mutants.py, install_mutants.py each run their own case).
 21. test/group/mutants.py (outside the set) holds 14 texts that match nothing at 58ec681a
     already: pre-existing, not touched.
+22. F2 by the callback (option a): one place, no flush unless a name goes. A re-found's open may
+    flush twice (the callback's and 314's); rare, left.
+23. F3 keeps `sync_directory` after the new ordering point: "durably" stays true in faultfs's full
+    mode, where an ordering point does not settle names.
+24. F4: retention's gate (`sync_inherited()`, called from index_checkpoint.hh:142, outside the
+    set) is now an ordering point over the inherited log, not a durable sync: the same call or a
+    stronger one on every PosixIO (macOS plain barrier_fsync vs fsync, full F_FULLFSYNC both,
+    Linux fsync both), the inherited head stays owed, and `sync_dir` keeps the durable sync. It
+    keeps index_test's pinned count (A2: "the first removal pays one sync of the log and the
+    directory", 2 syncs, index_test.cc:718, outside the set) with reclaim taking it as ordered.
+    docs/design/sync-at-first-commit.md (outside the set) still says "sync" for the gate.
+25. A failed reclaim ordering point stops the round (files stay queued, no fence), as a failed
+    removal does; under an owed inherited head it is the gate's, which fences (D4).
+26. release-cut and running-cut stay two disks: one disk needs world.hh's `add_joiner` to take a
+    layout (outside the set). close-cut, checkpoint-cut and the four removal cases run both.
