@@ -125,11 +125,12 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. Read the round's jobs whole (Evidence, session 12): head tests, six fails-without, suite, smoke,
-   then the two exclusive compares of core-resident; release table and A4 with the honest magnitude.
-2. Step 3 only once the lead says the review approves: one round, its fails-without, the exclusive
-   before/after of C2 S4 and C3.
-3. Final suite at the round's head.
+1. Once the lead widens the set (msg-1010): apply the outside sites (drafts for the two tests in
+   .scratch/last-mile-reads/outside), decision 6's removals, the docs; build, local suite.
+2. Head tests (light), the five fails-without at mutant/lmr-s3-*, `campaign verify last-mile-reads`.
+3. Read 9b9b7a and a6ad0c whole: C2 S4 p99 before/after in the perf note, honest magnitude; if over
+   1 ms, the phase breakdown and stop.
+4. State "ready for review": one correctness review of residency, the layout rule and step 3.
 
 ## Blocked on
 
