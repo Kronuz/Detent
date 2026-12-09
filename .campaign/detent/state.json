@@ -19736,6 +19736,47 @@
       "updated": "2026-11-20T01:24:02",
       "worktree": ""
     },
+    "consensus-peers-spki": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/tls.h",
+        "include/consensus/transport/peers.h",
+        "include/consensus/transport/session.h",
+        "include/consensus/transport/hello.h",
+        "include/consensus/transport/profile.h",
+        "include/consensus/transport/admission_join.h",
+        "test/transport/**",
+        "test/peers_wake_test.cc",
+        "test/peers_wake_mutants.py",
+        "bench/**",
+        "docs/mechanisms/admission.md",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [
+        "consensus:transport"
+      ],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "consensus transport::Peers authenticates voters by SPKI pin",
+      "updated": "2026-12-09T07:16:14"
+    },
     "consensus-peers-wake": {
       "accepted": {
         "correctness": {
