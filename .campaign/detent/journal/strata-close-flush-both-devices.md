@@ -1,9 +1,59 @@
 # strata-close-flush-both-devices: journal
 
-State: waiting on jobs at strata:8d56bf06 (pushed), A4 rerun 221412-49223c (records-only round: evidence table filled, review file removed from the branch): 203614-5aaafa 203617-aed11a 203621-eeba2f 203625-111734 203629-5bc1e6 203634-08401a, suite 203819-a98b06, 22 fails-without 203650..203814 (all 261208-, listed in Doing)
+State: ready for review at strata:98620271 (round 7: C1, C5, class sweep, N2 held-cut, N3 rows; merged strata main 9b0735aa)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
+
+Round 7 (review v5 Detent .campaign/detent/reviews/strata-close-flush-both-devices-correctness.md,
+CHANGES at 8d56bf06; V5 class sweep):
+- strata:d0bb8117 C1: `mark_damaged` places its ordering point and directory sync
+  (repair.hh:81-82) whether or not the marker was there: one path, the restart's twin equal to
+  the first run's. C5: `refound_finish` syncs the directory and flushes the index's device
+  (refound.hh:113-114) before `leave_old`, as `write_marker` ends.
+- strata:f1fff668 tests: `quarantine-kill-cut [4 400]` (probe-c1), `refound-kill-cut [1]`
+  (probe-c5), `held-cut [8]` (N2: a voter with the installed bundle's pin closes after 24 uploads
+  past its head, its checkpoint too large for its own replacement pool (world.hh
+  `node::replacement_pool`), so the close publishes nothing and `release_pins_held` moves the
+  head 7 -> 33). In ctest. Mutants `damage-marked-unordered` (C1), `finish-unflushed` (C5),
+  `held-unflushed` (N2); `damage-reason-unordered`, `damage-rename-unordered` retargeted.
+- Local (quiet light, build-r7, read whole): held-cut 2 at the fix 12 cases ok, 12 head moves;
+  `held-unflushed` killed (held-cut 2: "flushes the journal's device" value check on every end,
+  and 4 reopens refused "the journal holds no group under strata's durable head" at the coin end).
+- strata:293e8d03 docs: the removals table restructured (Plain one disk and two / Full / Restart
+  columns), row 24 the old group's deletion, N3's truncations in rows 13 and 22, D197 row 7
+  names held-cut; CHANGELOG.
+- strata:89fa6f90 merged origin/main (strata:9b0735aa, leave rows, bundle v2), no conflicts;
+  strata:98620271 every group.hh file:line moved through the merge (difflib line map, each
+  checked by reading), `found-empty`'s text retargeted (main's open encodes the base).
+- Class sweep (group/ and core/, every early return or "already done" branch on a path that
+  removes, renames or truncates, and every restart twin), in the table's Restart column:
+  fixed C1 (row 6) and C5 (row 24); the others place the first run's point again or need none:
+  `clear_damaged`'s and `release_quarantine`'s empty paths (row 10: the activation's 677 and
+  `sweep`'s 633 ordered what a killed one removed; no record names `iq.*`), `sweep` with no
+  marker and `activate` with the staged manifest gone (row 14: `sweep`'s point), `basic_index::
+  install` already held (677 again), a restage (flush before `validated`), `files_.recover` (row
+  3, every open), the open's marker removal (row 12, `founded` false), `sync_and_commit` after a
+  killed commit (`commit_empty`, then the unconditional index flush; the killed process flushed
+  the journal before its commit), reclaim (row 19's gate), `order_reclaim`/`sync_inherited`'s
+  early returns (the lifecycle table's invariant `head_ordered_` => `reclaim_ordered_`).
+- N1 (D197 catalog row, hunt row "strata catalog's commit hook"): Xapiand's pool reaches it in
+  this release. Xapiand:b8fbe541 pool.cc:725-727 sets the catalog's `commit` hook to
+  `ShardEndpoint::commit_blocking`, which for a group shard (modified by its applies) runs
+  `do_commit` (shard.cc:422 -> 554-580), `eng.commit` on strata with no journal flush, at the
+  catalog's merge-output, shutdown, bound-close and replace transitions. Not in this round's
+  class (its first run lacks the flush too; no restart twin skips one) and outside the file set
+  (Xapiand, catalog.hh): left for the lead, options as the review's (a)/(b).
+- Seen under `held-unflushed` only: 2 of 12 coin cuts reopen "the journal holds no group under
+  P_H = 7" (the group's row lost though flushed after the install): the close's table commit
+  cached and the coin, the turn log's signature counted apart for journal-running-cut in
+  running-cut. At the fix the release's journal flush covers it; noted, not chased.
+- Local at strata:98620271 (build-r7, read whole, 0 `^FAIL` at the fix): held-cut 2 12 ok (12
+  head moves 7 -> 33); quarantine-kill-cut 2728 ok (2472 runs left the marker alone);
+  refound-kill-cut 8640 ok (96 kills reached the restart); quarantine-cut 2 ok. Mutants:
+  `damage-marked-unordered` 29 FAIL (two disks, the coin, "P_H = 0 ... below the recovered log's
+  base (5, term 1)": the review's 29); `finish-unflushed` 410 FAIL ("the journal holds no group
+  under P_H = 5 [marker 0 ...]", plain and full: the review's 410).
 
 Round 6 (lead: merge main strata:3d4700ae, check the found path's rows, resubmit):
 - strata:72f1da33 merged origin/main, no conflicts: main's one commit since strata:418c8bb6 (merged
@@ -361,3 +411,17 @@ Nothing. (Round 5's F2-F4 file-set block cleared: the lead widened the set.)
     row 12's ordering points at this head.
 30. The lead widened the file set with include/strata/core/index_checkpoint.hh: strata:201eda36
     changed it (+1 line, F4's retention gate, ruling 24).
+31. C1's fix is one path, not the review's early-return point: `mark_damaged` runs its tail
+    (ordering point, directory sync) whether or not the marker was there, so the restart's twin is
+    the first run's, full mode's sync included. Cost: one point and one directory sync on a
+    damage path that finds the replica already marked.
+32. C5's fix is in refound.hh (in the set), not a shared helper in refound_marker.hh (outside it):
+    two lines that repeat `write_marker`'s tail.
+33. N2 reached by a failed close checkpoint, not a refused publication: the fit check
+    (group.hh `made.fits`) throws without fencing, so `release_pins_held` runs with strata
+    applied past its head. The voter's pool is sized from its own bundle (log bound + bundle +
+    256 bytes) at a reopen before the learner joins; world.hh gains `node::replacement_pool`.
+34. `found-empty` retargeted to main's `source{encode(base), ...}`: main's merge left its text
+    matching nothing (pre-existing at strata:9b0735aa); not part of this round's evidence.
+35. The table's columns now name plain (one disk and two), full and the restart twin per row,
+    as the lead asked; F-numbered state text kept.
