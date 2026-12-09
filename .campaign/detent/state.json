@@ -49758,10 +49758,61 @@
         "test/defer_io_test.cc",
         "include/strata/core/index_checkpoint.hh"
       ],
-      "journal": "../Detent-wt/detent/strata-close-flush-both-devices",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-09T00:30:27",
+          "ci": {
+            "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+            "runs": [
+              48252834746
+            ]
+          },
+          "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+          "criteria": {
+            "A1": "261208-233219-fb9217; fails without: 261208-083134-8f6bbf, 261208-112957-fb397a",
+            "A2": "261208-233219-fb9217; fails without: 261208-233253-b6098a",
+            "A3": "261208-233219-fb9217; fails without: 261208-233253-b6098a, 261208-233256-427a14, 261208-233300-5d2a4c",
+            "A4": "221412-49223c (rerun of 123805-d89abe at 8d56bf06, base 941e2e7a; queued); docs/mechanisms/group-close.md. Reduction is strata-flush-cost's (D199)",
+            "A5": "261208-233414-acdee4, 261208-233241-05078a; fails without: 261208-233345-22bbda, 261208-233348-c7d828",
+            "A6": "docs/mechanisms/group-close.md at strata:58ec681a: \"strata's head never passes the journal's flushed log\" (D197 commit sites, 11 rows) and \"The install path on the index's device\" (13 rows, table first at strata:dd61f3d2); every file:line checked against the head",
+            "A7": "261208-233223-f3ab79, 261208-233226-95903a, 261208-233229-2b7110, 261208-233234-3f210b, 261208-233238-3973ac; fails without: 261208-233303-6ace15, 261208-233306-d0a002, 261208-233309-7f7893, 261208-233313-964755, 261208-233317-ee8a91, 261208-233320-b56c9b, 261208-233323-83fa3d, 261208-233327-727dfc, 261208-233330-21fd0b, 261208-233333-538c88, 261208-233336-fb4dae, 261208-233339-8d4aa0, 261208-233342-5d77f0, 261208-233351-d50ba9, 261208-233354-66aac4, 261208-233357-513c2f, 261208-233400-1748e3, 261208-233403-b74c1a, 261208-233406-4948ac, 261208-233409-ea76b8"
+          },
+          "evidence": [
+            {
+              "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
+              "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-233414-acdee4",
+              "level": "light",
+              "seconds": 671.6,
+              "state": "done",
+              "what": "strata-close-flush-both-devices check suite at 986202711303"
+            }
+          ],
+          "final": true,
+          "from": "9b0735aad8c2b7fc078c7dcaba55802567e68012",
+          "reason": "",
+          "tested": "986202711303017c51e3b338421682ffc2c0cb62"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-08T09:48:40",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "986202711303",
+          "at": "2026-12-08T09:48:40",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "xapiand fixed group_close_mode_test's commit_closes bound at strata:418c8bb6 (refound's head, test file only: a clean close's syncs plus one per further shard). Merge refound's head before the final suite; group::close and flush_around_commits are unchanged there."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [
@@ -49771,10 +49822,10 @@
       "repo": "../strata",
       "risk": "high",
       "scope": "finishing",
-      "status": "review",
+      "status": "landed",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-09T00:29:58",
-      "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
+      "updated": "2026-12-09T00:30:51",
+      "worktree": ""
     },
     "strata-flush-cost": {
       "accepted": {},
