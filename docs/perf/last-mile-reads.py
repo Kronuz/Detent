@@ -33,6 +33,7 @@ CELLS = [
     "core-evict:S4",
     "core-pageout:S4",
     "core-oracle:S4",
+    "core-locked:S4",
     "core-replace:S4",
     "core-touch:S4",
     "core-warm:S1000:stopped",
@@ -42,6 +43,7 @@ CELLS = [
     "core-evict:S1000",
     "core-pageout:S1000",
     "core-oracle:S1000",
+    "core-locked:S1000",
     "core-replace:S1000",
     "python-warm:S4",
     "python-first:S4",
@@ -170,7 +172,7 @@ class Cell:
         self.bin = self.arm_bins[arm]
         tag = f"{self.kind}-{self.shape}-{self.publisher}-{arm}{index}"
         store = self.clone(tag)
-        publisher = None
+        publisher = locker = None
         records: list[dict[str, int]] = []
         samples: dict[str, list[int]] = {}
         started = time.monotonic()
@@ -227,6 +229,25 @@ class Cell:
                         raise RuntimeError("pageout left the store resident")
                     record = json.loads(self.probe(*self.first_command(store, KEYS[r % len(KEYS)])))
                     record["evicted_pages"], record["resident_after"] = evicted["pages"], evicted["resident_after"]
+                    records.append(record)
+                samples["read"] = [rec["total_ns"] for rec in records]
+            elif self.kind == "core-locked":
+                # Residency: C3p with every store file wired by another process (the agent holding its
+                # index); each sample's page-out finds the pages locked, then the first read runs.
+                self.resident(store)
+                locker = subprocess.Popen(
+                    [self.bin / "lmr_probe", "lock", store], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+                )
+                lock = json.loads(locker.stdout.readline())
+                for i in KEYS[:2]:
+                    self.probe(*self.first_command(store, i))
+                for r in range(reads // 2 if self.shape == "S4" else reads // 8):
+                    evicted = json.loads(self.probe(self.bin / "lmr_probe", "pageout", store))
+                    if evicted["resident_after"] != evicted["pages"]:
+                        print(f"FAIL lock: {evicted['resident_after']} of {evicted['pages']} pages stayed", flush=True)
+                        raise RuntimeError("the locked store was paged out")
+                    record = json.loads(self.probe(*self.first_command(store, KEYS[r % len(KEYS)])))
+                    record.update(evicted_pages=evicted["pages"], refused=evicted["refused"], **lock)
                     records.append(record)
                 samples["read"] = [rec["total_ns"] for rec in records]
             elif self.kind in ("core-warm", "python-warm", "rust-warm"):
@@ -320,6 +341,10 @@ class Cell:
             if publisher:
                 publisher.kill()
                 publisher.wait()
+            if locker:
+                locker.stdin.close()
+                if locker.wait(timeout=60):
+                    raise RuntimeError("lmr_probe lock failed")
             shutil.rmtree(store, ignore_errors=True)
         result: dict[str, object] = {
             "cell": self.spec,

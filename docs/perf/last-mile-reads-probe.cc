@@ -8,6 +8,7 @@
 //       (LMR_CALIBRATE=1: a fixed CPU loop timed just before each read, as calibration_ns)
 //   lmr_probe touch DIR S4|S1000 COUNT            C4: first reads of COUNT keys in a fresh handle
 //   lmr_probe pageout DIR                         C3p: evict DIR's file pages (vnodes stay cached), one JSON line
+//   lmr_probe lock DIR                            residency: mlock every file of DIR, one JSON line, hold until stdin closes
 //   lmr_probe resident DIR OUT                    the page ranges resident in DIR's files, to OUT (name offset length)
 //       (`first` with LMR_PREFETCH=OUT: the oracle; every range is read by its own thread from the timed start)
 //   lmr_probe spawn COUNT OUT -- CMD...           wall time of COUNT runs of CMD, spawn to exit
@@ -46,6 +47,7 @@ __attribute__((constructor)) void hook_start() {
 #include "detent_testing/generation_writer.hh"
 #include <algorithm>
 #include <atomic>
+#include <cerrno>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -488,7 +490,7 @@ std::size_t count(const char *text) { return std::stoull(text); }
 // as vmtouch -e does on macOS) while the files' vnodes stay cached; mincore counts what stayed.
 int pageout(const std::string &dir) {
 	const auto page = std::size_t(::getpagesize());
-	std::size_t files = 0, pages = 0, resident = 0;
+	std::size_t files = 0, pages = 0, resident = 0, refused = 0;
 	for (const auto &entry : std::filesystem::directory_iterator(dir)) {
 		if (!entry.is_regular_file())
 			continue;
@@ -499,8 +501,10 @@ int pageout(const std::string &dir) {
 		const auto length = std::size_t(info.st_size);
 		if (length) {
 			void *map = ::mmap(nullptr, length, PROT_READ, MAP_SHARED, fd, 0);
-			if (map == MAP_FAILED || ::msync(map, length, MS_INVALIDATE) != 0)
-				throw std::runtime_error("cannot evict " + entry.path().string());
+			if (map == MAP_FAILED)
+				throw std::runtime_error("cannot map " + entry.path().string());
+			if (::msync(map, length, MS_INVALIDATE) != 0)
+				++refused; // pages wired by another process (`lock`); mincore counts what stayed
 			std::vector<char> in((length + page - 1) / page);
 			if (::mincore(map, length, in.data()) != 0)
 				throw std::runtime_error("mincore " + entry.path().string());
@@ -511,7 +515,40 @@ int pageout(const std::string &dir) {
 		::close(fd);
 		++files;
 	}
-	std::cout << "{\"files\":" << files << ",\"pages\":" << pages << ",\"resident_after\":" << resident << "}\n";
+	std::cout << "{\"files\":" << files << ",\"pages\":" << pages << ",\"resident_after\":" << resident
+			  << ",\"refused\":" << refused << "}\n";
+	return 0;
+}
+// Residency: every file of DIR mapped and wired (mlock), as an agent holding its index would; the
+// lock holds until stdin closes. Prints the files, bytes wired and the wall time the wiring took.
+int lock(const std::string &dir) {
+	const auto t0 = Clock::now();
+	std::size_t files = 0, bytes = 0;
+	std::vector<std::pair<void *, std::size_t>> maps;
+	for (const auto &entry : std::filesystem::directory_iterator(dir)) {
+		if (!entry.is_regular_file())
+			continue;
+		const int fd = ::open(entry.path().c_str(), O_RDONLY | O_CLOEXEC);
+		struct stat info{};
+		if (fd < 0 || ::fstat(fd, &info) != 0)
+			throw std::runtime_error("cannot open " + entry.path().string());
+		const auto length = std::size_t(info.st_size);
+		if (length) {
+			void *map = ::mmap(nullptr, length, PROT_READ, MAP_SHARED, fd, 0);
+			if (map == MAP_FAILED || ::mlock(map, length) != 0)
+				throw std::runtime_error("cannot lock " + entry.path().string() + ": " + std::strerror(errno));
+			maps.emplace_back(map, length);
+			bytes += length;
+		}
+		::close(fd);
+		++files;
+	}
+	std::cout << "{\"files\":" << files << ",\"locked_bytes\":" << bytes << ",\"lock_ns\":" << ns(t0, Clock::now())
+			  << "}" << std::endl;
+	for (std::string line; std::getline(std::cin, line);) {
+	}
+	for (const auto &[map, length] : maps)
+		::munmap(map, length);
 	return 0;
 }
 // The page ranges resident in DIR's files (mincore on a fresh mapping faults nothing in).
@@ -566,6 +603,7 @@ int main(int argc, char **argv) try {
 	if (mode == "touch" && argc == 5) return touch(argv[2], shape(argv[3]), count(argv[4]));
 	if (mode == "pageout" && argc == 3) return pageout(argv[2]);
 	if (mode == "resident" && argc == 4) return resident(argv[2], argv[3]);
+	if (mode == "lock" && argc == 3) return lock(argv[2]);
 	if (mode == "spawn" && argc > 5 && std::string(argv[4]) == "--") return spawn(count(argv[2]), argv[3], argv + 5);
 	if (mode == "hook" && argc > 5 && std::string(argv[4]) == "--") return hook(count(argv[2]), argv[3], argv + 5);
 	throw std::invalid_argument("see the usage at the top of docs/perf/last-mile-reads-probe.cc");
