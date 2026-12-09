@@ -129,11 +129,43 @@ Estimates from the phases above until a before/after measures them; none is buil
      486 us of S4's 2,028 us marks): about 0.3 ms. Cost: small, in `lazy_page_access.cc`.
    - Plan step 3 (format change, design review): one cold file fewer, 0.2 to 0.25 ms.
    - Together, C3 S4 lands near 1.0 to 1.2 ms p50; p99 stays over, since it is the same work at half
-     clock (2.2 ms CPU alone in the slowest 60 reads). The oracle cell (`core-oracle`) bounds the
-     overlap: every range the cold read pulls in, preread in parallel from the timed start.
+     clock (2.2 ms CPU alone in the slowest 60 reads). The oracle ("C3's bounds" below) measures the
+     best any overlap reaches: S4 0.72 / 0.98 ms, S1000 1.30 / 2.10 ms.
    - Not a reader change: the agent keeps the live generation's reader files resident (`mlock`, 2.8 MB
      at S4, about 20 MB at S1000, or the reader's pages only), so C3 happens only before the agent
      maps them; or the owner sets the cold bar apart from 1 ms. Both are owner decisions.
+
+### C3's bounds: the oracle and residency
+
+**Oracle (parallel page-in at its best).** Detent:7dd4f233, exclusive 261208-172930-226fa0 (smoke
+261208-172923-9f0acf), six A/A pairs a shape, exit 0, log read whole (no `FAIL`). Each sample reads
+one fresh clone cold (`cold`, as C3), lists the page ranges that read pulled in (`resident`: 6 ranges,
+30 KB at S4, 44 KB at S1000), then reads a second fresh clone with every range preread by its own
+thread from the timed start (`oracle`); `prefetch` is when the last preread ended. Microseconds,
+pooled p50 / p99; A/A is arm b minus arm a.
+
+| Shape | n | Cold | Oracle | Oracle p99.9 | Prefetch ended | A/A oracle | Oracle open + get (medians) |
+|---|---|---|---|---|---|---|---|
+| S4 | 1,200 | 1,683 / 3,327 | 724 / 984 | 1,070 | 387 / 614 | -5 / +39 | 494 + 226 |
+| S1000 | 72 | 2,440 / 4,547 | 1,301 / 2,102 | 2,102 | 995 / 1,782 | +3 / -277 | 1,109 + 187 |
+
+1. It is the ceiling of any overlap: every range known at the start, none waiting on another. A
+   reader cannot know them all at the start: the names form three dependent levels (the estimate
+   above, 1.5 ms p50 at S4).
+2. S4 meets the bar at the oracle with no margin: p99 0.98 ms pooled, p99.9 1.07 ms, and 5 of the 12
+   runs' p99 over 1 ms (1.01 to 1.17 ms). It is C1 (0.49 ms in the release table) plus one parallel
+   wait (the prereads end at 0.39 ms p50) and six thread starts.
+3. S1000 misses at the oracle: 1.30 / 2.10 ms, every run's p99 over 1 ms. Its six prereads, 44 KB,
+   take 1.0 ms to end against S4's 0.39 ms for 30 KB, and the open stays at 1.1 ms. A candidate, not
+   measured: each preread opens its file by name in the clone's 1,000-namespace directory, which is
+   itself cold and which the ranges (file data only) do not cover.
+
+So no page-in overlap brings C3 S1000 under 1 ms, and at S4 the best case sits at the bar's edge.
+
+**Residency.** Measuring: exclusive 261208-181231-5e1aeb (smoke 261208-181217-66a7b6), probe
+Detent:2cf936e0. `lmr_probe lock` maps and wires (`mlock`) every file of the store, as the agent
+holding its index would, and holds it while `core-locked` runs C3p (each sample pages the store out,
+then a fresh process reads); the job runs `core-pageout` (no lock) and C1 beside it, both shapes.
 
 ## The runs
 
@@ -453,6 +485,26 @@ any table, so its `page.verify` stays. Neither share is measured (the build has 
 S1000's changed reads gain as much as its unchanged ones though they reach only the new segment, so
 adoption is not the whole of S1000's gain; a candidate, not measured, is the refresh releasing the
 previous generation without unmapping the segments the new one holds.
+
+### Step 7: offers carried forward (C2 S4 unchanged)
+
+Step 6 offers a new table only what its donor mapped, so an unchanged read that follows a changed
+read in its namespace maps and checks the full segment again. Step 7 carries the donor's unadopted
+offers forward too, while the store still holds their files: the unchanged read then opens one
+segment, as the changed read does. Lifecycle of a shared segment S across a namespace's generations
+(A the installed one, B built from it; each slot and offer holding S is one reference):
+
+| S, when B is built | B built from A | Miss in B on S | A freed | S's file collected | B freed |
+|---|---|---|---|---|---|
+| In A's slot (A mapped or adopted it) | offered to B, +1 | adopt (name check) | A's reference dropped | B keeps its reference | released |
+| Offered to A, not adopted; the directory names its file | offered to B, +1 (carried) | adopt (name check) | A's reference dropped | B keeps it; the next table is not offered it | released |
+| Offered to A, not adopted; its file gone or replaced | not offered | opened as a miss | A's reference dropped; unmapped if last | - | - |
+
+Owner: every generation holding a reference; S is unmapped when the last of them is freed. The
+newest generation passes S on while the directory names S's file (device, inode and size as at its
+open). Collection removes a segment file that neither the current generation nor a generation a
+reader holds reaches; the table built after that is not offered S, which leaves when the last table
+holding it is freed. `detent_refresh` and a change of identity offer nothing, as in step 6.
 
 ## Plan
 

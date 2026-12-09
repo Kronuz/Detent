@@ -90,7 +90,8 @@ below (identity, chain bound, measured win, fork test).
 hold: the refresh is not `detent_refresh`; B's cursor has A's identity and a position at or past A's
 (A4 already refuses a regression within an identity); B's `maximum_overrides` is at least A's; both
 tables use the same directory, publisher and ledger. B then holds a reference to each segment published
-in A's slots (its **offers**, sorted by id, fixed after construction), never A's own offers. A miss in B
+in A's slots and to each of A's offers A never adopted whose file the directory still names (device,
+inode and size as at its open): its **offers**, sorted by id, fixed after construction. A miss in B
 on a segment it was offered **adopts** it when the directory still names the file A mapped: the
 segment's name, `fstatat`ed, has the device, inode and size recorded at A's open. B then admits it
 against its own pack-count and extent bounds exactly as a segment it maps itself, takes a reference and
@@ -115,21 +116,25 @@ override count at most the bound all hold at a larger position and bound.
 | Segment S | B built from A | Miss in B on S | B reaches a page of S | A freed (refresh step 1) | B freed | Fork prepare |
 | --- | --- | --- | --- | --- | --- | --- |
 | Mapped by A only | offered to B: +1 reference; B's counts unchanged | - (not offered) | - | released: unmapped | - | as today |
+| Offered to A, not adopted | its file still named: offered to B, +1 reference (carried); its file gone or replaced: not offered | - | - | A's offer reference dropped | - | - |
 | Offered to B, not adopted | - | its file unchanged: adopt (B's bounds admit it; refusal as for a new mapping), +1 reference, slot CAS; a lost CAS drops it and answers from the winner. Its file replaced: opened as a miss | - | A's slot reference dropped; S stays mapped by the offer | offer released: unmapped | adoption runs inside the miss's preparation admission, so a fork waits for it or it backs out before its reference |
 | Adopted by B | - | a hit | marked: bounds and header compare; unmarked: first touch under B's root and limits, then the bit | stays (B's slot and offer) | both released | - |
 | Mapped by B itself | - | - | as today | - | released: unmapped | as today |
 | Offered, A's generation failed verification | offered as any (a page fails before its bit is set, so no mark is wrong) | adopt | first touch of unmarked pages | as above | as above | - |
 
-**Bound.** A table holds its own slots and its offers, which are its donor's slots at its construction:
-at most the segments its generation reached plus those its donor had mapped. A segment offered and never
-adopted stays mapped until B is freed; a generation built from B is offered B's slots only, so A's
-unadopted segments leave with B. A mapping held by two generations is charged once. Neither
-`detent_refresh` nor a change of identity offers anything, so both re-verify from the files.
+**Bound.** A table holds its own slots and its offers: its donor's slots, and its donor's unadopted
+offers whose files the store still holds. A namespace's segments therefore stay mapped while the
+store keeps their files; collection removes a segment file no current or reader-held generation
+reaches, the next table built is not offered it, and it leaves when the last table holding it is
+freed. Without collection the bound is the namespace's segment files in the store. A mapping held by
+two generations is charged once. Neither `detent_refresh` nor a change of identity offers anything,
+so both re-verify from the files.
 
-Tests (`test_reader_core`): `shared_segments` (an unchanged knob after a delta verifies no page again;
-after `detent_refresh`, or with every segment file replaced by a copy under its name, it verifies its
-pages again; values checked), `shared_chain` (twenty deltas: the first generation's full segment leaves
-once the second is freed, and no later publish holds as much), `fork_adoption` (a fork while a lookup
+Tests (`test_reader_core`): `shared_segments` (an unchanged knob after a delta verifies no page again,
+also two deltas later when only changed knobs were read between; after `detent_refresh`, or with every
+segment file replaced by a copy under its name, it verifies its pages again; values checked),
+`shared_chain` (twenty deltas with collection between: the handle maps at most the full segment and
+two deltas', and an unchanged read at the end maps nothing more), `fork_adoption` (a fork while a lookup
 adopts: both processes' values, and no file of the store mapped in either once it closes the handle,
 counted after the in-process writer, which maps its newest generations, is gone). ASan and TSan cover
 them in CI.
