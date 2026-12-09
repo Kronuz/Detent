@@ -13560,8 +13560,10 @@
     "authority-spki-pins": {
       "accepted": {},
       "after": [
-        "xapiand:node-admission"
+        "consensus-peers-spki"
       ],
+      "base": "c1ed0129e35f9f3cfa30cecd9046347dd3b1a69c",
+      "branch": "quest/detent/authority-spki-pins",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -13612,12 +13614,13 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "D208: lands before the tag",
+      "reason": "D208: Detent's voters authenticate through consensus Peers, which pins whole certificates",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "updated": "2026-12-09T07:10:56"
+      "updated": "2026-12-09T07:16:21",
+      "worktree": "../Detent-wt/detent/authority-spki-pins"
     },
     "authority-test-reliability": {
       "accepted": {},
@@ -19732,6 +19735,52 @@
       "title": "peers_test:621 reconnect attempts bound fails on macos-x86_64",
       "updated": "2026-11-20T01:24:02",
       "worktree": ""
+    },
+    "consensus-peers-spki": {
+      "accepted": {},
+      "after": [],
+      "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
+      "branch": "quest/detent/consensus-peers-spki",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/tls.h",
+        "include/consensus/transport/peers.h",
+        "include/consensus/transport/session.h",
+        "include/consensus/transport/hello.h",
+        "include/consensus/transport/profile.h",
+        "include/consensus/transport/admission_join.h",
+        "test/transport/**",
+        "test/peers_wake_test.cc",
+        "test/peers_wake_mutants.py",
+        "bench/**",
+        "docs/mechanisms/admission.md",
+        "CHANGELOG.md"
+      ],
+      "journal": "../Detent-wt/detent/consensus-peers-spki",
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [
+        "consensus:transport"
+      ],
+      "reason": "started by force: consensus-lazy-learner-rest is parked after release (D193); nothing writes its files now",
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "active",
+      "title": "consensus transport::Peers authenticates voters by SPKI pin",
+      "updated": "2026-12-09T07:16:59",
+      "worktree": "../consensus-wt/detent/consensus-peers-spki"
     },
     "consensus-peers-wake": {
       "accepted": {
@@ -45144,7 +45193,200 @@
       "updated": "2026-12-09T01:29:15"
     },
     "rc5-release-candidate": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-09T07:15:58",
+          "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
+          "blobs": {
+            "docs/design/release-candidate.md": "100644:2f18aacd97e223b4b5da6f09c76ae0d1f9a92b43"
+          },
+          "by": "review",
+          "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+          "criteria": "c1de72fd608bda11",
+          "diffs": {
+            "docs/design/release-candidate.md": "46c33f75582fd293"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F10": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F4": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F5": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F6": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F7": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F8": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/.scratch/detent/rc5-release-candidate/run_probe.sh",
+                  "commit": "6d3fc4b03b7894fc732ca9be7def9ccb49e596e4",
+                  "docs": [
+                    "docs/design/release-candidate.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-053034-0c0cb0",
+                  "level": "light",
+                  "seconds": 100.2,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/.scratch/detent/rc5-release-candidate/run at 6d3fc4b03b78"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F9": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "caae6566a24d11e90eb252ec891ffcbd3d734eae",
+          "reviewed": "",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
       "branch": "quest/detent/rc5-release-candidate",
@@ -45164,18 +45406,13 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
-      "parked": "2026-12-09T05:52:58",
       "provides": [],
-      "question": "rc5 Q1-Q10 (docs/design/release-candidate.md, Questions for the owner): scope, rollback rule, unstable surfaces, --version, residency cap, packaging, NFSv4 ACLs, tag; all recommended",
-      "reason": "owner",
+      "reason": "D204-D208 answered Q1-Q10",
       "repo": ".",
       "risk": "critical",
-      "status": "blocked",
+      "status": "planned",
       "title": "RC-5: the composed release candidate",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T05:52:58",
+      "updated": "2026-12-09T07:15:58",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "reactor-abortlist-thread": {
