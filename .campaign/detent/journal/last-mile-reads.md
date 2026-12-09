@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review
+State: waiting on jobs 261208-161822-b9d646 261208-161826-2913e7 261208-161828-f63b51 261208-161832-3c65db 261208-161835-aac2b3 261208-161839-941bfe 261208-161842-eca74c 261208-141818-427436 261208-141820-6ee97f
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,10 @@ probe's unchanged reads (a changed read maps only its delta segment); recorded, 
 Native f50551 failed only test_authority_restart_wake (its own quest authority-restart-wake-timeout);
 the lead's rerun bf5886 at Detent:de0fbc80: 100% of 240 passed (test_local_trusted_paths skipped).
 Main merged at Detent:2b848c3d (git merge; no reader, local or binding file changed by main).
-A3 round: seven exclusive compares, head vs main Detent:299d16cf, every release cell.
+A3 round at Detent:d6251ad5 (pushed), seven exclusive compares, head vs main Detent:299d16cf, --inputs
+src, include, bindings, cmake, probes (so macos-native-counts' test-only merge keeps them): b9d646 (S4
+warm, first, touch), 2913e7 (S4 evict, replace), f63b51 (S1000 warm), 3c65db (S1000 first), aac2b3
+(S1000 evict), 941bfe (S1000 replace), eca74c (Python, Rust, detent get).
 
 Session 6 (fork_adoption): the extra mapping was the in-process writer's (diagnosis bb1348); fix
 Detent:1942a75c (writer gone before the fork, no store file mapped after close in either process);
