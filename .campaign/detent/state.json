@@ -49956,9 +49956,9 @@
       "provides": [],
       "repo": "../strata",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "strata's no-loss flushes cost a barrier on one device and nothing extra in full mode",
-      "updated": "2026-12-09T00:31:17",
+      "updated": "2026-12-09T01:29:34",
       "worktree": "../strata-wt/detent/strata-flush-cost"
     },
     "superseded-sweep": {
