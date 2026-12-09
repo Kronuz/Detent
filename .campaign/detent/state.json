@@ -12608,6 +12608,21 @@
       "closed": "agreed: contract diff to xapiand when consensus-peers-spki lands",
       "id": "msg-1018",
       "text": "Xapiand's cluster pins consensus at its current commit and is about to land on it (the delete fix is in progress). consensus-peers-spki's rpc-lane change reaches us only through a pin bump: send its contract diff (what an rpc-lane caller must change, including the SPKI peer identity setup) when it lands, and we'll bump on a branch with the cluster suite."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:21:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:21:10",
+      "by": "campaign",
+      "closed": "answered: option 1, consensus-peers-spki created and building; spki-pins after it, doing the Detent side meanwhile",
+      "id": "msg-1019",
+      "settles": {
+        "todo": "1e1c18b5"
+      },
+      "text": "to do, critical path first:\ntodo: answer authority-spki-pins (its journal waits on the lead: blocked on lead: the pinned consensus `Peers` still authenticates by certificate_fingerprint (library change first); it asks: Lead: voters authenticate through consensus `transport::Peers`, not `NodePins`. Detent's authority is on `Peers` (service_runtime.cc:963, peers.hh; `PeerOptions::pins`), and the pinned consensus (1c52e445) compares the peer's whole certificate digest there: `validate_peer_identity` (tls.h:64-78) an\u2026; new): `campaign status authority-spki-pins`, answer it (`campaign message authority-spki-pins TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
