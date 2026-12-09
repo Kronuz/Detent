@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261209-065047-792454 261209-065141-6dccf8 261209-065144-d78082 261209-065146-97abb7 261209-065149-f35ec0 261209-065156-8d9e71 261209-065158-6ba43b
+State: waiting on jobs 261209-074012-af3e30 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,6 +10,10 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 ### Lease at the pin (session 9)
+
+msg-1022 (lead: probe failed, band died, branch skipped):
+- Probe 261209-065047-792454: 68 of 69. test_relay_read_lease's new behind phase: request 64 (an Open, ~1.28 s after the writes start) at the follower answered `503 source_not_leader` (service_runtime.cc's lease gate on Open); idle phases passed (follower lease 749 ms left, leader 943). The follower's lease ends about 1 s after continuous writes begin: grants stop extending it. Cause not yet found by reading consensus core.h (take_grant, lease_until, leader_lease, grant look sound on paper); diagnostic probe 261209-074012-af3e30 builds with an instrumented consensus core.h (.scratch/vrf-lease/instrument.py: prints why a grant is dropped and the entries at a failed lookup), runs test_relay_read_lease twice. The test is not loosened (D152).
+- Band died on `ModuleNotFoundError: ports`: the frozen copy now sits at .scratch/vrf-lease/detent_relay/ with support/ports.py beside it; band resubmitted 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd (superseding 6dccf8 d78082 97abb7 f35ec0, which failed). Branch measures 8d9e71 6ba43b were skipped; they go again after the fix.
 
 Read whole: 261208-022452-f4d48b (main fb44f6b1 at consensus 83cb64e) and 261208-023704-31c6eb (this branch at 83cb64e) both failed to build, the same cause only: consensus main's worker.h needs a newer journal (`journal::Close`, `Store::found`, `Frontier::closed` missing at Detent's journal pin); no test ran. The lead moved Detent main's pins (consensus 1c52e44, journal with it); main merged (Detent:3d545153), builds without the override.
 
@@ -179,7 +183,7 @@ Resolved: the former Blocked 1 (D187(2) unreachable for follower-served Opens): 
 |---|---|
 | A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md |
 | A2 | at code Detent:9977d062 (reruns at the head pending M1): 261207-010944-5129ca (20 of 20); fails-without 261207-010947-7f0eed, 261207-010949-b6d357 |
-| A3 | pending at the lease: main band 261209-065141-6dccf8 261209-065144-d78082 261209-065146-97abb7 261209-065149-f35ec0, branch 261209-065156-8d9e71 261209-065158-6ba43b. The round's record: not met. Main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (leader 5.152 s mean, +10% 5.668 s; leader-served cluster 799 us/Open). Gather 0: 261207-052319-f7fded 261207-052348-fc3831 (leader +27%; follower-served cluster 1,602-1,631 us/Open vs D187(2)'s 879). Follower gather 1 ms: 261207-055242-596334 261207-055244-4ca27c (follower-served 1,517-1,529; their 50 ms leader point invalid, 56% 503). Leader fit at 5 ms 261207-083859-3a9bcb 261207-083902-2841bf (finished, the round's record); 10 ms aa0223/fc4023 cancelled as superseded (D189). The lease re-measures A3 from scratch. Earlier M1: 261207-011006-adaf81 261207-011011-f8adf4 261207-011008-92b789 261207-011013-9e21d2 |
+| A3 | pending at the lease: main band 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd; branch after the behind fix. The round's record: not met. Main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (leader 5.152 s mean, +10% 5.668 s; leader-served cluster 799 us/Open). Gather 0: 261207-052319-f7fded 261207-052348-fc3831 (leader +27%; follower-served cluster 1,602-1,631 us/Open vs D187(2)'s 879). Follower gather 1 ms: 261207-055242-596334 261207-055244-4ca27c (follower-served 1,517-1,529; their 50 ms leader point invalid, 56% 503). Leader fit at 5 ms 261207-083859-3a9bcb 261207-083902-2841bf (finished, the round's record); 10 ms aa0223/fc4023 cancelled as superseded (D189). The lease re-measures A3 from scratch. Earlier M1: 261207-011006-adaf81 261207-011011-f8adf4 261207-011008-92b789 261207-011013-9e21d2 |
 | A5 | at code Detent:9977d062 (reruns at the head pending M1): 261207-011016-0d5429 (8 of 8, 3.3-4.9 s); 261207-011018-e9e2af, 261207-011021-c1f02e, 261207-011023-a92559; 261207-011026-61a31e, 261207-011028-826e89, 261207-011031-6960e8; fails-without 261207-010957-5033c3 |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
 
