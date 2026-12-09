@@ -12886,16 +12886,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "D204: release item",
+      "reason": "D204: release item, lands before rc5's freeze",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "active",
       "title": "HTTP routes carry no /vN/ prefix and sessions no protocol version",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T06:45:02"
+      "updated": "2026-12-09T06:45:05"
     },
     "archive-stash-scheduler": {
       "accepted": {},
