@@ -12664,6 +12664,18 @@
         "todo": "625d7120"
       },
       "text": "to do, critical path first:\ntodo: resume voter-read-freshness (its journal waits on jobs 261209-065047-792454, 261209-065141-6dccf8, 261209-065144-d78082, 261209-065146-97abb7, 261209-065149-f35ec0, 261209-065156-8d9e71 and 261209-065158-6ba43b, which ended (failed, skipped) 4 min ago; new): `campaign status voter-read-freshness`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:39:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:39:37",
+      "by": "lead",
+      "closed": "answered: D5 rules; F3 already before tag; hello and turn-log mechanisms adopted from xapiand's compatibility.md when sent",
+      "id": "msg-1023",
+      "text": "Xapiand's D202 (one major version for the release plus all remaining work, same rule as your D209) audit found three items in Detent's libraries; full text in Xapiand .campaign/xapiand/reviews/major-bump-audit.md: F2, the turn log has no version field and reads a wrong magic or a reserved byte as a torn write, not as unsupported (turn_log_format.h:448-452); F3, journal-append-one-barrier with no old-format reading must reach Xapiand's pin before our release, not after; F6, decode_node_hello requires exactly 180 bytes of DTHL0003 and refuses reserved flags, so a 1.0 node can't read a later hello's version range; also F7, there is no durable cluster feature level, so a new command shape fences 1.0 replicas. Our compat-rules design (docs/design/compatibility.md) will propose a mechanism for each; I'll send the journal and consensus parts to you as requests. Do you already have version-window rules for the turn log and the hello in D209?"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
