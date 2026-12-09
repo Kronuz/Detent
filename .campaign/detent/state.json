@@ -12273,7 +12273,84 @@
       "updated": "2026-11-08T15:38:08"
     },
     "agent-no-tree-builds": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-08T21:56:26",
+          "base": "07cc2307c4b775c4fd596c1fb30bf4dbfb688362",
+          "blobs": {
+            "docs/design/agent-no-tree-builds.md": "100644:13a3bb3924ca4bc131f958d3d3fd9e447a30d541",
+            "include/detent_delivery/coordinator.hh": "100644:ab351ddccc65dcbd0fe634626c6271426f215a92",
+            "include/detent_local/sync_counters.hh": "100644:d737d4632d42c02309caede22ae5d512d55bc77f",
+            "src/detent_agent/managed_host.cc": "100644:a85df4a6db8bec11ae800fbbd460482e8e796460",
+            "src/detent_delivery/coordinator.cc": "100644:ffd651fb34eaf1835bb291396aee880c9ef8ae87",
+            "src/detent_local/agent_store.cc": "100644:b3a2fdf8842a5dd5eb49bfec12191df696213ebd",
+            "src/detent_local/paged_snapshot_plan.cc": "100644:c0a9cacb4858e1b10cfaac11522f848b66abdae5",
+            "src/detent_local/paged_snapshot_plan.hh": "100644:c2c94c4f0d80fd4000b03edbe97510be388355fb",
+            "src/detent_local/state_cursor.cc": "100644:6bd4057b61fd694106b41667ae05836e0cb82f65",
+            "src/detent_local/state_cursor.hh": "100644:bca512ba4e903928ac11725f94f42fb66af3d56a",
+            "tests/detent_local/test_paged_snapshot_plan.cc": "100644:106d1340dfda8fd9db470b65a779e71f3714d8d7",
+            "tests/detent_system/CMakeLists.txt": "100644:f46d0c4a17ac1dd9cca1982a86c86ddfa5821db0",
+            "tests/detent_system/mutants/agent-build-outcome-uncounted.patch": "100644:c42eda1c2422ecf2b8fd6fc3a71df0443dd3fe27",
+            "tests/detent_system/mutants/agent-build-outside-jobs.patch": "100644:656bcb0e1e4298a69b5861d26e9408621907ee83",
+            "tests/detent_system/mutants/agent-build-outside-sites.patch": "100644:7de30d019f9cdbc63baf4c3afe7c32e1c6cde78c",
+            "tests/detent_system/run_agent_build_sites.py": "100644:176fcc4870f7df8fab7b0bf186fc02343cd71876",
+            "tests/detent_system/test_agent_build_sites.sh": "100755:f0ba2e230681dbf08bae026f39c57c8ce3f718bf"
+          },
+          "by": "review",
+          "commit": "f58a8008f840276eccebb3ebb66b1852ce6c2099",
+          "criteria": "b40ba3e984349b2d",
+          "diffs": {
+            "": "ffef3c7911ff4e0a",
+            "docs/design/agent-no-tree-builds.md": "3734a634d7599761",
+            "include/detent_delivery/coordinator.hh": "a749451377008c0d",
+            "include/detent_local/sync_counters.hh": "d0dc79cb6cb4cc42",
+            "src/detent_agent/managed_host.cc": "1be34f4d2825c267",
+            "src/detent_delivery/coordinator.cc": "eda15b26982633d1",
+            "src/detent_local/agent_store.cc": "e4313d4efc8e9fcb",
+            "src/detent_local/paged_snapshot_plan.cc": "8e356c130eff1b10",
+            "src/detent_local/paged_snapshot_plan.hh": "a3b665f2a0356769",
+            "src/detent_local/state_cursor.cc": "6be1edad64a34741",
+            "src/detent_local/state_cursor.hh": "0fe90dab4ac04dbe",
+            "tests/detent_local/test_paged_snapshot_plan.cc": "e35ae7d3e991e940",
+            "tests/detent_system/CMakeLists.txt": "dc3869f96db3edd6",
+            "tests/detent_system/mutants/agent-build-outcome-uncounted.patch": "7f37500c998fe5c0",
+            "tests/detent_system/mutants/agent-build-outside-jobs.patch": "b5dabd129b5cef51",
+            "tests/detent_system/mutants/agent-build-outside-sites.patch": "3fc0dbb1bc16d1e8",
+            "tests/detent_system/run_agent_build_sites.py": "7ad99504f3283242",
+            "tests/detent_system/test_agent_build_sites.sh": "e42bbb1ddd5d0a42"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh tests/detent_system/forcing/patched.sh tests/detent_system/mutants/agent-build-outside-sites.patch sh -c 'set -e; mkdir -p .scratch; cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null; cmake --build .scratch/build -j4 --target detent-authority detent-agent detent-relay detent_system_local_oracle; ctest --test-dir .scratch/build --output-on-failure -R \"^test_system_agent_build_sites$\"'",
+                  "commit": "3da2befad2c9198c71c2525ff52b51693eddcb9e",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "261208-150037-1080bc",
+                  "level": "light",
+                  "seconds": 399.9,
+                  "state": "done",
+                  "what": "C2 fails-without (F1): agent-build-outside-sites, a page packed in the pages-delta job"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "tests/detent_system/mutants/agent-build-outcome-uncounted.patch",
+              "tests/detent_system/mutants/agent-build-outside-jobs.patch"
+            ],
+            "reason": "the two files are mutant patches, F1's own fix: they prove D2's invariant live (a1dbad, ba5bc3 killed by D2 alone); they add no mechanism"
+          },
+          "note": "",
+          "review": "6aa24d2e03516e3355ee8500298ab38d920d045f",
+          "reviewed": "368bb1cf4829f01451375464923922bc40f39892",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "http-client-adoption"
       ],
@@ -12326,7 +12403,7 @@
       "scope": "finishing",
       "status": "review",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T19:15:50",
+      "updated": "2026-12-08T21:56:26",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
