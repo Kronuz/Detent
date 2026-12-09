@@ -13562,6 +13562,8 @@
       "after": [
         "xapiand:node-admission"
       ],
+      "base": "c1ed0129e35f9f3cfa30cecd9046347dd3b1a69c",
+      "branch": "quest/detent/authority-spki-pins",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -13612,12 +13614,13 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "D208: lands before the tag",
+      "reason": "started by force: D208 release item; small (pin auth and config key); its placeholder globs overlap voter-read-freshness (authority), last-mile-reads and rc5 (docs); it narrows its set first and merges main before landing",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "updated": "2026-12-09T07:10:56"
+      "updated": "2026-12-09T07:11:43",
+      "worktree": "../Detent-wt/detent/authority-spki-pins"
     },
     "authority-test-reliability": {
       "accepted": {},
