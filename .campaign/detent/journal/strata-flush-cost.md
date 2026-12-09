@@ -10,7 +10,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 Round 1 code done at strata:1ec987cd (settle by layout, release gate, rule-table, mutants, bench, D198 pins); probe 261209-010523-dcbe6a green (rule-table, held-cut 2, release-cut 2, running-cut 2, whole build). Round 1 jobs at strata:1ec987cd:
-- A1 cuts: 261209-012900-01d5d1 (close-cut 41, checkpoint-cut 16, rule-table), 261209-012901-99aff3 (release-cut 256, running-cut 32), 261209-012902-0ba4f4 (quarantine-kill-cut 4 400, refound-kill-cut 1, held-cut 8); each case runs one disk and two.
+- A1 cuts: 261209-012900-01d5d1 (close-cut 41: 656 cases, checkpoint-cut 16: 128, rule-table: every cell; 0 FAIL, read whole), 261209-012901-99aff3 (release-cut 256, running-cut 32), 261209-012902-0ba4f4 (quarantine-kill-cut 4 400, refound-kill-cut 1, held-cut 8); each case runs one disk and two.
 - A6: 261209-012903-c79bb4 (crash seed=1-41 plain); suite 261209-012916-f419e5 (campaign verify).
 - A2 fails-without: release-moves-head 261209-012908-976e52, held-moves-head 261209-012910-98dc52, two-devices-unflushed 261209-012911-48d2a1, one-device-unbarriered 261209-012912-90fd3b, full-flushed 261209-012915-2e60e1.
 - A3 fails-without: one-device-flushed 261209-012913-cc9e67 (the one-cell swap; rule-table by value).
