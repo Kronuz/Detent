@@ -34763,13 +34763,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "step 3 (msg-1010): two tests that compile against ReaderMetadata, decision 6's dead code, comments and docs naming .read",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "active",
+      "status": "review",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-09T06:25:23",
+      "updated": "2026-12-09T06:41:20",
       "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
