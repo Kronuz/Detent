@@ -175,11 +175,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/design/agent-no-tree-builds.md`; its probes, passed at Detent:6805bdbe: 261208-204246-264859 (smoke, relay), 261208-204248-22418d (P1), 261208-204249-cc903f (P2), 261208-204250-ce5d34 (P3), 261208-204245-c0c78b (B8 table step); 261208-220107-3fac93 (smoke, direct, at Detent:1ccdb9e2, after a fresh 100K seed 261208-220104-3dd2f9; the earlier seed was older code that later jobs in the slot overtook) |
-
-- 261208-215949-078183 failed by design: seed.sh refuses a fixture that exists (`FAIL seed: ... fixtures/100000 already seeded`); the old fixture moved to `fixture-100000-be588f-old` and 3dd2f9 reseeded.
 | A2 | 261208-192408-b88517 (C2), 261208-192409-93f37b (C2b), passed, reused at Detent:6805bdbe; fails without: 261208-144126-c9552c (D9 mutant Detent:fdda799e, `FAIL snapshot plan invariant at 151`), 261208-150046-3ea8ae (relay-root-forced, `relayed-0 boot (phase counts)`) |
 | A3 | 261208-192408-b88517 (C2, passed, reused); fails without: 261208-150037-1080bc (mutant 2 in the pages-delta job, `relayed-0 pages delta (D2 invariant)`), 261208-192302-a1dbad (agent-build-outside-jobs), 261208-192308-ba5bc3 (agent-build-outcome-uncounted), both exit 8 on the D2 invariant alone and still holding |
 | A4 | 261208-204242-0ff774 (suite, passed 243 of 243 at Detent:6805bdbe), 261208-192409-7ce621 (pins, passed, reused); C3 exclusive, interleaved, passed: 261208-192221-c0954a, 261208-192231-742d56, 261208-192242-e85701 (main Detent:7a5d9197) against 261208-192227-bab9d8, 261208-192237-e8b1ca, 261208-192247-530979 (head Detent:f59dff0a): steady agent CPU 5.07/5.24/5.15 s against 5.11/5.25/5.26 s, medians 5.15 against 5.25, gap 0.10 s inside main's A/A range 0.17 s |
+
+- 261208-215949-078183 failed by design: seed.sh refuses a fixture that exists (`FAIL seed: ... fixtures/100000 already seeded`); the old fixture moved to `fixture-100000-be588f-old` and 3dd2f9 reseeded.
 
 A1's probes read the format-2 fixtures in the worktree's .scratch: 1M seeded by
 261208-150155-666719 (at Detent:3da2befa; a fixture, not proof), 100K by 261208-191028-be588f.
