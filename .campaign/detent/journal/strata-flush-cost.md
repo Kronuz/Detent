@@ -50,8 +50,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261209-012900-01d5d1 261209-012901-99aff3 261209-012902-0ba4f4 261209-012916-f419e5; full-mode cuts, every family, 0 FAIL: 261209-013743-582043 (review probe, N1) |
-| A2 | 261209-012900-01d5d1, 261209-012916-f419e5; fails without: 261209-023057-fc635d, 261209-023058-9d3d9e, 261209-023058-ffc793, 261209-023059-c9b260, 261209-023100-42c29f |
-| A3 | 261209-012900-01d5d1 (rule-table); fails without: 261209-023059-eff5b6 |
+| A2 | 261209-012900-01d5d1 261209-012916-f419e5; fails without: 261209-023057-fc635d, 261209-023058-9d3d9e, 261209-023058-ffc793, 261209-023059-c9b260, 261209-023100-42c29f |
+| A3 | 261209-012900-01d5d1; fails without: 261209-023059-eff5b6 |
 | A4 | `docs/mechanisms/group-close.md`: "What D199 costs, per layout" (from 261209-012925-a48a39, exclusive, before strata:98620271, after strata:1ec987cd) |
 | A5 | strata docs/mechanisms/group-close.md "The rule table" and CHANGELOG.md 2026-12-09; fix round 1 at strata:4d2f0bc1 (F1, N2, N3); F1=261209-023001-93121b (at strata:4fdfaa23; 79d186 at 4d2f0bc1) |
 | A6 | 261209-012903-c79bb4 261209-012916-f419e5 |
