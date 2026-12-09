@@ -12883,11 +12883,11 @@
       ],
       "landed": [],
       "lenses": [],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
+      "reason": "D204: release item",
       "repo": ".",
       "risk": "normal",
       "status": "blocked",
@@ -12895,7 +12895,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-09T01:27:51"
+      "updated": "2026-12-09T06:45:02"
     },
     "archive-stash-scheduler": {
       "accepted": {},
