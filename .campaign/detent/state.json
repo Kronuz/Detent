@@ -29676,13 +29676,13 @@
       "lenses": [
         "correctness"
       ],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [
         "journal:append"
       ],
       "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
+      "reason": "D208: release item",
       "repo": "../journal",
       "risk": "high",
       "status": "blocked",
@@ -29690,7 +29690,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-09T01:28:52"
+      "updated": "2026-12-09T07:11:03"
     },
     "journal-blocking-wake": {
       "accepted": {
