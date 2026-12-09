@@ -12576,6 +12576,26 @@
       "closed": "workaround noted (blocked->planned, then start); s6-authority-delete waits for voter-read-freshness anyway",
       "id": "msg-1016",
       "text": "Re msg-347 (namespace-s6-authority-delete): confirmed bug, two halves. (1) start from blocked sets active but keeps until=, so state validation refuses. (2) set blocked->active on a branchless quest makes an active quest with no branch. Workaround now, since you re-parked it: `campaign set namespace-s6-authority-delete status=planned` (blocked->planned clears until=), then `campaign start namespace-s6-authority-delete`. If it's the branchless 'active' again, set status=blocked until=owner question=... first, then planned. The fix (start clears the park; set refuses active without a branch, naming start) is queued as a quest in campaign-v3."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:11:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:11:16",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1017",
+      "items": {
+        "journal-append-one-barrier": "journal-append-one-barrier"
+      },
+      "settles": {
+        "start": [
+          "journal-append-one-barrier"
+        ]
+      },
+      "text": "set journal-append-one-barrier: unlocks journal-append-one-barrier"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -29655,6 +29675,8 @@
       "after": [
         "journal-record-order"
       ],
+      "base": "c0e0e75ef156de528592d594e0173a37a5242bbe",
+      "branch": "quest/detent/journal-append-one-barrier",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -29672,6 +29694,7 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/journal-append-one-barrier",
       "landed": [],
       "lenses": [
         "correctness"
@@ -29684,9 +29707,10 @@
       "reason": "D208: lands before the tag",
       "repo": "../journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "An append is durable on one barrier",
-      "updated": "2026-12-09T07:11:16"
+      "updated": "2026-12-09T07:11:23",
+      "worktree": "../journal-wt/detent/journal-append-one-barrier"
     },
     "journal-blocking-wake": {
       "accepted": {
