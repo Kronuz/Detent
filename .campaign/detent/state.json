@@ -39835,13 +39835,17 @@
       "lenses": [],
       "milestone": "Release (D193)",
       "needs": [],
+      "parked": "2026-12-09T06:46:06",
       "provides": [],
-      "reason": "D204: release item, lands before rc5's freeze",
+      "reason": "temporary park to reset the start",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "blocked",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
-      "updated": "2026-12-09T06:44:59"
+      "until": [
+        "api-unprefixed"
+      ],
+      "updated": "2026-12-09T06:46:06"
     },
     "namespace-s6-cutover": {
       "accepted": {
