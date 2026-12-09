@@ -159,10 +159,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | `docs/design/agent-no-tree-builds.md`; its probes at Detent:9b789050 (queued): 261208-191040-087101, 261208-191043-7c0298 (smokes), 261208-191045-c91e5a (P1), 261208-191048-957258 (P2), 261208-191050-d47470 (P3), 261208-191053-8cb2b8 (B8 table step), on the format-2 fixtures of 261208-150155-666719 (1M) and 261208-191028-be588f (100K, queued) |
+| A1 | `docs/design/agent-no-tree-builds.md`; its probes at Detent:9b789050 (queued): 261208-191040-087101, 261208-191043-7c0298 (smokes), 261208-191045-c91e5a (P1), 261208-191048-957258 (P2), 261208-191050-d47470 (P3), 261208-191053-8cb2b8 (B8 table step) |
 | A2 | 261208-190952-aa5c99 (C2 at head, queued), 261208-190953-0ea61f (C2b at head, queued); fails without: 261208-144126-c9552c (D9 mutant Detent:fdda799e, `FAIL snapshot plan invariant at 151`), 261208-150046-3ea8ae (relay-root-forced, `relayed-0 boot (phase counts)`) |
 | A3 | 261208-190952-aa5c99 (C2 at head, queued); fails without: 261208-150037-1080bc (mutant 2 in the pages-delta job, `relayed-0 pages delta (D2 invariant)`) |
 | A4 | 261208-191000-677587 (suite, queued), 261208-191001-c23817 (pins, queued); C3 exclusive, interleaved: 261208-191104-a20562, 261208-191109-17e83c, 261208-191113-c090ed (main Detent:7a5d9197) against 261208-191106-e7da79, 261208-191111-ab2263, 261208-191116-2c3ca2 (head), queued |
+
+A1's probes read the format-2 fixtures in the worktree's .scratch: 1M seeded by
+261208-150155-666719 (at Detent:3da2befa; a fixture, not proof), 100K by 261208-191028-be588f.
 
 Review r1 (correctness, CHANGES at Detent:368bb1cf), confirmations:
 - F1 (blocking): confirmed by 261208-150037-1080bc: its FAIL line reads `relayed-0 pages delta (D2
