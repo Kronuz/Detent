@@ -102,10 +102,9 @@ Each update carries a cursor (authority identity, scope and revision). The agent
 | File | Content |
 | --- | --- |
 | `selected` | The 176-byte `DTSELECT` descriptor naming the active generation, its length, SHA-256 and cursor |
-| `generation-<id>.image` | The generation's root, which references packs |
+| `generation-<id>.image` | The generation's root, which references packs, then its 192-byte reader metadata, which lets clients attach without a full scan |
 | `generation-<id>.descriptor` | That generation's own descriptor |
 | `generation-<id>.lease` | The lock file readers hold so cleanup cannot delete a generation in use |
-| `generation-<id>.read` | Prepared metadata: a 192-byte record that lets clients attach without a full scan |
 | `segment-<id>.pack`, `segment-<id>.owner` | Page packs and their ownership records |
 
 See [the local image format](LOCAL_IMAGE_FORMAT.md).

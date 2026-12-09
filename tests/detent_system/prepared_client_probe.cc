@@ -6,7 +6,9 @@
 #include <charconv>
 #include <chrono>
 #include <fcntl.h>
+#include <fstream>
 #include <iostream>
+#include <iterator>
 #include <sys/resource.h>
 #include <unistd.h>
 
@@ -50,31 +52,17 @@ void prepare(char **argv) {
 		limits.retirement_domain = &domain;
 		limits.mapping_account = std::make_shared<d::StorageLedger>(integer<std::size_t>(argv[7]));
 		const auto generation = l::recover_generation(argv[2], limits);
+		// The agent writes the metadata after the root in `.image`: the probe checks it is what a full
+		// recovery derives.
 		const auto bytes = x::encode_reader_metadata(x::PreparedReader::describe(generation));
 		const auto path =
 		    std::filesystem::path(argv[2]) /
-		    x::GenerationName(generation.descriptor().generation, l::detail::GenerationFile::ReaderMetadata)
-		        .view();
-		const int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
-		if (fd < 0)
-			throw std::runtime_error("cannot create probe metadata");
-		std::size_t offset = 0;
-		while (offset < bytes.size()) {
-			const auto count = ::write(fd, bytes.data() + offset, bytes.size() - offset);
-			if (count < 0 && errno == EINTR)
-				continue;
-			if (count <= 0) {
-				::close(fd);
-				throw std::runtime_error("cannot write probe metadata");
-			}
-			offset += count;
-		}
-		if (::fsync(fd) != 0) {
-			::close(fd);
-			throw std::runtime_error("cannot sync probe metadata");
-		}
-		if (::close(fd) != 0)
-			throw std::runtime_error("cannot close probe metadata");
+		    x::GenerationName(generation.descriptor().generation, l::detail::GenerationFile::Image).view();
+		std::ifstream in(path, std::ios::binary);
+		const std::string record{std::istreambuf_iterator<char>(in), {}};
+		if (record.size() != l::image_record_bytes ||
+		    record.compare(l::paged::root_bytes, bytes.size(), bytes.data(), bytes.size()) != 0)
+			throw std::runtime_error("the image record's metadata is not the recovered generation's");
 		std::cout << "{\"prepared_records\":" << generation.view().size() << "}\n";
 	}
 	domain.close().wait();

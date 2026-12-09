@@ -8,8 +8,8 @@ struct TrustedGeneration {
 	distribution::RetirementHandle<SegmentRegistry> registry;
 	PagedStateCounts counts;
 };
-// Builds a generation's registry from its `.read` and `.live` records, mapping each pack without reading
-// or hashing it. Throws when either record is missing or wrong, which refuses the store.
+// Builds a generation's registry from its `.image` metadata and `.live` record, mapping each pack without
+// reading or hashing it. Throws when either is missing or wrong, which refuses the store.
 //
 // A cold start maps every pack itself and gates its reads on first touch. The recovery that follows this
 // process's own publication (`admission`) takes the packs the plan reserved, fills the plan's registry and

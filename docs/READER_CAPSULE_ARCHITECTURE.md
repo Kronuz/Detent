@@ -2,7 +2,7 @@
 
 **Author:** [Germán Méndez Bravo](mailto:german.mb@gmail.com)
 **Date:** 2026-10-29
-**Status:** Prototype approved, implementation and qualification in progress. Production adoption remains gated.
+**Status:** Superseded, not built. The reader metadata is `.image`'s last 192 bytes, read with the root in one read of one file, and no `.read` file exists ([last-mile-step3.md](design/last-mile-step3.md)). The text below names the record layout this proposal extended.
 
 | Review | State |
 | --- | --- |

@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: blocked on lead: widen the file set to step 3's sites outside it (msg-1010 to the lead; jobs 261209-061938-9b9b7a 261209-061943-a6ad0c queued)
+State: working
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,22 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 14 (lead answered msg-1010: file set widened to every outside site; finish step 3). Fresh
+contributor (the last one's context filled). Done locally:
+- Outside sites: prepared_client_probe.cc checks `.image`'s tail is the recovered metadata;
+  test_trusted_restart.cc flips `.image`'s metadata and its digest, and a root-only `.image` (the
+  missing `.read` case) is refused. Decision 6: `validate_reader_metadata_prefix` and
+  `metadata_ready`'s declaration gone; test_reader_metadata's prefix cases become decode cases of a
+  resealed record (offset 68 nonzero, maximum overrides 0: refused under a valid digest).
+- Comments (trusted_restart.hh, paged_publication_artifacts.hh, reader_metadata.hh) and docs
+  (LOCAL_IMAGE_FORMAT, HOW_IT_WORKS, DISK_LIFECYCLE_ARCHITECTURE, ACTORS, PREPARED_ACTIVATION,
+  READER_CAPSULE (superseded, not built), mechanisms trusted-restart, generation-writer, sync-groups,
+  read-counters) describe the one 512-byte `.image`, layout 4.
+- Test 1 (republish crash points, one inode): test_agent_store_crash's every recovered table and
+  every republished one must reach `.image`s that are whole built records (`one_record`), beside
+  `table_verifies`. Test 2 (layout 3 refused, refetched): test_disk_store other_layouts "layout 3".
+  Test 3 (no `.read` survives collection): test_agent_store collection_suffixes, other_layouts.
 
 Session 13 (lead: step 3 approved at e372732b; record C3; build step 3; tests by value with mutants;
 verify; measure C2 S4 p99 before/after; then ready for review). Fresh contributor (the last one's

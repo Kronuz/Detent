@@ -22,8 +22,8 @@ struct ReusedDependency {
 class PagedPublicationArtifacts final : public distribution::RetirementNode {
   public:
 	explicit PagedPublicationArtifacts(std::shared_ptr<distribution::StorageLedger>);
-	// The generation's files for the agent store: each new segment's `.owner` and `.pack`, then `.image`,
-	// `.live` and `.read`.
+	// The generation's files for the agent store: each new segment's `.owner` and `.pack`, then `.image`
+	// (root, then reader metadata) and `.live`.
 	void populate(const PagedPlan &);
 	void attach(PagedPlan &&);
 	void attach_recovery(distribution::RetirementHandle<MappedRecoveryAdmission>);

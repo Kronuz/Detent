@@ -71,6 +71,15 @@ std::string fingerprint(const std::map<std::string, std::string> &files) {
 
 // `corrupt` names the namespaces a run starts with failed (D10), until it republishes them.
 std::set<std::string> g_corrupt;
+// Every `.image` a cycle builds: a root and its own metadata, 512 bytes.
+std::set<std::string> g_records;
+// Each entry's `.image` is one built record whole: its root and metadata come from one write of one inode,
+// never one generation's root beside another's (or a corrupt) metadata.
+bool one_record(const std::filesystem::path &root, const l::StoreTable &table) {
+	return std::all_of(table.entries.begin(), table.entries.end(), [&](const l::TableEntry &entry) {
+		return g_records.contains(slurp(root / generation_file(entry.generation, ".image")));
+	});
+}
 // What a recovery of the same files (and the same republication) yields: the table it opened. Cuts
 // of different runs that leave the same files recover the same way, so each is opened once.
 std::map<std::string, l::StoreTable> g_outcomes;
@@ -93,13 +102,13 @@ void recovered(const std::filesystem::path &root, const std::map<std::string, st
 			});
 			for (const auto &name : store.failed())
 				check(g_corrupt.contains(name));
-			check(table_verifies(root, trusted));
+			check(table_verifies(root, trusted) && one_record(root, trusted));
 			for (const auto &name : listing(root))
 				check(!name.starts_with(".tmp-"));
 			if (cycle) {
 				publish(store, *cycle, lineage);
 				++counts.republished;
-				check(store.failed().empty() && table_verifies(root, store.table()) &&
+				check(store.failed().empty() && table_verifies(root, store.table()) && one_record(root, store.table()) &&
 					  store.table().sequence == opened.sequence + 1);
 			}
 			found = g_outcomes.emplace(key, opened).first;
@@ -199,10 +208,12 @@ void matrix(const std::filesystem::path &scratch, const Run &run, const Cycle &a
 Cycle cycle_of(std::string label, std::vector<Generation> generations, std::vector<Generation> repair) {
 	Cycle cycle{std::move(label), {}, {}, {}};
 	for (auto &g : generations) {
+		g_records.insert(g.bytes->image);
 		cycle.generations.push_back(std::move(g.prepared));
 		cycle.bytes.push_back(g.bytes);
 	}
 	for (auto &g : repair) {
+		g_records.insert(g.bytes->image);
 		cycle.repair.push_back(std::move(g.prepared));
 		cycle.bytes.push_back(g.bytes);
 	}
@@ -223,7 +234,7 @@ int main(int argc, char **argv) {
 									{generation(profile, "alpha", cursor('a', 4), {}, 1, {}, 2, 'a'),
 									 generation(profile, "beta", cursor('b', 9), {}, 1, {}, 1, 'b')});
 		// A second build of the same input with other bytes under the same derived names (a stale
-		// `.live` from the first build names another `.read`): unlinked and relinked, or repaired.
+		// `.live` from the first build binds another `.image`): unlinked and relinked, or repaired.
 		const auto other = cycle_of("first, rebuilt", {generation(profile, "alpha", cursor('a', 4), {}, 0, {}, 2, 'A'),
 													   generation(profile, "beta", cursor('b', 9), {}, 0, {}, 1, 'B')},
 									{generation(profile, "alpha", cursor('a', 4), {}, 1, {}, 2, 'A'),
