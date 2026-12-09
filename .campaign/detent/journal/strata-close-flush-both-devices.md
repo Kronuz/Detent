@@ -1,10 +1,40 @@
 # strata-close-flush-both-devices: journal
 
-State: waiting on jobs at strata:faa98db1: 59bced 43e467 07450a b08170 789624 f0e940 811f74 065b9e a25105 2edb34 e7bd87 ab77fc 1404d3 85e2ec 729894 00b3e8 38fd22 5aa02d 839895 920112 1787d4 f13e27 34be22 78942e 34a1e4 (261208-1708*/1709* ids, listed in Doing)
+State: round 5b at strata:201eda36: smoke probe 261208-180422-7d6d00 running; evidence jobs next (listed in Doing)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
 
+Round 5b (lead: suite 261208-170913-811f74 at faa98db1 failed 3 of 161, read whole):
+- quarantine-cut, one disk, 16 FAIL "a manifest file to damage": world.hh's `names_in`, `marked`,
+  `size_of`, `flip` read dir_disk's root; on one disk the index lives under `index/`. They go
+  through `x.index_io()` (the same directory on two disks). The checks after the cut unchanged.
+  strata:3d5f727b.
+- Ruling 26 done (world.hh in the set): `world::lay_out` gives a joiner the world's layout;
+  `release-cut` and `running-cut` run one disk and two; release-cut counts the journal's flushes
+  on `journal_disk()`. strata:3d5f727b.
+- defer_io 505 `fs.mutations() == 117`: probe 261208-175722-c3e2d8 (faa98db1, read whole): 118
+  at the head, 117 with `reclaim-unordered`; the one extra is `order_reclaim`'s point before the
+  drain's removal of seg-1..8, queued after the merge commit's edit (edit 5) with two edits since
+  (6, 7), each opening with its own ordering point over its new files. Those points already
+  ordered edit 5 ahead of the removals: the extra point is not required. Fixed in the code, not
+  the pin: lifecycle table first (strata:a73e1bd3, group-close.md "Reclaim's ordering point"),
+  then strata:201eda36: `head_ordered_` (a point since the head changed) and `reclaim_ordered_`
+  (every queued file's dropping head ordered); `retain` clears the second when it queues files
+  an unordered head dropped; every point (append_edit's and roll_over's leading ones,
+  order_reclaim's, the gate's) sets both. defer_io pins 117 with a comment naming rows 16-18.
+  Transitions and their value tests: retain's clear -> mutant `queue-unordered` (mid-cut 4);
+  an edit's point sets -> defer_io's 117 at mutant edit-point-unordering (scratch
+  defer_mutant.py: 118); a round with the queue unordered orders -> `reclaim-unordered`; the
+  gate -> `inherited-unordered`.
+- Cancelled superseded at faa98db1 (23, queued): 170817-43e467 170819-07450a 170821-b08170
+  170823-789624 170825-f0e940 170834-065b9e 170836-a25105 170838-2edb34 170840-e7bd87
+  170842-ab77fc 170844-1404d3 170846-85e2ec 170848-729894 170850-00b3e8 170852-38fd22
+  170854-5aa02d 170856-839895 170858-920112 170900-1787d4 170902-f13e27 170905-34be22
+  170907-78942e 170909-34a1e4. Read whole: 170815-59bced (A1-A3 at faa98db1: close-cut 16 256
+  ok, close-cut 41 656 ok, checkpoint-cut 16 128 ok, 0 FAIL; superseded by the test changes).
+
+Round 5 (earlier, at faa98db1):
 Round 5 fixes (lead widened the set: file_set.hh, repair.hh, core index_commit/storage/open/index.hh),
 strata:3965b92e..faa98db1, pushed:
 - strata:3965b92e F2 (rows 3): `file_set::recover(named, before_first_removal)`; `adopt` passes
@@ -241,3 +271,10 @@ Nothing. (Round 5's F2-F4 file-set block cleared: the lead widened the set.)
     removal does; under an owed inherited head it is the gate's, which fences (D4).
 26. release-cut and running-cut stay two disks: one disk needs world.hh's `add_joiner` to take a
     layout (outside the set). close-cut, checkpoint-cut and the four removal cases run both.
+    Superseded in round 5b: the lead added world.hh; both run one disk and two.
+27. defer_io's extra mutation is fixed in the code, not pinned: the point it adds was redundant
+    (the next edit's leading point had ordered the head). The lifecycle table went in first
+    (strata:a73e1bd3) without a separate design-check stop: the lead's assignment ordered the
+    fix and the resubmission in this round. The design lens should read that table.
+28. Merge outputs and requeued posted deletes leave `reclaim_ordered_` as it is: no head named a
+    merge output, and a requeued file was ordered before its post.
