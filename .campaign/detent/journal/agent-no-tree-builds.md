@@ -101,7 +101,7 @@ Round 6 (read round 5 whole, 2026-12-08): Detent:013bfdfe.
    agent-build-outside-jobs a1dbad, agent-build-outcome-uncounted ba5bc3 (all 261208-192…).
    Reruns at Detent:799115be (code = f59dff0a): C2 192408-b88517, C2b 192409-93f37b, pins
    192409-7ce621, B8 192410-efa358, suite 192411-dae438, 100K seed 192411-3dc9f0 (all 261208-).
-    stopped the old suite 191000-677587 as superseded; seed 191028-be588f still runs (the
+   `campaign job rerun` stopped the old suite 191000-677587 as superseded; seed 191028-be588f still runs (the
    smokes wait on it). Main attribution 191008-29fa03 (main's code) stays as is.
 1. Read each whole (grep FAIL): C2 at head under the new order; F1 and relay-root-forced
    fails-without again; C2b; suite and pins; the main job for the three authority tests; the
