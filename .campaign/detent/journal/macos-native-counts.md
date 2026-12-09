@@ -1,6 +1,6 @@
 # macos-native-counts: journal
 
-State: waiting on jobs 261208-154607-43f624 261208-154610-0baa20 261208-154612-d4dbc1 261208-154617-2fa944 261208-154618-a616bd
+State: waiting on jobs 261208-183009-d3c3fc 261208-183012-1fdb4f 261208-183015-c063bd
 Quest: .campaign/detent/quests/macos-native-counts.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | native 261208-154617-2fa944, pins 261208-154618-a616bd; plain run of both tests 261208-154607-43f624 |
-| A2 | --fails-without: test_authority_service 261208-154610-0baa20 (async_storage off in service_runtime.cc), test_authority_transport_peers_completion 261208-154612-d4dbc1 (async_storage off in the test) |
+| A2 | passes-iff-killed mutants, each aborting on the new macOS assertion (line checked): service-no-fallback-count 261208-183009-d3c3fc, service-native-counted 261208-183012-1fdb4f, transport-no-storage 261208-183015-c063bd (script .scratch/macos-native-counts/mutant.sh) |
 | A3 | CI on the pushed branch |
 
 ## Result
@@ -43,6 +43,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- A2: raw fails-without jobs 261208-154610-0baa20 and d4dbc1 were not counted; the service mutant (async storage off) died at the telemetry wait, before the new check. Replaced by passes-iff-killed jobs whose mutants reach the new assertion; the script requires the abort line inside the new block.
 
 - test_service: health carries only the aggregate and the 12 legacy per-primitive arrays (SyncData is an extension, not exposed). macOS checks `io_native_submitted == 0` and Write+Sync+Read of `io_fallback_by_primitive` > 0.
 - test_transport_peers: macOS requires the accepted file primitives > 0, `native_submitted == 0` and `fallback_submitted == fallback_completed` (drained), the analog of `native_completed > 0 && submitted == completed`.
