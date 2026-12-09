@@ -34425,19 +34425,14 @@
       ],
       "milestone": "Release (D193)",
       "needs": [],
-      "parked": "2026-12-09T01:27:21",
       "provides": [],
-      "question": "R2: lock the agent's index in memory for cold reads (best effort), and build step 3 (fold .read into .image, a format change with one design review)?",
-      "reason": "R2's remaining cases need the owner's two decisions; brought with numbers on 2026-12-08 ~20:00",
+      "reason": "D201: owner approved mlock (best effort) and step 3 after one design review",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "blocked",
+      "status": "active",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T01:27:21",
+      "updated": "2026-12-09T04:18:52",
       "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
