@@ -9,15 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+T1 step 2: the code (`loop::durability`, `settle(io)`, release gate), A3 test, mutants.
 
 ## Next
 
-1. <step>
+1. Code: group.hh `settle`, `settle_journal`, `head_moves`, `release_pins`; tests' worlds name the layout.
+2. A3 `rule-table` case in refound_test; A2 mutants in refound_mutants.py.
+3. A1/A6 jobs at the head; A4 cost before (strata:98620271) and after, exclusive.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -40,4 +42,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- R1 Layout source: the host names it on the loop (`strata::group::loop::durability {one_device, full}`), default two devices plain (today's behaviour). strata cannot learn the mode through `IO` (no accessor), and `st_dev` via `inspect_entry` reports 1 for every faultfs disk, so auto-detection would call the two-disk crash model one device. Rule table: strata `docs/mechanisms/group-close.md` "The rule table" (strata:94541ec1).
+- R2 The re-found's marker flushes (write_marker, refound_finish; refound.md D3) stay in every layout: the commit point of an identity change, rare, its answer a promise. Its close's checkpoints follow the checkpoint rows.
+- R3 A release that would move the head waits; it runs in the next checkpoint's chore item right after the commit, at that head (excluding the new pin). At a close, a pin left stays in strata's manifest for the next open (`held_pins`).
