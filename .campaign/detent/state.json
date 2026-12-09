@@ -49625,7 +49625,99 @@
       "worktree": ""
     },
     "strata-close-flush-both-devices": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-09T00:29:58",
+          "base": "9b0735aad8c2b7fc078c7dcaba55802567e68012",
+          "blobs": {
+            "CHANGELOG.md": "100644:7eddfd6f415023eb89616ff873264cc1aac481a7",
+            "CMakeLists.txt": "100644:d22422891058148afdd2d92d0d1db0f66e455262",
+            "bench/refound/refound_cost.cc": "100644:86c5911c593add048bd06b2b078096d17857ca85",
+            "docs/mechanisms/group-close.md": "100644:d5556b4f8f86f98df9c3196a8629f145f4d451fa",
+            "docs/mechanisms/refound.md": "100644:7f8fbdd949a4ce97c38fbbf64f58a7734b96a527",
+            "include/strata/core/index.hh": "100644:d340474b17c2abadf49ce293a5cfefdcd74a11c0",
+            "include/strata/core/index_checkpoint.hh": "100644:c15e313093033e3abac8093b9defd726284832a2",
+            "include/strata/core/index_commit.hh": "100644:b2b730dd8c58d8d4bd5545f50626e544b3421d22",
+            "include/strata/core/index_storage.hh": "100644:187eecdf615b61e15b2912cc42b8467f175b8ebd",
+            "include/strata/group/file_set.hh": "100644:04a80cf8dd3aa40e7e1dc2a18657a00994cccae1",
+            "include/strata/group/group.hh": "100644:083506f5a641ee909e368ba1dc63357f25afc641",
+            "include/strata/group/install.hh": "100644:261ae936f96e4d6fab4befaac35b24873cbc567b",
+            "include/strata/group/refound.hh": "100644:2bf89c2a54568126dc0ba8cd4d2e75382fc71d0d",
+            "include/strata/group/repair.hh": "100644:ab1ee295a6a7085a9766c711ce08840f745fe02e",
+            "test/defer_io_test.cc": "100644:d59bf78c56395f440439cf9f7b09ae36e77f45c9",
+            "test/group/install_mutants.py": "100644:21ba0590bf607418818896c5a0d358c740e33abc",
+            "test/group/install_test.cc": "100644:3c59e8d837e43110fa772e39184385379ff290d6",
+            "test/group/refound_mutants.py": "100755:3aac7d13b60f2f80fbccf32c0197de2e7136aae1",
+            "test/group/refound_test.cc": "100644:3c99ac69a3aa482ab73d6d90d28a492927f96c1c",
+            "test/group/world.hh": "100644:8c2173f9c1d54ee4c8166de590c6f743798f2994"
+          },
+          "by": "review",
+          "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+          "criteria": "37481ac5d8e3b794",
+          "diffs": {
+            "CHANGELOG.md": "8e7bde4b78a4c43a",
+            "CMakeLists.txt": "ee2cdbe551f86234",
+            "bench/refound/refound_cost.cc": "de0ae2216df7b96c",
+            "docs/mechanisms/group-close.md": "d2ba9a5d24edb321",
+            "docs/mechanisms/refound.md": "609fbf9ff133d20e",
+            "include/strata/core/index.hh": "6205d19aa141d6d7",
+            "include/strata/core/index_checkpoint.hh": "55962cad4d1460ae",
+            "include/strata/core/index_commit.hh": "6f670bd44a28f6a1",
+            "include/strata/core/index_storage.hh": "767f9485706c167a",
+            "include/strata/group/file_set.hh": "5138d434311177b9",
+            "include/strata/group/group.hh": "8722b8270e2df3d8",
+            "include/strata/group/install.hh": "73eb509078ffbb14",
+            "include/strata/group/refound.hh": "677afac026bb27be",
+            "include/strata/group/repair.hh": "a3c6f91d38aacc92",
+            "test/defer_io_test.cc": "c5c58e4d73431f42",
+            "test/group/install_mutants.py": "3846117cbd3b9c05",
+            "test/group/install_test.cc": "ed9ab5f9fb10a5b7",
+            "test/group/refound_mutants.py": "c91d58a545e4fd9c",
+            "test/group/refound_test.cc": "679e9fde2fc87818",
+            "test/group/world.hh": "828729cec26aa213"
+          },
+          "findings": {
+            "C1": {
+              "jobs": [
+                {
+                  "cmd": "python3 /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-strata-close-flush-both-devices-correctness-v5/probe.py build-v7 base 'probe-c1 4 400'",
+                  "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261208-233244-23a608",
+                  "level": "light",
+                  "seconds": 69.3,
+                  "state": "done",
+                  "what": "python3 /Users/kronuz/code/Kronuz/Detent/.scratch/detent/rev at 986202711303"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "C5": {
+              "jobs": [
+                {
+                  "cmd": "python3 /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-strata-close-flush-both-devices-correctness-v5/probe.py build-v7 base 'probe-c5 1'",
+                  "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261208-233247-c57e71",
+                  "level": "light",
+                  "seconds": 16.0,
+                  "state": "done",
+                  "what": "python3 /Users/kronuz/code/Kronuz/Detent/.scratch/detent/rev at 986202711303"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "ceb54fb3ee636435db429a54171b2b905e74b93b",
+          "reviewed": "8d56bf063dec464764448cb900115655121f7b62",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "xapiand:strata-refound-build"
       ],
@@ -49681,7 +49773,7 @@
       "scope": "finishing",
       "status": "review",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T22:13:12",
+      "updated": "2026-12-09T00:29:58",
       "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
     "strata-flush-cost": {
