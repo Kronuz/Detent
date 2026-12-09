@@ -12479,6 +12479,21 @@
       "closed": "FYI: Detent does not link strata; nothing to do",
       "id": "msg-1009",
       "text": "strata-parallel-ingest design approved (strata:5e3e950d). One more observable change, R3: under ENOSPC a group's checkpoint now stalls until resume(), where today it fences. Nothing for Detent to do since you don't link strata; FYI only."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T05:52:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T05:52:53",
+      "by": "campaign",
+      "closed": "parked on the owner with Q1-Q10",
+      "id": "msg-1011",
+      "settles": {
+        "todo": "155a67d3"
+      },
+      "text": "to do, critical path first:\ntodo: park rc5-release-candidate (its journal waits on the owner: blocked on owner: questions 1-10 in docs/design/release-candidate.md (via the lead); new): `campaign set rc5-release-candidate status=blocked until=owner question=TEXT reason=owner`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
