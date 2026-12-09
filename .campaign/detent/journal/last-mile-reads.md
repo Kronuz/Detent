@@ -175,7 +175,8 @@ Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 
 Session 14 (step 3 finished, Detent:143ea8e6; State ready for review at Detent:bc37e3ce):
 - A5 head tests 261209-064038-c56513 (light: crash, agent store, disk store, reader metadata, trusted
-  restart x6, reader core, partial reclaim, read counters).
+  restart x6, reader core, partial reclaim, read counters): read whole, exit 0, "100% tests passed out of
+  13", no FAIL. Pins 261209-064057-013d77: "0 mismatches".
 - Fails-without (after c56513), each its rule's test at mutant/lmr-s3-*: 261209-064040-25bcc3
   (verify-root-only: test_agent_store), 261209-064042-ead6b0 (reuse-root-only: test_agent_store_crash),
   261209-064044-097823 (layout-3: test_local_disk_store), 261209-064046-9bb19a (collect-known:
