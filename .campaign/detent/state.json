@@ -44690,6 +44690,7 @@
       "milestone": "M4 Capacity and restoration (RC-3, RC-4)",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
@@ -44698,7 +44699,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:24"
+      "updated": "2026-12-09T01:29:13"
     },
     "rc4-restoration": {
       "accepted": {},
