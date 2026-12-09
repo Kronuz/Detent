@@ -8,6 +8,8 @@
 //       (LMR_CALIBRATE=1: a fixed CPU loop timed just before each read, as calibration_ns)
 //   lmr_probe touch DIR S4|S1000 COUNT            C4: first reads of COUNT keys in a fresh handle
 //   lmr_probe pageout DIR                         C3p: evict DIR's file pages (vnodes stay cached), one JSON line
+//   lmr_probe resident DIR OUT                    the page ranges resident in DIR's files, to OUT (name offset length)
+//       (`first` with LMR_PREFETCH=OUT: the oracle; every range is read by its own thread from the timed start)
 //   lmr_probe spawn COUNT OUT -- CMD...           wall time of COUNT runs of CMD, spawn to exit
 //   lmr_probe hook COUNT LIBRARY -- CMD...        as spawn, LIBRARY inserted and FRP set: one JSON line per
 //       run with the spawn, the child's hook and FRP marks on the shared clock, and the child's rusage
@@ -43,8 +45,10 @@ __attribute__((constructor)) void hook_start() {
 #include "detent/reader.h"
 #include "detent_testing/generation_writer.hh"
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <fcntl.h>
@@ -195,18 +199,51 @@ std::vector<std::string> scope(const Shape &s) {
 		std::this_thread::sleep_for(std::chrono::milliseconds(period_ms));
 	}
 }
+// The oracle: ranges a cold read pulled in (from `resident`), each preread by its own thread.
+struct Range {
+	std::string path;
+	off_t offset;
+	std::size_t length;
+};
+std::vector<Range> ranges(const std::string &store, const char *file) {
+	std::vector<Range> out;
+	std::ifstream in(file);
+	std::string name;
+	long long offset = 0;
+	std::size_t length = 0;
+	while (in >> name >> offset >> length)
+		out.push_back({store + "/" + name, off_t(offset), length});
+	return out;
+}
 // One fresh-process first read: the open and the first get, each with its wall, CPU and faults.
 int first(const std::string &store, const std::string &key, std::int64_t low, std::int64_t high, const char *hash) {
 	const std::string h = hash ? hash : "";
+	const char *prefetch = std::getenv("LMR_PREFETCH");
+	const auto oracle = prefetch ? ranges(store, prefetch) : std::vector<Range>{};
+	std::vector<std::thread> threads;
+	std::atomic<std::int64_t> prefetched{0};
 	marks_reset();
 	const auto u0 = usage();
 	const auto t0 = Clock::now();
+	for (const auto &range : oracle)
+		threads.emplace_back([&range, &prefetched, t0] {
+			std::vector<char> buffer(range.length);
+			const int fd = ::open(range.path.c_str(), O_RDONLY | O_CLOEXEC);
+			if (fd < 0 || ::pread(fd, buffer.data(), range.length, range.offset) < 0)
+				std::abort();
+			::close(fd);
+			const auto done = ns(t0, Clock::now());
+			for (auto seen = prefetched.load(); seen < done && !prefetched.compare_exchange_weak(seen, done);) {
+			}
+		});
 	auto *reader = open(store);
 	const auto t1 = Clock::now();
 	const auto u1 = usage();
 	const auto value = get(reader, key, hash ? &h : nullptr);
 	const auto t2 = Clock::now();
 	const auto u2 = usage();
+	for (auto &thread : threads)
+		thread.join();
 	if (value < low || value > high)
 		throw std::runtime_error("first value differs");
 	const auto phase = [](const char *label, std::int64_t wall, const Usage &a, const Usage &b) {
@@ -218,6 +255,13 @@ int first(const std::string &store, const std::string &key, std::int64_t low, st
 	std::cout << "{\"total_ns\":" << ns(t0, t2);
 	phase("open", ns(t0, t1), u0, u1);
 	phase("get", ns(t1, t2), u1, u2);
+	if (prefetch) {
+		std::size_t bytes = 0;
+		for (const auto &range : oracle)
+			bytes += range.length;
+		std::cout << ",\"prefetch_ns\":" << prefetched.load() << ",\"prefetch_ranges\":" << oracle.size()
+				  << ",\"prefetch_bytes\":" << bytes;
+	}
 	marks_print();
 	std::cout << "}\n";
 	detent_close(reader);
@@ -470,6 +514,47 @@ int pageout(const std::string &dir) {
 	std::cout << "{\"files\":" << files << ",\"pages\":" << pages << ",\"resident_after\":" << resident << "}\n";
 	return 0;
 }
+// The page ranges resident in DIR's files (mincore on a fresh mapping faults nothing in).
+int resident(const std::string &dir, const std::string &out) {
+	const auto page = std::size_t(::getpagesize());
+	std::ofstream list(out);
+	std::size_t count = 0, bytes = 0;
+	for (const auto &entry : std::filesystem::directory_iterator(dir)) {
+		if (!entry.is_regular_file())
+			continue;
+		const int fd = ::open(entry.path().c_str(), O_RDONLY | O_CLOEXEC);
+		struct stat info{};
+		if (fd < 0 || ::fstat(fd, &info) != 0)
+			throw std::runtime_error("cannot open " + entry.path().string());
+		const auto length = std::size_t(info.st_size);
+		if (length) {
+			void *map = ::mmap(nullptr, length, PROT_READ, MAP_SHARED, fd, 0);
+			std::vector<char> in((length + page - 1) / page);
+			if (map == MAP_FAILED || ::mincore(map, length, in.data()) != 0)
+				throw std::runtime_error("mincore " + entry.path().string());
+			for (std::size_t i = 0; i != in.size();) {
+				if (!(in[i] & 1)) {
+					++i;
+					continue;
+				}
+				auto j = i;
+				while (j != in.size() && (in[j] & 1))
+					++j;
+				const auto size = std::min(j * page, length) - i * page;
+				list << entry.path().filename().string() << ' ' << i * page << ' ' << size << '\n';
+				++count;
+				bytes += size;
+				i = j;
+			}
+			::munmap(map, length);
+		}
+		::close(fd);
+	}
+	if (!list)
+		throw std::runtime_error("cannot write " + out);
+	std::cout << "{\"ranges\":" << count << ",\"bytes\":" << bytes << "}\n";
+	return 0;
+}
 int main(int argc, char **argv) try {
 	const std::string mode = argc > 1 ? argv[1] : "";
 	if (mode == "generate" && argc == 4) return generate(argv[2], shape(argv[3]));
@@ -480,6 +565,7 @@ int main(int argc, char **argv) try {
 	if (mode == "replace" && argc == 5) return replace(argv[2], shape(argv[3]), count(argv[4]));
 	if (mode == "touch" && argc == 5) return touch(argv[2], shape(argv[3]), count(argv[4]));
 	if (mode == "pageout" && argc == 3) return pageout(argv[2]);
+	if (mode == "resident" && argc == 4) return resident(argv[2], argv[3]);
 	if (mode == "spawn" && argc > 5 && std::string(argv[4]) == "--") return spawn(count(argv[2]), argv[3], argv + 5);
 	if (mode == "hook" && argc > 5 && std::string(argv[4]) == "--") return hook(count(argv[2]), argv[3], argv + 5);
 	throw std::invalid_argument("see the usage at the top of docs/perf/last-mile-reads-probe.cc");

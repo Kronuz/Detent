@@ -32,6 +32,7 @@ CELLS = [
     "core-first:S4:publishing",
     "core-evict:S4",
     "core-pageout:S4",
+    "core-oracle:S4",
     "core-replace:S4",
     "core-touch:S4",
     "core-warm:S1000:stopped",
@@ -40,6 +41,7 @@ CELLS = [
     "core-first:S1000:publishing",
     "core-evict:S1000",
     "core-pageout:S1000",
+    "core-oracle:S1000",
     "core-replace:S1000",
     "python-warm:S4",
     "python-first:S4",
@@ -113,9 +115,9 @@ class Cell:
         self.runs = out / "runs"
         self.env = dict(os.environ, LMR_PYTHON=str(out / "python"))
 
-    def probe(self, *args: object, capture: bool = True) -> str:
+    def probe(self, *args: object, capture: bool = True, env: dict[str, str] | None = None) -> str:
         result = subprocess.run(
-            [str(a) for a in args], capture_output=True, text=True, env=self.env, timeout=300, check=False
+            [str(a) for a in args], capture_output=True, text=True, env=env or self.env, timeout=300, check=False
         )
         if result.returncode:
             raise RuntimeError(f"{args[0]} exit {result.returncode}: {result.stderr[-600:]}")
@@ -195,6 +197,24 @@ class Cell:
                     records.append(json.loads(self.probe(*self.first_command(fresh, KEYS[r % len(KEYS)]))))
                     shutil.rmtree(fresh)
                 samples["read"] = [rec["total_ns"] for rec in records]
+            elif self.kind == "core-oracle":
+                # The bound of overlapping C3's page-in: a cold read on one clone (`cold`, as C3), the
+                # ranges it pulled in, then the same read on a second clone with every range preread by
+                # its own thread from the timed start (`oracle`).
+                ranges = self.runs / f"{tag}.ranges"
+                for r in range(reads // 2 if self.shape == "S4" else max(2, reads // 33)):
+                    key = KEYS[r % len(KEYS)]
+                    fresh = self.clone(f"{tag}-{r}")
+                    cold = json.loads(self.probe(*self.first_command(fresh, key)))
+                    self.probe(self.bin / "lmr_probe", "resident", fresh, ranges)
+                    shutil.rmtree(fresh)
+                    fresh = self.clone(f"{tag}-{r}o")
+                    env = dict(self.env, LMR_PREFETCH=str(ranges))
+                    records.append(json.loads(self.probe(*self.first_command(fresh, key), env=env)))
+                    shutil.rmtree(fresh)
+                    samples.setdefault("cold", []).append(cold["total_ns"])
+                    samples.setdefault("oracle", []).append(records[-1]["total_ns"])
+                    samples.setdefault("prefetch", []).append(records[-1]["prefetch_ns"])
             elif self.kind == "core-pageout":
                 # C3p: the same store's pages evicted before each sample; its vnodes stay cached.
                 self.resident(store)
