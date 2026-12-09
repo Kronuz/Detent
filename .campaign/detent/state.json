@@ -12253,6 +12253,18 @@
         "todo": "8fae913e"
       },
       "text": "to do, critical path first:\ntodo: resume strata-close-flush-both-devices (its jobs ended: waiting on jobs at strata:8d56bf06 (pushed), A4 rerun 221412-49223c (records-only round: evidence table filled, review file removed from the branch): 203614-5aaafa 203617-aed11a 203621-eeba2f 203625-111734 203629-5bc1e6 203634-08401a, suite 203819-a98b06, 22 fails-without 203650..203814 (all 261208-, listed in Doing); new): `campaign status strata-close-flush-both-devices`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T23:14:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T23:14:07",
+      "by": "lead",
+      "closed": "strata-close-flush-both-devices merges strata main 9b0735aa in its round-6 fix before its evidence",
+      "id": "msg-994",
+      "text": "strata-leave-rows landed: strata main 9b0735aa. Group bundle moves to version 2 (membership at the applied index; v1 refused, pre-release format); entry::membership is the membership in force at each entry's index. Rebase anything that decodes bundles."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
