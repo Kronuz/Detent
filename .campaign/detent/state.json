@@ -12391,9 +12391,71 @@
         "tests/detent_system/mutants/agent-build-outside-jobs.patch",
         "tests/detent_system/mutants/agent-build-outcome-uncounted.patch"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T22:09:52",
+          "ci": {
+            "commit": "f58a8008f840276eccebb3ebb66b1852ce6c2099",
+            "runs": [
+              48230653683
+            ]
+          },
+          "commit": "35c6467005288553d8d290a6a81bd516cfe169a1",
+          "criteria": {
+            "A1": "`docs/design/agent-no-tree-builds.md`; its probes, passed at Detent:6805bdbe: 261208-204246-264859 (smoke, relay), 261208-204248-22418d (P1), 261208-204249-cc903f (P2), 261208-204250-ce5d34 (P3), 261208-204245-c0c78b (B8 table step); 261208-220107-3fac93 (smoke, direct, at Detent:1ccdb9e2, after a fresh 100K seed 261208-220104-3dd2f9; the earlier seed was older code that later jobs in the slot overtook)",
+            "A2": "261208-192409-93f37b (passed at d965bd77842d; only 1 merge from main since, none touching its files), 261208-192408-b88517 (passed at d965bd77842d; only 1 merge from main since, none touching its files); fails without: 261208-104415-5ecadf, 261208-144126-c9552c, 261208-150046-3ea8ae",
+            "A3": "261208-192408-b88517 (passed at d965bd77842d; only 1 merge from main since, none touching its files); fails without: 261208-150037-1080bc, 261208-192302-a1dbad, 261208-192308-ba5bc3",
+            "A4": "261208-204242-0ff774, 261208-192409-7ce621 (passed at d965bd77842d; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "6805bdbe7807d5e6d7c34d14e0776dd4d456c3bc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-204242-0ff774",
+              "level": "light",
+              "seconds": 897.8,
+              "state": "done",
+              "what": "agent-no-tree-builds check native at 6805bdbe7807"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "799115be4f6c6125c3baeb33d759928fbe1864d0",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-192409-7ce621",
+              "level": "none",
+              "seconds": 10.6,
+              "state": "done",
+              "what": "agent-no-tree-builds check pins at 799115be4f6c"
+            }
+          ],
+          "final": true,
+          "from": "ef420339eb25e517cbc76b60392740b10f59fe38",
+          "reason": "",
+          "tested": "3f6cd33ee7386a7e99a29572677f0de25c748b40",
+          "waived": {
+            "261208-192411-dae438": "it failed only the two macOS native-count tests (test_service.cc:381, test_transport_peers.cc:246), fixed on main by macos-native-counts (Detent:25694565); after merging main the suite 0ff774 passed 243 of 243"
+          }
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-08T20:05:36",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "35c646700528",
+          "at": "2026-12-08T20:05:36",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "P1 261208-192205-2c89e2 (1M relay, format 2, passed): steady phase shows builds since start 172,212,750 bytes hashed: records_delta 288 (171,857,132 bytes), compaction 1, 293 plans; restart shows compaction 1 (512,946 bytes). Name which agent built these and the listed-build row (with its reason) that covers records_delta and compaction in steady relay; if none covers them, this contradicts A1."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [],
@@ -12401,9 +12463,9 @@
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "review",
+      "status": "landed",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T21:56:26",
+      "updated": "2026-12-08T22:11:19",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
