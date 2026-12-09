@@ -8,6 +8,21 @@ Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; n
 Round 5 (review Detent:8849a4a1, V5 third round: table, class sweep, fixes):
 - strata:2ecfec9e the table: group-close.md "Every removal and rename, and the record it
   relies on", 23 rows over group and core, checked against 58ec681a before any fix.
+- Class sweep (every unlink, rename, truncation and remove in include/strata/group and
+  include/strata/core): 23 rows; in the class (a record that may be cached, or a rename ahead of
+  what vouches for it): rows 1-3 (F1, F2), 5-9 (F3: the marker's bytes, and the quarantine after
+  it), 16-19 (F4: commit's reclaim, posted deletes, merge/drain reclaim, the open's retention
+  after a kill). Sound: 4, 10-15, 20-23.
+- strata:63a76cf3 tests: `opened()` fails on unexpected damage (F5); `replayed()` after every cut
+  case (flushed floor survives, records equal a replay; entries past the floor forgotten at the
+  cut); new cases retire-cut, mid-cut, kill-cut, quarantine-cut (one disk and two, four ends:
+  the fourth keeps the index drive's names and ordering points, none of its unflushed bytes), in
+  ctest.
+- strata:74963c89 F1: `flush_journal()` records the last bundle published before each journal
+  flush; `unlink_through` stops there. Mutants: retire-unflushed (F1), activation-unflushed
+  (F6), release-unflushed split into release-stale-unflushed and release-superseded-unflushed
+  (F9). Table rows' states, F7's note on D197 row 7, CHANGELOG.
+- Reviewer's probes 261208-145320-484280 and 261208-152231-20f97c: still queued, not read.
 
 Round 3 (D197, V5: table first, class sweep, one re-review), strata branch:
 - strata:102e319a A6 table first (group-close.md "strata's head never passes the journal's
@@ -97,7 +112,27 @@ only), the mutants rerun there. Every log read whole (FAIL lines grouped, result
 
 ## Blocked on
 
-Nothing. (The catalog `commit` hook row: lead ruled it after release, hunt row Detent:34aa0a6f.)
+Files outside the quest's set (V5 step 6); each fix is ready to write once the set holds it:
+1. F2 (table row 3): include/strata/group/file_set.hh. `recover` removes the names the restored
+   bundle omits; the group must flush the journal's device before the first removal, only when
+   one is due. Options: (a) `recover(named, before_first_removal)`, a callback the group passes
+   (`flush_journal`); (b) a `strays(named)` query, the group flushing when it is non-empty;
+   (c) no widening: flush the journal before every `recover` (a device flush per group open and
+   activation: thousands at a host's start). Recommend (a): one place, no flush unless removing.
+2. F3 (rows 5-9): include/strata/group/repair.hh. `mark_damaged` orders its reason's bytes
+   ahead of the rename (`order_files_and_directory` over the file, as `write_marker`) and the
+   rename ahead of the caller's next change (an ordering point after it). One place covers
+   `open_index`'s quarantine and every caller.
+3. F4 (rows 16-19): strata core, include/strata/core/index_commit.hh, index_storage.hh,
+   index_open.hh and index.hh (a member). An ordering point before a reclaim round's first
+   truncation or removal (`reclaim_files`, `reclaim_posted`) whenever the head changed since the
+   last one (set by `append_edit`, `roll_over` and an open's inherited head). The review rules F4
+   pre-existing but in scope (blocking); moving it to another quest needs the owner's
+   `campaign accept --deferred`. Recommend widening: the group's cut tests already reach rows 16
+   and 19 (mid-cut, kill-cut, release-cut fail on it at the head).
+Until then the head fails release-cut, mid-cut and kill-cut (F4, F2) and quarantine-cut (F3) by
+design: the tests are not loosened (D152). (The catalog `commit` hook row: lead ruled it after
+release, hunt row Detent:34aa0a6f.)
 
 ## Rulings I made
 
@@ -144,6 +179,24 @@ Nothing. (The catalog `commit` hook row: lead ruled it after release, hunt row D
     orders every caller's state (an activation's renames and `clear_damaged`, either damage
     path's `mark_damaged`) ahead of the marker's removal. `sweep`'s own `sync_directory` after
     the marker stays: the other names' removal needs no order (no marker vouches for them).
+16. F1 by the review's option (b), no flush added: `unlink_through` stops at the last bundle
+    published before a journal device flush (`commit_at`'s, now `flush_journal`), so a retired
+    file goes one checkpoint later. (a) would add a journal flush per unlinking checkpoint or
+    release (about 20 ms each on this drive, A4's numbers).
+17. `opened()` returns false on unexpected damage after its own FAIL line naming the reason, so
+    nothing runs on a damaged replica; a damaged reopen prints two lines (the reason, the
+    caller's).
+18. The value check forgets the node's applied record past the flushed floor at each cut (a
+    plain cut may lose those entries and the reopen reuse their indexes) and refills it through
+    the restored bundle, which the reopen does not apply again.
+19. F7 (D197 row 7, group.hh:1714): no test builds a close whose publication consensus refuses
+    (not Busy) after applies passed the head; the row says so, with the review's surviving
+    mutant job 261208-143607-10755f. Not killed, not shown redundant.
+20. F9: `release-unflushed` split per site; `close-unbarriered` keeps its name (docs/design/
+    refound.md, outside the set, names it); `activation-unordered` and `install-unordered` stay
+    one edit in two runners (refound_mutants.py, install_mutants.py each run their own case).
+21. test/group/mutants.py (outside the set) holds 14 texts that match nothing at 58ec681a
+    already: pre-existing, not touched.
 15. The stage start's marker removal and the stage's marker rename need no ordering: a marker
     there never names the journal's base, and one a cut keeps without its bytes waits above the
     restored bundle (group-close.md rows 1-2).
