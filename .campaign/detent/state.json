@@ -45147,7 +45147,200 @@
       "updated": "2026-12-09T01:29:15"
     },
     "rc5-release-candidate": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-09T07:15:58",
+          "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
+          "blobs": {
+            "docs/design/release-candidate.md": "100644:2f18aacd97e223b4b5da6f09c76ae0d1f9a92b43"
+          },
+          "by": "review",
+          "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+          "criteria": "c1de72fd608bda11",
+          "diffs": {
+            "docs/design/release-candidate.md": "46c33f75582fd293"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F10": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F4": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F5": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F6": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F7": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F8": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/.scratch/detent/rc5-release-candidate/run_probe.sh",
+                  "commit": "6d3fc4b03b7894fc732ca9be7def9ccb49e596e4",
+                  "docs": [
+                    "docs/design/release-candidate.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-053034-0c0cb0",
+                  "level": "light",
+                  "seconds": 100.2,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/.scratch/detent/rc5-release-candidate/run at 6d3fc4b03b78"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F9": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "caae6566a24d11e90eb252ec891ffcbd3d734eae",
+          "reviewed": "",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
       "branch": "quest/detent/rc5-release-candidate",
@@ -45173,7 +45366,7 @@
       "risk": "critical",
       "status": "planned",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-09T07:12:23",
+      "updated": "2026-12-09T07:15:58",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "reactor-abortlist-thread": {
