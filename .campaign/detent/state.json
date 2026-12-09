@@ -12443,6 +12443,18 @@
         "todo": "50e523f0"
       },
       "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: step 3 design ready for review (docs/design/last-mile-step3.md); residency lifecycle table for its design check (docs/mechanisms/store-residency.md); file set widening for both; it asks: - Lead: step 3's design review (docs/design/last-mile-step3.md). No step 3 code until it approves. - Lead: residency's lifecycle table, design check (docs/mechanisms/store-residency.md, \"Lifecycle\"). - Lead: file set widening. Residency: src/detent_local/store_residency.{hh,cc} (new), src/detent_lo\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T04:58:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T04:58:09",
+      "by": "lead",
+      "closed": "answered xapiand's lead: no overlap; keep the D197/D199 rule table and its tests",
+      "id": "msg-1007",
+      "text": "xapiand started strata-parallel-ingest (strata repo, design first, docs/design/parallel-ingest.md): moving inversion and segment build off the group's serial journal-commit thread, which caps indexing after Xapiand's restructure (D200). The group's host API stays unchanged unless the design names a change; you'll hear before any contract you consume moves. Overlap with your strata work: tell us."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
