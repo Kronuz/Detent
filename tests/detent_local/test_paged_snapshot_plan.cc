@@ -6,11 +6,15 @@
 #include "paged_snapshot_plan.hh"
 #include "store_core.hh"
 #include <completion/native_completion.h>
+#include <iostream>
 #include <source_location>
 #include <thread>
 void check(bool value, std::source_location location = std::source_location::current()) {
-	if (!value)
-		throw std::runtime_error("snapshot plan invariant at " + std::to_string(location.line()));
+	if (value)
+		return;
+	const auto what = "snapshot plan invariant at " + std::to_string(location.line());
+	std::cout << "FAIL " << what << std::endl;
+	throw std::runtime_error(what);
 }
 void drive(const std::shared_ptr<l::DiskStore> &store) {
 	// The store's work runs here, as the coordinator's worker runs it; advance() settles it.
@@ -25,8 +29,11 @@ void drive(const std::shared_ptr<l::DiskStore> &store) {
 }
 std::shared_ptr<const d::ValidatedSnapshot> input(std::shared_ptr<d::StorageLedger> heap,
 												  std::uint64_t revision, bool reset = false,
-												  unsigned percentage = 25) {
+												  unsigned percentage = 25, std::string_view group = "beta") {
 	auto wire = fixture(1, 24, percentage, revision);
+	const auto at = wire.find("beta");
+	check(at != std::string::npos && group.size() == 4);
+	wire.replace(at, 4, group);
 	auto configured = cursor();
 	if (reset) {
 		const std::string old(configured.restore_epoch.data(), configured.restore_epoch.size());
@@ -45,6 +52,11 @@ std::shared_ptr<const d::ValidatedSnapshot> input(std::shared_ptr<d::StorageLedg
 		decoder.feed(bytes, budget);
 	}
 	return std::make_shared<const d::ValidatedSnapshot>(decoder.finish());
+}
+// Bytes the paged layer hashed to compose pages and packs of its own (a build).
+std::uint64_t built_bytes() {
+	const auto counts = l::paged::built_hash_counts();
+	return counts.page_bytes + counts.pack_bytes;
 }
 void finish(l::detail::PagedSnapshotPlanBuilder &builder) {
 	for (unsigned turns = 0; !builder.done(); ++turns) {
@@ -121,21 +133,39 @@ int main() {
 		store->begin(std::move(plan));
 		drive(store);
 		check(store->publication_status() == l::DiskPublicationStatus::Published);
+		// Each publication encodes and writes one `selected` table, counted with its bytes (B8).
+		const auto published = store->sync_stats();
+		check(published.publication.tables == 1 &&
+			  published.publication.table_bytes == std::filesystem::file_size(directory / "selected") &&
+			  published.total.tables == published.startup.tables + 1);
 		auto base =
 			l::detail::ManagedRecovery::recover(directory, l::detail::ManagedRecovery::capture(*store));
 		store->confirm_recovered(base);
 		check(base.view().get("app", "count").value() == INT64_MIN);
 		generation.fill('b');
+		// A copy at the base's own cursor is compared with the base, not built (D9): it hashes nothing to build.
+		auto built = built_bytes();
 		l::detail::PagedSnapshotPlanBuilder unchanged(input(heap, 42), base, context.directory, domain.factory(), heap,
 													  options.recovery_limits);
 		finish(unchanged);
-		check(unchanged.unchanged());
+		check(unchanged.unchanged() && built_bytes() == built);
 		auto proof = unchanged.take_unchanged_proof();
 		check(store->selection().descriptor == base.descriptor());
 		bool rejected = false;
 		try {
 			l::detail::PagedSnapshotPlanBuilder conflict(input(heap, 42, false, 26), base, context.directory, domain.factory(), heap,
 														 options.recovery_limits);
+			finish(conflict);
+		} catch (const std::invalid_argument &) {
+			rejected = true;
+		}
+		check(rejected && store->selection().descriptor == base.descriptor());
+		// An override that differs only in its group's name differs too.
+		auto renamed = input(heap, 42, false, 25, "betz");
+		rejected = false;
+		try {
+			l::detail::PagedSnapshotPlanBuilder conflict(std::move(renamed), base, context.directory, domain.factory(),
+														 heap, options.recovery_limits);
 			finish(conflict);
 		} catch (const std::invalid_argument &) {
 			rejected = true;
@@ -148,8 +178,9 @@ int main() {
 			l::detail::PagedSnapshotPlanBuilder repair(input(heap, 42, false, conflicting ? 26 : 25), base,
 													   context.directory,
 													   domain.factory(), heap, options.recovery_limits, true);
+			built = built_bytes();
 			finish(repair);
-			check(!repair.unchanged());
+			check(!repair.unchanged() && built_bytes() > built);
 			auto plan = repair.take();
 			check(plan.intent() == l::detail::PagedPlanIntent::Repair && plan.selected_base() == base.descriptor() &&
 				  plan.descriptor().cursor == base.descriptor().cursor &&
@@ -157,13 +188,17 @@ int main() {
 		}
 		l::detail::PagedSnapshotPlanBuilder forward(input(heap, 43), base, context.directory, domain.factory(), heap,
 													options.recovery_limits);
+		built = built_bytes();
 		finish(forward);
+		check(built_bytes() > built);
 		auto next = forward.take();
 		const auto wanted = next.descriptor();
 		check(next.intent() == l::detail::PagedPlanIntent::Forward &&
 			  next.selected_base() == base.descriptor());
+		const auto tables = store->sync_stats().total.tables;
 		store->begin(std::move(next));
 		drive(store);
+		check(store->sync_stats().total.tables == tables + 1);
 		auto newer =
 			l::detail::ManagedRecovery::recover(directory, l::detail::ManagedRecovery::capture(*store));
 		store->confirm_recovered(newer);

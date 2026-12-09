@@ -54,6 +54,7 @@ struct RecoveryResult : WorkerResult {
 struct BuildResult : WorkerResult {
 	std::optional<l::detail::PagedPlan> plan;
 	bool unchanged = false, repair = false, compaction = false;
+	std::uint64_t built_bytes = 0; // hashed to build by this job (D2)
 };
 struct ScrubResult : d::RetirementNode {
 	explicit ScrubResult(const CoordinatorOptions &options)
@@ -387,12 +388,15 @@ struct Coordinator::Impl {
 			state.base = co_await recover(name);
 		co_return &*state.base->generation;
 	}
-	template <class Work> task::task<d::RetirementHandle<BuildResult>> build(Work work) {
+	// One job on the single worker, so the process's build-hash difference across it is its own (D2).
+	template <class Work>
+	task::task<d::RetirementHandle<BuildResult>> build(BuildSite BuildStatus::*site, Work work) {
 		auto result = domain.make<BuildResult>();
 		auto injected_build = std::exchange(injected_build_failure, {});
 		auto worker_done = std::make_shared<task::event>();
 		asio::post(worker, [result, worker_done, owner = owner_executor(), work = std::move(work),
 							injected = injected_build ? injected_build : std::exchange(injected_worker_failure, {})]() mutable {
+			const auto before = hash_stats().built_bytes();
 			try {
 				if (injected)
 					std::rethrow_exception(injected);
@@ -400,6 +404,7 @@ struct Coordinator::Impl {
 			} catch (...) {
 				result->failure = std::current_exception();
 			}
+			result->built_bytes = hash_stats().built_bytes() - before;
 			result->ready.store(true, std::memory_order_release);
 			asio::post(owner, [worker_done] { worker_done->set(); });
 		});
@@ -408,10 +413,24 @@ struct Coordinator::Impl {
 			co_await settle(*result, *worker_done, true);
 		} catch (...) {
 			retains_candidate = false;
+			count_build(site, *result, true);
 			throw;
 		}
 		retains_candidate = false;
+		count_build(site, *result, false);
 		co_return result;
+	}
+	// Settle returns or throws only once the job is ready: its bytes and outcome are final.
+	void count_build(BuildSite BuildStatus::*site, const BuildResult &result, bool failed) noexcept {
+		auto &builds = diagnostic.builds;
+		++(builds.*site).count;
+		(builds.*site).bytes += result.built_bytes;
+		if (failed)
+			++builds.failed;
+		else if (result.plan)
+			++builds.plans;
+		else
+			++builds.unchanged;
 	}
 	template <class Builder> static void drive(Builder &builder, ConstructionControl &control) {
 		while (!builder.done()) {
@@ -444,7 +463,7 @@ struct Coordinator::Impl {
 			const auto directory = store->directory_identity();
 			l::paged::Digest root;
 			std::copy(input.root().begin(), input.root().end(), root.begin());
-			co_return co_await build([transfer = input.transfer(), name, root, target, actual = std::move(actual),
+			co_return co_await build(&BuildStatus::pages_full_copy, [transfer = input.transfer(), name, root, target, actual = std::move(actual),
 									  directory, factory, heap, limits, repair](BuildResult &result) mutable {
 				const auto generation = l::next_generation(actual ? std::optional(actual->descriptor()) : std::nullopt,
 														   target, d::Profile{}, true);
@@ -469,7 +488,7 @@ struct Coordinator::Impl {
 			if (at && at->same_identity(target))
 				actual = *co_await base_of(name);
 			const auto directory = store->directory_identity();
-			co_return co_await build([snapshot = std::shared_ptr<const d::ValidatedSnapshot>(input.snapshot()),
+			co_return co_await build(&BuildStatus::records_full_copy, [snapshot = std::shared_ptr<const d::ValidatedSnapshot>(input.snapshot()),
 									  actual = std::move(actual), directory, factory, heap, limits,
 									  repair](BuildResult &result) mutable {
 				l::detail::PagedSnapshotPlanBuilder candidate(std::move(snapshot), std::move(actual), directory, factory,
@@ -493,7 +512,7 @@ struct Coordinator::Impl {
 		if (!base)
 			throw std::invalid_argument("namespace delta requires a base");
 		const auto bounds = l::detail::paged_limits(limits, l::paged::root_bytes);
-		co_return co_await build([base = *base, delta = std::shared_ptr<const d::ValidatedDelta>(input.delta()),
+		co_return co_await build(&BuildStatus::records_delta, [base = *base, delta = std::shared_ptr<const d::ValidatedDelta>(input.delta()),
 								  factory, heap, bounds](BuildResult &result) mutable {
 			l::detail::PagedDeltaPlanBuilder candidate(base, std::move(delta), factory, heap, bounds);
 			drive(candidate, result.control);
@@ -517,7 +536,7 @@ struct Coordinator::Impl {
 		const auto bounds = l::detail::paged_limits(limits, l::paged::root_bytes);
 		l::paged::Digest root;
 		std::copy(input.root().begin(), input.root().end(), root.begin());
-		co_return co_await build([transfer = input.transfer(), space = name, root, target, base = *base,
+		co_return co_await build(&BuildStatus::pages_delta, [transfer = input.transfer(), space = name, root, target, base = *base,
 								  factory = domain.factory(),
 								  heap = domain.storage_account(), bounds,
 								  overrides = limits.overrides](BuildResult &result) mutable {
@@ -766,7 +785,7 @@ struct Coordinator::Impl {
 			auto heap = domain.storage_account();
 			auto limits = options.view_limits;
 			limits.retirement_domain = nullptr;
-			built = co_await build([base = *base, force, factory, heap, limits](BuildResult &result) mutable {
+			built = co_await build(&BuildStatus::compaction, [base = *base, force, factory, heap, limits](BuildResult &result) mutable {
 				result.compaction = true;
 				std::array<l::SegmentId, 8> chosen{};
 				std::size_t count = 0;

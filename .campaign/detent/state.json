@@ -12153,6 +12153,231 @@
         "todo": "c38fb194"
       },
       "text": "to do, critical path first:\ntodo: review last-mile-reads (its journal says waiting on jobs 261208-161822-b9d646 261208-161826-2913e7 261208-161828-f63b51 261208-161832-3c65db 261208-161835-aac2b3 261208-161839-941bfe 261208-161842-eca74c; then launch its correctness review; new): `campaign set last-mile-reads status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T18:29:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T18:29:06",
+      "by": "campaign",
+      "closed": "read: A2 mutant 0baa20 died at the old telemetry wait, not the new check; contributor redoing A2 in passes-iff-killed shape",
+      "id": "msg-987",
+      "settles": {
+        "todo": "d7761a56"
+      },
+      "text": "to do, critical path first:\ntodo: resume macos-native-counts (its journal waits on jobs 261208-154607-43f624, 261208-154610-0baa20, 261208-154612-d4dbc1, 261208-154617-2fa944 and 261208-154618-a616bd, which passed 1 min ago; new): `campaign status macos-native-counts`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T19:00:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T19:00:12",
+      "by": "campaign",
+      "closed": "resumed: fresh contributor reads the ended jobs, redesigns C3 A/B under the 10-min cap",
+      "id": "msg-988",
+      "settles": {
+        "todo": "6ede8164"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-no-tree-builds (its journal waits on jobs 261208-150012-45ebb7, 261208-150013-3afaeb, 261208-150019-0faba5, 261208-150023-f868ed, 261208-150037-1080bc, 261208-150046-3ea8ae, 261208-150056-0c6d12, 261208-150100-e9a654, 261208-150104-03d0b0, 261208-150112-c32b77, 261208-150121-1000af, 261208-150130-1b0cde, 261208-150155-666719, 261208-150217-83bae3, 261208-150227-58aba3 and 261208-150237-7d5255, which ended (done, failed, skipped, timeout) 1 min ago; new): `campaign status agent-no-tree-builds`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T19:20:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T19:20:50",
+      "by": "campaign",
+      "closed": "read by the lead; fresh contributor resumed on the C2 S4 gap and records the jobs",
+      "id": "msg-989",
+      "settles": {
+        "todo": "2a7cbae4"
+      },
+      "text": "to do, critical path first:\ntodo: resume last-mile-reads (its journal waits on jobs 261208-181231-5e1aeb, 261208-181825-2e9f28, 261208-184951-f0683d, 261208-184952-cc1260 and 261208-184958-fac827, which passed 1 min ago; new): `campaign status last-mile-reads`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T20:31:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T20:31:17",
+      "by": "campaign",
+      "closed": "waits on owner: residency (mlock) and step 3 format change; brought to owner with numbers and recommendations",
+      "id": "msg-991",
+      "settles": {
+        "todo": "9bf4d608"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: owner decisions, residency (mlock, not built) and step 3 (format change, design review); perf note \"Step 7's remainder\" and \"C3's bounds\"; it asks: - Nothing. (Step 5 ruled by D200; step 6 approved, msg-1.) - Pushed at the round's head; its CI replaces the run at Detent:13fb3ecb.; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T20:31:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T20:31:17",
+      "by": "lead",
+      "closed": "noted; strata-close-flush merges strata main 3d4700ae next",
+      "id": "msg-990",
+      "text": "strata-refound-build landed: strata main 3d4700ae (Xapiand:01b6ce637). It pins journal 804b671 (L7) and drops strata's flush on the found path (journal's 'durable on return'); a found recovered after a kill keeps it (group.hh:314). Your strata-close-flush-both-devices can land after it now."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T22:39:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T22:39:05",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted; installing agent-campaign is the owner's (the lead never runs its install.sh)",
+      "id": "msg-992",
+      "notice": "skill landed f23c0ad5930b7c668a27e65088729ebe5dfa32ed",
+      "text": "campaign skill: 37 commits landed on agent-campaign's main, not installed here yet: agent-campaign:1a761fa Cancel a quest's queued jobs nobody can use any more; agent-campaign:69546e1 Document superseded cancels; update the old supersede tests; agent-campaign:46861e6 Add the A4 replay of superseded cancels; agent-campaign:358cfc3 Name the superseded cancels in jobcmds' docstring and the layout; agent-campaign:49a9100 Fix the superseded tests' fixtures; agent-campaign:2427396 Replay: judge each job once per head and landed state; agent-campaign:605814a Landing test: submit at main once the quest's branch is gone; agent-campaign:a31f681 Replay: tell a later citation from evidence today's rules count; agent-campaign:21739fe Record the A4 replay: 27 of the 38 hand cancels, none counted; agent-campaign:b34cfb5 Superseded: judge from submission, re-read askers, fail closed; agent-campaign:0f77669 Document the review fixes in the superseded lifecycle; agent-campaign:23ce4a1 Superseded: fence retire's claim; handed waits for the verdict; agent-campaign:27821d0 Test: name the asker by its quest, as the campaign's ident is a path; agent-campaign:cb217c2 Superseded: a retire's claim beats like a runner's; agent-campaign:3f8009d Superseded: fence retire's check and write with the reaper's lock; and 22 more (git log 2db5482218e4..f23c0ad5930b)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T22:42:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T22:42:27",
+      "by": "campaign",
+      "closed": "its whole-mechanism re-review (V5, max) is running; all its jobs read",
+      "id": "msg-993",
+      "settles": {
+        "todo": "8fae913e"
+      },
+      "text": "to do, critical path first:\ntodo: resume strata-close-flush-both-devices (its jobs ended: waiting on jobs at strata:8d56bf06 (pushed), A4 rerun 221412-49223c (records-only round: evidence table filled, review file removed from the branch): 203614-5aaafa 203617-aed11a 203621-eeba2f 203625-111734 203629-5bc1e6 203634-08401a, suite 203819-a98b06, 22 fails-without 203650..203814 (all 261208-, listed in Doing); new): `campaign status strata-close-flush-both-devices`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T23:14:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T23:14:07",
+      "by": "lead",
+      "closed": "strata-close-flush-both-devices merges strata main 9b0735aa in its round-6 fix before its evidence",
+      "id": "msg-994",
+      "text": "strata-leave-rows landed: strata main 9b0735aa. Group bundle moves to version 2 (membership at the applied index; v1 refused, pre-release format); entry::membership is the membership in force at each entry's index. Rebase anything that decodes bundles."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T23:24:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T23:24:19",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted; installing agent-campaign is the owner's",
+      "id": "msg-995",
+      "notice": "skill landed 82787eadac218006dc378317f20b475c4f5595c3",
+      "text": "campaign skill: 3 commits landed on agent-campaign's main, not installed here yet: agent-campaign:e8b2ff7 Record a landing on a release branch or tag; agent-campaign:f725aef Give each release test its own file set; agent-campaign:82787ea Lint the release test"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T23:42:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T23:42:19",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:f23c0ad installed; superseded jobs now cancel themselves",
+      "id": "msg-996",
+      "notice": "skill installed f23c0ad5930b7c668a27e65088729ebe5dfa32ed",
+      "text": "campaign skill: agent-campaign:f23c0ad installed here, 37 commits: agent-campaign:1a761fa Cancel a quest's queued jobs nobody can use any more; agent-campaign:69546e1 Document superseded cancels; update the old supersede tests; agent-campaign:46861e6 Add the A4 replay of superseded cancels; agent-campaign:358cfc3 Name the superseded cancels in jobcmds' docstring and the layout; agent-campaign:49a9100 Fix the superseded tests' fixtures; agent-campaign:2427396 Replay: judge each job once per head and landed state; agent-campaign:605814a Landing test: submit at main once the quest's branch is gone; agent-campaign:a31f681 Replay: tell a later citation from evidence today's rules count; agent-campaign:21739fe Record the A4 replay: 27 of the 38 hand cancels, none counted; agent-campaign:b34cfb5 Superseded: judge from submission, re-read askers, fail closed; agent-campaign:0f77669 Document the review fixes in the superseded lifecycle; agent-campaign:23ce4a1 Superseded: fence retire's claim; handed waits for the verdict; agent-campaign:27821d0 Test: name the asker by its quest, as the campaign's ident is a path; agent-campaign:cb217c2 Superseded: a retire's claim beats like a runner's; agent-campaign:3f8009d Superseded: fence retire's check and write with the reaper's lock; and 22 more (git log 2db5482218e4..f23c0ad5930b)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T23:42:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T23:42:27",
+      "by": "campaign-v3: kronuz",
+      "closed": "noted: contributors cite pending jobs in Evidence before committing past them; measurement pairs cited before head moves",
+      "id": "msg-997",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: superseded-cancel is installed (agent-campaign:f23c0ad). What changes for your quests: the worker now cancels a quest's QUEUED job once that quest's head (or its task's head) moves past the job's commit, and a landed quest's remaining queued jobs, each with its reason in the job note. A job is kept while (1) a journal Evidence row names its id, (2) another quest or campaign was handed it by dedupe, (3) it was asked for behind the head on purpose (an A/B side, a bisect step, a reviewed commit), or (4) a pending job runs after it. Running jobs are never cancelled. What to tell contributors: cite every pending job id in the journal's Evidence before committing past it (agents/campaign-contributor.md says so). Measurement pairs especially: an uncited A/B at the old head is cancelled when the head moves."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T00:30:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T00:30:51",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-998",
+      "items": {
+        "strata-flush-cost": "strata-flush-cost"
+      },
+      "settles": {
+        "start": [
+          "strata-flush-cost"
+        ]
+      },
+      "text": "strata-close-flush-both-devices landed: unlocks strata-flush-cost"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T00:56:31",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T00:56:30",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted; installing agent-campaign is the owner's",
+      "id": "msg-999",
+      "notice": "skill landed a5b25e7cbaa7cce25975a0a844ffb63b0750a945",
+      "text": "campaign skill: 5 commits landed on agent-campaign's main, not installed here yet: agent-campaign:b594d6b Take the question an owner park waits on; agent-campaign:1387c6c Clear an owner park when a decision cites its question id; agent-campaign:3160724 Park the legacy-park test on a quote, not an answered id; agent-campaign:3c5138e Merge main into owner-park-question; agent-campaign:a5b25e7 Park with a question in the release-scope and views tests"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T01:27:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T01:27:05",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: owner parks carry their question id",
+      "id": "msg-1000",
+      "notice": "skill installed a5b25e7cbaa7cce25975a0a844ffb63b0750a945",
+      "text": "campaign skill: agent-campaign:a5b25e7 installed here, 5 commits: agent-campaign:b594d6b Take the question an owner park waits on; agent-campaign:1387c6c Clear an owner park when a decision cites its question id; agent-campaign:3160724 Park the legacy-park test on a quote, not an answered id; agent-campaign:3c5138e Merge main into owner-park-question; agent-campaign:a5b25e7 Park with a question in the release-scope and views tests"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T01:27:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T01:27:15",
+      "by": "campaign-v3: kronuz",
+      "closed": "applied: last-mile-reads parked on the owner with its question",
+      "id": "msg-1001",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: two changes installed (agent-campaign:a5b25e7). 1) An owner park now names its question: `campaign set ID status=blocked until=owner question=Qn reason=R` (Qn an id from your PLAN's open questions) or `question=\"the question text\"`. A bare until=owner is refused. When a PLAN decision row cites Qn the park clears by itself; a quoted question shows '(answered? Dn)' in brief. Your existing bare owner parks stay valid but list as 'no question' under 'parked on the owner': add the question to each (set it again with question=). brief lists owner parks oldest first, over 7 days under 'waiting on the owner'. 2) `campaign land ID --record COMMIT --on REF` records a quest landed on a release branch or tag that never merges to main; status then checks the commit against REF (xapiand: xapiand-final-release at v1.0.0-alpha.11 can be recorded this way)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T01:29:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T01:29:21",
+      "by": "campaign",
+      "closed": "set to review; correctness reviewer launched",
+      "id": "msg-1002",
+      "settles": {
+        "todo": "84b26efd"
+      },
+      "text": "to do, critical path first:\ntodo: review strata-flush-cost (its journal says ready for review; then launch its correctness review; new): `campaign set strata-flush-cost status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -12201,7 +12426,84 @@
       "updated": "2026-11-08T15:38:08"
     },
     "agent-no-tree-builds": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-08T21:56:26",
+          "base": "07cc2307c4b775c4fd596c1fb30bf4dbfb688362",
+          "blobs": {
+            "docs/design/agent-no-tree-builds.md": "100644:13a3bb3924ca4bc131f958d3d3fd9e447a30d541",
+            "include/detent_delivery/coordinator.hh": "100644:ab351ddccc65dcbd0fe634626c6271426f215a92",
+            "include/detent_local/sync_counters.hh": "100644:d737d4632d42c02309caede22ae5d512d55bc77f",
+            "src/detent_agent/managed_host.cc": "100644:a85df4a6db8bec11ae800fbbd460482e8e796460",
+            "src/detent_delivery/coordinator.cc": "100644:ffd651fb34eaf1835bb291396aee880c9ef8ae87",
+            "src/detent_local/agent_store.cc": "100644:b3a2fdf8842a5dd5eb49bfec12191df696213ebd",
+            "src/detent_local/paged_snapshot_plan.cc": "100644:c0a9cacb4858e1b10cfaac11522f848b66abdae5",
+            "src/detent_local/paged_snapshot_plan.hh": "100644:c2c94c4f0d80fd4000b03edbe97510be388355fb",
+            "src/detent_local/state_cursor.cc": "100644:6bd4057b61fd694106b41667ae05836e0cb82f65",
+            "src/detent_local/state_cursor.hh": "100644:bca512ba4e903928ac11725f94f42fb66af3d56a",
+            "tests/detent_local/test_paged_snapshot_plan.cc": "100644:106d1340dfda8fd9db470b65a779e71f3714d8d7",
+            "tests/detent_system/CMakeLists.txt": "100644:f46d0c4a17ac1dd9cca1982a86c86ddfa5821db0",
+            "tests/detent_system/mutants/agent-build-outcome-uncounted.patch": "100644:c42eda1c2422ecf2b8fd6fc3a71df0443dd3fe27",
+            "tests/detent_system/mutants/agent-build-outside-jobs.patch": "100644:656bcb0e1e4298a69b5861d26e9408621907ee83",
+            "tests/detent_system/mutants/agent-build-outside-sites.patch": "100644:7de30d019f9cdbc63baf4c3afe7c32e1c6cde78c",
+            "tests/detent_system/run_agent_build_sites.py": "100644:176fcc4870f7df8fab7b0bf186fc02343cd71876",
+            "tests/detent_system/test_agent_build_sites.sh": "100755:f0ba2e230681dbf08bae026f39c57c8ce3f718bf"
+          },
+          "by": "review",
+          "commit": "f58a8008f840276eccebb3ebb66b1852ce6c2099",
+          "criteria": "b40ba3e984349b2d",
+          "diffs": {
+            "": "ffef3c7911ff4e0a",
+            "docs/design/agent-no-tree-builds.md": "3734a634d7599761",
+            "include/detent_delivery/coordinator.hh": "a749451377008c0d",
+            "include/detent_local/sync_counters.hh": "d0dc79cb6cb4cc42",
+            "src/detent_agent/managed_host.cc": "1be34f4d2825c267",
+            "src/detent_delivery/coordinator.cc": "eda15b26982633d1",
+            "src/detent_local/agent_store.cc": "e4313d4efc8e9fcb",
+            "src/detent_local/paged_snapshot_plan.cc": "8e356c130eff1b10",
+            "src/detent_local/paged_snapshot_plan.hh": "a3b665f2a0356769",
+            "src/detent_local/state_cursor.cc": "6be1edad64a34741",
+            "src/detent_local/state_cursor.hh": "0fe90dab4ac04dbe",
+            "tests/detent_local/test_paged_snapshot_plan.cc": "e35ae7d3e991e940",
+            "tests/detent_system/CMakeLists.txt": "dc3869f96db3edd6",
+            "tests/detent_system/mutants/agent-build-outcome-uncounted.patch": "7f37500c998fe5c0",
+            "tests/detent_system/mutants/agent-build-outside-jobs.patch": "b5dabd129b5cef51",
+            "tests/detent_system/mutants/agent-build-outside-sites.patch": "3fc0dbb1bc16d1e8",
+            "tests/detent_system/run_agent_build_sites.py": "7ad99504f3283242",
+            "tests/detent_system/test_agent_build_sites.sh": "e42bbb1ddd5d0a42"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh tests/detent_system/forcing/patched.sh tests/detent_system/mutants/agent-build-outside-sites.patch sh -c 'set -e; mkdir -p .scratch; cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null; cmake --build .scratch/build -j4 --target detent-authority detent-agent detent-relay detent_system_local_oracle; ctest --test-dir .scratch/build --output-on-failure -R \"^test_system_agent_build_sites$\"'",
+                  "commit": "3da2befad2c9198c71c2525ff52b51693eddcb9e",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "261208-150037-1080bc",
+                  "level": "light",
+                  "seconds": 399.9,
+                  "state": "done",
+                  "what": "C2 fails-without (F1): agent-build-outside-sites, a page packed in the pages-delta job"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "tests/detent_system/mutants/agent-build-outcome-uncounted.patch",
+              "tests/detent_system/mutants/agent-build-outside-jobs.patch"
+            ],
+            "reason": "the two files are mutant patches, F1's own fix: they prove D2's invariant live (a1dbad, ba5bc3 killed by D2 alone); they add no mechanism"
+          },
+          "note": "",
+          "review": "6aa24d2e03516e3355ee8500298ab38d920d045f",
+          "reviewed": "368bb1cf4829f01451375464923922bc40f39892",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "http-client-adoption"
       ],
@@ -12238,11 +12540,75 @@
         "src/detent_local/paged_snapshot_plan.cc",
         "tests/detent_local/test_paged_snapshot_plan.cc",
         "include/detent_delivery/coordinator.hh",
-        "src/detent_delivery/coordinator.cc"
+        "src/detent_delivery/coordinator.cc",
+        "tests/detent_system/mutants/agent-build-outside-jobs.patch",
+        "tests/detent_system/mutants/agent-build-outcome-uncounted.patch"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T22:09:52",
+          "ci": {
+            "commit": "f58a8008f840276eccebb3ebb66b1852ce6c2099",
+            "runs": [
+              48230653683
+            ]
+          },
+          "commit": "35c6467005288553d8d290a6a81bd516cfe169a1",
+          "criteria": {
+            "A1": "`docs/design/agent-no-tree-builds.md`; its probes, passed at Detent:6805bdbe: 261208-204246-264859 (smoke, relay), 261208-204248-22418d (P1), 261208-204249-cc903f (P2), 261208-204250-ce5d34 (P3), 261208-204245-c0c78b (B8 table step); 261208-220107-3fac93 (smoke, direct, at Detent:1ccdb9e2, after a fresh 100K seed 261208-220104-3dd2f9; the earlier seed was older code that later jobs in the slot overtook)",
+            "A2": "261208-192409-93f37b (passed at d965bd77842d; only 1 merge from main since, none touching its files), 261208-192408-b88517 (passed at d965bd77842d; only 1 merge from main since, none touching its files); fails without: 261208-104415-5ecadf, 261208-144126-c9552c, 261208-150046-3ea8ae",
+            "A3": "261208-192408-b88517 (passed at d965bd77842d; only 1 merge from main since, none touching its files); fails without: 261208-150037-1080bc, 261208-192302-a1dbad, 261208-192308-ba5bc3",
+            "A4": "261208-204242-0ff774, 261208-192409-7ce621 (passed at d965bd77842d; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "6805bdbe7807d5e6d7c34d14e0776dd4d456c3bc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-204242-0ff774",
+              "level": "light",
+              "seconds": 897.8,
+              "state": "done",
+              "what": "agent-no-tree-builds check native at 6805bdbe7807"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "799115be4f6c6125c3baeb33d759928fbe1864d0",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-192409-7ce621",
+              "level": "none",
+              "seconds": 10.6,
+              "state": "done",
+              "what": "agent-no-tree-builds check pins at 799115be4f6c"
+            }
+          ],
+          "final": true,
+          "from": "ef420339eb25e517cbc76b60392740b10f59fe38",
+          "reason": "",
+          "tested": "3f6cd33ee7386a7e99a29572677f0de25c748b40",
+          "waived": {
+            "261208-192411-dae438": "it failed only the two macOS native-count tests (test_service.cc:381, test_transport_peers.cc:246), fixed on main by macos-native-counts (Detent:25694565); after merging main the suite 0ff774 passed 243 of 243"
+          }
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-08T20:05:36",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "35c646700528",
+          "at": "2026-12-08T20:05:36",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "P1 261208-192205-2c89e2 (1M relay, format 2, passed): steady phase shows builds since start 172,212,750 bytes hashed: records_delta 288 (171,857,132 bytes), compaction 1, 293 plans; restart shows compaction 1 (512,946 bytes). Name which agent built these and the listed-build row (with its reason) that covers records_delta and compaction in steady relay; if none covers them, this contradicts A1."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [],
@@ -12250,9 +12616,9 @@
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "review",
+      "status": "landed",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T14:44:25",
+      "updated": "2026-12-08T22:11:19",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
@@ -12349,6 +12715,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -12357,7 +12724,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:38"
+      "updated": "2026-12-09T01:27:51"
     },
     "archive-stash-scheduler": {
       "accepted": {},
@@ -12762,6 +13129,7 @@
       "milestone": "M5 Release candidate (RC-5)",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -12770,7 +13138,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:40"
+      "updated": "2026-12-09T01:28:37"
     },
     "authority-pages-design": {
       "accepted": {},
@@ -12960,6 +13328,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -12968,7 +13337,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:42"
+      "updated": "2026-12-09T01:28:39"
     },
     "authority-spki-pins": {
       "accepted": {},
@@ -13025,6 +13394,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -13033,7 +13403,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:44"
+      "updated": "2026-12-09T01:28:41"
     },
     "authority-test-reliability": {
       "accepted": {},
@@ -18105,7 +18475,8 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "parked after release (D193) with no code; frees consensus CMakeLists.txt for consensus-journal-pin's journal pin; widen again when it resumes",
+      "question": "D193: held until the release ships; start it before?",
+      "reason": "after release (D193)",
       "repo": "../consensus",
       "risk": "high",
       "status": "blocked",
@@ -18113,7 +18484,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T08:11:07",
+      "updated": "2026-12-09T01:28:43",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
@@ -24926,6 +25297,7 @@
         "legacy-h"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -24934,7 +25306,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:48"
+      "updated": "2026-12-09T01:28:44"
     },
     "detent-on-drivers": {
       "accepted": {},
@@ -24970,6 +25342,7 @@
         "consensus-transport"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
@@ -24978,7 +25351,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:50"
+      "updated": "2026-12-09T01:28:47"
     },
     "detent-refuse-old-format": {
       "accepted": {},
@@ -25549,6 +25922,7 @@
         "namespace-s3b"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "low",
@@ -25557,7 +25931,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:53"
+      "updated": "2026-12-09T01:28:49"
     },
     "docs-site-usage": {
       "accepted": {},
@@ -27783,6 +28157,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -27791,7 +28166,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:55"
+      "updated": "2026-12-09T01:28:51"
     },
     "how-it-works": {
       "accepted": {},
@@ -29112,6 +29487,7 @@
       "provides": [
         "journal:append"
       ],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": "../journal",
       "risk": "high",
@@ -29120,7 +29496,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:57"
+      "updated": "2026-12-09T01:28:52"
     },
     "journal-blocking-wake": {
       "accepted": {
@@ -29661,6 +30037,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
@@ -29669,7 +30046,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:59"
+      "updated": "2026-12-09T01:28:54"
     },
     "journal-delete-power-atomic": {
       "accepted": {
@@ -33993,6 +34370,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": "../journal",
       "risk": "normal",
@@ -34001,7 +34379,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:01"
+      "updated": "2026-12-09T01:28:56"
     },
     "last-mile-reads": {
       "accepted": {},
@@ -34048,12 +34426,13 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "D201: owner approved mlock (best effort) and step 3 after one design review",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
       "status": "active",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-08T13:19:57",
+      "updated": "2026-12-09T04:18:52",
       "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
@@ -35236,6 +35615,7 @@
         "legacy-h"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "low",
@@ -35244,7 +35624,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:04"
+      "updated": "2026-12-09T01:28:58"
     },
     "legacy-i": {
       "accepted": {},
@@ -35283,6 +35663,7 @@
         "namespace-s3b"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -35291,7 +35672,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:07"
+      "updated": "2026-12-09T01:28:59"
     },
     "legacy-wave2": {
       "accepted": {},
@@ -36309,16 +36690,61 @@
         "tests/detent_authority/test_service.cc",
         "tests/detent_authority/test_transport_peers.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T19:39:12",
+          "ci": {
+            "commit": "e9a7ec7e0e94781c2fa8577bc76a56dcce375e30",
+            "runs": [
+              48189876655
+            ]
+          },
+          "commit": "256945659106b2e4c4975f3b885fe45a29c07d73",
+          "criteria": {
+            "A1": "261208-154617-2fa944, 261208-154618-a616bd",
+            "A2": "261208-183009-d3c3fc, 261208-183012-1fdb4f, 261208-183015-c063bd; fails without: 261208-154610-0baa20, 261208-154612-d4dbc1",
+            "A3": "CI green at e9a7ec7e0e94"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "4625be7090463a42932748112cd46c2df888b37e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-154617-2fa944",
+              "level": "light",
+              "seconds": 765.1,
+              "state": "done",
+              "what": "macos-native-counts check native at 4625be709046"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "4625be7090463a42932748112cd46c2df888b37e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-154618-a616bd",
+              "level": "none",
+              "seconds": 16.3,
+              "state": "done",
+              "what": "macos-native-counts check pins at 4625be709046"
+            }
+          ],
+          "final": true,
+          "from": "a14bcc117fa64715f390a2b66d71d5ccf11498f1",
+          "reason": "",
+          "tested": "c5993b6088a82eb727953764b163561b9299b8a1"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Detent's authority tests count macOS file primitives where the queue counts none native",
-      "updated": "2026-12-08T15:41:36",
+      "updated": "2026-12-08T19:39:20",
       "worktree": "../Detent-wt/detent/macos-native-counts"
     },
     "managed-failover": {
@@ -36616,6 +37042,7 @@
         "resource-adoption"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
@@ -36624,7 +37051,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:09"
+      "updated": "2026-12-09T01:29:01"
     },
     "multi-voter-idle-wake": {
       "accepted": {
@@ -39049,6 +39476,7 @@
       "milestone": "N1",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -39057,7 +39485,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:11"
+      "updated": "2026-12-09T01:29:03"
     },
     "namespace-s6-cutover": {
       "accepted": {
@@ -41431,6 +41859,7 @@
         "namespace-s8"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
@@ -41439,7 +41868,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:13"
+      "updated": "2026-12-09T01:29:04"
     },
     "ninja-only": {
       "accepted": {},
@@ -41497,6 +41926,7 @@
         "dense-distribution-build"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "low",
@@ -41505,7 +41935,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:16"
+      "updated": "2026-12-09T01:29:06"
     },
     "observability-core": {
       "accepted": {},
@@ -42844,6 +43274,7 @@
         "legacy-h"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -42852,7 +43283,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:18"
+      "updated": "2026-12-09T01:29:08"
     },
     "peers-busy-roundtrip-bound": {
       "accepted": {},
@@ -44221,6 +44652,7 @@
       "milestone": "M2 Integration (RC-1)",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
@@ -44229,7 +44661,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:20"
+      "updated": "2026-12-09T01:29:10"
     },
     "rc2-client-performance": {
       "accepted": {},
@@ -44244,6 +44676,7 @@
       "milestone": "M3 Client performance (RC-2)",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
@@ -44252,7 +44685,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:22"
+      "updated": "2026-12-09T01:29:11"
     },
     "rc3-sustained-capacity": {
       "accepted": {},
@@ -44267,6 +44700,7 @@
       "milestone": "M4 Capacity and restoration (RC-3, RC-4)",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
@@ -44275,7 +44709,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:24"
+      "updated": "2026-12-09T01:29:13"
     },
     "rc4-restoration": {
       "accepted": {},
@@ -44291,6 +44725,7 @@
       "milestone": "M4 Capacity and restoration (RC-3, RC-4)",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "critical",
@@ -44299,7 +44734,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:27"
+      "updated": "2026-12-09T01:29:15"
     },
     "rc5-release-candidate": {
       "accepted": {},
@@ -45603,6 +46038,7 @@
         "reader-s6"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
@@ -45611,7 +46047,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:29"
+      "updated": "2026-12-09T01:29:17"
     },
     "reader-yield-stall": {
       "accepted": {},
@@ -46088,6 +46524,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "low",
@@ -46096,7 +46533,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:31"
+      "updated": "2026-12-09T01:29:19"
     },
     "relay-service-refused-sync-flake": {
       "accepted": {},
@@ -46124,6 +46561,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -46132,7 +46570,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:34"
+      "updated": "2026-12-09T01:29:22"
     },
     "relay-service-test-flake": {
       "accepted": {
@@ -48661,6 +49099,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": "../consensus",
       "risk": "low",
@@ -48669,7 +49108,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:46"
+      "updated": "2026-12-09T01:29:24"
     },
     "split-detent": {
       "accepted": {},
@@ -49288,7 +49727,99 @@
       "worktree": ""
     },
     "strata-close-flush-both-devices": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-09T00:29:58",
+          "base": "9b0735aad8c2b7fc078c7dcaba55802567e68012",
+          "blobs": {
+            "CHANGELOG.md": "100644:7eddfd6f415023eb89616ff873264cc1aac481a7",
+            "CMakeLists.txt": "100644:d22422891058148afdd2d92d0d1db0f66e455262",
+            "bench/refound/refound_cost.cc": "100644:86c5911c593add048bd06b2b078096d17857ca85",
+            "docs/mechanisms/group-close.md": "100644:d5556b4f8f86f98df9c3196a8629f145f4d451fa",
+            "docs/mechanisms/refound.md": "100644:7f8fbdd949a4ce97c38fbbf64f58a7734b96a527",
+            "include/strata/core/index.hh": "100644:d340474b17c2abadf49ce293a5cfefdcd74a11c0",
+            "include/strata/core/index_checkpoint.hh": "100644:c15e313093033e3abac8093b9defd726284832a2",
+            "include/strata/core/index_commit.hh": "100644:b2b730dd8c58d8d4bd5545f50626e544b3421d22",
+            "include/strata/core/index_storage.hh": "100644:187eecdf615b61e15b2912cc42b8467f175b8ebd",
+            "include/strata/group/file_set.hh": "100644:04a80cf8dd3aa40e7e1dc2a18657a00994cccae1",
+            "include/strata/group/group.hh": "100644:083506f5a641ee909e368ba1dc63357f25afc641",
+            "include/strata/group/install.hh": "100644:261ae936f96e4d6fab4befaac35b24873cbc567b",
+            "include/strata/group/refound.hh": "100644:2bf89c2a54568126dc0ba8cd4d2e75382fc71d0d",
+            "include/strata/group/repair.hh": "100644:ab1ee295a6a7085a9766c711ce08840f745fe02e",
+            "test/defer_io_test.cc": "100644:d59bf78c56395f440439cf9f7b09ae36e77f45c9",
+            "test/group/install_mutants.py": "100644:21ba0590bf607418818896c5a0d358c740e33abc",
+            "test/group/install_test.cc": "100644:3c59e8d837e43110fa772e39184385379ff290d6",
+            "test/group/refound_mutants.py": "100755:3aac7d13b60f2f80fbccf32c0197de2e7136aae1",
+            "test/group/refound_test.cc": "100644:3c99ac69a3aa482ab73d6d90d28a492927f96c1c",
+            "test/group/world.hh": "100644:8c2173f9c1d54ee4c8166de590c6f743798f2994"
+          },
+          "by": "review",
+          "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+          "criteria": "37481ac5d8e3b794",
+          "diffs": {
+            "CHANGELOG.md": "8e7bde4b78a4c43a",
+            "CMakeLists.txt": "ee2cdbe551f86234",
+            "bench/refound/refound_cost.cc": "de0ae2216df7b96c",
+            "docs/mechanisms/group-close.md": "d2ba9a5d24edb321",
+            "docs/mechanisms/refound.md": "609fbf9ff133d20e",
+            "include/strata/core/index.hh": "6205d19aa141d6d7",
+            "include/strata/core/index_checkpoint.hh": "55962cad4d1460ae",
+            "include/strata/core/index_commit.hh": "6f670bd44a28f6a1",
+            "include/strata/core/index_storage.hh": "767f9485706c167a",
+            "include/strata/group/file_set.hh": "5138d434311177b9",
+            "include/strata/group/group.hh": "8722b8270e2df3d8",
+            "include/strata/group/install.hh": "73eb509078ffbb14",
+            "include/strata/group/refound.hh": "677afac026bb27be",
+            "include/strata/group/repair.hh": "a3c6f91d38aacc92",
+            "test/defer_io_test.cc": "c5c58e4d73431f42",
+            "test/group/install_mutants.py": "3846117cbd3b9c05",
+            "test/group/install_test.cc": "ed9ab5f9fb10a5b7",
+            "test/group/refound_mutants.py": "c91d58a545e4fd9c",
+            "test/group/refound_test.cc": "679e9fde2fc87818",
+            "test/group/world.hh": "828729cec26aa213"
+          },
+          "findings": {
+            "C1": {
+              "jobs": [
+                {
+                  "cmd": "python3 /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-strata-close-flush-both-devices-correctness-v5/probe.py build-v7 base 'probe-c1 4 400'",
+                  "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261208-233244-23a608",
+                  "level": "light",
+                  "seconds": 69.3,
+                  "state": "done",
+                  "what": "python3 /Users/kronuz/code/Kronuz/Detent/.scratch/detent/rev at 986202711303"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "C5": {
+              "jobs": [
+                {
+                  "cmd": "python3 /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-strata-close-flush-both-devices-correctness-v5/probe.py build-v7 base 'probe-c5 1'",
+                  "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261208-233247-c57e71",
+                  "level": "light",
+                  "seconds": 16.0,
+                  "state": "done",
+                  "what": "python3 /Users/kronuz/code/Kronuz/Detent/.scratch/detent/rev at 986202711303"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "ceb54fb3ee636435db429a54171b2b905e74b93b",
+          "reviewed": "8d56bf063dec464764448cb900115655121f7b62",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "xapiand:strata-refound-build"
       ],
@@ -49325,12 +49856,65 @@
         "include/strata/core/index_storage.hh",
         "include/strata/core/index_open.hh",
         "include/strata/core/index.hh",
-        "test/group/world.hh"
+        "test/group/world.hh",
+        "test/defer_io_test.cc",
+        "include/strata/core/index_checkpoint.hh"
       ],
-      "journal": "../Detent-wt/detent/strata-close-flush-both-devices",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-09T00:30:27",
+          "ci": {
+            "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+            "runs": [
+              48252834746
+            ]
+          },
+          "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+          "criteria": {
+            "A1": "261208-233219-fb9217; fails without: 261208-083134-8f6bbf, 261208-112957-fb397a",
+            "A2": "261208-233219-fb9217; fails without: 261208-233253-b6098a",
+            "A3": "261208-233219-fb9217; fails without: 261208-233253-b6098a, 261208-233256-427a14, 261208-233300-5d2a4c",
+            "A4": "221412-49223c (rerun of 123805-d89abe at 8d56bf06, base 941e2e7a; queued); docs/mechanisms/group-close.md. Reduction is strata-flush-cost's (D199)",
+            "A5": "261208-233414-acdee4, 261208-233241-05078a; fails without: 261208-233345-22bbda, 261208-233348-c7d828",
+            "A6": "docs/mechanisms/group-close.md at strata:58ec681a: \"strata's head never passes the journal's flushed log\" (D197 commit sites, 11 rows) and \"The install path on the index's device\" (13 rows, table first at strata:dd61f3d2); every file:line checked against the head",
+            "A7": "261208-233223-f3ab79, 261208-233226-95903a, 261208-233229-2b7110, 261208-233234-3f210b, 261208-233238-3973ac; fails without: 261208-233303-6ace15, 261208-233306-d0a002, 261208-233309-7f7893, 261208-233313-964755, 261208-233317-ee8a91, 261208-233320-b56c9b, 261208-233323-83fa3d, 261208-233327-727dfc, 261208-233330-21fd0b, 261208-233333-538c88, 261208-233336-fb4dae, 261208-233339-8d4aa0, 261208-233342-5d77f0, 261208-233351-d50ba9, 261208-233354-66aac4, 261208-233357-513c2f, 261208-233400-1748e3, 261208-233403-b74c1a, 261208-233406-4948ac, 261208-233409-ea76b8"
+          },
+          "evidence": [
+            {
+              "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
+              "commit": "986202711303017c51e3b338421682ffc2c0cb62",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-233414-acdee4",
+              "level": "light",
+              "seconds": 671.6,
+              "state": "done",
+              "what": "strata-close-flush-both-devices check suite at 986202711303"
+            }
+          ],
+          "final": true,
+          "from": "9b0735aad8c2b7fc078c7dcaba55802567e68012",
+          "reason": "",
+          "tested": "986202711303017c51e3b338421682ffc2c0cb62"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-08T09:48:40",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "986202711303",
+          "at": "2026-12-08T09:48:40",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "xapiand fixed group_close_mode_test's commit_closes bound at strata:418c8bb6 (refound's head, test file only: a clean close's syncs plus one per further shard). Merge refound's head before the final suite; group::close and flush_around_commits are unchanged there."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [
@@ -49340,14 +49924,71 @@
       "repo": "../strata",
       "risk": "high",
       "scope": "finishing",
-      "status": "review",
+      "status": "landed",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T17:13:25",
-      "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
+      "updated": "2026-12-09T00:30:51",
+      "worktree": ""
     },
     "strata-flush-cost": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-09T02:34:12",
+          "base": "986202711303017c51e3b338421682ffc2c0cb62",
+          "blobs": {
+            "CHANGELOG.md": "100644:8c4c71c194d6e813197fe92f4f2f9e1c24432982",
+            "CMakeLists.txt": "100644:c0dc3f639b138264622944190cbcfb190be5f596",
+            "bench/refound/refound_cost.cc": "100644:67d0e9d09cf0318bade03a0bef980a9ba2037bb6",
+            "docs/mechanisms/group-close.md": "100644:c5f184e7b254248bdd87575bbed1e9cd17c571a7",
+            "include/strata/group/group.hh": "100644:17797255ec759f94b6b3804d967cad646e16b656",
+            "include/strata/group/refound.hh": "100644:c1d386eab857c92e26bb113fdc8fb5a2df751612",
+            "test/group/host_io.hh": "100644:2ef48026860dbc2b897cc4b5deba8ad91b1662e6",
+            "test/group/refound_mutants.py": "100755:5a44baad41b6926d1de121e617c10c08358d2629",
+            "test/group/refound_test.cc": "100644:34e27faddc97e7e6dbc3a46840c34e986ee9820b",
+            "test/group/world.hh": "100644:2714ff20af29aa9829d9144f89693f1774897d45"
+          },
+          "by": "review",
+          "commit": "4fdfaa23c4ee6617cc872aa0041ee9cf2734fec3",
+          "criteria": "537ba2507dba7c9d",
+          "diffs": {
+            "CHANGELOG.md": "8bfc3bb290507b39",
+            "CMakeLists.txt": "90f40dc06cb3c544",
+            "bench/refound/refound_cost.cc": "225698422eb67aef",
+            "docs/mechanisms/group-close.md": "43071cfca2e42df3",
+            "include/strata/group/group.hh": "3eabe763b8c1c656",
+            "include/strata/group/refound.hh": "7ff4507e4615bd5e",
+            "test/group/host_io.hh": "68df1246690e6bc9",
+            "test/group/refound_mutants.py": "6731433177fbb9ca",
+            "test/group/refound_test.cc": "a8ffd18fa5d928e3",
+            "test/group/world.hh": "cdf3ff8015334b50"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'f=docs/mechanisms/group-close.md; bad=$(grep -n \"flush_journal\\|head-moving release\\|release moves strata\\|publication.s turn is not synced\" \"$f\" | grep -v \"^135:.*22x per head-moving release\"); if [ -n \"$bad\" ]; then printf \"%s\\n\" \"$bad\" | while IFS= read -r l; do echo \"FAIL stale: $l\"; done; exit 1; fi; echo \"ok: only the before-D199 cost line remains\"'",
+                  "commit": "4fdfaa23c4ee6617cc872aa0041ee9cf2734fec3",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-023001-93121b",
+                  "level": "light",
+                  "seconds": 2.5,
+                  "state": "done",
+                  "what": "bash -c 'f=docs/mechanisms/group-close.md; bad=$(grep -n \"fl at 4fdfaa23c4ee"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "621151b605371a58ae1f5d1da539969458ccd030",
+          "reviewed": "1ec987cd2c4c545b69d3186562fb605b0081ac2e",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
+      "base": "986202711303017c51e3b338421682ffc2c0cb62",
+      "branch": "quest/detent/strata-flush-cost",
       "checks": [
         {
           "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
@@ -49368,10 +50009,51 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-09T02:34:53",
+          "ci": {
+            "commit": "1ec987cd2c4c545b69d3186562fb605b0081ac2e",
+            "runs": [
+              48271288605
+            ]
+          },
+          "commit": "4fdfaa23c4ee6617cc872aa0041ee9cf2734fec3",
+          "criteria": {
+            "A1": "261209-012900-01d5d1 (passed at 1ec987cd2c4c; ignores docs-only docs/mechanisms/group-close.md), 261209-012901-99aff3 (passed at 1ec987cd2c4c; ignores docs-only docs/mechanisms/group-close.md), 261209-012902-0ba4f4 (passed at 1ec987cd2c4c; ignores docs-only docs/mechanisms/group-close.md), 261209-012916-f419e5 (passed at 1ec987cd2c4c; ignores docs-only docs/mechanisms/group-close.md)",
+            "A2": "261209-023400-8e146d; fails without: 261209-023057-fc635d, 261209-023058-9d3d9e, 261209-023058-ffc793, 261209-023059-c9b260, 261209-023100-42c29f",
+            "A3": "261209-023400-8e146d; fails without: 261209-023059-eff5b6",
+            "A4": "`docs/mechanisms/group-close.md`: \"What D199 costs, per layout\" (from 261209-012925-a48a39, exclusive, before strata:98620271, after strata:1ec987cd)",
+            "A5": "strata docs/mechanisms/group-close.md \"The rule table\" and CHANGELOG.md 2026-12-09; fix round 1 at strata:4d2f0bc1 (F1, N2, N3); F1=261209-023001-93121b (at strata:4fdfaa23; 79d186 at 4d2f0bc1)",
+            "A6": "261209-012903-c79bb4 (passed at 1ec987cd2c4c; ignores docs-only docs/mechanisms/group-close.md)"
+          },
+          "evidence": [
+            {
+              "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
+              "commit": "1ec987cd2c4c545b69d3186562fb605b0081ac2e",
+              "docs": [
+                "docs/mechanisms/group-close.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261209-012916-f419e5",
+              "level": "light",
+              "seconds": 1402.1,
+              "state": "done",
+              "what": "strata-flush-cost check suite at 1ec987cd2c4c"
+            }
+          ],
+          "final": true,
+          "from": "986202711303017c51e3b338421682ffc2c0cb62",
+          "reason": "",
+          "tested": "4fdfaa23c4ee6617cc872aa0041ee9cf2734fec3"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "strata-close-flush-both-devices"
@@ -49379,9 +50061,10 @@
       "provides": [],
       "repo": "../strata",
       "risk": "high",
-      "status": "planned",
+      "status": "landed",
       "title": "strata's no-loss flushes cost a barrier on one device and nothing extra in full mode",
-      "updated": "2026-12-08T12:50:37"
+      "updated": "2026-12-09T02:35:05",
+      "worktree": ""
     },
     "superseded-sweep": {
       "accepted": {},
@@ -51551,6 +52234,7 @@
         "detent-on-drivers"
       ],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": "../consensus",
       "risk": "normal",
@@ -51559,7 +52243,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:36"
+      "updated": "2026-12-09T01:29:26"
     }
   },
   "release": [
