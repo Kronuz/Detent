@@ -9,6 +9,9 @@
 //   lmr_probe touch DIR S4|S1000 COUNT            C4: first reads of COUNT keys in a fresh handle
 //   lmr_probe pageout DIR                         C3p: evict DIR's file pages (vnodes stay cached), one JSON line
 //   lmr_probe lock DIR                            residency: mlock every file of DIR, one JSON line, hold until stdin closes
+//   lmr_probe agent DIR                           the agent store's residency (store-residency.md): DIR opened by an
+//       AgentStore with residency on, its counters as one JSON line, held until stdin closes; a tree without
+//       residency prints {"state":"absent"} and holds nothing
 //   lmr_probe resident DIR OUT                    the page ranges resident in DIR's files, to OUT (name offset length)
 //       (`first` with LMR_PREFETCH=OUT: the oracle; every range is read by its own thread from the timed start)
 //   lmr_probe spawn COUNT OUT -- CMD...           wall time of COUNT runs of CMD, spawn to exit
@@ -46,6 +49,10 @@ __attribute__((constructor)) void hook_start() {
 #include "detent/reader.h"
 #include "detent_local/read_counters.hh"
 #include "detent_testing/generation_writer.hh"
+#if __has_include("detent_local/store_residency.hh")
+#include "detent_local/agent_store.hh"
+#define LMR_RESIDENCY 1
+#endif
 #include <algorithm>
 #include <atomic>
 #include <cerrno>
@@ -611,6 +618,29 @@ int resident(const std::string &dir, const std::string &out) {
 	std::cout << "{\"ranges\":" << count << ",\"bytes\":" << bytes << "}\n";
 	return 0;
 }
+// The agent store over DIR with residency on, as the managed agent opens it; held until stdin closes.
+int agent(const std::string &dir) {
+#ifdef LMR_RESIDENCY
+	namespace l = detent::local;
+	namespace c = kronuz::io::completion;
+	const auto t0 = Clock::now();
+	l::AgentStore::Options options;
+	options.residency = true;
+	l::AgentStore store(std::make_shared<c::PosixIO>(dir, c::PosixIOOptions{c::FlushMode::full}, 0600), options);
+	const auto r = store.residency();
+	static constexpr const char *states[] = {"disabled", "on", "partial", "off"};
+	std::cout << "{\"state\":\"" << states[int(r.state)] << "\",\"wanted_bytes\":" << r.wanted_bytes
+			  << ",\"wanted_files\":" << r.wanted_files << ",\"wired_bytes\":" << r.wired_bytes
+			  << ",\"wired_files\":" << r.wired_files << ",\"refusals\":" << r.refusals
+			  << ",\"open_ns\":" << ns(t0, Clock::now()) << "}" << std::endl;
+#else
+	(void)dir;
+	std::cout << "{\"state\":\"absent\"}" << std::endl;
+#endif
+	for (std::string line; std::getline(std::cin, line);) {
+	}
+	return 0;
+}
 int main(int argc, char **argv) try {
 	const std::string mode = argc > 1 ? argv[1] : "";
 	if (mode == "generate" && argc == 4) return generate(argv[2], shape(argv[3]));
@@ -623,6 +653,7 @@ int main(int argc, char **argv) try {
 	if (mode == "pageout" && argc == 3) return pageout(argv[2]);
 	if (mode == "resident" && argc == 4) return resident(argv[2], argv[3]);
 	if (mode == "lock" && argc == 3) return lock(argv[2]);
+	if (mode == "agent" && argc == 3) return agent(argv[2]);
 	if (mode == "spawn" && argc > 5 && std::string(argv[4]) == "--") return spawn(count(argv[2]), argv[3], argv + 5);
 	if (mode == "hook" && argc > 5 && std::string(argv[4]) == "--") return hook(count(argv[2]), argv[3], argv + 5);
 	throw std::invalid_argument("see the usage at the top of docs/perf/last-mile-reads-probe.cc");

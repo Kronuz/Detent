@@ -200,35 +200,71 @@ void granted(const std::filesystem::path &real, const std::filesystem::path &roo
 	}
 }
 
-// A publish that grows `change` remaps it without locking a page twice (review F3): under a limit of
-// exactly the wanted pages after it, the store stays on. A twin store learns those pages first.
-void grown_change(const std::filesystem::path &root) {
-	const auto a = generation(profile, "a", cursor('i', 1), {}, 0, {}, 2, 'a');
-	const auto b = generation(profile, "b", cursor('j', 1), {}, 0, {}, 1, 'p');
-	const auto n = generation(profile, "n", cursor('k', 1), {}, 0, {}, 1, 's');
+// A file renamed over (`selected`) or grown under its name (`change`) is remapped without locking a
+// page twice (review F3). Each case runs in a child spawned under a limit of exactly the pages wired
+// after it, which a double lock would exceed; `renamed` measures its limit on a twin store first.
+const std::array<l::PreparedGeneration, 3> &three() {
+	static const auto a = generation(profile, "a", cursor('i', 1), {}, 0, {}, 2, 'a');
+	static const auto b = generation(profile, "b", cursor('j', 1), {}, 0, {}, 1, 'p');
+	static const auto n = generation(profile, "n", cursor('k', 1), {}, 0, {}, 1, 's');
+	static const std::array<l::PreparedGeneration, 3> all{a.prepared, b.prepared, n.prepared};
+	return all;
+}
+std::uint64_t locked_bytes(const std::filesystem::path &dir) {
 	const auto page = std::uint64_t(::sysconf(_SC_PAGESIZE));
 	std::uint64_t pages = 0;
-	{
-		const auto twin = fresh(root / "grown-twin");
-		const auto store = open(twin);
-		store->publish({identity('c'), 1}, std::array{a.prepared, b.prepared});
-		store->publish({identity('c'), 2}, std::array{n.prepared});
-		for (const auto &name : wanted(twin).names)
-			pages += (std::filesystem::file_size(twin / name) + page - 1) / page;
-	}
-	const auto dir = fresh(root / "grown");
+	for (const auto &name : wanted(dir).names)
+		pages += (std::filesystem::file_size(dir / name) + page - 1) / page;
+	return pages * page;
+}
+// A publish that adds a namespace grows `change`; one that republishes `b` as it is replaces `selected`
+// and wires nothing more, so the second publish is where a double lock would cross the limit.
+std::uint64_t renamed(const std::filesystem::path &dir) {
+	const auto &g = three();
 	const auto store = open(dir);
-	store->publish({identity('c'), 1}, std::array{a.prepared, b.prepared});
+	store->publish({identity('c'), 1}, std::span(g).first(1));
 	const auto change = std::filesystem::file_size(dir / "change");
-	struct rlimit limit{};
-	check(::getrlimit(RLIMIT_MEMLOCK, &limit) == 0);
-	struct rlimit exact = limit;
-	exact.rlim_cur = pages * page;
-	check(::setrlimit(RLIMIT_MEMLOCK, &exact) == 0);
-	store->publish({identity('c'), 2}, std::array{n.prepared});
-	check(::setrlimit(RLIMIT_MEMLOCK, &limit) == 0);
+	store->publish({identity('c'), 2}, std::span(g).subspan(1));
 	check(std::filesystem::file_size(dir / "change") > change);
 	wired(*store, dir);
+	struct stat before{}, after{};
+	check(::stat((dir / "selected").c_str(), &before) == 0);
+	store->publish({identity('c'), 3}, std::span(g).subspan(1, 1));
+	check(::stat((dir / "selected").c_str(), &after) == 0 && after.st_ino != before.st_ino);
+	wired(*store, dir);
+	return locked_bytes(dir);
+}
+int renamed_child(const std::filesystem::path &dir) {
+	fresh(dir);
+	renamed(dir);
+	return 0;
+}
+// `change` grown from one page to two under a two-page limit.
+int grown_child(const std::filesystem::path &dir) {
+	fresh(dir);
+	const auto page = std::size_t(::sysconf(_SC_PAGESIZE));
+	const auto write = [&](std::size_t size) {
+		std::ofstream out(dir / "change", std::ios::binary | std::ios::app);
+		out << std::string(size - (std::filesystem::exists(dir / "change") ? std::filesystem::file_size(dir / "change") : 0), 'w');
+	};
+	write(page);
+	const int directory = ::open(dir.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	check(directory >= 0);
+	{
+		l::detail::StoreResidency residency(true);
+		const std::array<l::detail::StoreResidency::File, 1> files{{{"change", true}}};
+		residency.wire(directory, files);
+		check(residency.stats().state == l::ResidencyState::On && residency.stats().wired_bytes == page);
+		write(2 * page);
+		residency.wire(directory, files);
+		const auto r = residency.stats();
+		check(r.state == l::ResidencyState::On && r.refusals == 0 && r.wired_files == 1 && r.wired_bytes == 2 * page);
+		Fd file(dir / "change");
+		evict(file.fd);
+		check(resident(file.fd) == std::pair<std::size_t, std::size_t>{2, 2});
+	}
+	::close(directory);
+	return 0;
 }
 // A namespace whose files do not verify at open fails, and its files are not wanted: the rest is wired
 // with no refusal (review F4).
@@ -295,24 +331,25 @@ int refused(const std::filesystem::path &real, const std::filesystem::path &root
 	check(store->residency().refusals == 3 && store->residency().wanted_bytes == wanted(dir).bytes);
 	return 0;
 }
-// Runs `refused` in a child of this binary under RLIMIT_MEMLOCK 0 (the limit is inherited across exec).
-void spawn_refused(const char *self, const std::filesystem::path &real, const std::filesystem::path &root) {
+// Runs this binary's `mode` in a child whose RLIMIT_MEMLOCK soft limit is `soft` (inherited across exec).
+void spawn(const char *self, const char *mode, std::uint64_t soft, std::vector<std::string> arguments) {
 	struct rlimit limit{};
 	check(::getrlimit(RLIMIT_MEMLOCK, &limit) == 0);
-	struct rlimit none = limit;
-	none.rlim_cur = 0;
-	check(::setrlimit(RLIMIT_MEMLOCK, &none) == 0);
-	const auto real_text = real.string(), root_text = root.string();
-	char *argv[] = {const_cast<char *>(self), const_cast<char *>("refused"), const_cast<char *>(real_text.c_str()),
-					const_cast<char *>(root_text.c_str()), nullptr};
+	struct rlimit lowered = limit;
+	lowered.rlim_cur = rlim_t(soft);
+	check(::setrlimit(RLIMIT_MEMLOCK, &lowered) == 0);
+	std::vector<char *> argv{const_cast<char *>(self), const_cast<char *>(mode)};
+	for (auto &argument : arguments)
+		argv.push_back(argument.data());
+	argv.push_back(nullptr);
 	pid_t child = 0;
-	const int spawned = ::posix_spawn(&child, self, nullptr, nullptr, argv, environ);
+	const int spawned = ::posix_spawn(&child, self, nullptr, nullptr, argv.data(), environ);
 	check(::setrlimit(RLIMIT_MEMLOCK, &limit) == 0);
 	check(spawned == 0);
 	int status = 0;
 	check(::waitpid(child, &status, 0) == child);
 	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
-		throw std::runtime_error("refused: the child failed");
+		throw std::runtime_error(std::string(mode) + ": the child failed");
 }
 
 // 3. The report: the agent's log line at each state.
@@ -340,6 +377,10 @@ int main(int argc, char **argv) {
 	try {
 		if (argc == 4 && std::string_view(argv[1]) == "refused")
 			return refused(argv[2], argv[3]);
+		if (argc == 3 && std::string_view(argv[1]) == "renamed")
+			return renamed_child(argv[2]);
+		if (argc == 3 && std::string_view(argv[1]) == "grown")
+			return grown_child(argv[2]);
 		check(argc == 2);
 		const std::filesystem::path root = argv[1];
 		fresh(root);
@@ -352,7 +393,7 @@ int main(int argc, char **argv) {
 		if (::geteuid() == 0)
 			std::puts("test_store_residency: SKIP refused: root is not bound by RLIMIT_MEMLOCK");
 		else
-			spawn_refused(argv[0], real, root);
+			spawn(argv[0], "refused", 0, {real.string(), root.string()});
 		struct rlimit limit{};
 		check(::getrlimit(RLIMIT_MEMLOCK, &limit) == 0);
 		limit.rlim_cur = limit.rlim_max;
@@ -362,7 +403,9 @@ int main(int argc, char **argv) {
 						static_cast<unsigned long long>(limit.rlim_cur));
 		else {
 			granted(real, root);
-			grown_change(root);
+			const auto exact = renamed(fresh(root / "renamed-twin"));
+			spawn(argv[0], "renamed", exact, {(root / "renamed").string()});
+			spawn(argv[0], "grown", 2 * std::uint64_t(::sysconf(_SC_PAGESIZE)), {(root / "grown").string()});
 			failed_namespace(root);
 			skipped_file(root);
 		}

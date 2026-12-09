@@ -34,6 +34,7 @@ CELLS = [
     "core-pageout:S4",
     "core-oracle:S4",
     "core-locked:S4",
+    "core-resident:S4",
     "core-replace:S4",
     "core-touch:S4",
     "core-warm:S1000:stopped",
@@ -44,6 +45,7 @@ CELLS = [
     "core-pageout:S1000",
     "core-oracle:S1000",
     "core-locked:S1000",
+    "core-resident:S1000",
     "core-replace:S1000",
     "python-warm:S4",
     "python-first:S4",
@@ -248,6 +250,31 @@ class Cell:
                         raise RuntimeError("the locked store was paged out")
                     record = json.loads(self.probe(*self.first_command(store, KEYS[r % len(KEYS)])))
                     record.update(evicted_pages=evicted["pages"], refused=evicted["refused"], **lock)
+                    records.append(record)
+                samples["read"] = [rec["total_ns"] for rec in records]
+            elif self.kind == "core-resident":
+                # C3p beside the agent store's residency (store-residency.md): DIR held by `lmr_probe agent`.
+                # A build without residency holds nothing, so its arm is C3p: the before of a compare.
+                self.resident(store)
+                locker = subprocess.Popen(
+                    [self.bin / "lmr_probe", "agent", store], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+                )
+                held = json.loads(locker.stdout.readline())
+                wired = held["state"] == "on"
+                if held["state"] not in ("on", "absent"):
+                    print(f"FAIL agent: residency {held}", flush=True)
+                    raise RuntimeError("the agent store did not wire the store")
+                for i in KEYS[:2]:
+                    self.probe(*self.first_command(store, i))
+                for r in range(reads // 2 if self.shape == "S4" else reads // 8):
+                    evicted = json.loads(self.probe(self.bin / "lmr_probe", "pageout", store))
+                    stayed = evicted["resident_after"]
+                    # Wired: only the files it does not wire (`.live`, owner records) leave; absent: all leave.
+                    if (wired and stayed * 2 < evicted["pages"]) or (not wired and stayed * 10 > evicted["pages"]):
+                        print(f"FAIL resident: {stayed} of {evicted['pages']} pages stayed, residency {held['state']}", flush=True)
+                        raise RuntimeError("the page-out did not match the residency")
+                    record = json.loads(self.probe(*self.first_command(store, KEYS[r % len(KEYS)])))
+                    record.update(evicted_pages=evicted["pages"], resident_after=stayed, residency=held["state"])
                     records.append(record)
                 samples["read"] = [rec["total_ns"] for rec in records]
             elif self.kind in ("core-warm", "python-warm", "rust-warm"):

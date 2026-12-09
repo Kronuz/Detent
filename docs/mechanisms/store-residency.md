@@ -73,8 +73,11 @@ leave wired pages) and counts resident pages with `mincore` on fresh mappings:
    reads its value. After the close, the eviction drops every page. On a synthetic store, after a
    second publish and a collection, the replaced `selected` and the superseded generation's files
    are not wired (the test keeps them open and evicts them) and wired equals the new wanted set.
-2. **Grown `change`** (review F3): a publish that adds a namespace grows `change` under a limit of
-   exactly the wanted pages after it (a twin store measures them): the store stays on.
+2. **Remapped without a double lock** (review F3), each in a child spawned under a limit of exactly
+   the pages wired after it, which a second lock of the same pages would exceed: a store whose last
+   publish replaces `selected` and wires nothing more (a twin store measures the limit) stays on; a
+   `change` grown from one page to two under a two-page limit stays on with both pages resident.
+   macOS applies `RLIMIT_MEMLOCK` to a process's wiring at exec, so the limit is set before the spawn.
 3. **Failed namespace and skipped file** (review F4): a store whose namespace lost a pack opens with
    that namespace failed and wires the rest, on with no refusal; a wanted name that does not exist is
    skipped and counted apart, and the rest is wired.
@@ -91,9 +94,14 @@ selected table's reader files.
 The lever holds on this host: light job 261209-042854-eddf61 (exit 0) wired 64 KiB of a file in
 children under `RLIMIT_MEMLOCK` 0, 16 KiB and unlimited: `EAGAIN`, `EAGAIN`, granted.
 
-Mutants, each with a fails-without job: `residency-unreported` (a refusal not counted: test 4 fails
-on the counters) and `residency-refusal-throws` (a refusal fails the open and the publish: test 4
-fails).
+Mutants, each with a fails-without job (branches `mutant/lmr-res-*`): `unreported` (a refusal not
+counted: test 4 fails on the counters), `refusal-throws` (a refusal fails the open and the publish:
+test 4 fails), `double-lock` (the old mapping unmapped after the new one is locked: test 2 fails) and
+`skip-stops` (a missing file counted as the limit's refusal: test 3 fails).
+
+Measured by the `core-resident` cell (`docs/perf/last-mile-reads.py`): C3p with the store held by an
+`AgentStore` with residency on (`lmr_probe agent`); a build without residency holds nothing, so a
+compare's base arm is C3p.
 
 ## Files
 

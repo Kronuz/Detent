@@ -32,7 +32,7 @@ prepare() {
 	git -C "$tree" rev-parse HEAD | tee "$out/commit.txt"
 	cat > "$out/targets.cmake" <<EOF
 add_executable(lmr_probe "$probes/last-mile-reads-probe.cc")
-target_link_libraries(lmr_probe PRIVATE detent::reader detent::testing_store)
+target_link_libraries(lmr_probe PRIVATE detent::reader detent::testing_store detent::agent_store)
 EOF
 	echo "cmake_language(DEFER CALL include \"$out/targets.cmake\")" > "$out/defer.cmake"
 	cmake -S "$tree" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PROJECT_detent_INCLUDE="$out/defer.cmake" \
