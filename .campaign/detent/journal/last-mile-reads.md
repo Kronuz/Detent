@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: blocked on lead: owner decisions, residency (mlock, not built) and step 3 (format change, design review); perf note "Step 7's remainder" and "C3's bounds"
+State: blocked on lead: step 3 design ready for review (docs/design/last-mile-step3.md); residency lifecycle table for its design check (docs/mechanisms/store-residency.md); file set widening for both
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,17 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 11 (lead: D201, residency (a) and step 3 (b); step 3's design first). Main merged at
+Detent:881bac88 (git merge; agent-no-tree-builds and others, no reader file). Step 3 design written:
+docs/design/last-mile-step3.md (design ready for review): one 512-byte `.image` (root, then today's
+192-byte metadata unchanged), the table and `.live` keep their bytes (`read` = the tail's SHA-256),
+`agent_store_layout` 3 -> 4 (refused once, refetched: D43), collection takes any
+`generation-<id>.*` name, sites (~45 in 14 source files, ~80 in 16 test files), crash story,
+expected C2 S4 p99 about 0.94-0.96 ms. Residency (D201 a) needs code outside the file set (the agent
+store, delivery status, managed host): its lifecycle table, report and tests are in
+docs/mechanisms/store-residency.md, not built. Probe job (mlock under RLIMIT_MEMLOCK 0 on this host)
+below in Evidence.
 
 Session 10 (lead: explain C2 S4's 1,027 us; a small reader fix if one closes it; step 3's size; the
 mlock requirements, not built). Read whole (no FAIL): 5e1aeb (residency: perf note "C3's bounds",
@@ -82,36 +93,31 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-0. Lead/owner: residency (perf note "Residency, if the owner takes it") and step 3 (design review of
-   the record layout, file set widened to the writer, recovery and names) decide C3 and C2 S4.
-1. Read 261208-181231-5e1aeb (residency, exclusive) whole: perf note "C3's bounds", Residency, p50 / p99
-   of core-locked against core-pageout and C1, bytes wired (smoke 66a7b6 exit 0, no FAIL: 2,802,822
-   bytes, 27 files at S4; refused 0; locked reads 0 major faults, 1.16 ms p50 on a loaded host).
-2. Read 2e9f28 (test_reader_core at Detent:5b4c85f0), f0683d (carry-none must FAIL shared_segments
-   carried), cc1260 (carry-unnamed must FAIL shared_chain), fac827 (C2 S4 compare); record step 7's
-   before/after in the perf note; keep or revert on the rule.
-2. Final suite after macos-native-counts lands (still active, its A1-A2 jobs queued at 17:29): merge
-   main, `campaign verify last-mile-reads`.
-3. The lead takes the options (perf note, "What would move each miss under 1 ms") to the owner.
+0. Lead: launch the design review of docs/design/last-mile-step3.md; design-check the residency
+   lifecycle table (docs/mechanisms/store-residency.md); widen the file set (Blocked on).
+1. Residency, once widened: StoreResidency in the agent store, counters to CoordinatorStatus and the
+   monitor's log line; tests granted / refused / report; mutants residency-unreported and
+   residency-refusal-throws with fails-without jobs; light test job.
+2. Measure C3 with the agent's residency on, exclusive, at most 10 min a job, before (quest head
+   before residency) and after: C3p S4 and S1000 with the publisher alive, beside C1; update the
+   release table.
+3. Step 3 only after the review approves: one round, its fails-without, the exclusive before/after of
+   C2 S4 and C3.
+4. Final suite (`campaign verify last-mile-reads`) at the round's head.
 
-Ranked plan (expected gains are estimates from the marks):
-1. C2 S1000: refresh only entries whose slot sequence moved, merge instead of sort: walk 0.80 ms -> tens
-   of us, C2 S1000 ~0.35 ms p50. core.cc, docs/mechanisms/reader-core.md (lifecycle table, design check).
-2. C3: overlap the cold reads (advise change+selected together; .image+.lease+.read together; the
-   segment page once the root names it): 0.5 to 0.9 ms. core.cc, generation.cc, prepared_reader.cc,
-   lazy_page_access.cc, store_table.cc.
-3. C3: `.read` folded into `.image` (format change: design review): 0.2 to 0.25 ms. With 2, C3 S4 ~1.2
-   to 1.4 ms: C3's CPU alone is ~1.0 ms, the likely A4 gap.
-4. C2 S4 p99: probe the slow mode's cause first (record index, collect, calibration loop); then cut
-   100 to 150 us of the fixed per-publish path.
-5. `detent get`: meets the bar in process resident; spawn to exit cannot (true 1.93 ms). If the bar
-   includes spawn: no teardown after the print (~70 us), split exec with a minimal binary first.
-   main.cc, src/CMakeLists.txt.
+Ranked plan: superseded by D201 (residency and step 3); the old plan is the perf note's "Plan".
 
 ## Blocked on
 
-- Nothing. (Step 5 ruled by D200; step 6 approved, msg-1.)
-- Pushed at the round's head; its CI replaces the run at Detent:13fb3ecb.
+- Lead: step 3's design review (docs/design/last-mile-step3.md). No step 3 code until it approves.
+- Lead: residency's lifecycle table, design check (docs/mechanisms/store-residency.md, "Lifecycle").
+- Lead: file set widening. Residency: src/detent_local/store_residency.{hh,cc} (new),
+  src/detent_local/agent_store.cc, include/detent_local/agent_store.hh, src/detent_local/disk_store.cc,
+  include/detent_local/disk_store.hh, src/detent_local/CMakeLists.txt, src/detent_delivery/coordinator.cc,
+  include/detent_delivery/coordinator.hh, src/detent_agent/managed_host.cc,
+  tests/detent_local/test_store_residency.cc (new), tests/detent_local/CMakeLists.txt,
+  docs/mechanisms/store-residency.md. Step 3 (after review): the design's "Sites" table and test
+  list, plus docs/design/last-mile-step3.md and the docs naming `.read`.
 
 msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_core.cc: done at
 Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
