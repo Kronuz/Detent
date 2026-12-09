@@ -97,7 +97,7 @@ Round 6 (read round 5 whole, 2026-12-08): Detent:013bfdfe.
    macos-native-counts' two authority test files; no conflict). Cancelled as superseded: P2
    192210-8c2685 (running at f59dff0a) and the 100K re-seed 192411-3dc9f0 (it would rewrite the
    fixture the smokes read). `campaign job rerun` at the merged head (all 261208-): suite
-   204242-0ff774, B8 204245-c0c78b, smokes 204246-264859 and 204247-c73d78, P1 204248-22418d,
+   204242-0ff774, B8 204245-c0c78b, smokes 204246-264859 and 215647-3288c9 (the direct one rerun after a slot race), P1 204248-22418d,
    P2 204249-cc903f, P3 204250-ce5d34. Reused at this code (the merge changes nothing they
    build): pins 192409-7ce621, C2 192408-b88517, C2b 192409-93f37b. The two mutants were not
    resubmitted: the tool rules a1dbad and ba5bc3 still hold (the code they revert is
@@ -174,7 +174,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | `docs/design/agent-no-tree-builds.md`; its probes, passed at Detent:6805bdbe: 261208-204246-264859 (smoke, relay), 261208-204248-22418d (P1), 261208-204249-cc903f (P2), 261208-204250-ce5d34 (P3), 261208-204245-c0c78b (B8 table step); 261208-215647-3288c9 (smoke, direct, queued at Detent:f58a8008; rerun of the raced 261208-204247-c73d78) |
+| A1 | `docs/design/agent-no-tree-builds.md`; its probes, passed at Detent:6805bdbe: 261208-204246-264859 (smoke, relay), 261208-204248-22418d (P1), 261208-204249-cc903f (P2), 261208-204250-ce5d34 (P3), 261208-204245-c0c78b (B8 table step); 261208-215647-3288c9 (smoke, direct, queued at Detent:f58a8008, rerun after a slot race) |
 | A2 | 261208-192408-b88517 (C2), 261208-192409-93f37b (C2b), passed, reused at Detent:6805bdbe; fails without: 261208-144126-c9552c (D9 mutant Detent:fdda799e, `FAIL snapshot plan invariant at 151`), 261208-150046-3ea8ae (relay-root-forced, `relayed-0 boot (phase counts)`) |
 | A3 | 261208-192408-b88517 (C2, passed, reused); fails without: 261208-150037-1080bc (mutant 2 in the pages-delta job, `relayed-0 pages delta (D2 invariant)`), 261208-192302-a1dbad (agent-build-outside-jobs), 261208-192308-ba5bc3 (agent-build-outcome-uncounted), both exit 8 on the D2 invariant alone and still holding |
 | A4 | 261208-204242-0ff774 (suite, passed 243 of 243 at Detent:6805bdbe), 261208-192409-7ce621 (pins, passed, reused); C3 exclusive, interleaved, passed: 261208-192221-c0954a, 261208-192231-742d56, 261208-192242-e85701 (main Detent:7a5d9197) against 261208-192227-bab9d8, 261208-192237-e8b1ca, 261208-192247-530979 (head Detent:f59dff0a): steady agent CPU 5.07/5.24/5.15 s against 5.11/5.25/5.26 s, medians 5.15 against 5.25, gap 0.10 s inside main's A/A range 0.17 s |
@@ -197,7 +197,7 @@ Review r1 (correctness, CHANGES at Detent:368bb1cf), confirmations:
 - Reviewer's probes: 261208-145006-f69fba (head) and 261208-145008-31281d (D9 mutant): outcome
   columns identical on all 124 lines; `mutant2 snippet built 4133 bytes, no throw`.
 
-Examined and not evidence: 261208-192411-dae438 (suite at Detent:799115be, exit 8: only the two macOS native-count tests, fixed on main and merged); 261208-192210-8c2685 and 261208-192411-3dc9f0 (cancelled, superseded); 261208-204247-c73d78 (smoke, direct, passed but raced in the probe slot; rerun as 261208-215647-3288c9); 261208-192155-5a7139, 261208-192200-a7b815, 261208-192205-2c89e2, 261208-192215-38c4a4 (A1 probes at Detent:f59dff0a, passed; rerun at the merged head); 261208-150012-45ebb7 (suite at Detent:3da2befa, exit 8: the three
+Examined and not evidence: 261208-192411-dae438 (suite at Detent:799115be, exit 8: only the two macOS native-count tests, fixed on main and merged); 261208-192210-8c2685 and 261208-192411-3dc9f0 (cancelled, superseded); 261208-192155-5a7139, 261208-192200-a7b815, 261208-192205-2c89e2, 261208-192215-38c4a4 (A1 probes at Detent:f59dff0a, passed; rerun at the merged head); 261208-150012-45ebb7 (suite at Detent:3da2befa, exit 8: the three
 pre-existing authority failures, see Round 6); 261208-150104-03d0b0, 261208-150112-c32b77,
 261208-150121-1000af, 261208-150056-0c6d12, 261208-150100-e9a654, 261208-144134-d92b47,
 261208-144137-db395b (exit 0, but every authority member exited on a format-1 fixture: false
