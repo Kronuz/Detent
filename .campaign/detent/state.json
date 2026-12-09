@@ -13589,11 +13589,11 @@
       ],
       "landed": [],
       "lenses": [],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
+      "reason": "D208: release item",
       "repo": ".",
       "risk": "normal",
       "status": "blocked",
@@ -13601,7 +13601,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-09T01:28:41"
+      "updated": "2026-12-09T07:10:51"
     },
     "authority-test-reliability": {
       "accepted": {},
