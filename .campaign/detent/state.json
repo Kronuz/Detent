@@ -47686,6 +47686,8 @@
     "release-compat-sketch": {
       "accepted": {},
       "after": [],
+      "base": "4ee78678d5e184f16065602b2ab891e4cb0d63bc",
+      "branch": "quest/detent/release-compat-sketch",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -47703,11 +47705,13 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "started by force: one new doc, docs/design/post-release-compat.md, inside spki-pins' placeholder docs/**; spki-pins doesn't touch it",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Release 1 compatibility sketch for the unspecified later stages (D210)",
-      "updated": "2026-12-09T07:44:20"
+      "updated": "2026-12-09T07:44:30",
+      "worktree": "../Detent-wt/detent/release-compat-sketch"
     },
     "rename-detentd": {
       "accepted": {},
