@@ -19,8 +19,9 @@ cases meet 1 ms at p50 and p99; 3 miss it:
    p99 only, from the CPU's lowest clock state after an idle sleep ("Step 4"). Step 7 since: 1.03 ms
    p99 (fac827); the remaining 27 us is a first touch and step 7's name checks ("Step 7's remainder").
 
-Residency (5e1aeb): with the store wired, C3 meets the bar at both shapes (S4 564 / 828 us, S1000
-426 / 700 us); the owner decides whether the agent wires it ("C3's bounds").
+Residency (D201 a), built in the agent store: C3 meets the bar at both shapes at pooled p50 and p99
+(S4 0.64 / 0.94 ms, S1000 0.47 / 0.93 ms, from 1.70 / 2.32 and 1.94 / 3.77 ms; d47571, 9f1ce8), with
+p99.9 at 1.11 and 1.03 ms ("Release table" below; the probe 5e1aeb in "C3's bounds").
 
 C2 S1000, over at `main` (1.14 ms p50, 1.57 to 1.58 ms p99), meets it at head (0.46 ms p50, 0.71 to
 0.96 ms p99). `detent get`'s spawn to exit (4.37 ms resident, 7.80 ms evicted) is reported beside the
@@ -90,6 +91,22 @@ No difference between head and `main` is beyond both builds' A/A except C2 S1000
 `main`'s A/A (+214 us), and its p99 is its maximum (72 samples a side). C2 S4's head-minus-main p50 (+88 and +102 us) is inside its head A/A (-105 and
 -161 us) and splits by round from -153 to +307 us. `detent get`'s process rows are spawn to exit; the
 bar holds its in-process read (D200), which is C1 and C3.
+
+**C3 with the agent's residency (D201 a).** Head Detent:71bcffee (residency built, `core-resident`:
+the agent store wires its reader files, then each sample pages the store out and a fresh process
+reads) against Detent:a9f59af6 (no residency, the same cell runs C3p), one exclusive job a shape,
+six rounds of base, head, head', base'; exit 0, logs read whole (no `FAIL`).
+
+| Path | State | Shape | Case | n | Head p50 / p99 | Before p50 / p99 | p99.9 head | A/A head | A/A before | Head - before | Bar, head | Job |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C, C++ | C3 resident | S4 | read | 1,200 | 643 us / 942 us | 1.70 ms / 2.32 ms | 1.11 ms | -2.3 us / -30 us | -180 us / -306 us | -1.06 ms / -1.38 ms | met | 261209-045157-d47571 |
+| C, C++ | C3 resident | S1000 | read | 300 | 470 us / 927 us | 1.94 ms / 3.77 ms | 1.03 ms | +11 us / -213 us | -65 us / -701 us | -1.47 ms / -2.84 ms | met | 261209-045158-9f1ce8 |
+
+Every round's difference is -0.79 to -1.37 ms p50 (S4) and -1.27 to -1.86 ms (S1000): beyond both
+A/As. The pooled p99 meets the bar with 58 and 73 us of margin; the tail does not: 6 of S4's 12 runs
+and 1 of S1000's 12 have a p99 over 1 ms (1.02 to 1.75 ms; 100 and 25 samples a run), and p99.9 is
+1.11 and 1.03 ms. Head's phases (median): S4 open 304 us, get 342 us, 0 major faults; before, 2 and
+5 major faults.
 
 ### The misses
 
