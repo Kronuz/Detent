@@ -35,7 +35,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | <A1> | <from `campaign brief`> |
 
-Probes (no criterion): 261209-005059-6614bf (strata:330339dc, first build and quick cases).
+Probes (no criterion): 261209-005059-6614bf (strata:330339dc: rule-table ok, every cell as the table; checkpoint-cut 2 ok; release-cut 2 and held-cut 2 FAIL: the publication's own journal orders counted as the release's, and the learner diverged after a plain cut took the lone voter's unflushed tail, which the old release's flush had made durable just before the cut; held-cut's coin end "journal holds no group" is journal's recycled-segment class, fixed at journal 6aa7ec3, not in strata's pin 804b671). 261209-005459-09d045 (strata:f78fa8c3, release-cut 2, held-cut 2 with the learner out before the cut).
 
 ## Result
 
