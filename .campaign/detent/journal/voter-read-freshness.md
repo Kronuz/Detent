@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261208-022452-f4d48b 261208-023704-31c6eb
+State: working
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,14 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+### Lease at the pin (session 9)
+
+Read whole: 261208-022452-f4d48b (main fb44f6b1 at consensus 83cb64e) and 261208-023704-31c6eb (this branch at 83cb64e) both failed to build, the same cause only: consensus main's worker.h needs a newer journal (`journal::Close`, `Store::found`, `Frontier::closed` missing at Detent's journal pin); no test ran. The lead moved Detent main's pins (consensus 1c52e44, journal with it); main merged (Detent:3d545153), builds without the override.
+
+- Detent:63a84cb9 + Detent:3a00c7ac: renames (Blocked 2, answer (a)): test_relay_read_lease.py, read_lease_measure.py; CTest name and design references follow; service_mutant.sh drops SERVICE_MUTANT_CMAKE_ARGS.
+- Test by value (A2's bound): the behind phase asks layouts at the follower beside Opens and checks each answer's seal (DTMIRR01 header bytes 24-32) is at least every seal the leader answered more than 988 ms before it was sent; it logs the staleness seen.
+- Jobs: probe 261209-065047-792454 (build at the pin, test_relay_read_lease, test_relay_service, test_relay_cut-off, test_authority_*). A3: instrument frozen at .scratch/vrf-lease (read_lease_measure.py + test_relay_service.py copies, one instrument for both sides); main band at c9ec738b (code = merged main) 261209-065141-6dccf8 261209-065144-d78082 261209-065146-97abb7 261209-065149-f35ec0; branch at Detent:3a00c7ac after the probe 261209-065156-8d9e71 261209-065158-6ba43b.
 
 ### Lease implementation (session 8, D191, D192; consensus-read-lease landed at consensus:3b0552b)
 
@@ -159,9 +167,9 @@ Withdrawn: consensus-read-probe-beside-flights (proposed in session 3 for the ro
 
 ## Blocked on
 
-1. Lead: where the consensus pin bump lands (cmake/dependencies.json is http-client-adoption's; it moves to consensus:2ea23c9, which has no lease). Job 261208-022452-f4d48b records what Detent main breaks at consensus:83cb64e. Until the pin carries the lease, this branch builds only with `-DFETCHCONTENT_SOURCE_DIR_CONSENSUS`.
-2. Lead: the design renames test_relay_read_round.py to test_relay_read_lease.py and read_round_measure.py to read_lease_measure.py; the new names are outside the file set, so the files keep their names. Options: (a) add the two new names to the file set and I rename; (b) keep the names. Recommend (a).
+Nothing.
 
+Resolved: the former Blocked 1-2 of session 8 (pin, renames): main pins consensus 1c52e44, renamed (a).
 Resolved: the former Blocked 1-2 (R1-R3 confirmation, L5): D192 accepted the design, D191 settled L5 as (a).
 Resolved: the former Blocked 1 (D187(2) unreachable for follower-served Opens): the owner chose leases (D189), which removes the round.
 
