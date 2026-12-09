@@ -179,6 +179,9 @@ release, hunt row Detent:34aa0a6f.)
     orders every caller's state (an activation's renames and `clear_damaged`, either damage
     path's `mark_damaged`) ahead of the marker's removal. `sweep`'s own `sync_directory` after
     the marker stays: the other names' removal needs no order (no marker vouches for them).
+15. The stage start's marker removal and the stage's marker rename need no ordering: a marker
+    there never names the journal's base, and one a cut keeps without its bytes waits above the
+    restored bundle (group-close.md rows 1-2).
 16. F1 by the review's option (b), no flush added: `unlink_through` stops at the last bundle
     published before a journal device flush (`commit_at`'s, now `flush_journal`), so a retired
     file goes one checkpoint later. (a) would add a journal flush per unlinking checkpoint or
@@ -197,6 +200,3 @@ release, hunt row Detent:34aa0a6f.)
     one edit in two runners (refound_mutants.py, install_mutants.py each run their own case).
 21. test/group/mutants.py (outside the set) holds 14 texts that match nothing at 58ec681a
     already: pre-existing, not touched.
-15. The stage start's marker removal and the stage's marker rename need no ordering: a marker
-    there never names the journal's base, and one a cut keeps without its bytes waits above the
-    restored bundle (group-close.md rows 1-2).
