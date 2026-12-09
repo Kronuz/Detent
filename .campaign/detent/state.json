@@ -39856,15 +39856,15 @@
       "needs": [],
       "parked": "2026-12-09T06:46:06",
       "provides": [],
-      "reason": "temporary park to reset the start",
+      "reason": "D204 release item; its set overlaps voter-read-freshness (authority service.cc, docs): starts when that lands",
       "repo": ".",
       "risk": "normal",
       "status": "blocked",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
       "until": [
-        "api-unprefixed"
+        "voter-read-freshness"
       ],
-      "updated": "2026-12-09T06:46:06"
+      "updated": "2026-12-09T06:47:17"
     },
     "namespace-s6-cutover": {
       "accepted": {
