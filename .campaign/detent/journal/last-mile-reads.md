@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-172923-9f0acf 261208-172930-226fa0 (oracle probe: light smoke, then exclusive)
+State: working
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,16 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 9 (lead: oracle, residency, C2 S4 option 1). Oracle read whole (226fa0 exit 0, smoke 9f0acf
+exit 0, no FAIL): perf note "C3's bounds" (Detent:9e397527). S4 oracle 724 / 984 us (p99.9 1,070; 5 of
+12 runs' p99 over 1 ms); S1000 oracle 1,301 / 2,102 us (every run over): no overlap reaches the bar at
+S1000. Residency probe Detent:2cf936e0 (`lmr_probe lock`, cell `core-locked`): smoke 261208-181217-66a7b6
+(light), exclusive 261208-181231-5e1aeb (C3p, locked C3p, C1; S4 and S1000). Step 7 (carried offers):
+lifecycle table first (Detent:9e397527, perf note "Step 7" and reader-core.md), code and tests
+Detent:5b4c85f0; test_reader_core at head 261208-181825-2e9f28 (light). Mutants (refs
+mutant/lmr-carry-none Detent:c6dc01ab, mutant/lmr-carry-unnamed Detent:7fd65a47): fails-without
+after the head test passes; then the exclusive compare of core-replace:S4 against Detent:9e397527.
 
 Session 8. A3 compares read whole (all seven exit 0, no FAIL): release table in the perf note
 ("Release table (A3)"): 28 of 31 in-process cases meet 1 ms at head; misses C3 S4 (2.24 / 4.27 ms),
@@ -110,6 +120,16 @@ holds the exclusive baseline (27 of 34 cells meet 1 ms), where the time goes in 
 cells, and the ranked plan. No product code changed. Open: A3 to A5, which need the file set above.
 
 ## Rulings I made
+
+- Residency is measured as C3p with the store wired, not as the clone C3: wired pages belong to the
+  agent's files, and a fresh clone's pages are never the agent's. C3p equals C3 within the A/A
+  ("C3's attribution"). The probe wires every file of the store (2.8 MB at S4, 20 MB at S1000).
+- Step 7's carry check is the adoption check (device, inode, size by name) run at construction, so
+  the bound is the store's own retention: collection removes a segment no current or reader-held
+  generation reaches. shared_chain's old assertion (the full segment leaves once the second
+  generation is freed) is the step 6 bound the lead's option 1 replaces; the test now asserts the new
+  bound (with collection the charge stops growing; an unchanged read after twenty deltas maps nothing
+  more), and the mutant without the name check must fail it.
 
 - fork_adoption's check is "no store file mapped after close" with the writer gone, not the baseline
   before the delta: the baseline counted the writer's mappings, which the delta publish changes
