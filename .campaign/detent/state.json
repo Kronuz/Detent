@@ -39840,16 +39840,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "D204: release item",
+      "reason": "D204: release item, lands before rc5's freeze",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "active",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T06:44:56"
+      "updated": "2026-12-09T06:44:59"
     },
     "namespace-s6-cutover": {
       "accepted": {
