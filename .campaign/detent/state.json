@@ -12138,6 +12138,21 @@
         ]
       },
       "text": "http-client-adoption landed: unlocks voter-read-freshness (until http-client-adoption met: `campaign set voter-read-freshness status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T17:25:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T17:25:36",
+      "by": "campaign",
+      "closed": "jobs ended; fresh contributor builds the 1 ms table first, review after the bar's options settle",
+      "id": "msg-986",
+      "settles": {
+        "todo": "c38fb194"
+      },
+      "text": "to do, critical path first:\ntodo: review last-mile-reads (its journal says waiting on jobs 261208-161822-b9d646 261208-161826-2913e7 261208-161828-f63b51 261208-161832-3c65db 261208-161835-aac2b3 261208-161839-941bfe 261208-161842-eca74c; then launch its correctness review; new): `campaign set last-mile-reads status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
