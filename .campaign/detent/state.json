@@ -12168,6 +12168,21 @@
         "todo": "d7761a56"
       },
       "text": "to do, critical path first:\ntodo: resume macos-native-counts (its journal waits on jobs 261208-154607-43f624, 261208-154610-0baa20, 261208-154612-d4dbc1, 261208-154617-2fa944 and 261208-154618-a616bd, which passed 1 min ago; new): `campaign status macos-native-counts`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T19:00:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T19:00:12",
+      "by": "campaign",
+      "closed": "resumed: fresh contributor reads the ended jobs, redesigns C3 A/B under the 10-min cap",
+      "id": "msg-988",
+      "settles": {
+        "todo": "6ede8164"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-no-tree-builds (its journal waits on jobs 261208-150012-45ebb7, 261208-150013-3afaeb, 261208-150019-0faba5, 261208-150023-f868ed, 261208-150037-1080bc, 261208-150046-3ea8ae, 261208-150056-0c6d12, 261208-150100-e9a654, 261208-150104-03d0b0, 261208-150112-c32b77, 261208-150121-1000af, 261208-150130-1b0cde, 261208-150155-666719, 261208-150217-83bae3, 261208-150227-58aba3 and 261208-150237-7d5255, which ended (done, failed, skipped, timeout) 1 min ago; new): `campaign status agent-no-tree-builds`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
