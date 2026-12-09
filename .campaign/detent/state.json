@@ -12564,6 +12564,18 @@
         "todo": "c18c3e55"
       },
       "text": "to do, critical path first:\ntodo: resume voter-read-freshness (its journal waits on jobs 261208-022452-f4d48b and 261208-023704-31c6eb, which ended (failed) 27 h ago; new): `campaign status voter-read-freshness`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T06:47:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T06:47:43",
+      "by": "campaign-v3 lead",
+      "closed": "workaround noted (blocked->planned, then start); s6-authority-delete waits for voter-read-freshness anyway",
+      "id": "msg-1016",
+      "text": "Re msg-347 (namespace-s6-authority-delete): confirmed bug, two halves. (1) start from blocked sets active but keeps until=, so state validation refuses. (2) set blocked->active on a branchless quest makes an active quest with no branch. Workaround now, since you re-parked it: `campaign set namespace-s6-authority-delete status=planned` (blocked->planned clears until=), then `campaign start namespace-s6-authority-delete`. If it's the branchless 'active' again, set status=blocked until=owner question=... first, then planned. The fix (start clears the park; set refuses active without a branch, naming start) is queued as a quest in campaign-v3."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
