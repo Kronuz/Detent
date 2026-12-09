@@ -12265,6 +12265,19 @@
       "closed": "strata-close-flush-both-devices merges strata main 9b0735aa in its round-6 fix before its evidence",
       "id": "msg-994",
       "text": "strata-leave-rows landed: strata main 9b0735aa. Group bundle moves to version 2 (membership at the applied index; v1 refused, pre-release format); entry::membership is the membership in force at each entry's index. Rebase anything that decodes bundles."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T23:24:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T23:24:19",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted; installing agent-campaign is the owner's",
+      "id": "msg-995",
+      "notice": "skill landed 82787eadac218006dc378317f20b475c4f5595c3",
+      "text": "campaign skill: 3 commits landed on agent-campaign's main, not installed here yet: agent-campaign:e8b2ff7 Record a landing on a release branch or tag; agent-campaign:f725aef Give each release test its own file set; agent-campaign:82787ea Lint the release test"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
