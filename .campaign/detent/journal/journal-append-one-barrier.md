@@ -9,15 +9,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+A1 design note ready: journal `docs/mechanisms/append.md` (barriers before and after, the
+whole-batch recovery rule with its damage check, record-order rows O1, O3, O4). The lead decides
+whether it needs a design review; building meanwhile.
 
 ## Next
 
-1. <step>
+1. Code: `AppendMutation` writes then one `SyncData`; `recover` scans whole batches from the
+   generation's start, truncates the tail, ends with `SyncData`; `append_footprint` drops the
+   pending manifest.
+2. Tests: `owned_append` sweep (A2), `owned_barrier` (A3), mutants `append-accepts-torn`,
+   `recover-skips-barrier`; docs record-order, recovery-sync, sync-mode, ARCHITECTURE.
+3. A4: `journal_bench plain|full` before (c0e0e75) and after, exclusive.
+4. A5: suite, TSan, CI.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
