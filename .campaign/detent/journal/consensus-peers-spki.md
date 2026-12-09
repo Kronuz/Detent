@@ -1,6 +1,6 @@
 # consensus-peers-spki: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-peers-spki.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Round 1 code at consensus:4ed32ba; jobs being queued.
 
 ## Next
 
-1. <step>
+1. Read the jobs' logs whole (grep FAIL); fold in failures.
+2. Correctness review (lead).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -34,10 +35,30 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+consensus:4ed32ba. `validate_peer_identity` and `authenticated_voter` (tls.h) compare `key_pin`
+(SHA-256 of the leaf's DER SubjectPublicKeyInfo) instead of the certificate digest;
+`certificate_fingerprint` is removed. How it works: consensus docs/mechanisms/admission.md, Keys,
+renewal and reload (Peers paragraph) and Tests.
+
+API for authority-spki-pins (Detent): `PeerOptions::pins[node]` must be
+`kronuz::consensus::transport::key_pin(X509 *)` of the voter's certificate (or
+`key_pin(EVP_PKEY *)` of its key); `certificate_fingerprint` no longer exists. Detent's
+docs/design/async-drivers-bench/peers_cost.cc:72 still calls it (Detent's file, not this quest's).
+
+Leaves open: nothing in consensus.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- No local builds: machine work goes through `campaign job submit` (a `quiet light` local build
+  was denied by the permission classifier; reported to the lead).
+- Fixtures: tls_certificates.cmake adds `one-renewed.pem` (one.csr signed again, -days 2, so
+  its DER differs) and `one-rekeyed.{pem,key}` (a new key as /CN=one, CA-signed).
+- The key-pin checks run before authentication_test's mode loop and print `FAIL:` lines rather
+  than assert, so a mutant's log names the check it breaks.
+- Mutants live in a new test/transport/tls_mutants.py: `voter-pin-der` and `local-pin-der`
+  (A1 renewal, A3), `pin-subject` (A1 refusal: a pin over the subject name takes another key
+  under the voter's name).
+- admission_mutants.py `pin-der` now inlines X509_digest (it named certificate_fingerprint);
+  admission_nodes_test's renewal precondition compares the certificates' DER bytes.
+- Error text: the local mismatch reads "local voter key mismatch" (no test or caller matched
+  the old text).
