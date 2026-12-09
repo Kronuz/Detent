@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: ready for review at strata:72d171ee (round 5b)
+State: waiting on jobs at strata:72d171ee (pushed): 181158-453453 181200-fb992a 181202-dcdcb3 181204-c9b274 181206-834b5a 181208-366801 181300-957c5f and 20 fails-without 181217..181256 (all 261208-, listed in Doing); smoke probe 180422-7d6d00 at 201eda36
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -33,6 +33,26 @@ Round 5b (lead: suite 261208-170913-811f74 at faa98db1 failed 3 of 161, read who
   170854-5aa02d 170856-839895 170858-920112 170900-1787d4 170902-f13e27 170905-34be22
   170907-78942e 170909-34a1e4. Read whole: 170815-59bced (A1-A3 at faa98db1: close-cut 16 256
   ok, close-cut 41 656 ok, checkpoint-cut 16 128 ok, 0 FAIL; superseded by the test changes).
+
+Jobs at strata:72d171ee (all 261208-, submitted once; 201eda36 plus a test-only commit):
+- Smoke probe 180422-7d6d00 (201eda36): defer_io, quarantine-cut 4, release-cut 2, running-cut 2.
+- Cases: A1-A3 181158-453453 (close-cut 16, 41, checkpoint-cut 16); A7 181200-fb992a (release-cut
+  256, running-cut 32, one disk and two), 181202-dcdcb3 (install_test plain), 181204-c9b274
+  (retire-cut 16, quarantine-cut 32), 181206-834b5a (kill-cut 4, mid-cut 4); A5 181208-366801
+  (crash seed=1-41 plain); suite 181300-957c5f (campaign verify).
+- Fails-without: close-index-unflushed 181217-0f0f6a, close-unbarriered 181219-affb1f,
+  close-flush-early 181221-2d3cc3, release-stale-unflushed 181223-d0ffba,
+  release-superseded-unflushed 181225-a8f74b, activation-unflushed 181227-f4a094,
+  retire-unflushed 181229-647841, activation-unordered 181231-cabcfb, recover-unflushed
+  181233-3017c4, damage-reason-unordered 181235-2e75da, damage-rename-unordered 181237-753a9e,
+  reclaim-unordered 181239-a6761d (mid-cut 4) and 181248-6bb25f (release-cut 64),
+  inherited-unordered 181242-930b67, queue-unordered 181244-d4442b, install-unflushed
+  181246-f0029a, install-unordered 181250-50ea4c, holder-unordered-plain 181252-dbbf29,
+  sweep-unordered 181254-7202fc, edit-point-unordering 181256-ed9337 (defer_io, scratch
+  defer_mutant.py).
+- Confirmations (pending the jobs): F1=181229-647841 F2=181233-3017c4
+  F3=181235-2e75da,181237-753a9e F4=181239-a6761d,181242-930b67,181244-d4442b,181256-ed9337
+  F5=181248-6bb25f F6=181227-f4a094 F7: noted on D197 row 7 (ruling 19); suite 181300-957c5f.
 
 Round 5 (earlier, at faa98db1):
 Round 5 fixes (lead widened the set: file_set.hh, repair.hh, core index_commit/storage/open/index.hh),
