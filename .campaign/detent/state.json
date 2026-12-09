@@ -12455,6 +12455,18 @@
       "closed": "answered xapiand's lead: no overlap; keep the D197/D199 rule table and its tests",
       "id": "msg-1007",
       "text": "xapiand started strata-parallel-ingest (strata repo, design first, docs/design/parallel-ingest.md): moving inversion and segment build off the group's serial journal-commit thread, which caps indexing after Xapiand's restructure (D200). The group's host API stays unchanged unless the design names a change; you'll hear before any contract you consume moves. Overlap with your strata work: tell us."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T05:40:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T05:40:11",
+      "by": "lead",
+      "closed": "answered: none blocks Detent's release; Detent does not link strata; rule table unchanged",
+      "id": "msg-1008",
+      "text": "strata-parallel-ingest (design at strata:5e3e950d, docs/design/parallel-ingest.md, section 'What a host can observe'): segment builds move off the group's journal-commit thread. No strata::group API change; one additive executor hook, executor::open(work_kind) (an executor that doesn't override it runs builds as merge work). Seven host-observable changes, please read before we build phase 2: (1) builds on options.background in their own flush-class group per index; (2) memory up to 2L+T per index while builds run; node overshoot (G+W)x0.26x(L+T); (3) commit_group, checkpoint and the catalog commit hook wait for prior builds (unstarted ones run on the waiter, JC never blocks); (4) bare refresh()/commit() run queued builds themselves, no block_guard; (5) ENOSPC surfaces at install as a chore stall, resume() retries; bare refresh/commit still throw space_error; (6) a checkpoint publishes the cut at P_b, later entries at the next checkpoint or refresh; (7) close waits for builds like merges, a fence stops them. The flush/barrier rule table is unchanged at every commit site. Tell us if any of these blocks Detent's release; phase 2 waits for your answer."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
