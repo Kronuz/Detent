@@ -49303,7 +49303,13 @@
         "bench/refound/refound_cost.cc",
         "include/strata/group/install.hh",
         "test/group/install_test.cc",
-        "test/group/install_mutants.py"
+        "test/group/install_mutants.py",
+        "include/strata/group/file_set.hh",
+        "include/strata/group/repair.hh",
+        "include/strata/core/index_commit.hh",
+        "include/strata/core/index_storage.hh",
+        "include/strata/core/index_open.hh",
+        "include/strata/core/index.hh"
       ],
       "journal": "../Detent-wt/detent/strata-close-flush-both-devices",
       "landed": [],
@@ -49320,7 +49326,7 @@
       "scope": "finishing",
       "status": "review",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T12:45:04",
+      "updated": "2026-12-08T16:52:08",
       "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
     "strata-flush-cost": {
