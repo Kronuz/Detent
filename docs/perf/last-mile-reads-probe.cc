@@ -44,6 +44,7 @@ __attribute__((constructor)) void hook_start() {
 } // namespace
 #else
 #include "detent/reader.h"
+#include "detent_local/read_counters.hh"
 #include "detent_testing/generation_writer.hh"
 #include <algorithm>
 #include <atomic>
@@ -119,16 +120,22 @@ void marks_print(std::size_t limit = 256) {
 	mach_timebase_info_data_t base{};
 	mach_timebase_info(&base);
 	std::vector<std::pair<std::string, unsigned long long>> sums;
+	std::vector<int> counts;
 	for (int i = 1; i < std::min<int>(frp::count, int(limit)); ++i) {
 		const std::string label = frp::marks[i].label;
 		const auto delta = (frp::marks[i].t - frp::marks[i - 1].t) * base.numer / base.denom;
 		auto at = std::find_if(sums.begin(), sums.end(), [&](const auto &p) { return p.first == label; });
-		if (at == sums.end()) sums.emplace_back(label, delta);
-		else at->second += delta;
+		if (at == sums.end()) sums.emplace_back(label, delta), counts.push_back(1);
+		else at->second += delta, ++counts[std::size_t(at - sums.begin())];
 	}
 	std::cout << ",\"marks\":{";
 	for (std::size_t i = 0; i != sums.size(); ++i)
 		std::cout << (i ? "," : "") << '"' << sums[i].first << "\":" << sums[i].second;
+	// How often each mark ran: seg.mmap is a segment opened, seg.bitmap one published (opened or
+	// adopted), page.verify a page hashed.
+	std::cout << "},\"mark_counts\":{";
+	for (std::size_t i = 0; i != sums.size(); ++i)
+		std::cout << (i ? "," : "") << '"' << sums[i].first << "\":" << counts[i];
 	std::cout << '}';
 }
 #else
@@ -136,6 +143,15 @@ void marks_reset() {}
 int frp_count() { return 0; }
 void marks_print(std::size_t = 256) {}
 #endif
+namespace counters = detent::local::counters;
+// With DETENT_READ_COUNTERS (`last-mile-reads.sh profile-prepare OUT counters`): what one read did.
+void counters_print(const counters::Snapshot &d) {
+	if (!counters::enabled)
+		return;
+	std::cout << ",\"counters\":{\"record_opens\":" << d.record_opens << ",\"table_bytes\":" << d.table_bytes
+			  << ",\"segment_opens\":" << d.segment_opens << ",\"pages_verified\":" << d.pages_verified
+			  << ",\"bytes_hashed\":" << d.bytes_hashed << ",\"namespaces_attached\":" << d.namespaces_attached << '}';
+}
 detent_reader *open(const std::string &store) {
 	const detent_open_options options{sizeof options, {store.data(), store.size()}, nullptr, 0, std::uint32_t(::getuid())};
 	detent_reader *reader = nullptr;
@@ -361,10 +377,12 @@ int replace(const std::string &store, const Shape &s, std::size_t count) {
 		std::size_t i = (random() % (knobs / s.namespaces)) * s.namespaces + j;
 		const auto key = changed ? space(s, j) + ":tick" : name(s, i);
 		const auto u0 = usage();
+		const auto k0 = counters::snapshot();
 		marks_reset();
 		const auto a = Clock::now();
 		const auto value = get(reader, key);
 		const auto b = Clock::now();
+		const auto k1 = counters::snapshot();
 		const auto u1 = usage();
 		const std::size_t first_marks = std::size_t(frp_count());
 		(void)get(reader, key);
@@ -376,6 +394,7 @@ int replace(const std::string &store, const Shape &s, std::size_t count) {
 				  << ",\"user_us\":" << u1.user_us - u0.user_us << ",\"system_us\":" << u1.system_us - u0.system_us
 				  << ",\"minor\":" << u1.minor - u0.minor << ",\"major\":" << u1.major - u0.major << ",\"index\":" << n
 				  << ",\"after_collect\":" << int(collected) << ",\"calibration_ns\":" << calibration_ns;
+		counters_print(k1 - k0);
 		marks_print(first_marks);
 		std::cout << "}\n";
 	}

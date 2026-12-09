@@ -406,6 +406,20 @@ class Cell:
                 if kinds == [""]
                 else {k: medians([r for r in records if r.get("kind") == k]) for k in kinds}
             )
+
+        def tallies(group: list[dict[str, object]], field: str) -> dict[str, dict[str, int]]:
+            # How many reads saw each value of each count: {"label": {"value": reads}}.
+            table: dict[str, dict[str, int]] = {}
+            for label in dict.fromkeys(k for r in group for k in r[field]):
+                for r in group:
+                    value = str(r[field].get(label, 0))
+                    table.setdefault(label, {})[value] = table.get(label, {}).get(value, 0) + 1
+            return table
+
+        for field in ("mark_counts", "counters"):
+            if records and field in records[0]:
+                kinds = list(dict.fromkeys(r.get("kind", "") for r in records))
+                result[field] = {k: tallies([r for r in records if r.get("kind", "") == k], field) for k in kinds}
         result["_samples"] = samples
         return result
 

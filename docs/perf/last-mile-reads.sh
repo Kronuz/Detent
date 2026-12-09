@@ -9,9 +9,10 @@
 #   last-mile-reads.sh compare OUT BASE CELL...   exclusive: six rounds per cell of base, head, head', base'
 #       (BASE and OUT from prepare or prepare-core; OUT's stores; each arm its own build's probe)
 #   last-mile-reads.sh smoke OUT          light: every cell at its smallest size
-#   last-mile-reads.sh profile-prepare OUT   light: the probe, the core and `detent` with first-read-probe.py's
-#       marks (absolute times; `detent get` marked too) and the spawn hook library under OUT/profile (the
-#       marked sources are restored after the build)
+#   last-mile-reads.sh profile-prepare OUT [counters]   light: the probe, the core and `detent` with
+#       first-read-probe.py's marks (absolute times; `detent get` marked too) and the spawn hook library under
+#       OUT/profile (the marked sources are restored after the build); `counters` builds with
+#       DETENT_READ_COUNTERS=ON, and C2's records carry each first read's counters
 #   last-mile-reads.sh profile OUT CELL...   as measure, with the marked build; runs carry mark medians, and
 #       process cells run under the hook (exec, the child's marks, exit and reap on one clock)
 #   last-mile-reads.sh profile-smoke OUT CELL...   light: as smoke, with the marked build and the hook
@@ -92,7 +93,8 @@ stores() {
 }
 
 profile_prepare() {
-	local tree=$PWD out build files="src/detent_reader/core.cc src/detent_local/prepared_reader.cc src/detent_local/lazy_page_access.cc src/detent_agent/main.cc"
+	local tree=$PWD out build counters=OFF files="src/detent_reader/core.cc src/detent_local/prepared_reader.cc src/detent_local/lazy_page_access.cc src/detent_agent/main.cc"
+	[[ ${2:-} == counters ]] && counters=ON
 	out=$(cd "$1" && pwd)
 	build=$tree/.scratch/lmr-profile-build
 	mkdir -p "$out/profile/bin"
@@ -164,20 +166,21 @@ MARK
 	cmake -S "$tree" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PROJECT_detent_INCLUDE="$out/profile/defer.cmake" \
 		-DCMAKE_CXX_COMPILER="$llvm/clang++" -DCMAKE_C_COMPILER="$llvm/clang" -DCMAKE_OSX_SYSROOT="$sdk" \
 		-DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF \
-		-DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=OFF -DDETENT_READ_COUNTERS=OFF >/dev/null
+		-DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=OFF -DDETENT_READ_COUNTERS=$counters >/dev/null
+	grep -Eq "^DETENT_READ_COUNTERS:[A-Z]+=$counters\$" "$build/CMakeCache.txt"
 	cmake --build "$build" -j4 --target lmr_probe detent-reader lmr_hook
 	cp "$build/lmr_probe" "$build/src/detent" "$build/liblmr_hook.dylib" "$out/profile/bin/"
-	cp "$out/bin/lmr_rust" "$out/profile/bin/"
+	if [[ -f $out/bin/lmr_rust ]]; then cp "$out/bin/lmr_rust" "$out/profile/bin/"; fi
 }
 
 case ${1:-} in
 prepare) prepare "${2:?OUT}" ;;
 prepare-core) prepare "${2:?OUT}" core ;;
 compare) LMR_BASE=$(cd "${3:?BASE}" && pwd) "$python" -I "$probes/last-mile-reads.py" measure "${2:?OUT}" "${@:4}" ;;
-profile-prepare) profile_prepare "${2:?OUT}" ;;
+profile-prepare) profile_prepare "${2:?OUT}" "${3:-}" ;;
 profile) LMR_BIN=$(cd "${2:?OUT}" && pwd)/profile/bin LMR_HOOK=$(cd "$2" && pwd)/profile/bin/liblmr_hook.dylib "$python" -I "$probes/last-mile-reads.py" measure "$2" "${@:3}" ;;
 profile-smoke) LMR_BIN=$(cd "${2:?OUT}" && pwd)/profile/bin LMR_HOOK=$(cd "$2" && pwd)/profile/bin/liblmr_hook.dylib "$python" -I "$probes/last-mile-reads.py" smoke "$2" "${@:3}" ;;
 measure) "$python" -I "$probes/last-mile-reads.py" measure "${2:?OUT}" "${@:3}" ;;
 smoke) "$python" -I "$probes/last-mile-reads.py" smoke "${2:?OUT}" "${@:3}" ;;
-*) echo "usage: $0 prepare OUT | prepare-core OUT | measure OUT CELL... | compare OUT BASE CELL... | smoke OUT [CELL...] | profile-prepare OUT | profile OUT CELL... | profile-smoke OUT CELL..." >&2; exit 2 ;;
+*) echo "usage: $0 prepare OUT | prepare-core OUT | measure OUT CELL... | compare OUT BASE CELL... | smoke OUT [CELL...] | profile-prepare OUT [counters] | profile OUT CELL... | profile-smoke OUT CELL..." >&2; exit 2 ;;
 esac
