@@ -36356,16 +36356,61 @@
         "tests/detent_authority/test_service.cc",
         "tests/detent_authority/test_transport_peers.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T19:39:12",
+          "ci": {
+            "commit": "e9a7ec7e0e94781c2fa8577bc76a56dcce375e30",
+            "runs": [
+              48189876655
+            ]
+          },
+          "commit": "256945659106b2e4c4975f3b885fe45a29c07d73",
+          "criteria": {
+            "A1": "261208-154617-2fa944, 261208-154618-a616bd",
+            "A2": "261208-183009-d3c3fc, 261208-183012-1fdb4f, 261208-183015-c063bd; fails without: 261208-154610-0baa20, 261208-154612-d4dbc1",
+            "A3": "CI green at e9a7ec7e0e94"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "4625be7090463a42932748112cd46c2df888b37e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-154617-2fa944",
+              "level": "light",
+              "seconds": 765.1,
+              "state": "done",
+              "what": "macos-native-counts check native at 4625be709046"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "4625be7090463a42932748112cd46c2df888b37e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-154618-a616bd",
+              "level": "none",
+              "seconds": 16.3,
+              "state": "done",
+              "what": "macos-native-counts check pins at 4625be709046"
+            }
+          ],
+          "final": true,
+          "from": "a14bcc117fa64715f390a2b66d71d5ccf11498f1",
+          "reason": "",
+          "tested": "c5993b6088a82eb727953764b163561b9299b8a1"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Detent's authority tests count macOS file primitives where the queue counts none native",
-      "updated": "2026-12-08T15:41:36",
+      "updated": "2026-12-08T19:39:20",
       "worktree": "../Detent-wt/detent/macos-native-counts"
     },
     "managed-failover": {
