@@ -1,4 +1,6 @@
 #pragma once
+#include "detent_distribution/allocator.hh"
+#include "http_client_tls.h"
 #include "reactor_tls.h"
 #include "response.hh"
 #include "task_asio.hh"
@@ -8,16 +10,10 @@
 #include <stdexcept>
 #include <variant>
 namespace detent::delivery {
-class ConnectionCache;
-struct ConnectionCacheStats {
-	std::uint64_t connects = 0, handshakes = 0, reuse_attempts = 0, reuses = 0, retirements = 0, pressure = 0;
-	std::size_t live = 0, leased = 0, peak_live = 0;
-};
-// One owner executor accesses the cache and its counters. Idle sockets count
-// toward the caller's FD and TLS memory budgets until the cache retires.
-std::shared_ptr<ConnectionCache> make_connection_cache(asio::any_io_executor, std::size_t capacity,
-													   std::shared_ptr<distribution::StorageLedger>);
-ConnectionCacheStats connection_cache_stats(const std::shared_ptr<ConnectionCache> &);
+// The session's pooled TLS connections, charged to the client's ledger: ConnectionPool::make(executor,
+// capacity, distribution::StorageAllocator<std::byte>(ledger)). Its executor runs every call; idle
+// sockets count toward the caller's FD and TLS memory budgets until the pool retires them.
+using ConnectionPool = http::client::Pool<distribution::StorageAllocator<std::byte>>;
 struct ClientOptions {
 	asio::ip::tcp::endpoint endpoint;
 	std::string hostname, token;
@@ -28,7 +24,7 @@ struct ClientOptions {
 	std::chrono::milliseconds timeout{60000};
 	std::size_t request_bytes = 256 * 1024;
 	bool compression = true;
-	std::shared_ptr<ConnectionCache> connections;
+	std::shared_ptr<ConnectionPool> connections;
 	// The loop every operation, timer and socket of a call runs on; required.
 	task::asio_scheduler *scheduler = nullptr;
 };

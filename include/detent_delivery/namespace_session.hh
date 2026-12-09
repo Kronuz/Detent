@@ -2,6 +2,9 @@
 #include "client.hh"
 #include "detent_distribution/session_frames.hh"
 
+namespace http {
+class ResponseParser;
+}
 // The agent's side of W5/W6 (docs/status/namespace-s6.md): one session endpoint whose open and
 // next state every followed namespace's cursor, or `all` with a directory cursor, and whose next
 // answers with every namespace's frame in one response.
@@ -80,6 +83,8 @@ class FramesResponseDecoder {
 	void eof();
 	bool done() const noexcept;
 	bool reusable() const noexcept;
+	// The parser feed() drives, for an exchange that reads the response itself.
+	http::ResponseParser &parser() noexcept;
 	// After done(): Open's session, or Next's outcome; a reset throws SessionResetError.
 	NamespaceSession opened() const;
 	FramesOutcome outcome() const;

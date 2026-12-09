@@ -6,7 +6,6 @@
 #include <charconv>
 #include <cstring>
 #include <exception>
-#include <http_parser.h>
 #include <map>
 #include <sha256.h>
 namespace detent::delivery {

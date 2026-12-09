@@ -13,7 +13,8 @@
 // moved: a seal between a sync's layouts and its file request (the voter answers 404, as the layout no
 // longer names the file) makes the sync read the layouts again, up to its attempts, not fail it.
 // idle: relay B waits on A for a change instead of polling: no sync between deadlines at rest, a
-// change wakes it, and A's stop and return go through the backoff (relay-mirror-idle-wake A3).
+// change wakes it, and A's stop and return go through the backoff (relay-mirror-idle-wake A3); B's
+// close ends a next parked at A at once (the mirror's stop reaches the client's exchange).
 //
 //    test_http_upstream CERTIFICATES
 #include "detent/owner_loop.hh"
@@ -111,6 +112,11 @@ class FileServer {
 		std::lock_guard lock(mutex_);
 		served_.clear();
 		cut_.clear();
+	}
+	// The last request's bytes, head and body, as they arrived.
+	std::string last_request() {
+		std::lock_guard lock(mutex_);
+		return last_request_;
 	}
 	// The next answers, counted from now: the `cut`-th is cut halfway, the `damaged`-th has a byte
 	// flipped, from the `down`-th on every request answers 503, and from the `silent`-th on every
@@ -211,6 +217,10 @@ class FileServer {
 		const std::size_t length = at == std::string::npos ? 0 : std::stoul(header.substr(at + 16));
 		if (request.size() < body_start + length)
 			asio::read(socket, request, asio::transfer_exactly(body_start + length - request.size()), error);
+		{
+			std::lock_guard lock(mutex_);
+			last_request_ = text().substr(0, body_start + length);
+		}
 		auto [out, sent] = answer(header, text().substr(body_start, length));
 		asio::write(socket, asio::buffer(out.data(), std::min(sent, out.size())), error);
 		socket.lowest_layer().shutdown(asio::ip::tcp::socket::shutdown_both, error);
@@ -221,7 +231,7 @@ class FileServer {
 	asio::io_context io_;
 	asio::ip::tcp::acceptor acceptor_{io_, {asio::ip::address_v4::loopback(), 0}};
 	std::mutex mutex_;
-	std::string blob_;
+	std::string blob_, last_request_;
 	std::vector<Served> served_;
 	std::vector<std::uint64_t> cut_;
 	unsigned answered_ = 0, moved_ = 0;
@@ -311,6 +321,11 @@ void exact(Fixture &f, const std::filesystem::path &root) {
 	f.server->serving(small);
 	check(upstream.fetch("ns", file_of(small)) == small);
 	check(f.server->served() == std::vector<Served>{{0, small.size(), false}});
+	// Its bytes on the wire are the ones the relay's own client wrote (Connection: close, Host first).
+	const std::string asked = "{\"namespace\":\"ns\",\"name\":\"" + name + "\"}";
+	check(f.server->last_request() == "POST /v2/history/file HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer token\r\n"
+									  "Content-Type: application/json\r\nConnection: close\r\nContent-Length: " +
+										  std::to_string(asked.size()) + "\r\n\r\n" + asked);
 	std::cout << "exact: " << bytes.size() << " bytes in " << stats.ranges << " ranges of " << bound << "\n";
 }
 
@@ -809,10 +824,12 @@ class Hooked final : public r::Upstream {
 			idle_ = false;
 			++failures_;
 			failure_ = error.what();
+			ended_ = Clock::now();
 			throw;
 		}
 		std::lock_guard lock(mutex_);
 		idle_ = !changed;
+		ended_ = Clock::now();
 		return changed;
 	}
 	void before_wait(std::function<void()> hook) {
@@ -828,6 +845,11 @@ class Hooked final : public r::Upstream {
 		std::lock_guard lock(mutex_);
 		return {failures_, failure_};
 	}
+	// When the last wait returned or threw.
+	Clock::time_point ended() {
+		std::lock_guard lock(mutex_);
+		return ended_;
+	}
 
   private:
 	r::HttpUpstream inner_;
@@ -836,6 +858,7 @@ class Hooked final : public r::Upstream {
 	bool idle_ = false; // the last wait answered idle
 	int failures_ = 0;
 	std::string failure_;
+	Clock::time_point ended_{};
 };
 // An idle relay asks its upstream at most once an interval, however short each parked wait (A parks
 // a next at most 200 ms; interval 1 s), and a late idle answer is idle, not a failed wait: A holds
@@ -985,6 +1008,16 @@ void idle(Fixture &f, const std::filesystem::path &root) {
 	} catch (const std::runtime_error &error) {
 		throw std::runtime_error(std::string(error.what()) + ": \"" + b.status().error + "\"");
 	}
+	// B closes with its next parked at A: the mirror's stop cancels the exchange, so the wait ends at
+	// once, not when A answers the 2 s park.
+	until([&] { return a->status().parked == 1; }, "B's next parked at A");
+	const auto closing = Clock::now();
+	b.close();
+	until([&] { return hooked->ended() > closing; }, "B's parked wait ending at its close");
+	const auto ended = hooked->ended() - closing;
+	std::cout << "idle: B's parked wait ended " << std::chrono::duration_cast<std::chrono::milliseconds>(ended).count()
+			  << " ms after its close\n";
+	check(ended < 1000ms);
 }
 // Late park (review R4-1): A takes B's next 800 ms late, its mirror thread held in a sync, so A's
 // seal at +1.3 s answers it after B's 1 s park, counted from B's send. That 204 carries A's seal,
@@ -1094,7 +1127,7 @@ int main(int argc, char **argv) {
 		std::cout << "http upstream: ok\n";
 		return 0;
 	} catch (const std::exception &error) {
-		std::cerr << "http upstream: " << error.what() << "\n";
+		std::cerr << "FAIL http upstream: " << error.what() << "\n";
 		return 1;
 	}
 }

@@ -77,7 +77,8 @@ h::Fetch lane(std::shared_ptr<kronuz::journal::IO> source, std::size_t bound, st
 	return [read, bound, &served](const std::string &name, h::Check good, h::Fetched done) {
 		std::optional<std::string> bytes;
 		try {
-			bytes = read(name);
+			if (auto file = read(name))
+				bytes = file->read();
 		} catch (const std::exception &) {
 			return done({std::nullopt, "voter 1 io_error"});
 		}

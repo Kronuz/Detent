@@ -5,7 +5,13 @@ namespace detent::authority {
 kronuz::consensus::transport::FetchReader history_reader(std::shared_ptr<kronuz::journal::IO> io, std::size_t bytes) {
 	if (!io || !bytes)
 		throw std::invalid_argument("history reader");
-	return [io = std::move(io), bytes](std::string_view name) { return history::serve(*io, name, bytes); };
+	// Reads the file whole, then offers it in memory: its size is known only once read.
+	return [io = std::move(io), bytes](std::string_view name) -> std::optional<kronuz::consensus::transport::FetchFile> {
+		auto file = history::serve(*io, name, bytes);
+		if (!file)
+			return std::nullopt;
+		return kronuz::consensus::transport::in_memory(std::move(*file));
+	};
 }
 
 PeerHistory::PeerHistory(asio::any_io_executor executor, std::vector<kronuz::consensus::NodeId> voters,

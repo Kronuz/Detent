@@ -11912,6 +11912,232 @@
         "todo": "ffe131cb"
       },
       "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: widen the file set for the plan (Blocked on); owner question on `detent get`'s bar; it asks: - The lead: widen the file set to what the plan needs: src/detent_reader/core.cc (refresh_locked, read_table, open_store), docs/mechanisms/reader-core.md, src/detent_local/store_table.cc (PagedTable::map/find), src/detent_local/generation.cc (read_table, select_entry), src/detent_local/prepared_rea\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:40:14",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:40:14",
+      "by": "campaign",
+      "closed": "R2 is mid-plan (steps 1, 2a, 4 waiting on exclusive A/As); one review of the finished feature (D135) after steps 2 and 4 settle",
+      "id": "msg-973",
+      "settles": {
+        "todo": "406f4d8d"
+      },
+      "text": "to do, critical path first:\ntodo: review last-mile-reads (its journal says ready for review; then launch its correctness review; new): `campaign set last-mile-reads status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:45:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:45:31",
+      "by": "campaign",
+      "closed": "D198: option A; completion-plain-data-barrier and faultlab-plain-data-barrier started, journal-running-cut after them; its reclaim half goes ahead now",
+      "id": "msg-974",
+      "settles": {
+        "todo": "3010fcbd"
+      },
+      "text": "to do, critical path first:\ntodo: answer journal-running-cut (its journal waits on the lead: blocked on lead: where a plain turn is ordered after the previous one (options A-D under Blocked on); it asks: Lead (a contract and another repository's code): where member 1's ordering point lives. The journal cannot tell plain from full through `IO`, and the cheap place is completion's.; new): `campaign status journal-running-cut`, answer it (`campaign message journal-running-cut TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T11:50:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T11:50:30",
+      "by": "contributor completion/faultlab-plain-data-barrier",
+      "closed": "widened faultlab-plain-data-barrier to include/faultlab/faultfs/** (the epoch a barrier closes is in filesystem.h)",
+      "id": "msg-975",
+      "text": "faultlab-plain-data-barrier: the file set (types.h, src/**, test/**, docs/**, CHANGELOG.md) cannot hold the change. call_for alone makes plain macOS sync_data a push, which closes no epoch: the ordering point it must close is made in include/faultlab/faultfs/file.h (file::flush) and filesystem.h (marks_, push, order_pushed). Ask: add include/faultlab/faultfs/file.h and include/faultlab/faultfs/filesystem.h to its files. I proceed with completion meanwhile and keep faultlab's change inside types.h/test/docs until then."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T12:21:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T12:21:26",
+      "by": "campaign",
+      "closed": "journal-running-cut is in durability review (probe 742d93 read: suite passes without the flushed sweep); it resumes when D198's two quests land and it takes their pins",
+      "id": "msg-976",
+      "settles": {
+        "todo": "4cb92ab7"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-running-cut (its journal waits on jobs 261208-115151-742d93, which passed 3 min ago; new): `campaign status journal-running-cut`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T12:42:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T12:42:22",
+      "by": "campaign",
+      "closed": "landed completion:9289796",
+      "id": "msg-977",
+      "settles": {
+        "todo": "89247b6d"
+      },
+      "text": "to do, critical path first:\ntodo: land completion-plain-data-barrier (nothing keeps it from landing; new): `campaign land completion-plain-data-barrier`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T12:47:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T12:47:42",
+      "by": "campaign",
+      "closed": "landed consensus:8b10980",
+      "id": "msg-978",
+      "settles": {
+        "todo": "2cafd6d5"
+      },
+      "text": "to do, critical path first:\ntodo: land consensus-journal-pin (nothing keeps it from landing; new): `campaign land consensus-journal-pin`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T12:47:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T12:47:59",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-979",
+      "items": {
+        "http-client-adoption": "http-client-adoption (until consensus-journal-pin met: `campaign set http-client-adoption status=active`)"
+      },
+      "settles": {
+        "start": [
+          "http-client-adoption"
+        ]
+      },
+      "text": "consensus-journal-pin landed: unlocks http-client-adoption (until consensus-journal-pin met: `campaign set http-client-adoption status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T12:58:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T12:58:02",
+      "by": "campaign",
+      "closed": "set to review; durability already accepted, re-accepting at the new head",
+      "id": "msg-980",
+      "settles": {
+        "todo": "75e35eb0"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-running-cut (its journal says ready for review; then launch its durability review; new): `campaign set journal-running-cut status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T13:19:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T13:19:45",
+      "by": "campaign",
+      "closed": "answered last-mile-reads: step 6 approved, files widened; step 5 waits on the owner",
+      "id": "msg-981",
+      "settles": {
+        "todo": "b5c3105f"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: design check of the lifecycle table (step 6, docs/mechanisms/reader-core.md \"Proposed: segments shared\"); waiting on jobs 261208-131357-fdbea4 261208-131401-41b913 261208-131402-91a0ad 261208-131410-d1d32a 261208-131414-966a98 261208-131429-4ec5e1; it asks: - The owner (via the lead): does `detent get`'s 1 ms bar include spawn and exec? (plan step 5) - The lead: design check of step 6's lifecycle table (reader-core.md, \"Proposed: segments shared across a namespace's generations\"). Its code needs the file set widened to src/detent_local/lazy_page_acces\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T13:57:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T13:57:11",
+      "by": "campaign",
+      "closed": "contributor resumed to write A7 from the A/Bs; security review launches when it reports",
+      "id": "msg-982",
+      "settles": {
+        "todo": "93c9e384"
+      },
+      "text": "to do, critical path first:\ntodo: review http-client-adoption (its journal says waiting on jobs 261208-125123-6369b2 261208-125131-ec4726 261208-125134-27554c 261208-125137-26a48d 261208-125139-935a5d 261208-125142-9b934e 261208-125145-75f221; then launch its security review; new): `campaign set http-client-adoption status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T14:07:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T14:07:37",
+      "by": "campaign",
+      "closed": "strata: fresh contributor reads round 4 and fills evidence; last-mile-reads: fresh contributor fixing fork_adoption, review after",
+      "id": "msg-983",
+      "settles": {
+        "todo": "df093f7a"
+      },
+      "text": "to do, critical path first:\ntodo: resume strata-close-flush-both-devices (its journal waits on jobs 261208-123805-d89abe, 261208-123619-01932e, 261208-123637-1ab6f3, 261208-123640-6f74ea, 261208-123643-18a36e, 261208-123647-066461, 261208-123653-f0b9e4, 261208-123657-a22bd4, 261208-123722-00daff, 261208-123725-eef36e and 261208-123728-185c8a, which passed 0 min ago; new): `campaign status strata-close-flush-both-devices`, read them, or park it with a reason\ntodo: review last-mile-reads (its journal says waiting on jobs 261208-132236-9f0712 261208-132350-d34eb4 261208-132357-3eac27 261208-132404-cee6fc 261208-132405-a9dca6 261208-132407-e9dd46 261208-132413-acece6 261208-132419-16c7df 261208-131357-fdbea4 261208-131410-d1d32a 261208-131414-966a98 261208-131429-4ec5e1; then launch its correctness review; new): `campaign set last-mile-reads status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T14:23:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T14:23:15",
+      "by": "campaign",
+      "closed": "parked after release (D193)",
+      "id": "msg-985",
+      "settles": {
+        "todo": "c27d70a7"
+      },
+      "text": "to do, critical path first:\ntodo: unpark voter-read-freshness (until http-client-adoption met; new): `campaign set voter-read-freshness status=active`, or park it again with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:35:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:35:19",
+      "by": "http-client-adoption",
+      "closed": "http-client-adoption landed at Detent:cc69a84a; pins agree at Detent:7532da52",
+      "id": "msg-943",
+      "text": "http-client-adoption: the brief's pin set fails tools/check_pins.py on one line: faultlab:0d1d33d's CMakeLists.txt declares journal_src at journal:a412175 (MemoryIO fixture generator, OFF option) vs the manifest's journal:a2f10bf. pin-wave ruling 13 had moved it under test/ (faultlab:535f606); faultlab:08dcfcb..0d1d33d put it back, and consensus:dacab03 pins that faultlab. Options in the journal's Blocked on 3: (a) faultlab fix + consensus re-pin, (b) check_pins skips a declare named differently from the manifest entry, (c) waive the line. The rest of the round proceeds at Detent:f3cf908."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:08:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:08:58",
+      "by": "kronuz",
+      "closed": "http-client-adoption landed at Detent:cc69a84a; pins agree at Detent:7532da52",
+      "id": "msg-951",
+      "text": "http-client-adoption: pins committed (Detent-wt http-client-adoption 55dc203f: http c483bc0, consensus b5c70f2, faultlab 86f9ce0). tools/check_pins.py there reports 1 mismatch: 'journal (CMakeLists.txt) declares faultlab at 0d1d33d; the manifest pins 86f9ce0'. journal:a2f10bf (and journal main) declares faultlab inside if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR), top-level only, never configured as Detent's dependency. Options: (a) check_pins.py skips declarations in that top-level-only block (tools/, outside my set; yours or widen me); (b) journal re-pins its test faultlab to 86f9ce0, then consensus and Detent re-pin journal (cascade); (c) waive the one mismatch, recorded. Recommend (a). Until ruled I submit verify and the evidence jobs at the next head (the pins gate will fail on this alone); say if you want me to hold them."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T14:23:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T14:23:06",
+      "by": "campaign",
+      "closed": "voter-read-freshness kept after release (D193)",
+      "id": "msg-984",
+      "items": {
+        "voter-read-freshness": "voter-read-freshness (until http-client-adoption met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "voter-read-freshness"
+        ]
+      },
+      "text": "http-client-adoption landed: unlocks voter-read-freshness (until http-client-adoption met: `campaign set voter-read-freshness status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -11920,6 +12146,12 @@
       "at": "2026-12-06T23:14:59",
       "check": "261206-231137-25291c",
       "commit": "5787e8ffa78d67e05a0f9ae1878bfe33d980f2eb",
+      "repo": "."
+    },
+    {
+      "at": "2026-12-08T14:29:14",
+      "check": "261208-142532-1b7623",
+      "commit": "7532da52ad70cf647128e270337ff31d7ac0417b",
       "repo": "."
     }
   ],
@@ -11989,7 +12221,9 @@
         "src/detent_local/state_cursor.cc",
         "src/detent_local/paged_snapshot_plan.hh",
         "src/detent_local/paged_snapshot_plan.cc",
-        "tests/detent_local/test_paged_snapshot_plan.cc"
+        "tests/detent_local/test_paged_snapshot_plan.cc",
+        "include/detent_delivery/coordinator.hh",
+        "src/detent_delivery/coordinator.cc"
       ],
       "landed": [],
       "lenses": [
@@ -11998,13 +12232,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "R1 design r2: B8's table count (sync_counters.hh) and D9, removing B9 (a records full copy at the agent's own cursor encoded then discarded); mutant 1 reuses forcing/relay-root-forced.patch",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "active",
+      "status": "review",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T10:33:51",
+      "updated": "2026-12-08T14:44:25",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
@@ -13524,6 +13757,178 @@
       "status": "landed",
       "title": "storage_wait_ns counts native job syncs on io_uring and FreeBSD AIO",
       "updated": "2026-12-01T17:42:51",
+      "worktree": ""
+    },
+    "completion-plain-data-barrier": {
+      "accepted": {
+        "durability": {
+          "at": "2026-12-08T12:42:00",
+          "base": "718aa37136920f9ad353ab4c8a6fc31c4f9dbfc9",
+          "blobs": {
+            "CHANGELOG.md": "100644:e730c918ad631d7a4ab97b0884bc6a803cabb369",
+            "README.md": "100644:cc21bb58c56dafd867c11f5525038716c2529161",
+            "docs/mechanisms/barriers.md": "100644:66bbde602808f9bb9c155d8ac42159ccf1dc7227",
+            "docs/mechanisms/completion-seam.md": "100644:aaf4fdbcbcd32120af920e38aef2cfeb6e017ad6",
+            "docs/mechanisms/flush-mode.md": "100644:55608ad41fbaf1d4363553c4d7c4ee5217089d7f",
+            "include/completion/posix_sync.h": "100644:73d1c470003e14b96cb3b3c0c3cdba206df26989",
+            "test/sync_calls_test.cc": "100644:803eefebff3b0e4eb48b8e133001147bba4440af",
+            "test/sync_data_cost.sh": "100755:17f40fdb38ed11bb2f8db9495a42f90a3c8f845c",
+            "test/sync_data_cost_probe.cc": "100644:6ac9454488bdd3ddd76aa5d6f7297058dfeede93",
+            "test/sync_primitives_test.cc": "100644:d94cb4339660db654a953f5449376b5b093e2a84",
+            "test/sync_seam_test.cc": "100644:c723b5b5cc69cd2e8490c3c9be16d1ce5fc56019",
+            "tools/mutants.py": "100644:67342d6f49c0ff51a029ee32639620ec5340535b"
+          },
+          "by": "review",
+          "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+          "criteria": "9d01dacbd87cd391",
+          "diffs": {
+            "CHANGELOG.md": "a8fd21828dca7f14",
+            "README.md": "7f08462ee492e877",
+            "docs/mechanisms/barriers.md": "3176265018244706",
+            "docs/mechanisms/completion-seam.md": "a9c0c87bbaffb904",
+            "docs/mechanisms/flush-mode.md": "4f731708bead2938",
+            "include/completion/posix_sync.h": "a8e74c10f50720eb",
+            "test/sync_calls_test.cc": "ad96eb02d2f11be2",
+            "test/sync_data_cost.sh": "a26338955d845f57",
+            "test/sync_data_cost_probe.cc": "96919e0d8e134739",
+            "test/sync_primitives_test.cc": "56b8a289c6bacd9e",
+            "test/sync_seam_test.cc": "80fbbd683f6a31b2",
+            "tools/mutants.py": "51b884f35c6637b5"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261208-123338-190fb4",
+                  "level": "light",
+                  "seconds": 38.7,
+                  "state": "done",
+                  "what": "completion-plain-data-barrier check suite at 928979661291"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "README.md",
+              "tools/mutants.py"
+            ],
+            "reason": "R1's fix re-anchors mutant f1 (tools/mutants.py) on the new table cell; README.md and the cost probe are docs and measurement, no mechanism"
+          },
+          "note": "",
+          "review": "8b608a612082b6b7927f62d346ba93d87ed7768e",
+          "reviewed": "2d5217a762483c1dbde73cf9f60c148898a03432",
+          "verdict": "CHANGES"
+        }
+      },
+      "after": [],
+      "base": "718aa37136920f9ad353ab4c8a6fc31c4f9dbfc9",
+      "branch": "quest/detent/completion-plain-data-barrier",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/completion/posix_sync.h",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "tools/mutants.py",
+        "README.md"
+      ],
+      "history": [
+        {
+          "at": "2026-12-08T12:41:39",
+          "lenses": [
+            [
+              "correctness",
+              "durability"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one reviewer per quest: the durability review carried the correctness questions (table by value, every caller, mutants killed); a second lens adds no separate expertise",
+          "voided": [
+            "durability"
+          ],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-08T12:42:19",
+          "ci": {
+            "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+            "runs": [
+              48155127670
+            ]
+          },
+          "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+          "criteria": {
+            "A1": "261208-123444-8c3144; fails without: 261208-115412-1576bb",
+            "A2": "`docs/mechanisms/flush-mode.md`, \"`sync_data` in plain mode: a barrier per turn\": \"On macOS in plain mode `File::sync_data` ... issues `F_BARRIERFSYNC`, still one call per turn (D198)\"; CHANGELOG.md 2026-12-08 \"macOS plain mode orders each turn\"",
+            "A3": "`docs/mechanisms/flush-mode.md` \"Cost\": fsync p50 34.2 us, p99 96.5 us; F_BARRIERFSYNC p50 245.0 us, p99 1,779.4 us (strict job 261208-122754-d793df, issued call checked per arm)",
+            "A4": "261208-123338-190fb4"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-123338-190fb4",
+              "level": "light",
+              "seconds": 38.7,
+              "state": "done",
+              "what": "completion-plain-data-barrier check suite at 928979661291"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "718aa37136920f9ad353ab4c8a6fc31c4f9dbfc9",
+          "reason": "",
+          "tested": "9289796612910bf2cb95d2cfa98094e46ae6a85e"
+        }
+      ],
+      "lenses": [
+        "durability"
+      ],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../completion",
+      "risk": "high",
+      "status": "landed",
+      "title": "macOS plain sync_data orders the turn (F_BARRIERFSYNC)",
+      "updated": "2026-12-08T12:42:22",
       "worktree": ""
     },
     "completion-sync-data": {
@@ -17436,9 +17841,43 @@
         "test/worker_test.cc",
         "test/completion_asio_test.cc"
       ],
-      "journal": "../Detent-wt/detent/consensus-journal-pin",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-08T12:47:55",
+          "ci": {
+            "commit": "8b10980dc74d4da2e438fc1038ec9698a1ae9d9f",
+            "runs": [
+              48134596059
+            ]
+          },
+          "commit": "8b10980dc74d4da2e438fc1038ec9698a1ae9d9f",
+          "criteria": {
+            "A1": "261208-105909-dbcf0c",
+            "A2": "261208-105915-dfb1a4; fails without: 261208-030352-e8d889, 261208-030355-37419b, 261208-091516-2a957b, 261208-091519-5795f3",
+            "A3": "261208-122822-20f3f6, 261208-104814-c49dd9; fails without: 261208-104855-577d85, 261208-104858-28dca5"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "8b10980dc74d4da2e438fc1038ec9698a1ae9d9f",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-122822-20f3f6",
+              "level": "light",
+              "seconds": 841.4,
+              "state": "done",
+              "what": "consensus-journal-pin check suite at 8b10980dc74d"
+            }
+          ],
+          "final": true,
+          "from": "b5c70f22cd597255051ab97b88d6ddaeeb72d6f9",
+          "reason": "",
+          "tested": "8b10980dc74d4da2e438fc1038ec9698a1ae9d9f"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -17446,10 +17885,10 @@
       "repo": "../consensus",
       "risk": "normal",
       "scope": "finishing",
-      "status": "active",
+      "status": "landed",
       "title": "consensus runs on journal-record-order's journal",
-      "updated": "2026-12-08T10:47:43",
-      "worktree": "../consensus-wt/detent/consensus-journal-pin"
+      "updated": "2026-12-08T12:47:59",
+      "worktree": ""
     },
     "consensus-late-append": {
       "accepted": {
@@ -26302,6 +26741,141 @@
       "updated": "2026-12-01T18:45:37",
       "worktree": ""
     },
+    "faultlab-plain-data-barrier": {
+      "accepted": {
+        "durability": {
+          "at": "2026-12-08T12:42:04",
+          "base": "0d1d33d663ad17e1b5c1c22dcc3072eb33fb3dc9",
+          "blobs": {
+            "CHANGELOG.md": "100644:ef10705295bd331d36b6c2a276f1bf375ebff01e",
+            "docs/api.md": "100644:213d27a141a36a2d394a0813f54ad2360f6baca6",
+            "docs/mechanisms/crash-model.md": "100644:c2a3b7f5079833d8307f56f67dac50ccc0f18cb6",
+            "include/faultlab/faultfs/file.h": "100644:aa0c53fc3ba3bc32886494cd2866fd6052eabc9c",
+            "include/faultlab/faultfs/filesystem.h": "100644:7cd99ed468117c04c0e0ddecfd05131dc5ec2998",
+            "include/faultlab/faultfs/types.h": "100644:591722741fa3d1bfe876f4757a532082007cd72d",
+            "test/model_test.cc": "100644:7dcb1c029f71f44beb13d97aec4c3c262ea60f5a"
+          },
+          "by": "review",
+          "commit": "1e9cf69a58ba311347f85c0f9b6e309f480bfe9e",
+          "criteria": "20396ad207283e85",
+          "diffs": {
+            "CHANGELOG.md": "b80ce654794104c2",
+            "docs/api.md": "74784dc4c6d6c953",
+            "docs/mechanisms/crash-model.md": "e690b94927b3db2a",
+            "include/faultlab/faultfs/file.h": "82aa33b9b59683d9",
+            "include/faultlab/faultfs/filesystem.h": "c4dac6748446d7f0",
+            "include/faultlab/faultfs/types.h": "4adeab0d3d1d5c2f",
+            "test/model_test.cc": "4425cb2173817e50"
+          },
+          "findings": {},
+          "note": "",
+          "review": "8217b3bf94f151159b1035df5f58782c52345748",
+          "reviewed": "1e9cf69a58ba311347f85c0f9b6e309f480bfe9e",
+          "verdict": "APPROVE"
+        }
+      },
+      "after": [],
+      "base": "0d1d33d663ad17e1b5c1c22dcc3072eb33fb3dc9",
+      "branch": "quest/detent/faultlab-plain-data-barrier",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/faultlab/faultfs/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "history": [
+        {
+          "at": "2026-12-08T12:41:43",
+          "lenses": [
+            [
+              "correctness",
+              "durability"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one reviewer per quest: the durability review carried the correctness questions (table by value, every caller, mutants killed); a second lens adds no separate expertise",
+          "voided": [
+            "durability"
+          ],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-08T12:53:24",
+          "ci": {
+            "carried": true,
+            "commit": "1e9cf69a58ba311347f85c0f9b6e309f480bfe9e",
+            "runs": [
+              48148101401
+            ]
+          },
+          "commit": "1704d84029447c5c9d928e79a991a3f251d1be91",
+          "criteria": {
+            "A1": "261208-115708-9890b9 (passed at 1e9cf69a58ba; only 1 merge from main since, none touching its files); fails without: 261208-115710-0dff75",
+            "A2": "`docs/mechanisms/crash-model.md`, \"Plain and full syncs\": \"A plain `File::sync_data` on macOS is F_BARRIERFSYNC, as completion issues it (D198)\"; `docs/api.md`: \"set_flush_mode(flush_mode, sync_platform = host_platform)\"; CHANGELOG.md 2026-12-08 \"macOS plain `sync_data` is a barrier in the model\"",
+            "A3": "261208-115712-6dc76d (passed at 1e9cf69a58ba; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "1e9cf69a58ba311347f85c0f9b6e309f480bfe9e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-115712-6dc76d",
+              "level": "light",
+              "seconds": 40.0,
+              "state": "done",
+              "what": "faultlab-plain-data-barrier check suite at 1e9cf69a58ba"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "1e9cf69a58ba311347f85c0f9b6e309f480bfe9e",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "86f9ce0520ec772112a8b714418f509064282ff4",
+          "reason": "",
+          "tested": "1704d84029447c5c9d928e79a991a3f251d1be91"
+        }
+      ],
+      "lenses": [
+        "durability"
+      ],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../faultlab",
+      "risk": "high",
+      "status": "landed",
+      "title": "faultlab models macOS plain sync_data as a barrier",
+      "updated": "2026-12-08T12:53:25",
+      "worktree": ""
+    },
     "first-read-1ms": {
       "accepted": {
         "correctness": {
@@ -27322,18 +27896,20 @@
     "http-client-adoption": {
       "accepted": {
         "security": {
-          "at": "2026-12-07T23:34:52",
-          "base": "e7b40fa48766a7f45cc73be008bafbf89d759063",
+          "at": "2026-12-08T14:21:38",
+          "base": "11e482e114ee88276718ce06489ab82912410aea",
           "blobs": {
             "CMakeLists.txt": "100644:ce684e5d8e98f398f47ece4c3f93827911134edf",
-            "cmake/dependencies.json": "100644:6b7c096ec94fa728843b6840d258a463ccc0dfba",
-            "docs/EXTRACTION_CHECKLIST.md": "100644:33caf4fc685c27dff82e1125ec90dc63493c2bed",
+            "cmake/dependencies.json": "100644:681f287882d700c5a695e769a3fca089669af5a1",
+            "docs/EXTRACTION_CHECKLIST.md": "100644:22f478890a2b29f790b30c8cd87539e70bd5a329",
             "docs/SHARED_LIBRARY_DECISIONS.md": "100644:70263bf3095135daa50bc6e57a3a18df5ae6b762",
             "docs/mechanisms/status-probe.md": "100644:ee80821db9508f93ff0f06abad0a0c1712f1a76b",
+            "docs/perf/http-client-adoption.md": "100644:7c97f8c387163340be816f87c613d4a652cdadb0",
             "include/detent_delivery/client.hh": "100644:400e56c0b24bbb2969fff37c455b872fd63a37d9",
             "include/detent_delivery/namespace_session.hh": "100644:33a503caa124b76ca570a7486b0e2239c1be9c6d",
             "include/detent_transport/https_client.hh": "100644:84a7465a1ad44e9a6216191a8ec275f7d627f517",
             "src/CMakeLists.txt": "100644:514b160ba955904ce8113a8e1042506a149c33e3",
+            "src/detent_authority/peer_history.cc": "100644:054cdf956aa22f5332f6f753b03ed61d3c11c1aa",
             "src/detent_delivery/CMakeLists.txt": "100644:dbe0280f0eb33a8f227166099d274411b8a5178d",
             "src/detent_delivery/client.cc": "100644:02d326752ac1b23d8685921156519d38edba77ee",
             "src/detent_delivery/connection_cache.cc": "deleted",
@@ -27345,29 +27921,33 @@
             "src/detent_relay/CMakeLists.txt": "100644:4698d981ad1856280c1e27419f48db59bc0d67c3",
             "src/detent_relay/http_upstream.cc": "100644:30bbb3be4b2843c1ed3b0555f0d54ec7a97e5844",
             "tests/detent_authority/CMakeLists.txt": "100644:167c7fbfcb1bd79e834ca553de6fae46376e93ba",
+            "tests/detent_authority/test_history_large_base.cc": "100644:ccf85c8da2445817885d1af23d849009a91f63c4",
+            "tests/detent_authority/test_history_transport.cc": "100644:cb11a677b174c302cbb23bc38284f44df0215786",
             "tests/detent_delivery/CMakeLists.txt": "100644:af00665fd76c256f2934257e06e6062dff86ad8a",
-            "tests/detent_delivery/bench_client_paths.cc": "100644:a3974b6370846c45ac80a516b8d2c69c74025f40",
-            "tests/detent_delivery/bench_client_paths.sh": "100755:a6c37adbf3107ec2c2350f72f53e8d2651f11465",
-            "tests/detent_delivery/client_adoption_checks.sh": "100755:dac9ee91d90a45ab52c9bbe89ec383edd63c1bb4",
+            "tests/detent_delivery/bench_client_paths.cc": "100644:a63fcfcc601a49e03341cd4a9590ec8cd531a6b9",
+            "tests/detent_delivery/bench_client_paths.sh": "100755:0ecb1e51fd03356b3568b64594f320e3ab610d01",
+            "tests/detent_delivery/client_adoption_checks.sh": "100755:82d1cab6576f776ac2d3ede43d3e06b8930d3e01",
             "tests/detent_delivery/test_client_wire.cc": "100644:08467cdbe737943d5efae0ee47a2cd73dc3b61a6",
             "tests/detent_delivery/test_connection_cache.cc": "deleted",
             "tests/detent_delivery/test_connection_pool.cc": "100644:f0dc22dc699fba151d9b0de393e68e1f7fccd779",
             "tests/detent_delivery/test_session_head_admission.cc": "100644:c1bd8bc8ea08523f6282683756f01f26e8317a13",
-            "tests/detent_relay/test_http_upstream.cc": "100644:af4a5ff4d19019a7a592e04d974ac3398d8d80d6"
+            "tests/detent_relay/test_http_upstream.cc": "100644:998a02524ef509e234c3dcd98507c7dae6813ed9"
           },
           "by": "review",
-          "commit": "0006f413e7c89df30d8bc46b0620fba15ec2cfd9",
+          "commit": "6946416c9597fa9c6d1a250194e5cca0424bfd43",
           "criteria": "5411135cf1873a65",
           "diffs": {
             "CMakeLists.txt": "7a0590e1f08f4067",
-            "cmake/dependencies.json": "108096afc60df813",
-            "docs/EXTRACTION_CHECKLIST.md": "41c39642bb4054fc",
+            "cmake/dependencies.json": "8b90541ef7dc153e",
+            "docs/EXTRACTION_CHECKLIST.md": "d6ba72174a650e5e",
             "docs/SHARED_LIBRARY_DECISIONS.md": "91812869dc1e4d75",
             "docs/mechanisms/status-probe.md": "167c7729149c2682",
+            "docs/perf/http-client-adoption.md": "25b67ff7c988d887",
             "include/detent_delivery/client.hh": "74a90bcf684f1984",
             "include/detent_delivery/namespace_session.hh": "1461b9030f9df87a",
             "include/detent_transport/https_client.hh": "4cf9041671b52d6d",
             "src/CMakeLists.txt": "766f9cad5dad01d2",
+            "src/detent_authority/peer_history.cc": "db143cb5e7224390",
             "src/detent_delivery/CMakeLists.txt": "046ac3221924f849",
             "src/detent_delivery/client.cc": "288e116578710e0d",
             "src/detent_delivery/connection_cache.cc": "78ceed5b4e748e18",
@@ -27379,20 +27959,22 @@
             "src/detent_relay/CMakeLists.txt": "1705e296eb70dee2",
             "src/detent_relay/http_upstream.cc": "db44deccab55960c",
             "tests/detent_authority/CMakeLists.txt": "1bfbdf2801f74491",
+            "tests/detent_authority/test_history_large_base.cc": "b543b093474715ca",
+            "tests/detent_authority/test_history_transport.cc": "1f6f71df6e89391c",
             "tests/detent_delivery/CMakeLists.txt": "72ed0fc3ff19a4ae",
-            "tests/detent_delivery/bench_client_paths.cc": "93906cb6b0f32638",
-            "tests/detent_delivery/bench_client_paths.sh": "13f36f66cd8ebd24",
-            "tests/detent_delivery/client_adoption_checks.sh": "913af5fdfd8fc9ed",
+            "tests/detent_delivery/bench_client_paths.cc": "0de8a1a55335ef47",
+            "tests/detent_delivery/bench_client_paths.sh": "8a3239938bdc2486",
+            "tests/detent_delivery/client_adoption_checks.sh": "c555101d8dc3df04",
             "tests/detent_delivery/test_client_wire.cc": "ac804bf38a41cc75",
             "tests/detent_delivery/test_connection_cache.cc": "8511c3719f4a89a3",
             "tests/detent_delivery/test_connection_pool.cc": "f641ff6bdceb60fe",
             "tests/detent_delivery/test_session_head_admission.cc": "515ca8a67aad95aa",
-            "tests/detent_relay/test_http_upstream.cc": "debde026d4b246ba"
+            "tests/detent_relay/test_http_upstream.cc": "4661686262538604"
           },
           "findings": {},
           "note": "",
-          "review": "61f9749404625cd58cce7a61fd42aadfc382adf0",
-          "reviewed": "0006f413e7c89df30d8bc46b0620fba15ec2cfd9",
+          "review": "66cd4a78eb8c76041e5e396c1a8a9196b7095334",
+          "reviewed": "23dd8a92bced61c4de932e23065664a593abeaa6",
           "verdict": "APPROVE"
         }
       },
@@ -27558,25 +28140,121 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T14:22:52",
+          "ci": {
+            "commit": "17198600d4864e58c49aff9fcff48bf9b867333a",
+            "runs": [
+              48158690510,
+              48158689602
+            ]
+          },
+          "commit": "cc69a84a1e36d64b3c31811756e36875e5f714d3",
+          "criteria": {
+            "A1": "261208-125123-6369b2 (passed at 7463025c8d51; ignores docs-only docs/perf/http-client-adoption.md), 261208-125124-a6d4c1 (passed at 7463025c8d51; ignores docs-only docs/perf/http-client-adoption.md), 261208-125131-ec4726",
+            "A10": "261208-125137-26a48d",
+            "A11": "261208-125139-935a5d",
+            "A12": "261208-125134-27554c",
+            "A13": "261208-125142-9b934e, 261208-125145-75f221",
+            "A14": "[artifact] `docs/EXTRACTION_CHECKLIST.md`, \"EX-2 inventory\" (Detent:e858230)",
+            "A2": "[manual] lead: http and reactor on their mains, CI runs named",
+            "A3": "261208-125123-6369b2 (passed at 7463025c8d51; ignores docs-only docs/perf/http-client-adoption.md), 261208-125124-a6d4c1 (passed at 7463025c8d51; ignores docs-only docs/perf/http-client-adoption.md)",
+            "A4": "261208-125134-27554c",
+            "A5": "261208-125137-26a48d; fails without: 261207-230125-accac3, 261207-230128-64f610",
+            "A6": "261208-125142-9b934e, 261208-125145-75f221",
+            "A7": "[artifact] `docs/perf/http-client-adoption.md`, \"Exclusive A/B (A6, A13)\" (Detent:3bc5a0d)",
+            "A8": "[artifact] `docs/EXTRACTION_CHECKLIST.md`, EX-2's row (Detent:49a1ca3)",
+            "A9": "[manual] lead names the http commit (http:fb99151) and its CI run (48006619911, green)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "49a1ca38a204b869a59e12f22fde9e5f881d4608",
+              "docs": [
+                "docs/perf/http-client-adoption.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-125123-6369b2",
+              "level": "light",
+              "seconds": 1590.9,
+              "state": "done",
+              "what": "http-client-adoption check native at 49a1ca38a204"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "49a1ca38a204b869a59e12f22fde9e5f881d4608",
+              "docs": [
+                "docs/perf/http-client-adoption.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-125124-a6d4c1",
+              "level": "none",
+              "seconds": 6.0,
+              "state": "done",
+              "what": "http-client-adoption check pins at 49a1ca38a204"
+            },
+            {
+              "check": "asan",
+              "ci": "ci:linux-asan-ubsan",
+              "commit": "17198600d4864e58c49aff9fcff48bf9b867333a",
+              "state": "done"
+            },
+            {
+              "check": "tsan",
+              "ci": "ci:linux-tsan",
+              "commit": "17198600d4864e58c49aff9fcff48bf9b867333a",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "68524b001baf2eb13b0f6f8f25b77ed64f262572",
+          "reason": "",
+          "tested": "ac6b92e769a642b5490d4bfd18f47093decc9ce4"
+        }
+      ],
       "lenses": [
         "security"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-07T14:47:48",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "cc69a84a1e36",
+          "at": "2026-12-07T14:47:48",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead answers: 1. Xapiand lead agreed (msg-911) on four conditions, now in the quest's Contracts (Detent:e1baa74f); record them in docs/SHARED_LIBRARY_DECISIONS.md. 2. Design review of the pool lifecycle, the header-byte charge (Limit 2), the blocking-caller driver and the TLS move is running; its file will be .campaign/detent/reviews/http-client-adoption-design.md. 3. File set widened: src/detent_relay/http_upstream.*, src/detent_relay/CMakeLists.txt, src/detent_relay/main.cc, src/detent_authority/main.cc, tests/detent_relay/test_http_upstream*, tests/detent_authority/test_transport_https.cc, docs/SHARED_LIBRARY_DECISIONS.md. tests/detent_relay/CMakeLists.txt stays with voter-read-freshness; ask if you need it."
+        },
+        {
+          "announced": {
+            "at": "2026-12-08T08:10:44",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "cc69a84a1e36",
+          "at": "2026-12-08T08:10:44",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "lead: Blocked on 3 answered: final pins consensus:b5c70f2 (consensus main), faultlab:86f9ce0 (faultlab main), http:c483bc0 (http main). Blocked on 1 was ruled earlier by the brief's pin set. Update the journal's Blocked on."
+        }
       ],
       "milestone": "M2 Integration (RC-1)",
       "needs": [
         "pin-wave"
       ],
       "provides": [],
-      "reason": "pins consensus-journal-pin's landed consensus commit (journal:804b671); lands after it",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "blocked",
+      "status": "landed",
       "title": "EX-2: shared HTTP clients and common TLS",
-      "until": [
-        "consensus-journal-pin"
-      ],
-      "updated": "2026-12-08T09:13:22",
+      "updated": "2026-12-08T14:23:06",
       "worktree": "../Detent-wt/detent/http-client-adoption"
     },
     "http-coroutines": {
@@ -32237,8 +32915,42 @@
       "worktree": ""
     },
     "journal-running-cut": {
-      "accepted": {},
-      "after": [],
+      "accepted": {
+        "durability": {
+          "at": "2026-12-08T14:04:53",
+          "base": "125047b892c7ee7990db507cb3a73b132a92dc06",
+          "blobs": {
+            "CHANGELOG.md": "100644:0d963c093d1c18c1ca087bb350d6a7bd4823c19e",
+            "CMakeLists.txt": "100644:2b720fefac3ce3c0df703466db72e9938a68f0d0",
+            "docs/mechanisms/record-order.md": "100644:9edaeb3d6a2c5dd1af979c84da5e116eb9aa9f81",
+            "include/journal/turn_log.h": "100644:97775ed1379bd03a7989ffc0ffa7e365c10dbea1",
+            "test/completion_test.cc": "100644:6e0b2aef02facd0bfb5551fe1d087139b0f6e87c",
+            "test/sync_mode_test.cc": "100644:aa3c03ee73d8f086a7a2e1d4507543fe337e3915",
+            "test/turn_log_power_test.cc": "100644:89ddf1995d75458fcd440916a34947bcaa8c55c1"
+          },
+          "by": "review",
+          "commit": "811d0ceca984a292393db3eb291103f6b98f2b43",
+          "criteria": "cff008f4a616da42",
+          "diffs": {
+            "CHANGELOG.md": "6b4cb5a0148736cb",
+            "CMakeLists.txt": "4dbebc4d595ffb3a",
+            "docs/mechanisms/record-order.md": "cac77c90361d831b",
+            "include/journal/turn_log.h": "6e71b8dd6ad23d2a",
+            "test/completion_test.cc": "b32403146fff9a1a",
+            "test/sync_mode_test.cc": "8f50b89bb463571f",
+            "test/turn_log_power_test.cc": "e9a0fa2826860881"
+          },
+          "findings": {},
+          "note": "",
+          "review": "f0a97e570e7e7e11b6ae88139f2ec2b3f512daaa",
+          "reviewed": "811d0ceca984a292393db3eb291103f6b98f2b43",
+          "verdict": "APPROVE"
+        }
+      },
+      "after": [
+        "completion-plain-data-barrier",
+        "faultlab-plain-data-barrier"
+      ],
       "base": "125047b892c7ee7990db507cb3a73b132a92dc06",
       "branch": "quest/detent/journal-running-cut",
       "checks": [
@@ -32258,10 +32970,79 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-08T12:41:47",
+          "lenses": [
+            [
+              "correctness",
+              "durability"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one reviewer per quest: the durability review carried the correctness questions (table by value, every caller, mutants killed); a second lens adds no separate expertise",
+          "voided": [
+            "durability"
+          ],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
+      ],
       "journal": "../Detent-wt/detent/journal-running-cut",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-08T14:05:02",
+          "ci": {
+            "commit": "811d0ceca984a292393db3eb291103f6b98f2b43",
+            "runs": [
+              48163682790
+            ]
+          },
+          "commit": "811d0ceca984a292393db3eb291103f6b98f2b43",
+          "criteria": {
+            "A1": "`docs/mechanisms/record-order.md` at journal:8c9e116: L1's row, \"L1: a turn and the next, in plain mode\" and \"The class\" (the fixes' rows follow the lead's ruling)",
+            "A2": "261208-134106-8409be; fails without: 261208-125717-413726",
+            "A3": "261208-134101-a85219; fails without: 261208-115137-d0280a",
+            "A4": "261208-131816-6df97f; fails without: 261208-131818-42e0e8"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "811d0ceca984a292393db3eb291103f6b98f2b43",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-131816-6df97f",
+              "level": "light",
+              "seconds": 203.1,
+              "state": "done",
+              "what": "journal-running-cut check suite at 811d0ceca984"
+            }
+          ],
+          "final": true,
+          "from": "125047b892c7ee7990db507cb3a73b132a92dc06",
+          "reason": "",
+          "tested": "811d0ceca984a292393db3eb291103f6b98f2b43"
+        }
+      ],
       "lenses": [
-        "correctness"
+        "durability"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-08T12:23:59",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "811d0ceca984",
+          "at": "2026-12-08T12:23:59",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "When you pin completion past 2d5217a: journal's test/sync_mode_test.cc (`follows` at line 226 and `table()`) encodes plain macOS sync_data as fsync and will fail; update it to D198's barrier_fsync (completion-plain-data-barrier review R3)."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [
@@ -32270,9 +33051,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "landed",
       "title": "A plain two-disk power cut during a write racing a checkpoint keeps the group",
-      "updated": "2026-12-08T11:17:46",
+      "updated": "2026-12-08T14:05:04",
       "worktree": "../journal-wt/detent/journal-running-cut"
     },
     "journal-store-found": {
@@ -33240,7 +34021,10 @@
         "src/detent_local/store_table.cc",
         "src/detent_local/generation.cc",
         "src/detent_local/prepared_reader.cc",
-        "src/detent_local/lazy_page_access.cc"
+        "src/detent_local/lazy_page_access.cc",
+        "tests/detent_reader/test_reader_core.cc",
+        "src/detent_local/lazy_page_access.hh",
+        "docs/mechanisms/verified-page-bitmap.md"
       ],
       "landed": [],
       "lenses": [
@@ -33249,13 +34033,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "R2 plan steps 1, 2 and 4: the reader's refresh walk and the cold path's serial reads; step 3 (a format change) waits for a design review, step 5 for the owner",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
       "status": "active",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-08T11:24:16",
+      "updated": "2026-12-08T13:19:57",
       "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
@@ -35486,6 +36269,42 @@
       "status": "landed",
       "title": "M1: Kronuz pins at their heads, with the W5 evidence",
       "updated": "2026-11-08T12:45:35"
+    },
+    "macos-native-counts": {
+      "accepted": {},
+      "after": [],
+      "base": "021b4df875fe60b516628c6f7c6e052b2de9574c",
+      "branch": "quest/detent/macos-native-counts",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 120,
+          "name": "native"
+        },
+        {
+          "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+          "level": "none",
+          "minutes": 10,
+          "name": "pins"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_service.cc",
+        "tests/detent_authority/test_transport_peers.cc"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "active",
+      "title": "Detent's authority tests count macOS file primitives where the queue counts none native",
+      "updated": "2026-12-08T15:41:36",
+      "worktree": "../Detent-wt/detent/macos-native-counts"
     },
     "managed-failover": {
       "accepted": {},
@@ -48481,7 +49300,10 @@
         "docs/mechanisms/refound.md",
         "CHANGELOG.md",
         "CMakeLists.txt",
-        "bench/refound/refound_cost.cc"
+        "bench/refound/refound_cost.cc",
+        "include/strata/group/install.hh",
+        "test/group/install_test.cc",
+        "test/group/install_mutants.py"
       ],
       "journal": "../Detent-wt/detent/strata-close-flush-both-devices",
       "landed": [],
@@ -48493,14 +49315,51 @@
         "journal-record-order"
       ],
       "provides": [],
-      "reason": "release item per D193's classification",
       "repo": "../strata",
       "risk": "high",
       "scope": "finishing",
       "status": "review",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T10:58:52",
+      "updated": "2026-12-08T12:45:04",
       "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
+    },
+    "strata-flush-cost": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "journal"
+      ],
+      "files": [
+        "include/strata/**",
+        "src/**",
+        "test/group/**",
+        "bench/refound/**",
+        "docs/mechanisms/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "strata-close-flush-both-devices"
+      ],
+      "provides": [],
+      "repo": "../strata",
+      "risk": "high",
+      "status": "planned",
+      "title": "strata's no-loss flushes cost a barrier on one device and nothing extra in full mode",
+      "updated": "2026-12-08T12:50:37"
     },
     "superseded-sweep": {
       "accepted": {},

@@ -1,4 +1,4 @@
-> Status: CURRENT (2026-11-04) how `detent-authority --status` reads an authority's health, from `src/detent_authority/main.cc` and `include/detent_transport/https_client.hh`.
+> Status: CURRENT (2026-12-07) how `detent-authority --status` reads an authority's health, from `src/detent_authority/main.cc`, `include/detent_transport/https_client.hh` and http's client (`http_client.h`, `http_client_tls.h`).
 
 # Authority status probe
 
@@ -16,15 +16,19 @@ server and does not take the process lock.
 
 ## Exchange
 
-`detent::transport::https_health` and `detent::transport::http_health` share `detail::exchange_health`. Each connects
-(and handshakes, for TLS), writes `GET /v1/health HTTP/1.1` with `Connection: close`, and feeds the reply to
-`http_parser` in 4096-byte reads.
+`detent::transport::https_health` and `detent::transport::http_health` run on http's client. Each connects
+(`http::client::connect`: TCP, then for TLS a `reactor::tls::Stream` with the name bound and the handshake), and
+`detail::exchange_health` writes `GET /v1/health HTTP/1.1` with `Connection: close` (`http::Request::serialize`) and
+reads the reply with `http::client::exchange` into an `http::ResponseParser`, 16 KiB per read.
 
-1. The body is bounded by `maximum_bytes` (65,536 by default). The bound applies to the bytes read and to the body
-   appended, and an overrun throws `health response bound`.
-2. A malformed reply throws `health response framing`. A status other than 200 throws `health endpoint failed`.
-3. One `task::deadline` covers connect, handshake, write and read (two seconds by default); an expired deadline throws
-   `health deadline`. A silent peer ends the probe at the deadline.
+1. The parser's `body_bytes` and `wire_bytes` limits are `maximum_bytes` (65,536 by default); its head limits are
+   http's (65,536 header bytes, 128 fields). A limit passed, or a reply cut short, throws `health response bound`.
+2. A malformed reply, or bytes after it, throws `health response framing`. A status other than 200 throws
+   `health endpoint failed`. A failed connect or handshake (`http::client::Error` with `trust` for a certificate or name
+   that does not verify) and a failed write throw the client's own error.
+3. `http::client::run` runs the probe on a private loop on the caller's thread, with one deadline on that loop for
+   connect, handshake, write and read (two seconds by default); an expired deadline throws `health deadline`. A silent
+   peer ends the probe at the deadline. `run` refuses a task scheduler's thread (`std::logic_error`).
 
 `--status` prints `not reachable: <reason>` and exits 1 on any exception, and exits 0 after printing the body
 otherwise. It also prints `running (pid N)` first when the pid file named for the port holds a live lock.

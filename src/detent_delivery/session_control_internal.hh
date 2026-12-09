@@ -8,4 +8,6 @@ namespace detent::delivery::detail {
 SessionResetReason session_reset_reason(unsigned status, std::string_view error, std::string_view reason);
 // The transport half of ClientOptions: TLS that verifies its peer, endpoint, host, token, bounds.
 void validate_transport(const ClientOptions &);
+// The pool's key: a connection authenticated for one hostname and token is never leased to another.
+http::client::Key connection_key(const ClientOptions &);
 } // namespace detent::delivery::detail
