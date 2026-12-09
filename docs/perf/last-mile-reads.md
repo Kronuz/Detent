@@ -16,7 +16,11 @@ cases meet 1 ms at p50 and p99; 3 miss it:
 1. C3 S4, the first read after eviction: 2.24 ms p50, 4.27 ms p99 (`main` 2.29 / 4.35 ms).
 2. C3 S1000: 2.60 ms p50, 4.88 ms p99 (`main` 2.75 / 5.20 ms).
 3. C2 S4, the unchanged knob after a republish: 540 us p50, 1.08 ms p99 (`main` 438 us / 1.07 ms): over at
-   p99 only, from the CPU's lowest clock state after an idle sleep ("Step 4").
+   p99 only, from the CPU's lowest clock state after an idle sleep ("Step 4"). Step 7 since: 1.03 ms
+   p99 (fac827); the remaining 27 us is a first touch and step 7's name checks ("Step 7's remainder").
+
+Residency (5e1aeb): with the store wired, C3 meets the bar at both shapes (S4 564 / 828 us, S1000
+426 / 700 us); the owner decides whether the agent wires it ("C3's bounds").
 
 C2 S1000, over at `main` (1.14 ms p50, 1.57 to 1.58 ms p99), meets it at head (0.46 ms p50, 0.71 to
 0.96 ms p99). `detent get`'s spawn to exit (4.37 ms resident, 7.80 ms evicted) is reported beside the
@@ -99,7 +103,7 @@ C2 S4's p99 below). So the bar needs both halves cut: the waits overlapped or re
 CPU (0.88 to 1.0 ms, against C1's 0.49 ms) reduced, before p50 reaches 1 ms; p99 needs the work at
 p50 to be about half the bar.
 
-**C2 S4 unchanged (over by 80 us at p99).** Every run's slowest unchanged read is 1.04 to 1.10 ms at both
+**C2 S4 unchanged (over by 80 us at p99 here; 27 us after step 7).** Every run's slowest unchanged read is 1.04 to 1.10 ms at both
 builds (one 30.6 ms preemption at head): the slow mode of "Step 4", the median work at the CPU's
 lowest clock. The changed read, which maps one segment, meets the bar (862 us p99); the unchanged
 read maps and verifies a second one, the full segment, when the previous generation's reads never
@@ -109,7 +113,9 @@ mapped it ("Step 6": its offers are only what the donor mapped).
 
 Estimates from the phases above until a before/after measures them; none is built.
 
-1. C2 S4 unchanged, p99 (80 us over). Offers carried forward: a new table is offered the donor's
+1. C2 S4 unchanged, p99. Step 7 (offers carried forward) is built and kept: 1,105 to 1,027 us, still
+   27 us over; the rest is a first touch and step 7's own name checks ("Step 7's remainder"). Step 3
+   is what remains (estimated 0.94 to 0.96 ms). The estimate before step 7 was built: a new table is offered the donor's
    offers it did not adopt as well as what the donor mapped, so a namespace's full segment stays
    mapped and checked while its generations reference it. The unchanged read then opens one segment,
    as the changed read does (862 us p99, met): `seg.*` 62 us at full clock, about 120 us in the slow
@@ -585,6 +591,76 @@ each run reads the same keys in the same order, and the slow reads recur at the 
 both builds. Why the unchanged read still costs more than the changed one: "Step 7's remainder"
 below.
 
+### Step 7's remainder: why C2 S4 unchanged stays at 1.03 ms
+
+Strict 261208-192437-c7d73e (Detent:4c489d1e), exit 0, log read whole (no `FAIL`): the profile build
+(the marks) with `DETENT_READ_COUNTERS=ON`, `core-replace:S4`, six A/A pairs at head (step 7, the
+code of Detent:5b4c85f0) and then at base Detent:9e397527 (step 6). Each first read records how often
+each mark ran: `seg.mmap` is a segment opened, `seg.bitmap` one published (opened or adopted),
+`page.verify` a page hashed; `bytes_hashed` counts every SHA-256 input (pages, the image, the
+metadata, the table). The marks build replaces the `pages_verified` counter with its mark, so that
+counter reads 0. Reads per value, of 600 a kind and build:
+
+| Build | Case | Segments opened | Segments published | Pages verified | Bytes hashed |
+|---|---|---|---|---|---|
+| head | changed | 1 (600) | 1 (600) | 1 (600) | 4,092-4,093 |
+| head | unchanged | 1 (600) | 2 (600) | 1 (12), 2 (264), 3 (252), 4 (72) | 4,093-9,218, mostly 7,537-8,743 |
+| base | changed | 1 (600) | 1 (600) | 1 (600) | 4,092-4,093 |
+| base | unchanged | 1 (276), 2 (324) | 2 (600) | 2 (192), 3 (264), 4 (144) | 7,537-9,218 |
+
+Step 7 did what it was built for: at head no unchanged read opens a second segment (324 of 600 did at
+base); the full segment is adopted. What still separates the unchanged read from the changed one,
+mark by mark (microseconds; "full" is the median over the twelve runs' medians, "slow" the median of
+the head's 16 slowest unchanged reads, 1.00 to 1.19 ms, all from the slow clock):
+
+| Mark | Changed, full | Unchanged, full | Unchanged, slow | Base unchanged, slow | What it is |
+|---|---|---|---|---|---|
+| `page.verify` + `page.first_touch` | 21.2 | 53.8 | 142.3 | 127.3 | 1 to 3 more pages hashed (about 4 KB more) |
+| `seg.bitmap` | 2.5 | 13.6 | 32.2 | 12.0 | the adoption's name check (`fstatat`) |
+| `generation` | 16.4 | 17.6 | 52.2 | 6.7 | step 7's name check of each carried offer, at every table built |
+| `seg.open_fstat` .. `seg.fstatat` | 61.1 | 59.5 | 135.8 | 246.3 | one segment opened, checked, mapped (two at base) |
+| sum of all marks | 358.6 | 403.4 | | | |
+
+1. The pages. The unchanged knob is one of 25,000 picked at random, so its leaf (and often an
+   interior page above it) in the full segment has never been verified by this process: that is a
+   first touch (C4's 22 / 33 us) on top of the publish's cost, and the trust model hashes every page
+   before its first use. 32 us at full clock, about 75 us more at the slow clock. No reader change
+   removes it short of not verifying.
+2. The checks. Step 7 added one `fstatat` per carried offer to every table built, changed or
+   unchanged (`generation` 3.9 to 16.4 us full; 6.7 to 52.2 us slow: about two offers a table, the
+   full segment and the superseded deltas collection has not removed yet), and the adoption checks
+   the name again (11 us full, 20 us slow). The changed read pays the first (its p99 858 to 883 us).
+3. Net: the second segment's open (about 110 us slow) is gone, the checks put back about 65 us slow,
+   and the first-touch pages stay. 1,105 to 1,027 us, against the 0.93 to 0.96 ms estimate, which
+   assumed the unchanged read would cost what the changed one does; it costs a first touch more.
+
+**What a reader change could still take.** None closes the 27 us with margin while keeping the tests
+(D152):
+
+- Checking a carried offer only at adoption (no `fstatat` at construction) saves about 45 us slow on
+  every C2 read, but carries collected deltas' mappings along the chain: `shared_chain` requires the
+  next table to drop them (the `carry-unnamed` mutant is that change, and fails it). Bounding the
+  carry by age instead fails `shared_chain`'s last step (an unchanged read after twenty changed ones
+  must map nothing more).
+- Skipping the adoption check for offers the construction already checked: about 20 us slow on the
+  unchanged reads whose donor did not map the full segment (about half), so p99 about 1.01 ms
+  (estimated). It
+  rests on the lease (a leased generation's segment files are never collected) instead of the name
+  check `replaced` asserts; not built.
+- A store-wide collection count in `change`, so a table checks its carried offers only after a
+  collection: about 45 us slow on every C2 read. A format change (design review), like step 3.
+
+**Step 3, sized.** `.read` folded into `.image` removes one record's lookup, open, owner and ACL
+check, and read from every attach: `attach.metadata` is 36 us full and 83 us slow in this job, on
+both reads. Expected after it: unchanged about 0.94 to 0.96 ms p99, changed about 0.80 ms. Size: the
+writer (`paged_publication_artifacts.cc`), the census and recovery (`trusted_restart.cc`,
+`disk_store.cc`), `names.hh`, `reader_metadata.cc` and `.hh` (decode from the record's tail),
+`generation.cc` (`select_entry` reads 512 bytes) and `prepared_reader.cc` (`attach` drops the open):
+about 40 sites in 8 source files, and about 60 in 12 test files that name or forge the metadata record
+(`test_reader_metadata.cc`, `test_reader_core.cc`, `test_agent_store.cc`, `trusted_records.hh`, ...);
+a diff of 300 to 500 lines. Cost: a design review of the record layout first (the quest's contract),
+then one round with its own exclusive before/after; greenfield, so no reader of the two-file layout
+stays. Most of it is outside this quest's file set (the writer, recovery, names, their tests).
 ## Plan
 
 Ranked by what each step closes. Gains are estimates from the marks until an exclusive A/A before and

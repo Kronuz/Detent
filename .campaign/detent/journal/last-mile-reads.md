@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: working (session 10: why C2 S4 unchanged p99 stays at 1,027 us; counts job 261208-192437-c7d73e)
+State: blocked on lead: owner decisions, residency (mlock, not built) and step 3 (format change, design review); perf note "Step 7's remainder" and "C3's bounds"
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,8 +13,15 @@ Session 10 (lead: explain C2 S4's 1,027 us; a small reader fix if one closes it;
 mlock requirements, not built). Read whole (no FAIL): 5e1aeb (residency: perf note "C3's bounds",
 table and "Residency, if the owner takes it"), 2e9f28 ("ok"), f0683d and cc1260 (fail as they must),
 fac827 (step 7 kept: perf note "Step 7"). Instrument Detent:4c489d1e: mark counts (segments opened,
-adopted, pages hashed) and DETENT_READ_COUNTERS in the profile build; counts job c7d73e (strict, head
-and base, core-replace:S4).
+adopted, pages hashed) and DETENT_READ_COUNTERS in the profile build; counts job 261208-192437-c7d73e
+(strict, head and base, core-replace:S4; exit 0, no FAIL): perf note "Step 7's remainder". Cause: at
+head both reads open one segment (base: 324 of 600 unchanged opened two); the unchanged read still
+hashes 1-3 more pages (a never-verified leaf: a first touch, 32 us full / ~75 us slow) and adopts with
+an fstatat (11 / 20 us); step 7 added one fstatat per carried offer to every table built (12.5 us full,
+45 us slow, changed reads too). No reader change closes 27 us with margin under the tests (D152):
+dropping the construction check is the carry-unnamed mutant (fails shared_chain), an age bound fails
+shared_chain's last step. Step 3 sized (~0.94-0.96 ms expected, 300-500 lines, mostly outside the
+file set). Nothing built, so no exclusive compare.
 
 Session 9 (lead: oracle, residency, C2 S4 option 1). Oracle read whole (226fa0 exit 0, smoke 9f0acf
 exit 0, no FAIL): perf note "C3's bounds" (Detent:9e397527). S4 oracle 724 / 984 us (p99.9 1,070; 5 of
@@ -75,6 +82,8 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
+0. Lead/owner: residency (perf note "Residency, if the owner takes it") and step 3 (design review of
+   the record layout, file set widened to the writer, recovery and names) decide C3 and C2 S4.
 1. Read 261208-181231-5e1aeb (residency, exclusive) whole: perf note "C3's bounds", Residency, p50 / p99
    of core-locked against core-pageout and C1, bytes wired (smoke 66a7b6 exit 0, no FAIL: 2,802,822
    bytes, 27 files at S4; refused 0; locked reads 0 major faults, 1.16 ms p50 on a loaded host).
@@ -117,8 +126,8 @@ baselines resubmitted behind it.
 | A1 | [artifact] docs/design/last-mile-reads.md |
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
 | A3 | <no evidence yet> |
-| A4 | <no evidence yet> |
-| A5 | suite: native 261208-143549-bf5886 (at Detent:de0fbc80; replaces f50551), pins 261208-141829-84b844 (at Detent:bc51db1d); fails without: 261208-141818-427436 (shared_segments), 261208-141820-6ee97f (shared_chain), 261208-141826-7e7390 (fork_adoption, mutant Detent:6764f2fc), 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
+| A4 | [artifact] `docs/perf/last-mile-reads.md`: "The misses", "C3's bounds: the oracle and residency" (5e1aeb, 226fa0), "Step 7's remainder" (c7d73e, fac827) |
+| A5 | suite: native 261208-143549-bf5886 (at Detent:de0fbc80; replaces f50551), pins 261208-141829-84b844 (at Detent:bc51db1d); step 7 test 261208-181825-2e9f28 (at Detent:5b4c85f0, "ok"); fails without: 261208-184951-f0683d (shared_segments carried, mutant Detent:c6dc01ab), 261208-184952-cc1260 (shared_chain, mutant Detent:7fd65a47), 261208-141818-427436 (shared_segments), 261208-141820-6ee97f (shared_chain), 261208-141826-7e7390 (fork_adoption, mutant Detent:6764f2fc), 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
 
 Other jobs examined: 261208-101859-127c8e (light smoke of the profile instrument, exit 0; loaded host,
 numbers not used); 261208-080523-734423 (marked C1 smoke). Cancelled as superseded: 261208-101739-aeda72,
@@ -132,6 +141,12 @@ cells, and the ranked plan. No product code changed. Open: A3 to A5, which need 
 
 ## Rulings I made
 
+- No reader change for C2 S4's last 27 us: each candidate either fails shared_chain (a loosened
+  bound, D152) or rests on the lease instead of the name check `replaced` asserts and closes about
+  20 us on half the reads. Measured cause and options in the perf note; the format changes are the
+  owner's.
+- The step 7 compare's slow-read counts are a lower bound at base (the driver lists at most five a
+  run; six base runs fill it).
 - Residency is measured as C3p with the store wired, not as the clone C3: wired pages belong to the
   agent's files, and a fresh clone's pages are never the agent's. C3p equals C3 within the A/A
   ("C3's attribution"). The probe wires every file of the store (2.8 MB at S4, 20 MB at S1000).
