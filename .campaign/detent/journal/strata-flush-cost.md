@@ -1,6 +1,6 @@
 # strata-flush-cost: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/strata-flush-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-T1 step 2: code at strata:330339dc (settle, release gate, rule-table, mutants, bench); probe 261209-005059-6614bf (build, rule-table, release-cut 2, held-cut 2, checkpoint-cut 2) pending.
+Round 1 code done at strata:1ec987cd (settle by layout, release gate, rule-table, mutants, bench, D198 pins); probe 261209-010523-dcbe6a green (rule-table, held-cut 2, release-cut 2, running-cut 2, whole build). Queuing A1, A2, A6 and A4.
 Local `quiet light` build was denied by the permission classifier: every build and run goes through `campaign job submit`.
 
 ## Next
