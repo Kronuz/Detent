@@ -12183,6 +12183,21 @@
         "todo": "6ede8164"
       },
       "text": "to do, critical path first:\ntodo: resume agent-no-tree-builds (its journal waits on jobs 261208-150012-45ebb7, 261208-150013-3afaeb, 261208-150019-0faba5, 261208-150023-f868ed, 261208-150037-1080bc, 261208-150046-3ea8ae, 261208-150056-0c6d12, 261208-150100-e9a654, 261208-150104-03d0b0, 261208-150112-c32b77, 261208-150121-1000af, 261208-150130-1b0cde, 261208-150155-666719, 261208-150217-83bae3, 261208-150227-58aba3 and 261208-150237-7d5255, which ended (done, failed, skipped, timeout) 1 min ago; new): `campaign status agent-no-tree-builds`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T19:20:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T19:20:50",
+      "by": "campaign",
+      "closed": "read by the lead; fresh contributor resumed on the C2 S4 gap and records the jobs",
+      "id": "msg-989",
+      "settles": {
+        "todo": "2a7cbae4"
+      },
+      "text": "to do, critical path first:\ntodo: resume last-mile-reads (its journal waits on jobs 261208-181231-5e1aeb, 261208-181825-2e9f28, 261208-184951-f0683d, 261208-184952-cc1260 and 261208-184958-fac827, which passed 1 min ago; new): `campaign status last-mile-reads`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
