@@ -50014,11 +50014,51 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/strata-flush-cost",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-09T02:34:53",
+          "ci": {
+            "commit": "1ec987cd2c4c545b69d3186562fb605b0081ac2e",
+            "runs": [
+              48271288605
+            ]
+          },
+          "commit": "4fdfaa23c4ee6617cc872aa0041ee9cf2734fec3",
+          "criteria": {
+            "A1": "261209-012900-01d5d1 (passed at 1ec987cd2c4c; ignores docs-only docs/mechanisms/group-close.md), 261209-012901-99aff3 (passed at 1ec987cd2c4c; ignores docs-only docs/mechanisms/group-close.md), 261209-012902-0ba4f4 (passed at 1ec987cd2c4c; ignores docs-only docs/mechanisms/group-close.md), 261209-012916-f419e5 (passed at 1ec987cd2c4c; ignores docs-only docs/mechanisms/group-close.md)",
+            "A2": "261209-023400-8e146d; fails without: 261209-023057-fc635d, 261209-023058-9d3d9e, 261209-023058-ffc793, 261209-023059-c9b260, 261209-023100-42c29f",
+            "A3": "261209-023400-8e146d; fails without: 261209-023059-eff5b6",
+            "A4": "`docs/mechanisms/group-close.md`: \"What D199 costs, per layout\" (from 261209-012925-a48a39, exclusive, before strata:98620271, after strata:1ec987cd)",
+            "A5": "strata docs/mechanisms/group-close.md \"The rule table\" and CHANGELOG.md 2026-12-09; fix round 1 at strata:4d2f0bc1 (F1, N2, N3); F1=261209-023001-93121b (at strata:4fdfaa23; 79d186 at 4d2f0bc1)",
+            "A6": "261209-012903-c79bb4 (passed at 1ec987cd2c4c; ignores docs-only docs/mechanisms/group-close.md)"
+          },
+          "evidence": [
+            {
+              "cmd": "sh -c 'cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
+              "commit": "1ec987cd2c4c545b69d3186562fb605b0081ac2e",
+              "docs": [
+                "docs/mechanisms/group-close.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261209-012916-f419e5",
+              "level": "light",
+              "seconds": 1402.1,
+              "state": "done",
+              "what": "strata-flush-cost check suite at 1ec987cd2c4c"
+            }
+          ],
+          "final": true,
+          "from": "986202711303017c51e3b338421682ffc2c0cb62",
+          "reason": "",
+          "tested": "4fdfaa23c4ee6617cc872aa0041ee9cf2734fec3"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "strata-close-flush-both-devices"
@@ -50026,10 +50066,10 @@
       "provides": [],
       "repo": "../strata",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "strata's no-loss flushes cost a barrier on one device and nothing extra in full mode",
-      "updated": "2026-12-09T02:34:12",
-      "worktree": "../strata-wt/detent/strata-flush-cost"
+      "updated": "2026-12-09T02:35:05",
+      "worktree": ""
     },
     "superseded-sweep": {
       "accepted": {},
