@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: ready for review at strata:98620271 (round 7: C1, C5, class sweep, N2 held-cut, N3 rows; merged strata main 9b0735aa)
+State: waiting on jobs at strata:98620271 (pushed; round 7): suite 233414-acdee4, cases 233219-fb9217 233223-f3ab79 233226-95903a 233229-2b7110 233234-3f210b 233238-3973ac 233241-05078a, confirmations C1 233244-23a608 C5 233247-c57e71, 25 fails-without 233253..233409 (all 261208-, listed in Doing)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -54,6 +54,27 @@ CHANGES at 8d56bf06; V5 class sweep):
   `damage-marked-unordered` 29 FAIL (two disks, the coin, "P_H = 0 ... below the recovered log's
   base (5, term 1)": the review's 29); `finish-unflushed` 410 FAIL ("the journal holds no group
   under P_H = 5 [marker 0 ...]", plain and full: the review's 410).
+- Jobs at strata:98620271 (all 261208-, submitted once; scratch submit.sh in Detent
+  .scratch/detent/strata-close-flush-both-devices): suite 233414-acdee4 (campaign verify, A5);
+  A1-A3 233219-fb9217 (close-cut 16, 41, checkpoint-cut 16); A7 233223-f3ab79 (release-cut 256,
+  running-cut 32), 233226-95903a (install_test plain), 233229-2b7110 (retire-cut 16,
+  quarantine-cut 32), 233234-3f210b (kill-cut 4, mid-cut 4), 233238-3973ac (quarantine-kill-cut
+  4 400, refound-kill-cut 1, held-cut 8); A5 233241-05078a (crash seed=1-41 plain). The review's
+  probes at the head (base variant, which now holds the fixes): C1 233244-23a608 (probe-c1 4
+  400), C5 233247-c57e71 (probe-c5 1).
+- Fails-without: close-index-unflushed 233253-b6098a, close-unbarriered 233256-427a14,
+  close-flush-early 233300-5d2a4c, release-stale-unflushed 233303-6ace15,
+  release-superseded-unflushed 233306-d0a002, activation-unflushed 233309-7f7893,
+  retire-unflushed 233313-964755, activation-unordered 233317-ee8a91, recover-unflushed
+  233320-b56c9b, damage-reason-unordered 233323-83fa3d, damage-rename-unordered 233327-727dfc,
+  reclaim-unordered 233330-21fd0b (mid-cut 4) and 233342-5d77f0 (release-cut 64),
+  inherited-unordered 233333-538c88, queue-unordered 233336-fb4dae, install-unflushed
+  233339-8d4aa0, unlink-unbarriered 233345-22bbda, found-unflushed 233348-c7d828, new:
+  damage-marked-unordered 233351-d50ba9 (C1), finish-unflushed 233354-66aac4 (C5),
+  held-unflushed 233357-513c2f (N2); install-unordered 233400-1748e3, holder-unordered-plain
+  233403-b74c1a, sweep-unordered 233406-4948ac, edit-point-unordering 233409-ea76b8.
+- Confirmations (pending the jobs): C1=233244-23a608,233351-d50ba9
+  C5=233247-c57e71,233354-66aac4; N2=233238-3973ac,233357-513c2f; suite 233414-acdee4.
 
 Round 6 (lead: merge main strata:3d4700ae, check the found path's rows, resubmit):
 - strata:72f1da33 merged origin/main, no conflicts: main's one commit since strata:418c8bb6 (merged
