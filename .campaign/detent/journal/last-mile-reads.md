@@ -26,6 +26,8 @@ Session 12 (lead: build residency now; design review CHANGES F1-F4; F1+F2 one ru
   unreported, skip-stops, refusal-throws each fail it.
 - Design doc (F1 text, F2 upgrade/rollback, N1 0.94-0.99 ms and the miss, N5 sites) and residency doc
   (F3, F4, N2-N4, N6) updated. Measurement: probe `agent` mode, cell `core-resident`.
+- Mutant branches (parent Detent:598bbf79): mutant/lmr-res-{unreported,refusal-throws,double-lock,
+  skip-stops}, mutant/lmr-layout-{older-shape,newer-fences}.
 
 Session 11 (lead: D201, residency (a) and step 3 (b); step 3's design first). Main merged at
 Detent:881bac88 (git merge; agent-no-tree-builds and others, no reader file). Step 3 design written:
