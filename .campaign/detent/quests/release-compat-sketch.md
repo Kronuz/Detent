@@ -5,16 +5,17 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+For each later stage D209's audit could not classify, the answer to one question: do release 1's
+producers, agents and relays keep working unchanged against it, and if not, what release 1 must
+reserve or ship now so the stage lands as a minor (D209, D210). Not a design of the stages.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 [artifact] `docs/design/post-release-compat.md` has one section each for namespace-s9-s10,
+  rc4-restoration, and SCALE_TARGETS.md's voter replacement, ingestion tier and policy identity, and
+  relay tiers: the release-1 surfaces each would touch (file:line), its class (None, Minor with the two
+  steps named, or a before-tag piece), and the piece.
+- A2 [decision] The lead records the before-tag pieces as quests or criteria: a Decisions row.
 
 ## Contracts
 
@@ -23,7 +24,7 @@ quest depending on it can start before it lands.>
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead: design assignment, one contributor; no review (the pieces it names are reviewed where they land).
 
 ## May land early
 
