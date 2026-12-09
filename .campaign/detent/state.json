@@ -49089,6 +49089,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": "../consensus",
       "risk": "low",
@@ -49097,7 +49098,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:35:46"
+      "updated": "2026-12-09T01:29:24"
     },
     "split-detent": {
       "accepted": {},
