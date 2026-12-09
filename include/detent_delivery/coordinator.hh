@@ -109,6 +109,8 @@ struct CoordinatorStatus {
 	TransferStatus transfers;
 	BuildStatus builds;
 	local::SyncStats sync;
+	// The reader files the store keeps wired (docs/mechanisms/store-residency.md).
+	local::ResidencyStats residency;
 	// Everything this process (the tier) has hashed.
 	HashStats hash;
 };

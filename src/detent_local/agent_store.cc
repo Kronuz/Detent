@@ -5,6 +5,7 @@
 #include "live_record.hh"
 #include "names.hh"
 #include "segment_names.hh"
+#include "store_residency.hh"
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
@@ -83,6 +84,7 @@ struct AgentStore::Impl {
 	SyncCounters synced;
 	std::uint64_t change_size = 0, table_size = 0;
 	bool poisoned = false;
+	std::optional<detail::StoreResidency> residency;
 
 	int directory() const { return io->native_directory_handle(); }
 	std::uint64_t size_of(std::string_view name) const {
@@ -198,6 +200,36 @@ struct AgentStore::Impl {
 			}
 		}
 	}
+	// Wires the files readers read of the held table (store-residency.md): `selected`, `change`, each
+	// entry's `.image` and `.read`, then the packs their `.live` names. A failed entry's are not read.
+	void wire() noexcept {
+		if (!options.residency)
+			return;
+		std::vector<detail::StoreResidency::File> wanted;
+		try {
+			if (table_size)
+				wanted.push_back({std::string(selected), true});
+			wanted.push_back({detail::change_name, true});
+			const auto serving = [&](const TableEntry &entry) {
+				return std::find(failed.begin(), failed.end(), entry.name) == failed.end();
+			};
+			for (const auto &entry : table.entries)
+				if (serving(entry)) {
+					wanted.push_back({image_name(entry.generation)});
+					wanted.push_back({read_name(entry.generation)});
+				}
+			std::set<std::string, std::less<>> packs;
+			for (const auto &entry : table.entries)
+				if (const auto found = segments.find(entry.name); found != segments.end() && serving(entry))
+					for (const auto &segment : found->second)
+						if (auto name = std::string(detail::SegmentNames(segment).payload_name()); packs.insert(name).second)
+							wanted.push_back({std::move(name)});
+		} catch (...) {
+			residency->skip(ENOMEM); // the list's allocation: the wired set stays as it was
+			return;
+		}
+		residency->wire(directory(), wanted);
+	}
 	void startup() {
 		struct stat status{};
 		if (::fstat(directory(), &status) != 0)
@@ -248,6 +280,7 @@ struct AgentStore::Impl {
 		resize_change();
 		change->bump_all();
 		primitive("bump change");
+		wire();
 	}
 };
 
@@ -256,6 +289,7 @@ AgentStore::AgentStore(std::shared_ptr<c::PosixIO> io, Options options) : impl_(
 		throw std::invalid_argument("agent store options");
 	impl_->io = std::move(io);
 	impl_->options = options;
+	impl_->residency.emplace(options.residency);
 	impl_->startup();
 }
 AgentStore::~AgentStore() = default;
@@ -272,6 +306,7 @@ std::uint64_t AgentStore::change_word(std::size_t index) const noexcept { return
 StoreUsage AgentStore::usage() const noexcept { return impl_->usage; }
 void AgentStore::adopt(const distribution::Profile &profile) { impl_->profile = profile; }
 SyncCounters AgentStore::sync_counters() const noexcept { return impl_->synced; }
+ResidencyStats AgentStore::residency() const noexcept { return impl_->residency->stats(); }
 
 std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<const PreparedGeneration> cycle,
 								  std::span<const std::string> dropped) {
@@ -506,6 +541,7 @@ std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<
 		s.poisoned = true;
 		throw;
 	}
+	s.wire();
 	return s.table.sequence;
 }
 } // namespace detent::local

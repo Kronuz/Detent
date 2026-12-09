@@ -1,0 +1,375 @@
+// Store residency (docs/mechanisms/store-residency.md): the agent store wires the files its readers
+// read, within RLIMIT_MEMLOCK; a refusal is counted and reported, and reads page in as before.
+#include "agent_store_fixture.hh"
+#include "detent/reader.h"
+#include "detent_local/store_residency.hh"
+#include "detent_testing/generation_writer.hh"
+#include "store_residency.hh"
+#include <array>
+#include <cerrno>
+#include <cstdio>
+#include <fcntl.h>
+#include <set>
+#include <spawn.h>
+#include <sys/mman.h>
+#include <sys/resource.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+extern char **environ;
+
+using namespace fixture;
+namespace c = kronuz::io::completion;
+namespace {
+const d::Profile profile{};
+constexpr int knobs = 64; // per namespace, `a` and `b`
+#ifdef __APPLE__
+using CoreVector = char;
+#else
+using CoreVector = unsigned char;
+#endif
+
+std::filesystem::path fresh(const std::filesystem::path &path) {
+	std::filesystem::remove_all(path);
+	std::filesystem::create_directories(path);
+	check(::chmod(path.c_str(), 0700) == 0);
+	return path;
+}
+std::unique_ptr<l::AgentStore> open(const std::filesystem::path &root) {
+	l::AgentStore::Options options;
+	options.residency = true;
+	return std::make_unique<l::AgentStore>(
+		std::make_shared<c::PosixIO>(root, c::PosixIOOptions{c::FlushMode::full}, 0644), options);
+}
+// The files the store's readers read, summed here: `selected`, `change`, each entry's `.image` and
+// `.read`, and the packs its `.live` names.
+struct Wanted {
+	std::vector<std::string> names;
+	std::uint64_t bytes = 0;
+};
+Wanted wanted(const std::filesystem::path &root, const std::set<std::string> &failed = {}) {
+	Wanted w;
+	const auto add = [&](std::string name) {
+		w.bytes += std::filesystem::file_size(root / name);
+		w.names.push_back(std::move(name));
+	};
+	add("selected");
+	add("change");
+	const auto table = l::decode_table(slurp(root / "selected"));
+	std::set<std::string> packs;
+	for (const auto &entry : table.entries) {
+		if (failed.contains(entry.name))
+			continue; // a failed namespace's files are not read
+		add(generation_file(entry.generation, ".image"));
+		add(generation_file(entry.generation, ".read"));
+		const auto live = l::detail::decode_live_record(slurp(root / generation_file(entry.generation, ".live")), 1u << 20);
+		for (const auto &row : live.rows)
+			packs.emplace(l::detail::SegmentNames(row.segment).payload_name());
+	}
+	for (const auto &pack : packs)
+		add(pack);
+	return w;
+}
+// Drops the file's pages from the page cache, as the C3p cell does, after writing back any dirty
+// ones; wired pages stay.
+void evict(int fd) {
+	struct stat info{};
+	check(::fstat(fd, &info) == 0);
+	if (!info.st_size)
+		return;
+	check(::fsync(fd) == 0);
+#ifdef __APPLE__
+	auto *map = ::mmap(nullptr, std::size_t(info.st_size), PROT_READ, MAP_SHARED, fd, 0);
+	check(map != MAP_FAILED);
+	(void)::msync(map, std::size_t(info.st_size), MS_INVALIDATE); // wired pages refuse it
+	::munmap(map, std::size_t(info.st_size));
+#else
+	check(::posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED) == 0);
+#endif
+}
+// The file's pages in the page cache, and its pages, by mincore on a fresh mapping.
+std::pair<std::size_t, std::size_t> resident(int fd) {
+	struct stat info{};
+	check(::fstat(fd, &info) == 0);
+	if (!info.st_size)
+		return {0, 0};
+	const auto size = std::size_t(info.st_size), page = std::size_t(::sysconf(_SC_PAGESIZE));
+	auto *map = ::mmap(nullptr, size, PROT_READ, MAP_SHARED, fd, 0);
+	check(map != MAP_FAILED);
+	std::vector<CoreVector> pages((size + page - 1) / page);
+	check(::mincore(map, size, pages.data()) == 0);
+	::munmap(map, size);
+	std::size_t in = 0;
+	for (const auto bits : pages)
+		in += bits & 1;
+	return {in, pages.size()};
+}
+struct Fd {
+	int fd;
+	explicit Fd(const std::filesystem::path &path) : fd(::open(path.c_str(), O_RDONLY | O_CLOEXEC)) { check(fd >= 0); }
+	Fd(const Fd &) = delete;
+	~Fd() { ::close(fd); }
+};
+// After evicting every wanted file but `skip`: how many of their pages stayed, and of how many.
+std::pair<std::size_t, std::size_t> evicted(const std::filesystem::path &root, const Wanted &w,
+											std::string_view skip = {}) {
+	std::pair<std::size_t, std::size_t> sum;
+	for (const auto &name : w.names) {
+		if (name == skip)
+			continue;
+		Fd file(root / name);
+		evict(file.fd);
+		const auto [in, pages] = resident(file.fd);
+		sum.first += in;
+		sum.second += pages;
+	}
+	return sum;
+}
+std::string knobs_json(std::int64_t base) {
+	std::string json = R"({"schema_version":1,"knobs":{)";
+	for (const char space : {'a', 'b'})
+		for (int i = 0; i < knobs; ++i)
+			json += std::string(json.back() == '{' ? "" : ",") + '"' + space + ":k" + std::to_string(i) +
+					R"(":{"default":)" + std::to_string(base + (space - 'a') * 1000 + i) + "}";
+	return json + "}}";
+}
+detent_str S(std::string_view text) { return {text.data(), text.size()}; }
+// Every knob of the store reads its value through the reader library.
+void reads_every_knob(const std::filesystem::path &root, std::int64_t base) {
+	const auto path = root.string();
+	detent_open_options options{sizeof(detent_open_options), S(path), nullptr, 0, std::uint32_t(::getuid()), 0};
+	detent_reader *handle = nullptr;
+	check(detent_open(&options, &handle) == DETENT_OK);
+	for (const char space : {'a', 'b'})
+		for (int i = 0; i < knobs; ++i) {
+			const auto name = std::string(1, space) + ":k" + std::to_string(i);
+			std::int64_t out = -1;
+			check(detent_get(handle, S(name), {}, {}, -1, &out) == DETENT_OK &&
+				  out == base + (space - 'a') * 1000 + i);
+		}
+	detent_close(handle);
+}
+// The counters say on, and every wanted file stays in the page cache through an eviction.
+void wired(const l::AgentStore &store, const std::filesystem::path &root) {
+	const auto r = store.residency();
+	const auto w = wanted(root);
+	check(r.state == l::ResidencyState::On && r.refusals == 0);
+	check(r.wanted_files == w.names.size() && r.wired_files == w.names.size());
+	check(r.wanted_bytes == w.bytes && r.wired_bytes == w.bytes);
+	const auto [in, pages] = evicted(root, w);
+	check(pages > 0 && in == pages);
+}
+
+// 1. Granted: every page of every wanted file stays through an eviction that drops a file the store
+// does not wire; a publish and a collection unwire what left; the store's close unwires the rest.
+void granted(const std::filesystem::path &real, const std::filesystem::path &root) {
+	{
+		const auto store = open(real);
+		wired(*store, real);
+		const auto table = l::decode_table(slurp(real / "selected"));
+		Fd control(real / generation_file(table.entries.front().generation, ".live")); // read at open, not wired
+		evict(control.fd);
+		check(resident(control.fd).first == 0 && resident(control.fd).second > 0);
+		reads_every_knob(real, 0);
+	}
+	const auto [in, pages] = evicted(real, wanted(real));
+	check(pages > 0 && in == 0);
+
+	const auto dir = fresh(root / "follows");
+	const auto store = open(dir);
+	const auto a1 = generation(profile, "a", cursor('i', 1), {}, 0, {}, 2, 'a');
+	const auto b1 = generation(profile, "b", cursor('j', 1), {}, 0, {}, 1, 'p');
+	check(store->publish({identity('c'), 1}, std::array{a1.prepared, b1.prepared}) == 1);
+	wired(*store, dir);
+	// The next publish replaces `selected` and a1; the test keeps their files open past the collection.
+	std::vector<std::unique_ptr<Fd>> left;
+	left.push_back(std::make_unique<Fd>(dir / "selected"));
+	for (const auto *suffix : {".image", ".read"})
+		left.push_back(std::make_unique<Fd>(dir / generation_file(a1.id, suffix)));
+	for (const auto &segment : a1.segments)
+		left.push_back(std::make_unique<Fd>(dir / std::string(l::detail::SegmentNames(segment.id).payload_name())));
+	const auto a2 = generation(profile, "a", cursor('i', 2), {}, 0, {}, 1, 'x');
+	check(store->publish({identity('c'), 2}, std::array{a2.prepared}) == 2);
+	store->collect();
+	check(!std::filesystem::exists(dir / generation_file(a1.id, ".image")));
+	wired(*store, dir);
+	for (const auto &file : left) {
+		evict(file->fd);
+		check(resident(file->fd).first == 0);
+	}
+}
+
+// A publish that grows `change` remaps it without locking a page twice (review F3): under a limit of
+// exactly the wanted pages after it, the store stays on. A twin store learns those pages first.
+void grown_change(const std::filesystem::path &root) {
+	const auto a = generation(profile, "a", cursor('i', 1), {}, 0, {}, 2, 'a');
+	const auto b = generation(profile, "b", cursor('j', 1), {}, 0, {}, 1, 'p');
+	const auto n = generation(profile, "n", cursor('k', 1), {}, 0, {}, 1, 's');
+	const auto page = std::uint64_t(::sysconf(_SC_PAGESIZE));
+	std::uint64_t pages = 0;
+	{
+		const auto twin = fresh(root / "grown-twin");
+		const auto store = open(twin);
+		store->publish({identity('c'), 1}, std::array{a.prepared, b.prepared});
+		store->publish({identity('c'), 2}, std::array{n.prepared});
+		for (const auto &name : wanted(twin).names)
+			pages += (std::filesystem::file_size(twin / name) + page - 1) / page;
+	}
+	const auto dir = fresh(root / "grown");
+	const auto store = open(dir);
+	store->publish({identity('c'), 1}, std::array{a.prepared, b.prepared});
+	const auto change = std::filesystem::file_size(dir / "change");
+	struct rlimit limit{};
+	check(::getrlimit(RLIMIT_MEMLOCK, &limit) == 0);
+	struct rlimit exact = limit;
+	exact.rlim_cur = pages * page;
+	check(::setrlimit(RLIMIT_MEMLOCK, &exact) == 0);
+	store->publish({identity('c'), 2}, std::array{n.prepared});
+	check(::setrlimit(RLIMIT_MEMLOCK, &limit) == 0);
+	check(std::filesystem::file_size(dir / "change") > change);
+	wired(*store, dir);
+}
+// A namespace whose files do not verify at open fails, and its files are not wanted: the rest is wired
+// with no refusal (review F4).
+void failed_namespace(const std::filesystem::path &root) {
+	const auto dir = fresh(root / "failed");
+	const auto a = generation(profile, "a", cursor('i', 1), {}, 0, {}, 2, 'a');
+	const auto b = generation(profile, "b", cursor('j', 1), {}, 0, {}, 1, 'p');
+	open(dir)->publish({identity('c'), 1}, std::array{a.prepared, b.prepared});
+	std::filesystem::remove(dir / std::string(l::detail::SegmentNames(a.segments.front().id).payload_name()));
+	const auto store = open(dir);
+	check(store->failed().size() == 1 && store->failed().front() == "a");
+	const auto r = store->residency();
+	const auto w = wanted(dir, {"a"});
+	check(r.state == l::ResidencyState::On && r.refusals == 0 && r.skipped_files == 0);
+	check(r.wanted_files == w.names.size() && r.wired_files == w.names.size() && r.wired_bytes == w.bytes);
+}
+// A file that does not open is skipped and counted apart; the walk wires the rest (review F4).
+void skipped_file(const std::filesystem::path &root) {
+	const auto dir = fresh(root / "skipped");
+	for (const auto *name : {"x", "y"}) {
+		std::ofstream out(dir / name, std::ios::binary);
+		out << std::string(5000, *name);
+	}
+	const int directory = ::open(dir.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	check(directory >= 0);
+	{
+		l::detail::StoreResidency residency(true);
+		const std::array<l::detail::StoreResidency::File, 3> files{{{"x"}, {"missing"}, {"y"}}};
+		residency.wire(directory, files);
+		const auto r = residency.stats();
+		check(r.state == l::ResidencyState::On && r.refusals == 0 && r.skipped_files == 1 && r.skip_errno == ENOENT);
+		check(r.wanted_files == 2 && r.wired_files == 2 && r.wired_bytes == 10000);
+		check(l::residency_line(r) == "residency on: 10000 bytes in 2 files wired; 1 files skipped (ENOENT)");
+	}
+	::close(directory);
+}
+
+// 2. Refused, in a child whose RLIMIT_MEMLOCK is 0: the store opens and publishes, each costs one
+// refused call, the counters and the line say off, and every knob reads its value from evicted files.
+int refused(const std::filesystem::path &real, const std::filesystem::path &root) {
+	struct rlimit limit{};
+	check(::getrlimit(RLIMIT_MEMLOCK, &limit) == 0 && limit.rlim_cur == 0);
+	{
+		const auto store = open(real);
+		const auto r = store->residency();
+		const auto w = wanted(real);
+		check(r.state == l::ResidencyState::Off && r.refusals == 1 && r.limit == 0);
+		check(r.last_errno == EAGAIN || r.last_errno == ENOMEM || r.last_errno == EPERM);
+		check(r.wired_files == 0 && r.wired_bytes == 0 && r.wanted_files == w.names.size() && r.wanted_bytes == w.bytes);
+		check(l::residency_line(r).starts_with("residency off: refused (E"));
+		// Nothing wired: the eviction drops every page but those of `change`, which the store maps to write.
+		const auto [in, pages] = evicted(real, w, "change");
+		check(pages > 0 && in == 0);
+		reads_every_knob(real, 0);
+	}
+	const auto dir = fresh(root / "refused");
+	const auto store = open(dir);
+	check(store->residency().state == l::ResidencyState::Off && store->residency().refusals == 1); // `change`
+	const auto a1 = generation(profile, "a", cursor('i', 1), {}, 0, {}, 2, 'a');
+	check(store->publish({identity('c'), 1}, std::array{a1.prepared}) == 1 && table_verifies(dir, store->table()));
+	check(store->residency().state == l::ResidencyState::Off && store->residency().refusals == 2);
+	const auto a2 = generation(profile, "a", cursor('i', 2), {}, 0, {}, 1, 'x');
+	check(store->publish({identity('c'), 2}, std::array{a2.prepared}) == 2 && table_verifies(dir, store->table()));
+	check(store->residency().refusals == 3 && store->residency().wanted_bytes == wanted(dir).bytes);
+	return 0;
+}
+// Runs `refused` in a child of this binary under RLIMIT_MEMLOCK 0 (the limit is inherited across exec).
+void spawn_refused(const char *self, const std::filesystem::path &real, const std::filesystem::path &root) {
+	struct rlimit limit{};
+	check(::getrlimit(RLIMIT_MEMLOCK, &limit) == 0);
+	struct rlimit none = limit;
+	none.rlim_cur = 0;
+	check(::setrlimit(RLIMIT_MEMLOCK, &none) == 0);
+	const auto real_text = real.string(), root_text = root.string();
+	char *argv[] = {const_cast<char *>(self), const_cast<char *>("refused"), const_cast<char *>(real_text.c_str()),
+					const_cast<char *>(root_text.c_str()), nullptr};
+	pid_t child = 0;
+	const int spawned = ::posix_spawn(&child, self, nullptr, nullptr, argv, environ);
+	check(::setrlimit(RLIMIT_MEMLOCK, &limit) == 0);
+	check(spawned == 0);
+	int status = 0;
+	check(::waitpid(child, &status, 0) == child);
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+		throw std::runtime_error("refused: the child failed");
+}
+
+// 3. The report: the agent's log line at each state.
+void report() {
+	using S = l::ResidencyState;
+	check(l::residency_line({S::On, 2802822, 22, 2802822, 22, 0, 0, 0}) ==
+		  "residency on: 2802822 bytes in 22 files wired");
+	check(l::residency_line({S::Off, 2802822, 22, 0, 0, 1, EAGAIN, 0}) ==
+		  "residency off: refused (EAGAIN) with RLIMIT_MEMLOCK 0, store reader files 2802822 bytes in 22 files; "
+		  "reads page in");
+	check(l::residency_line({S::Partial, 2802822, 22, 65536, 3, 2, ENOMEM, 65536}) ==
+		  "residency partial: 65536 of 2802822 bytes in 3 of 22 files wired; refused (ENOMEM) with RLIMIT_MEMLOCK "
+		  "65536; the rest page in");
+	check(l::residency_line({S::Off, 10, 1, 0, 0, 1, EPERM, ~std::uint64_t(0)}) ==
+		  "residency off: refused (EPERM) with RLIMIT_MEMLOCK unlimited, store reader files 10 bytes in 1 files; "
+		  "reads page in");
+	check(l::residency_line({}) == "residency disabled");
+	check(l::residency_line({S::Partial, 30, 3, 10, 1, 1, EAGAIN, 16384, 2, ENOENT}) ==
+		  "residency partial: 10 of 30 bytes in 1 of 3 files wired; refused (EAGAIN) with RLIMIT_MEMLOCK 16384; "
+		  "the rest page in; 2 files skipped (ENOENT)");
+}
+} // namespace
+
+int main(int argc, char **argv) {
+	try {
+		if (argc == 4 && std::string_view(argv[1]) == "refused")
+			return refused(argv[2], argv[3]);
+		check(argc == 2);
+		const std::filesystem::path root = argv[1];
+		fresh(root);
+		const auto real = fresh(root / "real");
+		{
+			detent::testing::GenerationWriter writer(real, detent::testing::GenerationWriter::Layout::PerNamespace);
+			check(writer.publish_json(knobs_json(0)) == 1);
+		}
+		report();
+		if (::geteuid() == 0)
+			std::puts("test_store_residency: SKIP refused: root is not bound by RLIMIT_MEMLOCK");
+		else
+			spawn_refused(argv[0], real, root);
+		struct rlimit limit{};
+		check(::getrlimit(RLIMIT_MEMLOCK, &limit) == 0);
+		limit.rlim_cur = limit.rlim_max;
+		check(::setrlimit(RLIMIT_MEMLOCK, &limit) == 0);
+		if (limit.rlim_cur != RLIM_INFINITY && limit.rlim_cur < (1u << 20))
+			std::printf("test_store_residency: SKIP granted: RLIMIT_MEMLOCK hard limit %llu\n",
+						static_cast<unsigned long long>(limit.rlim_cur));
+		else {
+			granted(real, root);
+			grown_change(root);
+			failed_namespace(root);
+			skipped_file(root);
+		}
+		std::filesystem::remove_all(root);
+	} catch (const std::exception &error) {
+		std::fprintf(stderr, "FAIL test_store_residency: %s\n", error.what());
+		return 1;
+	}
+	return 0;
+}

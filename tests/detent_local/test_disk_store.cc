@@ -3,17 +3,22 @@
 // close while work runs, and the release of a settled publication's image.
 #include "detent_local/disk_store.hh"
 #include "detent_local/reader.hh"
+#include "detent_local/store_table.hh"
+#include "live_record.hh"
 #include "managed_recovery.hh"
 #include "paged_snapshot_plan.hh"
+#include "segment_names.hh"
 #include "snapshot_fixture.hh"
 #include "trusted_records.hh"
 #include <chrono>
+#include <optional>
 #include <fcntl.h>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <source_location>
 #include <sys/file.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <thread>
 #include <unistd.h>
@@ -88,11 +93,13 @@ struct Store {
 	d::RetirementDomain domain;
 	std::shared_ptr<l::DiskStore> store;
 	Store(d::RetirementRuntime &runtime, const std::shared_ptr<d::StorageLedger> &account,
-		  const std::filesystem::path &path, l::StoreOpenMode mode, l::DiskLimits limits = {16 << 20, 100, 10})
+		  const std::filesystem::path &path, l::StoreOpenMode mode, l::DiskLimits limits = {16 << 20, 100, 10},
+		  bool residency = false)
 		: directory(path), domain(runtime.domain(account, 64)) {
 		l::DiskStoreOptions options;
 		options.mode = mode;
 		options.limits = limits;
+		options.residency = residency;
 		try {
 			store = l::make_disk_store(domain, directory, std::make_shared<int>(1), options);
 		} catch (...) {
@@ -292,9 +299,9 @@ void close_while_running(d::RetirementRuntime &runtime, const std::shared_ptr<d:
 	domain.close().wait();
 	check(l::read_generation_selection(directory).descriptor.cursor.position == 42);
 }
-// D43: a store of another layout, synthesized from current bytes, is refused once and opens empty for a
-// full copy; damage still fences.
-void older_layouts(d::RetirementRuntime &runtime, const std::shared_ptr<d::StorageLedger> &account,
+// D43: a store of another layout, older or newer, synthesized from current bytes, is refused once and
+// opens empty for a full copy, which the next open keeps; damage still fences.
+void other_layouts(d::RetirementRuntime &runtime, const std::shared_ptr<d::StorageLedger> &account,
 				   const std::filesystem::path &root) {
 	auto replace = [](const std::filesystem::path &path, std::span<const char> bytes) {
 		std::filesystem::remove(path);
@@ -313,11 +320,10 @@ void older_layouts(d::RetirementRuntime &runtime, const std::shared_ptr<d::Stora
 		const auto image = directory / (l::generation_name(table.entries.front().generation) + ".image");
 		const bool newer = std::string_view(change) == "newer table";
 		if (std::string_view(change) == "table layout" || newer) {
-			// Layout 1, or a newer one: the current table with its layout field and digest rewritten.
+			// An older layout, or a newer one: the current table with only its layout field rewritten, as a
+			// table of the previous layout is to this one.
 			auto bytes = trusted_records::slurp(directory / "selected");
 			l::write_integer(bytes, 8, newer ? l::agent_store_layout + 1 : l::agent_store_layout - 1, 4);
-			const auto sum = trusted_records::sha(std::span<const char>(bytes).first(bytes.size() - 32));
-			std::copy(sum.begin(), sum.end(), bytes.end() - 32);
 			replace(directory / "selected", bytes);
 		} else {
 			// Format 3: the current root with its magic and format rewritten, its entry naming its digest.
@@ -331,18 +337,9 @@ void older_layouts(d::RetirementRuntime &runtime, const std::shared_ptr<d::Stora
 				replace(directory / "selected", l::encode_table(table));
 			}
 		}
-		if (newer) {
-			// A newer layout is not this agent's to remove: the store does not open and keeps every file.
-			bool refused = false;
-			try {
-				Store reopened(runtime, account, directory, l::StoreOpenMode::ExistingManaged);
-			} catch (const l::TableRefused &) {
-				refused = true;
-			}
-			check(refused && std::filesystem::exists(directory / "selected") && std::filesystem::exists(image));
-			continue;
-		}
-		Store reopened(runtime, account, directory, l::StoreOpenMode::ExistingManaged);
+		std::optional<Store> reopening;
+		reopening.emplace(runtime, account, directory, l::StoreOpenMode::ExistingManaged);
+		auto &reopened = *reopening;
 		// Damage fences and keeps every file.
 		if (std::string_view(change) == "root damage") {
 			check(reopened.store->status() == l::StoreStatus::Fenced && !reopened.store->refusal());
@@ -356,6 +353,56 @@ void older_layouts(d::RetirementRuntime &runtime, const std::shared_ptr<d::Stora
 		drive(reopened.store);
 		check(!std::filesystem::exists(image) && reopened.store->stats().used == census(directory));
 		check(table_of(directory).entries.front().cursor.position == 43);
+		// Refused once: the refetched store opens as itself and recovers its generation.
+		const auto refetched = reopened.store->selection().descriptor;
+		reopening.reset();
+		Store again(runtime, account, directory, l::StoreOpenMode::ExistingManaged);
+		check(again.store->status() == l::StoreStatus::Ready && !again.store->refusal() &&
+			  again.store->selection().descriptor == refetched);
+		check(again.recover().descriptor() == *refetched);
+	}
+}
+// The store reports what it keeps wired (store-residency.md): disabled unless asked; asked, at open and
+// after each settled publication, the selected table's reader files, summed here from the directory.
+void residency_reported(d::RetirementRuntime &runtime, const std::shared_ptr<d::StorageLedger> &account,
+						const std::filesystem::path &root) {
+	const auto directory = fresh(root, "residency");
+	struct rlimit limit{};
+	check(::getrlimit(RLIMIT_MEMLOCK, &limit) == 0);
+	limit.rlim_cur = limit.rlim_max; // a store of a few pages fits any default hard limit
+	check(::setrlimit(RLIMIT_MEMLOCK, &limit) == 0);
+	{
+		Store plain(runtime, account, directory, l::StoreOpenMode::FreshEmpty);
+		check(plain.store->residency_stats() == l::ResidencyStats{});
+	}
+	Store s(runtime, account, directory, l::StoreOpenMode::ExistingManaged, {16 << 20, 100, 10}, true);
+	const auto change = std::filesystem::file_size(directory / "change");
+	auto r = s.store->residency_stats();
+	check(r.state == l::ResidencyState::On && r.wanted_files == 1 && r.wired_files == 1 &&
+		  r.wanted_bytes == change && r.wired_bytes == change && r.refusals == 0);
+	for (const std::uint64_t revision : {42, 43}) {
+		s.publish(s.build(revision));
+		std::uint64_t files = 0, bytes = 0;
+		const auto add = [&](const std::string &name) {
+			++files;
+			bytes += std::filesystem::file_size(directory / name);
+		};
+		std::ifstream in(directory / "selected", std::ios::binary);
+		const std::string table_bytes{std::istreambuf_iterator<char>(in), {}};
+		add("selected");
+		add("change");
+		for (const auto &entry : l::decode_table(table_bytes).entries) {
+			const auto generation = l::generation_name(entry.generation);
+			add(generation + ".image");
+			add(generation + ".read");
+			std::ifstream live_in(directory / (generation + ".live"), std::ios::binary);
+			const std::string live{std::istreambuf_iterator<char>(live_in), {}};
+			for (const auto &row : l::detail::decode_live_record(live, 1u << 20).rows)
+				add(std::string(l::detail::SegmentNames(row.segment).payload_name()));
+		}
+		r = s.store->residency_stats();
+		check(r.state == l::ResidencyState::On && r.wanted_files == files && r.wired_files == files &&
+			  r.wanted_bytes == bytes && r.wired_bytes == bytes && r.refusals == 0);
 	}
 }
 } // namespace
@@ -376,12 +423,14 @@ int main() {
 		check_released(account);
 		close_while_running(runtime, account, root);
 		check_released(account);
-		older_layouts(runtime, account, root);
+		other_layouts(runtime, account, root);
+		check_released(account);
+		residency_reported(runtime, account, root);
 		check_released(account);
 		std::filesystem::remove_all(root);
 		runtime.shutdown();
 		std::cout << "startup modes, census settlement, cancellation, admission, collection around a lease and "
-					 "close while running, and older layouts refused once, newer ones fenced passed\n";
+					 "close while running, older and newer layouts refused once and refetched, and residency reported passed\n";
 	} catch (const std::exception &error) {
 		std::cerr << error.what() << '\n';
 		return 1;

@@ -4,6 +4,7 @@
 #include "detent_distribution/retirement.hh"
 #include "disk_ledger.hh"
 #include "identity_reset.hh"
+#include "store_residency.hh"
 #include "sync_counters.hh"
 #include <chrono>
 #include <exception>
@@ -46,6 +47,8 @@ struct DiskStoreOptions {
 	DiskLimits limits;
 	unsigned artifact_mode = 0600;
 	ViewLimits recovery_limits;
+	// Keep the reader files of the selected table wired (docs/mechanisms/store-residency.md).
+	bool residency = false;
 };
 // The store's disk work (a publication or a collection): run() once, on any thread but never beside
 // another work of the same store, then advance() on the owner settles it.
@@ -75,6 +78,8 @@ class DiskStore {
 	StoreStatus status() const noexcept;
 	DiskStats stats() const noexcept;
 	SyncStats sync_stats() const noexcept;
+	// What the store keeps wired, as of its open or its last settled work.
+	ResidencyStats residency_stats() const noexcept;
 	SelectionSnapshot selection() const noexcept;
 	DirectoryIdentity directory_identity() const noexcept;
 	// The layout this store refused at open (LayoutRefused's message): it opened empty, for a full copy.

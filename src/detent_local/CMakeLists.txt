@@ -26,7 +26,7 @@ add_library(detent::local_builder ALIAS detent_local_builder)
 if(TARGET completion::completion)
   FetchContent_MakeAvailable(hashes)
   # The agent store (namespace delivery D8): the `agent-store` contract S8 and S9 consume.
-  add_library(detent_agent_store STATIC agent_store.cc)
+  add_library(detent_agent_store STATIC agent_store.cc store_residency.cc)
   target_include_directories(detent_agent_store PUBLIC "${PROJECT_SOURCE_DIR}/src/detent_local")
   target_link_libraries(detent_agent_store PUBLIC detent::local_view completion::completion hashes::hashes)
   target_compile_features(detent_agent_store PUBLIC cxx_std_20)

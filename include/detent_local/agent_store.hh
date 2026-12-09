@@ -1,6 +1,7 @@
 #pragma once
 #include "detent/cursor.hh"
 #include "detent_local/derived_ids.hh"
+#include "detent_local/store_residency.hh"
 #include "detent_local/store_table.hh"
 #include "detent_local/sync_counters.hh"
 #include <completion/api.h>
@@ -78,6 +79,8 @@ class AgentStore {
 		std::optional<distribution::Profile> profile;
 		unsigned mode = 0644; // the PosixIO's artifact mode; `change` takes it too
 		std::uint64_t maximum_segments = 1u << 20;
+		// Keep the reader files of the held table wired (docs/mechanisms/store-residency.md).
+		bool residency = false;
 	};
 	// Takes `owner.lock` (creating it and `change` in a new store), then D11's startup: one barrier, the
 	// `.tmp-` names removed, the table read and each entry's `.image`, `.read` and `.live` checked against
@@ -112,6 +115,8 @@ class AgentStore {
 	StoreUsage usage() const noexcept;
 	// What the store has asked storage to make durable since it opened (SyncCounters' contract).
 	SyncCounters sync_counters() const noexcept;
+	// What the store keeps wired: at open and after each publish, the held table's reader files.
+	ResidencyStats residency() const noexcept;
 
   private:
 	struct Impl;

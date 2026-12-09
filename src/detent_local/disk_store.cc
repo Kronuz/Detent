@@ -44,6 +44,7 @@ struct AgentWork final : DiskWork {
 	std::exception_ptr error;
 	StoreUsage usage;
 	SyncCounters synced;
+	ResidencyStats residency;
 	std::atomic<bool> started{false}, done{false};
 	void run() noexcept override {
 		if (started.exchange(true, std::memory_order_acq_rel))
@@ -60,6 +61,7 @@ struct AgentWork final : DiskWork {
 		// A generation the table does not reach survives a collection only under a reader's lease.
 		deferred = collect && usage.generations > agent->table().entries.size();
 		synced = agent->sync_counters();
+		residency = agent->residency();
 		done.store(true, std::memory_order_release);
 	}
 };
@@ -77,6 +79,7 @@ struct DiskStore::Impl {
 	std::vector<NamespaceSelection> published;
 	DiskLedger::Permit permit;
 	SyncCounters before;
+	ResidencyStats residency;
 	DiskPublicationStatus publication = DiskPublicationStatus::Idle;
 	std::exception_ptr publication_error, collection_error;
 	// A collection that left a held generation runs again after a backoff (1s doubling to 30s).
@@ -126,6 +129,7 @@ struct DiskStore::Impl {
 	void settle(AgentWork &work) {
 		auto &core = *this->core;
 		core.synced = work.synced;
+		residency = work.residency;
 		if (work.collect) {
 			collection_error = work.error;
 			if (!work.error)
@@ -176,6 +180,7 @@ SyncStats DiskStore::sync_stats() const noexcept {
 	const auto &core = *impl_->core;
 	return {core.synced, core.startup_sync, core.publication_sync};
 }
+ResidencyStats DiskStore::residency_stats() const noexcept { return impl_->residency; }
 SelectionSnapshot DiskStore::selection() const noexcept { return impl_->core->selection; }
 DirectoryIdentity DiskStore::directory_identity() const noexcept { return impl_->core->directory_identity; }
 const std::optional<std::string> &DiskStore::refusal() const noexcept { return impl_->core->refusal; }
@@ -491,7 +496,9 @@ std::shared_ptr<DiskStore> make_disk_store(distribution::RetirementDomain &domai
 	// The store keeps the profile its table holds, read by the agent; a new store takes the default one.
 	AgentStore::Options agent{};
 	agent.mode = options.artifact_mode;
+	agent.residency = options.residency;
 	core->agent = std::make_unique<AgentStore>(io, agent);
+	store->impl_->residency = core->agent->residency();
 	core->synced = core->startup_sync = core->agent->sync_counters();
 	core->ledger.initialize(census(core->agent->usage()));
 	try {
