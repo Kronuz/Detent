@@ -12094,6 +12094,110 @@
         "todo": "c27d70a7"
       },
       "text": "to do, critical path first:\ntodo: unpark voter-read-freshness (until http-client-adoption met; new): `campaign set voter-read-freshness status=active`, or park it again with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T07:35:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T07:35:19",
+      "by": "http-client-adoption",
+      "closed": "http-client-adoption landed at Detent:cc69a84a; pins agree at Detent:7532da52",
+      "id": "msg-943",
+      "text": "http-client-adoption: the brief's pin set fails tools/check_pins.py on one line: faultlab:0d1d33d's CMakeLists.txt declares journal_src at journal:a412175 (MemoryIO fixture generator, OFF option) vs the manifest's journal:a2f10bf. pin-wave ruling 13 had moved it under test/ (faultlab:535f606); faultlab:08dcfcb..0d1d33d put it back, and consensus:dacab03 pins that faultlab. Options in the journal's Blocked on 3: (a) faultlab fix + consensus re-pin, (b) check_pins skips a declare named differently from the manifest entry, (c) waive the line. The rest of the round proceeds at Detent:f3cf908."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T08:08:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T08:08:58",
+      "by": "kronuz",
+      "closed": "http-client-adoption landed at Detent:cc69a84a; pins agree at Detent:7532da52",
+      "id": "msg-951",
+      "text": "http-client-adoption: pins committed (Detent-wt http-client-adoption 55dc203f: http c483bc0, consensus b5c70f2, faultlab 86f9ce0). tools/check_pins.py there reports 1 mismatch: 'journal (CMakeLists.txt) declares faultlab at 0d1d33d; the manifest pins 86f9ce0'. journal:a2f10bf (and journal main) declares faultlab inside if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR), top-level only, never configured as Detent's dependency. Options: (a) check_pins.py skips declarations in that top-level-only block (tools/, outside my set; yours or widen me); (b) journal re-pins its test faultlab to 86f9ce0, then consensus and Detent re-pin journal (cascade); (c) waive the one mismatch, recorded. Recommend (a). Until ruled I submit verify and the evidence jobs at the next head (the pins gate will fail on this alone); say if you want me to hold them."
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T14:23:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T14:23:06",
+      "by": "campaign",
+      "closed": "voter-read-freshness kept after release (D193)",
+      "id": "msg-984",
+      "items": {
+        "voter-read-freshness": "voter-read-freshness (until http-client-adoption met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "voter-read-freshness"
+        ]
+      },
+      "text": "http-client-adoption landed: unlocks voter-read-freshness (until http-client-adoption met: `campaign set voter-read-freshness status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T17:25:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T17:25:36",
+      "by": "campaign",
+      "closed": "jobs ended; fresh contributor builds the 1 ms table first, review after the bar's options settle",
+      "id": "msg-986",
+      "settles": {
+        "todo": "c38fb194"
+      },
+      "text": "to do, critical path first:\ntodo: review last-mile-reads (its journal says waiting on jobs 261208-161822-b9d646 261208-161826-2913e7 261208-161828-f63b51 261208-161832-3c65db 261208-161835-aac2b3 261208-161839-941bfe 261208-161842-eca74c; then launch its correctness review; new): `campaign set last-mile-reads status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T18:29:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T18:29:06",
+      "by": "campaign",
+      "closed": "read: A2 mutant 0baa20 died at the old telemetry wait, not the new check; contributor redoing A2 in passes-iff-killed shape",
+      "id": "msg-987",
+      "settles": {
+        "todo": "d7761a56"
+      },
+      "text": "to do, critical path first:\ntodo: resume macos-native-counts (its journal waits on jobs 261208-154607-43f624, 261208-154610-0baa20, 261208-154612-d4dbc1, 261208-154617-2fa944 and 261208-154618-a616bd, which passed 1 min ago; new): `campaign status macos-native-counts`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T19:00:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T19:00:12",
+      "by": "campaign",
+      "closed": "resumed: fresh contributor reads the ended jobs, redesigns C3 A/B under the 10-min cap",
+      "id": "msg-988",
+      "settles": {
+        "todo": "6ede8164"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-no-tree-builds (its journal waits on jobs 261208-150012-45ebb7, 261208-150013-3afaeb, 261208-150019-0faba5, 261208-150023-f868ed, 261208-150037-1080bc, 261208-150046-3ea8ae, 261208-150056-0c6d12, 261208-150100-e9a654, 261208-150104-03d0b0, 261208-150112-c32b77, 261208-150121-1000af, 261208-150130-1b0cde, 261208-150155-666719, 261208-150217-83bae3, 261208-150227-58aba3 and 261208-150237-7d5255, which ended (done, failed, skipped, timeout) 1 min ago; new): `campaign status agent-no-tree-builds`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T19:20:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T19:20:50",
+      "by": "campaign",
+      "closed": "read by the lead; fresh contributor resumed on the C2 S4 gap and records the jobs",
+      "id": "msg-989",
+      "settles": {
+        "todo": "2a7cbae4"
+      },
+      "text": "to do, critical path first:\ntodo: resume last-mile-reads (its journal waits on jobs 261208-181231-5e1aeb, 261208-181825-2e9f28, 261208-184951-f0683d, 261208-184952-cc1260 and 261208-184958-fac827, which passed 1 min ago; new): `campaign status last-mile-reads`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -12179,7 +12283,9 @@
         "src/detent_local/paged_snapshot_plan.cc",
         "tests/detent_local/test_paged_snapshot_plan.cc",
         "include/detent_delivery/coordinator.hh",
-        "src/detent_delivery/coordinator.cc"
+        "src/detent_delivery/coordinator.cc",
+        "tests/detent_system/mutants/agent-build-outside-jobs.patch",
+        "tests/detent_system/mutants/agent-build-outcome-uncounted.patch"
       ],
       "landed": [],
       "lenses": [
@@ -12191,9 +12297,9 @@
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "active",
+      "status": "review",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T14:30:00",
+      "updated": "2026-12-08T19:15:50",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
@@ -36226,6 +36332,87 @@
       "title": "M1: Kronuz pins at their heads, with the W5 evidence",
       "updated": "2026-11-08T12:45:35"
     },
+    "macos-native-counts": {
+      "accepted": {},
+      "after": [],
+      "base": "021b4df875fe60b516628c6f7c6e052b2de9574c",
+      "branch": "quest/detent/macos-native-counts",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 120,
+          "name": "native"
+        },
+        {
+          "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+          "level": "none",
+          "minutes": 10,
+          "name": "pins"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_service.cc",
+        "tests/detent_authority/test_transport_peers.cc"
+      ],
+      "landed": [
+        {
+          "at": "2026-12-08T19:39:12",
+          "ci": {
+            "commit": "e9a7ec7e0e94781c2fa8577bc76a56dcce375e30",
+            "runs": [
+              48189876655
+            ]
+          },
+          "commit": "256945659106b2e4c4975f3b885fe45a29c07d73",
+          "criteria": {
+            "A1": "261208-154617-2fa944, 261208-154618-a616bd",
+            "A2": "261208-183009-d3c3fc, 261208-183012-1fdb4f, 261208-183015-c063bd; fails without: 261208-154610-0baa20, 261208-154612-d4dbc1",
+            "A3": "CI green at e9a7ec7e0e94"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "4625be7090463a42932748112cd46c2df888b37e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-154617-2fa944",
+              "level": "light",
+              "seconds": 765.1,
+              "state": "done",
+              "what": "macos-native-counts check native at 4625be709046"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "4625be7090463a42932748112cd46c2df888b37e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261208-154618-a616bd",
+              "level": "none",
+              "seconds": 16.3,
+              "state": "done",
+              "what": "macos-native-counts check pins at 4625be709046"
+            }
+          ],
+          "final": true,
+          "from": "a14bcc117fa64715f390a2b66d71d5ccf11498f1",
+          "reason": "",
+          "tested": "c5993b6088a82eb727953764b163561b9299b8a1"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "landed",
+      "title": "Detent's authority tests count macOS file primitives where the queue counts none native",
+      "updated": "2026-12-08T19:39:20",
+      "worktree": "../Detent-wt/detent/macos-native-counts"
+    },
     "managed-failover": {
       "accepted": {},
       "after": [],
@@ -49223,7 +49410,15 @@
         "bench/refound/refound_cost.cc",
         "include/strata/group/install.hh",
         "test/group/install_test.cc",
-        "test/group/install_mutants.py"
+        "test/group/install_mutants.py",
+        "include/strata/group/file_set.hh",
+        "include/strata/group/repair.hh",
+        "include/strata/core/index_commit.hh",
+        "include/strata/core/index_storage.hh",
+        "include/strata/core/index_open.hh",
+        "include/strata/core/index.hh",
+        "test/group/world.hh",
+        "test/defer_io_test.cc"
       ],
       "journal": "../Detent-wt/detent/strata-close-flush-both-devices",
       "landed": [],
@@ -49240,7 +49435,7 @@
       "scope": "finishing",
       "status": "review",
       "title": "A plain close on two disks survives a power cut",
-      "updated": "2026-12-08T12:45:04",
+      "updated": "2026-12-08T17:53:05",
       "worktree": "../strata-wt/detent/strata-close-flush-both-devices"
     },
     "strata-flush-cost": {
