@@ -1,15 +1,13 @@
 #include "detent_relay/http_upstream.hh"
 #include "detent_delivery/namespace_session.hh"
 #include "detent_distribution/framing.hh"
-#include <asio.hpp>
-#include <asio/ssl.hpp>
 #include <atomic>
 #include <charconv>
-#include <http_parser.h>
+#include <http_client_tls.h>
 #include <map>
 #include <openssl/evp.h>
 #include <rapidjson/document.h>
-#include <reactor_tls.h>
+#include <stop_token>
 #include <thread>
 
 namespace detent::relay {
@@ -98,114 +96,51 @@ struct HttpUpstream::Impl {
 		}
 	}
 	void rotate() { refuse(reading); }
+	// The client's failures as UpstreamUnavailable, named by the step that failed.
 	Response attempt(std::size_t endpoint, std::string_view path, std::string_view body, std::stop_token stop) {
-		asio::io_context io;
-		asio::ssl::stream<asio::ip::tcp::socket> socket(io, *options.tls);
-		reactor::tls::bind_hostname(socket.native_handle(), options.hostname);
-		const auto deadline = Clock::now() + options.timeout;
-		// A stop closes the socket on the loop: the step in flight fails.
-		std::stop_callback cancel(stop, [&] {
-			asio::post(io, [&] {
-				asio::error_code ignored;
-				socket.lowest_layer().close(ignored);
-			});
-		});
-		// Runs one asynchronous step to completion or the deadline.
-		auto run = [&](auto start) {
-			std::optional<asio::error_code> result;
-			std::size_t transferred = 0;
-			start([&](asio::error_code error, std::size_t n = 0) {
-				result = error;
-				transferred = n;
-			});
-			io.restart();
-			while (!result)
-				if (!io.run_one_until(deadline)) {
-					asio::error_code ignored;
-					socket.lowest_layer().close(ignored);
-					io.restart();
-					io.run();
-					throw UpstreamUnavailable("relay upstream: deadline");
-				}
-			return std::pair{*result, transferred};
-		};
+		http::Request request;
+		request.method = "POST";
+		request.target = std::string(path);
+		request.headers = {{"Host", options.hostname},
+						   {"Authorization", "Bearer " + options.token},
+						   {"Content-Type", "application/json"}};
+		request.keep_alive = false;
+		request.body = std::string(body);
+		const auto wire = request.serialize();
+		http::ResponseParser parser({.body_bytes = options.maximum_bytes});
 		const auto &at = options.endpoints.at(endpoint);
-		if (auto [error, n] = run([&](auto done) {
-				socket.lowest_layer().async_connect(at, [done](asio::error_code e) mutable { done(e); });
-			});
-			error)
-			throw UpstreamUnavailable("relay upstream: connect: " + error.message());
-		if (auto [error, n] = run([&](auto done) {
-				socket.async_handshake(asio::ssl::stream_base::client,
-									   [done](asio::error_code e) mutable { done(e); });
-			});
-			error || SSL_get_verify_result(socket.native_handle()) != X509_V_OK)
-			throw UpstreamUnavailable("relay upstream: TLS handshake");
-		const auto request = "POST " + std::string(path) + " HTTP/1.1\r\nHost: " + options.hostname +
-							 "\r\nAuthorization: Bearer " + options.token +
-							 "\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: " +
-							 std::to_string(body.size()) + "\r\n\r\n" + std::string(body);
-		if (auto [error, n] = run([&](auto done) {
-				asio::async_write(socket, asio::buffer(request),
-								  [done](asio::error_code e, std::size_t m) mutable { done(e, m); });
-			});
-			error)
-			throw UpstreamUnavailable("relay upstream: write: " + error.message());
-		struct Parse {
-			Response response;
-			std::string field;
-			std::size_t maximum = 0;
-			bool complete = false, overflow = false;
-		} parse{{}, {}, options.maximum_bytes};
-		http_parser parser;
-		http_parser_init(&parser, HTTP_RESPONSE);
-		parser.data = &parse;
-		http_parser_settings settings{};
-		settings.on_header_field = [](http_parser *p, const char *at, std::size_t n) {
-			auto &s = *static_cast<Parse *>(p->data);
-			s.field.assign(at, n);
-			for (auto &c : s.field)
-				c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-			return 0;
-		};
-		settings.on_header_value = [](http_parser *p, const char *at, std::size_t n) {
-			auto &s = *static_cast<Parse *>(p->data);
-			s.response.headers[s.field].append(at, n);
-			return 0;
-		};
-		settings.on_body = [](http_parser *p, const char *at, std::size_t n) {
-			auto &s = *static_cast<Parse *>(p->data);
-			if (n > s.maximum - s.response.body.size()) {
-				s.overflow = true;
-				return 1;
+		const char *step = "connect";
+		// The mirror thread's stop, as the client's token.
+		task::cancel_source stopped;
+		const std::stop_callback on_stop(stop, [&] { stopped.request(); });
+		try {
+			http::client::run<void>(
+				Clock::now() + options.timeout, stopped.token(),
+				[&](task::asio_scheduler &scheduler, task::cancel_token token) -> task::task<void> {
+					auto socket = co_await http::client::connect(scheduler.executor(), at, token);
+					step = "TLS handshake";
+					auto stream = co_await http::client::handshake(std::move(socket), *options.tls, options.hostname, token);
+					step = "exchange";
+					co_await http::client::exchange(stream, wire, parser, token);
+				});
+		} catch (const http::client::Error &error) {
+			switch (error.failure()) {
+			case http::client::Failure::deadline: throw UpstreamUnavailable("relay upstream: deadline");
+			case http::client::Failure::trust: throw UpstreamUnavailable("relay upstream: TLS handshake");
+			case http::client::Failure::limit: throw UpstreamUnavailable("relay upstream: a response above its bound");
+			case http::client::Failure::truncated: throw UpstreamUnavailable("relay upstream: the response was cut");
+			default: throw UpstreamUnavailable("relay upstream: invalid HTTP");
 			}
-			s.response.body.append(at, n);
-			return 0;
-		};
-		settings.on_message_complete = [](http_parser *p) {
-			static_cast<Parse *>(p->data)->complete = true;
-			http_parser_pause(p, 1);
-			return 0;
-		};
-		std::array<char, 16384> input;
-		while (!parse.complete) {
-			auto [error, n] = run([&](auto done) {
-				socket.async_read_some(asio::buffer(input),
-									   [done](asio::error_code e, std::size_t m) mutable { done(e, m); });
-			});
-			const auto consumed = http_parser_execute(&parser, &settings, input.data(), n);
-			if (parse.overflow)
-				throw UpstreamUnavailable("relay upstream: a response above its bound");
-			if (consumed != n || (HTTP_PARSER_ERRNO(&parser) != HPE_OK && HTTP_PARSER_ERRNO(&parser) != HPE_PAUSED))
-				throw UpstreamUnavailable("relay upstream: invalid HTTP");
-			if (!parse.complete && (error || !n)) {
-				http_parser_execute(&parser, &settings, nullptr, 0);
-				if (!parse.complete)
-					throw UpstreamUnavailable("relay upstream: the response was cut");
-			}
+		} catch (const asio::system_error &error) {
+			throw UpstreamUnavailable(std::string("relay upstream: ") + step + ": " + error.code().message());
 		}
-		parse.response.status = parser.status_code;
-		return std::move(parse.response);
+		auto parsed = parser.take();
+		Response response;
+		response.status = static_cast<unsigned>(parsed.status);
+		for (auto &[name, value] : parsed.headers)
+			response.headers[name].append(value); // a repeated field's values, joined as they arrived
+		response.body = std::move(parsed.body);
+		return response;
 	}
 	void require(Channel &channel, std::string_view path, const Response &response, unsigned status,
 				 std::string_view type) {

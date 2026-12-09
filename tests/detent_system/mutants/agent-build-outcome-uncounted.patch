@@ -1,0 +1,13 @@
+diff --git a/src/detent_delivery/coordinator.cc b/src/detent_delivery/coordinator.cc
+index ffd651fb..470e93ce 100644
+--- a/src/detent_delivery/coordinator.cc
++++ b/src/detent_delivery/coordinator.cc
+@@ -428,7 +428,7 @@ struct Coordinator::Impl {
+ 		if (failed)
+ 			++builds.failed;
+ 		else if (result.plan)
+-			++builds.plans;
++			{} // mutant: a plan's outcome is left uncounted
+ 		else
+ 			++builds.unchanged;
+ 	}

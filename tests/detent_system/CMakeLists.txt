@@ -99,6 +99,12 @@ if(Python3_FOUND AND TARGET detent-authority AND TARGET detent-agent AND TARGET 
         ${Python3_EXECUTABLE} $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-agent>
         $<TARGET_FILE:detent_system_local_oracle> ${PROJECT_SOURCE_DIR} ${PROJECT_BINARY_DIR} $<TARGET_FILE:detent-relay>)
     set_tests_properties(test_system_relay_pages PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 300)
+    # R1: the agent builds only at its listed sites (docs/design/agent-no-tree-builds.md C2).
+    add_test(NAME test_system_agent_build_sites
+      COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/test_agent_build_sites.sh
+        ${Python3_EXECUTABLE} $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-agent>
+        $<TARGET_FILE:detent_system_local_oracle> ${PROJECT_SOURCE_DIR} ${PROJECT_BINARY_DIR} $<TARGET_FILE:detent-relay>)
+    set_tests_properties(test_system_agent_build_sites PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 420)
     add_test(NAME test_system_relay_sigterm
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_relay_sigterm.py
         $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-relay> ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture)

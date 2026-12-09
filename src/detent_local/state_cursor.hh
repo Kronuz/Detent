@@ -1,5 +1,6 @@
 #pragma once
 #include "detent/model.hh"
+#include "detent_distribution/protocol.hh"
 #include "paged_cursor.hh"
 #include "validated_paged_state.hh"
 namespace detent::local::detail {
@@ -27,6 +28,8 @@ class StateCursor {
   public:
 	StateCursor(RecoveredGeneration, std::shared_ptr<distribution::StorageLedger>);
 	StateCursor(ValidatedPagedState, std::shared_ptr<distribution::StorageLedger>);
+	// A decoded full copy's rows, in the order a paged build lays them out; it has no state commitment.
+	explicit StateCursor(std::shared_ptr<const distribution::ValidatedSnapshot>);
 	std::uint32_t namespace_count() const;
 	std::uint32_t record_count() const;
 	bool next_namespace(ValidationBudget &);
@@ -49,9 +52,11 @@ class StateCursor {
 	Descriptor descriptor_;
 	std::optional<paged::Root> candidate_root_;
 	std::optional<PagedCursor> namespaces_, records_;
+	std::shared_ptr<const distribution::ValidatedSnapshot> snapshot_;
+	std::size_t namespace_row_index_ = 0, record_row_index_ = 0; // the snapshot's current rows
 	std::uint64_t remaining_overrides_ = 0;
 	std::span<const char> override_bytes_;
-	std::size_t override_offset_ = 0, charge_ = 0;
+	std::size_t override_offset_ = 0, charge_ = 0; // a snapshot's override offset is the row's index
 	SourceNamespace namespace_row_;
 	StateRecord record_row_;
 	SourceOverride override_row_;
