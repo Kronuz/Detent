@@ -1,6 +1,6 @@
 # consensus-peers-spki: journal
 
-State: ready for review
+State: waiting on jobs 261209-072345-eb2fd6 261209-072348-cde15c 261209-072350-9f24d3 261209-072352-02fed8 261209-072402-7f1566 261209-072404-88eadb 261209-072406-9904ac 261209-072408-43c4d7
 Quest: .campaign/detent/quests/consensus-peers-spki.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code at consensus:4ed32ba; jobs being queued.
+Round 1 code at consensus:4ed32ba, pushed; jobs queued (Evidence), CI on the push.
 
 ## Next
 
@@ -31,7 +31,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261209-072345-eb2fd6 (authentication_test at 4ed32ba); fails-without 261209-072348-cde15c (voter-pin-der 4e553e5b), 261209-072350-9f24d3 (local-pin-der c1d9aab9), 261209-072352-02fed8 (pin-subject 9c01450e) |
+| A2 | 261209-072402-7f1566 (git grep over include, test, bench, docs, fuzz) |
+| A3 | fails-without 261209-072348-cde15c (voter-pin-der), 261209-072350-9f24d3 (local-pin-der), 261209-072404-88eadb (admission pin-der 7a387289, renew_*) |
+| A4 | consensus docs/mechanisms/admission.md, Keys, renewal and reload (Peers paragraph: what is hashed, what renewal keeps) and Tests |
+| A5 | suite 261209-072408-43c4d7; TSan and CI: GitHub CI on quest/detent/consensus-peers-spki at 4ed32ba |
+
+Other jobs: 261209-072406-9904ac (consensus_netlab_node builds with key_pin; no criterion).
+Mutant commits come from `test/transport/tls_mutants.py 4ed32ba NAME` and
+`test/transport/admission_mutants.py 4ed32ba pin-der`.
 
 ## Result
 
