@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: working
+State: waiting on jobs 261209-065047-792454 261209-065141-6dccf8 261209-065144-d78082 261209-065146-97abb7 261209-065149-f35ec0 261209-065156-8d9e71 261209-065158-6ba43b
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -126,9 +126,9 @@ Fix round 1 jobs, read whole (session 3, head Detent:580e2896, the lead's docs_e
 
 ## Next
 
-1. Read 261208-022452-f4d48b whole; record exactly what breaks at consensus main, then report to the lead (pin bump's home is the lead's).
-2. Read probe 261208-023704-31c6eb; fix what fails (iteration).
-3. Once the pin lands (or the lead says how to run evidence with the override): State ready for review, push, then A2 (test_relay_service x20 under load; test_relay_read_round; fails-without lease-unchecked and parked-next-unleased via service_mutant.sh), A5 reruns (forced probe 8 of 8, partition and failover x50 plain and TSan), A3 strict against the main band with read_round_measure, check native and pins (verify).
+1. Read probe 261209-065047-792454 whole (grep FAIL); fix what fails, else go on.
+2. State ready for review, push; then evidence at the head: A2 test_relay_service x20 (soak.py, as 5129ca), test_relay_read_lease x12, fails-without lease-unchecked and parked-next-unleased (`service_mutant.sh PATCH test_relay_read_lease`); A5 reruns (`campaign job rerun` 0d5429 e9e2af c1f02e adaf81... per the brief); `campaign verify voter-read-freshness`.
+3. Read the A3 band and branch measures (Doing) against D187(2)'s gates; record numbers.
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
@@ -179,7 +179,7 @@ Resolved: the former Blocked 1 (D187(2) unreachable for follower-served Opens): 
 |---|---|
 | A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md |
 | A2 | at code Detent:9977d062 (reruns at the head pending M1): 261207-010944-5129ca (20 of 20); fails-without 261207-010947-7f0eed, 261207-010949-b6d357 |
-| A3 | not met. Main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (leader 5.152 s mean, +10% 5.668 s; leader-served cluster 799 us/Open). Gather 0: 261207-052319-f7fded 261207-052348-fc3831 (leader +27%; follower-served cluster 1,602-1,631 us/Open vs D187(2)'s 879). Follower gather 1 ms: 261207-055242-596334 261207-055244-4ca27c (follower-served 1,517-1,529; their 50 ms leader point invalid, 56% 503). Leader fit at 5 ms 261207-083859-3a9bcb 261207-083902-2841bf (finished, the round's record); 10 ms aa0223/fc4023 cancelled as superseded (D189). The lease re-measures A3 from scratch. Earlier M1: 261207-011006-adaf81 261207-011011-f8adf4 261207-011008-92b789 261207-011013-9e21d2 |
+| A3 | pending at the lease: main band 261209-065141-6dccf8 261209-065144-d78082 261209-065146-97abb7 261209-065149-f35ec0, branch 261209-065156-8d9e71 261209-065158-6ba43b. The round's record: not met. Main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (leader 5.152 s mean, +10% 5.668 s; leader-served cluster 799 us/Open). Gather 0: 261207-052319-f7fded 261207-052348-fc3831 (leader +27%; follower-served cluster 1,602-1,631 us/Open vs D187(2)'s 879). Follower gather 1 ms: 261207-055242-596334 261207-055244-4ca27c (follower-served 1,517-1,529; their 50 ms leader point invalid, 56% 503). Leader fit at 5 ms 261207-083859-3a9bcb 261207-083902-2841bf (finished, the round's record); 10 ms aa0223/fc4023 cancelled as superseded (D189). The lease re-measures A3 from scratch. Earlier M1: 261207-011006-adaf81 261207-011011-f8adf4 261207-011008-92b789 261207-011013-9e21d2 |
 | A5 | at code Detent:9977d062 (reruns at the head pending M1): 261207-011016-0d5429 (8 of 8, 3.3-4.9 s); 261207-011018-e9e2af, 261207-011021-c1f02e, 261207-011023-a92559; 261207-011026-61a31e, 261207-011028-826e89, 261207-011031-6960e8; fails-without 261207-010957-5033c3 |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
 
