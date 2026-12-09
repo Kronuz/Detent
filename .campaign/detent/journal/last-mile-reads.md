@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: working (A3 read; oracle page-in probe for the C3 options)
+State: waiting on jobs 261208-172923-9f0acf 261208-172930-226fa0 (oracle probe: light smoke, then exclusive)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -14,6 +14,9 @@ Session 8. A3 compares read whole (all seven exit 0, no FAIL): release table in 
 C3 S1000 (2.60 / 4.88 ms), C2 S4 unchanged p99 (1.08 ms). C2 S1000 meets at head (0.46 / 0.71-0.96 ms),
 over at main (1.14 / 1.57 ms). Next: an oracle probe (every page the cold read pulls in, prefetched in
 parallel at t0) bounds what any page-in overlap can do for C3; then the options per miss; then merge main.
+Oracle probe at Detent:7dd4f233 (core-oracle cell): smoke 261208-172923-9f0acf (light), exclusive
+261208-172930-226fa0 (after the smoke, 10 min). Main merged at Detent:98c52f9a (campaign files only).
+macos-native-counts not landed (active, its A1-A2 jobs queued): the final suite waits on it.
 
 Session 7. Round jobs read whole (grep FAIL): gate 13df91 exit 0 (reader core "ok", switch passed);
 compares 5994ca, 72fad4, 99536c exit 0. Step 6 KEPT (perf note "Step 6", Detent:7aefbfe9): C2 S1000
