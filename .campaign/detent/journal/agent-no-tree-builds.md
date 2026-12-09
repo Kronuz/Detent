@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: waiting on jobs 261208-191000-677587 261208-191001-c23817 261208-191008-29fa03 261208-191028-be588f 261208-191040-087101 261208-191043-7c0298 261208-191045-c91e5a 261208-191048-957258 261208-191050-d47470 261208-191053-8cb2b8 261208-191104-a20562 261208-191106-e7da79 261208-191109-17e83c 261208-191111-ab2263 261208-191113-c090ed 261208-191116-2c3ca2
+State: waiting on jobs 261208-191000-677587 261208-191001-c23817 261208-191008-29fa03 261208-191028-be588f 261208-191040-087101 261208-191043-7c0298 261208-191045-c91e5a 261208-191048-957258 261208-191050-d47470 261208-191053-8cb2b8 261208-191104-a20562 261208-191106-e7da79 261208-191109-17e83c 261208-191111-ab2263 261208-191113-c090ed 261208-191116-2c3ca2 261208-191953-c234dc 261208-191955-e3d9b4
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -98,7 +98,9 @@ Round 6 (read round 5 whole, 2026-12-08): Detent:013bfdfe.
    fail there; prints restart_wake's 10-run result); A1: 100K seed be588f, smokes 087101 and
    7c0298, P1 c91e5a, P2 957258, P3 d47470, B8 8cb2b8 (slot agent-no-tree-builds-probe); C3
    (exclusive, chained after P1): main a20562, head e7da79, main 17e83c, head ab2263, main c090ed,
-   head 2c3ca2 (all 261208-19…).
+   head 2c3ca2 (all 261208-19…). Mutants (A3, fails-without, slot agent-no-tree-builds-m2):
+   agent-build-outside-jobs 261208-191953-c234dc, agent-build-outcome-uncounted
+   261208-191955-e3d9b4; each passes only when C2 fails on `(D2 invariant)` alone.
 1. Read each whole (grep FAIL): C2 at head under the new order; F1 and relay-root-forced
    fails-without again; C2b; suite and pins; the main job for the three authority tests; the
    100K seed, smokes, P1-P3 and B8 at head (A1); C3's six interleaved exclusive runs.
@@ -134,14 +136,14 @@ Round 6 (read round 5 whole, 2026-12-08): Detent:013bfdfe.
 
 ## Blocked on
 
-Two mutants, for the lead: both need a patch file outside the set (the set holds only
-`tests/detent_system/mutants/agent-build-outside-sites.patch`). (a) A build outside every job
-(D2 invariant clause 1 alone: built bytes above the sites' sum):
-`tests/detent_system/mutants/agent-build-outside-jobs.patch`. (b) F2, an outcome left uncounted
-(plans + unchanged + failed below the sites' counts):
-`tests/detent_system/mutants/agent-build-outcome-uncounted.patch`. Options: widen the set to
-those two paths (recommended: each gets its `--fails-without` job), or rule them as local
-mutant branches like D9's (Detent:fdda799e), or waive them.
+The two mutant patches (lead widened the set, msg on resume) are written but not committed:
+tests/detent_system/mutants/agent-build-outside-jobs.patch and agent-build-outcome-uncounted.patch.
+Committing them changes the code tree, so every head job queued at Detent:9b789050 (C2, C2b,
+suite, pins, A1's probes, C3's six exclusive runs) stops counting at the new head and needs a
+rerun. Their jobs name them by absolute path (identity holds their bytes). Options: (a) commit
+them with the next code round, or once the queued head jobs end and rerun those (recommended:
+nothing is lost now); (b) commit now and rerun everything at the new head. A later commit of them
+moves the two mutant jobs too (the command names the path), so they rerun once with it.
 
 Pre-existing, for the lead (not this quest's): main's macOS native-count tests
 (test_authority_service, test_authority_transport_peers_completion; quest macos-native-counts)
@@ -161,7 +163,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | `docs/design/agent-no-tree-builds.md`; its probes at Detent:9b789050 (queued): 261208-191040-087101, 261208-191043-7c0298 (smokes), 261208-191045-c91e5a (P1), 261208-191048-957258 (P2), 261208-191050-d47470 (P3), 261208-191053-8cb2b8 (B8 table step) |
 | A2 | 261208-190952-aa5c99 (C2 at head, passed), 261208-190953-0ea61f (C2b at head, passed); fails without: 261208-144126-c9552c (D9 mutant Detent:fdda799e, `FAIL snapshot plan invariant at 151`), 261208-150046-3ea8ae (relay-root-forced, `relayed-0 boot (phase counts)`) |
-| A3 | 261208-190952-aa5c99 (C2 at head, passed); fails without: 261208-150037-1080bc (mutant 2 in the pages-delta job, `relayed-0 pages delta (D2 invariant)`) |
+| A3 | 261208-190952-aa5c99 (C2 at head, passed); fails without: 261208-150037-1080bc (mutant 2 in the pages-delta job, `relayed-0 pages delta (D2 invariant)`), 261208-191953-c234dc (agent-build-outside-jobs, queued), 261208-191955-e3d9b4 (agent-build-outcome-uncounted, queued) |
 | A4 | 261208-191000-677587 (suite, queued), 261208-191001-c23817 (pins, queued); C3 exclusive, interleaved: 261208-191104-a20562, 261208-191109-17e83c, 261208-191113-c090ed (main Detent:7a5d9197) against 261208-191106-e7da79, 261208-191111-ab2263, 261208-191116-2c3ca2 (head), queued |
 
 A1's probes read the format-2 fixtures in the worktree's .scratch: 1M seeded by
@@ -172,8 +174,10 @@ Review r1 (correctness, CHANGES at Detent:368bb1cf), confirmations:
   invariant)`, pages_delta 1 with 4133 bytes against a verifying site's 0, the phase counts
   holding. Its class (masked phase predicates) is in Rulings.
 - F2: `holds()` checks plans + unchanged + failed == the sites' counts in every phase; 261208-150019-0faba5
-  (C2 at Detent:3da2befa) passed it, and 261208-190952-aa5c99 reruns it at head. No mutant of its
-  own: Blocked on (b).
+  (C2 at Detent:3da2befa) passed it, and 261208-190952-aa5c99 reruns it at head. Its mutant,
+  agent-build-outcome-uncounted (a plan's outcome left uncounted): 261208-191955-e3d9b4 (queued).
+- F1's class, clause 1 alone (a build outside every job): agent-build-outside-jobs packs a page on
+  the owner before the pages-delta job: 261208-191953-c234dc (queued).
 - F3: the table count follows `replace`; 261208-150023-f868ed (C2b at Detent:3da2befa) passed its
   table checks (`table_bytes` == the file's size, one table per publication), and
   261208-190953-0ea61f reruns it at head.
@@ -258,6 +262,17 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - C2's phase order is the fix for the sanitizer failure, not a looser check: run_relay_pages.py
   proves the boot-position pages delta under both sanitizers; the scattered phase keeps its
   records checks after it.
+
+- The two new mutant jobs are `--fails-without`, so a nonzero exit with a FAIL line counts as the
+  kill. The wrapper therefore exits with ctest's code only when C2's FAIL line names
+  `(D2 invariant)` alone; a surviving mutant or another killing assertion prints `MUTANT NOT
+  KILLED <what>` and exits 0, which the tool judges as "passed without the fix" (a failed job).
+  An exit-nonzero `FAIL` for those cases, as the lead's prompt worded it, would have counted as a
+  kill.
+- agent-build-outside-jobs packs on the owner in `build_delta`, before the pages-delta job: the
+  boot and its `built == 0` never see it (F1's masking), and the job's before/after window does
+  not hold it, so clause 1 fails alone. agent-build-outcome-uncounted drops `++builds.plans`:
+  the relayed boot's plan goes uncounted, and the boot's predicates read no outcome.
 
 ## Hunt row suggestions (not R1 work)
 
