@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review: residency and the layout rule (session 12)
+State: waiting on jobs 261209-045140-241cb6 261209-045141-354f69 261209-045142-191492 261209-045143-0043c4 261209-045144-927b04 261209-045146-4cb955 261209-045147-e3cc43 261209-045154-e64aab 261209-045155-3e1ce1 261209-045156-35dbff 261209-045157-d47571 261209-045158-9f1ce8
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -143,6 +143,18 @@ baselines resubmitted behind it.
 | A3 | <no evidence yet> |
 | A4 | [artifact] `docs/perf/last-mile-reads.md`: "The misses", "C3's bounds: the oracle and residency" (5e1aeb, 226fa0), "Step 7's remainder" (c7d73e, fac827) |
 | A5 | suite: native 261208-143549-bf5886 (at Detent:de0fbc80; replaces f50551), pins 261208-141829-84b844 (at Detent:bc51db1d); step 7 test 261208-181825-2e9f28 (at Detent:5b4c85f0, "ok"); fails without: 261208-184951-f0683d (shared_segments carried, mutant Detent:c6dc01ab), 261208-184952-cc1260 (shared_chain, mutant Detent:7fd65a47), 261208-141818-427436 (shared_segments), 261208-141820-6ee97f (shared_chain), 261208-141826-7e7390 (fork_adoption, mutant Detent:6764f2fc), 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
+
+Session 12 round at Detent:71bcffee (read each whole, grep FAIL, before using it):
+- A5 head tests 261209-045140-241cb6 (light: test_store_residency, test_local_disk_store,
+  test_local_table_pages, test_agent_store).
+- Fails-without (after 241cb6): 261209-045141-354f69 (residency unreported), 261209-045142-191492
+  (refusal-throws), 261209-045143-0043c4 (double-lock), 261209-045144-927b04 (skip-stops),
+  261209-045146-4cb955 (layout older-shape: test_disk_store's older case), 261209-045147-e3cc43
+  (layout newer-fences: the newer case).
+- Suite: native 261209-045154-e64aab, pins 261209-045155-3e1ce1.
+- Measurement: smoke 261209-045156-35dbff (light, core-resident at head and at base), then exclusive
+  compares (10 min each, head vs Detent:a9f59af6, whose arm is C3p): S4 261209-045157-d47571, S1000
+  261209-045158-9f1ce8.
 
 Session 11 probes (read whole): 261209-042854-eddf61 (light, exit 0): mlock of 64 KiB in a child
 under RLIMIT_MEMLOCK 0 and 16 KiB fails EAGAIN, unlimited granted (residency's refused-test lever
