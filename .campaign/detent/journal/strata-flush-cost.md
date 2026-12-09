@@ -1,6 +1,6 @@
 # strata-flush-cost: journal
 
-State: ready for review
+State: waiting on jobs 261209-012900-01d5d1 261209-012901-99aff3 261209-012902-0ba4f4 261209-012903-c79bb4 261209-012908-976e52 261209-012910-98dc52 261209-012911-48d2a1 261209-012912-90fd3b 261209-012913-cc9e67 261209-012915-2e60e1 261209-012916-f419e5 261209-012925-a48a39
 Quest: .campaign/detent/quests/strata-flush-cost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,14 +9,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code done at strata:1ec987cd (settle by layout, release gate, rule-table, mutants, bench, D198 pins); probe 261209-010523-dcbe6a green (rule-table, held-cut 2, release-cut 2, running-cut 2, whole build). Queuing A1, A2, A6 and A4.
+Round 1 code done at strata:1ec987cd (settle by layout, release gate, rule-table, mutants, bench, D198 pins); probe 261209-010523-dcbe6a green (rule-table, held-cut 2, release-cut 2, running-cut 2, whole build). Round 1 jobs at strata:1ec987cd:
+- A1 cuts: 261209-012900-01d5d1 (close-cut 41, checkpoint-cut 16, rule-table), 261209-012901-99aff3 (release-cut 256, running-cut 32), 261209-012902-0ba4f4 (quarantine-kill-cut 4 400, refound-kill-cut 1, held-cut 8); each case runs one disk and two.
+- A6: 261209-012903-c79bb4 (crash seed=1-41 plain); suite 261209-012916-f419e5 (campaign verify).
+- A2 fails-without: release-moves-head 261209-012908-976e52, held-moves-head 261209-012910-98dc52, two-devices-unflushed 261209-012911-48d2a1, one-device-unbarriered 261209-012912-90fd3b, full-flushed 261209-012915-2e60e1.
+- A3 fails-without: one-device-flushed 261209-012913-cc9e67 (the one-cell swap; rule-table by value).
+- A4: 261209-012925-a48a39 (exclusive, before strata:98620271 vs head one-device and two-device naming, plain, checkpoint full).
 Local `quiet light` build was denied by the permission classifier: every build and run goes through `campaign job submit`.
 
 ## Next
 
-1. Code: group.hh `settle`, `settle_journal`, `head_moves`, `release_pins`; tests' worlds name the layout.
-2. A3 `rule-table` case in refound_test; A2 mutants in refound_mutants.py.
-3. A1/A6 jobs at the head; A4 cost before (strata:98620271) and after, exclusive.
+1. Read each job whole (grep FAIL); write A4's cost table into group-close.md from 261209-012925-a48a39.
+2. Follow-up outside the file set: Detent names `loop.durability` (one_device, full) to get the win; the default stays two devices plain.
 
 ## Blocked on
 
@@ -34,6 +38,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | <A1> | <from `campaign brief`> |
+
+Round 1 (strata:1ec987cd): A1 261209-012900-01d5d1 261209-012901-99aff3 261209-012902-0ba4f4 261209-012916-f419e5; A2 261209-012908-976e52 261209-012910-98dc52 261209-012911-48d2a1 261209-012912-90fd3b 261209-012915-2e60e1; A3 261209-012913-cc9e67 and rule-table in 261209-012900-01d5d1; A4 261209-012925-a48a39 (table pending); A5 docs/mechanisms/group-close.md "The rule table" and CHANGELOG.md 2026-12-09; A6 261209-012903-c79bb4 261209-012916-f419e5.
 
 Probes (no criterion): 261209-005059-6614bf (strata:330339dc: rule-table ok, every cell as the table; checkpoint-cut 2 ok; release-cut 2 and held-cut 2 FAIL: the publication's own journal orders counted as the release's, and the learner diverged after a plain cut took the lone voter's unflushed tail, which the old release's flush had made durable just before the cut; held-cut's coin end "journal holds no group" is journal's recycled-segment class, fixed at journal 6aa7ec3, not in strata's pin 804b671). 261209-005459-09d045 (strata:f78fa8c3: release-cut 2 ok, 24 releases waited; held-cut 2 FAIL only "both by the coin", one and two disks: "the journal holds no group under P_H = 7", the head unmoved, 7 = 7). 261209-005638-d4be56 (attribution: held-cut 2 at strata:f78fa8c3 with journal 6aa7ec3 by --ref: the same 4 coin FAILs; the reclaim fix alone does not close it). 261209-010134-a7840a (attribution: held-cut 2, release-cut 2 at strata:f78fa8c3 with the whole D198 set by --ref: journal 811d0ce, completion 9289796, faultlab 1704d84; record-order.md: "ordering each turn ... and ordering both leaves none"): held-cut 2 0 FAIL, release-cut 2 0 FAIL. 261209-010523-dcbe6a (strata:1ec987cd, the D198 pins: build all, rule-table, held-cut 2, release-cut 2, running-cut 2 with turn-log losses now failed).
 
