@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: waiting on jobs 261208-192155-5a7139 261208-192200-a7b815 261208-192205-2c89e2 261208-192210-8c2685 261208-192215-38c4a4 261208-192221-c0954a 261208-192227-bab9d8 261208-192231-742d56 261208-192237-e8b1ca 261208-192242-e85701 261208-192247-530979 261208-192302-a1dbad 261208-192308-ba5bc3 261208-191008-29fa03 261208-191028-be588f 261208-192408-b88517 261208-192409-93f37b 261208-192409-7ce621 261208-192410-efa358 261208-192411-dae438 261208-192411-3dc9f0
+State: ready for review
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -93,26 +93,41 @@ Round 6 (read round 5 whole, 2026-12-08): Detent:013bfdfe.
 
 ## Next
 
-0. Head is Detent:f59dff0a (the two mutant patches, lead msg on resume); every job below at
-   f59dff0a unless named. Resubmitted after cancelling the old head's queued ones: smokes 5a7139,
-   a7b815 (after seed be588f); P1 2c89e2, P2 8c2685, P3 38c4a4; C3 chain (exclusive, after P1):
-   main c0954a (Detent:7a5d9197), head bab9d8, main 742d56, head e8b1ca, main e85701, head 530979;
-   mutants (A3, fails-without, slot -m2, patches from the tree at Detent:20c841ce):
-   agent-build-outside-jobs a1dbad, agent-build-outcome-uncounted ba5bc3 (all 261208-192…).
-   Reruns at Detent:799115be (code = f59dff0a): C2 192408-b88517, C2b 192409-93f37b, pins
-   192409-7ce621, B8 192410-efa358, suite 192411-dae438, 100K seed 192411-3dc9f0 (all 261208-).
-   `campaign job rerun` stopped the old suite 191000-677587 as superseded; seed 191028-be588f still runs (the
-   smokes wait on it). Main attribution 191008-29fa03 (main's code) stays as is.
-1. Read each whole (grep FAIL): C2 at head under the new order; F1 and relay-root-forced
-   fails-without again; C2b; suite and pins; the main job for the three authority tests; the
-   100K seed, smokes, P1-P3 and B8 at head (A1); C3's six interleaved exclusive runs.
-2. C3: per metric (agent CPU and peak RSS per phase, selected_s, converge_after_writes_s,
-   ready_s, store bytes), A/A = range of the three main runs; gap = median(head) - median(main);
-   inside when |gap| <= A/A. Write the table into the doc's C3 and the Result.
-3. Refresh the inventory's P1-P3 numbers from the format-2 fixtures where they move.
-4. Push once the code jobs pass (CI on the reordered C2 under both sanitizers).
+0. Head is Detent:d7b78572: origin/main merged (Detent:07cc2307, macos-native-counts' two test
+   files; no conflict, no quest file touched). Superseded and cancelled: P2 192210-8c2685 (running
+   at f59dff0a) and the 100K re-seed 192411-3dc9f0 (queued; it would rewrite the fixture the
+   smokes read). Evidence resubmitted once at the merged head (ids in Evidence). C3's A/B
+   (main c0954a 742d56 e85701, head bab9d8 e8b1ca 530979) stands as cost evidence, not rerun.
+1. Read each whole (grep FAIL): suite, pins, C2, C2b, B8, smokes, P1-P3, both mutants.
+2. Refresh the doc's B1 and B4 cost cells from the merged head's P1-P3 build-sites lines (exact
+   bytes per site; the B1 row still quotes the hash line's lower bound, 48,182,236, from a
+   format-1 run) and write C3's table (step 2 of the old Next) into the doc and the Result.
+3. Push once the code jobs pass.
 
 ## Messages
+
+- msg-1 (lead: P1 261208-192205-2c89e2's build line, records_delta and compaction in steady
+  relay). Answered; every build in it is a listed row with its reason, A1 holds, no code change.
+  - Which agent: agent-0, the only detent-agent in P1. Relay mode is authority -> warm mirror
+    relay-0 -> agent-0 on the relay (probe.py's MODE); relay-0 is detent-relay, which has no
+    coordinator and logs no build line. P1 has no direct agent (that is P2). So these are the
+    relayed agent's builds; main's agent does the same work but has no D2 line to show it.
+  - records_delta 288 (171,857,132 bytes, 596,726 a delta) is B1: the relay sends scattered
+    steady updates as records (Entries/Blocks over the agent's base; 624 transactions, 3,432
+    keys in 288 deltas), built by `PagedDeltaPlanBuilder` under `BuildStatus::records_delta`
+    (coordinator.cc:515). Row B1: "every warm update the source sends as records: both arms,
+    every steady update". Reason D3, ruled PLAN.md D194: pages for scattered updates cost 2 to
+    135 times the records' bytes on the wire, and a pages receiver hashes the same new pages.
+  - Steady compaction 1 (355,618 bytes) is B4: `compact()` (coordinator.cc:759-788) found no
+    selected namespace at the start check (the boot lines read compaction 0), so the next check
+    fell 60 s later, inside the 61 s steady phase, on one namespace. Row B4, reason D6: files
+    and segment layout are per-agent, so no source can ship them compacted.
+  - Restart compaction 1 (512,946 bytes) is B4's start check (row B4, ruled keep in Q3).
+  - The line is exact: 172,212,750 built = 171,857,132 + 355,618 (D2's invariant), verifying
+    sites 0 bytes; 293 plans = 288 + 4 pages full copies + 1 compaction, 0 unchanged, 0 failed.
+    C3 head 261208-192227-bab9d8's 160,969,351 bytes over records_delta 264 is the same B1 path.
+  - Stale, not wrong: B1's cost cell quotes the hash line's lower bound (48,182,236 bytes, a
+    format-1 run); Next 2 replaces it with the merged head's exact site bytes.
 
 - Lead, design review r2 CHANGES (F5, F6; N7-N9), fix round 2 of 2: F5 B5 split by frame (pages
   only); B9 row (records full copy at own cursor, B2's cost by code from P2, no probe took it),
@@ -138,10 +153,9 @@ Round 6 (read round 5 whole, 2026-12-08): Detent:013bfdfe.
 
 ## Blocked on
 
-Pre-existing, for the lead (not this quest's): main's macOS native-count tests
-(test_authority_service, test_authority_transport_peers_completion; quest macos-native-counts)
-and the load-timed test_authority_restart_wake fail the suite here; the main job below shows
-them. Outside the set: docs/mechanisms/sync-groups.md does not yet name `tables`/`table_bytes`.
+Nothing. The macOS native-count failures are fixed on main (macos-native-counts, Detent:25694565)
+and merged here. Outside the set: docs/mechanisms/sync-groups.md does not yet name
+`tables`/`table_bytes`.
 
 ## Evidence
 
