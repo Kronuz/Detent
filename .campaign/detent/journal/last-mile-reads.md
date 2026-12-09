@@ -146,7 +146,8 @@ baselines resubmitted behind it.
 
 Session 12 round at Detent:71bcffee (read each whole, grep FAIL, before using it):
 - A5 head tests 261209-045140-241cb6 (light: test_store_residency, test_local_disk_store,
-  test_local_table_pages, test_agent_store).
+  test_local_table_pages, test_agent_store): read whole, exit 0, "100% tests passed out of 4", no
+  FAIL or SKIP. Pins 261209-045155-3e1ce1: "0 mismatches".
 - Fails-without (after 241cb6): 261209-045141-354f69 (residency unreported), 261209-045142-191492
   (refusal-throws), 261209-045143-0043c4 (double-lock), 261209-045144-927b04 (skip-stops),
   261209-045146-4cb955 (layout older-shape: test_disk_store's older case), 261209-045147-e3cc43
