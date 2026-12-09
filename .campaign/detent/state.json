@@ -29472,6 +29472,7 @@
       "provides": [
         "journal:append"
       ],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": "../journal",
       "risk": "high",
@@ -29480,7 +29481,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:57"
+      "updated": "2026-12-09T01:28:52"
     },
     "journal-blocking-wake": {
       "accepted": {
