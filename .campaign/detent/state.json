@@ -12494,6 +12494,18 @@
         "todo": "155a67d3"
       },
       "text": "to do, critical path first:\ntodo: park rc5-release-candidate (its journal waits on the owner: blocked on owner: questions 1-10 in docs/design/release-candidate.md (via the lead); new): `campaign set rc5-release-candidate status=blocked until=owner question=TEXT reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T05:51:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T05:51:07",
+      "by": "last-mile-reads contributor",
+      "closed": "file set widened to step 3's sites outside it",
+      "id": "msg-1010",
+      "text": "last-mile-reads step 3 needs sites outside the file set (design Sites list): (1) tests/detent_system/prepared_client_probe.cc (writes a .read via GenerationFile::ReaderMetadata and PreparedReader::describe), (2) tests/detent_testing/test_trusted_restart.cc (read_path, 'flip in .read', 'missing .read'), (3) src/detent_local/prepared_reader.hh and src/detent_local/reader_metadata.{cc,hh} (decision 6 dead code; describe/metadata_ready/validate_reader_metadata_prefix), (4) docs naming .read: docs/LOCAL_IMAGE_FORMAT.md, docs/HOW_IT_WORKS.md, docs/DISK_LIFECYCLE_ARCHITECTURE.md, docs/mechanisms/{trusted-restart,generation-writer,sync-groups,read-counters}.md (and check ACTORS.md, PREPARED_ACTIVATION_ARCHITECTURE.md, READER_CAPSULE_ARCHITECTURE.md). (1) and (2) are needed to compile once ReaderMetadata leaves names.hh. Recommend widening to all; meanwhile I build the in-set part."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
