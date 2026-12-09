@@ -12268,7 +12268,9 @@
         "src/detent_local/paged_snapshot_plan.cc",
         "tests/detent_local/test_paged_snapshot_plan.cc",
         "include/detent_delivery/coordinator.hh",
-        "src/detent_delivery/coordinator.cc"
+        "src/detent_delivery/coordinator.cc",
+        "tests/detent_system/mutants/agent-build-outside-jobs.patch",
+        "tests/detent_system/mutants/agent-build-outcome-uncounted.patch"
       ],
       "landed": [],
       "lenses": [
@@ -12282,7 +12284,7 @@
       "scope": "finishing",
       "status": "review",
       "title": "R1: detent-agent builds no trees; each build that remains has its reason",
-      "updated": "2026-12-08T14:44:25",
+      "updated": "2026-12-08T19:15:50",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "api-unprefixed": {
