@@ -1,6 +1,6 @@
 # strata-close-flush-both-devices: journal
 
-State: ready for review at strata:8d56bf06 (merge of main strata:3d4700ae, row 12 reworded)
+State: waiting on jobs at strata:8d56bf06 (pushed): 203614-5aaafa 203617-aed11a 203621-eeba2f 203625-111734 203629-5bc1e6 203634-08401a, suite 203819-a98b06, 22 fails-without 203650..203814 (all 261208-, listed in Doing)
 Quest: .campaign/detent/quests/strata-close-flush-both-devices.md (the lead's; never edit it)
 
 ## Doing
@@ -32,6 +32,25 @@ Round 6 (lead: merge main strata:3d4700ae, check the found path's rows, resubmit
   close-unbarriered (74), 181221-2d3cc3 close-flush-early (64), 181223-d0ffba
   release-stale-unflushed (17), 181225-a8f74b release-superseded-unflushed (76), 181227-f4a094
   activation-unflushed (88). Superseded by the merge's test change; resubmitted below.
+- Jobs at strata:8d56bf06 (all 261208-, submitted once; pins unchanged from 72d171ee, no --fresh):
+  A1-A3 203614-5aaafa (close-cut 16, 41, checkpoint-cut 16); A7 203617-aed11a (release-cut 256,
+  running-cut 32), 203621-eeba2f (install_test plain), 203625-111734 (retire-cut 16,
+  quarantine-cut 32), 203629-5bc1e6 (kill-cut 4, mid-cut 4); A5 203634-08401a (crash seed=1-41
+  plain), suite 203819-a98b06 (campaign verify).
+- Fails-without: close-index-unflushed 203650-822ae7 (A2, A3), close-unbarriered 203654-84271d,
+  close-flush-early 203657-9eebe2 (A3); A7: release-stale-unflushed 203701-5085a6,
+  release-superseded-unflushed 203704-a6d4f0, activation-unflushed 203708-aca015,
+  retire-unflushed 203711-76d592, activation-unordered 203715-1d6f0e, recover-unflushed
+  203719-4abb67, damage-reason-unordered 203723-b70ca6, damage-rename-unordered 203727-2224ae,
+  reclaim-unordered 203731-9ce193 (mid-cut 4) and 203748-4b4a84 (release-cut 64),
+  inherited-unordered 203736-4682c0, queue-unordered 203740-6c0d35, install-unflushed
+  203744-4a680a, install-unordered 203752-3d38c4, holder-unordered-plain 203756-9aa9bd,
+  sweep-unordered 203800-683528, edit-point-unordering 203805-fd39f5 (defer_io); A5, row 12:
+  unlink-unbarriered 203810-29122e (`crash plain kill`), found-unflushed 203814-6fc278 (`crash
+  plain after`).
+- Confirmations (pending the jobs): F1=203711-76d592 F2=203719-4abb67
+  F3=203723-b70ca6,203727-2224ae F4=203731-9ce193,203736-4682c0,203740-6c0d35,203805-fd39f5
+  F5=203748-4b4a84 F6=203708-aca015; F7 noted on D197 row 7 (ruling 19); suite 203819-a98b06.
 
 Round 5b (lead: suite 261208-170913-811f74 at faa98db1 failed 3 of 161, read whole):
 - quarantine-cut, one disk, 16 FAIL "a manifest file to damage": world.hh's `names_in`, `marked`,
@@ -239,6 +258,10 @@ only), the mutants rerun there. Every log read whole (FAIL lines grouped, result
 Nothing. (Round 5's F2-F4 file-set block cleared: the lead widened the set.)
 
 ## Rulings I made
+
+29. Round 6 adds row 12's two mutants (`unlink-unbarriered`, `found-unflushed`, strata-refound-build's)
+    to the fails-without, for A5: the merge's rows are the found path's, and they check both of
+    row 12's ordering points at this head.
 
 1. Base on strata-refound-build's head (411c5956), not 9748b770: its later commits carry the
    mutant runner by case (`refound_mutants.py`), which A2's mutants need.
