@@ -12213,6 +12213,18 @@
         "todo": "9bf4d608"
       },
       "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: owner decisions, residency (mlock, not built) and step 3 (format change, design review); perf note \"Step 7's remainder\" and \"C3's bounds\"; it asks: - Nothing. (Step 5 ruled by D200; step 6 approved, msg-1.) - Pushed at the round's head; its CI replaces the run at Detent:13fb3ecb.; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-08T20:31:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-08T20:31:17",
+      "by": "lead",
+      "closed": "noted; strata-close-flush merges strata main 3d4700ae next",
+      "id": "msg-990",
+      "text": "strata-refound-build landed: strata main 3d4700ae (Xapiand:01b6ce637). It pins journal 804b671 (L7) and drops strata's flush on the found path (journal's 'durable on return'); a found recovered after a kill keeps it (group.hh:314). Your strata-close-flush-both-devices can land after it now."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
