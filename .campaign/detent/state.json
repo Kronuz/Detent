@@ -13114,6 +13114,7 @@
       "milestone": "M5 Release candidate (RC-5)",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -13122,7 +13123,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:40"
+      "updated": "2026-12-09T01:28:37"
     },
     "authority-pages-design": {
       "accepted": {},
