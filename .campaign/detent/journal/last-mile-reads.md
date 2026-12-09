@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs 261208-181231-5e1aeb 261208-181825-2e9f28 261208-184951-f0683d 261208-184952-cc1260 261208-184958-fac827 (residency exclusive; step 7 test, fails-without x2, C2 S4 compare)
+State: working (session 10: why C2 S4 unchanged p99 stays at 1,027 us; counts job 261208-192437-c7d73e)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,13 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 10 (lead: explain C2 S4's 1,027 us; a small reader fix if one closes it; step 3's size; the
+mlock requirements, not built). Read whole (no FAIL): 5e1aeb (residency: perf note "C3's bounds",
+table and "Residency, if the owner takes it"), 2e9f28 ("ok"), f0683d and cc1260 (fail as they must),
+fac827 (step 7 kept: perf note "Step 7"). Instrument Detent:4c489d1e: mark counts (segments opened,
+adopted, pages hashed) and DETENT_READ_COUNTERS in the profile build; counts job c7d73e (strict, head
+and base, core-replace:S4).
 
 Session 9 (lead: oracle, residency, C2 S4 option 1). Oracle read whole (226fa0 exit 0, smoke 9f0acf
 exit 0, no FAIL): perf note "C3's bounds" (Detent:9e397527). S4 oracle 724 / 984 us (p99.9 1,070; 5 of

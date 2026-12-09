@@ -162,10 +162,64 @@ pooled p50 / p99; A/A is arm b minus arm a.
 
 So no page-in overlap brings C3 S1000 under 1 ms, and at S4 the best case sits at the bar's edge.
 
-**Residency.** Measuring: exclusive 261208-181231-5e1aeb (smoke 261208-181217-66a7b6), probe
-Detent:2cf936e0. `lmr_probe lock` maps and wires (`mlock`) every file of the store, as the agent
-holding its index would, and holds it while `core-locked` runs C3p (each sample pages the store out,
-then a fresh process reads); the job runs `core-pageout` (no lock) and C1 beside it, both shapes.
+**Residency.** Exclusive 261208-181231-5e1aeb (smoke 261208-181217-66a7b6), probe Detent:2cf936e0,
+exit 0, log read whole (no `FAIL`). `lmr_probe lock` maps and wires (`mlock`) every file of the store,
+as the agent holding its index would, and holds it while `core-locked` runs C3p (each sample pages the
+store out, then a fresh process reads); the job runs `core-pageout` (no lock) and C1 beside it, both
+shapes, six A/A pairs each. Microseconds, pooled p50 / p99; phases are medians of the twelve runs.
+
+| Shape | Cell | n | p50 / p99 | p99.9 / max | A/A p50 / p99 | Open: wall, user + system, major | Get: wall, user + system, major |
+|---|---|---|---|---|---|---|---|
+| S4 | page-out (C3p) | 1,200 | 1,647 / 2,491 | 3,353 / 3,462 | -4 / -671 | 593, 100 + 280, 2 | 1,043, 112 + 300, 5 |
+| S4 | locked | 1,200 | 564 / 828 | 1,246 / 1,500 | -30 / +19 | 261, 86 + 177, 0 | 307, 89 + 219, 0 |
+| S4 | C1 (resident) | 2,400 | 488 / 772 | 918 / 1,090 | -3 / +37 | 252, 84 + 172, 0 | 209, 85 + 123, 0 |
+| S1000 | page-out (C3p) | 300 | 2,277 / 4,378 | 4,605 / 4,605 | -27 / +517 | 1,282, 110 + 301, 3 | 1,070, 98 + 293, 3 |
+| S1000 | locked | 300 | 426 / 700 | 914 / 914 | +0.5 / +23 | 261, 82 + 179, 0 | 165, 64 + 101, 0 |
+| S1000 | C1 (resident) | 2,400 | 388 / 759 | 1,238 / 1,535 | +8 / -206 | 227, 77 + 152, 0 | 162, 62 + 99, 0 |
+
+1. Wired, the cold read is a resident one: 0 major faults, every page-out left all of the store's
+   pages resident (the driver fails the cell otherwise), and both shapes meet the bar at p50 and p99
+   (S4 564 / 828, S1000 426 / 700), against 1,647 / 2,491 and 2,277 / 4,378 paged out.
+2. What it wires: S4 2,802,822 bytes in 27 files, locked in 0.93 ms; S1000 4,762,618 bytes in 6,003
+   files, locked in 121 ms (one open, map and `mlock` a file). The estimate of about 20 MB at S1000 was
+   the allocated size (`du`, 4 KB a file), not the bytes wired. No lock was refused on this host.
+3. Locked S4 sits 76 us over C1 at p50, all of it in the get's system time (219 against 123 us, the
+   same 29 minor faults); S1000 shows none of it (165 against 162). Not attributed.
+4. Locked S4's tail is not clean: p99.9 1.25 ms, two runs' p99 at 1.25 and 1.50 ms (the C1 cell
+   beside it reaches 1.09 ms at its maximum).
+
+So residency, not overlap, is what brings C3 under the bar at both shapes; the owner decides whether
+the agent wires the store ("Residency, if the owner takes it" below).
+
+**Residency, if the owner takes it.** Not built. What a best-effort lock needs:
+
+1. Linux. `mlock(2)`: since 2.6.9 an unprivileged process may lock up to its `RLIMIT_MEMLOCK` soft
+   limit (the limit counts `mlock`, `mlockall` and `MAP_LOCKED`); a process with `CAP_IPC_LOCK` has no
+   limit. Past the limit the call fails with `ENOMEM`; with a zero limit and no capability, `EPERM`;
+   `EAGAIN` when some of the range could not be locked. The kernel's default limit is 8 MiB since
+   5.16 (64 KiB before); service managers and container runtimes set their own, so the agent reads
+   `getrlimit` rather than assume. S4's 2.8 MB and S1000's 4.8 MB fit 8 MiB; a 64 KiB limit
+   fits neither. `mlock2(MLOCK_ONFAULT)` (4.4) wires only pages once touched, so the agent could
+   wire just what readers reach instead of whole files. Locked pages also count against the agent's
+   memory cgroup and cannot be reclaimed under its pressure.
+2. macOS. `mlock(2)`: a process can wire the minimum of the system's wired-pages limit and its
+   `RLIMIT_MEMLOCK`; past either, `EAGAIN`. On this host `ulimit -l` is unlimited (soft and hard) and
+   `vm.user_wire_limit` = `vm.global_user_wire_limit` = 27.1 GB of 32 GB, so the store always fits.
+3. Locks are per mapping: they end at `munmap`, `exec` or exit and are not inherited by `fork`. The
+   agent holds one read-only mapping per live generation file and unlocks (unmaps) a generation's
+   files when it collects that generation; a reader's own mappings share the wired pages without
+   wiring anything themselves.
+4. Refusal is never an error: the agent keeps serving and readers keep working, cold reads paged in
+   as today. A file whose lock fails is left mapped unlocked (or unmapped) and the agent stops
+   wiring further files of that generation once one is refused, so a limit costs one failed call, not
+   one a file.
+5. Reporting: the agent counts bytes wired, files wired and locks refused with the last `errno`,
+   in its status (beside its other counters) and once in its log when the first refusal of a
+   generation happens, so an operator sees "residency off: RLIMIT_MEMLOCK 65536, store 2.8 MB" and
+   can raise the limit; the C3 numbers above are then what they buy.
+6. Cost: the store's bytes in RAM for as long as it is current (2.8 MB at S4, 4.8 MB at S1000), and
+   the lock time at each publish for the new generation's new files only (a delta adds one segment
+   and its records; the whole store took 0.93 ms at S4 and 121 ms at S1000 from cold).
 
 ## The runs
 
@@ -505,6 +559,31 @@ newest generation passes S on while the directory names S's file (device, inode 
 open). Collection removes a segment file that neither the current generation nor a generation a
 reader holds reaches; the table built after that is not offered S, which leaves when the last table
 holding it is freed. `detent_refresh` and a change of identity offer nothing, as in step 6.
+
+Code and tests Detent:5b4c85f0. `test_reader_core` passes there (261208-181825-2e9f28, exit 0, "ok").
+Fails-without, each read whole: 261208-184951-f0683d at mutant Detent:c6dc01ab (no carry) fails
+"FAIL shared_segments: carried: the unchanged knob's read verified 3 pages, want none";
+261208-184952-cc1260 at mutant Detent:7fd65a47 (carried without the name check) fails "FAIL
+shared_chain: publish 12 holds 526780 mapped bytes, more than the tenth delta's 522436: a collected
+delta's segment is still offered".
+
+Before/after: exclusive 261208-184958-fac827, head Detent:d642c147 against Detent:9e397527 (step 6),
+C2 S4, six rounds, exit 0, log read whole (no `FAIL`). Microseconds.
+
+| Case | Base p50 / p99 | Head p50 / p99 | A/A base | A/A head | Round p50 differences | Reads at or over 1 ms, base / head |
+|---|---|---|---|---|---|---|
+| changed | 376 / 858 | 398 / 883 | +1 / +31 | -56 / +5 | -88 to +74 | 0 / 0 |
+| unchanged | 451 / 1,105 | 432 / 1,027 | -23 / +36 | -5 / -16 | -129 to +74 (four of six below 0) | 45 or more / 19 |
+| second | 3.9 / 8.7 | 3.9 / 17.8 | -0.2 / -9.4 | -0.2 / +0.1 | -0.2 to +0.5 | 0 / 0 |
+
+Kept: the unchanged read's p99 falls 78 us, past both A/As (36 and 16 us), and its reads at or over
+1 ms fall from at least 45 (six base runs fill the driver's five-read list) to 19 of 600; no row regresses past its A/A (changed +25 us at p99 against A/As
+of 31 and 5; `second`'s p99 is its sixth slowest of 1,200, which a preemption moves). It is still
+over: 1,027 us, not the 0.93 to 0.96 ms expected. Every slow read is CPU at the slow clock (user +
+system 980 to 1,030 us of 1.00 to 1.03 ms; one 20.5 ms preemption at head); the RNG is seeded, so
+each run reads the same keys in the same order, and the slow reads recur at the same indices in
+both builds. Why the unchanged read still costs more than the changed one: "Step 7's remainder"
+below.
 
 ## Plan
 
