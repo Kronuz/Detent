@@ -1,6 +1,6 @@
 # agent-no-tree-builds: journal
 
-State: waiting on jobs 261208-150012-45ebb7 261208-150013-3afaeb 261208-150019-0faba5 261208-150023-f868ed 261208-150037-1080bc 261208-150046-3ea8ae 261208-150056-0c6d12 261208-150100-e9a654 261208-150104-03d0b0 261208-150112-c32b77 261208-150121-1000af 261208-150130-1b0cde 261208-150155-666719 261208-150217-83bae3 261208-150227-58aba3 261208-150237-7d5255 (F1=261208-150037-1080bc)
+State: ready for review
 Quest: .campaign/detent/quests/agent-no-tree-builds.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -57,24 +57,51 @@ agent-no-tree-builds-correctness.md): Detent:e49cf175.
   `src/detent-authority`) seed .scratch/agent-no-tree-builds/fixtures/1000000 in a job at head;
   ab.sh reads fixtures/ beside itself.
 
+Round 6 (read round 5 whole, 2026-12-08): Detent:013bfdfe.
+- Read whole at Detent:3da2befa: C2 0faba5 passed; C2b f868ed passed; F1 1080bc FAIL line
+  `relayed-0 pages delta (D2 invariant)` (pages_delta 4133 bytes; phase counts held): F1
+  confirmed; relay-root-forced 3ea8ae `relayed-0 boot (phase counts)`; pins 3afaeb 0 mismatches;
+  B8 1b0cde S1000 435.78 us, 147,840 bytes. Reviewer probes f69fba / 31281d: outcome columns
+  identical on all 124 lines (built 0 at head, 1 at the D9 mutant); `mutant2 snippet built 4133
+  bytes, no throw`. Frames flake: 641091 (head) and 581867 (main) 100/100 each.
+- False passes: P1 03d0b0, P2 c32b77, P3 1000af and the smokes 0c6d12, e9a654 (and d92b47, db395b
+  at 368bb1cf) all exited 0 with `every authority member exited, codes [1, 1, 1]`: the
+  capacity-trials fixtures are storage format 1, and row.sh piped the probe into grep | tee
+  without pipefail. None is evidence.
+- C3's timeout was not cost: arm A 83bae3 never started a run. ab_probe.py cloned state-N but not
+  state-N.history (format 2 keeps the history table beside the state), so authority-0 refused
+  the copy ("the history table is missing") and the probe waited out its 600 s election retry.
+  The arm's own estimate holds: P1 077091 (sampled, 1M relay) ran 143 s.
+- Harness (worktree .scratch, not committed): probe.py and ab_probe.py clone state-N.history
+  too and stop at the first exited authority; row.sh, ab.sh and seed.sh run with pipefail; row.sh
+  reads fixtures/ beside itself; scenario-100000.json seeds the 100K fixture.
+- Suite 45ebb7 (exit 8): test_authority_service (test_service.cc:381) and
+  test_authority_transport_peers_completion (test_transport_peers.cc:246) are main's macOS native
+  counts after the completion pin bump (Detent:7532da52; quest macos-native-counts fixes them);
+  test_authority_restart_wake's stop bound (657 ms stop, 457 ms blocks: `stop_ms - block_ms >=
+  200`) is load-timed and failed on last-mile-reads too (261208-141829-f50551). The quest touches
+  no authority code; the main job below shows them there.
+- CI 48182789898 at Detent:2a86693d: macos-arm64 fails the same two native-count tests (main's).
+  linux-tsan and linux-asan-ubsan fail C2: `the relay did not send the delta as pages`. The
+  artifacts' events show the relayed agent took the clustered rewrite as records_delta 12: the
+  relay answers pages only from a base its window holds and builds a head only when a delta's
+  records could lose (`NamespaceRelay::Impl::delta`), so after the scattered updates the agent's
+  base (position 33) was never built on sanitizer timing. Fix: the clustered rewrite runs right
+  after the boot, from the full copy's position (run_relay_pages.py's order, which passes under
+  both sanitizers in the same run); the check names the relay's counts. Same predicates; the
+  pages-delta phase now requires records_delta equal to the boot's (0).
+
 ## Next
 
-0. Read whole (grep FAIL), round 5 at Detent:3da2befa: F1=261208-150037-1080bc (mutant 2 in the
-   pages-delta job; its FAIL line must read `relayed-0 pages delta (D2 invariant)`, the phase
-   counts holding); C2 261208-150019-0faba5 (A2, A3); relay-root-forced fails-without
-   261208-150046-3ea8ae (A2); C2b 261208-150023-f868ed (A2; fails-without c9552c at Detent:fdda799e
-   holds: the plan files are unchanged); suite 261208-150012-45ebb7, pins 261208-150013-3afaeb;
-   A1 reruns 0c6d12, e9a654 (smokes), 03d0b0 (P1), c32b77 (P2), 1000af (P3), 1b0cde (B8 table
-   step), all 261208-150…; CI attribution 261208-144159-641091 (head r4, authority code
-   unchanged) and 261208-144207-581867 (main).
-1. Reviewer's probes 261208-145006-f69fba (head) and 261208-145008-31281d (D9 mutant): diff the
-   outcome column of the two probe.txt files; any difference is blocking. Read the `mutant2
-   snippet` line (composes without throwing?).
-2. C3 (A4): seed 261208-150155-666719 (light, fixtures/1000000), then exclusive, 2 runs each,
-   chained: 261208-150217-83bae3 (main), 261208-150227-58aba3 (head), 261208-150237-7d5255 (main
-   again, the A/A). Compare agent CPU, peak RSS, converge_after_writes_s, store bytes and
-   page-transfer bytes per phase; write the table into the doc's C3.
-3. Paste `campaign brief`'s evidence table into Evidence.
+0. Submit round 6's jobs (below), then State "waiting on jobs".
+1. Read each whole (grep FAIL): C2 at head under the new order; F1 and relay-root-forced
+   fails-without again; C2b; suite and pins; the main job for the three authority tests; the
+   100K seed, smokes, P1-P3 and B8 at head (A1); C3's six interleaved exclusive runs.
+2. C3: per metric (agent CPU and peak RSS per phase, selected_s, converge_after_writes_s,
+   ready_s, store bytes), A/A = range of the three main runs; gap = median(head) - median(main);
+   inside when |gap| <= A/A. Write the table into the doc's C3 and the Result.
+3. Refresh the inventory's P1-P3 numbers from the format-2 fixtures where they move.
+4. Push once the code jobs pass (CI on the reordered C2 under both sanitizers).
 
 ## Messages
 
@@ -102,15 +129,19 @@ agent-no-tree-builds-correctness.md): Detent:e49cf175.
 
 ## Blocked on
 
-Nothing. Outside the set, for the lead: docs/mechanisms/sync-groups.md describes SyncCounters'
-fields and does not yet name `tables`/`table_bytes`.
+Two mutants, for the lead: both need a patch file outside the set (the set holds only
+`tests/detent_system/mutants/agent-build-outside-sites.patch`). (a) A build outside every job
+(D2 invariant clause 1 alone: built bytes above the sites' sum):
+`tests/detent_system/mutants/agent-build-outside-jobs.patch`. (b) F2, an outcome left uncounted
+(plans + unchanged + failed below the sites' counts):
+`tests/detent_system/mutants/agent-build-outcome-uncounted.patch`. Options: widen the set to
+those two paths (recommended: each gets its `--fails-without` job), or rule them as local
+mutant branches like D9's (Detent:fdda799e), or waive them.
 
-CI at Detent:125530fa (run 48133838081): two failures, neither this quest's. bindings-macos-15:
-"not acquired by Runner of type hosted" (main's run 48133001544 failed the same way). macos-arm64:
-test_authority_frames_service, `frames service invariant at 309` (the first `next` answered
-neither 200 nor 204); the quest touches no authority or session code, and the test is the known
-flake of the dropped quest frames-session-busy-flake (journal authority-restart-wake:130). Jobs
-261208-144207-581867 (main) and 261208-144159-641091 (head) run it 100 times each.
+Pre-existing, for the lead (not this quest's): main's macOS native-count tests
+(test_authority_service, test_authority_transport_peers_completion; quest macos-native-counts)
+and the load-timed test_authority_restart_wake fail the suite here; the main job below shows
+them. Outside the set: docs/mechanisms/sync-groups.md does not yet name `tables`/`table_bytes`.
 
 ## Evidence
 
@@ -188,6 +219,15 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   (about 2.8 min each) would graze the 10-minute exclusive bound.
 - The old smokes 261208-144134-d92b47 and 261208-144137-db395b stay queued: `rerun` kept them
   because the P1-P3 reruns wait on them.
+
+- C3 is one run per exclusive job, six jobs interleaved main, head, main, head, main, head,
+  chained after P1 (which proves the fixed harness on the 1M fixture at head), 8 minutes each:
+  a run is about 2.5 minutes (P1 077091, sampled, ran 143 s). Steady stays 60 s; the claim is
+  unchanged. Main and head build in their own slots (agent-no-tree-builds-ab-main, -ab-head), so
+  no exclusive window waits on a rebuild; the A1 probes take agent-no-tree-builds-probe.
+- C2's phase order is the fix for the sanitizer failure, not a looser check: run_relay_pages.py
+  proves the boot-position pages delta under both sanitizers; the scattered phase keeps its
+  records checks after it.
 
 ## Hunt row suggestions (not R1 work)
 
