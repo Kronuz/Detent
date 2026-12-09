@@ -28142,6 +28142,7 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "question": "D193: held until the release ships; start it before?",
       "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
@@ -28150,7 +28151,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-08T07:34:55"
+      "updated": "2026-12-09T01:28:51"
     },
     "how-it-works": {
       "accepted": {},
