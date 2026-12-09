@@ -12521,6 +12521,21 @@
         "todo": "11966caf"
       },
       "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: widen the file set to step 3's sites outside it (msg-1010 to the lead; jobs 261209-061938-9b9b7a 261209-061943-a6ad0c queued); it asks: - Lead (msg-1010): step 3 needs sites outside the file set. Needed to compile once `ReaderMetadata` leaves names.hh: `tests/detent_system/prepared_client_probe.cc` (writes a `.read`; becomes `.image`'s tail) and `tests/detent_testing/test_trusted_restart.cc` (`read_path`, \"flip in .read\", \"missing\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T06:41:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T06:41:05",
+      "by": "campaign",
+      "closed": "status=review; correctness review launched; design review already accepted at e372732b",
+      "id": "msg-1013",
+      "settles": {
+        "todo": "00860371"
+      },
+      "text": "to do, critical path first:\ntodo: review last-mile-reads (its journal says ready for review; then launch its correctness and design review; new): `campaign set last-mile-reads status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
