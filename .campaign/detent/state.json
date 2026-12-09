@@ -45035,13 +45035,18 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
+      "parked": "2026-12-09T05:52:58",
       "provides": [],
-      "reason": "design phase first (D203): the design names the split and its file sets",
+      "question": "rc5 Q1-Q10 (docs/design/release-candidate.md, Questions for the owner): scope, rollback rule, unstable surfaces, --version, residency cap, packaging, NFSv4 ACLs, tag; all recommended",
+      "reason": "owner",
       "repo": ".",
       "risk": "critical",
-      "status": "active",
+      "status": "blocked",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-09T04:26:12",
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-09T05:52:58",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "reactor-abortlist-thread": {
