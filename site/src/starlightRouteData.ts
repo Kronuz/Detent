@@ -8,6 +8,7 @@ import { readerPreferences } from '@kronuz/starlight-core/lib/readerPreferences.
 export const onRequest = defineRouteMiddleware((context) => {
 	(context.locals as typeof context.locals & { kzFooter?: unknown }).kzFooter = {
 		copyrightHref: `${import.meta.env.BASE_URL.replace(/\/$/, '')}/copyright/`,
+		statsNotice: true,
 	};
 	context.locals.starlightRoute.head.push({ tag: 'script', content: readerPreferences });
 	const route = context.locals.starlightRoute;

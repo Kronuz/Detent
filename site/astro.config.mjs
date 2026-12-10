@@ -85,6 +85,8 @@ export default defineConfig({
 			sidebar,
 			routeMiddleware: './src/starlightRouteData.ts',
 			components: {
+				// Starlight's head plus the anonymous page-view beacon.
+				Head: './src/components/Head.astro',
 				SiteTitle: './src/components/SiteTitle.astro',
 				SocialIcons: './src/components/SocialIcons.astro',
 				PageTitle: './src/components/PageTitle.astro',
