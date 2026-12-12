@@ -10,12 +10,13 @@
     "dev": "TZ=UTC astro dev",
     "build": "TZ=UTC astro build",
     "preview": "TZ=UTC astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "links": "node node_modules/@kronuz/starlight-core/scripts/check-links.mjs --base /Detent"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.41.3",
     "@kronuz/discussions": "github:Kronuz/discussions#6d4da1f",
-    "@kronuz/starlight-core": "github:Kronuz/starlight-core#9c6cfec",
+    "@kronuz/starlight-core": "github:Kronuz/starlight-core#a641322",
     "astro": "^7.0.6",
     "js-yaml": "^4.1.0",
     "rehype-external-links": "^3.0.0",
