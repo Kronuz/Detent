@@ -38,22 +38,12 @@ export default defineConfig({
 			description: SITE_DESCRIPTION,
 			logo: { src: './src/assets/logo.svg', alt: 'Detent' },
 			favicon: '/favicon.svg',
-			// The landing page uses the same typefaces as the Xapiand home (Lato body,
-			// Montserrat display).
 			head: [
 				{ tag: 'link', attrs: { rel: 'icon', href: `${BASE}/favicon.ico`, sizes: '32x32' } },
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${BASE}/apple-touch-icon.png` } },
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '152x152', href: `${BASE}/apple-touch-icon-152.png` } },
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '167x167', href: `${BASE}/apple-touch-icon-167.png` } },
 				{ tag: 'link', attrs: { rel: 'manifest', href: `${BASE}/site.webmanifest` } },
-				{ tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true } },
-				{
-					tag: 'link',
-					attrs: {
-						rel: 'stylesheet',
-						href: 'https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Montserrat:wght@800&display=swap',
-					},
-				},
 			],
 			editLink: {
 				baseUrl: `${REPO_URL}/edit/main/site/`,
