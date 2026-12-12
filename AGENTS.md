@@ -66,8 +66,10 @@ URL inserts a slash after Astro's `/Detent` base path.
 - **Image zoom.** The shared Markdown wrapper mounts the desktop-only modal. A
   content image is zoomable only if the fitted modal enlarges it by at least
   1.15x. Linked images, snippets, code, and touch input are left alone.
-- **Unified footer.** The shared footer renders copyright, edit metadata,
-  pagination, social links, and "Proudly hosted by GitHub" in one centered row.
+- **Unified footer.** The shared footer renders edit metadata and pagination,
+  then a centered stack: social links, "© YYYY Germán Méndez Bravo (Kronuz).
+  Released under the MIT License.", the page-view notice, and "Proudly hosted
+  by GitHub". The header's Kronuz mark and the footer name link to kronuz.com.
 - **Author edit links.** The shared edit link renders "Edit source" in the footer,
   with a local-editor icon in development. In production, `?editor=on` opts
   in and `?editor=off` opts out; the `kz-editor` choice persists across pages.
