@@ -65,7 +65,6 @@ export default defineConfig({
 			// examples' curl lines call a local server.
 			plugins: kronuzDocs({
 				discussions: { backend: 'https://comments.kronuz.com/kronuz' },
-				footer: { license: { name: 'MIT License', href: `${BASE}/copyright/` } },
 				header: {
 					pill: {
 						label: `main @ ${REVISION}`,
