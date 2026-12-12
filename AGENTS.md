@@ -54,8 +54,9 @@ URL inserts a slash after Astro's `/Detent` base path.
 
 - **One filled sidebar link.** The existing sidebar gives `aria-current="page"`
   only to the current page; its custom sublist needs no ancestor conversion.
-- **Reading size.** The shared theme selector puts Aa before the theme selector on
-  desktop; `Search.astro` puts it after search on phones. Exactly one is
+- **Reading size and theme.** The shared header puts Aa and the theme toggle (one
+  icon button cycling System, Light and Dark) at its end on desktop; `Search.astro`
+  puts both after search on phones. Exactly one is
   visible on a docs page, and splash pages hide both. The toggle stores
   `kz-text-size`; route middleware restores it from `<head>` before paint.
   Inside `<main>`, Starlight's type tokens grow by 1.125; the content-width
