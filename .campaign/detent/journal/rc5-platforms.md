@@ -16,7 +16,7 @@ system). Its residual failures decide which need code outside my file set (Block
 ## Next
 
 1. Read run 2's freebsd-suite whole (grep FAIL/Failed); fix what the environment causes.
-2. Read run 3: dual_stack and reader_switch must pass; F3a-c are the lead's (Blocked on).
+2. Read run 3: dual_stack and reader_switch must pass. Then F3b on the lead's word (patch above).
 3. State ready for review; A1/A2 jobs: verify, gh_run.sh at the head, fails-without at each mutant
    (mutant/rc5-platforms-nfs4-trivial for A2).
 
@@ -50,6 +50,13 @@ Lead, for a green FreeBSD suite (run 49230588471; code outside my file set; each
     history sync lands before round 3's stop. Not environmental (same in both runs); needs the
     restart-wake test's owner to see why history's syncs miss that window on FreeBSD. Not
     investigated further (outside my set).
+- Lead's rulings: F3a and F3c go to authority-spki-pins (its msg-2; tests/detent_authority/**);
+  F3b is mine once last-mile-reads lands and the lead widens my set to
+  generation_file_access.hh. rc5-platforms lands after authority-spki-pins and last-mile-reads.
+  F3b's fix is prepared, not committed: .scratch/detent/rc5-platforms/f3b-emlink.patch in the
+  home (accept EMLINK beside ELOOP). Its by-value test exists: test_local_trusted_paths accepts
+  root-owned aliases (absolute, relative, combined, a 40-link chain) and fails without the fix on
+  FreeBSD (runs 2 and 3); the fails-without job runs there at a mutant without the patch.
 - Run 3 (after this push): checks F1 and F2 on FreeBSD; F3a-c stay until their fixes land.
 
 For the lead (pre-existing, outside my file set):
