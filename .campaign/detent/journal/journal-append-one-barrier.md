@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: ready for review (round 8 at journal:bef285c: R17 the lead's a9ee454, R18-R21)
+State: waiting on jobs 261214-143503-23ee5c .. 261214-143603-f429ea (24), gate 261214-143605-96ac89 and CI at journal:bef285c
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -177,6 +177,18 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
+1. Round 8 at journal:bef285c, pushed for CI: read every log whole (grep -a FAIL). Sweeps
+   23ee5c; journal_journal whole e05d8d (R17: its count must be the full ~167,123, not 48); A3
+   443926; fails-without 0063f5 (cut-skips-sync, owned_first_append, R12), 8d633e
+   (recover-skips-flush, owned_failed_barrier plain, R13), 552edf (recover-skips-rewrite, D217),
+   589fb7 (cut-at-recovery, D216), 022968 (recover-at-manifest, R6), 6c8673
+   (recover-drops-report, R1), 8c2573 (append-second-barrier, A3); mutants b51f13
+   (append-accepts-torn), dea2f4 (damage-reads-as-tail), bf0cc7 (header-unbound), cce7ac
+   (recover-skips-barrier), c3c09e (recover-drops-report), 5af4ff (fence-keeps-tail), 7dcfc1
+   (recover-skips-rewrite), b00392 (fence-cuts-in-flight), 3bdb64 (cut-at-recovery), 03abe9
+   (append-skips-cut), 6696e6 (served-manifest-unsealed), d57fc9 (cut-skips-sync), 387cf2
+   (recover-skips-flush); suite f429ea, gate 96ac89; CI. Then Evidence rows, ready for review.
+   R17's fails-without: the gate at 8ceaeac, 261214-133747-dbc632. A4: 36eeb7 stands (the lead).
 1. Round 7 at journal:8ceaeac (docs journal:3bec07c, code journal:8ceaeac), pushed for CI: read
    whole (grep -a FAIL) sweeps aa9403; A3 edcf33 (done: 118 checks, 0 FAIL lines); fails-without 6fe99c (cut-skips-sync at
    owned_first_append, both modes: count the "never returns the reported batch X whole" lines,
