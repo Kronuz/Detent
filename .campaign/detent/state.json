@@ -14211,6 +14211,21 @@
       "id": "msg-1234",
       "notice": "skill landed 6f6a14c70e3e84777cbd43172ce6514bb78912e1",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:6f6a14c Tell leads to answer campaign messages with campaign, not cmux"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T13:43:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T13:43:50",
+      "by": "campaign",
+      "closed": "status=review set; whole-mechanism durability re-review at max launched on consensus:1ce81f2",
+      "id": "msg-1235",
+      "settles": {
+        "todo": "a1952203"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-append-answer-overlap (its journal says ready for review; then launch its durability review; new): `campaign set consensus-append-answer-overlap status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
