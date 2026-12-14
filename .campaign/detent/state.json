@@ -24320,18 +24320,48 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/cpp-libraries-intel-llvm",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-14T11:42:38",
+          "ci_skipped": "cpp-libraries has no CI workflow that runs on a cmake.yml change; the change was proven in Detent run 49330902011 calling cmake.yml from the quest branch: macos-x86_64 setup 30 s, configure, build and tests passed; macos-arm64 and every Linux leg passed; only bindings-macos-15 was cancelled, never assigned a runner, and does not use cmake.yml; main's merged FreeBSD copy-back change touches a different step",
+          "commit": "7e20d581e666651b728a7b299437b6fbeb3dfdfc",
+          "criteria": {
+            "A1": "CI waived by --no-ci",
+            "A2": "CI waived by --no-ci",
+            "A3": "CI waived by --no-ci",
+            "A4": ".github/workflows/cmake.yml, comment above the LLVM (macOS) run"
+          },
+          "evidence": [
+            {
+              "cmd": "ruby -ryaml -e 'YAML.load_file(%q(.github/workflows/cmake.yml)); puts %q(ok)'",
+              "commit": "7e20d581e666651b728a7b299437b6fbeb3dfdfc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-114215-661f5d",
+              "level": "light",
+              "seconds": 2.7,
+              "state": "done",
+              "what": "cpp-libraries-intel-llvm check yaml at 7e20d581e666"
+            }
+          ],
+          "final": true,
+          "from": "a561dad1873127c6c5520c009d230e9ed4d03227",
+          "reason": "",
+          "tested": "7e20d581e666651b728a7b299437b6fbeb3dfdfc"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../cpp-libraries",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "macOS x86_64 CI gets LLVM and libc++ without building from source",
-      "updated": "2026-12-14T11:39:32",
-      "worktree": "../cpp-libraries-wt/detent/cpp-libraries-intel-llvm"
+      "updated": "2026-12-14T11:42:40",
+      "worktree": ""
     },
     "daemon-ready-leader": {
       "accepted": {
