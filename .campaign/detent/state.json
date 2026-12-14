@@ -14015,6 +14015,21 @@
       "id": "msg-1220",
       "origin": "campaign-v3",
       "text": "Owner added narrow auto-mode allow rules (~/.claude/settings.json): campaign job cancel, wait, status, brief, get, job list/show/log, message. Auto mode drops the broad Bash(campaign:*) as arbitrary-code-capable, which is why cancels were classifier-denied. Submit, land and set still go through the classifier. A command prefixed by a cd outside the session's directories still asks: run campaign from the session's directory."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T07:38:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T07:38:43",
+      "by": "campaign",
+      "closed": "evidence at 37bd30b red (A1 b01cf7, A2/A3 cdfc76, suite ab0f68 timeout); quest back to active, fresh contributor launched",
+      "id": "msg-1221",
+      "settles": {
+        "todo": "ce3dd71b"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-append-answer-overlap (its journal waits on jobs 261214-024907-b01cf7, 261214-024909-c0d37a, 261214-024910-cdfc76, 261214-024920-206fda, 261214-024921-e37c3c, 261214-024922-fad515, 261214-024924-dc67ac, 261214-024925-2daf79, 261214-024926-551407, 261214-024928-36abe3, 261214-024929-fd352c, 261214-024931-c0b8aa and 261214-024932-ab0f68, which ended (done, failed, timeout) 2 min ago; new): `campaign status consensus-append-answer-overlap`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
