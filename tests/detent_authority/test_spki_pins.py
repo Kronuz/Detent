@@ -141,7 +141,14 @@ class Cluster:
                 if sum(1 for b in bodies.values() if b and b.get("role") == 2) == 1:
                     return
             time.sleep(0.05)
-        raise AssertionError(f"voters {members} never all ready: {bodies}")
+        logs = {
+            i: (self.directory / f"node-{i}.log").read_text(errors="replace")[-2000:]
+            for i in members
+        }
+        states = {i: (b or {}).get("ready") for i, b in bodies.items()}
+        raise AssertionError(
+            f"voters {members} never all ready: {states}, children {[c.poll() for c in self.children]}, logs {logs}"
+        )
 
     def never_ready(self, index: int, seconds: float) -> None:
         end = time.monotonic() + seconds
