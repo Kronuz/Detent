@@ -1,6 +1,6 @@
 # consensus-peers-spki: journal
 
-State: waiting on jobs 261213-213201-d040a0 261213-213211-e46ca4 261213-213225-d94afc 261213-213233-b853ec 261213-213241-c3d918 261213-213317-176e00
+State: ready for review (lead, 2026-12-14: A5 cites the suite at the merged head)
 Quest: .campaign/detent/quests/consensus-peers-spki.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,7 +41,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | 261213-213241-c3d918 (git grep over include, test, bench, docs, fuzz at 6a6f679) |
 | A3 | 261213-213152-1ff480, 261213-213201-d040a0 (admission renew_ca/renew_pins at 6a6f679); fails-without 261213-213211-e46ca4 (voter-pin-der), 261213-213225-d94afc (local-pin-der), 261209-072404-88eadb (admission pin-der 7a387289; admission code unchanged since) |
 | A4 | consensus docs/mechanisms/admission.md, Keys, renewal and reload (Peers paragraph: what is hashed, what renewal keeps) and Tests |
-| A5 | suite 261213-213317-176e00; TSan and CI: GitHub CI on quest/detent/consensus-peers-spki at 6a6f679 |
+| A5 | suite 261214-102414-f95622 (207 of 207 at consensus:a02f17e, main merged with completion_asio fixed); TSan and CI: GitHub CI on quest/detent/consensus-peers-spki |
 
 Round 1 jobs at 4ed32ba, examined: 261209-072345-eb2fd6 (A1) and 261209-072408-43c4d7 (suite)
 failed: authentication_test aborted `use_private_key_file: No such file or directory`, the
