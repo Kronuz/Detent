@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: ready for review (round 6, D217, at journal:3f38098: a4bf4f1 + the append-skips-cut anchor; evidence next)
+State: waiting on jobs 261214-122036-3143cb 261214-122038-a93e78 261214-122039-30cfca 261214-122041-f08a65 261214-122042-090243 261214-122044-743921 261214-122046-d79602 261214-122048-2e8a56 261214-122049-bf930c 261214-122051-8aadbd 261214-122052-cb7afb 261214-122054-dc82b4 261214-122056-4a98f7 261214-122057-fc5919 261214-122059-93132b 261214-122101-30bcf8 261214-122102-9162f2 261214-122104-befd21 261214-122107-fa633c 261214-122108-60037a 261214-122110-66206f 261214-122113-36eeb7
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -110,7 +110,7 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Round 6 (D217) at journal:a4bf4f1: queue the evidence (sweeps + owned_returned_durable, the
+1. Round 6 (D217) at journal:3f38098 (a4bf4f1 + mutants.py anchor): evidence queued (sweeps + owned_returned_durable, the
    fails-withouts incl. recover-skips-rewrite, 11 mutants, A3, A4, A5, the probes adapted to
    D217), push; read each result whole (grep FAIL). Iteration 261214-120031-41de33 (worktree =
    a4bf4f1's tree): 27/27 targeted tests, `recover-skips-rewrite` KILLED with exactly the 48
@@ -149,23 +149,34 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275; the failed barrier's three outcomes and the Cost at journal:0b29088; "The first append" (D216: recovery writes nothing, the first append's cut and rewrite, its crash table) and the Cost's first-append, R10 and R11 notes at journal:0b78ffa; a recovery whose own barrier fails at journal:90e035f; D217 (Recovery step 6: the last batch rewritten in place before recovery's barrier, the cut alone at the first append, the whole-sector argument, ENOSPC at open on CoW) at journal:a4bf4f1 |
-| A2 | 261214-120741-ae4e7c (owned_append, owned_tail, owned_killed_report, owned_failed_barrier, owned_recovery_fails, owned_returned_durable, owned_fence_paths, served_owned at journal:a4bf4f1); fails-without 261214-120744-a33844 (owned_returned_durable full at mutant recover-skips-rewrite, D217), 261214-120749-f2d74a (owned_killed_report full at cut-at-recovery, R7/D216), 261214-120753-b549f4 (owned_append full at recover-at-manifest, R6), 261214-120755-223600 (owned_tail full at recover-drops-report, R1); mutants 261214-120758-6ee0d3 (append-accepts-torn), 261214-120800-7c41eb (damage-reads-as-tail), 261214-120803-11da0c (header-unbound), 261214-120805-aa4b88 (recover-skips-barrier), 261214-120808-a7bff5 (recover-drops-report), 261214-120810-196636 (fence-keeps-tail), 261214-120813-79ff22 (recover-skips-rewrite), 261214-120815-d82323 (fence-cuts-in-flight), 261214-120817-9bf116 (cut-at-recovery), 261214-120820-dfaad2 (append-skips-cut), 261214-120822-b43b6f (served-manifest-unsealed) |
-| A3 | 261214-120824-d4b5e7 (owned_barrier at journal:a4bf4f1: one barrier per append, the session's first included, D217); fails-without 261214-120827-2c9ab2 (owned_barrier full at mutant append-second-barrier) |
-| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after bd74275, three pairs, raw floor; its numbers are append.md's Cost); 261214-083957-5290f4 at journal:69e6008 (passed); rerun 261214-120836-56e4bc at journal:a4bf4f1 (`--inputs include/**, bench/**, CMakeLists.txt`; the bench appends after a create, so recovery's rewrite is not in it) |
-| A5 | 261214-120829-8f2df2 and gate suite 261214-120834-f212ae (suite at journal:a4bf4f1); CI on the pushed branch (TSan, Linux) |
+| A2 | 261214-122036-3143cb (owned_append, owned_tail, owned_killed_report, owned_failed_barrier, owned_recovery_fails, owned_returned_durable, owned_fence_paths, served_owned at journal:3f38098); fails-without 261214-122038-a93e78 (owned_returned_durable full at mutant recover-skips-rewrite, D217), 261214-122039-30cfca (owned_killed_report full at cut-at-recovery, R7/D216), 261214-122041-f08a65 (owned_append full at recover-at-manifest, R6), 261214-122042-090243 (owned_tail full at recover-drops-report, R1); mutants 261214-122044-743921 (append-accepts-torn), 261214-122046-d79602 (damage-reads-as-tail), 261214-122048-2e8a56 (header-unbound), 261214-122049-bf930c (recover-skips-barrier), 261214-122051-8aadbd (recover-drops-report), 261214-122052-cb7afb (fence-keeps-tail), 261214-122054-dc82b4 (recover-skips-rewrite), 261214-122056-4a98f7 (fence-cuts-in-flight), 261214-122057-fc5919 (cut-at-recovery), 261214-122059-93132b (append-skips-cut), 261214-122101-30bcf8 (served-manifest-unsealed) |
+| A3 | 261214-122102-9162f2 (owned_barrier at journal:3f38098: one barrier per append, the session's first included, D217); fails-without 261214-122104-befd21 (owned_barrier full at mutant append-second-barrier) |
+| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after bd74275, three pairs, raw floor; its numbers are append.md's Cost); 261214-083957-5290f4 at journal:69e6008 (passed); rerun 261214-122113-36eeb7 at journal:3f38098 (`--inputs include/**, bench/**, CMakeLists.txt`; the bench appends after a create, so recovery's rewrite is not in it) |
+| A5 | 261214-122107-fa633c and gate suite 261214-122110-66206f (suite at journal:3f38098); CI on the pushed branch (TSan, Linux) |
 
 Confirmations for the re-review's findings (the lead's `accept --confirm`):
 - R7: fixed at journal:0b78ffa (+ test journal:b160cf1), kept by D217 (journal:a4bf4f1: the cut
-  stays deferred); fails-without 261214-120749-f2d74a; mutant 261214-120817-9bf116; the reviewer's
-  probes adapted to D217 261214-120831-e4490d (review2_killed_report by value, fence truncate/sync
+  stays deferred); fails-without 261214-122039-30cfca; mutant 261214-122057-fc5919; the reviewer's
+  probes adapted to D217 261214-122108-60037a (review2_killed_report by value, fence truncate/sync
   failing, review_recrash; review2_recovery_barrier_fails is now the suite's owned_recovery_fails).
 - Lead's R1/R2 message (D217): owned_returned_durable failed at journal:90e035f (iteration
   261214-115546-e0f8ec: 48 of 1,344 full-mode cuts); fixed at journal:a4bf4f1; fails-without
-  261214-120744-a33844; mutant 261214-120813-79ff22; sweeps 261214-120741-ae4e7c.
+  261214-122038-a93e78; mutant 261214-122054-dc82b4; sweeps 261214-122036-3143cb.
 - R8: journal:0b78ffa (docs; no job).
 - R9: journal:69e6008; every mutant job above runs the new harness (whole output, hang = exit 2).
 
 Other jobs:
+- Round 6 at journal:a4bf4f1, read whole (grep -a FAIL), superseded by 3f38098 (mutants.py's
+  anchor): fails-without 120744-a33844 (48 FAIL, D217), 120749-f2d74a (56), 120753-b549f4 (288),
+  120755-223600 (27), 120827-2c9ab2 (18), each failing as it must; mutants 120758-6ee0d3,
+  120800-7c41eb, 120803-11da0c, 120805-aa4b88, 120808-a7bff5, 120810-196636, 120813-79ff22,
+  120815-d82323, 120817-9bf116, 120822-b43b6f KILLED; 120820-dfaad2 failed: the harness refused
+  `append-skips-cut` ("the original text occurs 0 times": D217 renamed `first_append_.cut` to
+  `cut_tail_`), fixed at 3f38098; A3 120824-d4b5e7 (40 checks, 0 failures); gate suite
+  120834-f212ae 201/201. Cancelled: sweeps ae4e7c, suite 8f2df2, probes e4490d, A4 56e4bc.
+- Pre-existing, not this quest's (lead's): mutants.py's `reopen-from-log` and
+  `recover-twice-from-table` anchors occur 0 times in journal.h on main too (a static count of
+  main's and head's text); neither is in this quest's mutant set.
 - Round 5b at journal:90e035f, superseded by D217 and cancelled (queued) or done: 38fe1b, 64834c,
   c7e3cc, 2afa33, c23d9d, 378c9c, 5d87b7, ca491c, 04c52a, fefa63, 922461, cfefaf, 6fdcac, fb15fe
   cancelled; A4 113046-d5e65e cancelled while running (include/ changes); done: f06517 (failed as
