@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: working (round 6, D217: the lead's R1/R2 case failed at journal:90e035f; fix in the worktree, iteration 261214-120031-41de33)
+State: ready for review (round 6, D217, at journal:a4bf4f1; evidence next)
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -110,11 +110,11 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Round 5b at journal:90e035f (tests and docs only over 69e6008): rerun the evidence (A2
-   sweeps + owned_recovery_fails, fails-withouts, mutants + recover-rewrites, A3, A4, A5 suite)
-   and the fixed probes (queued; branch pushed at 90e035f); read each result whole (grep FAIL).
-   Read so far: gate suite 5ab73a 199/199; A3 53af96 40 checks, 0 failures; fails-without f06517
-   failed as it must (5 FAIL lines, owned_killed_report at cut-at-recovery).
+1. Round 6 (D217) at journal:a4bf4f1: queue the evidence (sweeps + owned_returned_durable, the
+   fails-withouts incl. recover-skips-rewrite, 11 mutants, A3, A4, A5, the probes adapted to
+   D217), push; read each result whole (grep FAIL). Iteration 261214-120031-41de33 (worktree =
+   a4bf4f1's tree): 27/27 targeted tests, `recover-skips-rewrite` KILLED with exactly the 48
+   D216 failures (4 rows x 12 draws).
 
 ## Review findings (journal:eb19943, durability re-review)
 
