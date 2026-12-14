@@ -14060,6 +14060,33 @@
         "todo": "f982c38c"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-platforms (nothing moved it for 9 h: working; new): `campaign status rc5-platforms`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T09:13:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T09:13:54",
+      "by": "campaign",
+      "closed": "waiting on GitHub runners for Detent run 49330902011; lead watches the run (gh run watch) and resumes the contributor when it ends",
+      "id": "msg-1224",
+      "settles": {
+        "todo": "de656f74"
+      },
+      "text": "to do, critical path first:\ntodo: resume cpp-libraries-intel-llvm (nothing moved it for 65 min: working (Detent run 49330902011 queued on scratch/cpp-libraries-intel-llvm; runners scarce); new): `campaign status cpp-libraries-intel-llvm`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T10:05:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T10:05:08",
+      "by": "campaign-v3 lead",
+      "closed": "ack: direct library pin pushes with CI gating until per-repo pin_check lands",
+      "id": "msg-1225",
+      "text": "msg-538 confirmed and recorded as a MEDIUM hunt row (campaign-v3:dec833d): pin_check is one command per campaign, run in whichever repo --repo names. Fix planned: pin_check.REPO=CMD per repository like suite.REPO, the bare key for the home only; a repo without one records the pin and says so instead of running the home's. It waits behind quest-prs, which holds land.py. Until it lands: pushing the one-line pin commits directly with CI gating them, as you did, is fine; record nothing else."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -14074,6 +14101,12 @@
       "at": "2026-12-08T14:29:14",
       "check": "261208-142532-1b7623",
       "commit": "7532da52ad70cf647128e270337ff31d7ac0417b",
+      "repo": "."
+    },
+    {
+      "at": "2026-12-14T10:05:15",
+      "check": "261214-100505-8631db",
+      "commit": "621477a713823329f8e690832354e9bfdc989c20",
       "repo": "."
     }
   ],
@@ -17047,18 +17080,47 @@
       "files": [
         "test/completion_asio_test.cc"
       ],
-      "journal": "../Detent-wt/detent/consensus-completion-asio",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-14T08:08:19",
+          "ci_skipped": "8 of 9 legs green at 30333d63 (run 49222928701, freebsd, macos-arm64, linux gcc/clang/arm64, asan-ubsan, tsan); the macos-x86_64 leg was cancelled at 60 min inside the ccache setup step (brew builds ccache/ninja from source on Intel since Homebrew dropped Intel bottles), before configure; fixed by quest cpp-libraries-intel-llvm",
+          "commit": "30333d63d847d890516b1c51c91d441ed734ff22",
+          "criteria": {
+            "A1": "[manual] lead (2026-12-13): completion:9289796 bsd_completion.h:100-119 submits native aio only under __FreeBSD__; the A1 probe at main (native=0) and consensus main CI (macos-x86_64, macos-arm64) fail the same test",
+            "A2": "261213-215415-9630bf",
+            "A3": "261213-232931-765be7"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "30333d63d847d890516b1c51c91d441ed734ff22",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261213-232931-765be7",
+              "level": "light",
+              "seconds": 1190.1,
+              "state": "done",
+              "what": "consensus-completion-asio check suite at 30333d63d847"
+            }
+          ],
+          "final": true,
+          "from": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
+          "reason": "",
+          "tested": "30333d63d847d890516b1c51c91d441ed734ff22"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "consensus_completion_asio passes on macOS x86_64 (native Worker checkpoint durable publication)",
-      "updated": "2026-12-13T21:47:04",
-      "worktree": "../consensus-wt/detent/consensus-completion-asio"
+      "updated": "2026-12-14T08:08:22",
+      "worktree": ""
     },
     "consensus-create-from-capture": {
       "accepted": {
@@ -24169,6 +24231,37 @@
       "title": "Flaky retained-idle check in test_delivery_coordinator under ASan",
       "updated": "2026-11-12T19:54:49",
       "worktree": ""
+    },
+    "cpp-libraries-intel-llvm": {
+      "accepted": {},
+      "after": [],
+      "base": "a7c1c9fc3eea4f0f37919edf5eac55d98d7178eb",
+      "branch": "quest/detent/cpp-libraries-intel-llvm",
+      "checks": [
+        {
+          "cmd": "python3 -c 'import yaml,sys; yaml.safe_load(open(\".github/workflows/cmake.yml\"))'",
+          "level": "light",
+          "minutes": 30,
+          "name": "yaml"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        ".github/workflows/cmake.yml",
+        "docs/**"
+      ],
+      "journal": "../Detent-wt/detent/cpp-libraries-intel-llvm",
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../cpp-libraries",
+      "risk": "low",
+      "status": "active",
+      "title": "macOS x86_64 CI gets LLVM and libc++ without building from source",
+      "updated": "2026-12-14T07:54:28",
+      "worktree": "../cpp-libraries-wt/detent/cpp-libraries-intel-llvm"
     },
     "daemon-ready-leader": {
       "accepted": {
@@ -47022,7 +47115,9 @@
     },
     "rc5-platforms": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "reactor-dual-stack"
+      ],
       "base": "865c73653653f3d98cefe20f5663b48821c38555",
       "branch": "quest/detent/rc5-platforms",
       "checks": [
@@ -47040,7 +47135,8 @@
         "tests/release/platform/**",
         "include/detent/config_trust_internal.hh",
         "tests/detent/test_config_acl_policy.cc",
-        "tests/detent/CMakeLists.txt"
+        "tests/detent/CMakeLists.txt",
+        "tests/detent_reader/test_reader_switch.cc"
       ],
       "landed": [],
       "lenses": [
@@ -47053,7 +47149,7 @@
       "risk": "high",
       "status": "active",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "updated": "2026-12-13T21:54:29",
+      "updated": "2026-12-14T07:57:10",
       "worktree": "../Detent-wt/detent/rc5-platforms"
     },
     "rc5-release-candidate": {
@@ -47398,6 +47494,72 @@
       "status": "landed",
       "title": "reactor: a session ending on another loop untracks on the owning loop",
       "updated": "2026-11-19T18:23:45",
+      "worktree": ""
+    },
+    "reactor-dual-stack": {
+      "accepted": {},
+      "after": [],
+      "base": "9e966bd6c7924a777158b46dec344897c60bbbb0",
+      "branch": "quest/detent/reactor-dual-stack",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "reactor.h",
+        "reactor_udp.h",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "ARCHITECTURE.md",
+        "CMakeLists.txt"
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-14T09:58:48",
+          "ci_skipped": "8 of 9 legs green at f3775667 (run 49329457131, freebsd-x86_64, macos-arm64, asan-ubsan, tsan, linux gcc/clang/arm64); macos-x86_64 cancelled at 60 min in the ccache setup step (Homebrew Intel bottles gone), before configure; fixed by quest cpp-libraries-intel-llvm",
+          "commit": "f37756673f2486a3b6adfecc573a6802023de05a",
+          "criteria": {
+            "A1": "261214-080204-556e2d; fails without: 261214-080202-246b71",
+            "A2": "261214-080205-0dbb25",
+            "A3": "CI waived by --no-ci",
+            "A4": "[artifact] reactor ARCHITECTURE.md \"Binding N reactors to one port\" (wildcard v6 is dual-stack on every OS)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "f37756673f2486a3b6adfecc573a6802023de05a",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-080205-0dbb25",
+              "level": "light",
+              "seconds": 106.4,
+              "state": "done",
+              "what": "reactor-dual-stack check suite at f37756673f24"
+            }
+          ],
+          "final": true,
+          "from": "9e966bd6c7924a777158b46dec344897c60bbbb0",
+          "reason": "",
+          "tested": "f37756673f2486a3b6adfecc573a6802023de05a"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../reactor",
+      "risk": "normal",
+      "status": "landed",
+      "title": "A listener bound to :: accepts IPv4 and IPv6 on every OS",
+      "updated": "2026-12-14T09:58:49",
       "worktree": ""
     },
     "reactor-on-wheel": {

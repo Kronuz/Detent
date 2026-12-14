@@ -74,7 +74,7 @@
   {
     "name": "http_lib",
     "repository": "https://github.com/Kronuz/http.git",
-    "revision": "c483bc0f648ae8808dbe3578970065baceda1611",
+    "revision": "2c2e68804159748fbf9b330e07033e70abf75e75",
     "source_subdir": "."
   },
   {
@@ -104,7 +104,7 @@
   {
     "name": "reactor",
     "repository": "https://github.com/Kronuz/reactor.git",
-    "revision": "9e966bd6c7924a777158b46dec344897c60bbbb0",
+    "revision": "f37756673f2486a3b6adfecc573a6802023de05a",
     "source_subdir": "."
   },
   {
@@ -182,7 +182,7 @@
   {
     "name": "consensus",
     "repository": "https://github.com/Kronuz/consensus.git",
-    "revision": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
+    "revision": "d4874db151839acb90e33740f0fb5d1cc1810c52",
     "source_subdir": "."
   },
   {
