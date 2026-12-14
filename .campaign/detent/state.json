@@ -14141,6 +14141,51 @@
       "closed": "Detent does not use strata (no strata, snapshot_timeout or install-snapshot use in src/include/tests/cmake); its close path cannot rely on a strata install flight",
       "id": "msg-1229",
       "text": "FYI from xapiand: strata group close waits on any Sending install flight (group.hh, Busy -> release_since) with no token, so a dead learner holds a node's stop up to snapshot_timeout (60 s) per close checkpoint (found by xapiand cluster round 82; the root close hang itself was ours: transport forgot the group before the close). Ruling on our side: strata-close-join-now A4 makes a closing group's checkpoint answer Busy at once and go on (the reopen replays the log); it waits for strata-parallel-ingest (group.hh). Tell me if Detent's close path relies on the close waiting for an install flight."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T12:55:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T12:55:56",
+      "by": "campaign",
+      "closed": "82cd67's failures handed to a fresh max-effort contributor (V5 round)",
+      "id": "msg-1230",
+      "settles": {
+        "todo": "3db42015"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-append-answer-overlap (its journal waits on jobs 261214-124429-82cd67, which ended (failed) 2 min ago; new): `campaign status consensus-append-answer-overlap`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T13:12:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T13:12:54",
+      "by": "campaign",
+      "closed": "consensus-peers-spki landed at consensus:a02f17ee with --waive 176e00 and --no-ci (macos-x86_64 cancelled)",
+      "id": "msg-1231",
+      "settles": {
+        "todo": "f73606e4"
+      },
+      "text": "to do, critical path first:\ntodo: finish consensus-peers-spki (nothing moved it for 2 h: ready for review (lead, 2026-12-14: A5 cites the suite at the merged head); to land: criteria without evidence at a02f17eeeca5: A5 (A5: 261213-213317-176e00 failed (exit 8) at the code of a02f17eeeca5: a commit that changes that code clears it, or the lead's `land --waive 261213-213317-176e00 --reason R`; `campaign status consensus-peers-spki` lists them); new): `campaign status consensus-peers-spki`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T13:18:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T13:18:55",
+      "by": "campaign",
+      "closed": "authority-spki-pins resumed by a fresh contributor (merges main, msg-1/2); agent-residency-cap resumed",
+      "id": "msg-1232",
+      "settles": {
+        "todo": "3152772b"
+      },
+      "text": "to do, critical path first:\ntodo: finish authority-spki-pins (nothing moved it for 126 h: ready for review (round 1: the parts independent of consensus-peers-spki; A1's test waits on the pin bump); to land: main changed 92 files since quest/detent/authority-spki-pins branched (e.g. AGENTS.md): merge main into it (`campaign land authority-spki-pins --merge-main`); new): `campaign land authority-spki-pins --merge-main`\ntodo: resume agent-residency-cap (its journal waits on jobs 261214-131157-d709a9, which passed 0 min ago; new): `campaign status agent-residency-cap`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -14161,6 +14206,12 @@
       "at": "2026-12-14T10:05:15",
       "check": "261214-100505-8631db",
       "commit": "621477a713823329f8e690832354e9bfdc989c20",
+      "repo": "."
+    },
+    {
+      "at": "2026-12-14T13:18:38",
+      "check": "261214-131708-0b2ff6",
+      "commit": "9156370f41451c09ab088802d41b1f1288d8975f",
       "repo": "."
     }
   ],
@@ -14393,6 +14444,8 @@
     "agent-residency-cap": {
       "accepted": {},
       "after": [],
+      "base": "cf2fdd993da898efae58df593e142862d822220d",
+      "branch": "quest/detent/agent-residency-cap",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -14408,8 +14461,12 @@
         "include/detent_local/store_residency.hh",
         "tests/detent_agent/test_store_residency.cc",
         "docs/mechanisms/store-residency.md",
-        "src/detent_agent/agent_config*",
-        "include/detent_agent/agent_config*"
+        "include/detent_local/agent_store.hh",
+        "src/detent_local/agent_store.cc",
+        "include/detent_local/disk_store.hh",
+        "src/detent_local/disk_store.cc",
+        "src/detent_delivery/configuration.cc",
+        "tests/detent_delivery/test_managed_config.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -14420,9 +14477,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "updated": "2026-12-13T21:51:17"
+      "updated": "2026-12-14T12:50:41",
+      "worktree": "../Detent-wt/detent/agent-residency-cap"
     },
     "api-unprefixed": {
       "accepted": {},
@@ -21539,11 +21597,45 @@
         "docs/mechanisms/admission.md",
         "CHANGELOG.md"
       ],
-      "journal": "../Detent-wt/detent/consensus-peers-spki",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-14T13:13:18",
+          "ci_skipped": "9 of 10 legs green at a02f17ee (run 49359735597, freebsd, macos-arm64, asan-ubsan, tsan, linux gcc/clang/arm64); macos-x86_64 cancelled in the brew setup step: the run started before cpp-libraries:7e20d58 fixed that step",
+          "commit": "a02f17eeeca5282ae7f1847eeefd4d32ce13dd0d",
+          "criteria": {
+            "A1": "261213-213152-1ff480 (passed at 6a6f6791d7b1; only 2 merges from main since, none touching its files); fails without: 261209-072348-cde15c, 261209-072350-9f24d3, 261209-072352-02fed8, 261213-213211-e46ca4, 261213-213225-d94afc, 261213-213233-b853ec",
+            "A2": "261213-213241-c3d918 (passed at 6a6f6791d7b1; only 2 merges from main since, none touching its files)",
+            "A3": "261213-213152-1ff480 (passed at 6a6f6791d7b1; only 2 merges from main since, none touching its files), 261213-213201-d040a0 (passed at 6a6f6791d7b1; only 2 merges from main since, none touching its files); fails without: 261209-072348-cde15c, 261209-072350-9f24d3, 261209-072404-88eadb, 261213-213211-e46ca4, 261213-213225-d94afc",
+            "A4": "consensus docs/mechanisms/admission.md, Keys, renewal and reload (Peers paragraph: what is hashed, what renewal keeps) and Tests",
+            "A5": "261214-102414-f95622"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "a02f17eeeca5282ae7f1847eeefd4d32ce13dd0d",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-102414-f95622",
+              "level": "light",
+              "seconds": 1386.2,
+              "state": "done",
+              "what": "consensus-peers-spki check suite at a02f17eeeca5"
+            }
+          ],
+          "final": true,
+          "from": "d4874db151839acb90e33740f0fb5d1cc1810c52",
+          "reason": "",
+          "tested": "a02f17eeeca5282ae7f1847eeefd4d32ce13dd0d",
+          "waived": {
+            "261213-213317-176e00": "suite 176e00 failed only consensus_completion_asio, main's own failure fixed by consensus-completion-asio (consensus:30333d6); suite f95622 passes 207/207 at a02f17ee"
+          }
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [
@@ -21551,10 +21643,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "consensus transport::Peers authenticates voters by SPKI pin",
-      "updated": "2026-12-13T22:08:03",
-      "worktree": "../consensus-wt/detent/consensus-peers-spki"
+      "updated": "2026-12-14T13:13:38",
+      "worktree": ""
     },
     "consensus-peers-wake": {
       "accepted": {
