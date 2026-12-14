@@ -9,6 +9,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
+Session 17 (lead: read the fix round whole; l1-prepass's fails-without passed; af6783; resubmit 10ee18).
+Fresh contributor (the last one's context filled).
+- l1-prepass (b5faa6 exit 0, read whole: test_local_disk_store passed): the mutant was wrong, not
+  the test. Its branch held only the `if (!core->refusal)` half; the refusal pass before the lock
+  was missing, so it reverted nothing. Rebuilt with mutants.py `refusal-before-lock` at
+  mutant/lmr-l1-prepass Detent:3457b7dd (parent Detent:9f64a7c2); refused_under_lock checks the
+  table's bytes by value after the rejected open, so it must fail there. Fails-without 7f6dd9.
+- af6783 (at c7f24bc3, exit 8, read whole): only test_local_disk_store failed, "namespace revision
+  exceeds snapshot" (table_reserved at revision 41 under the fixture's 42). Not at the head:
+  9f64a7c2 changes only that test's revisions; 6661d1 and 565d54 pass it at the head's code.
+- Read whole (full logs, `campaign job log -n`): 565d54 (18 of 18), the six other fails-without each
+  exit 8 at a check or a refused open (b63f10 "agent store table unreadable", 068f06 line 427, 0ee8a6
+  line 448, ebbaf8 line 427, ae30a6 line 295, 4cd410 "FAIL test_store_residency: partial"), native
+  40faae (244: 100% passed, test_local_trusted_paths skipped as before), pins cb7478 "0 mismatches",
+  smokes 8588ec and ee2d19 (exit 0, light, numbers not used), the seven A3 reruns (exit 0, no FAIL).
+- Perf note at the head: Verdict, release table (29 of 31 met; C3 S4, C3 S1000 miss; C2 S4 unchanged
+  met at 935 us p99), the misses' phases, step 3's section. 10ee18 resubmitted as 86a7b4 (after
+  a906a7, so the slot runs one exclusive at a time).
+
 Session 16 (resumed session 15's uncommitted fix work after a quota stop; kept all 15 files after
 reading them; its iteration job 261209-071349-43f042 at its wip commit e5974ec2 passed the 11 targeted
 tests, read whole, no FAIL). Added: `table_reserved` (L4 at the store), the compare driver's per-arm
@@ -176,11 +195,9 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. Read each job whole (grep FAIL, every line): head tests 565d54; the seven fails-without (each must
-   fail its test: exit 8); native 40faae, pins cb7478; then the measurements below. Record C2 S4's step 3
-   before/after (10ee18) whichever side of 1 ms, the A3 release table at this head (replacing the
-   Python rows), and C3 resident (91b18f, a906a7) against 1 ms with its A/A (P1).
-2. `campaign accept last-mile-reads correctness --confirm L1=565d54 ...` is the lead's once they pass.
+1. When 7f6dd9, 86a7b4, 91b18f and a906a7 finish: read each whole; put 86a7b4 (step 3's C2 S4
+   before/after) and the residency reruns (P1) in the perf note at their numbers, either side of 1 ms.
+2. `campaign accept last-mile-reads correctness --confirm L1=565d54 ...` is the lead's.
 
 ## Blocked on
 
@@ -203,6 +220,13 @@ msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_cor
 Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 
 ## Evidence
+
+Session 17 (at Detent:4eb8801e, code Detent:9f64a7c2):
+- Fails-without l1-prepass at the rebuilt mutant Detent:3457b7dd: 261214-024817-7f6dd9 (replaces
+  b5faa6, whose mutant reverted nothing).
+- Step 3 before/after, C2 S4 head vs e372732b: 261214-024809-86a7b4 (exclusive, after a906a7;
+  replaces 10ee18, cancelled by the owner).
+- Pending, cited: residency compares 261213-215042-91b18f (S4), 261213-215043-a906a7 (S1000).
 
 Session 16 (fix round, code at Detent:9f64a7c2, State ready for review at Detent:bdac811b):
 - A5 head tests 261213-214838-565d54 (light: disk store, agent store, crash, residency, disk ledger, paged
@@ -260,9 +284,9 @@ baselines resubmitted behind it.
 |---|---|
 | A1 | [artifact] docs/design/last-mile-reads.md |
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
-| A3 | <no evidence yet> |
-| A4 | [artifact] `docs/perf/last-mile-reads.md`: "The misses", "C3's bounds: the oracle and residency" (5e1aeb, 226fa0), "Step 7's remainder" (c7d73e, fac827) |
-| A5 | suite: native 261208-143549-bf5886 (at Detent:de0fbc80; replaces f50551), pins 261208-141829-84b844 (at Detent:bc51db1d); step 7 test 261208-181825-2e9f28 (at Detent:5b4c85f0, "ok"); fails without: 261208-184951-f0683d (shared_segments carried, mutant Detent:c6dc01ab), 261208-184952-cc1260 (shared_chain, mutant Detent:7fd65a47), 261208-141818-427436 (shared_segments), 261208-141820-6ee97f (shared_chain), 261208-141826-7e7390 (fork_adoption, mutant Detent:6764f2fc), 261208-113953-c37899 (selected_reads), 261208-113958-cabf87 (refresh_pages), 261208-131357-fdbea4 (moved_together alone, mutant Detent:e3649f95) |
+| A3 | 261213-215015-7d169d, 261213-215020-9d885c, 261213-215020-4c6ca3, 261213-215021-41eb58, 261213-215022-e346b2, 261213-215024-34871a, 261213-215024-5f52a9 (head vs main, perf note "Release table"); 261214-024809-86a7b4 (step 3); 261213-215042-91b18f, 261213-215043-a906a7 (C3 resident) |
+| A4 | 261213-215020-9d885c, 261213-215022-e346b2 (C3 S4 and S1000, the two misses: perf note "The misses", "C3's bounds" 5e1aeb 226fa0, "Step 7's remainder" c7d73e fac827) |
+| A5 | 261213-214922-40faae, 261213-214932-cb7478, 261213-214838-565d54; fails without: 261208-113953-c37899, 261208-113958-cabf87, 261208-114246-4dd39a, 261208-131357-fdbea4, 261208-141826-7e7390, 261208-184951-f0683d, 261208-184952-cc1260, 261209-045141-354f69, 261209-064040-25bcc3, 261213-214847-b63f10, 261213-214851-068f06, 261213-214854-0ee8a6, 261213-214859-ebbaf8, 261213-214901-ae30a6, 261213-214909-4cd410, 261214-024817-7f6dd9 |
 
 Session 12 round at Detent:71bcffee (read each whole, grep FAIL, before using it):
 - A5 head tests 261209-045140-241cb6 (light: test_store_residency, test_local_disk_store,
