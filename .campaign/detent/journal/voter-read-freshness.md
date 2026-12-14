@@ -142,6 +142,8 @@ Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 5
 
 ## Messages
 
+- msg-1022 (lead: probe failed, band died on `ports`, branch measures skipped): band fixed and passed (e500e9 6422d5 6f80e7 7ba5fd); the behind failure is attributed by probes af3e30 and 2a6c57 to consensus answering appends only between persists: Blocked on 1. Branch measures and evidence wait for its answer.
+
 - msg-6 (lead: Lease design accepted, D192; park until consensus-read-lease lands and its pin): consensus-read-lease landed (consensus:3b0552b, main consensus:83cb64e); the implementation is built against consensus main through a FetchContent override while the pin's home is decided (Doing, session 8).
 
 - msg-5 (lead: L5 settled, D191, bounded-stale follower answers; update USAGE and the authority reference): done at Detent:538a3b47 (USAGE:203 and its two site copies, the authority reference's session and history paragraphs, namespace-s8, the failover discovery bound).
