@@ -106,6 +106,8 @@ jobs:
   launchd:
     name: launchd ${{ matrix.leg }} (${{ matrix.os }})
     needs: build-macos
+    # Each OS's legs run on its own build: a build that never got a runner fails only its legs.
+    if: ${{ !cancelled() }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -136,7 +138,7 @@ jobs:
   rcd:
     name: rc.d (FreeBSD 14)
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1

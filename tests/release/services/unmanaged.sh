@@ -36,7 +36,7 @@ sys.path.insert(0, sys.argv[1])
 from ports import lease_ports
 ports = lease_ports(2)
 with open(sys.argv[2] + ".tmp", "w") as stream:
-    stream.write(" ".join(map(str, ports)))
+    stream.write(" ".join(map(str, ports)) + "\n")
 os.rename(sys.argv[2] + ".tmp", sys.argv[2])
 parent = os.getppid()
 while os.getppid() == parent and os.path.exists(sys.argv[2]):

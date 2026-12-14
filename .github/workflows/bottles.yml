@@ -113,12 +113,11 @@ jobs:
           path: json
 
       - name: Merge the bottle DSL into the tap formula
-        env:
-          # brew bottle refuses a formula from an untrusted tap; kronuz/tap is ours.
-          HOMEBREW_NO_REQUIRE_TAP_TRUST: "1"
         run: |
           set -eux
           brew tap kronuz/tap https://github.com/Kronuz/homebrew-tap
+          # Homebrew loads a formula from a non-official tap only once the tap is trusted; it is ours.
+          brew trust --tap kronuz/tap
           FORMULA="$(brew --repository kronuz/tap)/Formula/detent.rb"
           # The tap's formula comes from packaging/ (the source of truth) with the same injection
           # the build used, so its version matches the bottles' file names.

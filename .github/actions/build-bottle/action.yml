@@ -26,15 +26,14 @@ runs:
   steps:
     - name: Build bottle
       shell: bash
-      env:
-        # brew deps refuses a formula from an untrusted tap; kronuz/tap is ours.
-        HOMEBREW_NO_REQUIRE_TAP_TRUST: "1"
       run: |
         set -eux
         # Build under the real tap name, so the bottle JSON records kronuz/tap/detent: the name the
         # publish job resolves when it merges the DSL into the tapped clone.
         TAP=kronuz/tap
         brew tap-new "$TAP" --no-git
+        # Homebrew loads a formula from a non-official tap only once the tap is trusted; it is ours.
+        brew trust --tap "$TAP"
         FORMULA="$(brew --repository "$TAP")/Formula/detent.rb"
         cp packaging/homebrew/detent.rb "$FORMULA"
         # The committed formula is head-only: inject the tag as a stable url and a fresh source

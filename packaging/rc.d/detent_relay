@@ -7,6 +7,8 @@ name="detent_relay"
 rcvar="detent_relay_enable"
 load_rc_config "$name"
 : ${detent_relay_enable:="NO"}
+# rc.subr starts daemon(8) as this user.
+: ${detent_relay_user:="detent"}
 pidfile="/var/run/detent/relay/supervisor.pid"
 start_precmd="detent_relay_directories"
 detent_relay_directories() {
@@ -14,7 +16,8 @@ detent_relay_directories() {
     install -d -o detent -g detent -m 0700 /var/db/detent-relay
     install -d -o detent -g detent -m 0750 /var/log/detent
 }
+# The pidfile is the supervisor's (-P), which rc.subr checks against command, its default procname;
+# -f detaches it from the starting session.
 command="/usr/sbin/daemon"
-procname="/usr/local/bin/detent-relay"
-command_args="-r -P ${pidfile} -u detent -o /var/log/detent/relay.log ${procname} --system --config /usr/local/etc/detent/detent-relay.json --runtime-dir /var/run/detent/relay"
+command_args="-f -r -P ${pidfile} -o /var/log/detent/relay.log /usr/local/bin/detent-relay --system --config /usr/local/etc/detent/detent-relay.json --runtime-dir /var/run/detent/relay"
 run_rc_command "$1"

@@ -19,6 +19,14 @@ fail() { printf 'FAIL %s%s\n' "${LEG:+$LEG: }" "$*"; exit 1; }
 pass() { printf 'PASS %s%s\n' "${LEG:+$LEG: }" "$*"; }
 note() { printf '  %s\n' "$*"; }
 
+# A command that fails outside a check ends the run (set -e) with one FAIL line naming it; inside a
+# command substitution's subshell the caller's check decides.
+harness_error() { # STATUS SOURCE LINE COMMAND
+	[ "$BASH_SUBSHELL" != 0 ] || fail "harness: ${2##*/}:$3: $4 exited $1"
+}
+set -E
+trap 'harness_error $? "${BASH_SOURCE[0]}" "$LINENO" "$BASH_COMMAND"' ERR
+
 # Seconds a daemon gets to become ready, and to stop after SIGTERM (its drain bound is 35 s).
 READY_SECONDS=${READY_SECONDS:-120}
 STOP_SECONDS=${STOP_SECONDS:-40}
