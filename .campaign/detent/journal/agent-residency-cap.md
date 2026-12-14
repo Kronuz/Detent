@@ -1,6 +1,6 @@
 # agent-residency-cap: journal
 
-State: ready for review
+State: ready for review (main merged)
 Quest: .campaign/detent/quests/agent-residency-cap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
