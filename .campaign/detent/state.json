@@ -46579,6 +46579,60 @@
       ],
       "updated": "2026-12-09T01:29:15"
     },
+    "rc5-freeze": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_reader/test_reader_abi.c",
+        "tests/detent_reader/CMakeLists.txt",
+        "tests/release/compat/**",
+        "tests/release/fixtures/**",
+        "tests/CMakeLists.txt",
+        "src/detent_relay/layout.cc",
+        "include/detent_relay/layout.hh",
+        "src/detent_relay/mirror.cc",
+        "tests/detent_relay/test_relay_mirror.cc",
+        "docs/RELAY.md",
+        "src/detent_authority/service_runtime.cc",
+        "docs/mechanisms/format-refusal.md",
+        "tests/detent_authority/test_format_refusal.cc",
+        "docs/DEPENDENCY_UPGRADES.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness",
+        "design"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "last-mile-reads",
+        "voter-read-freshness",
+        "authority-spki-pins",
+        "journal-append-one-barrier",
+        "namespace-s6-authority-delete",
+        "api-unprefixed",
+        "journal-compat",
+        "consensus-compat",
+        "agent-residency-cap",
+        "rc5-install",
+        "consensus-append-answer-overlap"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "critical",
+      "status": "planned",
+      "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
+      "updated": "2026-12-13T21:52:20"
+    },
     "rc5-install": {
       "accepted": {},
       "after": [],
