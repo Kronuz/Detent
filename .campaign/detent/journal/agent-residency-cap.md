@@ -40,5 +40,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
+- Lead: file set now names agent_store, disk_store, configuration.cc, test_managed_config.cc (agent_config* never existed); recorded.
+- Lead's requirement met: doc and `defaults` state R2's S4 (2,802,822 B, 27 files) and S1000 (4,762,618 B, 6,003 files) fit the default; no Linux change needed.
+
 - Files outside the quest's file set were needed (there is no agent_config*): src/detent_delivery/configuration.cc (managed.json keys), include+src of agent_store/disk_store (options), tests/detent_delivery/test_managed_config.cc.
 - One default for both systems (256 MiB, 16384 files): Linux's file cap leaves 49146 of 65530 maps; macOS is bounded by bytes.

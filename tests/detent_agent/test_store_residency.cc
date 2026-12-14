@@ -440,6 +440,9 @@ void defaults() {
 	constexpr auto cap = l::default_residency_cap;
 	check(cap.bytes == (256ull << 20) && cap.files == 16384);
 	check(cap.files <= 65530 / 4 && 65530 - cap.files >= 49146); // headroom of the default vm.max_map_count
+	// R2's release workload (docs/perf/last-mile-reads.md, jobs 91b18f, 1d0ef8) wires whole.
+	for (const auto [bytes, files] : {std::pair<std::uint64_t, std::uint64_t>{2802822, 27}, {4762618, 6003}})
+		check(bytes <= cap.bytes && files <= cap.files);
 	check(cap.files > 6003);                                        // one mapping per file at S1000
 	check(cap.bytes < std::numeric_limits<std::uint64_t>::max() && cap.bytes > 4800000); // S1000's 4.8 MB fits
 	check(l::AgentStore::Options{}.residency_cap == cap);

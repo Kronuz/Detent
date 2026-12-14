@@ -59,6 +59,11 @@ residency_cap`, `ResidencyCap`). The default is **256 MiB in at most 16384 files
 - macOS: `RLIMIT_MEMLOCK` is unlimited, so the bytes cap is the only bound: 256 MiB, about 50 times
   S1000's reader set, where an unbounded agent would wire a store of any size.
 
+R2's release workload (the C3-resident cells, jobs 91b18f and 1d0ef8, `docs/perf/last-mile-reads.md`)
+wires 2,802,822 bytes in 27 files at S4 and 4,762,618 bytes in 6,003 files at S1000; the default caps
+neither (1.8% of the bytes and 37% of the files at S1000), so the measured residency stays whole on
+both systems. `defaults` checks both by value.
+
 A pass wires the files in its order (`selected`, `change`, images, packs). A file that would pass
 either cap is left unwired and counted as **capped** (`capped_files`, `capped_bytes`), still in
 `wanted`, never as a refusal: no `refusals`, no `last_errno`, and its readers page it in as before. The
