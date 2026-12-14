@@ -176,10 +176,11 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. Read each job whole (grep FAIL): head tests c56513, the five fails-without, native 0e4e8f, pins
-   013d77; smoke eaf5c4, then exclusive 8719ce: C2 S4 p99 before/after in the perf note, honest
-   magnitude; if over 1 ms, the phase breakdown and stop.
-2. State "ready for review": one correctness review of residency, the layout rule and step 3.
+1. Read each job whole (grep FAIL, every line): head tests 565d54; the seven fails-without (each must
+   fail its test: exit 8); native 40faae, pins cb7478; then the measurements below. Record C2 S4's step 3
+   before/after (10ee18) whichever side of 1 ms, the A3 release table at this head (replacing the
+   Python rows), and C3 resident (91b18f, a906a7) against 1 ms with its A/A (P1).
+2. `campaign accept last-mile-reads correctness --confirm L1=565d54 ...` is the lead's once they pass.
 
 ## Blocked on
 
@@ -202,6 +203,26 @@ msg (lead, mid-session): file set widened to tests/detent_reader/test_reader_cor
 Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 
 ## Evidence
+
+Session 16 (fix round, code at Detent:9f64a7c2, State ready for review at Detent:bdac811b):
+- A5 head tests 261213-214838-565d54 (light: disk store, agent store, crash, residency, disk ledger, paged
+  disk store, table pages, foreign generation, reader core, read counters, reader metadata, trusted
+  restart x6, partial reclaim).
+- Fails-without (after 565d54), at mutant/lmr-*: 261213-214847-b63f10 (l1-head), 261213-214851-068f06
+  (l1-reader), 261213-214854-0ee8a6 (l1-root), 261213-214856-b5faa6 (l1-prepass), 261213-214859-ebbaf8
+  (l1-base), 261213-214901-ae30a6 (l4-reserve): test_local_disk_store; 261213-214909-4cd410 (t1-unwire):
+  test_store_residency.
+- Suite: native 261213-214922-40faae, pins 261213-214932-cb7478.
+- Measurements (reruns at bdac811b, each arm on its own build's stores): smoke 261213-215004-8588ec,
+  C2 S4 step 3 before/after vs e372732b 261213-215010-10ee18; A3 vs main 299d16cf:
+  261213-215015-7d169d (S4 W, C1, C4), 261213-215020-9d885c (S4 C3, C2), 261213-215020-4c6ca3 (S1000 W),
+  261213-215021-41eb58 (S1000 C1), 261213-215022-e346b2 (S1000 C3), 261213-215024-34871a (S1000 C2),
+  261213-215024-5f52a9 (Python, Rust, detent get); C3 resident vs a9f59af6: smoke 261213-215041-ee2d19,
+  S4 261213-215042-91b18f, S1000 261213-215043-a906a7.
+- Failed at bc37e3ce/74571fcd, read whole: 8719ce and the seven A3 jobs each failed in a base arm
+  ("detent_get load0:tick: unavailable", "detent_open: source_failure", Rust "SourceFailure"): the base
+  build read the head's layout 4 stores. Iterations 261213-213628-af6783 (failed: table_reserved's
+  revision 41), 261213-214517-6661d1 (passed). Cancelled: 261213-213600-6ed7c9 (wrong target name).
 
 Session 15 (pending at Detent:74571fcd when the fix round started; cited before the head moves):
 - A3 exclusive compares queued by the lead at Detent:74571fcd: 261209-065153-4c7653 (core S4 warm,
@@ -272,6 +293,15 @@ holds the exclusive baseline (27 of 34 cells meet 1 ms), where the time goes in 
 cells, and the ranked plan. No product code changed. Open: A3 to A5, which need the file set above.
 
 ## Rulings I made
+
+- L1's refusal moved into `AgentStore::startup` (the review's preferred fix): the layout field first,
+  the 12-byte head past the bound, an older root at any entry in `verify`; readers report and touch
+  nothing. `read_selected`'s unnamed bound is `table_bytes(2^20)` like the named one: the one-entry
+  bound hid the layout of any wider table.
+- L4: `generation_peak` takes the table the cycle writes (`table_bytes` of the selection's entries,
+  plus new names, less dropped ones); its test compares two stores' reservations of one plan.
+- The compare driver gives each arm its own build's probes, binding and stores (D152 untouched: no
+  check loosened); session 8's Python "main" rows measured the head's binding, stated in the perf note.
 
 - test_reader_metadata's prefix cases go with `validate_reader_metadata_prefix` (decision 6); its two
   field checks (offset 68 nonzero, maximum overrides 0) move to the decoder under a resealed digest,
