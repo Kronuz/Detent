@@ -1304,6 +1304,7 @@ CoordinatorStatus Coordinator::status() const noexcept {
 	if (impl_->store) {
 		status.selected = impl_->store->selection();
 		status.sync = impl_->store->sync_stats();
+		status.residency = impl_->store->residency_stats();
 	}
 	return status;
 }
