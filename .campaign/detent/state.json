@@ -14060,6 +14060,21 @@
         "todo": "f982c38c"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-platforms (nothing moved it for 9 h: working; new): `campaign status rc5-platforms`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T09:13:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T09:13:54",
+      "by": "campaign",
+      "closed": "waiting on GitHub runners for Detent run 49330902011; lead watches the run (gh run watch) and resumes the contributor when it ends",
+      "id": "msg-1224",
+      "settles": {
+        "todo": "de656f74"
+      },
+      "text": "to do, critical path first:\ntodo: resume cpp-libraries-intel-llvm (nothing moved it for 65 min: working (Detent run 49330902011 queued on scratch/cpp-libraries-intel-llvm; runners scarce); new): `campaign status cpp-libraries-intel-llvm`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
