@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-003007-78092a 261214-003012-2e62af 261214-003020-23911b 261214-003024-a81a46 261214-003029-6af4a6 261214-003034-baa133 261214-003038-ff39a2 261214-003043-63b6f1 261214-003048-a015e3 261214-003100-36c087 261214-003104-da3654 261214-003108-2cac64 261213-235452-f7ee1f
+State: waiting on jobs 261214-003007-78092a 261214-003012-2e62af 261214-003020-23911b 261214-003024-a81a46 261214-003029-6af4a6 261214-003034-baa133 261214-003038-ff39a2 261214-003043-63b6f1 261214-003048-a015e3 261214-003100-36c087 261214-003104-da3654 261214-003108-2cac64 261214-003253-22f7e6 261213-235452-f7ee1f
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -58,7 +58,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275 |
 | A2 | 261214-003007-78092a (owned_append, owned_tail, owned_failed_barrier, served_owned at head); fails-without 261214-003043-63b6f1 (owned_append full at mutant recover-at-manifest, the recovery rule reverted, R6) and 261214-003048-a015e3 (owned_tail full at mutant recover-drops-report, R1); mutants 261214-003020-23911b (append-accepts-torn), 261214-003024-a81a46 (damage-reads-as-tail), 261214-003029-6af4a6 (header-unbound), 261214-003034-baa133 (recover-skips-barrier), 261214-003038-ff39a2 (recover-drops-report) |
-| A3 | 261214-003012-2e62af (owned_barrier at head); fails-without 261213-213325-f93dc6 (owned_barrier full at mutant journal:08f8234: 18 FAIL lines, read whole by the durability reviewer) |
+| A3 | 261214-003012-2e62af (owned_barrier at head); fails-without 261214-003253-22f7e6 (owned_barrier full with the append's second barrier restored, mutant append-second-barrier) |
 | A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after, plain and full, three pairs, raw floor) |
 | A5 | 261214-003108-2cac64 (suite at bd74275); CI on the pushed branch (TSan, Linux) |
 
@@ -67,6 +67,8 @@ Other jobs:
   exclusive A4 96e016 held the quest's slot under a CPU speed limit of 30): 00b4c9 (sweeps),
   4895ca (fails-without at 08f8234), 66a3dd, b40365, 83944b, 312fe1 (mutants), 96e016 (A4).
   Superseded by round 2's jobs above; read whole if they finish.
+- 261213-213325-f93dc6: A3's round-1 fails-without at journal:08f8234 (18 FAIL lines, read whole
+  by the durability reviewer); no longer holds at bd74275 (journal.h changed), replaced by 22f7e6.
 - 261213-213445-9d6c8e: suite at d2f0907, 191/191 (round 1). 261213-213311-f537c0: owned_barrier
   at d2f0907, passed. 261213-215426-9cdbc4: the reviewer's recrash and damage probes, passed.
 - 261214-003104-da3654: the reviewer's `review_scan_windows` probe at head (review "Not run");
@@ -131,3 +133,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 11. R6's fails-without uses a mutants.py mutant (`recover-at-manifest`, run through `--build`)
    rather than a main-header mutant commit: the tests now name `Frontier::truncated`, which main's
    `journal.h` lacks, so a main-header commit no longer compiles them.
+12. A3's fails-without at bd74275 builds its mutant from
+   `Detent/.scratch/detent/journal-append-one-barrier/second_barrier.py` (the append keeps the
+   directory sync that published the manifest), not from `test/mutants.py`: adding it there moves
+   the head and unseats every mutant job queued at bd74275, whose read set includes mutants.py.
+   Fold it into mutants.py with the next code commit.
