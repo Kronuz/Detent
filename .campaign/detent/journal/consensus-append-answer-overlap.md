@@ -22,16 +22,20 @@ read_lease_test all ok but lease-table and leader-answers; worker_test lease-cov
   the harness stamps a frame's `sent` at the host clock (1800). Uncredited it would be 1720 + 978
   (the 1720 heartbeat's anchor), so the credit at arrival happened. A Worker ticks before each
   Persisted; the case now does (consensus:7d26569).
-- append_overlap 300-600 "the leader's lease never lapses: 894 passes without it", with 0 refused
-  frames, every keepalive answered at once, grants down to 184 ms left. Hypothesis (from
-  Worker::turn): while maintenance IO is outstanding with the Core idle and an application owed
-  (`application_`), the Worker steps neither the application nor a Tick for the whole operation
-  (300-600 ms): the leader sends nothing, and its applied index trails the commit its answered
-  frames carried, so `lease_until(applied)` is 0 (`applied >= C_q`). The table claims "On Worker
-  storage ... the maintenance Tick drives as usual": wrong with an application owed. Probe
-  261214-130806-d0132b (consensus:7d26569): lease-table, leader-answers, leader-answers' node-1
-  events 1700-1899 traced, append_overlap 300-600 traced whole (lapse lines print applied,
-  committed, the lease over the whole log and the storage operation).
+- append_overlap 300-600 "the leader's lease never lapses: 894 passes without it": d0132b
+  (consensus:7d26569, read whole: lease-table and leader-answers ok; 300-600 traced) shows two
+  things. (1) All 894 passes are one lapse at the window's start: leader 2 at 5886 (2 s after its
+  election) with committed 0, its term's first commit at 6778, the lease held from 6780 to the
+  end: the harness measured before any lease could exist (Ruling 21). (2) A hole the lapse check
+  missed: leader 2 sent nothing from 8687 to 9279 while a maintenance operation ran 8734-9279 with
+  applied 4 < committed 5 and the Core idle (x's application owed), grants at 9279 carrying 386 ms
+  left (878 steady). The table's "the maintenance Tick drives as usual" was wrong (Ruling 18).
+  Fixed: table consensus:e527b4d, code consensus:3a109db (an owed application steps during the
+  operation with leases; runnable() reports it; worker_test "slot, maintenance"; mutant
+  application-waits-maintenance), the below-base row consensus:85553b8, the harness window and an
+  aging bound (lease left > l_L - 300 at every measured pass) consensus:8d975b0. Probe pending:
+  261214-132144-2cde80 at consensus:8d975b0 (read_lease_test all, worker_test lease-cover/held/
+  slot, append_overlap 300-600 traced and 100-200).
 
 Session 5 (fix round 3, V5: table first, class sweep, evidence at one head). Probe
 261214-113106-560b53 (consensus:9fb8f11), read whole: read_lease_test all ok, worker_test
@@ -189,12 +193,11 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
-1. Read 261214-130806-d0132b whole (grep -a FAIL and the lapse lines); if the hypothesis holds, fix
-   the table (an owed application steps during maintenance IO, then the maintenance Tick), then
-   worker.h, a --lease-slot case and a mutant; probe.
+1. Read 261214-132144-2cde80 whole (grep -a FAIL, the lease-left and lapse lines); green at
+   consensus:8d975b0 or fix by the table and probe again.
 2. Green: State ready for review at that head; evidence: A1 append_overlap 300-600 and 100-200 as
    two `--for A1` jobs, and `--fails-without` at .scratch/overlap/without_fix.sh's commit; A2/A3
-   read_lease_test all + worker_test --lease-cover/--lease-held/--lease-slot; all 49 mutants of
+   read_lease_test all + worker_test --lease-cover/--lease-held/--lease-slot; all 52 mutants of
    read_lease_mutants.py at their cases with `--fails-without --commit SHA`; a build-only job, then
    `campaign verify`; push; CI. State "waiting on jobs <ids>".
 3. The lead launches the whole-mechanism re-review at max effort.
@@ -223,6 +226,8 @@ Round 3 sweep (consensus:117829a): 82cd67 failed lease-table, leader-answers (bo
 Doing) and append_overlap 300-600 (894 passes lapsed); 100-200 passed; worker modes 9/6/50 checks,
 0 failures. Diagnosis probe, pending: 261214-130806-d0132b at consensus:7d26569 (the test fixes and
 lapse tracing; no code change), cited here so a later head keeps it.
+d0132b failed only append_overlap 300-600 (Doing; Rulings 18, 21). Fix probe, pending:
+261214-132144-2cde80 at consensus:8d975b0.
 
 | Criterion | Evidence |
 |---|---|
@@ -316,3 +321,37 @@ lapse tracing; no code change), cited here so a later head keeps it.
 17. The V5 order sequences table, code, evidence with no park: I wrote the code after committing
    the table (consensus:0bd4a96) without a separate design-lens check; the lead's whole-mechanism
    re-review covers the table and the code together.
+18. The table was wrong (lead: "fix the table first"): read-lease.md said "On Worker storage the
+   Core is idle and the maintenance Tick drives as usual", but during a maintenance or checkpoint
+   operation the Worker submits that Tick only when nothing is owed. By value (d0132b's trace,
+   consensus:7d26569): leader 2 sent nothing from 8687 to 9279 while its maintenance operation ran
+   8734-9279 with applied 4 < committed 5 (x's application owed, the Core idle), and its grants at
+   9279 carried 386 ms (878 in steady state). Table first (consensus:e527b4d: what a turn steps
+   during the operation, by what the Worker owes), then the code (consensus:3a109db): with leases an
+   owed application steps during the operation (it needs no storage) and runnable() reports it.
+   The class, each row by value: nothing owed (maintenance Tick drives: "slot, maintenance" after
+   the application, an append each heartbeat), an application ("slot, maintenance", mutant
+   application-waits-maintenance), a persist or completion (busy Core: keepalives, existing
+   overlap-leader and "slot, leader"), output not taken (existing "slot, own batch" output check).
+   Lease-gated, as Ruling 2: without lease_drift the application waits for the operation's end.
+19. leader-answers was the test (prove by value, d0132b's READ_LEASE_TRACE): node 1 stepped a
+   Tick at 1720 (lease 2598) and answers at 1730 (lease 2698 = 1720 + 978), then x's Propose and
+   Persisted at 1800 with no Tick between: the Persisted's flights left at the Core clock 1730,
+   so 82cd67's 2708 = 1730 + 978 is the credit at arrival (uncredited it stays 2698). The harness
+   stamps a frame's `sent` at the host clock. A Worker steps a Tick before every Persisted; the
+   case now does (consensus:7d26569). The harness's complete_disk keeps stepping Persisted alone:
+   changing it would retime every case for a check only this one makes.
+20. lease-table's term-mismatch row was the test: its frame (term 1, previous term 2) fails
+   valid() (previous_term > term), so no step answers it. A valid mismatch needs entries of an
+   earlier term: leader 3 in term 2 over 1..2 of term 1 (consensus:7d26569). The row's third
+   kind, below the base, had no check: added (consensus:85553b8), with mutants refusal-late and
+   base-refusal-late for the two refusals at arrival (52 mutants now).
+21. append_overlap's window was a harness assumption (D152, nothing loosened): the 894 passes were
+   all before the leader's first lease (d0132b: at 5886, 2 s after the election, committed 0;
+   first commit 6778, lease from 6780 with no lapse after). A lapse needs a lease held, so the
+   window runs 10 s from the leader's first lease, at least 2 s after its election, and a new
+   check bounds that wait (3 s plus eight of the slowest operations: three storage stages, each
+   possibly behind a maintenance operation). Tightened: the leader's lease must age by less than
+   three heartbeats at every measured pass (left > l_L - 300), the doc's "anchors age by a
+   heartbeat and a round trip, not by a persist"; the lapse check alone let Ruling 18's hole
+   through at 300-600 ms (consensus:8d975b0).
