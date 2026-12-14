@@ -14046,6 +14046,40 @@
       "updated": "2026-12-08T22:11:19",
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
+    "agent-residency-cap": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_local/store_residency.cc",
+        "src/detent_local/store_residency.hh",
+        "include/detent_local/store_residency.hh",
+        "tests/detent_agent/test_store_residency.cc",
+        "docs/mechanisms/store-residency.md",
+        "src/detent_agent/agent_config*",
+        "include/detent_agent/agent_config*"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [
+        "last-mile-reads"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
+      "updated": "2026-12-13T21:51:17"
+    },
     "api-unprefixed": {
       "accepted": {},
       "after": [
