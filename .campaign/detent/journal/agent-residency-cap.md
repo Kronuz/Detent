@@ -30,7 +30,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | fails-without 261214-131942-00e6e6 (mutant/arc-cap-ignored 50ce7bcf: cap never applied; capped test must fail); passing run 261214-131157-d709a9 |
+| A2 | 261214-131157-d709a9 (`defaults`, test_managed_config) |
+| A3 | docs/mechanisms/store-residency.md, "The cap" |
+| A4 | suite via `campaign verify` (see State) |
 
 ## Result
 
