@@ -32,7 +32,9 @@ Round 2 (main merged at Detent:298299ec): msg-1 and msg-2 code done at Detent:13
 
 ## Blocked on
 
-Lead: tests/detent_relay/test_relay_service.py is outside the file set but required: it writes the voters' config with `certificate_sha256`, which the authority now refuses as an unknown field, so test_relay_service (a ctest) fails without the change (it reads the fixture's `<name>.spki`). Please add it to the quest's file set; I keep the change.
+Nothing. The lead widened the file set to tests/detent_relay/test_relay_service.py (required: it wrote `certificate_sha256`, now an unknown field); the change stays.
+
+Waiting: d509a6 (queued) and CI at f8ced69a (queued). When they report, read the freebsd-x86_64 leg whole for test_restart_wake and the private_config tests, then State ready for review and A1/A3 evidence.
 
 ## Evidence
 
