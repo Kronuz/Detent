@@ -205,8 +205,10 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. When 7f6dd9, 8aa6e3, 25aabd, 868599, 86a7b4, 91b18f and a906a7 and the branch CI finish: read each whole; put 86a7b4 (step 3's C2 S4
-   before/after) and the residency reruns (P1) in the perf note at their numbers, either side of 1 ms.
+1. When 25aabd (native), 1d0ef8, f1f6d2 and the branch CI 49269616930 finish: read each whole; put
+   91b18f, 1d0ef8 (C3 resident S1000) and f1f6d2 (step 3's C2 S4 before/after) in the perf note in one
+   commit (a perf note commit changes every measurement's inputs), either side of 1 ms.
+
 2. `campaign accept last-mile-reads correctness --confirm L1=565d54 ...` is the lead's.
 
 ## Blocked on
@@ -244,6 +246,16 @@ Session 17 (at Detent:4eb8801e, code Detent:9f64a7c2):
 - Step 3 before/after, C2 S4 head vs e372732b: 261214-024809-86a7b4 (exclusive, after a906a7;
   replaces 10ee18, cancelled by the owner).
 - Pending, cited: residency compares 261213-215042-91b18f (S4), 261213-215043-a906a7 (S1000).
+- Read whole: 7f6dd9 exit 8, "disk store invariant at line 488" (refused_under_lock's table bytes
+  after the rejected open): the rebuilt l1-prepass is killed. 8aa6e3 exit 0 (macOS residency test at
+  the fix). Pins 868599 "0 mismatches" path exit 0. 91b18f exit 0, no FAIL, load 3.4 / 8.0 / 13.1 at
+  start: C3 resident S4 at head 606 us / 968 us p99 (p99.9 1.28 ms), before (C3p, a9f59af6) 2.12 /
+  3.88 ms; A/A head +11 / +284 us, before -14 / -113 us; every round -1.46 to -1.77 ms p50; 3 of the
+  head's 12 runs have a p99 over 1 ms (1.01, 1.11, 1.42 ms). At the bar within the A/A (32 us margin,
+  284 us A/A): not settled (P1).
+- a906a7 failed exit 125 before running ("slot moved": pins 868599 ran in the slot at adb0521a);
+  86a7b4 skipped (its --after). Resubmitted in fresh checkouts at the head: 261214-030230-1d0ef8 (C3
+  resident S1000), 261214-030231-f1f6d2 (step 3, C2 S4 vs e372732b).
 
 Session 16 (fix round, code at Detent:9f64a7c2, State ready for review at Detent:bdac811b):
 - A5 head tests 261213-214838-565d54 (light: disk store, agent store, crash, residency, disk ledger, paged
@@ -301,9 +313,9 @@ baselines resubmitted behind it.
 |---|---|
 | A1 | [artifact] docs/design/last-mile-reads.md |
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
-| A3 | 261213-215015-7d169d, 261213-215020-9d885c, 261213-215020-4c6ca3, 261213-215021-41eb58, 261213-215022-e346b2, 261213-215024-34871a, 261213-215024-5f52a9 (head vs main, perf note "Release table"); 261214-024809-86a7b4 (step 3); 261213-215042-91b18f, 261213-215043-a906a7 (C3 resident) |
+| A3 | 261213-215015-7d169d, 261213-215020-9d885c, 261213-215020-4c6ca3, 261213-215021-41eb58, 261213-215022-e346b2, 261213-215024-34871a, 261213-215024-5f52a9 (head vs main, perf note "Release table"); 261214-030231-f1f6d2 (step 3); 261213-215042-91b18f, 261214-030230-1d0ef8 (C3 resident) |
 | A4 | 261213-215020-9d885c, 261213-215022-e346b2 (C3 S4 and S1000, the two misses: perf note "The misses", "C3's bounds" 5e1aeb 226fa0, "Step 7's remainder" c7d73e fac827) |
-| A5 | 261214-025245-25aabd, 261214-025245-868599, 261214-025251-8aa6e3, 261213-214838-565d54; Linux: branch CI at the push (fails without: run 49222538731); fails without: 261208-113953-c37899, 261208-113958-cabf87, 261208-114246-4dd39a, 261208-131357-fdbea4, 261208-141826-7e7390, 261208-184951-f0683d, 261208-184952-cc1260, 261209-045141-354f69, 261209-064040-25bcc3, 261213-214847-b63f10, 261213-214851-068f06, 261213-214854-0ee8a6, 261213-214859-ebbaf8, 261213-214901-ae30a6, 261213-214909-4cd410, 261214-024817-7f6dd9 |
+| A5 | 261214-025245-25aabd, 261214-025245-868599, 261214-025251-8aa6e3, 261213-214838-565d54; Linux: branch CI 49269616930 (fails without: run 49222538731); fails without: 261208-113953-c37899, 261208-113958-cabf87, 261208-114246-4dd39a, 261208-131357-fdbea4, 261208-141826-7e7390, 261208-184951-f0683d, 261208-184952-cc1260, 261209-045141-354f69, 261209-064040-25bcc3, 261213-214847-b63f10, 261213-214851-068f06, 261213-214854-0ee8a6, 261213-214859-ebbaf8, 261213-214901-ae30a6, 261213-214909-4cd410, 261214-024817-7f6dd9 |
 
 Session 12 round at Detent:71bcffee (read each whole, grep FAIL, before using it):
 - A5 head tests 261209-045140-241cb6 (light: test_store_residency, test_local_disk_store,
