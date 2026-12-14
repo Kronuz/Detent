@@ -54,8 +54,9 @@ URL inserts a slash after Astro's `/Detent` base path.
 
 - **One filled sidebar link.** The existing sidebar gives `aria-current="page"`
   only to the current page; its custom sublist needs no ancestor conversion.
-- **Reading size.** The shared theme selector puts Aa before the theme selector on
-  desktop; `Search.astro` puts it after search on phones. Exactly one is
+- **Reading size and theme.** The shared header puts Aa and the theme toggle (one
+  icon button cycling System, Light and Dark) at its end on desktop; `Search.astro`
+  puts both after search on phones. Exactly one is
   visible on a docs page, and splash pages hide both. The toggle stores
   `kz-text-size`; route middleware restores it from `<head>` before paint.
   Inside `<main>`, Starlight's type tokens grow by 1.125; the content-width
@@ -66,8 +67,9 @@ URL inserts a slash after Astro's `/Detent` base path.
 - **Image zoom.** The shared Markdown wrapper mounts the desktop-only modal. A
   content image is zoomable only if the fitted modal enlarges it by at least
   1.15x. Linked images, snippets, code, and touch input are left alone.
-- **Unified footer.** The shared footer renders copyright, edit metadata,
-  pagination, social links, and "Proudly hosted by GitHub" in one centered row.
+- **Unified footer.** The shared footer renders edit metadata and pagination,
+  then a centered stack: social links, "© YYYY Germán Méndez Bravo (Kronuz).",
+  "Proudly hosted by GitHub", and the dimmed page-view notice. The header's Kronuz mark and the footer name link to kronuz.com.
 - **Author edit links.** The shared edit link renders "Edit source" in the footer,
   with a local-editor icon in development. In production, `?editor=on` opts
   in and `?editor=off` opts out; the `kz-editor` choice persists across pages.
