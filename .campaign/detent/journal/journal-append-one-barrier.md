@@ -189,6 +189,9 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
    (append-skips-cut), 6696e6 (served-manifest-unsealed), d57fc9 (cut-skips-sync), 387cf2
    (recover-skips-flush); suite f429ea, gate 96ac89; CI. Then Evidence rows, ready for review.
    R17's fails-without: the gate at 8ceaeac, 261214-133747-dbc632. A4: 36eeb7 stands (the lead).
+   Read so far: A3 443926 done, 118 checks, 0 FAIL; gate 96ac89 done, 203/203, 0 FAIL lines,
+   journal_journal passed in 8.26 s (its count comes from e05d8d). CI run 49410399823 queued
+   (49408695243 at a9ee454 cancelled by the push). The rest were still queued after one 600 s wait.
 1. Round 7 at journal:8ceaeac (docs journal:3bec07c, code journal:8ceaeac), pushed for CI: read
    whole (grep -a FAIL) sweeps aa9403; A3 edcf33 (done: 118 checks, 0 FAIL lines); fails-without 6fe99c (cut-skips-sync at
    owned_first_append, both modes: count the "never returns the reported batch X whole" lines,
