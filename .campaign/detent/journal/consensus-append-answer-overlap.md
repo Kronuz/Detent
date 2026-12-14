@@ -142,7 +142,10 @@ Round 1 (consensus:37bd30b) is red (durability review F1-F5). Round 2 (bf80672):
 (A1 both arms; read_lease_test all ok), 54cec4 (mutant lease-hold-off) failed the same lines.
 df556a (slot warm-up build at bf80672) queued: cancelling it was refused by the permission
 classifier; it only warms the slot. Round 3 trace, pending: 261214-105005-61c9a6 (consensus:158e7d5,
-append_overlap 300 600 with a 3 s trace).
+append_overlap 300 600 with a 3 s trace). Fix head consensus:9addf16 probe, pending:
+261214-110548-d824c0 (read_lease_test all, worker_test --lease-cover and --lease-held,
+append_overlap 300-600 and 100-200 each its own run). Every mutant point applies at 9addf16 (37 of
+read_lease_mutants.py; tools/mutants.sh --check 17, driver_mutants.py check 45).
 
 | Criterion | Evidence |
 |---|---|
@@ -181,5 +184,31 @@ append_overlap 300 600 with a 3 s trace).
    inputs before each run_one (consensus:94fab9b). Back-to-back turns let a leader's Tick re-persist
    its staged writes right after each completion, so no answer reached it unbusy and nothing
    committed, at main and with the fix: a harness artifact, not the quest's mechanism.
+9. A1's two harness checks replaced in round 2 (consensus:8d34d37) were assumptions, not
+   properties; neither replacement loosens what A1 asks (D152):
+   - "node 1 is elected" became "the elected node leads throughout". Which node wins the first
+     election depends on start order under a 300-600 ms disk (each term record persists before a
+     candidate's ballot goes out); A1 asks that the leader's lease never lapse, not node 1's. Round
+     2 (384483): the 300-600 arm elected node 2, the 100-200 arm node 1, neither changed leader.
+   - "> 50 applied" became "written >= (end - start) / (3 x persist_max)" plus a drain after which
+     every write taken commits and applies at every node. With pipeline 1 (Detent's Flow) a leader
+     takes no proposal while it persists (Core::takes), so a write's cycle is at least its entry
+     persist, a follower's persist and the commit's persist: >= 900 ms at 300-600, at most ~13
+     writes in 12 s. 50 was unreachable at main and with any fix (round 1, b01cf7: 8 accepted).
+     Floors: 6 at 300-600 (12000 / 1800), 20 at 100-200 (12000 / 600); round 2 took 7 and 32. The
+     floor is a liveness guard (a follower may also wait out its own persist, so a cycle can reach
+     4 x persist_max), not a throughput claim; the drain check is stronger than the old count for
+     completeness (every write, every node).
+10. Fix round 2's two rules (consensus:9addf16, read-lease.md "The lease step"):
+   - A held append gives way to a later one that covers it (Worker::covers). Dropping the held one
+     loses nothing: its lease part was stepped at arrival, its log check is implied by the cover's
+     (log matching), its entries and commit are in the cover's, its read probe is the cover's; a
+     witness's truncation bound is reported again by the cover (newer). Anything else still Busy.
+   - A persisting leader steps an answer whole but for its sends, and Persisted now runs deliver,
+     ready_reads and drive before advance_commit. Lease-free hosts never step an answer while
+     persisting, so at their Persisted advance_commit has nothing new except a lone voter's own
+     batch, whose drive sends nothing (no peers): the reorder changes no lease-free behavior
+     beyond sending what drive would have sent a persist later, all durable (entries persisted,
+     the durable commit). advance_commit, like every persist, still waits for an idle Core.
 8. The stray test/transport/__pycache__ pyc is removed from the branch (git rm --cached); the
    mutant runner runs with PYTHONDONTWRITEBYTECODE=1. .gitignore is outside the file set: unchanged.
