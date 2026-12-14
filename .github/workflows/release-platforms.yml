@@ -39,7 +39,8 @@ jobs:
           run: |
             set -e
             start=$(date +%s)
-            cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo $DETENT_CMAKE_ARGS
+            # backtrace(3) is in libexecinfo on FreeBSD; tests/detent_local/dense_fixture.hh calls it (the lead's fix).
+            cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_STANDARD_LIBRARIES=-lexecinfo $DETENT_CMAKE_ARGS
             cmake --build build --parallel 4
             built=$(date +%s)
             status=0
