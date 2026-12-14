@@ -104,6 +104,17 @@ std::pair<std::size_t, std::size_t> resident(int fd) {
 		in += bits & 1;
 	return {in, pages.size()};
 }
+#ifndef __APPLE__
+// The bytes this process has locked (`VmLck`). Linux drops no page another mapping holds, so an
+// eviction cannot show what the store left unwired; the kernel's own count does.
+std::uint64_t process_locked_bytes() {
+	std::ifstream in("/proc/self/status");
+	for (std::string line; std::getline(in, line);)
+		if (line.starts_with("VmLck:"))
+			return std::stoull(line.substr(6)) * 1024;
+	throw std::runtime_error("no VmLck in /proc/self/status");
+}
+#endif
 struct Fd {
 	int fd;
 	explicit Fd(const std::filesystem::path &path) : fd(::open(path.c_str(), O_RDONLY | O_CLOEXEC)) { check(fd >= 0); }
@@ -149,6 +160,7 @@ void reads_every_knob(const std::filesystem::path &root, std::int64_t base) {
 		}
 	detent_close(handle);
 }
+std::uint64_t locked_bytes(const std::filesystem::path &dir);
 // The counters say on, and every wanted file stays in the page cache through an eviction.
 void wired(const l::AgentStore &store, const std::filesystem::path &root) {
 	const auto r = store.residency();
@@ -158,6 +170,9 @@ void wired(const l::AgentStore &store, const std::filesystem::path &root) {
 	check(r.wanted_bytes == w.bytes && r.wired_bytes == w.bytes);
 	const auto [in, pages] = evicted(root, w);
 	check(pages > 0 && in == pages);
+#ifndef __APPLE__
+	check(process_locked_bytes() == locked_bytes(root)); // pages a mapping holds stay through an eviction
+#endif
 }
 
 // 1. Granted: every page of every wanted file stays through an eviction that drops a file the store
@@ -314,9 +329,13 @@ int refused(const std::filesystem::path &real, const std::filesystem::path &root
 		check(r.last_errno == EAGAIN || r.last_errno == ENOMEM || r.last_errno == EPERM);
 		check(r.wired_files == 0 && r.wired_bytes == 0 && r.wanted_files == w.names.size() && r.wanted_bytes == w.bytes);
 		check(l::residency_line(r).starts_with("residency off: refused (E"));
+#ifdef __APPLE__
 		// Nothing wired: the eviction drops every page but those of `change`, which the store maps to write.
 		const auto [in, pages] = evicted(real, w, "change");
 		check(pages > 0 && in == 0);
+#else
+		check(process_locked_bytes() == 0);
+#endif
 		reads_every_knob(real, 0);
 	}
 	const auto dir = fresh(root / "refused");
@@ -352,13 +371,16 @@ int partial(const std::filesystem::path &real) {
 		  std::filesystem::file_size(real / "selected") + std::filesystem::file_size(real / "change"));
 	check(l::residency_line(r).starts_with("residency partial: " + std::to_string(r.wired_bytes) + " of " +
 										   std::to_string(w.bytes) + " bytes in 2 of "));
-	// The two wired files stay resident through an eviction; the refused `.image` does not.
+	// The two wired files stay resident through an eviction.
 	for (const auto *name : {"selected", "change"}) {
 		Fd file(real / name);
 		evict(file.fd);
 		const auto [in, pages] = resident(file.fd);
 		check(pages > 0 && in == pages);
 	}
+#ifndef __APPLE__
+	check(process_locked_bytes() == limit.rlim_cur); // their pages, and no page of the refused `.image`
+#endif
 	return 0;
 }
 // Runs this binary's `mode` in a child whose RLIMIT_MEMLOCK soft limit is `soft` (inherited across exec).
