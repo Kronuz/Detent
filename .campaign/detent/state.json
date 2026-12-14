@@ -16076,6 +16076,8 @@
     "consensus-append-answer-overlap": {
       "accepted": {},
       "after": [],
+      "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
+      "branch": "quest/detent/consensus-append-answer-overlap",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -16099,6 +16101,7 @@
         "docs/mechanisms/append-pacing.md",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/consensus-append-answer-overlap",
       "landed": [],
       "lenses": [
         "durability"
@@ -16106,11 +16109,13 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "started by force: consensus-lazy-learner-rest is parked until the owner (after release) and holds include/consensus/** broadly; this before-tag fix lands first and that quest merges main when it resumes",
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A follower answers appends and lease grants while a persist is outstanding",
-      "updated": "2026-12-13T21:42:34"
+      "updated": "2026-12-13T21:45:36",
+      "worktree": "../consensus-wt/detent/consensus-append-answer-overlap"
     },
     "consensus-batch-turn-room": {
       "accepted": {},
