@@ -1,6 +1,6 @@
 # authority-spki-pins: journal
 
-State: waiting on jobs 261214-132321-d509a6 (iteration, queued behind other quests; branch pushed at c863a695 so CI runs FreeBSD)
+State: waiting on jobs 261214-144346-4305cd (spki_pins at the fixture fix) and CI run 49411756489 at a26d095d (FreeBSD leg)
 Quest: .campaign/detent/quests/authority-spki-pins.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,13 +22,13 @@ Edits to vrf's five files (node.cc, node.hh, service.cc, service.hh, service_run
 
 ## Doing
 
-Round 2 (main merged at Detent:298299ec): msg-1 and msg-2 code done at Detent:136c47f2; iteration job 261214-132321-d509a6 builds and runs the pin tests, relay_service and restart_wake locally. Then State "ready for review" and A1/A3 evidence; the branch is pushed so CI runs the FreeBSD leg.
+Round 2 code at Detent:a26d095d. Root cause of the spki_pins failure (job 814710's log): node 1 exited with "authority TLS key: cannot open private configuration": the fixture made `one-renewed.pem` on one's key but no `one-renewed.key` (not a consensus fault; node 1 never ran). Fixed in tls_certificates.cmake (copy of one.key). Job 4305cd reruns the test; CI 49411756489 runs the FreeBSD leg at the head. The journal commit after a26d095d is not pushed, to keep that CI run alive.
 
 ## Next
 
-1. Read 261214-132321-d509a6 whole (grep -a FAIL); fix.
-2. Commit State ready for review, `campaign job submit --for A1` (+ `--fails-without` at the old consensus pin if feasible), `campaign verify authority-spki-pins --for A3`.
-3. Read the FreeBSD leg of CI on the pushed branch (F3a, F3c).
+1. Read 4305cd whole (grep -a FAIL).
+2. Read the freebsd-x86_64 leg of CI 49411756489 whole for test_restart_wake (F3c) and the private_config tests (F3a).
+3. Commit State ready for review, `campaign job submit --for A1` and `campaign verify authority-spki-pins --for A3`.
 
 ## Blocked on
 
