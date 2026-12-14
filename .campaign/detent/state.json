@@ -53968,14 +53968,18 @@
       "needs": [
         "multi-voter-idle-wake"
       ],
+      "parked": "2026-12-13T22:52:07",
       "provides": [],
-      "reason": "park cleared: http-client-adoption landed",
+      "reason": "D212: waits on consensus-append-answer-overlap and the consensus pin bump (the lease lapses under writes)",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "active",
+      "status": "blocked",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-09T06:44:47",
+      "until": [
+        "consensus-append-answer-overlap"
+      ],
+      "updated": "2026-12-13T22:52:07",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
