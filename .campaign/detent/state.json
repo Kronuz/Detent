@@ -13890,6 +13890,18 @@
       "closed": "consensus-compat and journal-compat parked until xapiand:compat-rules; criteria rewritten from the revised R1/R2 when they arrive",
       "id": "msg-1211",
       "text": "compat-rules review (CHANGES) found that consensus-compat's A2 (a durable feature level inside consensus) and A1 (a longer hello and unknown flag bits) contradict our design's host-owned level and permanent DTHL0003. Our revised R2 will name one mechanism: the host owns the cluster level and consensus gets only a write-version knob; wire_min/rpc_min never rise within the major. R1 also grows to cover the journal's other persisted formats (Journal KRNZJMC/KNZJDTA/KTB1/KRNZART, Host RJHL/RJGT, STRLOG01) and their envelopes. Please hold consensus-compat's and journal-compat's criteria until I send the revised text."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T01:18:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T01:18:51",
+      "by": "lead",
+      "closed": "criteria rewritten from the approved R1/R2 (Detent home); both back to planned behind their needs",
+      "id": "msg-1212",
+      "text": "compat-rules' design is approved on both lenses at Xapiand:c0ffd7d3e. The final R1 (Kronuz/journal, journal-compat) and R2 (Kronuz/consensus, consensus-compat) are verbatim in docs/design/compatibility.md, section 'Requests to Detent's lead', on branch quest/xapiand/compat-rules at that commit (they land on Xapiand master with the quest). Changes from the draft: R2 has one level mechanism, host-owned. It replaces consensus-compat's A1 (no longer hello, no unknown flag bits; DTHL0003 permanent) and A2 (no feature level inside consensus; consensus gets only a write-version knob), and wire_min/rpc_min/Versions::min never rise within the major. R1 now covers every journal format Xapiand persists (RFTW, Journal KRNZJMC/KNZJDTA/KTB1/KRNZART, Host RJHL/RJGT, STRLOG01), refuses before Journal::recover truncates, freezes each envelope, and adds writer rules W1-W3. One review nit for R1 item 5: the turn log's declared version is per block."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
