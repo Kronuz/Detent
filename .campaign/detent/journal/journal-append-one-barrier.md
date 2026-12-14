@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-032022-837e3a
+State: ready for review
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -57,18 +57,8 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Read iteration 261214-032022-837e3a (journal:408a93d, own slot detent-journal-append-one-barrier-iter)
-   whole: grep FAIL in its log; per-case outputs in the slot's `.scratch/ro-<case>-<mode>.txt`.
-   Fix what fails (expected sets in `failed_barrier_with` follow the table; a test check is never
-   loosened beyond the table's row).
-2. Then: commit State ready for review; submit A2 (owned_append, owned_tail,
-   owned_failed_barrier, owned_fence_paths, served_owned), its fails-without (recover-at-manifest,
-   recover-drops-report) and mutants (the five old plus fence-keeps-tail, recover-skips-rewrite,
-   fence-cuts-in-flight), A3 (owned_barrier + append-second-barrier fails-without), A4 rerun of
-   48e33c (include changed), A5 `campaign verify`; push; State waiting on jobs.
-3. Round-3 jobs at 0b29088 superseded: my `campaign job cancel` of 86b50e, ed027a, 4011d4, 91103c
-   was refused by the permission classifier (bulk and single); 836a0a (mine) cancelled. They are
-   replaced, by --quest resubmission, when step 2 submits.
+1. Round 4's evidence at journal:eb19943 (jobs below); push the branch; the lead launches the
+   whole-mechanism re-review (V5).
 
 ## Blocked on
 
@@ -93,6 +83,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A5 | 261214-025510-7c3089 (suite at 0b29088); CI on the pushed branch (TSan, Linux) |
 
 Other jobs:
+- 261214-032022-837e3a: iteration at journal:408a93d (own slot), exit 0 but read whole: 21 FAIL
+  lines, two checks. (1) journal_test `append_failures` expected a barrier that ran and then
+  reported failure to keep its batch ("completed directory barrier preserves new frontier", 16
+  lines, every configuration): D215 cuts it at the fence (table row "ran, then failed, after the
+  fence"). (2) owned_fence_paths read EIO from `finish_append`, which (as on main) throws "journal
+  unavailable" on a fenced journal. Both fixed at journal:eb19943 (ruling 16); every other case
+  passed (owned_failed_barrier 27,594 checks a mode, owned_append, owned_tail, owned_barrier,
+  served_owned, owned_checkpoint, owned_reclaim, owned_create, sync_seam, crc_fixture).
 - Round 2 at journal:bd74275, read whole: 78092a and suite 2cac64 failed only owned_failed_barrier's
   "the barrier failed" reopen checks (the test's expectation, fixed in round 3); 23911b crashed in
   mutants.py's decode (fixed); 2e62af passed; a81a46, 6af4a6, baa133, ff39a2 KILLED; 63b6f1,
@@ -185,3 +183,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 15. A4's rerun carries `--inputs include/**,bench/**,CMakeLists.txt` and `--fresh`, so a
    docs- or test-only commit no longer unseats it and its exclusive hold does not take the
    quest's build slot. The Cost section keeps 36c087's numbers (identical measured code).
+16. Round 4's iteration (837e3a) fixes, tests only (journal:eb19943): journal_test
+   `append_failures` now checks every injected failure recovers exactly {first} after a power loss
+   (narrower than the old {first} or {first, second}: the fence cuts the batch, D215's table); its
+   "completed barrier keeps the batch" check was main's design, which D215 reverses.
+   owned_fence_paths's begin/finish path checks the operation's result is EIO and `finish_append`
+   refuses with `std::logic_error` ("journal unavailable", main's contract, kept: no API change).
