@@ -1,6 +1,6 @@
 # agent-residency-cap: journal
 
-State: waiting on jobs 261214-144625-9ee240 (suite; ready for review at the head, main 9a66d443 merged)
+State: ready for review (FreeBSD mincore fix)
 Quest: .campaign/detent/quests/agent-residency-cap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
