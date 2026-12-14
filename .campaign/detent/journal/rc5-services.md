@@ -5,9 +5,27 @@ Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 
 ## Doing
 
-Round 1: every piece written; first CI round on GitHub-hosted runners (release-services.yml,
-bottles.yml, rpm.yml, triggered by the branch push of their paths) and the unmanaged probe here
-(job 261213-220834-394bb8, queued). Read each run's log for `FAIL` lines, fix, push again.
+Round 2 pushed (Detent:1961fb23); release-services, bottles and rpm runs at it are being watched.
+Unmanaged probe here: job 261213-220834-394bb8 (queued since 22:08; the host is loaded).
+
+Round 1 runs at Detent:3045c693 (Release services 49235841573, Bottles 49235841930, RPM
+49235841563), read whole:
+
+- systemd authority and relay legs: every lifecycle check PASS (start, ready, --status pid,
+  directories, SIGTERM clean with Result=success, manager stop, restart, SIGKILL restart); each
+  FAILs only at `--version` (rc5-install not landed), as expected.
+- systemd agent: the initializing run exited 1: a SIGTERM before the agent announces ready is a
+  failed start ("managed local startup failed before readiness"). Fixed in the harness: it waits
+  for the "managed local store ready" log line. Observation for the lead (not this quest's files):
+  a supervised stop during startup exits 1.
+- launchd (8 legs): never ran; `tar -C /` hit macOS's read-only /usr. Fixed (extract to /usr/local).
+- rc.d: the VM's prepare failed: FreeBSD's package is `liblz4`. Fixed.
+- RPM build (both arches): EL8's 4.18 kernel headers lack IORING_OP_RENAMEAT/UNLINKAT, which
+  completion's linux_completion.h names. Fixed: build.sh installs a pinned LTS kernel's UAPI
+  headers (linux 6.6.164, pins.json) and compiles with `-isystem` on them.
+- Bottles macos-15 and macos-26: build, install and the default-knob read PASS; `test do` FAILs at
+  `detent --version` (rc5-install), as expected. Intel cell: Tier 3 refuses implicit source builds
+  of dependencies; fixed by naming them.
 
 ## Next
 
