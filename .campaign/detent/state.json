@@ -14557,9 +14557,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "updated": "2026-12-14T12:50:41",
+      "updated": "2026-12-14T14:46:51",
       "worktree": "../Detent-wt/detent/agent-residency-cap"
     },
     "api-unprefixed": {
