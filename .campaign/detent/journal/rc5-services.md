@@ -5,8 +5,35 @@ Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 
 ## Doing
 
-Round 3 pushed (Detent:be5192bc); release-services, bottles and rpm runs at it are being watched.
-Unmanaged probe here: job 261213-220834-394bb8 (queued since 22:08 behind exclusive holds).
+Round 4 (Detent:051b117b, merged with main) pushed; its Release services, Bottles and RPM runs
+are being watched. Unmanaged probe resubmitted at the new head.
+
+Round 3 runs at Detent:be5192bc (Release services 49244703241, Bottles 49244703337, RPM
+49244703379), read whole:
+
+- systemd agent, authority, relay: every lifecycle check PASS, including the `keeps` checks (each
+  stop keeps the other daemon's pid file and status); each FAILs only at `--version`.
+- launchd (8 legs): skipped: Build (macos-26) never got a runner ("not acquired by Runner of type
+  hosted"), and launchd needs both builds. Fixed: `if: !cancelled()`, so each OS's legs run on
+  their own build.
+- rc.d: agent leg FAIL memlock (`memorylocked 65536 B`): `daemon -u` calls setusercontext
+  (LOGIN_SETALL), which resets the limits rc.subr's `limits -l unlimited` set to the account's
+  login class. Then the authority and relay legs FAIL "the manager's start failed" ("daemon:
+  process already running"): rc.subr's stop never matched (procname was the program while the
+  pidfile is daemon(8)'s), so `service X onestop` left every daemon up; the left supervisors held
+  the VM's ssh channel and the job ran to its 120-minute cap. Fixed in the three scripts:
+  `${name}_user=detent` (rc.subr's su -m keeps resources for a non-root target) instead of
+  `daemon -u`; procname defaults to command; `daemon -f`. Class (a privilege drop resetting the
+  limit): systemd (LimitMEMLOCK, PASS), launchd (PASS round 2), rc.d (fixed); each leg's
+  check_memlock asserts it by value at start and after the crash restart.
+- Bottles macos-15, macos-26, macos-15-intel: build, install, the default-knob read PASS; `test do`
+  FAILs only at `detent --version`. HOMEBREW_NO_REQUIRE_TAP_TRUST is deprecated: replaced with
+  `brew trust --tap`.
+- RPM: pins, both builds PASS; all 18 installs PASS 11 checks (install, account, configuration,
+  ldd x4, systemd-analyze x3, default knob) and FAIL only at `--version`.
+- Unmanaged probe 261213-220834-394bb8 (at Detent:2738ec22): exit 1 with no FAIL line: the ports
+  file had no newline, so `read` failed under set -e. Fixed (newline), and lib.sh's ERR trap now
+  prints `FAIL harness: FILE:LINE: COMMAND exited N` for any exit outside a check.
 
 Round 2 runs at Detent:1961fb23 (Release services 49238974120, RPM 49238974231, Bottles
 49238974187), read whole:
@@ -77,7 +104,7 @@ Nothing yet. Final evidence waits on rc5-install (`--version`) and agent-residen
 | A3 | <no evidence yet> |
 | A4 | <no evidence yet> |
 
-Examined: unmanaged probe 261213-220834-394bb8 (queued).
+Examined: unmanaged probe 261213-220834-394bb8 (failed before its first check; fixed round 4).
 
 ## Result
 
@@ -120,5 +147,7 @@ Files (all in the quest's set):
   job refuses any file whose version is not the tag's.
 - R9 cpack.cmake guards with `include_guard(GLOBAL)`: CMake includes CMAKE_PROJECT_INCLUDE after
   every `project()`, the dependencies' too; the first is Detent's.
+- R11 rc.d scripts run daemon(8) as the account through rc.subr's `${name}_user`, not `daemon -u`,
+  so the agent keeps `limits -l unlimited`; all three scripts share the shape.
 - R10 `--version` is asserted against the contract wherever a leg or package runs a binary, as each
   leg's last step, so the lifecycle's PASS lines precede it until rc5-install lands.
