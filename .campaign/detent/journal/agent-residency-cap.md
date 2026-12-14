@@ -1,6 +1,6 @@
 # agent-residency-cap: journal
 
-State: ready for review (main merged)
+State: waiting on jobs 261214-131942-00e6e6 261214-132015-be69fb (ready for review at the head)
 Quest: .campaign/detent/quests/agent-residency-cap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A1 | fails-without 261214-131942-00e6e6 (mutant/arc-cap-ignored 50ce7bcf: cap never applied; capped test must fail); passing run 261214-131157-d709a9 |
 | A2 | 261214-131157-d709a9 (`defaults`, test_managed_config) |
 | A3 | docs/mechanisms/store-residency.md, "The cap" |
-| A4 | suite via `campaign verify` (see State) |
+| A4 | suite 261214-132015-be69fb |
 
 ## Result
 
