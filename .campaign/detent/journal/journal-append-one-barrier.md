@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: ready for review
+State: waiting on jobs 261214-003007-78092a 261214-003012-2e62af 261214-003020-23911b 261214-003024-a81a46 261214-003029-6af4a6 261214-003034-baa133 261214-003038-ff39a2 261214-003043-63b6f1 261214-003048-a015e3 261214-003100-36c087 261214-003104-da3654 261214-003108-2cac64 261213-235452-f7ee1f
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,15 +26,12 @@ Round 2 at journal:bd74275 (not pushed): the durability review's fixes
 
 ## Next
 
-1. Read 261213-235452-f7ee1f whole (grep FAIL); fix until clean.
-2. Read the round-1 jobs whole when they finish (00b4c9, 4895ca, 66a3dd, b40365, 83944b, 312fe1,
-   A4 96e016) and the window probe b42d25; fill the Evidence table.
-3. Commit State "ready for review"; submit at the new head: A2 sweeps (owned_append, owned_tail,
-   owned_failed_barrier, served_owned), mutants (the four plus recover-drops-report),
-   fails-without at recover-at-manifest (owned_append full) and recover-drops-report (owned_tail
-   full), A3 owned_barrier, A4 exclusive, `campaign verify --for A5`, the window probe
-   (`probe.sh review_scan_windows`). Push the branch for CI.
-4. Write A4's numbers into append.md "Cost" (Xapiand reference 261207-143746-fbaa2b).
+1. Read each round-2 job whole when it finishes (grep FAIL; fails-without must show FAIL lines
+   that name the report or the recovered state), and f7ee1f, da3654 (each window placement must be
+   `Corruption`).
+2. Write A4's numbers into append.md "Cost" (Xapiand reference 261207-143746-fbaa2b), a docs-only
+   commit after the measurement is cited.
+3. CI on the pushed branch (bd74275 pushed).
 
 ## Blocked on
 
@@ -59,14 +56,24 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8 |
-| A2 | 261213-213304-00b4c9 (owned_append, owned_tail, served_owned at head); fails-without 261213-213319-4895ca (owned_append full at mutant journal:08f8234); mutants 261213-213342-66a3dd (append-accepts-torn), 261213-213348-b40365 (damage-reads-as-tail), 261213-213355-83944b (header-unbound), 261213-213407-312fe1 (recover-skips-barrier) |
-| A3 | 261213-213311-f537c0 (owned_barrier at head); fails-without 261213-213325-f93dc6 (owned_barrier full at mutant) |
-| A4 | 261213-213422-96e016 (exclusive, before c0e0e75 / after, plain and full, three pairs, raw floor) |
-| A5 | 261213-213445-9d6c8e (suite); CI on the pushed branch (TSan, Linux) |
+| A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275 |
+| A2 | 261214-003007-78092a (owned_append, owned_tail, owned_failed_barrier, served_owned at head); fails-without 261214-003043-63b6f1 (owned_append full at mutant recover-at-manifest, the recovery rule reverted, R6) and 261214-003048-a015e3 (owned_tail full at mutant recover-drops-report, R1); mutants 261214-003020-23911b (append-accepts-torn), 261214-003024-a81a46 (damage-reads-as-tail), 261214-003029-6af4a6 (header-unbound), 261214-003034-baa133 (recover-skips-barrier), 261214-003038-ff39a2 (recover-drops-report) |
+| A3 | 261214-003012-2e62af (owned_barrier at head); fails-without 261213-213325-f93dc6 (owned_barrier full at mutant journal:08f8234: 18 FAIL lines, read whole by the durability reviewer) |
+| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after, plain and full, three pairs, raw floor) |
+| A5 | 261214-003108-2cac64 (suite at bd74275); CI on the pushed branch (TSan, Linux) |
 
-Other jobs: 261213-213504-579dc4, probe, consensus main with journal at d2f0907 (pin bump
-preview; not evidence).
+Other jobs:
+- Round 1 at journal:d2f0907, still pending when round 2 was submitted (none has run: the
+  exclusive A4 96e016 held the quest's slot under a CPU speed limit of 30): 00b4c9 (sweeps),
+  4895ca (fails-without at 08f8234), 66a3dd, b40365, 83944b, 312fe1 (mutants), 96e016 (A4).
+  Superseded by round 2's jobs above; read whole if they finish.
+- 261213-213445-9d6c8e: suite at d2f0907, 191/191 (round 1). 261213-213311-f537c0: owned_barrier
+  at d2f0907, passed. 261213-215426-9cdbc4: the reviewer's recrash and damage probes, passed.
+- 261214-003104-da3654: the reviewer's `review_scan_windows` probe at head (review "Not run");
+  261213-220503-b42d25 is the reviewer's at d2f0907, stuck with an empty log.
+- 261213-235452-f7ee1f: iteration probe (unversioned) of bd74275's tree; 261213-235216-4b6882
+  cancelled (moved to its own slot).
+- 261213-213504-579dc4: probe, consensus main with journal at d2f0907 (pin bump preview).
 
 ## Result
 
