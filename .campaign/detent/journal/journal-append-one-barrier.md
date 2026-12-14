@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: ready for review
+State: waiting on jobs 261213-213304-00b4c9 261213-213311-f537c0 261213-213319-4895ca 261213-213325-f93dc6 261213-213342-66a3dd 261213-213348-b40365 261213-213355-83944b 261213-213407-312fe1 261213-213422-96e016 261213-213445-9d6c8e
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,18 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Code round 1 written (journal: `AppendMutation` one `SyncData`; `recover` reads whole batches,
-scans the tail for a later header, truncates, ends with `SyncData`; batch header CRC bound to the
-data file header's CRC and the offset). Local suite iterating; then commit, A4 A/B, verify.
-A1 design note: journal `docs/mechanisms/append.md` (lead decides on a design review).
+Round 1 at journal:d2f0907 (pushed); evidence queued. Local suite 191/191 at that tree.
+Mutant commit journal:08f8234 (`mutant/journal-append-one-barrier`): head with
+`include/journal/{journal,mutation}.h` from main.
 
 ## Next
 
-1. Commit the round; State ready for review; submit A2/A3 tests, the fails-without at a mutant
-   commit (head with `include/journal/{journal,mutation}.h` from main), the four mutants, A4.
-2. `campaign verify --for A5`; push; TSan; CI.
-3. Probe: consensus at its main with journal at this head (its `worker.h` sums
-   `append_footprint().peak`, which shrinks).
+1. When the jobs finish: read each log whole (grep FAIL), fill the Evidence table, write A4's
+   numbers into journal `docs/mechanisms/append.md` "Cost" (Xapiand reference
+   261207-143746-fbaa2b: append_batch 0.535 ms plain).
+2. CI on the pushed branch (TSan and the Linux matrix are CI's).
+3. Read the consensus probe 261213-213504-579dc4 for the pin bump.
 
 ## Blocked on
 
@@ -37,7 +36,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8 |
+| A2 | 261213-213304-00b4c9 (owned_append, owned_tail, served_owned at head); fails-without 261213-213319-4895ca (owned_append full at mutant journal:08f8234); mutants 261213-213342-66a3dd (append-accepts-torn), 261213-213348-b40365 (damage-reads-as-tail), 261213-213355-83944b (header-unbound), 261213-213407-312fe1 (recover-skips-barrier) |
+| A3 | 261213-213311-f537c0 (owned_barrier at head); fails-without 261213-213325-f93dc6 (owned_barrier full at mutant) |
+| A4 | 261213-213422-96e016 (exclusive, before c0e0e75 / after, plain and full, three pairs, raw floor) |
+| A5 | 261213-213445-9d6c8e (suite); CI on the pushed branch (TSan, Linux) |
+
+Other jobs: 261213-213504-579dc4, probe, consensus main with journal at d2f0907 (pin bump
+preview; not evidence).
 
 ## Result
 
