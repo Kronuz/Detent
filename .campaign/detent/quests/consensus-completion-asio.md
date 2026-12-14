@@ -12,7 +12,7 @@ test assumes a native completion path this platform lacks or the code fails, and
 
 ## Acceptance criteria
 
-- A1 The cause, stated in the journal with the job that shows it (code or test; which platforms).
+- A1 [manual] The cause, stated in the journal with the job that shows it (code or test; which platforms).
 - A2 consensus_completion_asio passes 20 of 20 runs on this host, and the fix fails without it
   (--fails-without) when the cause is in code; a test fix keeps every check by value (D152).
 - A3 The suite and CI pass.
