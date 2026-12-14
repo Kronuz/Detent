@@ -13809,6 +13809,21 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-1205"
+    },
+    {
+      "announced": {
+        "at": "2026-12-13T22:02:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-13T22:02:36",
+      "by": "campaign",
+      "closed": "landed Detent:841ec2d2",
+      "id": "msg-1206",
+      "settles": {
+        "todo": "7fcb8c43"
+      },
+      "text": "to do, critical path first:\ntodo: land release-compat-sketch (nothing keeps it from landing; new): `campaign land release-compat-sketch`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
