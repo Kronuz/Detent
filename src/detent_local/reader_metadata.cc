@@ -50,34 +50,6 @@ std::array<char, reader_metadata_bytes> encode_reader_metadata(const ReaderMetad
 	std::copy(digest.begin(), digest.end(), bytes.begin() + 160);
 	return bytes;
 }
-void validate_reader_metadata_prefix(std::span<const char> bytes, const ReaderMetadata &binding) {
-	require(bytes.size() <= reader_metadata_bytes);
-	const auto expected = encode_reader_metadata(binding);
-	auto matches = [&](std::size_t begin, std::size_t end) {
-		if (bytes.size() > begin)
-			require(std::equal(bytes.begin() + begin, bytes.begin() + std::min(end, bytes.size()),
-			                   expected.begin() + begin));
-	};
-	matches(0, 64);
-	matches(100, 160);
-	if (bytes.size() >= 72)
-		require(read_integer(bytes, 68, 4) == 0);
-	if (bytes.size() >= 80)
-		require(read_integer(bytes, 72, 8) <= read_integer(bytes, 64, 4) * 256);
-	if (bytes.size() >= 96)
-		require(read_integer(bytes, 88, 8) >= paged::root_bytes);
-	if (bytes.size() >= 100) {
-		auto value = binding;
-		value.counts = {static_cast<std::uint32_t>(read_integer(bytes, 64, 4)), read_integer(bytes, 72, 8),
-		                read_integer(bytes, 80, 8), static_cast<std::uint32_t>(read_integer(bytes, 96, 4))};
-		value.physical_bytes = read_integer(bytes, 88, 8);
-		validate(value);
-	}
-	if (bytes.size() > 160) {
-		const auto digest = checksum(bytes.first(160));
-		require(std::equal(bytes.begin() + 160, bytes.end(), digest.begin()));
-	}
-}
 ReaderMetadata decode_reader_metadata(std::span<const char> bytes) {
 	require(bytes.size() == reader_metadata_bytes && std::string_view(bytes.data(), 8) == "DTREAD02" &&
 	        read_integer(bytes, 8, 4) == 1 && read_integer(bytes, 12, 4) == reader_metadata_bytes &&

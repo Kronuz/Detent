@@ -49,3 +49,11 @@ if(TARGET detent::local_publication)
   target_link_libraries(test_frame_input PRIVATE detent::local_publication)
   add_test(NAME test_frame_input COMMAND test_frame_input)
 endif()
+
+# Store residency (docs/mechanisms/store-residency.md): granted, refused under RLIMIT_MEMLOCK 0, the report.
+if(TARGET detent::agent_store AND TARGET detent::testing_store AND TARGET detent::reader)
+  add_executable(test_store_residency test_store_residency.cc)
+  target_link_libraries(test_store_residency PRIVATE detent::agent_store detent::testing_store detent::reader)
+  add_test(NAME test_store_residency COMMAND test_store_residency ${CMAKE_CURRENT_BINARY_DIR}/store-residency)
+  set_tests_properties(test_store_residency PROPERTIES TIMEOUT 60)
+endif()

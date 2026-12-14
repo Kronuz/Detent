@@ -34,6 +34,7 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 	std::uint64_t reported = 0;
 	std::uint64_t failures = 0, rotations = 0, refresh_failures = 0, damaged_packs = 0;
 	l::SyncCounters published_sync;
+	l::ResidencyStats residency;
 	t::TransferStatus transfers;
 	std::optional<std::tuple<t::BuildStatus, std::uint64_t, std::uint64_t, std::uint64_t>> builds;
 	std::optional<std::chrono::steady_clock::time_point> quorum_open;
@@ -78,6 +79,15 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 			L_INFO("detent-agent: hashed {} bytes since start: {} to build, {} to check, {} in frames",
 				   state.hash.total_bytes(), state.hash.built_bytes(), state.hash.checked_bytes(),
 				   state.hash.frame.bytes);
+		}
+		// Residency's line at a new state, a new refusal or a change in skipped files, not at every publish.
+		if (const auto &now = state.residency; now.state != residency.state || now.refusals != residency.refusals ||
+											   now.skipped_files != residency.skipped_files) {
+			residency = now;
+			if (residency.state == l::ResidencyState::On)
+				L_INFO("detent-agent: {}", l::residency_line(residency));
+			else
+				L_WARNING("detent-agent: {}", l::residency_line(residency));
 		}
 		if (state.transfers.received != transfers.received || state.transfers.refused != transfers.refused) {
 			transfers = state.transfers;
@@ -209,6 +219,7 @@ static int run_managed_owned(const std::filesystem::path &configuration, const s
 	options.coordinator.view_limits.mapping_account =
 		std::make_shared<d::StorageLedger>(options.mapping_bytes);
 	options.disk.recovery_limits = options.coordinator.view_limits;
+	options.disk.residency = true; // the agent keeps its readers' files wired (D201)
 	auto queue = kronuz::io::completion::make_native_queue(
 		kronuz::io::completion::AllocationContext(d::make_storage_resource(account)));
 	auto driver = std::allocate_shared<t::NativeDriver>(d::StorageAllocator<t::NativeDriver>(account),

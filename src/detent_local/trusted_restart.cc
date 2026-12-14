@@ -43,12 +43,14 @@ TrustedRestart::open(int directory, uid_t owner, const Descriptor &descriptor, c
 	RecoveryFile live_file(open_record(directory, live_name.view(), owner, live_record_size(root.segments), live_size));
 	// A missing or wrong record refuses the store; it is repaired like a corrupt one.
 	require(live_file.fd >= 0);
-	std::uint64_t read_size = 0;
-	const GenerationName read_name(descriptor.generation, GenerationFile::ReaderMetadata);
-	RecoveryFile read_file(open_record(directory, read_name.view(), owner, reader_metadata_bytes, read_size));
-	require(read_file.fd >= 0 && read_size == reader_metadata_bytes);
-	std::array<char, reader_metadata_bytes> read_bytes{};
-	read_generation_record(read_file.fd, read_bytes);
+	// The reader metadata is `.image`'s tail, after the root the recovery mapped and hashed.
+	std::uint64_t image_size = 0;
+	const GenerationName image_name(descriptor.generation, GenerationFile::Image);
+	RecoveryFile image_file(open_record(directory, image_name.view(), owner, image_record_bytes, image_size));
+	require(image_file.fd >= 0 && image_size == image_record_bytes);
+	std::array<char, image_record_bytes> image_bytes{};
+	read_generation_record(image_file.fd, image_bytes);
+	const auto read_bytes = std::span<const char>(image_bytes).subspan(paged::root_bytes);
 	const auto metadata = decode_reader_metadata(read_bytes);
 	require(metadata.generation == descriptor.generation &&
 			metadata.root_checksum == descriptor.checksum &&
@@ -72,7 +74,7 @@ TrustedRestart::open(int directory, uid_t owner, const Descriptor &descriptor, c
 		physical += row.length;
 	}
 	require(physical == metadata.physical_bytes);
-	// What the rows and the histogram derive must add up to what the root and `.read` authenticate.
+	// What the rows and the histogram derive must add up to what the root and its metadata authenticate.
 	std::uint64_t pages = 0, live_bytes_total = 0;
 	for (const auto &row : live.rows) {
 		require(row.live.pages <= root.pages - pages && row.live.bytes <= root.bytes - live_bytes_total);
