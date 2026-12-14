@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: ready for review
+State: waiting on jobs 261214-133859-996444 261214-133944-42e125 261214-133947-d2ca9f 261214-133949-173de6 261214-133951-8853f1 261214-133953-c0f242 261214-133955-6c9368 (and the 52 mutant jobs under Evidence); CI 49400306509
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -240,6 +240,42 @@ d0132b failed only append_overlap 300-600 (Doing; Rulings 18, 21). Fix probe, pe
 261214-132144-2cde80 at consensus:8d975b0.
 2cde80 passed all but 3 lease-slot checks (the test, Doing). Probe, pending: 261214-133859-996444
 at consensus:1ce81f2; every evidence job below runs after it.
+
+Round 3 evidence at consensus:1ce81f2 (pushed; CI run 49400306509), each job after probe
+261214-133859-996444 (skipped if it fails):
+- A1: append_overlap 300 600 261214-133944-42e125, 100 200 261214-133949-173de6; without
+  the fix (core.h, worker.h at main, consensus:679e8eb on 1ce81f2), each must fail: 300 600
+  261214-133947-d2ca9f, 100 200 261214-133951-8853f1.
+- A2/A3: read_lease_test all, worker_test --lease-cover/--lease-held/--lease-slot
+  261214-133953-c0f242.
+- Warm build of the whole tree at 1ce81f2, for the suite: 261214-133955-6c9368 (after the five
+  above); then `campaign verify`.
+- Mutants (read_lease_mutants.py, each its plain case with --fails-without, slot
+  detent-consensus-append-answer-overlap-mutants; ack-stepped and ack-batch for A2, the rest A3):
+  anchor-at-arrival 261214-133958-d82504, duplicate-recorded 261214-134001-a13e4e,
+  keepalive-commit-zero 261214-134005-bbf41b, deadline-after-frame 261214-134008-88bf0b,
+  start-guard-dropped 261214-134011-5a34b1, frame-at-stale-tick 261214-134014-3200aa,
+  earlier-tick-dropped 261214-134018-8558e6, leaving-unguarded 261214-134020-57e0ca,
+  timeout-now-unguarded 261214-134024-2db77c, timeout-now-at-lease-end 261214-134027-d78275,
+  trailing-counted 261214-134030-619325, leader-outside-counted 261214-134033-50f99a,
+  abort-keeps-leading 261214-134036-d1bd02, gone-clears-guard 261214-134039-3acafd, token-alone
+  261214-134042-f69197, undominated-dropped 261214-134045-2de14a, lone-early 261214-134048-9cf2a5,
+  void-records-early 261214-134052-3a777c, void-credits-early 261214-134055-e9d912, lone-unguarded
+  261214-134058-8b1f42, held-unstamped 261214-134101-2404b6, stamped-without-lease
+  261214-134104-21552d, ack-stepped 261214-134107-7de311, ack-batch 261214-134110-8aed80,
+  grant-unstepped 261214-134114-f69677, keepalive-witness-bound 261214-134118-d3917e,
+  busy-no-keepalive 261214-134121-85f409, busy-no-credit 261214-134124-c1c611, completing-done
+  261214-134126-6bd425, superseded-progress-done 261214-134129-c31a39, commit-done
+  261214-134132-d11d23, entries-done 261214-134135-428440, partial-done 261214-134138-0b55df,
+  base-refusal-late 261214-134141-74bfdb, refusal-late 261214-134144-08ee81, cover-commit
+  261214-134146-1adc16, cover-probe 261214-134149-e8cf27, answer-cover-off 261214-134152-a108cc,
+  answer-cover-any 261214-134155-d5ab82, busy-no-deadline 261214-134158-fb7843,
+  flight-no-keepalive 261214-134200-99f510, worker-no-lease-step 261214-134203-156ab5,
+  lease-step-busy-only 261214-134207-005e6a, held-passed 261214-134210-fd61ec, done-held
+  261214-134212-224acd, lease-hold-off 261214-134216-421cb4, hold-busy-only 261214-134218-f07e41,
+  held-while-waiting 261214-134222-db8d4d, application-waits-maintenance 261214-134225-f64b20,
+  held-uncovered 261214-134229-ed7ffd, held-any 261214-134233-06555e, driver-serves-leases
+  261214-134237-50845c
 
 | Criterion | Evidence |
 |---|---|
