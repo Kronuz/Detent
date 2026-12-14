@@ -46579,6 +46579,42 @@
       ],
       "updated": "2026-12-09T01:29:15"
     },
+    "rc5-docs": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/PRODUCTION_CONTRACT.md",
+        "docs/USAGE.md",
+        "docs/SERVICES.md",
+        "site/src/content/docs/installation.md",
+        "site/src/content/docs/operations/upgrading.md",
+        "site/src/content/docs/operations/security.md",
+        "site/src/content/docs/operations/services.md",
+        "site/src/content/docs/reference/limits.md",
+        "site/src/content/docs/reference/configuration.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [
+        "rc5-freeze"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "Release 1 product contract, usage, services, install, upgrading, security and limits pages",
+      "updated": "2026-12-13T21:52:38"
+    },
     "rc5-freeze": {
       "accepted": {},
       "after": [],
