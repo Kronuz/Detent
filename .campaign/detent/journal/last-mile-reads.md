@@ -205,7 +205,7 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. When 7f6dd9, 86a7b4, 91b18f and a906a7 finish: read each whole; put 86a7b4 (step 3's C2 S4
+1. When 7f6dd9, 8aa6e3, 25aabd, 868599, 86a7b4, 91b18f and a906a7 and the branch CI finish: read each whole; put 86a7b4 (step 3's C2 S4
    before/after) and the residency reruns (P1) in the perf note at their numbers, either side of 1 ms.
 2. `campaign accept last-mile-reads correctness --confirm L1=565d54 ...` is the lead's.
 
@@ -237,9 +237,8 @@ Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 ## Evidence
 
 Session 17 (at Detent:4eb8801e, code Detent:9f64a7c2):
-- At the fix Detent:b7e60e00 (State at Detent:b7e60e00's successor): test_store_residency (macOS)
-  and the native suite and pins: job ids in the next journal commit's Evidence; Linux by the
-  branch's CI run at the push.
+- At the fix Detent:b7e60e00 (State at Detent:adb0521a): test_store_residency 261214-025251-8aa6e3
+  (macOS), native 261214-025245-25aabd, pins 261214-025245-868599; Linux by the branch's CI at the push.
 - Fails-without l1-prepass at the rebuilt mutant Detent:3457b7dd: 261214-024817-7f6dd9 (replaces
   b5faa6, whose mutant reverted nothing).
 - Step 3 before/after, C2 S4 head vs e372732b: 261214-024809-86a7b4 (exclusive, after a906a7;
@@ -304,7 +303,7 @@ baselines resubmitted behind it.
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
 | A3 | 261213-215015-7d169d, 261213-215020-9d885c, 261213-215020-4c6ca3, 261213-215021-41eb58, 261213-215022-e346b2, 261213-215024-34871a, 261213-215024-5f52a9 (head vs main, perf note "Release table"); 261214-024809-86a7b4 (step 3); 261213-215042-91b18f, 261213-215043-a906a7 (C3 resident) |
 | A4 | 261213-215020-9d885c, 261213-215022-e346b2 (C3 S4 and S1000, the two misses: perf note "The misses", "C3's bounds" 5e1aeb 226fa0, "Step 7's remainder" c7d73e fac827) |
-| A5 | 261213-214922-40faae, 261213-214932-cb7478, 261213-214838-565d54; fails without: 261208-113953-c37899, 261208-113958-cabf87, 261208-114246-4dd39a, 261208-131357-fdbea4, 261208-141826-7e7390, 261208-184951-f0683d, 261208-184952-cc1260, 261209-045141-354f69, 261209-064040-25bcc3, 261213-214847-b63f10, 261213-214851-068f06, 261213-214854-0ee8a6, 261213-214859-ebbaf8, 261213-214901-ae30a6, 261213-214909-4cd410, 261214-024817-7f6dd9 |
+| A5 | 261214-025245-25aabd, 261214-025245-868599, 261214-025251-8aa6e3, 261213-214838-565d54; Linux: branch CI at the push (fails without: run 49222538731); fails without: 261208-113953-c37899, 261208-113958-cabf87, 261208-114246-4dd39a, 261208-131357-fdbea4, 261208-141826-7e7390, 261208-184951-f0683d, 261208-184952-cc1260, 261209-045141-354f69, 261209-064040-25bcc3, 261213-214847-b63f10, 261213-214851-068f06, 261213-214854-0ee8a6, 261213-214859-ebbaf8, 261213-214901-ae30a6, 261213-214909-4cd410, 261214-024817-7f6dd9 |
 
 Session 12 round at Detent:71bcffee (read each whole, grep FAIL, before using it):
 - A5 head tests 261209-045140-241cb6 (light: test_store_residency, test_local_disk_store,
