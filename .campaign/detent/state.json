@@ -31785,17 +31785,12 @@
       "needs": [
         "journal-append-one-barrier"
       ],
-      "parked": "2026-12-14T01:12:59",
       "provides": [],
-      "reason": "msg-1211: criteria held until Xapiand's review sends revised R1/R2 (host-owned cluster level, permanent DTHL0003; R1 covers every journal format)",
       "repo": "../journal",
       "risk": "high",
-      "status": "blocked",
+      "status": "planned",
       "title": "The turn log carries a version field; an unknown version is refused as unsupported",
-      "until": [
-        "xapiand:compat-rules"
-      ],
-      "updated": "2026-12-14T01:12:59"
+      "updated": "2026-12-14T01:19:19"
     },
     "journal-delete-flush-by-mode": {
       "accepted": {},
