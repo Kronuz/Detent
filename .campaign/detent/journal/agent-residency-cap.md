@@ -1,6 +1,6 @@
 # agent-residency-cap: journal
 
-State: waiting on jobs 261214-131942-00e6e6 261214-132015-be69fb (ready for review at the head)
+State: waiting on jobs 261214-144342-6a3b70 (main-at-HEAD build of two authority tests: suite 261214-132015-be69fb failed on `certificate_fingerprint` undeclared in tests/detent_authority/test_history_transport.cc:34 and test_transport_peers.cc:26, files this quest does not touch; main has the same lines)
 Quest: .campaign/detent/quests/agent-residency-cap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
