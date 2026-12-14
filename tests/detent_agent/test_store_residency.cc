@@ -25,7 +25,7 @@ namespace c = kronuz::io::completion;
 namespace {
 const d::Profile profile{};
 constexpr int knobs = 64; // per namespace, `a` and `b`
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__FreeBSD__)
 using CoreVector = char;
 #else
 using CoreVector = unsigned char;

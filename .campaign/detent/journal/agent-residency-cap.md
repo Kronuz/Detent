@@ -43,6 +43,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
+- FreeBSD (rc5-platforms run 49388285304): CoreVector is `char` on FreeBSD as on macOS (mincore takes char *); one line in test_store_residency.cc, accepted by the lead with --fix-scope. Proof: CI's freebsd-x86_64 leg.
+
 - Lead: file set now names agent_store, disk_store, configuration.cc, test_managed_config.cc (agent_config* never existed); recorded.
 - Lead's requirement met: doc and `defaults` state R2's S4 (2,802,822 B, 27 files) and S1000 (4,762,618 B, 6,003 files) fit the default; no Linux change needed.
 
