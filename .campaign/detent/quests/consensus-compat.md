@@ -18,7 +18,8 @@ level is lower refuses it, naming both. The mechanism follows Xapiand's
 - A2 The feature level is durable across restart and snapshot install; a member whose highest level is below `active_level` refuses to join or start, naming both: tests by value.
 - A3 Mutants that accept a disjoint range or ignore the level are killed.
 - A4 [artifact] `docs/mechanisms/hello.md` and `docs/mechanisms/feature-level.md` state the range, the level and the refusals.
-- A5 The suite, TSan and CI pass.
+- A5 [artifact] `docs/mechanisms/admission.md` says the pin is the SHA-256 of OpenSSL's DER encoding of the public key (i2d_PUBKEY, as curl's pinnedpubkey), so one EC key in compressed and uncompressed form pins twice and a renewal must keep the encoding; and that Peers has no reload, so a renewal or a rolling key rotation restarts each voter in turn (consensus-peers-spki review N1, N4).
+- A6 The suite, TSan and CI pass.
 
 ## Contracts
 
@@ -26,6 +27,8 @@ level is lower refuses it, naming both. The mechanism follows Xapiand's
 rc5-services and rc5-freeze assert it. Route prefixes live in one constant per script.
 
 ## Decisions
+
+- Lead (2026-12-13): consensus-peers-spki review N1 ruled: keep hashing OpenSSL's re-encoding (fails closed on a re-encoded key); document it here.
 
 - Lead (2026-12-13): split from rc5-release-candidate's design D1 (Detent:91ab11c0), with the
   owner's answers D201-D211.
