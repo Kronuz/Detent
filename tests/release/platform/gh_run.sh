@@ -1,8 +1,9 @@
 #!/bin/bash
-# Runs release-platforms.yml on GitHub at this checkout's commit and prints the named jobs' logs whole:
+# Waits for release-platforms.yml's run at this checkout's commit (the push's, else a dispatch) and prints the
+# named jobs' logs whole:
 #   gh_run.sh [--no-suite] [--mutant] JOB...
-# The commit must be the head of a pushed branch. --mutant keeps `FAIL` only on a leg's refusal check
-# ("Detent accepted"), so a mutant run passes as fails-without only when that check caught it.
+# The commit must be the head of a pushed branch; --no-suite applies to a dispatch. --mutant keeps `FAIL` only on
+# a leg's refusal check ("Detent accepted"), so a mutant run passes as fails-without only when that check caught it.
 # Exits 0 when every named job succeeded. gh needs a token that can dispatch workflows (GH_TOKEN).
 set -uo pipefail
 repo=${DETENT_GH_REPO:-Kronuz/Detent}
@@ -20,17 +21,23 @@ done
 commit=$(git rev-parse HEAD)
 branch=$(gh api "repos/$repo/commits/$commit/branches-where-head" --jq '.[0].name // empty')
 [[ -n $branch ]] || { echo "FAIL gh_run: no branch of $repo has $commit at its head"; exit 1; }
-since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-gh workflow run "$workflow" -R "$repo" --ref "$branch" -f "suite=$suite" || { echo "FAIL gh_run: dispatch"; exit 1; }
-run=
-for _ in $(seq 60); do
-	run=$(gh run list -R "$repo" --workflow "$workflow" --branch "$branch" --event workflow_dispatch --limit 20 \
+# The run a push of this commit started, else a dispatched one (workflow_dispatch needs the workflow on main).
+find_run() { # EVENT SINCE
+	gh run list -R "$repo" --workflow "$workflow" --branch "$branch" --event "$1" --limit 20 \
 		--json databaseId,headSha,createdAt \
-		--jq "[.[] | select(.headSha == \"$commit\" and .createdAt >= \"$since\")] | sort_by(.createdAt) | .[0].databaseId // empty")
-	[[ -n $run ]] && break
-	sleep 10
-done
-[[ -n $run ]] || { echo "FAIL gh_run: the dispatched run never appeared"; exit 1; }
+		--jq "[.[] | select(.headSha == \"$commit\" and .createdAt >= \"$2\")] | sort_by(.createdAt) | .[-1].databaseId // empty"
+}
+run=$(find_run push 0)
+if [[ -z $run ]]; then
+	since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+	gh workflow run "$workflow" -R "$repo" --ref "$branch" -f "suite=$suite" || { echo "FAIL gh_run: dispatch"; exit 1; }
+	for _ in $(seq 60); do
+		run=$(find_run workflow_dispatch "$since")
+		[[ -n $run ]] && break
+		sleep 10
+	done
+fi
+[[ -n $run ]] || { echo "FAIL gh_run: no run at this commit"; exit 1; }
 echo "run https://github.com/$repo/actions/runs/$run at $branch $commit"
 gh run watch "$run" -R "$repo" -i 120 >/dev/null 2>&1
 status=0

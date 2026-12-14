@@ -43,10 +43,12 @@ already requires the owner to be root or the effective user. Unit cases:
 
 ## Running them
 
-On GitHub: `gh workflow run release-platforms.yml --ref BRANCH [-f suite=false]`. From a campaign
-job, `gh_run.sh [--no-suite] [--mutant] JOB...` dispatches the workflow at the checkout's commit
-(the head of a pushed branch), waits, and prints the named jobs' logs whole. With `--mutant`, only
-the refusal check's failure keeps its `FAIL`.
+On GitHub: a push to a `quest/**` or `mutant/**` branch that changes these files, the header or the
+workflow runs it (a `mutant/**` branch skips the suite); once the workflow is on `main`,
+`gh workflow run release-platforms.yml --ref BRANCH [-f suite=false]` too. From a campaign job,
+`gh_run.sh [--no-suite] [--mutant] JOB...` waits for the run at the checkout's commit (the head of
+a pushed branch; it dispatches one if no push started it) and prints the named jobs' logs whole.
+With `--mutant`, only the refusal check's failure keeps its `FAIL`.
 
 On this host: `vm/legs.sh` runs the three legs in Detent's own VMs and stops them on exit.
 `vm/vm.sh {linux|freebsd} {start|stop|status|ssh}` drives Ubuntu 24.04 and FreeBSD 14.5 cloud

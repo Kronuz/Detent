@@ -1,12 +1,15 @@
 name: Release platforms
 # The FreeBSD 14 suite and the NFSv4 ACL legs (docs/design/release-candidate.md D2; tests/release/platform/README.md).
-# It calls no reusable workflow and pins each action by SHA, so a tag's evidence does not move (D8).
+# It calls no reusable workflow and pins each action by SHA, so a candidate's evidence does not move (D8).
 on:
   workflow_dispatch:
     inputs:
       suite: { description: 'Run the FreeBSD suite (the ACL legs always run)', type: boolean, default: true }
+  # A branch that changes these files runs it; workflow_dispatch needs the workflow on main. A mutant/** branch runs
+  # the ACL legs only.
   push:
-    tags: ['v*']
+    branches: ['quest/**', 'mutant/**']
+    paths: ['.github/workflows/release-platforms.yml', 'tests/release/platform/**', 'include/detent/config_trust_internal.hh']
 permissions:
   contents: read
 concurrency:
@@ -24,7 +27,7 @@ env:
 jobs:
   freebsd-suite:
     name: freebsd-suite
-    if: github.event_name != 'workflow_dispatch' || inputs.suite
+    if: (github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/mutant/')) || inputs.suite
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
