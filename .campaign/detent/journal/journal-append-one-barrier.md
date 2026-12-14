@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: ready for review (round 7, D218) at journal:8ceaeac; its evidence jobs next
+State: waiting on jobs 261214-133659-aa9403 .. 261214-133742-43f1c3 (23), gate 261214-133747-dbc632 and CI at journal:8ceaeac
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -153,8 +153,13 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Round 7 at journal:8ceaeac (docs journal:3bec07c, code journal:8ceaeac): submit and read the
-   round's jobs (sweeps, fails-without, 13 mutants, A3, suite and gate); iterations
+1. Round 7 at journal:8ceaeac (docs journal:3bec07c, code journal:8ceaeac), pushed for CI: read
+   whole (grep -a FAIL) sweeps aa9403; A3 edcf33; fails-without 6fe99c (cut-skips-sync at
+   owned_first_append, both modes: count the "never returns the reported batch X whole" lines,
+   R12's value), 0d9e95 (recover-skips-flush, owned_failed_barrier plain, R13), 0015f2, 8cfb3e,
+   d786c2, d9bc56, 99286c (A3); mutants c36283, adb50c, adbde7, 902645, a590a1, 79db07, 86285f,
+   1a3c65, a8321d, 0b3a2f, 18bc6b, 763c46 (cut-skips-sync), 327dc2 (recover-skips-flush); suite
+   43f1c3, gate dbc632. Then Evidence rows, ready for review. Iterations
    261214-132913-48b99c (every owned case but owned_first_append passed; that one's 9,960 FAIL
    lines were the test's: an owner lock held by an unscoped `Owned`, and the cut's partial
    sector read as zeros, which the table now names) and 261214-133515-02f10f (owned_first_append
