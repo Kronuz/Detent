@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261213-213304-00b4c9 261213-213311-f537c0 261213-213319-4895ca 261213-213325-f93dc6 261213-213342-66a3dd 261213-213348-b40365 261213-213355-83944b 261213-213407-312fe1 261213-213422-96e016 261213-213445-9d6c8e
+State: fixing R1 R2 R3 R5 R6 D214 (durability review CHANGES at journal:d2f0907)
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,21 +9,44 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 at journal:d2f0907 (pushed); evidence queued. Local suite 191/191 at that tree.
-Mutant commit journal:08f8234 (`mutant/journal-append-one-barrier`): head with
-`include/journal/{journal,mutation}.h` from main.
+Round 2 at journal:bd74275 (not pushed): the durability review's fixes
+(`.campaign/detent/reviews/journal-append-one-barrier-durability.md`).
+- R1 (D213): `Frontier::truncated` (`Truncation{bytes, batches}`), set by the owned recover
+  before it truncates; tests by value in owned_tail (every image, the reviewer's 2,048-byte case,
+  the clean reopen's zero) and journal_test `corruption` (per flip, per truncation, damaged batch
+  before a lost header). Mutant `recover-drops-report`.
+- D214: already held at d2f0907 (AppendMutation sets `owner_->failed`; append_failures checks
+  "failure prevents subsequent acknowledgement" for every operation, the sync included). Added
+  `owned_failed_barrier` (faultfs EIO on the barrier, before and after it ran) by value, and
+  append.md "A failed barrier".
+- R2, R3, R5: append.md, CHANGELOG, ARCHITECTURE reworded. R6: mutant `recover-at-manifest`
+  (recovery rule reverted) for a fails-without on owned_append full.
+- Iteration probe 261213-235452-f7ee1f (unversioned, own slot): owned_tail, owned_failed_barrier,
+  journal_test at bd74275's tree.
 
 ## Next
 
-1. When the jobs finish: read each log whole (grep FAIL), fill the Evidence table, write A4's
-   numbers into journal `docs/mechanisms/append.md` "Cost" (Xapiand reference
-   261207-143746-fbaa2b: append_batch 0.535 ms plain).
-2. CI on the pushed branch (TSan and the Linux matrix are CI's).
-3. Read the consensus probe 261213-213504-579dc4 for the pin bump.
+1. Read 261213-235452-f7ee1f whole (grep FAIL); fix until clean.
+2. Read the round-1 jobs whole when they finish (00b4c9, 4895ca, 66a3dd, b40365, 83944b, 312fe1,
+   A4 96e016) and the window probe b42d25; fill the Evidence table.
+3. Commit State "ready for review"; submit at the new head: A2 sweeps (owned_append, owned_tail,
+   owned_failed_barrier, served_owned), mutants (the four plus recover-drops-report),
+   fails-without at recover-at-manifest (owned_append full) and recover-drops-report (owned_tail
+   full), A3 owned_barrier, A4 exclusive, `campaign verify --for A5`, the window probe
+   (`probe.sh review_scan_windows`). Push the branch for CI.
+4. Write A4's numbers into append.md "Cost" (Xapiand reference 261207-143746-fbaa2b).
 
 ## Blocked on
 
-Nothing.
+- Lead: the quest's jobs have not run since 21:34. A4's exclusive 261213-213422-96e016 is
+  claimed and built, waiting for its exclusive hold, and `pmset -g therm` shows CPU_Speed_Limit
+  30-32 (`quiet check`: "strict and exclusive holds wait for 100"). It holds the quest's build
+  slot, so every light job of the quest queues behind it, and as a drain it blocks new light holds.
+  Cancelling it was refused to me by the permission classifier. Options: cancel it (its result
+  can no longer count at bd74275 anyway) and resubmit A4 at the new head; or wait for the speed
+  limit. Recommendation: cancel.
+- Lead: ARCHITECTURE.md is outside the file set (`campaign brief` flags it, from round 1); R3 edits
+  it at your instruction. Add it to the file set or rule.
 
 ## Evidence
 
@@ -93,3 +116,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    recovered).
 8. sync-mode.md's turn-barrier cells said plain `fsync`; D198 made them `F_BARRIERFSYNC`: fixed
    beside the new append row.
+10. The truncation report rides on `Frontier` (what recovery returns, the lead's wording) as
+   `truncated`, not a recover() return type change (consensus and Xapiand call recover; an added
+   field keeps them compiling). The session's later frontiers keep it unchanged: no code clears
+   it, and the doc says so. `batches` counts the verifying headers in the cut bytes: at most one,
+   since a later verifying header is `Corruption`.
+11. R6's fails-without uses a mutants.py mutant (`recover-at-manifest`, run through `--build`)
+   rather than a main-header mutant commit: the tests now name `Frontier::truncated`, which main's
+   `journal.h` lacks, so a main-header commit no longer compiles them.
