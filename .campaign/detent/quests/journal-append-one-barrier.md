@@ -19,7 +19,9 @@ it is whole (its header and checksum verify), so the manifest stops naming each 
 - A2 A power-cut sweep of the append at every cut, plain and full, checked by value: recovery
   returns every acknowledged batch and no torn or unacknowledged one past the frontier; fails
   without the fix (--fails-without), and a mutant that accepts an unverified tail is killed.
-- A3 The barrier count is one per append, checked by value on faultfs's sync counter.
+- A3 The barrier count is one per append, checked by value on faultfs's sync counter; the one
+  exception is D216's first append after a recovery that found a torn tail, which also takes the
+  rewrite's barrier (two in all, once per session), checked by value too.
 - A4 The put's cost before and after, plain and full, on this host (exclusive, at most 10 minutes
   per job), stated in A1's doc; Xapiand's job 261207-143746-fbaa2b is the reference.
 - A5 The suite, TSan and CI pass.
