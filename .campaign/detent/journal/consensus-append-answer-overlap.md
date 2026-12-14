@@ -115,13 +115,17 @@ Nothing.
 
 ## Evidence
 
+Round 1 (consensus:37bd30b) is red (durability review F1-F5). Round 2 probes, pending:
+261214-075717-384483 (head bf80672), 261214-075718-54cec4 (mutant lease-hold-off),
+261214-075726-df556a (slot warm-up build).
+
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: 261214-024907-b01cf7, fails-without 261214-024909-c0d37a, mutants 261214-024928-36abe3, 261214-024929-fd352c |
-| A2 | pending: 261214-024910-cdfc76, mutants 261214-024920-206fda, 261214-024921-e37c3c |
-| A3 | pending: 261214-024910-cdfc76, mutants 261214-024922-fad515, 261214-024924-dc67ac, 261214-024925-2daf79, 261214-024926-551407, 261214-024931-c0b8aa |
-| A4 | [artifact] consensus `docs/mechanisms/read-lease.md` "The lease step" (bbdafb4); append-pacing.md pointer |
-| A5 | pending: suite 261214-024932-ab0f68; CI at consensus:37bd30b |
+| A1 | pending round 2 |
+| A2 | pending round 2 |
+| A3 | pending round 2 |
+| A4 | [artifact] consensus `docs/mechanisms/read-lease.md` "The lease step" (bbdafb4, held slot bf80672); append-pacing.md pointer |
+| A5 | pending round 2 |
 
 ## Result
 
