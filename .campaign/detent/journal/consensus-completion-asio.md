@@ -1,6 +1,6 @@
 # consensus-completion-asio: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-completion-asio.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Cause (A1, job 261213-213310-53db8c; CI main run 48176189282 macos-x86_64 and macos-arm64 fail the same test): a TEST assumption, not code. completion's BsdCompletionQueue (pinned 9289796) submits natively only under __FreeBSD__ (aio + SIGEV_KEVENT); on macOS every primitive runs on the worker thread (fallback_submitted), so native_submitted/native_completed stay 0. Test checked native counters unconditionally (worker check line 221, and main check native_completed<3 which would have failed next). Linux (io_uring/native) and FreeBSD unaffected. Fix: test/completion_asio_test.cc picks the platform's own path (native on Linux/FreeBSD, fallback elsewhere), same thresholds, nothing loosened. Commit 30333d6.
 
 ## Next
 
-1. <step>
+1. Jobs: 20-run A2 job, then campaign verify for A3.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -40,4 +40,4 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+Native counters kept as the check on Linux/FreeBSD (not weakened to native+fallback there), so a native regression still fails.
