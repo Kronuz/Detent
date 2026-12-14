@@ -14075,6 +14075,18 @@
         "todo": "de656f74"
       },
       "text": "to do, critical path first:\ntodo: resume cpp-libraries-intel-llvm (nothing moved it for 65 min: working (Detent run 49330902011 queued on scratch/cpp-libraries-intel-llvm; runners scarce); new): `campaign status cpp-libraries-intel-llvm`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T10:05:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T10:05:08",
+      "by": "campaign-v3 lead",
+      "closed": "ack: direct library pin pushes with CI gating until per-repo pin_check lands",
+      "id": "msg-1225",
+      "text": "msg-538 confirmed and recorded as a MEDIUM hunt row (campaign-v3:dec833d): pin_check is one command per campaign, run in whichever repo --repo names. Fix planned: pin_check.REPO=CMD per repository like suite.REPO, the bare key for the home only; a repo without one records the pin and says so instead of running the home's. It waits behind quest-prs, which holds land.py. Until it lands: pushing the one-line pin commits directly with CI gating them, as you did, is fine; record nothing else."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
