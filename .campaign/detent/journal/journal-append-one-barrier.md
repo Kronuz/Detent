@@ -154,7 +154,7 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 ## Next
 
 1. Round 7 at journal:8ceaeac (docs journal:3bec07c, code journal:8ceaeac), pushed for CI: read
-   whole (grep -a FAIL) sweeps aa9403; A3 edcf33; fails-without 6fe99c (cut-skips-sync at
+   whole (grep -a FAIL) sweeps aa9403; A3 edcf33 (done: 118 checks, 0 FAIL lines); fails-without 6fe99c (cut-skips-sync at
    owned_first_append, both modes: count the "never returns the reported batch X whole" lines,
    R12's value), 0d9e95 (recover-skips-flush, owned_failed_barrier plain, R13), 0015f2, 8cfb3e,
    d786c2, d9bc56, 99286c (A3); mutants c36283, adb50c, adbde7, 902645, a590a1, 79db07, 86285f,
