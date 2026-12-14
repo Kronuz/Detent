@@ -5,9 +5,27 @@ Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 
 ## Doing
 
-Round 5 (Detent:2a177ae1, the unmanaged pid-mode expectation) pushed; its Release services run
-is watched, macOS 26 legs included (attempt 2 of 49267447578 built macos-26 but its legs sat queued
-on GitHub's macOS capacity; superseded by the push).
+Round 6 at Detent:57b6cae2: main merged (Detent:515d5527, clean; brings store residency, no
+`--version` yet), `check_routes.sh` for A4 (also a step of Release services' Linux build). Pushed;
+watching Release services and CI at the head. Jobs: A4 check 261214-144909-525cef, its negative
+control 261214-144911-0ecfa8 (a route literal added in a copy must FAIL), unmanaged probe at the
+merged head 261214-144900-0e690f. A4's jobs run as probes: `--for` is held until State "ready for
+review", which waits on rc5-install (rc5-install is still planned, behind authority-spki-pins).
+
+Round 5 (Detent:2a177ae1) Release services 49323146933, read whole (one leg, launchd authority
+macos-15, still queued at the push): systemd agent, authority, relay (29, 17, 25 PASS) and launchd
+agent macos-15, macos-26 (30 PASS each) FAIL only at `--version`; launchd prepare-runtime macos-15,
+macos-26 PASS; rc.d agent, authority, relay FAIL only at `--version` (the VM's apt 404s on qemu
+were retried by vmactions, no effect). launchd authority (macos-26), relay (macos-15, macos-26):
+cancelled with no step run, GitHub's macOS capacity (queued 3-4 h); their round 4 runs (macos-15)
+passed every check but `--version`, and round 5 changed only unmanaged.sh. CI 49323148239: every
+Linux job PASS (gcc, clang, arm64, ASan/UBSan, TSan, bindings, pins, source checks); macos-x86_64
+and bindings-macos-15 cancelled the same way, macos-arm64 still queued.
+
+Residency (A1, D7): main now wires the agent store (`residency on|partial|off` log line), but
+`--status` shows residency only with agent-residency-cap (its outcome: "Status shows the cap, what
+is wired and what the cap refused"). The agent legs assert it once, through `--status`, after
+that quest lands: one mechanism, not a log grep now and a status read later.
 
 Unmanaged probe 261214-070817-35ee1c (Detent:2a177ae1): all 25 lifecycle checks PASS (authority,
 agent, relay: start, ready, --status, directories, SIGTERM stop and restart each with the others
@@ -116,7 +134,8 @@ Round 1 runs at Detent:3045c693 (Release services 49235841573, Bottles 492358419
 
 ## Blocked on
 
-Nothing yet. Final evidence waits on rc5-install (`--version`) and agent-residency-cap (residency).
+Nothing. HOMEBREW_TAP_TOKEN (the owner's, pending): the bottle publish step needs it and is out of
+scope until it exists; A2 runs `publish=false`. Final evidence waits on rc5-install (`--version`) and agent-residency-cap (residency).
 
 ## Evidence
 
@@ -125,7 +144,7 @@ Nothing yet. Final evidence waits on rc5-install (`--version`) and agent-residen
 | A1 | <no evidence yet> |
 | A2 | <no evidence yet> |
 | A3 | <no evidence yet> |
-| A4 | <no evidence yet> |
+| A4 | 261214-144909-525cef (check_routes.sh at Detent:57b6cae2, pending), negative control 261214-144911-0ecfa8 (pending) |
 
 Examined: unmanaged probe 261213-220834-394bb8 (failed before its first check; fixed round 4);
 unmanaged probe 261214-024051-4e106b at Detent:a29f511e (FAIL at the pid mode expectation, R12);
