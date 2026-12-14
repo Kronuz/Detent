@@ -16322,12 +16322,11 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "started by force: consensus-lazy-learner-rest is parked until the owner (after release) and holds include/consensus/** broadly; this before-tag fix lands first and that quest merges main when it resumes",
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A follower answers appends and lease grants while a persist is outstanding",
-      "updated": "2026-12-13T21:45:36",
+      "updated": "2026-12-14T02:49:26",
       "worktree": "../consensus-wt/detent/consensus-append-answer-overlap"
     },
     "consensus-batch-turn-room": {
