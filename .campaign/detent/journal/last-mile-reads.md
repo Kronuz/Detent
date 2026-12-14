@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review (round at Detent:b7e60e00; head adds the docs rule fix)
+State: ready for review (sanitizer fix Detent:b2d990d6, main merged at Detent:80202f88)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,25 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 18 (lead: CI 49271439807 still fails test_store_residency in linux-tsan and linux-asan-ubsan;
+fix at the cause, merge main, verify, rerun evidence, push). Fresh contributor.
+- Cause, read whole: both failures (49222538731 line 313, 49271439807 line 328) are the same check,
+  refused's `state == Off && refusals == 1` under RLIMIT_MEMLOCK 0; session 17 misread 313 as the
+  eviction check. Only the sanitizer legs fail; linux-x86_64-clang, -gcc and arm64-gcc pass it. The
+  ASan and TSan runtimes replace mlock with a no-op returning 0 (the runtime's string "%s ignores
+  mlock/mlockall/munlock/munlockall", also in this host's clang 17 asan/tsan dylibs), so the store
+  counted every file wired under limit 0. Not the runner's limit.
+- Fix at Detent:b2d990d6 (store_residency.cc, its mechanism doc): outside macOS the store calls
+  `syscall(SYS_mlock, ...)`, so sanitizer builds lock, refuse and count as release builds; the test is
+  unchanged (its VmLck checks from b7e60e00 stand). Proof is the sanitizer legs: fails without at
+  49271439807 and 49222538731, the run at this head with it. Probe of the runtimes on macOS below.
+- macos-x86_64 (cancelled at 60 min): never built or tested; its "LLVM (macOS)" install step ran the
+  whole 60 minutes, as in rc5-services' run 49267448347 and this branch's 49222538731: the shared
+  workflow's runner setup, not the suite. The lead's.
+- Native 25aabd timed out at 120 min with 30 of 244 tests done (test_agent_store_crash 404 s): host
+  load; 40faae passed the same suite in time. Rerun at the head by `campaign verify`.
+- Main merged at Detent:80202f88 (git merge, clean; no file under src, include, tests or tools changed).
 
 Session 17 (lead: read the fix round whole; l1-prepass's fails-without passed; af6783; resubmit 10ee18).
 Fresh contributor (the last one's context filled).
@@ -213,7 +232,7 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Blocked on
 
-- Lead: Docs CI fails since step 3's doc edit (Detent:143ea8e6): `tests/docs/rule_exceptions.txt` line
+- (answered: the lead fixed it at Detent:b1ccdc04.) Lead: Docs CI fails since step 3's doc edit (Detent:143ea8e6): `tests/docs/rule_exceptions.txt` line
   16 lists trusted-restart.md's old sentence (with `.read`), so check_docs.py reports it REMOVED and
   the new sentence (line 66, "the 512-byte `.image` (its 320-byte root ...") unlisted. Fix: replace
   line 16's second field with line 66's text, reason unchanged ("a size of 320 bytes, not a mode").
@@ -347,6 +366,11 @@ cells, and the ranked plan. No product code changed. Open: A3 to A5, which need 
 
 ## Rulings I made
 
+- The store calls `syscall(SYS_mlock, ...)` outside macOS rather than the test learning to expect a
+  no-op mlock: under the sanitizers the store's own report was false (every file "wired", nothing
+  locked), and refused, partial and the exact-limit remap tests proved nothing there. Release builds
+  issue the same system call libc does. macOS keeps `::mlock` (no supported raw call, and CI runs
+  no sanitizer there); its mechanism doc says a macOS sanitizer build over-reports.
 - On Linux the residency test checks wiring by `VmLck` instead of by eviction: fadvise cannot drop
   a page a mapping holds, so the eviction check there tested the kernel, not the store. Not a
   loosening (D152): the count is the lock itself, exact, and macOS keeps the eviction checks.
