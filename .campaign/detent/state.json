@@ -41289,7 +41289,9 @@
     "namespace-s6-authority-delete": {
       "accepted": {},
       "after": [
-        "dense-distribution-build"
+        "voter-read-freshness",
+        "rc5-platforms",
+        "rc5-install"
       ],
       "checks": [
         {
@@ -41328,7 +41330,7 @@
       "until": [
         "voter-read-freshness"
       ],
-      "updated": "2026-12-09T06:47:17"
+      "updated": "2026-12-13T21:56:11"
     },
     "namespace-s6-cutover": {
       "accepted": {
