@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: fixing R12, R13 (D218, round 7): table first, then code
+State: ready for review (round 7, D218) at journal:8ceaeac; its evidence jobs next
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,9 +26,9 @@ the recovery recovers in place.
 | R1 | t-3 vs X | Crash point | Killed: returns / reports | Power, full | Power, plain |
 |---|---|---|---|---|---|
 | tail | either | before the cut | B / {1024, 1} | B / {1024, 1} | B / {1024, 1} |
-| tail | either | after the cut, before its sync | B / {0, 0} | B; past B: X's bytes cut to some size | the same |
+| tail | either | after the cut, before its sync | B / {0, 0} | B; past B each sector X's or zeros (the cut at a size between) | the same |
 | tail | either | after the cut's sync, before t-3's write | B / {0, 0} | B / {0, 0} | B / {0, 0}, or the tail (the cut ordered, not persisted) |
-| tail | either | mid write (t-3's header written, its payload not; or a write torn) | B / {24, 1} | B; past B only t-3's sectors or zeros | B; past B t-3's sectors or zeros, or (the cut's epoch lost) X's bytes and nothing of t-3 |
+| tail | either | mid write (t-3's header written, its payload not; or a write torn) | B / {24, 1} | B; past B only t-3's sectors or zeros | B; past B t-3's sectors or zeros, or (the cut's epoch lost) X's sectors or zeros and nothing of t-3 |
 | tail | either | after t-3's writes, before its barrier | B + t-3 / {0, 0} | B or B + t-3, never X whole | the same |
 | tail | either | after the barrier returned | B + t-3 / {0, 0} | B + t-3 | B or B + t-3 (plain persists no append) |
 | none | n/a | before t-3's write | B / {0, 0} | B / {0, 0} | B / {0, 0} |
@@ -153,10 +153,12 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Round 7: code (cut sync in `start_append`; `flush_device` at the owned recovery's end), the
-   test `owned_first_append` (the table's cells, by value), A3 in `owned_barrier`, the plain-mode
-   allowances narrowed, mutants `cut-skips-sync` and `recover-skips-flush`; docs (append.md,
-   ARCHITECTURE.md, CHANGELOG.md); then the round's jobs.
+1. Round 7 at journal:8ceaeac (docs journal:3bec07c, code journal:8ceaeac): submit and read the
+   round's jobs (sweeps, fails-without, 13 mutants, A3, suite and gate); iterations
+   261214-132913-48b99c (every owned case but owned_first_append passed; that one's 9,960 FAIL
+   lines were the test's: an owner lock held by an unscoped `Owned`, and the cut's partial
+   sector read as zeros, which the table now names) and 261214-133515-02f10f (owned_first_append
+   75,328 checks, 0 failures, 4,800 power cuts a mode).
 2. Round 6 (D217) at journal:3f38098: read whole (grep -a FAIL), all as they must: sweeps
    122036-3143cb 0 failures (owned_returned_durable 88 images, 1,056 cuts a mode; failed_barrier
    55,052 checks; killed_report: recovery 4 mutations, first append 4); fails-without a93e78 (48),
@@ -164,6 +166,32 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
    A3 9162f2 0 failures; suites fa633c and gate 66206f 201/201; probes 60037a 0 failures
    (killed report 0 of 4 unreported, fence fails 280, recrash 270,302). Pending: A4 36eeb7, CI.
    Then a durability re-review (whole mechanism) is the lead's.
+
+## Review findings (journal:3f38098, durability re-review, round 7)
+
+- R12 (blocking): D218 (a): `start_append` syncs its cut before it writes (two barriers for the
+  first append after a reported tail). Test `owned_first_append` (the table, cell by cell; the
+  probe's review4 rows by value); fails-without at mutant `cut-skips-sync`. Class: every write
+  that can land over bytes a recovery reported torn; only the first append does (a checkpoint
+  starts a new generation; the fence and recovery write no new bytes there), through four paths,
+  each counted in `owned_barrier`.
+- R13: D218 (b): the owned recovery ends on `IO::flush_device` in every mode (ruling 26). Class:
+  every check that let plain mode keep less than a recovery returned; `owned_failed_barrier`
+  (reopen sweep, second reopen), `owned_recovery_fails`, `owned_fence_paths`,
+  `owned_returned_durable` narrowed to it. Mutant `recover-skips-flush`. Statements fixed:
+  append.md (step 5, the cut table's plain row, "A failed barrier"'s preamble and closing
+  sentence, O3/O4, Cost), ARCHITECTURE.md:22, CHANGELOG.md:14.
+- R14: faultlab is outside this quest's file set (journal's include, src, test, docs): for the
+  hunt list, via the lead. Finding: faultlab b3f1388 `types.h:173-177` `lose_unsynced` and
+  `flushed()` (`:132-137`) measure `keep`'s lost pages against `durable`; in plain mode they should
+  measure against the newest staged bytes (`staged.back()`, else `durable`), as `drop_unstaged`
+  does (`:204`); fails-without: the review's `review3_plain_staged_keep` (2001f0: 9 of 24 power
+  losses per row throw). Suite unaffected: it makes t-1 durable before every `keep`.
+- R15: append.md step 4 and "The first append", CHANGELOG.md:24: "until the session's first
+  append starts".
+- R16: named in append.md "The first append" (the last paragraph): a tail on kept-clean pages
+  never reaches the disk; the report can change across a power cut, the batches do not (ruling
+  29).
 
 ## Review findings (journal:eb19943, durability re-review)
 
@@ -409,6 +437,21 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    write or barrier failing -> {t-1, t-2}; every report empty. `owned_failed_barrier` loses
    ruling 21's `replayed_clean` allowance: once the reopen returned, a power cut keeps it.
    `owned_fence_paths` fails t-2's barrier at sync 1 (no rewrite barrier before it).
+26. **The owned recovery's device flush is `IO::flush_device`, in every mode** (D218 names
+   plain mode). completion's `IO` does not expose its flush mode, so the journal cannot skip it
+   where `SyncData` already persists: full mode and Linux pay a second flush per open
+   (`F_FULLFSYNC` on `owner.lock`; Linux `syncfs`), not measured; the steady-state append is
+   unchanged. Precedent: `Store::found` flushes in every mode. A mode query is completion's API
+   (another repository); lead: say if the per-open cost needs it.
+27. **The cut's `SyncData` runs synchronously in `start_append`**, with the truncate (ruling 17),
+   on the asynchronous path too: once per session, only after a crash left a tail. A failed cut
+   or sync marks the store failed before any write.
+28. **A4 not rerun:** the steady-state append path is unchanged (the diff touches the
+   `cut_tail_` branch, taken once after a reported tail, and the recovery's end); the bench
+   appends after a create, with neither. 36eeb7 at journal:3f38098 stands.
+29. R16 is documented (the review's first option), not fixed by rewriting the tail's bytes: the
+   batches are unaffected, and a rewrite of bytes recovery does not accept would write a torn
+   batch's pages durable for no reader.
 16. Round 4's iteration (837e3a) fixes, tests only (journal:eb19943): journal_test
    `append_failures` now checks every injected failure recovers exactly {first} after a power loss
    (narrower than the old {first} or {first, second}: the fence cuts the batch, D215's table); its
