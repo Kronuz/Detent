@@ -151,3 +151,13 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    directory sync that published the manifest), not from `test/mutants.py`: adding it there moves
    the head and unseats every mutant job queued at bd74275, whose read set includes mutants.py.
    Fold it into mutants.py with the next code commit.
+13. `owned_failed_barrier` checks each faultfs outcome of a failed sync by value (dropped, kept
+   clean with `fault::keep`, ran then failed), not one indeterminate set: faultfs makes each
+   deterministic, so the narrower check is the true one. The registered case keeps the 3-byte
+   `t-2`; the spanning batch is a probe until the lead rules on the kept-clean gap.
+14. mutants.py decodes the killed test's output with `errors="replace"`: a FAIL line may print
+   raw batch bytes, which crashed 23911b. Ruling 12 is done: `append-second-barrier` is in
+   mutants.py; `second_barrier.py` in the home's .scratch is no longer used.
+15. A4's rerun carries `--inputs include/**,bench/**,CMakeLists.txt` and `--fresh`, so a
+   docs- or test-only commit no longer unseats it and its exclusive hold does not take the
+   quest's build slot. The Cost section keeps 36c087's numbers (identical measured code).
