@@ -53,7 +53,7 @@ struct Segment {
 // base's segments and writing `fresh` new ones whose bytes depend on `seed`. `prepared` views `bytes`,
 // which every copy shares.
 struct Bytes {
-	std::string image, read, live;
+	std::string image, live; // image: a 320-byte root, then 192 bytes of reader metadata
 	std::vector<std::string> owners;
 	std::vector<std::shared_ptr<const std::string>> packs;
 };
@@ -75,7 +75,7 @@ inline Generation generation(const d::Profile &profile, std::string name, l::Nam
 	g.prepared.ordinal = ordinal;
 	bytes.image = std::string(320, seed) + g.prepared.name;
 	bytes.image.resize(320);
-	bytes.read = std::string(192, char(seed + 1));
+	bytes.image.append(192, char(seed + 1));
 	g.segments.assign(kept.begin(), kept.end());
 	bytes.owners.reserve(fresh);
 	for (unsigned k = 0; k < fresh; ++k) {
@@ -94,15 +94,14 @@ inline Generation generation(const d::Profile &profile, std::string name, l::Nam
 	});
 	l::detail::LiveRecord live;
 	live.generation = g.id;
-	live.root_checksum = sha(bytes.image);
-	live.read_digest = sha(bytes.read);
+	live.root_checksum = sha(std::string_view(bytes.image).substr(0, 320));
+	live.read_digest = sha(std::string_view(bytes.image).substr(320));
 	live.histogram[0] = 1;
 	for (const auto &segment : g.segments)
 		live.rows.push_back({segment.id, segment.pack->size(), sha(*segment.pack), {1, segment.pack->size()}});
 	bytes.live.resize(l::detail::live_record_size(live.rows.size()));
 	l::detail::encode_live_record(live, bytes.live);
 	g.prepared.image = bytes.image;
-	g.prepared.read = bytes.read;
 	g.prepared.live = bytes.live;
 	return g;
 }
@@ -120,7 +119,7 @@ inline std::vector<std::string> listing(const std::filesystem::path &root) {
 inline std::string generation_file(const l::GenerationId &id, std::string_view suffix) {
 	return l::generation_name(id) + std::string(suffix);
 }
-// Every file the durable table reaches exists and verifies: an empty `.lease`, `.image` and `.read` against the table,
+// Every file the durable table reaches exists and verifies: an empty `.lease`, `.image`'s root and metadata against the table,
 // `.live` against its own digest and bindings, and every pack it names against its row.
 inline bool table_verifies(const std::filesystem::path &root, const l::StoreTable &table,
 						   std::uint64_t maximum_segments = 1024) {
@@ -129,8 +128,8 @@ inline bool table_verifies(const std::filesystem::path &root, const l::StoreTabl
 		if (!std::filesystem::is_regular_file(lease) || std::filesystem::file_size(lease))
 			return false;
 		const auto image = slurp(root / generation_file(entry.generation, ".image"));
-		const auto read = slurp(root / generation_file(entry.generation, ".read"));
-		if (image.size() != entry.root_length || sha(image) != entry.root || sha(read) != entry.read)
+		if (image.size() != 512 || entry.root_length != 320 || sha(std::string_view(image).substr(0, 320)) != entry.root ||
+			sha(std::string_view(image).substr(320)) != entry.read)
 			return false;
 		try {
 			const auto live = l::detail::decode_live_record(slurp(root / generation_file(entry.generation, ".live")),

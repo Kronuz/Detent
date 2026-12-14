@@ -36,6 +36,13 @@ test_relay_read_lease is the end-to-end proof after the pin bump.
 
 ## Decisions
 
+- Lead (2026-12-14, V5): the lease step is in its third fix round (F1-F5, then 9addf16 and
+  9fb8f11). Before more code: a table in read-lease.md of every frame kind a node receives (append
+  with and without entries, heartbeat with a commit to learn, answer that completes a flight, lease
+  grant, resend after rpc_timeout) x role (leader, follower, witness) x persist state (idle, own batch
+  persisting, commit persisting) -> when it is answered and what it holds; then a class sweep: a
+  by-value test per row, one place that decides "held or stepped", no per-case patches. Then a
+  whole-mechanism re-review at max effort replaces the first durability review.
 - Lead (2026-12-13, D212): voter-read-freshness's Blocked on 1, option 1. Options 2 (accept
   refusals under heavy writes: user-visible, owner's) and 3 (longer election_min: moves the
   failover bounds) rejected.

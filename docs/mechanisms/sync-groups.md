@@ -9,7 +9,7 @@ publication (AgentStore::publish, for the agent and the relay through DiskStore)
 
   stage     every file under a .tmp- name, written unsynced, linked to its derived name
   group A   owner records, generation .lease          SyncFiles + directory
-  group B   packs, .image, .read, .live               SyncFiles + directory
+  group B   packs, .image, .live                      SyncFiles + directory
   table     .tmp- table written, fsynced alone, renamed over selected; then a directory sync
   then      change increments                         no sync (startup bumps every word)
 
@@ -22,7 +22,7 @@ restart (the AgentStore constructor)
 ## The order, and why each step is there
 
 - **Owners before payloads.** An owner record lets recovery identify an unfinished pack or generation, so its entry is durable before the payload it names. Group A holds every new segment owner record and the generation's `.lease`; its sync also syncs the directory, so group B starts only after A's entries survive.
-- **Payloads before the table.** Group B holds the packs, the image, `.read` and `.live`. A name the durable table already reaches and whose bytes verify is reused and synced by neither group: the publication that wrote it synced it.
+- **Payloads before the table.** Group B holds the packs, the image (root and reader metadata) and `.live`. A name the durable table already reaches and whose bytes verify is reused and synced by neither group: the publication that wrote it synced it.
 - **The table synced before its rename.** The new table is written under a `.tmp-` name and fsynced alone before it is renamed over `selected` (D11, N6). A table renamed with unsynced bytes would become durable through a later barrier, and a power cut would then revert a table already served. The mutant that renames first is killed by T7 (`tests/detent_agent/mutants/n6-rename-before-fsync.patch`).
 - **Rename, then the directory barrier.** The directory sync after the rename makes it durable. Only then does `change` increment.
 - **Startup syncs only the directory.** Every file a durable table reaches was synced by the publication that wrote it. The one barrier makes durable a `selected` rename a killed process left in the page cache before the store serves it; serving first would let a power cut revert a table a reader already used (ND-R9).

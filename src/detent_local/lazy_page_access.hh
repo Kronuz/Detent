@@ -20,12 +20,15 @@ struct LazyPageTesting {
 	static void install(void (*)(LazyPageWindow, void *) noexcept, void *) noexcept;
 };
 // Lock-free page resolution: one segment table per generation and a verified bit per page
-// (docs/mechanisms/verified-page-bitmap.md). Plain ownership: destruction unmaps every segment.
+// (docs/mechanisms/verified-page-bitmap.md). Destruction drops its hold on every segment; the last
+// table holding one unmaps it. With a donor (the namespace's previous generation), a miss adopts a
+// segment the donor mapped or was offered when the directory still names that file (reader-core.md,
+// shared segments).
 class PageTable final : public PagedPageAccess {
   public:
 	PageTable(int directory_fd, uid_t publisher, paged::Root, ViewLimits,
 	          std::shared_ptr<distribution::StorageLedger> heap,
-	          std::shared_ptr<distribution::StorageLedger> mappings);
+	          std::shared_ptr<distribution::StorageLedger> mappings, const PageTable *donor = nullptr);
 	~PageTable();
 	PageTable(PageTable &&) noexcept;
 	std::span<const char> resolve(const paged::Reference &) const override;
@@ -37,7 +40,8 @@ class PageTable final : public PagedPageAccess {
 	void prepare_fork() noexcept;
 	void parent_after_fork() noexcept;
 	void child_after_fork() noexcept;
-	// Unmaps one mapped segment; false once none remain. Never concurrent with resolve.
+	// Drops one held segment (unmapped if no other table holds it); false once none remain. Never
+	// concurrent with resolve.
 	bool release_one() noexcept;
 
   private:
