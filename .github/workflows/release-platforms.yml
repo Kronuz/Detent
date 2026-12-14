@@ -35,18 +35,9 @@ jobs:
           mem: 12288
           envs: DETENT_CMAKE_ARGS
           copyback: false
-          prepare: pkg install -y cmake git ninja python3 bash curl
-          run: |
-            set -e
-            start=$(date +%s)
-            # backtrace(3) is in libexecinfo on FreeBSD; tests/detent_local/dense_fixture.hh calls it (the lead's fix).
-            cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_STANDARD_LIBRARIES=-lexecinfo $DETENT_CMAKE_ARGS
-            cmake --build build --parallel 4
-            built=$(date +%s)
-            status=0
-            ctest --test-dir build --output-on-failure --no-tests=error --parallel 4 || status=$?
-            echo "freebsd-suite timing: build $(( (built - start) / 60 )) min, ctest $(( ($(date +%s) - built) / 60 )) min"
-            exit $status
+          prepare: pkg install -y cmake git ninja python3 bash curl lsof sudo
+          # backtrace(3) is in libexecinfo on FreeBSD; tests/detent_local/dense_fixture.hh calls it (the lead's fix).
+          run: sh tests/release/platform/freebsd_suite.sh -DCMAKE_CXX_STANDARD_LIBRARIES=-lexecinfo $DETENT_CMAKE_ARGS
 
   freebsd-acl:
     name: freebsd-acl-${{ matrix.fs }}

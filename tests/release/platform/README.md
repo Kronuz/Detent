@@ -41,6 +41,13 @@ already requires the owner to be root or the effective user. Unit cases:
 
 `freebsd_fs.sh {zfs|ufs|export}` prepares the guest's file systems and the export.
 
+## The FreeBSD suite
+
+`freebsd_suite.sh [CMAKE_ARG...]` runs the whole ctest suite in the guest as `ci.yml` runs Linux's: as
+user `detent-ci` with passwordless sudo (the root-path fixtures take it; root reads a mode-0000 file),
+in a copy of the checkout that user owns, on a UFS file system with POSIX.1e ACLs on an `md` device
+(the private-file ACL cases must run under CI, and the guest's own file system takes no `setfacl`).
+
 ## Running them
 
 On GitHub: a push to a `quest/**` or `mutant/**` branch that changes these files, the header or the
