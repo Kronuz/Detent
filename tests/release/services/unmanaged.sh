@@ -98,7 +98,8 @@ grep -q "durable revision=[0-9]* knob_count=1 namespace=$NAMESPACE" <<<"$out" &&
 pass "agent: --status reports pid $(status_pid "$out") and the durable revision"
 check_path "$root/agent-state" 700 "$ACCOUNT"
 check_path "$root/agent-run" 700 "$ACCOUNT"
-check_path "$root/agent-run/agent.pid" 644 "$ACCOUNT"
+# A user agent's pid file is 0600 in its 0700 runtime directory; only a system agent's is 0644.
+check_path "$root/agent-run/agent.pid" 600 "$ACCOUNT"
 
 # Relay.
 "${relay[@]}" --daemonize >"$root/relay-start.txt" 2>&1 || fail "relay: --daemonize exited $?: $(cat "$root/relay-start.txt")"

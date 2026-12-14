@@ -18,7 +18,10 @@ triggered, no RPM path changed: round 3's 49244703379 stands), read whole:
   49267447578, being watched. Round 2 ran them green but for `--version`.
 - Bottles macos-15, macos-26, macos-15-intel: `brew trust --tap` works (no deprecation warning);
   `test do` FAILs only at `detent --version`.
-- Unmanaged probe 261214-024051-4e106b (a29f511e): queued.
+- Unmanaged probe 261214-024051-4e106b (a29f511e): authority and agent start, ready, --status,
+  directories PASS; FAIL at `agent-run/agent.pid is 600, expected 644`. The harness was wrong:
+  task's ProcessLock opens it `system ? 0644 : 0600`, and the permissions table gives 0644 only to
+  the system agent's pid (user runtime directory 0700). Expectation corrected to 600 (R12).
 
 Round 3 runs at Detent:be5192bc (Release services 49244703241, Bottles 49244703337, RPM
 49244703379), read whole:
@@ -117,7 +120,7 @@ Nothing yet. Final evidence waits on rc5-install (`--version`) and agent-residen
 | A4 | <no evidence yet> |
 
 Examined: unmanaged probe 261213-220834-394bb8 (failed before its first check; fixed round 4);
-unmanaged probe 261214-024051-4e106b at Detent:a29f511e (pending).
+unmanaged probe 261214-024051-4e106b at Detent:a29f511e (FAIL at the pid mode expectation, R12).
 
 ## Result
 
@@ -164,3 +167,5 @@ Files (all in the quest's set):
   leg's last step, so the lifecycle's PASS lines precede it until rc5-install lands.
 - R11 rc.d scripts run daemon(8) as the account through rc.subr's `${name}_user`, not `daemon -u`,
   so the agent keeps `limits -l unlimited`; all three scripts share the shape.
+- R12 The unmanaged leg expects a user agent's pid file at 0600 (ProcessLock's user mode; the
+  permissions table names 0644 only for the system agent). Still a value check, not a loosening.
