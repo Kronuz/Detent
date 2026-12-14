@@ -24,7 +24,14 @@ whether each ACL leg shows its condition.
 
 ## Blocked on
 
-Nothing.
+Nothing. For the lead (pre-existing, outside my file set):
+- P1 detent-agent alone (authority, relay and managed delivery off) does not build: `task` is
+  fetched only when one is on (CMakeLists.txt:93), and daemon.hh includes process.hh. Job
+  261213-225137-f194be at main b0fb7fbc. The legs build the agent with managed delivery on.
+- P2 On FreeBSD the tests that include tests/detent_local/dense_fixture.hh fail to link:
+  backtrace(3) is in libexecinfo (run 49224846250, job freebsd-suite: test_delta_transfer;
+  those directories equal main's). release-platforms.yml passes
+  `-DCMAKE_CXX_STANDARD_LIBRARIES=-lexecinfo` until the test CMake links it.
 
 ## Evidence
 
@@ -35,6 +42,11 @@ Nothing.
 | A3 | <pending> |
 
 Probe 261213-220315-f7f41b (macOS, test_config_acl_policy at Detent:ca483e93): passed.
+Run 49224846250 (ceb65390): every job failed building (P1 legs, P2 suite at 490/582 after 10 min);
+the Linux leg's export step worked (aclmode passthrough, nfsd up, /detent-zfs exported).
+Mutant branches pushed at 2e24bf40: mutant/rc5-platforms-freebsd-acl (Detent:2b933b0b),
+mutant/rc5-platforms-linux-nfs4 (Detent:90acb4aa); local only: mutant/rc5-platforms-nfs4-trivial
+(Detent:23882e45).
 
 ## Result
 
