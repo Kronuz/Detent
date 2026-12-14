@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: working
+State: waiting on jobs 261214-032022-837e3a
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -57,10 +57,18 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Iteration job at the round-4 commit: build, run owned_failed_barrier, owned_fence_paths and
-   the record-order owned cases, journal_test; read whole (grep FAIL).
-2. Then: commit State ready for review; submit A2 (sweeps + fails-without), A3, mutants, A5;
-   push; State waiting on jobs.
+1. Read iteration 261214-032022-837e3a (journal:408a93d, own slot detent-journal-append-one-barrier-iter)
+   whole: grep FAIL in its log; per-case outputs in the slot's `.scratch/ro-<case>-<mode>.txt`.
+   Fix what fails (expected sets in `failed_barrier_with` follow the table; a test check is never
+   loosened beyond the table's row).
+2. Then: commit State ready for review; submit A2 (owned_append, owned_tail,
+   owned_failed_barrier, owned_fence_paths, served_owned), its fails-without (recover-at-manifest,
+   recover-drops-report) and mutants (the five old plus fence-keeps-tail, recover-skips-rewrite,
+   fence-cuts-in-flight), A3 (owned_barrier + append-second-barrier fails-without), A4 rerun of
+   48e33c (include changed), A5 `campaign verify`; push; State waiting on jobs.
+3. Round-3 jobs at 0b29088 superseded: my `campaign job cancel` of 86b50e, ed027a, 4011d4, 91103c
+   was refused by the permission classifier (bulk and single); 836a0a (mine) cancelled. They are
+   replaced, by --quest resubmission, when step 2 submits.
 
 ## Blocked on
 
