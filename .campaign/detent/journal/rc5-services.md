@@ -147,7 +147,7 @@ Files (all in the quest's set):
   job refuses any file whose version is not the tag's.
 - R9 cpack.cmake guards with `include_guard(GLOBAL)`: CMake includes CMAKE_PROJECT_INCLUDE after
   every `project()`, the dependencies' too; the first is Detent's.
-- R11 rc.d scripts run daemon(8) as the account through rc.subr's `${name}_user`, not `daemon -u`,
-  so the agent keeps `limits -l unlimited`; all three scripts share the shape.
 - R10 `--version` is asserted against the contract wherever a leg or package runs a binary, as each
   leg's last step, so the lifecycle's PASS lines precede it until rc5-install lands.
+- R11 rc.d scripts run daemon(8) as the account through rc.subr's `${name}_user`, not `daemon -u`,
+  so the agent keeps `limits -l unlimited`; all three scripts share the shape.
