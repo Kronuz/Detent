@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-025435-86b50e 261214-025435-0015dd 261214-025435-ed027a 261214-025436-901ab2 261214-025436-900e0d 261214-025436-519f19 261214-025436-0d5871 261214-025444-4011d4 261214-025446-f68308 261214-025447-91103c 261214-025507-48e33c 261214-025510-7c3089 261214-024844-e394fc
+State: working
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,47 +9,63 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 3 at journal:0b29088: the lead's three items on round 2 (journal:bd74275).
-1. `owned_failed_barrier` failed plain and full only on "a same-boot reopen replays the failed
-   batch whole: {: t-1}", "the barrier failed" (78092a, 2cac64, iteration f7ee1f). Cause, from
-   faultfs (faultlab b3f1388, `file.h` sync, `types.h` fault): a sync that fails before its effect
-   without `keep` drops the file's unsynced bytes (`drop_unstaged`), so reads and the reopen see
-   `{t-1}`; with `keep` (Linux's writeback error) the pages stay readable, clean, not durable;
-   after its effect the bytes are durable. The test now runs all three and checks by value:
-   power loss before the reopen {t-1} / {t-1} / {t-1 t-2} (full) or either (plain); the same-boot
-   reopen {t-1} / {t-1 t-2} / {t-1 t-2}, truncating nothing; the append after it; and a power
-   loss after that append keeps every batch in full mode, a prefix in plain. append.md "A failed
-   barrier" states the three. No check loosened: every set is the old one or narrower.
-2. 23911b (append-accepts-torn) exit 1 is neither kill nor build failure: mutants.py crashed
-   decoding the killed test's stderr (UnicodeDecodeError, a FAIL line printing raw batch bytes).
-   mutants.py decodes with `errors="replace"` now; resubmitted.
-3. Read whole: 2e62af passed (40 checks, 0 failures). Mutants a81a46 (2 FAIL), 6af4a6 (1), baa133
-   (7), ff39a2 (18): KILLED. Fails-without 63b6f1 (288 FAIL), a015e3 (18), 22f7e6 (18): failed
-   as they must. 36c087 (A4): numbers in append.md "Cost". da3654 still queued.
-- Finding, kept-clean gap (see Blocked on): iteration probe 261214-024844-e394fc runs the test
-  with a 10,000-byte failed batch (`.scratch/detent/journal-append-one-barrier/spanning_keep.py`).
+Round 4 (D215, the lead's ruling on round 3's Blocked on; V5: third round in this mechanism).
+Pieces: (1) `Journal::fence_storage` discards an unacknowledged owned append once none of its
+primitives is in flight: truncate the data file to `frontier_.offset`, `SyncData` (best effort);
+(2) the owned `recover` rewrites its last whole batch (header and payload, at its offset) before
+its one `SyncData`. Docs: append.md "A failed barrier" (the two pieces, the table), step 5, O3,
+Cost, Tests, mutants; recovery-sync.md's O3/O4 row; CHANGELOG; ARCHITECTURE.
+
+### The table (V5): barrier outcome x crash point x page state
+
+t-1 acknowledged (durable), t-2 the batch whose barrier ran, t-3 the next append after a reopen.
+"Kill" = process dies, page cache stays (faultfs `power_on`); "power" = power loss (12 draws).
+Full mode and Linux; macOS plain keeps a prefix of what it ordered, so every power cell may also
+be a prefix, or a state the kill left (the test allows exactly that set in plain mode).
+
+| Barrier | t-2's pages after it | Point | Same-boot recovery returns | Power loss returns | Acknowledged |
+|---|---|---|---|---|---|
+| any | dirty, t-2 torn | kill during the writes (before the barrier's call) | {t-1} (torn tail truncated, reported) | {t-1} | t-1 |
+| any | dirty, t-2 whole | kill after the writes, barrier not called | {t-1, t-2} (replayed, rewritten, synced) | {t-1} or {t-1, t-2} | t-1 |
+| succeeded | durable | after the barrier (no fence) | {t-1, t-2} | {t-1, t-2} | t-1, t-2 |
+| failed, dropped (faultfs default) | reads see the durable bytes | kill before the fence's truncate | {t-1} | {t-1} | t-1 |
+| failed, dropped | as above | after the truncate, before its sync | {t-1} | {t-1} | t-1 |
+| failed, dropped | as above | after the fence | {t-1} | {t-1} | t-1 |
+| failed, kept clean (`keep`, Linux) | readable, clean, not durable | kill before the fence's truncate | {t-1, t-2}: replayed from cache, rewritten (dirty again), synced | {t-1} | t-1 |
+| failed, kept clean | truncated in cache; t-1's page dirty | after the truncate, before its sync | {t-1} | {t-1} | t-1 |
+| failed, kept clean | gone, size durable | after the fence | {t-1} | {t-1} | t-1 |
+| ran, then failed | durable | kill before the fence's truncate | {t-1, t-2} | {t-1, t-2} | t-1 |
+| ran, then failed | durable, truncated in cache | after the truncate, before its sync | {t-1} | {t-1} or {t-1, t-2} (size draws) | t-1 |
+| ran, then failed | truncated, durable | after the fence | {t-1} | {t-1} | t-1 |
+| each row above | the reopen's rewrite cut (power) | during recovery's rewrite or barrier | n/a | the row's power-loss set, or what the recovery returns (rewrite = same bytes: each sector old or new) | t-1 |
+| each row above | the reopen killed after any mutation | during recovery | the second reopen returns the row's same-boot set | after its t-3: same-boot set + t-3 | + t-3 |
+| each row above | after the reopen returned | after the next acknowledged append t-3 | n/a | same-boot set + t-3 (cut before t-3's barrier: the set, or the set + t-3) | same-boot set's t-1, + t-3 |
+
+Rules the table yields (append.md "A failed barrier"): an unacknowledged owned append's bytes leave
+the file at the fence (no same-boot replay of a failed batch once the fence ran); a recovery never
+accepts an append while a batch it replayed may sit on pages no barrier will write; only the last
+batch can (a failed barrier fences, a failed recovery barrier fails the recovery).
+
+Tests by row (test/record_order_test.cc): `owned_failed_barrier` (each barrier outcome x each kill
+point of the append and its fence: power loss; the same-boot reopen + t-3 swept by power cut at
+each mutation under 12 draws; the reopen killed at each mutation, a second reopen + t-3 + power
+loss), for a 3-byte t-2 and probe e394fc's 10,000-byte batch spanning pages. Class sweep (every
+way an owned append ends unacknowledged): `owned_fence_paths` (Store::append, Store::begin_append,
+Journal::append_batch, begin_append + finish_append, a fence with a write in flight, an append
+dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-rewrite`
+(owned_failed_barrier), `fence-cuts-in-flight` (owned_fence_paths).
 
 ## Next
 
-1. Read round 3's jobs whole when they finish (grep FAIL); e394fc's spanning probe: the
-   expected FAIL lines are "the recovery after the reopened append's power loss threw ... a
-   damaged batch before a later one ... kept clean, 10000-byte batch, full".
-2. CI on the pushed branch (journal:0b29088 pushed).
+1. Iteration job at the round-4 commit: build, run owned_failed_barrier, owned_fence_paths and
+   the record-order owned cases, journal_test; read whole (grep FAIL).
+2. Then: commit State ready for review; submit A2 (sweeps + fails-without), A3, mutants, A5;
+   push; State waiting on jobs.
 
 ## Blocked on
 
-- Lead, decision (D214 follow-up): with faultfs's `keep` (Linux after a writeback error), a
-  same-boot recovery replays the failed batch from clean, never-durable pages; the next append
-  makes durable only the pages it rewrites. A replayed batch spanning other pages is then off the
-  media while the appends after it are durable: a power loss leaves damage before a whole batch,
-  `Corruption`, losing every batch acknowledged after the reopen, not only the unacknowledged
-  one D214 accepted. By reading faultfs; probe e394fc measures it. Options: (a) accept and state
-  it (append.md does now); (b) the fenced store truncates the data file to its last acknowledged
-  offset on a failed barrier (R4's option; one `truncate` on the failure path, no cost on the
-  success path; a kill between the failed sync and the truncate leaves the window). Main's
-  manifest frontier truncated such a batch, so this is a regression vs main on Linux.
-  Recommendation: (b), with `owned_failed_barrier` extended by the spanning batch as its test.
-- Lead: ARCHITECTURE.md is outside the file set per round 1's brief; it now lists it. Resolved.
+- Nothing. Round 3's kept-clean gap: ruled by D215 (option b and the recovery rewrite), done in
+  round 4.
 
 ## Evidence
 
