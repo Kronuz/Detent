@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: ready for review
+State: waiting on jobs 261214-072439-6fa7a0 261214-072441-3d845f 261214-072448-9a7eaa 261214-072450-1c5982 261214-072451-225dc2 261214-072453-740cd9 261214-072455-61866b 261214-072457-87f579 261214-072458-a922f1 261214-072501-8edd43 261214-072503-282a01 261214-072506-80c6ec 261214-072509-6789df 261214-072518-c92d7c 261214-072521-8978a4
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -57,8 +57,8 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Round 4's evidence at journal:eb19943 (jobs below); push the branch; the lead launches the
-   whole-mechanism re-review (V5).
+1. Round 4's evidence at journal:eb19943 queued (Evidence rows); branch pushed (CI). Read each
+   result whole (grep FAIL) when they finish; the lead launches the whole-mechanism re-review (V5).
 
 ## Blocked on
 
@@ -77,12 +77,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275; the failed barrier's three outcomes and the Cost at journal:0b29088 |
-| A2 | 261214-025435-86b50e (owned_append, owned_tail, owned_failed_barrier, served_owned at head); fails-without 261214-025444-4011d4 (owned_append full at mutant recover-at-manifest, R6) and 261214-025446-f68308 (owned_tail full at mutant recover-drops-report, R1); mutants 261214-025435-ed027a (append-accepts-torn), 261214-025436-901ab2 (damage-reads-as-tail), 261214-025436-900e0d (header-unbound), 261214-025436-519f19 (recover-skips-barrier), 261214-025436-0d5871 (recover-drops-report) |
-| A3 | 261214-025435-0015dd (owned_barrier at head); fails-without 261214-025447-91103c (owned_barrier full at mutant append-second-barrier) |
-| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after bd74275, three pairs, raw floor; its numbers are append.md's Cost); rerun 261214-025507-48e33c at 0b29088 (`--inputs include, bench, CMakeLists.txt`, `--fresh`): the measured code is identical (`git diff bd74275 0b29088 -- include bench src CMakeLists.txt` is empty) |
-| A5 | 261214-025510-7c3089 (suite at 0b29088); CI on the pushed branch (TSan, Linux) |
+| A2 | 261214-072439-6fa7a0 (owned_append, owned_tail, owned_failed_barrier, owned_fence_paths, served_owned at head); fails-without 261214-072448-9a7eaa (owned_append full at mutant recover-at-manifest, R6) and 261214-072450-1c5982 (owned_tail full at mutant recover-drops-report, R1); mutants 261214-072453-740cd9 (append-accepts-torn), 261214-072455-61866b (damage-reads-as-tail), 261214-072457-87f579 (header-unbound), 261214-072458-a922f1 (recover-skips-barrier), 261214-072501-8edd43 (recover-drops-report), 261214-072503-282a01 (fence-keeps-tail), 261214-072506-80c6ec (recover-skips-rewrite), 261214-072509-6789df (fence-cuts-in-flight) |
+| A3 | 261214-072441-3d845f (owned_barrier at head); fails-without 261214-072451-225dc2 (owned_barrier full at mutant append-second-barrier) |
+| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after bd74275, three pairs, raw floor; its numbers are append.md's Cost); rerun 261214-072518-c92d7c at eb19943 (`--inputs include/**, bench/**, CMakeLists.txt`) since include/ changed at 44c805b |
+| A5 | 261214-072521-8978a4 (suite at eb19943); CI on the pushed branch (TSan, Linux) |
 
 Other jobs:
+- Round 3 at journal:0b29088, all passed or failed-as-they-must (86b50e, 0015dd, ed027a, 0d5871,
+  519f19, 900e0d, 901ab2, 4011d4, f68308, 91103c, 48e33c, suite 7c3089): superseded by round 4's.
 - 261214-032022-837e3a: iteration at journal:408a93d (own slot), exit 0 but read whole: 21 FAIL
   lines, two checks. (1) journal_test `append_failures` expected a barrier that ran and then
   reported failure to keep its batch ("completed directory barrier preserves new frontier", 16
