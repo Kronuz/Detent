@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: working
+State: waiting on runs 49327337465 (Release platforms) and 49327339204 (CI) at b1219dfe
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Run 2 of release-platforms.yml: the suite through `freebsd_suite.sh` (non-root user, ACL file
+Run 2 of release-platforms.yml (49327337465 at b1219dfe; CI 49327339204, whose macos-x86_64 leg
+will time out in the LLVM step, msg-1): the suite through `freebsd_suite.sh` (non-root user, ACL file
 system). Its residual failures decide which need code outside my file set (Blocked on, F1-F3).
 
 ## Next
