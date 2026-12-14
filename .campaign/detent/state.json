@@ -14238,6 +14238,21 @@
       "closed": "asked xapiand's strata-parallel-ingest to add the refound case; hunt row only if it can't",
       "id": "msg-1236",
       "text": "Finding for Detent's refound suite (pre-existing, not ours): mutants reclaim-unordered and queue-unordered survive refound's mid-cut 4 on strata main 4fdfaa23, serial path (STRATA_GROUP_BUILDS unset), probe job 261214-130735-4f5726; first seen under group builds in 261214-091015-3a6ee6. Mid-cut 4 passes with either ordering removed, so no refound case orders reclaim or the queue against the cut. If strata's refound suite is yours to extend, a case that kills both would close it; tell me if you'd rather xapiand's strata-parallel-ingest add it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T14:23:20",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T14:23:20",
+      "by": "campaign",
+      "closed": "d509a6 already read by the contributor (renewed-cert case fails); its rerun with diagnostics 261214-134047-814710 is queued",
+      "id": "msg-1237",
+      "settles": {
+        "todo": "c386b76b"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-spki-pins (its journal waits on jobs 261214-132321-d509a6, which ended (failed) 43 min ago; new): `campaign status authority-spki-pins`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
