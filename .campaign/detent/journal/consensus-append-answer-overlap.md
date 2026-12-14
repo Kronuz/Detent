@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261214-124429-82cd67
+State: working
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,30 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 6 (fix round 3, the sweep's first probe). 82cd67 (consensus:117829a), read whole (2 KB):
+read_lease_test all ok but lease-table and leader-answers; worker_test lease-cover 9/0, lease-held
+6/0, lease-slot 50/0; append_overlap 100-200 passed; 300-600 failed one line. Decided by the table:
+
+- lease-table "own batch: one whose previous term differs ... held: none": the test. Its frame
+  (term 1, previous 2, previous term 2) fails `valid()` (previous_term > term), so no step answers
+  it. A term mismatch needs entries of an earlier term: the row now runs under leader 3 in term 2
+  over 1..2 of term 1 (consensus:7d26569).
+- leader-answers "lease until 2708, the flight sent at 1800": the test. 2708 = 1730 + 978: the
+  Persisted that sends x's flights steps at the Core's last clock (answers received at 1730), and
+  the harness stamps a frame's `sent` at the host clock (1800). Uncredited it would be 1720 + 978
+  (the 1720 heartbeat's anchor), so the credit at arrival happened. A Worker ticks before each
+  Persisted; the case now does (consensus:7d26569).
+- append_overlap 300-600 "the leader's lease never lapses: 894 passes without it", with 0 refused
+  frames, every keepalive answered at once, grants down to 184 ms left. Hypothesis (from
+  Worker::turn): while maintenance IO is outstanding with the Core idle and an application owed
+  (`application_`), the Worker steps neither the application nor a Tick for the whole operation
+  (300-600 ms): the leader sends nothing, and its applied index trails the commit its answered
+  frames carried, so `lease_until(applied)` is 0 (`applied >= C_q`). The table claims "On Worker
+  storage ... the maintenance Tick drives as usual": wrong with an application owed. Probe
+  261214-130806-d0132b (consensus:7d26569): lease-table, leader-answers, leader-answers' node-1
+  events 1700-1899 traced, append_overlap 300-600 traced whole (lapse lines print applied,
+  committed, the lease over the whole log and the storage operation).
 
 Session 5 (fix round 3, V5: table first, class sweep, evidence at one head). Probe
 261214-113106-560b53 (consensus:9fb8f11), read whole: read_lease_test all ok, worker_test
@@ -165,8 +189,9 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
-1. Read 261214-124429-82cd67 whole (~/.scratch/campaign/jobs/<id>/a1/log; grep FAIL, never tail);
-   fix what fails (a commit and a probe each).
+1. Read 261214-130806-d0132b whole (grep -a FAIL and the lapse lines); if the hypothesis holds, fix
+   the table (an owed application steps during maintenance IO, then the maintenance Tick), then
+   worker.h, a --lease-slot case and a mutant; probe.
 2. Green: State ready for review at that head; evidence: A1 append_overlap 300-600 and 100-200 as
    two `--for A1` jobs, and `--fails-without` at .scratch/overlap/without_fix.sh's commit; A2/A3
    read_lease_test all + worker_test --lease-cover/--lease-held/--lease-slot; all 49 mutants of
