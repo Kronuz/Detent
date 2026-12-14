@@ -36966,10 +36966,83 @@
         "docs/READER_CAPSULE_ARCHITECTURE.md",
         "tests/docs/rule_exceptions.txt"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-14T12:42:18",
+          "ci_skipped": "CI 49319051320 at 2712cdd6 passed every leg it ran but macos-x86_64 (cancelled at 60 min in the brew LLVM setup step, fixed since by cpp-libraries:7e20d58) and bindings-macos-15 (never got a runner); sanitizer legs green; the only later change is main's merge (Detent:8eb5cb00: the reactor/http/consensus pin bump, whose own main CI 49355790427 passed); CI at 8eb5cb00 still queued for runners",
+          "commit": "9353f75d5a28014966862513060a4a35bfd98401",
+          "criteria": {
+            "A1": "[artifact] docs/design/last-mile-reads.md",
+            "A2": "[artifact] `docs/perf/last-mile-reads.md`: \"| Path | State | Shape | Publisher | Case | n | p50 | p99 | p99.9 | max | A/A p50 / p99 | Bar | Job |\" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64)",
+            "A3": "261214-100731-5c4b04, 261214-100732-131674, 261214-100732-b67629, 261214-100733-326926, 261214-100733-383983, 261214-100734-62e1ad, 261214-100734-518693",
+            "A4": "261214-100732-131674, 261214-100733-383983 (C3 S4 and S1000, the two misses: perf note \"The misses\", \"C3's bounds\" 5e1aeb 226fa0, \"Step 7's remainder\" c7d73e fac827)",
+            "A5": "261214-071339-e25a3b (passed at 53c76d7df1d7; 1 merge from main since, none touching its files; ignores docs-only docs/perf/last-mile-reads.md), 261214-071340-f5d21c (passed at 53c76d7df1d7; 1 merge from main since, none touching its files; ignores docs-only docs/perf/last-mile-reads.md), 261214-071409-ff87e1 (passed at 53c76d7df1d7; 1 merge from main since, none touching its files; ignores docs-only docs/perf/last-mile-reads.md), 261214-071409-005df0 (passed at 53c76d7df1d7; 1 merge from main since, none touching its files; ignores docs-only docs/perf/last-mile-reads.md), 261214-071410-f41270 (passed at 53c76d7df1d7; 1 merge from main since, none touching its files; ignores docs-only docs/perf/last-mile-reads.md), 261214-071410-04ac80 (passed at 53c76d7df1d7; 1 merge from main since, none touching its files; ignores docs-only docs/perf/last-mile-reads.md); fails without: 261208-113953-c37899, 261208-113958-cabf87, 261208-114246-4dd39a, 261208-131357-fdbea4, 261208-141826-7e7390, 261208-184951-f0683d, 261208-184952-cc1260, 261209-045141-354f69, 261209-064040-25bcc3, 261213-214847-b63f10, 261214-024817-7f6dd9"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "2712cdd69cb68465bca17a9e36ad841a029a2a30",
+              "docs": [
+                "docs/perf/last-mile-reads.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-071339-e25a3b",
+              "level": "light",
+              "seconds": 772.8,
+              "state": "done",
+              "what": "last-mile-reads check native at 2712cdd69cb6"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "2712cdd69cb68465bca17a9e36ad841a029a2a30",
+              "docs": [
+                "docs/perf/last-mile-reads.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-071340-f5d21c",
+              "level": "none",
+              "seconds": 6.4,
+              "state": "done",
+              "what": "last-mile-reads check pins at 2712cdd69cb6"
+            }
+          ],
+          "final": true,
+          "from": "6368190426cfbebade922c50bd2d3f9e16829d88",
+          "reason": "",
+          "tested": "124117ef3176cc5f89d34111fe0d97ae6eb48ad9"
+        }
+      ],
       "lenses": [
         "correctness",
         "design"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-08T13:20:01",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "9353f75d5a28",
+          "at": "2026-12-08T13:20:01",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead: step 6 design check APPROVED with four conditions (adoption by file identity, not id alone; chains offer only slots; keep only on an exclusive win beyond A/A; ASan/TSan and fork-during-adoption at baseline), sent by message; file set widened to src/detent_local/lazy_page_access.hh and docs/mechanisms/verified-page-bitmap.md. Step 5 (spawn in the bar) still waits on the owner."
+        },
+        {
+          "announced": {
+            "at": "2026-12-08T13:22:44",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "9353f75d5a28",
+          "at": "2026-12-08T13:22:44",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "Owner decided (D200): the 1 ms bar for detent get is the read measured in-process (open handle, lookup, value), not spawn and exec. Report the CLI's end-to-end time beside it, not held to the bar. Step 5 proceeds on that."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [],
@@ -36977,9 +37050,9 @@
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "review",
+      "status": "landed",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-14T10:06:48",
+      "updated": "2026-12-14T12:42:32",
       "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
