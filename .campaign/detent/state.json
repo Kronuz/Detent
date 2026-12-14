@@ -20916,12 +20916,11 @@
       "provides": [
         "consensus:transport"
       ],
-      "reason": "started by force: consensus-lazy-learner-rest is parked after release (D193); nothing writes its files now",
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "consensus transport::Peers authenticates voters by SPKI pin",
-      "updated": "2026-12-09T07:16:59",
+      "updated": "2026-12-13T21:34:30",
       "worktree": "../consensus-wt/detent/consensus-peers-spki"
     },
     "consensus-peers-wake": {
