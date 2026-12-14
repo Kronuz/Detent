@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-072439-6fa7a0 261214-072441-3d845f 261214-072448-9a7eaa 261214-072450-1c5982 261214-072451-225dc2 261214-072453-740cd9 261214-072455-61866b 261214-072457-87f579 261214-072458-a922f1 261214-072501-8edd43 261214-072503-282a01 261214-072506-80c6ec 261214-072509-6789df 261214-072518-c92d7c 261214-072521-8978a4
+State: fixing R7 (D216), R8, R9
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,36 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 4 (D215, the lead's ruling on round 3's Blocked on; V5: third round in this mechanism).
+Round 5 (D216, the lead's ruling on the re-review's R7, review at journal:eb19943): recovery
+writes nothing (no write, no truncate; its `SyncData` and directory sync stay, O3) and reports the
+torn tail; the session's first owned append cuts it (`File::truncate` in `start_append`,
+synchronous) and writes the last batch recovery kept again under a `SyncData` of its own
+(`AppendMutation` phases RewriteHeader, RewritePayload, Settle) before its batch's writes and
+barrier. A checkpoint before any append clears both (new generation). R8 (record-order.md's case
+table), R9 (mutants.py: whole output, a hang exits 2), R10 and R11 as notes below.
+
+### The table, D216 rows (the first append; t-1, t-2 whole, a torn tail past them)
+
+"Kill" = process dies, page cache kept; "power" = power loss under 12 draws.
+
+| Point | Next recovery returns | It reports |
+|---|---|---|
+| a reader-only open (recover, no append): no write, no truncate; 2 mutations (its syncs) | {t-1, t-2} | the tail {1024, 1} |
+| that recovery killed after either of its 2 mutations | {t-1, t-2} | the same tail |
+| first append killed before its cut | {t-1, t-2} | the same tail |
+| killed after the cut, the rewrite's 2 writes, or its barrier (4 points) | {t-1, t-2} | {0, 0}: the report already returned is lost (D216 accepts) |
+| killed after t-3's header | {t-1, t-2} | {24, 1} |
+| killed after t-3's payload, before its barrier | {t-1, t-2, t-3} | {0, 0} |
+| power cut at any of those 8 points (0..7) | {t-1, t-2} or + t-3 (full: + t-3 only once acknowledged) | what reached the disk; an append after recovers in place |
+| failed-barrier rows (round 4's table), kept clean, after the reopen returned, before the first append's rewrite barrier | power: {t-1} or {t-1, t-2} (D216: a replayed clean t-2 is not durable until then) | - |
+| same, after the rewrite's barrier returned | power: {t-1, t-2}, + t-3 once acknowledged | - |
+
+Tests: `owned_killed_report` (rows 1-7, by value per point; fails-without at mutant
+`cut-at-recovery`), `owned_failed_barrier` (rows 8-9: t-2's barrier is now the session's second
+sync, the kill sweep covers the rewrite's 3 mutations), `owned_tail` (each image: the file
+unchanged by recovery, a second recovery reports the same, the first append cuts it).
+
+### Round 4 (D215, the lead's ruling on round 3's Blocked on; V5: third round in this mechanism).
 Pieces: (1) `Journal::fence_storage` discards an unacknowledged owned append once none of its
 primitives is in flight: truncate the data file to `frontier_.offset`, `SyncData` (best effort);
 (2) the owned `recover` rewrites its last whole batch (header and payload, at its offset) before
@@ -57,8 +86,26 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Round 4's evidence at journal:eb19943 queued (Evidence rows); branch pushed (CI). Read each
-   result whole (grep FAIL) when they finish; the lead launches the whole-mechanism re-review (V5).
+1. Round 5 (D216): code, tests and docs at journal:2f42988 (local runs: owned_killed_report,
+   owned_tail, owned_barrier, owned_fence_paths, owned_append, owned_create, served_owned,
+   owned_checkpoint, owned_reclaim, owned_failed_barrier (93,828 checks), journal_journal,
+   sync_seam, crc_fixture: 0 FAIL lines each). Next: mutants.py commit (R9, D216 mutants), queue
+   the evidence and the adapted reviewer probes, push.
+
+## Review findings (journal:eb19943, durability re-review)
+
+- R7 (blocking): D216, round 5 (fixing commit and confirming jobs in Evidence once queued).
+- R8: record-order.md's case table gains `owned_killed_report`, `owned_failed_barrier`,
+  `owned_fence_paths` (O4; O3 for the first).
+- R9: `mutants.py` prints the run's whole stdout and stderr, and a run past 180 s prints
+  "TIMED OUT" and exits 2 (the harness fails; never counted as killed).
+- R10 (note): D216 removes the open's write: recovery makes no write or truncate
+  (`owned_killed_report` checks the faultfs write and truncate counts and the file's bytes by
+  value). The rewrite moved to the session's first append: on a full copy-on-write disk that
+  append fails with ENOSPC and fences, after an open that succeeded and serves reads; append.md's
+  Cost says so.
+- R11 (note): kept, failure path only; append.md's Cost names the fence's synchronous truncate and
+  `SyncData` (one blocking F_FULLFSYNC in full mode).
 
 ## Blocked on
 
@@ -185,6 +232,29 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 15. A4's rerun carries `--inputs include/**,bench/**,CMakeLists.txt` and `--fresh`, so a
    docs- or test-only commit no longer unseats it and its exclusive hold does not take the
    quest's build slot. The Cost section keeps 36c087's numbers (identical measured code).
+17. **The first append's cut runs synchronously in `start_append`** (`File::truncate`): completion
+   has no truncate primitive, it changes only the size, and it runs once per session only after a
+   torn tail. A failed cut fences.
+18. **The rewrite keeps the last batch's bytes from recovery** (`detail::BatchRewrite`, up to the
+   batch bound, held until the first append or a checkpoint) instead of reading them again: a
+   re-read after the kernel evicted kept-clean pages would read the disk's bytes and rewrite them.
+19. **The rewrite has its own barrier (Settle) before the batch's writes.** Under one barrier with
+   the batch, a power cut could keep the batch and lose the rewrite: damage before a whole batch,
+   `Corruption` (mutant `rewrite-skips-barrier`). So the session's first append after a recovery
+   that kept a batch costs two barriers, once; every other append one. D216 names the
+   "rewrite and sync"; `owned_barrier` checks 2 for that append and 1 for the rest. Lead: A3's
+   "one per append" holds per append after the first of a session; say if A3 needs rewording.
+20. **Recovery keeps its `SyncData` and directory sync** (O3; main had the directory sync, ruling 5
+   the data sync): "writes nothing" means no write and no truncate, checked by faultfs's counts
+   and the bytes; the syncs make what a killed process left dirty durable before the consumer acts.
+21. A t-2 replayed from pages a failed barrier kept clean is not durable until the first append's
+   rewrite reaches its barrier (D216's consequence); `owned_failed_barrier` allows {t-1} for a
+   power cut in that window, for that row only (`replayed_clean`).
+22. The reviewer's probes are rerun from an adapted copy
+   (`Detent/.scratch/detent/journal-append-one-barrier/probe-r5/`, changes marked "D216:"):
+   `review2_killed_report`'s count is a by-value check, the rewrite failure moved to the first
+   append (plus the rewrite's barrier failing), and the sync indices shift by one (the first
+   append's rewrite barrier is the session's first sync).
 16. Round 4's iteration (837e3a) fixes, tests only (journal:eb19943): journal_test
    `append_failures` now checks every injected failure recovers exactly {first} after a power loss
    (narrower than the old {first} or {first, second}: the fence cuts the batch, D215's table); its
