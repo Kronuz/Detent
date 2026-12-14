@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: fixing F1
+State: waiting on jobs 261214-113106-560b53
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -128,13 +128,14 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
-1. Read probes whole: 261214-075717-384483 (head consensus:bf80672: read_lease_test all cases,
-   append_overlap 300-600 and 100-200 each its own run) and 261214-075718-54cec4 (the same at
-   mutant lease-hold-off consensus:b396084: the late answers without the hold, refusals by kind).
-   Slot warm-up build 261214-075726-df556a (all targets) before `campaign verify`.
-2. If green: State ready for review; evidence: A1 append_overlap (both arms, `;`), fails-without at
-   without_fix.sh's commit; A2/A3 read_lease_test; every mutant rerun at the fixed head (the old
-   append-overlap and overlap-leader kills were vacuous); `campaign verify`; push for CI.
+1. Read 261214-113106-560b53 whole (the full log at ~/.scratch/campaign/jobs/<id>/a1/log; grep
+   FAIL). If append_overlap still fails, its 3 s trace names the refused frames and lapses.
+2. If green: State ready for review; evidence at 9fb8f11: A1 append_overlap both arms (`;`) with
+   --for A1, and --fails-without at .scratch/overlap/without_fix.sh's commit; A2/A3 read_lease_test
+   all + worker_test --lease-cover/--lease-held; every mutant of read_lease_mutants.py at its case
+   with --fails-without (37, list via --list); `campaign verify` (slot warmed by df556a); push.
+3. Durability reviewer: the round 2 mechanisms (held cover, busy-leader whole answers, Persisted
+   order, fund_commit) are new code it has not seen.
 
 ## Blocked on
 
