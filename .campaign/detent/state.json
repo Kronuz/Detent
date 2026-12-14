@@ -31195,7 +31195,8 @@
         "test/**",
         "docs/**",
         "CHANGELOG.md",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "ARCHITECTURE.md"
       ],
       "journal": "../Detent-wt/detent/journal-append-one-barrier",
       "landed": [],
@@ -31211,7 +31212,7 @@
       "risk": "high",
       "status": "review",
       "title": "An append is durable on one barrier",
-      "updated": "2026-12-13T21:47:50",
+      "updated": "2026-12-14T00:33:37",
       "worktree": "../journal-wt/detent/journal-append-one-barrier"
     },
     "journal-blocking-wake": {
