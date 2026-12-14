@@ -1,6 +1,6 @@
 # cpp-libraries-intel-llvm: journal
 
-State: working (Detent run 49330902011 queued on scratch/cpp-libraries-intel-llvm; runners scarce)
+State: ready for review
 Quest: .campaign/detent/quests/cpp-libraries-intel-llvm.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,9 +30,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: Detent run 49330902011 (49328102464 cancelled, superseded) |
-| A2 | pending: same run |
-| A3 | pending: tools.yml dispatch |
+| A1 | Detent run 49330902011 (scratch branch, cmake.yml@quest head 7f3ca09 plus quoting fix), macos-x86_64 success: Tools (macOS x86_64) 30 s, ccache 1 s, configure 1m48s, build 22m21s, tests 13m47s. Read whole: only probe/echo "Failed" lines. |
+| A2 | same run: macos-arm64, linux-x86_64-gcc/clang, linux-arm64-gcc, asan-ubsan, tsan all success. Run "failure" is bindings-macos-15 only: cancelled after 3.5 h, 0 steps, never got a runner, does not use cmake.yml. |
+| A3 | cmake.yml is workflow_call only: no cpp-libraries workflow runs on it. tools.yml dispatch 49328164775: python and shell-ubuntu success, shell-macos-15 cancelled with no runner after 2h10m (tools/ untouched by this quest). cmake push run 49330774561 failure is the superseded YAML-colon commit, fixed by the next commit. |
 | A4 | .github/workflows/cmake.yml, comment above the LLVM (macOS) run |
 
 ## Result
