@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review (round at Detent:b7e60e00)
+State: ready for review (round at Detent:b7e60e00; head adds the docs rule fix)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
