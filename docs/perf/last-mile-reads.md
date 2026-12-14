@@ -9,27 +9,28 @@ publisher, process spawns and the profile hook), `last-mile-reads-python.py` and
 
 ## Verdict
 
-At the quest head (code Detent:9f64a7c2: steps 1, 3, 6 and 7 in, 2a reverted, residency and the layout
+At the quest head (code Detent:b2d990d6: steps 1, 3, 6 and 7 in, 2a reverted, residency and the layout
 rule built), measured against `main` (Detent:299d16cf) in one exclusive job per row group at
-Detent:bdac811b ("Release table" below): 29 of the 31 in-process cases meet 1 ms at p50 and p99; 2 miss
+Detent:2712cdd6 ("Release table" below): 29 of the 31 in-process cases meet 1 ms at p50 and p99; 2 miss
 it, both C3 without the agent's residency:
 
-1. C3 S4, the first read after eviction: 2.07 ms p50, 3.90 ms p99 (`main` 2.11 / 3.42 ms).
-2. C3 S1000: 2.03 ms p50, 5.98 ms p99 (`main` 2.54 / 5.05 ms; 72 samples a side, p99 is the maximum).
+1. C3 S4, the first read after eviction: 1.87 ms p50, 3.46 ms p99 (`main` 1.88 / 3.45 ms).
+2. C3 S1000: 2.14 ms p50, 4.05 ms p99 (`main` 2.38 / 4.47 ms; 72 samples a side, p99 is the maximum).
 
-C2 S4's unchanged knob, over at `main` (388 us p50, 1.09 ms p99), meets it at head: 327 us p50, 935 us
-p99, every round's p50 51 to 76 us under `main`'s, beyond both A/As (at most 8.7 us). Its tail is thin:
-65 us of margin at pooled p99, 1 of the head's 12 runs with a p99 over 1 ms (1.51 ms, the p99.9).
+C2 S4's unchanged knob, over at `main` (413 us p50, 1.06 ms p99), meets it at head: 346 us p50, 921 us
+p99, five of six rounds' p50 34 to 188 us under `main`'s, beyond both A/As (at most 6.3 us). Its tail is
+thin: 79 us of margin at pooled p99, 2 of the head's 12 runs with a p99 over 1 ms (16.8 and 18.1 ms).
 Step 3's own share (C2 S4, head against its parent Detent:e372732b) is in "Step 3" below.
 
-Residency (D201 a), measured at Detent:71bcffee (before step 3): C3 is at the bar at both shapes at
-pooled p50 and p99 (S4 0.64 / 0.94 ms, S1000 0.47 / 0.93 ms, from 1.70 / 2.32 and 1.94 / 3.77 ms;
-d47571, 9f1ce8), not settled: S1000's 73 us margin is inside its 213 us A/A at p99, 6 of S4's 12 runs
-have a p99 over 1 ms, and p99.9 is 1.11 and 1.03 ms ("Release table" below; the probe 5e1aeb in "C3's
-bounds"). The rerun at this head is 261213-215042-91b18f (S4) and 261213-215043-a906a7 (S1000).
+Residency (D201 a), measured at Detent:bdac811b against Detent:a9f59af6 (C3p, no residency; the
+round since changed no code macOS builds): C3 resident S4 0.61 ms p50, 0.97 ms p99 (p99.9 1.28 ms),
+from 2.12 / 3.88 ms; S1000 0.45 / 0.89 ms (p99.9 1.17 ms), from 2.19 / 3.79 ms; every round 1.46 to
+1.88 ms faster at p50 (91b18f, 1d0ef8). S4 is not settled: its 32 us margin at p99 is inside its 284 us
+head A/A, and 3 of its 12 runs have a p99 over 1 ms. S1000's 109 us margin is beyond its head A/A
+(11 us) and inside `main`'s (234 us); 1 of its 12 runs is over 1 ms.
 
-C2 S1000, over at `main` (1.09 to 1.11 ms p50, 1.62 to 1.95 ms p99), meets it at head (0.41 to 0.42 ms
-p50, 0.72 to 0.73 ms p99). `detent get`'s spawn to exit (5.35 ms resident, 7.44 ms evicted) is reported
+C2 S1000, over at `main` (1.11 ms p50, 1.69 to 1.74 ms p99), meets it at head (0.43 ms p50, 0.75 to
+0.90 ms p99). `detent get`'s spawn to exit (5.26 ms resident, 7.38 ms evicted) is reported
 beside the bar, not held to it (D200); its in-process read is the C1 and C3 cells. What each miss needs
 is in "The misses" below.
 
@@ -49,68 +50,67 @@ The shell path cannot meet a 1 ms spawn-to-exit bar on this host: spawning `/usr
 
 ## Release table (A3)
 
-Head Detent:bdac811b (code Detent:9f64a7c2: steps 1, 3, 6 and 7, residency and the layout rule;
+Head Detent:2712cdd6 (code Detent:b2d990d6: steps 1, 3, 6 and 7, residency and the layout rule;
 residency is the agent's and off in these cells) against `main` Detent:299d16cf, seven exclusive jobs, each six rounds
 of base, head, head', base' (the driver's `compare`, "Steps measured" below), each arm on its own
-build's probes, binding and stores; every job exit 0, logs read whole (no `FAIL`), host load 2.8 to
-3.6 at each start. Each side pools its two arms; A/A is the second arm minus the first, p50 / p99.
-Jobs, prefixed 261213-2150: 15-7d169d (S4 W, C1, C4), 20-9d885c (S4 C3, C2), 20-4c6ca3 (S1000 W),
-21-41eb58 (S1000 C1), 22-e346b2 (S1000 C3), 24-34871a (S1000 C2), 24-5f52a9 (Python, Rust, `detent
-get`).
+build's probes, binding and stores; every job exit 0, logs read whole (no `FAIL`). Each side pools its
+two arms; A/A is the second arm minus the first, p50 / p99. Jobs, prefixed 261214-0714: 11-28ffcd (S4 W,
+C1, C4), 12-cbd6bc (S4 C3, C2), 12-569a20 (S1000 W), 13-6afe3a (S1000 C1), 13-437c59 (S1000 C3),
+14-1f0dab (S1000 C2), 14-d3151d (Python, Rust, `detent get`).
 
 | Path | State | Shape | Publisher | Case | n | Head p50 / p99 | Main p50 / p99 | A/A head | A/A main | Head - main | Bar, head | Bar, main | Job |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| C, C++ | W | S4 | stopped | hot | 1,200,000 | 541 ns / 590 ns | 546 ns / 587 ns | -1 ns / +2 ns | -89 ns / -6 ns | -5 ns / +3 ns | met | met | 7d169d |
-| C, C++ | W | S4 | stopped | scattered | 1,200,000 | 575 ns / 825 ns | 577 ns / 804 ns | -14 ns / -27 ns | -60 ns / -1 ns | -2 ns / +21 ns | met | met | 7d169d |
-| C, C++ | W | S4 | stopped | hashed | 1,200,000 | 841 ns / 1.2 us | 836 ns / 1.1 us | +76 ns / +19 ns | -67 ns / -23 ns | +5 ns / +93 ns | met | met | 7d169d |
-| C, C++ | W | S4 | publishing | hot | 1,200,000 | 556 ns / 626 ns | 547 ns / 614 ns | +9 ns / +22 ns | -61 ns / -59 ns | +9 ns / +12 ns | met | met | 7d169d |
-| C, C++ | W | S4 | publishing | scattered | 1,200,000 | 633 ns / 969 ns | 619 ns / 1.1 us | -17 ns / -45 ns | +13 ns / -105 ns | +14 ns / -88 ns | met | met | 7d169d |
-| C, C++ | W | S4 | publishing | hashed | 1,200,000 | 876 ns / 1.1 us | 795 ns / 1.1 us | -2 ns / +37 ns | -85 ns / +98 ns | +81 ns / +41 ns | met | met | 7d169d |
-| C, C++ | C1 | S4 | stopped | read | 2,400 | 558 us / 718 us | 576 us / 733 us | -2.9 us / +35 us | +6.1 us / -23 us | -19 us / -15 us | met | met | 7d169d |
-| C, C++ | C1 | S4 | publishing | read | 2,400 | 609 us / 882 us | 635 us / 884 us | +22 us / -42 us | +29 us / -76 us | -27 us / -1.2 us | met | met | 7d169d |
-| C, C++ | C4 | S4 | - | first_touch | 4,800 | 22 us / 36 us | 22 us / 38 us | -168 ns / -763 ns | -99 ns / -2.5 us | -255 ns / -2.2 us | met | met | 7d169d |
-| C, C++ | C3 | S4 | - | read | 1,200 | 2.07 ms / 3.90 ms | 2.11 ms / 3.42 ms | +7.0 us / -55 us | +3.8 us / +131 us | -46 us / +484 us | **over** | **over** | 9d885c |
-| C, C++ | C2 | S4 | - | changed | 600 | 286 us / 820 us | 304 us / 869 us | -3.9 us / +24 us | +2.0 us / +14 us | -18 us / -49 us | met | met | 9d885c |
-| C, C++ | C2 | S4 | - | unchanged | 600 | 327 us / 935 us | 388 us / 1.09 ms | -6.7 us / -1.4 us | +8.7 us / -6.3 us | -61 us / -153 us | met | **over** | 9d885c |
-| C, C++ | C2 | S4 | - | second | 1,200 | 3.2 us / 8.2 us | 3.3 us / 7.5 us | -40 ns / -72 ns | +55 ns / +278 ns | -75 ns / +733 ns | met | met | 9d885c |
-| C, C++ | W | S1000 | stopped | hot | 1,200,000 | 345 ns / 386 ns | 346 ns / 421 ns | -20 ns / -20 ns | +4 ns / +57 ns | -1 ns / -35 ns | met | met | 4c6ca3 |
-| C, C++ | W | S1000 | stopped | scattered | 1,200,000 | 487 ns / 771 ns | 479 ns / 779 ns | -6 ns / -54 ns | +33 ns / +128 ns | +8 ns / -8 ns | met | met | 4c6ca3 |
-| C, C++ | W | S1000 | stopped | hashed | 1,200,000 | 677 ns / 894 ns | 660 ns / 880 ns | +1 ns / +95 ns | +3 ns / +109 ns | +17 ns / +14 ns | met | met | 4c6ca3 |
-| C, C++ | W | S1000 | publishing | hot | 1,200,000 | 348 ns / 438 ns | 334 ns / 423 ns | +15 ns / -9 ns | +9 ns / +45 ns | +14 ns / +15 ns | met | met | 4c6ca3 |
-| C, C++ | W | S1000 | publishing | scattered | 1,200,000 | 513 ns / 837 ns | 496 ns / 905 ns | +53 ns / +7 ns | -24 ns / +1 ns | +17 ns / -68 ns | met | met | 4c6ca3 |
-| C, C++ | W | S1000 | publishing | hashed | 1,200,000 | 687 ns / 911 ns | 679 ns / 966 ns | +21 ns / +38 ns | -16 ns / -112 ns | +8 ns / -55 ns | met | met | 4c6ca3 |
-| C, C++ | C1 | S1000 | stopped | read | 2,400 | 395 us / 692 us | 417 us / 711 us | +3.1 us / -22 us | -13 us / -174 us | -22 us / -19 us | met | met | 41eb58 |
-| C, C++ | C1 | S1000 | publishing | read | 2,400 | 392 us / 661 us | 414 us / 732 us | +16 us / -32 us | +3.5 us / +59 us | -22 us / -71 us | met | met | 41eb58 |
-| C, C++ | C3 | S1000 | - | read | 72 | 2.03 ms / 5.98 ms | 2.54 ms / 5.05 ms | -126 us / +1.84 ms | +2.5 us / +35 us | -511 us / +923 us | **over** | **over** | e346b2 |
-| C, C++ | C2 | S1000 | - | changed | 600 | 415 us / 729 us | 1.11 ms / 1.62 ms | +9.8 us / +78 us | -50 us / -66 us | -692 us / -894 us | met | **over** | 34871a |
-| C, C++ | C2 | S1000 | - | unchanged | 600 | 411 us / 723 us | 1.09 ms / 1.95 ms | -6.3 us / -11 us | -50 us / -76 us | -675 us / -1.23 ms | met | **over** | 34871a |
-| C, C++ | C2 | S1000 | - | second | 1,200 | 3.3 us / 5.7 us | 3.2 us / 5.3 us | +90 ns / +59 ns | -169 ns / -1.0 us | +147 ns / +379 ns | met | met | 34871a |
-| Python | W | S4 | - | hot | 1,200,000 | 606 ns / 784 ns | 662 ns / 772 ns | +64 ns / +7 ns | +88 ns / +80 ns | -56 ns / +12 ns | met | met | 5f52a9 |
-| Python | W | S4 | - | scattered | 1,200,000 | 717 ns / 1.1 us | 694 ns / 1.1 us | +19 ns / +63 ns | +98 ns / +174 ns | +23 ns / +50 ns | met | met | 5f52a9 |
-| Python | C1 | S4 | - | read | 1,200 | 475 us / 635 us | 502 us / 632 us | -4.6 us / -50 us | -6.8 us / +37 us | -26 us / +3.0 us | met | met | 5f52a9 |
-| Rust | W | S4 | - | hot | 1,200,000 | 468 ns / 576 ns | 540 ns / 591 ns | -67 ns / -16 ns | +3 ns / -14 ns | -72 ns / -15 ns | met | met | 5f52a9 |
-| Rust | W | S4 | - | scattered | 1,200,000 | 517 ns / 792 ns | 562 ns / 810 ns | -83 ns / -87 ns | +4 ns / +61 ns | -45 ns / -18 ns | met | met | 5f52a9 |
-| Rust | C1 | S4 | - | read | 2,400 | 537 us / 702 us | 573 us / 715 us | -4.7 us / -91 us | -454 ns / -63 us | -36 us / -13 us | met | met | 5f52a9 |
-| `detent get` | C1 (process) | S4 | - | process | 2,400 | 5.35 ms / 7.18 ms | 5.34 ms / 7.25 ms | +239 us / +243 us | -182 us / -1.28 ms | +10 us / -69 us | reported (D200) | reported | 5f52a9 |
-| `detent get` | C3 (process) | S4 | - | process | 600 | 7.44 ms / 11.09 ms | 7.73 ms / 11.22 ms | +237 us / -288 us | -211 us / -80 us | -292 us / -137 us | reported (D200) | reported | 5f52a9 |
+| C, C++ | W | S4 | stopped | hot | 1,200,000 | 562 ns / 722 ns | 555 ns / 712 ns | -6 ns / -50 ns | -15 ns / -131 ns | +7 ns / +10 ns | met | met | 28ffcd |
+| C, C++ | W | S4 | stopped | scattered | 1,200,000 | 651 ns / 1.0 us | 628 ns / 1.0 us | -6 ns / -110 ns | -28 ns / +24 ns | +23 ns / +43 ns | met | met | 28ffcd |
+| C, C++ | W | S4 | stopped | hashed | 1,200,000 | 917 ns / 1.3 us | 902 ns / 1.4 us | -6 ns / -90 ns | +5 ns / +115 ns | +15 ns / -116 ns | met | met | 28ffcd |
+| C, C++ | W | S4 | publishing | hot | 1,200,000 | 560 ns / 678 ns | 556 ns / 833 ns | +3 ns / +84 ns | -1 ns / -266 ns | +4 ns / -155 ns | met | met | 28ffcd |
+| C, C++ | W | S4 | publishing | scattered | 1,200,000 | 650 ns / 1.2 us | 627 ns / 1.1 us | -31 ns / +153 ns | +10 ns / +29 ns | +23 ns / +140 ns | met | met | 28ffcd |
+| C, C++ | W | S4 | publishing | hashed | 1,200,000 | 904 ns / 1.4 us | 902 ns / 1.5 us | -9 ns / -131 ns | +9 ns / -131 ns | +2 ns / -96 ns | met | met | 28ffcd |
+| C, C++ | C1 | S4 | stopped | read | 2,400 | 484 us / 690 us | 509 us / 692 us | -3.8 us / +32 us | -2.8 us / -110 us | -24 us / -2.5 us | met | met | 28ffcd |
+| C, C++ | C1 | S4 | publishing | read | 2,400 | 529 us / 759 us | 564 us / 852 us | -1.9 us / +112 us | -8.3 us / +190 us | -35 us / -92 us | met | met | 28ffcd |
+| C, C++ | C4 | S4 | - | first_touch | 4,800 | 22 us / 40 us | 22 us / 36 us | -623 ns / -14 us | -602 ns / -4.2 us | -38 ns / +3.4 us | met | met | 28ffcd |
+| C, C++ | C3 | S4 | - | read | 1,200 | 1.87 ms / 3.46 ms | 1.88 ms / 3.45 ms | +17 us / +86 us | +26 us / -121 us | -4.2 us / +1.0 us | **over** | **over** | cbd6bc |
+| C, C++ | C2 | S4 | - | changed | 600 | 299 us / 818 us | 321 us / 854 us | +2.6 us / +37 us | -8.2 us / -13 us | -22 us / -36 us | met | met | cbd6bc |
+| C, C++ | C2 | S4 | - | unchanged | 600 | 346 us / 921 us | 413 us / 1.06 ms | +2.5 us / +14 us | -6.3 us / -7.6 us | -67 us / -143 us | met | **over** | cbd6bc |
+| C, C++ | C2 | S4 | - | second | 1,200 | 3.5 us / 8.9 us | 3.5 us / 8.1 us | +30 ns / +181 ns | -178 ns / -1.0 us | -77 ns / +798 ns | met | met | cbd6bc |
+| C, C++ | W | S1000 | stopped | hot | 1,200,000 | 335 ns / 396 ns | 330 ns / 367 ns | +6 ns / +18 ns | +3 ns / +10 ns | +5 ns / +29 ns | met | met | 569a20 |
+| C, C++ | W | S1000 | stopped | scattered | 1,200,000 | 484 ns / 922 ns | 469 ns / 858 ns | +10 ns / -125 ns | -1 ns / +55 ns | +15 ns / +64 ns | met | met | 569a20 |
+| C, C++ | W | S1000 | stopped | hashed | 1,200,000 | 677 ns / 833 ns | 653 ns / 857 ns | +15 ns / +4 ns | +6 ns / +21 ns | +24 ns / -24 ns | met | met | 569a20 |
+| C, C++ | W | S1000 | publishing | hot | 1,200,000 | 342 ns / 426 ns | 339 ns / 363 ns | +1 ns / -51 ns | +2 ns / -1 ns | +3 ns / +63 ns | met | met | 569a20 |
+| C, C++ | W | S1000 | publishing | scattered | 1,200,000 | 478 ns / 792 ns | 470 ns / 709 ns | -13 ns / -68 ns | -5 ns / -44 ns | +8 ns / +83 ns | met | met | 569a20 |
+| C, C++ | W | S1000 | publishing | hashed | 1,200,000 | 668 ns / 891 ns | 645 ns / 1.1 us | -17 ns / -137 ns | -4 ns / -213 ns | +23 ns / -180 ns | met | met | 569a20 |
+| C, C++ | C1 | S1000 | stopped | read | 2,400 | 378 us / 671 us | 397 us / 674 us | +431 ns / -35 us | +23 us / +17 us | -18 us / -3.4 us | met | met | 6afe3a |
+| C, C++ | C1 | S1000 | publishing | read | 2,400 | 380 us / 686 us | 406 us / 734 us | -9.6 us / -43 us | +10.0 us / -29 us | -26 us / -48 us | met | met | 6afe3a |
+| C, C++ | C3 | S1000 | - | read | 72 | 2.14 ms / 4.05 ms | 2.38 ms / 4.47 ms | +7.4 us / +244 us | -62 us / -461 us | -236 us / -419 us | **over** | **over** | 437c59 |
+| C, C++ | C2 | S1000 | - | changed | 600 | 432 us / 748 us | 1.11 ms / 1.74 ms | +7.5 us / +86 us | -31 us / -24 us | -676 us / -996 us | met | **over** | 1f0dab |
+| C, C++ | C2 | S1000 | - | unchanged | 600 | 431 us / 903 us | 1.11 ms / 1.69 ms | -5.9 us / +103 us | -27 us / +278 us | -678 us / -782 us | met | **over** | 1f0dab |
+| C, C++ | C2 | S1000 | - | second | 1,200 | 3.5 us / 5.8 us | 3.2 us / 6.2 us | -23 ns / +38 ns | -206 ns / +7.0 us | +274 ns / -351 ns | met | met | 1f0dab |
+| Python | W | S4 | - | hot | 1,200,000 | 571 ns / 919 ns | 570 ns / 754 ns | -79 ns / -216 ns | +102 ns / +68 ns | +1 ns / +165 ns | met | met | d3151d |
+| Python | W | S4 | - | scattered | 1,200,000 | 644 ns / 921 ns | 633 ns / 970 ns | +17 ns / -2 ns | +80 ns / +91 ns | +11 ns / -49 ns | met | met | d3151d |
+| Python | C1 | S4 | - | read | 1,200 | 469 us / 583 us | 499 us / 633 us | +223 ns / -18 us | +581 ns / +429 ns | -30 us / -51 us | met | met | d3151d |
+| Rust | W | S4 | - | hot | 1,200,000 | 539 ns / 599 ns | 536 ns / 580 ns | -12 ns / -13 ns | -14 ns / -24 ns | +3 ns / +19 ns | met | met | d3151d |
+| Rust | W | S4 | - | scattered | 1,200,000 | 553 ns / 770 ns | 515 ns / 771 ns | -47 ns / +13 ns | -70 ns / -115 ns | +38 ns / -1 ns | met | met | d3151d |
+| Rust | C1 | S4 | - | read | 2,400 | 526 us / 603 us | 561 us / 680 us | -3.2 us / +18 us | +3.9 us / -13 us | -34 us / -77 us | met | met | d3151d |
+| `detent get` | C1 (process) | S4 | - | process | 2,400 | 5.26 ms / 7.36 ms | 4.76 ms / 6.46 ms | +961 us / +181 us | -604 us / +11 us | +500 us / +893 us | reported (D200) | reported | d3151d |
+| `detent get` | C3 (process) | S4 | - | process | 600 | 7.38 ms / 9.77 ms | 7.73 ms / 11.42 ms | -199 us / +1.46 ms | -211 us / +956 us | -348 us / -1.65 ms | reported (D200) | reported | d3151d |
 
 29 of the 31 in-process cases meet the bar at head; `main` meets 26. The differences beyond both
 builds' A/A:
 
-1. C2 S1000 (step 1): -692 / -894 us changed, -675 us / -1.23 ms unchanged, every round -647 to
-   -722 us at p50. Head p99.9 unchanged is 17.4 ms: one run's single preemption (that run's p99;
-   the other eleven 587 to 966 us).
-2. C2 S4 unchanged (steps 6, 7 and 3): -61 us p50 (every round -51 to -76 us), -153 us p99, against
-   A/As of at most 8.7 us. Head 935 us p99 meets the bar with 65 us of margin; 1 of its 12 runs has a
-   p99 over 1 ms (1.51 ms, also its p99.9), against 8 of `main`'s 12 (1.06 to 26.6 ms). C2 S4 changed
-   moves -18 / -49 us, inside `main`'s round spread.
-3. C3 S1000: -511 us p50 (every round -183 to -1,287 us), beyond both p50 A/As; its p99 is its
-   maximum (72 samples a side) and the head's p99 A/A is +1.84 ms, so p99 shows no difference.
-4. C1, Python and Rust first reads: -19 to -36 us p50 at head, beyond both p50 A/As except C1 S4
-   publishing (-27 us, inside `main`'s +29 us). Not attributed to a step.
+1. C2 S1000 (step 1): -676 / -996 us changed, -677 us / -1.04 ms unchanged, every round -615 to
+   -715 us at p50. Head p99.9 unchanged is 1.06 ms (1 of its 12 runs has a p99 over 1 ms; every one
+   of `main`'s 12 does, 1.41 to 9.73 ms).
+2. C2 S4 unchanged (steps 6, 7 and 3): -67 us p50 (five of six rounds -34 to -188 us, one +4 us),
+   -143 us p99, against A/As of at most 6.3 us. Head 921 us p99 meets the bar with 79 us of margin;
+   2 of its 12 runs have a p99 over 1 ms (16.8 and 18.1 ms, one preemption each), against all 12 of
+   `main`'s (1.01 to 5.13 ms). C2 S4 changed moves -22 / -36 us, inside `main`'s round spread.
+3. C3 S1000: -236 us p50 (five of six rounds -259 to -703 us, one +141 us), beyond both p50 A/As; its
+   p99 is its maximum (72 samples a side), inside both builds' spread of run p99s: no difference.
+4. C1, Python and Rust first reads: -18 to -35 us p50 at head, beyond both p50 A/As except C1 S1000
+   stopped (-18 us, inside `main`'s +23 us). Not attributed to a step.
 
-C3 S4 moves -46 us p50 (five of six rounds -42 to -114 us, one +259 us) and +484 us p99, the p99
-inside neither build's spread of run p99s (2.3 to 4.9 ms): no change. `detent get`'s process rows
+C3 S4 moves -4 us p50 (four of six rounds -42 to -108 us, two +77 and +186 us) and +1 us p99, inside
+both builds' spread of run p99s (2.8 to 4.8 ms): no change. `detent get`'s process rows
 are spawn to exit; the bar holds its in-process read (D200), which is C1 and C3. Steps 1, 6 and 7's
 own before/afters are in "Steps measured"; step 3's alone is C2 S4 head against Detent:e372732b
 ("Step 3" below).
@@ -768,10 +768,12 @@ S4's p99 did not move).
 Built at Detent:143ea8e6 after its design review approved it at Detent:e372732b
 ([`last-mile-step3.md`](../design/last-mile-step3.md)); the store's layout is 4, and any other layout
 is refused once and refetched. Measured: C2 S4 (`core-replace`), head against Detent:e372732b in one
-exclusive job, 261214-024809-86a7b4 (its smoke 261213-215004-8588ec, light, exit 0; the earlier
-8719ce failed in its base arms, which read the head's layout 4 stores, and 10ee18 was cancelled to
-clear a queue). Against `main` the head's C2 S4 unchanged read is 935 us p99 ("Release table"), which
-includes steps 6 and 7. The proposal as reviewed:
+exclusive job, 261214-030231-f1f6d2 at Detent:bdac811b (smoke 261213-215004-8588ec, light, exit 0):
+unchanged 352 us p50, 948 us p99 against 377 us / 1.03 ms, changed 306 / 828 us against 328 / 906 us.
+The p50 moves -25 us (unchanged) and -22 us (changed) but its rounds run +72 to -29 us and +38 to
+-43 us: four of six rounds faster, no difference settled beyond the rounds' spread; the p99 differences
+(-84 and -77 us) are beyond both A/As (at most 21 us). Against `main` the head's C2 S4 unchanged read
+is 921 us p99 ("Release table"), which includes steps 6 and 7. The proposal as reviewed:
 
 - **Today.** A generation's first attach reads two records after its lease: `.image` (the 320-byte
   paged root, whose SHA-256 the table entry carries) in `select_entry`, then `.read` (the 192-byte
