@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-114145-38fe1b 261214-114156-f06517 261214-114159-f5ac89 261214-114201-dd65c7 261214-114204-87c217 261214-114206-8cb3d0 261214-114209-c05f48 261214-114211-64834c 261214-114214-c7e3cc 261214-114216-2afa33 261214-114218-c23d9d 261214-114220-378c9c 261214-114223-5d87b7 261214-114225-ca491c 261214-114228-04c52a 261214-114230-fefa63 261214-114232-922461 261214-114235-53af96 261214-114237-cfefaf 261214-114239-6fdcac 261214-114241-fb15fe 261214-113043-5ab73a 261214-113046-d5e65e
+State: working (round 6, D217: the lead's R1/R2 case failed at journal:90e035f; fix in the worktree, iteration 261214-120031-41de33)
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,29 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Round 6 (D217, the lead's message after round 5b): **the case's result first.** New case
+`owned_returned_durable` (for every recovery R1 that succeeds, a power cut before any append, then
+R2: every batch R1 returned is in R2), run at journal:90e035f's code (D216), iteration
+261214-115546-e0f8ec, log read whole: **fails in full mode, 48 of 1,344 power cuts** (2,878
+checks); plain passes (2,878 checks, 0 failures). Every failure is the same row: t-2's barrier
+failed with its pages kept clean and the process was killed after the barrier's call, before the
+fence's truncate (creating session: kill 3 of 5; reopened: 6 of 8), for both t-2 sizes; R1
+returned {t-1, t-2} from the page cache, and R2 returned {t-1} on all 12 draws (the 3-byte
+creating-session row on 12 of 12 too). So D216 can lose a batch a recovery returned, though its
+append was never acknowledged.
+
+The fix, as the lead specified (D217, the lead records it): recovery writes the last batch it
+kept again in place (header, payload) before its `SyncData`, cuts nothing; the tail stays for the
+first append, whose cut is now its only extra step (no rewrite phases: `mutation.h` back to
+journal:eb19943's, `first_append_` is `cut_tail_`). Every append, the session's first included,
+is one barrier again. Same bytes in place cannot tear into other bytes under the whole-sector
+assumption (append.md, Recovery step 6); `owned_killed_report` now also cuts the recovery by power
+at each of its 4 mutations. R10 returns: on a full CoW disk the open fails with ENOSPC, closed
+(append.md, Cost; CHANGELOG). Mutant `recover-skips-rewrite` (D217's fails-without, at
+`owned_returned_durable`) replaces `append-skips-rewrite`, `rewrite-skips-barrier` and
+`recover-rewrites` (their code is gone). Rulings 19, 20, 21 and 24's D216 parts are superseded
+(ruling 25).
 
 Round 5 (D216, the lead's ruling on the re-review's R7, review at journal:eb19943): recovery
 writes nothing (no write, no truncate; its `SyncData` and directory sync stay, O3) and reports the
@@ -305,6 +328,16 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    added the case to the suite by value, `owned_recovery_fails` (journal:90e035f); mutant
    `recover-rewrites` (recovery rewrites before its barrier) returns {t-1, t-2} and {0, 0} there:
    killed (iteration 261214-104737-85adf4, which also showed plain's {0, 0}).
+25. **D217 supersedes rulings 18, 19, 21 and the D216 reading of 24.** The rewrite is
+   recovery's again (no `BatchRewrite`, no Settle barrier), so A3's exception no longer occurs:
+   `owned_barrier` checks one barrier for every append, the session's first included. Lead: A3's
+   second sentence (D216's exception) can be dropped; the check is stricter, not looser.
+   `owned_recovery_fails` rows by D217's value: the recovery's barrier kept clean -> {t-1, t-2};
+   dropped -> {t-1}; ran then failed -> {t-1, t-2} (the rewrite dirtied the pages, the run wrote
+   them); the recovery's rewrite write failing -> {t-1, t-2} from the cache; the first append's
+   write or barrier failing -> {t-1, t-2}; every report empty. `owned_failed_barrier` loses
+   ruling 21's `replayed_clean` allowance: once the reopen returned, a power cut keeps it.
+   `owned_fence_paths` fails t-2's barrier at sync 1 (no rewrite barrier before it).
 16. Round 4's iteration (837e3a) fixes, tests only (journal:eb19943): journal_test
    `append_failures` now checks every injected failure recovers exactly {first} after a power loss
    (narrower than the old {first} or {first, second}: the fence cuts the batch, D215's table); its
