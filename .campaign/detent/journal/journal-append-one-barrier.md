@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: fixing R1 R2 R3 R5 R6 D214 (durability review CHANGES at journal:d2f0907)
+State: ready for review
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
