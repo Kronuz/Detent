@@ -69,7 +69,7 @@ t::Fingerprint pin(const fs::path& path) {
 	std::unique_ptr<BIO, decltype(&BIO_free)> input(BIO_new_file(path.c_str(), "r"), BIO_free);
 	if (!input) { throw std::runtime_error("certificate " + path.string()); }
 	std::unique_ptr<X509, decltype(&X509_free)> certificate(PEM_read_bio_X509(input.get(), nullptr, nullptr, nullptr), X509_free);
-	return t::certificate_fingerprint(certificate.get());
+	return t::key_pin(certificate.get());
 }
 
 void group(const fs::path& certificates, const fs::path& root, unsigned voters, bool print = true) {
