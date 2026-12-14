@@ -184,6 +184,8 @@ read_lease_mutants.py; tools/mutants.sh --check 17, driver_mutants.py check 45).
    inputs before each run_one (consensus:94fab9b). Back-to-back turns let a leader's Tick re-persist
    its staged writes right after each completion, so no answer reached it unbusy and nothing
    committed, at main and with the fix: a harness artifact, not the quest's mechanism.
+8. The stray test/transport/__pycache__ pyc is removed from the branch (git rm --cached); the
+   mutant runner runs with PYTHONDONTWRITEBYTECODE=1. .gitignore is outside the file set: unchanged.
 9. A1's two harness checks replaced in round 2 (consensus:8d34d37) were assumptions, not
    properties; neither replacement loosens what A1 asks (D152):
    - "node 1 is elected" became "the elected node leads throughout". Which node wins the first
@@ -210,5 +212,3 @@ read_lease_mutants.py; tools/mutants.sh --check 17, driver_mutants.py check 45).
      batch, whose drive sends nothing (no peers): the reorder changes no lease-free behavior
      beyond sending what drive would have sent a persist later, all durable (entries persisted,
      the durable commit). advance_commit, like every persist, still waits for an idle Core.
-8. The stray test/transport/__pycache__ pyc is removed from the branch (git rm --cached); the
-   mutant runner runs with PYTHONDONTWRITEBYTECODE=1. .gitignore is outside the file set: unchanged.
