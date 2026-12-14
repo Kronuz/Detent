@@ -13824,6 +13824,21 @@
         "todo": "7fcb8c43"
       },
       "text": "to do, critical path first:\ntodo: land release-compat-sketch (nothing keeps it from landing; new): `campaign land release-compat-sketch`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-13T22:52:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-13T22:52:24",
+      "by": "campaign",
+      "closed": "round 2 read whole: A1 fails-without e46ca4 d94afc b853ec kill, A2 c3d918 and A3 d040a0 pass; suite 176e00 fails only consensus_completion_asio (main's, consensus-completion-asio fixes it); lands after that, then merge-main and suite rerun",
+      "id": "msg-1207",
+      "settles": {
+        "todo": "9a2ac425"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-peers-spki (its journal waits on jobs 261213-213201-d040a0, 261213-213211-e46ca4, 261213-213225-d94afc, 261213-213233-b853ec, 261213-213241-c3d918 and 261213-213317-176e00, which ended (done, failed) 46 min ago; new): `campaign status consensus-peers-spki`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
