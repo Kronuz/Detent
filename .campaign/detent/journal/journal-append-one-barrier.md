@@ -35,13 +35,13 @@ Round 2 at journal:bd74275 (pushed): the durability review's fixes
 
 ## Blocked on
 
-- Lead: the quest's jobs have not run since 21:34. A4's exclusive 261213-213422-96e016 is
-  claimed and built, waiting for its exclusive hold, and `pmset -g therm` shows CPU_Speed_Limit
-  30-32 (`quiet check`: "strict and exclusive holds wait for 100"). It holds the quest's build
-  slot, so every light job of the quest queues behind it, and as a drain it blocks new light holds.
-  Cancelling it was refused to me by the permission classifier. Options: cancel it (its result
-  can no longer count at bd74275 anyway) and resubmit A4 at the new head; or wait for the speed
-  limit. Recommendation: cancel.
+- Lead: none of the quest's jobs has run since 21:34. A4's exclusive 261213-213422-96e016
+  (d2f0907) is claimed and built, waiting for its hold, while `pmset -g therm` shows
+  CPU_Speed_Limit at 30 (briefly 100 at 00:20; `quiet check`: "strict and exclusive holds wait for
+  100"). It holds the quest's build slot, so every light job of the quest queues behind it. The
+  permission classifier refused me `campaign job cancel` on it. Recommendation: cancel 96e016 and
+  the reviewer's stuck 261213-220503-b42d25 (both superseded at bd74275 by 36c087 and da3654),
+  and let round 2's light jobs run before 36c087's exclusive hold.
 - Lead: ARCHITECTURE.md is outside the file set (`campaign brief` flags it, from round 1); R3 edits
   it at your instruction. Add it to the file set or rule.
 
