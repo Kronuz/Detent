@@ -14045,6 +14045,21 @@
         "todo": "8dbff4e3"
       },
       "text": "to do, critical path first:\ntodo: review consensus-append-answer-overlap (its journal says waiting on jobs 261214-024907-b01cf7 261214-024909-c0d37a 261214-024910-cdfc76 261214-024920-206fda 261214-024921-e37c3c 261214-024922-fad515 261214-024924-dc67ac 261214-024925-2daf79 261214-024926-551407 261214-024928-36abe3 261214-024929-fd352c 261214-024931-c0b8aa 261214-024932-ab0f68; then launch its durability review; new): `campaign set consensus-append-answer-overlap status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T07:49:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T07:49:22",
+      "by": "campaign",
+      "closed": "resumed: fresh rc5-platforms contributor launched (previous past 200k tokens)",
+      "id": "msg-1223",
+      "settles": {
+        "todo": "f982c38c"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-platforms (nothing moved it for 9 h: working; new): `campaign status rc5-platforms`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
