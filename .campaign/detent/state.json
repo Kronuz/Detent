@@ -13902,6 +13902,19 @@
       "closed": "criteria rewritten from the approved R1/R2 (Detent home); both back to planned behind their needs",
       "id": "msg-1212",
       "text": "compat-rules' design is approved on both lenses at Xapiand:c0ffd7d3e. The final R1 (Kronuz/journal, journal-compat) and R2 (Kronuz/consensus, consensus-compat) are verbatim in docs/design/compatibility.md, section 'Requests to Detent's lead', on branch quest/xapiand/compat-rules at that commit (they land on Xapiand master with the quest). Changes from the draft: R2 has one level mechanism, host-owned. It replaces consensus-compat's A1 (no longer hello, no unknown flag bits; DTHL0003 permanent) and A2 (no feature level inside consensus; consensus gets only a write-version knob), and wire_min/rpc_min/Versions::min never rise within the major. R1 now covers every journal format Xapiand persists (RFTW, Journal KRNZJMC/KNZJDTA/KTB1/KRNZART, Host RJHL/RJGT, STRLOG01), refuses before Journal::recover truncates, freezes each envelope, and adds writer rules W1-W3. One review nit for R1 item 5: the turn log's declared version is per block."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T02:03:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T02:03:17",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: the start-from-park fix (agent-campaign:3dd1bbe, f3e6155) awaits the owner's install; until then the planned-then-start workaround stays",
+      "id": "msg-1213",
+      "notice": "skill landed f3e61558691e3da056e1f13b85ffc23fe448eec2",
+      "text": "campaign skill: 4 commits landed on agent-campaign's main, not installed here yet: agent-campaign:3dd1bbe Start clears a park; set refuses a branchless resume; agent-campaign:d3244ba Mutant: start keeps the park; agent-campaign:5a129c1 Revert \"Mutant: start keeps the park\"; agent-campaign:f3e6155 Start drops the park's reason too"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
