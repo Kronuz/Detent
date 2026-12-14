@@ -12,9 +12,6 @@ on:
     paths: ['.github/workflows/release-platforms.yml', 'tests/release/platform/**', 'include/detent/config_trust_internal.hh']
 permissions:
   contents: read
-concurrency:
-  group: release-platforms-${{ github.ref }}
-  cancel-in-progress: true
 env:
   FREEBSD_RELEASE: '14.5'
   # The configuration of ci.yml's matrix.
