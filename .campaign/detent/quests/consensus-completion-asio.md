@@ -1,36 +1,33 @@
-# consensus-completion-asio: consensus_completion_asio passes on macOS x86_64 (native Worker checkpoint durable publication)
+# consensus-completion-asio: consensus_completion_asio passes on macOS x86_64
 
 Risk: normal. The lead writes this quest; contributors read it and never edit it. Its machine state
 (status, branch, checks, reviews) is in `state.json`: `campaign status consensus-completion-asio`.
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus main (1c52e44) fails `consensus_completion_asio` 60 of 60 runs on this host (macOS
+x86_64, probe 261213-213310-53db8c): "native Worker checkpoint did not reach exact durable
+publication" (native=0). Every consensus quest's suite is red until it passes. Find whether the
+test assumes a native completion path this platform lacks or the code fails, and fix the cause.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause, stated in the journal with the job that shows it (code or test; which platforms).
+- A2 consensus_completion_asio passes 20 of 20 runs on this host, and the fix fails without it
+  (--fails-without) when the cause is in code; a test fix keeps every check by value (D152).
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None. If the fix must change files outside this set (worker.h, core.h), stop and say so: those
+belong to consensus-append-answer-overlap.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-13): found by consensus-peers-spki's contributor; blocks that quest's suite.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
