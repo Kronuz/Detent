@@ -31,7 +31,7 @@ Fingerprint pin(const std::filesystem::path &path) {
 	assert(input);
 	std::unique_ptr<X509, decltype(&X509_free)> cert(PEM_read_bio_X509(input.get(), nullptr, nullptr, nullptr),
 													 X509_free);
-	return certificate_fingerprint(cert.get());
+	return key_pin(cert.get());
 }
 namespace fl = kronuz::faultlab;
 std::map<std::string, std::string> files(fl::filesystem &disk) {
