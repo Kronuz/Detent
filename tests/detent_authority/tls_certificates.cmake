@@ -24,6 +24,7 @@ endforeach()
 run_openssl(req -config request.cnf -sha256 -new -key one.key -subj "/CN=one" -out one-renewed.csr)
 run_openssl(x509 -sha256 -req -in one-renewed.csr -CA ca.pem -CAkey ca.key -CAcreateserial
   -days 2 -extfile leaf.ext -out one-renewed.pem)
+file(COPY_FILE "${OUTPUT}/one.key" "${OUTPUT}/one-renewed.key")
 # A CA-signed certificate with three's subject and names on another key: a different SPKI pin.
 run_openssl(req -config request.cnf -sha256 -new -newkey rsa:2048 -nodes -subj "/CN=three"
   -keyout three-other.key -out three-other.csr)
