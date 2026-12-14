@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261209-074012-af3e30 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd
+State: waiting on jobs 261213-212658-2a6c57
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,6 +13,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 msg-1022 (lead: probe failed, band died, branch skipped):
 - Probe 261209-065047-792454: 68 of 69. test_relay_read_lease's new behind phase: request 64 (an Open, ~1.28 s after the writes start) at the follower answered `503 source_not_leader` (service_runtime.cc's lease gate on Open); idle phases passed (follower lease 749 ms left, leader 943). The follower's lease ends about 1 s after continuous writes begin: grants stop extending it. Cause not yet found by reading consensus core.h (take_grant, lease_until, leader_lease, grant look sound on paper); diagnostic probe 261209-074012-af3e30 builds with an instrumented consensus core.h (.scratch/vrf-lease/instrument.py: prints why a grant is dropped and the entries at a failed lookup), runs test_relay_read_lease twice. The test is not loosened (D152).
+- Probe 261209-074012-af3e30 read whole: both runs fail the behind phase (request 67 layouts 503, request 140 Open `source_not_leader`). Every dropped grant under writes is `until <= now` with the leader's `remaining` 445-483 ms (idle ~750+): the leader's anchor s_q is ~500 ms old when it grants, and the follower steps the grant >= 460 ms after the answer it echoes. Main's own write latency in the band is p50 321 ms, p99 592 ms (e500e9), so an append's answer and the next grant's step each wait on persistence. Lease left ~ l - (answer delay) - (grant step delay), which goes to 0 under steady writes. Probe 2 261213-212658-2a6c57 prints follower answer gaps and leader round trips over 150 ms, to attribute the delay (consensus answer-after-persist vs Detent's owner stalls).
+- Band 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd passed, read whole (0 FAIL/Traceback): numbers to read once the branch runs.
 - Band died on `ModuleNotFoundError: ports`: the frozen copy now sits at .scratch/vrf-lease/detent_relay/ with support/ports.py beside it; band resubmitted 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd (superseding 6dccf8 d78082 97abb7 f35ec0, which failed). Branch measures 8d9e71 6ba43b were skipped; they go again after the fix.
 
 Read whole: 261208-022452-f4d48b (main fb44f6b1 at consensus 83cb64e) and 261208-023704-31c6eb (this branch at 83cb64e) both failed to build, the same cause only: consensus main's worker.h needs a newer journal (`journal::Close`, `Store::found`, `Frontier::closed` missing at Detent's journal pin); no test ran. The lead moved Detent main's pins (consensus 1c52e44, journal with it); main merged (Detent:3d545153), builds without the override.
