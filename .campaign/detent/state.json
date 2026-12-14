@@ -47434,6 +47434,8 @@
     "reactor-dual-stack": {
       "accepted": {},
       "after": [],
+      "base": "9e966bd6c7924a777158b46dec344897c60bbbb0",
+      "branch": "quest/detent/reactor-dual-stack",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -47450,6 +47452,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/reactor-dual-stack",
       "landed": [],
       "lenses": [],
       "milestone": "Release (D193)",
@@ -47457,9 +47460,10 @@
       "provides": [],
       "repo": "../reactor",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "A listener bound to :: accepts IPv4 and IPv6 on every OS",
-      "updated": "2026-12-14T07:56:06"
+      "updated": "2026-12-14T07:56:26",
+      "worktree": "../reactor-wt/detent/reactor-dual-stack"
     },
     "reactor-on-wheel": {
       "accepted": {},
