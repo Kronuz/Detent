@@ -17047,18 +17047,47 @@
       "files": [
         "test/completion_asio_test.cc"
       ],
-      "journal": "../Detent-wt/detent/consensus-completion-asio",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-14T08:08:19",
+          "ci_skipped": "8 of 9 legs green at 30333d63 (run 49222928701, freebsd, macos-arm64, linux gcc/clang/arm64, asan-ubsan, tsan); the macos-x86_64 leg was cancelled at 60 min inside the ccache setup step (brew builds ccache/ninja from source on Intel since Homebrew dropped Intel bottles), before configure; fixed by quest cpp-libraries-intel-llvm",
+          "commit": "30333d63d847d890516b1c51c91d441ed734ff22",
+          "criteria": {
+            "A1": "[manual] lead (2026-12-13): completion:9289796 bsd_completion.h:100-119 submits native aio only under __FreeBSD__; the A1 probe at main (native=0) and consensus main CI (macos-x86_64, macos-arm64) fail the same test",
+            "A2": "261213-215415-9630bf",
+            "A3": "261213-232931-765be7"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "30333d63d847d890516b1c51c91d441ed734ff22",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261213-232931-765be7",
+              "level": "light",
+              "seconds": 1190.1,
+              "state": "done",
+              "what": "consensus-completion-asio check suite at 30333d63d847"
+            }
+          ],
+          "final": true,
+          "from": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
+          "reason": "",
+          "tested": "30333d63d847d890516b1c51c91d441ed734ff22"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "consensus_completion_asio passes on macOS x86_64 (native Worker checkpoint durable publication)",
-      "updated": "2026-12-13T21:47:04",
-      "worktree": "../consensus-wt/detent/consensus-completion-asio"
+      "updated": "2026-12-14T08:08:22",
+      "worktree": ""
     },
     "consensus-create-from-capture": {
       "accepted": {
