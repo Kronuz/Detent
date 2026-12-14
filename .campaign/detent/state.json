@@ -13915,6 +13915,21 @@
       "id": "msg-1213",
       "notice": "skill landed f3e61558691e3da056e1f13b85ffc23fe448eec2",
       "text": "campaign skill: 4 commits landed on agent-campaign's main, not installed here yet: agent-campaign:3dd1bbe Start clears a park; set refuses a branchless resume; agent-campaign:d3244ba Mutant: start keeps the park; agent-campaign:5a129c1 Revert \"Mutant: start keeps the park\"; agent-campaign:f3e6155 Start drops the park's reason too"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T02:18:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T02:18:57",
+      "by": "campaign",
+      "closed": "A2 9630bf 20/20, A3 765be7 passed, A1 manual; CI run 49222928701 rerun (cancelled, not failed); lands when green",
+      "id": "msg-1214",
+      "settles": {
+        "todo": "54c841b3"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-completion-asio (its journal waits on jobs 261213-215415-9630bf and 261213-215418-733d81, which ended (done, timeout) 4 h ago; new): `campaign status consensus-completion-asio`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
