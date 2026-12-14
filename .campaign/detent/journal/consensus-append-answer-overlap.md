@@ -149,7 +149,12 @@ classifier; it only warms the slot. Round 3 trace, pending: 261214-105005-61c9a6
 append_overlap 300 600 with a 3 s trace). Fix head consensus:9addf16 probe, pending:
 261214-110548-d824c0 (read_lease_test all, worker_test --lease-cover and --lease-held,
 append_overlap 300-600 and 100-200 each its own run). Every mutant point applies at 9addf16 (37 of
-read_lease_mutants.py; tools/mutants.sh --check 17, driver_mutants.py check 45).
+read_lease_mutants.py; tools/mutants.sh --check 17, driver_mutants.py check 45). d824c0 failed: every case
+of read_lease_test and both worker modes pass, but append_overlap fenced its leaders ("persistence
+lacks preowned reservation"): an answer stepped whole during a persist allowed a commit at
+Persisted that no permit funded (the answer's own Receive plan never ran). Fixed at
+consensus:9fb8f11 (Worker::fund_commit; mutant commit-unfunded). Probe, pending:
+261214-113106-560b53 (the same set, 300-600 with a 3 s trace).
 
 | Criterion | Evidence |
 |---|---|
