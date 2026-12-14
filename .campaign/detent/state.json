@@ -47501,18 +47501,48 @@
         "ARCHITECTURE.md",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/reactor-dual-stack",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-14T09:58:48",
+          "ci_skipped": "8 of 9 legs green at f3775667 (run 49329457131, freebsd-x86_64, macos-arm64, asan-ubsan, tsan, linux gcc/clang/arm64); macos-x86_64 cancelled at 60 min in the ccache setup step (Homebrew Intel bottles gone), before configure; fixed by quest cpp-libraries-intel-llvm",
+          "commit": "f37756673f2486a3b6adfecc573a6802023de05a",
+          "criteria": {
+            "A1": "261214-080204-556e2d; fails without: 261214-080202-246b71",
+            "A2": "261214-080205-0dbb25",
+            "A3": "CI waived by --no-ci",
+            "A4": "[artifact] reactor ARCHITECTURE.md \"Binding N reactors to one port\" (wildcard v6 is dual-stack on every OS)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "f37756673f2486a3b6adfecc573a6802023de05a",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-080205-0dbb25",
+              "level": "light",
+              "seconds": 106.4,
+              "state": "done",
+              "what": "reactor-dual-stack check suite at f37756673f24"
+            }
+          ],
+          "final": true,
+          "from": "9e966bd6c7924a777158b46dec344897c60bbbb0",
+          "reason": "",
+          "tested": "f37756673f2486a3b6adfecc573a6802023de05a"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../reactor",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "A listener bound to :: accepts IPv4 and IPv6 on every OS",
-      "updated": "2026-12-14T09:58:15",
-      "worktree": "../reactor-wt/detent/reactor-dual-stack"
+      "updated": "2026-12-14T09:58:49",
+      "worktree": ""
     },
     "reactor-on-wheel": {
       "accepted": {},
