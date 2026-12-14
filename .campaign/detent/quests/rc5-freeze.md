@@ -5,32 +5,33 @@ Risk: critical. The lead writes this quest; contributors read it and never edit 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Compatible upgrade and rollback (D5, D9): the fixtures and transcript of release 1's formats and
+surfaces, the reader ABI asserts, the relay layout rule, the authority's refusal text, the
+configuration and CLI rules (strict configuration, rollback restores the previous configuration, the
+previous release's CLI flags a subset of HEAD's, D210) and D9's cross-version job. Every before-tag
+quest lands first: this quest records the bytes they settle (D1's before-tag table; Detent's journal
+and consensus pin bump included). Design: D1 row 4, D3, D5 and D9 of docs/design/release-
+candidate.md (rc5-release-candidate branch, Detent:91ab11c0).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 Quest 4's ctests (fixtures, ABI, relay rule, authority refusal) pass through `campaign verify rc5-freeze`; R2's agent-store refusal tests are cited, not rebuilt.
+- A2 D9's cross-version job passes at the head.
+- A3 A mutant that changes a frozen byte (the `DTDIST01` frame's field order, or `detent_open_options`'s field offsets) is killed (--fails-without).
+- A4 The configuration and CLI rules of D5 are tests by value: unknown keys refused, rollback restores the previous configuration, the previous release's flags a subset of HEAD's.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+`--version` prints one line, `<binary> <MAJOR.MINOR.PATCH> (<commit>)`, and exits 0 (rc5-install);
+rc5-services and rc5-freeze assert it. Route prefixes live in one constant per script.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-13): split from rc5-release-candidate's design D1 (Detent:91ab11c0), with the
+  owner's answers D201-D211.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>

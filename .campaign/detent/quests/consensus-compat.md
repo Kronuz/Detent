@@ -5,32 +5,33 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+D210 (4), Xapiand audit F6, F7 and Detent's post-release audit X3: Peers' `DTHL0001` and the node
+hello `DTHL0003` carry a version range, accept a longer hello and unknown flag bits, and refuse a
+disjoint range naming both ranges; a refusal of a foreign magic names the received magic and its own
+(X3). The group records a durable feature level, `active_level = 1`, and a member whose highest
+level is lower refuses it, naming both. The mechanism follows Xapiand's
+`docs/design/compatibility.md` once it lands; until then the audit rows state it.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 Hellos by value: an overlapping range connects at the highest common version; a longer hello and unknown flag bits are accepted; a disjoint range is refused naming both ranges; a foreign magic is refused naming both magics; each failing without the change (--fails-without).
+- A2 The feature level is durable across restart and snapshot install; a member whose highest level is below `active_level` refuses to join or start, naming both: tests by value.
+- A3 Mutants that accept a disjoint range or ignore the level are killed.
+- A4 [artifact] `docs/mechanisms/hello.md` and `docs/mechanisms/feature-level.md` state the range, the level and the refusals.
+- A5 The suite, TSan and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+`--version` prints one line, `<binary> <MAJOR.MINOR.PATCH> (<commit>)`, and exits 0 (rc5-install);
+rc5-services and rc5-freeze assert it. Route prefixes live in one constant per script.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-13): split from rc5-release-candidate's design D1 (Detent:91ab11c0), with the
+  owner's answers D201-D211.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>

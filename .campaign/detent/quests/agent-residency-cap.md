@@ -5,32 +5,30 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The agent bounds R2's residency (D208 Q7, D7): an option caps wired bytes and mappings, with a
+default under `vm.max_map_count`'s headroom (on Linux one mapping per file, 6,003 at S1000, against
+65,530) and a bounded default on macOS, where RLIMIT_MEMLOCK is unlimited and the agent would
+otherwise wire the whole store. Status shows the cap, what is wired and what the cap refused.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 Tests by value: with a cap below the store, the agent wires at most the cap's bytes and mappings, counts the rest as capped (not refused), and reads them normally; failing without the cap (--fails-without).
+- A2 The default cap on Linux leaves `vm.max_map_count` headroom (stated as a number in the doc) and on macOS bounds wired bytes: a test by value of the default.
+- A3 [artifact] `docs/mechanisms/store-residency.md` states the option, its default and why.
+- A4 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+`--version` prints one line, `<binary> <MAJOR.MINOR.PATCH> (<commit>)`, and exits 0 (rc5-install);
+rc5-services and rc5-freeze assert it. Route prefixes live in one constant per script.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-13): split from rc5-release-candidate's design D1 (Detent:91ab11c0), with the
+  owner's answers D201-D211.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>

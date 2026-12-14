@@ -5,32 +5,31 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The documents release 1 ships: the product contract (topology, capacity profile, retry and result
+horizon, staleness, restore, audit limits, reader-before-writer upgrade), usage and services pages,
+the install page (brew and RPM), the upgrading page quoting D5, the security page (D47 #25, #26),
+limits and configuration with measured numbers. Design: D1 row 5 of docs/design/release-candidate.md
+(rc5-release-candidate branch, Detent:91ab11c0).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 [artifact] `docs/PRODUCTION_CONTRACT.md`: the product contract (rc5 A5).
+- A2 [artifact] `docs/USAGE.md` and `site/src/content/docs/reference/limits.md`: installation and measured limits (rc5 A7), each number citing its job.
+- A3 [artifact] `site/src/content/docs/operations/upgrading.md` quotes D5's contract.
+- A4 The docs build and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+`--version` prints one line, `<binary> <MAJOR.MINOR.PATCH> (<commit>)`, and exits 0 (rc5-install);
+rc5-services and rc5-freeze assert it. Route prefixes live in one constant per script.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-13): split from rc5-release-candidate's design D1 (Detent:91ab11c0), with the
+  owner's answers D201-D211.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>

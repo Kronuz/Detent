@@ -5,32 +5,32 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Clean installation and build profiles (full, agent, sdk) with every dependency pinned and no live
+overrides, and the versions (D205, D12): every binary's `--version` prints one line `<binary>
+<MAJOR.MINOR.PATCH> (<commit>)` and exits 0; `libdetent_reader` exports `detent_version()` (C ABI)
+and the C++ API its version; `project(detent VERSION 1.0.0)` is the one source, the commit from git,
+else `.git_archival.txt`. The version task goes first, so namespace-s6-authority-delete waits on a
+small change only. Design: D1 row 2 and D12 of docs/design/release-candidate.md (rc5-release-
+candidate branch, Detent:91ab11c0).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 `campaign job submit --for A1 --minutes 60 -- tests/release/install/clean_install.sh {full,agent,sdk} $JOB_OUT` passes here, and `ci:install-linux-x86_64`, `ci:install-linux-arm64`, `ci:install-macos-arm64`, `ci:install-freebsd` and `ci:pin-check` pass at the head.
+- A2 Each install leg asserts each installed binary's `--version` and a C consumer of the installed `libdetent_reader` printing `detent_version()`, both equal to `project(VERSION)` and the source commit; a tarball build without `.git` reads the commit from `.git_archival.txt`.
+- A3 A mutant that drops the live-override check is killed (--fails-without).
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+`--version` prints one line, `<binary> <MAJOR.MINOR.PATCH> (<commit>)`, and exits 0 (rc5-install);
+rc5-services and rc5-freeze assert it. Route prefixes live in one constant per script.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-13): split from rc5-release-candidate's design D1 (Detent:91ab11c0), with the
+  owner's answers D201-D211.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>

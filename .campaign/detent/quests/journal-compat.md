@@ -5,32 +5,31 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The journal's turn log carries a version field (D210 (4), Xapiand audit F2; today
+`turn_log_format.h:448-452` has none): a reader refuses an unknown version as "unsupported", naming
+both versions, never reading it as a gap, so a later minor release can add a format under D5. The
+mechanism follows Xapiand's `docs/design/compatibility.md` (quest xapiand:compat-rules) once it
+lands; until then the audit's F2 row states it.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A turn log written by this release records its version; a reader given a higher version refuses it as unsupported naming both, and a log is never read as a gap: tests by value, failing without the field (--fails-without).
+- A2 A mutant that reads an unknown version as current is killed.
+- A3 [artifact] The journal's mechanism doc states the field, its place and the refusal.
+- A4 The suite, TSan and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+`--version` prints one line, `<binary> <MAJOR.MINOR.PATCH> (<commit>)`, and exits 0 (rc5-install);
+rc5-services and rc5-freeze assert it. Route prefixes live in one constant per script.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-13): split from rc5-release-candidate's design D1 (Detent:91ab11c0), with the
+  owner's answers D201-D211.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
