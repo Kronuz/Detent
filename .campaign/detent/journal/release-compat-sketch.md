@@ -13,7 +13,7 @@ Nothing: the sketch is written, committed and pushed.
 
 ## Next
 
-1. Lead: record A2 (a Decisions row) from the doc's "For the lead (A2)" section.
+1. Lead: A2 recorded as D211 (Detent:29c5d460).
 
 ## Blocked on
 
@@ -31,7 +31,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] `docs/design/post-release-compat.md` |
-| A2 | [decision] the lead's Decisions row (pending) |
+| A2 | D211 |
 
 No jobs: a docs-only design quest. No messages to answer.
 
