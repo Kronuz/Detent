@@ -13750,6 +13750,39 @@
         "todo": "1715078c"
       },
       "text": "to do, critical path first:\ntodo: review consensus-peers-spki (its journal says ready for review; then launch its correctness review; new): `campaign set consensus-peers-spki status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-13T21:44:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-13T21:44:30",
+      "by": "campaign",
+      "closed": "answered by D212; voter-read-freshness parked after consensus-append-answer-overlap",
+      "id": "msg-1203",
+      "settles": {
+        "todo": "9ab15b5e"
+      },
+      "text": "to do, critical path first:\ntodo: answer voter-read-freshness (its journal waits on the lead: blocked on lead: the lease lapses under writes because a follower answers appends only between persists (consensus); see Blocked on 1; it asks: 1. Lead (consensus, outside the file set): under steady writes a follower's lease lapses, because consensus steps and answers appends, heartbeats included, only between persists (~300 ms each here), so both the leader's anchor and the follower's grant age by a persist each. test_relay_read_lease's\u2026; new): `campaign status voter-read-freshness`, answer it (`campaign message voter-read-freshness TEXT`), or park it with a reason"
+    },
+    {
+      "at": "2026-12-13T21:43:42",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1200"
+    },
+    {
+      "at": "2026-12-13T21:43:42",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1201"
+    },
+    {
+      "at": "2026-12-13T21:43:43",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1202"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
