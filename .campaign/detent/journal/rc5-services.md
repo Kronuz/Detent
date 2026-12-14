@@ -5,8 +5,20 @@ Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 
 ## Doing
 
-Round 4 (Detent:051b117b, merged with main) pushed; its Release services, Bottles and RPM runs
-are being watched. Unmanaged probe resubmitted at the new head.
+Round 4 at Detent:a29f511e (Release services 49267447578, Bottles 49267447585; RPM not
+triggered, no RPM path changed: round 3's 49244703379 stands), read whole:
+
+- rc.d agent, authority, relay: every lifecycle check PASS, memlock unlimited (at start and after
+  the crash restart), stops end the pid, `keeps` both ways; each FAILs only at `--version`. The
+  VM job ended in minutes (no leftover supervisors).
+- systemd x3 and launchd agent/authority/relay (macos-15): every check PASS (29, 17, 25; 30, 18,
+  26 PASS lines); each FAILs only at `--version`. launchd prepare-runtime (macos-15): PASS.
+- macOS 26: Build (macos-26) again "not acquired by Runner of type hosted" (GitHub capacity); its
+  four legs fail at the artifact download. Re-run of that job and its legs: attempt 2 of
+  49267447578, being watched. Round 2 ran them green but for `--version`.
+- Bottles macos-15, macos-26, macos-15-intel: `brew trust --tap` works (no deprecation warning);
+  `test do` FAILs only at `detent --version`.
+- Unmanaged probe 261214-024051-4e106b (a29f511e): queued.
 
 Round 3 runs at Detent:be5192bc (Release services 49244703241, Bottles 49244703337, RPM
 49244703379), read whole:
@@ -104,7 +116,8 @@ Nothing yet. Final evidence waits on rc5-install (`--version`) and agent-residen
 | A3 | <no evidence yet> |
 | A4 | <no evidence yet> |
 
-Examined: unmanaged probe 261213-220834-394bb8 (failed before its first check; fixed round 4).
+Examined: unmanaged probe 261213-220834-394bb8 (failed before its first check; fixed round 4);
+unmanaged probe 261214-024051-4e106b at Detent:a29f511e (pending).
 
 ## Result
 
