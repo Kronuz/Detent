@@ -16693,8 +16693,7 @@
       ],
       "consumes": [],
       "files": [
-        "test/completion*",
-        "test/*completion*"
+        "test/completion_asio_test.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -16705,7 +16704,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "consensus_completion_asio passes on macOS x86_64 (native Worker checkpoint durable publication)",
-      "updated": "2026-12-13T21:45:59"
+      "updated": "2026-12-13T21:46:14"
     },
     "consensus-create-from-capture": {
       "accepted": {
