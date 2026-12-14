@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-120741-ae4e7c 261214-120744-a33844 261214-120749-f2d74a 261214-120753-b549f4 261214-120755-223600 261214-120758-6ee0d3 261214-120800-7c41eb 261214-120803-11da0c 261214-120805-aa4b88 261214-120808-a7bff5 261214-120810-196636 261214-120813-79ff22 261214-120815-d82323 261214-120817-9bf116 261214-120820-dfaad2 261214-120822-b43b6f 261214-120824-d4b5e7 261214-120827-2c9ab2 261214-120829-8f2df2 261214-120831-e4490d 261214-120834-f212ae 261214-120836-56e4bc
+State: ready for review (round 6, D217, at journal:3f38098: a4bf4f1 + the append-skips-cut anchor; evidence next)
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
