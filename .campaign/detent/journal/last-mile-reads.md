@@ -24,6 +24,16 @@ Fresh contributor (the last one's context filled).
   line 448, ebbaf8 line 427, ae30a6 line 295, 4cd410 "FAIL test_store_residency: partial"), native
   40faae (244: 100% passed, test_local_trusted_paths skipped as before), pins cb7478 "0 mismatches",
   smokes 8588ec and ee2d19 (exit 0, light, numbers not used), the seven A3 reruns (exit 0, no FAIL).
+- Branch CI (49222538731, at a3fdbe8a, code 9f64a7c2) failed in linux-asan-ubsan and linux-tsan, only
+  "FAIL test_store_residency: check failed at test_store_residency.cc:313 / refused: the child failed":
+  Linux's POSIX_FADV_DONTNEED keeps pages any mapping holds, and the store maps reader files it does
+  not wire, so the refused case's eviction could not show "nothing wired". Fixed at Detent:b7e60e00
+  (test only): on Linux refused, partial and wired check `VmLck` (0; the two wired files' pages; the
+  wanted files' pages). Class: every eviction-based wiring check in the file (wired, refused,
+  partial; granted's after-close and collected checks run with no mapping left, so they stand).
+  Proof is CI on Linux: the run at the fix (pushed).
+- Docs CI (49222538362) fails on `tests/docs/rule_exceptions.txt` line 16 (outside the file set):
+  Blocked on.
 - Perf note at the head: Verdict, release table (29 of 31 met; C3 S4, C3 S1000 miss; C2 S4 unchanged
   met at 935 us p99), the misses' phases, step 3's section. 10ee18 resubmitted as 86a7b4 (after
   a906a7, so the slot runs one exclusive at a time).
@@ -201,6 +211,11 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Blocked on
 
+- Lead: Docs CI fails since step 3's doc edit (Detent:143ea8e6): `tests/docs/rule_exceptions.txt` line
+  16 lists trusted-restart.md's old sentence (with `.read`), so check_docs.py reports it REMOVED and
+  the new sentence (line 66, "the 512-byte `.image` (its 320-byte root ...") unlisted. Fix: replace
+  line 16's second field with line 66's text, reason unchanged ("a size of 320 bytes, not a mode").
+  Recommend widening the file set to that one file, or the lead commits it.
 - (answered: msg-1010, the lead widened the file set to every site below; done at Detent:143ea8e6.)
 - Lead (msg-1010, historical): step 3 needs sites outside the file set. Needed to compile once `ReaderMetadata`
   leaves names.hh: `tests/detent_system/prepared_client_probe.cc` (writes a `.read`; becomes `.image`'s
@@ -222,6 +237,9 @@ Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 ## Evidence
 
 Session 17 (at Detent:4eb8801e, code Detent:9f64a7c2):
+- At the fix Detent:b7e60e00 (State at Detent:b7e60e00's successor): test_store_residency (macOS)
+  and the native suite and pins: job ids in the next journal commit's Evidence; Linux by the
+  branch's CI run at the push.
 - Fails-without l1-prepass at the rebuilt mutant Detent:3457b7dd: 261214-024817-7f6dd9 (replaces
   b5faa6, whose mutant reverted nothing).
 - Step 3 before/after, C2 S4 head vs e372732b: 261214-024809-86a7b4 (exclusive, after a906a7;
@@ -318,6 +336,11 @@ cells, and the ranked plan. No product code changed. Open: A3 to A5, which need 
 
 ## Rulings I made
 
+- On Linux the residency test checks wiring by `VmLck` instead of by eviction: fadvise cannot drop
+  a page a mapping holds, so the eviction check there tested the kernel, not the store. Not a
+  loosening (D152): the count is the lock itself, exact, and macOS keeps the eviction checks.
+- mutant/lmr-l1-prepass rebuilt (Detent:3457b7dd): its first branch carried only half of mutants.py's
+  `refusal-before-lock`; the test was right.
 - L1's refusal moved into `AgentStore::startup` (the review's preferred fix): the layout field first,
   the 12-byte head past the bound, an older root at any entry in `verify`; readers report and touch
   nothing. `read_selected`'s unnamed bound is `table_bytes(2^20)` like the named one: the one-entry
