@@ -5,6 +5,14 @@ Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 
 ## Doing
 
+Round 5 (Detent:2a177ae1, the unmanaged pid-mode expectation) pushed; its Release services run
+is watched, macOS 26 legs included (attempt 2 of 49267447578 built macos-26 but its legs sat queued
+on GitHub's macOS capacity; superseded by the push).
+
+Unmanaged probe 261214-070817-35ee1c (Detent:2a177ae1): all 25 lifecycle checks PASS (authority,
+agent, relay: start, ready, --status, directories, SIGTERM stop and restart each with the others
+running); FAIL only at `detent --version` (rc5-install).
+
 Round 4 at Detent:a29f511e (Release services 49267447578, Bottles 49267447585; RPM not
 triggered, no RPM path changed: round 3's 49244703379 stands), read whole:
 
@@ -120,7 +128,8 @@ Nothing yet. Final evidence waits on rc5-install (`--version`) and agent-residen
 | A4 | <no evidence yet> |
 
 Examined: unmanaged probe 261213-220834-394bb8 (failed before its first check; fixed round 4);
-unmanaged probe 261214-024051-4e106b at Detent:a29f511e (FAIL at the pid mode expectation, R12).
+unmanaged probe 261214-024051-4e106b at Detent:a29f511e (FAIL at the pid mode expectation, R12);
+unmanaged probe 261214-070817-35ee1c at Detent:2a177ae1 (every lifecycle check PASS; `--version` FAIL).
 
 ## Result
 
