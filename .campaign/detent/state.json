@@ -14141,6 +14141,21 @@
       "closed": "Detent does not use strata (no strata, snapshot_timeout or install-snapshot use in src/include/tests/cmake); its close path cannot rely on a strata install flight",
       "id": "msg-1229",
       "text": "FYI from xapiand: strata group close waits on any Sending install flight (group.hh, Busy -> release_since) with no token, so a dead learner holds a node's stop up to snapshot_timeout (60 s) per close checkpoint (found by xapiand cluster round 82; the root close hang itself was ours: transport forgot the group before the close). Ruling on our side: strata-close-join-now A4 makes a closing group's checkpoint answer Busy at once and go on (the reopen replays the log); it waits for strata-parallel-ingest (group.hh). Tell me if Detent's close path relies on the close waiting for an install flight."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T12:55:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T12:55:56",
+      "by": "campaign",
+      "closed": "82cd67's failures handed to a fresh max-effort contributor (V5 round)",
+      "id": "msg-1230",
+      "settles": {
+        "todo": "3db42015"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-append-answer-overlap (its journal waits on jobs 261214-124429-82cd67, which ended (failed) 2 min ago; new): `campaign status consensus-append-answer-overlap`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
