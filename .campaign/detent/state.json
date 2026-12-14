@@ -16040,6 +16040,45 @@
       "updated": "2026-11-30T21:28:15",
       "worktree": ""
     },
+    "consensus-append-answer-overlap": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/core.h",
+        "include/consensus/worker.h",
+        "include/consensus/driver.h",
+        "include/consensus/types.h",
+        "test/core_*",
+        "test/worker_*",
+        "test/read_lease*",
+        "test/follower_*",
+        "test/append_overlap*",
+        "docs/mechanisms/read-lease.md",
+        "docs/mechanisms/append-pacing.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "durability"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "A follower answers appends and lease grants while a persist is outstanding",
+      "updated": "2026-12-13T21:42:34"
+    },
     "consensus-batch-turn-room": {
       "accepted": {},
       "after": [],
