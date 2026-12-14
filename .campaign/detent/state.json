@@ -13987,6 +13987,21 @@
       "closed": "noted: lead restarts with campaign worker when jobs are queued and nothing runs for 10+ min with no holds, until worker-watchdog lands",
       "id": "msg-1218",
       "text": "Heads-up: the worker was down ~4 h today (02:52-07:06 PST) and waits didn't restart it; cause not yet known, quest worker-watchdog will find it. Until it lands: if status shows jobs queued and nothing running for 10+ min with no holds, run `campaign worker` (it exits at once if a live one exists)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T07:17:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T07:17:22",
+      "by": "campaign",
+      "closed": "iteration 837e3a passed; fresh contributor submits round-4 evidence",
+      "id": "msg-1219",
+      "settles": {
+        "todo": "b73024ed"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-append-one-barrier (its journal waits on jobs 261214-032022-837e3a, which passed 3 min ago; new): `campaign status journal-append-one-barrier`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
