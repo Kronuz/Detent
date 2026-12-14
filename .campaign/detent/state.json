@@ -15252,7 +15252,8 @@
         "site/src/content/docs/**",
         "docs/design/async-drivers-bench/peers_cost.cc",
         "cmake/dependencies.json",
-        "cmake/DependencyPins.cmake"
+        "cmake/DependencyPins.cmake",
+        "tests/detent_relay/test_relay_service.py"
       ],
       "history": [
         {
@@ -15287,12 +15288,11 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "the consensus pin bump: peers_cost.cc:72 calls the removed certificate_fingerprint",
       "repo": ".",
       "risk": "normal",
       "status": "active",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "updated": "2026-12-09T07:28:24",
+      "updated": "2026-12-14T13:33:15",
       "worktree": "../Detent-wt/detent/authority-spki-pins"
     },
     "authority-test-reliability": {
