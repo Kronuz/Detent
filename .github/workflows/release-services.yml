@@ -46,7 +46,7 @@ jobs:
           cmake --build build --parallel 4 --target $TARGETS
           mkdir -p stage/usr/local/bin
           for b in detent detent-agent detent-authority detent-relay; do install -m 0755 build/src/$b stage/usr/local/bin/; done
-          tar -C stage -czf binaries.tar.gz usr
+          tar -C stage/usr/local -czf binaries.tar.gz bin
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: binaries-linux
@@ -68,7 +68,7 @@ jobs:
         with:
           name: binaries-linux
       - name: Install the binaries in /usr/local/bin
-        run: sudo tar -C / -xzf binaries.tar.gz
+        run: sudo tar -C /usr/local -xzf binaries.tar.gz
       - name: Lifecycle
         run: sudo tests/release/services/lifecycle.sh systemd ${{ matrix.leg }}
       - name: Journal
@@ -96,7 +96,7 @@ jobs:
           cmake --build build --parallel 3 --target $TARGETS
           mkdir -p stage/usr/local/bin
           for b in detent detent-agent detent-authority detent-relay; do install -m 0755 build/src/$b stage/usr/local/bin/; done
-          tar -C stage -czf binaries.tar.gz usr
+          tar -C stage/usr/local -czf binaries.tar.gz bin
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: binaries-${{ matrix.os }}
@@ -121,8 +121,8 @@ jobs:
       - name: Install the binaries in /usr/local/bin
         run: |
           brew install lz4 zstd openssl@3
-          sudo mkdir -p /usr/local
-          sudo tar -C / -xzf binaries.tar.gz
+          sudo mkdir -p /usr/local/bin
+          sudo tar -C /usr/local -xzf binaries.tar.gz
       - name: Lifecycle
         run: sudo tests/release/services/lifecycle.sh launchd ${{ matrix.leg }}
       - name: Logs
@@ -145,7 +145,7 @@ jobs:
           cpu: 4
           mem: 12288
           copyback: false
-          prepare: pkg install -y bash cmake curl git lz4 ninja sudo zstd
+          prepare: pkg install -y bash cmake curl git liblz4 ninja sudo zstd
           run: |
             set -e
             cmake -S . -B build $CMAKE_ARGS

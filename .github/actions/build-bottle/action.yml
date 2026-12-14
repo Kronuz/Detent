@@ -47,6 +47,11 @@ runs:
         SRC_SHA="$(curl -fsSL "$SRC_URL" | shasum -a 256 | cut -d' ' -f1)"
         awk -v u="$SRC_URL" -v s="$SRC_SHA" -v v="$VER" '/^  url /{next} /^  sha256 "/{next} /^  version "/{next} {print} /^  homepage /{print "  url \"" u "\""; print "  sha256 \"" s "\""; if (v != "") print "  version \"" v "\""}' "$FORMULA" > "$FORMULA.tmp" && mv "$FORMULA.tmp" "$FORMULA"
         grep -E '^  (url|sha256|version) ' "$FORMULA"
+        # Intel macOS is Homebrew's Tier 3: no bottles, and a dependency builds from source only
+        # when named.
+        if [ "$(uname -m)" = x86_64 ]; then
+          brew install --build-from-source $(brew deps -n --include-build "$TAP/detent")
+        fi
         brew install --build-bottle "$TAP/detent"
         # The formula's test do: a knob read from its default, and each binary's --version.
         brew test "$TAP/detent"

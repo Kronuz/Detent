@@ -5,7 +5,9 @@
 # EL8's glibc 2.28 is the floor every newer distribution meets. gcc-toolset-14 links the libstdc++
 # symbols newer than EL8's into the binaries. EL8 ships OpenSSL 1.1 and Detent needs 3, so OpenSSL,
 # lz4 and zstd build here statically from the sources pins.json names, each tarball checked against
-# its SHA-256: the package needs only glibc, libstdc++ and libz at runtime. CPack's settings are
+# its SHA-256: the package needs only glibc, libstdc++ and libz at runtime. EL8's kernel headers
+# (4.18) lack io_uring operations the completion library names, so the build compiles against a
+# pinned LTS kernel's UAPI headers; the running kernel is probed at runtime. CPack's settings are
 # cpack.cmake's, passed as CMAKE_PROJECT_INCLUDE.
 #
 # Usage: build.sh SOURCE_DIR OUTPUT_DIR
@@ -33,6 +35,7 @@ dnf install -y \
 	perl-Time-Piece \
 	python3.11 \
 	rpm-build \
+	rsync \
 	tar \
 	xz \
 	zlib-devel
@@ -52,12 +55,16 @@ pin() { # NAME FIELD: a field of pins.json's entry NAME
 }
 
 fetch() { # NAME: downloads and unpacks NAME's pinned tarball into $work/NAME, checking its SHA-256
-	local name=$1 tarball=$work/$1.tar.gz
+	local name=$1 tarball=$work/$1.tarball
 	curl -fsSL --retry 3 -o "$tarball" "$(pin "$name" url)"
 	echo "$(pin "$name" sha256)  $tarball" | sha256sum -c - || { echo "FAIL pins: $name tarball SHA-256" >&2; exit 1; }
 	mkdir "$work/$name"
-	tar -C "$work/$name" --strip-components=1 -xzf "$tarball"
+	tar -C "$work/$name" --strip-components=1 -xf "$tarball"
 }
+
+fetch linux-headers
+make -C "$work/linux-headers" headers_install INSTALL_HDR_PATH="$deps"
+rm -rf "$work/linux-headers"
 
 fetch openssl
 # OPENSSLDIR is EL's: a host's configuration and CA bundle, when one names them, are found there.
@@ -80,6 +87,8 @@ cmake -S "$src" -B "$build" -G Ninja \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_INSTALL_PREFIX=/usr \
 	-DCMAKE_PREFIX_PATH="$deps" \
+	"-DCMAKE_C_FLAGS=-isystem $deps/include" \
+	"-DCMAKE_CXX_FLAGS=-isystem $deps/include" \
 	-DOPENSSL_ROOT_DIR="$deps" \
 	-DOPENSSL_USE_STATIC_LIBS=TRUE \
 	-DCMAKE_PROJECT_INCLUDE="$here/cpack.cmake" \

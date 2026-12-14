@@ -251,6 +251,9 @@ await_ready() { # DAEMON: publishes the next value where it proves delivery, the
 	[ "$1" = authority ] || publish "$CONFIG" "$PORT" "$value"
 	wait_until "$READY_SECONDS" "$1: ready" ready "$1" "$value"
 	if [ "$1" = authority ]; then
+		# A restarted authority still holds what it acknowledged before.
+		[ "$value" = 42 ] || authority_reads "$CONFIG" "$PORT" "$((value - 1))" ||
+			fail "authority: the read of $KNOB is not $((value - 1)), the value it acknowledged before the restart"
 		publish "$CONFIG" "$PORT" "$value"
 		authority_reads "$CONFIG" "$PORT" "$value" || fail "authority: the read of $KNOB is not $value"
 	fi
@@ -289,6 +292,9 @@ initialize_agent_store() {
 	value=$((value + 1))
 	publish "$CONFIG" "$PORT" "$value"
 	wait_until "$READY_SECONDS" "agent: the initializing run delivers $KNOB=$value" reads "$value" --system
+	# A stop before the agent announces ready is a failed start (exit 1); wait for the announcement.
+	wait_until "$READY_SECONDS" "agent: the initializing run announces ready" \
+		grep -q 'managed local store ready' "$CONFIG/initialize.log"
 	kill -TERM "$pid"
 	wait "$pid" || status=$?
 	[ "$status" = 0 ] || fail "agent: the initializing run exited $status: $(cat "$CONFIG/initialize.log")"
