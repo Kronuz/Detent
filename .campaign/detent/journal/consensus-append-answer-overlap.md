@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261214-113106-560b53
+State: working
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,30 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 5 (fix round 3, V5: table first, class sweep, evidence at one head). Probe
+261214-113106-560b53 (consensus:9fb8f11), read whole: read_lease_test all ok, worker_test
+--lease-cover 9/0 and --lease-held 6/0; append_overlap 300-600 FAILED: "every write taken commits
+and applies at node 1/3: applied 11 of 12" (both followers busy at the end), "an append without
+entries is answered 231 ms after it arrived", "the leader's lease never lapses: 331 passes without
+it" (min -14980); 100-200 FAILED: "answered 20 ms after it arrived" (no lapse). 9454 and 6940
+refusals of appends with entries.
+
+Cause (its 3 s trace): a follower refused its leader's append while its Worker waited on its own
+storage with the Core idle (6772 "refused 1<-2 rpc 65", node 1's IO 6741-7114 with nothing of its
+own to persist): `hold` held only at a busy Core, so the keepalives behind (rpc 68, 70, 72) waited
+231 ms. The harness ticks every ms, so maintenance (reclaim, 300-600 ms there) falls due every 16
+turns: a Worker waits on maintenance IO most of the time. The leader refuses answers the same way
+on its maintenance IO. The drain (3 x persist_max + 500) also ignored maintenance IO: each of its
+four storage stages can wait one first.
+
+Round 3 design (read-lease.md "The lease step", table at consensus:0bd4a96): one rule for every frame
+the Worker cannot step (it waits for any reason, or its sender's frame is held): lease part at
+arrival; done -> Accepted; else its sender's slot (one per connection) if empty or covered (append
+and answer covers in `Core::covers`); else Busy; held frames stepped whole at the first turn that
+can. Leader answers take the slot, so the whole-but-sends step, `fund_commit`, the Persisted
+reorder and the busy guards in receive_answer/acknowledge go (back to main's code). covers stays:
+the resend and commit-heartbeat rows need it.
 
 Session 4 (fix round 2, F1). Round 2's probes, read whole: 384483 (head consensus:bf80672) passes
 every read_lease_test case and fails A1 in both arms: 300-600 "an append without entries is
