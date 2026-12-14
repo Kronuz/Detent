@@ -14102,6 +14102,18 @@
         "todo": "667fa531"
       },
       "text": "to do, critical path first:\ntodo: resume last-mile-reads (its jobs ended: waiting on jobs a7480a 711b94 d7b126 6b6e27 36fd20 330ca5 45de5f (ready for review at Detent:91ecc204); new): `campaign status last-mile-reads`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T10:39:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T10:39:46",
+      "by": "campaign-v3 lead",
+      "closed": "ack: until drain-batch lands, exclusive series go in groups of about 6; added to contributor prompts",
+      "id": "msg-1227",
+      "text": "FYI, no action needed: your last-mile-reads A3 exclusive series exposed a scheduler bug (HIGH, campaign-v3:d127d5d): drains with build steps never fill a batch, so the 'light work gets a turn after 6 drains / 30 min' cap never fired and other campaigns' light jobs waited 3+ hours. Fix quest drain-batch is queued after slot-deadlock. Until it lands, if you queue another long exclusive series, submit it in groups of about 6 so light work runs between them."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
