@@ -16,7 +16,11 @@ follower holds its lease after every grant it steps" (min -15588: lease_until 0,
 stale answer); 100-200 "answered 3 ms after it arrived". 54cec4 (mutant lease-hold-off) fails the
 same three plus the same arm-2 line (max delay 488 ms): the hold alone changes little.
 
-Causes (reading; trace 261214-105005-61c9a6 at consensus:158e7d5 confirms or refutes):
+Causes, confirmed by trace 261214-105005-61c9a6 (consensus:158e7d5, the full log at
+~/.scratch/campaign/jobs/261214-105005-61c9a6/a1/log; `campaign job log` shows only its end):
+leader 2 refused flight-completing answers ("refused 2<-1 answer rpc 24 success 1 matched 2") for
+246-1043 ms each, and its lapse 5882-6349 ran exactly while both peers' answers waited; followers
+refused entry and commit appends behind the held slot (1<-2 rpc 47 420 ms, 3<-2 rpc 88 338 ms).
 
 - Follower: the one-append slot. A heartbeat with a commit to learn is not done (the commit needs a
   persist), so it takes the slot; the leader's next append (its whole answer came early, so the
