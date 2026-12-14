@@ -16778,7 +16778,8 @@
         "test/transport/**",
         "test/feature_level*",
         "docs/mechanisms/hello.md",
-        "docs/mechanisms/feature-level.md"
+        "docs/mechanisms/feature-level.md",
+        "docs/mechanisms/admission.md"
       ],
       "landed": [],
       "lenses": [
@@ -16793,7 +16794,7 @@
       "risk": "high",
       "status": "planned",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-13T21:52:06"
+      "updated": "2026-12-13T22:08:14"
     },
     "consensus-completion-asio": {
       "accepted": {},
