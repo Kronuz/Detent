@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261214-133859-996444 261214-133944-42e125 261214-133947-d2ca9f 261214-133949-173de6 261214-133951-8853f1 261214-133953-c0f242 261214-133955-6c9368 (and the 52 mutant jobs under Evidence); CI 49400306509
+State: waiting on jobs 261214-133944-42e125 261214-133947-d2ca9f 261214-133949-173de6 261214-133951-8853f1 261214-133953-c0f242 261214-133955-6c9368 (and the 52 mutant jobs under Evidence); CI 49400306509
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -238,8 +238,9 @@ Doing) and append_overlap 300-600 (894 passes lapsed); 100-200 passed; worker mo
 lapse tracing; no code change), cited here so a later head keeps it.
 d0132b failed only append_overlap 300-600 (Doing; Rulings 18, 21). Fix probe, pending:
 261214-132144-2cde80 at consensus:8d975b0.
-2cde80 passed all but 3 lease-slot checks (the test, Doing). Probe, pending: 261214-133859-996444
-at consensus:1ce81f2; every evidence job below runs after it.
+2cde80 passed all but 3 lease-slot checks (the test, Doing). Probe 261214-133859-996444 at
+consensus:1ce81f2 passed (read whole, 25 lines): worker_test lease-slot 59/0, lease-cover 9/0,
+lease-held 6/0; read_lease_test every case ok. Every evidence job below runs after it.
 
 Round 3 evidence at consensus:1ce81f2 (pushed; CI run 49400306509), each job after probe
 261214-133859-996444 (skipped if it fails):
