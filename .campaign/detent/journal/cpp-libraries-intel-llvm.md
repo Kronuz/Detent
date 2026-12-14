@@ -1,6 +1,6 @@
 # cpp-libraries-intel-llvm: journal
 
-State: working (Detent run 49328102464 queued on scratch/cpp-libraries-intel-llvm; runners scarce)
+State: working (Detent run 49330902011 queued on scratch/cpp-libraries-intel-llvm; runners scarce)
 Quest: .campaign/detent/quests/cpp-libraries-intel-llvm.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,11 +9,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-cpp-libraries quest branch pushed (conda-forge micromamba clang/clangxx/libcxx/libcxx-devel/lld on X64; brew on arm64; LLVM_PREFIX env). Detent scratch run 49328102464 (workflow_dispatch; push does not trigger scratch/**) waiting on macos runners. tools.yml dispatched on the quest branch for A3 (cmake.yml changes trigger no cpp-libraries workflow).
+cpp-libraries quest branch pushed (conda-forge micromamba clang/clangxx/libcxx/libcxx-devel/lld on X64; brew on arm64; LLVM_PREFIX env). Detent scratch run 49330902011 (49328102464 cancelled, superseded) (workflow_dispatch; push does not trigger scratch/**) waiting on macos runners. tools.yml dispatched on the quest branch for A3 (cmake.yml changes trigger no cpp-libraries workflow).
 
 ## Next
 
-1. Read run 49328102464 whole (grep FAIL/error; macos-x86_64 LLVM step time, build, tests); fix libc++/flat-map issues if any. 2. Record A1-A3 rows, delete scratch branch (remote) and worktree .scratch/detent/cpp-libraries-intel-llvm/wt.
+1. Read run 49330902011 (49328102464 cancelled, superseded) whole (grep FAIL/error; macos-x86_64 LLVM step time, build, tests); fix libc++/flat-map issues if any. 2. Record A1-A3 rows, delete scratch branch (remote) and worktree .scratch/detent/cpp-libraries-intel-llvm/wt.
 
 ## Blocked on
 
@@ -30,7 +30,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: Detent run 49328102464 |
+| A1 | pending: Detent run 49330902011 (49328102464 cancelled, superseded) |
 | A2 | pending: same run |
 | A3 | pending: tools.yml dispatch |
 | A4 | .github/workflows/cmake.yml, comment above the LLVM (macOS) run |
@@ -44,3 +44,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 arm64 keeps Homebrew LLVM: brew still has arm64 bottles and it is unchanged risk.
+
+Lead msg (ccache/ninja trap): one micromamba env on X64 now supplies ccache, ninja and, with macos_llvm, clang/libc++ (step "Tools (macOS x86_64)"); brew_packages stays brew (documented trap: callers keep it empty on x86_64). A1's 10 minutes covers all setup steps together; read per-step times from run 49330902011.
