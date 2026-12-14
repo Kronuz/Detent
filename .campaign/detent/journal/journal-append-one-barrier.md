@@ -89,7 +89,9 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 1. Round 5b at journal:90e035f (tests and docs only over 69e6008): rerun the evidence (A2
    sweeps + owned_recovery_fails, fails-withouts, mutants + recover-rewrites, A3, A4, A5 suite)
-   and the fixed probes; read each result whole (grep FAIL), then push.
+   and the fixed probes (queued; branch pushed at 90e035f); read each result whole (grep FAIL).
+   Read so far: gate suite 5ab73a 199/199; A3 53af96 40 checks, 0 failures; fails-without f06517
+   failed as it must (5 FAIL lines, owned_killed_report at cut-at-recovery).
 
 ## Review findings (journal:eb19943, durability re-review)
 
