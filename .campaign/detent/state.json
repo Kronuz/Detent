@@ -13839,6 +13839,21 @@
         "todo": "9a2ac425"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-peers-spki (its journal waits on jobs 261213-213201-d040a0, 261213-213211-e46ca4, 261213-213225-d94afc, 261213-213233-b853ec, 261213-213241-c3d918 and 261213-213317-176e00, which ended (done, failed) 46 min ago; new): `campaign status consensus-peers-spki`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-13T23:12:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-13T23:12:58",
+      "by": "campaign",
+      "closed": "A2 9630bf: 0 of 20 runs failed; suite 733d81 timed out at 30 min under load 39, rerun",
+      "id": "msg-1208",
+      "settles": {
+        "todo": "adf807ee"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-completion-asio (its journal waits on jobs 261213-215415-9630bf and 261213-215418-733d81, which ended (done, timeout) 30 min ago; new): `campaign status consensus-completion-asio`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
