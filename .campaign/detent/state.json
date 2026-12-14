@@ -16836,15 +16836,13 @@
       ],
       "consumes": [],
       "files": [
-        "include/consensus/transport/hello.h",
-        "include/consensus/transport/session.h",
-        "include/consensus/transport/peers.h",
+        "include/consensus/transport/**",
+        "include/consensus/storage.h",
         "include/consensus/membership.h",
-        "include/consensus/retained_state.h",
+        "include/consensus/types.h",
         "test/transport/**",
-        "test/feature_level*",
+        "test/compat_*",
         "docs/mechanisms/hello.md",
-        "docs/mechanisms/feature-level.md",
         "docs/mechanisms/admission.md"
       ],
       "landed": [],
@@ -16853,19 +16851,15 @@
       ],
       "milestone": "Release (D193)",
       "needs": [
-        "consensus-peers-spki"
+        "consensus-peers-spki",
+        "consensus-append-answer-overlap"
       ],
-      "parked": "2026-12-14T01:12:57",
       "provides": [],
-      "reason": "msg-1211: criteria held until Xapiand's review sends revised R1/R2 (host-owned cluster level, permanent DTHL0003; R1 covers every journal format)",
       "repo": "../consensus",
       "risk": "high",
-      "status": "blocked",
+      "status": "planned",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "until": [
-        "xapiand:compat-rules"
-      ],
-      "updated": "2026-12-14T01:12:57"
+      "updated": "2026-12-14T01:19:16"
     },
     "consensus-completion-asio": {
       "accepted": {},
