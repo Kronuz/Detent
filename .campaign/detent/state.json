@@ -13803,6 +13803,12 @@
         ]
       },
       "text": "set consensus-completion-asio: unlocks frees test/completion_asio_test.cc for consensus-completion-asio"
+    },
+    {
+      "at": "2026-12-13T21:54:49",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1205"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -49216,18 +49222,51 @@
       "files": [
         "docs/design/post-release-compat.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-13T22:02:56",
+          "ci": {
+            "commit": "26d66df36604a8896548d5dc874a5ed4888256d2",
+            "runs": [
+              49222134940
+            ]
+          },
+          "commit": "841ec2d2c4454baf7f40754465a71a82ef41f986",
+          "criteria": {
+            "A1": "[artifact] `docs/design/post-release-compat.md`",
+            "A2": "D211"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "3ffb2b596aff177d94a990d255d5a19e08eef6a3",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261213-213544-189c86",
+              "level": "light",
+              "seconds": 1499.2,
+              "state": "done",
+              "what": "release-compat-sketch check suite at 3ffb2b596aff"
+            }
+          ],
+          "final": true,
+          "from": "4a889439adeb4a5dffabfce73669309f86f62cd9",
+          "reason": "",
+          "tested": "26d66df36604a8896548d5dc874a5ed4888256d2"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "reason": "started by force: one new doc, docs/design/post-release-compat.md, inside spki-pins' placeholder docs/**; spki-pins doesn't touch it",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Release 1 compatibility sketch for the unspecified later stages (D210)",
-      "updated": "2026-12-09T07:44:30",
-      "worktree": "../Detent-wt/detent/release-compat-sketch"
+      "updated": "2026-12-13T22:02:57",
+      "worktree": ""
     },
     "rename-detentd": {
       "accepted": {},
