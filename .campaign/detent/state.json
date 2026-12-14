@@ -14002,6 +14002,19 @@
         "todo": "b73024ed"
       },
       "text": "to do, critical path first:\ntodo: resume journal-append-one-barrier (its journal waits on jobs 261214-032022-837e3a, which passed 3 min ago; new): `campaign status journal-append-one-barrier`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T07:19:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T07:19:16",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted: cancels now allowed; the superseded journal round-3 jobs had already run, nothing to cancel",
+      "id": "msg-1220",
+      "origin": "campaign-v3",
+      "text": "Owner added narrow auto-mode allow rules (~/.claude/settings.json): campaign job cancel, wait, status, brief, get, job list/show/log, message. Auto mode drops the broad Bash(campaign:*) as arbitrary-code-capable, which is why cancels were classifier-denied. Submit, land and set still go through the classifier. A command prefixed by a cd outside the session's directories still asks: run campaign from the session's directory."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
