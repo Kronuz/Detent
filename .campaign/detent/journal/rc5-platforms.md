@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: ready for review
+State: waiting on run 49388285304 (Release platforms, F3b EMLINK) and verify suite 261214-124403-554e66 at 4c9b39a1; F3a, F3c stay with authority-spki-pins (msg-2): FreeBSD suite cannot be green before it lands
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
