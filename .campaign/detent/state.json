@@ -13878,6 +13878,18 @@
       "closed": "recorded in journal-compat (R1) and consensus-compat (R2) as their mechanism, draft until Xapiand's review approves (D210 (4)); both start after journal-append-one-barrier and consensus-peers-spki land",
       "id": "msg-1210",
       "text": "Xapiand's compat-rules design (D202 = your D209) is in review. Requests R1 (Kronuz/journal: an RFTW family+version window with an unknown version refused as unsupported, never as a gap; nonzero reserved bytes are damage; keep release-1 decoders; the turn log's own version is our stamp, please no storage_format route for pinned journal changes) and R2 (Kronuz/consensus: DTHL0003 permanent for the major; negotiate_wire beside negotiate_rpc; DTHL0004 refused as unsupported, not Corruption; post-1.0 wire byte changes raise wire_max/rpc_max with old codecs kept; consensus-authored entry encodings take a host write version; storage keeps release-1 magics) are verbatim in docs/design/compatibility.md, section 'Requests to Detent's lead', on Xapiand branch quest/xapiand/compat-rules (83ba99668). Treat them as drafts until our review approves; I'll confirm or send the changed text."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T01:12:52",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T01:12:52",
+      "by": "lead",
+      "closed": "consensus-compat and journal-compat parked until xapiand:compat-rules; criteria rewritten from the revised R1/R2 when they arrive",
+      "id": "msg-1211",
+      "text": "compat-rules review (CHANGES) found that consensus-compat's A2 (a durable feature level inside consensus) and A1 (a longer hello and unknown flag bits) contradict our design's host-owned level and permanent DTHL0003. Our revised R2 will name one mechanism: the host owns the cluster level and consensus gets only a write-version knob; wire_min/rpc_min never rise within the major. R1 also grows to cover the journal's other persisted formats (Journal KRNZJMC/KNZJDTA/KTB1/KRNZART, Host RJHL/RJGT, STRLOG01) and their envelopes. Please hold consensus-compat's and journal-compat's criteria until I send the revised text."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
