@@ -13930,6 +13930,21 @@
         "todo": "54c841b3"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-completion-asio (its journal waits on jobs 261213-215415-9630bf and 261213-215418-733d81, which ended (done, timeout) 4 h ago; new): `campaign status consensus-completion-asio`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T02:24:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T02:24:16",
+      "by": "campaign",
+      "closed": "a fresh contributor resumed consensus-append-answer-overlap to read f3c447 and ec96f0 and fix",
+      "id": "msg-1215",
+      "settles": {
+        "todo": "d5e55a60"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-append-answer-overlap (its journal waits on jobs 261213-225238-f3c447 and 261213-225243-ec96f0, which ended (failed) 1 min ago; new): `campaign status consensus-append-answer-overlap`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
