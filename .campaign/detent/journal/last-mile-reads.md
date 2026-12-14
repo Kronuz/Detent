@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: fixing L1-L4, T1, P1 (correctness review CHANGES at Detent:bc37e3ce)
+State: ready for review
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -14,6 +14,13 @@ reading them; its iteration job 261209-071349-43f042 at its wip commit e5974ec2 
 tests, read whole, no FAIL). Added: `table_reserved` (L4 at the store), the compare driver's per-arm
 stores and binding (why 8719ce and the seven A3 jobs failed: each base arm read the head's layout 4
 store, "detent_open: source_failure"; the Python base arms imported the head's binding since session 8).
+Code at Detent:c7f24bc3 and Detent:9f64a7c2 (the reserved-table check last, at revision 43: the
+fixture's namespace revision is 42). Iterations: af6783 (18 targeted tests; only test_local_disk_store
+failed, at table_reserved's revision 41, read whole), 6661d1 (test_local_disk_store at 9f64a7c2: passed).
+Mutants parented on Detent:9f64a7c2, refs mutant/lmr-{l1-head (startup's head check gone), l1-reader
+(readers' head check gone), l1-root (verify's older root gone), l1-prepass (the refusal pass before the
+lock restored), l1-base (src and include as bc37e3ce had them), l4-reserve (table_bytes(1)), t1-unwire
+(a refused mlock drops what the pass wired)}.
 
 The class (L1): every path that reads an agent-store table before it knows its layout. Full table in
 docs/design/last-mile-step3.md "Where the layout is decided".
