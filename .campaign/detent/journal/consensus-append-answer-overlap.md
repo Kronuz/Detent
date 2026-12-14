@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: working
+State: waiting on jobs 261213-225238-f3c447 261213-225243-ec96f0
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -80,7 +80,8 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
-1. Read probes f3c447 and ec96f0 whole; fix what fails.
+1. Read probes f3c447 and ec96f0 whole (both queued at 23:10, 35 jobs ahead); fix what fails. Not
+   pushed yet: the round has not compiled anywhere, and a push would spend a CI run on it.
 2. Set State ready for review; jobs: suite (campaign verify --for A5), TSan, A1 --fails-without at
    the without-fix commit, the mutants (read_lease_mutants.py, eight new), read_lease_test --for A2,A3.
 3. Push the branch for CI.
