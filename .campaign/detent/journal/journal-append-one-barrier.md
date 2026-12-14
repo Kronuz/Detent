@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-003007-78092a 261214-003012-2e62af 261214-003020-23911b 261214-003024-a81a46 261214-003029-6af4a6 261214-003034-baa133 261214-003038-ff39a2 261214-003043-63b6f1 261214-003048-a015e3 261214-003100-36c087 261214-003104-da3654 261214-003108-2cac64 261214-003253-22f7e6 261213-235452-f7ee1f
+State: ready for review
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,41 +9,47 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 2 at journal:bd74275 (pushed): the durability review's fixes
-(`.campaign/detent/reviews/journal-append-one-barrier-durability.md`).
-- R1 (D213): `Frontier::truncated` (`Truncation{bytes, batches}`), set by the owned recover
-  before it truncates; tests by value in owned_tail (every image, the reviewer's 2,048-byte case,
-  the clean reopen's zero) and journal_test `corruption` (per flip, per truncation, damaged batch
-  before a lost header). Mutant `recover-drops-report`.
-- D214: already held at d2f0907 (AppendMutation sets `owner_->failed`; append_failures checks
-  "failure prevents subsequent acknowledgement" for every operation, the sync included). Added
-  `owned_failed_barrier` (faultfs EIO on the barrier, before and after it ran) by value, and
-  append.md "A failed barrier".
-- R2, R3, R5: append.md, CHANGELOG, ARCHITECTURE reworded. R6: mutant `recover-at-manifest`
-  (recovery rule reverted) for a fails-without on owned_append full.
-- Iteration probe 261213-235452-f7ee1f (unversioned, own slot): owned_tail, owned_failed_barrier,
-  journal_test at bd74275's tree.
+Round 3 at journal:0b29088: the lead's three items on round 2 (journal:bd74275).
+1. `owned_failed_barrier` failed plain and full only on "a same-boot reopen replays the failed
+   batch whole: {: t-1}", "the barrier failed" (78092a, 2cac64, iteration f7ee1f). Cause, from
+   faultfs (faultlab b3f1388, `file.h` sync, `types.h` fault): a sync that fails before its effect
+   without `keep` drops the file's unsynced bytes (`drop_unstaged`), so reads and the reopen see
+   `{t-1}`; with `keep` (Linux's writeback error) the pages stay readable, clean, not durable;
+   after its effect the bytes are durable. The test now runs all three and checks by value:
+   power loss before the reopen {t-1} / {t-1} / {t-1 t-2} (full) or either (plain); the same-boot
+   reopen {t-1} / {t-1 t-2} / {t-1 t-2}, truncating nothing; the append after it; and a power
+   loss after that append keeps every batch in full mode, a prefix in plain. append.md "A failed
+   barrier" states the three. No check loosened: every set is the old one or narrower.
+2. 23911b (append-accepts-torn) exit 1 is neither kill nor build failure: mutants.py crashed
+   decoding the killed test's stderr (UnicodeDecodeError, a FAIL line printing raw batch bytes).
+   mutants.py decodes with `errors="replace"` now; resubmitted.
+3. Read whole: 2e62af passed (40 checks, 0 failures). Mutants a81a46 (2 FAIL), 6af4a6 (1), baa133
+   (7), ff39a2 (18): KILLED. Fails-without 63b6f1 (288 FAIL), a015e3 (18), 22f7e6 (18): failed
+   as they must. 36c087 (A4): numbers in append.md "Cost". da3654 still queued.
+- Finding, kept-clean gap (see Blocked on): iteration probe 261214-024844-e394fc runs the test
+  with a 10,000-byte failed batch (`.scratch/detent/journal-append-one-barrier/spanning_keep.py`).
 
 ## Next
 
-1. Read each round-2 job whole when it finishes (grep FAIL; fails-without must show FAIL lines
-   that name the report or the recovered state), and f7ee1f, da3654 (each window placement must be
-   `Corruption`).
-2. Write A4's numbers into append.md "Cost" (Xapiand reference 261207-143746-fbaa2b), a docs-only
-   commit after the measurement is cited.
-3. CI on the pushed branch (bd74275 pushed).
+1. Read round 3's jobs whole when they finish (grep FAIL); e394fc's spanning probe: the
+   expected FAIL lines are "the recovery after the reopened append's power loss threw ... a
+   damaged batch before a later one ... kept clean, 10000-byte batch, full".
+2. Push the branch for CI once the round's jobs are queued.
 
 ## Blocked on
 
-- Lead: none of the quest's jobs has run since 21:34. A4's exclusive 261213-213422-96e016
-  (d2f0907) is claimed and built, waiting for its hold, while `pmset -g therm` shows
-  CPU_Speed_Limit at 30 (briefly 100 at 00:20; `quiet check`: "strict and exclusive holds wait for
-  100"). It holds the quest's build slot, so every light job of the quest queues behind it. The
-  permission classifier refused me `campaign job cancel` on it. Recommendation: cancel 96e016 and
-  the reviewer's stuck 261213-220503-b42d25 (both superseded at bd74275 by 36c087 and da3654),
-  and let round 2's light jobs run before 36c087's exclusive hold.
-- Lead: ARCHITECTURE.md is outside the file set (`campaign brief` flags it, from round 1); R3 edits
-  it at your instruction. Add it to the file set or rule.
+- Lead, decision (D214 follow-up): with faultfs's `keep` (Linux after a writeback error), a
+  same-boot recovery replays the failed batch from clean, never-durable pages; the next append
+  makes durable only the pages it rewrites. A replayed batch spanning other pages is then off the
+  media while the appends after it are durable: a power loss leaves damage before a whole batch,
+  `Corruption`, losing every batch acknowledged after the reopen, not only the unacknowledged
+  one D214 accepted. By reading faultfs; probe e394fc measures it. Options: (a) accept and state
+  it (append.md does now); (b) the fenced store truncates the data file to its last acknowledged
+  offset on a failed barrier (R4's option; one `truncate` on the failure path, no cost on the
+  success path; a kill between the failed sync and the truncate leaves the window). Main's
+  manifest frontier truncated such a batch, so this is a regression vs main on Linux.
+  Recommendation: (b), with `owned_failed_barrier` extended by the spanning batch as its test.
+- Lead: ARCHITECTURE.md is outside the file set per round 1's brief; it now lists it. Resolved.
 
 ## Evidence
 
