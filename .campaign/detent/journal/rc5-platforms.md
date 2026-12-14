@@ -16,7 +16,7 @@ system). Its residual failures decide which need code outside my file set (Block
 ## Next
 
 1. Read run 2's freebsd-suite whole (grep FAIL/Failed); fix what the environment causes.
-2. F3 from run 2; then run 3 (a change under tests/release/platform triggers it) with R12 in.
+2. Read run 3: dual_stack and reader_switch must pass; F3a-c are the lead's (Blocked on).
 3. State ready for review; A1/A2 jobs: verify, gh_run.sh at the head, fails-without at each mutant
    (mutant/rc5-platforms-nfs4-trivial for A2).
 
@@ -29,9 +29,28 @@ Lead, for a green FreeBSD suite (run 49230588471; code outside my file set; each
   as it is (not skipped, not loosened).
 - F2 test_reader_switch (`/proc/self/task`, Linux only): file set widened by the lead; fixed in
   this quest (R12), checked by the suite's next run.
-- F3 to be confirmed by run 2: test_authority_restart_wake ("default round 3 synced 0 ms of history
-  before its stop"), test_authority_daemon_stop (STARTUP, status 0), test_reader_core/_syscalls/
-  _files (open refused: likely the trust failures that run 2 removes).
+- F3 decided from run 2 (49327337465 at b1219dfe): 8 of 244 fail (24 in run 1). Besides F1
+  (dual_stack, fixed on main by the reactor pin, merged at 966b868a) and F2 (reader_switch, R12):
+  - F3a test_agent_/test_authority_/test_relay_private_config and test_private_config_reader:
+    "<file> without the ACL: refused". FreeBSD `setfacl -b` keeps a recalculated mask entry
+    (bin/setfacl/remove.c: `acl_strip_np(acl, !n_flag)`; acl_strip.c adds the mask back when
+    recalculating), so 4 entries remain and `acl_is_trivial_np` (POSIX: trivial only at 3) says
+    non-trivial: Detent's refusal is right, the test's removal is incomplete. Fix: `setfacl -bn`
+    on FreeBSD in tests/detent_authority/test_private_config.hh `acl()`. Needs that file in my
+    set (one line); recommend widening.
+  - F3b test_local_trusted_paths: "cannot inspect publisher directory component". A product bug:
+    FreeBSD's open(2) with O_NOFOLLOW on a symlink fails EMLINK, not ELOOP (sys/kern/vfs_vnops.c
+    vn_open_vnode: `if (vp->v_type == VLNK) ... return (EMLINK)`), and
+    src/detent_local/generation_file_access.hh:137 treats only ENOTDIR/ELOOP as an alias, so every
+    root-owned symlink component is refused on FreeBSD (its default /home -> /usr/home included).
+    Fix: accept EMLINK there (the only ELOOP site in src/include). Owner: the lead's call
+    (detent_local); the test already covers it by value.
+  - F3c test_authority_restart_wake (both runs): "default round 3 synced 0 ms of history before
+    its stop: the test did not exercise history". The test's own coverage guard: on FreeBSD no
+    history sync lands before round 3's stop. Not environmental (same in both runs); needs the
+    restart-wake test's owner to see why history's syncs miss that window on FreeBSD. Not
+    investigated further (outside my set).
+- Run 3 (after this push): checks F1 and F2 on FreeBSD; F3a-c stay until their fixes land.
 
 For the lead (pre-existing, outside my file set):
 - P1 detent-agent alone (authority, relay and managed delivery off) does not build: `task` is
