@@ -1,6 +1,6 @@
 # consensus-peers-spki: journal
 
-State: ready for review
+State: waiting on jobs 261213-213152-1ff480 261213-213201-d040a0 261213-213211-e46ca4 261213-213225-d94afc 261213-213233-b853ec 261213-213241-c3d918 261213-213310-53db8c 261213-213317-176e00
 Quest: .campaign/detent/quests/consensus-peers-spki.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,19 +35,29 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261209-072345-eb2fd6 (authentication_test at 4ed32ba); fails-without 261209-072348-cde15c (voter-pin-der 4e553e5b), 261209-072350-9f24d3 (local-pin-der c1d9aab9), 261209-072352-02fed8 (pin-subject 9c01450e) |
-| A2 | 261209-072402-7f1566 (git grep over include, test, bench, docs, fuzz) |
-| A3 | fails-without 261209-072348-cde15c (voter-pin-der), 261209-072350-9f24d3 (local-pin-der), 261209-072404-88eadb (admission pin-der 7a387289, renew_*) |
+| A1 | 261213-213152-1ff480 (authentication_test at 6a6f679); fails-without 261213-213211-e46ca4 (voter-pin-der ea884e88), 261213-213225-d94afc (local-pin-der 4673d237), 261213-213233-b853ec (pin-subject 9a00579d) |
+| A2 | 261213-213241-c3d918 (git grep over include, test, bench, docs, fuzz at 6a6f679) |
+| A3 | 261213-213152-1ff480, 261213-213201-d040a0 (admission renew_ca/renew_pins at 6a6f679); fails-without 261213-213211-e46ca4 (voter-pin-der), 261213-213225-d94afc (local-pin-der), 261209-072404-88eadb (admission pin-der 7a387289; admission code unchanged since) |
 | A4 | consensus docs/mechanisms/admission.md, Keys, renewal and reload (Peers paragraph: what is hashed, what renewal keeps) and Tests |
-| A5 | suite 261209-072408-43c4d7; TSan and CI: GitHub CI on quest/detent/consensus-peers-spki at 4ed32ba |
+| A5 | suite 261213-213317-176e00; TSan and CI: GitHub CI on quest/detent/consensus-peers-spki at 6a6f679 |
 
-Other jobs: 261209-072406-9904ac (consensus_netlab_node builds with key_pin; no criterion).
-Mutant commits come from `test/transport/tls_mutants.py 4ed32ba NAME` and
-`test/transport/admission_mutants.py 4ed32ba pin-der`.
+Round 1 jobs at 4ed32ba, examined: 261209-072345-eb2fd6 (A1) and 261209-072408-43c4d7 (suite)
+failed: authentication_test aborted `use_private_key_file: No such file or directory`, the
+one-renewed key bug fixed in 6a6f679. The round 1 fails-without jobs 261209-072348-cde15c,
+261209-072350-9f24d3, 261209-072352-02fed8 "passed" on that same abort, not on their mutants
+(cde15c and 9f24d3 printed no FAIL line before it): they prove nothing and are replaced by the
+round 2 mutants above. 261209-072406-9904ac (netlab node builds; no criterion).
+Suite 43c4d7 also failed 112 consensus_completion_asio ("native Worker checkpoint did not
+reach exact durable publication", native=0) under the -j4 suite. Its sources
+(completion_asio_test.cc, consensus/worker.h, completion/*, journal/*) are untouched by this
+quest, so its binary is main's. Probe 261213-213310-53db8c runs it 60 times, 4 at once, at
+main 1c52e44: a failure there shows it pre-existing; 176e00 reruns it at the head.
+Mutant commits come from `test/transport/tls_mutants.py 6a6f679 NAME` and
+`test/transport/admission_mutants.py 6a6f679 pin-der`.
 
 ## Result
 
-consensus:4ed32ba. `validate_peer_identity` and `authenticated_voter` (tls.h) compare `key_pin`
+consensus:4ed32ba, 6a6f679. `validate_peer_identity` and `authenticated_voter` (tls.h) compare `key_pin`
 (SHA-256 of the leaf's DER SubjectPublicKeyInfo) instead of the certificate digest;
 `certificate_fingerprint` is removed. How it works: consensus docs/mechanisms/admission.md, Keys,
 renewal and reload (Peers paragraph) and Tests.
@@ -72,5 +82,7 @@ Leaves open: nothing in consensus.
   under the voter's name).
 - admission_mutants.py `pin-der` now inlines X509_digest (it named certificate_fingerprint);
   admission_nodes_test's renewal precondition compares the certificates' DER bytes.
+- authentication_test's options helper takes a key node apart from the certificate's
+  (`options(node, ca, key)`); one-renewed serves with one.key, as a renewal does.
 - Error text: the local mismatch reads "local voter key mismatch" (no test or caller matched
   the old text).
