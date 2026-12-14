@@ -18,6 +18,11 @@ Each wired file is one read-only `MAP_SHARED` mapping of the whole file, then `m
 keyed by name with the file's device, inode and size. Readers map the same files themselves and share
 the wired pages; they wire nothing.
 
+Outside macOS the store issues `mlock` as the system call (`syscall(SYS_mlock, ...)`), not through
+libc's name: the ASan and TSan runtimes replace `mlock` with one that locks nothing and returns 0, so a
+sanitizer build would count every file wired under any limit. macOS has no supported raw call, so a
+macOS sanitizer build reports wiring it does not hold; the CI's sanitizer jobs run on Linux.
+
 `AgentStore::Options::residency` and `DiskStoreOptions::residency` turn it on; both default off. The
 managed agent (`managed_host.cc`) turns it on. Test writers (`GenerationWriter`) leave it off, so a
 test that counts a reader's store mappings counts the reader's alone.

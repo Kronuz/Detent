@@ -7,6 +7,9 @@
 #include <sys/mman.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#ifndef __APPLE__
+#include <sys/syscall.h>
+#endif
 #include <unistd.h>
 
 namespace detent::local {
@@ -22,6 +25,15 @@ std::string error_name(int error) {
 	case EACCES: return "EACCES";
 	default: return "errno " + std::to_string(error);
 	}
+}
+// mlock as the kernel answers it: sanitizer runtimes replace mlock(2) with one that locks nothing and
+// returns 0, which would count pages wired that are not. macOS has no supported raw call (syscall(2)).
+int lock(void *address, std::size_t size) noexcept {
+#ifdef __APPLE__
+	return ::mlock(address, size);
+#else
+	return int(::syscall(SYS_mlock, address, size));
+#endif
 }
 std::string limit_text(std::uint64_t limit) {
 	return limit == std::numeric_limits<std::uint64_t>::max() ? "unlimited" : std::to_string(limit);
@@ -146,7 +158,7 @@ void StoreResidency::wire_pass(int directory, std::span<const File> wanted) {
 			auto *address = ::mmap(nullptr, mapping.size, PROT_READ, MAP_SHARED, fd, 0);
 			if (address == MAP_FAILED)
 				error = errno;
-			else if (::mlock(address, mapping.size) != 0) {
+			else if (lock(address, mapping.size) != 0) {
 				error = errno;
 				limit = error == ENOMEM || error == EPERM || error == EAGAIN;
 				::munmap(address, mapping.size);
