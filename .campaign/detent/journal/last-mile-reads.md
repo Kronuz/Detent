@@ -257,6 +257,18 @@ Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 
 ## Evidence
 
+Session 18 (head Detent:2712cdd6, code Detent:b2d990d6 + main at Detent:80202f88), pending:
+- Suite: native 261214-071339-e25a3b, pins 261214-071340-f5d21c.
+- A5 head tests: 261214-071409-005df0 (of c56513), 261214-071409-ff87e1 (of de44a2), 261214-071410-f41270
+  (of 565d54), 261214-071410-04ac80 (residency, of 8aa6e3).
+- A3/A4 compares vs main 299d16cf: 261214-071411-28ffcd (S4 W, C1, C4), 261214-071412-cbd6bc (S4 C3, C2),
+  261214-071412-569a20 (S1000 W), 261214-071413-6afe3a (S1000 C1), 261214-071413-437c59 (S1000 C3),
+  261214-071414-1f0dab (S1000 C2), 261214-071414-d3151d (Python, Rust, detent get).
+- Probe 261214-071424-80609a: mlock under RLIMIT_MEMLOCK 0, plain vs ASan vs TSan (macOS runtimes).
+- Linux: branch CI at Detent:2712cdd6 (fails without: 49271439807, 49222538731).
+- Residency compares 91b18f, 1d0ef8 and step 3's f1f6d2 stand: macOS code unchanged by this round
+  (the syscall path is `#ifndef __APPLE__`; the merge changed no code).
+
 Session 17 (at Detent:4eb8801e, code Detent:9f64a7c2):
 - At the fix Detent:b7e60e00 (State at Detent:adb0521a): test_store_residency 261214-025251-8aa6e3
   (macOS), native 261214-025245-25aabd, pins 261214-025245-868599; Linux by the branch's CI at the push.
