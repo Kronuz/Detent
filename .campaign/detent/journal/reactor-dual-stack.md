@@ -1,6 +1,6 @@
 # reactor-dual-stack: journal
 
-State: ready for review
+State: waiting on jobs 261214-080202-246b71 261214-080204-556e2d 261214-080205-0dbb25
 Quest: .campaign/detent/quests/reactor-dual-stack.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,14 +30,21 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | test job 261214-080204-556e2d; fails-without 261214-080202-246b71 (v6_only line deleted by perl in the job) |
+| A2 | suite 261214-080205-0dbb25 |
+| A3 | CI green at head (after push) |
+| A4 | [artifact] reactor ARCHITECTURE.md "Binding N reactors to one port" (wildcard v6 is dual-stack on every OS) |
 
 ## Result
+
+reactor.h: detail::open_acceptor clears IPV6_V6ONLY on a v6-wildcard bind, both accept paths. reactor_udp.h always opens v4 and binds no v6 wildcard: unchanged. Test: test/dual_stack_test.cc (REACTOR_TEST_AFTER_OPEN hook forces v6only on after open). Local run passed 4/4.
 
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+The test cannot set the option before reactor opens the socket, so a compile-time hook REACTOR_TEST_AFTER_OPEN (undefined in production) runs right after open.
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
