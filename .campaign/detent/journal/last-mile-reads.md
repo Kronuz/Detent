@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review (code Detent:b2d990d6; head adds the perf note at the round's numbers)
+State: waiting on jobs a7480a 711b94 d7b126 6b6e27 36fd20 330ca5 45de5f (ready for review at Detent:91ecc204)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -224,13 +224,8 @@ and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 nee
 
 ## Next
 
-1. Read whole (grep FAIL) the session 18 jobs and CI 49319051320 (sanitizer legs must pass
-   test_store_residency); put the seven compares' numbers in the perf note's release table in one
-   commit and update the A3-A5 rows; pins f5d21c read: "0 mismatches".
-
-1. When 25aabd (native), 1d0ef8, f1f6d2 and the branch CI 49269616930 finish: read each whole; put
-   91b18f, 1d0ef8 (C3 resident S1000) and f1f6d2 (step 3's C2 S4 before/after) in the perf note in one
-   commit (a perf note commit changes every measurement's inputs), either side of 1 ms.
+1. When the seven reruns end: read each whole; if a row moves past its A/A against 4acffb0c's
+   table, update the perf note (its commit no longer touches their inputs).
 
 2. `campaign accept last-mile-reads correctness --confirm L1=565d54 ...` is the lead's.
 
@@ -261,17 +256,27 @@ Detent:8fbe4de8 (`moved_together`, `refresh_pages`).
 
 ## Evidence
 
-Session 18 (head Detent:2712cdd6, code Detent:b2d990d6 + main at Detent:80202f88), pending:
-- Suite: native 261214-071339-e25a3b, pins 261214-071340-f5d21c.
-- A5 head tests: 261214-071409-005df0 (of c56513), 261214-071409-ff87e1 (of de44a2), 261214-071410-f41270
-  (of 565d54), 261214-071410-04ac80 (residency, of 8aa6e3).
-- A3/A4 compares vs main 299d16cf: 261214-071411-28ffcd (S4 W, C1, C4), 261214-071412-cbd6bc (S4 C3, C2),
-  261214-071412-569a20 (S1000 W), 261214-071413-6afe3a (S1000 C1), 261214-071413-437c59 (S1000 C3),
-  261214-071414-1f0dab (S1000 C2), 261214-071414-d3151d (Python, Rust, detent get).
-- Probe 261214-071424-80609a: mlock under RLIMIT_MEMLOCK 0, plain vs ASan vs TSan (macOS runtimes).
-- Linux: branch CI at Detent:2712cdd6 (fails without: 49271439807, 49222538731).
-- Residency compares 91b18f, 1d0ef8 and step 3's f1f6d2 stand: macOS code unchanged by this round
-  (the syscall path is `#ifndef __APPLE__`; the merge changed no code).
+Session 18 (code Detent:b2d990d6 + main at Detent:80202f88), read whole, no FAIL in any:
+- Suite at 2712cdd6/53c76d7 (counts at the head: docs-only after): native 261214-071339-e25a3b "100%
+  tests passed out of 244", pins 261214-071340-f5d21c "0 mismatches".
+- A5 head tests: 261214-071409-005df0 (13 of 13), 261214-071409-ff87e1 (4 of 4), 261214-071410-f41270
+  (18 of 18), 261214-071410-04ac80 (residency, 1 of 1).
+- Probe 261214-071424-80609a: mlock of a page under RLIMIT_MEMLOCK 0: plain rc -1 EAGAIN; ASan rc 0;
+  TSan rc 0 (the cause).
+- Linux: CI 49319051320 at 2712cdd6, sanitizer legs pass test_store_residency (fails without:
+  49271439807, 49222538731); not green only macos-x86_64 (LLVM setup, quest cpp-libraries-intel-llvm)
+  and bindings-macos-15 (cancelled).
+- A3/A4 compares at 2712cdd6 (exit 0, numbers in the perf note at Detent:4acffb0c): 28ffcd, cbd6bc,
+  569a20, 6afe3a, 437c59, 1f0dab, d3151d. Their inputs globbed `docs/perf/last-mile-reads*`, the perf
+  note included, so its commit made them other code. Reruns with the driver's files only as inputs,
+  pending at Detent:91ecc204: 261214-091426-a7480a (S4 W, C1, C4), 261214-091428-711b94 (S4 C3, C2),
+  261214-091430-d7b126 (S1000 W), 261214-091432-6b6e27 (S1000 C1), 261214-091434-36fd20 (S1000 C3),
+  261214-091435-330ca5 (S1000 C2), 261214-091437-45de5f (Python, Rust, `detent get`).
+
+Correctness findings for `accept --confirm` (suite job e25a3b each): L1 Detent:c7f24bc3 (tests f41270;
+fails-without b63f10 068f06 0ee8a6 ebbaf8 7f6dd9); L2 c7f24bc3 (store_table.hh says any other layout);
+L3 c7f24bc3 (refused under owner.lock; f41270, 7f6dd9); L4 c7f24bc3 + 9f64a7c2 (table_reserved; ae30a6);
+T1 c7f24bc3 (partial child; 04ac80, 4cd410); P1 Detent:4acffb0c (perf note: C3 resident S4 not settled).
 
 Session 17 (at Detent:4eb8801e, code Detent:9f64a7c2):
 - At the fix Detent:b7e60e00 (State at Detent:adb0521a): test_store_residency 261214-025251-8aa6e3
@@ -348,9 +353,9 @@ baselines resubmitted behind it.
 |---|---|
 | A1 | [artifact] docs/design/last-mile-reads.md |
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
-| A3 | 261213-215015-7d169d, 261213-215020-9d885c, 261213-215020-4c6ca3, 261213-215021-41eb58, 261213-215022-e346b2, 261213-215024-34871a, 261213-215024-5f52a9 (head vs main, perf note "Release table"); 261214-030231-f1f6d2 (step 3); 261213-215042-91b18f, 261214-030230-1d0ef8 (C3 resident) |
-| A4 | 261213-215020-9d885c, 261213-215022-e346b2 (C3 S4 and S1000, the two misses: perf note "The misses", "C3's bounds" 5e1aeb 226fa0, "Step 7's remainder" c7d73e fac827) |
-| A5 | 261214-025245-25aabd, 261214-025245-868599, 261214-025251-8aa6e3, 261213-214838-565d54; Linux: branch CI 49269616930 (fails without: run 49222538731); fails without: 261208-113953-c37899, 261208-113958-cabf87, 261208-114246-4dd39a, 261208-131357-fdbea4, 261208-141826-7e7390, 261208-184951-f0683d, 261208-184952-cc1260, 261209-045141-354f69, 261209-064040-25bcc3, 261213-214847-b63f10, 261213-214851-068f06, 261213-214854-0ee8a6, 261213-214859-ebbaf8, 261213-214901-ae30a6, 261213-214909-4cd410, 261214-024817-7f6dd9 |
+| A3 | 261214-091426-a7480a, 261214-091428-711b94, 261214-091430-d7b126, 261214-091432-6b6e27, 261214-091434-36fd20, 261214-091435-330ca5, 261214-091437-45de5f (head vs main, perf note "Release table"); 261214-030231-f1f6d2 (step 3); 261213-215042-91b18f, 261214-030230-1d0ef8 (C3 resident) |
+| A4 | 261214-091428-711b94, 261214-091434-36fd20 (C3 S4 and S1000, the two misses: perf note "The misses", "C3's bounds" 5e1aeb 226fa0, "Step 7's remainder" c7d73e fac827) |
+| A5 | 261214-071339-e25a3b, 261214-071340-f5d21c, 261214-071410-04ac80, 261214-071410-f41270, 261214-071409-005df0, 261214-071409-ff87e1; Linux: branch CI 49319051320 (fails without: 49271439807, 49222538731); fails without: 261208-113953-c37899, 261208-113958-cabf87, 261208-114246-4dd39a, 261208-131357-fdbea4, 261208-141826-7e7390, 261208-184951-f0683d, 261208-184952-cc1260, 261209-045141-354f69, 261209-064040-25bcc3, 261213-214847-b63f10, 261213-214851-068f06, 261213-214854-0ee8a6, 261213-214859-ebbaf8, 261213-214901-ae30a6, 261213-214909-4cd410, 261214-024817-7f6dd9 |
 
 Session 12 round at Detent:71bcffee (read each whole, grep FAIL, before using it):
 - A5 head tests 261209-045140-241cb6 (light: test_store_residency, test_local_disk_store,
