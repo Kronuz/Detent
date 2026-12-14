@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-083935-d6089a 261214-083937-ae7edb 261214-083938-5ee507 261214-083939-ca3561 261214-083940-13110a 261214-083941-35779b 261214-083942-1aec8f 261214-083943-573233 261214-083945-ad9a36 261214-083946-1f7469 261214-083947-d2246c 261214-083948-8203b3 261214-083949-4e0a62 261214-083950-8ba6ae 261214-083951-9c2915 261214-083952-10d221 261214-083953-56dc22 261214-083954-de7229 261214-083955-cbd8e7 261214-083956-5bf10f 261214-083957-5290f4
+State: ready for review (round 5b at journal:90e035f: owned_recovery_fails, mutant recover-rewrites; evidence next)
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -87,9 +87,9 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Round 5 (D216) at journal:69e6008 (0b78ffa code, b160cf1 the failed-barrier test's session,
-   69e6008 mutants.py R9): queue the evidence and the adapted reviewer probes, push; read each
-   result whole (grep FAIL).
+1. Round 5b at journal:90e035f (tests and docs only over 69e6008): rerun the evidence (A2
+   sweeps + owned_recovery_fails, fails-withouts, mutants + recover-rewrites, A3, A4, A5 suite)
+   and the fixed probes; read each result whole (grep FAIL), then push.
 
 ## Review findings (journal:eb19943, durability re-review)
 
@@ -272,6 +272,24 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    `review2_killed_report`'s count is a by-value check, the rewrite failure moved to the first
    append (plus the rewrite's barrier failing), and the sync indices shift by one (the first
    append's rewrite barrier is the session's first sync).
+24. **261214-083956-5bf10f's one failure is the adapted probe's expectation, not a defect.**
+   `review2_recovery_barrier_fails`, "the recovery's barrier runs, then fails", expected {t-1, t-2}
+   and got {t-1} (3- and 10,000-byte t-2, plain and full). The case by value (faultfs, 3-byte t-2;
+   the 10,000-byte one the same with 10,024 bytes): (1) t-1 acknowledged and durable, file ends at
+   t-1. (2) A reopened session's first append rewrites t-1 (sync 1 ok), writes t-2 (27 bytes);
+   sync 2 fails with `keep`: t-2's pages clean, not durable; the append throws EIO, so **t-2 is
+   never acknowledged**; killed before the fence: the cache holds t-2, the disk t-1. (3) The
+   same-boot recovery replays {t-1, t-2} from the cache, writes nothing (D216); its `SyncData`
+   runs, persisting the cache with the clean pages at their durable bytes (full: t-1 + 27 zero
+   bytes; plain's barrier persists no size), then fails: the cache drops to the disk's bytes and
+   recovery throws EIO, returning nothing. (4) The next recovery returns {t-1}, reports {27, 0}
+   full ({10024, 0}; {0, 0} plain); its append of t-3 survives every power-loss draw ({t-1, t-3}
+   full). Every acknowledged batch (t-1, t-3) is kept; t-2's loss is D214's indeterminate outcome.
+   At eb19943 recovery rewrote t-2 (dirtying its pages) before that sync, so the run made it
+   durable; D216 moved the rewrite to the first append. Fixed the probe copy (a "D216:" note) and
+   added the case to the suite by value, `owned_recovery_fails` (journal:90e035f); mutant
+   `recover-rewrites` (recovery rewrites before its barrier) returns {t-1, t-2} and {0, 0} there:
+   killed (iteration 261214-104737-85adf4, which also showed plain's {0, 0}).
 16. Round 4's iteration (837e3a) fixes, tests only (journal:eb19943): journal_test
    `append_failures` now checks every injected failure recovers exactly {first} after a power loss
    (narrower than the old {first} or {first, second}: the fence cuts the batch, D215's table); its
