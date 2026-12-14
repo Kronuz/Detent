@@ -194,7 +194,9 @@ Driver and lease-free hosts keep today's behavior.
 ## Next
 
 1. Read 261214-132144-2cde80 whole (grep -a FAIL, the lease-left and lapse lines); green at
-   consensus:8d975b0 or fix by the table and probe again.
+   consensus:8d975b0 or fix by the table and probe again. Main is merged (consensus:304545c,
+   transport-only, disjoint); every mutation point applies there (52 read-lease, 17 core, 45
+   driver, 16 follower-read; faultfs's checkpoint-drops-suffix applies at no commit, main's too).
 2. Green: State ready for review at that head; evidence: A1 append_overlap 300-600 and 100-200 as
    two `--for A1` jobs, and `--fails-without` at .scratch/overlap/without_fix.sh's commit; A2/A3
    read_lease_test all + worker_test --lease-cover/--lease-held/--lease-slot; all 52 mutants of
