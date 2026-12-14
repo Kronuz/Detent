@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-122036-3143cb 261214-122038-a93e78 261214-122039-30cfca 261214-122041-f08a65 261214-122042-090243 261214-122044-743921 261214-122046-d79602 261214-122048-2e8a56 261214-122049-bf930c 261214-122051-8aadbd 261214-122052-cb7afb 261214-122054-dc82b4 261214-122056-4a98f7 261214-122057-fc5919 261214-122059-93132b 261214-122101-30bcf8 261214-122102-9162f2 261214-122104-befd21 261214-122107-fa633c 261214-122108-60037a 261214-122110-66206f 261214-122113-36eeb7
+State: waiting on jobs 261214-122113-36eeb7 (A4, exclusive) and CI at journal:3f38098
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -110,11 +110,13 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Round 6 (D217) at journal:3f38098 (a4bf4f1 + mutants.py anchor): evidence queued (sweeps + owned_returned_durable, the
-   fails-withouts incl. recover-skips-rewrite, 11 mutants, A3, A4, A5, the probes adapted to
-   D217), push; read each result whole (grep FAIL). Iteration 261214-120031-41de33 (worktree =
-   a4bf4f1's tree): 27/27 targeted tests, `recover-skips-rewrite` KILLED with exactly the 48
-   D216 failures (4 rows x 12 draws).
+1. Round 6 (D217) at journal:3f38098: read whole (grep -a FAIL), all as they must: sweeps
+   122036-3143cb 0 failures (owned_returned_durable 88 images, 1,056 cuts a mode; failed_barrier
+   55,052 checks; killed_report: recovery 4 mutations, first append 4); fails-without a93e78 (48),
+   30cfca (56), f08a65 (288), 090243 (27), befd21 (18) failed as they must; 11 mutants KILLED;
+   A3 9162f2 0 failures; suites fa633c and gate 66206f 201/201; probes 60037a 0 failures
+   (killed report 0 of 4 unreported, fence fails 280, recrash 270,302). Pending: A4 36eeb7, CI.
+   Then a durability re-review (whole mechanism) is the lead's.
 
 ## Review findings (journal:eb19943, durability re-review)
 
