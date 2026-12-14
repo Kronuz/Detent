@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,16 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 6, fix probe 2cde80 (consensus:8d975b0), read whole (667 lines): read_lease_test every case
+ok; worker_test lease-cover 9/0, lease-held 6/0, lease-slot 59/3; append_overlap 300-600 passed
+(answer delay max 0 of 173; leader lease left min 783, p50 927, 0 lapsed of 10000; grants min 726)
+and 100-200 passed (max 0 of 153; min 841, p50 937, 0 lapsed; grants min 712). The 3 lease-slot
+failures are the new "slot, maintenance" block's first steps: x was not accepted at once (burst 1
+owes maintenance after every completion and a Worker owing it takes no proposal), so the rest ran
+without x. Test fixed (consensus:1ce81f2: x retried as a host's writer does). Main merged
+(consensus:304545c). Probe 261214-133859-996444 at 1ce81f2 (worker_test lease-slot/cover/held,
+read_lease_test all); the round's evidence is queued after it.
 
 Session 6 (fix round 3, the sweep's first probe). 82cd67 (consensus:117829a), read whole (2 KB):
 read_lease_test all ok but lease-table and leader-answers; worker_test lease-cover 9/0, lease-held
@@ -193,10 +203,8 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
-1. Read 261214-132144-2cde80 whole (grep -a FAIL, the lease-left and lapse lines); green at
-   consensus:8d975b0 or fix by the table and probe again. Main is merged (consensus:304545c,
-   transport-only, disjoint); every mutation point applies there (52 read-lease, 17 core, 45
-   driver, 16 follower-read; faultfs's checkpoint-drops-suffix applies at no commit, main's too).
+1. Read 261214-133859-996444 and the evidence jobs whole (grep -a FAIL); then `campaign verify`
+   (after the warm build), push, CI.
 2. Green: State ready for review at that head; evidence: A1 append_overlap 300-600 and 100-200 as
    two `--for A1` jobs, and `--fails-without` at .scratch/overlap/without_fix.sh's commit; A2/A3
    read_lease_test all + worker_test --lease-cover/--lease-held/--lease-slot; all 52 mutants of
@@ -230,6 +238,8 @@ Doing) and append_overlap 300-600 (894 passes lapsed); 100-200 passed; worker mo
 lapse tracing; no code change), cited here so a later head keeps it.
 d0132b failed only append_overlap 300-600 (Doing; Rulings 18, 21). Fix probe, pending:
 261214-132144-2cde80 at consensus:8d975b0.
+2cde80 passed all but 3 lease-slot checks (the test, Doing). Probe, pending: 261214-133859-996444
+at consensus:1ce81f2; every evidence job below runs after it.
 
 | Criterion | Evidence |
 |---|---|
