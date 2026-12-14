@@ -13803,6 +13803,163 @@
         ]
       },
       "text": "set consensus-completion-asio: unlocks frees test/completion_asio_test.cc for consensus-completion-asio"
+    },
+    {
+      "at": "2026-12-13T21:54:49",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1205"
+    },
+    {
+      "announced": {
+        "at": "2026-12-13T22:02:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-13T22:02:36",
+      "by": "campaign",
+      "closed": "landed Detent:841ec2d2",
+      "id": "msg-1206",
+      "settles": {
+        "todo": "7fcb8c43"
+      },
+      "text": "to do, critical path first:\ntodo: land release-compat-sketch (nothing keeps it from landing; new): `campaign land release-compat-sketch`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-13T22:52:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-13T22:52:24",
+      "by": "campaign",
+      "closed": "round 2 read whole: A1 fails-without e46ca4 d94afc b853ec kill, A2 c3d918 and A3 d040a0 pass; suite 176e00 fails only consensus_completion_asio (main's, consensus-completion-asio fixes it); lands after that, then merge-main and suite rerun",
+      "id": "msg-1207",
+      "settles": {
+        "todo": "9a2ac425"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-peers-spki (its journal waits on jobs 261213-213201-d040a0, 261213-213211-e46ca4, 261213-213225-d94afc, 261213-213233-b853ec, 261213-213241-c3d918 and 261213-213317-176e00, which ended (done, failed) 46 min ago; new): `campaign status consensus-peers-spki`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-13T23:12:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-13T23:12:58",
+      "by": "campaign",
+      "closed": "A2 9630bf: 0 of 20 runs failed; suite 733d81 timed out at 30 min under load 39, rerun",
+      "id": "msg-1208",
+      "settles": {
+        "todo": "adf807ee"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-completion-asio (its journal waits on jobs 261213-215415-9630bf and 261213-215418-733d81, which ended (done, timeout) 30 min ago; new): `campaign status consensus-completion-asio`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T00:55:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T00:55:33",
+      "by": "campaign-v3 lead",
+      "closed": "relayed to the owner: kill runner 5377 (b42d25) breaks the deadlock; no more --sync into a slot with a built drain",
+      "id": "msg-1209",
+      "text": "Re msg-530/531: root-caused. Not the load: a deadlock. Your drain 96e016 (built) holds slot detent-journal-append-one-barrier's lock (lsof: runner 58842) while it waits for the worker's admission; the worker admits a drain only when no light job runs; your light job b42d25 (--sync, same slot) counts as running but waits forever in slot_lock, which ignores its cancel (requested 22:42) and its 30-min limit. Due drains then hold all light work back. Breaking it needs a process kill (runner 5377 of b42d25, whose cancel you already asked for); that's with the owner now, so don't cancel 96e016: it runs as soon as 5377 ends. Pid 83168 is a leaked test worker on a temp job store; it never touched your queue. The fix is a CRITICAL quest here next. Until it lands: don't --sync a job into a slot whose drain is built."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T01:01:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T01:01:12",
+      "by": "lead",
+      "closed": "recorded in journal-compat (R1) and consensus-compat (R2) as their mechanism, draft until Xapiand's review approves (D210 (4)); both start after journal-append-one-barrier and consensus-peers-spki land",
+      "id": "msg-1210",
+      "text": "Xapiand's compat-rules design (D202 = your D209) is in review. Requests R1 (Kronuz/journal: an RFTW family+version window with an unknown version refused as unsupported, never as a gap; nonzero reserved bytes are damage; keep release-1 decoders; the turn log's own version is our stamp, please no storage_format route for pinned journal changes) and R2 (Kronuz/consensus: DTHL0003 permanent for the major; negotiate_wire beside negotiate_rpc; DTHL0004 refused as unsupported, not Corruption; post-1.0 wire byte changes raise wire_max/rpc_max with old codecs kept; consensus-authored entry encodings take a host write version; storage keeps release-1 magics) are verbatim in docs/design/compatibility.md, section 'Requests to Detent's lead', on Xapiand branch quest/xapiand/compat-rules (83ba99668). Treat them as drafts until our review approves; I'll confirm or send the changed text."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T01:12:52",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T01:12:52",
+      "by": "lead",
+      "closed": "consensus-compat and journal-compat parked until xapiand:compat-rules; criteria rewritten from the revised R1/R2 when they arrive",
+      "id": "msg-1211",
+      "text": "compat-rules review (CHANGES) found that consensus-compat's A2 (a durable feature level inside consensus) and A1 (a longer hello and unknown flag bits) contradict our design's host-owned level and permanent DTHL0003. Our revised R2 will name one mechanism: the host owns the cluster level and consensus gets only a write-version knob; wire_min/rpc_min never rise within the major. R1 also grows to cover the journal's other persisted formats (Journal KRNZJMC/KNZJDTA/KTB1/KRNZART, Host RJHL/RJGT, STRLOG01) and their envelopes. Please hold consensus-compat's and journal-compat's criteria until I send the revised text."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T01:18:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T01:18:51",
+      "by": "lead",
+      "closed": "criteria rewritten from the approved R1/R2 (Detent home); both back to planned behind their needs",
+      "id": "msg-1212",
+      "text": "compat-rules' design is approved on both lenses at Xapiand:c0ffd7d3e. The final R1 (Kronuz/journal, journal-compat) and R2 (Kronuz/consensus, consensus-compat) are verbatim in docs/design/compatibility.md, section 'Requests to Detent's lead', on branch quest/xapiand/compat-rules at that commit (they land on Xapiand master with the quest). Changes from the draft: R2 has one level mechanism, host-owned. It replaces consensus-compat's A1 (no longer hello, no unknown flag bits; DTHL0003 permanent) and A2 (no feature level inside consensus; consensus gets only a write-version knob), and wire_min/rpc_min/Versions::min never rise within the major. R1 now covers every journal format Xapiand persists (RFTW, Journal KRNZJMC/KNZJDTA/KTB1/KRNZART, Host RJHL/RJGT, STRLOG01), refuses before Journal::recover truncates, freezes each envelope, and adds writer rules W1-W3. One review nit for R1 item 5: the turn log's declared version is per block."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T02:03:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T02:03:17",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: the start-from-park fix (agent-campaign:3dd1bbe, f3e6155) awaits the owner's install; until then the planned-then-start workaround stays",
+      "id": "msg-1213",
+      "notice": "skill landed f3e61558691e3da056e1f13b85ffc23fe448eec2",
+      "text": "campaign skill: 4 commits landed on agent-campaign's main, not installed here yet: agent-campaign:3dd1bbe Start clears a park; set refuses a branchless resume; agent-campaign:d3244ba Mutant: start keeps the park; agent-campaign:5a129c1 Revert \"Mutant: start keeps the park\"; agent-campaign:f3e6155 Start drops the park's reason too"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T02:18:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T02:18:57",
+      "by": "campaign",
+      "closed": "A2 9630bf 20/20, A3 765be7 passed, A1 manual; CI run 49222928701 rerun (cancelled, not failed); lands when green",
+      "id": "msg-1214",
+      "settles": {
+        "todo": "54c841b3"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-completion-asio (its journal waits on jobs 261213-215415-9630bf and 261213-215418-733d81, which ended (done, timeout) 4 h ago; new): `campaign status consensus-completion-asio`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T02:24:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T02:24:16",
+      "by": "campaign",
+      "closed": "a fresh contributor resumed consensus-append-answer-overlap to read f3c447 and ec96f0 and fix",
+      "id": "msg-1215",
+      "settles": {
+        "todo": "d5e55a60"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-append-answer-overlap (its journal waits on jobs 261213-225238-f3c447 and 261213-225243-ec96f0, which ended (failed) 1 min ago; new): `campaign status consensus-append-answer-overlap`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T02:35:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T02:35:09",
+      "by": "campaign",
+      "closed": "a fresh contributor resumed rc5-services from its journal (round 3 runs)",
+      "id": "msg-1216",
+      "settles": {
+        "todo": "b4805a57"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-services (nothing moved it for 2 h: working; new): `campaign status rc5-services`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -14084,7 +14241,9 @@
       "accepted": {},
       "after": [
         "namespace-s6-authority-delete",
-        "voter-read-freshness"
+        "rc5-platforms",
+        "rc5-install",
+        "rc5-services"
       ],
       "checks": [
         {
@@ -14183,7 +14342,7 @@
       "until": [
         "namespace-s6-authority-delete"
       ],
-      "updated": "2026-12-09T06:46:30"
+      "updated": "2026-12-13T21:56:17"
     },
     "archive-stash-scheduler": {
       "accepted": {},
@@ -16747,15 +16906,14 @@
       ],
       "consumes": [],
       "files": [
-        "include/consensus/transport/hello.h",
-        "include/consensus/transport/session.h",
-        "include/consensus/transport/peers.h",
+        "include/consensus/transport/**",
+        "include/consensus/storage.h",
         "include/consensus/membership.h",
-        "include/consensus/retained_state.h",
+        "include/consensus/types.h",
         "test/transport/**",
-        "test/feature_level*",
+        "test/compat_*",
         "docs/mechanisms/hello.md",
-        "docs/mechanisms/feature-level.md"
+        "docs/mechanisms/admission.md"
       ],
       "landed": [],
       "lenses": [
@@ -16763,14 +16921,15 @@
       ],
       "milestone": "Release (D193)",
       "needs": [
-        "consensus-peers-spki"
+        "consensus-peers-spki",
+        "consensus-append-answer-overlap"
       ],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
       "status": "planned",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-13T21:52:06"
+      "updated": "2026-12-14T01:19:16"
     },
     "consensus-completion-asio": {
       "accepted": {},
@@ -21093,8 +21252,53 @@
       "worktree": ""
     },
     "consensus-peers-spki": {
-      "accepted": {},
-      "after": [],
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-13T22:07:59",
+          "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
+          "blobs": {
+            "CHANGELOG.md": "100644:f56d3c7f7ce90c3035c2fb2073bb56d0b1f1789d",
+            "bench/netlab/node.cc": "100644:5a05fed610aaeb911011072b3ae9df6e3e960356",
+            "docs/mechanisms/admission.md": "100644:acd1a64b8ed9eb9ab8815c747ad14340f42ced14",
+            "include/consensus/transport/peers.h": "100644:bfc4ac77345303d4487929da21f2eab3254e44de",
+            "include/consensus/transport/tls.h": "100644:50e81eeb9ba926d62f8b0ac662c1993d4b03e05b",
+            "test/peers_wake_test.cc": "100644:0cb1bf189ab8652b6517579ac941fa1512d7e941",
+            "test/transport/admission_mutants.py": "100755:dd52da6cace66ff36ab87273a249f0316070949a",
+            "test/transport/admission_nodes_test.cc": "100644:cc41b6895f5b2c503c6faf730998df59ae372a6b",
+            "test/transport/authentication_test.cc": "100644:803a4fca8daaa438ed33b7a2c00b4264a76ca1d3",
+            "test/transport/peers_test.cc": "100644:2ab4a8402243d98cad4bd1703c1e2d09f28aff2f",
+            "test/transport/tls_certificates.cmake": "100644:88b6125696e4460d8e699aeebca21ff21273ec4e",
+            "test/transport/tls_mutants.py": "100755:f258f747b3cca6b70d40ef48a1d6e6a4a25a8073",
+            "test/transport/tls_test.cc": "100644:ed385adbb85f85cb529c3ff2a15c565b1b575791"
+          },
+          "by": "review",
+          "commit": "6a6f6791d7b102aa3365b5a2616aba3851e77f0e",
+          "criteria": "69a02865d59df586",
+          "diffs": {
+            "CHANGELOG.md": "e4a08a52bd46f82a",
+            "bench/netlab/node.cc": "50252e26e3e1f09e",
+            "docs/mechanisms/admission.md": "16565bd0818d9451",
+            "include/consensus/transport/peers.h": "e9d6a5af5ecbe35c",
+            "include/consensus/transport/tls.h": "a2847eac3bcb492c",
+            "test/peers_wake_test.cc": "ee4ec60f2713fc11",
+            "test/transport/admission_mutants.py": "f6fad42421245610",
+            "test/transport/admission_nodes_test.cc": "8387497d58ec7290",
+            "test/transport/authentication_test.cc": "aa9a67da491da180",
+            "test/transport/peers_test.cc": "a4a6e3b450461f6f",
+            "test/transport/tls_certificates.cmake": "85a08f4bad1ab057",
+            "test/transport/tls_mutants.py": "1459435ec7ac6a4a",
+            "test/transport/tls_test.cc": "415b2a758e231255"
+          },
+          "findings": {},
+          "note": "",
+          "review": "321c5ebca1c5eb2c18bdffc98972c984c30d404a",
+          "reviewed": "6a6f6791d7b102aa3365b5a2616aba3851e77f0e",
+          "verdict": "APPROVE"
+        }
+      },
+      "after": [
+        "consensus-completion-asio"
+      ],
       "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
       "branch": "quest/detent/consensus-peers-spki",
       "checks": [
@@ -21134,7 +21338,7 @@
       "risk": "high",
       "status": "review",
       "title": "consensus transport::Peers authenticates voters by SPKI pin",
-      "updated": "2026-12-13T21:34:30",
+      "updated": "2026-12-13T22:08:03",
       "worktree": "../consensus-wt/detent/consensus-peers-spki"
     },
     "consensus-peers-wake": {
@@ -31096,7 +31300,8 @@
         "test/**",
         "docs/**",
         "CHANGELOG.md",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "ARCHITECTURE.md"
       ],
       "journal": "../Detent-wt/detent/journal-append-one-barrier",
       "landed": [],
@@ -31112,7 +31317,7 @@
       "risk": "high",
       "status": "review",
       "title": "An append is durable on one barrier",
-      "updated": "2026-12-13T21:47:50",
+      "updated": "2026-12-14T00:33:37",
       "worktree": "../journal-wt/detent/journal-append-one-barrier"
     },
     "journal-blocking-wake": {
@@ -31655,7 +31860,7 @@
       "risk": "high",
       "status": "planned",
       "title": "The turn log carries a version field; an unknown version is refused as unsupported",
-      "updated": "2026-12-13T21:51:38"
+      "updated": "2026-12-14T01:19:19"
     },
     "journal-delete-flush-by-mode": {
       "accepted": {},
@@ -41289,7 +41494,9 @@
     "namespace-s6-authority-delete": {
       "accepted": {},
       "after": [
-        "dense-distribution-build"
+        "voter-read-freshness",
+        "rc5-platforms",
+        "rc5-install"
       ],
       "checks": [
         {
@@ -41328,7 +41535,7 @@
       "until": [
         "voter-read-freshness"
       ],
-      "updated": "2026-12-09T06:47:17"
+      "updated": "2026-12-13T21:56:11"
     },
     "namespace-s6-cutover": {
       "accepted": {
@@ -46975,8 +47182,11 @@
     "rc5-services": {
       "accepted": {},
       "after": [
-        "agent-residency-cap"
+        "agent-residency-cap",
+        "rc5-install"
       ],
+      "base": "2e4995f57fce160608b3cb331548bffb95f952ed",
+      "branch": "quest/detent/rc5-services",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -47003,9 +47213,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Service lifecycle under systemd, launchd and rc.d; Homebrew bottles and the portable RPM",
-      "updated": "2026-12-13T21:53:16"
+      "updated": "2026-12-14T02:33:14",
+      "worktree": "../Detent-wt/detent/rc5-services"
     },
     "reactor-abortlist-thread": {
       "accepted": {},
@@ -49209,18 +49420,51 @@
       "files": [
         "docs/design/post-release-compat.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-13T22:02:56",
+          "ci": {
+            "commit": "26d66df36604a8896548d5dc874a5ed4888256d2",
+            "runs": [
+              49222134940
+            ]
+          },
+          "commit": "841ec2d2c4454baf7f40754465a71a82ef41f986",
+          "criteria": {
+            "A1": "[artifact] `docs/design/post-release-compat.md`",
+            "A2": "D211"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "3ffb2b596aff177d94a990d255d5a19e08eef6a3",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261213-213544-189c86",
+              "level": "light",
+              "seconds": 1499.2,
+              "state": "done",
+              "what": "release-compat-sketch check suite at 3ffb2b596aff"
+            }
+          ],
+          "final": true,
+          "from": "4a889439adeb4a5dffabfce73669309f86f62cd9",
+          "reason": "",
+          "tested": "26d66df36604a8896548d5dc874a5ed4888256d2"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "reason": "started by force: one new doc, docs/design/post-release-compat.md, inside spki-pins' placeholder docs/**; spki-pins doesn't touch it",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Release 1 compatibility sketch for the unspecified later stages (D210)",
-      "updated": "2026-12-09T07:44:30",
-      "worktree": "../Detent-wt/detent/release-compat-sketch"
+      "updated": "2026-12-13T22:02:57",
+      "worktree": ""
     },
     "rename-detentd": {
       "accepted": {},
@@ -53861,14 +54105,18 @@
       "needs": [
         "multi-voter-idle-wake"
       ],
+      "parked": "2026-12-13T22:52:07",
       "provides": [],
-      "reason": "park cleared: http-client-adoption landed",
+      "reason": "D212: waits on consensus-append-answer-overlap and the consensus pin bump (the lease lapses under writes)",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "active",
+      "status": "blocked",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-09T06:44:47",
+      "until": [
+        "consensus-append-answer-overlap"
+      ],
+      "updated": "2026-12-13T22:52:07",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
