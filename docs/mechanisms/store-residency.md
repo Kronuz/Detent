@@ -51,17 +51,17 @@ whether its first touch waits on the device.
 
 The agent wires at most a cap of bytes and of mappings (one per file), set by `managed.json`'s
 `residency_bytes` and `residency_files` (`AgentStore::Options::residency_cap`, `DiskStoreOptions::
-residency_cap`, `ResidencyCap`). The default is **256 MiB in at most 16384 files**, on both systems:
+residency_cap`, `ResidencyCap`). The default is **256 MiB in at most 16000 files**, on both systems:
 
-- Linux: every wired file is one mapping against `vm.max_map_count` (default 65530). 16384 is a
-  quarter of it and leaves 49146 for the process's other mappings (the readers' own, libraries,
+- Linux: every wired file is one mapping against `vm.max_map_count` (default 65530). 16000 is under a
+  quarter of it (16382) and leaves 49530 for the process's other mappings (the readers' own, libraries,
   stacks). S1000's reader set is about 6,003 files (4.8 MB), so it wires whole under the default.
 - macOS: `RLIMIT_MEMLOCK` is unlimited, so the bytes cap is the only bound: 256 MiB, about 50 times
   S1000's reader set, where an unbounded agent would wire a store of any size.
 
 R2's release workload (the C3-resident cells, jobs 91b18f and 1d0ef8, `docs/perf/last-mile-reads.md`)
 wires 2,802,822 bytes in 27 files at S4 and 4,762,618 bytes in 6,003 files at S1000; the default caps
-neither (1.8% of the bytes and 37% of the files at S1000), so the measured residency stays whole on
+neither (1.8% of the bytes and 38% of the files at S1000), so the measured residency stays whole on
 both systems. `defaults` checks both by value.
 
 A pass wires the files in its order (`selected`, `change`, images, packs). A file that would pass
@@ -83,7 +83,7 @@ detent-agent: residency off: refused (ENOMEM) with RLIMIT_MEMLOCK 65536, store r
 detent-agent: residency partial: 65536 of 2802822 bytes in 3 of 22 files wired; refused (ENOMEM) with RLIMIT_MEMLOCK 65536; the rest page in
 ```
 
-A pass the cap cut says `capped at 268435456 bytes in 16384 files, 3 files of 1536 bytes left out`
+A pass the cap cut says `capped at 268435456 bytes in 16000 files, 3 files of 1536 bytes left out`
 in place of (or after) the refusal; `ResidencyStats::cap_bytes` and `cap_files` carry the cap in force.
 A skip adds `; 1 files skipped (ENOENT)`. The agent has no health endpoint; its status is
 `CoordinatorStatus` and its log.
@@ -113,7 +113,7 @@ leave wired pages) and counts resident pages with `mincore` on fresh mappings:
    drops every page but `change`'s (the store maps it to write); every knob reads its value.
 5. **The cap** (`capped`): caps of 3 files, of `selected` plus `change` in bytes, of 0 files and of 0 bytes:
    wired files and bytes equal the cap's, `capped_*` the rest, no refusal, the line names the cap, and
-   every knob reads. **The default** (`defaults`): 256 MiB and 16384 files, under a quarter of 65530, above
+   every knob reads. **The default** (`defaults`): 256 MiB and 16000 files, under a quarter of 65530, above
    S1000's 6003 files and 4.8 MB, the one both option structs carry; `test_managed_config` reads it from an
    empty `managed.json` and the two keys from a set one.
 6. **The report:** the line at on, off, partial, disabled, unlimited and with a skip.

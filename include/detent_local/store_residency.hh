@@ -23,11 +23,11 @@ struct ResidencyStats {
 	std::uint64_t cap_bytes = 0, cap_files = 0, capped_files = 0, capped_bytes = 0;
 	bool operator==(const ResidencyStats &) const = default;
 };
-// What the agent may wire: bytes and mappings (one per file). The default is 256 MiB in at most 16384
-// files, a quarter of Linux's default vm.max_map_count (65530), which leaves 49146 for everything else
+// What the agent may wire: bytes and mappings (one per file). The default is 256 MiB in at most 16000
+// files, under a quarter of Linux's default vm.max_map_count (65530), which leaves 49530 for everything else
 // (about 6003 files at S1000); macOS has no RLIMIT_MEMLOCK bound, so the bytes bound it there.
 struct ResidencyCap {
-	std::uint64_t bytes = 256ull << 20, files = 16384;
+	std::uint64_t bytes = 256ull << 20, files = 16000;
 	bool operator==(const ResidencyCap &) const = default;
 };
 inline constexpr ResidencyCap default_residency_cap{};
