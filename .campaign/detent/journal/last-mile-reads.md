@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: ready for review (sanitizer fix Detent:b2d990d6, main merged at Detent:80202f88)
+State: waiting on jobs e25a3b 005df0 ff87e1 04ac80 f41270 28ffcd 569a20 cbd6bc 437c59 6afe3a 1f0dab d3151d 80609a, CI 49319051320 (ready for review at Detent:2712cdd6)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -223,6 +223,10 @@ msg-2 (owner D200: `detent get`'s bar is the in-process read): recorded in the p
 and C3 cells time; spawn to exit (5.19 / 7.06 ms) reported beside it. Step 5 needs no code.
 
 ## Next
+
+1. Read whole (grep FAIL) the session 18 jobs and CI 49319051320 (sanitizer legs must pass
+   test_store_residency); put the seven compares' numbers in the perf note's release table in one
+   commit and update the A3-A5 rows; pins f5d21c read: "0 mismatches".
 
 1. When 25aabd (native), 1d0ef8, f1f6d2 and the branch CI 49269616930 finish: read each whole; put
    91b18f, 1d0ef8 (C3 resident S1000) and f1f6d2 (step 3's C2 S4 before/after) in the perf note in one
