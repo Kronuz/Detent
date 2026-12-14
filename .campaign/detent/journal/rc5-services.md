@@ -6,8 +6,8 @@ Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 ## Doing
 
 Round 6 at Detent:57b6cae2: main merged (Detent:515d5527, clean; brings store residency, no
-`--version` yet), `check_routes.sh` for A4 (also a step of Release services' Linux build). Pushed;
-watching Release services and CI at the head. Jobs: A4 check 261214-144909-525cef, its negative
+`--version` yet), `check_routes.sh` for A4 (also a step of Release services' Linux build). Pushed at
+Detent:ce7e08e9: Release services 49413366269, CI 49413367284, Docs 49413366337 (main's docs). Jobs: A4 check 261214-144909-525cef, its negative
 control 261214-144911-0ecfa8 (a route literal added in a copy must FAIL), unmanaged probe at the
 merged head 261214-144900-0e690f. A4's jobs run as probes: `--for` is held until State "ready for
 review", which waits on rc5-install (rc5-install is still planned, behind authority-spki-pins).
@@ -144,7 +144,7 @@ scope until it exists; A2 runs `publish=false`. Final evidence waits on rc5-inst
 | A1 | <no evidence yet> |
 | A2 | <no evidence yet> |
 | A3 | <no evidence yet> |
-| A4 | 261214-144909-525cef (check_routes.sh at Detent:57b6cae2, pending), negative control 261214-144911-0ecfa8 (pending) |
+| A4 | 261214-144909-525cef (check_routes.sh at Detent:57b6cae2: PASS, 31 files), negative control 261214-144911-0ecfa8 (pending) |
 
 Examined: unmanaged probe 261213-220834-394bb8 (failed before its first check; fixed round 4);
 unmanaged probe 261214-024051-4e106b at Detent:a29f511e (FAIL at the pid mode expectation, R12);
