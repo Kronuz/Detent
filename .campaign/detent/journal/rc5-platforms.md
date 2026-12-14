@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: waiting on runs 49327337465 (Release platforms) and 49327339204 (CI) at b1219dfe
+State: waiting on runs 49327337465 (Release platforms at b1219dfe, suite running) and 49328594034 (CI at 8c2a75db)
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
