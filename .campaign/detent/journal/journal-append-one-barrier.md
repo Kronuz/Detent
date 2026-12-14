@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: fixing R7 (D216), R8, R9
+State: ready for review
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,8 +34,9 @@ table), R9 (mutants.py: whole output, a hang exits 2), R10 and R11 as notes belo
 | same, after the rewrite's barrier returned | power: {t-1, t-2}, + t-3 once acknowledged | - |
 
 Tests: `owned_killed_report` (rows 1-7, by value per point; fails-without at mutant
-`cut-at-recovery`), `owned_failed_barrier` (rows 8-9: t-2's barrier is now the session's second
-sync, the kill sweep covers the rewrite's 3 mutations), `owned_tail` (each image: the file
+`cut-at-recovery`), `owned_failed_barrier` (rows 8-9: t-2 is appended in the session that created
+the journal, so nothing is rewritten before it; the same-boot reopen's first append carries the
+rewrite and its barrier, cut by power at each), `owned_tail` (each image: the file
 unchanged by recovery, a second recovery reports the same, the first append cuts it).
 
 ### Round 4 (D215, the lead's ruling on round 3's Blocked on; V5: third round in this mechanism).
@@ -86,26 +87,9 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Round 5 (D216): code, tests and docs at journal:2f42988 (local runs: owned_killed_report,
-   owned_tail, owned_barrier, owned_fence_paths, owned_append, owned_create, served_owned,
-   owned_checkpoint, owned_reclaim, owned_failed_barrier (93,828 checks), journal_journal,
-   sync_seam, crc_fixture: 0 FAIL lines each). Next: mutants.py commit (R9, D216 mutants), queue
-   the evidence and the adapted reviewer probes, push.
-
-## Review findings (journal:eb19943, durability re-review)
-
-- R7 (blocking): D216, round 5 (fixing commit and confirming jobs in Evidence once queued).
-- R8: record-order.md's case table gains `owned_killed_report`, `owned_failed_barrier`,
-  `owned_fence_paths` (O4; O3 for the first).
-- R9: `mutants.py` prints the run's whole stdout and stderr, and a run past 180 s prints
-  "TIMED OUT" and exits 2 (the harness fails; never counted as killed).
-- R10 (note): D216 removes the open's write: recovery makes no write or truncate
-  (`owned_killed_report` checks the faultfs write and truncate counts and the file's bytes by
-  value). The rewrite moved to the session's first append: on a full copy-on-write disk that
-  append fails with ENOSPC and fences, after an open that succeeded and serves reads; append.md's
-  Cost says so.
-- R11 (note): kept, failure path only; append.md's Cost names the fence's synchronous truncate and
-  `SyncData` (one blocking F_FULLFSYNC in full mode).
+1. Round 5 (D216) at journal:69e6008 (0b78ffa code, b160cf1 the failed-barrier test's session,
+   69e6008 mutants.py R9): queue the evidence and the adapted reviewer probes, push; read each
+   result whole (grep FAIL).
 
 ## Blocked on
 
@@ -249,7 +233,12 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    and the bytes; the syncs make what a killed process left dirty durable before the consumer acts.
 21. A t-2 replayed from pages a failed barrier kept clean is not durable until the first append's
    rewrite reaches its barrier (D216's consequence); `owned_failed_barrier` allows {t-1} for a
-   power cut in that window, for that row only (`replayed_clean`).
+   power cut in that window, for that row only (`replayed_clean`). Its t-2 is appended in the
+   session that created the journal (no rewrite before it), so the fault rules keep sync 1 and a
+   mutant of the rewrite fails only where its hazard shows, in the reopen's first append.
+23. Never commit in the worktree while `mutants.py` runs there: it rewrites `include/` while it
+   builds. journal:2f42988 captured `append-skips-rewrite`'s edit of `journal.h`; amended (never
+   pushed) to journal:0b78ffa, whose `journal.h` is the intended one.
 22. The reviewer's probes are rerun from an adapted copy
    (`Detent/.scratch/detent/journal-append-one-barrier/probe-r5/`, changes marked "D216:"):
    `review2_killed_report`'s count is a by-value check, the rewrite failure moved to the first
