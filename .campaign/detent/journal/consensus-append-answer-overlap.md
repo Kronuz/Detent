@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: ready for review
+State: waiting on jobs 261214-024907-b01cf7 261214-024909-c0d37a 261214-024910-cdfc76 261214-024920-206fda 261214-024921-e37c3c 261214-024922-fad515 261214-024924-dc67ac 261214-024925-2daf79 261214-024926-551407 261214-024928-36abe3 261214-024929-fd352c 261214-024931-c0b8aa 261214-024932-ab0f68
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -92,6 +92,20 @@ Driver and lease-free hosts keep today's behavior.
 
 1. Read the evidence jobs whole (grep FAIL); fix what fails. consensus_completion_asio fails on
    consensus main on macOS (quest consensus-completion-asio): expected in the suite, not chased.
+   Branch pushed at consensus:37bd30b for CI.
+
+Jobs at consensus:37bd30b (mutant and without-fix commits made by test/read_lease_mutants.py and
+.scratch/overlap/without_fix.sh on top of it):
+
+- A1: 261214-024907-b01cf7 (append_overlap 300-600 and 100-200 ms); fails-without at
+  consensus:7309940 (core.h, worker.h at main) 261214-024909-c0d37a; mutants flight-no-keepalive
+  261214-024928-36abe3, worker-no-lease-step 261214-024929-fd352c.
+- A2: read_lease_test 261214-024910-cdfc76; mutants ack-stepped 261214-024920-206fda, ack-batch
+  261214-024921-e37c3c.
+- A3: read_lease_test 261214-024910-cdfc76; mutants grant-unstepped 261214-024922-fad515,
+  busy-no-keepalive 261214-024924-dc67ac, busy-no-credit 261214-024925-2daf79, busy-no-deadline
+  261214-024926-551407, duplicate-recorded (retargeted) 261214-024931-c0b8aa.
+- A5: suite 261214-024932-ab0f68; CI on the pushed branch. TSan: CI's.
 
 ## Blocked on
 
@@ -101,11 +115,11 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <no evidence yet> |
-| A2 | <no evidence yet> |
-| A3 | <no evidence yet> |
+| A1 | pending: 261214-024907-b01cf7, fails-without 261214-024909-c0d37a, mutants 261214-024928-36abe3, 261214-024929-fd352c |
+| A2 | pending: 261214-024910-cdfc76, mutants 261214-024920-206fda, 261214-024921-e37c3c |
+| A3 | pending: 261214-024910-cdfc76, mutants 261214-024922-fad515, 261214-024924-dc67ac, 261214-024925-2daf79, 261214-024926-551407, 261214-024931-c0b8aa |
 | A4 | [artifact] consensus `docs/mechanisms/read-lease.md` "The lease step" (bbdafb4); append-pacing.md pointer |
-| A5 | <no evidence yet> |
+| A5 | pending: suite 261214-024932-ab0f68; CI at consensus:37bd30b |
 
 ## Result
 
@@ -132,3 +146,9 @@ Nothing.
    witnesses.
 6. A retained frame stepped again re-stamps the vote guard's contact at the Core's clock: later than
    its receipt, so the guard only lengthens (conservative), as a late full step did before.
+7. append_overlap admits a node's frames before each Worker turn, as the Driver's step delivers
+   inputs before each run_one (consensus:94fab9b). Back-to-back turns let a leader's Tick re-persist
+   its staged writes right after each completion, so no answer reached it unbusy and nothing
+   committed, at main and with the fix: a harness artifact, not the quest's mechanism.
+8. The stray test/transport/__pycache__ pyc is removed from the branch (git rm --cached); the
+   mutant runner runs with PYTHONDONTWRITEBYTECODE=1. .gitignore is outside the file set: unchanged.
