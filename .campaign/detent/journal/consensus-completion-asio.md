@@ -31,6 +31,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [manual] lead (2026-12-13): completion:9289796 bsd_completion.h:100-119 submits native aio only under __FreeBSD__; the A1 probe at main (native=0) and consensus main CI (macos-x86_64, macos-arm64) fail the same test |
+| A2 | 261213-215415-9630bf |
+| A3 | 261213-232931-765be7 |
 
 ## Result
 
