@@ -1,0 +1,5 @@
+# An upgrade restarts nothing: voters restart together, by the operator (docs/DEPENDENCY_UPGRADES.md).
+if command -v systemctl >/dev/null 2>&1; then
+	systemctl daemon-reload >/dev/null 2>&1 || :
+fi
+exit 0

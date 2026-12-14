@@ -7,6 +7,8 @@ name="detent_agent"
 rcvar="detent_agent_enable"
 load_rc_config "$name"
 : ${detent_agent_enable:="NO"}
+# The agent locks its store's files in memory within this limit (rc.subr runs it under limits(1)).
+: ${detent_agent_limits:="-l unlimited"}
 pidfile="/var/run/detent/agent-supervisor.pid"
 start_precmd="detent_directories"
 detent_directories() {

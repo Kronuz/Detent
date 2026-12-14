@@ -1,0 +1,384 @@
+#!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
+# One service leg: a daemon's template under its service manager, run as root on a throwaway host
+# (a hosted runner or VM). It installs the repository's template unchanged, provisions the account,
+# directories and configuration as docs/SERVICES.md says, and asserts start, ready, --status, the
+# directories, SIGTERM stop and restart; the agent's legs also assert its memory-lock limit (D7).
+#   lifecycle.sh MANAGER LEG
+#     MANAGER: systemd | launchd | rcd
+#     LEG:     agent | authority | relay, or prepare-runtime (launchd)
+# The binaries are installed in /usr/local/bin, the prefix the templates name.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+repository=$(cd "$here/../../.." && pwd)
+. "$here/lib.sh"
+manager=${1:?usage: lifecycle.sh MANAGER LEG}
+leg=${2:?usage: lifecycle.sh MANAGER LEG}
+LEG="$manager $leg"
+[ "$(id -u)" = 0 ] || fail "setup: run as root"
+AS_ROOT=1
+BIN=/usr/local/bin
+DETENT=$BIN/detent
+PORT=8317
+RELAY_PORT=8318
+
+case $manager in
+systemd)
+	ACCOUNT=detent CONFIG=/etc/detent RUNTIME=/run/detent STATE=/var/lib/detent
+	AGENT_STATE=/var/lib/detent-agent RELAY_STATE=/var/lib/detent-relay LOGS=
+	;;
+launchd)
+	ACCOUNT=_detent CONFIG="/Library/Application Support/Detent" RUNTIME=/var/run/detent STATE=/var/db/detent
+	AGENT_STATE=/var/db/detent-agent RELAY_STATE=/var/db/detent-relay LOGS=/var/log/detent
+	;;
+rcd)
+	ACCOUNT=detent CONFIG=/usr/local/etc/detent RUNTIME=/var/run/detent STATE=/var/db/detent
+	AGENT_STATE=/var/db/detent-agent RELAY_STATE=/var/db/detent-relay LOGS=/var/log/detent
+	;;
+*) fail "setup: unknown manager $manager" ;;
+esac
+RELAY_RUNTIME=$RUNTIME/relay
+TLS=$CONFIG/tls
+
+# --- Service manager adapters: install, start, stop, the daemon's pid, and what SIGTERM leaves. ---
+
+unit() { # DAEMON: the template's name under this manager
+	case $manager in
+	systemd) printf 'detent-%s' "$1" ;;
+	launchd) if [ "$1" = prepare-runtime ]; then printf 'org.detent.prepare-runtime'; else printf 'org.detent.detent-%s' "$1"; fi ;;
+	rcd) printf 'detent_%s' "$1" ;;
+	esac
+}
+
+create_account() {
+	case $manager in
+	systemd)
+		id "$ACCOUNT" >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /nonexistent \
+			--shell /usr/sbin/nologin "$ACCOUNT"
+		;;
+	launchd)
+		if ! dscl . -read "/Users/$ACCOUNT" >/dev/null 2>&1; then
+			local id=300
+			while dscl . -search /Users UniqueID "$id" | grep -q . || dscl . -search /Groups PrimaryGroupID "$id" | grep -q .; do
+				id=$((id + 1))
+			done
+			dscl . -create "/Groups/$ACCOUNT" PrimaryGroupID "$id"
+			dscl . -create "/Groups/$ACCOUNT" RealName "Detent"
+			dscl . -create "/Users/$ACCOUNT" UniqueID "$id"
+			dscl . -create "/Users/$ACCOUNT" PrimaryGroupID "$id"
+			dscl . -create "/Users/$ACCOUNT" UserShell /usr/bin/false
+			dscl . -create "/Users/$ACCOUNT" NFSHomeDirectory /var/empty
+			dscl . -create "/Users/$ACCOUNT" RealName "Detent"
+			dscl . -create "/Users/$ACCOUNT" IsHidden 1
+		fi
+		;;
+	rcd)
+		pw groupshow "$ACCOUNT" >/dev/null 2>&1 || pw groupadd "$ACCOUNT"
+		id "$ACCOUNT" >/dev/null 2>&1 || pw useradd "$ACCOUNT" -g "$ACCOUNT" -d /nonexistent -s /usr/sbin/nologin -c Detent
+		;;
+	esac
+	pass "account $ACCOUNT exists"
+}
+
+install_templates() {
+	local name
+	case $manager in
+	systemd)
+		for name in agent authority relay; do
+			install -m 0644 "$repository/packaging/systemd/detent-$name.service" /etc/systemd/system/
+		done
+		systemctl daemon-reload
+		for name in agent authority relay; do
+			systemd-analyze verify "/etc/systemd/system/detent-$name.service" ||
+				fail "systemd-analyze verify detent-$name.service"
+		done
+		pass "units installed; systemd-analyze verify passes each"
+		;;
+	launchd)
+		install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0700 "$STATE" "$RELAY_STATE"
+		install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0755 "$AGENT_STATE"
+		install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0750 "$LOGS"
+		for name in agent authority relay; do
+			install -o root -g wheel -m 0644 "$repository/packaging/launchd/org.detent.detent-$name.plist" /Library/LaunchDaemons/
+		done
+		install -o root -g wheel -m 0644 "$repository/packaging/launchd/org.detent.prepare-runtime.plist" /Library/LaunchDaemons/
+		for name in /Library/LaunchDaemons/org.detent.*.plist; do plutil -lint "$name" >/dev/null || fail "plutil -lint $name"; done
+		pass "plists installed; plutil -lint passes each"
+		;;
+	rcd)
+		for name in agent authority relay; do
+			install -o root -g wheel -m 0755 "$repository/packaging/rc.d/detent_$name" /usr/local/etc/rc.d/
+			sysrc "detent_${name}_enable=YES" >/dev/null
+		done
+		pass "rc.d scripts installed and enabled"
+		;;
+	esac
+}
+
+start() { # DAEMON
+	case $manager in
+	systemd) systemctl start "$(unit "$1")" ;;
+	launchd) launchctl bootstrap system "/Library/LaunchDaemons/$(unit "$1").plist" ;;
+	rcd) service "$(unit "$1")" start ;;
+	esac || fail "$1: the manager's start failed"
+}
+
+stop() { # DAEMON: the manager's stop, which sends SIGTERM
+	case $manager in
+	systemd) systemctl stop "$(unit "$1")" ;;
+	launchd) launchctl bootout "system/$(unit "$1")" ;;
+	rcd) service "$(unit "$1")" stop ;;
+	esac || fail "$1: the manager's stop failed"
+}
+
+rcd_supervisor() { # DAEMON: the daemon(8) supervisor's pidfile
+	case $1 in
+	agent) printf '%s/agent-supervisor.pid' "$RUNTIME" ;;
+	authority) printf '%s/detent-authority-supervisor.pid' "$RUNTIME" ;;
+	relay) printf '%s/supervisor.pid' "$RELAY_RUNTIME" ;;
+	esac
+}
+
+pid_of() { # DAEMON: the daemon's own pid, empty when it is not running
+	local pid=
+	case $manager in
+	systemd) pid=$(systemctl show -p MainPID --value "$(unit "$1")") ;;
+	launchd) pid=$(launchctl print "system/$(unit "$1")" 2>/dev/null | awk '$1 == "pid" && $2 == "=" {print $3; exit}') ;;
+	rcd)
+		local supervisor
+		supervisor=$(cat "$(rcd_supervisor "$1")" 2>/dev/null) || true
+		[ -z "$supervisor" ] || pid=$(pgrep -P "$supervisor" 2>/dev/null | head -n 1) || true
+		;;
+	esac
+	[ "$pid" = 0 ] && pid=
+	printf '%s' "$pid"
+}
+
+running() { [ -n "$(pid_of "$1")" ]; } # DAEMON
+
+new_pid() { # DAEMON OLD: the daemon runs with a pid other than OLD
+	local pid
+	pid=$(pid_of "$1")
+	[ -n "$pid" ] && [ "$pid" != "$2" ]
+}
+
+# SIGTERM to the daemon itself: it exits within its drain bound, cleanly, and the manager does what
+# the template says (systemd: stays stopped, Restart=on-failure; launchd: KeepAlive starts it again;
+# rc.d: daemon -r starts it again).
+sigterm() { # DAEMON
+	local pid
+	pid=$(pid_of "$1")
+	[ -n "$pid" ] || fail "$1: not running before SIGTERM"
+	kill -TERM "$pid"
+	wait_until "$STOP_SECONDS" "$1: pid $pid exits after SIGTERM" gone "$pid"
+	case $manager in
+	systemd)
+		local state
+		wait_until 10 "$1: unit inactive after SIGTERM" sh -c "[ \"\$(systemctl show -p ActiveState --value $(unit "$1"))\" = inactive ]"
+		state=$(systemctl show -p Result -p ExecMainCode -p ExecMainStatus "$(unit "$1")" | tr '\n' ' ')
+		case $state in
+		*Result=success*) ;;
+		*) fail "$1: SIGTERM left $state" ;;
+		esac
+		pass "$1: SIGTERM stopped pid $pid cleanly ($state); the unit stays stopped"
+		start "$1"
+		;;
+	launchd)
+		wait_until 30 "$1: launchd starts it again after SIGTERM" new_pid "$1" "$pid"
+		launchctl print "system/$(unit "$1")" | grep -q 'last exit code = 0' ||
+			fail "$1: SIGTERM exit: $(launchctl print "system/$(unit "$1")" | grep -i 'last exit')"
+		pass "$1: SIGTERM stopped pid $pid with exit code 0; KeepAlive started pid $(pid_of "$1")"
+		;;
+	rcd)
+		wait_until 30 "$1: daemon(8) starts it again after SIGTERM" new_pid "$1" "$pid"
+		pass "$1: SIGTERM stopped pid $pid; daemon -r started pid $(pid_of "$1")"
+		;;
+	esac
+}
+
+# --- What each daemon needs: configuration, readiness and its status command. ---
+
+provision() {
+	create_account
+	# A throwaway host: each leg starts from no configuration and no state.
+	rm -rf "$CONFIG" "$STATE" "$AGENT_STATE" "$RELAY_STATE"
+	mkdir -p "$CONFIG"
+	chmod 0755 "$CONFIG"
+	make_certificates "$TLS"
+	write_authority_config "$CONFIG" "$STATE" "$TLS" "$PORT"
+	write_agent_config "$CONFIG" "$TLS" "$PORT"
+	write_relay_config "$CONFIG" "$RELAY_STATE" "$TLS" "$PORT" "$RELAY_PORT"
+	install_templates
+}
+
+status() { # DAEMON: runs its --status
+	case $1 in
+	agent) "$BIN/detent-agent" --status --system ;;
+	authority) "$BIN/detent-authority" --status --system ;;
+	relay) "$BIN/detent-relay" --status --system --runtime-dir "$RELAY_RUNTIME" ;;
+	esac
+}
+
+check_status() { # DAEMON: --status exits 0 and names the manager's pid
+	local out pid
+	pid=$(pid_of "$1")
+	out=$(status "$1" 2>&1) || fail "$1: --status exited nonzero: $out"
+	grep -q "^running (pid $pid)" <<<"$out" || fail "$1: --status does not name pid $pid: $out"
+	case $1 in
+	agent) grep -q "durable revision=[0-9]* knob_count=1 namespace=$NAMESPACE" <<<"$out" || fail "agent: --status: $out" ;;
+	*) grep -q '"ready":true' <<<"$out" || fail "$1: --status: $out" ;;
+	esac
+	pass "$1: --status exits 0, names pid $pid and reports $( [ "$1" = agent ] && echo 'the durable revision' || echo ready)"
+}
+
+check_stopped_status() { # DAEMON: --status no longer reports it running
+	local out
+	if out=$(status "$1" 2>&1) && grep -q '^running' <<<"$out"; then fail "$1: --status after the stop: $out"; fi
+	pass "$1: --status reports it stopped"
+}
+
+ready() { # DAEMON VALUE: the daemon is ready (the agent delivers KNOB=VALUE)
+	case $1 in
+	authority) health_ready "$PORT" ;;
+	relay) health_ready "$RELAY_PORT" ;;
+	agent) reads "$2" --system ;;
+	esac
+}
+
+value=41
+await_ready() { # DAEMON: publishes the next value where it proves delivery, then waits for ready
+	value=$((value + 1))
+	[ "$1" = authority ] || publish "$CONFIG" "$PORT" "$value"
+	wait_until "$READY_SECONDS" "$1: ready" ready "$1" "$value"
+	if [ "$1" = authority ]; then
+		publish "$CONFIG" "$PORT" "$value"
+		authority_reads "$CONFIG" "$PORT" "$value" || fail "authority: the read of $KNOB is not $value"
+	fi
+	pass "$1: ready under $manager (pid $(pid_of "$1"))$( [ "$1" = relay ] || echo ", $KNOB=$value")"
+}
+
+check_directories() { # DAEMON
+	case $1 in
+	authority)
+		check_path "$RUNTIME" 755 "$ACCOUNT"
+		check_path "$STATE" 700 "$ACCOUNT"
+		check_path "$STATE/authority" 700 "$ACCOUNT"
+		;;
+	agent)
+		check_path "$RUNTIME" 755 "$ACCOUNT"
+		check_path "$RUNTIME/agent.pid" 644 "$ACCOUNT"
+		check_path "$AGENT_STATE" 755 "$ACCOUNT"
+		;;
+	relay)
+		check_path "$RELAY_RUNTIME" 755 "$ACCOUNT"
+		check_path "$RELAY_STATE" 700 "$ACCOUNT"
+		check_path "$RELAY_STATE/mirror" 700 "$ACCOUNT"
+		;;
+	esac
+	[ -z "$LOGS" ] || check_path "$LOGS" 750 "$ACCOUNT"
+}
+
+# The agent's store is created once, at installation, by a run with --initialize-managed (USAGE.md);
+# every start under the manager opens it.
+initialize_agent_store() {
+	local pid status=0
+	install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0755 "$AGENT_STATE"
+	# shellcheck disable=SC2024 # the log is root's, written by this shell
+	sudo -u "$ACCOUNT" "$BIN/detent-agent" --system --initialize-managed >"$CONFIG/initialize.log" 2>&1 &
+	pid=$!
+	value=$((value + 1))
+	publish "$CONFIG" "$PORT" "$value"
+	wait_until "$READY_SECONDS" "agent: the initializing run delivers $KNOB=$value" reads "$value" --system
+	kill -TERM "$pid"
+	wait "$pid" || status=$?
+	[ "$status" = 0 ] || fail "agent: the initializing run exited $status: $(cat "$CONFIG/initialize.log")"
+	pass "agent: store initialized at $AGENT_STATE"
+}
+
+# --- The legs. ---
+
+prepare_runtime_leg() { # launchd: the root job that recreates /var/run/detent
+	install_templates
+	rm -rf "$RUNTIME"
+	start prepare-runtime
+	wait_until 30 "prepare-runtime: creates $RUNTIME" test -d "$RUNTIME"
+	check_path "$RUNTIME" 755 "$ACCOUNT"
+	wait_until 30 "prepare-runtime: exits 0" sh -c "launchctl print system/$(unit prepare-runtime) | grep -q 'last exit code = 0'"
+	pass "prepare-runtime: ran once and exited 0"
+	rm -rf "$RUNTIME"
+	launchctl kickstart "system/$(unit prepare-runtime)" || fail "prepare-runtime: kickstart failed"
+	wait_until 30 "prepare-runtime: recreates $RUNTIME after kickstart" test -d "$RUNTIME"
+	check_path "$RUNTIME" 755 "$ACCOUNT"
+	stop prepare-runtime
+	pass "prepare-runtime: restarted, recreated $RUNTIME, and unloaded"
+}
+
+daemon_leg() { # DAEMON
+	local daemon=$1 pid
+	provision
+	if [ "$manager" = launchd ]; then
+		start prepare-runtime
+		wait_until 30 "prepare-runtime: creates $RUNTIME" test -d "$RUNTIME"
+	fi
+	if [ "$daemon" != authority ]; then
+		start authority
+		await_ready authority
+	fi
+	[ "$daemon" != agent ] || initialize_agent_store
+
+	start "$daemon"
+	await_ready "$daemon"
+	check_status "$daemon"
+	check_directories "$daemon"
+	[ "$daemon" != agent ] || check_memlock "$(pid_of agent)"
+
+	sigterm "$daemon"
+	await_ready "$daemon"
+	check_status "$daemon"
+
+	pid=$(pid_of "$daemon")
+	stop "$daemon"
+	wait_until "$STOP_SECONDS" "$daemon: pid $pid exits after the manager's stop" gone "$pid"
+	running "$daemon" && fail "$daemon: still running after the manager's stop"
+	check_stopped_status "$daemon"
+	if [ "$daemon" = agent ]; then
+		reads "$value" --system || fail "agent: stopped, the durable generation does not read $value"
+		pass "agent: stopped, detent get still reads $value from the durable generation"
+	fi
+	pass "$daemon: the manager's stop ended pid $pid"
+
+	start "$daemon"
+	await_ready "$daemon"
+	check_status "$daemon"
+	pass "$daemon: restarted by the manager on its state"
+
+	pid=$(pid_of "$daemon")
+	kill -KILL "$pid"
+	wait_until 30 "$daemon: the manager restarts it after SIGKILL" new_pid "$daemon" "$pid"
+	await_ready "$daemon"
+	pass "$daemon: the manager restarted it after a crash (pid $pid -> $(pid_of "$daemon"))"
+	[ "$daemon" != agent ] || check_memlock "$(pid_of agent)"
+
+	if [ "$daemon" = agent ]; then
+		# The agent and the authority share the runtime directory: one's stop keeps the other's files.
+		stop authority
+		check_path "$RUNTIME/agent.pid" 644 "$ACCOUNT"
+		check_status agent
+		pass "agent: the authority's stop kept the shared runtime directory"
+		start authority
+		await_ready authority
+		await_ready agent
+	fi
+
+	stop "$daemon"
+	[ "$daemon" = authority ] || stop authority
+	check_version "$BIN/detent-$daemon" "detent-$daemon"
+	[ "$daemon" != agent ] || check_version "$DETENT" detent
+	pass "$manager $daemon leg"
+}
+
+case $leg in
+prepare-runtime) [ "$manager" = launchd ] || fail "setup: prepare-runtime is launchd's"; create_account; prepare_runtime_leg ;;
+agent | authority | relay) daemon_leg "$leg" ;;
+*) fail "setup: unknown leg $leg" ;;
+esac

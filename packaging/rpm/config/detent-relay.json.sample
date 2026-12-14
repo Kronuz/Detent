@@ -1,0 +1,15 @@
+{
+  "address": "127.0.0.1",
+  "port": 8318,
+  "hostname": "localhost",
+  "certificate": "/etc/detent/tls/relay.pem",
+  "private_key": "/etc/detent/tls/relay.key",
+  "ca": "/etc/detent/tls/ca.pem",
+  "secrets": "/etc/detent/relay-secrets.json",
+  "mirror": {
+    "directory": "/var/lib/detent-relay/mirror",
+    "cluster": "<the authority's cluster>",
+    "namespaces": ["<namespace>"],
+    "upstreams": [{"address": "127.0.0.1", "port": 8317}]
+  }
+}

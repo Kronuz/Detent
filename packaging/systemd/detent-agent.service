@@ -12,6 +12,8 @@ RuntimeDirectoryMode=0755
 StateDirectory=detent-agent
 StateDirectoryMode=0755
 UMask=0022
+# The agent locks its store's files in memory within this limit (docs/design/release-candidate.md D7).
+LimitMEMLOCK=infinity
 Restart=on-failure
 RestartSec=2
 NoNewPrivileges=true
