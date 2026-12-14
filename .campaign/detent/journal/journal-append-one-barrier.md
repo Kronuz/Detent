@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-133659-aa9403 .. 261214-133742-43f1c3 (23), gate 261214-133747-dbc632 and CI at journal:8ceaeac
+State: ready for review (round 8 at journal:bef285c: R17 the lead's a9ee454, R18-R21)
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,30 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Round 8 (durability re-review at journal:8ceaeac, CHANGES; review
+`.campaign/detent/reviews/journal-append-one-barrier-durability.md`, probes in
+`.scratch/detent/review-journal-append-one-barrier-durability-r4/`). A fresh contributor resumed
+after the previous one stopped.
+- R17 (blocking): fixed by the lead at journal:a9ee454 (`MemoryIO::flush_device` a crash point that
+  changes nothing). Its fails-without is the gate at 8ceaeac, 261214-133747-dbc632 (journal_journal
+  48 checks, 1 failure "unused"). journal_journal must run its full count (167,123 per the review's
+  83e4d5) at the head: read the log's count.
+- R19: `owned_returned_durable` checks R2 == R1, batches and report (was: R1's a prefix of R2's).
+- R20: `owned_first_append`'s power cells pin the report to the bytes past R1's batches (their size,
+  a batch if a header verifies there; nothing with t-3, and t-3's bytes exactly), and at the point
+  the cut is synced and t-3 unwritten expect nothing past them (plain: or X's tail).
+- R21: `owned_first_append`'s cut-failure block is the review's `review5_cut_fails_paths`: four paths
+  (Store::append, Store::begin_append, Journal::append_batch, Journal::begin_append) x five rules
+  (the truncate before or after its effect; its sync dropped, kept clean, ran then failed); plus a
+  refused later append, a power loss right after, R2's report kept across a power loss.
+- R18: append.md step 4 and CHANGELOG name both exceptions to "the same tail until the first
+  append" (a checkpoint before any append; R16's kept-clean tail across a power cut).
+- R14 (faultlab, hunt list) and R22 (the lead keeps it): no work here.
+- Code at journal:bef285c (tests and docs only; src and include unchanged since 8ceaeac). Iterations
+  261214-143010-b71d63 (owned_returned_durable 4,508 checks, 0 failures; owned_first_append 104
+  FAIL, all plain at "cut after 2 of 5": X's sectors at 457, 969 and 1,024 bytes, ruling 30) and
+  261214-143240-d6a773 (owned_first_append 87,292 checks, 0 failures, 4,800 power cuts a mode).
 
 Round 7 (D218, the durability re-review at journal:3f38098: R12 blocking, R13-R16). V5: the
 table first, the design checked against it, then the code and a class sweep.
@@ -27,7 +51,7 @@ the recovery recovers in place.
 |---|---|---|---|---|---|
 | tail | either | before the cut | B / {1024, 1} | B / {1024, 1} | B / {1024, 1} |
 | tail | either | after the cut, before its sync | B / {0, 0} | B; past B each sector X's or zeros (the cut at a size between) | the same |
-| tail | either | after the cut's sync, before t-3's write | B / {0, 0} | B / {0, 0} | B / {0, 0}, or the tail (the cut ordered, not persisted) |
+| tail | either | after the cut's sync, before t-3's write | B / {0, 0} | B / {0, 0} | B; past B nothing, or X's sectors or zeros at a size between (the cut ordered, not persisted; ruling 30) |
 | tail | either | mid write (t-3's header written, its payload not; or a write torn) | B / {24, 1} | B; past B only t-3's sectors or zeros | B; past B t-3's sectors or zeros, or (the cut's epoch lost) X's sectors or zeros and nothing of t-3 |
 | tail | either | after t-3's writes, before its barrier | B + t-3 / {0, 0} | B or B + t-3, never X whole | the same |
 | tail | either | after the barrier returned | B + t-3 / {0, 0} | B + t-3 | B or B + t-3 (plain persists no append) |
@@ -454,6 +478,13 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 28. **A4 not rerun:** the steady-state append path is unchanged (the diff touches the
    `cut_tail_` branch, taken once after a reported tail, and the recovery's end); the bench
    appends after a create, with neither. 36eeb7 at journal:3f38098 stands.
+30. **Plain mode, the cut synced and t-3 unwritten: X's sectors or zeros at a size between**, not
+   "X's tail or nothing" (the review's summary of its report histogram). Iteration
+   261214-143010-b71d63 found 104 of 480 plain cells there with 457, 969 or 1,024 bytes of X's
+   sectors and zeros; the plain barrier orders the truncate, it does not persist it, so a power cut
+   draws the size as at kill 1. Nothing of t-3 exists yet and X is never whole (its payload's end
+   was zeros on disk), so the cell's safety holds; append.md's table row and the test say so. The
+   report is pinned to those bytes in every cell (R20).
 29. R16 is documented (the review's first option), not fixed by rewriting the tail's bytes: the
    batches are unaffected, and a rewrite of bytes recovery does not accept would write a torn
    batch's pages durable for no reader.
