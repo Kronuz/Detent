@@ -13735,6 +13735,21 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-1197"
+    },
+    {
+      "announced": {
+        "at": "2026-12-13T21:33:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-13T21:33:18",
+      "by": "campaign",
+      "closed": "status=review set; correctness reviewer launched at consensus:6a6f6791",
+      "id": "msg-1199",
+      "settles": {
+        "todo": "1715078c"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-peers-spki (its journal says ready for review; then launch its correctness review; new): `campaign set consensus-peers-spki status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
