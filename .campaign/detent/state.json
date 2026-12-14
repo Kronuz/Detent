@@ -31036,12 +31036,11 @@
       "provides": [
         "journal:append"
       ],
-      "reason": "D208: lands before the tag",
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "An append is durable on one barrier",
-      "updated": "2026-12-09T07:11:23",
+      "updated": "2026-12-13T21:47:50",
       "worktree": "../journal-wt/detent/journal-append-one-barrier"
     },
     "journal-blocking-wake": {
