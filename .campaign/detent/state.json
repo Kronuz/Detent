@@ -46474,6 +46474,50 @@
       ],
       "updated": "2026-12-09T01:29:15"
     },
+    "rc5-install": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "CMakeLists.txt",
+        "cmake/Version.cmake",
+        "cmake/version.h.in",
+        ".gitattributes",
+        ".git_archival.txt",
+        "src/CMakeLists.txt",
+        "src/detent_reader/CMakeLists.txt",
+        "src/detent_reader/exports.list",
+        "src/detent_reader/version.cc",
+        "include/detent/reader.h",
+        "src/detent_agent/main.cc",
+        "src/detent_relay/main.cc",
+        "src/detent_authority/main.cc",
+        "tests/release/install/**",
+        ".github/workflows/release-install.yml"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "authority-spki-pins"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "Clean install per profile, pinned dependencies, --version and library version exports",
+      "updated": "2026-12-13T21:51:10"
+    },
     "rc5-platforms": {
       "accepted": {},
       "after": [],
