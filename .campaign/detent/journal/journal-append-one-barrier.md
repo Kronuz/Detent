@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: ready for review
+State: waiting on jobs 261214-025435-86b50e 261214-025435-0015dd 261214-025435-ed027a 261214-025436-901ab2 261214-025436-900e0d 261214-025436-519f19 261214-025436-0d5871 261214-025444-4011d4 261214-025446-f68308 261214-025447-91103c 261214-025507-48e33c 261214-025510-7c3089 261214-024844-e394fc
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,7 +34,7 @@ Round 3 at journal:0b29088: the lead's three items on round 2 (journal:bd74275).
 1. Read round 3's jobs whole when they finish (grep FAIL); e394fc's spanning probe: the
    expected FAIL lines are "the recovery after the reopened append's power loss threw ... a
    damaged batch before a later one ... kept clean, 10000-byte batch, full".
-2. Push the branch for CI once the round's jobs are queued.
+2. CI on the pushed branch (journal:0b29088 pushed).
 
 ## Blocked on
 
@@ -62,13 +62,20 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275 |
-| A2 | 261214-003007-78092a (owned_append, owned_tail, owned_failed_barrier, served_owned at head); fails-without 261214-003043-63b6f1 (owned_append full at mutant recover-at-manifest, the recovery rule reverted, R6) and 261214-003048-a015e3 (owned_tail full at mutant recover-drops-report, R1); mutants 261214-003020-23911b (append-accepts-torn), 261214-003024-a81a46 (damage-reads-as-tail), 261214-003029-6af4a6 (header-unbound), 261214-003034-baa133 (recover-skips-barrier), 261214-003038-ff39a2 (recover-drops-report) |
-| A3 | 261214-003012-2e62af (owned_barrier at head); fails-without 261214-003253-22f7e6 (owned_barrier full with the append's second barrier restored, mutant append-second-barrier) |
-| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after, plain and full, three pairs, raw floor) |
-| A5 | 261214-003108-2cac64 (suite at bd74275); CI on the pushed branch (TSan, Linux) |
+| A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275; the failed barrier's three outcomes and the Cost at journal:0b29088 |
+| A2 | 261214-025435-86b50e (owned_append, owned_tail, owned_failed_barrier, served_owned at head); fails-without 261214-025444-4011d4 (owned_append full at mutant recover-at-manifest, R6) and 261214-025446-f68308 (owned_tail full at mutant recover-drops-report, R1); mutants 261214-025435-ed027a (append-accepts-torn), 261214-025436-901ab2 (damage-reads-as-tail), 261214-025436-900e0d (header-unbound), 261214-025436-519f19 (recover-skips-barrier), 261214-025436-0d5871 (recover-drops-report) |
+| A3 | 261214-025435-0015dd (owned_barrier at head); fails-without 261214-025447-91103c (owned_barrier full at mutant append-second-barrier) |
+| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after bd74275, three pairs, raw floor; its numbers are append.md's Cost); rerun 261214-025507-48e33c at 0b29088 (`--inputs include, bench, CMakeLists.txt`, `--fresh`): the measured code is identical (`git diff bd74275 0b29088 -- include bench src CMakeLists.txt` is empty) |
+| A5 | 261214-025510-7c3089 (suite at 0b29088); CI on the pushed branch (TSan, Linux) |
 
 Other jobs:
+- Round 2 at journal:bd74275, read whole: 78092a and suite 2cac64 failed only owned_failed_barrier's
+  "the barrier failed" reopen checks (the test's expectation, fixed in round 3); 23911b crashed in
+  mutants.py's decode (fixed); 2e62af passed; a81a46, 6af4a6, baa133, ff39a2 KILLED; 63b6f1,
+  a015e3, 22f7e6 failed without the fix as they must; 36c087 measured (A4). All superseded at
+  0b29088 by the round-3 jobs above.
+- 261214-024844-e394fc: iteration (unversioned, worktree = journal:0b29088's tree): the new test,
+  and the 10,000-byte kept-clean probe (Blocked on).
 - Round 1 at journal:d2f0907, still pending when round 2 was submitted (none has run: the
   exclusive A4 96e016 held the quest's slot under a CPU speed limit of 30): 00b4c9 (sweeps),
   4895ca (fails-without at 08f8234), 66a3dd, b40365, 83944b, 312fe1 (mutants), 96e016 (A4).
