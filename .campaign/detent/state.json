@@ -46716,6 +46716,8 @@
     "rc5-platforms": {
       "accepted": {},
       "after": [],
+      "base": "865c73653653f3d98cefe20f5663b48821c38555",
+      "branch": "quest/detent/rc5-platforms",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -46742,9 +46744,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "updated": "2026-12-13T21:50:56"
+      "updated": "2026-12-13T21:54:29",
+      "worktree": "../Detent-wt/detent/rc5-platforms"
     },
     "rc5-release-candidate": {
       "accepted": {
