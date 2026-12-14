@@ -31779,10 +31779,28 @@
         "CMakeLists.txt",
         "ARCHITECTURE.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-14T14:43:47",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "the quest's dominant risk is durability (the skill's lens for high-risk durability quests); every review round, including the V5 whole-mechanism one at max, ran as durability and covered correctness of the append path",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
+      ],
       "journal": "../Detent-wt/detent/journal-append-one-barrier",
       "landed": [],
       "lenses": [
-        "correctness"
+        "durability"
       ],
       "milestone": "Release (D193)",
       "needs": [],
@@ -31793,7 +31811,7 @@
       "risk": "high",
       "status": "review",
       "title": "An append is durable on one barrier",
-      "updated": "2026-12-14T00:33:37",
+      "updated": "2026-12-14T14:43:47",
       "worktree": "../journal-wt/detent/journal-append-one-barrier"
     },
     "journal-blocking-wake": {
