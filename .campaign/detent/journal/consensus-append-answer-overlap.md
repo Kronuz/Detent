@@ -219,6 +219,11 @@ Persisted that no permit funded (the answer's own Receive plan never ran). Fixed
 consensus:9fb8f11 (Worker::fund_commit; mutant commit-unfunded). Probe, pending:
 261214-113106-560b53 (the same set, 300-600 with a 3 s trace).
 
+Round 3 sweep (consensus:117829a): 82cd67 failed lease-table, leader-answers (both the test,
+Doing) and append_overlap 300-600 (894 passes lapsed); 100-200 passed; worker modes 9/6/50 checks,
+0 failures. Diagnosis probe, pending: 261214-130806-d0132b at consensus:7d26569 (the test fixes and
+lapse tracing; no code change), cited here so a later head keeps it.
+
 | Criterion | Evidence |
 |---|---|
 | A1 | pending round 2 |
