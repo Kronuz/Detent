@@ -47167,7 +47167,8 @@
     "rc5-services": {
       "accepted": {},
       "after": [
-        "agent-residency-cap"
+        "agent-residency-cap",
+        "rc5-install"
       ],
       "base": "2e4995f57fce160608b3cb331548bffb95f952ed",
       "branch": "quest/detent/rc5-services",
@@ -47199,7 +47200,7 @@
       "risk": "high",
       "status": "active",
       "title": "Service lifecycle under systemd, launchd and rc.d; Homebrew bottles and the portable RPM",
-      "updated": "2026-12-13T21:55:37",
+      "updated": "2026-12-14T02:33:14",
       "worktree": "../Detent-wt/detent/rc5-services"
     },
     "reactor-abortlist-thread": {
