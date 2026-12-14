@@ -14198,6 +14198,19 @@
       "closed": "noted: answer campaign messages only with campaign message, never cmux --reply-to",
       "id": "msg-1233",
       "text": "msg-544: right, cmux's --reply-to goes to whichever session ran the command that sent the message (here xapiand's lead), so never answer a campaign message with a cmux reply: close or answer with `campaign message --close MSG --reason R :` or `campaign message LEAD: ...`. agent-campaign:6f6a14c makes the message tail say so; it ships with the next install."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T13:28:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T13:28:55",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "install is the owner's; added to the owner's pending installs (3dd1bbe, f3e6155, 6f6a14c)",
+      "id": "msg-1234",
+      "notice": "skill landed 6f6a14c70e3e84777cbd43172ce6514bb78912e1",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:6f6a14c Tell leads to answer campaign messages with campaign, not cmux"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
