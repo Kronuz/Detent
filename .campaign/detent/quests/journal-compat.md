@@ -25,6 +25,8 @@ rc5-services and rc5-freeze assert it. Route prefixes live in one constant per s
 
 ## Decisions
 
+- Lead (2026-12-14): the mechanism is Xapiand's request R1 in docs/design/compatibility.md, section 'Requests to Detent's lead' (Xapiand quest/xapiand/compat-rules at 83ba99668, msg-1210), per D210 (4). It is a draft until Xapiand's review approves; the contributor reads the approved text before building.
+
 - Lead (2026-12-13): split from rc5-release-candidate's design D1 (Detent:91ab11c0), with the
   owner's answers D201-D211.
 
