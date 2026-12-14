@@ -46,10 +46,7 @@ pass "configuration files: $(rpm -qc detent | tr '\n' ' ')"
 for binary in detent detent-agent detent-authority detent-relay; do
 	[ -x "/usr/bin/$binary" ] || fail "/usr/bin/$binary is missing"
 	if ldd "/usr/bin/$binary" | grep 'not found'; then fail "/usr/bin/$binary has unresolved libraries"; fi
-	line=$("/usr/bin/$binary" --version) || fail "$binary --version exited nonzero"
-	echo "$line" | grep -Eq "^$binary $version \\([0-9a-f]{7,40}\\)\$" ||
-		fail "$binary --version printed '$line', not '$binary $version (<commit>)'"
-	pass "$line; ldd resolves every library"
+	pass "ldd resolves every library of /usr/bin/$binary"
 done
 
 command -v systemd-analyze >/dev/null 2>&1 || with_retries install_packages systemd || fail "install of systemd"
@@ -64,6 +61,13 @@ done
 value=$(/usr/bin/detent get svc:feature --generation-dir /nonexistent/detent --default 7) || fail "detent get exited nonzero"
 [ "$value" = 7 ] || fail "detent get read '$value' with no agent, not its default 7"
 pass "detent get reads a knob's default with no agent"
+
+for binary in detent detent-agent detent-authority detent-relay; do
+	line=$("/usr/bin/$binary" --version) || fail "$binary --version exited nonzero"
+	echo "$line" | grep -Eq "^$binary $version \\([0-9a-f]{7,40}\\)\$" ||
+		fail "$binary --version printed '$line', not '$binary $version (<commit>)'"
+	pass "$line"
+done
 
 rpm -e detent || fail "removal"
 if rpm -q detent >/dev/null; then fail "detent is still installed"; fi

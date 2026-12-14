@@ -148,7 +148,8 @@ jobs:
           prepare: pkg install -y bash cmake curl git liblz4 ninja sudo zstd
           run: |
             set -e
-            cmake -S . -B build $CMAKE_ARGS
+            # FreeBSD 14's libc++ 19 keeps std::jthread behind its experimental library.
+            cmake -S . -B build $CMAKE_ARGS -DCMAKE_CXX_FLAGS=-fexperimental-library
             cmake --build build --parallel 4 --target $TARGETS
             for b in detent detent-agent detent-authority detent-relay; do install -m 0755 build/src/$b /usr/local/bin/; done
             status=0

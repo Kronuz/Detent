@@ -26,6 +26,9 @@ runs:
   steps:
     - name: Build bottle
       shell: bash
+      env:
+        # brew deps refuses a formula from an untrusted tap; kronuz/tap is ours.
+        HOMEBREW_NO_REQUIRE_TAP_TRUST: "1"
       run: |
         set -eux
         # Build under the real tap name, so the bottle JSON records kronuz/tap/detent: the name the

@@ -1,4 +1,5 @@
-# Shared harness of the service lifecycle legs (systemd.sh, launchd.sh, rcd.sh, unmanaged.sh).
+# shellcheck shell=bash
+# Shared harness of the service lifecycle legs (lifecycle.sh, unmanaged.sh).
 # Sourced, not run. Bash 3.2 compatible (macOS /bin/bash). Every failed check prints one
 # "FAIL <what>" line and exits 1; every passed one prints "PASS <what>".
 
@@ -200,8 +201,8 @@ memlock_unlimited() { # PID
 	case $(uname -s) in
 	Linux) grep -Eq '^Max locked memory +unlimited +unlimited' "/proc/$1/limits" ;;
 	FreeBSD) procstat -l "$1" | grep -Eq 'memorylocked +infinity +infinity' ;;
-	Darwin) launchctl procinfo "$1" 2>/dev/null | grep -i memlock |
-		grep -Eq '(infinity|unlimited|9223372036854775807)[^0-9a-z]+(infinity|unlimited|9223372036854775807)' ;;
+	Darwin) # launchctl procinfo's "resource limits": "memlock (soft) => (infinity)", then "(hard)".
+		[ "$(launchctl procinfo "$1" 2>/dev/null | grep -Ec '^[[:space:]]*memlock \((soft|hard)\) => \(infinity\)$')" = 2 ] ;;
 	*) return 1 ;;
 	esac
 }

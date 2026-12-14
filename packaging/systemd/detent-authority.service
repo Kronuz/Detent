@@ -9,6 +9,9 @@ Group=detent
 ExecStart=/usr/local/bin/detent-authority --system --config /etc/detent/detent-authority.json
 RuntimeDirectory=detent
 RuntimeDirectoryMode=0755
+# The agent and the authority share /run/detent, which also holds the relay's: one unit's stop
+# must not remove the others' files.
+RuntimeDirectoryPreserve=yes
 StateDirectory=detent
 StateDirectoryMode=0700
 UMask=0077

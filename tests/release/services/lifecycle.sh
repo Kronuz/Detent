@@ -301,6 +301,31 @@ initialize_agent_store() {
 	pass "agent: store initialized at $AGENT_STATE"
 }
 
+# The daemons' runtime directories nest (/run/detent, /run/detent/relay): one daemon's stop must keep
+# every other's files. Each stop is checked against the other running daemon's pid file and status.
+pid_file() { # DAEMON
+	case $1 in
+	agent) printf '%s/agent.pid' "$RUNTIME" ;;
+	authority) printf '%s/detent-authority-%s.pid' "$RUNTIME" "$PORT" ;;
+	relay) printf '%s/relay.pid' "$RELAY_RUNTIME" ;;
+	esac
+}
+
+keeps() { # STOPPED KEPT: KEPT's pid file and status survive STOPPED's stop
+	stop "$1"
+	[ -f "$(pid_file "$2")" ] || fail "runtime: $1's stop removed $2's $(pid_file "$2")"
+	check_status "$2"
+	pass "runtime: $1's stop kept $2's runtime files"
+	start "$1"
+	await_ready "$1"
+}
+
+shared_runtime() { # DAEMON: running beside the authority
+	keeps authority "$1"
+	keeps "$1" authority
+	await_ready "$1"
+}
+
 # --- The legs. ---
 
 prepare_runtime_leg() { # launchd: the root job that recreates /var/run/detent
@@ -365,16 +390,7 @@ daemon_leg() { # DAEMON
 	pass "$daemon: the manager restarted it after a crash (pid $pid -> $(pid_of "$daemon"))"
 	[ "$daemon" != agent ] || check_memlock "$(pid_of agent)"
 
-	if [ "$daemon" = agent ]; then
-		# The agent and the authority share the runtime directory: one's stop keeps the other's files.
-		stop authority
-		check_path "$RUNTIME/agent.pid" 644 "$ACCOUNT"
-		check_status agent
-		pass "agent: the authority's stop kept the shared runtime directory"
-		start authority
-		await_ready authority
-		await_ready agent
-	fi
+	[ "$daemon" = authority ] || shared_runtime "$daemon"
 
 	stop "$daemon"
 	[ "$daemon" = authority ] || stop authority
