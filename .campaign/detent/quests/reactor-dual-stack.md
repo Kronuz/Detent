@@ -5,7 +5,7 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A reactor acceptor bound to an IPv6 wildcard (`::`) accepts IPv4 clients (as v4-mapped peers) and IPv6 clients on Linux, macOS and FreeBSD alike: both accept paths in `reactor.h` (`accept_loop`, `shared_accept_loop`) clear `IPV6_V6ONLY` (`asio::ip::v6_only(false)`) on a v6 acceptor before bind, and a bound specific v6 address keeps its default. FreeBSD defaults `net.inet6.ip6.v6only=1`, so today Detent's relay and authority bound to `::` refuse IPv4 there (rc5-platforms finding F1: Detent `tests/detent_system/test_dual_stack.py` fails in the FreeBSD suite of run 49230588471). Same check for `reactor_udp.h` if it binds wildcards. Then Detent's reactor pin moves (`campaign pin --push`, the lead).
 
 ## Acceptance criteria
 
@@ -14,23 +14,23 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 (a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
 (CI green at the landed commit) when no job can show it.
 
-- A1 <criterion>: <evidence>
+- A1 A test by value in reactor's suite: an acceptor bound to `::` with the socket's IPV6_V6ONLY forced on before reactor's setup (simulating FreeBSD's default on Linux/macOS) accepts a connection from 127.0.0.1 and one from ::1 on both accept paths (reuse_port and shared); skipped with a printed reason only where the host has no ::1. Its fails-without job (the option line removed) fails.
+- A2 The suite passes at the head (`campaign verify reactor-dual-stack`).
+- A3 [ci] reactor's CI is green at the head, FreeBSD leg included if the workflow has one.
+- A4 [artifact] reactor's docs (ARCHITECTURE.md or docs/) state that a wildcard v6 bind is dual-stack on every OS.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+`BindOptions` is unchanged; only the wildcard v6 bind's socket option changes.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead (2026-12-14): fix in reactor, not per caller in Detent, so every reactor user gets one behavior.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
