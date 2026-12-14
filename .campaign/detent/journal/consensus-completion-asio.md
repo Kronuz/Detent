@@ -30,7 +30,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | [manual] lead (2026-12-13): completion:9289796 bsd_completion.h:100-119 submits native aio only under __FreeBSD__; probe 261213-213310-53db8c (native=0) and CI run 48176189282 (macos-x86_64, macos-arm64) fail the same test |
 
 ## Result
 
