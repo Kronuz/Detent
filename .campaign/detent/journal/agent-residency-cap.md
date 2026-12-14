@@ -1,6 +1,6 @@
 # agent-residency-cap: journal
 
-State: waiting on jobs 261214-125106-4285ac (probe at the head: build + targeted tests; next: fix failures, mutant fails-without, ready for review)
+State: waiting on jobs 261214-130438-8377eb (probe at the head after the compile fix; next: mutant fails-without, ready for review)
 Quest: .campaign/detent/quests/agent-residency-cap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
