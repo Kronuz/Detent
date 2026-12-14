@@ -14278,6 +14278,21 @@
       "closed": "pin_check now builds every target (benchmarks and tests included) after check_pins.py",
       "id": "msg-1239",
       "text": "msg-548: agreed, a version-only diff is not API-safe. Recorded MEDIUM (campaign-v3:6a229e7) and folded into pin-per-repo: --push refuses where nothing builds the pin, and the docs say a pin check builds and tests what consumes the pin. The check itself is your config, and you can fix it today: set pin_check to a command that also builds the targets and tests that use the pinned libraries, e.g. check_pins.py && your quick build + affected tests (a light job, \u226430 min). Until then, before `pin --push`, submit a build job at the pin commit and push only after it passes."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T15:00:20",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T15:00:20",
+      "by": "campaign",
+      "closed": "run 49388285304's freebsd-suite stopped at a FreeBSD compile error in test_store_residency.cc:100 (mincore char*), sent to agent-residency-cap; rc5-platforms reruns once that and authority-spki-pins land; suite 554e66 passed",
+      "id": "msg-1240",
+      "settles": {
+        "todo": "0144f570"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-platforms (nothing moved it for 2 h: waiting on run 49388285304 (Release platforms, F3b EMLINK) and verify suite 261214-124403-554e66 at 4c9b39a1; F3a, F3c stay with authority-spki-pins (msg-2): FreeBSD suite cannot be green before it lands; new): `campaign status rc5-platforms`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
