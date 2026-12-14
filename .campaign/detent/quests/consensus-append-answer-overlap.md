@@ -1,0 +1,47 @@
+# consensus-append-answer-overlap: A follower answers appends and lease grants while a persist is outstanding
+
+Risk: high. The lead writes this quest; contributors read it and never edit it. Its machine state
+(status, branch, checks, reviews) is in `state.json`: `campaign status consensus-append-answer-overlap`.
+
+## Outcome
+
+A consensus follower keeps stepping appends while a persist is outstanding: it answers heartbeats
+and the lease part of any append at once, takes the lease grant when it steps the append, and
+acknowledges as matched only entries already durable. Today it steps and answers only between
+persists, so under steady writes on a disk whose persist takes ~300 ms (this host: Detent main's
+writes p50 321 ms, p99 592 ms, job 261209-074003-e500e9) the leader's lease anchor and the
+follower's grant each age by a persist, and the 976 ms lease lapses (voter-read-freshness probes
+261209-074012-af3e30, 261213-212658-2a6c57: answer gaps 160-644 ms, lease left at grant 51-488 ms).
+Safety is unchanged: what an answer acknowledges is still only what is durable.
+
+## Acceptance criteria
+
+- A1 With an injected persist latency of 300-600 ms and steady writes, a follower answers every
+  heartbeat within one step of receiving it and the leader's lease never lapses while a quorum is
+  reachable: a deterministic test by value (lease left at each grant, answer delay), failing
+  without the fix (--fails-without).
+- A2 An answer never acknowledges an entry that is not yet durable: a test by value with a persist
+  outstanding, and a mutant that acknowledges the stepped (not persisted) index is killed.
+- A3 The crash model: a follower that crashes with a persist outstanding loses no acknowledged
+  entry and never grants a lease or votes against what it granted before the crash (the
+  read-lease invariants in docs/mechanisms/read-lease.md); read_lease_test and its mutants pass.
+- A4 [artifact] `docs/mechanisms/append-pacing.md` (or read-lease.md) states what a follower steps
+  and answers while a persist is outstanding, and why the lease no longer ages by a persist.
+- A5 The suite, TSan and CI pass.
+
+## Contracts
+
+No API change expected; Detent consumes it through its consensus pin. voter-read-freshness's
+test_relay_read_lease is the end-to-end proof after the pin bump.
+
+## Decisions
+
+- Lead (2026-12-13, D212): voter-read-freshness's Blocked on 1, option 1. Options 2 (accept
+  refusals under heavy writes: user-visible, owner's) and 3 (longer election_min: moves the
+  failover bounds) rejected.
+
+## May land early
+
+None: durability and lease safety.
+
+## Tasks

@@ -19,6 +19,9 @@ Consumes consensus-transport, consensus-driver, journal-driver.
 
 ## Decisions
 
+- Lead (D210, 2026-12-09): two steps under D5. Release K reads the per-group voter journal and the
+  `journal::Host` layout and keeps writing per-group; release K+1 migrates a voter directory to the host
+  layout. A rollback at either step opens the directory it finds (audit: reviews/post-release-major-audit.md).
 D96, D97 (owner: Q2 Sink, Q3 one directory per host, Q4 quiescence quest, Q7 node identity). Xapiand cluster-release (Xapiand:15c3e05ac) orders after this quest by this id.
 
 ## May land early
