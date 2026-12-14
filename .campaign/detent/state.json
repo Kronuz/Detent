@@ -47431,6 +47431,36 @@
       "updated": "2026-11-19T18:23:45",
       "worktree": ""
     },
+    "reactor-dual-stack": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "reactor.h",
+        "reactor_udp.h",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../reactor",
+      "risk": "normal",
+      "status": "planned",
+      "title": "A listener bound to :: accepts IPv4 and IPv6 on every OS",
+      "updated": "2026-12-14T07:56:06"
+    },
     "reactor-on-wheel": {
       "accepted": {},
       "after": [
