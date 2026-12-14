@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-122113-36eeb7 (A4, exclusive) and CI at journal:3f38098
+State: fixing R12, R13 (D218, round 7): table first, then code
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,49 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Round 7 (D218, the durability re-review at journal:3f38098: R12 blocking, R13-R16). V5: the
+table first, the design checked against it, then the code and a class sweep.
+
+### The table (V5): recovery outcome x t-3's relation x crash point x mode
+
+R1 returned B = {t-1, t-2} (whole, durable) and reported X, the torn third batch (1,024 bytes, its
+header and first 500 payload bytes durable, the rest zeros), or no tail. The first append writes
+t-3 (10,000 bytes) that extends X's payload ('3's, as X's) or does not ('4's). With a tail the
+append is five mutations: the cut (truncate), the cut's `SyncData`, t-3's header, its payload,
+its barrier; without one, three. "Killed" = the page cache kept; "power" = power loss, every
+seed (240 per point, the twelve draws in turn). Required in every cell: every batch of B returns
+(D218: R1's barrier is a full barrier in both modes), X never returns whole, and an append after
+the recovery recovers in place.
+
+| R1 | t-3 vs X | Crash point | Killed: returns / reports | Power, full | Power, plain |
+|---|---|---|---|---|---|
+| tail | either | before the cut | B / {1024, 1} | B / {1024, 1} | B / {1024, 1} |
+| tail | either | after the cut, before its sync | B / {0, 0} | B; past B: X's bytes cut to some size | the same |
+| tail | either | after the cut's sync, before t-3's write | B / {0, 0} | B / {0, 0} | B / {0, 0}, or the tail (the cut ordered, not persisted) |
+| tail | either | mid write (t-3's header written, its payload not; or a write torn) | B / {24, 1} | B; past B only t-3's sectors or zeros | B; past B t-3's sectors or zeros, or (the cut's epoch lost) X's bytes and nothing of t-3 |
+| tail | either | after t-3's writes, before its barrier | B + t-3 / {0, 0} | B or B + t-3, never X whole | the same |
+| tail | either | after the barrier returned | B + t-3 / {0, 0} | B + t-3 | B or B + t-3 (plain persists no append) |
+| none | n/a | before t-3's write | B / {0, 0} | B / {0, 0} | B / {0, 0} |
+| none | n/a | mid write | B / {24, 1} | B | B |
+| none | n/a | before the barrier | B + t-3 / {0, 0} | B or B + t-3 | B or B + t-3 |
+| none | n/a | after the barrier returned | B + t-3 / {0, 0} | B + t-3 | B or B + t-3 |
+
+R13's class (a recovery's barrier that only orders, plain): after any recovery R returned, a
+power loss keeps R's batches and a prefix of the appends acknowledged after it, in both modes;
+never a batch a fence cut before R (the failed barrier that ran). The suite's plain-mode
+allowances that accepted "a state the kill left" after R returned (`owned_failed_barrier`'s reopen
+sweep and second reopen, `owned_recovery_fails`, `owned_fence_paths`, `owned_returned_durable`)
+narrow to the full-mode sets, append-acknowledgement aside.
+
+Design check against the table: (1) B in every cell: R1's `SyncData` then `IO::flush_device`
+persists the recovery's rewrite and the tail in plain mode too (D218). (2) Before the cut's sync
+nothing is written over X, so X stays torn whatever size survives. (3) From the cut's sync on,
+full mode and Linux hold the cut durable: past B, a crash reads t-3's sectors or zeros (past the
+durable size), never X's header; plain mode orders the cut ahead of t-3's writes, so a crash keeps
+t-3's bytes only with the cut. (4) Without the cut's sync (D217), t-3's sectors over X's durable
+header complete X: the extends rows fail (probe ac9b6d's 62 of 600 full, 18 of 600 plain).
+Holds; the code follows.
 
 Round 6 (D217, the lead's message after round 5b): **the case's result first.** New case
 `owned_returned_durable` (for every recovery R1 that succeeds, a power cut before any append, then
@@ -110,7 +153,11 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
 
 ## Next
 
-1. Round 6 (D217) at journal:3f38098: read whole (grep -a FAIL), all as they must: sweeps
+1. Round 7: code (cut sync in `start_append`; `flush_device` at the owned recovery's end), the
+   test `owned_first_append` (the table's cells, by value), A3 in `owned_barrier`, the plain-mode
+   allowances narrowed, mutants `cut-skips-sync` and `recover-skips-flush`; docs (append.md,
+   ARCHITECTURE.md, CHANGELOG.md); then the round's jobs.
+2. Round 6 (D217) at journal:3f38098: read whole (grep -a FAIL), all as they must: sweeps
    122036-3143cb 0 failures (owned_returned_durable 88 images, 1,056 cuts a mode; failed_barrier
    55,052 checks; killed_report: recovery 4 mutations, first append 4); fails-without a93e78 (48),
    30cfca (56), f08a65 (288), 090243 (27), befd21 (18) failed as they must; 11 mutants KILLED;
@@ -153,7 +200,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275; the failed barrier's three outcomes and the Cost at journal:0b29088; "The first append" (D216: recovery writes nothing, the first append's cut and rewrite, its crash table) and the Cost's first-append, R10 and R11 notes at journal:0b78ffa; a recovery whose own barrier fails at journal:90e035f; D217 (Recovery step 6: the last batch rewritten in place before recovery's barrier, the cut alone at the first append, the whole-sector argument, ENOSPC at open on CoW) at journal:a4bf4f1 |
 | A2 | 261214-122036-3143cb (owned_append, owned_tail, owned_killed_report, owned_failed_barrier, owned_recovery_fails, owned_returned_durable, owned_fence_paths, served_owned at journal:3f38098); fails-without 261214-122038-a93e78 (owned_returned_durable full at mutant recover-skips-rewrite, D217), 261214-122039-30cfca (owned_killed_report full at cut-at-recovery, R7/D216), 261214-122041-f08a65 (owned_append full at recover-at-manifest, R6), 261214-122042-090243 (owned_tail full at recover-drops-report, R1); mutants 261214-122044-743921 (append-accepts-torn), 261214-122046-d79602 (damage-reads-as-tail), 261214-122048-2e8a56 (header-unbound), 261214-122049-bf930c (recover-skips-barrier), 261214-122051-8aadbd (recover-drops-report), 261214-122052-cb7afb (fence-keeps-tail), 261214-122054-dc82b4 (recover-skips-rewrite), 261214-122056-4a98f7 (fence-cuts-in-flight), 261214-122057-fc5919 (cut-at-recovery), 261214-122059-93132b (append-skips-cut), 261214-122101-30bcf8 (served-manifest-unsealed) |
 | A3 | 261214-122102-9162f2 (owned_barrier at journal:3f38098: one barrier per append, the session's first included, D217); fails-without 261214-122104-befd21 (owned_barrier full at mutant append-second-barrier) |
-| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after bd74275, three pairs, raw floor; its numbers are append.md's Cost); 261214-083957-5290f4 at journal:69e6008 (passed); rerun 261214-122113-36eeb7 at journal:3f38098 (`--inputs include/**, bench/**, CMakeLists.txt`; the bench appends after a create, so recovery's rewrite is not in it) |
+| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after bd74275, three pairs, raw floor; its numbers are append.md's Cost); 261214-083957-5290f4 at journal:69e6008 (passed); rerun 261214-122113-36eeb7 at journal:3f38098 (`--inputs include/**, bench/**, CMakeLists.txt`; the bench appends after a create, so recovery's rewrite is not in it), read whole, 0 FAIL lines, exit 0: one 256-byte put p50 plain 1.215 before / 0.271 after (runs 1.232, 0.880, 1.215 / 0.271, 0.290, 0.254), full 62.83 / 20.16 (62.83, 62.14, 80.93 / 20.04, 20.83, 20.16): the same as 36c087's |
 | A5 | 261214-122107-fa633c and gate suite 261214-122110-66206f (suite at journal:3f38098); CI on the pushed branch (TSan, Linux) |
 
 Confirmations for the re-review's findings (the lead's `accept --confirm`):
@@ -168,6 +215,7 @@ Confirmations for the re-review's findings (the lead's `accept --confirm`):
 - R9: journal:69e6008; every mutant job above runs the new harness (whole output, hang = exit 2).
 
 Other jobs:
+- CI at journal:3f38098 (run 49383781859): superseded by round 7's head.
 - Round 6 at journal:a4bf4f1, read whole (grep -a FAIL), superseded by 3f38098 (mutants.py's
   anchor): fails-without 120744-a33844 (48 FAIL, D217), 120749-f2d74a (56), 120753-b549f4 (288),
   120755-223600 (27), 120827-2c9ab2 (18), each failing as it must; mutants 120758-6ee0d3,
