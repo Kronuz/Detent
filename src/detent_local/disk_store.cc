@@ -366,7 +366,17 @@ void DiskStore::begin_cycle(std::span<const std::pair<std::string, detail::Paged
 		published.push_back({name, descriptor});
 		staged.push_back(std::move(artifacts));
 	}
-	const auto peak = DiskLedger::paged_peak(packs, live_bytes);
+	// The table this cycle writes: the selection's entries, the new names, less the dropped ones.
+	std::uint64_t entries = core.selection.namespaces.size();
+	const auto selected = [&](std::string_view name) {
+		return std::any_of(core.selection.namespaces.begin(), core.selection.namespaces.end(),
+						   [&](const auto &e) { return e.name == name; });
+	};
+	for (const auto &p : published)
+		entries += !selected(p.name);
+	for (const auto &name : dropped)
+		entries -= selected(name);
+	const auto peak = DiskLedger::paged_peak(packs, live_bytes, table_bytes(entries));
 	// Every other entry dropped: the cycle may change the store's profile.
 	const bool adopt = !published.empty() && dropped.size() + published.size() >= core.selection.namespaces.size() &&
 					   std::all_of(core.selection.namespaces.begin(), core.selection.namespaces.end(), [&](const auto &e) {
@@ -479,23 +489,13 @@ std::shared_ptr<DiskStore> make_disk_store(distribution::RetirementDomain &domai
 			throw std::runtime_error("fresh storage directory contains existing entries");
 	} else if (!io->inspect_entry("owner.lock"))
 		throw std::runtime_error("managed store is missing: initialize it first");
-	// A store of another layout is refused once (D43): its table goes, so the store opens empty and the
-	// agent bootstraps a full copy; collection removes the old files no reader holds.
-	if (io->inspect_entry("selected")) {
-		try {
-			read_generation_selection(directory);
-		} catch (const LayoutRefused &error) {
-			core->refusal = error.what();
-			io->remove("selected");
-		} catch (const std::exception &) {
-			// Damage is the recovery's below: it fences the store.
-		}
-	}
 	// The store keeps the profile its table holds, read by the agent; a new store takes the default one.
+	// A store of another layout the agent refuses once, under its owner lock (D43): it opens empty.
 	AgentStore::Options agent{};
 	agent.mode = options.artifact_mode;
 	agent.residency = options.residency;
 	core->agent = std::make_unique<AgentStore>(io, agent);
+	core->refusal = core->agent->refusal();
 	store->impl_->residency = core->agent->residency();
 	core->synced = core->startup_sync = core->agent->sync_counters();
 	core->ledger.initialize(census(core->agent->usage()));

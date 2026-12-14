@@ -80,6 +80,7 @@ struct AgentStore::Impl {
 	StoreUsage usage;
 	SyncCounters synced;
 	std::uint64_t change_size = 0, table_size = 0;
+	std::optional<std::string> refusal;
 	bool poisoned = false;
 	std::optional<detail::StoreResidency> residency;
 
@@ -126,14 +127,16 @@ struct AgentStore::Impl {
 	}
 	// The whole file, or nothing when it is absent, over `limit`, or refused by the store files' one check
 	// (owner, link, mode and ACL, generation_file_refusal) on the descriptor it reads.
-	std::optional<std::string> slurp(std::string_view name, std::uint64_t limit) {
+	// With `head`, at most its first `head` bytes, whatever its size.
+	std::optional<std::string> slurp(std::string_view name, std::uint64_t limit, std::size_t head = SIZE_MAX) {
 		const std::string terminated(name);
 		detail::RecoveryFile file(::openat(directory(), terminated.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
 		struct stat info{};
-		if (file.fd < 0 || ::fstat(file.fd, &info) != 0 || info.st_size < 0 || std::uint64_t(info.st_size) > limit ||
+		if (file.fd < 0 || ::fstat(file.fd, &info) != 0 || info.st_size < 0 ||
+		    (head == SIZE_MAX && std::uint64_t(info.st_size) > limit) ||
 		    detail::generation_file_refusal(file.fd, info, ::geteuid(), std::uint64_t(info.st_size)))
 			return std::nullopt;
-		std::string bytes(std::size_t(info.st_size), '\0');
+		std::string bytes(std::min<std::uint64_t>(std::uint64_t(info.st_size), head), '\0');
 		for (std::size_t done = 0; done < bytes.size();) {
 			const auto got = ::pread(file.fd, bytes.data() + done, bytes.size() - done, off_t(done));
 			if (got < 0 && errno == EINTR)
@@ -155,8 +158,11 @@ struct AgentStore::Impl {
 	// Whether an entry's `.image` (its root and metadata) and `.live` verify against it and its packs and
 	// owner records exist. `reach` gets the segments its `.live` names whenever that record decodes for the entry, so a
 	// failed namespace's files stay protected from the orphan rule.
+	// Throws LayoutRefused when the `.image` is a whole root of an older format (D43).
 	bool verify(const TableEntry &entry, std::vector<SegmentId> &reach) {
 		const auto image = slurp(image_name(entry.generation), image_record_bytes);
+		if (image && detail::older_root(*image, entry.root))
+			throw LayoutRefused("agent store root: format");
 		const auto live = slurp(live_name(entry.generation), detail::live_record_size(options.maximum_segments));
 		const auto lease = io->inspect_entry(lease_name(entry.generation));
 		if (!live)
@@ -225,6 +231,19 @@ struct AgentStore::Impl {
 		}
 		residency->wire(directory(), wanted);
 	}
+	// The table `selected` holds, its layout decided before any size rule. Throws LayoutRefused for
+	// another layout and StoreRefused for any other refusal.
+	void read_table() {
+		const auto bytes = slurp(selected, table_bytes(maximum_entries));
+		if (!bytes) {
+			if (const auto head = slurp(selected, 0, table_layout_bytes))
+				refuse_other_layout(*head);
+			throw StoreRefused("agent store table unreadable");
+		}
+		table = decode_table(*bytes);
+		if (options.profile && table.profile != *options.profile)
+			throw StoreRefused("agent store table has another profile");
+	}
 	void startup() {
 		struct stat status{};
 		if (::fstat(directory(), &status) != 0)
@@ -254,22 +273,28 @@ struct AgentStore::Impl {
 			io->remove(name);
 			primitive("remove temporary");
 		}
-		if (io->inspect_entry(selected)) {
-			const auto bytes = slurp(selected, table_bytes(maximum_entries));
-			if (!bytes)
-				throw StoreRefused("agent store table unreadable");
-			table = decode_table(*bytes);
-			if (options.profile && table.profile != *options.profile)
-				throw StoreRefused("agent store table has another profile");
-		} else
+		try {
+			if (io->inspect_entry(selected))
+				read_table();
+			for (const auto &entry : table.entries)
+				if (!verify(entry, segments[entry.name]))
+					failed.push_back(entry.name);
+		} catch (const LayoutRefused &error) {
+			// Another layout, of any size, is refused once (D43), under the owner lock: the store opens
+			// empty and the agent bootstraps a full copy; collection removes the old files no reader holds.
+			refusal = error.what();
+			unlink(selected);
+			table_size = 0;
+			table = {};
+			segments.clear();
+			failed.clear();
+		}
+		if (!table_size)
 			table.profile = options.profile.value_or(distribution::Profile{});
 		profile = table.profile;
 		std::size_t slots = 0;
-		for (const auto &entry : table.entries) {
+		for (const auto &entry : table.entries)
 			slots = std::max<std::size_t>(slots, std::size_t(entry.slot) + 1);
-			if (!verify(entry, segments[entry.name]))
-				failed.push_back(entry.name);
-		}
 		rebuild_reached();
 		change->reserve(slots);
 		resize_change();
@@ -290,6 +315,7 @@ AgentStore::AgentStore(std::shared_ptr<c::PosixIO> io, Options options) : impl_(
 AgentStore::~AgentStore() = default;
 const StoreTable &AgentStore::table() const noexcept { return impl_->table; }
 std::span<const std::string> AgentStore::failed() const noexcept { return impl_->failed; }
+const std::optional<std::string> &AgentStore::refusal() const noexcept { return impl_->refusal; }
 void AgentStore::fail(std::string_view name) {
 	const auto &entries = impl_->table.entries;
 	if (std::none_of(entries.begin(), entries.end(), [&](const auto &entry) { return entry.name == name; }))

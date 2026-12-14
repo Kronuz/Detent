@@ -246,6 +246,13 @@ PagedTable::Mapping::~Mapping() {
 	if (at)
 		::munmap(at, size);
 }
+void refuse_other_layout(std::span<const char> head) {
+	// Another layout, older or newer and whatever its shape or size, is refused once and refetched (D43).
+	std::size_t at = 8;
+	if (head.size() >= table_layout_bytes && std::string_view(head.data(), 8) == table_magic &&
+		take(head, at, 4) != agent_store_layout)
+		throw LayoutRefused("agent store table: layout");
+}
 PagedTable PagedTable::map(int fd, std::size_t size, std::shared_ptr<distribution::StorageLedger> account) {
 	Mapping mapping;
 	if (size) {
@@ -266,12 +273,9 @@ PagedTable::PagedTable(std::vector<char> owned, Mapping mapping, std::shared_ptr
 	  state_(std::make_unique<State>()) {
 	const std::span<const char> in(bytes_);
 	// The layout comes first: every size rule after it is its layout's.
-	refuse(in.size() >= 12 && std::string_view(in.data(), 8) == table_magic, "header");
-	std::size_t at = 8;
-	const auto layout = take(in, at, 4);
-	// Another layout, older or newer and whatever its shape, is refused once and refetched (D43).
-	if (layout != agent_store_layout)
-		throw LayoutRefused("agent store table: layout");
+	refuse(in.size() >= table_layout_bytes && std::string_view(in.data(), 8) == table_magic, "header");
+	refuse_other_layout(in);
+	std::size_t at = table_layout_bytes;
 	refuse(in.size() >= table_header + 32, "header");
 	count_ = take(in, at, 4);
 	sequence_ = take(in, at, 8);

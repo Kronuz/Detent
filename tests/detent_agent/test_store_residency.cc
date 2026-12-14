@@ -330,6 +330,37 @@ int refused(const std::filesystem::path &real, const std::filesystem::path &root
 	check(store->residency().refusals == 3 && store->residency().wanted_bytes == wanted(dir).bytes);
 	return 0;
 }
+// The bytes of the pages `path` locks.
+std::uint64_t pages_of(const std::filesystem::path &path) {
+	const auto page = std::uint64_t(::sysconf(_SC_PAGESIZE));
+	return (std::filesystem::file_size(path) + page - 1) / page * page;
+}
+// 3. Partial, in a child whose RLIMIT_MEMLOCK holds `selected` and `change` and no more: the walk wires
+// those two, the first `.image` is refused, and the counters say so by value (review T1).
+int partial(const std::filesystem::path &real) {
+	struct rlimit limit{};
+	check(::getrlimit(RLIMIT_MEMLOCK, &limit) == 0 &&
+		  limit.rlim_cur == pages_of(real / "selected") + pages_of(real / "change"));
+	const auto store = open(real);
+	const auto r = store->residency();
+	const auto w = wanted(real);
+	check(w.names.size() > 2);
+	check(r.state == l::ResidencyState::Partial && r.refusals == 1 && r.limit == limit.rlim_cur);
+	check(r.last_errno == EAGAIN || r.last_errno == ENOMEM || r.last_errno == EPERM);
+	check(r.wired_files == 2 && r.wanted_files == w.names.size() && r.wanted_bytes == w.bytes);
+	check(r.wired_bytes ==
+		  std::filesystem::file_size(real / "selected") + std::filesystem::file_size(real / "change"));
+	check(l::residency_line(r).starts_with("residency partial: " + std::to_string(r.wired_bytes) + " of " +
+										   std::to_string(w.bytes) + " bytes in 2 of "));
+	// The two wired files stay resident through an eviction; the refused `.image` does not.
+	for (const auto *name : {"selected", "change"}) {
+		Fd file(real / name);
+		evict(file.fd);
+		const auto [in, pages] = resident(file.fd);
+		check(pages > 0 && in == pages);
+	}
+	return 0;
+}
 // Runs this binary's `mode` in a child whose RLIMIT_MEMLOCK soft limit is `soft` (inherited across exec).
 void spawn(const char *self, const char *mode, std::uint64_t soft, std::vector<std::string> arguments) {
 	struct rlimit limit{};
@@ -378,6 +409,8 @@ int main(int argc, char **argv) {
 			return refused(argv[2], argv[3]);
 		if (argc == 3 && std::string_view(argv[1]) == "renamed")
 			return renamed_child(argv[2]);
+		if (argc == 3 && std::string_view(argv[1]) == "partial")
+			return partial(argv[2]);
 		if (argc == 3 && std::string_view(argv[1]) == "grown")
 			return grown_child(argv[2]);
 		check(argc == 2);
@@ -390,9 +423,11 @@ int main(int argc, char **argv) {
 		}
 		report();
 		if (::geteuid() == 0)
-			std::puts("test_store_residency: SKIP refused: root is not bound by RLIMIT_MEMLOCK");
-		else
+			std::puts("test_store_residency: SKIP refused and partial: root is not bound by RLIMIT_MEMLOCK");
+		else {
 			spawn(argv[0], "refused", 0, {real.string(), root.string()});
+			spawn(argv[0], "partial", pages_of(real / "selected") + pages_of(real / "change"), {real.string()});
+		}
 		struct rlimit limit{};
 		check(::getrlimit(RLIMIT_MEMLOCK, &limit) == 0);
 		limit.rlim_cur = limit.rlim_max;

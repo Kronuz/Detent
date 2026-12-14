@@ -9,6 +9,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
+Session 16 (resumed session 15's uncommitted fix work after a quota stop; kept all 15 files after
+reading them; its iteration job 261209-071349-43f042 at its wip commit e5974ec2 passed the 11 targeted
+tests, read whole, no FAIL). Added: `table_reserved` (L4 at the store), the compare driver's per-arm
+stores and binding (why 8719ce and the seven A3 jobs failed: each base arm read the head's layout 4
+store, "detent_open: source_failure"; the Python base arms imported the head's binding since session 8).
+
+The class (L1): every path that reads an agent-store table before it knows its layout. Full table in
+docs/design/last-mile-step3.md "Where the layout is decided".
+
+| Path | Before (bc37e3ce) | Now | Test (fails-without mutant) |
+|---|---|---|---|
+| `AgentStore::startup`, table any size | refusal pass outside the lock read one entry's bound; wide threw at `decode_table` | `read_table` decides the layout first, refuses under `owner.lock` (unlink `selected`, open empty) | other_layouts x1,000 and huge (l1-head, l1-base) |
+| startup, root of an older format, any entry | only via the one-entry unnamed read | `verify` throws LayoutRefused per entry | other_layouts root format x1,000 (l1-root) |
+| second open over a running agent | pre-pass removed the running agent's `selected` (L3) | lock refuses first; nothing removed | refused_under_lock (l1-prepass) |
+| readers: unnamed, named, `read_store_table`, `detent status` | one-entry bound (unnamed) or `table_bytes(2^20)`; over it, generic damage | `table_bytes(2^20)`; over it the 12-byte head decides | other_layouts readers before the open, x1,000 and huge (l1-reader) |
+| trusted restart, relay, `first_read`, verifier | startup's / none | unchanged | (startup's) |
+
 Session 15 (lead: correctness review CHANGES, L1 blocking; table-first: every path that reads an
 agent-store table before knowing its layout, refusal inside `AgentStore::startup` under `owner.lock`
 (closes L3); a wide-table test per row with fails-without; L2, L4, T1; then one code commit,

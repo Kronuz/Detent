@@ -84,13 +84,17 @@ class AgentStore {
 	};
 	// Takes `owner.lock` (creating it and `change` in a new store), then D11's startup: one barrier, the
 	// `.tmp-` names removed, the table read and each entry's `.image` and `.live` checked against
-	// it, and every `change` word bumped. A table that does not decode refuses the store; an entry whose
-	// files do not verify fails that namespace alone.
+	// it, and every `change` word bumped. A table of another layout, or naming a root of an older
+	// format, is refused once under the lock: `selected` goes and the store opens empty (D43). Any other
+	// table that does not decode refuses the store; an entry whose files do not verify fails that
+	// namespace alone.
 	AgentStore(std::shared_ptr<kronuz::io::completion::PosixIO>, Options);
 	~AgentStore();
 	AgentStore(const AgentStore &) = delete;
 	AgentStore &operator=(const AgentStore &) = delete;
 	const StoreTable &table() const noexcept;
+	// The layout this open refused (LayoutRefused's message): it opened empty, for a full copy.
+	const std::optional<std::string> &refusal() const noexcept;
 	// Namespaces whose entry did not verify at startup or recovery and has not been republished since.
 	std::span<const std::string> failed() const noexcept;
 	// Fails table entry `name` until a cycle republishes it.

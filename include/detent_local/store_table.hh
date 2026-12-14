@@ -65,13 +65,17 @@ class TableRefused : public std::runtime_error {
   public:
 	using std::runtime_error::runtime_error;
 };
-// A whole store of another layout: a table of another layout, or a root it names in an older format.
-// No other layout is read (D43): the agent refuses the store once and bootstraps a fresh copy. A newer
-// layout is not this agent's to remove: it fences like damage.
+// A whole store of another layout: a table of another layout, older or newer, or a root it names in an
+// older format. No other layout is read (D43): the agent refuses the store once, under its owner lock,
+// and bootstraps a fresh copy; a reader reports it and leaves the store to the agent.
 class LayoutRefused : public TableRefused {
   public:
 	using TableRefused::TableRefused;
 };
+// The layout bytes a table's first `table_layout_bytes` hold: throws LayoutRefused when they name another
+// layout. Every size rule is its layout's, so a read checks this before bounding a table's size.
+inline constexpr std::size_t table_layout_bytes = 12;
+void refuse_other_layout(std::span<const char> head);
 inline constexpr std::size_t table_page_bytes = 4096;
 // An entry's encoding: its name's length byte and bytes, then 136 bytes of fields.
 constexpr std::size_t table_entry_bytes(std::size_t name) noexcept { return 137 + name; }

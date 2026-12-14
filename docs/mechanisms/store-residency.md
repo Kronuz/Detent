@@ -34,7 +34,7 @@ reader files above that exist and map.
 | publish, after the rename, directory sync and `change` | a pass: unmap every name that left the reached set or failed; unmap `selected` and `change` when their inode or size changed, then map and lock the new file (a page is never locked through two mappings, and each name counts once); wire every wanted file not wired, retrying those the limit refused before | as above |
 | collect | nothing: names leave the wired set at the publish that stops reaching them, before collection unlinks them | none |
 | a publish that throws | nothing: the store is poisoned until restart, the wired set stays | none |
-| a refused store (D43: `selected` removed before `AgentStore` opens) | the open's pass wires `change` alone; the first publish wires the rest | as above |
+| a refused store (D43: `AgentStore::startup` removes `selected` under `owner.lock` before its pass) | the open's pass wires `change` alone; the first publish wires the rest | as above |
 | the limit refuses an `mlock` (`ENOMEM`, `EPERM`, `EAGAIN`) | that mapping is unmapped; the pass stops wiring (it still sums the rest's sizes); never thrown, never fails the publish: at most one refused call a pass | `refusals` + 1, `last_errno`, `limit` (the `RLIMIT_MEMLOCK` soft limit) |
 | a wanted file that does not stat, open or map (a race with a rename, `ENOENT`, `EACCES`, `EINVAL`), or another `mlock` error | the file is skipped, not wanted this pass; the pass goes on | `skipped_files`, `skip_errno` |
 | store close, `exec`, exit | the mappings go, and the locks with them (locks are per mapping, not inherited by `fork`) | none |

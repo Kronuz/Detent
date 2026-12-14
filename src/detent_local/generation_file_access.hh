@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <sys/stat.h>
@@ -76,6 +77,9 @@ struct Selected {
 	std::array<char, paged::root_bytes> image{};
 	std::array<char, prepared_metadata_bytes> metadata{};
 };
+// Whether `image` begins with a whole root of an older format whose digest is `root`, its entry's: the
+// store is of another layout (D43).
+bool older_root(std::span<const char> image, const std::array<char, 32> &root);
 // The table entry `name` (D8), or the table's only entry when `name` is empty.
 std::optional<Selected> read_selected(int directory, uid_t owner, std::string_view name = {});
 // The table, its header and index checked; nullopt when a publish renamed the next one over it since the

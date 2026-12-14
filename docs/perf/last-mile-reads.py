@@ -2,7 +2,7 @@
 
   measure OUT CELL...   each cell's runs; prints one `LMR run` line per run and one `LMR cell` per cell
   (with LMR_BASE=DIR, a before/after: each round runs base, head, head' and base', the base arms with
-  DIR/bin's probe and the head arms with OUT's, on OUT's stores)
+  DIR's probes, binding and stores and the head arms with OUT's)
   smoke OUT [CELL...]   every cell (or the named ones) with one pair of the smallest runs
 
 A cell is PATH-STATE:SHAPE[:stopped|publishing]. Both arms run the same binaries (A and A'); their
@@ -111,11 +111,14 @@ class Cell:
         self.kind, self.shape = parts[0], parts[1]
         self.publisher = parts[2] if len(parts) > 2 else "stopped"
         self.bin, self.store = Path(os.environ.get("LMR_BIN", out / "bin")), out / f"store-{self.shape}"
+        # Each arm runs its own build's probes and binding on the stores that build wrote: a store is in
+        # its build's format, which another build may refuse.
         base = os.environ.get("LMR_BASE")
-        head = self.bin
-        self.arm_bins = {"a": head, "b": head}
+        head = (self.bin, out)
+        self.arms = {"a": head, "b": head}
         if base:
-            self.arm_bins = {"base": Path(base) / "bin", "head": head, "head2": head, "base2": Path(base) / "bin"}
+            before = (Path(base) / "bin", Path(base))
+            self.arms = {"base": before, "head": head, "head2": head, "base2": before}
         self.runs = out / "runs"
         self.env = dict(os.environ, LMR_PYTHON=str(out / "python"))
 
@@ -171,7 +174,9 @@ class Cell:
 
     def run(self, arm: str, index: int) -> dict[str, object]:
         reads = 20 if self.smoke else 200
-        self.bin = self.arm_bins[arm]
+        self.bin, root = self.arms[arm]
+        self.store = root / f"store-{self.shape}"
+        self.env = dict(os.environ, LMR_PYTHON=str(root / "python"))
         tag = f"{self.kind}-{self.shape}-{self.publisher}-{arm}{index}"
         store = self.clone(tag)
         publisher = locker = None
@@ -469,7 +474,7 @@ def measure(out: Path, specs: list[str], smoke: bool) -> int:
     )
     for spec in specs:
         cell = Cell(out, spec, smoke)
-        order = list(cell.arm_bins)
+        order = list(cell.arms)
         runs = []
         for pair in range(pairs):
             for arm in order if pair % 2 == 0 else order[::-1]:

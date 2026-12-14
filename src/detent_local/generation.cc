@@ -120,6 +120,12 @@ std::optional<PagedTable> read_table(int directory, uid_t owner, std::uint64_t b
 	require(table_file.fd >= 0 && ::fstat(table_file.fd, &info) == 0);
 	if (!detail::checked_or_unlinked(table_file.fd, owner, std::uint64_t(info.st_size)))
 		return std::nullopt;
+	if (std::uint64_t(info.st_size) > bound) {
+		// Past this layout's bound, a table of another layout is still refused by its field (D43).
+		std::array<char, table_layout_bytes> head{};
+		detail::read_generation_record(table_file.fd, head);
+		refuse_other_layout(head);
+	}
 	require(info.st_size > 0 && std::uint64_t(info.st_size) <= bound);
 	DETENT_COUNT(record_opens, 1);
 	try {
@@ -136,6 +142,20 @@ using detail::GenerationFile;
 using detail::GenerationName;
 using detail::validate_paged_root_prefix;
 } // namespace
+bool detail::older_root(std::span<const char> image, const std::array<char, 32> &root) {
+	if (image.size() < paged::root_bytes)
+		return false;
+	const auto prefix = image.first(paged::root_bytes);
+	const auto digit = [&](std::size_t at) { return prefix[at] >= '0' && prefix[at] <= '9'; };
+	if (std::string_view(prefix.data(), 6) != "DTROOT" || !digit(6) || !digit(7) ||
+		unsigned(prefix[6] - '0') * 10 + unsigned(prefix[7] - '0') >= paged::format_version)
+		return false;
+	SHA256 hash;
+	hash.add(prefix.data(), prefix.size());
+	std::array<char, 32> sum{};
+	hash.getHash(reinterpret_cast<unsigned char *>(sum.data()));
+	return sum == root;
+}
 std::optional<detail::Selected> detail::select_entry(int directory, uid_t owner, const distribution::Profile &profile,
                                                      const TableEntry &entry) {
 	require(entry.root_length == paged::root_bytes);
@@ -155,17 +175,8 @@ std::optional<detail::Selected> detail::select_entry(int directory, uid_t owner,
 	std::copy_n(record.begin() + selected.image.size(), selected.metadata.size(), selected.metadata.begin());
 	const auto &prefix = selected.image;
 	auto &descriptor = selected.descriptor;
-	// A whole root of an older format: its digest is the entry's and its magic an older root's.
-	const auto digit = [&](std::size_t at) { return prefix[at] >= '0' && prefix[at] <= '9'; };
-	if (std::string_view(prefix.data(), 6) == "DTROOT" && digit(6) && digit(7) &&
-		unsigned(prefix[6] - '0') * 10 + unsigned(prefix[7] - '0') < paged::format_version) {
-		SHA256 hash;
-		hash.add(prefix.data(), prefix.size());
-		std::array<char, 32> sum{};
-		hash.getHash(reinterpret_cast<unsigned char *>(sum.data()));
-		if (sum == entry.root)
-			throw LayoutRefused("agent store root: format");
-	}
+	if (detail::older_root(prefix, entry.root))
+		throw LayoutRefused("agent store root: format");
 	std::optional<std::pair<distribution::NamespaceCursor, distribution::Profile>> root;
 	try {
 		root = validate_paged_root_prefix(prefix);
@@ -186,7 +197,7 @@ std::optional<PagedTable> detail::read_store_table(int directory, uid_t owner,
 	return read_table(directory, owner, table_bytes(1u << 20), std::move(account));
 }
 std::optional<detail::Selected> detail::read_selected(int directory, uid_t owner, std::string_view name) {
-	const auto read = read_table(directory, owner, table_bytes(name.empty() ? 1 : 1u << 20));
+	const auto read = read_table(directory, owner, table_bytes(1u << 20));
 	if (!read)
 		return std::nullopt;
 	std::optional<TableEntry> found;

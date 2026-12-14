@@ -19,8 +19,8 @@ stays.
    `.live` encoder changes.
 3. **The layout moves: `agent_store_layout` 3 to 4.** It is the one format marker. A table of any
    other layout, older or newer, is refused once (`LayoutRefused`) on its layout field alone, with no
-   check of that layout's shape: `selected` is removed and the agent bootstraps a full copy (D43; rc5's
-   design D5). `PagedTable` decides it (`store_table.cc`), built ahead of step 3 with the review's F1
+   check of that layout's shape or size: the agent removes `selected` under `owner.lock` and bootstraps
+   a full copy (D43; rc5's design D5; every path in "Where the layout is decided"). `PagedTable` decides it (`store_table.cc`), built ahead of step 3 with the review's F1
    test: the current table with only its layout field lowered or raised is refused once and
    refetched. Generation ids hash the layout (`derive_generation`), so no name of a layout 3 store is
    ever a layout 4 generation's.
@@ -86,6 +86,27 @@ A diff of 300 to 500 lines.
    the new library fails against the old table until the agent has refused it and published.
 4. **Between the refusal and the first publish** readers get `GenerationUnavailable`: there is no
    `selected`.
+
+## Where the layout is decided
+
+Every path that reads an agent-store table before it knows its layout. The layout field is the
+table's first rule: each read checks it before any size bound, so the answer is the same at one
+namespace, at S1000's 1,000 and past this layout's `table_bytes(2^20)` (over the bound, a read takes
+the 12-byte head and checks its field). Only the agent, under `owner.lock`, refuses a store; every
+other path reports and leaves it.
+
+| Path | Reads `selected` | Bound before the layout | Layout checked | Foreign layout, any size | Test |
+|---|---|---|---|---|---|
+| `AgentStore::startup` (`make_disk_store`: managed host, coordinator) | `slurp`, whole, under `owner.lock` | none: over `table_bytes(2^20)`, the head | `decode_table` (`PagedTable`), then each entry's `.image` (`older_root`) in `verify` | refused once: `selected` unlinked under the lock, opens empty, `refusal()` set; the publish refetches | `test_disk_store` `other_layouts`: table layout, newer, layout 3, root format at 1 and 1,000 entries; huge older and newer |
+| A second open over a running agent | none | none | not reached: `owner.lock` refuses first | the open throws; `selected` stays | `test_disk_store` `refused_under_lock` |
+| `make_disk_store` after startup | `read_generation_selections` | `table_bytes(2^20)` | startup decided it: the same table, the lock held | unreachable: a refused store has no `selected` | (startup's) |
+| Readers, unnamed: `read_generation_selection(dir)`, `GenerationReader`'s default, unnamed recovery | `read_selected`: `read_table` maps it | none: over `table_bytes(2^20)`, the head | `PagedTable` | `LayoutRefused`; the store untouched | `other_layouts`, before the open, at every size |
+| Readers, named: prepared reader attach, named recovery | the same | the same | `PagedTable`, then `select_entry` (`older_root`) | the same | the same |
+| Reader core (`detent_reader`) | `read_store_table`: `read_table` | the same | `PagedTable` | `DETENT_SOURCE_FAILURE`; the store untouched | the same (`read_store_table`) |
+| `detent status` | `read_generation_selections` | the same | the same | prints "local generation unavailable: agent store table: layout" | the same |
+| Trusted restart | none: the descriptor of startup's table | none | startup's | not reached | (startup's) |
+| Relay | none: it keeps no agent store | none | none | not reached | none |
+| `verify_local_format.py` (system tests), `tools/w5/first_read.py` | whole / existence only | none | the verifier's `LAYOUT` before its digest | the verifier: "invalid store table"; `first_read` checks only that the file exists | none |
 
 ## Crash and atomicity
 

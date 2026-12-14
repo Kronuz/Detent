@@ -47,17 +47,19 @@ class DiskLedger {
 		book_.emplace(vector({limits_.bytes, limits_.entries, limits_.generations}), vector(complete_census));
 	}
 	// A generation's files: its `.image` (root and metadata), an empty `.lease`, its `.live` (`live_bytes`),
-	// and the replacement table, staged under a `.tmp-` name before it is renamed over `selected`.
-	static DiskUsage generation_peak(std::uint64_t image_length, std::uint64_t live_bytes) {
-		constexpr std::uint64_t table = 64 + 137 + 255 + 32;
+	// and the replacement table (`table`: the bound on the table the publish writes, `table_bytes` of its
+	// entries), staged under a `.tmp-` name before it is renamed over `selected`.
+	static DiskUsage generation_peak(std::uint64_t image_length, std::uint64_t live_bytes, std::uint64_t table) {
 		if (image_length < image_record_bytes || live_bytes > (std::uint64_t(1) << 40) ||
+			table > (std::uint64_t(1) << 40) ||
 			image_length > std::numeric_limits<std::uint64_t>::max() - table - live_bytes)
 			throw std::length_error("invalid managed generation extent");
 		return {image_length + live_bytes + table, 4, 1};
 	}
 	// `live_bytes` is the size of the generation's live record, which covers every segment it reaches.
-	static DiskUsage paged_peak(std::span<const std::uint64_t> pack_lengths, std::uint64_t live_bytes) {
-		auto peak = generation_peak(image_record_bytes, live_bytes);
+	static DiskUsage paged_peak(std::span<const std::uint64_t> pack_lengths, std::uint64_t live_bytes,
+								std::uint64_t table) {
+		auto peak = generation_peak(image_record_bytes, live_bytes, table);
 		for (const auto length : pack_lengths) {
 			if (!length || length > paged::segment_bytes ||
 				length > std::numeric_limits<std::uint64_t>::max() - segment_ownership_bytes - peak.bytes ||

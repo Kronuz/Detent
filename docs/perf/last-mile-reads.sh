@@ -7,7 +7,7 @@
 #   last-mile-reads.sh prepare-core OUT   light: as prepare, the C probe alone (no bindings, no `detent`)
 #   last-mile-reads.sh measure OUT CELL...   exclusive: six A/A pairs per cell (last-mile-reads.py)
 #   last-mile-reads.sh compare OUT BASE CELL...   exclusive: six rounds per cell of base, head, head', base'
-#       (BASE and OUT from prepare or prepare-core; OUT's stores; each arm its own build's probe)
+#       (BASE and OUT from prepare or prepare-core; each arm its own build's probes and stores)
 #   last-mile-reads.sh smoke OUT          light: every cell at its smallest size
 #   last-mile-reads.sh profile-prepare OUT [counters]   light: the probe, the core and `detent` with
 #       first-read-probe.py's marks (absolute times; `detent get` marked too) and the spawn hook library under
