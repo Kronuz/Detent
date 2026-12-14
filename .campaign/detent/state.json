@@ -13783,6 +13783,26 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-1202"
+    },
+    {
+      "announced": {
+        "at": "2026-12-13T21:46:14",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-13T21:46:14",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1204",
+      "items": {
+        "consensus-completion-asio": "frees test/completion_asio_test.cc for consensus-completion-asio"
+      },
+      "settles": {
+        "start": [
+          "consensus-completion-asio"
+        ]
+      },
+      "text": "set consensus-completion-asio: unlocks frees test/completion_asio_test.cc for consensus-completion-asio"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -16683,6 +16703,8 @@
     "consensus-completion-asio": {
       "accepted": {},
       "after": [],
+      "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
+      "branch": "quest/detent/consensus-completion-asio",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -16695,6 +16717,7 @@
       "files": [
         "test/completion_asio_test.cc"
       ],
+      "journal": "../Detent-wt/detent/consensus-completion-asio",
       "landed": [],
       "lenses": [],
       "milestone": "Release (D193)",
@@ -16702,9 +16725,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "consensus_completion_asio passes on macOS x86_64 (native Worker checkpoint durable publication)",
-      "updated": "2026-12-13T21:46:14"
+      "updated": "2026-12-13T21:47:04",
+      "worktree": "../consensus-wt/detent/consensus-completion-asio"
     },
     "consensus-create-from-capture": {
       "accepted": {
