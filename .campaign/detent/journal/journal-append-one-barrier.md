@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 2 at journal:bd74275 (not pushed): the durability review's fixes
+Round 2 at journal:bd74275 (pushed): the durability review's fixes
 (`.campaign/detent/reviews/journal-append-one-barrier-durability.md`).
 - R1 (D213): `Frontier::truncated` (`Truncation{bytes, batches}`), set by the owned recover
   before it truncates; tests by value in owned_tail (every image, the reviewer's 2,048-byte case,
