@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: ready for review
+State: waiting on jobs 261214-083935-d6089a 261214-083937-ae7edb 261214-083938-5ee507 261214-083939-ca3561 261214-083940-13110a 261214-083941-35779b 261214-083942-1aec8f 261214-083943-573233 261214-083945-ad9a36 261214-083946-1f7469 261214-083947-d2246c 261214-083948-8203b3 261214-083949-4e0a62 261214-083950-8ba6ae 261214-083951-9c2915 261214-083952-10d221 261214-083953-56dc22 261214-083954-de7229 261214-083955-cbd8e7 261214-083956-5bf10f 261214-083957-5290f4
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -123,13 +123,25 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275; the failed barrier's three outcomes and the Cost at journal:0b29088 |
-| A2 | 261214-072439-6fa7a0 (owned_append, owned_tail, owned_failed_barrier, owned_fence_paths, served_owned at head); fails-without 261214-072448-9a7eaa (owned_append full at mutant recover-at-manifest, R6) and 261214-072450-1c5982 (owned_tail full at mutant recover-drops-report, R1); mutants 261214-072453-740cd9 (append-accepts-torn), 261214-072455-61866b (damage-reads-as-tail), 261214-072457-87f579 (header-unbound), 261214-072458-a922f1 (recover-skips-barrier), 261214-072501-8edd43 (recover-drops-report), 261214-072503-282a01 (fence-keeps-tail), 261214-072506-80c6ec (recover-skips-rewrite), 261214-072509-6789df (fence-cuts-in-flight) |
-| A3 | 261214-072441-3d845f (owned_barrier at head); fails-without 261214-072451-225dc2 (owned_barrier full at mutant append-second-barrier) |
-| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after bd74275, three pairs, raw floor; its numbers are append.md's Cost); rerun 261214-072518-c92d7c at eb19943 (`--inputs include/**, bench/**, CMakeLists.txt`) since include/ changed at 44c805b |
-| A5 | 261214-072521-8978a4 (suite at eb19943); CI on the pushed branch (TSan, Linux) |
+| A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275; the failed barrier's three outcomes and the Cost at journal:0b29088; "The first append" (D216: recovery writes nothing, the first append's cut and rewrite, its crash table) and the Cost's first-append, R10 and R11 notes at journal:0b78ffa |
+| A2 | 261214-083935-d6089a (owned_append, owned_tail, owned_killed_report, owned_failed_barrier, owned_fence_paths, served_owned at journal:69e6008); fails-without 261214-083937-ae7edb (owned_killed_report full at mutant cut-at-recovery, R7/D216), 261214-083938-5ee507 (owned_append full at recover-at-manifest, R6), 261214-083939-ca3561 (owned_tail full at recover-drops-report, R1); mutants 261214-083940-13110a (append-accepts-torn), 261214-083941-35779b (damage-reads-as-tail), 261214-083942-1aec8f (header-unbound), 261214-083943-573233 (recover-skips-barrier), 261214-083945-ad9a36 (recover-drops-report), 261214-083946-1f7469 (fence-keeps-tail), 261214-083947-d2246c (append-skips-rewrite), 261214-083948-8203b3 (fence-cuts-in-flight), 261214-083949-4e0a62 (cut-at-recovery), 261214-083950-8ba6ae (append-skips-cut), 261214-083951-9c2915 (rewrite-skips-barrier), 261214-083952-10d221 (served-manifest-unsealed) |
+| A3 | 261214-083953-56dc22 (owned_barrier at journal:69e6008: one barrier per append, two for the session's first after a recovery, ruling 19); fails-without 261214-083954-de7229 (owned_barrier full at mutant append-second-barrier) |
+| A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after bd74275, three pairs, raw floor; its numbers are append.md's Cost); rerun 261214-083957-5290f4 at journal:69e6008 (`--inputs include/**, bench/**, CMakeLists.txt`; the bench appends after a create, so the first-append rewrite is not in it) |
+| A5 | 261214-083955-cbd8e7 (suite at journal:69e6008); CI on the pushed branch (TSan, Linux) |
+
+Confirmations for the re-review's findings (the lead's `accept --confirm`):
+- R7: fixed at journal:0b78ffa (+ test journal:b160cf1); fails-without 261214-083937-ae7edb;
+  mutant 261214-083949-4e0a62; the reviewer's probes adapted to D216 261214-083956-5bf10f
+  (review2_killed_report by value, recovery barrier and the first append's rewrite failing, fence
+  truncate/sync failing, review_recrash).
+- R8: journal:0b78ffa (docs; no job).
+- R9: journal:69e6008; every mutant job above runs the new harness (whole output, hang = exit 2).
 
 Other jobs:
+- Round 4 at journal:eb19943 (passed, superseded by round 5's): 6fa7a0, 3d845f, 9a7eaa, 1c5982,
+  225dc2, 740cd9, 61866b, 87f579, a922f1, 8edd43, 282a01, 80c6ec, 6789df, suite 8978a4; A4
+  c92d7c cancelled (include/ changed). The reviewer's 261214-075937-c25527 (probes) and -e9c6c4
+  (mutant precision) at eb19943.
 - Round 3 at journal:0b29088, all passed or failed-as-they-must (86b50e, 0015dd, ed027a, 0d5871,
   519f19, 900e0d, 901ab2, 4011d4, f68308, 91103c, 48e33c, suite 7c3089): superseded by round 4's.
 - 261214-032022-837e3a: iteration at journal:408a93d (own slot), exit 0 but read whole: 21 FAIL
