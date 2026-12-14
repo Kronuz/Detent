@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: working (fix round 1: durability review F1-F5)
+State: waiting on jobs 261214-075717-384483 261214-075718-54cec4 261214-075726-df556a
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,7 +35,9 @@ Session 3 (fix round 1). Durability review CHANGES at consensus:37bd30b
   taken write applies everywhere (consensus:8d34d37); it counts frames a follower refuses (Busy) by
   kind. The arms run as separate commands. Remaining expected cause of late answers: a non-done
   frame (entries, or a commit to learn) heads a link while the follower persists, and the keepalives
-  behind it wait (Peers::admit's one input per link). Probe 261214-075225-214770 measures it.
+  behind it wait (Peers::admit's one input per link). Fix: without follower batching a leased
+  Worker holds the first append it cannot step whole in the D15 slot, Accepted, so the link reads on
+  (consensus:bf80672; lifecycle table in read-lease.md "The lease step"; mutant lease-hold-off).
 - F5: the suite timed out building (48 of 132 targets) on a loaded host: a build-only job warms the
   slot before `campaign verify`.
 
@@ -99,12 +101,13 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
-1. Read probe 261214-075225-214770 whole (read_lease_test all cases; append_overlap both arms,
-   refusal counts). If late answers remain from a non-done frame heading a link, hold that one
-   append in the Worker after its lease step (the follower-batch slot, one frame when batching is
-   off), lifecycle table in read-lease.md first.
-2. Mutants at the fixed head; A1 fails-without at consensus:7309940-style (core.h, worker.h at main).
-3. Warm the slot, `campaign verify`, push for CI.
+1. Read probes whole: 261214-075717-384483 (head consensus:bf80672: read_lease_test all cases,
+   append_overlap 300-600 and 100-200 each its own run) and 261214-075718-54cec4 (the same at
+   mutant lease-hold-off consensus:b396084: the late answers without the hold, refusals by kind).
+   Slot warm-up build 261214-075726-df556a (all targets) before `campaign verify`.
+2. If green: State ready for review; evidence: A1 append_overlap (both arms, `;`), fails-without at
+   without_fix.sh's commit; A2/A3 read_lease_test; every mutant rerun at the fixed head (the old
+   append-overlap and overlap-leader kills were vacuous); `campaign verify`; push for CI.
 
 ## Blocked on
 
