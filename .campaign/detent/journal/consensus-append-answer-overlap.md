@@ -33,6 +33,19 @@ can. Leader answers take the slot, so the whole-but-sends step, `fund_commit`, t
 reorder and the busy guards in receive_answer/acknowledge go (back to main's code). covers stays:
 the resend and commit-heartbeat rows need it.
 
+Round 3 code at consensus:117829a (class sweep): `Worker::hold(Receive&)` (one Receive per sender,
+`Core::covers`), `holds`, `steps_held` (a leased Worker steps held frames only when it does not
+wait), `waits()` shared by submit and steps_held; `lease_step(receive)` without `funded`. Tests,
+one per table row: read_lease_test `lease-table` (follower rows by value in own-batch, commit and
+Worker-storage states; witness keepalive; Core::covers), `leader-answers` (leader rows),
+`overlap-answer` rewritten (held answers credited, stepped whole one per persist end);
+worker_test `--lease-slot` (the slot over maintenance IO with the Core idle, own batch, commit,
+link order, output pending, a leader's held answers). append_overlap drains until every write
+applies (Rulings 14). Mutants: 49, one per rule (read_lease_mutants.py; every search text occurs
+once; tools/mutants.sh --check 17 and driver_mutants.py check 45 still apply). Probe
+261214-124429-82cd67 (build, read_lease_test all, worker_test --lease-cover/--lease-held/
+--lease-slot, append_overlap 300-600 and 100-200 each its own run), pending.
+
 Session 4 (fix round 2, F1). Round 2's probes, read whole: 384483 (head consensus:bf80672) passes
 every read_lease_test case and fails A1 in both arms: 300-600 "an append without entries is
 answered 222 ms after it arrived", "the leader's lease never lapses: 525 passes without it", "a
@@ -152,14 +165,14 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
-1. Read 261214-113106-560b53 whole (the full log at ~/.scratch/campaign/jobs/<id>/a1/log; grep
-   FAIL). If append_overlap still fails, its 3 s trace names the refused frames and lapses.
-2. If green: State ready for review; evidence at 9fb8f11: A1 append_overlap both arms (`;`) with
-   --for A1, and --fails-without at .scratch/overlap/without_fix.sh's commit; A2/A3 read_lease_test
-   all + worker_test --lease-cover/--lease-held; every mutant of read_lease_mutants.py at its case
-   with --fails-without (37, list via --list); `campaign verify` (slot warmed by df556a); push.
-3. Durability reviewer: the round 2 mechanisms (held cover, busy-leader whole answers, Persisted
-   order, fund_commit) are new code it has not seen.
+1. Read 261214-124429-82cd67 whole (~/.scratch/campaign/jobs/<id>/a1/log; grep FAIL, never tail);
+   fix what fails (a commit and a probe each).
+2. Green: State ready for review at that head; evidence: A1 append_overlap 300-600 and 100-200 as
+   two `--for A1` jobs, and `--fails-without` at .scratch/overlap/without_fix.sh's commit; A2/A3
+   read_lease_test all + worker_test --lease-cover/--lease-held/--lease-slot; all 49 mutants of
+   read_lease_mutants.py at their cases with `--fails-without --commit SHA`; a build-only job, then
+   `campaign verify`; push; CI. State "waiting on jobs <ids>".
+3. The lead launches the whole-mechanism re-review at max effort.
 
 ## Blocked on
 
@@ -246,3 +259,30 @@ consensus:9fb8f11 (Worker::fund_commit; mutant commit-unfunded). Probe, pending:
      batch, whose drive sends nothing (no peers): the reorder changes no lease-free behavior
      beyond sending what drive would have sent a persist later, all durable (entries persisted,
      the durable commit). advance_commit, like every persist, still waits for an idle Core.
+11. Round 3 (V5) replaces both round 2 rules with one (read-lease.md, "The lease step"): any frame
+   the leased Worker cannot step, for any wait or behind its sender's held frame, takes the lease
+   step; done is Accepted, else its sender's slot (empty or covered), else Busy. One slot per
+   sender, not one per Worker: frames of different connections never wait on each other.
+12. Removed, subsumed by the slot: the whole-but-sends answer step, Worker::fund_commit, the
+   Persisted reorder, and the busy guards in receive_answer and acknowledge (main's code again).
+   A held answer steps whole once nothing persists, so the commit it allows is funded by its own
+   Receive plan, as on main. Cost: the next flight to that peer waits for the persist's end, as
+   on main; the lease does not (the anchor is credited at arrival).
+13. Kept, the table needs it: `Core::covers` (moved from the Worker, with an answer rule: a
+   leader's resend after rpc_timeout draws a second completing answer while the first is held).
+14. append_overlap's drain (round 2 harness, Rulings 9) ran 3 x persist_max + 500 ms; 560b53's
+   300-600 arm ended with both followers mid-persist (applied 11 of 12). Each of a write's four
+   storage stages (leader entry, follower entry, leader commit, follower commit) may first wait
+   out a maintenance operation as slow as a persist, which the window ignored. It now runs until
+   every node applies the leader's last index, bounded by 8 x persist_max + 1000 ms. The check is
+   unchanged (every write taken commits and applies everywhere); only the harness's wait for it
+   grows, and it ends as soon as the check can pass (D152: nothing loosened).
+15. With leases, D15's held chain steps only when the Worker does not wait (steps_held), and a
+   later frame of its link waits behind it: link order. Lease-free D15 is unchanged (its chain
+   steps at the next turn, refused or not).
+16. A held frame whose whole step is refused for storage (Pressure) is dropped, as if lost on the
+   wire: its sender resends after rpc_timeout. Its lease part was stepped at arrival; nothing it
+   acknowledged is lost.
+17. The V5 order sequences table, code, evidence with no park: I wrote the code after committing
+   the table (consensus:0bd4a96) without a separate design-lens check; the lead's whole-mechanism
+   re-review covers the table and the code together.
