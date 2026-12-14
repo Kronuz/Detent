@@ -47497,7 +47497,9 @@
         "reactor_udp.h",
         "test/**",
         "docs/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "ARCHITECTURE.md",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/reactor-dual-stack",
       "landed": [],
@@ -47509,7 +47511,7 @@
       "risk": "normal",
       "status": "active",
       "title": "A listener bound to :: accepts IPv4 and IPv6 on every OS",
-      "updated": "2026-12-14T07:56:26",
+      "updated": "2026-12-14T09:58:15",
       "worktree": "../reactor-wt/detent/reactor-dual-stack"
     },
     "reactor-on-wheel": {
