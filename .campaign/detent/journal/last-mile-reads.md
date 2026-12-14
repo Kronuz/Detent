@@ -248,7 +248,7 @@ Session 17 (at Detent:4eb8801e, code Detent:9f64a7c2):
 - Pending, cited: residency compares 261213-215042-91b18f (S4), 261213-215043-a906a7 (S1000).
 - Read whole: 7f6dd9 exit 8, "disk store invariant at line 488" (refused_under_lock's table bytes
   after the rejected open): the rebuilt l1-prepass is killed. 8aa6e3 exit 0 (macOS residency test at
-  the fix). Pins 868599 "0 mismatches" path exit 0. 91b18f exit 0, no FAIL, load 3.4 / 8.0 / 13.1 at
+  the fix). Pins 868599 exit 0, "0 mismatches". 91b18f exit 0, no FAIL, load 3.4 / 8.0 / 13.1 at
   start: C3 resident S4 at head 606 us / 968 us p99 (p99.9 1.28 ms), before (C3p, a9f59af6) 2.12 /
   3.88 ms; A/A head +11 / +284 us, before -14 / -113 us; every round -1.46 to -1.77 ms p50; 3 of the
   head's 12 runs have a p99 over 1 ms (1.01, 1.11, 1.42 ms). At the bar within the A/A (32 us margin,
