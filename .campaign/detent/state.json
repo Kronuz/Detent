@@ -21160,7 +21160,9 @@
           "verdict": "APPROVE"
         }
       },
-      "after": [],
+      "after": [
+        "consensus-completion-asio"
+      ],
       "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
       "branch": "quest/detent/consensus-peers-spki",
       "checks": [
@@ -21200,7 +21202,7 @@
       "risk": "high",
       "status": "review",
       "title": "consensus transport::Peers authenticates voters by SPKI pin",
-      "updated": "2026-12-13T22:07:59",
+      "updated": "2026-12-13T22:08:03",
       "worktree": "../consensus-wt/detent/consensus-peers-spki"
     },
     "consensus-peers-wake": {
