@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,8 +21,9 @@ Session 2. Probes f3c447 and ec96f0 read whole:
   the fix as well: its answers need the full step). The Driver's step delivers inputs before each
   turn; consensus:94fab9b makes the harness do the same.
 
-Probes at 94fab9b: 261214-024048-a3f30c (the targeted tests) and 261214-024050-96a862
-(append_overlap without the fix, consensus:ea20de5 by .scratch/overlap/without_fix.sh).
+consensus:37bd30b points the duplicate-recorded mutant at record_answer (its old mutation point
+was refactored away; found 0 times). Probes a3f30c, 05c79f, 96a862 cancelled unrun: the evidence
+jobs below run the same tests at the head.
 
 Wire: no DTC2 or rpc-lane byte changes. No message or field is added; the change sends more
 AppendResponses (an early one acknowledging the durable log) and more keepalive AppendRequests (the
@@ -89,11 +90,8 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
-1. Read probes f3c447 and ec96f0 whole (both queued at 23:10, 35 jobs ahead); fix what fails. Not
-   pushed yet: the round has not compiled anywhere, and a push would spend a CI run on it.
-2. Set State ready for review; jobs: suite (campaign verify --for A5), TSan, A1 --fails-without at
-   the without-fix commit, the mutants (read_lease_mutants.py, eight new), read_lease_test --for A2,A3.
-3. Push the branch for CI.
+1. Read the evidence jobs whole (grep FAIL); fix what fails. consensus_completion_asio fails on
+   consensus main on macOS (quest consensus-completion-asio): expected in the suite, not chased.
 
 ## Blocked on
 
