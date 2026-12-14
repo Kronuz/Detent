@@ -14410,8 +14410,12 @@
         "include/detent_local/store_residency.hh",
         "tests/detent_agent/test_store_residency.cc",
         "docs/mechanisms/store-residency.md",
-        "src/detent_agent/agent_config*",
-        "include/detent_agent/agent_config*"
+        "include/detent_local/agent_store.hh",
+        "src/detent_local/agent_store.cc",
+        "include/detent_local/disk_store.hh",
+        "src/detent_local/disk_store.cc",
+        "src/detent_delivery/configuration.cc",
+        "tests/detent_delivery/test_managed_config.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -14420,12 +14424,11 @@
         "last-mile-reads"
       ],
       "provides": [],
-      "reason": "started by force: only overlap is docs/mechanisms/store-residency.md under authority-spki-pins' docs/** glob; that quest changes authority and peer-pin docs, never store residency",
       "repo": ".",
       "risk": "normal",
       "status": "active",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "updated": "2026-12-14T12:43:03",
+      "updated": "2026-12-14T12:50:41",
       "worktree": "../Detent-wt/detent/agent-residency-cap"
     },
     "api-unprefixed": {
