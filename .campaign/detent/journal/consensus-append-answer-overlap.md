@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261214-075717-384483 261214-075718-54cec4 261214-075726-df556a
+State: fixing F1
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,29 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 4 (fix round 2, F1). Round 2's probes, read whole: 384483 (head consensus:bf80672) passes
+every read_lease_test case and fails A1 in both arms: 300-600 "an append without entries is
+answered 222 ms after it arrived", "the leader's lease never lapses: 525 passes without it", "a
+follower holds its lease after every grant it steps" (min -15588: lease_until 0, a grant echoing a
+stale answer); 100-200 "answered 3 ms after it arrived". 54cec4 (mutant lease-hold-off) fails the
+same three plus the same arm-2 line (max delay 488 ms): the hold alone changes little.
+
+Causes (reading; trace 261214-105005-61c9a6 at consensus:158e7d5 confirms or refutes):
+
+- Follower: the one-append slot. A heartbeat with a commit to learn is not done (the commit needs a
+  persist), so it takes the slot; the leader's next append (its whole answer came early, so the
+  flight is done and it sends entries, or rpc_timeout 500 < a 600 ms persist resends them) finds
+  the slot full: Busy, and the keepalives behind it wait out the persist (1308 refusals with a
+  commit, 5308 with entries). Fix: a later append from the leader in its term that covers the held
+  one (previous at or below, its entries, a commit as high, its read probe) takes its place.
+- Leader: an answer that completes a flight (matched == through) is not done while the leader
+  persists: Busy, so its link, and the keepalive answers behind it, wait out the persist. Anchors
+  and echoes age by a persist, so the leader's lease lapses and grants echo stale answers. Fix:
+  while it persists the leader steps an answer whole but for its sends (no replicate, probe or
+  TimeoutNow); done. The drive after the persist sends them, and runs before the commit the
+  answers allow persists (Persisted: deliver, ready_reads, drive, then advance_commit), so the next
+  flight is not a persist later.
 
 Session 3 (fix round 1). Durability review CHANGES at consensus:37bd30b
 (`.campaign/detent/reviews/consensus-append-answer-overlap-durability.md`). Causes found:
@@ -115,9 +138,11 @@ Nothing.
 
 ## Evidence
 
-Round 1 (consensus:37bd30b) is red (durability review F1-F5). Round 2 probes, pending:
-261214-075717-384483 (head bf80672), 261214-075718-54cec4 (mutant lease-hold-off),
-261214-075726-df556a (slot warm-up build).
+Round 1 (consensus:37bd30b) is red (durability review F1-F5). Round 2 (bf80672): 384483 failed
+(A1 both arms; read_lease_test all ok), 54cec4 (mutant lease-hold-off) failed the same lines.
+df556a (slot warm-up build at bf80672) queued: cancelling it was refused by the permission
+classifier; it only warms the slot. Round 3 trace, pending: 261214-105005-61c9a6 (consensus:158e7d5,
+append_overlap 300 600 with a 3 s trace).
 
 | Criterion | Evidence |
 |---|---|
