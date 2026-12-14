@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261214-024907-b01cf7 261214-024909-c0d37a 261214-024910-cdfc76 261214-024920-206fda 261214-024921-e37c3c 261214-024922-fad515 261214-024924-dc67ac 261214-024925-2daf79 261214-024926-551407 261214-024928-36abe3 261214-024929-fd352c 261214-024931-c0b8aa 261214-024932-ab0f68
+State: working (fix round 1: durability review F1-F5)
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,26 +9,35 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Session 2. Probes f3c447 and ec96f0 read whole:
+Session 3 (fix round 1). Durability review CHANGES at consensus:37bd30b
+(`.campaign/detent/reviews/consensus-append-answer-overlap-durability.md`). Causes found:
 
-- f3c447 (4f71777): read_lease_test did not compile (overlap-crash passed a temporary's actions to
-  the rvalue-deleted `find`). Fixed in consensus:5b32a16, which also prints each node's state at
-  the end of append_overlap and drops the committed `test/transport/__pycache__` pyc.
-- ec96f0 / 9f1dc7 (without the fix): every check failed, but for a harness reason. 9f1dc7's node
-  states at 100-200 ms: leader 1 term 4, last 40, committed 0, busy; followers last 10, committed 0.
-  The harness ran a Worker's turns back to back, so a leader's completion was followed at once by
-  the Tick that persists its staged writes: no answer ever reached it unbusy, nothing committed (at
-  the fix as well: its answers need the full step). The Driver's step delivers inputs before each
-  turn; consensus:94fab9b makes the harness do the same.
-
-consensus:37bd30b points the duplicate-recorded mutant at record_answer (its old mutation point
-was refactored away; found 0 times). Probes a3f30c, 05c79f, 96a862 cancelled unrun: the evidence
-jobs below run the same tests at the head.
-
-Wire: no DTC2 or rpc-lane byte changes. No message or field is added; the change sends more
-AppendResponses (an early one acknowledging the durable log) and more keepalive AppendRequests (the
-snapshot keepalive's existing shape). `campaign check`'s "xapiand:cluster consumes consensus:rpc-lane"
-warning is by file set, not by bytes.
+- F3 (defect, core): every follower sets `witness_bound_` on each append, so a keepalive
+  (data_matched 0) never matched it and its lease step was never done. Only a witness reads the
+  bound: required only at a witness (consensus:e966d22). Test `read_lease_test keepalive`, mutant
+  keepalive-witness-bound (consensus:2c2f387).
+- F4 (test): overlap-leader kept 1's disk held after `complete_disk(1)`, so the batch's commit (a
+  hard-state persist) stayed pending and `committed()` (the durable commit) at 2. The followers lack
+  the entry during the hold by design (a leader sends an entry once it persists). Release the disk
+  first (consensus:ccb927f).
+- F2 (test): overlap-crash stepped 2's pre-vote with `at` = restart + 500 while 2's host clock stood
+  at the restart: the Core's clock jumped 500 ms ahead of the clock the oracle reads, so every lease
+  end 2 took after read 500 ms late in the oracle (acks within 500 ms after the true anchor flagged).
+  A host's Receive::at never runs ahead of its Tick clock. Now the cluster runs 500 ms with 2 cut
+  off and the pre-vote steps at 2's host clock (consensus:ccb927f).
+- CI's consensus_mutants_apply_core/driver: my edits moved the text tools/mutants.sh ("sends before
+  durability") and driver_mutants.py (ack-before-turn-barrier) mutate. The code keeps those lines
+  verbatim (consensus:e966d22); both `--check`s apply all (17, 45) locally.
+- F1 (A1): harness assumptions, not properties: "node 1 is elected" (start order under a 300-600 ms
+  disk decides) and "> 50 applied" (pipeline 1 takes no write while the leader persists: at most one
+  write per leader persist, a write plus its commit two persists, so ~13 in 12 s at 300-600). Now
+  leader-agnostic, a write floor of one per three slowest persists, and a drain after which every
+  taken write applies everywhere (consensus:8d34d37); it counts frames a follower refuses (Busy) by
+  kind. The arms run as separate commands. Remaining expected cause of late answers: a non-done
+  frame (entries, or a commit to learn) heads a link while the follower persists, and the keepalives
+  behind it wait (Peers::admit's one input per link). Probe 261214-075225-214770 measures it.
+- F5: the suite timed out building (48 of 132 targets) on a loaded host: a build-only job warms the
+  slot before `campaign verify`.
 
 ### Design note
 
@@ -90,22 +99,12 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
-1. Read the evidence jobs whole (grep FAIL); fix what fails. consensus_completion_asio fails on
-   consensus main on macOS (quest consensus-completion-asio): expected in the suite, not chased.
-   Branch pushed at consensus:37bd30b for CI.
-
-Jobs at consensus:37bd30b (mutant and without-fix commits made by test/read_lease_mutants.py and
-.scratch/overlap/without_fix.sh on top of it):
-
-- A1: 261214-024907-b01cf7 (append_overlap 300-600 and 100-200 ms); fails-without at
-  consensus:7309940 (core.h, worker.h at main) 261214-024909-c0d37a; mutants flight-no-keepalive
-  261214-024928-36abe3, worker-no-lease-step 261214-024929-fd352c.
-- A2: read_lease_test 261214-024910-cdfc76; mutants ack-stepped 261214-024920-206fda, ack-batch
-  261214-024921-e37c3c.
-- A3: read_lease_test 261214-024910-cdfc76; mutants grant-unstepped 261214-024922-fad515,
-  busy-no-keepalive 261214-024924-dc67ac, busy-no-credit 261214-024925-2daf79, busy-no-deadline
-  261214-024926-551407, duplicate-recorded (retargeted) 261214-024931-c0b8aa.
-- A5: suite 261214-024932-ab0f68; CI on the pushed branch. TSan: CI's.
+1. Read probe 261214-075225-214770 whole (read_lease_test all cases; append_overlap both arms,
+   refusal counts). If late answers remain from a non-done frame heading a link, hold that one
+   append in the Worker after its lease step (the follower-batch slot, one frame when batching is
+   off), lifecycle table in read-lease.md first.
+2. Mutants at the fixed head; A1 fails-without at consensus:7309940-style (core.h, worker.h at main).
+3. Warm the slot, `campaign verify`, push for CI.
 
 ## Blocked on
 
