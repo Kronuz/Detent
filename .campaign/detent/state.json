@@ -13945,6 +13945,21 @@
         "todo": "d5e55a60"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-append-answer-overlap (its journal waits on jobs 261213-225238-f3c447 and 261213-225243-ec96f0, which ended (failed) 1 min ago; new): `campaign status consensus-append-answer-overlap`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T02:35:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T02:35:09",
+      "by": "campaign",
+      "closed": "a fresh contributor resumed rc5-services from its journal (round 3 runs)",
+      "id": "msg-1216",
+      "settles": {
+        "todo": "b4805a57"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-services (nothing moved it for 2 h: working; new): `campaign status rc5-services`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
