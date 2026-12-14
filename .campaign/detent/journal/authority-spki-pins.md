@@ -22,16 +22,17 @@ Edits to vrf's five files (node.cc, node.hh, service.cc, service.hh, service_run
 
 ## Doing
 
-Round 1 done at Detent:1871e721 (main merged first). Every Detent test and doc names `spki_sha256`; the fixtures write the pins.
+Round 2 (main merged at Detent:298299ec): msg-1 and msg-2 code done at Detent:136c47f2; iteration job 261214-132321-d509a6 builds and runs the pin tests, relay_service and restart_wake locally. Then State "ready for review" and A1/A3 evidence; the branch is pushed so CI runs the FreeBSD leg.
 
 ## Next
 
-1. The lead bumps the consensus pin once consensus-peers-spki lands and tells me.
-2. Then: merge main, run `test_authority_spki_pins` and the multi-voter tests (they all fail at the old pin: its `Peers` compares certificate digests), submit A1 with `--fails-without` at the old pin, `campaign verify authority-spki-pins --for A3`.
+1. Read 261214-132321-d509a6 whole (grep -a FAIL); fix.
+2. Commit State ready for review, `campaign job submit --for A1` (+ `--fails-without` at the old consensus pin if feasible), `campaign verify authority-spki-pins --for A3`.
+3. Read the FreeBSD leg of CI on the pushed branch (F3a, F3c).
 
 ## Blocked on
 
-Lead: the consensus pin bump (consensus-peers-spki). Until then every multi-voter test fails at the pin, so A1 and A3 cannot run.
+Lead: tests/detent_relay/test_relay_service.py is outside the file set but required: it writes the voters' config with `certificate_sha256`, which the authority now refuses as an unknown field, so test_relay_service (a ctest) fails without the change (it reads the fixture's `<name>.spki`). Please add it to the quest's file set; I keep the change.
 
 ## Evidence
 
@@ -55,6 +56,12 @@ Examined, no criterion: 261209-071952-5750e3, a build and ctest of voter_hosts, 
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+
+### Messages
+
+- msg-1: done. test_history_transport.cc, test_transport_peers.cc and docs/design/async-drivers-bench/peers_cost.cc call `key_pin` (Detent:136c47f2's parent).
+- msg-2 (a) F3a: done. test_private_config.hh acl() uses `setfacl -bn` on FreeBSD.
+- msg-2 (b) F3c: cause found by reading: `in_history(fd)` in test_restart_wake.cc resolved a descriptor's path on macOS (F_GETPATH) and Linux (/proc/self/fd) only; on FreeBSD the path stayed empty, so no sync was classed as history's and `history_before_ms` was 0 (the wait for history's 250 ms sync also ran out its 10 s). Fix: FreeBSD branch via fcntl F_KINFO (kinfo_file.kf_path). The check is unchanged. Proof is CI's freebsd-x86_64 leg on the pushed branch (not available locally).
 
 ## Rulings I made
 
