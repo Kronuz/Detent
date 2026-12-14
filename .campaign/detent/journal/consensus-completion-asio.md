@@ -1,6 +1,6 @@
 # consensus-completion-asio: journal
 
-State: ready for review
+State: waiting on jobs 261213-215415-9630bf (A2, 20 runs), 261213-215418-733d81 (A3 suite)
 Quest: .campaign/detent/quests/consensus-completion-asio.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
