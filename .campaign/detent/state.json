@@ -21561,11 +21561,45 @@
         "docs/mechanisms/admission.md",
         "CHANGELOG.md"
       ],
-      "journal": "../Detent-wt/detent/consensus-peers-spki",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-14T13:13:18",
+          "ci_skipped": "9 of 10 legs green at a02f17ee (run 49359735597, freebsd, macos-arm64, asan-ubsan, tsan, linux gcc/clang/arm64); macos-x86_64 cancelled in the brew setup step: the run started before cpp-libraries:7e20d58 fixed that step",
+          "commit": "a02f17eeeca5282ae7f1847eeefd4d32ce13dd0d",
+          "criteria": {
+            "A1": "261213-213152-1ff480 (passed at 6a6f6791d7b1; only 2 merges from main since, none touching its files); fails without: 261209-072348-cde15c, 261209-072350-9f24d3, 261209-072352-02fed8, 261213-213211-e46ca4, 261213-213225-d94afc, 261213-213233-b853ec",
+            "A2": "261213-213241-c3d918 (passed at 6a6f6791d7b1; only 2 merges from main since, none touching its files)",
+            "A3": "261213-213152-1ff480 (passed at 6a6f6791d7b1; only 2 merges from main since, none touching its files), 261213-213201-d040a0 (passed at 6a6f6791d7b1; only 2 merges from main since, none touching its files); fails without: 261209-072348-cde15c, 261209-072350-9f24d3, 261209-072404-88eadb, 261213-213211-e46ca4, 261213-213225-d94afc",
+            "A4": "consensus docs/mechanisms/admission.md, Keys, renewal and reload (Peers paragraph: what is hashed, what renewal keeps) and Tests",
+            "A5": "261214-102414-f95622"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "a02f17eeeca5282ae7f1847eeefd4d32ce13dd0d",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-102414-f95622",
+              "level": "light",
+              "seconds": 1386.2,
+              "state": "done",
+              "what": "consensus-peers-spki check suite at a02f17eeeca5"
+            }
+          ],
+          "final": true,
+          "from": "d4874db151839acb90e33740f0fb5d1cc1810c52",
+          "reason": "",
+          "tested": "a02f17eeeca5282ae7f1847eeefd4d32ce13dd0d",
+          "waived": {
+            "261213-213317-176e00": "suite 176e00 failed only consensus_completion_asio, main's own failure fixed by consensus-completion-asio (consensus:30333d6); suite f95622 passes 207/207 at a02f17ee"
+          }
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [
@@ -21573,10 +21607,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "consensus transport::Peers authenticates voters by SPKI pin",
-      "updated": "2026-12-13T22:08:03",
-      "worktree": "../consensus-wt/detent/consensus-peers-spki"
+      "updated": "2026-12-14T13:13:38",
+      "worktree": ""
     },
     "consensus-peers-wake": {
       "accepted": {
