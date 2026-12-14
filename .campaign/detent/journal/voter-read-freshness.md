@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261213-212658-2a6c57
+State: blocked on lead: the lease lapses under writes because a follower answers appends only between persists (consensus); see Blocked on 1
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -14,6 +14,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 msg-1022 (lead: probe failed, band died, branch skipped):
 - Probe 261209-065047-792454: 68 of 69. test_relay_read_lease's new behind phase: request 64 (an Open, ~1.28 s after the writes start) at the follower answered `503 source_not_leader` (service_runtime.cc's lease gate on Open); idle phases passed (follower lease 749 ms left, leader 943). The follower's lease ends about 1 s after continuous writes begin: grants stop extending it. Cause not yet found by reading consensus core.h (take_grant, lease_until, leader_lease, grant look sound on paper); diagnostic probe 261209-074012-af3e30 builds with an instrumented consensus core.h (.scratch/vrf-lease/instrument.py: prints why a grant is dropped and the entries at a failed lookup), runs test_relay_read_lease twice. The test is not loosened (D152).
 - Probe 261209-074012-af3e30 read whole: both runs fail the behind phase (request 67 layouts 503, request 140 Open `source_not_leader`). Every dropped grant under writes is `until <= now` with the leader's `remaining` 445-483 ms (idle ~750+): the leader's anchor s_q is ~500 ms old when it grants, and the follower steps the grant >= 460 ms after the answer it echoes. Main's own write latency in the band is p50 321 ms, p99 592 ms (e500e9), so an append's answer and the next grant's step each wait on persistence. Lease left ~ l - (answer delay) - (grant step delay), which goes to 0 under steady writes. Probe 2 261213-212658-2a6c57 prints follower answer gaps and leader round trips over 150 ms, to attribute the delay (consensus answer-after-persist vs Detent's owner stalls).
+- Probe 2 261213-212658-2a6c57 read whole (fails the same way): while writes flow, each follower answers appends, heartbeats (0 entries) included, only every 160-644 ms (`answer-gap`), and the leader sees round trips of 156-489 ms (`rtt`); 12 setup writes took ~9 s. Every dropped grant follows a gap of 490-644 ms. So the delay is consensus stepping and answering appends only between persists, with a persist ~300 ms on this host (main's own writes p50 321 ms, p99 592 ms under strict, band e500e9). Lease left ~ l - answer delay - grant step delay: 0 once persists pass ~l/2. Not Detent's file set: Blocked on 1. Build dir .scratch/build-diag removed from the slot.
+- Evidence reruns (A2 x20, mutants, A5, verify) are not submitted: the head fails test_relay_read_lease, so the mutants' fails-without would prove nothing, and the code changes with the fix.
 - Band 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd passed, read whole (0 FAIL/Traceback): numbers to read once the branch runs.
 - Band died on `ModuleNotFoundError: ports`: the frozen copy now sits at .scratch/vrf-lease/detent_relay/ with support/ports.py beside it; band resubmitted 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd (superseding 6dccf8 d78082 97abb7 f35ec0, which failed). Branch measures 8d9e71 6ba43b were skipped; they go again after the fix.
 
@@ -173,7 +175,10 @@ Withdrawn: consensus-read-probe-beside-flights (proposed in session 3 for the ro
 
 ## Blocked on
 
-Nothing.
+1. Lead (consensus, outside the file set): under steady writes a follower's lease lapses, because consensus steps and answers appends, heartbeats included, only between persists (~300 ms each here), so both the leader's anchor and the follower's grant age by a persist each. test_relay_read_lease's behind phase (the design's "a follower ... behind under writes answers Open") fails 3 of 3 runs on this host; not loosened (D152). Options:
+   (a) A consensus quest: a follower steps appends while a persist is outstanding and answers a heartbeat (and the lease part of any append) at once, with `matched` at its durable log, taking the grant at the step; the anchor then waits on no fsync. Safety is unchanged: the guard runs from the step, and the grant's index is the leader's commit. Recommended.
+   (b) Accept refusals under heavy writes on slow disks and change the design's behind case and the test (a user-visible change, the owner's).
+   (c) A longer election_min (a longer lease): it moves the failover bounds. Not recommended.
 
 Resolved: the former Blocked 1-2 of session 8 (pin, renames): main pins consensus 1c52e44, renamed (a).
 Resolved: the former Blocked 1-2 (R1-R3 confirmation, L5): D192 accepted the design, D191 settled L5 as (a).
