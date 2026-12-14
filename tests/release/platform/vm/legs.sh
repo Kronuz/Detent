@@ -7,7 +7,7 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(git -C "$here" rev-parse --show-toplevel)
 vm=$here/vm.sh
-agent_args='-DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_TESTS=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_MANAGED_AGENT=OFF'
+agent_args='-DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_TESTS=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF'
 trap '"$vm" linux stop; "$vm" freebsd stop' EXIT
 status=0
 step() { "$@" || { echo "FAIL legs.sh: $*"; status=1; }; }
