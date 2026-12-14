@@ -47053,7 +47053,9 @@
     },
     "rc5-platforms": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "reactor-dual-stack"
+      ],
       "base": "865c73653653f3d98cefe20f5663b48821c38555",
       "branch": "quest/detent/rc5-platforms",
       "checks": [
@@ -47085,7 +47087,7 @@
       "risk": "high",
       "status": "active",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "updated": "2026-12-14T07:56:46",
+      "updated": "2026-12-14T07:57:10",
       "worktree": "../Detent-wt/detent/rc5-platforms"
     },
     "rc5-release-candidate": {
