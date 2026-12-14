@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261213-225238-f3c447 261213-225243-ec96f0
+State: working
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,16 +9,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Session 1. Code at consensus:36fdfe6 (Core lease_step, early answers, keepalives; Worker lease
-step), tests at consensus:4f71777 (read_lease_test overlap, overlap-leader, overlap-crash;
-append_overlap_test), docs at consensus:bbdafb4. Probes running: 261213-225238-f3c447 (the tests at
-4f71777) and 261213-225243-ec96f0 (append_overlap without the fix: consensus:8f13053, core.h and
-worker.h at main, made by .scratch/overlap/without_fix.sh in the code worktree).
+Session 2. Probes f3c447 and ec96f0 read whole:
 
-Earlier probe 261213-221101-7f6374 (harness at 36fdfe6 without the fix) showed the harness gaps,
-fixed in 4f71777: Start refused while storage held the Worker, and writes dropped instead of
-retried. Its 100-200 ms run, main's code: heartbeat answers p50 253, max 312 ms after arrival;
-leader lease lapsed 500 of 10,000 passes; follower lease left at a grant p50 -7,291 ms.
+- f3c447 (4f71777): read_lease_test did not compile (overlap-crash passed a temporary's actions to
+  the rvalue-deleted `find`). Fixed in consensus:5b32a16, which also prints each node's state at
+  the end of append_overlap and drops the committed `test/transport/__pycache__` pyc.
+- ec96f0 / 9f1dc7 (without the fix): every check failed, but for a harness reason. 9f1dc7's node
+  states at 100-200 ms: leader 1 term 4, last 40, committed 0, busy; followers last 10, committed 0.
+  The harness ran a Worker's turns back to back, so a leader's completion was followed at once by
+  the Tick that persists its staged writes: no answer ever reached it unbusy, nothing committed (at
+  the fix as well: its answers need the full step). The Driver's step delivers inputs before each
+  turn; consensus:94fab9b makes the harness do the same.
+
+Probes at 94fab9b: 261214-024048-a3f30c (the targeted tests) and 261214-024050-96a862
+(append_overlap without the fix, consensus:ea20de5 by .scratch/overlap/without_fix.sh).
+
+Wire: no DTC2 or rpc-lane byte changes. No message or field is added; the change sends more
+AppendResponses (an early one acknowledging the durable log) and more keepalive AppendRequests (the
+snapshot keepalive's existing shape). `campaign check`'s "xapiand:cluster consumes consensus:rpc-lane"
+warning is by file set, not by bytes.
 
 ### Design note
 
