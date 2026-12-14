@@ -353,8 +353,8 @@ baselines resubmitted behind it.
 |---|---|
 | A1 | [artifact] docs/design/last-mile-reads.md |
 | A2 | [artifact] `docs/perf/last-mile-reads.md`: "\| Path \| State \| Shape \| Publisher \| Case \| n \| p50 \| p99 \| p99.9 \| max \| A/A p50 / p99 \| Bar \| Job \|" (baselines ran at main with --ref PROBE by design: fe0fc1, 0a601b, 50b50f, 104a2d; profiles 28056a, 3c4120, 731a64) |
-| A3 | 261214-091426-a7480a, 261214-091428-711b94, 261214-091430-d7b126, 261214-091432-6b6e27, 261214-091434-36fd20, 261214-091435-330ca5, 261214-091437-45de5f (head vs main, perf note "Release table"); 261214-030231-f1f6d2 (step 3); 261213-215042-91b18f, 261214-030230-1d0ef8 (C3 resident) |
-| A4 | 261214-091428-711b94, 261214-091434-36fd20 (C3 S4 and S1000, the two misses: perf note "The misses", "C3's bounds" 5e1aeb 226fa0, "Step 7's remainder" c7d73e fac827) |
+| A3 | 261214-100731-5c4b04, 261214-100732-131674, 261214-100732-b67629, 261214-100733-326926, 261214-100733-383983, 261214-100734-62e1ad, 261214-100734-518693 (head vs main, perf note "Release table"); 261214-030231-f1f6d2 (step 3); 261213-215042-91b18f, 261214-030230-1d0ef8 (C3 resident) |
+| A4 | 261214-100732-131674, 261214-100733-383983 (C3 S4 and S1000, the two misses: perf note "The misses", "C3's bounds" 5e1aeb 226fa0, "Step 7's remainder" c7d73e fac827) |
 | A5 | 261214-071339-e25a3b, 261214-071340-f5d21c, 261214-071410-04ac80, 261214-071410-f41270, 261214-071409-005df0, 261214-071409-ff87e1; Linux: branch CI 49319051320 (fails without: 49271439807, 49222538731); fails without: 261208-113953-c37899, 261208-113958-cabf87, 261208-114246-4dd39a, 261208-131357-fdbea4, 261208-141826-7e7390, 261208-184951-f0683d, 261208-184952-cc1260, 261209-045141-354f69, 261209-064040-25bcc3, 261213-214847-b63f10, 261213-214851-068f06, 261213-214854-0ee8a6, 261213-214859-ebbaf8, 261213-214901-ae30a6, 261213-214909-4cd410, 261214-024817-7f6dd9 |
 
 Session 12 round at Detent:71bcffee (read each whole, grep FAIL, before using it):
