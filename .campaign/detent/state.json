@@ -31927,10 +31927,46 @@
         }
       ],
       "journal": "../Detent-wt/detent/journal-append-one-barrier",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-14T15:57:03",
+          "ci": {
+            "commit": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+            "runs": [
+              49410399823
+            ]
+          },
+          "commit": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+          "criteria": {
+            "A1": "[artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275; the failed barrier's three outcomes and the Cost at journal:0b29088; \"The first append\" (D216: recovery writes nothing, the first append's cut and rewrite, its crash table) and the Cost's first-append, R10 and R11 notes at journal:0b78ffa; a recovery whose own barrier fails at journal:90e035f; D217 (Recovery step 6: the last batch rewritten in place before recovery's barrier, the cut alone at the first append, the whole-sector argument, ENOSPC at open on CoW) at journal:a4bf4f1",
+            "A2": "261214-143531-b51f13, 261214-143533-dea2f4, 261214-143535-bf0cc7, 261214-143537-cce7ac, 261214-143539-c3c09e, 261214-143541-5af4ff, 261214-143545-7dcfc1, 261214-143547-b00392, 261214-143549-3bdb64, 261214-143551-03abe9, 261214-143553-6696e6, 261214-143503-23ee5c, 261214-143555-d57fc9, 261214-143557-387cf2; fails without: 261214-143515-0063f5, 261214-143517-8d633e, 261214-143519-552edf, 261214-143522-589fb7, 261214-143524-022968, 261214-143526-6c8673",
+            "A3": "261214-143507-443926; fails without: 261214-143528-8c2573",
+            "A4": "261214-154639-13d648",
+            "A5": "261214-143605-96ac89, 261214-143603-f429ea, 261214-143505-e05d8d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-143605-96ac89",
+              "level": "light",
+              "seconds": 94.0,
+              "state": "done",
+              "what": "journal-append-one-barrier check suite at bef285c46774"
+            }
+          ],
+          "final": true,
+          "from": "c0e0e75ef156de528592d594e0173a37a5242bbe",
+          "reason": "",
+          "tested": "bef285c46774b6a66288953e69ab3ff0b97bcea3"
+        }
+      ],
       "lenses": [
         "durability"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [
@@ -31938,9 +31974,9 @@
       ],
       "repo": "../journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "An append is durable on one barrier",
-      "updated": "2026-12-14T15:46:51",
+      "updated": "2026-12-14T15:58:30",
       "worktree": "../journal-wt/detent/journal-append-one-barrier"
     },
     "journal-blocking-wake": {
