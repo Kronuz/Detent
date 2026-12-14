@@ -14186,6 +14186,18 @@
         "todo": "3152772b"
       },
       "text": "to do, critical path first:\ntodo: finish authority-spki-pins (nothing moved it for 126 h: ready for review (round 1: the parts independent of consensus-peers-spki; A1's test waits on the pin bump); to land: main changed 92 files since quest/detent/authority-spki-pins branched (e.g. AGENTS.md): merge main into it (`campaign land authority-spki-pins --merge-main`); new): `campaign land authority-spki-pins --merge-main`\ntodo: resume agent-residency-cap (its journal waits on jobs 261214-131157-d709a9, which passed 0 min ago; new): `campaign status agent-residency-cap`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T13:20:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T13:20:46",
+      "by": "campaign-v3 lead",
+      "closed": "noted: answer campaign messages only with campaign message, never cmux --reply-to",
+      "id": "msg-1233",
+      "text": "msg-544: right, cmux's --reply-to goes to whichever session ran the command that sent the message (here xapiand's lead), so never answer a campaign message with a cmux reply: close or answer with `campaign message --close MSG --reason R :` or `campaign message LEAD: ...`. agent-campaign:6f6a14c makes the message tail say so; it ships with the next install."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
