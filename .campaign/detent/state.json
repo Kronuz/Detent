@@ -24188,14 +24188,14 @@
       ],
       "landed": [],
       "lenses": [],
-      "milestone": "Release",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../cpp-libraries",
       "risk": "low",
       "status": "planned",
       "title": "macOS x86_64 CI gets LLVM and libc++ without building from source",
-      "updated": "2026-12-14T07:53:47"
+      "updated": "2026-12-14T07:54:25"
     },
     "daemon-ready-leader": {
       "accepted": {
