@@ -21116,7 +21116,50 @@
       "worktree": ""
     },
     "consensus-peers-spki": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-13T22:07:59",
+          "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
+          "blobs": {
+            "CHANGELOG.md": "100644:f56d3c7f7ce90c3035c2fb2073bb56d0b1f1789d",
+            "bench/netlab/node.cc": "100644:5a05fed610aaeb911011072b3ae9df6e3e960356",
+            "docs/mechanisms/admission.md": "100644:acd1a64b8ed9eb9ab8815c747ad14340f42ced14",
+            "include/consensus/transport/peers.h": "100644:bfc4ac77345303d4487929da21f2eab3254e44de",
+            "include/consensus/transport/tls.h": "100644:50e81eeb9ba926d62f8b0ac662c1993d4b03e05b",
+            "test/peers_wake_test.cc": "100644:0cb1bf189ab8652b6517579ac941fa1512d7e941",
+            "test/transport/admission_mutants.py": "100755:dd52da6cace66ff36ab87273a249f0316070949a",
+            "test/transport/admission_nodes_test.cc": "100644:cc41b6895f5b2c503c6faf730998df59ae372a6b",
+            "test/transport/authentication_test.cc": "100644:803a4fca8daaa438ed33b7a2c00b4264a76ca1d3",
+            "test/transport/peers_test.cc": "100644:2ab4a8402243d98cad4bd1703c1e2d09f28aff2f",
+            "test/transport/tls_certificates.cmake": "100644:88b6125696e4460d8e699aeebca21ff21273ec4e",
+            "test/transport/tls_mutants.py": "100755:f258f747b3cca6b70d40ef48a1d6e6a4a25a8073",
+            "test/transport/tls_test.cc": "100644:ed385adbb85f85cb529c3ff2a15c565b1b575791"
+          },
+          "by": "review",
+          "commit": "6a6f6791d7b102aa3365b5a2616aba3851e77f0e",
+          "criteria": "69a02865d59df586",
+          "diffs": {
+            "CHANGELOG.md": "e4a08a52bd46f82a",
+            "bench/netlab/node.cc": "50252e26e3e1f09e",
+            "docs/mechanisms/admission.md": "16565bd0818d9451",
+            "include/consensus/transport/peers.h": "e9d6a5af5ecbe35c",
+            "include/consensus/transport/tls.h": "a2847eac3bcb492c",
+            "test/peers_wake_test.cc": "ee4ec60f2713fc11",
+            "test/transport/admission_mutants.py": "f6fad42421245610",
+            "test/transport/admission_nodes_test.cc": "8387497d58ec7290",
+            "test/transport/authentication_test.cc": "aa9a67da491da180",
+            "test/transport/peers_test.cc": "a4a6e3b450461f6f",
+            "test/transport/tls_certificates.cmake": "85a08f4bad1ab057",
+            "test/transport/tls_mutants.py": "1459435ec7ac6a4a",
+            "test/transport/tls_test.cc": "415b2a758e231255"
+          },
+          "findings": {},
+          "note": "",
+          "review": "321c5ebca1c5eb2c18bdffc98972c984c30d404a",
+          "reviewed": "6a6f6791d7b102aa3365b5a2616aba3851e77f0e",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
       "branch": "quest/detent/consensus-peers-spki",
@@ -21157,7 +21200,7 @@
       "risk": "high",
       "status": "review",
       "title": "consensus transport::Peers authenticates voters by SPKI pin",
-      "updated": "2026-12-13T21:34:30",
+      "updated": "2026-12-13T22:07:59",
       "worktree": "../consensus-wt/detent/consensus-peers-spki"
     },
     "consensus-peers-wake": {
