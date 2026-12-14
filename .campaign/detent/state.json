@@ -14171,6 +14171,21 @@
         "todo": "f73606e4"
       },
       "text": "to do, critical path first:\ntodo: finish consensus-peers-spki (nothing moved it for 2 h: ready for review (lead, 2026-12-14: A5 cites the suite at the merged head); to land: criteria without evidence at a02f17eeeca5: A5 (A5: 261213-213317-176e00 failed (exit 8) at the code of a02f17eeeca5: a commit that changes that code clears it, or the lead's `land --waive 261213-213317-176e00 --reason R`; `campaign status consensus-peers-spki` lists them); new): `campaign status consensus-peers-spki`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T13:18:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T13:18:55",
+      "by": "campaign",
+      "closed": "authority-spki-pins resumed by a fresh contributor (merges main, msg-1/2); agent-residency-cap resumed",
+      "id": "msg-1232",
+      "settles": {
+        "todo": "3152772b"
+      },
+      "text": "to do, critical path first:\ntodo: finish authority-spki-pins (nothing moved it for 126 h: ready for review (round 1: the parts independent of consensus-peers-spki; A1's test waits on the pin bump); to land: main changed 92 files since quest/detent/authority-spki-pins branched (e.g. AGENTS.md): merge main into it (`campaign land authority-spki-pins --merge-main`); new): `campaign land authority-spki-pins --merge-main`\ntodo: resume agent-residency-cap (its journal waits on jobs 261214-131157-d709a9, which passed 0 min ago; new): `campaign status agent-residency-cap`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
