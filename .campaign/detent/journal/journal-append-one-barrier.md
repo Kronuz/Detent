@@ -1,6 +1,6 @@
 # journal-append-one-barrier: journal
 
-State: waiting on jobs 261214-112958-40c67c 261214-112959-b68add 261214-113001-b11469 261214-113003-eea975 261214-113005-8f7601 261214-113006-20abee 261214-113008-b021ab 261214-113010-bffd60 261214-113011-b4b98c 261214-113013-4c0d21 261214-113015-0d5855 261214-113016-47258b 261214-113018-502b4d 261214-113019-6dee92 261214-113021-f76a26 261214-113023-1ea6d3 261214-113025-3bab24 261214-113027-0e2bb4 261214-113029-bdc2d9 261214-113030-6a6f8f 261214-113032-c29910 261214-113043-5ab73a 261214-113046-d5e65e
+State: waiting on jobs 261214-114145-38fe1b 261214-114156-f06517 261214-114159-f5ac89 261214-114201-dd65c7 261214-114204-87c217 261214-114206-8cb3d0 261214-114209-c05f48 261214-114211-64834c 261214-114214-c7e3cc 261214-114216-2afa33 261214-114218-c23d9d 261214-114220-378c9c 261214-114223-5d87b7 261214-114225-ca491c 261214-114228-04c52a 261214-114230-fefa63 261214-114232-922461 261214-114235-53af96 261214-114237-cfefaf 261214-114239-6fdcac 261214-114241-fb15fe 261214-113043-5ab73a 261214-113046-d5e65e
 Quest: .campaign/detent/quests/journal-append-one-barrier.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -124,17 +124,17 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275; the failed barrier's three outcomes and the Cost at journal:0b29088; "The first append" (D216: recovery writes nothing, the first append's cut and rewrite, its crash table) and the Cost's first-append, R10 and R11 notes at journal:0b78ffa; a recovery whose own barrier fails at journal:90e035f |
-| A2 | 261214-112958-40c67c (owned_append, owned_tail, owned_killed_report, owned_failed_barrier, owned_recovery_fails, owned_fence_paths, served_owned at journal:90e035f); fails-without 261214-112959-b68add (owned_killed_report full at mutant cut-at-recovery, R7/D216), 261214-113001-b11469 (owned_append full at recover-at-manifest, R6), 261214-113003-eea975 (owned_tail full at recover-drops-report, R1); mutants 261214-113005-8f7601 (append-accepts-torn), 261214-113006-20abee (damage-reads-as-tail), 261214-113008-b021ab (header-unbound), 261214-113010-bffd60 (recover-skips-barrier), 261214-113011-b4b98c (recover-drops-report), 261214-113013-4c0d21 (fence-keeps-tail), 261214-113015-0d5855 (append-skips-rewrite), 261214-113016-47258b (fence-cuts-in-flight), 261214-113018-502b4d (cut-at-recovery), 261214-113019-6dee92 (append-skips-cut), 261214-113021-f76a26 (rewrite-skips-barrier), 261214-113023-1ea6d3 (served-manifest-unsealed), 261214-113025-3bab24 (recover-rewrites, owned_recovery_fails: ruling 24) |
-| A3 | 261214-113027-0e2bb4 (owned_barrier at journal:90e035f: one barrier per append, two for the session's first after a recovery, ruling 19); fails-without 261214-113029-bdc2d9 (owned_barrier full at mutant append-second-barrier) |
+| A2 | 261214-114145-38fe1b (owned_append, owned_tail, owned_killed_report, owned_failed_barrier, owned_recovery_fails, owned_fence_paths, served_owned at journal:90e035f); fails-without 261214-114156-f06517 (owned_killed_report full at mutant cut-at-recovery, R7/D216), 261214-114159-f5ac89 (owned_append full at recover-at-manifest, R6), 261214-114201-dd65c7 (owned_tail full at recover-drops-report, R1); mutants 261214-114204-87c217 (append-accepts-torn), 261214-114206-8cb3d0 (damage-reads-as-tail), 261214-114209-c05f48 (header-unbound), 261214-114211-64834c (recover-skips-barrier), 261214-114214-c7e3cc (recover-drops-report), 261214-114216-2afa33 (fence-keeps-tail), 261214-114218-c23d9d (append-skips-rewrite), 261214-114220-378c9c (fence-cuts-in-flight), 261214-114223-5d87b7 (cut-at-recovery), 261214-114225-ca491c (append-skips-cut), 261214-114228-04c52a (rewrite-skips-barrier), 261214-114230-fefa63 (served-manifest-unsealed), 261214-114232-922461 (recover-rewrites, owned_recovery_fails: ruling 24) |
+| A3 | 261214-114235-53af96 (owned_barrier at journal:90e035f: one barrier per append, two for the session's first after a recovery, ruling 19); fails-without 261214-114237-cfefaf (owned_barrier full at mutant append-second-barrier) |
 | A4 | 261214-003100-36c087 (exclusive, before c0e0e75 / after bd74275, three pairs, raw floor; its numbers are append.md's Cost); rerun 261214-113046-d5e65e at journal:90e035f (`--inputs include/**, bench/**, CMakeLists.txt`; CMakeLists gained a test name; the bench appends after a create, so the first-append rewrite is not in it) |
-| A5 | 261214-113030-6a6f8f and gate suite 261214-113043-5ab73a (suite at journal:90e035f); CI on the pushed branch (TSan, Linux) |
+| A5 | 261214-114239-6fdcac and gate suite 261214-113043-5ab73a (suite at journal:90e035f); CI on the pushed branch (TSan, Linux) |
 
 Confirmations for the re-review's findings (the lead's `accept --confirm`):
-- R7: fixed at journal:0b78ffa (+ test journal:b160cf1); fails-without 261214-112959-b68add;
-  mutant 261214-113018-502b4d; the reviewer's probes adapted to D216 261214-113032-c29910
+- R7: fixed at journal:0b78ffa (+ test journal:b160cf1); fails-without 261214-114156-f06517;
+  mutant 261214-114223-5d87b7; the reviewer's probes adapted to D216 261214-114241-fb15fe
   (review2_killed_report by value, recovery barrier and the first append's rewrite failing, fence
   truncate/sync failing, review_recrash; the recovery-barrier expectation fixed, ruling 24);
-  owned_recovery_fails in 261214-112958-40c67c, mutant recover-rewrites 261214-113025-3bab24.
+  owned_recovery_fails in 261214-114145-38fe1b, mutant recover-rewrites 261214-114232-922461.
 - R8: journal:0b78ffa (docs; no job).
 - R9: journal:69e6008; every mutant job above runs the new harness (whole output, hang = exit 2).
 
@@ -145,6 +145,9 @@ Other jobs:
   whole: 4 FAIL lines, all review2_recovery_barrier_fails "the recovery's barrier runs, then
   fails" (the probe's expectation, ruling 24); review2_killed_report (12 checks), review2_fence_fails
   (280) and review_recrash (346,502) passed.
+- 261214-112958-40c67c .. 261214-113032-c29910 (21 jobs): misissued (`--quest` passed as one word
+  by a zsh function, so each ran its words as a command at Detent:788bca1, exit 127); cancelled or
+  failed, never evidence; resubmitted as the round 5b ids above.
 - 261214-104737-85adf4: iteration (unversioned) of owned_recovery_fails and mutant
   recover-rewrites: full passed; plain failed the report check only ({0, 0}, not t-2's extent:
   plain's barrier persists no size), fixed at 90e035f; the mutant KILLED.
