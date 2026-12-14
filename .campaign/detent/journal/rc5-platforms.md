@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: waiting on runs 49356269903 (Release platforms, run 3) and 49356270939 (CI) at 0e2dd08f; F3a, F3b, F3c blocked on lead
+State: ready for review
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
