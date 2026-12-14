@@ -91,6 +91,22 @@ dropped unsettled), each by value. Mutants: `fence-keeps-tail`, `recover-skips-r
    69e6008 mutants.py R9): queue the evidence and the adapted reviewer probes, push; read each
    result whole (grep FAIL).
 
+## Review findings (journal:eb19943, durability re-review)
+
+- R7 (blocking): fixed by D216 at journal:0b78ffa (test journal:b160cf1); fails-without and
+  confirming jobs in Evidence.
+- R8: journal:0b78ffa, record-order.md's case table gains `owned_killed_report`,
+  `owned_failed_barrier`, `owned_fence_paths` (O4; O3 for the first).
+- R9: journal:69e6008, `mutants.py` prints the run's whole stdout and stderr, and a run past
+  180 s prints "TIMED OUT" and exits 2 (the harness fails; never counted as killed).
+- R10 (note): D216 removes the open's write: recovery makes no write or truncate
+  (`owned_killed_report` checks the faultfs write and truncate counts and the file's bytes by
+  value). The rewrite moved to the session's first append: on a full copy-on-write disk that
+  append fails with ENOSPC and fences, after an open that succeeded and serves reads; append.md's
+  Cost says so.
+- R11 (note): kept, failure path only; append.md's Cost names the fence's synchronous truncate and
+  `SyncData` (one blocking F_FULLFSYNC in full mode).
+
 ## Blocked on
 
 - Nothing. Round 3's kept-clean gap: ruled by D215 (option b and the recovery rewrite), done in
