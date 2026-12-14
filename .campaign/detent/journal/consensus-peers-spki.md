@@ -1,6 +1,6 @@
 # consensus-peers-spki: journal
 
-State: waiting on jobs 261213-213152-1ff480 261213-213201-d040a0 261213-213211-e46ca4 261213-213225-d94afc 261213-213233-b853ec 261213-213241-c3d918 261213-213310-53db8c 261213-213317-176e00
+State: waiting on jobs 261213-213201-d040a0 261213-213211-e46ca4 261213-213225-d94afc 261213-213233-b853ec 261213-213241-c3d918 261213-213317-176e00
 Quest: .campaign/detent/quests/consensus-peers-spki.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,7 +22,9 @@ with one.key.
 
 ## Blocked on
 
-Nothing.
+Nothing. For the lead: consensus_completion_asio fails at main (probe 261213-213310-53db8c,
+60 of 60), so suite 176e00 cannot be green until main's failure is fixed or ruled. `campaign
+check` also warns that xapiand:cluster consumes consensus:rpc-lane, which this quest changes.
 
 ## Evidence
 
@@ -50,8 +52,11 @@ round 2 mutants above. 261209-072406-9904ac (netlab node builds; no criterion).
 Suite 43c4d7 also failed 112 consensus_completion_asio ("native Worker checkpoint did not
 reach exact durable publication", native=0) under the -j4 suite. Its sources
 (completion_asio_test.cc, consensus/worker.h, completion/*, journal/*) are untouched by this
-quest, so its binary is main's. Probe 261213-213310-53db8c runs it 60 times, 4 at once, at
-main 1c52e44: a failure there shows it pre-existing; 176e00 reruns it at the head.
+quest, so its binary is main's. Probe 261213-213310-53db8c (fresh checkout of main 1c52e44, 60
+runs, 4 at once) failed 60 of 60 the same way (native=0): pre-existing on main and deterministic
+on this host, the lead's; outside this quest's file set, so not fixed here. Suite 176e00 at the
+head will show it again; every other test is this quest's to answer.
+261213-213152-1ff480 passed at 6a6f679 (tls_certificates and transport_authentication Passed).
 Mutant commits come from `test/transport/tls_mutants.py 6a6f679 NAME` and
 `test/transport/admission_mutants.py 6a6f679 pin-der`.
 
