@@ -14319,6 +14319,26 @@
       "id": "msg-1242",
       "origin": "campaign-v3",
       "text": "campaign skill installed: agent-campaign:9f88d0c (dotfiles:ee4bde2); the worker restarts on it after its tick. 1) slot-deadlock (Detent msg-530): a job waiting on a build slot's lock now ends cancelled when cancelled and timeout at CAMPAIGN_WAIT_MAX, and neither the worker nor --sync starts a job in a slot a running job holds, so a built drain and a light job in one slot can no longer deadlock; brief/status flag a running job with no child past its minutes. --sync leaves a job whose slot is held to the worker and says why. 2) park-resume: `campaign start ID` resumes a parked quest that never started (blocked->active via set now says so). 3) Lead messages now end 'answer with campaign message, never a cmux reply' (msg-544). Still open: drain-batch (msg-539 starvation, in progress), slot-stamp (msg-537/542), worker-watchdog (msg-534), pin-per-repo (msg-538/548)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T15:58:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T15:58:30",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1243",
+      "items": {
+        "journal-compat": "journal-compat"
+      },
+      "settles": {
+        "start": [
+          "journal-compat"
+        ]
+      },
+      "text": "journal-append-one-barrier landed: unlocks journal-compat"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -32491,6 +32511,8 @@
     "journal-compat": {
       "accepted": {},
       "after": [],
+      "base": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+      "branch": "quest/detent/journal-compat",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -32506,6 +32528,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/journal-compat",
       "landed": [],
       "lenses": [
         "correctness"
@@ -32517,9 +32540,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "The turn log carries a version field; an unknown version is refused as unsupported",
-      "updated": "2026-12-14T01:19:19"
+      "updated": "2026-12-14T15:59:23",
+      "worktree": "../journal-wt/detent/journal-compat"
     },
     "journal-delete-flush-by-mode": {
       "accepted": {},
