@@ -23,18 +23,17 @@ system). Its residual failures decide which need code outside my file set (Block
 ## Blocked on
 
 Lead, for a green FreeBSD suite (run 49230588471; code outside my file set; each reproduced there):
-- F1 test_system_dual_stack: the authority bound to `[::]` refuses IPv4 (`ECONNREFUSED` on
-  127.0.0.1): FreeBSD's `net.inet6.ip6.v6only` defaults to 1 and Detent's listener does not clear
-  IPV6_V6ONLY. A product bug the test exists to catch; the fix sets IPV6_V6ONLY 0 on a `::` bind
-  (the listener's quest). Recommend a small quest; not a sysctl in the guest (it would hide it).
-- F2 test_reader_switch: counts threads in `/proc/self/task` (Linux only); FreeBSD aborts and the
-  test times out at 900 s. Fix: `sysctl` KERN_PROC_PID|KERN_PROC_INC_THREAD on FreeBSD in
-  tests/detent_reader/test_reader_switch.cc (reader tests' owner, or widen my file set).
+- F1 test_system_dual_stack (IPv4 refused on a `[::]` listener; FreeBSD's v6only defaults to 1):
+  the lead's ruling, fixed in Kronuz/reactor by quest reactor-dual-stack, then a reactor pin bump;
+  rc5-platforms lands after it. Until then its failure on FreeBSD is reactor-dual-stack's; it stays
+  as it is (not skipped, not loosened).
+- F2 test_reader_switch (`/proc/self/task`, Linux only): file set widened by the lead; fixed in
+  this quest (R12), checked by the suite's next run.
 - F3 to be confirmed by run 2: test_authority_restart_wake ("default round 3 synced 0 ms of history
   before its stop"), test_authority_daemon_stop (STARTUP, status 0), test_reader_core/_syscalls/
   _files (open refused: likely the trust failures that run 2 removes).
 
-msg-1 (answered below) needs a cpp-libraries change. Also for the lead (pre-existing, outside my file set):
+For the lead (pre-existing, outside my file set):
 - P1 detent-agent alone (authority, relay and managed delivery off) does not build: `task` is
   fetched only when one is on (CMakeLists.txt:93), and daemon.hh includes process.hh. Job
   261213-225137-f194be at main b0fb7fbc. The legs build the agent with managed delivery on.
@@ -64,22 +63,13 @@ mutant/rc5-platforms-linux-nfs4 (Detent:90acb4aa); local only: mutant/rc5-platfo
 
 ## Messages
 
-- msg-1 (macos-x86_64 "LLVM (macOS)" never finishes): cause found, the fix is not in Detent's
-  ci.yml. Homebrew stopped building Intel bottles (the step's log, job 151593736567 of run
-  49271439807: "Homebrew no longer builds bottles for this configuration"; llvm 23.1.7_1 and 10
-  dependencies, cmake included, "would build from source"; cmake alone took 24 min). The step took
-  1-2 min on main's pushes up to 2026-12-09 (runs 48040404312, 48222500727, 48241557516), while the
-  previous llvm still had an Intel bottle. The step is `brew install llvm` in
-  Kronuz/cpp-libraries .github/workflows/cmake.yml:141-143; ci.yml can only set `macos_llvm`,
-  which also turns it off on arm64. LLVM publishes no macOS X64 binaries for 23.x (arm64 only), and
-  the image's only Homebrew LLVM is llvm@18. Caching cannot work: the first build exceeds the job's
-  60 min. Options, all in cmake.yml: (a) on Intel only, use the image's Apple toolchain (Xcode 16.4,
-  libc++ 19, `-fexperimental-library` as the bindings job does on macos-15); (b) drop the
-  macos-x86_64 entry from the matrix (Homebrew and GitHub both retire Intel macOS in 2027); (c)
-  conda-forge clang for osx-64. Recommend (a) if Detent builds under Apple clang, else (b); either is
-  a cpp-libraries change and changes D2's macOS x86_64 leg, so the lead's.
-- Lead's ask (detent-agent alone fails to build, P1): CMakeLists.txt and src/CMakeLists.txt are not
-  in my file set; rc5-install (planned) holds both and builds the agent as shipped: its owner.
+- msg-1 closed: the lead accepted the diagnosis (Homebrew builds no Intel bottles; `brew install
+  llvm` in Kronuz/cpp-libraries cmake.yml:141-143 builds llvm and 10 dependencies from source; the
+  step took 1-2 min up to 2026-12-09, runs 48040404312, 48222500727, 48241557516; job
+  151593736567 of run 49271439807 shows it). The fix is quest cpp-libraries-intel-llvm (prebuilt
+  LLVM and libc++ on the Intel leg, the leg kept); nothing changes in Detent's ci.yml.
+- Lead's ask (detent-agent alone fails to build, P1): not in my file set; the lead added it to
+  rc5-install as A4 (Detent:80d9522b).
 
 ## Rulings I made
 
@@ -112,3 +102,6 @@ mutant/rc5-platforms-linux-nfs4 (Detent:90acb4aa); local only: mutant/rc5-platfo
   named check: freebsd-acl-zfs and -ufs print "FAIL freebsd-<fs>: Detent accepted a file uid 2001
   can write" (linux-nfs4 passes); linux-nfs4 prints "FAIL linux-nfs4: Detent accepted ..." (both
   FreeBSD legs pass). Run 49230588471 at 833f69cc: the three ACL legs pass, the suite fails 24 of 244.
+- R12 test_reader_switch counts on FreeBSD by value through sysctl: threads as KERN_PROC_PID |
+  KERN_PROC_INC_THREAD (one kinfo_proc per thread), mappings as KERN_PROC_VMMAP vnode entries under
+  the store. FreeBSD has no /proc/self/maps either, so its mapping count was 0 (vacuous) before.
