@@ -14,7 +14,7 @@ class StoreResidency {
 		std::string name;
 		bool changes = false; // renamed over or grown under its name (`selected`, `change`): checked each pass
 	};
-	StoreResidency(bool enabled, ResidencyCap cap) noexcept;
+	explicit StoreResidency(bool enabled, ResidencyCap cap = default_residency_cap) noexcept;
 	~StoreResidency();
 	StoreResidency(const StoreResidency &) = delete;
 	StoreResidency &operator=(const StoreResidency &) = delete;

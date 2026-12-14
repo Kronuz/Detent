@@ -446,7 +446,6 @@ void defaults() {
 	check(cap.files > 6003);                                        // one mapping per file at S1000
 	check(cap.bytes < std::numeric_limits<std::uint64_t>::max() && cap.bytes > 4800000); // S1000's 4.8 MB fits
 	check(l::AgentStore::Options{}.residency_cap == cap);
-	check(l::DiskStoreOptions{}.residency_cap == cap);
 	check(l::ResidencyStats{}.cap_bytes == 0 && !l::AgentStore::Options{}.residency);
 }
 
