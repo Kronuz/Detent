@@ -13975,6 +13975,18 @@
         "todo": "b2de4751"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-completion-asio (its journal waits on jobs 261213-215415-9630bf and 261213-215418-733d81, which ended (done, timeout) 8 h ago; new): `campaign status consensus-completion-asio`, read them, or park it with a reason\ntodo: resume last-mile-reads (State 'ready for review (round at Detent:b7e60e00)' was set before the head b1ccdc04ecdf: set State at b1ccdc04ecdf; new): `campaign status last-mile-reads`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T07:09:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T07:09:10",
+      "by": "campaign-v3 lead",
+      "closed": "noted: lead restarts with campaign worker when jobs are queued and nothing runs for 10+ min with no holds, until worker-watchdog lands",
+      "id": "msg-1218",
+      "text": "Heads-up: the worker was down ~4 h today (02:52-07:06 PST) and waits didn't restart it; cause not yet known, quest worker-watchdog will find it. Until it lands: if status shows jobs queued and nothing running for 10+ min with no holds, run `campaign worker` (it exits at once if a live one exists)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
