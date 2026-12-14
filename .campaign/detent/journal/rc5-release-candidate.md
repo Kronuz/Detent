@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: blocked on owner: questions 1-10 in docs/design/release-candidate.md (via the lead)
+State: blocked on lead: split ready (docs/design/release-candidate.md D1 final; the lead writes the five quests and opens the before-tag ones)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,16 +9,32 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Design revision for review `reviews/rc5-release-candidate-design.md` (CHANGES, F1-F10 blocking):
-`docs/design/release-candidate.md` rewritten, probes run. Round done.
+Final design revision: the owner's answers D204-D210 folded in (text only, no new review), D1
+rewritten as the final split. Round done: split ready.
 
 ## Next
 
-1. Lead: the owner's questions 1-10 (design, "Questions for the owner"), then split per D1.
+1. Lead: write the five quest files from D1 (ids, file sets, criteria, evidence, order), open
+   `journal-compat`, `consensus-compat` and `agent-residency-cap`, amend `detent-on-drivers` to two
+   steps, and set the `after=` edges D1's Order lists.
 
 ## Blocked on
 
-The owner, through the lead: questions 1-10 in the design. No second design review (one per design).
+The lead: the split (D1). Owner action before the tag (D10 step 4): add `HOMEBREW_TAP_TOKEN` to
+Kronuz/Detent (absent; Xapiand has it).
+
+## Owner answers folded in (this round)
+
+| Row | Where |
+|---|---|
+| D204 nothing unstable; s6 and api-unprefixed before the freeze | D3 (no "Not frozen" list; routes unprefixed, no v1 sessions), D1 before-tag table and Order |
+| D205 `--version`, `detent_version`, C++ version API | D12; built by `rc5-install` (D1) |
+| D206 brew bottles (tap), portable RPM, tap moves to tag | D11, D10 steps 1 and 4 and the tag push; built by `rc5-services` |
+| D207 `v1.0.0` | D10 |
+| D208 scope (a); D5 as written; spki pins and one-barrier before tag; residency cap; Linux nfs4 ACL rule | D1, D5 named case 1, D6, D7, D2 "Linux's rule" |
+| D209, D210 no major; configuration and CLI subset rule; detent-on-drivers two steps; library version fields before tag; release-compat-sketch slot | D5 (Order, Configuration and CLI, Voter peer protocol, named case 2), D9 cases 1, 3, 4, D1 before-tag table (`journal-compat`, `consensus-compat`, pin bump, slot) |
+
+"Questions for the owner" is replaced by "Owner answers" (question, answer, D-row).
 
 ## Fixes (review F1-F10), by section
 
@@ -59,6 +75,13 @@ Probe jobs (no `--for`):
   after-release quests overlap (api-unprefixed all five; history-batch-descriptors and
   paged-first-touch-one-shape `src/detent_relay/mirror.cc`), all after the tag.
 
+- Overlap check of the final D1 (this round, at Detent:5a58369a plus the design; sets refreshed
+  from `campaign get <quest> files` for 23 quests into `inflight-sets.tsv`): the five sets are
+  pairwise disjoint; against in-flight quests only `rc5-install` x `authority-spki-pins`
+  (`src/detent_authority/main.cc`), sequenced (install starts when it lands); quests 4-5 overlap
+  voter-read-freshness and authority-spki-pins, sequenced; s6 and api-unprefixed overlap 1-3 as D1's
+  Order sequences; parked after-release quests overlap, all after the tag.
+
 Sources checked: main CI run 48241557516 at Detent:35c64670; job 261208-125139-935a5d (profile
 configure checks).
 
@@ -79,5 +102,16 @@ questions 1-10.
 3. The service templates raise the memory-lock limit for R2's residency (D7); the cap is the owner's
    (Q7).
 4. The "legacy consumer" install profile is dropped: the legacy formats are removed from source.
-5. Fixtures keep PREV only, pending Q2.
+5. Fixtures keep PREV only (D208 confirmed).
 6. Session title: this contributor runs as a subagent of the lead, not its own titled session.
+7. The RPM builds on `rockylinux:8` with OpenSSL 3, lz4 and zstd static from pinned sources (the EL8
+   floor, as EternalTerminal's `deploy_linux_rpm.yml` at MisterTea/EternalTerminal 2a775e591);
+   the cost is a Detent patch release per OpenSSL advisory. Alternative: EL9 floor (D11).
+8. Packaging needs no CMake file: the RPM build passes `CMAKE_PROJECT_INCLUDE=packaging/rpm/cpack.cmake`,
+   keeping `rc5-services` disjoint from `rc5-install`. `docs/SERVICES.md` moves to `rc5-docs`.
+9. The commit reaches tarball builds through `.git_archival.txt` (`export-subst`), so the formula
+   and any archive build name their commit (D12).
+10. The library compatibility quests are named `journal-compat` and `consensus-compat`, one per
+    repository as Xapiand's compat-rules contract says; `compatibility.md` is not yet written on
+    `quest/xapiand/compat-rules`, so D1 cites its audit rows F2, F6, F7 for the mechanisms.
+11. `agent-residency-cap` as its own quest after last-mile-reads (or a criterion of R2: lead's call).
