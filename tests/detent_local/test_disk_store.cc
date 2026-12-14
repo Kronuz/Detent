@@ -275,8 +275,8 @@ void table_reserved(d::RetirementRuntime &runtime, const std::shared_ptr<d::Stor
 		Store s(runtime, account, fresh(root, beside ? "reserved beside" : "reserved alone"),
 				l::StoreOpenMode::FreshEmpty);
 		if (beside)
-			s.publish(s.build(41));
-		l::detail::PagedSnapshotPlanBuilder builder(snapshot(s.domain.storage_account(), 42), std::nullopt,
+			s.publish(s.build(42));
+		l::detail::PagedSnapshotPlanBuilder builder(snapshot(s.domain.storage_account(), 43), std::nullopt,
 													s.store->directory_identity(), s.domain.factory(),
 													s.domain.storage_account(), {});
 		while (!builder.done()) {
@@ -549,8 +549,6 @@ int main() {
 		check_released(account);
 		cancellation_and_admission(runtime, account, root);
 		check_released(account);
-		table_reserved(runtime, account, root);
-		check_released(account);
 		close_while_running(runtime, account, root);
 		check_released(account);
 		other_layouts(runtime, account, root);
@@ -558,10 +556,12 @@ int main() {
 		check_released(account);
 		residency_reported(runtime, account, root);
 		check_released(account);
+		table_reserved(runtime, account, root);
+		check_released(account);
 		std::filesystem::remove_all(root);
 		runtime.shutdown();
-		std::cout << "startup modes, census settlement, cancellation, admission, the reserved table, collection around a lease and "
-					 "close while running, older and newer layouts refused once and refetched, and residency reported passed\n";
+		std::cout << "startup modes, census settlement, cancellation, admission, collection around a lease and "
+					 "close while running, older and newer layouts refused once and refetched, residency reported and the reserved table passed\n";
 	} catch (const std::exception &error) {
 		std::cerr << error.what() << '\n';
 		return 1;
