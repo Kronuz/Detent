@@ -1,6 +1,6 @@
 # consensus-peers-spki: journal
 
-State: waiting on jobs 261209-072345-eb2fd6 261209-072348-cde15c 261209-072350-9f24d3 261209-072352-02fed8 261209-072402-7f1566 261209-072404-88eadb 261209-072406-9904ac 261209-072408-43c4d7
+State: ready for review
 Quest: .campaign/detent/quests/consensus-peers-spki.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,11 +9,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code at consensus:4ed32ba, pushed; jobs queued (Evidence), CI on the push.
+Round 2 at consensus:6a6f679 (resumed after the previous session's quota stop): round 1's
+authentication_test aborted in `use_private_key_file` because `key_pins` configured one-renewed
+with `one-renewed.key`, which the fixture never writes (the renewed certificate is one's key).
+The options helper now takes the key's node apart from the certificate's; one-renewed serves
+with one.key.
 
 ## Next
 
-1. Read the jobs' logs whole (grep FAIL); fold in failures.
+1. Read round 2's jobs whole (grep FAIL).
 2. Correctness review (lead).
 
 ## Blocked on
