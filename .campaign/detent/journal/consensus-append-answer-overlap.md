@@ -9,7 +9,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Session 1: design note (below), then the Core and Worker change, then tests.
+Session 1. Code at consensus:36fdfe6 (Core lease_step, early answers, keepalives; Worker lease
+step), tests at consensus:4f71777 (read_lease_test overlap, overlap-leader, overlap-crash;
+append_overlap_test), docs at consensus:bbdafb4. Probes running: 261213-225238-f3c447 (the tests at
+4f71777) and 261213-225243-ec96f0 (append_overlap without the fix: consensus:8f13053, core.h and
+worker.h at main, made by .scratch/overlap/without_fix.sh in the code worktree).
+
+Earlier probe 261213-221101-7f6374 (harness at 36fdfe6 without the fix) showed the harness gaps,
+fixed in 4f71777: Start refused while storage held the Worker, and writes dropped instead of
+retried. Its 100-200 ms run, main's code: heartbeat answers p50 253, max 312 ms after arrival;
+leader lease lapsed 500 of 10,000 passes; follower lease left at a grant p50 -7,291 ms.
 
 ### Design note
 
@@ -71,14 +80,10 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
-1. Core: Pending::log_from, durable_last(), lease_step, early answers in handle(Receive),
-   keepalives (drive, busy Tick), next_deadline while busy.
-2. Worker: lease step at the Busy return and before hold(); Tick while busy only with empty output.
-3. Tests: test/append_overlap_test.cc (A1: three Workers, async IO held 300-600 ms, steady
-   writes; answer delay and lease left at each grant by value), read_lease_test cases (A2, A3),
-   mutants in read_lease_mutants.py.
-4. Docs: read-lease.md section, append-pacing.md pointer (A4).
-5. Jobs: suite, TSan, A1 --fails-without at main, mutants; push for CI.
+1. Read probes f3c447 and ec96f0 whole; fix what fails.
+2. Set State ready for review; jobs: suite (campaign verify --for A5), TSan, A1 --fails-without at
+   the without-fix commit, the mutants (read_lease_mutants.py, eight new), read_lease_test --for A2,A3.
+3. Push the branch for CI.
 
 ## Blocked on
 
@@ -91,7 +96,7 @@ Nothing.
 | A1 | <no evidence yet> |
 | A2 | <no evidence yet> |
 | A3 | <no evidence yet> |
-| A4 | <no evidence yet> |
+| A4 | [artifact] consensus `docs/mechanisms/read-lease.md` "The lease step" (bbdafb4); append-pacing.md pointer |
 | A5 | <no evidence yet> |
 
 ## Result
@@ -107,3 +112,15 @@ Nothing.
    grant is ~ l - 2 x spacing. Keepalives each heartbeat, and the leader crediting answers while
    busy, bound both by a heartbeat plus a round trip. Same files (core.h, worker.h).
 2. Lease-gated: with `lease_drift` 0 nothing changes (the Driver refuses leases).
+3. The early answer is a success acknowledging `D` (wire unchanged, no new message): the leader
+   credits it and, its flight still out, ignores it (`matched != through`). One extra
+   AppendResponse per append whose entries are not yet durable, and keepalives each heartbeat
+   while a flight is out or the leader persists.
+4. A frame whose lease step is all of it is Accepted (done), so Peers::admit's one input per
+   connection frees and the next keepalive is read; any other stays Busy. Busy now may carry a
+   side effect (the lease part, idempotent); the "retain the caller's event" contract holds.
+5. Keepalives lower a witness's truncation bound to 0 until the next append reports it, as snapshot
+   keepalives already did; a lease step that would change the bound is not done. Detent runs no
+   witnesses.
+6. A retained frame stepped again re-stamps the vote guard's contact at the Core's clock: later than
+   its receipt, so the guard only lengthens (conservative), as a late full step did before.
