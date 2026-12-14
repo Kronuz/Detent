@@ -212,7 +212,7 @@ Session 16 (fix round, code at Detent:9f64a7c2, State ready for review at Detent
   (l1-reader), 261213-214854-0ee8a6 (l1-root), 261213-214856-b5faa6 (l1-prepass), 261213-214859-ebbaf8
   (l1-base), 261213-214901-ae30a6 (l4-reserve): test_local_disk_store; 261213-214909-4cd410 (t1-unwire):
   test_store_residency.
-- Suite: native 261213-214922-40faae, pins 261213-214932-cb7478.
+- Suite: native 261213-214922-40faae, pins 261213-214932-cb7478 (read whole: "0 mismatches", exit 0).
 - Measurements (reruns at bdac811b, each arm on its own build's stores): smoke 261213-215004-8588ec,
   C2 S4 step 3 before/after vs e372732b 261213-215010-10ee18; A3 vs main 299d16cf:
   261213-215015-7d169d (S4 W, C1, C4), 261213-215020-9d885c (S4 C3, C2), 261213-215020-4c6ca3 (S1000 W),
