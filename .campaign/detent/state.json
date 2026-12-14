@@ -12393,6 +12393,289 @@
         "todo": "a93e269b"
       },
       "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: owner decisions, residency (mlock, not built) and step 3 (format change, design review); perf note \"Step 7's remainder\" and \"C3's bounds\"; it asks: - Nothing. (Step 5 ruled by D200; step 6 approved, msg-1.) - Pushed at the round's head; its CI replaces the run at Detent:13fb3ecb.; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T04:26:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T04:26:09",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1004",
+      "items": {
+        "rc5-release-candidate": "frees docs/design/release-candidate.md for rc5-release-candidate"
+      },
+      "settles": {
+        "start": [
+          "rc5-release-candidate"
+        ]
+      },
+      "text": "set rc5-release-candidate: unlocks frees docs/design/release-candidate.md for rc5-release-candidate"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T04:29:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T04:29:37",
+      "by": "campaign",
+      "closed": "file set widened; design review of step 3 and residency launched; fresh contributor builds residency now",
+      "id": "msg-1005",
+      "settles": {
+        "todo": "c4401d75"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: step 3 design ready for review (docs/design/last-mile-step3.md); residency lifecycle table for its design check (docs/mechanisms/store-residency.md); file set widening for both; it asks: - Lead: step 3's design review (docs/design/last-mile-step3.md). No step 3 code until it approves. - Lead: residency's lifecycle table, design check (docs/mechanisms/store-residency.md, \"Lifecycle\"). - Lead: file set widening. Residency: src/detent_local/store_residency.{hh,cc} (new), src/detent_lo\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T04:45:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T04:45:36",
+      "by": "campaign",
+      "closed": "stale journal line: widened, design-reviewed (CHANGES F1-F4 relayed), contributor fixing; its journal updates on its next commit",
+      "id": "msg-1006",
+      "settles": {
+        "todo": "50e523f0"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: step 3 design ready for review (docs/design/last-mile-step3.md); residency lifecycle table for its design check (docs/mechanisms/store-residency.md); file set widening for both; it asks: - Lead: step 3's design review (docs/design/last-mile-step3.md). No step 3 code until it approves. - Lead: residency's lifecycle table, design check (docs/mechanisms/store-residency.md, \"Lifecycle\"). - Lead: file set widening. Residency: src/detent_local/store_residency.{hh,cc} (new), src/detent_lo\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T04:58:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T04:58:09",
+      "by": "lead",
+      "closed": "answered xapiand's lead: no overlap; keep the D197/D199 rule table and its tests",
+      "id": "msg-1007",
+      "text": "xapiand started strata-parallel-ingest (strata repo, design first, docs/design/parallel-ingest.md): moving inversion and segment build off the group's serial journal-commit thread, which caps indexing after Xapiand's restructure (D200). The group's host API stays unchanged unless the design names a change; you'll hear before any contract you consume moves. Overlap with your strata work: tell us."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T05:40:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T05:40:11",
+      "by": "lead",
+      "closed": "answered: none blocks Detent's release; Detent does not link strata; rule table unchanged",
+      "id": "msg-1008",
+      "text": "strata-parallel-ingest (design at strata:5e3e950d, docs/design/parallel-ingest.md, section 'What a host can observe'): segment builds move off the group's journal-commit thread. No strata::group API change; one additive executor hook, executor::open(work_kind) (an executor that doesn't override it runs builds as merge work). Seven host-observable changes, please read before we build phase 2: (1) builds on options.background in their own flush-class group per index; (2) memory up to 2L+T per index while builds run; node overshoot (G+W)x0.26x(L+T); (3) commit_group, checkpoint and the catalog commit hook wait for prior builds (unstarted ones run on the waiter, JC never blocks); (4) bare refresh()/commit() run queued builds themselves, no block_guard; (5) ENOSPC surfaces at install as a chore stall, resume() retries; bare refresh/commit still throw space_error; (6) a checkpoint publishes the cut at P_b, later entries at the next checkpoint or refresh; (7) close waits for builds like merges, a fence stops them. The flush/barrier rule table is unchanged at every commit site. Tell us if any of these blocks Detent's release; phase 2 waits for your answer."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T05:45:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T05:45:49",
+      "by": "lead",
+      "closed": "FYI: Detent does not link strata; nothing to do",
+      "id": "msg-1009",
+      "text": "strata-parallel-ingest design approved (strata:5e3e950d). One more observable change, R3: under ENOSPC a group's checkpoint now stalls until resume(), where today it fences. Nothing for Detent to do since you don't link strata; FYI only."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T05:52:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T05:52:53",
+      "by": "campaign",
+      "closed": "parked on the owner with Q1-Q10",
+      "id": "msg-1011",
+      "settles": {
+        "todo": "155a67d3"
+      },
+      "text": "to do, critical path first:\ntodo: park rc5-release-candidate (its journal waits on the owner: blocked on owner: questions 1-10 in docs/design/release-candidate.md (via the lead); new): `campaign set rc5-release-candidate status=blocked until=owner question=TEXT reason=owner`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T05:51:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T05:51:07",
+      "by": "last-mile-reads contributor",
+      "closed": "file set widened to step 3's sites outside it",
+      "id": "msg-1010",
+      "text": "last-mile-reads step 3 needs sites outside the file set (design Sites list): (1) tests/detent_system/prepared_client_probe.cc (writes a .read via GenerationFile::ReaderMetadata and PreparedReader::describe), (2) tests/detent_testing/test_trusted_restart.cc (read_path, 'flip in .read', 'missing .read'), (3) src/detent_local/prepared_reader.hh and src/detent_local/reader_metadata.{cc,hh} (decision 6 dead code; describe/metadata_ready/validate_reader_metadata_prefix), (4) docs naming .read: docs/LOCAL_IMAGE_FORMAT.md, docs/HOW_IT_WORKS.md, docs/DISK_LIFECYCLE_ARCHITECTURE.md, docs/mechanisms/{trusted-restart,generation-writer,sync-groups,read-counters}.md (and check ACTORS.md, PREPARED_ACTIVATION_ARCHITECTURE.md, READER_CAPSULE_ARCHITECTURE.md). (1) and (2) are needed to compile once ReaderMetadata leaves names.hh. Recommend widening to all; meanwhile I build the in-set part."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T06:25:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T06:25:05",
+      "by": "campaign",
+      "closed": "file set widened to step 3's sites outside it",
+      "id": "msg-1012",
+      "settles": {
+        "todo": "11966caf"
+      },
+      "text": "to do, critical path first:\ntodo: answer last-mile-reads (its journal waits on the lead: blocked on lead: widen the file set to step 3's sites outside it (msg-1010 to the lead; jobs 261209-061938-9b9b7a 261209-061943-a6ad0c queued); it asks: - Lead (msg-1010): step 3 needs sites outside the file set. Needed to compile once `ReaderMetadata` leaves names.hh: `tests/detent_system/prepared_client_probe.cc` (writes a `.read`; becomes `.image`'s tail) and `tests/detent_testing/test_trusted_restart.cc` (`read_path`, \"flip in .read\", \"missing\u2026; new): `campaign status last-mile-reads`, answer it (`campaign message last-mile-reads TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T06:41:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T06:41:05",
+      "by": "campaign",
+      "closed": "status=review; correctness review launched; design review already accepted at e372732b",
+      "id": "msg-1013",
+      "settles": {
+        "todo": "00860371"
+      },
+      "text": "to do, critical path first:\ntodo: review last-mile-reads (its journal says ready for review; then launch its correctness and design review; new): `campaign set last-mile-reads status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T06:41:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T06:41:42",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "agent-campaign slot-pins update; installing it is the owner's",
+      "id": "msg-1014",
+      "notice": "skill landed b6214bf0a1f985a2a6b24e15422abdf49f892a5c",
+      "text": "campaign skill: 10 commits landed on agent-campaign's main, not installed here yet: agent-campaign:f717aaa Keep a slot job on its own FetchContent pins; agent-campaign:35b1277 Merge branch 'main' into quest/campaign-v3/slot-pins; agent-campaign:432f013 Remove FetchContent overrides from a slot's caches, not empty them; agent-campaign:6ea7f3b Rewrite a slot's cache byte for byte, property comments included; agent-campaign:a063861 Type the text cache test's byte helper; agent-campaign:08b58b6 Drop P5's check that the reconfigured cache lacks the entry; agent-campaign:6139277 Read a slot's cache in CMake's lines; fail a job whose removal fails; agent-campaign:c3a6b90 Restore the slot tree's mode before tearDown removes the store; agent-campaign:c2f3896 Write str or bytes through one atomic_write; agent-campaign:b6214bf Merge branch 'main' into quest/campaign-v3/slot-pins"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T06:46:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T06:46:34",
+      "by": "campaign",
+      "closed": "resuming voter-read-freshness with a fresh contributor",
+      "id": "msg-1015",
+      "settles": {
+        "todo": "c18c3e55"
+      },
+      "text": "to do, critical path first:\ntodo: resume voter-read-freshness (its journal waits on jobs 261208-022452-f4d48b and 261208-023704-31c6eb, which ended (failed) 27 h ago; new): `campaign status voter-read-freshness`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T06:47:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T06:47:43",
+      "by": "campaign-v3 lead",
+      "closed": "workaround noted (blocked->planned, then start); s6-authority-delete waits for voter-read-freshness anyway",
+      "id": "msg-1016",
+      "text": "Re msg-347 (namespace-s6-authority-delete): confirmed bug, two halves. (1) start from blocked sets active but keeps until=, so state validation refuses. (2) set blocked->active on a branchless quest makes an active quest with no branch. Workaround now, since you re-parked it: `campaign set namespace-s6-authority-delete status=planned` (blocked->planned clears until=), then `campaign start namespace-s6-authority-delete`. If it's the branchless 'active' again, set status=blocked until=owner question=... first, then planned. The fix (start clears the park; set refuses active without a branch, naming start) is queued as a quest in campaign-v3."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:11:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:11:16",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1017",
+      "items": {
+        "journal-append-one-barrier": "journal-append-one-barrier"
+      },
+      "settles": {
+        "start": [
+          "journal-append-one-barrier"
+        ]
+      },
+      "text": "set journal-append-one-barrier: unlocks journal-append-one-barrier"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:17:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:17:09",
+      "by": "lead",
+      "closed": "agreed: contract diff to xapiand when consensus-peers-spki lands",
+      "id": "msg-1018",
+      "text": "Xapiand's cluster pins consensus at its current commit and is about to land on it (the delete fix is in progress). consensus-peers-spki's rpc-lane change reaches us only through a pin bump: send its contract diff (what an rpc-lane caller must change, including the SPKI peer identity setup) when it lands, and we'll bump on a branch with the cluster suite."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:21:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:21:10",
+      "by": "campaign",
+      "closed": "answered: option 1, consensus-peers-spki created and building; spki-pins after it, doing the Detent side meanwhile",
+      "id": "msg-1019",
+      "settles": {
+        "todo": "1e1c18b5"
+      },
+      "text": "to do, critical path first:\ntodo: answer authority-spki-pins (its journal waits on the lead: blocked on lead: the pinned consensus `Peers` still authenticates by certificate_fingerprint (library change first); it asks: Lead: voters authenticate through consensus `transport::Peers`, not `NodePins`. Detent's authority is on `Peers` (service_runtime.cc:963, peers.hh; `PeerOptions::pins`), and the pinned consensus (1c52e445) compares the peer's whole certificate digest there: `validate_peer_identity` (tls.h:64-78) an\u2026; new): `campaign status authority-spki-pins`, answer it (`campaign message authority-spki-pins TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:28:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:28:18",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "agent-campaign:b6214bf installed (slot-pins); no action",
+      "id": "msg-1020",
+      "notice": "skill installed b6214bf0a1f985a2a6b24e15422abdf49f892a5c",
+      "text": "campaign skill: agent-campaign:b6214bf installed here, 10 commits: agent-campaign:f717aaa Keep a slot job on its own FetchContent pins; agent-campaign:35b1277 Merge branch 'main' into quest/campaign-v3/slot-pins; agent-campaign:432f013 Remove FetchContent overrides from a slot's caches, not empty them; agent-campaign:6ea7f3b Rewrite a slot's cache byte for byte, property comments included; agent-campaign:a063861 Type the text cache test's byte helper; agent-campaign:08b58b6 Drop P5's check that the reconfigured cache lacks the entry; agent-campaign:6139277 Read a slot's cache in CMake's lines; fail a job whose removal fails; agent-campaign:c3a6b90 Restore the slot tree's mode before tearDown removes the store; agent-campaign:c2f3896 Write str or bytes through one atomic_write; agent-campaign:b6214bf Merge branch 'main' into quest/campaign-v3/slot-pins"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:28:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:28:23",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted: slot jobs build on their own pins; --fresh only for an unwritable cache (exit 125)",
+      "id": "msg-1021",
+      "origin": "campaign-v3",
+      "text": "campaign skill installed at agent-campaign:b6214bf (slot-pins). A slot job now builds against its own commit's FetchContent pins: before each job the runner removes earlier jobs' FETCHCONTENT_SOURCE_DIR_*, FULLY_DISCONNECTED, UPDATES_DISCONNECTED and TRY_FIND_PACKAGE_MODE entries from every build tree's CMakeCache.txt, so a pin change rebuilds only what changed. Detent: the --fresh workaround for stale pins is no longer needed. New failure mode: if a slot build tree's cache can't be rewritten (e.g. not writable), the job ends unprepared at 125 with the reason named, never runs on a half-cleared slot, and counts as no result; submit with --fresh to get past it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:37:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:37:11",
+      "by": "campaign",
+      "closed": "resumed voter-read-freshness with the probe's one failure and the A3 import error",
+      "id": "msg-1022",
+      "settles": {
+        "todo": "625d7120"
+      },
+      "text": "to do, critical path first:\ntodo: resume voter-read-freshness (its journal waits on jobs 261209-065047-792454, 261209-065141-6dccf8, 261209-065144-d78082, 261209-065146-97abb7, 261209-065149-f35ec0, 261209-065156-8d9e71 and 261209-065158-6ba43b, which ended (failed, skipped) 4 min ago; new): `campaign status voter-read-freshness`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-09T07:39:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-09T07:39:37",
+      "by": "lead",
+      "closed": "answered: D5 rules; F3 already before tag; hello and turn-log mechanisms adopted from xapiand's compatibility.md when sent",
+      "id": "msg-1023",
+      "text": "Xapiand's D202 (one major version for the release plus all remaining work, same rule as your D209) audit found three items in Detent's libraries; full text in Xapiand .campaign/xapiand/reviews/major-bump-audit.md: F2, the turn log has no version field and reads a wrong magic or a reserved byte as a torn write, not as unsupported (turn_log_format.h:448-452); F3, journal-append-one-barrier with no old-format reading must reach Xapiand's pin before our release, not after; F6, decode_node_hello requires exactly 180 bytes of DTHL0003 and refuses reserved flags, so a 1.0 node can't read a later hello's version range; also F7, there is no durable cluster feature level, so a new command shape fences 1.0 replicas. Our compat-rules design (docs/design/compatibility.md) will propose a mechanism for each; I'll send the journal and consensus parts to you as requests. Do you already have version-window rules for the turn log and the hello in D209?"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
@@ -12727,19 +13010,19 @@
       ],
       "landed": [],
       "lenses": [],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
+      "parked": "2026-12-09T06:46:30",
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
+      "reason": "D204: starts after s6-authority-delete lands (its set covers src, include, tests, docs)",
       "repo": ".",
       "risk": "normal",
       "status": "blocked",
       "title": "HTTP routes carry no /vN/ prefix and sessions no protocol version",
       "until": [
-        "owner"
+        "namespace-s6-authority-delete"
       ],
-      "updated": "2026-12-09T01:27:51"
+      "updated": "2026-12-09T06:46:30"
     },
     "archive-stash-scheduler": {
       "accepted": {},
@@ -13357,8 +13640,10 @@
     "authority-spki-pins": {
       "accepted": {},
       "after": [
-        "xapiand:node-admission"
+        "consensus-peers-spki"
       ],
+      "base": "c1ed0129e35f9f3cfa30cecd9046347dd3b1a69c",
+      "branch": "quest/detent/authority-spki-pins",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -13374,7 +13659,10 @@
         "tests/detent_authority/**",
         "tests/detent_system/**",
         "docs/**",
-        "site/src/content/docs/**"
+        "site/src/content/docs/**",
+        "docs/design/async-drivers-bench/peers_cost.cc",
+        "cmake/dependencies.json",
+        "cmake/DependencyPins.cmake"
       ],
       "history": [
         {
@@ -13406,19 +13694,16 @@
       ],
       "landed": [],
       "lenses": [],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
+      "reason": "the consensus pin bump: peers_cost.cc:72 calls the removed certificate_fingerprint",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "active",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T01:28:41"
+      "updated": "2026-12-09T07:28:24",
+      "worktree": "../Detent-wt/detent/authority-spki-pins"
     },
     "authority-test-reliability": {
       "accepted": {},
@@ -19533,6 +19818,52 @@
       "title": "peers_test:621 reconnect attempts bound fails on macos-x86_64",
       "updated": "2026-11-20T01:24:02",
       "worktree": ""
+    },
+    "consensus-peers-spki": {
+      "accepted": {},
+      "after": [],
+      "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
+      "branch": "quest/detent/consensus-peers-spki",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/tls.h",
+        "include/consensus/transport/peers.h",
+        "include/consensus/transport/session.h",
+        "include/consensus/transport/hello.h",
+        "include/consensus/transport/profile.h",
+        "include/consensus/transport/admission_join.h",
+        "test/transport/**",
+        "test/peers_wake_test.cc",
+        "test/peers_wake_mutants.py",
+        "bench/**",
+        "docs/mechanisms/admission.md",
+        "CHANGELOG.md"
+      ],
+      "journal": "../Detent-wt/detent/consensus-peers-spki",
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [
+        "consensus:transport"
+      ],
+      "reason": "started by force: consensus-lazy-learner-rest is parked after release (D193); nothing writes its files now",
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "active",
+      "title": "consensus transport::Peers authenticates voters by SPKI pin",
+      "updated": "2026-12-09T07:16:59",
+      "worktree": "../consensus-wt/detent/consensus-peers-spki"
     },
     "consensus-peers-wake": {
       "accepted": {
@@ -29476,6 +29807,8 @@
       "after": [
         "journal-record-order"
       ],
+      "base": "c0e0e75ef156de528592d594e0173a37a5242bbe",
+      "branch": "quest/detent/journal-append-one-barrier",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -29493,25 +29826,23 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/journal-append-one-barrier",
       "landed": [],
       "lenses": [
         "correctness"
       ],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [
         "journal:append"
       ],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
+      "reason": "D208: lands before the tag",
       "repo": "../journal",
       "risk": "high",
-      "status": "blocked",
+      "status": "active",
       "title": "An append is durable on one barrier",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T01:28:52"
+      "updated": "2026-12-09T07:11:23",
+      "worktree": "../journal-wt/detent/journal-append-one-barrier"
     },
     "journal-blocking-wake": {
       "accepted": {
@@ -34397,7 +34728,157 @@
       "updated": "2026-12-09T01:28:56"
     },
     "last-mile-reads": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-09T05:49:08",
+          "base": "a9ab5ac4d89cbf3d09a4667bc1dd460c9c38fe34",
+          "blobs": {
+            "docs/design/last-mile-reads.md": "100644:da48828f876801838c9f0e70ee6589470575f71d",
+            "docs/design/last-mile-step3.md": "100644:9cec72a53e24d3421e59f636fa5117fe763942a2",
+            "docs/mechanisms/reader-core.md": "100644:99cf98aa7404e143deff4e228d10c316f5d12708",
+            "docs/mechanisms/store-residency.md": "100644:423287c5c237ee4e2d508384f5feaf915fe62110",
+            "docs/mechanisms/verified-page-bitmap.md": "100644:521bbf76cf4430f2e5c9b7683e98f2e79321d4d7",
+            "docs/perf/last-mile-reads-probe.cc": "100644:a9e39c0e6a011cacb1db5541740973da8c14c2d0",
+            "docs/perf/last-mile-reads-python.py": "100644:99df7920690e7545321603cff8b2b5eba356f434",
+            "docs/perf/last-mile-reads-rust.rs": "100644:fe630ad383783cefd70bd5287ff05cb06e000689",
+            "docs/perf/last-mile-reads.md": "100644:5e275e5961028e3eceb7203f09c212e2bc083e55",
+            "docs/perf/last-mile-reads.py": "100644:597bb1abe9ab53b5a0948cf12f69a3cb0ef6783a",
+            "docs/perf/last-mile-reads.sh": "100755:46e0322918136a6a4af5b5295d4bd4cd8613916f",
+            "include/detent_delivery/coordinator.hh": "100644:4b69cc3bc4a5c7b51e046aba63c3dcf3533a59dc",
+            "include/detent_local/agent_store.hh": "100644:f605207ef71e4cf5ab90e6a17558aa0d43dc1fc0",
+            "include/detent_local/disk_store.hh": "100644:4ee8da0817a06b895ab97952c571aae37fc1a8ab",
+            "include/detent_local/store_residency.hh": "100644:438ab5152a0e7cf070f87371976e1488d43d9608",
+            "include/detent_local/store_table.hh": "100644:b2d1cd98d955e3f77f515198e5b36591eddc034c",
+            "src/detent_agent/managed_host.cc": "100644:1fe8e935ae4a9f034d31d3171fb3e0183ea00c0e",
+            "src/detent_delivery/coordinator.cc": "100644:1c8083e2cd4911dd466c9f404701fec92b5b175a",
+            "src/detent_local/CMakeLists.txt": "100644:bc59f29c9e862e9d4c8df041f5cbda1fe90f24e2",
+            "src/detent_local/agent_store.cc": "100644:70a7f9eaea5ea40986f2c99527a474b6f7e71a0d",
+            "src/detent_local/disk_store.cc": "100644:902bf4f6355753acff7ab07021cadd45d41618f6",
+            "src/detent_local/lazy_page_access.cc": "100644:0e576bcdee048cc2f857ecddba5771c611f42fa8",
+            "src/detent_local/lazy_page_access.hh": "100644:d29a038c908d1096b59652e07771bc24f83f0f56",
+            "src/detent_local/store_residency.cc": "100644:33b9d028624c78cc6b3999bfa36b4f7ab694054c",
+            "src/detent_local/store_residency.hh": "100644:fe7c33b899b1967e0feae49b097894568a468b40",
+            "src/detent_local/store_table.cc": "100644:90fd903f89825d8e4bc9be6c7e73656a3b3855e9",
+            "src/detent_reader/core.cc": "100644:b81a8f287999870c68180c97624c990692e033c0",
+            "tests/detent_agent/CMakeLists.txt": "100644:21e216e402f18a45a9131df07b230d38d7a4e73a",
+            "tests/detent_agent/test_store_residency.cc": "100644:ce2bce097e2f666525c8d2927ba18ad33c836550",
+            "tests/detent_local/test_disk_store.cc": "100644:a5c562912ef709ca228753e34a4a8fa0ca879d55",
+            "tests/detent_local/test_table_pages.cc": "100644:9c5c28da21f12300cb91d551bfde76cbbcfd811e",
+            "tests/detent_reader/test_reader_core.cc": "100644:af6cefbd432760d3de58bbee3d2faa56f4de25c9"
+          },
+          "by": "review",
+          "commit": "e372732bf48308b7628766d842f2c4553d94b0cf",
+          "criteria": "badb9f836ac9dab4",
+          "diffs": {
+            "docs/design/last-mile-reads.md": "946cb69ba31d66d7",
+            "docs/design/last-mile-step3.md": "96e92f1bfe241981",
+            "docs/mechanisms/reader-core.md": "3e4b546a47771f6b",
+            "docs/mechanisms/store-residency.md": "b27c06c6275a1e73",
+            "docs/mechanisms/verified-page-bitmap.md": "ffa2d2538397524e",
+            "docs/perf/last-mile-reads-probe.cc": "a3d3ec1ed600a319",
+            "docs/perf/last-mile-reads-python.py": "93de041e6db11ea8",
+            "docs/perf/last-mile-reads-rust.rs": "e55eedad76d9d1fc",
+            "docs/perf/last-mile-reads.md": "084592993ee9c045",
+            "docs/perf/last-mile-reads.py": "42b103aae2b56f0f",
+            "docs/perf/last-mile-reads.sh": "a26d7535cedc3390",
+            "include/detent_delivery/coordinator.hh": "493a6b94e0437db2",
+            "include/detent_local/agent_store.hh": "0151e08824780d8f",
+            "include/detent_local/disk_store.hh": "4f872a99b107b053",
+            "include/detent_local/store_residency.hh": "3af42bf10482d561",
+            "include/detent_local/store_table.hh": "88e73a2a8d6c7bdc",
+            "src/detent_agent/managed_host.cc": "279b52f7dbdaca48",
+            "src/detent_delivery/coordinator.cc": "71271be16af9737b",
+            "src/detent_local/CMakeLists.txt": "c8fa37692d37f1d7",
+            "src/detent_local/agent_store.cc": "2ac16389da85cf33",
+            "src/detent_local/disk_store.cc": "619621d12531ed25",
+            "src/detent_local/lazy_page_access.cc": "cb23df6a375bf9b5",
+            "src/detent_local/lazy_page_access.hh": "6fef92bba66c25fb",
+            "src/detent_local/store_residency.cc": "c54bff0535b01d17",
+            "src/detent_local/store_residency.hh": "1ef74205d6080815",
+            "src/detent_local/store_table.cc": "de5ce4cf3dd44e69",
+            "src/detent_reader/core.cc": "8dc66fe2b46113fa",
+            "tests/detent_agent/CMakeLists.txt": "2428734049039f34",
+            "tests/detent_agent/test_store_residency.cc": "fa8163e9ba61c7e9",
+            "tests/detent_local/test_disk_store.cc": "4f4b0c9221dcde42",
+            "tests/detent_local/test_table_pages.cc": "6689b9e4f9c5c376",
+            "tests/detent_reader/test_reader_core.cc": "8579144359133138"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/rbuild -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null && cmake --build .scratch/rbuild -j4 --target test_store_residency test_local_disk_store test_local_table_pages test_agent_store && ctest --test-dir .scratch/rbuild -R '\"'\"'^(test_store_residency|test_local_disk_store|test_local_table_pages|test_agent_store)$'\"'\"' --output-on-failure'",
+                  "commit": "71bcffee651af6bf507e769a81b4ef0aa6e4e5ab",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-045140-241cb6",
+                  "level": "light",
+                  "seconds": 44.4,
+                  "state": "done",
+                  "what": "residency and layout rule: store residency, disk store, table pages, agent store tests at head"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/rbuild -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null && cmake --build .scratch/rbuild -j4 --target test_store_residency test_local_disk_store test_local_table_pages test_agent_store && ctest --test-dir .scratch/rbuild -R '\"'\"'^(test_store_residency|test_local_disk_store|test_local_table_pages|test_agent_store)$'\"'\"' --output-on-failure'",
+                  "commit": "71bcffee651af6bf507e769a81b4ef0aa6e4e5ab",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-045140-241cb6",
+                  "level": "light",
+                  "seconds": 44.4,
+                  "state": "done",
+                  "what": "residency and layout rule: store residency, disk store, table pages, agent store tests at head"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/rbuild -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null && cmake --build .scratch/rbuild -j4 --target test_store_residency test_local_disk_store test_local_table_pages test_agent_store && ctest --test-dir .scratch/rbuild -R '\"'\"'^(test_store_residency|test_local_disk_store|test_local_table_pages|test_agent_store)$'\"'\"' --output-on-failure'",
+                  "commit": "71bcffee651af6bf507e769a81b4ef0aa6e4e5ab",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-045140-241cb6",
+                  "level": "light",
+                  "seconds": 44.4,
+                  "state": "done",
+                  "what": "residency and layout rule: store residency, disk store, table pages, agent store tests at head"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F4": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/rbuild -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null && cmake --build .scratch/rbuild -j4 --target test_store_residency test_local_disk_store test_local_table_pages test_agent_store && ctest --test-dir .scratch/rbuild -R '\"'\"'^(test_store_residency|test_local_disk_store|test_local_table_pages|test_agent_store)$'\"'\"' --output-on-failure'",
+                  "commit": "71bcffee651af6bf507e769a81b4ef0aa6e4e5ab",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-045140-241cb6",
+                  "level": "light",
+                  "seconds": 44.4,
+                  "state": "done",
+                  "what": "residency and layout rule: store residency, disk store, table pages, agent store tests at head"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "4ee3d5ade9b3e9edd3d3d70ea6268e5bdfe5df90",
+          "reviewed": "",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "ab4714a5aa53cbd834c92e9f735dc8b48223486d",
       "branch": "quest/detent/last-mile-reads",
@@ -34432,22 +34913,65 @@
         "src/detent_local/lazy_page_access.cc",
         "tests/detent_reader/test_reader_core.cc",
         "src/detent_local/lazy_page_access.hh",
-        "docs/mechanisms/verified-page-bitmap.md"
+        "docs/mechanisms/verified-page-bitmap.md",
+        "docs/design/last-mile-step3.md",
+        "docs/mechanisms/store-residency.md",
+        "include/detent_delivery/coordinator.hh",
+        "include/detent_local/agent_store.hh",
+        "include/detent_local/derived_ids.hh",
+        "include/detent_local/disk_ledger.hh",
+        "include/detent_local/disk_store.hh",
+        "include/detent_local/generation.hh",
+        "include/detent_local/store_table.hh",
+        "src/detent_agent/managed_host.cc",
+        "src/detent_delivery/coordinator.cc",
+        "src/detent_local/agent_store.cc",
+        "src/detent_local/disk_store.cc",
+        "src/detent_local/generation_file_access.hh",
+        "src/detent_local/live_record.hh",
+        "src/detent_local/names.hh",
+        "src/detent_local/paged_publication_artifacts.cc",
+        "src/detent_local/trusted_restart.cc",
+        "src/detent_local/store_residency.hh",
+        "src/detent_local/store_residency.cc",
+        "include/detent_local/store_residency.hh",
+        "src/detent_local/CMakeLists.txt",
+        "tests/detent_local/**",
+        "tests/detent_delivery/**",
+        "tests/detent_agent/**",
+        "docs/mechanisms/dense-pages.md",
+        "tests/detent_system/prepared_client_probe.cc",
+        "tests/detent_testing/test_trusted_restart.cc",
+        "src/detent_local/prepared_reader.hh",
+        "src/detent_local/reader_metadata.cc",
+        "src/detent_local/reader_metadata.hh",
+        "src/detent_local/paged_publication_artifacts.hh",
+        "src/detent_local/trusted_restart.hh",
+        "docs/LOCAL_IMAGE_FORMAT.md",
+        "docs/HOW_IT_WORKS.md",
+        "docs/DISK_LIFECYCLE_ARCHITECTURE.md",
+        "docs/mechanisms/trusted-restart.md",
+        "docs/mechanisms/generation-writer.md",
+        "docs/mechanisms/sync-groups.md",
+        "docs/mechanisms/read-counters.md",
+        "docs/ACTORS.md",
+        "docs/PREPARED_ACTIVATION_ARCHITECTURE.md",
+        "docs/READER_CAPSULE_ARCHITECTURE.md"
       ],
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "design"
       ],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "D201: owner approved mlock (best effort) and step 3 after one design review",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "active",
+      "status": "review",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-09T04:18:52",
+      "updated": "2026-12-09T06:41:20",
       "worktree": "../Detent-wt/detent/last-mile-reads"
     },
     "legacy-h": {
@@ -39488,19 +40012,19 @@
       ],
       "landed": [],
       "lenses": [],
-      "milestone": "N1",
+      "milestone": "Release (D193)",
       "needs": [],
+      "parked": "2026-12-09T06:46:06",
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
+      "reason": "D204 release item; its set overlaps voter-read-freshness (authority service.cc, docs): starts when that lands",
       "repo": ".",
       "risk": "normal",
       "status": "blocked",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
       "until": [
-        "owner"
+        "voter-read-freshness"
       ],
-      "updated": "2026-12-09T01:29:03"
+      "updated": "2026-12-09T06:47:17"
     },
     "namespace-s6-cutover": {
       "accepted": {
@@ -44752,8 +45276,203 @@
       "updated": "2026-12-09T01:29:15"
     },
     "rc5-release-candidate": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-09T07:15:58",
+          "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
+          "blobs": {
+            "docs/design/release-candidate.md": "100644:2f18aacd97e223b4b5da6f09c76ae0d1f9a92b43"
+          },
+          "by": "review",
+          "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+          "criteria": "c1de72fd608bda11",
+          "diffs": {
+            "docs/design/release-candidate.md": "46c33f75582fd293"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F10": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F4": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F5": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F6": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F7": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F8": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/.scratch/detent/rc5-release-candidate/run_probe.sh",
+                  "commit": "6d3fc4b03b7894fc732ca9be7def9ccb49e596e4",
+                  "docs": [
+                    "docs/design/release-candidate.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-053034-0c0cb0",
+                  "level": "light",
+                  "seconds": 100.2,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/.scratch/detent/rc5-release-candidate/run at 6d3fc4b03b78"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F9": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh",
+                  "commit": "67552dbb00a475d211b70eb21e9f27d22c2551b7",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261209-071519-6f1452",
+                  "level": "none",
+                  "seconds": 1.7,
+                  "state": "done",
+                  "what": "sh /Users/kronuz/.scratch/detent/lead/rc5-design-fixes.sh at 67552dbb00a4"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "caae6566a24d11e90eb252ec891ffcbd3d734eae",
+          "reviewed": "",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
+      "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
+      "branch": "quest/detent/rc5-release-candidate",
       "checks": [],
       "consumes": [],
       "files": [
@@ -44771,12 +45490,13 @@
         "persistent-map-adoption"
       ],
       "provides": [],
-      "reason": "design phase first (D203): the design names the split and its file sets",
+      "reason": "D204-D208 answered Q1-Q10",
       "repo": ".",
       "risk": "critical",
       "status": "planned",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-09T04:26:09"
+      "updated": "2026-12-09T07:15:58",
+      "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "reactor-abortlist-thread": {
       "accepted": {},
@@ -46962,6 +47682,36 @@
       "title": "relay tests fail together on SSL UNEXPECTED_MESSAGE and an undrained fleet under heavy load",
       "updated": "2026-11-20T04:45:05",
       "worktree": ""
+    },
+    "release-compat-sketch": {
+      "accepted": {},
+      "after": [],
+      "base": "4ee78678d5e184f16065602b2ab891e4cb0d63bc",
+      "branch": "quest/detent/release-compat-sketch",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/design/post-release-compat.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "reason": "started by force: one new doc, docs/design/post-release-compat.md, inside spki-pins' placeholder docs/**; spki-pins doesn't touch it",
+      "repo": ".",
+      "risk": "normal",
+      "status": "active",
+      "title": "Release 1 compatibility sketch for the unspecified later stages (D210)",
+      "updated": "2026-12-09T07:44:30",
+      "worktree": "../Detent-wt/detent/release-compat-sketch"
     },
     "rename-detentd": {
       "accepted": {},
@@ -51603,16 +52353,13 @@
         "multi-voter-idle-wake"
       ],
       "provides": [],
-      "reason": "probe 31c6eb fails only in consensus worker.h (journal::Close, Store::found, Frontier::closed): consensus main needs journal a2f10bf and its sibling pins. Lead probe 261208-033350-ec0732 builds Detent with all of them; the pin set lands with http-client-adoption's next pin commit (it holds cmake/dependencies.json). Code is ready at Detent:538a3b47",
+      "reason": "park cleared: http-client-adoption landed",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "blocked",
+      "status": "active",
       "title": "Voters serve history only after a leader-confirmed read",
-      "until": [
-        "http-client-adoption"
-      ],
-      "updated": "2026-12-08T04:08:12",
+      "updated": "2026-12-09T06:44:47",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
