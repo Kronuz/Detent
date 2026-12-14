@@ -5,8 +5,30 @@ Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 
 ## Doing
 
-Round 2 pushed (Detent:1961fb23); release-services, bottles and rpm runs at it are being watched.
-Unmanaged probe here: job 261213-220834-394bb8 (queued since 22:08; the host is loaded).
+Round 3 pushed (Detent:be5192bc); release-services, bottles and rpm runs at it are being watched.
+Unmanaged probe here: job 261213-220834-394bb8 (queued since 22:08 behind exclusive holds).
+
+Round 2 runs at Detent:1961fb23 (Release services 49238974120, RPM 49238974231, Bottles
+49238974187), read whole:
+
+- systemd authority, relay; launchd authority, relay (macos-15, 26): every lifecycle check PASS;
+  each FAILs only at `--version`. launchd prepare-runtime (both): PASS, all checks.
+- systemd agent: FAIL `/run/detent/agent.pid is missing` after the authority's stop: both units
+  declare `RuntimeDirectory=detent` and systemd removes it at a unit's stop. A real template bug,
+  shown by the leg written for it. Fixed: `RuntimeDirectoryPreserve=yes` on agent and authority.
+  Class (one unit's stop removes another's runtime files), every transition checked by value:
+  the authority's stop keeps the agent's and the relay's pid file and status; the agent's stop and
+  the relay's stop keep the authority's (`keeps` in lifecycle.sh, agent and relay legs).
+- launchd agent: memory lock is set (`launchctl procinfo`: `memlock (soft) => (infinity)`,
+  `memlock (hard) => (infinity)`); the harness's Darwin parse was wrong. Fixed.
+- rc.d: configure failed: FreeBSD 14.3's libc++ 19 needs `-fexperimental-library` (as macOS 15).
+  Fixed in the VM build.
+- RPM: both builds PASS (requires only glibc, libgcc_s, libstdc++, libz; file list: four
+  binaries, three units, /etc/detent configs, /usr/share/detent); all 18 installs PASS install,
+  account, configuration, then FAIL at `--version`, which hid ldd/systemd-analyze/default checks.
+  Reordered: `--version` after the others.
+- Bottles arm64: as round 1. Intel: `brew deps` refused the untrusted tap; fixed with
+  HOMEBREW_NO_REQUIRE_TAP_TRUST.
 
 Round 1 runs at Detent:3045c693 (Release services 49235841573, Bottles 49235841930, RPM
 49235841563), read whole:
@@ -33,13 +55,10 @@ Round 1 runs at Detent:3045c693 (Release services 49235841573, Bottles 492358419
    (FreeBSD 14.3 VM), bottles (macos-15, macos-26, macos-15-intel best-effort, publish=false),
    rpm (pins, build x2, nine images x2). Known until rc5-install lands: every `--version` check
    (legs' last step, the formula's `test do`, the RPM smoke) fails; nothing else should.
-2. Find the macOS memory-lock reading (`launchctl procinfo` output) and fix `memlock_unlimited`'s
-   Darwin branch to the observed line.
+2. (done round 2) macOS memory-lock reading.
 3. Probe the rc.d stop: rc.subr matches `procname` against the pidfile's process, which is
    daemon(8) (`-P`); if `service X stop` says "not running", fix the scripts.
-4. Watch the shared-runtime check in the systemd agent leg: both detent-agent and detent-authority
-   declare `RuntimeDirectory=detent`; if the authority's stop removes the agent's `/run/detent`,
-   fix the units (RuntimeDirectoryPreserve, or the authority's own subdirectory).
+4. (done round 2) the shared runtime directory: fixed; confirm the round-3 legs pass `keeps`.
 5. rpm.yml dispatch with `tag=v0.0.0` (passes the version check before rc5-install) and with
    `tag=v1.0.0` (must fail) once dispatchable (the workflow must be on main to dispatch; see R1).
 6. Last: after agent-residency-cap lands, the agent legs' residency-within-cap assertion (D7), and
