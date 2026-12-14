@@ -24173,6 +24173,8 @@
     "cpp-libraries-intel-llvm": {
       "accepted": {},
       "after": [],
+      "base": "a7c1c9fc3eea4f0f37919edf5eac55d98d7178eb",
+      "branch": "quest/detent/cpp-libraries-intel-llvm",
       "checks": [
         {
           "cmd": "python3 -c 'import yaml,sys; yaml.safe_load(open(\".github/workflows/cmake.yml\"))'",
@@ -24186,6 +24188,7 @@
         ".github/workflows/cmake.yml",
         "docs/**"
       ],
+      "journal": "../Detent-wt/detent/cpp-libraries-intel-llvm",
       "landed": [],
       "lenses": [],
       "milestone": "Release (D193)",
@@ -24193,9 +24196,10 @@
       "provides": [],
       "repo": "../cpp-libraries",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "macOS x86_64 CI gets LLVM and libc++ without building from source",
-      "updated": "2026-12-14T07:54:25"
+      "updated": "2026-12-14T07:54:28",
+      "worktree": "../cpp-libraries-wt/detent/cpp-libraries-intel-llvm"
     },
     "daemon-ready-leader": {
       "accepted": {
