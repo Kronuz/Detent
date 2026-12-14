@@ -24266,7 +24266,7 @@
       "branch": "quest/detent/cpp-libraries-intel-llvm",
       "checks": [
         {
-          "cmd": "python3 -c 'import yaml,sys; yaml.safe_load(open(\".github/workflows/cmake.yml\"))'",
+          "cmd": "ruby -ryaml -e 'YAML.load_file(%q(.github/workflows/cmake.yml)); puts %q(ok)'",
           "level": "light",
           "minutes": 30,
           "name": "yaml"
@@ -24276,6 +24276,34 @@
       "files": [
         ".github/workflows/cmake.yml",
         "docs/**"
+      ],
+      "history": [
+        {
+          "at": "2026-12-14T11:39:32",
+          "checks": [
+            [
+              {
+                "cmd": "python3 -c 'import yaml,sys; yaml.safe_load(open(\".github/workflows/cmake.yml\"))'",
+                "level": "light",
+                "minutes": 30,
+                "name": "yaml"
+              }
+            ],
+            [
+              {
+                "cmd": "ruby -ryaml -e 'YAML.load_file(%q(.github/workflows/cmake.yml)); puts %q(ok)'",
+                "level": "light",
+                "minutes": 30,
+                "name": "yaml"
+              }
+            ]
+          ],
+          "reason": "the yaml gate imported PyYAML, which this host's python lacks (job 988432 never parsed the file); same check, parsed with ruby's stdlib yaml",
+          "voided": [],
+          "weakened": [
+            "gate check yaml changed"
+          ]
+        }
       ],
       "journal": "../Detent-wt/detent/cpp-libraries-intel-llvm",
       "landed": [],
@@ -24287,7 +24315,7 @@
       "risk": "low",
       "status": "active",
       "title": "macOS x86_64 CI gets LLVM and libc++ without building from source",
-      "updated": "2026-12-14T07:54:28",
+      "updated": "2026-12-14T11:39:32",
       "worktree": "../cpp-libraries-wt/detent/cpp-libraries-intel-llvm"
     },
     "daemon-ready-leader": {
