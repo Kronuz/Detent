@@ -14084,7 +14084,9 @@
       "accepted": {},
       "after": [
         "namespace-s6-authority-delete",
-        "voter-read-freshness"
+        "rc5-platforms",
+        "rc5-install",
+        "rc5-services"
       ],
       "checks": [
         {
@@ -14183,7 +14185,7 @@
       "until": [
         "namespace-s6-authority-delete"
       ],
-      "updated": "2026-12-09T06:46:30"
+      "updated": "2026-12-13T21:56:17"
     },
     "archive-stash-scheduler": {
       "accepted": {},
