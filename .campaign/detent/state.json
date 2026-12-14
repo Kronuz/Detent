@@ -16680,6 +16680,33 @@
       "updated": "2026-12-07T14:39:07",
       "worktree": ""
     },
+    "consensus-completion-asio": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "test/completion*",
+        "test/*completion*"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "planned",
+      "title": "consensus_completion_asio passes on macOS x86_64 (native Worker checkpoint durable publication)",
+      "updated": "2026-12-13T21:45:59"
+    },
     "consensus-create-from-capture": {
       "accepted": {
         "correctness": {
