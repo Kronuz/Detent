@@ -16,7 +16,7 @@ system). Its residual failures decide which need code outside my file set (Block
 ## Next
 
 1. Read run 2's freebsd-suite whole (grep FAIL/Failed); fix what the environment causes.
-2. Lead: F1-F3 below (code outside my file set) for a green suite; msg-1's fix is cpp-libraries'.
+2. F3 from run 2; then run 3 (a change under tests/release/platform triggers it) with R12 in.
 3. State ready for review; A1/A2 jobs: verify, gh_run.sh at the head, fails-without at each mutant
    (mutant/rc5-platforms-nfs4-trivial for A2).
 
