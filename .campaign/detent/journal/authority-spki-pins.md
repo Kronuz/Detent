@@ -1,6 +1,6 @@
 # authority-spki-pins: journal
 
-State: ready for review (round 1: the parts independent of consensus-peers-spki; A1's test waits on the pin bump)
+State: waiting on jobs 261214-132321-d509a6 (iteration, queued behind other quests; branch pushed at c863a695 so CI runs FreeBSD)
 Quest: .campaign/detent/quests/authority-spki-pins.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
