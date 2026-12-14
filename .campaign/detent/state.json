@@ -14393,6 +14393,8 @@
     "agent-residency-cap": {
       "accepted": {},
       "after": [],
+      "base": "cf2fdd993da898efae58df593e142862d822220d",
+      "branch": "quest/detent/agent-residency-cap",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -14418,11 +14420,13 @@
         "last-mile-reads"
       ],
       "provides": [],
+      "reason": "started by force: only overlap is docs/mechanisms/store-residency.md under authority-spki-pins' docs/** glob; that quest changes authority and peer-pin docs, never store residency",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "updated": "2026-12-13T21:51:17"
+      "updated": "2026-12-14T12:43:03",
+      "worktree": "../Detent-wt/detent/agent-residency-cap"
     },
     "api-unprefixed": {
       "accepted": {},
