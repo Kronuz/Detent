@@ -1,6 +1,6 @@
 # last-mile-reads: journal
 
-State: waiting on jobs e25a3b 005df0 ff87e1 04ac80 f41270 28ffcd 569a20 cbd6bc 437c59 6afe3a 1f0dab d3151d 80609a, CI 49319051320 (ready for review at Detent:2712cdd6)
+State: ready for review (code Detent:b2d990d6; head adds the perf note at the round's numbers)
 Quest: .campaign/detent/quests/last-mile-reads.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
