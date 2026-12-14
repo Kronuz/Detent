@@ -47,9 +47,24 @@ reader files above that exist and map.
 What a reader's lookup answers does not change in any state: the bytes are the same files'; only
 whether its first touch waits on the device.
 
-No cap of its own: on macOS `RLIMIT_MEMLOCK` is unlimited by default, so the agent wires the whole
-reader set whatever its size, and on Linux one mapping per file counts toward `vm.max_map_count`
-(about 6,000 at S1000 against 65,530). A byte or mapping cap is the owner's call (review N2).
+## The cap
+
+The agent wires at most a cap of bytes and of mappings (one per file), set by `managed.json`'s
+`residency_bytes` and `residency_files` (`AgentStore::Options::residency_cap`, `DiskStoreOptions::
+residency_cap`, `ResidencyCap`). The default is **256 MiB in at most 16384 files**, on both systems:
+
+- Linux: every wired file is one mapping against `vm.max_map_count` (default 65530). 16384 is a
+  quarter of it and leaves 49146 for the process's other mappings (the readers' own, libraries,
+  stacks). S1000's reader set is about 6,003 files (4.8 MB), so it wires whole under the default.
+- macOS: `RLIMIT_MEMLOCK` is unlimited, so the bytes cap is the only bound: 256 MiB, about 50 times
+  S1000's reader set, where an unbounded agent would wire a store of any size.
+
+A pass wires the files in its order (`selected`, `change`, images, packs). A file that would pass
+either cap is left unwired and counted as **capped** (`capped_files`, `capped_bytes`), still in
+`wanted`, never as a refusal: no `refusals`, no `last_errno`, and its readers page it in as before. The
+pass goes on, so a smaller file after it may still fit. `RLIMIT_MEMLOCK`'s refusal is separate (above)
+and stops the pass; both can hold at once. A cap of 0 wires nothing (state **off**). The state is
+**partial** when the cap or the limit left a file out.
 
 ## Reporting
 
@@ -63,6 +78,8 @@ detent-agent: residency off: refused (ENOMEM) with RLIMIT_MEMLOCK 65536, store r
 detent-agent: residency partial: 65536 of 2802822 bytes in 3 of 22 files wired; refused (ENOMEM) with RLIMIT_MEMLOCK 65536; the rest page in
 ```
 
+A pass the cap cut says `capped at 268435456 bytes in 16384 files, 3 files of 1536 bytes left out`
+in place of (or after) the refusal; `ResidencyStats::cap_bytes` and `cap_files` carry the cap in force.
 A skip adds `; 1 files skipped (ENOENT)`. The agent has no health endpoint; its status is
 `CoordinatorStatus` and its log.
 
@@ -89,7 +106,12 @@ leave wired pages) and counts resident pages with `mincore` on fresh mappings:
    the limit does not bind): the store opens and publishes, each costing one refused call
    (`refusals` 1, 2, 3); the counters say off, `last_errno` the refusal's, `limit` 0; the eviction
    drops every page but `change`'s (the store maps it to write); every knob reads its value.
-5. **The report:** the line at on, off, partial, disabled, unlimited and with a skip.
+5. **The cap** (`capped`): caps of 3 files, of `selected` plus `change` in bytes, of 0 files and of 0 bytes:
+   wired files and bytes equal the cap's, `capped_*` the rest, no refusal, the line names the cap, and
+   every knob reads. **The default** (`defaults`): 256 MiB and 16384 files, under a quarter of 65530, above
+   S1000's 6003 files and 4.8 MB, the one both option structs carry; `test_managed_config` reads it from an
+   empty `managed.json` and the two keys from a set one.
+6. **The report:** the line at on, off, partial, disabled, unlimited and with a skip.
 
 `tests/detent_local/test_disk_store.cc` `residency_reported`: a `DiskStore` reports disabled by
 default, and with the option on, after open and each publication, on with wired equal to the
@@ -113,6 +135,6 @@ compare's base arm is C3p.
 `include/detent_local/agent_store.hh`, `src/detent_local/disk_store.cc`,
 `include/detent_local/disk_store.hh`, `src/detent_local/CMakeLists.txt`,
 `src/detent_delivery/coordinator.cc`, `include/detent_delivery/coordinator.hh`,
-`src/detent_agent/managed_host.cc`, `include/detent_local/store_residency.hh` (the counters and the
+`src/detent_agent/managed_host.cc`, `src/detent_delivery/configuration.cc`, `include/detent_local/store_residency.hh` (the counters, the cap and the
 line), `tests/detent_agent/test_store_residency.cc`, `tests/detent_agent/CMakeLists.txt`,
 `tests/detent_local/test_disk_store.cc`, and this note.

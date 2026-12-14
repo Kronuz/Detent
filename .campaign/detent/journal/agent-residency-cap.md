@@ -1,6 +1,6 @@
 # agent-residency-cap: journal
 
-State: working
+State: working (first jobs queued)
 Quest: .campaign/detent/quests/agent-residency-cap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,11 +9,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Cap built: ResidencyCap {bytes 256 MiB, files 16384} in include/detent_local/store_residency.hh; options on AgentStore/DiskStore; managed.json residency_bytes/residency_files; counters capped_files/capped_bytes/cap_bytes/cap_files; doc section "The cap". Tests: capped, defaults (test_store_residency), test_managed_config.
 
 ## Next
 
-1. <step>
+1. Run test_store_residency, test_managed_config, test_local_disk_store; mutant (cap ignored) for A1 fails-without; then verify A4.
 
 ## Blocked on
 
@@ -40,4 +40,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Files outside the quest's file set were needed (there is no agent_config*): src/detent_delivery/configuration.cc (managed.json keys), include+src of agent_store/disk_store (options), tests/detent_delivery/test_managed_config.cc.
+- One default for both systems (256 MiB, 16384 files): Linux's file cap leaves 49146 of 65530 maps; macOS is bounded by bytes.

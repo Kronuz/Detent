@@ -9,6 +9,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <fcntl.h>
+#include <limits>
 #include <set>
 #include <spawn.h>
 #include <sys/mman.h>
@@ -36,9 +37,11 @@ std::filesystem::path fresh(const std::filesystem::path &path) {
 	check(::chmod(path.c_str(), 0700) == 0);
 	return path;
 }
-std::unique_ptr<l::AgentStore> open(const std::filesystem::path &root) {
+std::unique_ptr<l::AgentStore> open(const std::filesystem::path &root,
+									l::ResidencyCap cap = l::default_residency_cap) {
 	l::AgentStore::Options options;
 	options.residency = true;
+	options.residency_cap = cap;
 	return std::make_unique<l::AgentStore>(
 		std::make_shared<c::PosixIO>(root, c::PosixIOOptions{c::FlushMode::full}, 0644), options);
 }
@@ -404,6 +407,46 @@ void spawn(const char *self, const char *mode, std::uint64_t soft, std::vector<s
 		throw std::runtime_error(std::string(mode) + ": the child failed");
 }
 
+// 4. The cap (A1): a store opened with a cap below its reader files wires at most the cap's bytes and
+// files, counts the rest as capped (not refused: no refusal, no errno), and its files read as before.
+void capped(const std::filesystem::path &real) {
+	const auto w = wanted(real);
+	const auto size = [&](const char *name) { return std::filesystem::file_size(real / name); };
+	const auto check_cap = [&](l::ResidencyCap cap, std::uint64_t files, std::uint64_t bytes) {
+		const auto store = open(real, cap);
+		const auto r = store->residency();
+		check(w.names.size() > 4);
+		check(r.state == (files ? l::ResidencyState::Partial : l::ResidencyState::Off));
+		check(r.refusals == 0 && r.last_errno == 0 && r.skipped_files == 0);
+		check(r.cap_bytes == cap.bytes && r.cap_files == cap.files);
+		check(r.wired_files == files && r.wired_bytes == bytes);
+		check(r.wanted_files == w.names.size() && r.wanted_bytes == w.bytes);
+		check(r.capped_files == w.names.size() - files && r.capped_bytes == w.bytes - bytes);
+		check(l::residency_line(r).find("capped at " + std::to_string(cap.bytes) + " bytes in " +
+										std::to_string(cap.files) + " files, " + std::to_string(r.capped_files) +
+										" files of " + std::to_string(r.capped_bytes) + " bytes left out") !=
+			  std::string::npos);
+		reads_every_knob(real, 0); // the unwired files read as before
+	};
+	check_cap({std::uint64_t(-1), 3}, 3, size("selected") + size("change") + std::filesystem::file_size(real / w.names[2]));
+	check_cap({size("selected") + size("change"), std::uint64_t(-1)}, 2, size("selected") + size("change"));
+	check_cap({std::uint64_t(-1), 0}, 0, 0);
+	check_cap({0, std::uint64_t(-1)}, 0, 0);
+}
+
+// The default cap (A2): under a quarter of Linux's default vm.max_map_count (65530), a bound in bytes
+// (macOS has no RLIMIT_MEMLOCK bound), and the one the options carry.
+void defaults() {
+	constexpr auto cap = l::default_residency_cap;
+	check(cap.bytes == (256ull << 20) && cap.files == 16384);
+	check(cap.files <= 65530 / 4 && 65530 - cap.files >= 49146); // headroom of the default vm.max_map_count
+	check(cap.files > 6003);                                        // one mapping per file at S1000
+	check(cap.bytes < std::numeric_limits<std::uint64_t>::max() && cap.bytes > 4800000); // S1000's 4.8 MB fits
+	check(l::AgentStore::Options{}.residency_cap == cap);
+	check(l::DiskStoreOptions{}.residency_cap == cap);
+	check(l::ResidencyStats{}.cap_bytes == 0 && !l::AgentStore::Options{}.residency);
+}
+
 // 3. The report: the agent's log line at each state.
 void report() {
 	using S = l::ResidencyState;
@@ -444,6 +487,7 @@ int main(int argc, char **argv) {
 			check(writer.publish_json(knobs_json(0)) == 1);
 		}
 		report();
+		defaults();
 		if (::geteuid() == 0)
 			std::puts("test_store_residency: SKIP refused and partial: root is not bound by RLIMIT_MEMLOCK");
 		else {
@@ -459,6 +503,7 @@ int main(int argc, char **argv) {
 						static_cast<unsigned long long>(limit.rlim_cur));
 		else {
 			granted(real, root);
+			capped(real);
 			const auto exact = renamed(fresh(root / "renamed-twin"));
 			spawn(argv[0], "renamed", exact, {(root / "renamed").string()});
 			spawn(argv[0], "grown", 2 * std::uint64_t(::sysconf(_SC_PAGESIZE)), {(root / "grown").string()});

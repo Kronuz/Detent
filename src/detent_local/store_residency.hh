@@ -14,13 +14,14 @@ class StoreResidency {
 		std::string name;
 		bool changes = false; // renamed over or grown under its name (`selected`, `change`): checked each pass
 	};
-	explicit StoreResidency(bool enabled) noexcept;
+	StoreResidency(bool enabled, ResidencyCap cap) noexcept;
 	~StoreResidency();
 	StoreResidency(const StoreResidency &) = delete;
 	StoreResidency &operator=(const StoreResidency &) = delete;
 	// Makes the wired set `wanted`, names under `directory`: unwires the names that left, then wires
 	// the rest in order. A file that does not open, stat or map is skipped; the walk stops at the first
-	// lock the limit refuses (ENOMEM, EPERM, EAGAIN).
+	// lock the limit refuses (ENOMEM, EPERM, EAGAIN). A file that would pass the cap's bytes or files is
+	// left unwired and counted as capped; the walk goes on, a smaller one may fit.
 	void wire(int directory, std::span<const File> wanted) noexcept;
 	ResidencyStats stats() const noexcept { return stats_; }
 	// Counts the limit's refusal: `error`, and the RLIMIT_MEMLOCK soft limit now.
@@ -36,5 +37,6 @@ class StoreResidency {
 	void wire_pass(int directory, std::span<const File> wanted);
 	std::map<std::string, Mapping, std::less<>> wired_;
 	ResidencyStats stats_;
+	std::uint64_t held_bytes_ = 0; // the sum of wired_'s sizes, kept in step
 };
 } // namespace detent::local::detail
