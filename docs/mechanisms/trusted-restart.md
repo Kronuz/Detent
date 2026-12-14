@@ -6,12 +6,12 @@ A generation is verified once, by the build that writes it. A cold start (no pri
 
 ```text
 build (publication)                          cold start (RecoveryEngine::recover)
-  segments, .owner, .pack                      selected -> lease -> .image   (root: 320 B hashed)
-  .lease .image .live .read                    .live present?  no  -> full verified recovery (walk, 3 hashes/pack)
+  segments, .owner, .pack                      selected -> lease -> .image   (root: first 320 B hashed)
+  .lease .image (root, metadata) .live         .live present?  no  -> full verified recovery (walk, 3 hashes/pack)
   all synced, then the table replaced                           yes -> TrustedRestart::open
-                                                  .read  (digest, bindings)   .live (digest, bindings)
+                                                  metadata (.image 320-511: digest, bindings)   .live (digest, bindings)
                                                   per row: open .pack, mmap, no read, first-touch bits
-                                                  adopt rows -> sealed registry; counts from .read
+                                                  adopt rows -> sealed registry; counts from the metadata
                                                per segment: .owner record == row; named file == mapping (existing loop)
 ```
 
@@ -29,7 +29,7 @@ Fields, big-endian, `live_record.hh`:
 | 16 | 16 | reserved, zero; the decoder refuses anything else (the record holds nothing host-specific, so two builds of one input write the same bytes) |
 | 32 | 16 | generation id |
 | 48 | 32 | root checksum, equal to the table entry's root checksum |
-| 80 | 32 | the `.read` file's own trailing SHA-256 (bytes 160-191) |
+| 80 | 32 | SHA-256 of the reader metadata, `.image`'s bytes 320-511 (the table entry's `read`) |
 | 112 | 4 | row count n, equal to the root's `segments` |
 | 116 | 4 | zero |
 | 120 | 1028 | override histogram, 257 words |
@@ -39,21 +39,21 @@ Fields, big-endian, `live_record.hh`:
 
 Rows are strictly ascending by segment id, so they are the registry's order. A row needs a nonzero id, a length of at most one segment, at least one live page and no more live bytes than its length. The decoder refuses any other shape (`decode_live_record`).
 
-**Binding.** The trailing digest covers the file. The header binds it to the generation (id and root checksum) and to the exact `.read` file by that file's own digest, so a record or `.read` copied from another generation or another build of the same generation is refused; the table entry binds `.read` by its SHA-256. Three further checks run at the open, none needing I/O:
+**Binding.** The trailing digest covers the file. The header binds it to the generation (id and root checksum) and to the exact reader metadata by its SHA-256, so a record or an `.image` copied from another generation or another build of the same generation is refused; the table entry binds the root and the metadata by their SHA-256s. Three further checks run at the open, none needing I/O:
 
-1. The sum of the row lengths plus the root equals `.read`'s physical bytes, and the row count equals the root's `segments`.
-2. The derived counts add up to what the root and `.read` authenticate: the rows' live pages sum to `root.pages` and their live bytes to `root.bytes`; the histogram sums to `root.records`, its weighted sum equals `.read`'s override count and its highest nonzero bucket equals `.read`'s maximum overrides.
+1. The sum of the row lengths plus the root equals the metadata's physical bytes, and the row count equals the root's `segments`.
+2. The derived counts add up to what the root and its metadata authenticate: the rows' live pages sum to `root.pages` and their live bytes to `root.bytes`; the histogram sums to `root.records`, its weighted sum equals the metadata's override count and its highest nonzero bucket equals the metadata's maximum overrides.
 3. The segment holding the tree's first page (`root.tree.segment`) is one of the rows.
 
 The per-segment loop at the end of `recover` then reads each `.owner` record and requires it to equal the row's ownership (`DTSGOWN2`: id, length, checksum), and stats the named pack for owner, mode, link count, length and the identity of the mapped inode. That proves each row names a real, owned pack of the right length; it does not prove the rows are the set the root reaches. A digest-valid record with another generation's rows is caught by check 3 when the tree's segment changed; when only other segments differ, a read that reaches one of them finds no segment and reports `SourceFailure` (`PagedReadState::lookup`), never an exception. Binding the row set itself needs a manifest digest the root or the table authenticates; that is a format decision the design leaves open.
 
 **What the counts drive, and what is not caught.** The live pages and bytes decide which base segments a successor registry carries (`WarmRegistryMerge`) and which packs compaction picks; the histogram sets the successor's maximum overrides, which readers enforce. The sums above are the totals a builder defect or a damaged record can be caught on for free. A pair of rows whose pages were shifted between segments with the sums kept passes every check at the restart and is refused by the successor's warm validation at the next update (`invalid warm paged graph`), which then fails every update until the store is replaced. No read returns a wrong value on that path.
 
-**Order against the table.** `.live` is one more artifact of the generation, appended between `.image` and `.read` and written, synced and linked with the others before the table names it, so no durable table reaches a generation without it. Collection removes it with the generation's other files, after the generation's `.lease`.
+**Order against the table.** `.live` is one more artifact of the generation, appended after `.image` and written, synced and linked with the others before the table names it, so no durable table reaches a generation without it. Collection removes it with the generation's other files, after the generation's `.lease`.
 
 **Missing or damaged.**
 
-- Missing, or present and wrong (digest, binding, shape, size, an unsafe file, a missing `.read`, `.read` differing from the root or limits): the store is refused (`recover` throws). There is no second restart path; a refused store is repaired the way a corrupt one is, by a fresh copy (lead ruling 2026-11-04). The test suite's hand-installed stores derive both records once (`tests/detent_local/trusted_records.hh`).
+- Missing, or present and wrong (digest, binding, shape, size, an unsafe file, an `.image` that is not 512 bytes, metadata differing from the root or limits): the store is refused (`recover` throws). There is no second restart path; a refused store is repaired the way a corrupt one is, by a fresh copy (lead ruling 2026-11-04). The test suite's hand-installed stores derive both records once (`tests/detent_local/trusted_records.hh`).
 - A corrupt `selected`, root image or lease refuses the store: those are checked first.
 - The refusal applies wherever `RecoveryContext::trusted_start` is set, which `ManagedRecovery::capture` does for the agent's and the relay's cold start and for the recovery after their own publications ("A tier's own build" below). The full verified recovery stays for tools (`recover_generation`) and for tests that call the engine without the flag.
 
@@ -63,7 +63,7 @@ The per-segment loop at the end of `recover` then reads each `.owner` record and
 
 ## What startup does and does not do
 
-Reads and hashes: `selected`, the empty lease, the 320-byte root (hashed against the table entry), `.read` (its own digest), `.live` (its own digest), and per segment an `.owner` record and a stat. Per segment it opens the pack, checks owner, mode, link count and length, and `mmap`s it; it reads none of the pack. A counter proves it: `RecoveryMetrics::segment_hash_bytes` is 0, `root_hash_bytes` is 320, and `paged::hash_counts().page_calls` (a process-wide count of page digests) does not move (`test_testing_trusted_restart`).
+Reads and hashes: `selected`, the empty lease, the 512-byte `.image` (its 320-byte root hashed against the table entry, then its metadata against its own digest and `.live`'s), `.live` (its own digest), and per segment an `.owner` record and a stat. Per segment it opens the pack, checks owner, mode, link count and length, and `mmap`s it; it reads none of the pack. A counter proves it: `RecoveryMetrics::segment_hash_bytes` is 0, `root_hash_bytes` is 320, and `paged::hash_counts().page_calls` (a process-wide count of page digests) does not move (`test_testing_trusted_restart`).
 
 ## First touch
 
@@ -75,12 +75,12 @@ A successor's warm validation reads only changed pages of its base, through the 
 
 A generation is verified once, by the build that writes it, and the recovery that follows that publication does not verify it again (namespace design D12.2). `ManagedRecovery::capture` sets `trusted_start` for it as for a cold start, and `RecoveryEngine::recover` opens it with `TrustedRestart::open` unless the publication is a progress one (no new segment, which already hashes nothing):
 
-- **Cold or snapshot recovery** (no usable prior). The plan's `MappedRecoveryAdmission` already reserved a mapping and its tickets for each new pack. `open` reads `.read` and `.live` as a restart does, checks the same bindings and sums, takes each reserved mapping with `take_segment`, installs the pack file into it and appends it to the admission's target registry, which the plan's capability already points at.
+- **Cold or snapshot recovery** (no usable prior). The plan's `MappedRecoveryAdmission` already reserved a mapping and its tickets for each new pack. `open` reads `.image`'s metadata and `.live` as a restart does, checks the same bindings and sums, takes each reserved mapping with `take_segment`, installs the pack file into it and appends it to the admission's target registry, which the plan's capability already points at.
 - **Warm recovery** (a delta or a sparse compaction over a prior). A row of `.live` whose segment the prior's registry holds takes that mapping, with its first-touch state, after checking the ownership equals the row. Every other row is a new pack from the admission. The warm validator and the registry merge do not run.
 
 The packs this process just built carry no first-touch bits (`SegmentMapping::require_first_touch` is not called for them): their page digests and pack checksums were computed a moment earlier, from the bytes it wrote, and nothing about the file has been read since. A mapping carried from the prior keeps the bits it has, and a cold start still sets them. That is the same posture the full recovery left these packs in (no bitmap), so damage after the build is the scrub's: `PackScrub` reads the files and compares each against its owner record, and a report requests a repair. Test `damage` (`tests/detent_delivery/test_hash_once.cc`) damages a pack of the tier's own publication while the process runs and requires the scrub report, the repair and correct reads.
 
-What the recovery no longer does after a publication: hash any pack, hash any page, walk the graph, validate canonical packing and leaf semantics. What it keeps: the root image's checksum (320 bytes), `.read` and `.live` digests and bindings, the per-segment owner records and stats, and `take_view`'s comparison of the plan's expected counts with the ones the records carry.
+What the recovery no longer does after a publication: hash any pack, hash any page, walk the graph, validate canonical packing and leaf semantics. What it keeps: the root image's checksum (320 bytes), the metadata's and `.live`'s digests and bindings, the per-segment owner records and stats, and `take_view`'s comparison of the plan's expected counts with the ones the records carry.
 
 **Counters.** `paged::hash_counts()` counts every page, pack and metadata hash the process runs; `paged::built_hash_counts()` counts the page and pack bytes builds hash to write their own generations (`paged_packer.cc`, `paged_segment_builder.cc`); `distribution::frame_hash_counts()` counts frame SHA-256 bytes encoded or decoded. `delivery::HashStats` composes them: `built_bytes()` is the build's own, `checked_bytes()` is every other page, pack and metadata hash (re-validation, first touch, restart), and `total_bytes()` adds the frames. A tier is a process, so the process-wide counters are the tier's: `CoordinatorStatus::hash`, the relay's `/v1/health` bundle fields `hash_*_bytes`, and the agent's log line after each publication. `test_delivery_hash_once` reads differences of them around a bootstrap and a delta.
 

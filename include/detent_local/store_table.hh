@@ -28,7 +28,7 @@ struct TableEntry {
 	GenerationId generation{};
 	std::uint32_t ordinal = 0; // build ordinal: 0, or r + 1 for a repair of ordinal r
 	std::uint64_t root_length = 0;
-	std::array<char, 32> root{}, read{}; // SHA-256 of `.image` and `.read`
+	std::array<char, 32> root{}, read{}; // SHA-256 of `.image`'s root (`root_length` bytes) and of its metadata
 	bool operator==(const TableEntry &) const = default;
 };
 // An entry of a verified table page, read in place, or none: like main's `const TableEntry *`, it borrows
@@ -65,13 +65,17 @@ class TableRefused : public std::runtime_error {
   public:
 	using std::runtime_error::runtime_error;
 };
-// A whole store of an older layout: a table of an older layout, or a root it names in an older format.
-// No other layout is read (D43): the agent refuses the store once and bootstraps a fresh copy. A newer
-// layout is not this agent's to remove: it fences like damage.
+// A whole store of another layout: a table of another layout, older or newer, or a root it names in an
+// older format. No other layout is read (D43): the agent refuses the store once, under its owner lock,
+// and bootstraps a fresh copy; a reader reports it and leaves the store to the agent.
 class LayoutRefused : public TableRefused {
   public:
 	using TableRefused::TableRefused;
 };
+// The layout bytes a table's first `table_layout_bytes` hold: throws LayoutRefused when they name another
+// layout. Every size rule is its layout's, so a read checks this before bounding a table's size.
+inline constexpr std::size_t table_layout_bytes = 12;
+void refuse_other_layout(std::span<const char> head);
 inline constexpr std::size_t table_page_bytes = 4096;
 // An entry's encoding: its name's length byte and bytes, then 136 bytes of fields.
 constexpr std::size_t table_entry_bytes(std::size_t name) noexcept { return 137 + name; }
@@ -83,7 +87,7 @@ static_assert(table_entry_bytes(255) < table_page_bytes);
 // verifies a page. With an account, a verified page is marked (VerifiedPages) and not hashed again.
 class PagedTable {
   public:
-	// Throws TableRefused, LayoutRefused for a whole table of an older layout.
+	// Throws TableRefused, LayoutRefused for a table of another layout (its layout field alone decides).
 	explicit PagedTable(std::vector<char> bytes, std::shared_ptr<distribution::StorageLedger> account = {});
 	// The table `size` bytes long open at `fd`, mapped read-only as segments are: a read touches only the
 	// header, the index and the pages it reaches. Throws std::system_error when it cannot map.

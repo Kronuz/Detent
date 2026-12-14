@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <sys/stat.h>
@@ -71,9 +72,14 @@ inline void read_generation_record(int fd, std::span<char> bytes) {
 // when the image it names is gone, so the table moved on and the caller reads it again.
 struct Selected {
 	Descriptor descriptor;
-	// The image select_entry read: attach checks it, not reads it again.
+	// The `.image` record select_entry read, its root and its reader metadata: attach checks both, from
+	// that one read of one inode.
 	std::array<char, paged::root_bytes> image{};
+	std::array<char, prepared_metadata_bytes> metadata{};
 };
+// Whether `image` begins with a whole root of an older format whose digest is `root`, its entry's: the
+// store is of another layout (D43).
+bool older_root(std::span<const char> image, const std::array<char, 32> &root);
 // The table entry `name` (D8), or the table's only entry when `name` is empty.
 std::optional<Selected> read_selected(int directory, uid_t owner, std::string_view name = {});
 // The table, its header and index checked; nullopt when a publish renamed the next one over it since the
