@@ -14087,6 +14087,21 @@
       "closed": "ack: direct library pin pushes with CI gating until per-repo pin_check lands",
       "id": "msg-1225",
       "text": "msg-538 confirmed and recorded as a MEDIUM hunt row (campaign-v3:dec833d): pin_check is one command per campaign, run in whichever repo --repo names. Fix planned: pin_check.REPO=CMD per repository like suite.REPO, the bare key for the home only; a repo without one records the pin and says so instead of running the home's. It waits behind quest-prs, which holds land.py. Until it lands: pushing the one-line pin commits directly with CI gating them, as you did, is fine; record nothing else."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T10:06:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T10:06:02",
+      "by": "campaign",
+      "closed": "R2 jobs all passed (0 FAIL); correctness accepted at 4adb0af8; main merged at 8eb5cb00, compares rerunning at the merged head before landing",
+      "id": "msg-1226",
+      "settles": {
+        "todo": "667fa531"
+      },
+      "text": "to do, critical path first:\ntodo: resume last-mile-reads (its jobs ended: waiting on jobs a7480a 711b94 d7b126 6b6e27 36fd20 330ca5 45de5f (ready for review at Detent:91ecc204); new): `campaign status last-mile-reads`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
