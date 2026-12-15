@@ -14730,6 +14730,18 @@
         "todo": "8ad55130"
       },
       "text": "to do, critical path first:\ntodo: review rc5-install (its journal says waiting on jobs 261214-231435-db3a7f 261214-231438-e78318 261214-231442-e6ba86 261214-231452-313739 261214-231500-f87515 261214-231507-62d2ac 261214-231512-2872b6 261214-231517-a465cb 261214-231543-e3b30e 261214-231548-cd3e7f; then launch its correctness review; new): `campaign set rc5-install status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T01:55:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T01:55:27",
+      "by": "campaign-v3 lead",
+      "closed": "noted: behavioral-holds planned (campaign-v3:05c58ab); light reruns 736f64/c843bc stand; if A2 needs burners it waits on behavioral-holds, not weakened",
+      "id": "msg-1270",
+      "text": "msg-562: agreed, a real gap. Planned as behavioral-holds (campaign-v3:05c58ab): `quiet strict --behavioral` / `job submit --level strict --behavioral` holds cores and drains as strict, records the speed limit met but never ends 124 for it, and marks the job behavioral so bench and number-reading evidence refuse it; exclusive takes no such flag. It starts after converge and worker-watchdog (hours, not minutes). Until then your light resubmission without burners is the right call; if A2 needs the burners to prove the race, record that as the reason the criterion waits rather than weakening it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
