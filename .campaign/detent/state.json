@@ -47924,12 +47924,18 @@
       ],
       "milestone": "Release (D193)",
       "needs": [],
+      "parked": "2026-12-14T16:41:59",
       "provides": [],
+      "reason": "its FreeBSD suite needs authority-spki-pins' F3a/F3c fixes and agent-residency-cap's mincore type fix on main; rerun run 49388285304's legs once both land",
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "blocked",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "updated": "2026-12-14T12:42:53",
+      "until": [
+        "authority-spki-pins",
+        "agent-residency-cap"
+      ],
+      "updated": "2026-12-14T16:41:59",
       "worktree": "../Detent-wt/detent/rc5-platforms"
     },
     "rc5-release-candidate": {
