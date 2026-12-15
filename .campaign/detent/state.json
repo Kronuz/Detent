@@ -51762,6 +51762,7 @@
       "consumes": [],
       "files": [
         "tests/detent_reader/test_reader_core.cc",
+        "tests/detent_reader/thread_count.hh",
         "src/detent_local/lazy_page_access.cc",
         "src/detent_local/lazy_page_access.hh",
         "src/detent_reader/**"
@@ -51775,7 +51776,7 @@
       "risk": "normal",
       "status": "active",
       "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
-      "updated": "2026-12-15T11:12:11",
+      "updated": "2026-12-15T14:45:48",
       "worktree": "../Detent-wt/detent/reader-shared-chain-flake"
     },
     "reader-test-thread-count": {
