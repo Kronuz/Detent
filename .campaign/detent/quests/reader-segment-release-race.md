@@ -5,32 +5,39 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A mapped segment of a reader's local generation (`PageTable::State::Segment`, its `VerifiedPages`
+and mapping) is destroyed only after every thread that can still resolve through it has finished:
+no reader thread reads `VerifiedPages` or the mapping of a segment `release` freed. Main's
+linux-tsan `test_reader_core` failure (run 49488791503 at Detent:0522d865, hunt row: TSan write in
+`release` via `~VerifiedPages` (`lazy_page_access.cc:68`, `verified_pages.hh:11`) against an atomic
+read in `VerifiedPages::test` (`verified_pages.hh:20`) from `PageTable::resolve` under `detent_get`,
+`core.cc:835`) is a use-after-free, not a benign race.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause is named in the journal with the interleaving (who drops the last holder while
+  whom resolves) and every path that can reach `release` or a slot's retirement while a resolve
+  holds a raw `Segment*` or a span into its mapping is tabled (site, its guard, the test per
+  site); the class is closed, not the instance.
+- A2 A deterministic test drives the interleaving (a hook or barrier holds a resolve while the
+  generation retires or adopts) and fails without the fix (--fails-without), and
+  `test_reader_core` passes 50 of 50 under TSan (Linux, the CI tsan configuration, as a job or
+  the `ci:` linux-tsan leg at the head).
+- A3 The suite passes; CI's linux-tsan is green at the head.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None changed: the reader C API (`detent_get`) and the file formats are untouched.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-15): opened from the hunt row because main's CI is red on it (linux-tsan at
+  Detent:0522d865); Release milestone.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
