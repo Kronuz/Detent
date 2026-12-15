@@ -15012,6 +15012,19 @@
         "todo": "d81a28dd"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-services (its journal waits on jobs 261215-072302-59e292, which passed 6 h ago; new): `campaign status rc5-services`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T13:46:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T13:46:04",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign install notice",
+      "id": "msg-1290",
+      "notice": "skill installed 2f7e8b00229831487c69cf99a96d56a738945780",
+      "text": "campaign skill: agent-campaign:2f7e8b0 installed here, 3 commits: agent-campaign:f00d716 ci: one run per branch across push and pull_request; agent-campaign:0eeb096 campaign: land verdict-word (#59); agent-campaign:2f7e8b0 campaign: land agent-economy (#61)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
