@@ -6,7 +6,8 @@
 # commit an incremental build compiles only version.cc and names it; a rebuild by another user, whose git
 # refuses the checkout (dubious ownership), names it too. Then Version.cmake's precedence in
 # script mode. Generators from DETENT_VERSION_GENERATORS (default Ninja when found, and Unix Makefiles);
-# extra configure arguments from DETENT_INSTALL_CMAKE_ARGS.
+# extra configure arguments from DETENT_INSTALL_CMAKE_ARGS. No compiler launcher: a cache that clones its
+# objects (ccache file_clone) gives them the cached mtime, older than the fetched sources, so they rebuild.
 set -eu
 [ $# -eq 1 ] || { echo "usage: git_version.sh OUT" >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
@@ -58,6 +59,7 @@ for generator in $generators; do
   cmake -S "$out/repo" -B "$b" -G "$generator" -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_TESTS=OFF \
     -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_INSTALL_TESTING=ON \
     -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_MANAGED_AGENT=OFF \
+    -DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER= \
     ${DETENT_INSTALL_CMAKE_ARGS:-} > "$b.configure.log" 2>&1 || { tail -40 "$b.configure.log"; echo "FAIL $tag: configure"; failures=$((failures + 1)); continue; }
   # shellcheck disable=SC2086
   cmake --build "$b" --parallel "${DETENT_INSTALL_JOBS:-4}" $targets > "$b.1.log" 2>&1 || { tail -40 "$b.1.log"; echo "FAIL $tag: build"; failures=$((failures + 1)); continue; }
