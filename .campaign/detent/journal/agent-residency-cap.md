@@ -1,6 +1,6 @@
 # agent-residency-cap: journal
 
-State: waiting on jobs 261214-160601-e1c7d7 261214-160603-6d674b 261214-160605-4fa127 261214-160608-27aaa7 261214-160253-b279ad (probe, docs check, reviewer probes, suite, F1 fails-without; ready for review at the head)
+State: ready for review (merged main 0164e1cf; docs check + suite rerun at head)
 Quest: .campaign/detent/quests/agent-residency-cap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
