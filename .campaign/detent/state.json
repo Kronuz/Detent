@@ -15744,7 +15744,7 @@
       "risk": "normal",
       "status": "landed",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "updated": "2026-12-14T19:22:53",
+      "updated": "2026-12-14T19:27:21",
       "worktree": ""
     },
     "authority-stop-tests": {
