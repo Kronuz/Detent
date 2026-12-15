@@ -9,15 +9,19 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Probe: the seal pin (X-Detent-Seal == the oracle table's index) plus mismatch diagnostics, without
+the fix, under load. Hypothesis: D136's idle seal (ServiceOptions::seal_after, 1 s default,
+service_runtime.cc ~1862) lands while the test walks its cursors, so ring_start moves from s to
+head after the oracle was built from the layout at s.
 
 ## Next
 
-1. <step>
+1. Fix: seal_after = 1 min in the test (the bound service.cc allows), the pin keeps any later seal
+   named; reproduction 50 of 50 under load at the head, fails-without at the base.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
