@@ -49194,10 +49194,49 @@
         "site/src/content/docs/reference/cli/detent-agent.md",
         "site/src/content/docs/reference/cli/detent-authority.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T07:15:03",
+          "ci": {
+            "carried": true,
+            "commit": "b298b49a5f6ecce96e3cb2d1385db90c06397911",
+            "runs": [
+              49552930165,
+              49552681980,
+              49552681552,
+              49552681580
+            ]
+          },
+          "commit": "a6f8211a5a36c558a511d04b5241ef945df40791",
+          "criteria": {
+            "A1": "261215-053559-f25c5c (passed at 964843b002d9; only 1 merge from main since, none touching its files), 261215-053552-ef993d (passed at 964843b002d9; only 1 merge from main since, none touching its files), 261215-053542-e7c8a9 (passed at 964843b002d9; only 1 merge from main since, none touching its files), 261215-053550-df5de2 (passed at 964843b002d9; only 1 merge from main since, none touching its files), 261215-053547-fe7d79 (passed at 964843b002d9; only 1 merge from main since, none touching its files); fails without: 261214-231442-e6ba86, 261214-231517-a465cb, 261215-030900-28a1a0, 261215-030903-61e84b, 261215-053545-5001f5",
+            "A2": "261215-053542-e7c8a9 (passed at 964843b002d9; only 1 merge from main since, none touching its files)",
+            "A3": "261215-053547-fe7d79 (passed at 964843b002d9; only 1 merge from main since, none touching its files); fails without: 261214-231452-313739",
+            "A4": "261215-053554-2f0b18 (passed at 964843b002d9; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "b298b49a5f6ecce96e3cb2d1385db90c06397911",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-053559-f25c5c",
+              "level": "light",
+              "seconds": 776.7,
+              "state": "done",
+              "what": "rc5-install check suite at b298b49a5f6e"
+            }
+          ],
+          "final": true,
+          "from": "32efd192c771257d6439752d68503ad5786d0375",
+          "reason": "",
+          "tested": "a6f8211a5a36c558a511d04b5241ef945df40791"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "authority-spki-pins"
@@ -49205,9 +49244,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Clean install per profile, pinned dependencies, --version and library version exports",
-      "updated": "2026-12-15T07:14:26",
+      "updated": "2026-12-15T07:15:21",
       "worktree": "../Detent-wt/detent/rc5-install"
     },
     "rc5-platforms": {
