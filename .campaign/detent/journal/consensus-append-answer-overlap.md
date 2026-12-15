@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -321,11 +321,13 @@ reads while the Worker waited (maintenance due) without retrying. Fixed consensu
 Not checked by the reads arm: reads completing. Most forwarded reads are rejected NotLeader (100-200:
 52 taken, 6 ready, 39 rejected; 300-600: 7, 4, 3); the reviewer saw the same with and without
 candidates ("not examined", follower-read mechanism). The arm checks B5's property (no link held,
-no lapse), not read latency. Probe 261214-201922-b08c6d at 2a396f7, pending.
+no lapse), not read latency. Probe 261214-201922-b08c6d at 2a396f7, read whole (123 lines):
+read_lease_test every case ok; worker_test whole 96369/0 (lease-slot 110/0, lease-cover 20/0,
+lease-install 16/0, lease-held 6/0, continuation-pack 2/0); append_overlap six arms passed, 0 lapses.
 
 ## Next
 
-1. Read b08c6d whole: fix what fails; then the round's evidence (A1 arms and fails-without at
+1. Round 5 evidence at consensus:2a396f7 (Evidence); read each whole; then campaign verify; the (A1 arms and fails-without at
    consensus:a0a9561's core.h/worker.h, A2/A3, 54 mutants, warm build, verify), push, State.
 
 Round 4 (done):
