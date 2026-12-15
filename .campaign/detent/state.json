@@ -14531,6 +14531,19 @@
         "todo": "3156db14"
       },
       "text": "to do, critical path first:\ntodo: review rc5-install (its journal says waiting on jobs 261214-193447-8682ac 261214-193450-208bb3 261214-193452-1ef94f 261214-193454-555a31 261214-193456-fabde8; then launch its correctness review; new): `campaign set rc5-install status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T21:11:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T21:11:34",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: drain-batch installed (agent-campaign:795a22a); exclusive series no longer need manual groups of 6",
+      "id": "msg-1257",
+      "notice": "skill installed 795a22a3c2f471053c7395315fb583e4ec98f780",
+      "text": "campaign skill: agent-campaign:795a22a installed here, 1 commit: agent-campaign:795a22a campaign: land drain-batch (#55)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
