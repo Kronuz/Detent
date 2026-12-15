@@ -1,6 +1,6 @@
 # authority-stop-tests: journal
 
-State: waiting on jobs 261214-201730-b5f375 261214-202815-b4c9b0 261214-202819-578b39 261214-202822-d88e34 261214-202825-21962a
+State: ready for review
 Quest: .campaign/detent/quests/authority-stop-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,12 +9,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 at Detent:5e0a6ce3 (code), jobs in the quest's own slot:
-A1 restart_wake x3 261214-202815-b4c9b0; A2 daemon_stop x3 261214-202819-578b39; A1 fails-without at
-main's restart_wake.cc 261214-202822-d88e34; A2 fails-without at main's daemon_stop.sh
-261214-202825-21962a; A3 suite 261214-201730-b5f375. The first four (261214-20172x) had their options
-fused into the command (zsh does not split `$S`) and were cancelled. Probe 261214-193611-217539 starved in the queue
-for 40 min and was cancelled.
+Round 2 at Detent:492ada24 (code): daemon_stop's precondition counted the wrong name. A1 is done
+(261214-202815-b4c9b0; fails without 261214-202822-d88e34). Resubmitting A2 x3 and the A3 suite.
+
+Round 1 jobs at Detent:5e0a6ce3: A2 261214-202819-578b39 failed on the setup's own check, "the first
+start left 1 journal data files: journal-0000000000000001" (plus manifest, owner.lock): the glob
+`generation-*` matched nothing and stayed literal. At journal:496f8be a version 1 frontier's data file
+is `journal-<16 hex>` (`generation_name`), version 2's `generation-<32 hex>`; the authority's is
+version 1. Suite 261214-201730-b5f375 failed only on daemon_stop. A2 fails-without at main's chmod 500
+setup 261214-202825-21962a failed as intended.
 
 ## Cause (both preconditions, not authority behavior)
 
@@ -30,7 +33,7 @@ for 40 min and was cancelled.
 
 ## Next
 
-1. Read the round's jobs; if A2 passes, confirm restart.err's reason is the worker fence (EFBIG).
+1. Read round 2's A2 x3 and suite; if A2 passes, confirm restart.err's reason is the worker fence (EFBIG).
 
 ## Blocked on
 
@@ -65,3 +68,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   within the file; the election's append grows it and fails with EFBIG, so the worker fences in the
   leader wait. docs/mechanisms/server-composition.md row T8 says "a read-only directory": outside
   this quest's file set, for the lead.
+- daemon_stop round 2: the data file is matched by both of the journal's names under nullglob, and
+  exactly one is still required (D152: the check is kept, it counted the wrong name). The journal
+  truncates its data file to the frontier at close and never preallocates it (only turn_log does,
+  unused here), so the election's append must grow it past the limit.
