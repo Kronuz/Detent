@@ -1,6 +1,6 @@
 # authority-stop-tests: journal
 
-State: ready for review
+State: waiting on jobs 261214-201720-a3d7dd 261214-201723-1e4e2e 261214-201725-e3c52e 261214-201728-b44ff7 261214-201730-b5f375
 Quest: .campaign/detent/quests/authority-stop-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,8 +9,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Probe 261214-193611-217539 at Detent:5e0a6ce3 (warm slot detent-authority-spki-pins): restart_wake's
-round lines and daemon_stop's restart fault (RLIMIT_FSIZE), with the restart's stderr and log.
+Round 1 at Detent:5e0a6ce3 (code), jobs in the warm slot detent-authority-spki-pins (landed quest's):
+A1 restart_wake x3 261214-201720-a3d7dd; A2 daemon_stop x3 261214-201723-1e4e2e; A1 fails-without at
+main's restart_wake.cc 261214-201725-e3c52e; A2 fails-without at main's daemon_stop.sh
+261214-201728-b44ff7; A3 suite 261214-201730-b5f375. Probe 261214-193611-217539 starved in the queue
+for 40 min and was cancelled.
 
 ## Cause (both preconditions, not authority behavior)
 
@@ -26,7 +29,7 @@ round lines and daemon_stop's restart fault (RLIMIT_FSIZE), with the restart's s
 
 ## Next
 
-1. Read the probe; fix what it shows; then the round: State ready for review, A1/A2 jobs, fails-without.
+1. Read the round's jobs; if A2 passes, confirm restart.err's reason is the worker fence (EFBIG).
 
 ## Blocked on
 
