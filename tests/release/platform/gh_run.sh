@@ -5,19 +5,22 @@
 #   gh_run.sh --same-tree COMMIT HEAD   (exits 0 when HEAD differs from COMMIT only under .campaign/)
 # The commit must be a pushed branch's head, or that head may add only .campaign/ commits (the campaign's journal),
 # whose run then counts too; --no-suite applies to a dispatch. --mutant keeps `FAIL` only on a leg's refusal check
-# ("Detent accepted"), so a mutant run passes as fails-without only when that check caught it.
+# ("Detent accepted"): it prints only the leg's precondition lines and that FAIL, so a mutant run passes as
+# fails-without only when that check caught it.
 # Exits 0 when every named job succeeded. gh needs a token that can dispatch workflows (GH_TOKEN).
 set -uo pipefail
 repo=${DETENT_GH_REPO:-Kronuz/Detent}
 workflow=release-platforms.yml
 suite=true mutant=false
-# HEAD descends from COMMIT and changes nothing outside .campaign/ (GitHub's compare, so neither need be local).
+# HEAD descends from COMMIT and changes nothing outside .campaign/ (GitHub's compare, so neither need be local):
+# a rename counts its old name too, and a compare at GitHub's 300-file cap may hide files, so it refuses.
 same_tree() { # COMMIT HEAD
 	[[ $1 == "$2" ]] && return 0
 	local out
-	out=$(gh api "repos/$repo/compare/$1...$2" --jq '.status, (.files[].filename)') || return 1
-	[[ $(head -1 <<<"$out") == ahead ]] || return 1
-	! tail -n +2 <<<"$out" | grep -qv '^\.campaign/'
+	out=$(gh api "repos/$repo/compare/$1...$2" --jq '.status, (.files | length), (.files[] | .filename, (.previous_filename // empty))') || return 1
+	[[ $(sed -n 1p <<<"$out") == ahead ]] || return 1
+	(($(sed -n 2p <<<"$out") < 300)) || return 1
+	! tail -n +3 <<<"$out" | grep -qv '^\.campaign/'
 }
 while [[ ${1:-} == --* ]]; do
 	case $1 in
@@ -73,7 +76,7 @@ for job in "$@"; do
 	echo "=== job $job: ${conclusion:-missing}"
 	[[ -n $id ]] || { status=1; continue; }
 	if $mutant; then
-		job_log "$id" | sed -E '/Detent accepted/!s/FAIL/MISS/g'
+		job_log "$id" | grep -a -E '^(--- leg |mode [0-9]+$|uid [0-9]+ write: succeeds$|FAIL [^ ]+: Detent accepted )'
 	else
 		job_log "$id"
 	fi
