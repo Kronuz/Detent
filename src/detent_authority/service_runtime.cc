@@ -320,9 +320,14 @@ struct Service::Runtime {
 	Runtime(const ServiceOptions &options, detent::OwnerLoop &owner)
 		: io(owner.io()), scheduler(owner.scheduler()), wake(owner.wake()) {
 		using Policy = kronuz::journal::CompletionPolicy;
+#ifdef __FreeBSD__
+		(void)options;
+		const auto policy = Policy::Automatic; // mutant: FreeBSD stays on its native backend
+#else
 		const auto policy = options.storage_backend == "native"	  ? Policy::RequireNative
 							: options.storage_backend == "fallback" ? Policy::Fallback
 																	: Policy::Automatic;
+#endif
 		for (auto *each : {&queue, &history_queue})
 			*each = std::make_shared<kronuz::journal::NativeCompletionQueue>(policy);
 		driver = std::make_shared<Driver>(scheduler, queue, true);
