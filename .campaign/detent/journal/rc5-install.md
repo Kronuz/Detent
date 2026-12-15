@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: ready for review
+State: waiting on jobs 261215-053542-e7c8a9 261215-053545-5001f5 261215-053547-fe7d79 261215-053550-df5de2 261215-053552-ef993d 261215-053554-2f0b18 261215-053559-f25c5c
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,8 +31,10 @@ Round 5, F5 (closure review: the release install ships zstd's development files)
 ## Next
 
 1. Lead: land compressors:4de3c206 on compressors main once run 49551989304 is green.
-2. Lead: `campaign accept rc5-install correctness --confirm F1=<Release install run at this head>
-   F2=<docs> F3=<pins> F4=<git_version> F5=<clean_install>` with the jobs in Evidence.
+2. Lead: `campaign accept rc5-install correctness --confirm F1=<Release install 49552930165>
+   F2=261215-053552-ef993d F3=261215-053547-fe7d79 F4=261215-053550-df5de2 F5=261215-053542-e7c8a9`
+   (F5 fails without: 261215-053545-5001f5). compressors: fix job 261215-053220-95960f, mutant probe
+   261215-053228-c56966 (expected to fail `compressors_pinned_install`).
 
 ## Blocked on
 
@@ -49,10 +51,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | suite 261215-035023-3b57dc (passed), clean_install 261215-030854-2fb19b (passed), git_version 261215-030857-6692d2 (passed, 26 rows; fails without: 261215-030900-28a1a0 at mutant/rc5-install-stamp Detent:933eceb5, killed by the 8 no-change rows only; 261215-030903-61e84b at mutant/rc5-install-F4-r4 Detent:52565259, killed by the 2 other-user rows only), pins 261215-030906-1efb17 (passed), docs (F2) 261215-030911-9d055e (passed); ci: Release install 49526257582 at Detent:a4ce535d green on all four legs (F1) |
-| A2 | 261215-030854-2fb19b (passed) |
-| A3 | 261215-030906-1efb17; fails without: 261214-231452-313739 (mutant Detent:5399a1df; check_pins.cmake unchanged since) |
-| A4 | 261215-030909-db6b35 (passed) |
+| A1 | suite 261215-053559-f25c5c, clean_install 261215-053542-e7c8a9 (F5: whole prefix per profile; fails without: 261215-053545-5001f5 at mutant/rc5-install-F5 Detent:da0ad987), git_version 261215-053550-df5de2, pins 261215-053547-fe7d79, docs (F2) 261215-053552-ef993d; ci: Release install 49552930165 (dispatch at Detent:b298b49a; F1), CI 49552681980 |
+| A2 | 261215-053542-e7c8a9 |
+| A3 | 261215-053547-fe7d79; fails without: 261214-231452-313739 (mutant Detent:5399a1df; check_pins.cmake unchanged since) |
+| A4 | 261215-053554-2f0b18 |
 
 Round 4 (git log has it whole): CI red at db3b04d0 (49516628198) was the runners' git config trusting
 every directory, fixed by Detent:6b16c682 (49526257582 green); suite cce0e9 failed only
