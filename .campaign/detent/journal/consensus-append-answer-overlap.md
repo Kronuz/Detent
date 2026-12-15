@@ -68,7 +68,7 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 
 ## Next
 
-1. Read probes 261215-021849-6e2225 (head b360fd0) and 261215-021851-4b2804 (mutant
+1. Read probes 261215-022425-283fd5 (head b37502b) and 261215-021851-4b2804 (mutant
    held-after-preparation) whole: the new row passes at head and fails at the mutant; the commit
    stall's values against the bound in both checkpoint arms.
 2. Round 6 evidence at the fixed head: A1 six arms, fails-without (main; the B6 mutant on the
@@ -97,8 +97,8 @@ fails-without main 39edcd, e0a05c, round 4 cb7bf6, 3cd25d, 236e0b; A2/A3 261214-
 The durability review r5 read each (its section 2).
 
 Round 6 (B6), probes before evidence:
-- 261215-021849-6e2225 at consensus:b360fd0: worker_test --lease-slot, append_overlap 300 600 and
-  100 200 checkpoint (the commit stall). Pending.
+- 261215-022425-283fd5 at consensus:b37502b (6e2225 at b360fd0 was cancelled as superseded):
+  worker_test --lease-slot, append_overlap 300 600 and 100 200 checkpoint (the commit stall). Pending.
 - 261215-021851-4b2804 at the held-after-preparation mutant (consensus:d985334 on b360fd0): the same;
   "slot, preparation" and the stall check must fail. Pending.
 
