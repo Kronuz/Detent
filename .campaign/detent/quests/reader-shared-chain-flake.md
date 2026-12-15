@@ -5,32 +5,35 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`test_reader_core`'s shared_chain passes on linux-x86_64-gcc as reliably as elsewhere, and the cause
+of "publish N holds 492028 mapped bytes, more than the tenth delta's 487692: a collected delta's
+segment is still offered" is named: a test oracle reading a mapping total before collection is
+due (a test race), or a reader that keeps offering a collected delta's segment (a product bug).
+Seen twice, both on linux-x86_64-gcc CI with the same byte counts: rc5-platforms run 49514603132
+(publish 21, Detent:ea59731f) and main run 49573331060 (publish 15, Detent:a6f8211a). Not
+reader-segment-release-race's class (its review C4). Hunt row: .campaign/detent/hunt.md.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 [manual] The cause, with evidence in the journal: a reproduction (repeats under load, or a
+  hook that forces the ordering) failing at main, and the mechanism with file:line.
+- A2 The fix's test fails at main and passes at the fix (a job each), and shared_chain passes 50 of
+  50 at the fix under the Linux gcc build (a job, or the CI leg rerun at the head).
+- A3 The suite, and CI green at the head.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None: the reader's offered segments keep their documented bound (reader.md).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-15): main's CI is red on this flake; release quests land after it is fixed or
+  named. A check is never loosened (D152).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None yet.
