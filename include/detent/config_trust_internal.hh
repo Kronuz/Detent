@@ -86,9 +86,10 @@ inline bool trivial_nfs4_acl(std::span<const unsigned char> bytes, mode_t mode) 
 		at += 4;
 		return true;
 	};
-	// READ_DATA and READ_NAMED_ATTRS read, WRITE_DATA and APPEND_DATA write, EXECUTE executes; READ_ATTRIBUTES,
-	// READ_ACL and SYNCHRONIZE are in every trivial ACL. Any other bit is beyond the mode.
-	constexpr std::uint32_t reads = 0x1 | 0x8, writes = 0x2 | 0x4, executes = 0x20, always = 0x80 | 0x20000 | 0x100000;
+	// READ_DATA reads, WRITE_DATA and APPEND_DATA write, EXECUTE executes; READ_NAMED_ATTRS, READ_ATTRIBUTES,
+	// READ_ACL and SYNCHRONIZE are in every trivial ACL (FreeBSD's and OpenZFS's servers grant them whatever the
+	// mode). Any other bit is beyond the mode.
+	constexpr std::uint32_t reads = 0x1, writes = 0x2 | 0x4, executes = 0x20, always = 0x8 | 0x80 | 0x20000 | 0x100000;
 	auto within = [&](std::uint32_t mask, mode_t r, mode_t w, mode_t x) {
 		return !(mask & ~(reads | writes | executes | always)) && (!(mask & reads) || mode & r) &&
 			   (!(mask & writes) || mode & w) && (!(mask & executes) || mode & x);

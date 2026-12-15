@@ -16,8 +16,9 @@ only when its ACL grants nothing the mode does not show.
 
 `trivial_nfs4_acl` decodes the XDR `nfsace4` array. It is trivial when every ACE allows or denies
 `OWNER@`, `GROUP@` or `EVERYONE@`, and no `GROUP@` or `EVERYONE@` allow grants beyond the mode's
-group or other bits: read (`READ_DATA`, `READ_NAMED_ATTRS`), write (`WRITE_DATA`, `APPEND_DATA`),
-execute, plus `READ_ATTRIBUTES`, `READ_ACL` and `SYNCHRONIZE`. Any other principal, ACE type or
+group or other bits: read (`READ_DATA`), write (`WRITE_DATA`, `APPEND_DATA`), execute, plus
+`READ_NAMED_ATTRS`, `READ_ATTRIBUTES`, `READ_ACL` and `SYNCHRONIZE`, which FreeBSD's and OpenZFS's
+servers grant `GROUP@` and `EVERYONE@` whatever the mode. Any other principal, ACE type or
 permission, an ACL over 1 KiB, or malformed bytes refuse. `OWNER@` is not limited: the reader
 already requires the owner to be root or the effective user. Unit cases:
 `tests/detent/test_config_acl_policy.cc`, the client ACLs of probe job 261209-053034-0c0cb0 by value.
@@ -26,12 +27,13 @@ already requires the owner to be root or the effective user. Unit cases:
 
 `acl_leg.sh NAME DIR AGENT` runs as root on a directory of the file system under test:
 
-1. Writes `{}` to a subject and a control file, root-owned, mode `0644`.
+1. Writes `{}` to a subject and a control file, root-owned, mode `0644`, and a second control at
+   `0600`, the secrets file's mode.
 2. Adds `allow` write and append for uid 2001 to the subject (FreeBSD `setfacl`, Linux `nfs4_setfacl`).
 3. Asserts the condition: the mode still shows no group or other write, and uid 2001's append
    succeeds and grows the file. Without it the leg proves nothing and fails.
 4. Asserts that `detent-agent --config FILE --status` refuses the subject ("private configuration
-   ownership, permissions or size") and reaches `--status` with the control.
+   ownership, permissions or size") and reaches `--status` with both controls.
 
 | Leg | Where | File system | Mutant |
 | --- | --- | --- | --- |

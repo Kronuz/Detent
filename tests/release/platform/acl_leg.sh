@@ -3,7 +3,7 @@
 #   acl_leg.sh NAME DIR AGENT
 # DIR is on the file system under test; AGENT is a built detent-agent. The leg first proves that uid
 # 2001's write to a mode-0644 file succeeds through a named-user ACE, then that Detent refuses that
-# file and accepts an identical one without the ACE. Each failure prints `FAIL <what>`.
+# file and accepts an identical one without the ACE, and one at mode 0600. Each failure prints `FAIL <what>`.
 set -u
 name=$1 dir=$2 agent=$3
 foreign=2001
@@ -36,8 +36,10 @@ fresh() { rm -f "$1" && printf '{}\n' >"$1" && chown 0:0 "$1" && chmod 0644 "$1"
 status() { "$agent" --config "$1" --status --runtime-dir "$dir/runtime-absent" 2>&1; }
 
 echo "--- leg $name: $dir"
-subject=$dir/acl-leg-subject.json control=$dir/acl-leg-control.json
+subject=$dir/acl-leg-subject.json control=$dir/acl-leg-control.json secret=$dir/acl-leg-secret.json
 fresh "$control" || fail "cannot create $control"
+{ fresh "$secret" && chmod 0600 "$secret"; } || fail "cannot create $secret"
+show_acl "$secret"
 fresh "$subject" || fail "cannot create $subject"
 grant "$subject" || fail "cannot add the ACE for uid $foreign"
 show_acl "$subject"
@@ -65,10 +67,15 @@ out=$(status "$control")
 echo "control: $out"
 case $out in *"$refusal"*) fail "Detent refuses the control file" ;; esac
 case $out in *"not running"*) ;; *) fail "the control file did not reach --status" ;; esac
+# The secrets file's mode, 0600: the server's trivial ACL there grants group and other nothing the mode hides.
+out=$(status "$secret")
+echo "0600 control: $out"
+case $out in *"$refusal"*) fail "Detent refuses the 0600 control file" ;; esac
+case $out in *"not running"*) ;; *) fail "the 0600 control file did not reach --status" ;; esac
 out=$(status "$subject")
 echo "subject: $out"
 case $out in *"$refusal"*) echo "Detent refuses the file" ;; *) fail "Detent accepted a file uid $foreign can write" ;; esac
 
-rm -f "$subject" "$control"
+rm -f "$subject" "$control" "$secret"
 [ "$failures" = 0 ] && echo "PASS $name"
 [ "$failures" = 0 ]

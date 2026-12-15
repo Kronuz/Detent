@@ -71,6 +71,7 @@ void check(bool value, const char *what) {
 struct Ace {
 	char type;
 	std::string_view who, mask;
+	std::uint32_t flag = 0; // 0x40: ACE_IDENTIFIER_GROUP, which servers set on GROUP@
 };
 std::uint32_t mask_of(std::string_view letters) {
 	std::uint32_t mask = 0;
@@ -104,7 +105,7 @@ std::vector<unsigned char> encode(std::initializer_list<Ace> aces) {
 	word(static_cast<std::uint32_t>(aces.size()));
 	for (const auto &ace : aces) {
 		word(ace.type == 'A' ? 0 : ace.type == 'D' ? 1 : ace.type == 'U' ? 2 : 3);
-		word(0);
+		word(ace.flag);
 		word(mask_of(ace.mask));
 		word(static_cast<std::uint32_t>(ace.who.size()));
 		out.insert(out.end(), ace.who.begin(), ace.who.end());
@@ -138,6 +139,16 @@ void nfs4_cases() {
 	check(!trivial(case_d, 0644), "D at 0644: GROUP@ and EVERYONE@ write the mode does not show");
 	check(!trivial(case_a, 0600), "A at 0600: GROUP@ and EVERYONE@ read the mode does not show");
 	check(!trivial(case_a, 0640), "A at 0640: EVERYONE@ read the mode does not show");
+	// A FreeBSD or OpenZFS server's trivial ACL (UFS acl_nfs4_trivial_from_mode, OpenZFS acl_trivial_access_masks):
+	// GROUP@ and EVERYONE@ always carry READ_NAMED_ATTRS, whatever the mode; the leg's log shows it at 0644.
+	check(trivial(encode({{'A', "OWNER@", "rwatTnNcCoy"}, {'A', "GROUP@", "rtncy", 0x40}, {'A', "EVERYONE@", "rtncy"}}), 0644),
+		  "FreeBSD's trivial ACL at 0644");
+	check(trivial(encode({{'A', "OWNER@", "rwatTnNcCoy"}, {'A', "GROUP@", "rtncy", 0x40}, {'A', "EVERYONE@", "tncy"}}), 0640),
+		  "FreeBSD's trivial ACL at 0640");
+	check(trivial(encode({{'A', "OWNER@", "rwatTnNcCoy"}, {'A', "GROUP@", "tncy", 0x40}, {'A', "EVERYONE@", "tncy"}}), 0600),
+		  "FreeBSD's trivial ACL at 0600, the secrets file's mode");
+	check(!trivial(encode({{'A', "OWNER@", "rwatTnNcCoy"}, {'A', "GROUP@", "rtncy", 0x40}, {'A', "EVERYONE@", "tncy"}}), 0600),
+		  "FreeBSD's ACL at 0600 with GROUP@ read");
 	check(trivial(encode({{'A', "OWNER@", "rwatTcCy"}}), 0600), "OWNER@ alone at 0600");
 	check(trivial(encode({}), 0600), "an empty ACL");
 	check(trivial(encode({{'D', "GROUP@", "wa"}, {'A', "OWNER@", "rwatTcCy"}, {'A', "EVERYONE@", "rtcy"}}), 0644),
@@ -164,6 +175,13 @@ void nfs4_cases() {
 	long_who[16] = 0xff; // The first ACE's who length: count, type, flag and mask precede it.
 	check(!trivial(long_who, 0644), "a who longer than the bytes");
 	check(!trivial({}, 0644), "no count");
+	auto short_who = encode({{'A', "OWNER@", "rwatTcCy"}});
+	short_who.resize(4 + 16 + 2); // count and the ACE's four words, then 2 of its who's 6 bytes
+	check(!trivial(short_who, 0600), "a who of 6 bytes with 2 left");
+	auto in_pad = encode({{'A', "OWNER@", "rwatTcCy"}, {'A', "GROUP@", "rtcy"}, {'A', "EVERYONE@", "rtcy"}});
+	in_pad.resize(4 + 24 + 16 + 6 + 1); // the middle ACE ends inside its 2 bytes of padding
+	check(!trivial(in_pad, 0644), "a middle ACE truncated inside its padding");
+	check(!trivial(encode({{'A', "OWNER@", "rwatTcCy"}, {'A', "EVERYONE@", "rtTcy"}}), 0644), "EVERYONE@ WRITE_ATTRIBUTES");
 }
 
 #if defined(__linux__)
