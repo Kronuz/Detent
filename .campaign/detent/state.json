@@ -50849,7 +50849,112 @@
       "updated": "2026-12-09T01:29:17"
     },
     "reader-segment-release-race": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-15T07:11:14",
+          "base": "aa45ce8fe99270d697c53a25667dcdd4ceb8d113",
+          "blobs": {
+            "src/detent_reader/core.cc": "100644:7682fc5065fdc2289304baff4ce88443701bba65",
+            "tests/detent_reader/test_reader_core.cc": "100644:ff6cf99aa85f1dce59e3367bae09ae849d89dc88"
+          },
+          "by": "review",
+          "commit": "35da003af3fca13013fd2288a5e0a7ce14bd3151",
+          "criteria": "021cf0b204cf748c",
+          "diffs": {
+            "src/detent_reader/core.cc": "bdfb2ee61c01367d",
+            "tests/detent_reader/test_reader_core.cc": "65a27453723d4737"
+          },
+          "findings": {
+            "C1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(seq 10); do ./test_reader_core >run-2.log 2>&1 || { cat run-2.log; echo FAIL run $i of 10, part 2; exit 1; }; done; echo 10 of 10 passed, part 2'",
+                  "commit": "0bac26e77aef97340605dab8bc1cd93a58afc360",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-032905-222cbf",
+                  "level": "light",
+                  "seconds": 815.0,
+                  "state": "done",
+                  "what": "A2 TSan test_reader_core x10 (part 2)"
+                },
+                {
+                  "cmd": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(seq 10); do ./test_reader_core >run-3.log 2>&1 || { cat run-3.log; echo FAIL run $i of 10, part 3; exit 1; }; done; echo 10 of 10 passed, part 3'",
+                  "commit": "0bac26e77aef97340605dab8bc1cd93a58afc360",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-032907-470e3f",
+                  "level": "light",
+                  "seconds": 817.9,
+                  "state": "done",
+                  "what": "A2 TSan test_reader_core x10 (part 3)"
+                },
+                {
+                  "cmd": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(seq 10); do ./test_reader_core >run-4.log 2>&1 || { cat run-4.log; echo FAIL run $i of 10, part 4; exit 1; }; done; echo 10 of 10 passed, part 4'",
+                  "commit": "a60210f23c34ff92cca3ddc137596e0fd7bdfddc",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-033629-a3a4c7",
+                  "level": "light",
+                  "seconds": 871.1,
+                  "state": "done",
+                  "what": "A2 TSan test_reader_core x10 (part 4)"
+                },
+                {
+                  "cmd": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(seq 5); do ./test_reader_core >run-6.log 2>&1 || { cat run-6.log; echo FAIL run $i of 5, part 6; exit 1; }; done; echo 5 of 5 passed, part 6'",
+                  "commit": "35da003af3fca13013fd2288a5e0a7ce14bd3151",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-061603-9e5ed4",
+                  "level": "light",
+                  "seconds": 444.2,
+                  "state": "done",
+                  "what": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(se at 35da003af3fc"
+                },
+                {
+                  "cmd": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(seq 5); do ./test_reader_core >run-7.log 2>&1 || { cat run-7.log; echo FAIL run $i of 5, part 7; exit 1; }; done; echo 5 of 5 passed, part 7'",
+                  "commit": "35da003af3fca13013fd2288a5e0a7ce14bd3151",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-061604-dce0eb",
+                  "level": "light",
+                  "seconds": 382.5,
+                  "state": "done",
+                  "what": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(se at 35da003af3fc"
+                },
+                {
+                  "cmd": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(seq 5); do ./test_reader_core >run-8.log 2>&1 || { cat run-8.log; echo FAIL run $i of 5, part 8; exit 1; }; done; echo 5 of 5 passed, part 8'",
+                  "commit": "35da003af3fca13013fd2288a5e0a7ce14bd3151",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-061606-db55ef",
+                  "level": "light",
+                  "seconds": 539.4,
+                  "state": "done",
+                  "what": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(se at 35da003af3fc"
+                },
+                {
+                  "cmd": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(seq 5); do ./test_reader_core >run-9.log 2>&1 || { cat run-9.log; echo FAIL run $i of 5, part 9; exit 1; }; done; echo 5 of 5 passed, part 9'",
+                  "commit": "35da003af3fca13013fd2288a5e0a7ce14bd3151",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-061608-b4c658",
+                  "level": "light",
+                  "seconds": 726.1,
+                  "state": "done",
+                  "what": "sh -c 'cd .scratch/tsan/tests/detent_reader && for i in $(se at 35da003af3fc"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "a3b50f1f714b2a79c359a942297228d2c979b057",
+          "reviewed": "3d3a2e3932f26594dce8f003668e90381ef44917",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "aa45ce8fe99270d697c53a25667dcdd4ceb8d113",
       "branch": "quest/detent/reader-segment-release-race",
@@ -50885,7 +50990,7 @@
       "risk": "high",
       "status": "review",
       "title": "A reader's segment is never freed while another thread resolves through it",
-      "updated": "2026-12-15T03:55:51",
+      "updated": "2026-12-15T07:11:14",
       "worktree": "../Detent-wt/detent/reader-segment-release-race"
     },
     "reader-yield-stall": {
