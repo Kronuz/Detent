@@ -30672,6 +30672,8 @@
     "frames-service-race": {
       "accepted": {},
       "after": [],
+      "base": "4e48b881920bfa374f7c8ee83818755de45590fd",
+      "branch": "quest/detent/frames-service-race",
       "checks": [
         {
           "cmd": "bash -c \"cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4\"",
@@ -30689,12 +30691,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "release blocker: fails gating suites under load",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_authority_frames_service answers byte for byte under load",
-      "updated": "2026-12-14T22:55:51"
+      "updated": "2026-12-14T22:55:59",
+      "worktree": "../Detent-wt/detent/frames-service-race"
     },
     "frames-session-busy-flake": {
       "accepted": {},
