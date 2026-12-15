@@ -164,7 +164,7 @@
   {
     "name": "journal",
     "repository": "https://github.com/Kronuz/journal.git",
-    "revision": "c0e0e75ef156de528592d594e0173a37a5242bbe",
+    "revision": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
     "source_subdir": "."
   },
   {
@@ -182,7 +182,7 @@
   {
     "name": "consensus",
     "repository": "https://github.com/Kronuz/consensus.git",
-    "revision": "a02f17eeeca5282ae7f1847eeefd4d32ce13dd0d",
+    "revision": "efab17c09764a41c77ca1386519e7c9c958a2075",
     "source_subdir": "."
   },
   {
