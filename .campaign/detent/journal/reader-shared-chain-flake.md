@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: waiting on jobs CI run 49648607146 (probe: macos-arm64 hang attribution)
+State: blocked on lead: CI's macos-arm64 hang is main's fork_adoption (reader-segment-release-race's wait), not this quest; route its fix
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,15 +34,41 @@ after a joined std::thread), run under load on macos-15: CI run 49648607146 (att
 at 22:10 UTC with no runner after 58 min; rerun once, attempt 2 pending). Main's own CI run
 49624095818 at Detent:9fa0e1af: macos-arm64 passed (one run; a rare race needs the probe's rates).
 
+Result of the probe, CI run 49648607146 attempt 2 (macos-15 arm64, 3 CPUs, main's tree
+Detent:8b1e9e16 plus probes at Detent:574814fe), stopping each set at 10 hangs:
+
+- main's fork_adoption verbatim, 3 at once beside 6 CPU hogs: **10 of 54 hung** (60 s alarm).
+- main's fork_adoption verbatim, 3 at once, no hogs: **10 of 33 hung**.
+- probe_fork_adoption (main's, 30 s give-up): 10 of 102 hung, every one
+  `HANG before=2 after_reset=2 now=1 read=12345`: the reader read its value and exited; `before`
+  counted a second thread right after `writer.reset()` that is gone later.
+- probe_linger: right after a writer's destruction, task_threads still lists its joined
+  retirement worker in 24 of 200 (idle) and 62 of 200 (beside 6 hogs); a joined std::thread in
+  1593 of 2000 and 1891 of 2000.
+
+So the hang is main's: fork_adoption's `while (read == 0 || thread_count() != before)` never ends
+when `before` counts the writer's worker in the window between pthread_join's return and the
+kernel's removal of the thread. Not this quest's collection wait (which gives up at 10 s and
+prints; the CI output was empty, and the watchdog's sample shows only main's thread in
+fork_adoption). That run's 316 s CI kill matches.
+
 ## Next
 
-1. Read run 49648607146 whole: if main's fork_adoption hangs (or probe prints before > now), the
-   hang is main's: record it, stop, and report for the lead to route. If not, find what in this
-   quest's tests leaves a thread counted at fork_adoption's `before`.
+1. Lead routes the fork_adoption fix (see Blocked on); then rerun CI at this quest's head for A3.
 
 ## Blocked on
 
-Nothing.
+- Lead: main's fork_adoption (and fork_after_lookup, same shape: the writer's scope ends just
+  before its `before`) hangs on macOS when a joined thread is still counted. It is in this
+  quest's file (tests/detent_reader/test_reader_core.cc) but not this quest's outcome. Options:
+  1. A quest of its own (owner of reader-segment-release-race's test), recommended: the fix
+     changes what the wait proves (the reader's thread gone before the fork, for the child's TSan).
+  2. Extend this quest to fix it here.
+  A fix that keeps the proof: wait for the reader's own thread to leave the kernel's list
+  (record its mach port/tid in the thread, wait until task_threads, /proc/self/task or the
+  FreeBSD sysctl no longer lists it), or take `before` only once the count has settled after
+  `writer.reset()` (weaker: a late-dying thread from elsewhere still breaks it). Recommendation:
+  the reader's own id. This quest's A3 (CI green at the head) waits on it; A1 and A2 stand.
 
 ## The cause (A1)
 
@@ -102,8 +128,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | this journal, The cause: mechanism with file:line; CI run 49626769608 (probe Detent:9ee27f91): main's test 49 of 400 failed under load, all 49 with a fourth lease and fifth pack kept while the reader held 1 generation; the late-lease hook fails at main's single collection with the CI numbers |
-| A2 | 261215-112955-5e3602 (fails-without, shared_chain_late_lease at the mutant Detent:38574c68), 261215-113002-13e67d (shared_chain and shared_chain_late_lease x50 at the fix, macOS), CI run 49626769608 (Linux gcc: the fix's shared_chain 0 of 400 under load, 0 of 50 idle; late lease passes), CI run 49630143305 at the head (pending) |
-| A3 | 261215-113009-615abc (suite), CI run 49630143305 at the head (pending) |
+| A2 | 261215-112955-5e3602 (fails-without, shared_chain_late_lease at the mutant Detent:38574c68), 261215-113002-13e67d (shared_chain and shared_chain_late_lease x50 at the fix, macOS), CI run 49626769608 (Linux gcc: the fix's shared_chain 0 of 400 under load, 0 of 50 idle; late lease passes), CI run 49630143305 at Detent:45a4ed96: linux-x86_64-gcc passed (the suite, shared_chain included) |
+| A3 | 261215-113009-615abc (suite); CI run 49630143305 at Detent:45a4ed96: every leg green but macos-arm64 (main's fork_adoption hang, CI run 49648607146; bindings-macos-15 cancelled with no runner): blocked on lead |
 
 Probes examined: 261215-112001-45f8d4 and 261215-112004-b4c31e (local compile probes, cancelled:
 the evidence jobs above run the same commands at the same commits).
