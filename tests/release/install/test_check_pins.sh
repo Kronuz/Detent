@@ -11,8 +11,8 @@ work=$(cd "$work" && pwd)
 failures=0
 commit() { repository=$1; shift; git -C "$repository" -c user.name=t -c user.email=t@t commit -q "$@"; }
 
-# One dependency, `foo`, whose repository has two commits; the manifest pins the first. `fork` is foo plus a
-# commit, `bar` a repository the manifest does not pin.
+# Two dependencies: `foo`, whose repository has two commits, pinned at the first, and `bar`, pinned at the
+# second. `fork` is foo plus a commit, `baz` a repository the manifest does not pin.
 git init -q "$work/upstream"
 printf 'cmake_minimum_required(VERSION 3.24)\nproject(foo NONE)\n' > "$work/upstream/CMakeLists.txt"
 git -C "$work/upstream" add -A
@@ -24,12 +24,14 @@ commit "$work/upstream" -m two
 later=$(git -C "$work/upstream" rev-parse HEAD)
 git clone -q "$work/upstream" "$work/fork"
 git clone -q "$work/upstream" "$work/bar"
+git clone -q "$work/upstream" "$work/baz"
 cat > "$work/manifest.json" <<JSON
-[{"name": "foo", "repository": "$work/upstream", "revision": "$pinned", "source_subdir": "."}]
+[{"name": "foo", "repository": "$work/upstream", "revision": "$pinned", "source_subdir": "."},
+ {"name": "bar", "repository": "$work/bar", "revision": "$later", "source_subdir": "."}]
 JSON
 
-# The project: fetches foo at FOO_TAG (the pin by default); BAR fetches bar too; SYSTEM_FOO looks foo up
-# on the system first, as compressors does lz4; NO_FOO fetches nothing.
+# The project: fetches foo at FOO_TAG (the pin by default) and bar; BAZ fetches baz too; SYSTEM_FOO looks
+# foo up on the system first, as compressors does lz4; NO_DEPS fetches nothing.
 mkdir -p "$work/project"
 cat > "$work/project/CMakeLists.txt" <<EOF
 cmake_minimum_required(VERSION 3.24)
@@ -40,13 +42,18 @@ if(SYSTEM_FOO)
   find_path(FOO_INCLUDE_DIR foo.h)
   find_library(FOO_LIBRARY NAMES foo libfoo.a)
 endif()
-if(NOT NO_FOO AND NOT FOO_LIBRARY)
+if(NO_DEPS)
+  return()
+endif()
+if(NOT FOO_LIBRARY)
   FetchContent_Declare(foo GIT_REPOSITORY "$work/upstream" GIT_TAG \${FOO_TAG})
   FetchContent_MakeAvailable(foo)
 endif()
-if(BAR)
-  FetchContent_Declare(bar GIT_REPOSITORY "$work/bar" GIT_TAG $later)
-  FetchContent_MakeAvailable(bar)
+FetchContent_Declare(bar GIT_REPOSITORY "$work/bar" GIT_TAG $later)
+FetchContent_MakeAvailable(bar)
+if(BAZ)
+  FetchContent_Declare(baz GIT_REPOSITORY "$work/baz" GIT_TAG $later)
+  FetchContent_MakeAvailable(baz)
 endif()
 EOF
 mkdir -p "$work/system/include" "$work/system/lib"
@@ -135,10 +142,10 @@ configure untracked
 echo new > "$work/untracked/_deps/foo-src/new.cc"
 expect untracked refuse "modified: foo"
 
-configure unpinned -DBAR=ON
-expect unpinned refuse "unpinned: bar"
+configure unpinned -DBAZ=ON
+expect unpinned refuse "unpinned: baz"
 
-configure empty -DNO_FOO=ON
+configure empty -DNO_DEPS=ON
 expect empty refuse "no dependency"
 
 if [ "$failures" -ne 0 ]; then
