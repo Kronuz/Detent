@@ -31001,12 +31001,17 @@
       "lenses": [],
       "milestone": "Release (D193)",
       "needs": [],
+      "parked": "2026-12-15T02:42:16",
       "provides": [],
+      "reason": "A2's race reproduces only with the 32 burners (c843bc passed without the fix at light); strict runs end 124 on the i9's thermal limit; waits on campaign-v3's behavioral-holds (05c58ab)",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "blocked",
       "title": "test_authority_frames_service answers byte for byte under load",
-      "updated": "2026-12-14T22:55:59",
+      "until": [
+        "campaign-v3:behavioral-holds"
+      ],
+      "updated": "2026-12-15T02:42:16",
       "worktree": "../Detent-wt/detent/frames-service-race"
     },
     "frames-session-busy-flake": {
