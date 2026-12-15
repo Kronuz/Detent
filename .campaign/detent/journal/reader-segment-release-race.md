@@ -1,6 +1,6 @@
 # reader-segment-release-race: journal
 
-State: ready for review
+State: waiting on jobs 261215-024302-13cba7 261215-024305-967351 261215-024307-c908d5 261215-024309-78afe2, CI at the head
 Quest: .campaign/detent/quests/reader-segment-release-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,14 +9,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Probe 261215-020649-d504cd: macOS TSan build, `test_reader_core fork_after_lookup` at the test
-commit (Detent:9c397002, no fix); expect a TSan report in the child and FAIL.
+Evidence round at the fix (Detent:3d3a2e39; test commit Detent:17e2ea86): jobs below and CI's
+linux-tsan leg at the pushed head.
 
 ## Next
 
-1. Fix commit (core.cc fork_child acquire), State ready for review, then the evidence jobs:
-   fails-without at 9c397002 (A2), TSan 50/50 `test_reader_core` (A2), suite (A3), push, CI
-   linux-tsan (A2, A3).
+1. Read the jobs and CI linux-tsan whole; fill Evidence and Result; State ready for review.
 
 ## Blocked on
 
@@ -75,8 +73,8 @@ lock, no allocation, no new atomic).
 | Criterion | Evidence |
 |---|---|
 | A1 | this journal: The cause; Class table |
-| A2 | <pending> |
-| A3 | <pending> |
+| A2 | 261215-024302-13cba7 (fails-without, TSan fork_after_lookup at 17e2ea86), 261215-024305-967351 + 261215-024307-c908d5 (macOS TSan test_reader_core 2 x 25), CI linux-tsan at the head |
+| A3 | 261215-024309-78afe2 (suite), CI at the head |
 
 Probes (macOS TSan, Apple clang): 261215-020649-d504cd and 261215-022133-035d61, the test without
 the fix: FAIL, child status 16896 (TSan exit 66), the CI signature (`~VerifiedPages` in `release`
