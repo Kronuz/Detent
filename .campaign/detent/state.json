@@ -14906,6 +14906,19 @@
       "closed": "read: Detent's src, include and cmake do not use strata, so the checkpoint-latency, log-headroom and cancel changes reach no Detent code",
       "id": "msg-1282",
       "text": "strata parallel ingest (D206/D207, strata:e7ba2206 on quest/xapiand/strata-parallel-ingest, not landed): a group checkpoint no longer runs its seal's segment build on the journal-commit thread. Item 1 seals; the checkpoint waits off the chore until the workers' builds end, then queues the sealed commit behind the entries delivered meanwhile. Host-visible: (1) a checkpoint's (so commit_group's) latency now includes the executor's flush-class queueing (flush runs ahead of merges until merge_age) plus its place behind those entries; (2) entries keep applying during that wait, so the consensus log lags by one seal build of applies more than before and LogFull comes sooner, size log_entries/log_bytes with that headroom; (3) a cancel of checkpoint(token) no longer stops it before the sealed commit: the token reaches only the publication. Bare commit/refresh and the catalog's commit hook unchanged (run a queued build on the caller). Design: strata docs/design/parallel-ingest.md Waits and D5 items 2-3."
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T09:48:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T09:48:51",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign commit notice",
+      "id": "msg-1283",
+      "notice": "skill landed f00d7168600f0e26fc86541dc4fea45c0f69693c",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:f00d716 ci: one run per branch across push and pull_request"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
