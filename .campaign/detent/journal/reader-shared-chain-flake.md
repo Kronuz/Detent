@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: waiting on jobs 261215-145042-f3c80c 261215-145045-927668 261215-145049-c6ff79 261215-145055-ce84cf, CI 49667571019, probe 49667564937
+State: ready for review
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-A4 (round 2, Detent:41710f7d): fork_adoption and fork_after_lookup wait on the threads started since
+A4 (round 2, Detent:41710f7d, Detent:15a87f15): fork_adoption and fork_after_lookup wait on the threads started since
 `before`, not a count. Main's hang (probe run 49648607146 at Detent:574814fe on main's tree: 10 of
 33 hung idle, 10 of 54 beside 6 hogs, every one `before=2 now=1`; CI 49630143305's macos-arm64
 watchdog kill): `before = thread_count()` was taken right after `writer.reset()` joined the
@@ -31,8 +31,15 @@ Hook: `fork_adoption_lagging_list`, `fork_after_lookup_lagging_list`: two thread
 Mutant: local branch mutant/detent/reader-shared-chain-flake-a4 (Detent:23285eae: the fix with
 main's count condition in the wait).
 
-Probe at the fix: branch probe/detent/reader-shared-chain-flake-a4 (Detent:414c3f99: the fix's
-tree plus .github/workflows/probe-fork-wait.yml): fork_adoption + fork_after_lookup, 3 at once,
+Round 2 first try: 261215-145049-c6ff79 (x20) and suite 261215-145055-ce84cf failed at
+Detent:550f138c on my test bug, `FAIL fork_adoption_lagging_list: reader core invariant at line
+1331`: a variant run after its plain test in one process reused its store directory (generation 1
+taken). Fixed at Detent:15a87f15 (a store per variant). Probe run 49667564937 (Detent:414c3f99)
+got no macOS runner ("not acquired ... after multiple attempts"); replaced, not rerun, since the
+test code changed.
+
+Probe at the fix: branch probe/detent/reader-shared-chain-flake-a4 (the fix's tree plus
+.github/workflows/probe-fork-wait.yml): fork_adoption + fork_after_lookup, 3 at once,
 120 runs idle and 120 beside 6 CPU hogs, plus 30 + 30 lagging-list runs; a 60 s alarm is a hang.
 
 ## Next
