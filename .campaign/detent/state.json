@@ -48425,7 +48425,9 @@
         "src/detent_relay/main.cc",
         "src/detent_authority/main.cc",
         "tests/release/install/**",
-        ".github/workflows/release-install.yml"
+        ".github/workflows/release-install.yml",
+        "cmake/dependencies.json",
+        "src/detent_testing/CMakeLists.txt"
       ],
       "landed": [],
       "lenses": [
@@ -48440,7 +48442,7 @@
       "risk": "high",
       "status": "active",
       "title": "Clean install per profile, pinned dependencies, --version and library version exports",
-      "updated": "2026-12-14T20:57:58",
+      "updated": "2026-12-14T21:06:23",
       "worktree": "../Detent-wt/detent/rc5-install"
     },
     "rc5-platforms": {
