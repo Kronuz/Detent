@@ -50851,15 +50851,15 @@
     "reader-segment-release-race": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-15T07:11:14",
-          "base": "aa45ce8fe99270d697c53a25667dcdd4ceb8d113",
+          "at": "2026-12-15T07:12:02",
+          "base": "0665f2ee77e2550d7043807853bc92b69f5e594f",
           "blobs": {
             "src/detent_reader/core.cc": "100644:7682fc5065fdc2289304baff4ce88443701bba65",
             "tests/detent_reader/test_reader_core.cc": "100644:ff6cf99aa85f1dce59e3367bae09ae849d89dc88"
           },
           "by": "review",
-          "commit": "35da003af3fca13013fd2288a5e0a7ce14bd3151",
-          "criteria": "021cf0b204cf748c",
+          "commit": "3fc2782d09ee6443268ba280cd9436e669a75d13",
+          "criteria": "fe90c66a56bcfba0",
           "diffs": {
             "src/detent_reader/core.cc": "bdfb2ee61c01367d",
             "tests/detent_reader/test_reader_core.cc": "65a27453723d4737"
@@ -50990,7 +50990,7 @@
       "risk": "high",
       "status": "review",
       "title": "A reader's segment is never freed while another thread resolves through it",
-      "updated": "2026-12-15T07:11:14",
+      "updated": "2026-12-15T07:12:02",
       "worktree": "../Detent-wt/detent/reader-segment-release-race"
     },
     "reader-yield-stall": {
