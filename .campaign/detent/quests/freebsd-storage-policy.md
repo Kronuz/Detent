@@ -26,6 +26,11 @@ FreeBSD's aio daemons never see the process's file-size limit (rc5-platforms R17
 - A3 The pin check passes with completion at completion:c4d6fab or newer, and every
   `LinuxCompletionPolicy` use in Detent is gone (service_runtime.cc, test_transport_peers.cc):
   the pins check job.
+- A5 `test_authority_daemon_stop`'s `failure` row (the restart under RLIMIT_FSIZE must fail its
+  election append) is deterministic on macOS: it failed 3 times on macos-x86_64 CI (hunt row;
+  job 152576947850: the node became leader and listened). Name the cause (the limit against the
+  data file's size or preallocation, or the backend) and pass 20 of 20 as a job, with a
+  fails-without where the cause can be forced.
 - A4 [artifact] `docs/LINUX_COMPLETION.md`: "storage_backend" states the policy on every
   platform, FreeBSD's fallback included, and that macOS refuses `native`.
 
