@@ -1,6 +1,7 @@
 #include "../detent_cli/config.hh"
 #include "../detent_cli/descriptors.hh"
 #include "../detent_cli/logging.hh"
+#include "detent/reader.h"
 #include "detent/version.h"
 #include "detent_relay/configuration.hh"
 #include "detent_transport/https_client.hh"
@@ -9,6 +10,7 @@
 #include <chrono>
 #include <csignal>
 #include <cstdio>
+#include <cstring>
 #include <sysexits.h>
 
 namespace {
@@ -31,7 +33,7 @@ std::chrono::milliseconds duration_ms(const std::string &field, const std::strin
 	return std::chrono::milliseconds(unsigned_value(field, value, minimum, std::uint64_t(kMaxDuration.count())));
 }
 
-const char *kVersion = "detent-relay " DETENT_VERSION_STRING " (" DETENT_SOURCE_COMMIT ")\n";
+const char *kBinary = "detent-relay";
 const char *kUsage =
 	"Usage: detent-relay [--config FILE] [--system] [--daemonize] [--status] [--runtime-dir DIR]\n"
 	"                    [--log-level LEVEL] [--color MODE] [--max-clients N] [--max-in-flight N]\n"
@@ -149,6 +151,9 @@ int run(const std::vector<std::string> &input) {
 }
 } // namespace
 
+// <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
+static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
+
 int main(int argc, char **argv) {
 	std::vector<std::string> args(argv + 1, argv + argc);
 	for (const auto &arg : args) {
@@ -157,7 +162,7 @@ int main(int argc, char **argv) {
 			return 0;
 		}
 		if (arg == "--version") {
-			std::fputs(kVersion, stdout);
+			print_version();
 			return 0;
 		}
 	}

@@ -287,7 +287,7 @@ int cmd_get(const std::vector<std::string> &args) {
 #endif
 
 #ifdef DETENT_READER
-const char *kVersion = "detent " DETENT_VERSION_STRING " (" DETENT_SOURCE_COMMIT ")\n";
+const char *kBinary = "detent";
 const char *kUsage = "usage: detent get NAME [--hash VAL] [--switch VAL] [--default VAL]\n"
 					 "                  [--config PATH] [--runtime-dir PATH] [--system]\n"
 					 "                  [--generation-dir PATH] [--managed PRIVATE_CONFIG]\n"
@@ -300,7 +300,7 @@ const char *kUsage = "usage: detent get NAME [--hash VAL] [--switch VAL] [--defa
 					 "bytes the reader maps (default 512 MiB). The other reader_* settings are detent-agent's.\n"
 					 "Flags override environment variables, which override config.\n";
 #else
-const char *kVersion = "detent-agent " DETENT_VERSION_STRING " (" DETENT_SOURCE_COMMIT ")\n";
+const char *kBinary = "detent-agent";
 const char *kUsage =
 	"Logging: --log-level LEVEL, -v/-vv, --verbosity 0..2, --color auto|always|never|truecolor|256|16\n"
 	"detent-agent: host-local managed configuration agent\n"
@@ -343,6 +343,9 @@ const char *kUsage =
 
 } // namespace
 
+// <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
+static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
+
 int main(int argc, char** argv) {
 	g_executable = argv[0];
 #ifdef DETENT_READER
@@ -350,11 +353,11 @@ int main(int argc, char** argv) {
 	std::string command = argv[1];
 	std::vector<std::string> args(argv + 2, argv + argc);
 	if (command == "--help" || command == "-h" || command == "help") { std::fputs(kUsage, stdout); return 0; }
-	if (command == "--version") { std::fputs(kVersion, stdout); return 0; }
+	if (command == "--version") { print_version(); return 0; }
 #else
 	std::vector<std::string> args(argv + 1, argv + argc);
 	if (has_flag(args, "--help") || has_flag(args, "-h")) { std::fputs(kUsage, stdout); return 0; }
-	if (has_flag(args, "--version")) { std::fputs(kVersion, stdout); return 0; }
+	if (has_flag(args, "--version")) { print_version(); return 0; }
 #endif
 	try {
 #ifdef DETENT_READER

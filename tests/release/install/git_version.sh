@@ -2,8 +2,9 @@
 # The commit in --version and detent_version() of a build from a git checkout (README.md here; D12):
 #   tests/release/install/git_version.sh OUT
 # A checkout of HEAD's tree, built with each generator: the build names the checkout's HEAD; a no-change
-# rebuild compiles nothing; after a new commit an incremental build names it; a rebuild by another user,
-# whose git refuses the checkout (dubious ownership), names it too. Then Version.cmake's precedence in
+# rebuild and a no-change reconfigure compile and link nothing and rewrite no generated file; after a new
+# commit an incremental build compiles only version.cc and names it; a rebuild by another user, whose git
+# refuses the checkout (dubious ownership), names it too. Then Version.cmake's precedence in
 # script mode. Generators from DETENT_VERSION_GENERATORS (default Ninja when found, and Unix Makefiles);
 # extra configure arguments from DETENT_INSTALL_CMAKE_ARGS.
 set -eu
@@ -39,9 +40,14 @@ targets="--target detent-reader detent_reader_shared"
 consumer() { # BUILD: consumer.c against the build tree's library and headers
   lib=$(find "$1" -name 'libdetent_reader.dylib' -o -name 'libdetent_reader.so' | head -1)
   ${CC:-cc} -std=c11 -I"$out/repo/include" -I"$1/generated/include" "$here/consumer.c" \
-    -L"$(dirname "$lib")" -ldetent_reader -Wl,-rpath,"$(dirname "$lib")" -o "$1/consumer" && "$1/consumer" | sort -u
+    -L"$(dirname "$lib")" -ldetent_reader -Wl,-rpath,"$(dirname "$lib")" -o "$1/consumer" && "$1/consumer" | head -1
 }
-compiles() { grep -cE 'Building (CXX|C) object|Linking' "$1" || true; }
+# How many compiles and links LOG ran; when any, they follow on stderr.
+compiles() { grep -E 'Building (CXX|C) object|Linking' "$1" | head -20 >&2; grep -cE 'Building (CXX|C) object|Linking' "$1" || true; }
+compiled() { sed -n 's/.*Building CXX object .*\/\([^/]*\)\.o$/\1/p' "$1" | sort -u | tr '\n' ' '; }
+# The files the project generates (README.md's table) that were written after MARKER: BUILD MARKER
+rewritten() { find "$1" \( -path "$1/_deps" -o -name CMakeFiles \) -prune -o \( -path "$1/generated/*" -o -name '*.exports' \
+  -o -name '*.map' \) -type f -newer "$2" -print | sed "s|^$1/||" | sort | tr '\n' ' '; }
 IFS=,
 for generator in $generators; do
   unset IFS
@@ -59,14 +65,22 @@ for generator in $generators; do
   bin=$(find "$b" -type f -name detent -perm -u+x | head -1)
   check "$tag checkout --version" "$("$bin" --version)" "detent $version ($head)"
   check "$tag checkout detent_version()" "$(consumer "$b")" "$version+$head"
+  touch "$b.built"
   # shellcheck disable=SC2086
   cmake --build "$b" --parallel "${DETENT_INSTALL_JOBS:-4}" $targets > "$b.2.log" 2>&1
   check "$tag no-change rebuild: compiles and links" "$(compiles "$b.2.log")" 0
+  check "$tag no-change rebuild: generated files rewritten" "$(rewritten "$b" "$b.built")" ""
+  cmake "$b" > "$b.reconfigure.log" 2>&1 || { tail -40 "$b.reconfigure.log"; echo "FAIL $tag: reconfigure"; failures=$((failures + 1)); continue; }
+  # shellcheck disable=SC2086
+  cmake --build "$b" --parallel "${DETENT_INSTALL_JOBS:-4}" $targets > "$b.2r.log" 2>&1
+  check "$tag no-change reconfigure and build: compiles and links" "$(compiles "$b.2r.log")" 0
+  check "$tag no-change reconfigure and build: generated files rewritten" "$(rewritten "$b" "$b.built")" ""
 
   gitr commit -q --allow-empty -m "two $tag"
   head=$(gitr rev-parse HEAD)
   # shellcheck disable=SC2086
   cmake --build "$b" --parallel "${DETENT_INSTALL_JOBS:-4}" $targets > "$b.3.log" 2>&1 || { tail -40 "$b.3.log"; echo "FAIL $tag: rebuild"; failures=$((failures + 1)); continue; }
+  check "$tag incremental build after a commit: compiles" "$(compiled "$b.3.log")" "version.cc "
   check "$tag incremental build after a commit: --version" "$("$bin" --version)" "detent $version ($head)"
   check "$tag incremental build after a commit: detent_version()" "$(consumer "$b")" "$version+$head"
 
@@ -80,7 +94,7 @@ unset IFS
 
 # Version.cmake's precedence: git, then .git_archival.txt, then -DDETENT_SOURCE_COMMIT, then unknown.
 commit_of() { # SOURCE [SHA]
-  cmake "-DSOURCE=$1" "-DOUTPUT=$out/v.h" "-DVERSION=$version" ${2:+"-DDETENT_SOURCE_COMMIT=$2"} \
+  cmake "-DSOURCE=$1" "-DOUTPUT=$out/v.h" ${2:+"-DDETENT_SOURCE_COMMIT=$2"} \
     -P "$out/repo/cmake/Version.cmake" > "$out/v.log" 2>&1 || { echo refused; return; }
   sed -n 's/^#define DETENT_SOURCE_COMMIT "\(.*\)"$/\1/p' "$out/v.h"
 }

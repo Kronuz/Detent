@@ -129,20 +129,24 @@ endif()
 FetchContent_MakeAvailable(detent_logger)
 
 # Limits a shared library to exactly the C functions LIST names, one per line: a version script for
-# GNU ld and lld, an exported-symbols list for Apple ld, both written from LIST at configure time.
+# GNU ld and lld, an exported-symbols list for Apple ld, written from LIST at configure time only when its
+# content changes; a changed list relinks the library.
 function(detent_export_only target list)
   file(STRINGS "${list}" names)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${list}")
   if(APPLE)
     list(TRANSFORM names PREPEND "_")
     string(JOIN "\n" text ${names})
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${target}.exports" "${text}\n")
-    target_link_options(${target} PRIVATE "LINKER:-exported_symbols_list,${CMAKE_CURRENT_BINARY_DIR}/${target}.exports")
+    set(file "${CMAKE_CURRENT_BINARY_DIR}/${target}.exports")
+    file(CONFIGURE OUTPUT "${file}" CONTENT "${text}\n" @ONLY)
+    target_link_options(${target} PRIVATE "LINKER:-exported_symbols_list,${file}")
   else()
     string(JOIN "; " text ${names})
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${target}.map" "{ global: ${text}; local: *; };\n")
-    target_link_options(${target} PRIVATE "LINKER:--version-script=${CMAKE_CURRENT_BINARY_DIR}/${target}.map")
+    set(file "${CMAKE_CURRENT_BINARY_DIR}/${target}.map")
+    file(CONFIGURE OUTPUT "${file}" CONTENT "{ global: ${text}; local: *; };\n" @ONLY)
+    target_link_options(${target} PRIVATE "LINKER:--version-script=${file}")
   endif()
+  set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${file}")
 endfunction()
 
 include(GNUInstallDirs)

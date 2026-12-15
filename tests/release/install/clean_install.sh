@@ -21,9 +21,9 @@ failures=0
 fail() { echo "FAIL $profile: $*"; failures=$((failures + 1)); }
 
 # The git source: Version.cmake run on this checkout names HEAD.
-cmake "-DSOURCE=$root" "-DOUTPUT=$out/git-version.h" "-DVERSION=$version" -P "$root/cmake/Version.cmake"
+cmake "-DSOURCE=$root" "-DOUTPUT=$out/git-commit.h" -P "$root/cmake/Version.cmake"
 profile=git
-grep -q "^#define DETENT_SOURCE_COMMIT \"$commit\"$" "$out/git-version.h" || fail "Version.cmake on the checkout does not name $commit"
+grep -q "^#define DETENT_SOURCE_COMMIT \"$commit\"$" "$out/git-commit.h" || fail "Version.cmake on the checkout does not name $commit"
 
 for profile in $profiles; do
   case $profile in
@@ -75,10 +75,10 @@ for profile in $profiles; do
   ${CC:-cc} -std=c11 -Wall -Werror -I"$dir/prefix/include" "$here/consumer.c" -L"$libdir" -ldetent_reader \
     -Wl,-rpath,"$libdir" -o "$dir/consumer" || { fail "the C consumer does not build"; continue; }
   "$dir/consumer" > "$dir/consumer.out" || { fail "the C consumer exited $?"; continue; }
-  if [ "$(cat "$dir/consumer.out")" = "$(printf '%s+%s\n%s+%s' "$version" "$commit" "$version" "$commit")" ]; then
-    echo "PASS $profile: detent_version() and detent/version.h are $version+$commit"
+  if [ "$(cat "$dir/consumer.out")" = "$(printf '%s+%s\n%s' "$version" "$commit" "$version")" ]; then
+    echo "PASS $profile: detent_version() is $version+$commit, detent/version.h $version"
   else
-    fail "the C consumer printed '$(cat "$dir/consumer.out")', not $version+$commit twice"
+    fail "the C consumer printed '$(cat "$dir/consumer.out")', not $version+$commit and $version"
   fi
 done
 
