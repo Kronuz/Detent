@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: ready for review
+State: waiting on jobs 261215-030914-cce0e9 261215-030854-2fb19b 261215-030857-6692d2 261215-030900-28a1a0 261215-030903-61e84b 261215-030906-1efb17 261215-030909-db6b35 261215-030911-9d055e
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -52,12 +52,16 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | suite 261215-030721-e799d4, clean_install 261215-030711-3a236c, git_version 261215-030713-70bcf7 (fails without: 261215-030715-f6eeb6 at mutant/rc5-install-stamp Detent:cbca46d4; 261215-030717-d2a4d8 at mutant/rc5-install-F4-r4 Detent:0912176e), pins 261215-030719-8ce4ee, docs (F2) 261215-021548-9d3ad2 (passed); ci: legs of the push of Detent:47d8a8cd+ (pending) |
-| A2 | 261215-030711-3a236c |
-| A3 | 261215-030719-8ce4ee; fails without: 261214-231452-313739 (mutant Detent:5399a1df; check_pins.cmake unchanged since) |
-| A4 | 261215-021546-fba8dc |
+| A1 | suite 261215-030914-cce0e9, clean_install 261215-030854-2fb19b, git_version 261215-030857-6692d2 (fails without: 261215-030900-28a1a0 at mutant/rc5-install-stamp Detent:933eceb5; 261215-030903-61e84b at mutant/rc5-install-F4-r4 Detent:52565259), pins 261215-030906-1efb17, docs (F2) 261215-030911-9d055e; ci: legs of the push of Detent:6b16c682 (pending) |
+| A2 | 261215-030854-2fb19b |
+| A3 | 261215-030906-1efb17; fails without: 261214-231452-313739 (mutant Detent:5399a1df; check_pins.cmake unchanged since) |
+| A4 | 261215-030909-db6b35 |
 
-Round 4 examined: the first submission (c4bf66 960fb4 c68baa a75ae7 8444a7 87b2e0) passed `"$JOB_OUT"` quoted, so the
+CI at Detent:db3b04d0: Release install 49516628198 failed on Linux x86_64/arm64 and macOS: "git 2.56.1 does not
+refuse a checkout under GIT_TEST_ASSUME_DIFFERENT_OWNER" (also round 3's 49485966134, so F1's cited run
+was red). Hypothesis: the runner's global/system config trusts every directory; Detent:6b16c682 runs the
+other-user case without them and prints any safe.directory left. CI of the push decides.
+Round 4 examined: superseded at Detent:6b16c682 and cancelled: 3a236c 70bcf7 f6eeb6 d2a4d8 8ce4ee e799d4 fba8dc. the first submission (c4bf66 960fb4 c68baa a75ae7 8444a7 87b2e0) passed `"$JOB_OUT"` quoted, so the
 scripts wrote into the slot and the suite's system tests refused the dirty tree; cleaned and resubmitted; 9d3ad2 (docs, F2) passed. 261214-231500-f87515 and 261214-231507-62d2ac failed the no-change row (ccache file_clone,
 above); 261215-014955-cacb72 (probe at Detent:f7572a7d, same failure); 261215-015023-899aa5 (explain
 probe, cancelled once read); 261215-014222-561469 cancelled by the tool (superseded).
