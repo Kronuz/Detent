@@ -218,6 +218,8 @@ int main(int argc, char **argv) {
 		a::ServiceOptions options;
 		options.directory = directory;
 		options.requests = 8;
+		// No D136 idle seal while the test walks the cursors: the oracle is the layout at one seal.
+		options.seal_after = std::chrono::minutes(1);
 		options.node.context.cluster[0] = 'c';
 		options.node.context.group[0] = 'g';
 		options.node.context.epoch[0] = 'e';
