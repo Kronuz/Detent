@@ -43,6 +43,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
+- Review round (correctness CHANGES at 6cbe0126): F1 fixed (cap checked against the opened file's fstat size; seam `StoreResidency::install_stat_hook`; test `renamed_over_cap`); F2 fixed (docs/USAGE.md documents both keys; USAGE.md is outside the file set, the lead told). N1 done (managed_host compares capped_files), N3 and N4 worded in the doc. N2 stays: values up to 2^64-1 accepted, the default is the guard. N5: CI's Linux log must show `capped` ran (RLIMIT_MEMLOCK hard limit); not changed.
+
 - FreeBSD (rc5-platforms run 49388285304): CoreVector is `char` on FreeBSD as on macOS (mincore takes char *); one line in test_store_residency.cc, accepted by the lead with --fix-scope. Proof: CI's freebsd-x86_64 leg.
 
 - Lead: file set now names agent_store, disk_store, configuration.cc, test_managed_config.cc (agent_config* never existed); recorded.

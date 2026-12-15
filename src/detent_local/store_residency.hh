@@ -23,6 +23,9 @@ class StoreResidency {
 	// lock the limit refuses (ENOMEM, EPERM, EAGAIN). A file that would pass the cap's bytes or files is
 	// left unwired and counted as capped; the walk goes on, a smaller one may fit.
 	void wire(int directory, std::span<const File> wanted) noexcept;
+	// Qualification hook: runs between a file's stat and its open, naming it. Install before any
+	// store opens, never concurrently with one.
+	static void install_stat_hook(void (*)(void *, const std::string &) noexcept, void *) noexcept;
 	ResidencyStats stats() const noexcept { return stats_; }
 	// Counts the limit's refusal: `error`, and the RLIMIT_MEMLOCK soft limit now.
 	void refuse(int error) noexcept;

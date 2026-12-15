@@ -9,6 +9,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <fcntl.h>
+#include <fstream>
 #include <limits>
 #include <set>
 #include <spawn.h>
@@ -434,6 +435,41 @@ void capped(const std::filesystem::path &real) {
 	check_cap({0, std::uint64_t(-1)}, 0, 0);
 }
 
+// F1: a rename between a file's stat and its open puts a larger file under the name; the cap is
+// checked against the opened file, so nothing past the bytes cap is wired and the file counts as capped.
+void renamed_over_cap(const std::filesystem::path &root) {
+	const auto dir = fresh(root / "over-cap");
+	const auto page = std::size_t(::sysconf(_SC_PAGESIZE));
+	const auto put = [&](const char *name, std::size_t size) {
+		std::ofstream(dir / name, std::ios::binary) << std::string(size, 'x');
+	};
+	put("a", 100);
+	put("big", 16 * page);
+	const int directory = ::open(dir.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	check(directory >= 0);
+	struct Seam {
+		const std::filesystem::path *dir;
+	} seam{&dir};
+	l::detail::StoreResidency::install_stat_hook(
+		[](void *context, const std::string &name) noexcept {
+			if (name == "a") {
+				const auto &dir = *static_cast<Seam *>(context)->dir;
+				::rename((dir / "big").c_str(), (dir / "a").c_str());
+			}
+		},
+		&seam);
+	{
+		l::detail::StoreResidency residency(true, {200, 10});
+		const std::array<l::detail::StoreResidency::File, 1> files{{{"a"}}};
+		residency.wire(directory, files);
+		const auto r = residency.stats();
+		check(r.wired_bytes == 0 && r.wired_files == 0 && r.refusals == 0);
+		check(r.wanted_files == 1 && r.wanted_bytes == 16 * page && r.capped_files == 1 && r.capped_bytes == 16 * page);
+	}
+	l::detail::StoreResidency::install_stat_hook(nullptr, nullptr);
+	::close(directory);
+}
+
 // The default cap (A2): under a quarter of Linux's default vm.max_map_count (65530), a bound in bytes
 // (macOS has no RLIMIT_MEMLOCK bound), and the one the options carry.
 void defaults() {
@@ -506,6 +542,7 @@ int main(int argc, char **argv) {
 		else {
 			granted(real, root);
 			capped(real);
+			renamed_over_cap(root);
 			const auto exact = renamed(fresh(root / "renamed-twin"));
 			spawn(argv[0], "renamed", exact, {(root / "renamed").string()});
 			spawn(argv[0], "grown", 2 * std::uint64_t(::sysconf(_SC_PAGESIZE)), {(root / "grown").string()});

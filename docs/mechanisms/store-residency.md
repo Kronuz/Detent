@@ -64,11 +64,13 @@ wires 2,802,822 bytes in 27 files at S4 and 4,762,618 bytes in 6,003 files at S1
 neither (1.8% of the bytes and 38% of the files at S1000), so the measured residency stays whole on
 both systems. `defaults` checks both by value.
 
+A file wired by an earlier pass keeps its place, so a pass's order holds for the files not yet wired. The cap is checked against the opened file's own size (a rename between the stat and the open may have replaced it): a file that no longer fits is capped. `residency_files` and `residency_bytes` accept values past what the host allows (the default is the guard; a mapping the host refuses counts as a skip).
+
 A pass wires the files in its order (`selected`, `change`, images, packs). A file that would pass
 either cap is left unwired and counted as **capped** (`capped_files`, `capped_bytes`), still in
 `wanted`, never as a refusal: no `refusals`, no `last_errno`, and its readers page it in as before. The
 pass goes on, so a smaller file after it may still fit. `RLIMIT_MEMLOCK`'s refusal is separate (above)
-and stops the pass; both can hold at once. A cap of 0 wires nothing (state **off**). The state is
+and stops the pass; both can hold at once. A cap of 0 wires no bytes (state **off**, unless a zero-size file counts as wired). The state is
 **partial** when the cap or the limit left a file out.
 
 ## Reporting
@@ -116,7 +118,10 @@ leave wired pages) and counts resident pages with `mincore` on fresh mappings:
    every knob reads. **The default** (`defaults`): 256 MiB and 16000 files, under a quarter of 65530, above
    S1000's 6003 files and 4.8 MB, the one both option structs carry; `test_managed_config` reads it from an
    empty `managed.json` and the two keys from a set one.
-6. **The report:** the line at on, off, partial, disabled, unlimited and with a skip.
+6. **A rename over the cap** (`renamed_over_cap`, review F1): a hook between a file's stat and its open renames a
+   16-page file over a 100-byte one under a cap of 200 bytes: nothing wired, one file capped by the opened
+   file's size.
+7. **The report:** the line at on, off, partial, disabled, unlimited and with a skip.
 
 `tests/detent_local/test_disk_store.cc` `residency_reported`: a `DiskStore` reports disabled by
 default, and with the option on, after open and each publication, on with wired equal to the

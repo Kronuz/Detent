@@ -73,6 +73,10 @@ std::string residency_line(const ResidencyStats &s) {
 } // namespace detent::local
 
 namespace detent::local::detail {
+namespace {
+void (*stat_hook)(void *, const std::string &) noexcept = nullptr;
+void *stat_hook_context = nullptr;
+} // namespace
 StoreResidency::StoreResidency(bool enabled, ResidencyCap cap) noexcept {
 	if (!enabled)
 		return;
@@ -84,6 +88,10 @@ StoreResidency::~StoreResidency() {
 	for (const auto &[name, mapping] : wired_)
 		if (mapping.address)
 			::munmap(mapping.address, mapping.size); // the lock goes with the mapping
+}
+void StoreResidency::install_stat_hook(void (*hook)(void *, const std::string &) noexcept, void *context) noexcept {
+	stat_hook = hook;
+	stat_hook_context = context;
 }
 void StoreResidency::refuse(int error) noexcept {
 	++stats_.refusals;
@@ -162,6 +170,8 @@ void StoreResidency::wire_pass(int directory, std::span<const File> wanted) {
 			stats_.capped_bytes += size;
 			continue;
 		}
+		if (stat_hook)
+			stat_hook(stat_hook_context, file.name);
 		const int fd = ::openat(directory, file.name.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
 		if (fd < 0) {
 			skip(errno);
@@ -170,10 +180,12 @@ void StoreResidency::wire_pass(int directory, std::span<const File> wanted) {
 		// The mapping takes the descriptor's file, which a rename may have replaced since the stat.
 		Mapping mapping;
 		int error = 0;
-		bool limit = false;
+		bool limit = false, over = false;
 		if (::fstat(fd, &info) != 0)
 			error = errno;
-		else if ((mapping.size = std::uint64_t(info.st_size))) {
+		else if ((mapping.size = std::uint64_t(info.st_size)) > stats_.cap_bytes - std::min(held_bytes_, stats_.cap_bytes))
+			over = true; // the opened file is not the one stat saw, and it does not fit
+		else if (mapping.size) {
 			auto *address = ::mmap(nullptr, mapping.size, PROT_READ, MAP_SHARED, fd, 0);
 			if (address == MAP_FAILED)
 				error = errno;
@@ -191,6 +203,11 @@ void StoreResidency::wire_pass(int directory, std::span<const File> wanted) {
 		}
 		++stats_.wanted_files;
 		stats_.wanted_bytes += mapping.size;
+		if (over) {
+			++stats_.capped_files;
+			stats_.capped_bytes += mapping.size;
+			continue;
+		}
 		if (limit) {
 			refuse(error);
 			refused = true;
