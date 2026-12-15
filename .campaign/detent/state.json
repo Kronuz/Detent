@@ -14685,6 +14685,21 @@
         "todo": "0db4afdd"
       },
       "text": "to do, critical path first:\ntodo: review rc5-platforms (its journal says ready for review; then launch its correctness review; new): `campaign set rc5-platforms status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T00:32:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T00:32:32",
+      "by": "campaign",
+      "closed": "merged consensus main (consensus:c27a248), journal history moved to main (4a1e23ec), suite 9ee04d running, closure review at max launched per the converge decision",
+      "id": "msg-1267",
+      "settles": {
+        "todo": "283f1795"
+      },
+      "text": "to do, critical path first:\ntodo: finish consensus-append-answer-overlap (nothing moved it for 4 h: ready for review; to land: main changed 1 file since quest/detent/consensus-append-answer-overlap branched (e.g. test/worker_test.cc): merge main into it (`campaign land consensus-append-answer-overlap --merge-main`); new): `campaign land consensus-append-answer-overlap --merge-main`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
