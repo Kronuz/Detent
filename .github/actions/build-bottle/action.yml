@@ -12,7 +12,7 @@ inputs:
     required: false
     default: "true"
   tag:
-    description: "Release tag the bottle is built for (the bottle root URL; the version of a dry run)."
+    description: "Release tag the bottle is built for (the bottle root URL)."
     required: true
   repository:
     description: "owner/repo the release lives in (github.repository)."
@@ -38,12 +38,15 @@ runs:
         cp packaging/homebrew/detent.rb "$FORMULA"
         # The committed formula is head-only: inject the tag as a stable url and a fresh source
         # sha256, so the bottle is built from that release's source. A dry run has no tag: it uses
-        # the checked-out commit's archive and states the version, which a sha-named tarball lacks.
+        # the checked-out commit's archive and states the tree's release, project(detent VERSION),
+        # which a sha-named tarball lacks; the formula's test asserts it against --version.
         # awk drops any bare url/sha256/version and re-adds them after homepage; bottle-block
         # sha256 lines (labeled, so not `^  sha256 "`) are never touched.
         SRC_REF="refs/tags/${{ inputs.tag }}"; VER=""
         if [ "${{ inputs.publish }}" != true ]; then
-          SRC_REF="$(git rev-parse HEAD)"; VER="${{ inputs.tag }}"; VER="${VER#v}"
+          SRC_REF="$(git rev-parse HEAD)"
+          VER="$(sed -n 's/^project(detent VERSION \([0-9]*\.[0-9]*\.[0-9]*\) .*/\1/p' CMakeLists.txt)"
+          test -n "$VER"
         fi
         SRC_URL="https://github.com/${{ inputs.repository }}/archive/${SRC_REF}.tar.gz"
         SRC_SHA="$(curl -fsSL "$SRC_URL" | shasum -a 256 | cut -d' ' -f1)"
