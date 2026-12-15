@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: waiting on jobs 261215-021525-c4bf66 261215-021534-960fb4 261215-021536-c68baa 261215-021539-a75ae7 261215-021541-8444a7 261215-021544-87b2e0 261215-021546-fba8dc 261215-021548-9d3ad2
+State: waiting on jobs 261215-030721-e799d4 261215-030711-3a236c 261215-030713-70bcf7 261215-030715-f6eeb6 261215-030717-d2a4d8 261215-030719-8ce4ee 261215-021546-fba8dc
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -52,12 +52,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | suite 261215-021525-c4bf66, clean_install 261215-021534-960fb4, git_version 261215-021536-c68baa (fails without: 261215-021539-a75ae7 at mutant/rc5-install-stamp Detent:cbca46d4; 261215-021541-8444a7 at mutant/rc5-install-F4-r4 Detent:0912176e), pins 261215-021544-87b2e0, docs (F2) 261215-021548-9d3ad2; ci: legs of the push of Detent:47d8a8cd+ (pending) |
-| A2 | 261215-021534-960fb4 |
-| A3 | 261215-021544-87b2e0; fails without: 261214-231452-313739 (mutant Detent:5399a1df; check_pins.cmake unchanged since) |
+| A1 | suite 261215-030721-e799d4, clean_install 261215-030711-3a236c, git_version 261215-030713-70bcf7 (fails without: 261215-030715-f6eeb6 at mutant/rc5-install-stamp Detent:cbca46d4; 261215-030717-d2a4d8 at mutant/rc5-install-F4-r4 Detent:0912176e), pins 261215-030719-8ce4ee, docs (F2) 261215-021548-9d3ad2 (passed); ci: legs of the push of Detent:47d8a8cd+ (pending) |
+| A2 | 261215-030711-3a236c |
+| A3 | 261215-030719-8ce4ee; fails without: 261214-231452-313739 (mutant Detent:5399a1df; check_pins.cmake unchanged since) |
 | A4 | 261215-021546-fba8dc |
 
-Round 4 examined: 261214-231500-f87515 and 261214-231507-62d2ac failed the no-change row (ccache file_clone,
+Round 4 examined: the first submission (c4bf66 960fb4 c68baa a75ae7 8444a7 87b2e0) passed `"$JOB_OUT"` quoted, so the
+scripts wrote into the slot and the suite's system tests refused the dirty tree; cleaned and resubmitted; 9d3ad2 (docs, F2) passed. 261214-231500-f87515 and 261214-231507-62d2ac failed the no-change row (ccache file_clone,
 above); 261215-014955-cacb72 (probe at Detent:f7572a7d, same failure); 261215-015023-899aa5 (explain
 probe, cancelled once read); 261215-014222-561469 cancelled by the tool (superseded).
 Round 3 (at Detent:25d91074): db3a7f e78318 2872b6 e3b30e cd3e7f passed; e6ba86 313739 a465cb fails-without.
