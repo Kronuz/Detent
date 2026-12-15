@@ -14757,6 +14757,21 @@
         "todo": "0725a050"
       },
       "text": "to do, critical path first:\ntodo: finish consensus-append-answer-overlap (nothing moved it for 2 h: ready for review; to land: durability review not accepted: verdict CHANGES; fix what blocks, a test each, then `campaign accept consensus-append-answer-overlap durability --confirm FINDING=JOB ...` (the suite job); new): `campaign accept consensus-append-answer-overlap durability --confirm FINDING=JOB ...`\ntodo: resume frames-service-race (its journal waits on jobs 261215-005724-80ce82, 261215-005728-0928dd, 261215-005732-d33799 and 261215-005735-96a96d, which ended (done, timeout) 25 min ago; new): `campaign status frames-service-race`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T02:48:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T02:48:53",
+      "by": "campaign",
+      "closed": "rc5-platforms read: A2 c7e7b6 passed; verify d2e4c4 failed only on the frames-service-race test (waive at land); CI legs rerun on run 49514603132 to attribute reader_core/daemon_stop",
+      "id": "msg-1272",
+      "settles": {
+        "todo": "4ab81266"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-platforms (its journal waits on jobs 261215-020509-c7e7b6 and 261215-020512-d2e4c4, which ended (done, failed) 7 min ago; new): `campaign status rc5-platforms`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
