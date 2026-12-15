@@ -5,32 +5,38 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A follower's ReadIndex read completes while the cluster takes steady writes on slow storage
+(100-600 ms persists, with and without checkpoints) instead of ending NotLeader or Busy at the
+leader's read limit. Found by consensus-append-answer-overlap's round-5 durability review (N11,
+`.campaign/detent/reviews/consensus-append-answer-overlap-durability.md`): 4 of 7 reads ready at
+300-600 ms, 6 of 52 at 100-200 ms, 0 of 233 and 0 of 179 with checkpoints. A read is confirmed
+only by probe acknowledgments (core.h:2066) that ride held answers (`credit_answer` leaves them
+undone, core.h:1748), and `ready_reads` returns while busy (core.h:2057).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause is tabled per path (probe ack, held answer, busy return, read limit) with a test
+  per row; the journal names the mechanism and why it is the only one.
+- A2 Under the review's harness (A1's arms of consensus-append-answer-overlap at 100-200 ms and
+  300-600 ms, with and without checkpoints) at least 95% of follower reads are ready within the
+  lease bound, each arm 3 runs: jobs, with a fails-without at main.
+- A3 The suite and the crash model pass; leases and grants hold (no read answered past its
+  lease).
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes consensus-append-answer-overlap's per-sender held slot and `Core::lease_tick`
+(docs/mechanisms/read-lease.md "The lease step").
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-15): split from consensus-append-answer-overlap (N11, outside its class per its
+  converge decision); N1 with voter-read-freshness, which serves follower reads.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
