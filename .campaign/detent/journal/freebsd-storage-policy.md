@@ -1,6 +1,6 @@
 # freebsd-storage-policy: journal
 
-State: ready for review
+State: waiting on jobs 261215-081440-1df40d 261215-081442-a0571b 261215-081445-e60b21 261215-081447-2531f0 261215-081449-4b18b5 261215-081452-becd3e 261215-081707-a171a1 261215-081708-bcc948
 Quest: .campaign/detent/quests/freebsd-storage-policy.md (the lead's; never edit it)
 
 ## Doing
@@ -41,7 +41,7 @@ so gh_run dispatches the suite, which a mutant/ push skips).
 
 A3 only: the pin chain (faultlab -> journal -> consensus at completion:c4d6fab, with the
 LinuxCompletionPolicy renames) is the lead's, in progress; the lead bumps Detent's pins through
-`campaign pin`, then I rerun the pins job. Pins job 261215-081454-296cc2 is expected to fail
+`campaign pin`, then I rerun the pins job. Pins job 261215-081708-bcc948 is expected to fail
 until then (consensus, faultlab, journal declare completion:9289796).
 
 Lead's message (file set widened, chain is the lead's): done. Detent:8bff0933 fixes
@@ -52,9 +52,9 @@ docs/mechanisms/server-composition.md T8, docs only.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261215-081440-1df40d (macOS unit); fails-without 261215-081442-a0571b at e8e58af4; suite 261215-081454-6d1e9a; Linux and FreeBSD: CI and the A2 suite run |
+| A1 | 261215-081440-1df40d (macOS unit); fails-without 261215-081442-a0571b at e8e58af4; suite 261215-081707-a171a1; Linux and FreeBSD: CI and the A2 suite run |
 | A2 | 261215-081449-4b18b5 (gh_run freebsd-suite at the head); fails-without 261215-081452-becd3e at a809d527 |
-| A3 | pins 261215-081454-296cc2: expected to fail on the chain under Blocked on |
+| A3 | pins 261215-081708-bcc948: expected to fail on the chain under Blocked on |
 | A5 | 261215-081445-e60b21 (daemon_stop x20); fails-without 261215-081447-2531f0 at 36e0f3d2 |
 | A4 | docs/LINUX_COMPLETION.md, "storage_backend" (Detent:90ad665b); site operations/authority.md (Detent:8bff0933) |
 
