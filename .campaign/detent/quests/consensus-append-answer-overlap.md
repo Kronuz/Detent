@@ -36,6 +36,17 @@ test_relay_read_lease is the end-to-end proof after the pin bump.
 
 ## Decisions
 
+- Lead (2026-12-14, converge per msg-1254 rule 1; review round 5 on durability): no further
+  implementation round. The class is "a frame held at a node delays its sender's link or lease";
+  the invariant: a sender's newest frame replaces its held one whatever the kinds, nothing is held
+  past one storage operation, and a lease holder's keepalives tick on `Core::lease_tick` whatever
+  the Core's storage state. The one mechanism that owns it is the per-sender held slot plus
+  `lease_tick`, tabled in read-lease.md "The lease step" (round 5, consensus:2a396f7, journal
+  rulings 25-26). The next review is a closure review at max (lenses durability and design): it
+  checks the table first (every row named, one owner per row), then each searched site's by-value
+  test and the diff, not a fresh hunt. A blocking finding inside the table's class means the table
+  is wrong: one table fix. A blocking finding outside it splits into a new quest. If the table
+  itself fails, the lead brings the owner split or extend, with the numbers.
 - Lead (2026-12-14, V5): the lease step is in its third fix round (F1-F5, then 9addf16 and
   9fb8f11). Before more code: a table in read-lease.md of every frame kind a node receives (append
   with and without entries, heartbeat with a commit to learn, answer that completes a flight, lease
