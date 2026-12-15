@@ -1,6 +1,6 @@
 # authority-spki-pins: journal
 
-State: waiting on jobs 261214-170839-f8ff38 (A2 grep at 539c5824) and CI 49430693180 (A3, code unchanged since 59038620; later commits are docs, which CI ignores)
+State: ready for review (lead, 2026-12-14: main merged at b5f60f4f; evidence reruns at the head: A1, A2 and a full local suite 261214-184328-389c2f for A3)
 Quest: .campaign/detent/quests/authority-spki-pins.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
