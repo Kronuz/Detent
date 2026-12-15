@@ -5,15 +5,35 @@ Quest: .campaign/detent/quests/freebsd-storage-policy.md (the lead's; never edit
 
 ## Doing
 
-A5: measure the restart race (probe job 261215-072402-58f703 builds the slot; then
-`.scratch/freebsd-storage-policy/restart_race.sh` tallies the `failure` row's restart errors).
+A5 fix (Detent:fe344d58) under probe: job 261215-075341-4001b2 builds it, runs
+test_authority_storage_backend and daemon_stop x20; then restart_race.sh at the fix.
+
+## A5: the cause
+
+The append is refused every time; what varies is which check sees the fence. Probe
+261215-073839-419f0f (9cc97f2d, macOS arm64, fallback, 60 restarts): 59 "authority stopped before
+a leader was elected: authority worker fenced", 1 "authority committed application/profile
+mismatch" (the CI flakes' exact text: jobs 152576947850 and 152450425683; the hunt row's
+"became leader and listened" read the first start's log lines). Forced (the first start commits
+~300 entries, so replay is long), probe 261215-073840-fd2e36: 6 of 6 "authority recovery application
+fenced: storage fenced outside worker". A lone voter's election is due at once at Start
+(consensus core.h:821, X5), so its append runs beside the startup's replay loop; the store fences
+when the write fails, and the worker reports a reason only on its next turn (worker.h:596). The
+check after replay (service_runtime.cc:1075) saw a fence landing in the replay's last yield, called
+it a profile mismatch and found no reason; the running service dropped the worker's Fenced reason.
+Not the limit, preallocation or the backend.
+
+Mutants: A1 mutant/freebsd-storage-policy/a1-no-policy (Detent:e8e58af4, the runtime builds
+Automatic), A5 mutant/freebsd-storage-policy/a5-no-reason (Detent:36e0f3d2), A2
+probe/freebsd-storage-policy/a2-native (Detent:a809d527, FreeBSD stays Automatic; a probe/ branch
+so gh_run dispatches the suite, which a mutant/ push skips).
 
 ## Next
 
-1. A5 fix and its forcing (long replay: the first start commits many transactions).
-2. Mutants: A1 (runtime ignores the policy), A2 (FreeBSD stays native, a `probe/` branch so
-   gh_run dispatches the suite).
-3. Round: suite, pins, A1/A2/A5 jobs, push, CI.
+1. restart_race.sh at the fix: 0 writes x200 and 300 writes x20, every error naming the fence.
+2. Round: State ready for review; jobs A1 (unit + fails-without at e8e58af4), A2 (gh_run at the
+   head + fails-without at a809d527), A5 (daemon_stop x20 + fails-without at 36e0f3d2), verify
+   (suite, pins); push; CI.
 
 ## Blocked on
 
@@ -27,7 +47,9 @@ test/completion_asio_test.cc:284), so each bump needs that rename too. Outside t
 repository: the lead's to schedule. Detent builds at c4d6fab regardless (its manifest's pin wins).
 
 Also outside the file set: site/src/content/docs/operations/authority.md:44,114 still say
-`native`/`fallback` are Linux-only.
+`native`/`fallback` are Linux-only; docs/mechanisms/server-composition.md T8 gives the restart's
+reason as "authority worker fenced" (now with ": storage fenced outside worker", or the replay's
+"authority recovery application fenced: ..."). Lead: widen the file set or route them.
 
 ## Evidence
 
@@ -52,3 +74,11 @@ Also outside the file set: site/src/content/docs/operations/authority.md:44,114 
   has both now); `io_ring_errors` stays Linux's.
 - R3 test_transport_peers keeps RequireNative on Linux only: on FreeBSD it turns a refused AIO
   admission into an operation error, which that test does not exercise.
+- R4 (A5) The failure row checks that the parent's error names the storage fence, from either the
+  replay's check or the leader wait, exactly one of two whole lines. The product cannot choose the
+  phase: the lone voter's election append runs beside replay (X5), so the old check asserted an
+  I/O timing. The leader wait's failure exit stays test_authority_leader_wait's (unit). The new
+  check is stricter on the cause: the old one passed "authority worker fenced" with no reason.
+- R5 (A5) The check after replay reuses the replay's label ("authority recovery application
+  fenced"): it can only see a fence the start's turn or the replay's last yield produced, never a
+  profile mismatch the replay applied (the in-loop check sees those first).
