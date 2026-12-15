@@ -15038,6 +15038,21 @@
       "id": "msg-1291",
       "origin": "campaign-v3",
       "text": "campaign skill installed at agent-campaign:2f7e8b0. 1) verdict-word: a review's 'Verdict: APPROVE. text' reads as APPROVE; 'APPROVE WITH CONDITIONS' still does not. 2) agent-economy: status and brief print at most 60 lines, the to-do list always whole at the end (--full shows all); wait on jobs with a background 'campaign wait' rather than polling; the economy rules are in the skill. 3) CI: a branch's push run and its PR run now share one concurrency group, so only the newest runs; a cancelled twin is not a red. Lead: restart your worker? not needed, it was restarted here."
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T14:46:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T14:46:24",
+      "by": "campaign",
+      "closed": "reader-shared-chain-flake answered (A4 folded in, contributor running); rc5-services waits on GitHub: Release services' macOS builds cancelled runnerless twice, so launchd (A1) never ran; owner asked how to treat runnerless cancels",
+      "id": "msg-1292",
+      "settles": {
+        "todo": "f10964cc"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-services (its journal waits on jobs 261215-072302-59e292, which passed 7 h ago; new): `campaign status rc5-services`, read them, or park it with a reason\ntodo: answer reader-shared-chain-flake (its journal waits on the lead: blocked on lead: CI's macos-arm64 hang is main's fork_adoption (reader-segment-release-race's wait), not this quest; route its fix; it asks: - Lead: main's fork_adoption (and fork_after_lookup, same shape: the writer's scope ends just before its `before`) hangs on macOS when a joined thread is still counted. It is in this quest's file (tests/detent_reader/test_reader_core.cc) but not this quest's outcome. Options: 1. A quest of its own\u2026; new): `campaign status reader-shared-chain-flake`, answer it (`campaign message reader-shared-chain-flake TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
