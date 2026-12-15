@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: ready for review
+State: waiting on jobs 261214-210238-78e011 261214-210227-6c0ef5 261214-210227-6ce249 261214-210230-2b33ae
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,10 +39,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261214-193447-8682ac (clean_install.sh full agent sdk), suite 261214-193456-fabde8; ci: legs of run at Detent:4a86aa2f (pending) |
-| A2 | 261214-193447-8682ac |
-| A3 | 261214-193450-208bb3 (self-test at head), 261214-193452-1ef94f (--fails-without at mutant Detent:dcbe8e13) |
-| A4 | 261214-193454-555a31 (agent-only config, clean tree, build and ctest) |
+| A1 | 261214-210238-78e011 (clean_install.sh full agent sdk at Detent:fd760871), suite 261214-210230-2b33ae; ci: legs of the push of Detent:fd760871 (pending) |
+| A2 | 261214-210238-78e011 |
+| A3 | 261214-210227-6c0ef5 (self-test rerun at head), 261214-193452-1ef94f (--fails-without at mutant Detent:dcbe8e13) |
+| A4 | 261214-210227-6ce249 (agent-only config rerun at head) |
+
+Examined, round 1 at Detent:4a86aa2f: 261214-193447-8682ac failed (full pins: crc32c unpinned; sdk: no
+libdetent_reader; fixed in Detent:12467cc7); suite 261214-193456-fabde8 failed only on
+test_authority_restart_wake and test_authority_daemon_stop, main's known reds owned by
+authority-stop-tests (not fixed here). 261214-210221-69d757 cancelled (tagged A2 only; resubmitted).
 
 ## Result
 
