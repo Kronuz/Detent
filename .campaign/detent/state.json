@@ -14947,6 +14947,28 @@
       "id": "msg-1285",
       "notice": "skill landed 0eeb0963659fd342fc97aa7e109b845baece3904",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:0eeb096 campaign: land verdict-word (#59)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T07:16:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T07:16:59",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1279",
+      "items": {
+        "freebsd-storage-policy": "frees src/detent_authority/service.cc, src/detent_authority/service_runtime.cc for freebsd-storage-policy",
+        "voter-read-freshness": "voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "freebsd-storage-policy",
+          "voter-read-freshness"
+        ]
+      },
+      "text": "set voter-read-freshness: unlocks frees src/detent_authority/service.cc, src/detent_authority/service_runtime.cc for freebsd-storage-policy; voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -51608,17 +51630,51 @@
         "tests/detent_reader/test_reader_core.cc",
         "tests/detent_reader/test_reader_switch.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T11:11:17",
+          "ci": {
+            "commit": "b860bfc310f1e6191a2dec7b4fc120d3d0cfce07",
+            "runs": [
+              49611544354
+            ]
+          },
+          "commit": "9fa0e1aff6482113465dfeb506f39cb3f67e445e",
+          "criteria": {
+            "A1": "261215-101010-472855",
+            "A2": "261215-101014-e94bc2 (suite at b860bfc3: test_reader_core and test_reader_switch on macOS)",
+            "A3": "261215-101012-b43c3a"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "b860bfc310f1e6191a2dec7b4fc120d3d0cfce07",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-101014-e94bc2",
+              "level": "light",
+              "seconds": 1224.4,
+              "state": "done",
+              "what": "reader-test-thread-count check suite at b860bfc310f1"
+            }
+          ],
+          "final": true,
+          "from": "805f502209861249d5d0716752285cac8a391378",
+          "reason": "",
+          "tested": "e1da19f8bb30b6a3780768882037959948c0d8c3"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "One thread counter for the reader tests, FreeBSD included",
-      "updated": "2026-12-15T10:09:08",
-      "worktree": "../Detent-wt/detent/reader-test-thread-count"
+      "updated": "2026-12-15T11:11:26",
+      "worktree": ""
     },
     "reader-yield-stall": {
       "accepted": {},
