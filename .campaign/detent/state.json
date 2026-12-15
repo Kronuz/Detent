@@ -32545,7 +32545,8 @@
         "include/journal/**",
         "test/**",
         "docs/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "fuzz/**"
       ],
       "journal": "../Detent-wt/detent/journal-compat",
       "landed": [],
@@ -32561,7 +32562,7 @@
       "risk": "high",
       "status": "active",
       "title": "The turn log carries a version field; an unknown version is refused as unsupported",
-      "updated": "2026-12-14T15:59:23",
+      "updated": "2026-12-14T16:36:58",
       "worktree": "../journal-wt/detent/journal-compat"
     },
     "journal-delete-flush-by-mode": {
