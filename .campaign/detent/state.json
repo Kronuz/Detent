@@ -48823,7 +48823,11 @@
         "tests/detent/test_config_acl_policy.cc",
         "tests/detent/CMakeLists.txt",
         "tests/detent_reader/test_reader_switch.cc",
-        "src/detent_local/generation_file_access.hh"
+        "src/detent_local/generation_file_access.hh",
+        "tests/detent_authority/test_restart_wake.cc",
+        "tests/detent_authority/test_daemon_stop.sh",
+        "tests/detent_authority/test_multi_voter_idle_persist.cc",
+        "tests/detent_agent/test_store_residency.cc"
       ],
       "landed": [],
       "lenses": [
@@ -48836,7 +48840,7 @@
       "risk": "high",
       "status": "review",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "updated": "2026-12-15T00:12:05",
+      "updated": "2026-12-15T01:10:04",
       "worktree": "../Detent-wt/detent/rc5-platforms"
     },
     "rc5-release-candidate": {
