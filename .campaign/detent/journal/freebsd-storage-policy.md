@@ -3,41 +3,52 @@
 State: working
 Quest: .campaign/detent/quests/freebsd-storage-policy.md (the lead's; never edit it)
 
-Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
-status` reads State and the first step under Next. State is one of: working, waiting on jobs <ids>,
-ready for review, fixing <findings>, blocked on <who>: <what>.
-
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+A5: measure the restart race (probe job 261215-072402-58f703 builds the slot; then
+`.scratch/freebsd-storage-policy/restart_race.sh` tallies the `failure` row's restart errors).
 
 ## Next
 
-1. <step>
+1. A5 fix and its forcing (long replay: the first start commits many transactions).
+2. Mutants: A1 (runtime ignores the policy), A2 (FreeBSD stays native, a `probe/` branch so
+   gh_run dispatches the suite).
+3. Round: suite, pins, A1/A2/A5 jobs, push, CI.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+A3's pin check (`tools/check_pins.py` with completion at c4d6fab): 3 mismatches, all at
+completion:9289796: consensus, faultlab and journal declare it. The chain (D186 shape):
+completion:c4d6fab -> faultlab (completion) -> journal (completion; faultlab for tests) ->
+consensus (completion, journal, faultlab) -> Detent (all four). journal's test/ and bench/ and
+consensus's test/ still name `LinuxCompletionPolicy` (journal test/completion_test.cc:360,
+test/linux_completion_test.cc, bench/completion_bench.cc:58; consensus
+test/completion_asio_test.cc:284), so each bump needs that rename too. Outside this quest's
+repository: the lead's to schedule. Detent builds at c4d6fab regardless (its manifest's pin wins).
+
+Also outside the file set: site/src/content/docs/operations/authority.md:44,114 still say
+`native`/`fallback` are Linux-only.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | <pending> |
+| A2 | <pending> |
+| A3 | <blocked: pin chain above> |
+| A5 | <pending> |
+| A4 | docs/LINUX_COMPLETION.md, "storage_backend" (Detent:90ad665b) |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+<pending>
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- R1 The restart in test_daemon_stop's `failure` row runs `"storage_backend":"fallback"` on every
+  platform, not only FreeBSD: fallback is valid everywhere now, and the row tests a failure
+  reaching the parent, not a backend.
+- R2 Health reports `io_native_available` and `io_setup_error` on every platform (BsdCompletionQueue
+  has both now); `io_ring_errors` stays Linux's.
+- R3 test_transport_peers keeps RequireNative on Linux only: on FreeBSD it turns a refused AIO
+  admission into an operation error, which that test does not exercise.
