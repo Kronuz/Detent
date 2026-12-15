@@ -14785,6 +14785,21 @@
       "id": "msg-1273",
       "notice": "skill landed dcea25b10a1a8a3578420ed26b89fd38a2da24f7",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:dcea25b campaign: land worker-watchdog (#58)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T06:52:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T06:52:35",
+      "by": "campaign",
+      "closed": "rc5-install jobs read (F5 e7c8a9 pass, fails-without 5001f5 valid); accept waits on the CI reruns of runs 49552930165/49552681980 (F1's macOS install leg)",
+      "id": "msg-1274",
+      "settles": {
+        "todo": "ae329474"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-install (its journal waits on jobs 261215-053542-e7c8a9, 261215-053545-5001f5, 261215-053547-fe7d79, 261215-053550-df5de2, 261215-053552-ef993d, 261215-053554-2f0b18 and 261215-053559-f25c5c, which passed 30 min ago; new): `campaign status rc5-install`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
