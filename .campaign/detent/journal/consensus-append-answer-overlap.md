@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: working (fix round 4: durability r3 B1, B2, B3, F5; D219)
+State: ready for review at consensus:a0a9561 (round 4: B1, B2, B3, F5; D219)
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,7 +32,12 @@ consensus:76b6076:
 - F5: budgets uses Host transport only (no Core/Worker); main's CI aborted groups_test on
   macos-x86_64 too (46872116991 fetch-alongside-*). Jobs: 261214-160029-5f4175 (head),
   261214-160030-14a474 (main a02f17e), 30 runs each.
-Probe 261214-155912-611ae1 at 76b6076 (read_lease_test all, worker modes, append_overlap 4 arms).
+Probe 261214-155912-611ae1 at 76b6076, read whole (90 lines): read_lease_test every case ok;
+worker_test lease-held 6/0, lease-slot 88/0, lease-install 15/0; append_overlap 300-600, 100-200 and
+both checkpoint arms passed (300-600 checkpoint: 0 lapsed of 29217 passes, min 781, answer delay max
+0 of 510; 100-200 checkpoint: 0 of 16285, min 781); lease-cover 4 FAIL: the test (entry 4 held
+behind owed maintenance, so the heartbeat replaced it before it persisted), fixed at
+consensus:a0a9561; probe 261214-160423-d0c73c lease-cover 18/0.
 
 Session 6, fix probe 2cde80 (consensus:8d975b0), read whole (667 lines): read_lease_test every case
 ok; worker_test lease-cover 9/0, lease-held 6/0, lease-slot 59/3; append_overlap 300-600 passed
@@ -427,6 +432,15 @@ Round 3 evidence at consensus:1ce81f2 (pushed; CI run 49400306509), each job aft
    earlier term: leader 3 in term 2 over 1..2 of term 1 (consensus:7d26569). The row's third
    kind, below the base, had no check: added (consensus:85553b8), with mutants refusal-late and
    base-refusal-late for the two refusals at arrival (52 mutants now).
+21. append_overlap's window was a harness assumption (D152, nothing loosened): the 894 passes were
+   all before the leader's first lease (d0132b: at 5886, 2 s after the election, committed 0;
+   first commit 6778, lease from 6780 with no lapse after). A lapse needs a lease held, so the
+   window runs 10 s from the leader's first lease, at least 2 s after its election, and a new
+   check bounds that wait (3 s plus eight of the slowest operations: three storage stages, each
+   possibly behind a maintenance operation). Tightened: the leader's lease must age by less than
+   three heartbeats at every measured pass (left > l_L - 300), the doc's "anchors age by a
+   heartbeat and a round trip, not by a persist"; the lapse check alone let Ruling 18's hole
+   through at 300-600 ms (consensus:8d975b0).
 22. held-unstamped is equivalent under the host contract (Receive::at never runs ahead of the
    Tick clock), so it is retired: a held frame's `at` moves the clock only if its lease step did not
    (core.h: an install in progress), and the Core leaves an install only at InstallActivated, which
@@ -442,12 +456,3 @@ Round 3 evidence at consensus:1ce81f2 (pushed; CI run 49400306509), each job aft
    resend): throughput while the Worker waits, never safety; Detent runs pipeline 1.
 24. N4 (Peers::admit ends its pass at a Busy frame) is in peers.h, outside the file set: read-lease.md
    now says so; after B1 and B2 a leader's frames to a follower are Busy only behind another kind.
-21. append_overlap's window was a harness assumption (D152, nothing loosened): the 894 passes were
-   all before the leader's first lease (d0132b: at 5886, 2 s after the election, committed 0;
-   first commit 6778, lease from 6780 with no lapse after). A lapse needs a lease held, so the
-   window runs 10 s from the leader's first lease, at least 2 s after its election, and a new
-   check bounds that wait (3 s plus eight of the slowest operations: three storage stages, each
-   possibly behind a maintenance operation). Tightened: the leader's lease must age by less than
-   three heartbeats at every measured pass (left > l_L - 300), the doc's "anchors age by a
-   heartbeat and a round trip, not by a persist"; the lapse check alone let Ruling 18's hole
-   through at 300-600 ms (consensus:8d975b0).
