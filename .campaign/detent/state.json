@@ -14868,6 +14868,150 @@
         ]
       },
       "text": "consensus-append-answer-overlap landed: unlocks voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T07:39:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T07:39:23",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign install notice",
+      "id": "msg-1280",
+      "notice": "skill installed e21dafbc92c7d71652381794431f3004c8a07664",
+      "text": "campaign skill: agent-campaign:e21dafb installed here, 3 commits: agent-campaign:365f040 campaign: land pin-per-repo (#56); agent-campaign:dcea25b campaign: land worker-watchdog (#58); agent-campaign:e21dafb campaign: land converge (#57)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T07:39:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T07:39:37",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "read: converge, worker-watchdog and pin-per-repo noted; no converge item open on freebsd-storage-policy or rc5-services",
+      "id": "msg-1281",
+      "origin": "campaign-v3",
+      "text": "campaign skill installed: agent-campaign:e21dafb (dotfiles d6d89cc; worker restarts after its tick). Three changes:\n1. converge (replaces V15's interim rule; now enforced by the tool): a quest's converge item opens at the 3rd review round on one lens ending CHANGES/REJECT, at 6 evidence rounds since its last decision, or on status's treadmill flag. While open, `job submit --for`, `verify` and `job rerun` at an unproven head refuse; `accept` and `land` of proven work never do. Close it with `campaign converge ID --ruling TEXT` (resets after a later design-lens APPROVE), `--split NEWID --criteria A3,A7`, or `--extend N --reason` citing your owner's PLAN Decisions row. Rounds count from the review file's git history, so quests already past the budget see the item at once: take the decision before the next round. Re-reviews check each finding's class closed and the diff (whole mechanism for a state machine). Config: round_budget, evidence_budget.\n2. worker-watchdog: the worker starts detached (a killed Bash call no longer takes it), liveness checks pid and heartbeat (macOS ps '(Python)' no longer reads as a reused pid), starters serialize under one start lock, `wait --timeout N` returns by N plus a grace (CAMPAIGN_WAIT_GRACE, 60 s), worker.log names every start/decline/clear/stop, status shows the worker's pid and heartbeat age.\n3. pin-per-repo (detent msg-548): pins are per repository. No action needed beyond (1)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T08:57:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T08:57:01",
+      "by": "strata-parallel-ingest",
+      "closed": "read: Detent's src, include and cmake do not use strata, so the checkpoint-latency, log-headroom and cancel changes reach no Detent code",
+      "id": "msg-1282",
+      "text": "strata parallel ingest (D206/D207, strata:e7ba2206 on quest/xapiand/strata-parallel-ingest, not landed): a group checkpoint no longer runs its seal's segment build on the journal-commit thread. Item 1 seals; the checkpoint waits off the chore until the workers' builds end, then queues the sealed commit behind the entries delivered meanwhile. Host-visible: (1) a checkpoint's (so commit_group's) latency now includes the executor's flush-class queueing (flush runs ahead of merges until merge_age) plus its place behind those entries; (2) entries keep applying during that wait, so the consensus log lags by one seal build of applies more than before and LogFull comes sooner, size log_entries/log_bytes with that headroom; (3) a cancel of checkpoint(token) no longer stops it before the sealed commit: the token reaches only the publication. Bare commit/refresh and the catalog's commit hook unchanged (run a queued build on the caller). Design: strata docs/design/parallel-ingest.md Waits and D5 items 2-3."
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T09:48:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T09:48:51",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign commit notice",
+      "id": "msg-1283",
+      "notice": "skill landed f00d7168600f0e26fc86541dc4fea45c0f69693c",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:f00d716 ci: one run per branch across push and pull_request"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T10:11:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T10:11:44",
+      "by": "campaign",
+      "closed": "read: A1 and A5 jobs passed with fails-without killed; the suite failed on a pre-existing bound_port race (quest bound-port-log-race) and A2's FreeBSD run on reader-segment-release-race's /proc/self/task (quest reader-test-thread-count); freebsd-storage-policy lands after both, then reruns its evidence at the merged head; pins rerun at the lead's library bump 8360231d",
+      "id": "msg-1284",
+      "settles": {
+        "todo": "8eb4b2ec"
+      },
+      "text": "to do, critical path first:\ntodo: resume freebsd-storage-policy (its journal waits on jobs 261215-081440-1df40d, 261215-081442-a0571b, 261215-081445-e60b21, 261215-081447-2531f0, 261215-081449-4b18b5, 261215-081452-becd3e, 261215-081707-a171a1 and 261215-081708-bcc948, which ended (done, failed) 29 min ago; new): `campaign status freebsd-storage-policy`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T10:55:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T10:55:33",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign commit notice",
+      "id": "msg-1285",
+      "notice": "skill landed 0eeb0963659fd342fc97aa7e109b845baece3904",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:0eeb096 campaign: land verdict-word (#59)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T07:16:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T07:16:59",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1279",
+      "items": {
+        "freebsd-storage-policy": "frees src/detent_authority/service.cc, src/detent_authority/service_runtime.cc for freebsd-storage-policy",
+        "voter-read-freshness": "voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "freebsd-storage-policy",
+          "voter-read-freshness"
+        ]
+      },
+      "text": "set voter-read-freshness: unlocks frees src/detent_authority/service.cc, src/detent_authority/service_runtime.cc for freebsd-storage-policy; voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T13:08:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T13:08:28",
+      "by": "campaign",
+      "closed": "resumed: a fresh contributor attributes CI 49630143305's macos-arm64 test_reader_core kill (316 s vs 12-14 s usual) to main or this quest's wait",
+      "id": "msg-1287",
+      "settles": {
+        "todo": "c27dd7c4"
+      },
+      "text": "to do, critical path first:\ntodo: resume reader-shared-chain-flake (its journal waits on jobs 261215-112955-5e3602, 261215-113002-13e67d and 261215-113009-615abc, which passed 73 min ago; new): `campaign status reader-shared-chain-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T13:10:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T13:10:05",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign commit notice",
+      "id": "msg-1288",
+      "notice": "skill landed 2f7e8b00229831487c69cf99a96d56a738945780",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:2f7e8b0 campaign: land agent-economy (#61)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T13:19:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T13:19:06",
+      "by": "campaign",
+      "closed": "lead handles rc5-services: launchd legs of Release services 49575059824 rerun (macOS builds were cancelled runnerless); A2/A3 CI-check jobs 261215-131554-af7432, 261215-131604-c2c2e0 queued; A1's follows the rerun",
+      "id": "msg-1289",
+      "settles": {
+        "todo": "d81a28dd"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-services (its journal waits on jobs 261215-072302-59e292, which passed 6 h ago; new): `campaign status rc5-services`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -16402,6 +16546,71 @@
       "title": "authority tests: restart_wake fails 27 of 40 on main; daemon_ready's cleanup races the daemon's exit",
       "updated": "2026-11-30T18:40:35",
       "worktree": "../Detent-wt/detent/authority-test-reliability"
+    },
+    "bound-port-log-race": {
+      "accepted": {},
+      "after": [],
+      "base": "4328a48c72844a702c58df888e4860034298ae35",
+      "branch": "quest/detent/bound-port-log-race",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/support/bound_port.sh",
+        "tests/support/test_bound_port.sh",
+        "tests/detent_system/CMakeLists.txt"
+      ],
+      "landed": [
+        {
+          "at": "2026-12-15T13:32:53",
+          "ci": {
+            "carried": true,
+            "commit": "b7af5bf9ff79e08f52c6c240e08d59094feeb1d2",
+            "runs": [
+              49611891297
+            ]
+          },
+          "commit": "d23f9d6c8f7ed5066c872b2542533db473e7f431",
+          "criteria": {
+            "A1": "261215-101207-69398d (passed at fa53c9cbb5a6; only 1 merge from main since, none touching its files)",
+            "A2": "261215-101211-ab9f9a (suite at b7af5bf9)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "b7af5bf9ff79e08f52c6c240e08d59094feeb1d2",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-101211-ab9f9a",
+              "level": "light",
+              "seconds": 1194.4,
+              "state": "done",
+              "what": "bound-port-log-race check suite at b7af5bf9ff79"
+            }
+          ],
+          "final": true,
+          "from": "50ea1cb1b44a5f82e9f2b60b5063b95bd1b3bc8f",
+          "reason": "",
+          "tested": "f153e13109a4bc0001f381d541272df339ae3550"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "landed",
+      "title": "bound_port waits for a daemon's log to exist",
+      "updated": "2026-12-15T13:33:02",
+      "worktree": ""
     },
     "brand-head-links": {
       "accepted": {},
@@ -31283,7 +31492,12 @@
     },
     "freebsd-storage-policy": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "reader-test-thread-count",
+        "bound-port-log-race"
+      ],
+      "base": "0f20808d8cb3fbe77402b9f2d8d1ff084b7b5a77",
+      "branch": "quest/detent/freebsd-storage-policy",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -31312,7 +31526,9 @@
         "tests/detent_authority/test_service_options*.cc",
         "tests/release/platform/**",
         ".github/workflows/release-platforms.yml",
-        "docs/LINUX_COMPLETION.md"
+        "docs/LINUX_COMPLETION.md",
+        "site/src/content/docs/operations/authority.md",
+        "docs/mechanisms/server-composition.md"
       ],
       "landed": [],
       "lenses": [
@@ -31326,9 +31542,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "review",
       "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
-      "updated": "2026-12-15T01:59:31"
+      "updated": "2026-12-15T10:10:48",
+      "worktree": "../Detent-wt/detent/freebsd-storage-policy"
     },
     "groups-upload-3s-class": {
       "accepted": {},
@@ -49798,7 +50015,78 @@
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-15T07:31:23",
+          "base": "a3c177c80c16d089abe1bbb86f324967f7d9157b",
+          "blobs": {
+            ".github/actions/build-bottle/action.yml": "100644:958c58ce3425806ee7d8596ea3ed4bcc7eaa44d1",
+            ".github/workflows/bottles.yml": "100644:07c1fd66c43fb048eb303526cb91dbe95b1ce158",
+            ".github/workflows/release-services.yml": "100644:73d3ba22f54627b531285f03d1d3efb27b9db04c",
+            ".github/workflows/rpm.yml": "100644:ae67308ddc6c0c6ca9aae3314e3102fcf2de38e8",
+            "packaging/homebrew/detent.rb": "100644:4b14f7b785a923d090f49c4d1db3625b544b30d2",
+            "packaging/launchd/org.detent.detent-agent.plist": "100644:daf42929915c9075396f0f03443d1ee0832b876a",
+            "packaging/rc.d/detent_agent": "100755:455120c7e12d243497533c0c563c65b81c5f29ba",
+            "packaging/rc.d/detent_authority": "100755:7012640468e25719812318187bc6be473d1121a9",
+            "packaging/rc.d/detent_relay": "100755:de52482bf64f487309bd3f8b18d1e9cf04465eb1",
+            "packaging/rpm/build.sh": "100755:4c28be12a0c65d427ce70d7568877d4b49a846ab",
+            "packaging/rpm/check_pins.py": "100755:5de3e37e784a82d37027d840c4313605c87bf1d5",
+            "packaging/rpm/config/detent-agent.json": "100644:5c998b7055e14f44bceca788d2ca3d56c579135b",
+            "packaging/rpm/config/detent-authority.json.sample": "100644:b68e1be158d5322bc4005ba49158b2b0f03820ee",
+            "packaging/rpm/config/detent-relay.json.sample": "100644:dbbaaea0eccc9b43fe688d1c116c87d998b234c0",
+            "packaging/rpm/cpack.cmake": "100644:6c8820a2a703e5336a479c2214defe8aa3814c78",
+            "packaging/rpm/pins.json": "100644:f2433ca3cef6d0d91f875c37f45a610a2e49cb3b",
+            "packaging/rpm/scriptlets/post.sh": "100644:2edde3cb6307042233ee51e6a3d1380bbb409dbf",
+            "packaging/rpm/scriptlets/postun.sh": "100644:7863538c776ffa1fb8b9370d29f4ed67af7733b7",
+            "packaging/rpm/scriptlets/pre.sh": "100644:359f3c016963738ba9c2ec79cd84b08653a7ba40",
+            "packaging/rpm/scriptlets/preun.sh": "100644:a361d318ee2d7f366b54337975166bf7f49a68f2",
+            "packaging/rpm/smoke-test.sh": "100755:c706f22de5fd620ba352ff08e6c9fc6b1a6154d1",
+            "packaging/systemd/detent-agent.service": "100644:f5e3963d6193991a9099033b37db3e5708b69f3e",
+            "packaging/systemd/detent-authority.service": "100644:c476ce1ed00726885b7cb983873214690073ad3d",
+            "tests/release/services/check_routes.sh": "100755:1bacfeff177bc391b930f7664099d142ea3e0cdc",
+            "tests/release/services/lib.sh": "100644:6aa81a5171fd14c0876da951a4be9246c0adabb3",
+            "tests/release/services/lifecycle.sh": "100755:99205aac8def618b7d39b23a1e1cb5db2d4da451",
+            "tests/release/services/unmanaged.sh": "100755:732334820245d459e737e571003016ca9eabbcbc"
+          },
+          "by": "review",
+          "commit": "9a469ef376b2852583efcdbb6da450fc524f8f90",
+          "criteria": "0f5dba455c58b868",
+          "diffs": {
+            ".github/actions/build-bottle/action.yml": "3c0cfe91425fcd7f",
+            ".github/workflows/bottles.yml": "3b6eef839b894a42",
+            ".github/workflows/release-services.yml": "5a9934a08ba0fe44",
+            ".github/workflows/rpm.yml": "dea0bb778c6127c6",
+            "packaging/homebrew/detent.rb": "b91569afcc182dc5",
+            "packaging/launchd/org.detent.detent-agent.plist": "4b3f7af1dbcd919d",
+            "packaging/rc.d/detent_agent": "6e28c9ccb078c7e4",
+            "packaging/rc.d/detent_authority": "733be276d72aafa2",
+            "packaging/rc.d/detent_relay": "f19e92e94d3b2e37",
+            "packaging/rpm/build.sh": "847cac21cf56df2a",
+            "packaging/rpm/check_pins.py": "76bffc2cc862a4ad",
+            "packaging/rpm/config/detent-agent.json": "a9bbe9b6cdd36f65",
+            "packaging/rpm/config/detent-authority.json.sample": "720bf8f756e07523",
+            "packaging/rpm/config/detent-relay.json.sample": "fadf26134ed5db48",
+            "packaging/rpm/cpack.cmake": "12daf91966f05359",
+            "packaging/rpm/pins.json": "f1aab6a9cc80d2ac",
+            "packaging/rpm/scriptlets/post.sh": "c6d97345f39f678e",
+            "packaging/rpm/scriptlets/postun.sh": "369c3dce7c6f44ac",
+            "packaging/rpm/scriptlets/pre.sh": "0b7372bb600daf5b",
+            "packaging/rpm/scriptlets/preun.sh": "c72df2fccf8c3241",
+            "packaging/rpm/smoke-test.sh": "8b613f422074c68d",
+            "packaging/systemd/detent-agent.service": "b2a339cdcdf392d0",
+            "packaging/systemd/detent-authority.service": "65430e2fbb5617a4",
+            "tests/release/services/check_routes.sh": "47135966203d3fec",
+            "tests/release/services/lib.sh": "d9de63dfbc70f6a6",
+            "tests/release/services/lifecycle.sh": "224305bf22b863bf",
+            "tests/release/services/unmanaged.sh": "346ac1c160fef54d"
+          },
+          "findings": {},
+          "note": "",
+          "review": "368790e0638c62ff39fb17dcb072d07c6b49ee05",
+          "reviewed": "9a469ef376b2852583efcdbb6da450fc524f8f90",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "agent-residency-cap",
         "rc5-install"
@@ -49831,9 +50119,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Service lifecycle under systemd, launchd and rc.d; Homebrew bottles and the portable RPM",
-      "updated": "2026-12-15T07:15:47",
+      "updated": "2026-12-15T07:31:23",
       "worktree": "../Detent-wt/detent/rc5-services"
     },
     "reactor-abortlist-thread": {
@@ -51367,6 +51655,105 @@
       "status": "landed",
       "title": "A reader's segment is never freed while another thread resolves through it",
       "updated": "2026-12-15T07:13:18",
+      "worktree": ""
+    },
+    "reader-shared-chain-flake": {
+      "accepted": {},
+      "after": [
+        "reader-test-thread-count"
+      ],
+      "base": "d5ad845527f6b6cf1e85337dd4e4907fab6e1ce5",
+      "branch": "quest/detent/reader-shared-chain-flake",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_reader/test_reader_core.cc",
+        "src/detent_local/lazy_page_access.cc",
+        "src/detent_local/lazy_page_access.hh",
+        "src/detent_reader/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "active",
+      "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
+      "updated": "2026-12-15T11:12:11",
+      "worktree": "../Detent-wt/detent/reader-shared-chain-flake"
+    },
+    "reader-test-thread-count": {
+      "accepted": {},
+      "after": [],
+      "base": "b1dcacfb375f2c131991b4eeef0dfdc651346a8b",
+      "branch": "quest/detent/reader-test-thread-count",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_reader/thread_count.hh",
+        "tests/detent_reader/test_reader_core.cc",
+        "tests/detent_reader/test_reader_switch.cc"
+      ],
+      "landed": [
+        {
+          "at": "2026-12-15T11:11:17",
+          "ci": {
+            "commit": "b860bfc310f1e6191a2dec7b4fc120d3d0cfce07",
+            "runs": [
+              49611544354
+            ]
+          },
+          "commit": "9fa0e1aff6482113465dfeb506f39cb3f67e445e",
+          "criteria": {
+            "A1": "261215-101010-472855",
+            "A2": "261215-101014-e94bc2 (suite at b860bfc3: test_reader_core and test_reader_switch on macOS)",
+            "A3": "261215-101012-b43c3a"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "b860bfc310f1e6191a2dec7b4fc120d3d0cfce07",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-101014-e94bc2",
+              "level": "light",
+              "seconds": 1224.4,
+              "state": "done",
+              "what": "reader-test-thread-count check suite at b860bfc310f1"
+            }
+          ],
+          "final": true,
+          "from": "805f502209861249d5d0716752285cac8a391378",
+          "reason": "",
+          "tested": "e1da19f8bb30b6a3780768882037959948c0d8c3"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "landed",
+      "title": "One thread counter for the reader tests, FreeBSD included",
+      "updated": "2026-12-15T11:11:26",
       "worktree": ""
     },
     "reader-yield-stall": {

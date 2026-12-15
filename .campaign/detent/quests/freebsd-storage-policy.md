@@ -44,9 +44,9 @@ with `native_available()` and `setup_error()`.
 
 - Lead (2026-12-15): split from rc5-platforms (its R17, Blocked on) because the change needs
   `cmake/dependencies.json` (rc5-install's) and `service_runtime.cc` (voter-read-freshness's,
-  parked); it starts after rc5-install and rc5-platforms land. At start the lead moves
-  `service.cc` and `service_runtime.cc` out of voter-read-freshness's set while that quest is
-  parked, and restores them when this lands. completion:c4d6fab landed on completion main as a
+  parked); it starts after rc5-install and rc5-platforms land. At start the lead parked
+  voter-read-freshness until this lands (Release first, D193), which frees `service.cc` and
+  `service_runtime.cc`; no file set was narrowed. completion:c4d6fab landed on completion main as a
   library fix (CI run 49511145936 green, FreeBSD included).
 
 ## May land early
