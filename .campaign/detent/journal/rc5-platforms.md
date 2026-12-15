@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: ready for review
+State: waiting on jobs 261214-233803-b101bc 261214-233749-1a012a 261214-233752-9799b4 261214-233744-a63509 261214-233747-b6cdba
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,6 +15,11 @@ failed building test_store_residency.cc:100 (mincore char vector), fixed on main
 Mutants rebuilt on 5106a16e as mutant/rc5-platforms-<name>-r4 (config_trust_internal.hh unchanged
 since their base 2e24bf40): freebsd-acl Detent:6f8c2298, linux-nfs4 Detent:ea1a8c5f, nfs4-trivial
 Detent:888f9718.
+Jobs at d80a9eec (A1 gh_run.sh, all four jobs: 261214-233803-b101bc; verify reused
+261214-124403-554e66), A2 test_config_acl_policy 261214-233744-a63509; fails-without: A2
+nfs4-trivial-r4 261214-233747-b6cdba, A1 freebsd-acl-r4 261214-233749-1a012a (run 49489606419),
+A1 linux-nfs4-r4 261214-233752-9799b4 (run 49489606327). Push this State only after b101bc
+dispatched: gh_run.sh needs d80a9eec at the branch's head.
 
 ## Next
 
@@ -61,6 +66,10 @@ Lead, for a green FreeBSD suite (run 49230588471; code outside my file set; each
 - Run 3 (after this push): checks F1 and F2 on FreeBSD; F3a-c stay until their fixes land.
 
 For the lead (pre-existing, outside my file set):
+- P3 CI 49388288095 at 0dbd8c66: linux-tsan failed test_reader_core, a race report in
+  fork_adoption's forked child (detent_close at test_reader_core.cc:1279 against the parent's
+  reader thread's VerifiedPages::test load, a thread that does not exist in the child). Not my
+  files; main's tsan at caa9e058 (run 49454499735) did not fail it: a flake of that test.
 - P1 detent-agent alone (authority, relay and managed delivery off) does not build: `task` is
   fetched only when one is on (CMakeLists.txt:93), and daemon.hh includes process.hh. Job
   261213-225137-f194be at main b0fb7fbc. The legs build the agent with managed delivery on.
