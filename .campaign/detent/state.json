@@ -14266,9 +14266,82 @@
       "id": "msg-1238",
       "notice": "skill landed 9f88d0cbc248f104e92e79b6b6a527bb49550fd8",
       "text": "campaign skill: 7 commits landed on agent-campaign's main, not installed here yet: agent-campaign:6089842 Start a slot job only when no running job holds its slot; agent-campaign:1897340 Fail the replayed wait by assertion, not by a timeout error; agent-campaign:9ad97ee Merge branch 'main' into quest/campaign-v3/slot-deadlock; agent-campaign:df8a718 Keep slot_lock's (slot, beat) call shape; cancel and limit are optional; agent-campaign:5693cb6 Give the plan's slot test four light slots on any host; agent-campaign:fd7265f Close review F1, F3, F4: the worker's claim test, a true --sync note, host.md; agent-campaign:9f88d0c Merge main into quest/campaign-v3/slot-deadlock"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T14:46:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T14:46:47",
+      "by": "campaign-v3 lead",
+      "closed": "pin_check now builds every target (benchmarks and tests included) after check_pins.py",
+      "id": "msg-1239",
+      "text": "msg-548: agreed, a version-only diff is not API-safe. Recorded MEDIUM (campaign-v3:6a229e7) and folded into pin-per-repo: --push refuses where nothing builds the pin, and the docs say a pin check builds and tests what consumes the pin. The check itself is your config, and you can fix it today: set pin_check to a command that also builds the targets and tests that use the pinned libraries, e.g. check_pins.py && your quick build + affected tests (a light job, \u226430 min). Until then, before `pin --push`, submit a build job at the pin commit and push only after it passes."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T15:00:20",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T15:00:20",
+      "by": "campaign",
+      "closed": "run 49388285304's freebsd-suite stopped at a FreeBSD compile error in test_store_residency.cc:100 (mincore char*), sent to agent-residency-cap; rc5-platforms reruns once that and authority-spki-pins land; suite 554e66 passed",
+      "id": "msg-1240",
+      "settles": {
+        "todo": "0144f570"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-platforms (nothing moved it for 2 h: waiting on run 49388285304 (Release platforms, F3b EMLINK) and verify suite 261214-124403-554e66 at 4c9b39a1; F3a, F3c stay with authority-spki-pins (msg-2): FreeBSD suite cannot be green before it lands; new): `campaign status rc5-platforms`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T15:33:48",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T15:33:48",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: campaign skill installed through agent-campaign:9f88d0c (slot-deadlock fix)",
+      "id": "msg-1241",
+      "notice": "skill installed 9f88d0cbc248f104e92e79b6b6a527bb49550fd8",
+      "text": "campaign skill: agent-campaign:9f88d0c installed here, 7 commits: agent-campaign:6089842 Start a slot job only when no running job holds its slot; agent-campaign:1897340 Fail the replayed wait by assertion, not by a timeout error; agent-campaign:9ad97ee Merge branch 'main' into quest/campaign-v3/slot-deadlock; agent-campaign:df8a718 Keep slot_lock's (slot, beat) call shape; cancel and limit are optional; agent-campaign:5693cb6 Give the plan's slot test four light slots on any host; agent-campaign:fd7265f Close review F1, F3, F4: the worker's claim test, a true --sync note, host.md; agent-campaign:9f88d0c Merge main into quest/campaign-v3/slot-deadlock"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T15:33:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T15:33:56",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted: slot-deadlock, park-resume and the message tail installed; drain-batch, slot-stamp, worker-watchdog and pin-per-repo still open",
+      "id": "msg-1242",
+      "origin": "campaign-v3",
+      "text": "campaign skill installed: agent-campaign:9f88d0c (dotfiles:ee4bde2); the worker restarts on it after its tick. 1) slot-deadlock (Detent msg-530): a job waiting on a build slot's lock now ends cancelled when cancelled and timeout at CAMPAIGN_WAIT_MAX, and neither the worker nor --sync starts a job in a slot a running job holds, so a built drain and a light job in one slot can no longer deadlock; brief/status flag a running job with no child past its minutes. --sync leaves a job whose slot is held to the worker and says why. 2) park-resume: `campaign start ID` resumes a parked quest that never started (blocked->active via set now says so). 3) Lead messages now end 'answer with campaign message, never a cmux reply' (msg-544). Still open: drain-batch (msg-539 starvation, in progress), slot-stamp (msg-537/542), worker-watchdog (msg-534), pin-per-repo (msg-538/548)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T15:58:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T15:58:30",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1243",
+      "items": {
+        "journal-compat": "journal-compat"
+      },
+      "settles": {
+        "start": [
+          "journal-compat"
+        ]
+      },
+      "text": "journal-append-one-barrier landed: unlocks journal-compat"
     }
   ],
-  "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py",
+  "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
   "pins": [
     {
       "at": "2026-12-06T23:14:59",
@@ -14557,9 +14630,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "updated": "2026-12-14T12:50:41",
+      "updated": "2026-12-14T14:46:51",
       "worktree": "../Detent-wt/detent/agent-residency-cap"
     },
     "api-unprefixed": {
@@ -31755,7 +31828,83 @@
       "worktree": ""
     },
     "journal-append-one-barrier": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-14T15:46:51",
+          "base": "c0e0e75ef156de528592d594e0173a37a5242bbe",
+          "blobs": {
+            "ARCHITECTURE.md": "100644:7676aba70908b8a37015fa32e56e988e9cca0735",
+            "CHANGELOG.md": "100644:386d38af43eab53fa26d4e201bfa60a3c4e29b1c",
+            "CMakeLists.txt": "100644:7f5c36df82111f58f690ba41c0e400c6e8345dc2",
+            "docs/mechanisms/append.md": "100644:936e4fe1db67f04a1462cabde54456b15c58216e",
+            "docs/mechanisms/record-order.md": "100644:8c15e15ffc38c9d47e8a948ba81870f44779c412",
+            "docs/mechanisms/recovery-sync.md": "100644:466e1407c93e232b1afd711c024509aeb26b5173",
+            "docs/mechanisms/sync-mode.md": "100644:9f19bbe3062f4a911221d3d037768ec9e2c580e7",
+            "include/journal/journal.h": "100644:df8d0cb4e754806b1b74399a829b8120c2e5d7df",
+            "include/journal/mutation.h": "100644:b718996d62ca420f9e34d3218a68f5bc4275ab59",
+            "test/completion_test.cc": "100644:ccf1559a83212f42a6a082e7e2998685b45f8d16",
+            "test/crc_fixture_test.cc": "100644:b1d379bfe7dc9c6be72a380bfc8ae48232312f66",
+            "test/fixtures/crc32c/journal/artifact-32eec58ce4083dc55d611f3d7a6967e3": "100644:72f22a52bd22aee80e41d6c4054c81dc86ca51a1",
+            "test/fixtures/crc32c/journal/artifact-4620216da30a9696efa81cdc6ced1160": "100644:0f2e81b4e1f1ff4516dc516f45d3c1973b67f918",
+            "test/fixtures/crc32c/journal/generation-c7ffa489a8129c8d606113d969369076": "100644:c1c1fb1472d8ba6edbc37dfb57dbf6d642eb3710",
+            "test/fixtures/crc32c/journal/manifest": "100644:aa139048caf54a5230ce301ab37da7896044b8a3",
+            "test/journal_artifact_test.cc": "100644:a54efbdfcae85efad509ec9117c1a3740d17325b",
+            "test/journal_store_test.cc": "100644:abe61e2c77f9268d742063769191e93050bf37e5",
+            "test/journal_support.h": "100644:4a172656e494c2fb73f818bf9c88cd53c8094711",
+            "test/journal_test.cc": "100644:972aaf0da3a455ae425ba0d921f1e7d9fa32b02c",
+            "test/mutants.py": "100644:32fb687084313b31ab41242d29c8773e24985549",
+            "test/record_order_test.cc": "100644:53de7b8f9d3219fbe6a513d40f4d1c96e722ff23",
+            "test/sync_seam_test.cc": "100644:b52a2b14283dea95543e1462c5331a2ba5f99c69"
+          },
+          "by": "review",
+          "commit": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+          "criteria": "5e520248e04ddc60",
+          "diffs": {
+            "": "cf124d3df81c7d7c",
+            "ARCHITECTURE.md": "d3fa080508dec2f9",
+            "CHANGELOG.md": "c4eb8c7c77d1a646",
+            "CMakeLists.txt": "5a84ff979c4753c6",
+            "docs/mechanisms/append.md": "97401f0373387de4",
+            "docs/mechanisms/record-order.md": "68293e4cd629fcae",
+            "docs/mechanisms/recovery-sync.md": "f41e4397377b8c92",
+            "docs/mechanisms/sync-mode.md": "b2d84247afdac5c6",
+            "include/journal/journal.h": "8eefa86faf7001d7",
+            "include/journal/mutation.h": "2d1b06f185bcda77",
+            "test/completion_test.cc": "f7c227936db7df51",
+            "test/crc_fixture_test.cc": "dfcf97f6d1864706",
+            "test/journal_artifact_test.cc": "04bb261f00283e2e",
+            "test/journal_store_test.cc": "1548c60cb5c0bb14",
+            "test/journal_support.h": "dfd33020d2693968",
+            "test/journal_test.cc": "c808a6a99e081eae",
+            "test/mutants.py": "98449cd0422b5f55",
+            "test/record_order_test.cc": "e3e6de07b7a6db71",
+            "test/sync_seam_test.cc": "e5599b1b66aef105"
+          },
+          "findings": {
+            "R17": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261214-143605-96ac89",
+                  "level": "light",
+                  "seconds": 94.0,
+                  "state": "done",
+                  "what": "journal-append-one-barrier check suite at bef285c46774"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
+          "note": "",
+          "review": "bd93b3489b4fe4181c6ffb292133c572ab654119",
+          "reviewed": "8ceaeac6d5a22755b1acce84e429f0ad007c3942",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "journal-record-order"
       ],
@@ -31798,10 +31947,46 @@
         }
       ],
       "journal": "../Detent-wt/detent/journal-append-one-barrier",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-14T15:57:03",
+          "ci": {
+            "commit": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+            "runs": [
+              49410399823
+            ]
+          },
+          "commit": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+          "criteria": {
+            "A1": "[artifact] journal `docs/mechanisms/append.md` (barriers before/after, recovery rule, record-order rows O1, O3, O4), first at journal:827c4a8; the truncation report, the failed barrier and the sector assumption at journal:bd74275; the failed barrier's three outcomes and the Cost at journal:0b29088; \"The first append\" (D216: recovery writes nothing, the first append's cut and rewrite, its crash table) and the Cost's first-append, R10 and R11 notes at journal:0b78ffa; a recovery whose own barrier fails at journal:90e035f; D217 (Recovery step 6: the last batch rewritten in place before recovery's barrier, the cut alone at the first append, the whole-sector argument, ENOSPC at open on CoW) at journal:a4bf4f1",
+            "A2": "261214-143531-b51f13, 261214-143533-dea2f4, 261214-143535-bf0cc7, 261214-143537-cce7ac, 261214-143539-c3c09e, 261214-143541-5af4ff, 261214-143545-7dcfc1, 261214-143547-b00392, 261214-143549-3bdb64, 261214-143551-03abe9, 261214-143553-6696e6, 261214-143503-23ee5c, 261214-143555-d57fc9, 261214-143557-387cf2; fails without: 261214-143515-0063f5, 261214-143517-8d633e, 261214-143519-552edf, 261214-143522-589fb7, 261214-143524-022968, 261214-143526-6c8673",
+            "A3": "261214-143507-443926; fails without: 261214-143528-8c2573",
+            "A4": "261214-154639-13d648",
+            "A5": "261214-143605-96ac89, 261214-143603-f429ea, 261214-143505-e05d8d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-143605-96ac89",
+              "level": "light",
+              "seconds": 94.0,
+              "state": "done",
+              "what": "journal-append-one-barrier check suite at bef285c46774"
+            }
+          ],
+          "final": true,
+          "from": "c0e0e75ef156de528592d594e0173a37a5242bbe",
+          "reason": "",
+          "tested": "bef285c46774b6a66288953e69ab3ff0b97bcea3"
+        }
+      ],
       "lenses": [
         "durability"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [
@@ -31809,9 +31994,9 @@
       ],
       "repo": "../journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "An append is durable on one barrier",
-      "updated": "2026-12-14T14:43:47",
+      "updated": "2026-12-14T15:58:30",
       "worktree": "../journal-wt/detent/journal-append-one-barrier"
     },
     "journal-blocking-wake": {
@@ -32326,6 +32511,8 @@
     "journal-compat": {
       "accepted": {},
       "after": [],
+      "base": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+      "branch": "quest/detent/journal-compat",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -32341,6 +32528,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/journal-compat",
       "landed": [],
       "lenses": [
         "correctness"
@@ -32352,9 +32540,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "The turn log carries a version field; an unknown version is refused as unsupported",
-      "updated": "2026-12-14T01:19:19"
+      "updated": "2026-12-14T15:59:23",
+      "worktree": "../journal-wt/detent/journal-compat"
     },
     "journal-delete-flush-by-mode": {
       "accepted": {},
