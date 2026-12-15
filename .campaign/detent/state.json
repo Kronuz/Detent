@@ -14813,6 +14813,21 @@
       "id": "msg-1275",
       "notice": "skill landed e21dafbc92c7d71652381794431f3004c8a07664",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:e21dafb campaign: land converge (#57)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T07:10:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T07:10:53",
+      "by": "campaign",
+      "closed": "both read: consensus-append suite rerun 71f2c0 (120 min bound) queued after 0e74e9's timeout; reader race 30/50 TSan passed, parts 6-9 (9e5ed4 dce0eb db55ef b4c658) replace the two timeouts",
+      "id": "msg-1276",
+      "settles": {
+        "todo": "a80b0bee"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-append-answer-overlap (its journal waits on jobs 261215-051058-729fc9 and 261215-051135-0e74e9, which ended (done, timeout) 80 min ago; new): `campaign status consensus-append-answer-overlap`, read them, or park it with a reason\ntodo: resume reader-segment-release-race (its journal waits on jobs 261215-024429-3c7f9c, 261215-033629-a3a4c7, 261215-033632-fe1f28, 261215-032904-1fda4b, 261215-032905-222cbf and 261215-032907-470e3f, which ended (done, timeout) 55 min ago; new): `campaign status reader-segment-release-race`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
