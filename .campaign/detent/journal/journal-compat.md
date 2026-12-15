@@ -9,8 +9,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Code round 1 committed (journal:42c656b, docs journal:867e2f9); iteration job
-261214-162149-ed7e63 (build + every compat case) queued; next: fix what it shows, then submit evidence.
+Round 1 fixes (journal:6687fb5, journal:1676516): the two compat failures of
+261214-162149-ed7e63 root-caused and fixed, fuzz harnesses accept Unsupported. Iteration job
+261214-164706-e17ea4 (whole build; host_*, framing, turn_log, journal, fuzz replays) queued; next:
+the evidence below once it passes.
+
+Root causes (no check loosened):
+- compat_framing, scan: the case resealed block 2's header with a CRC over the file from 0, not over
+  the header, so the header failed its own check and was never judged. Test fix: `reseal_end` takes
+  the sealed range's start.
+- compat_framing, record reader (and journal_fuzz_framing_replay, 261214-164418-71c4f7):
+  `RecordReader::enter_block` kept the header's fixed part as a view into the chunk buffer its
+  manifest/CRC reads reuse, then judged and matched it after they overwrote it. Code fix: its own
+  buffer.
+- compat_shared_admit: the case closed its store before the inventory scan completed, which close
+  refuses (`ready()`). Test fix: complete the scan first.
+- Exit 0 with FAIL lines (lead's note): host_test exits nonzero on a failed check; the iteration
+  command's `|| echo "FAIL case"` loop swallowed it. Every later iteration exits nonzero on any FAIL.
 
 ## Next
 
