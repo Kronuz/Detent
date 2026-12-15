@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: ready for review at consensus:a0a9561 (round 4: B1, B2, B3, F5; D219)
+State: waiting on jobs 261214-161005-b2acfd 261214-161007-6296ac 261214-161009-2fb96c 261214-161010-6470e7 261214-161013-2143e9 261214-161014-bff3ce 261214-161017-98219b 261214-161018-5b1548 261214-161020-1f9a43 261214-161320-fbfa07 261214-161310-714398 261214-160826-0a4ac9 261214-160832-f6215b (and the 53 mutant jobs under Evidence); CI 49426991682
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -314,6 +314,27 @@ Round 3 evidence at consensus:1ce81f2 (pushed; CI run 49400306509), each job aft
   held-while-waiting 261214-134222-db8d4d, application-waits-maintenance 261214-134225-f64b20,
   held-uncovered 261214-134229-ed7ffd, held-any 261214-134233-06555e, driver-serves-leases
   261214-134237-50845c
+
+Round 4 evidence at consensus:a0a9561 (pushed; CI run 49426991682), each after probe
+261214-160423-d0c73c (passed):
+- A1: append_overlap 300 600 261214-161005-b2acfd, 100 200 261214-161007-6296ac, 300 600 checkpoint
+  261214-161009-2fb96c, 100 200 checkpoint 261214-161010-6470e7. Without the fix, each
+  must fail: core.h and worker.h at main (consensus:96c369c on a0a9561) 300 600
+  261214-161013-2143e9, 100 200 261214-161014-bff3ce; without round 4's B1/B2
+  (core.h and worker.h at 1ce81f2, consensus:4560569 on a0a9561) 300 600 checkpoint
+  261214-161017-98219b, 100 200 checkpoint 261214-161018-5b1548.
+- A2/A3: read_lease_test all, worker_test --lease-cover/--lease-held/--lease-slot/--lease-install
+  261214-161020-1f9a43.
+- A5: warm build 261214-161318-645e17, then `campaign verify` suite 261214-161320-fbfa07; TSan and
+  the platforms in CI 49426991682.
+- B3: retired held-unstamped's equivalence, --lease-install and --lease-held at its mutant
+  (consensus:30c738a) must pass: 261214-161310-714398.
+- F5: groups_budgets 30 runs at a0a9561 261214-160826-0a4ac9, at main a02f17e 261214-160832-f6215b.
+- Mutants (read_lease_mutants.py, 53, each its plain case with --fails-without, slot
+  detent-consensus-append-answer-overlap-mutants; ack-stepped and ack-batch for A2, the rest A3), ids
+  261214-161xxx-<suffix>: anchor-at-arrival 7639c2, duplicate-recorded aa9c7f, keepalive-commit-zero 78a4a4, deadline-after-frame b3cee3, start-guard-dropped 899900, frame-at-stale-tick 7d28c7, step-at-stale-tick b7a942, earlier-tick-dropped ae856a, leaving-unguarded 1fc173, timeout-now-unguarded 7ec30d, timeout-now-at-lease-end b829be, trailing-counted 3e16df, leader-outside-counted 9e00f2, abort-keeps-leading a1d7cb, gone-clears-guard d50258, token-alone 8d057d, undominated-dropped 281d57, lone-early f07739, void-records-early ea17d2, void-credits-early beb941, lone-unguarded 425325, stamped-without-lease 61e069, ack-stepped 3b8fa2, ack-batch dc23f3, grant-unstepped 90584d, keepalive-witness-bound 962d8b, busy-no-keepalive 37289b, busy-no-credit 997ada, completing-done 8c5206, superseded-progress-done 678d7a, commit-done 8baa64, entries-done 0098ef, partial-done 408d69, base-refusal-late 1c04df, refusal-late bb8e6a, compacted-keepalive-held 27ae2f, append-replaces-covering 923106, append-replaces-any-term 231abb, answer-cover-off 89efd1, answer-cover-any 60a5f4, busy-no-deadline c6321d, flight-no-keepalive 2e4a2b, worker-no-lease-step 046867, lease-step-busy-only bfd312, held-passed 438b4b, done-held 5ee2d6, lease-hold-off 41939f, hold-busy-only 26bd8f, held-while-waiting 2c36ef, application-waits-maintenance ff1234, held-uncovered 254eda, held-any f7ce18, driver-serves-leases 1f53ac.
+  The 1ce81f2 mutant jobs still queued (lease-hold-off 421cb4 and six more) are the previous
+  round's, kept as named fails-without jobs.
 
 | Criterion | Evidence |
 |---|---|
