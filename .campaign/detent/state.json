@@ -14462,6 +14462,21 @@
         ]
       },
       "text": "authority-spki-pins landed: unlocks rc5-install; frees tests/detent_authority/test_restart_wake.cc, tests/detent_authority/test_daemon_stop.sh for authority-stop-tests; frees docs/design/release-candidate.md for rc5-release-candidate"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T19:27:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T19:27:28",
+      "by": "campaign",
+      "closed": "rc5-release-candidate parked until rc5-install, rc5-platforms, rc5-services (rc5-install running)",
+      "id": "msg-1252",
+      "settles": {
+        "todo": "2f6fb4ac"
+      },
+      "text": "to do, critical path first:\ntodo: start rc5-release-candidate (launchable; new): `campaign start rc5-release-candidate`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
