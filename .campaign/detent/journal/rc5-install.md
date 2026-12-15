@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: waiting on jobs 261214-193447-8682ac 261214-193450-208bb3 261214-193452-1ef94f 261214-193454-555a31 261214-193456-fabde8
+State: ready for review
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,17 +9,24 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 code done (Detent:b61609b8 versions, Detent:defbd48e install checks); evidence submitting.
-Mutant for A3: branch mutant/rc5-install-override-check (Detent:dcbe8e13, local only) drops the
-FETCHCONTENT_SOURCE_DIR refusal from tests/release/install/check_pins.cmake.
+Round 2 (Detent:12467cc7) fixes round 1's A1 job 261214-193447-8682ac:
+1. "FAIL full: pins": crc32c (journal's dependency) is now a manifest entry (ruling below).
+2. "FAIL sdk: no libdetent_reader installed": the reader's install rules lived in
+   src/detent_testing, which builds only with the publication code (not in sdk). They move to
+   src/detent_reader; libdetent_testing joins the same export set where it builds.
+3. The job wrote to a literal `$JOB_OUT`: the command was given as separate argv words, which the
+   tool shell-quotes. Round 2 passes it as one string, `'... "$JOB_OUT"'`, so the job shell expands it.
+Mutant for A3: branch mutant/rc5-install-override-check (Detent:dcbe8e13, local only).
 
 ## Next
 
-1. Read the jobs and the ci: legs (release-install.yml, ci.yml incl. pin-check); fix what fails.
+1. Read round 2's jobs and the ci: legs (release-install.yml, ci.yml incl. pin-check); fix what fails.
 
 ## Blocked on
 
-Nothing.
+1. Lead: the file set lacks two files round 2 changes, so `land` would refuse them: add
+   `cmake/dependencies.json` (crc32c pin) and `src/detent_testing/CMakeLists.txt` (its install rule
+   loses libdetent_reader). Recommendation: add both; no active quest holds either.
 
 ## Evidence
 
@@ -63,5 +70,13 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   python by default).
 - P1 (A4): detent_cli links task::task (header-only) in every profile; TASK_ASIO is forced ON with
   any daemon and OFF without, so the sdk profile fetches no Asio.
+- Round 2: a dependency fetched through a library (crc32c through journal) is pinned in the
+  manifest, not exempted by the check. Why: the outcome is "every dependency pinned", and D1 row 2's
+  gap is "each `_deps/*-src` HEAD equal to the manifest"; the manifest is the one source. Pinning it
+  also brings journal's crc32c declaration under ci:pin-check (`tools/check_pins.py`: 33 libraries,
+  44 shared declarations, 0 mismatches, run locally at Detent:12467cc7). Same commit as journal's
+  (52889db3), so no build changes.
+- Round 2: libdetent_reader owns the development component's install and the `Detent` package
+  (every profile); libdetent_testing adds itself where it builds (full, agent).
 - `--version` is handled before any other parsing, like `--help`, in every binary; `detent` takes it
   as its command.
