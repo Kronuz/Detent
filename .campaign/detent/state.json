@@ -14630,6 +14630,26 @@
         "todo": "c977a97d"
       },
       "text": "to do, critical path first:\ntodo: review rc5-install (its journal says waiting on jobs 261214-210238-78e011 261214-210227-6c0ef5 261214-210227-6ce249 261214-210230-2b33ae; then launch its correctness review; new): `campaign set rc5-install status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T23:11:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T23:11:02",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1264",
+      "items": {
+        "agent-residency-cap": "agent-residency-cap (until authority-stop-tests met: `campaign set agent-residency-cap status=active`)"
+      },
+      "settles": {
+        "start": [
+          "agent-residency-cap"
+        ]
+      },
+      "text": "authority-stop-tests landed: unlocks agent-residency-cap (until authority-stop-tests met: `campaign set agent-residency-cap status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -14898,7 +14918,89 @@
       "worktree": "../Detent-wt/detent/agent-no-tree-builds"
     },
     "agent-residency-cap": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-14T23:30:32",
+          "base": "76eb0334461047abb6bd2efef214fbbf94a30c9e",
+          "blobs": {
+            "docs/mechanisms/store-residency.md": "100644:84051215e60b1f55c7da759309d6d12d91fd9da4",
+            "include/detent_local/agent_store.hh": "100644:747d6c130d0035fc71eb99fb5d6228c14e27bae0",
+            "include/detent_local/disk_store.hh": "100644:66ea59b8c332c4f4861aed7e6eba60ca4e37b84a",
+            "include/detent_local/store_residency.hh": "100644:e8c02fa6aa9ee9576f786584cbfabeab6a20d1a7",
+            "src/detent_agent/managed_host.cc": "100644:6ee619719ad2d5251853d806aea52b2198b2ad38",
+            "src/detent_delivery/configuration.cc": "100644:fd3dcfca512ce1bbb57adadcac7a677058cf3203",
+            "src/detent_local/agent_store.cc": "100644:6c79d22f8969d7a367fe6504a2b6c730a0c62e83",
+            "src/detent_local/disk_store.cc": "100644:fd3d34b9b0724dda8267ce2925c6d8c941eeb396",
+            "src/detent_local/store_residency.cc": "100644:68e9e5be8033c07e2d44dc71999498a0e38a386c",
+            "src/detent_local/store_residency.hh": "100644:558d2215db6dbd3f972a3ef320c279f179cf5dfc",
+            "tests/detent_agent/test_store_residency.cc": "100644:07b2e3ca825eef18586b32f5ad844359e139b5fd",
+            "tests/detent_delivery/test_managed_config.cc": "100644:89afb6670165e46cd0d184a21b0b1ae562932d85"
+          },
+          "by": "review",
+          "commit": "76817b197ca0d66ef5be8a6ab2f0ae52b74c06ec",
+          "criteria": "b70bbcf82ee18669",
+          "diffs": {
+            "docs/mechanisms/store-residency.md": "99392aca90fc774a",
+            "include/detent_local/agent_store.hh": "4d44bd3d3eb38ebc",
+            "include/detent_local/disk_store.hh": "f5083b1269b84ce5",
+            "include/detent_local/store_residency.hh": "5a2f0f54dde0c8dc",
+            "src/detent_agent/managed_host.cc": "7dda0c8b8ee19477",
+            "src/detent_delivery/configuration.cc": "5dc3a4f93e1b75cf",
+            "src/detent_local/agent_store.cc": "a8847a8f77aade0b",
+            "src/detent_local/disk_store.cc": "43d1c2e588966612",
+            "src/detent_local/store_residency.cc": "a1ec99f2bf5bf7c9",
+            "src/detent_local/store_residency.hh": "a756e14485f425e3",
+            "tests/detent_agent/test_store_residency.cc": "7a3baf9cc6b71cf6",
+            "tests/detent_delivery/test_managed_config.cc": "0f1b984c80733698"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-agent-residency-cap/run_all.sh",
+                  "commit": "04efe54f6e8c770efb647219c7e6048fe324639d",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261214-160605-4fa127",
+                  "level": "light",
+                  "seconds": 137.3,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review at 04efe54f6e8c"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "python3 -I tests/docs/check_docs.py",
+                  "commit": "942d5c4d5337fa12d6bfd8cf17c4f78bf2d4feae",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261214-192629-43cc43",
+                  "level": "light",
+                  "seconds": 13.5,
+                  "state": "done",
+                  "what": "python3 -I tests/docs/check_docs.py at 942d5c4d5337"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "src/detent_agent/managed_host.cc"
+            ],
+            "reason": "managed_host.cc's one-line change is the review's own N1: the residency log line also fires when capped_files changes; no new mechanism"
+          },
+          "note": "",
+          "review": "79e1d8a4f451fdc1eeda259688c7a1fe2d9c64cc",
+          "reviewed": "6cbe01269ce043b3f24aeb4c4e8a334c9d9622a7",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "cf2fdd993da898efae58df593e142862d822220d",
       "branch": "quest/detent/agent-residency-cap",
@@ -14925,24 +15027,56 @@
         "tests/detent_delivery/test_managed_config.cc",
         "src/detent_agent/managed_host.cc"
       ],
-      "landed": [],
-      "lenses": [],
+      "landed": [
+        {
+          "at": "2026-12-14T23:31:47",
+          "ci_skipped": "CI at e60e9009 failed only on test_authority_restart_wake and test_authority_daemon_stop on all 7 legs, fixed by authority-stop-tests (merged at fa5821d2); local suite 6486e5 245/245 at the head; CI 49485848900 queued",
+          "commit": "0522d865b54fb830a2895e101d92a3dd0e5a5025",
+          "criteria": {
+            "A1": "261214-160601-e1c7d7 (passed at abad76aee5dc; only 2 merges from main since, none touching its files); fails without: 261214-131942-00e6e6, 261214-160253-b279ad",
+            "A2": "261214-160601-e1c7d7 (passed at abad76aee5dc; only 2 merges from main since, none touching its files)",
+            "A3": "docs/mechanisms/store-residency.md, \"The cap\"",
+            "A4": "261214-231201-6486e5, 261214-192629-43cc43 (passed at e60e9009b1d2; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "76817b197ca0d66ef5be8a6ab2f0ae52b74c06ec",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-231201-6486e5",
+              "level": "light",
+              "seconds": 1033.5,
+              "state": "done",
+              "what": "agent-residency-cap check suite at 76817b197ca0"
+            }
+          ],
+          "final": true,
+          "from": "a7c3e6c00d2727754851b775fdc0d7a42b703b34",
+          "reason": "",
+          "tested": "76817b197ca0d66ef5be8a6ab2f0ae52b74c06ec",
+          "waived": {
+            "261214-160603-6d674b": "6d674b: the docs check before the lead's site rows (Detent:0164e1cf, merged), 43cc43 passes at the head; 27aaa7 and 93df7a: suites on main's red tests (consensus pin bump; restart_wake and daemon_stop, fixed by authority-spki-pins and authority-stop-tests, merged) plus 93df7a's frames_service seal-timing race (frames-service-race); 6486e5 passes 245/245 at the head",
+            "261214-160608-27aaa7": "6d674b: the docs check before the lead's site rows (Detent:0164e1cf, merged), 43cc43 passes at the head; 27aaa7 and 93df7a: suites on main's red tests (consensus pin bump; restart_wake and daemon_stop, fixed by authority-spki-pins and authority-stop-tests, merged) plus 93df7a's frames_service seal-timing race (frames-service-race); 6486e5 passes 245/245 at the head",
+            "261214-192632-93df7a": "6d674b: the docs check before the lead's site rows (Detent:0164e1cf, merged), 43cc43 passes at the head; 27aaa7 and 93df7a: suites on main's red tests (consensus pin bump; restart_wake and daemon_stop, fixed by authority-spki-pins and authority-stop-tests, merged) plus 93df7a's frames_service seal-timing race (frames-service-race); 6486e5 passes 245/245 at the head"
+          }
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "last-mile-reads"
       ],
-      "parked": "2026-12-14T21:40:18",
       "provides": [],
-      "reason": "suite 93df7a fails only main's 2 known tests (owned by authority-stop-tests) plus one frames_service failure that passed 10 of 10 alone (ca2082, hunt row); reruns its suite once authority-stop-tests lands",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "landed",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "until": [
-        "authority-stop-tests"
-      ],
-      "updated": "2026-12-14T21:40:18",
-      "worktree": "../Detent-wt/detent/agent-residency-cap"
+      "updated": "2026-12-14T23:33:05",
+      "worktree": ""
     },
     "api-unprefixed": {
       "accepted": {},
@@ -15940,17 +16074,50 @@
         "tests/detent_authority/test_restart_wake.cc",
         "tests/detent_authority/test_daemon_stop.sh"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-14T23:10:53",
+          "ci_skipped": "main is red on exactly these 2 tests; suite at the head 8a95f6 245/245",
+          "commit": "060a46dbb7f807db2314fb652a87973857480a54",
+          "criteria": {
+            "A1": "261214-213727-3e0084; fails without: 261214-213744-68bdad",
+            "A2": "261214-213705-6b7ac2; fails without: 261214-213747-4ec247",
+            "A3": "261214-225529-8a95f6"
+          },
+          "evidence": [
+            {
+              "cmd": "bash -c \"cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4\"",
+              "commit": "559a044ea1d2dfad698d252f37fd4bfef3e109f3",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-225529-8a95f6",
+              "level": "light",
+              "seconds": 594.7,
+              "state": "done",
+              "what": "authority-stop-tests check suite at 559a044ea1d2"
+            }
+          ],
+          "final": true,
+          "from": "c9c7b423aa9c7cffe871530e2f3db1c744518173",
+          "reason": "",
+          "tested": "279087f5480ba413c2226207dd0ceeedf0e642c5",
+          "waived": {
+            "261214-213707-1283ea": "each failed only on test_authority_frames_service line 389, a seal-timing race in that test under host load (frames-service-race; seen at agent-residency-cap too), outside this quest's two files; the rerun 8a95f6 at the same code passed 245/245",
+            "261214-221951-fa21d3": "each failed only on test_authority_frames_service line 389, a seal-timing race in that test under host load (frames-service-race; seen at agent-residency-cap too), outside this quest's two files; the rerun 8a95f6 at the same code passed 245/245"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Authority stop tests exercise their faults again under the one-barrier journal",
-      "updated": "2026-12-14T19:23:31",
-      "worktree": "../Detent-wt/detent/authority-stop-tests"
+      "updated": "2026-12-14T23:11:02",
+      "worktree": ""
     },
     "authority-test-reliability": {
       "accepted": {},
@@ -30672,6 +30839,8 @@
     "frames-service-race": {
       "accepted": {},
       "after": [],
+      "base": "4e48b881920bfa374f7c8ee83818755de45590fd",
+      "branch": "quest/detent/frames-service-race",
       "checks": [
         {
           "cmd": "bash -c \"cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4\"",
@@ -30689,12 +30858,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "release blocker: fails gating suites under load",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_authority_frames_service answers byte for byte under load",
-      "updated": "2026-12-14T22:55:51"
+      "updated": "2026-12-14T22:55:59",
+      "worktree": "../Detent-wt/detent/frames-service-race"
     },
     "frames-session-busy-flake": {
       "accepted": {},
@@ -48558,7 +48727,10 @@
         "tests/release/install/**",
         ".github/workflows/release-install.yml",
         "cmake/dependencies.json",
-        "src/detent_testing/CMakeLists.txt"
+        "src/detent_testing/CMakeLists.txt",
+        "site/src/content/docs/reference/cli/detent.md",
+        "site/src/content/docs/reference/cli/detent-agent.md",
+        "site/src/content/docs/reference/cli/detent-authority.md"
       ],
       "landed": [],
       "lenses": [
@@ -48573,7 +48745,7 @@
       "risk": "high",
       "status": "active",
       "title": "Clean install per profile, pinned dependencies, --version and library version exports",
-      "updated": "2026-12-14T22:42:07",
+      "updated": "2026-12-14T23:24:10",
       "worktree": "../Detent-wt/detent/rc5-install"
     },
     "rc5-platforms": {

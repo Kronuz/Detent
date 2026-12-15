@@ -14,11 +14,11 @@
 // for history's writes, which run on their own queue beside it: its check counts history's syncs only
 // when the owner's thread issued them. On Linux a second pass runs the default backend (io_uring), whose
 // jobs' syncs never reach the seam: the bounds and the cap hold there, and it must have used io_uring.
-// In a hooked pass round 0 begins its stop while a write's persist is delayed in storage: the stop waits
-// for it, then closes the group (manifest and directory syncs), so the stop's write is exercised every
-// run; the other rounds stop once storage is idle. That persist's delayed sync also blocks the owner's
-// thread twice with posted work: once as it begins, while the owner sleeps on it, and once as it ends,
-// so the job's completion waits for the owner. Both blocks are the stop's own time, never storage.
+// In a hooked pass round 0 begins its stop while a write's persist is in storage: its sync (the append's
+// one barrier) is held until the stop has begun, then runs 250 ms longer, and the stop waits for it, so
+// the stop's write is exercised every run; the other rounds stop once storage is idle. That sync also
+// blocks the owner's thread twice with posted work: once as it begins, while the owner sleeps on it, and
+// once as it ends, so the job's completion waits for the owner. Both blocks are the stop's own time.
 // Round 2's start has its first journal sync (the owner's) delayed over the 1 s bound. Each later start
 // delays history's first syncs where it issues any (the round line counts them; on macOS none do), so a
 // start that waited for them would be over it too. Round 1 delays the first journal sync a job issues by
@@ -170,6 +170,7 @@ std::vector<SyncSpan> sync_spans;
 asio::io_context *owner_io = nullptr;
 std::thread::id owner_id;
 std::atomic<int> block_stage{0}, blocks_run{0}; // stage 1: the next delayed job sync posts the blocks
+std::atomic<bool> stop_begun{false};			  // releases the sync that took stage 1, held until the stop
 constexpr long long block_begun_ms = 150, block_ended_ms = 300;
 std::vector<std::pair<Clock::time_point, Clock::time_point>> blocks;
 void post_block(long long ms) {
@@ -247,8 +248,11 @@ template <class Call> auto timed(int fd, Call call) {
 	}
 	int stage = 1;
 	const bool block = lag && !history && std::this_thread::get_id() != owner_id && block_stage.compare_exchange_strong(stage, 2);
-	if (block)
+	if (block) {
+		for (const auto deadline = Clock::now() + std::chrono::seconds(10); !stop_begun && Clock::now() < deadline;)
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
 		post_block(block_begun_ms);
+	}
 	if (job) {
 		++job_lagged;
 		std::this_thread::sleep_for(std::chrono::seconds(2));
@@ -445,20 +449,22 @@ int restarts(const std::string &backend, bool hooked) {
 		const auto ready_history_drive_ms = drive_ms(ready) - drive_ms(ready, true);
 		started = Clock::now();
 		if (hooked && !round) {
-			const auto delayed_before = sync_lagged.load();
 			block_stage = 1;
 			slow_syncs = true;
 			delayed_write = std::thread([&] { delayed = transaction(service, sequence + 1, revision); });
+			// The persist's sync takes stage 1 and holds until the stop has begun.
 			const auto deadline = Clock::now() + std::chrono::seconds(10);
-			while (sync_lagged == delayed_before && Clock::now() < deadline)
+			while (block_stage == 1 && Clock::now() < deadline)
 				std::this_thread::sleep_for(std::chrono::milliseconds(1));
 		}
 		const auto stop_lagged = sync_lagged.load();
 		slow_syncs = hooked;
 		service.begin_shutdown();
+		stop_begun = true;
 		service.drain();
 		slow_syncs = false;
 		block_stage = 0;
+		stop_begun = false;
 		if (delayed_write.joinable()) {
 			delayed_write.join();
 			if (const auto revised = revision_of(delayed)) {
@@ -491,7 +497,7 @@ int restarts(const std::string &backend, bool hooked) {
 				  << " delayed, blocks " << block_ms << " ms, " << before_ms << " ms before it, " << history_before_ms << " ms history's); jobs " << number(stopped, "io_native_submitted").value_or(0) << " native, "
 				  << number(stopped, "io_fallback_submitted").value_or(0) << " fallback\n";
 		const auto in_round = name + " round " + std::to_string(round);
-		// Syncs after the persist's first, within the stop: the persist's own rest and the group close.
+		// Delayed syncs within the stop: the persist's, held until the stop began.
 		if (hooked && !round && sync_lagged == stop_lagged)
 			status = fail(in_round + "'s stop wrote nothing: the test did not exercise the stop's write");
 		if (hooked && round == 3 && history_before_ms < 250)

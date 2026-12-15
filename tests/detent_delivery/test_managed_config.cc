@@ -63,6 +63,7 @@ int main(int argc, char **argv) {
 		auto options = load();
 		check(options.coordinator.namespaces == std::vector<std::string>({"app", "z"}) && !options.coordinator.all);
 		check(options.coordinator.cluster == detent::distribution::parse_identity_hex<16>("63636363636363636363636363636363"));
+		check(options.disk.residency_cap == detent::local::default_residency_cap);
 		check(options.disk.mode == detent::local::StoreOpenMode::ExistingManaged &&
 			  options.disk.artifact_mode == 0600);
 		auto fresh = detent_agent::load_managed_options(configuration, directory / "state",
@@ -120,6 +121,12 @@ int main(int argc, char **argv) {
 			write();
 			check(load().coordinator.source.limits.records == options.coordinator.source.limits.records);
 		}
+		object.AddMember("residency_bytes", 1048576, object.GetAllocator());
+		object.AddMember("residency_files", 8, object.GetAllocator());
+		write();
+		check(load().disk.residency_cap == detent::local::ResidencyCap{1048576, 8});
+		object.RemoveMember("residency_bytes");
+		object.RemoveMember("residency_files");
 		object.AddMember("quorum_refresh_ms", 1000, object.GetAllocator());
 		write();
 		rejected();

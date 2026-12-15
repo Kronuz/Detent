@@ -309,7 +309,7 @@ AgentStore::AgentStore(std::shared_ptr<c::PosixIO> io, Options options) : impl_(
 		throw std::invalid_argument("agent store options");
 	impl_->io = std::move(io);
 	impl_->options = options;
-	impl_->residency.emplace(options.residency);
+	impl_->residency.emplace(options.residency, options.residency_cap);
 	impl_->startup();
 }
 AgentStore::~AgentStore() = default;
