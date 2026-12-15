@@ -142,3 +142,14 @@ Round 6 (B6), probes before evidence:
    a busy-shaped keepalive step: no drive, no CheckQuorum, no commit; the capture persists first.
 27. A leader admitting a read at a lease step sends no probe while it persists (`!busy()` guard in
    admit_read): replicate sends up to last_index(), which includes the persisting batch.
+28. B6 bound: the leader's commit stall while its own checkpoint is active <= 20 x persist_max, the
+   arm's existing per-checkpoint bound ("a dozen operations, each may wait out a persist"). Kills
+   c27a248's order in both arms (13,094 > 12,000; 4,326 > 4,000); the fix leaves 8,195 and 3,042.
+   The tighter bound (step the slot at each completion, before the Core takes its staged batch) is a
+   scheduling change outside the table fix: not done.
+29. N13: one entry point in code (a busy Core's Tick calls `lease_tick`), not a reworded decision:
+   the decision is the lead's. The quest decision's "nothing is held past one storage operation"
+   should read as read-lease.md now states it: a slot steps at the Worker's first turn that does not
+   wait, before the next checkpoint or source operation; for the lead to reword.
+30. Evidence scope (lead's assignment): A1 arms, the B6 fails-without, A2/A3, R11, suite; the 54
+   round-5 mutants are not rerun.
