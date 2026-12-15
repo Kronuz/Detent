@@ -48992,7 +48992,174 @@
       "updated": "2026-12-13T21:52:20"
     },
     "rc5-install": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-15T07:14:26",
+          "base": "d5dfba9c2a49e512985ec2f9fdee3863d6855541",
+          "blobs": {
+            ".git_archival.txt": "100644:1f564e303b4fceebc971bec44c30e0fefc734f2d",
+            ".gitattributes": "100644:a94cb2f8c249bf0b4dfc46a28f3008ab0b9e1b1c",
+            ".github/workflows/release-install.yml": "100644:ecae1d9c4b2cd6a9139d07aa2ab65d8641ad64ed",
+            "CMakeLists.txt": "100644:3e0fad528694031bd7b458ef622f2403f52becd9",
+            "cmake/Version.cmake": "100644:02647a0c6e2cfe11c5ffbc24732d947d2ea116b5",
+            "cmake/dependencies.json": "100644:b1056f9a3746dcce772abe2eb415548f1a988272",
+            "cmake/version.h.in": "100644:d1a00d50f6f8130795149fa471e9f107a068ad83",
+            "include/detent/reader.h": "100644:15f702215247319e39993335ee129e58b544c03d",
+            "site/src/content/docs/reference/cli/detent-agent.md": "100644:8907da6f11d2c42a7b18f8d619df82ade2b0d091",
+            "site/src/content/docs/reference/cli/detent-authority.md": "100644:900befe779f657d0b1ec7583ca82de8b0ce7274c",
+            "site/src/content/docs/reference/cli/detent.md": "100644:39954a117a80b513a43d030223c6172e530f483b",
+            "src/CMakeLists.txt": "100644:7100de1bb7046106232a0acd273328bccd4fbe6a",
+            "src/detent_agent/main.cc": "100644:da735e55c9619a9a37f4884cf2847074f9d78dfb",
+            "src/detent_authority/main.cc": "100644:8f9b864b86a472d2977dd03b65cf91ad93edf814",
+            "src/detent_reader/CMakeLists.txt": "100644:ed2e7af92bd14551aff10583cce0f79cee486c8a",
+            "src/detent_reader/exports.list": "100644:b17709fe26d4875454b0c991eaf56dd635a57ac5",
+            "src/detent_reader/version.cc": "100644:24cd67bea31a250ce21ad0e321dc4eaf585a9d30",
+            "src/detent_relay/main.cc": "100644:aa4d9ddf8f7cdb2f76b230f79c7ead01e59ae083",
+            "src/detent_testing/CMakeLists.txt": "100644:e41937b7f234d696d1a869eea37862759fc0caf6",
+            "tests/release/install/README.md": "100644:7e4c710aae454985c80567299d8738bfdac2f6bd",
+            "tests/release/install/check_pins.cmake": "100644:76fbfa55a19205aa7ffec3d3d2264666a7f5bed9",
+            "tests/release/install/clean_install.sh": "100755:ade6b17a1f36ad0128b022811a50e428c7917074",
+            "tests/release/install/consumer.c": "100644:308129a3cad95b766d1de7af5db81f27d9be24f9",
+            "tests/release/install/expected/agent.txt": "100644:ec83f02b8b62a11bf97b9648bb7cccabbbf88c14",
+            "tests/release/install/expected/full.txt": "100644:a4adfa7e38ea4e49645e73b79bbca886ccce8311",
+            "tests/release/install/expected/sdk.txt": "100644:65264e6548abf0b411f2afaaa72a87dc0467daae",
+            "tests/release/install/git_version.sh": "100755:f693ac74b69e8609554ea8f83168c6306264b89c",
+            "tests/release/install/test_check_pins.sh": "100755:49d8d320f1e44e7b14e9ca5406e424cbb5c8059e"
+          },
+          "by": "review",
+          "commit": "964843b002d9e0d759b9c939151dd6b51cca9367",
+          "criteria": "dead87b84cbbf49c",
+          "diffs": {
+            ".git_archival.txt": "d815101f4dbf8dce",
+            ".gitattributes": "f5ca3b049e2dd681",
+            ".github/workflows/release-install.yml": "daec0235763aab4c",
+            "CMakeLists.txt": "9be876c8c6e33b5c",
+            "cmake/Version.cmake": "e08ac8edfb1b1e8f",
+            "cmake/dependencies.json": "5d8fec052588d156",
+            "cmake/version.h.in": "cad4edca179b2cdd",
+            "include/detent/reader.h": "8ab7940d9a2a3040",
+            "site/src/content/docs/reference/cli/detent-agent.md": "8e2f1e7ea3d643b5",
+            "site/src/content/docs/reference/cli/detent-authority.md": "ff9bda748a227c33",
+            "site/src/content/docs/reference/cli/detent.md": "09fbb51703d0f626",
+            "src/CMakeLists.txt": "64d41388a5480bab",
+            "src/detent_agent/main.cc": "addeb51cfc7f4f31",
+            "src/detent_authority/main.cc": "c31786407a9adcdb",
+            "src/detent_reader/CMakeLists.txt": "3e38e7b9cce7667e",
+            "src/detent_reader/exports.list": "24fb7794caeb970f",
+            "src/detent_reader/version.cc": "f8d31f23768ee96a",
+            "src/detent_relay/main.cc": "9b82e13d3b3e8628",
+            "src/detent_testing/CMakeLists.txt": "3554d2f30ad3ad38",
+            "tests/release/install/README.md": "b4310b986840a274",
+            "tests/release/install/check_pins.cmake": "b991f75bb0541a83",
+            "tests/release/install/clean_install.sh": "4091d991e28b5b20",
+            "tests/release/install/consumer.c": "064cfceeb8453f8f",
+            "tests/release/install/expected/agent.txt": "3bbbb7d735aa9060",
+            "tests/release/install/expected/full.txt": "f4b85945214ec9d2",
+            "tests/release/install/expected/sdk.txt": "4f4437c36516157a",
+            "tests/release/install/git_version.sh": "c56983fa00a78b28",
+            "tests/release/install/test_check_pins.sh": "1a287f3e1eb61e0e"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'set -e; sha=$(GH_TOKEN=$(gh auth token --user Kronuz) gh run view 49552930165 -R Kronuz/Detent --json headSha --jq .headSha); git diff --quiet \"$sha\" HEAD -- . \":!.campaign\" || { echo \"FAIL the run is not at this code\"; exit 1; }; r=$(GH_TOKEN=$(gh auth token --user Kronuz) gh run view 49552930165 -R Kronuz/Detent --json jobs --jq \".jobs[] | select(.name==\\\"install-macos-arm64\\\") | .conclusion\"); echo \"install-macos-arm64 at $sha: $r\"; [ \"$r\" = success ] || { echo \"FAIL install-macos-arm64 $r\"; exit 1; }'",
+                  "commit": "964843b002d9e0d759b9c939151dd6b51cca9367",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-071408-4efb53",
+                  "level": "none",
+                  "seconds": 4.9,
+                  "state": "done",
+                  "what": "sh -c 'set -e; sha=$(GH_TOKEN=$(gh auth token --user Kronuz) at 964843b002d9"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'python3 tests/docs/check_docs.py > \"$JOB_OUT/docs.txt\" 2>&1; tail -5 \"$JOB_OUT/docs.txt\"; if grep -q \"source-only flag --version\" \"$JOB_OUT/docs.txt\"; then echo \"FAIL --version: the docs check names it a source-only gap\"; exit 1; fi; echo \"PASS --version is on the CLI pages\"'",
+                  "commit": "b298b49a5f6ecce96e3cb2d1385db90c06397911",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-053552-ef993d",
+                  "level": "light",
+                  "seconds": 12.0,
+                  "state": "done",
+                  "what": "sh -c 'python3 tests/docs/check_docs.py > \"$JOB_OUT/docs.txt at b298b49a5f6e"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'sh tests/release/install/test_check_pins.sh \"$JOB_OUT/pins\"'",
+                  "commit": "b298b49a5f6ecce96e3cb2d1385db90c06397911",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-053547-fe7d79",
+                  "level": "light",
+                  "seconds": 97.5,
+                  "state": "done",
+                  "what": "sh -c 'sh tests/release/install/test_check_pins.sh \"$JOB_OUT at b298b49a5f6e"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F4": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'sh tests/release/install/git_version.sh \"$JOB_OUT\"'",
+                  "commit": "b298b49a5f6ecce96e3cb2d1385db90c06397911",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-053550-df5de2",
+                  "level": "light",
+                  "seconds": 253.0,
+                  "state": "done",
+                  "what": "sh -c 'sh tests/release/install/git_version.sh \"$JOB_OUT\"' at b298b49a5f6e"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F5": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'sh tests/release/install/clean_install.sh full agent sdk \"$JOB_OUT\"'",
+                  "commit": "b298b49a5f6ecce96e3cb2d1385db90c06397911",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-053542-e7c8a9",
+                  "level": "light",
+                  "seconds": 497.0,
+                  "state": "done",
+                  "what": "clean_install full agent sdk (F5 manifest)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "tests/release/install/expected/agent.txt",
+              "tests/release/install/expected/full.txt",
+              "tests/release/install/expected/sdk.txt"
+            ],
+            "reason": "F5's new files are the expected install manifests the regression test compares by value (tests/release/install/expected/*.txt); the mechanism (EXCLUDE_FROM_ALL on fetched dependencies) is in CMakeLists.txt, which the review saw"
+          },
+          "note": "",
+          "review": "0cbeb1fb17201c54944d3b7b6a62768f35f4c7e5",
+          "reviewed": "6fa60122f9cb9dc36382ef2e8b7da07d3e97ea2c",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "72d28643ea1f128fb796087622f9d2ac89dcd74b",
       "branch": "quest/detent/rc5-install",
@@ -49040,7 +49207,7 @@
       "risk": "high",
       "status": "review",
       "title": "Clean install per profile, pinned dependencies, --version and library version exports",
-      "updated": "2026-12-15T05:01:10",
+      "updated": "2026-12-15T07:14:26",
       "worktree": "../Detent-wt/detent/rc5-install"
     },
     "rc5-platforms": {
