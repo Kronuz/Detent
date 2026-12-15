@@ -1,6 +1,6 @@
 # authority-spki-pins: journal
 
-State: waiting on jobs 261214-163737-f073d2 (A1), 261214-163759-fc3768 (A2) and CI at 59038620
+State: ready for review
 Quest: .campaign/detent/quests/authority-spki-pins.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,11 +22,11 @@ Edits to vrf's five files (node.cc, node.hh, service.cc, service.hh, service_run
 
 ## Doing
 
-Round 2 code is done at Detent:59038620 (pin tests on key_pin, FreeBSD fixes, spki_pins fixture key, mixed-scope test pins). Evidence jobs submitted below.
+Review F1 (A2 failed on stale docs) fixed: README.md:307, docs/AUTHORITY_TRANSPORT.md:13 and :47, docs/design/post-release-compat.md:179 describe the SPKI key pin; N4 (LIBRARY_ADOPTION_ARCHITECTURE.md:45) reworded, SHARED_LIBRARY_DECISIONS.md section 1 restated in the present (it said the whole-certificate form stays); N3 CHANGELOG entry added. N1 and N2 stay as they are (lead's ruling). A2's grep now covers README.md and the four phrasings.
 
 ## Next
 
-1. Read the A1 and A3 jobs whole (grep -a FAIL) and CI at the head; fix what fails.
+1. Read the A2 job and CI at the head whole; fix what fails.
 
 ## Blocked on
 

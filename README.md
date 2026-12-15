@@ -304,7 +304,7 @@ Benchmarks in `benchmarks/` build by default. Measured output on one 14-core arm
 
 ### Security boundary
 
-`detent-authority` authenticates publishers with bearer tokens, voters with mutual TLS and a certificate pin, and bounds every admission layer; see [Security](site/src/content/docs/operations/security.md). Host-local reads trust the host.
+`detent-authority` authenticates publishers with bearer tokens, voters with mutual TLS and a pin of each voter's public key, and bounds every admission layer; see [Security](site/src/content/docs/operations/security.md). Host-local reads trust the host.
 
 ### Consistency model
 
