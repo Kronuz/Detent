@@ -61,23 +61,9 @@ Round 4 examined: 261214-231500-f87515 and 261214-231507-62d2ac failed the no-ch
 above); 261215-014955-cacb72 (probe at Detent:f7572a7d, same failure); 261215-015023-899aa5 (explain
 probe, cancelled once read); 261215-014222-561469 cancelled by the tool (superseded).
 Round 3 (at Detent:25d91074): db3a7f e78318 2872b6 e3b30e cd3e7f passed; e6ba86 313739 a465cb fails-without.
-Round 3 merged main (Detent:bf9be8b0: authority-stop-tests' fixes to main's 2 known reds) before its
-jobs ran; the first submission at Detent:2e09bd54 (70cfff 0cc1dd 4e74e0 45f2f3 fb99ba a083bc 4fe4a4)
-was cancelled as superseded, f3d66a (F2 fails-without at Detent:c6923bad) cancelled by the tool.
-Mutants (local branches): mutant/rc5-install-{F2,F3,F4,A3}, each one commit on the merge Detent:bf9be8b0.
-
-Round 3 probes: 261214-225924-775548 (real full and sdk configures pass check_pins with pinned
-lz4/zstd: "pins: 34 dependencies ... no outside input"; without the flags it names system lz4 and zstd
-and zstd's Homebrew config files); the review's
-261214-222432-727451 passed at ab2b6a52: under CMake 4.4 FetchContent copies a toolchain file's
-FETCHCONTENT_SOURCE_DIR_VARINT into the cache, so the old check refused it; a dependency provider from a
-toolchain file leaves no cache entry and no _deps entry for the dependency (my experiment), the gap the
-new outside-input rule closes. 261214-225446-c20420 cancelled (superseded by the head; resubmitted).
-
-Examined, round 1 at Detent:4a86aa2f: 261214-193447-8682ac failed (full pins: crc32c unpinned; sdk: no
-libdetent_reader; fixed in Detent:12467cc7); suite 261214-193456-fabde8 failed only on
-test_authority_restart_wake and test_authority_daemon_stop, main's known reds owned by
-authority-stop-tests (not fixed here). 261214-210221-69d757 cancelled (tagged A2 only; resubmitted).
+History (git log has it whole): round 3's F2/F3/A3 mutants are mutant/rc5-install-{F2,F3,A3}; probes
+775548 (pinned lz4/zstd pass check_pins) and 727451 (CMake 4.4 copies a toolchain override into the
+cache); round 1's 8682ac failed (crc32c unpinned, sdk lacked libdetent_reader; fixed Detent:12467cc7).
 
 ## Result
 
