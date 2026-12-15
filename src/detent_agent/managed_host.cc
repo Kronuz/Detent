@@ -82,7 +82,8 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 		}
 		// Residency's line at a new state, a new refusal or a change in skipped files, not at every publish.
 		if (const auto &now = state.residency; now.state != residency.state || now.refusals != residency.refusals ||
-											   now.skipped_files != residency.skipped_files) {
+											   now.skipped_files != residency.skipped_files ||
+											   now.capped_files != residency.capped_files) {
 			residency = now;
 			if (residency.state == l::ResidencyState::On)
 				L_INFO("detent-agent: {}", l::residency_line(residency));

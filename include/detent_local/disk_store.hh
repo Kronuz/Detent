@@ -49,6 +49,7 @@ struct DiskStoreOptions {
 	ViewLimits recovery_limits;
 	// Keep the reader files of the selected table wired (docs/mechanisms/store-residency.md).
 	bool residency = false;
+	ResidencyCap residency_cap = default_residency_cap;
 };
 // The store's disk work (a publication or a collection): run() once, on any thread but never beside
 // another work of the same store, then advance() on the owner settles it.
