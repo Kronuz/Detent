@@ -9,12 +9,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Evidence round at the fix (Detent:3d3a2e39; test commit Detent:17e2ea86): jobs below and CI's
-linux-tsan leg at the pushed head.
+Evidence round at the fix (Detent:3d3a2e39; test commit Detent:17e2ea86; mutant Detent:001ff378).
+Done: suite 261215-024309-78afe2 passed (245 tests, 100%); CI run 49521575027 at Detent:0ba61949:
+linux-tsan green (test_reader_core Passed 39.46 s, 0 TSan warnings in the whole log, 243/243),
+the other legs still running when this session ended. Pending: the fails-without and the five x10
+TSan jobs, queued behind ~30 jobs at load 105.
 
 ## Next
 
-1. Read the jobs and CI linux-tsan whole; fill Evidence and Result; State ready for review.
+1. Read 261215-024429-3c7f9c (must show FAIL fork_after_lookup with the TSan report) and the five
+   x10 jobs whole; read CI 49521575027's remaining legs; fill Result; State ready for review.
 
 ## Blocked on
 
@@ -73,8 +77,8 @@ lock, no allocation, no new atomic).
 | Criterion | Evidence |
 |---|---|
 | A1 | this journal: The cause; Class table |
-| A2 | 261215-024429-3c7f9c (fails-without, TSan fork_after_lookup at the mutant Detent:001ff378, head with core.cc reverted; branch mutant/detent/reader-segment-release-race), macOS TSan test_reader_core 5 x 10: 261215-032904-1fda4b, 261215-032905-222cbf, 261215-032907-470e3f, 261215-033629-a3a4c7, 261215-033632-fe1f28, CI linux-tsan at the head |
-| A3 | 261215-024309-78afe2 (suite), CI at the head |
+| A2 | 261215-024429-3c7f9c (fails-without, TSan fork_after_lookup at the mutant Detent:001ff378, head with core.cc reverted; branch mutant/detent/reader-segment-release-race), macOS TSan test_reader_core 5 x 10: 261215-032904-1fda4b, 261215-032905-222cbf, 261215-032907-470e3f, 261215-033629-a3a4c7, 261215-033632-fe1f28, CI 49521575027 linux-tsan green at Detent:0ba61949 |
+| A3 | 261215-024309-78afe2 (suite, passed), CI 49521575027 at Detent:0ba61949 (linux-tsan green; other legs pending) |
 
 Probes (macOS TSan, Apple clang): 261215-020649-d504cd and 261215-022133-035d61, the test without
 the fix: FAIL, child status 16896 (TSan exit 66), the CI signature (`~VerifiedPages` in `release`
