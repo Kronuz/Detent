@@ -32728,11 +32728,47 @@
         "CHANGELOG.md",
         "fuzz/**"
       ],
-      "journal": "../Detent-wt/detent/journal-compat",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-14T18:07:42",
+          "ci": {
+            "commit": "496f8beab756627beadf873c63e313bc269db701",
+            "runs": [
+              49436538411
+            ]
+          },
+          "commit": "496f8beab756627beadf873c63e313bc269db701",
+          "criteria": {
+            "A1": "261214-171441-f70521, 261214-171456-e0e42c; fails without: 261214-171424-69e8a2, 261214-171426-bd6ed6, 261214-171427-a063d6, 261214-171429-7a9e59, 261214-171430-cc52ad, 261214-171432-fea4a7, 261214-171434-b21ff3, 261214-171436-1bb193, 261214-171437-88318a",
+            "A2": "261214-171442-9c583f, 261214-171444-8142b8, 261214-171446-90a709, 261214-171456-e0e42c",
+            "A3": "261214-171448-5c0ff7, 261214-171449-6cbb95, 261214-171451-280391, 261214-171453-048656, 261214-171455-5fc508, 261214-171456-e0e42c; fails without: 261214-171439-5ac828",
+            "A4": "`docs/mechanisms/compatibility.md` (journal:496f8be): each format's family, digits, window and frozen envelope, where each reader judges, the 64 KiB judge bound; CHANGELOG.md entry",
+            "A5": "261214-171459-9201e9"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "496f8beab756627beadf873c63e313bc269db701",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-171459-9201e9",
+              "level": "light",
+              "seconds": 324.2,
+              "state": "done",
+              "what": "journal-compat check suite at 496f8beab756"
+            }
+          ],
+          "final": true,
+          "from": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+          "reason": "",
+          "tested": "496f8beab756627beadf873c63e313bc269db701"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "journal-append-one-barrier"
@@ -32740,10 +32776,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "The turn log carries a version field; an unknown version is refused as unsupported",
-      "updated": "2026-12-14T18:07:25",
-      "worktree": "../journal-wt/detent/journal-compat"
+      "updated": "2026-12-14T18:07:59",
+      "worktree": ""
     },
     "journal-delete-flush-by-mode": {
       "accepted": {},
