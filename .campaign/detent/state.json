@@ -30954,7 +30954,7 @@
       "lenses": [
         "correctness"
       ],
-      "milestone": "",
+      "milestone": "N1",
       "needs": [
         "consensus-append-answer-overlap"
       ],
@@ -30963,7 +30963,7 @@
       "risk": "high",
       "status": "planned",
       "title": "Follower ReadIndex reads complete under slow storage and steady writes",
-      "updated": "2026-12-15T02:14:04"
+      "updated": "2026-12-15T02:14:18"
     },
     "frames-service-race": {
       "accepted": {},
