@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: ready for review
+State: waiting on jobs 261214-193447-8682ac 261214-193450-208bb3 261214-193452-1ef94f 261214-193454-555a31 261214-193456-fabde8
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,7 +32,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261214-193447-8682ac (clean_install.sh full agent sdk), suite 261214-193456-fabde8; ci: legs of run at Detent:4a86aa2f (pending) |
+| A2 | 261214-193447-8682ac |
+| A3 | 261214-193450-208bb3 (self-test at head), 261214-193452-1ef94f (--fails-without at mutant Detent:dcbe8e13) |
+| A4 | 261214-193454-555a31 (agent-only config, clean tree, build and ctest) |
 
 ## Result
 
