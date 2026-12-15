@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: ready for review
+State: waiting on jobs 261215-001137-1dae9e 261215-001139-6a2501 261215-001141-522523
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -29,6 +29,9 @@ Round at e17651d0 (msg from the lead, answered here):
 - A2 40f0e3 passed; fails-without 312c54 (nfs4-trivial-r5) failed as it must.
 - Verify b86337 failed only test_authority_frames_service (frames-service-race's flake).
 - Run 49491719171 at e17651d0 (suite with F3a-c): the three legs passed; suite still running.
+Jobs at 93636383: A1 gh_run.sh on push run 49494931200 261215-001137-1dae9e, verify
+261215-001141-522523, probe 261215-001139-6a2501 (R14's --same-tree self-check as a job). Kept:
+A1 fails-without a770ab, f9e186; A2 40f0e3, fails-without 312c54.
 
 ## Next
 
