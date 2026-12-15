@@ -37931,8 +37931,8 @@
       "scope": "finishing",
       "status": "landed",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-14T12:42:32",
-      "worktree": "../Detent-wt/detent/last-mile-reads"
+      "updated": "2026-12-14T19:28:15",
+      "worktree": ""
     },
     "legacy-h": {
       "accepted": {
