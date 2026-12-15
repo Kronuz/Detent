@@ -1,6 +1,6 @@
 # agent-residency-cap: journal
 
-State: waiting on jobs 261214-192629-43cc43 261214-192632-93df7a (docs check, suite; ready for review at the head; suite may fail only on test_authority_restart_wake/test_authority_daemon_stop, owned by authority-stop-tests)
+State: ready for review (lead, 2026-12-14: main merged at fa5821d2 after authority-stop-tests landed; suite rerun at the head for A4)
 Quest: .campaign/detent/quests/agent-residency-cap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
