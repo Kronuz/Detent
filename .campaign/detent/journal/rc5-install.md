@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: waiting on jobs 261215-030857-6692d2 261215-030900-28a1a0 261215-030903-61e84b 261215-030909-db6b35
+State: ready for review
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,8 +31,9 @@ compiles and links, Make 7); F4's mutant 62d2ac failed the same row, so it prove
 
 ## Next
 
-1. Read round 4's jobs (Evidence); push; then the lead: accept correctness --confirm F1=<Release install
-   run> F2=<docs job> F3=<pins job> F4=<git_version job>.
+1. Lead: `campaign accept rc5-install correctness --confirm F1=<Release install 49526257582>
+   F2=261215-030911-9d055e F3=261215-030906-1efb17 F4=261215-030857-6692d2` (F4 fails without:
+   261215-030903-61e84b, killed only by the other-user rows).
 
 ## Blocked on
 
@@ -52,10 +53,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | suite 261215-035023-3b57dc (passed), clean_install 261215-030854-2fb19b (passed), git_version 261215-030857-6692d2 (fails without: 261215-030900-28a1a0 at mutant/rc5-install-stamp Detent:933eceb5; 261215-030903-61e84b at mutant/rc5-install-F4-r4 Detent:52565259), pins 261215-030906-1efb17 (passed), docs (F2) 261215-030911-9d055e (passed); ci: Release install 49526257582 at Detent:a4ce535d green on all four legs (F1) |
+| A1 | suite 261215-035023-3b57dc (passed), clean_install 261215-030854-2fb19b (passed), git_version 261215-030857-6692d2 (passed, 26 rows; fails without: 261215-030900-28a1a0 at mutant/rc5-install-stamp Detent:933eceb5, killed by the 8 no-change rows only; 261215-030903-61e84b at mutant/rc5-install-F4-r4 Detent:52565259, killed by the 2 other-user rows only), pins 261215-030906-1efb17 (passed), docs (F2) 261215-030911-9d055e (passed); ci: Release install 49526257582 at Detent:a4ce535d green on all four legs (F1) |
 | A2 | 261215-030854-2fb19b (passed) |
 | A3 | 261215-030906-1efb17; fails without: 261214-231452-313739 (mutant Detent:5399a1df; check_pins.cmake unchanged since) |
-| A4 | 261215-030909-db6b35 |
+| A4 | 261215-030909-db6b35 (passed) |
 
 CI at Detent:db3b04d0: Release install 49516628198 failed on Linux x86_64/arm64 and macOS: "git 2.56.1 does not
 refuse a checkout under GIT_TEST_ASSUME_DIFFERENT_OWNER" (also round 3's 49485966134, so F1's cited run
@@ -74,12 +75,18 @@ cache); round 1's 8682ac failed (crc32c unpinned, sdk lacked libdetent_reader; f
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Round 4: a no-change rebuild compiles and links 0 under Ninja and Make, and a new commit recompiles only
+version.cc (was 4 files: three main.cc and version.cc) (6692d2). The A1 failure was the machine's ccache
+file_clone, not the project; the CI red since round 3 was the runners' git config trusting every
+directory. Generated-files table: tests/release/install/README.md.
 
 ## Rulings I made
 
+- Round 4: git_version.sh configures with empty C/CXX compiler launchers: it checks the project's
+  generated files, and a cloning cache restores objects with stale mtimes. The other-user case runs
+  without the global and system git config (CI runners trust every directory there).
+- Round 4: detent/version.h (installed) carries the release only; the commit is detent_version()'s,
+  from one TU. DETENT_SOURCE_COMMIT in the header was this quest's, never on main, so no contract moves.
 - Profiles: full (authority, relay, managed on), agent (authority, relay off; managed on), sdk (all
   three off). Each also installs the development component, so each leg has a libdetent_reader for
   the C consumer. Tests, examples and benchmarks off in the install builds.
