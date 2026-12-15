@@ -14700,6 +14700,21 @@
         "todo": "283f1795"
       },
       "text": "to do, critical path first:\ntodo: finish consensus-append-answer-overlap (nothing moved it for 4 h: ready for review; to land: main changed 1 file since quest/detent/consensus-append-answer-overlap branched (e.g. test/worker_test.cc): merge main into it (`campaign land consensus-append-answer-overlap --merge-main`); new): `campaign land consensus-append-answer-overlap --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T01:10:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T01:10:47",
+      "by": "campaign",
+      "closed": "rc5-platforms: a fresh contributor is on the FreeBSD failures in 1dae9e; review F1 relayed",
+      "id": "msg-1268",
+      "settles": {
+        "todo": "54e53ec3"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-platforms (its journal waits on jobs 261215-001137-1dae9e, 261215-001139-6a2501 and 261215-001141-522523, which ended (done, failed) 3 min ago; new): `campaign status rc5-platforms`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
