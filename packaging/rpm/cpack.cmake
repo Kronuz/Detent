@@ -24,13 +24,9 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 install(FILES "${detent_rpm}/config/detent-agent.json" "${detent_rpm}/config/detent-authority.json.sample"
   "${detent_rpm}/config/detent-relay.json.sample" DESTINATION /etc/detent)
 
-if(PROJECT_VERSION)
-  set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-else()
-  # rpm.yml's release job refuses a file whose version is not the tag's.
-  message(WARNING "project(detent) names no VERSION: the RPM is version 0.0.0")
-  set(CPACK_PACKAGE_VERSION "0.0.0")
-endif()
+# project(detent VERSION) is the release (cmake/Version.cmake); rpm.yml's release job refuses a file
+# whose version is not the tag's.
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_GENERATOR RPM)
 set(CPACK_PACKAGE_NAME detent)
 set(CPACK_PACKAGE_VENDOR "Germán Méndez Bravo")

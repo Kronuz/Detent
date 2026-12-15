@@ -2,7 +2,7 @@
 # shellcheck source-path=SCRIPTDIR
 # The unmanaged leg: detent-authority, detent-agent and detent-relay as one user runs them, with
 # --daemonize and no service manager. Each asserts start, ready, --status, its directories, SIGTERM
-# stop and restart; then every binary's --version.
+# stop and restart, the restarted agent's residency; then every binary's --version.
 #   unmanaged.sh BINDIR   (BINDIR holds detent, detent-agent, detent-authority, detent-relay)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -116,10 +116,13 @@ check_path "$root/relay-run" 700 "$ACCOUNT"
 stop agent "${agent[@]}" --status
 reads 42 "${get[@]}" || fail "agent: the durable generation does not read 42 with the agent stopped"
 pass "agent: stopped, detent get $KNOB still reads 42 from the durable generation"
+mark=$(wc -c <"$root/agent-run/agent.log")
 "${agent[@]}" --daemonize >"$root/agent-restart.txt" 2>&1 || fail "agent: restart exited $?: $(cat "$root/agent-restart.txt")"
 publish "$config" "$port" 43
 wait_until "$READY_SECONDS" "agent: after restart detent get $KNOB reads 43" reads 43 "${get[@]}"
 pass "agent: restarted on its store and delivered $KNOB=43"
+# The restart opens a store with files to wire; its residency is on within the default cap (D7).
+check_residency tail -c +$((mark + 1)) "$root/agent-run/agent.log"
 
 stop authority "${authority[@]}" --status
 "${authority[@]}" --daemonize >"$root/authority-restart.txt" 2>&1 || fail "authority: restart exited $?: $(cat "$root/authority-restart.txt")"

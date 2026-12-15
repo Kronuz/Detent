@@ -3,7 +3,8 @@
 # One service leg: a daemon's template under its service manager, run as root on a throwaway host
 # (a hosted runner or VM). It installs the repository's template unchanged, provisions the account,
 # directories and configuration as docs/SERVICES.md says, and asserts start, ready, --status, the
-# directories, SIGTERM stop and restart; the agent's legs also assert its memory-lock limit (D7).
+# directories, SIGTERM stop and restart; the agent's legs also assert its memory-lock limit and its
+# residency within the default cap (D7).
 #   lifecycle.sh MANAGER LEG
 #     MANAGER: systemd | launchd | rcd
 #     LEG:     agent | authority | relay, or prepare-runtime (launchd)
@@ -129,6 +130,26 @@ stop() { # DAEMON: the manager's stop, which sends SIGTERM
 	launchd) launchctl bootout "system/$(unit "$1")" ;;
 	rcd) service "$(unit "$1")" stop ;;
 	esac || fail "$1: the manager's stop failed"
+}
+
+agent_log_file() { # the agent's log under this manager (systemd: the journal)
+	case $manager in
+	launchd) printf '%s/detent-agent.log' "$LOGS" ;;
+	rcd) printf '%s/agent.log' "$LOGS" ;;
+	esac
+}
+
+log_mark() { # the agent's log size in bytes, where the next start's lines begin
+	local size=0
+	[ "$manager" = systemd ] || [ ! -f "$(agent_log_file)" ] || size=$(wc -c <"$(agent_log_file)")
+	printf '%s' $((size))
+}
+
+agent_log() { # PID MARK: what the agent process PID logged (past byte MARK of a log file)
+	case $manager in
+	systemd) journalctl --no-pager -o cat _PID="$1" ;;
+	*) tail -c +$(($2 + 1)) "$(agent_log_file)" ;;
+	esac
 }
 
 rcd_supervisor() { # DAEMON: the daemon(8) supervisor's pidfile
@@ -344,8 +365,15 @@ prepare_runtime_leg() { # launchd: the root job that recreates /var/run/detent
 	pass "prepare-runtime: restarted, recreated $RUNTIME, and unloaded"
 }
 
+check_agent_limits() { # MARK: the running agent's memory-lock limit and its residency within the cap (D7)
+	local pid
+	pid=$(pid_of agent)
+	check_memlock "$pid"
+	check_residency agent_log "$pid" "$1"
+}
+
 daemon_leg() { # DAEMON
-	local daemon=$1 pid
+	local daemon=$1 pid mark
 	provision
 	if [ "$manager" = launchd ]; then
 		start prepare-runtime
@@ -357,11 +385,12 @@ daemon_leg() { # DAEMON
 	fi
 	[ "$daemon" != agent ] || initialize_agent_store
 
+	mark=$(log_mark)
 	start "$daemon"
 	await_ready "$daemon"
 	check_status "$daemon"
 	check_directories "$daemon"
-	[ "$daemon" != agent ] || check_memlock "$(pid_of agent)"
+	[ "$daemon" != agent ] || check_agent_limits "$mark"
 
 	sigterm "$daemon"
 	await_ready "$daemon"
@@ -384,11 +413,12 @@ daemon_leg() { # DAEMON
 	pass "$daemon: restarted by the manager on its state"
 
 	pid=$(pid_of "$daemon")
+	mark=$(log_mark)
 	kill -KILL "$pid"
 	wait_until 30 "$daemon: the manager restarts it after SIGKILL" new_pid "$daemon" "$pid"
 	await_ready "$daemon"
 	pass "$daemon: the manager restarted it after a crash (pid $pid -> $(pid_of "$daemon"))"
-	[ "$daemon" != agent ] || check_memlock "$(pid_of agent)"
+	[ "$daemon" != agent ] || check_agent_limits "$mark"
 
 	[ "$daemon" = authority ] || shared_runtime "$daemon"
 

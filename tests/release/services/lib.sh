@@ -228,6 +228,34 @@ check_memlock() { # PID
 	fi
 }
 
+# The agent's residency (D7): the last residency line its log holds says on, with at least one file
+# wired and the wired bytes and files within the default cap (store_residency.hh's ResidencyCap).
+RESIDENCY_CAP_BYTES=268435456
+RESIDENCY_CAP_FILES=16000
+last_residency() { # LOG_CMD...: the last residency line LOG_CMD prints
+	local out
+	out=$("$@" 2>/dev/null) || true
+	grep -Eo 'residency (on|off|partial|disabled).*' <<<"$out" | tail -n 1
+}
+logged_residency() { [ -n "$(last_residency "$@")" ]; } # LOG_CMD...
+
+check_residency() { # LOG_CMD...: the log of one agent process (after its start)
+	local line bytes files
+	wait_until "$READY_SECONDS" "residency: the agent logs no residency line" logged_residency "$@"
+	line=$(last_residency "$@")
+	case $line in
+	"residency on: "*) ;;
+	*) fail "residency: the agent logged '$line', expected 'residency on'" ;;
+	esac
+	bytes=$(sed -n 's/^residency on: \([0-9][0-9]*\) bytes in \([0-9][0-9]*\) files wired.*/\1/p' <<<"$line")
+	files=$(sed -n 's/^residency on: \([0-9][0-9]*\) bytes in \([0-9][0-9]*\) files wired.*/\2/p' <<<"$line")
+	[ -n "$bytes" ] && [ -n "$files" ] || fail "residency: unparsed line '$line'"
+	[ "$files" -ge 1 ] || fail "residency: '$line' wires no file"
+	[ "$bytes" -le "$RESIDENCY_CAP_BYTES" ] && [ "$files" -le "$RESIDENCY_CAP_FILES" ] ||
+		fail "residency: '$line' is past the default cap ($RESIDENCY_CAP_BYTES bytes, $RESIDENCY_CAP_FILES files)"
+	pass "residency on: $bytes bytes in $files files wired, within the default cap ($RESIDENCY_CAP_BYTES bytes, $RESIDENCY_CAP_FILES files)"
+}
+
 gone() { # PID: the process has exited
 	! kill -0 "$1" 2>/dev/null || case $(ps -o stat= -p "$1" 2>/dev/null) in Z*) true ;; *) false ;; esac
 }
