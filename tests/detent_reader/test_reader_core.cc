@@ -12,6 +12,7 @@
 #include "thread_count.hh"
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <climits>
 #include <cstdint>
 #include <cstdio>
@@ -1303,6 +1304,105 @@ void fork_adoption(const std::filesystem::path &root) {
 	delete r;
 	CHECK(mappings(store) == 0);
 }
+void probe_fork_adoption(const std::filesystem::path &root) {
+	const auto store = root / ("probe-fork-" + std::to_string(::getpid()));
+	std::optional<detent::testing::GenerationWriter> writer(std::in_place, store,
+	                                                       detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer->publish_json(knob_json(wide_namespace())) == 1);
+	auto *r = new Opened(store);
+	CHECK(get(r->handle, "a:k12345", DETENT_OK) == 12345);
+	CHECK(writer->publish_delta({"a", "b"}, "a", {{"a:k00005", -5}}, {}) == 2);
+	CHECK(get(r->handle, "a:k00005", DETENT_OK) == -5); // maps the delta's segment; the next miss adopts
+	writer.reset();
+	const auto after_reset = t::thread_count();
+	ForkAdoption race;
+	x::LazyPageTesting::install([](x::LazyPageWindow at, void *context) noexcept {
+		auto &race = *static_cast<ForkAdoption *>(context);
+		if (at == x::LazyPageWindow::ForkWaiting)
+			race.parked = 2;
+		if (at != x::LazyPageWindow::Publish || !adopting || race.parked.load() != 0)
+			return;
+		race.parked = 1;
+		while (race.parked.load() != 2)
+			std::this_thread::yield();
+	}, &race);
+	// Detached: a reader that ends before the fork is no unjoined thread for the child's TSan to report.
+	const auto before = t::thread_count();
+	std::atomic<std::int64_t> read{0};
+	std::thread([&] {
+		adopting = true;
+		read.store(get(r->handle, "a:k12345", DETENT_OK), std::memory_order_release);
+	}).detach();
+	while (race.parked.load() != 1)
+		std::this_thread::yield();
+	const auto child = ::fork();
+	CHECK(child >= 0);
+	if (child == 0) {
+		::alarm(30);
+		bool ok = false;
+		try {
+			ok = get(r->handle, "a:k12345", DETENT_OK) == 12345 && get(r->handle, "a:k00005", DETENT_OK) == -5;
+		} catch (const std::exception &) {
+			// The child never unwinds into the parent's test loop: a wrong status is wrong values.
+		}
+		detent_close(std::exchange(r->handle, nullptr));
+		const auto left = mappings(store);
+		if (left)
+			std::fprintf(stderr, "fork adoption: the child maps %zu files of the store after close\n", left);
+		std::_Exit(!ok ? 3 : left ? 4 : 0);
+	}
+	race.parked = 2; // a fork that did not wait still ends the reader's park
+	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+	while (read.load(std::memory_order_acquire) == 0 || t::thread_count() != before) {
+		if (std::chrono::steady_clock::now() >= deadline) {
+			std::printf("HANG before=%zu after_reset=%zu now=%zu read=%lld\n", before, after_reset, t::thread_count(),
+			            (long long)read.load());
+			std::fflush(stdout);
+			std::_Exit(7);
+		}
+		std::this_thread::yield();
+	}
+	std::printf("PASS before=%zu after_reset=%zu\n", before, after_reset);
+	x::LazyPageTesting::install(nullptr, nullptr);
+	int status = 0;
+	CHECK(::waitpid(child, &status, 0) == child);
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+		const char *what = !WIFEXITED(status)         ? "a signal"
+		                   : WEXITSTATUS(status) == 3 ? "wrong values"
+		                                              : "store mappings left after close";
+		throw std::runtime_error(std::string("the child after an adoption across fork: ") + what + ", status " +
+		                         std::to_string(status));
+	}
+	CHECK(read.load(std::memory_order_relaxed) == 12345);
+	delete r;
+	CHECK(mappings(store) == 0);
+}
+// How often a writer's retirement worker is still counted right after the writer is destroyed.
+void probe_linger(const std::filesystem::path &root) {
+	const auto base = t::thread_count();
+	int over_writer = 0, over_thread = 0;
+	const int writers = 200, threads = 2000;
+	for (int i = 0; i != writers; ++i) {
+		const auto store = root / ("probe-linger-" + std::to_string(i));
+		std::optional<detent::testing::GenerationWriter> writer(std::in_place, store,
+		                                                       detent::testing::GenerationWriter::Layout::PerNamespace);
+		CHECK(writer->publish_json(knobs(1)) == 1);
+		writer.reset();
+		const auto now = t::thread_count();
+		over_writer += now != base;
+		for (int k = 0; t::thread_count() != base && k != 10000; ++k)
+			std::this_thread::sleep_for(std::chrono::microseconds(100));
+		std::filesystem::remove_all(store);
+	}
+	for (int i = 0; i != threads; ++i) {
+		std::thread([] {}).join();
+		over_thread += t::thread_count() != base;
+		while (t::thread_count() != base)
+			std::this_thread::yield();
+	}
+	std::printf("LINGER base=%zu writer %d of %d, joined thread %d of %d counted after join\n", base, over_writer,
+	            writers, over_thread, threads);
+}
 // A fork after another thread's lookup ended: the child closes the handle and frees the segment,
 // bitmap and view that lookup read. The child's pin reset acquires the parent's unpins, so under TSan
 // the free happens after those reads. The reader is detached and gone before the fork: a fork with
@@ -1362,6 +1462,8 @@ int main(int argc, char **argv) {
 	    {"shared_chain", shared_chain},
 	    {"fork_adoption", fork_adoption},
 	    {"fork_after_lookup", fork_after_lookup},
+	    {"probe_fork_adoption", probe_fork_adoption},
+	    {"probe_linger", probe_linger},
 	    {"regrow", regrow},
 	    {"slot_reused", slot_reused},
 	    {"readd_same_generation", readd_same_generation},
