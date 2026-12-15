@@ -1,6 +1,6 @@
 # authority-stop-tests: journal
 
-State: waiting on jobs 261214-201720-a3d7dd 261214-201723-1e4e2e 261214-201725-e3c52e 261214-201728-b44ff7 261214-201730-b5f375
+State: waiting on jobs 261214-201730-b5f375 261214-202815-b4c9b0 261214-202819-578b39 261214-202822-d88e34 261214-202825-21962a
 Quest: .campaign/detent/quests/authority-stop-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,10 +9,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 at Detent:5e0a6ce3 (code), jobs in the warm slot detent-authority-spki-pins (landed quest's):
-A1 restart_wake x3 261214-201720-a3d7dd; A2 daemon_stop x3 261214-201723-1e4e2e; A1 fails-without at
-main's restart_wake.cc 261214-201725-e3c52e; A2 fails-without at main's daemon_stop.sh
-261214-201728-b44ff7; A3 suite 261214-201730-b5f375. Probe 261214-193611-217539 starved in the queue
+Round 1 at Detent:5e0a6ce3 (code), jobs in the quest's own slot:
+A1 restart_wake x3 261214-202815-b4c9b0; A2 daemon_stop x3 261214-202819-578b39; A1 fails-without at
+main's restart_wake.cc 261214-202822-d88e34; A2 fails-without at main's daemon_stop.sh
+261214-202825-21962a; A3 suite 261214-201730-b5f375. The first four (261214-20172x) had their options
+fused into the command (zsh does not split `$S`) and were cancelled. Probe 261214-193611-217539 starved in the queue
 for 40 min and was cancelled.
 
 ## Cause (both preconditions, not authority behavior)
