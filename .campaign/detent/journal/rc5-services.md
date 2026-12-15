@@ -1,6 +1,6 @@
 # rc5-services: journal
 
-State: ready for review
+State: waiting on jobs 261215-072302-59e292 261215-072310-1e5339 261215-072319-814443, CI runs at Detent:a2a94ea3
 Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 
 ## Doing
@@ -40,6 +40,11 @@ FreeBSD liblz4 and `-fexperimental-library`, EL8 kernel UAPI headers for the RPM
 trust and Tier-3 deps, the unmanaged pid file mode (R12). Bottles and the RPM's 18 installs
 failed only at `--version`.
 
+Pushed at Detent:a2a94ea3 (code Detent:861e43d4): Release services 49575059824, Bottles 49575059898,
+RPM 49575059903, CI 49575061236 (also Release install, platforms, Docs: main's). Jobs at
+Detent:22f7ce32: A1 unmanaged 261215-072302-59e292; A4 check 261215-072310-1e5339, negative
+control 261215-072319-814443.
+
 ## Next
 
 1. Push; read Release services, CI, Bottles and RPM at the head whole.
@@ -59,7 +64,7 @@ scope until it exists; A2 runs `publish=false`.
 | A1 | <no evidence yet> |
 | A2 | <no evidence yet> |
 | A3 | <no evidence yet> |
-| A4 | 261214-144909-525cef (check_routes.sh at Detent:57b6cae2: PASS, 31 files), negative control 261214-144911-0ecfa8 (pending) |
+| A4 | 261215-072310-1e5339 (check_routes.sh), negative control 261215-072319-814443 (pending) |
 
 Examined: unmanaged probe 261213-220834-394bb8 (failed before its first check; fixed round 4);
 unmanaged probe 261214-024051-4e106b at Detent:a29f511e (FAIL at the pid mode expectation, R12);
