@@ -216,6 +216,8 @@ if(DETENT_BUILD_AUTHORITY)
   set_tests_properties(test_authority_daemon_alone PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 60)
   add_test(NAME test_authority_lost_quorum COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_lost_quorum.py $<TARGET_FILE:detent-authority> ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture)
   set_tests_properties(test_authority_lost_quorum PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 180)
+  add_test(NAME test_authority_spki_pins COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_spki_pins.py $<TARGET_FILE:detent-authority> ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture)
+  set_tests_properties(test_authority_spki_pins PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 120)
   add_test(NAME test_authority_readiness_pressure COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_multivoter.py $<TARGET_FILE:detent-authority> ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture --load)
   set_tests_properties(test_authority_readiness_pressure PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 180)
 

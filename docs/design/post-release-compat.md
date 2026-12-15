@@ -176,7 +176,7 @@ rollback restores K-1's configuration only for an activated group, one with its 
 **Surfaces.**
 
 - **Configuration.** `voters` is both the founding membership and the peer address book: id,
-  host, port and `certificate_sha256` (`service_options.cc:266-300`). It sets the consensus
+  host, port and `spki_sha256` (`service_options.cc:266-300`). It sets the consensus
   configuration (`:247-250`) and the history peers (`service_runtime.cc:964-969`).
 - **Checkpoints.** Every checkpoint embeds that fixed configuration. Recovery refuses any other:
   "checkpoint fixed configuration mismatch" (consensus `include/consensus/checkpoint.h:85-87`,

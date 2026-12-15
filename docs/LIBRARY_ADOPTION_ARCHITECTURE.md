@@ -42,7 +42,7 @@ Three concrete consolidations have matching source contracts. Apply them separat
 
 1. `PagedSegmentMarks::hash` in `src/detent_local/paged_segment_marks.cc` duplicates `fnv1ah64::hash` from `hashes.hh`, including unsigned-byte conversion, offset and prime. Link the existing hashes target explicitly on local publication; preserve the reader-only dependency boundary.
 2. Authority `identity(string_view)` and delivery `identity(Value)` duplicate `parse_identity_hex<16>` in `include/detent/identity.hh`. Preserve exact length, lowercase-only and nonzero rules, along with domain diagnostics where callers depend on them.
-3. Certificate fingerprint parsing in `src/detent_authority/service.cc` can use the already linked character classification library's `hexdigit` and `hexdec` after validating the 64-character length. Its mixed-case acceptance must not leak into canonical identity parsing.
+3. Key pin hex parsing in `src/detent_authority/service_options.cc` can use the already linked character classification library's `hexdigit` and `hexdec` after validating the 64-character length. Its mixed-case acceptance must not leak into canonical identity parsing.
 
 Header-name normalization in `ResponseDecoder` can also use the already linked `chars::tolower`, preserving ASCII semantics without importing HTTP server helpers. These helper changes are prepared in a separate reuse checkout and remain uncompiled during the benchmark hold.
 
