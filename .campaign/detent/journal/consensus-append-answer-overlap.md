@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: ready for review
+State: working (B6 fix round 6)
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,45 +9,24 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Session 8 (fix round 5: main's red worker_test, then durability review r4 CHANGES at
-consensus:a0a9561, B3/B4/B5; V5: table first, class sweep). Main merged (consensus:7052509, journal
-pin 496f8be) into the branch.
-
-Step 1, consensus_worker on main (CI 49439265974, 10 checks, every leg). journal:bef285c makes an
-append its batch and one barrier, a data sync (`IO::sync_data_files`), with no manifest: footprint
-24 + n bytes and 0 entries (was 24 + n + 336, 1 entry). Every failure is its setup, not the Worker:
-- "a failed sync fences the worker", "a fenced worker answers Fenced", "storage failure fences Core
-  and Store while output is occupied", "terminal notice survives behind retained output without
-  overwrite", "terminal notice drains exactly once and uncertain accounting stays fenced": FaultIO's
-  injected barrier failure (`fail_sync`) failed only `sync_directory`, the old append's last
-  barrier; the append now syncs data only, so nothing failed. FaultIO now fails a data sync too.
-- "the continuation pack is 1191 bytes in 3 entries, not 183 in 0", "validate_configuration funds
-  exactly that pack": the pack is three appends at the new footprint, 3 x 24 + 34 + 43 + 34 = 183
-  bytes, 0 entries; the check stays exact (183, and 182 refused).
-- "control pressure preserves ordinary pack, validated candidate and storage frontier": the arm
-  relied on the campaign's three appends taking the control pool's 3 entries; appends take none
-  now. Its pool is now exactly the continuation pack (183), which the held campaign fills.
-- "partial campaign pack denial leaves recovered follower term unchanged", "partial pack acquisition
-  refunds every pre-IO reservation": scarce pools {1359, 100} / {1191, 3} were "the least that funds
-  the election" at the old footprint (1359 = the new journal's 168 + 1191). At 183 the pack fits in
-  what the election leaves, so the recovered follower campaigns. Probe 261214-195921-748930 (read
-  whole): with control = the pack (183), every condition holds from hard 351 = 168 + 183 to ~407,
-  none at 1359/1191. The test now derives both from `continuation_pack` (consensus:2a396f7).
-Code consensus:773258f (the first three), consensus:2a396f7 (the pools). a46f0e at 773258f: worker
-96344 checks, only these 2 failed.
-
-Step 2, the round-5 rules (table below first, then code):
-- B3 (test): `--lease-install`'s turns after the install tick at 1000, below the held frame's
-  receipt (1020), as R9; held-unstamped (consensus:30c738a's change) joins the mutant list, killed
-  by `--lease-install`. Ruling 22 withdrawn.
-- B4: while a maintenance operation is out with a cutover owed and the Core idle, a turn steps a
-  heartbeat-only Tick (`Core::lease_tick`: the clock and `lease_heartbeat`, nothing of drive), so a
-  leased leader sends each peer a keepalive each heartbeat; the capture still persists first.
-- B5 (a)+(b): (a) a frame whose full step needs no storage is stepped whole at its lease step, done:
-  PreVoteRequest, and ReadIndexRequest/ReadIndexResponse of a term at or below the node's (a later
-  term persists); a leader admitting a read while busy sends its probe at the next drive. (b) a
-  frame not done takes its sender's slot whatever the kinds: the held one is dropped, a message lost
-  on the wire (`Core::replaces` goes). Busy only while not ready or output waits for the host.
+Session 9 (fix round 6: durability review r5 at max, CHANGES at consensus:c27a248, B6 inside the
+class; nits N9, N12, N13; N8 the owner's, N11 a new quest's: not acted on).
+- B6 fix 1 (consensus:d72befb): `Worker::turn()` checks the slot (`steps_held`) before checkpoint
+  preparation and source maintenance. Test: worker_test --lease-slot "slot, preparation": a leased
+  leader holds both answers completing x while y persists, reserves a checkpoint; x commits before
+  the checkpoint's second operation. Mutant held-after-preparation (consensus:b360fd0, c27a248's
+  order).
+- B6 fix 2 (consensus:b37502b): read-lease.md rule 4, the slot table, the Worker-owes table and "How
+  long a frame stays held": a slot steps at the Worker's first turn that does not wait (`waits()`),
+  before the next checkpoint or source operation; it waits out back-to-back persists and a
+  checkpoint's captured persistence (cutover to publication), not one storage operation.
+- B6 fix 3 (d72befb): append_overlap's checkpoint arm checks the leader's commit stall while its own
+  checkpoint is active (R18's measure) <= 20 x persist_max, one checkpoint's bound (12 s at
+  300-600, 4 s at 100-200; review: 13.1 s and 4.3 s at c27a248, 8.2 s and 3.0 s with fix 1).
+- N9 (b37502b): drop table rows VoteRequest, SnapshotResponse, InstallRequest/Response, later-term
+  read frames; InstallRequest and InstallRequestResponse swapped in the two tables.
+- N13 (d72befb): a busy Core's Tick is `Core::lease_tick` (`handle(Tick)` calls it): one entry point.
+- N12: Evidence below rewritten.
 
 Table (V5): every transition of the slot mechanism, expected outcome, the test that checks it by
 value; "new" rows are round 5's, fails-without at the round-4 code or the named mutant.
@@ -73,7 +52,7 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 | S4f | holds a success, a covering success | replaces | round 4 "slot, leader" |
 | S5 | not ready, or output waits for the host | Busy (the host keeps it) | round 4 "slot, own batch" output row |
 | S6 | another sender | its own slot | round 4 rows |
-| S7 | a turn that can step a frame | the held frame steps whole; Pressure drops it | round 4 rows |
+| S7 B6 | the Worker's first turn that does not wait (`waits()`) | the held frame steps whole, before the next checkpoint or source operation; Pressure drops it. It waits out back-to-back persists and a captured phase | --lease-slot "slot, preparation"; mutant held-after-preparation; append_overlap checkpoint stall <= 20 x persist_max |
 | S8 | crash | held frames lost, as on the wire | round 4 overlap-crash |
 | S9 | install (no lease part) | every frame held, any later one replacing | --lease-install |
 | S10 B3 | held frame stepped whole after an install, turns ticking below its receipt | the guard runs from its receipt (1020): pre-vote refused at 1119, granted at 1120 | --lease-install at 1000; mutant held-unstamped |
@@ -89,26 +68,12 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 
 ## Next
 
-1. Round 5 evidence at consensus:2a396f7 (Evidence); read each whole; then campaign verify; the (A1 arms and fails-without at
-   consensus:a0a9561's core.h/worker.h, A2/A3, 54 mutants, warm build, verify), push, State.
-
-Round 4 (done):
-
-1. Read round 4's jobs whole (grep -a FAIL): A1 four arms pass, the four fails-without fail, A2/A3,
-   53 mutants killed, 714398 passes (held-unstamped equivalent), suite fbfa07, F5 main f6215b, CI
-   49426991682 (macos-x86_64 groups_budgets in particular). Fix what fails; then State ready for
-   review and the lead's whole-mechanism re-review at max.
-
-Older:
-
-1. Read 261214-133859-996444 and the evidence jobs whole (grep -a FAIL); then `campaign verify`
-   (after the warm build), push, CI.
-2. Green: State ready for review at that head; evidence: A1 append_overlap 300-600 and 100-200 as
-   two `--for A1` jobs, and `--fails-without` at .scratch/overlap/without_fix.sh's commit; A2/A3
-   read_lease_test all + worker_test --lease-cover/--lease-held/--lease-slot; all 52 mutants of
-   read_lease_mutants.py at their cases with `--fails-without --commit SHA`; a build-only job, then
-   `campaign verify`; push; CI. State "waiting on jobs <ids>".
-3. The lead launches the whole-mechanism re-review at max effort.
+1. Read probes 261215-021849-6e2225 (head b360fd0) and 261215-021851-4b2804 (mutant
+   held-after-preparation) whole: the new row passes at head and fails at the mutant; the commit
+   stall's values against the bound in both checkpoint arms.
+2. Round 6 evidence at the fixed head: A1 six arms, fails-without (main; the B6 mutant on the
+   checkpoint arm and --lease-slot), A2/A3, the mutants, R11 crash model, warm build, verify; push;
+   CI; State ready for review naming the B6 confirm jobs.
 
 ## Decisions
 
@@ -123,120 +88,27 @@ Nothing.
 
 ## Evidence
 
-Round 1 (consensus:37bd30b) is red (durability review F1-F5). Round 2 (bf80672): 384483 failed
-(A1 both arms; read_lease_test all ok), 54cec4 (mutant lease-hold-off) failed the same lines.
-df556a (slot warm-up build at bf80672) queued: cancelling it was refused by the permission
-classifier; it only warms the slot. Round 3 trace, pending: 261214-105005-61c9a6 (consensus:158e7d5,
-append_overlap 300 600 with a 3 s trace). Fix head consensus:9addf16 probe, pending:
-261214-110548-d824c0 (read_lease_test all, worker_test --lease-cover and --lease-held,
-append_overlap 300-600 and 100-200 each its own run). Every mutant point applies at 9addf16 (37 of
-read_lease_mutants.py; tools/mutants.sh --check 17, driver_mutants.py check 45). d824c0 failed: every case
-of read_lease_test and both worker modes pass, but append_overlap fenced its leaders ("persistence
-lacks preowned reservation"): an answer stepped whole during a persist allowed a commit at
-Persisted that no permit funded (the answer's own Receive plan never ran). Fixed at
-consensus:9fb8f11 (Worker::fund_commit; mutant commit-unfunded). Probe, pending:
-261214-113106-560b53 (the same set, 300-600 with a 3 s trace).
+Rounds 1-4 (consensus:37bd30b through a0a9561): this journal at Detent:07b1d996 (git history).
+Round 5 at consensus:2a396f7 (tree of c27a248): A1 arms 261214-203710-1278d8 (300 600),
+261214-203713-56be80 (100 200), 261214-203716-16c47b (300 600 checkpoint), 261214-203719-9777b7
+(100 200 checkpoint), 261214-203722-0a6883 (300 600 reads), 261214-203725-55d4b5 (100 200 reads);
+fails-without main 39edcd, e0a05c, round 4 cb7bf6, 3cd25d, 236e0b; A2/A3 261214-203744-f99baf;
+54 mutants 261214-203748-732d2f through 261214-204043-639561; suite 261215-003351-9ee04d (210/210).
+The durability review r5 read each (its section 2).
 
-Round 3 sweep (consensus:117829a): 82cd67 failed lease-table, leader-answers (both the test,
-Doing) and append_overlap 300-600 (894 passes lapsed); 100-200 passed; worker modes 9/6/50 checks,
-0 failures. Diagnosis probe, pending: 261214-130806-d0132b at consensus:7d26569 (the test fixes and
-lapse tracing; no code change), cited here so a later head keeps it.
-d0132b failed only append_overlap 300-600 (Doing; Rulings 18, 21). Fix probe, pending:
-261214-132144-2cde80 at consensus:8d975b0.
-2cde80 passed all but 3 lease-slot checks (the test, Doing). Probe 261214-133859-996444 at
-consensus:1ce81f2 passed (read whole, 25 lines): worker_test lease-slot 59/0, lease-cover 9/0,
-lease-held 6/0; read_lease_test every case ok. Every evidence job below runs after it.
-
-Round 3 evidence at consensus:1ce81f2 (pushed; CI run 49400306509), each job after probe
-261214-133859-996444 (skipped if it fails):
-- A1: append_overlap 300 600 261214-133944-42e125, 100 200 261214-133949-173de6; without
-  the fix (core.h, worker.h at main, consensus:679e8eb on 1ce81f2), each must fail: 300 600
-  261214-133947-d2ca9f, 100 200 261214-133951-8853f1.
-- A2/A3: read_lease_test all, worker_test --lease-cover/--lease-held/--lease-slot
-  261214-133953-c0f242.
-- Warm build of the whole tree at 1ce81f2, for the suite: 261214-133955-6c9368 (after the five
-  above); then `campaign verify`.
-- Mutants (read_lease_mutants.py, each its plain case with --fails-without, slot
-  detent-consensus-append-answer-overlap-mutants; ack-stepped and ack-batch for A2, the rest A3):
-  anchor-at-arrival 261214-133958-d82504, duplicate-recorded 261214-134001-a13e4e,
-  keepalive-commit-zero 261214-134005-bbf41b, deadline-after-frame 261214-134008-88bf0b,
-  start-guard-dropped 261214-134011-5a34b1, frame-at-stale-tick 261214-134014-3200aa,
-  earlier-tick-dropped 261214-134018-8558e6, leaving-unguarded 261214-134020-57e0ca,
-  timeout-now-unguarded 261214-134024-2db77c, timeout-now-at-lease-end 261214-134027-d78275,
-  trailing-counted 261214-134030-619325, leader-outside-counted 261214-134033-50f99a,
-  abort-keeps-leading 261214-134036-d1bd02, gone-clears-guard 261214-134039-3acafd, token-alone
-  261214-134042-f69197, undominated-dropped 261214-134045-2de14a, lone-early 261214-134048-9cf2a5,
-  void-records-early 261214-134052-3a777c, void-credits-early 261214-134055-e9d912, lone-unguarded
-  261214-134058-8b1f42, held-unstamped 261214-134101-2404b6, stamped-without-lease
-  261214-134104-21552d, ack-stepped 261214-134107-7de311, ack-batch 261214-134110-8aed80,
-  grant-unstepped 261214-134114-f69677, keepalive-witness-bound 261214-134118-d3917e,
-  busy-no-keepalive 261214-134121-85f409, busy-no-credit 261214-134124-c1c611, completing-done
-  261214-134126-6bd425, superseded-progress-done 261214-134129-c31a39, commit-done
-  261214-134132-d11d23, entries-done 261214-134135-428440, partial-done 261214-134138-0b55df,
-  base-refusal-late 261214-134141-74bfdb, refusal-late 261214-134144-08ee81, cover-commit
-  261214-134146-1adc16, cover-probe 261214-134149-e8cf27, answer-cover-off 261214-134152-a108cc,
-  answer-cover-any 261214-134155-d5ab82, busy-no-deadline 261214-134158-fb7843,
-  flight-no-keepalive 261214-134200-99f510, worker-no-lease-step 261214-134203-156ab5,
-  lease-step-busy-only 261214-134207-005e6a, held-passed 261214-134210-fd61ec, done-held
-  261214-134212-224acd, lease-hold-off 261214-134216-421cb4, hold-busy-only 261214-134218-f07e41,
-  held-while-waiting 261214-134222-db8d4d, application-waits-maintenance 261214-134225-f64b20,
-  held-uncovered 261214-134229-ed7ffd, held-any 261214-134233-06555e, driver-serves-leases
-  261214-134237-50845c
-
-Round 4 evidence at consensus:a0a9561 (pushed; CI run 49426991682), each after probe
-261214-160423-d0c73c (passed):
-- A1: append_overlap 300 600 261214-161005-b2acfd, 100 200 261214-161007-6296ac, 300 600 checkpoint
-  261214-161009-2fb96c, 100 200 checkpoint 261214-161010-6470e7. Without the fix, each
-  must fail: core.h and worker.h at main (consensus:96c369c on a0a9561) 300 600
-  261214-161013-2143e9, 100 200 261214-161014-bff3ce; without round 4's B1/B2
-  (core.h and worker.h at 1ce81f2, consensus:4560569 on a0a9561) 300 600 checkpoint
-  261214-161017-98219b, 100 200 checkpoint 261214-161018-5b1548.
-- A2/A3: read_lease_test all, worker_test --lease-cover/--lease-held/--lease-slot/--lease-install
-  261214-161020-1f9a43.
-- A5: warm build 261214-161318-645e17, then `campaign verify` suite 261214-161320-fbfa07; TSan and
-  the platforms in CI 49426991682.
-- B3: retired held-unstamped's equivalence, --lease-install and --lease-held at its mutant
-  (consensus:30c738a) must pass: 261214-161310-714398.
-- F5: groups_budgets 30 runs at a0a9561 261214-160826-0a4ac9, at main a02f17e 261214-160832-f6215b.
-- Mutants (read_lease_mutants.py, 53, each its plain case with --fails-without, slot
-  detent-consensus-append-answer-overlap-mutants; ack-stepped and ack-batch for A2, the rest A3):
-  anchor-at-arrival 261214-161022-7639c2, duplicate-recorded 261214-161025-aa9c7f,
-  keepalive-commit-zero 261214-161027-78a4a4, deadline-after-frame 261214-161029-b3cee3,
-  start-guard-dropped 261214-161031-899900, frame-at-stale-tick 261214-161033-7d28c7,
-  step-at-stale-tick 261214-161036-b7a942, earlier-tick-dropped 261214-161038-ae856a,
-  leaving-unguarded 261214-161040-1fc173, timeout-now-unguarded 261214-161042-7ec30d,
-  timeout-now-at-lease-end 261214-161045-b829be, trailing-counted 261214-161047-3e16df,
-  leader-outside-counted 261214-161050-9e00f2, abort-keeps-leading 261214-161052-a1d7cb,
-  gone-clears-guard 261214-161054-d50258, token-alone 261214-161057-8d057d, undominated-dropped
-  261214-161059-281d57, lone-early 261214-161102-f07739, void-records-early 261214-161105-ea17d2,
-  void-credits-early 261214-161107-beb941, lone-unguarded 261214-161110-425325,
-  stamped-without-lease 261214-161113-61e069, ack-stepped 261214-161116-3b8fa2, ack-batch
-  261214-161118-dc23f3, grant-unstepped 261214-161121-90584d, keepalive-witness-bound
-  261214-161123-962d8b, busy-no-keepalive 261214-161126-37289b, busy-no-credit
-  261214-161129-997ada, completing-done 261214-161132-8c5206, superseded-progress-done
-  261214-161134-678d7a, commit-done 261214-161137-8baa64, entries-done 261214-161140-0098ef,
-  partial-done 261214-161142-408d69, base-refusal-late 261214-161146-1c04df, refusal-late
-  261214-161150-bb8e6a, compacted-keepalive-held 261214-161154-27ae2f, append-replaces-covering
-  261214-161158-923106, append-replaces-any-term 261214-161202-231abb, answer-cover-off
-  261214-161206-89efd1, answer-cover-any 261214-161210-60a5f4, busy-no-deadline
-  261214-161214-c6321d, flight-no-keepalive 261214-161217-2e4a2b, worker-no-lease-step
-  261214-161221-046867, lease-step-busy-only 261214-161226-bfd312, held-passed
-  261214-161230-438b4b, done-held 261214-161234-5ee2d6, lease-hold-off 261214-161238-41939f,
-  hold-busy-only 261214-161241-26bd8f, held-while-waiting 261214-161245-2c36ef,
-  application-waits-maintenance 261214-161249-ff1234, held-uncovered 261214-161253-254eda,
-  held-any 261214-161256-f7ce18, driver-serves-leases 261214-161300-1f53ac.
-  Read so far: F5 at a0a9561 0a4ac9 passed 30 of 30 budgets runs (macOS arm64); mutant
-  anchor-at-arrival 7639c2 failed (killed). The rest queued behind the suite fbfa07 (running).
-  The 1ce81f2 mutant jobs still queued (lease-hold-off 421cb4 and six more) are the previous
-  round's, kept as named fails-without jobs.
+Round 6 (B6), probes before evidence:
+- 261215-021849-6e2225 at consensus:b360fd0: worker_test --lease-slot, append_overlap 300 600 and
+  100 200 checkpoint (the commit stall). Pending.
+- 261215-021851-4b2804 at the held-after-preparation mutant (consensus:d985334 on b360fd0): the same;
+  "slot, preparation" and the stall check must fail. Pending.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending round 2 |
-| A2 | pending round 2 |
-| A3 | pending round 2 |
-| A4 | [artifact] consensus `docs/mechanisms/read-lease.md` "The lease step" (bbdafb4, held slot bf80672); append-pacing.md pointer |
-| A5 | pending round 2 |
+| A1 | round 5 above; round 6 pending |
+| A2 | round 5 above (ack-stepped 7f799c, ack-batch 02ad1b); round 6 pending |
+| A3 | round 5 above; round 6 pending |
+| A4 | [artifact] consensus `docs/mechanisms/read-lease.md` "The lease step" (bbdafb4, held slot bf80672, the slot's bound b37502b); append-pacing.md pointer |
+| A5 | round 5 suite 9ee04d; round 6 pending |
 
 ## Result
 
