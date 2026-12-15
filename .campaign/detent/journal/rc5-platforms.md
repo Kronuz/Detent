@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: waiting on jobs 261214-235114-599ba7 261214-235116-a770ab 261214-235118-f9e186 261214-235120-40f0e3 261214-235122-312c54 261214-235125-b86337
+State: ready for review
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,11 +18,17 @@ gh's log prefix (job, step, timestamp) kept FAIL off the line start. 9b502f57 st
 gh_run.sh (R13); the r4 jobs cancelled. Mutants rebuilt on 9b502f57 as
 mutant/rc5-platforms-<name>-r5 (config_trust_internal.hh unchanged since their base 2e24bf40):
 freebsd-acl Detent:3d803617, linux-nfs4 Detent:87e4202b, nfs4-trivial Detent:a19af2ac.
-Jobs at e17651d0: A1 gh_run.sh on push run 49491719171 (suite and three legs) 261214-235114-599ba7,
-verify 261214-235125-b86337; A2 test_config_acl_policy 261214-235120-40f0e3. Fails-without: A1
-freebsd-acl-r5 261214-235116-a770ab (run 49491719882), A1 linux-nfs4-r5 261214-235118-f9e186
-(run 49491719868), A2 nfs4-trivial-r5 261214-235122-312c54. The quest's jobs share one slot, so
-they run in turn. Remote mutant/rc5-platforms-*-r4 and the pre-r4 ones are stale (delete at land).
+Round at e17651d0 (msg from the lead, answered here):
+- A1 261214-235114-599ba7 failed in 4 s: "no branch of Kronuz/Detent has e17651d0 at its head"
+  (the journal commit fdeab155 moved the head). Fixed in 1db419a7 (R14).
+- Fails-without a770ab (freebsd-acl-r5, run 49491719882) and f9e186 (linux-nfs4-r5, run
+  49491719868), read whole: each failed for its mutant, not the head check (mutant branches have
+  their commit at the head). a770ab: "FAIL freebsd-zfs: Detent accepted a file uid 2001 can write"
+  (log line 725) and "FAIL freebsd-ufs: ..." (1490), no other FAIL; f9e186: "FAIL linux-nfs4:
+  Detent accepted ..." (755), no other. Their scoring is unchanged by 1db419a7: not resubmitted.
+- A2 40f0e3 passed; fails-without 312c54 (nfs4-trivial-r5) failed as it must.
+- Verify b86337 failed only test_authority_frames_service (frames-service-race's flake).
+- Run 49491719171 at e17651d0 (suite with F3a-c): the three legs passed; suite still running.
 
 ## Next
 
@@ -141,6 +147,11 @@ mutant/rc5-platforms-linux-nfs4 (Detent:90acb4aa); local only: mutant/rc5-platfo
   named check: freebsd-acl-zfs and -ufs print "FAIL freebsd-<fs>: Detent accepted a file uid 2001
   can write" (linux-nfs4 passes); linux-nfs4 prints "FAIL linux-nfs4: Detent accepted ..." (both
   FreeBSD legs pass). Run 49230588471 at 833f69cc: the three ACL legs pass, the suite fails 24 of 244.
+- R14 gh_run.sh takes a branch whose head descends from the job's commit and changes only
+  .campaign/ (GitHub's compare), found through the runs at the commit, and counts a run at either
+  sha. Self-check `--same-tree` by value (at 1db419a7): e17651d0->fdeab155 (journal) 0,
+  4adfb6c7->e17651d0 (code) 1, e17651d0->main (diverged) 1, fdeab155->e17651d0 (behind) 1, same 0;
+  the lookup at e17651d0 found quest/detent/rc5-platforms, head fdeab155, run 49491719171.
 - R13 gh_run.sh prints each job's log without gh's "job<TAB>step<TAB>timestamp " prefix, so a
   leg's FAIL line starts its line as the leg printed it (what fails-without looks for).
 - R12 test_reader_switch counts on FreeBSD by value through sysctl: threads as KERN_PROC_PID |
