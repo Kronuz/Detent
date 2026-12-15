@@ -14919,6 +14919,56 @@
       "id": "msg-1283",
       "notice": "skill landed f00d7168600f0e26fc86541dc4fea45c0f69693c",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:f00d716 ci: one run per branch across push and pull_request"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T10:11:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T10:11:44",
+      "by": "campaign",
+      "closed": "read: A1 and A5 jobs passed with fails-without killed; the suite failed on a pre-existing bound_port race (quest bound-port-log-race) and A2's FreeBSD run on reader-segment-release-race's /proc/self/task (quest reader-test-thread-count); freebsd-storage-policy lands after both, then reruns its evidence at the merged head; pins rerun at the lead's library bump 8360231d",
+      "id": "msg-1284",
+      "settles": {
+        "todo": "8eb4b2ec"
+      },
+      "text": "to do, critical path first:\ntodo: resume freebsd-storage-policy (its journal waits on jobs 261215-081440-1df40d, 261215-081442-a0571b, 261215-081445-e60b21, 261215-081447-2531f0, 261215-081449-4b18b5, 261215-081452-becd3e, 261215-081707-a171a1 and 261215-081708-bcc948, which ended (done, failed) 29 min ago; new): `campaign status freebsd-storage-policy`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T10:55:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T10:55:33",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign commit notice",
+      "id": "msg-1285",
+      "notice": "skill landed 0eeb0963659fd342fc97aa7e109b845baece3904",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:0eeb096 campaign: land verdict-word (#59)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T07:16:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T07:16:59",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1279",
+      "items": {
+        "freebsd-storage-policy": "frees src/detent_authority/service.cc, src/detent_authority/service_runtime.cc for freebsd-storage-policy",
+        "voter-read-freshness": "voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "freebsd-storage-policy",
+          "voter-read-freshness"
+        ]
+      },
+      "text": "set voter-read-freshness: unlocks frees src/detent_authority/service.cc, src/detent_authority/service_runtime.cc for freebsd-storage-policy; voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -16457,6 +16507,8 @@
     "bound-port-log-race": {
       "accepted": {},
       "after": [],
+      "base": "4328a48c72844a702c58df888e4860034298ae35",
+      "branch": "quest/detent/bound-port-log-race",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -16467,7 +16519,9 @@
       ],
       "consumes": [],
       "files": [
-        "tests/support/bound_port.sh"
+        "tests/support/bound_port.sh",
+        "tests/support/test_bound_port.sh",
+        "tests/detent_system/CMakeLists.txt"
       ],
       "landed": [],
       "lenses": [],
@@ -16476,9 +16530,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "bound_port waits for a daemon's log to exist",
-      "updated": "2026-12-15T10:10:46"
+      "updated": "2026-12-15T10:11:52",
+      "worktree": "../Detent-wt/detent/bound-port-log-race"
     },
     "brand-head-links": {
       "accepted": {},
@@ -51525,6 +51580,37 @@
       "updated": "2026-12-15T07:13:18",
       "worktree": ""
     },
+    "reader-shared-chain-flake": {
+      "accepted": {},
+      "after": [
+        "reader-test-thread-count"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_reader/test_reader_core.cc",
+        "src/detent_local/lazy_page_access.cc",
+        "src/detent_local/lazy_page_access.hh",
+        "src/detent_reader/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
+      "updated": "2026-12-15T10:43:19"
+    },
     "reader-test-thread-count": {
       "accepted": {},
       "after": [],
@@ -51544,17 +51630,51 @@
         "tests/detent_reader/test_reader_core.cc",
         "tests/detent_reader/test_reader_switch.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T11:11:17",
+          "ci": {
+            "commit": "b860bfc310f1e6191a2dec7b4fc120d3d0cfce07",
+            "runs": [
+              49611544354
+            ]
+          },
+          "commit": "9fa0e1aff6482113465dfeb506f39cb3f67e445e",
+          "criteria": {
+            "A1": "261215-101010-472855",
+            "A2": "261215-101014-e94bc2 (suite at b860bfc3: test_reader_core and test_reader_switch on macOS)",
+            "A3": "261215-101012-b43c3a"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "b860bfc310f1e6191a2dec7b4fc120d3d0cfce07",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-101014-e94bc2",
+              "level": "light",
+              "seconds": 1224.4,
+              "state": "done",
+              "what": "reader-test-thread-count check suite at b860bfc310f1"
+            }
+          ],
+          "final": true,
+          "from": "805f502209861249d5d0716752285cac8a391378",
+          "reason": "",
+          "tested": "e1da19f8bb30b6a3780768882037959948c0d8c3"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "One thread counter for the reader tests, FreeBSD included",
-      "updated": "2026-12-15T10:09:08",
-      "worktree": "../Detent-wt/detent/reader-test-thread-count"
+      "updated": "2026-12-15T11:11:26",
+      "worktree": ""
     },
     "reader-yield-stall": {
       "accepted": {},
