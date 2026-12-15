@@ -9,38 +9,34 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 4: A1's git_version.sh no-change rows failed at Detent:ed7f0fc4 (261214-231500-f87515: Ninja 58
-compiles and links, Make 7); F4's mutant 62d2ac failed the same row, so it proved nothing.
-- Cause (probe 261215-015023-899aa5, `ninja -d explain` at Detent:ed7f0fc4): "output ... older than most
-  recent input _deps/sha256-src/..." for every object. The machine's environment sets
-  CMAKE_CXX_COMPILER_LAUNCHER=ccache with `file_clone = true`: a cache hit is an APFS clone with the
-  cached object's old mtime, older than the sources FetchContent just checked out. Not the version
-  stamp: the split alone (probe 261215-014955-cacb72 at Detent:f7572a7d) failed the same 58/7.
-  Fix Detent:e333147c: git_version.sh configures with empty C/CXX launchers.
-- The class anyway (lead's steps 1-3), Detent:f7572a7d: table in tests/release/install/README.md
-  "Generated files". The commit moves to detent_source_commit.h (file(CONFIGURE), only on change),
-  included only by src/detent_reader/version.cc, the `detent_version` static library (whole-archived
-  into libdetent_reader, linked by every binary through detent_cli); version.h holds the release at
-  configure; the export lists use file(CONFIGURE) and are LINK_DEPENDS of their library. Binaries print
-  the commit from detent_version(); consumer.c prints detent_version() and DETENT_VERSION_STRING.
-- git_version.sh rows per generator: no-change rebuild and no-change reconfigure each compile and link 0
-  and rewrite no generated file; a new commit compiles only version.cc.
-- Mutants on Detent:47d8a8cd (merge of main): mutant/rc5-install-stamp (Detent:cbca46d4, the commit header
-  written with file(WRITE) at every build), mutant/rc5-install-F4-r4 (Detent:0912176e, git without
-  safe.directory: the other-user row).
+Round 5, F5 (closure review: the release install ships zstd's development files).
+- Class: every dependency the release fetches installs nothing into Detent's prefix. Table (A1 2fb19b's
+  `_deps/*-build/cmake_install.cmake` and every `install(` in `_deps/*-src`): only zstd's build/cmake
+  has live install rules (no component); lz4's are off in `LZ4_BUNDLED_MODE`; rapidjson and cppcodec
+  are `do-not-configure`; no Kronuz library installs; asio has no CMake. In tests/release/install/README.md.
+- Mechanism (probe in .scratch, CMake 4.4.4): a FetchContent directory marked EXCLUDE_FROM_ALL drops its
+  install rules, whether by FetchContent_Declare's keyword or by setting the directory property after
+  MakeAvailable (install rules are generated after the configure).
+- Source fix, Kronuz/compressors fix/no-dependency-install at compressors:4de3c206 (on main f753731):
+  marks the fetched lz4 and zstd directories after MakeAvailable; test `compressors_pinned_install`
+  installs the test/pinned consumer and expects an empty prefix. Mutant compressors:48c9d2d8 (local
+  branch mutant/no-dependency-install). CI: workflow_dispatch run 49551989304 (ci.yml runs on push only
+  for main/quest/**).
+- Detent fix Detent:ace32622: the root CMakeLists.txt ends with `detent_install_no_dependency()`, which
+  marks every populated manifest dependency's directory EXCLUDE_FROM_ALL. clean_install.sh asserts each
+  profile's whole prefix against tests/release/install/expected/{full,agent,sdk}.txt (`@LIBDIR@`,
+  `@SO@`). Mutant mutant/rc5-install-F5 (Detent:da0ad987, CMakeLists.txt as before the fix).
+- Main merged at Detent:966f42a4 (no packaging/ change).
 
 ## Next
 
-1. Lead: `campaign accept rc5-install correctness --confirm F1=<Release install 49526257582>
-   F2=261215-030911-9d055e F3=261215-030906-1efb17 F4=261215-030857-6692d2` (F4 fails without:
-   261215-030903-61e84b, killed only by the other-user rows).
+1. Lead: land compressors:4de3c206 on compressors main once run 49551989304 is green.
+2. Lead: `campaign accept rc5-install correctness --confirm F1=<Release install run at this head>
+   F2=<docs> F3=<pins> F4=<git_version> F5=<clean_install>` with the jobs in Evidence.
 
 ## Blocked on
 
-1. Lead: the file set lacks files rounds 2-3 change, so `land` would refuse them: add
-   `cmake/dependencies.json` (crc32c pin), `src/detent_testing/CMakeLists.txt` (its install rule), and
-   F2's `site/src/content/docs/reference/cli/{detent,detent-agent,detent-authority}.md` (rc5-docs, the
-   other quest naming site docs, is blocked). Recommendation: add all five.
+Nothing.
 
 ## Evidence
 
@@ -58,30 +54,34 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A3 | 261215-030906-1efb17; fails without: 261214-231452-313739 (mutant Detent:5399a1df; check_pins.cmake unchanged since) |
 | A4 | 261215-030909-db6b35 (passed) |
 
-CI at Detent:db3b04d0: Release install 49516628198 failed on Linux x86_64/arm64 and macOS: "git 2.56.1 does not
-refuse a checkout under GIT_TEST_ASSUME_DIFFERENT_OWNER" (also round 3's 49485966134, so F1's cited run
-was red). Hypothesis: the runner's global/system config trusts every directory; Detent:6b16c682 runs the
-other-user case without them and prints any safe.directory left. Confirmed: 49526257582 passed every leg.
-Suite 261215-030914-cce0e9 failed only test_authority_frames_service, the known load flake owned by
-quest frames-service-race (code this quest does not touch); rerun 3b57dc passed.
-Round 4 examined: superseded at Detent:6b16c682 and cancelled: 3a236c 70bcf7 f6eeb6 d2a4d8 8ce4ee e799d4 fba8dc. the first submission (c4bf66 960fb4 c68baa a75ae7 8444a7 87b2e0) passed `"$JOB_OUT"` quoted, so the
-scripts wrote into the slot and the suite's system tests refused the dirty tree; cleaned and resubmitted; 9d3ad2 (docs, F2) passed. 261214-231500-f87515 and 261214-231507-62d2ac failed the no-change row (ccache file_clone,
-above); 261215-014955-cacb72 (probe at Detent:f7572a7d, same failure); 261215-015023-899aa5 (explain
-probe, cancelled once read); 261215-014222-561469 cancelled by the tool (superseded).
-Round 3 (at Detent:25d91074): db3a7f e78318 2872b6 e3b30e cd3e7f passed; e6ba86 313739 a465cb fails-without.
-History (git log has it whole): round 3's F2/F3/A3 mutants are mutant/rc5-install-{F2,F3,A3}; probes
-775548 (pinned lz4/zstd pass check_pins) and 727451 (CMake 4.4 copies a toolchain override into the
-cache); round 1's 8682ac failed (crc32c unpinned, sdk lacked libdetent_reader; fixed Detent:12467cc7).
+Round 4 (git log has it whole): CI red at db3b04d0 (49516628198) was the runners' git config trusting
+every directory, fixed by Detent:6b16c682 (49526257582 green); suite cce0e9 failed only
+test_authority_frames_service (frames-service-race's flake), rerun 3b57dc passed; superseded and
+cancelled: 3a236c 70bcf7 f6eeb6 d2a4d8 8ce4ee e799d4 fba8dc c4bf66 960fb4 c68baa a75ae7 8444a7 87b2e0;
+f87515 and 62d2ac failed the no-change row (ccache file_clone); probes cacb72, 899aa5; 561469 cancelled.
+Round 3 (Detent:25d91074): db3a7f e78318 2872b6 e3b30e cd3e7f passed; e6ba86 313739 a465cb fails-without;
+mutants mutant/rc5-install-{F2,F3,A3}; probes 775548, 727451. Round 1: 8682ac failed (fixed Detent:12467cc7).
 
 ## Result
 
-Round 4: a no-change rebuild compiles and links 0 under Ninja and Make, and a new commit recompiles only
-version.cc (was 4 files: three main.cc and version.cc) (6692d2). The A1 failure was the machine's ccache
-file_clone, not the project; the CI red since round 3 was the runners' git config trusting every
-directory. Generated-files table: tests/release/install/README.md.
+Round 5: no fetched dependency installs into the prefix (Detent:ace32622, `detent_install_no_dependency`),
+and clean_install.sh checks each profile's whole prefix by value (tests/release/install/expected/). The
+source fix is compressors:4de3c206 (branch fix/no-dependency-install). Round 4: a no-change rebuild
+compiles and links 0 under Ninja and Make, and a new commit recompiles only version.cc (6692d2).
 
 ## Rulings I made
 
+- Round 5, F5: Detent keeps fetched dependencies' install rules out itself (one function at the end of
+  the root CMakeLists.txt, every manifest dependency), and does not pin compressors at 4de3c206 in this
+  quest. Why: http declares compressors at 54dd2f0b, so a Detent-only bump fails ci:pin-check
+  (tools/check_pins.py) until http moves too (D186's chain), and compressors main also moves zstd to 1.6.0
+  and LZ4 to 1.11.1 and adds a startup check: a pin move for the release, not this finding. The
+  compressors fix serves its other consumers; Detent takes it at the next compressors pin chain. Named
+  install components (option b) would leave a plain `cmake --install` shipping zstd.
+- Round 5: the property is set after the fact, not FetchContent_Declare's EXCLUDE_FROM_ALL: Detent's
+  minimum is CMake 3.24 (the keyword is 3.28), and it holds whoever declared the dependency first.
+- Round 5: expected/*.txt encode N2 (agent and sdk ship authority/relay service files) as installed
+  today; rc5-services, which owns packaging/**, updates them with its fix.
 - Round 4: git_version.sh configures with empty C/CXX compiler launchers: it checks the project's
   generated files, and a cloning cache restores objects with stale mtimes. The other-user case runs
   without the global and system git config (CI runners trust every directory there).
@@ -105,35 +105,21 @@ directory. Generated-files table: tests/release/install/README.md.
   python by default).
 - P1 (A4): detent_cli links task::task (header-only) in every profile; TASK_ASIO is forced ON with
   any daemon and OFF without, so the sdk profile fetches no Asio.
-- Round 2: a dependency fetched through a library (crc32c through journal) is pinned in the
-  manifest, not exempted by the check. Why: the outcome is "every dependency pinned", and D1 row 2's
-  gap is "each `_deps/*-src` HEAD equal to the manifest"; the manifest is the one source. Pinning it
-  also brings journal's crc32c declaration under ci:pin-check (`tools/check_pins.py`: 33 libraries,
-  44 shared declarations, 0 mismatches, run locally at Detent:12467cc7). Same commit as journal's
-  (52889db3), so no build changes.
+- Round 2: a dependency fetched through a library (crc32c through journal) is pinned in the manifest,
+  the one source, not exempted; journal's declaration agrees (tools/check_pins.py, 0 mismatches).
 - Round 2: libdetent_reader owns the development component's install and the `Detent` package
   (every profile); libdetent_testing adds itself where it builds (full, agent).
 - `--version` is handled before any other parsing, like `--help`, in every binary; `detent` takes it
   as its command.
-- Round 3, F3's class (a dependency's source not the pinned `_deps/<name>-src`), every path I found,
-  each a test_check_pins.sh case: cache FETCHCONTENT_SOURCE_DIR (`source-dir`), cache
-  TRY_FIND_PACKAGE_MODE=ALWAYS (`find-package`), the same override as a normal variable from a
-  toolchain file (`toolchain-source-dir`, <name>-build without <name>-src) or a project include
-  (`project-include`, outside input), a dependency provider from the cache (`provider`) and from a
-  toolchain file (`toolchain-provider`, outside input), a pinned dependency found on the system
-  (`system`, N1), drift in _deps (`moved`, `modified`, `untracked` for N5, `unpinned`, `empty`); a
-  toolchain file with no override passes (`toolchain-plain`). The provider cases fetch a second pinned
-  dependency, so the old check (which passed any pinned _deps) is the mutant they kill.
+- Round 3, F3's class (a source not the pinned `_deps/<name>-src`): each path a test_check_pins.sh case
+  (cache and toolchain overrides, project include, providers, system find, drift in _deps); the
+  provider cases fetch a second pinned dependency, so the old check is the mutant they kill.
 - Round 3, outside-input rule: a configure may read CMake's own files, the source tree, `_deps`, the
   build's `CMakeFiles/` and the toolchain file; anything else is refused. The reply comes from the file
   API (`clean_install.sh` asks before configuring; otherwise the check asks and reconfigures once).
-- Round 3, F4: git runs with `-c safe.directory=<source>` (protected command-line scope), not a kept
-  header: the commit stays git's for another user's build, including the first one. The build already
-  runs the owner's commands, so trusting the checkout for one rev-parse adds no privilege. F4's class
-  (paths to the commit): checkout (`checkout --version`/`detent_version()`), incremental after a commit,
-  another user's rebuild after a commit, checkout over -D, tarball nested in a checkout, tarball over
-  -D, unsubstituted archival with and without -D, non-hex -D; each a git_version.sh check, Ninja and
-  Unix Makefiles. FreeBSD runs clean_install only (bmake and Makefiles untested there).
+- Round 3, F4: git runs with `-c safe.directory=<source>` (command scope), so another user's build
+  names the commit; every path to the commit is a git_version.sh row under Ninja and Makefiles.
+  FreeBSD runs clean_install only.
 - Round 3, N1 (lead): release builds (clean_install.sh) set COMPRESSORS_LZ4_PINNED and
   COMPRESSORS_ZSTD_PINNED; the project default stays the system's (Homebrew's formula depends on them).
 - Round 3, N4: not a gap in the sdk profile (it passes DETENT_INSTALL_TESTING=ON and A1 shows
