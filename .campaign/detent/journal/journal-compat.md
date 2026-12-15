@@ -1,6 +1,6 @@
 # journal-compat: journal
 
-State: ready for review
+State: waiting on jobs 261214-164706-e17ea4 261214-165420-2932b3 261214-165422-25bab2 261214-165424-b3e4e2 261214-165426-09ae7d 261214-165428-292299 261214-165430-1d8c79 261214-165432-424b79 261214-165433-4c9fb8 261214-165436-1fa7dd 261214-165438-cf060c 261214-165439-351927 261214-165441-b746c2 261214-165443-5f5e80 261214-165445-1238cb 261214-165447-d59e40 261214-165448-6d8187 261214-165454-edab44 261214-165456-4c3777
 Quest: .campaign/detent/quests/journal-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,9 +10,10 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 Round 1 fixes (journal:6687fb5, journal:1676516): the two compat failures of
-261214-162149-ed7e63 root-caused and fixed, fuzz harnesses accept Unsupported. Iteration job
-261214-164706-e17ea4 (whole build; host_*, framing, turn_log, journal, fuzz replays) queued; next:
-the evidence below once it passes.
+261214-162149-ed7e63 root-caused and fixed, fuzz harnesses accept Unsupported. Head journal:1676516,
+pushed for CI. Iteration 261214-164706-e17ea4 (whole build; host_*, framing, turn_log, journal, fuzz
+replays) and every criterion's evidence queued at the head (Evidence below); next: read each result
+whole, fix what fails.
 
 Root causes (no check loosened):
 - compat_framing, scan: the case resealed block 2's header with a CRC over the file from 0, not over
@@ -29,16 +30,14 @@ Root causes (no check loosened):
 
 ## Next
 
-1. Green the compat cases (`host_test compat_*`, test/compat_cases.h, registered from host_test.cc's
-   case list: CMakeLists.txt is outside the file set).
-2. Evidence: A1 fails-without per fixture (mutants.py --build <format>-unjudged), A2/A3 mutants
-   (mutants.py NAME), suite + TSan via campaign verify, push for CI.
+1. Read each queued job's log whole (grep -a FAIL); fix any failure by root cause, resubmit.
+2. CI on the pushed branch (Kronuz/journal, quest/detent/journal-compat) green; then a correctness
+   review by the lead.
 
 ## Blocked on
 
-Nothing blocking. Asks for the lead: (1) fuzz/fuzz_turn_log.cc and fuzz/fuzz_framing.cc catch only
-Corruption; an input reaching Unsupported would abort them. Recommend adding fuzz/** to the file
-set so they accept Unsupported. (2) CMakeLists.txt is outside the file set, so the compat cases run
+Nothing blocking. Asks for the lead: (1) done: the lead added fuzz/** and both harnesses accept
+Unsupported (journal:6687fb5). (2) CMakeLists.txt is outside the file set, so the compat cases run
 as `host_test compat_*` (registered by host_test.cc's case list) instead of their own target.
 (3) Pre-existing at main: 16 of test/mutants.py's mutants no longer apply (their text occurs 0
 times at journal:bef285c), e.g. open-skips-mark, reopen-from-log, wake-ignores-claim.
@@ -111,11 +110,16 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | none yet |
-| A2 | none yet |
-| A3 | none yet |
-| A4 | none yet |
-| A5 | none yet |
+| A1 | fails-without at each `<format>-unjudged` mutant (test/mutants.py): rftw 261214-165420-2932b3, manifest 261214-165422-25bab2, data file 261214-165424-b3e4e2, batch 261214-165426-09ae7d, layout 261214-165428-292299, table 261214-165430-1d8c79, framing 261214-165432-424b79; mutant host-loops-not-deferred killed 261214-165433-4c9fb8; every compat case passes at head 261214-165454-edab44 |
+| A2 | mutants killed: admit-after-rewrite 261214-165436-1fa7dd, shared-admit-after-reopen 261214-165438-cf060c, later-header-unjudged 261214-165439-351927; compat_admit, compat_shared_admit, compat_later_header pass at head 261214-165454-edab44 |
+| A3 | mutants killed: fragment-type-gap 261214-165441-b746c2, fragment-reserved-gap 261214-165443-5f5e80, fragment-end-gap 261214-165445-1238cb, turn-log-writes-older 261214-165447-d59e40, append-under-newer 261214-165448-6d8187; compat_fragment_*, compat_framing_fragment, compat_writers pass at head 261214-165454-edab44 |
+| A4 | `docs/mechanisms/compatibility.md` (journal:867e2f9): each format's family, digits, window and frozen envelope, and where each reader judges; CHANGELOG.md entry |
+| A5 | suite 261214-165456-4c3777 (campaign verify --for A5); CI on the pushed branch at journal:1676516 |
+
+Other jobs examined: 261214-162149-ed7e63 (passed by exit code, but compat_framing and
+compat_shared_admit printed FAIL: the iteration loop swallowed the exit, see Doing);
+261214-164418-71c4f7 failed (compat_framing at the record reader, journal_fuzz_framing_replay:
+the RecordReader buffer bug, fixed in journal:1676516).
 
 ## Result
 
