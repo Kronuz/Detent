@@ -13,7 +13,7 @@ Detent:91ab11c0).
 
 ## Acceptance criteria
 
-- A1 The matrix of D1's evidence table, row A1: `ci:` jobs of `ci.yml` at the head, `campaign verify rc5-platforms`, `release-platforms.yml` (FreeBSD suite, ZFS and UFS ACL legs, the Linux NFSv4 leg per D2). Each ACL leg first proves a foreign uid's write succeeds while the mode shows no group or other write, then that Detent refuses the file; each leg has its own --fails-without mutant.
+- A1 The matrix of D1's evidence table, row A1: `ci:` jobs of `ci.yml` at the head, `campaign verify rc5-platforms`, `release-platforms.yml` (FreeBSD suite, ZFS and UFS ACL legs, the Linux NFSv4 leg per D2). Each ACL leg first proves a foreign uid's write succeeds while the mode shows no group or other write, then that Detent refuses the file; each leg has its own --fails-without mutant. The FreeBSD suite excludes `test_authority_daemon_stop` alone, by name, with a comment naming freebsd-storage-policy, whose A2 removes the exclusion (R17: FreeBSD's aio daemons never see RLIMIT_FSIZE).
 - A2 Linux refuses a file whose `system.nfs4_acl` is non-trivial (any ACE beyond OWNER@, GROUP@, EVERYONE@ matching the mode) and accepts a trivial one: unit cases by value from the probe's encoded ACLs (job 261209-053034-0c0cb0) in `test_config_acl_policy.cc`, failing without the check (--fails-without).
 - A3 Each of the quest's scripts names the route prefix in one constant (so api-unprefixed changes one line).
 
@@ -26,6 +26,9 @@ rc5-services and rc5-freeze assert it. Route prefixes live in one constant per s
 
 - Lead (2026-12-13): split from rc5-release-candidate's design D1 (Detent:91ab11c0), with the
   owner's answers D201-D211.
+- Lead (2026-12-15): FreeBSD's daemon_stop row moves to freebsd-storage-policy (R17): it needs
+  completion's CompletionPolicy (completion:c4d6fab) and files rc5-install and
+  voter-read-freshness hold.
 
 ## May land early
 

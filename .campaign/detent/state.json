@@ -14650,6 +14650,98 @@
         ]
       },
       "text": "authority-stop-tests landed: unlocks agent-residency-cap (until authority-stop-tests met: `campaign set agent-residency-cap status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T23:33:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T23:33:05",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1265",
+      "items": {
+        "rc5-platforms": "rc5-platforms (until authority-spki-pins, agent-residency-cap met: `campaign set rc5-platforms status=active`)"
+      },
+      "settles": {
+        "start": [
+          "rc5-platforms"
+        ]
+      },
+      "text": "agent-residency-cap landed: unlocks rc5-platforms (until authority-spki-pins, agent-residency-cap met: `campaign set rc5-platforms status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T23:41:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T23:41:12",
+      "by": "campaign",
+      "closed": "rc5-platforms' fresh contributor is mid-round (merge main, F3b EMLINK, FreeBSD rerun); its review launches when that round's evidence is in",
+      "id": "msg-1266",
+      "settles": {
+        "todo": "0db4afdd"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-platforms (its journal says ready for review; then launch its correctness review; new): `campaign set rc5-platforms status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T00:32:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T00:32:32",
+      "by": "campaign",
+      "closed": "merged consensus main (consensus:c27a248), journal history moved to main (4a1e23ec), suite 9ee04d running, closure review at max launched per the converge decision",
+      "id": "msg-1267",
+      "settles": {
+        "todo": "283f1795"
+      },
+      "text": "to do, critical path first:\ntodo: finish consensus-append-answer-overlap (nothing moved it for 4 h: ready for review; to land: main changed 1 file since quest/detent/consensus-append-answer-overlap branched (e.g. test/worker_test.cc): merge main into it (`campaign land consensus-append-answer-overlap --merge-main`); new): `campaign land consensus-append-answer-overlap --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T01:10:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T01:10:47",
+      "by": "campaign",
+      "closed": "rc5-platforms: a fresh contributor is on the FreeBSD failures in 1dae9e; review F1 relayed",
+      "id": "msg-1268",
+      "settles": {
+        "todo": "54e53ec3"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-platforms (its journal waits on jobs 261215-001137-1dae9e, 261215-001139-6a2501 and 261215-001141-522523, which ended (done, failed) 3 min ago; new): `campaign status rc5-platforms`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T01:38:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T01:38:40",
+      "by": "campaign",
+      "closed": "rc5-install not ready for review: A1 git_version f87515 fails the no-change rebuild (58/7 recompiles); a fresh contributor fixes the stamping class",
+      "id": "msg-1269",
+      "settles": {
+        "todo": "8ad55130"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-install (its journal says waiting on jobs 261214-231435-db3a7f 261214-231438-e78318 261214-231442-e6ba86 261214-231452-313739 261214-231500-f87515 261214-231507-62d2ac 261214-231512-2872b6 261214-231517-a465cb 261214-231543-e3b30e 261214-231548-cd3e7f; then launch its correctness review; new): `campaign set rc5-install status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T01:55:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T01:55:27",
+      "by": "campaign-v3 lead",
+      "closed": "noted: behavioral-holds planned (campaign-v3:05c58ab); light reruns 736f64/c843bc stand; if A2 needs burners it waits on behavioral-holds, not weakened",
+      "id": "msg-1270",
+      "text": "msg-562: agreed, a real gap. Planned as behavioral-holds (campaign-v3:05c58ab): `quiet strict --behavioral` / `job submit --level strict --behavioral` holds cores and drains as strict, records the speed limit met but never ends 124 for it, and marks the job behavioral so bench and number-reading evidence refuse it; exclusive takes no such flag. It starts after converge and worker-watchdog (hours, not minutes). Until then your light resubmission without burners is the right call; if A2 needs the burners to prove the race, record that as the reason the criterion waits rather than weakening it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -30894,6 +30986,55 @@
       "status": "dropped",
       "title": "test_authority_frames_service gets 409 session_busy on macOS CI",
       "updated": "2026-11-20T06:55:53"
+    },
+    "freebsd-storage-policy": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+          "level": "none",
+          "minutes": 10,
+          "name": "pins"
+        }
+      ],
+      "consumes": [
+        "completion"
+      ],
+      "files": [
+        "cmake/dependencies.json",
+        "src/detent_authority/service.cc",
+        "src/detent_authority/service_options.cc",
+        "src/detent_authority/service_runtime.cc",
+        "tests/detent_authority/test_transport_peers.cc",
+        "tests/detent_authority/test_daemon_stop.sh",
+        "tests/detent_authority/CMakeLists.txt",
+        "tests/detent_authority/test_service_options*.cc",
+        "tests/release/platform/**",
+        ".github/workflows/release-platforms.yml",
+        "docs/LINUX_COMPLETION.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "rc5-install",
+        "rc5-platforms"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
+      "updated": "2026-12-15T01:59:31"
     },
     "groups-upload-3s-class": {
       "accepted": {},
@@ -48773,7 +48914,11 @@
         "tests/detent/test_config_acl_policy.cc",
         "tests/detent/CMakeLists.txt",
         "tests/detent_reader/test_reader_switch.cc",
-        "src/detent_local/generation_file_access.hh"
+        "src/detent_local/generation_file_access.hh",
+        "tests/detent_authority/test_restart_wake.cc",
+        "tests/detent_authority/test_daemon_stop.sh",
+        "tests/detent_authority/test_multi_voter_idle_persist.cc",
+        "tests/detent_agent/test_store_residency.cc"
       ],
       "landed": [],
       "lenses": [
@@ -48781,18 +48926,12 @@
       ],
       "milestone": "Release (D193)",
       "needs": [],
-      "parked": "2026-12-14T16:41:59",
       "provides": [],
-      "reason": "its FreeBSD suite needs authority-spki-pins' F3a/F3c fixes and agent-residency-cap's mincore type fix on main; rerun run 49388285304's legs once both land",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "review",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "until": [
-        "authority-spki-pins",
-        "agent-residency-cap"
-      ],
-      "updated": "2026-12-14T16:41:59",
+      "updated": "2026-12-15T01:10:04",
       "worktree": "../Detent-wt/detent/rc5-platforms"
     },
     "rc5-release-candidate": {
@@ -50420,6 +50559,46 @@
         "owner"
       ],
       "updated": "2026-12-09T01:29:17"
+    },
+    "reader-segment-release-race": {
+      "accepted": {},
+      "after": [],
+      "base": "aa45ce8fe99270d697c53a25667dcdd4ceb8d113",
+      "branch": "quest/detent/reader-segment-release-race",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_local/lazy_page_access.cc",
+        "src/detent_local/lazy_page_access.hh",
+        "src/detent_local/verified_pages.hh",
+        "src/detent_reader/core.cc",
+        "src/detent_reader/generation*.cc",
+        "src/detent_reader/generation*.hh",
+        "tests/detent_reader/test_reader_core.cc",
+        "tests/detent_reader/CMakeLists.txt",
+        "tests/detent_local/**"
+      ],
+      "hunt": "linux-tsan failed `test_reader_core`",
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "active",
+      "title": "A reader's segment is never freed while another thread resolves through it",
+      "updated": "2026-12-15T02:00:51",
+      "worktree": "../Detent-wt/detent/reader-segment-release-race"
     },
     "reader-yield-stall": {
       "accepted": {},
