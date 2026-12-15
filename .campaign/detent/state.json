@@ -14438,6 +14438,218 @@
         "todo": "1c5bf0d9"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-services (nothing moved it for 3 h: working; new): `campaign status rc5-services`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T19:22:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T19:22:53",
+      "by": "campaign",
+      "closed": "started rc5-install and authority-stop-tests; rc5-release-candidate next",
+      "id": "msg-1251",
+      "items": {
+        "authority-stop-tests": "frees tests/detent_authority/test_restart_wake.cc, tests/detent_authority/test_daemon_stop.sh for authority-stop-tests",
+        "rc5-install": "rc5-install",
+        "rc5-release-candidate": "frees docs/design/release-candidate.md for rc5-release-candidate"
+      },
+      "settles": {
+        "start": [
+          "authority-stop-tests",
+          "rc5-install",
+          "rc5-release-candidate"
+        ]
+      },
+      "text": "authority-spki-pins landed: unlocks rc5-install; frees tests/detent_authority/test_restart_wake.cc, tests/detent_authority/test_daemon_stop.sh for authority-stop-tests; frees docs/design/release-candidate.md for rc5-release-candidate"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T19:27:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T19:27:28",
+      "by": "campaign",
+      "closed": "rc5-release-candidate parked until rc5-install, rc5-platforms, rc5-services (rc5-install running)",
+      "id": "msg-1252",
+      "settles": {
+        "todo": "2f6fb4ac"
+      },
+      "text": "to do, critical path first:\ntodo: start rc5-release-candidate (launchable; new): `campaign start rc5-release-candidate`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T19:32:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T19:32:53",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: drain-batch landed (agent-campaign:795a22a) but not installed here; the lead never runs install.sh, so exclusive series stay in groups of about 6 until the owner installs it",
+      "id": "msg-1253",
+      "notice": "skill landed 795a22a3c2f471053c7395315fb583e4ec98f780",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:795a22a campaign: land drain-batch (#55)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T20:40:20",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T20:40:20",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "applied: consensus-append-answer-overlap converge decision recorded (closure review, no more implementation rounds); contributors over 120k stopped (consensus-append r5 at 188k, authority-stop-tests at 177k), fresh ones start from journals when their jobs end",
+      "id": "msg-1254",
+      "origin": "campaign-v3",
+      "text": "campaign skill, interim rule effective now (campaign-v3 PLAN V15, the owner asked to fix quota waste for good). Measured since the Dec 13 21:00 reset across all three campaigns: subagents are ~86% of spend; the two sinks are (1) review rounds that don't converge, where a fresh contributor patches one finding and adds the next of the same class, and (2) cold, oversized contexts: agents start at 46k, end at ~212k after ~92 calls, and 65 of 103 rewrote their whole context after a cache expiry (~15% of spend). The tool will enforce this (quests converge, agent-economy); until then, every lead: 1) At a quest's 3rd review round on one lens, or the 2nd round in a row whose blocking finding the previous fix introduced, stop implementation rounds and record a converge decision in the quest's Decisions: a design ruling naming the invariant (class) and the one mechanism that owns it, reviewed by a design-lens reviewer before code; or a split that lands what is proven and moves the rest to a new quest; or ask your owner to extend the budget, with the reason. 2) Each fix closes the class, not the instance: the contributor lists every site it searched and a test per site; the next review checks that closure first and the diff, not a fresh hunt of the whole quest. 3) Resume an agent by message only while warm (its last call < 50 min ago) and under 120k context; otherwise start a fresh one from its journal. 4) Agents foreground-wait (`campaign wait`) on jobs expected within 40 min; for longer ones they write the journal and end, and you start a fresh one when the jobs end. Quests already past rule 1 (several are) take their converge decision before their next round."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T20:45:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T20:45:12",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "applied: rounds counted by contributor sessions too (consensus-append-answer-overlap already has its converge decision, ad566fd1); its journal trimmed 621 -> 270 lines (sessions 1-7 and rulings 1-21 to a history file); the other active journals are under 70 lines",
+      "id": "msg-1255",
+      "origin": "campaign-v3",
+      "text": "Correction to the interim rule I sent (msg-1254/1033), from a design review of it: count contributor rounds too, not only review rounds. A quest also takes its converge decision at 6 evidence rounds (contributor sessions) since its last decision, or when brief/status shows its treadmill flag. Reason: cluster's 86 rounds are contributor sessions over 7 review rounds, and a review-only count would have stopped it near round 80. A quest that stays in review through re-reviews is still counted. And for fresh agents to be cheap, keep a journal's live part (State, Next, Evidence, open findings) under ~150 lines; move old Doing entries to a history file the Resume prompt doesn't read (cluster's journal is ~120k tokens, past the resume cap before a fresh agent's first step)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T20:59:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T20:59:42",
+      "by": "campaign",
+      "closed": "rc5-install's A1 8682ac failed (crc32c unpinned; sdk installs no libdetent_reader): back to active, round 2 contributor running; review after A1 passes",
+      "id": "msg-1256",
+      "settles": {
+        "todo": "3156db14"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-install (its journal says waiting on jobs 261214-193447-8682ac 261214-193450-208bb3 261214-193452-1ef94f 261214-193454-555a31 261214-193456-fabde8; then launch its correctness review; new): `campaign set rc5-install status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T21:11:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T21:11:34",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: drain-batch installed (agent-campaign:795a22a); exclusive series no longer need manual groups of 6",
+      "id": "msg-1257",
+      "notice": "skill installed 795a22a3c2f471053c7395315fb583e4ec98f780",
+      "text": "campaign skill: agent-campaign:795a22a installed here, 1 commit: agent-campaign:795a22a campaign: land drain-batch (#55)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T21:11:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T21:11:35",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted: drain-batch installed (agent-campaign:795a22a); exclusive series no longer need manual groups of 6",
+      "id": "msg-1258",
+      "origin": "campaign-v3",
+      "text": "campaign skill installed: agent-campaign:795a22a (dotfiles, drain-batch; worker restarts after its tick). Fixes xapiand msg-539: a back-to-back series of exclusive/strict drains with build steps now fills its batch (6 drains or 30 min), after which queued light work starts before the next drain's build, wide (--cpus) light jobs included. Replay of detent's 15-drain series: every light job starts in the first yield; light waits fell from 43.7 to 35.2 min max with drain order unchanged. Next drain builds may start ~30 s later than before. No action needed."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T21:17:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T21:17:02",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: pin-per-repo landed (agent-campaign:365f040), not installed here; the owner installs it",
+      "id": "msg-1259",
+      "notice": "skill landed 365f0405c37eeefbbc88581dc3c1d0ac96771959",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:365f040 campaign: land pin-per-repo (#56)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T21:39:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T21:39:59",
+      "by": "campaign",
+      "closed": "agent-residency-cap parked until authority-stop-tests (its suite fails only main's 2 known tests; frames_service 10/10 alone, hunt row)",
+      "id": "msg-1260",
+      "settles": {
+        "todo": "deb92e78"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-residency-cap (its journal waits on jobs 261214-192629-43cc43 and 261214-192632-93df7a, which ended (done, failed) 2 h ago; new): `campaign status agent-residency-cap`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T22:14:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T22:14:29",
+      "by": "campaign",
+      "closed": "rc5-install review launches after its round-2 A1 job 78e011 passes (a wait is armed)",
+      "id": "msg-1261",
+      "settles": {
+        "todo": "0e642611"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-install (its journal says waiting on jobs 261214-210238-78e011 261214-210227-6c0ef5 261214-210227-6ce249 261214-210230-2b33ae; then launch its correctness review; new): `campaign set rc5-install status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T22:19:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T22:19:33",
+      "by": "campaign",
+      "closed": "read: 78e011, 6c0ef5, 6ce249 passed; suite 2b33ae failed on the slot's leftover literal $JOB_OUT dir (host cause, removed) plus main's 2 known reds; rerun 25ed1e queued; correctness review running",
+      "id": "msg-1262",
+      "settles": {
+        "todo": "2e7bc57a"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-install (its journal waits on jobs 261214-210238-78e011, 261214-210227-6c0ef5, 261214-210227-6ce249 and 261214-210230-2b33ae, which ended (done, failed) 8 min ago; new): `campaign status rc5-install`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T22:47:14",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T22:47:14",
+      "by": "campaign",
+      "closed": "stale: rc5-install's review ran (CHANGES F1-F4, Detent:1643cd01); round 3 contributor is fixing them",
+      "id": "msg-1263",
+      "settles": {
+        "todo": "c977a97d"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-install (its journal says waiting on jobs 261214-210238-78e011 261214-210227-6c0ef5 261214-210227-6ce249 261214-210230-2b33ae; then launch its correctness review; new): `campaign set rc5-install status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T23:11:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T23:11:02",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1264",
+      "items": {
+        "agent-residency-cap": "agent-residency-cap (until authority-stop-tests met: `campaign set agent-residency-cap status=active`)"
+      },
+      "settles": {
+        "start": [
+          "agent-residency-cap"
+        ]
+      },
+      "text": "authority-stop-tests landed: unlocks agent-residency-cap (until authority-stop-tests met: `campaign set agent-residency-cap status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -14742,9 +14954,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "active",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "updated": "2026-12-14T18:47:06",
+      "updated": "2026-12-14T23:11:33",
       "worktree": "../Detent-wt/detent/agent-residency-cap"
     },
     "api-unprefixed": {
@@ -15720,7 +15932,7 @@
       "risk": "normal",
       "status": "landed",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "updated": "2026-12-14T19:22:53",
+      "updated": "2026-12-14T19:27:21",
       "worktree": ""
     },
     "authority-stop-tests": {
@@ -15743,17 +15955,50 @@
         "tests/detent_authority/test_restart_wake.cc",
         "tests/detent_authority/test_daemon_stop.sh"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-14T23:10:53",
+          "ci_skipped": "main is red on exactly these 2 tests; suite at the head 8a95f6 245/245",
+          "commit": "060a46dbb7f807db2314fb652a87973857480a54",
+          "criteria": {
+            "A1": "261214-213727-3e0084; fails without: 261214-213744-68bdad",
+            "A2": "261214-213705-6b7ac2; fails without: 261214-213747-4ec247",
+            "A3": "261214-225529-8a95f6"
+          },
+          "evidence": [
+            {
+              "cmd": "bash -c \"cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4\"",
+              "commit": "559a044ea1d2dfad698d252f37fd4bfef3e109f3",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-225529-8a95f6",
+              "level": "light",
+              "seconds": 594.7,
+              "state": "done",
+              "what": "authority-stop-tests check suite at 559a044ea1d2"
+            }
+          ],
+          "final": true,
+          "from": "c9c7b423aa9c7cffe871530e2f3db1c744518173",
+          "reason": "",
+          "tested": "279087f5480ba413c2226207dd0ceeedf0e642c5",
+          "waived": {
+            "261214-213707-1283ea": "each failed only on test_authority_frames_service line 389, a seal-timing race in that test under host load (frames-service-race; seen at agent-residency-cap too), outside this quest's two files; the rerun 8a95f6 at the same code passed 245/245",
+            "261214-221951-fa21d3": "each failed only on test_authority_frames_service line 389, a seal-timing race in that test under host load (frames-service-race; seen at agent-residency-cap too), outside this quest's two files; the rerun 8a95f6 at the same code passed 245/245"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Authority stop tests exercise their faults again under the one-barrier journal",
-      "updated": "2026-12-14T19:23:31",
-      "worktree": "../Detent-wt/detent/authority-stop-tests"
+      "updated": "2026-12-14T23:11:02",
+      "worktree": ""
     },
     "authority-test-reliability": {
       "accepted": {},
@@ -30472,6 +30717,35 @@
       "title": "Stage 6 component 1: bounded runner and native fleet tooling",
       "updated": "2026-11-08T15:38:24"
     },
+    "frames-service-race": {
+      "accepted": {},
+      "after": [],
+      "base": "4e48b881920bfa374f7c8ee83818755de45590fd",
+      "branch": "quest/detent/frames-service-race",
+      "checks": [
+        {
+          "cmd": "bash -c \"cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4\"",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_frames_service.cc"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "active",
+      "title": "test_authority_frames_service answers byte for byte under load",
+      "updated": "2026-12-14T22:55:59",
+      "worktree": "../Detent-wt/detent/frames-service-race"
+    },
     "frames-session-busy-flake": {
       "accepted": {},
       "after": [
@@ -32278,7 +32552,7 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/journal-append-one-barrier",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-14T15:57:03",
@@ -32328,8 +32602,8 @@
       "risk": "high",
       "status": "landed",
       "title": "An append is durable on one barrier",
-      "updated": "2026-12-14T15:58:30",
-      "worktree": "../journal-wt/detent/journal-append-one-barrier"
+      "updated": "2026-12-14T19:27:55",
+      "worktree": ""
     },
     "journal-blocking-wake": {
       "accepted": {
@@ -37907,8 +38181,8 @@
       "scope": "finishing",
       "status": "landed",
       "title": "R2: last-mile reads, warm and cold, under 1 ms at p50 and p99 on the release workload",
-      "updated": "2026-12-14T12:42:32",
-      "worktree": "../Detent-wt/detent/last-mile-reads"
+      "updated": "2026-12-14T19:28:15",
+      "worktree": ""
     },
     "legacy-h": {
       "accepted": {
@@ -48306,6 +48580,8 @@
     "rc5-install": {
       "accepted": {},
       "after": [],
+      "base": "72d28643ea1f128fb796087622f9d2ac89dcd74b",
+      "branch": "quest/detent/rc5-install",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -48330,7 +48606,9 @@
         "src/detent_relay/main.cc",
         "src/detent_authority/main.cc",
         "tests/release/install/**",
-        ".github/workflows/release-install.yml"
+        ".github/workflows/release-install.yml",
+        "cmake/dependencies.json",
+        "src/detent_testing/CMakeLists.txt"
       ],
       "landed": [],
       "lenses": [
@@ -48343,9 +48621,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Clean install per profile, pinned dependencies, --version and library version exports",
-      "updated": "2026-12-13T21:51:10"
+      "updated": "2026-12-14T22:42:07",
+      "worktree": "../Detent-wt/detent/rc5-install"
     },
     "rc5-platforms": {
       "accepted": {},
@@ -48608,13 +48887,19 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
+      "parked": "2026-12-14T19:28:20",
       "provides": [],
-      "reason": "D204-D208 answered Q1-Q10",
+      "reason": "composes the release: A1-A4 run on the integrated source once rc5-install, rc5-platforms and rc5-services land",
       "repo": ".",
       "risk": "critical",
-      "status": "planned",
+      "status": "blocked",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-09T07:15:58",
+      "until": [
+        "rc5-install",
+        "rc5-platforms",
+        "rc5-services"
+      ],
+      "updated": "2026-12-14T19:28:20",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
