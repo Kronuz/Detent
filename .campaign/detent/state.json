@@ -15940,17 +15940,50 @@
         "tests/detent_authority/test_restart_wake.cc",
         "tests/detent_authority/test_daemon_stop.sh"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-14T23:10:53",
+          "ci_skipped": "main is red on exactly these 2 tests; suite at the head 8a95f6 245/245",
+          "commit": "060a46dbb7f807db2314fb652a87973857480a54",
+          "criteria": {
+            "A1": "261214-213727-3e0084; fails without: 261214-213744-68bdad",
+            "A2": "261214-213705-6b7ac2; fails without: 261214-213747-4ec247",
+            "A3": "261214-225529-8a95f6"
+          },
+          "evidence": [
+            {
+              "cmd": "bash -c \"cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4\"",
+              "commit": "559a044ea1d2dfad698d252f37fd4bfef3e109f3",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-225529-8a95f6",
+              "level": "light",
+              "seconds": 594.7,
+              "state": "done",
+              "what": "authority-stop-tests check suite at 559a044ea1d2"
+            }
+          ],
+          "final": true,
+          "from": "c9c7b423aa9c7cffe871530e2f3db1c744518173",
+          "reason": "",
+          "tested": "279087f5480ba413c2226207dd0ceeedf0e642c5",
+          "waived": {
+            "261214-213707-1283ea": "each failed only on test_authority_frames_service line 389, a seal-timing race in that test under host load (frames-service-race; seen at agent-residency-cap too), outside this quest's two files; the rerun 8a95f6 at the same code passed 245/245",
+            "261214-221951-fa21d3": "each failed only on test_authority_frames_service line 389, a seal-timing race in that test under host load (frames-service-race; seen at agent-residency-cap too), outside this quest's two files; the rerun 8a95f6 at the same code passed 245/245"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Authority stop tests exercise their faults again under the one-barrier journal",
-      "updated": "2026-12-14T19:23:31",
-      "worktree": "../Detent-wt/detent/authority-stop-tests"
+      "updated": "2026-12-14T23:11:02",
+      "worktree": ""
     },
     "authority-test-reliability": {
       "accepted": {},
