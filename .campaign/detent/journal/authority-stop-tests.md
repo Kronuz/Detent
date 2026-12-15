@@ -1,6 +1,6 @@
 # authority-stop-tests: journal
 
-State: waiting on jobs 261214-225522-fc944b
+State: ready for review (suite rerun 261214-225529-8a95f6)
 Quest: .campaign/detent/quests/authority-stop-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -23,7 +23,8 @@ reach the parent (status 0)"). frames_service x20 passed alone at main (261214-2
 head (261214-221949-e40e41); the suite rerun 261214-221951-fa21d3 failed again only on it (line 389).
 agent-residency-cap's suite 261214-192632-93df7a (942d5c4d) failed on the same invariant: a
 load-sensitive flake outside this quest, not caused by it (this quest changes only two test files
-that do not build into it). Whole-suite probe at main c4ccd3a0: 261214-225522-fc944b.
+that do not build into it). Lead (frames_service is a hunt row, a separate quest takes it; do not investigate): main-suite probe
+261214-225522-fc944b cancelled; the lead reran the suite as 261214-225529-8a95f6.
 
 Round 1 jobs at Detent:5e0a6ce3: A2 261214-202819-578b39 failed on the setup's own check, "the first
 start left 1 journal data files: journal-0000000000000001" (plus manifest, owner.lock): the glob
@@ -46,11 +47,12 @@ setup 261214-202825-21962a failed as intended.
 
 ## Next
 
-1. Read 261214-225522-fc944b (suite at main); report frames_service to the lead either way (A3 waits on it).
+1. Lead: read suite rerun 261214-225529-8a95f6 for A3.
 
 ## Blocked on
 
-- lead: A3's suite fails only on test_authority_frames_service ("frames service invariant at 389",
+Nothing (frames_service is the lead's hunt row). Kept for the record:
+- A3's suite failed only on test_authority_frames_service ("frames service invariant at 389",
   byte-for-byte frames vs oracle) under suite load: 2 of 2 suites here, and agent-residency-cap's
   261214-192632-93df7a; passes x20 alone at main and head. Outside this file set. Options: waive A3's
   suite on it (`land --waive 261214-221951-fa21d3`), or a quest to fix the flake. Recommend the waive
@@ -69,13 +71,19 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261214-213727-3e0084; fails without: 261214-213744-68bdad |
 | A2 | 261214-213705-6b7ac2; fails without: 261214-213747-4ec247 |
-| A3 | <261214-221951-fa21d3 and 261214-213707-1283ea failed only on test_authority_frames_service (pre-existing flake, see Blocked on)> |
+| A3 | 261214-225529-8a95f6 (lead's rerun, pending) |
 
 ## Result
 
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+
+Answer to the lead's round-2 message: table set; ids corrected to what the tool accepts at the
+head. A1 b4c9b0/d88e34 ran round 1's code (cleared by 492ada24's change to the build), so A1 is the
+rerun 3e0084 and fails-without 68bdad at this head. 3253d7/e40e41 are the frames_service x20 probes,
+not A2: A2 is daemon_stop x3 6b7ac2, fails without 4ec247. Other jobs examined: 1283ea and fa21d3
+(suites, frames_service only), 3253d7, e40e41 (probes, passed), fc944b (cancelled).
 
 ## Rulings I made
 
