@@ -14730,7 +14730,8 @@
         "include/detent_local/disk_store.hh",
         "src/detent_local/disk_store.cc",
         "src/detent_delivery/configuration.cc",
-        "tests/detent_delivery/test_managed_config.cc"
+        "tests/detent_delivery/test_managed_config.cc",
+        "src/detent_agent/managed_host.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -14743,7 +14744,7 @@
       "risk": "normal",
       "status": "review",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "updated": "2026-12-14T14:46:51",
+      "updated": "2026-12-14T18:47:06",
       "worktree": "../Detent-wt/detent/agent-residency-cap"
     },
     "api-unprefixed": {
