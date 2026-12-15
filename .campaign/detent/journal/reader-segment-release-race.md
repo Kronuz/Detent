@@ -1,6 +1,6 @@
 # reader-segment-release-race: journal
 
-State: waiting on jobs 261215-024429-3c7f9c 261215-024305-967351 261215-032904-1fda4b 261215-032905-222cbf 261215-032907-470e3f, CI at the head
+State: waiting on jobs 261215-024429-3c7f9c 261215-033629-a3a4c7 261215-033632-fe1f28 261215-032904-1fda4b 261215-032905-222cbf 261215-032907-470e3f, CI at the head
 Quest: .campaign/detent/quests/reader-segment-release-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -73,7 +73,7 @@ lock, no allocation, no new atomic).
 | Criterion | Evidence |
 |---|---|
 | A1 | this journal: The cause; Class table |
-| A2 | 261215-024429-3c7f9c (fails-without, TSan fork_after_lookup at the mutant Detent:001ff378, head with core.cc reverted; branch mutant/detent/reader-segment-release-race), 261215-024305-967351 (macOS TSan test_reader_core x25) + 261215-032904-1fda4b, 261215-032905-222cbf, 261215-032907-470e3f (x10 each), CI linux-tsan at the head |
+| A2 | 261215-024429-3c7f9c (fails-without, TSan fork_after_lookup at the mutant Detent:001ff378, head with core.cc reverted; branch mutant/detent/reader-segment-release-race), macOS TSan test_reader_core 5 x 10: 261215-032904-1fda4b, 261215-032905-222cbf, 261215-032907-470e3f, 261215-033629-a3a4c7, 261215-033632-fe1f28, CI linux-tsan at the head |
 | A3 | 261215-024309-78afe2 (suite), CI at the head |
 
 Probes (macOS TSan, Apple clang): 261215-020649-d504cd and 261215-022133-035d61, the test without
@@ -85,6 +85,8 @@ joined there); R3 fixes the test. 261215-024302-13cba7: cancelled by the tool (f
 at the ancestor test commit counts core.cc as changed); replaced by the mutant job 261215-024429-3c7f9c.
 261215-024307-c908d5 (x25, half 2) cancelled: a run takes ~70 s on the loaded host, so 25 runs
 meet the 30-minute cap; replaced by three x10 jobs.
+261215-024305-967351 (x25, half 1): hit the 30-minute cap (exit 124) with no failure printed;
+invalid, replaced by two more x10 jobs.
 
 ## Result
 
