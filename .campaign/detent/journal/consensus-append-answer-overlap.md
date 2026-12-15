@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: ready for review
+State: waiting on jobs 261215-051058-729fc9 261215-051135-0e74e9 (and the round 7 set under Evidence)
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -75,8 +75,8 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 
 ## Next
 
-1. Round 7 evidence at consensus:d6c8a9f (.scratch/r7/submit_evidence.sh), campaign verify, push,
-   CI whole; record ids under Evidence.
+1. Read round 7's jobs whole (Evidence) and CI on d6c8a9f; fill the table; then ready for review
+   naming the B6 confirm jobs (A1 checkpoint arm 729fc9, suite 0e74e9).
 
 ## Decisions
 
@@ -114,6 +114,19 @@ Round 6 evidence at consensus:95f3ad9 (pushed), the B6 confirm jobs:
 - A5: warm build 261215-024659-1458df, suite 261215-032046-17a591 (1b3ef8 timed out at its 30-minute
   deadline at load ~97: 2 of 7 mutant tests timed out at 600 s, none failed; requeued); CI run
   49522254643 on 95f3ad9, in progress.
+
+
+Round 7 evidence at consensus:d6c8a9f (pushed), the B6 confirm jobs: A1 checkpoint arm
+261215-051058-729fc9 (300 600 checkpoint), suite 261215-051135-0e74e9.
+- A1: 300 600 261215-051053-0713ca, 100 200 261215-051056-d013f0, 300 600 checkpoint
+  261215-051058-729fc9, 100 200 checkpoint 261215-051101-080415, 300 600 reads 261215-051103-882c32,
+  100 200 reads 261215-051106-9f8404; fails without B6 (held-after-preparation) 261215-051117-b2a928,
+  261215-051120-a82a77.
+- A2/A3 261215-051109-d444a2; mutants held-chain-ungated (--lease-held) 261215-051114-94b78e,
+  held-after-preparation (--lease-slot) 261215-051123-957ffd; R11 p1 261215-051125-709338, p4
+  261215-051128-21e984. A2's ack-stepped f6de6a holds (code unchanged).
+- Driver section 261215-051111-321386 (fails without: P2 1bf823 at 95f3ad9).
+- A5: warm build 261215-051130-e434bd, suite 261215-051135-0e74e9, CI on d6c8a9f.
 
 | Criterion | Evidence |
 |---|---|
