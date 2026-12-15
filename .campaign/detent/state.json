@@ -16469,7 +16469,9 @@
       ],
       "consumes": [],
       "files": [
-        "tests/support/bound_port.sh"
+        "tests/support/bound_port.sh",
+        "tests/support/test_bound_port.sh",
+        "tests/detent_system/CMakeLists.txt"
       ],
       "landed": [],
       "lenses": [],
@@ -16480,7 +16482,7 @@
       "risk": "low",
       "status": "active",
       "title": "bound_port waits for a daemon's log to exist",
-      "updated": "2026-12-15T10:10:51",
+      "updated": "2026-12-15T10:11:52",
       "worktree": "../Detent-wt/detent/bound-port-log-race"
     },
     "brand-head-links": {
