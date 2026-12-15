@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: waiting on jobs 261214-231435-db3a7f 261214-231438-e78318 261214-231442-e6ba86 261214-231452-313739 261214-231500-f87515 261214-231507-62d2ac 261214-231512-2872b6 261214-231517-a465cb 261214-231543-e3b30e 261214-231548-cd3e7f
+State: working
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,24 +9,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 3: the correctness review's F1-F4 (reviews/rc5-install-correctness.md at Detent:ab2b6a52) and
-the lead's N1 ruling. Code: Detent:c6923bad, Detent:365088af, Detent:9b2e162f.
-- F1: release-install.yml passes macOS `-DCMAKE_CXX_FLAGS=-fexperimental-library` through
-  DETENT_INSTALL_CMAKE_ARGS (ci.yml's macOS bindings job, the Homebrew formula). Test: ci:install-macos-arm64.
-- F2: --version on reference/cli/detent.md, detent-agent.md, detent-authority.md (the docs check's
-  CLI_PAGES); check_docs.py: 34 gaps, 2 unlisted (main's), no `--version`.
-- F3: check_pins.cmake reads three sources (README.md "The pin check"); self-test configures a real
-  one-dependency project per case. Mutant: mutant/rc5-install-F3 (Detent:42ba4ba0, old check).
-- F4: Version.cmake runs git with `-c safe.directory=<source>`, warns when git cannot read a checkout;
-  tests/release/install/git_version.sh. Mutant: mutant/rc5-install-F4 (Detent:6fe9ed88).
-- N1 (lead's ruling): clean_install.sh passes COMPRESSORS_{LZ4,ZSTD}_PINNED=ON; check_pins refuses a
-  pinned dependency found on the system (self-test case `system`).
+Round 4: A1's git_version.sh no-change rows failed at Detent:ed7f0fc4 (261214-231500-f87515: Ninja 58
+compiles and links, Make 7), and F4's mutant 62d2ac failed the same row, so it proved nothing. The class:
+every generated file in the build (table in tests/release/install/README.md "Generated files"). Code
+Detent:f7572a7d: the commit moves to detent_source_commit.h, included only by version.cc (the
+`detent_version` static library, whole-archived into libdetent_reader); version.h holds the release,
+at configure; the export lists use file(CONFIGURE) and are LINK_DEPENDS. git_version.sh rows: no-change
+rebuild and no-change reconfigure (0 compiles/links, no generated file rewritten, each generator), and a
+new commit compiles only version.cc.
+- Probe 261215-015023-899aa5 (Ninja -d explain, make --debug=b at Detent:ed7f0fc4): why the old code rebuilt.
+- Probe 261215-014955-cacb72: git_version.sh at Detent:f7572a7d.
 
 ## Next
 
-1. Read round 3's jobs (Evidence) and the ci: legs of the push of Detent:25d91074 (Release install,
-   CI, Docs); fix what fails. Then the lead: `accept rc5-install correctness --confirm F1=<Release
-   install run 49485966134> F2=261214-231512-2872b6 F3=261214-231438-e78318 F4=261214-231500-f87515`.
+1. Read the two probes; if the rebuild cause is outside the table, fix it there.
+2. Mutant at the old stamping (killed by the no-change row); F4 mutant at F4's own change.
+3. A1 suite, clean_install, git_version; State ready for review; F1-F4 confirms for the lead.
 
 ## Blocked on
 
