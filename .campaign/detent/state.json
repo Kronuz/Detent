@@ -14894,6 +14894,18 @@
       "id": "msg-1281",
       "origin": "campaign-v3",
       "text": "campaign skill installed: agent-campaign:e21dafb (dotfiles d6d89cc; worker restarts after its tick). Three changes:\n1. converge (replaces V15's interim rule; now enforced by the tool): a quest's converge item opens at the 3rd review round on one lens ending CHANGES/REJECT, at 6 evidence rounds since its last decision, or on status's treadmill flag. While open, `job submit --for`, `verify` and `job rerun` at an unproven head refuse; `accept` and `land` of proven work never do. Close it with `campaign converge ID --ruling TEXT` (resets after a later design-lens APPROVE), `--split NEWID --criteria A3,A7`, or `--extend N --reason` citing your owner's PLAN Decisions row. Rounds count from the review file's git history, so quests already past the budget see the item at once: take the decision before the next round. Re-reviews check each finding's class closed and the diff (whole mechanism for a state machine). Config: round_budget, evidence_budget.\n2. worker-watchdog: the worker starts detached (a killed Bash call no longer takes it), liveness checks pid and heartbeat (macOS ps '(Python)' no longer reads as a reused pid), starters serialize under one start lock, `wait --timeout N` returns by N plus a grace (CAMPAIGN_WAIT_GRACE, 60 s), worker.log names every start/decline/clear/stop, status shows the worker's pid and heartbeat age.\n3. pin-per-repo (detent msg-548): pins are per repository. No action needed beyond (1)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T08:57:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T08:57:01",
+      "by": "strata-parallel-ingest",
+      "closed": "read: Detent's src, include and cmake do not use strata, so the checkpoint-latency, log-headroom and cancel changes reach no Detent code",
+      "id": "msg-1282",
+      "text": "strata parallel ingest (D206/D207, strata:e7ba2206 on quest/xapiand/strata-parallel-ingest, not landed): a group checkpoint no longer runs its seal's segment build on the journal-commit thread. Item 1 seals; the checkpoint waits off the chore until the workers' builds end, then queues the sealed commit behind the entries delivered meanwhile. Host-visible: (1) a checkpoint's (so commit_group's) latency now includes the executor's flush-class queueing (flush runs ahead of merges until merge_age) plus its place behind those entries; (2) entries keep applying during that wait, so the consensus log lags by one seal build of applies more than before and LogFull comes sooner, size log_entries/log_bytes with that headroom; (3) a cancel of checkpoint(token) no longer stops it before the sealed commit: the token reaches only the publication. Bare commit/refresh and the catalog's commit hook unchanged (run a queued build on the caller). Design: strata docs/design/parallel-ingest.md Waits and D5 items 2-3."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
