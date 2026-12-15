@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261215-024624-f881b2 261215-024627-2bbefc 261215-024630-11509a 261215-024632-e6b2b2 261215-024634-528a25 261215-024636-34a049 261215-024639-a9d25a 261215-024642-757a9b 261215-024644-3b27ff 261215-031759-ceb400 261215-024649-625741 261215-024653-889608 261215-024657-f6de6a 261215-024705-1b3ef8
+State: waiting on jobs 261215-024624-f881b2 261215-024627-2bbefc 261215-024630-11509a 261215-024632-e6b2b2 261215-024634-528a25 261215-024636-34a049 261215-024639-a9d25a 261215-024642-757a9b 261215-024644-3b27ff 261215-031759-ceb400 261215-024649-625741 261215-024653-889608 261215-024657-f6de6a 261215-032046-17a591
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -116,7 +116,9 @@ Round 6 evidence at consensus:95f3ad9 (pushed), the B6 confirm jobs:
 - A2/A3 261215-024639-a9d25a; R11 crash model (review r5 run_core.sh) pipeline 1
   261215-024649-625741, pipeline 4 261215-024653-889608, ack-stepped must fail 261215-024657-f6de6a
   (r5's 261215-004343-91173e failed as required: 55 failures, the oracle's teeth).
-- A5: warm build 261215-024659-1458df, suite 261215-024705-1b3ef8; CI on the push.
+- A5: warm build 261215-024659-1458df, suite 261215-032046-17a591 (1b3ef8 timed out at its 30-minute
+  deadline at load ~97: 2 of 7 mutant tests timed out at 600 s, none failed; requeued); CI run
+  49522254643 on 95f3ad9, in progress.
 
 | Criterion | Evidence |
 |---|---|
@@ -124,7 +126,7 @@ Round 6 evidence at consensus:95f3ad9 (pushed), the B6 confirm jobs:
 | A2 | a9d25a; fails without f6de6a, 91173e, round 5's ack-stepped 7f799c, ack-batch 02ad1b |
 | A3 | a9d25a, R11 625741, 889608; fails without ceb400 and round 5's mutants |
 | A4 | [artifact] consensus `docs/mechanisms/read-lease.md` "The lease step" (bbdafb4, held slot bf80672, the slot's bound b37502b); append-pacing.md pointer |
-| A5 | suite 1b3ef8; CI on 95f3ad9 |
+| A5 | suite 17a591; CI 49522254643 on 95f3ad9 |
 
 ## Result
 
