@@ -15728,6 +15728,8 @@
       "after": [
         "authority-spki-pins"
       ],
+      "base": "0164e1cf31410450865604ef4b4d9ff2be2f8224",
+      "branch": "quest/detent/authority-stop-tests",
       "checks": [
         {
           "cmd": "bash -c \"cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4\"",
@@ -15746,12 +15748,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
-      "reason": "main red: release blocker",
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Authority stop tests exercise their faults again under the one-barrier journal",
-      "updated": "2026-12-14T19:09:02"
+      "updated": "2026-12-14T19:23:31",
+      "worktree": "../Detent-wt/detent/authority-stop-tests"
     },
     "authority-test-reliability": {
       "accepted": {},
