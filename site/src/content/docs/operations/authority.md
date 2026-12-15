@@ -32,7 +32,7 @@ TLS, storage and service management. For a walkthrough, start with the
 | `directory` | yes | Storage directory, relative to the config file |
 | `secrets` | yes | Path of the private file holding the `credentials` (below), relative to the config file |
 | `node` | with `voters` | This process's voter ID |
-| `voters` | multi-voter | 3 or 5 voters: `id`, IP `host`, `port`, `certificate_sha256` |
+| `voters` | multi-voter | 3 or 5 voters: `id`, IP `host`, `port`, `spki_sha256` |
 | `peer_tls` | multi-voter | `certificate`, `key`, `ca` for mutual TLS between voters |
 | `publisher_tls` | multi-voter, or any non-loopback bind | `certificate`, `key`, `ca` for publisher HTTPS |
 | `publisher_bind` | no | Publisher listen address, loopback by default |
@@ -79,9 +79,11 @@ session; changing the restore identity fences older requests.
 
 1. Generate fresh `cluster`, `group` and `epoch` identities and fresh, empty
    stores for every voter.
-2. Issue each voter a leaf certificate and record the SHA-256 fingerprint of
-   its DER encoding in every voter's `voters` list. A peer is admitted only if
-   its certificate chains to `peer_tls.ca` **and** matches its pin.
+2. Issue each voter a leaf certificate and record the SHA-256 of its public key's
+   DER `SubjectPublicKeyInfo` (the SPKI pin) in every voter's `voters` list:
+   `openssl x509 -in peer.pem -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256`.
+   A peer is admitted only if its certificate chains to `peer_tls.ca` **and** its
+   key matches its pin, so a certificate renewed on the same key keeps its pin.
 3. Give every voter the same identities, voter list and limits; set `node` per
    process. A voter with a different quorum or application profile fails peer
    admission before any data is exchanged.

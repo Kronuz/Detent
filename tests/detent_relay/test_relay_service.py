@@ -273,15 +273,13 @@ class Run:
     def voters(self) -> None:
         voters = []
         for index, node in enumerate(("one", "two", "three")):
-            der = ssl.PEM_cert_to_DER_cert(
-                (self.certificates / f"{node}.pem").read_text()
-            )
+            pin = (self.certificates / f"{node}.spki").read_text().strip()
             voters.append(
                 {
                     "id": index + 1,
                     "host": "127.0.0.1",
                     "port": self.peers[index],
-                    "certificate_sha256": hashlib.sha256(der).hexdigest(),
+                    "spki_sha256": pin,
                 }
             )
         for index, node in enumerate(("one", "two", "three")):
