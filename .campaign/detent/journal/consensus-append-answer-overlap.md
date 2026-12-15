@@ -29,8 +29,12 @@ append its batch and one barrier, a data sync (`IO::sync_data_files`), with no m
   now. Its pool is now exactly the continuation pack (183), which the held campaign fills.
 - "partial campaign pack denial leaves recovered follower term unchanged", "partial pack acquisition
   refunds every pre-IO reservation": scarce pools {1359, 100} / {1191, 3} were "the least that funds
-  the election" at the old footprint; probe 261214-193346-a46f0e finds the new least pair.
-Code consensus:773258f (the first three); the pools after the probe.
+  the election" at the old footprint (1359 = the new journal's 168 + 1191). At 183 the pack fits in
+  what the election leaves, so the recovered follower campaigns. Probe 261214-195921-748930 (read
+  whole): with control = the pack (183), every condition holds from hard 351 = 168 + 183 to ~407,
+  none at 1359/1191. The test now derives both from `continuation_pack` (consensus:2a396f7).
+Code consensus:773258f (the first three), consensus:2a396f7 (the pools). a46f0e at 773258f: worker
+96344 checks, only these 2 failed.
 
 Step 2, the round-5 rules (table below first, then code):
 - B3 (test): `--lease-install`'s turns after the install tick at 1000, below the held frame's
@@ -306,13 +310,22 @@ Driver and lease-free hosts keep today's behavior.
 Code: consensus:6157eb9 (append_overlap `reads` arm, CTest consensus_append_overlap_reads; the
 leader checkpoints in the `checkpoint` arm), consensus:be052b8 (core.h, worker.h, tests, docs,
 mutants: 54, every search text once; tools/mutants.sh --check 17 and driver_mutants.py check 45
-still apply). Probe 261214-194951-12a838 at be052b8 (read_lease_test, worker_test lease modes and
-whole, append_overlap six arms), pending.
+still apply). Probe 261214-194951-12a838 at be052b8, read whole (135 lines): read_lease_test every
+case ok; lease-cover 20/0, lease-install 16/0, lease-held 6/0, continuation-pack 2/0; append_overlap
+all six arms passed (300-600 checkpoint: 0 lapsed of 33623, min 783, delay max 0 of 614, leader
+checkpointed; 300-600 reads: 0 of 10000, min 787; 100-200 reads: 0 of 10000, min 877; 0 refused
+frames in every arm). lease-slot 5 failures, all the test's setup: "slot, leader" 3's failure rewinds
+it to x with a retry at rpc_timeout, and the loop never advanced the clock (y to 3 never resent);
+the read's probe rode y's flight, which the harness did not answer; "slot, reads" submitted its
+reads while the Worker waited (maintenance due) without retrying. Fixed consensus:2a396f7.
+Not checked by the reads arm: reads completing. Most forwarded reads are rejected NotLeader (100-200:
+52 taken, 6 ready, 39 rejected; 300-600: 7, 4, 3); the reviewer saw the same with and without
+candidates ("not examined", follower-read mechanism). The arm checks B5's property (no link held,
+no lapse), not read latency. Probe 261214-201922-b08c6d at 2a396f7, pending.
 
 ## Next
 
-1. Read a46f0e (worker_test whole at 773258f, scarce probe): set partial_control_pack's pools.
-2. Read 12a838 whole: fix what fails; then the round's evidence (A1 arms and fails-without at
+1. Read b08c6d whole: fix what fails; then the round's evidence (A1 arms and fails-without at
    consensus:a0a9561's core.h/worker.h, A2/A3, 54 mutants, warm build, verify), push, State.
 
 Round 4 (done):
