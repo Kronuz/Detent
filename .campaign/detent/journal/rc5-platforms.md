@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: waiting on run 49388285304 (Release platforms, F3b EMLINK) and verify suite 261214-124403-554e66 at 4c9b39a1; F3a, F3c stay with authority-spki-pins (msg-2): FreeBSD suite cannot be green before it lands
+State: working: run 4 of release-platforms.yml at the merge of main (authority-spki-pins, agent-residency-cap, authority-stop-tests in) to confirm F3a-c on FreeBSD
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,9 +9,10 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Run 2 of release-platforms.yml (49327337465 at b1219dfe; CI 49327339204, whose macos-x86_64 leg
-will time out in the LLVM step, msg-1): the suite through `freebsd_suite.sh` (non-root user, ACL file
-system). Its residual failures decide which need code outside my file set (Blocked on, F1-F3).
+Merged origin/main (f42dea0a) at 4adfb6c7. Run 3 (49388285304 at 7ba968f1): the three ACL legs
+passed; freebsd-suite failed building test_store_residency.cc:100 (mincore's char vector), fixed on
+main by d036a4f1, now merged. Verify 261214-124403-554e66 at 0dbd8c66 passed (pre-merge).
+Next: push, read run 4's freebsd-suite whole; F3a, F3b (EMLINK, 4c9b39a1), F3c must pass.
 
 ## Next
 
