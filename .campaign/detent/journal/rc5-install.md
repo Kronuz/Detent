@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: ready for review
+State: waiting on jobs 261214-231435-db3a7f 261214-231438-e78318 261214-231442-e6ba86 261214-231452-313739 261214-231500-f87515 261214-231507-62d2ac 261214-231512-2872b6 261214-231517-a465cb 261214-231543-e3b30e 261214-231548-cd3e7f
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,9 +24,9 @@ the lead's N1 ruling. Code: Detent:c6923bad, Detent:365088af, Detent:9b2e162f.
 
 ## Next
 
-1. Read round 3's jobs (below) and the ci: legs of the push of Detent:2e09bd54 (Release install,
-   CI, Docs); fix what fails. Then the lead: `accept rc5-install correctness --confirm F1=<CI run>
-   F2=261214-231242-a083bc F3=261214-231225-0cc1dd F4=261214-231232-45f2f3`.
+1. Read round 3's jobs (Evidence) and the ci: legs of the push of Detent:25d91074 (Release install,
+   CI, Docs); fix what fails. Then the lead: `accept rc5-install correctness --confirm F1=<Release
+   install run> F2=261214-231512-2872b6 F3=261214-231438-e78318 F4=261214-231500-f87515`.
 
 ## Blocked on
 
@@ -46,10 +46,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261214-231223-70cfff (clean_install.sh full agent sdk at Detent:2e09bd54), suite 261214-231247-4fe4a4, F2 261214-231242-a083bc (fails without: 261214-231245-f3d66a at Detent:c6923bad), F3 261214-231225-0cc1dd (fails without: 261214-231228-4e74e0 at mutant Detent:42ba4ba0), F4 261214-231232-45f2f3 (fails without: 261214-231235-fb99ba at mutant Detent:6fe9ed88); ci: legs of the push of Detent:2e09bd54 (F1: install-macos-arm64) |
-| A2 | 261214-231223-70cfff |
-| A3 | 261214-210227-6c0ef5 (self-test at round 2), 261214-193452-1ef94f (--fails-without at mutant Detent:dcbe8e13); round 3's self-test 261214-231225-0cc1dd keeps the `source-dir` case |
-| A4 | 261214-210227-6ce249 (agent-only config rerun at round 2) |
+| A1 | 261214-231435-db3a7f (clean_install.sh full agent sdk at Detent:25d91074), suite 261214-231548-cd3e7f, F2 261214-231512-2872b6 (fails without: 261214-231517-a465cb at mutant Detent:d9b62f38), F3 261214-231438-e78318 (fails without: 261214-231442-e6ba86 at mutant Detent:10faba0a), F4 261214-231500-f87515 (fails without: 261214-231507-62d2ac at mutant Detent:1ad8e430); ci: legs of the push of Detent:25d91074 (F1: install-macos-arm64) |
+| A2 | 261214-231435-db3a7f |
+| A3 | 261214-231438-e78318 (self-test), 261214-231452-313739 (--fails-without at mutant Detent:5399a1df, the new check without its FETCHCONTENT_SOURCE_DIR refusal) |
+| A4 | 261214-231543-e3b30e (agent-only config, rerun of 6ce249 at Detent:25d91074) |
+
+Round 3 merged main (Detent:bf9be8b0: authority-stop-tests' fixes to main's 2 known reds) before its
+jobs ran; the first submission at Detent:2e09bd54 (70cfff 0cc1dd 4e74e0 45f2f3 fb99ba a083bc 4fe4a4)
+was cancelled as superseded, f3d66a (F2 fails-without at Detent:c6923bad) cancelled by the tool.
+Mutants (local branches): mutant/rc5-install-{F2,F3,F4,A3}, each one commit on Detent:25d91074's parent.
 
 Round 3 probes: 261214-225924-775548 (real full and sdk configures pass check_pins with pinned
 lz4/zstd: "pins: 34 dependencies ... no outside input"; without the flags it names system lz4 and zstd
