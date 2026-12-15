@@ -7,13 +7,17 @@
 // waited on storage, which the service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk):
 // `start_storage_wait_ns`, fixed when the start completes, and the difference in `storage_wait_ns` across
 // the stop, history's writes included (its drain waits for them).
-// Where the sync seam sees every storage sync (any backend on macOS, the fallback backend on Linux), a
-// hook on it checks each figure is within 50 ms of the time the syncs it covers were in progress (their
-// union), less the owner's blocks below: the owner waits on nothing else for long. On every backend each
-// figure is capped at the owner's own syncs plus the jobs' drive time, to 50 ms. A start does not wait
-// for history's writes, which run on their own queue beside it: its check counts history's syncs only
-// when the owner's thread issued them. On Linux a second pass runs the default backend (io_uring), whose
-// jobs' syncs never reach the seam: the bounds and the cap hold there, and it must have used io_uring.
+// Where the sync seam sees every storage sync (any backend on macOS, the fallback backend on Linux,
+// FreeBSD's with aio_fsync refused), a hook on it checks each figure is within 50 ms of the time the syncs
+// it covers were in progress (their union), less the owner's blocks below: the owner waits on nothing else
+// for long. On every backend each figure is capped at the owner's own syncs plus the jobs' drive time,
+// to 50 ms. A start does not wait for history's writes, which run on their own queue beside it: its
+// check counts history's syncs only when the owner's thread issued them. On Linux a second pass runs the
+// default backend (io_uring), whose jobs' syncs never reach the seam: the bounds and the cap hold there,
+// and it must have used io_uring. FreeBSD's default backend syncs a file with aio_fsync, in the kernel,
+// past the seam too: its hooked pass refuses each aio_fsync (EAGAIN, a full AIO queue's answer), so the
+// sync runs on the queue's fallback worker through the seam, and must have refused some; its second pass
+// runs aio_fsync and must have run some.
 // In a hooked pass round 0 begins its stop while a write's persist is in storage: its sync (the append's
 // one barrier) is held until the stop has begun, then runs 250 ms longer, and the stop waits for it, so
 // the stop's write is exercised every run; the other rounds stop once storage is idle. That sync also
@@ -51,6 +55,10 @@
 #include <vector>
 #include <unistd.h>
 #ifdef __FreeBSD__
+#include <aio.h>
+#include <cerrno>
+#include <cstdlib>
+#include <dlfcn.h>
 #include <sys/param.h>
 #include <sys/types.h>
 #include <sys/user.h>
@@ -295,6 +303,29 @@ void lag_syncs() {
 	seam.fdatasync_call = &lagging_fdatasync;
 #endif
 }
+#ifdef __FreeBSD__
+std::atomic<bool> refuse_aio_fsync{false};
+std::atomic<long long> aio_fsyncs_refused{0}, aio_fsyncs_run{0};
+#endif
+} // namespace
+#ifdef __FreeBSD__
+// FreeBSD's completion queue syncs a file with aio_fsync (O_SYNC, O_DSYNC); refused, it runs the sync on
+// its fallback worker, through the seam.
+extern "C" int aio_fsync(int op, struct aiocb *control) {
+	using Call = int (*)(int, struct aiocb *);
+	static const auto next = reinterpret_cast<Call>(::dlsym(RTLD_NEXT, "aio_fsync"));
+	if (!next)
+		std::abort();
+	if (refuse_aio_fsync) {
+		++aio_fsyncs_refused;
+		errno = EAGAIN;
+		return -1;
+	}
+	++aio_fsyncs_run;
+	return next(op, control);
+}
+#endif
+namespace {
 // The transaction that sets ns:key to `sequence`, on top of `revision`.
 Writer transaction(Service &service, unsigned sequence, unsigned revision) {
 	const auto n = std::to_string(sequence);
@@ -321,10 +352,11 @@ std::thread::id owner_thread(Service &service) {
 	return id.get_future().get();
 }
 
-// Four restarts on `backend` ("" is the platform's default). `hooked`: the sync seam sees every storage
-// sync, so the pass delays syncs and cross-checks the published figures against them.
-int restarts(const std::string &backend, bool hooked) {
-	const auto name = backend.empty() ? std::string("default") : backend;
+// Four restarts on `backend` ("" is the platform's default), named `name` (else the backend's). `hooked`:
+// the sync seam sees every storage sync, so the pass delays syncs and cross-checks the published figures.
+int restarts(const std::string &backend, bool hooked, std::string name = {}) {
+	if (name.empty())
+		name = backend.empty() ? "default" : backend;
 	const auto directory = std::filesystem::current_path() / ".scratch" /
 						   ("authority-restart-wake-" + std::to_string(getpid()) + "-" + name);
 	std::filesystem::create_directories(directory.parent_path());
@@ -589,6 +621,19 @@ int main() {
 #ifdef __linux__
 	status |= restarts("fallback", true); // its worker syncs through the seam
 	status |= restarts("", false);		  // io_uring where the kernel has it: its syncs never reach the seam
+#elif defined(__FreeBSD__)
+	refuse_aio_fsync = true;
+	status |= restarts("", true, "aio-fsync-refused"); // every sync on the fallback worker, through the seam
+	refuse_aio_fsync = false;
+	std::cout << "aio-fsync-refused: " << aio_fsyncs_refused << " aio_fsync refused, " << aio_fsyncs_run << " run\n";
+	if (aio_fsyncs_refused == 0 || aio_fsyncs_run != 0)
+		status = fail("the hooked pass refused " + std::to_string(aio_fsyncs_refused.load()) + " aio_fsync and ran " +
+					  std::to_string(aio_fsyncs_run.load()) + ": the seam did not see every sync");
+	aio_fsyncs_refused = aio_fsyncs_run = 0;
+	status |= restarts("", false); // aio_fsync: its syncs never reach the seam
+	std::cout << "default: " << aio_fsyncs_run << " aio_fsync run\n";
+	if (aio_fsyncs_run == 0)
+		status = fail("the default pass ran no aio_fsync: it did not run FreeBSD's native syncs");
 #else
 	status |= restarts("", true);
 #endif

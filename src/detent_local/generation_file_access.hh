@@ -140,7 +140,8 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 			if (errno == ENOENT)
 				throw GenerationUnavailable("publisher directory is not available");
 			struct stat entry{};
-			if ((errno != ENOTDIR && errno != ELOOP) || ::fstatat(current.fd, part.c_str(), &entry, AT_SYMLINK_NOFOLLOW) != 0)
+			// O_NOFOLLOW on a symlink fails ELOOP, or EMLINK on FreeBSD.
+			if ((errno != ENOTDIR && errno != ELOOP && errno != EMLINK) || ::fstatat(current.fd, part.c_str(), &entry, AT_SYMLINK_NOFOLLOW) != 0)
 				throw std::runtime_error("cannot inspect publisher directory component");
 			if (S_ISDIR(entry.st_mode)) {
 				pending.push_front(part); // replaced by a directory since the open: open it again

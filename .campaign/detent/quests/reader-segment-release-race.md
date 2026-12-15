@@ -11,7 +11,9 @@ no reader thread reads `VerifiedPages` or the mapping of a segment `release` fre
 linux-tsan `test_reader_core` failure (run 49488791503 at Detent:0522d865, hunt row: TSan write in
 `release` via `~VerifiedPages` (`lazy_page_access.cc:68`, `verified_pages.hh:11`) against an atomic
 read in `VerifiedPages::test` (`verified_pages.hh:20`) from `PageTable::resolve` under `detent_get`,
-`core.cc:835`) is a use-after-free, not a benign race.
+`core.cc:835`) is an ordering defect: the fork child freed what the parent's finished lookups
+read with nothing ordering those lookups first (the review found the reading thread had exited
+before the fork).
 
 ## Acceptance criteria
 
@@ -21,8 +23,8 @@ read in `VerifiedPages::test` (`verified_pages.hh:20`) from `PageTable::resolve`
   site); the class is closed, not the instance.
 - A2 A deterministic test drives the interleaving (a hook or barrier holds a resolve while the
   generation retires or adopts) and fails without the fix (--fails-without), and
-  `test_reader_core` passes 50 of 50 under TSan (Linux, the CI tsan configuration, as a job or
-  the `ci:` linux-tsan leg at the head).
+  `test_reader_core` passes 50 of 50 under TSan (macOS Apple clang TSan jobs, which reproduce the
+  defect without the fix) and CI's linux-tsan leg is green at the head.
 - A3 The suite passes; CI's linux-tsan is green at the head.
 
 ## Contracts

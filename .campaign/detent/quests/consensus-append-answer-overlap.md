@@ -38,8 +38,10 @@ test_relay_read_lease is the end-to-end proof after the pin bump.
 
 - Lead (2026-12-14, converge per msg-1254 rule 1; review round 5 on durability): no further
   implementation round. The class is "a frame held at a node delays its sender's link or lease";
-  the invariant: a sender's newest frame replaces its held one whatever the kinds, nothing is held
-  past one storage operation, and a lease holder's keepalives tick on `Core::lease_tick` whatever
+  the invariant: a sender's newest frame replaces its held one whatever the kinds, a frame is held
+  only while the Worker `waits()` (persists, owed completions or maintenance, a checkpoint's
+  captured phase; never a preparation or source read: read-lease.md "How long a frame stays held",
+  B6, consensus:b37502b), and a lease holder's keepalives tick on `Core::lease_tick` whatever
   the Core's storage state. The one mechanism that owns it is the per-sender held slot plus
   `lease_tick`, tabled in read-lease.md "The lease step" (round 5, consensus:2a396f7, journal
   rulings 25-26). The next review is a closure review at max (lenses durability and design): it

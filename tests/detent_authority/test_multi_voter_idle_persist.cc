@@ -7,6 +7,8 @@
 // (rpc_timeout) arrives during the write, which admit() refuses. The hold lasts until the follower's
 // `/v1/health` counts a turn that ended with such an input (`peer_retained_io_turns`), then 300 ms
 // more, in which an owner polling at 1 ms takes hundreds of turns (`peer_retained_io_polls`).
+// FreeBSD's completion queue syncs with aio_fsync, in the kernel, past the seam: the test refuses each
+// (EAGAIN, a full AIO queue's answer), so the sync runs on the queue's fallback worker through the seam.
 
 #include "service.hh"
 #include "support/handler_harness.hh"
@@ -24,6 +26,10 @@
 #include <sys/stat.h>
 #include <thread>
 #include <unistd.h>
+#ifdef __FreeBSD__
+#include <aio.h>
+#include <cerrno>
+#endif
 
 using namespace detent::authority;
 namespace {
@@ -89,6 +95,9 @@ void hold_syncs() {
 	seam.fdatasync_call = &held_fdatasync;
 #endif
 }
+#ifdef __FreeBSD__
+std::atomic<long long> aio_fsyncs_refused{0};
+#endif
 void hold(const std::filesystem::path &directory) {
 	std::lock_guard lock(hold_mutex);
 	held_directory = directory;
@@ -102,6 +111,17 @@ void release() {
 	hold_released.notify_all();
 }
 
+} // namespace
+#ifdef __FreeBSD__
+// FreeBSD's completion queue syncs a file with aio_fsync (O_SYNC, O_DSYNC); refused, it runs the sync on
+// its fallback worker, through the seam.
+extern "C" int aio_fsync(int, struct aiocb *) {
+	++aio_fsyncs_refused;
+	errno = EAGAIN;
+	return -1;
+}
+#endif
+namespace {
 Writer call(Service &service, std::string path, std::string fields) {
 	http::Request r;
 	r.method = "POST";
@@ -237,6 +257,11 @@ int main(int argc, char **argv) {
 	for (auto &service : services)
 		service->drain();
 	services = {};
+#ifdef __FreeBSD__
+	std::cout << "multi-voter persist: " << aio_fsyncs_refused << " aio_fsync refused\n";
+	if (!status && aio_fsyncs_refused == 0)
+		status = fail("no aio_fsync was refused: the seam's holds did not meet FreeBSD's native syncs");
+#endif
 	if (!status)
 		std::cout << "multi-voter persist: a retained input waits for the write's wake\n";
 	return status;
