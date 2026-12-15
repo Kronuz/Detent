@@ -5,32 +5,34 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The reader tests count the process's threads through one helper, `tests/detent_reader/thread_count.hh`,
+on macOS (Mach task threads), FreeBSD (`KERN_PROC_INC_THREAD`) and Linux (`/proc/self/task`).
+`test_reader_core`'s fork_adoption, added by reader-segment-release-race (Detent:17e2ea86), read
+`/proc/self/task` on every platform but macOS and failed on FreeBSD ("No such file or directory
+[/proc/self/task]", freebsd-storage-policy's A2 run 261215-081449-4b18b5); `test_reader_switch` had
+its own copy with the FreeBSD path. No product code changes.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 FreeBSD's suite passes `test_reader_core` and `test_reader_switch`: a job running
+  `tests/release/platform/gh_run.sh freebsd-suite` at the head.
+- A2 Both tests pass on macOS: the suite.
+- A3 `threads()` has one definition: `git grep -n "proc/self/task" -- tests src` names only
+  `tests/detent_reader/thread_count.hh`, in a job.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None: test code only.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-15): split out of freebsd-storage-policy's A2 failure; freebsd-storage-policy
+  lands after it.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: the lead's own edit.
