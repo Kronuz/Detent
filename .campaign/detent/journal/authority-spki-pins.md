@@ -1,6 +1,6 @@
 # authority-spki-pins: journal
 
-State: ready for review
+State: waiting on jobs 261214-170839-f8ff38 (A2 grep at 539c5824) and CI 49430693180 (A3, code unchanged since 59038620; later commits are docs, which CI ignores)
 Quest: .campaign/detent/quests/authority-spki-pins.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,7 +44,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261214-163737-f073d2 (test_authority_spki_pins: a renewed certificate on the same key is admitted, all three ready; a CA-signed certificate with three's subject on another key is refused, node 3 never ready; plus voter_hosts, multivoter, transport_peers, history_transport at cb6cb681). Earlier pass of spki_pins 2 of 2: 261214-144346-4305cd at a26d095d |
-| A2 | 261214-163759-fc3768 (grep job at cb6cb681) |
+| A2 | 261214-170839-f8ff38 (grep at the fixed head: certificate_sha256, "leaf-certificate pin", "leaf certificate's DER", "certificate pin", certificate_fingerprint over src, include, docs, site, tests, README.md; 261214-163759-fc3768 failed at cb6cb681 on the stale docs, F1) |
 | A3 | CI at 59038620 (run 49430693180; the head cb6cb681 differs by the journal only, which CI ignores). `campaign verify --for A3` queued nothing: the suite gate is CI |
 
 Examined, no criterion: 261214-132321-d509a6 and 261214-134047-814710 (failed: the fixture's missing one-renewed.key, fixed at a26d095d; the rest passed), 261214-163627-fbf6f3 (cancelled, replaced by the evidence jobs), 261209-071952-5750e3, a build and ctest of voter_hosts, private_config and history_large_base at 1871e721 (queued).
@@ -56,6 +56,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ### Messages
+
+- Review F1 fixed (above); N3 and N4 done; N1 and N2 kept as they are by the lead.
 
 - msg-1: done. test_history_transport.cc, test_transport_peers.cc and docs/design/async-drivers-bench/peers_cost.cc call `key_pin` (Detent:136c47f2's parent).
 - msg-2 (a) F3a: done. test_private_config.hh acl() uses `setfacl -bn` on FreeBSD.
