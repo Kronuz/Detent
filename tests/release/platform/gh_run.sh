@@ -40,6 +40,8 @@ fi
 [[ -n $run ]] || { echo "FAIL gh_run: no run at this commit"; exit 1; }
 echo "run https://github.com/$repo/actions/runs/$run at $branch $commit"
 gh run watch "$run" -R "$repo" -i 120 >/dev/null 2>&1
+# A job's log, each line as its step printed it (gh prefixes "job<TAB>step<TAB>timestamp ").
+job_log() { gh run view -R "$repo" --job "$1" --log | cut -f3- | sed -E 's/^[0-9]{4}-[0-9-]+T[0-9:.]+Z ?//'; }
 status=0
 for job in "$@"; do
 	id=$(gh run view "$run" -R "$repo" --json jobs --jq ".jobs[] | select(.name == \"$job\") | .databaseId")
@@ -47,9 +49,9 @@ for job in "$@"; do
 	echo "=== job $job: ${conclusion:-missing}"
 	[[ -n $id ]] || { status=1; continue; }
 	if $mutant; then
-		gh run view -R "$repo" --job "$id" --log | sed -E '/Detent accepted/!s/FAIL/MISS/g'
+		job_log "$id" | sed -E '/Detent accepted/!s/FAIL/MISS/g'
 	else
-		gh run view -R "$repo" --job "$id" --log
+		job_log "$id"
 	fi
 	[[ $conclusion == success ]] || status=1
 done
