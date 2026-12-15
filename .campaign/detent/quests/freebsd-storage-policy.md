@@ -5,32 +5,49 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The authority's `storage_backend` (`auto`, `native`, `fallback`) selects completion's
+`CompletionPolicy` on every platform, not only Linux: FreeBSD's POSIX AIO queue honours `native`
+and `fallback`, and a platform with no native backend (macOS) refuses `native` at startup with a
+named error. Detent pins completion at completion:c4d6fab or newer (one `CompletionPolicy`, no
+`LinuxCompletionPolicy`). FreeBSD's `test_authority_daemon_stop` passes in release-platforms.yml's
+FreeBSD suite with no exclusion: its RLIMIT_FSIZE row runs the daemon under `fallback`, since
+FreeBSD's aio daemons never see the process's file-size limit (rc5-platforms R17).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 `storage_backend` maps to `CompletionPolicy` on Linux and FreeBSD (`auto` Automatic, `native`
+  RequireNative, `fallback` Fallback) and `native` is refused at startup where no native backend
+  exists: unit cases by value per platform (the options parse and the queue the runtime builds,
+  e.g. its `native_available()` and fallback counters after one append), failing without the
+  mapping (--fails-without); the suite passes.
+- A2 `test_authority_daemon_stop` passes on FreeBSD in release-platforms.yml's FreeBSD suite with
+  rc5-platforms' exclusion removed: the gh_run job at the head, and a --fails-without at a mutant
+  that leaves FreeBSD on the native backend.
+- A3 The pin check passes with completion at completion:c4d6fab or newer, and every
+  `LinuxCompletionPolicy` use in Detent is gone (service_runtime.cc, test_transport_peers.cc):
+  the pins check job.
+- A4 [artifact] `docs/LINUX_COMPLETION.md`: "storage_backend" states the policy on every
+  platform, FreeBSD's fallback included, and that macOS refuses `native`.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes completion's `CompletionPolicy { Automatic, RequireNative, Fallback }`
+(completion:c4d6fab, `include/completion/completion.h`); `BsdCompletionQueue(CompletionPolicy)`
+with `native_available()` and `setup_error()`.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-15): split from rc5-platforms (its R17, Blocked on) because the change needs
+  `cmake/dependencies.json` (rc5-install's) and `service_runtime.cc` (voter-read-freshness's,
+  parked); it starts after rc5-install and rc5-platforms land. At start the lead moves
+  `service.cc` and `service_runtime.cc` out of voter-read-freshness's set while that quest is
+  parked, and restores them when this lands. completion:c4d6fab landed on completion main as a
+  library fix (CI run 49511145936 green, FreeBSD included).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
