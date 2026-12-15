@@ -106,4 +106,3 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   probe/detent/reader-shared-chain-flake (pushed) and the local mutant branch can be deleted
   after landing.
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
