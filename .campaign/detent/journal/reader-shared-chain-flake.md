@@ -44,12 +44,20 @@ Probe at the fix: branch probe/detent/reader-shared-chain-flake-a4 (the fix's tr
 
 ## Next
 
-1. When they end: A4 rows from 261215-145042-f3c80c and 261215-145045-927668 (fails-without at
-   the mutant Detent:23285eae: both `FAIL: a thread started since the lookup is listed after 30 s
-   (1 listed, 3 before it)`), 261215-151551-743ea7 (x20 at Detent:71245085); probe run
-   49671978019 (Detent:15240867), then a job at the fix checking that run's counts and that its
-   test code is the fix's. A3: suite 261215-151601-9961b1 and CI 49671984519 at Detent:71245085.
-   A macOS leg with no runner is rerun once. Superseded and cancelled: CI 49667571019.
+1. Probe run 49671978019 (A4 rates; macOS runners congested: rerun once if no runner), then a job
+   at the fix checking its counts and that its test code is the fix's.
+2. CI 49671984519: when it ends, rerun linux-arm64-gcc once (test_support_bound_port, main's)
+   and any macOS leg cancelled with no runner.
+
+## Blocked on
+
+- Lead: main's tests/support/bound_port.sh (bound-port-log-race, Detent:d23f9d6c; outside this
+  quest's file set) races: it reads the log, then `kill -0` finds the pid gone and returns 1
+  without reading the log again, so a daemon that logs and exits between the two loses its port
+  (test_bound_port.sh:15-17, its "direct" case). Seen: CI 49671984519 linux-arm64-gcc
+  `test_bound_port.sh: line 17 exited 1`, direct.log holding the port line. Fix: read the log once
+  more after the pid is gone. Probe at main: 261215-153850-b30db7. Not this quest's; A3's CI waits
+  on it or a rerun.
 
 ## The cause (A1)
 
@@ -110,9 +118,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | this journal, The cause: mechanism with file:line; CI run 49626769608 (probe Detent:9ee27f91): main's test 49 of 400 failed under load, all 49 with a fourth lease and fifth pack kept while the reader held 1 generation; the late-lease hook fails at main's single collection with the CI numbers |
 | A2 | 261215-112955-5e3602 (fails-without, shared_chain_late_lease at the mutant Detent:38574c68), 261215-113002-13e67d (shared_chain and shared_chain_late_lease x50 at the fix, macOS), CI run 49626769608 (Linux gcc: the fix's shared_chain 0 of 400 under load, 0 of 50 idle; late lease passes), CI run 49630143305 at Detent:45a4ed96: linux-x86_64-gcc passed (the suite, shared_chain included) |
-| A3 | 261215-113009-615abc (suite); CI run 49630143305 at Detent:45a4ed96: every leg green but macos-arm64 (main's fork_adoption hang, CI run 49648607146; bindings-macos-15 cancelled with no runner): blocked on lead |
+| A3 | 261215-151601-9961b1 (suite at Detent:71245085: 247 of 247); CI run 49671984519 at Detent:71245085: pending (macOS legs queued); linux-arm64-gcc failed on test_support_bound_port, main's (see Blocked on) |
+| A4 | 261215-145042-f3c80c, 261215-145045-927668 (fails-without at the mutant Detent:23285eae, main's count wait: both lagging-list hooks fail at the 30 s give-up, "1 listed, 3 before it"); 261215-151551-743ea7 (fork_adoption, fork_after_lookup and both lagging-list hooks x20 at Detent:71245085: 20 of 20 ok); probe run 49671978019 at Detent:15240867 (the fix's tree): pending |
 
-Probes examined: 261215-112001-45f8d4 and 261215-112004-b4c31e (local compile probes, cancelled:
+Failed at my test bug, superseded: 261215-145049-c6ff79, 261215-145055-ce84cf (Detent:550f138c,
+a lagging-list variant reused its plain test's store). Probe 261215-153850-b30db7: main's
+test_bound_port.sh x400 at Detent:41df9b63. Probes examined: 261215-112001-45f8d4 and 261215-112004-b4c31e (local compile probes, cancelled:
 the evidence jobs above run the same commands at the same commits).
 
 ## Result
