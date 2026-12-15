@@ -32302,7 +32302,7 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/journal-append-one-barrier",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-14T15:57:03",
@@ -32352,8 +32352,8 @@
       "risk": "high",
       "status": "landed",
       "title": "An append is durable on one barrier",
-      "updated": "2026-12-14T15:58:30",
-      "worktree": "../journal-wt/detent/journal-append-one-barrier"
+      "updated": "2026-12-14T19:27:55",
+      "worktree": ""
     },
     "journal-blocking-wake": {
       "accepted": {
