@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: ready for review
+State: waiting on jobs 261214-231223-70cfff 261214-231225-0cc1dd 261214-231228-4e74e0 261214-231232-45f2f3 261214-231235-fb99ba 261214-231242-a083bc 261214-231245-f3d66a 261214-231247-4fe4a4 261214-225924-775548
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,9 +24,9 @@ the lead's N1 ruling. Code: Detent:c6923bad, Detent:365088af, Detent:9b2e162f.
 
 ## Next
 
-1. Probe 261214-225924-775548 (real full/sdk configures pass check_pins; without the pinned flags it
-   names system lz4/zstd); then State ready for review and the round's jobs (A1 clean install, F2-F4
-   tests, fails-without at the mutants, suite), push for the ci: legs.
+1. Read round 3's jobs (below) and the ci: legs of the push of Detent:2e09bd54 (Release install,
+   CI, Docs); fix what fails. Then the lead: `accept rc5-install correctness --confirm F1=<CI run>
+   F2=261214-231242-a083bc F3=261214-231225-0cc1dd F4=261214-231232-45f2f3`.
 
 ## Blocked on
 
@@ -46,12 +46,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261214-210238-78e011 (clean_install.sh full agent sdk at Detent:fd760871), suite 261214-210230-2b33ae; ci: legs of the push of Detent:fd760871 (pending) |
-| A2 | 261214-210238-78e011 |
-| A3 | 261214-210227-6c0ef5 (self-test rerun at head), 261214-193452-1ef94f (--fails-without at mutant Detent:dcbe8e13) |
-| A4 | 261214-210227-6ce249 (agent-only config rerun at head) |
+| A1 | 261214-231223-70cfff (clean_install.sh full agent sdk at Detent:2e09bd54), suite 261214-231247-4fe4a4, F2 261214-231242-a083bc (fails without: 261214-231245-f3d66a at Detent:c6923bad), F3 261214-231225-0cc1dd (fails without: 261214-231228-4e74e0 at mutant Detent:42ba4ba0), F4 261214-231232-45f2f3 (fails without: 261214-231235-fb99ba at mutant Detent:6fe9ed88); ci: legs of the push of Detent:2e09bd54 (F1: install-macos-arm64) |
+| A2 | 261214-231223-70cfff |
+| A3 | 261214-210227-6c0ef5 (self-test at round 2), 261214-193452-1ef94f (--fails-without at mutant Detent:dcbe8e13); round 3's self-test 261214-231225-0cc1dd keeps the `source-dir` case |
+| A4 | 261214-210227-6ce249 (agent-only config rerun at round 2) |
 
-Round 3 probes: 261214-225924-775548 (real configures vs check_pins, pending); the review's
+Round 3 probes: 261214-225924-775548 (real full and sdk configures pass check_pins with pinned
+lz4/zstd: "pins: 34 dependencies ... no outside input"; without the flags it names system lz4 and zstd
+and zstd's Homebrew config files); the review's
 261214-222432-727451 passed at ab2b6a52: under CMake 4.4 FetchContent copies a toolchain file's
 FETCHCONTENT_SOURCE_DIR_VARINT into the cache, so the old check refused it; a dependency provider from a
 toolchain file leaves no cache entry and no _deps entry for the dependency (my experiment), the gap the
