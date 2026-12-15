@@ -494,6 +494,7 @@ std::shared_ptr<DiskStore> make_disk_store(distribution::RetirementDomain &domai
 	AgentStore::Options agent{};
 	agent.mode = options.artifact_mode;
 	agent.residency = options.residency;
+	agent.residency_cap = options.residency_cap;
 	core->agent = std::make_unique<AgentStore>(io, agent);
 	core->refusal = core->agent->refusal();
 	store->impl_->residency = core->agent->residency();
