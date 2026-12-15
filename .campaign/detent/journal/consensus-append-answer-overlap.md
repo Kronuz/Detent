@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261215-043120-13158b 261215-043122-1bf823 261215-043126-7eebfa
+State: ready for review
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,9 +30,10 @@ section, "driver seed 1: node 3 loop 1 spins").
   while the Core persists or captures ("held chain, capture"). The Core-persist state is reached
   only through persist_/io_job_/completion_ branches ahead of the slot; the capture is the one
   open transition. read-lease.md's D15 paragraph names it.
-- Probes: P1 261215-043120-13158b (d6c8a9f: --lease-held, --lease-slot, driver 20 seeds),
-  P2 261215-043122-1bf823 (95f3ad9 driver: expect the spin), P3 261215-043126-7eebfa (bisect:
-  95f3ad9 with round 5's order, N13 kept: expect pass).
+- Probes (read whole by the lead): P1 261215-043120-13158b at d6c8a9f passed (--lease-held,
+  --lease-slot, driver section 20 seeds, 995 commits); P2 261215-043122-1bf823 at 95f3ad9 failed,
+  "driver seed 1: node 3 loop 1 spins" (the driver's fails-without); P3 261215-043126-7eebfa at
+  64978ed (95f3ad9 with round 5's order, N13 kept) passed: N13 is cleared.
 
 Table (V5): every transition of the slot mechanism, expected outcome, the test that checks it by
 value; "new" rows are round 5's, fails-without at the round-4 code or the named mutant.
@@ -74,11 +75,8 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 
 ## Next
 
-1. Read probes P1-P3 whole (queued behind 32 jobs at load 159 at 04:50); then round 7 evidence
-   (consensus .scratch/r7/submit_evidence.sh, ready) at the fixed head: A1 six arms, A2/A3, the
-   fails-without (held-chain-ungated on --lease-held, the driver section at 95f3ad9, B6's
-   held-after-preparation again), the suite (and consensus_simulation alone), push, CI whole.
-2. State ready for review naming the B6 confirm jobs.
+1. Round 7 evidence at consensus:d6c8a9f (.scratch/r7/submit_evidence.sh), campaign verify, push,
+   CI whole; record ids under Evidence.
 
 ## Decisions
 
