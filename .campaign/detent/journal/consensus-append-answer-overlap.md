@@ -37,7 +37,7 @@ Step 2, the round-5 rules (table below first, then code):
   receipt (1020), as R9; held-unstamped (consensus:30c738a's change) joins the mutant list, killed
   by `--lease-install`. Ruling 22 withdrawn.
 - B4: while a maintenance operation is out with a cutover owed and the Core idle, a turn steps a
-  heartbeat-only Tick (`Core::heartbeat`: the clock and `lease_heartbeat`, nothing of drive), so a
+  heartbeat-only Tick (`Core::lease_tick`: the clock and `lease_heartbeat`, nothing of drive), so a
   leased leader sends each peer a keepalive each heartbeat; the capture still persists first.
 - B5 (a)+(b): (a) a frame whose full step needs no storage is stepped whole at its lease step, done:
   PreVoteRequest, and ReadIndexRequest/ReadIndexResponse of a term at or below the node's (a later
@@ -54,6 +54,7 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 | L8-L13 | leader lease step, answers (keepalive's, early, completing, failure in flight, superseded) | as the leader table (credited; done or held) | read_lease_test leader-answers (round 4) |
 | L14 new | follower, ReadIndexResponse of its term, Worker waiting, an append held | stepped whole, done: Ready -> ReadReady once applied (at once here), NotLeader -> Reject at once; the held append stays and steps whole later | worker_test --lease-slot "slot, reads"; mutant reads-held |
 | L15 new | leader, ReadIndexRequest of its term while persisting, a completing answer held | stepped whole, done: admitted; its probe goes at the next drive; answered Ready after the persist; the held answer stays | --lease-slot "slot, leader"; mutant reads-held |
+| L15b new | leader persisting, a peer with no flight out, a ReadIndexRequest | admitted, nothing sent until the persist ends (the probe would carry the non-durable entry); then the probe goes and the read is answered Ready at the commit it arrived to | read_lease_test leader-answers "read:"; mutant admit-probes-busy |
 | L16 new | PreVoteRequest while the Worker waits | answered at once (guard), done | --lease-slot "slot, storage" (refused at once); mutant prevote-held |
 | L17 new | ReadIndexResponse of a later term | not done (its step persists the term): held, replacing | --lease-slot "slot, reads" (term 2 after the step) |
 | L18 | vote, TimeoutNow, InstallRequest, Gone, PreVoteResponse, VoteResponse, SnapshotResponse, a term not yet durable | not done: held | --lease-slot "slot, link", lease-cover |
@@ -77,7 +78,7 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 | T3 | Core busy (persist, completion, capture) | Tick: keepalives each heartbeat | "slot, leader", overlap-leader |
 | T4 new | maintenance op out, cutover owed, Core idle | heartbeat step: a keepalive to each peer each heartbeat, no commit or entries, lease held | --lease-slot "slot, cutover"; mutant cutover-no-heartbeat |
 | T5 | output not taken | nothing | "slot, own batch" |
-| A1+ new | append_overlap with each follower reading every 20 ms; checkpoint arm with the leader checkpointing too | A1's checks hold (no lapse, aging < 3 heartbeats, answers on arrival, grants leave a lease, every write applied) | append_overlap `reads`, `checkpoint`; fails without at consensus:a0a9561 |
+| O1 new | append_overlap with each follower reading every 20 ms; checkpoint arm with the leader checkpointing too | A1's checks hold (no lapse, aging < 3 heartbeats, answers on arrival, grants leave a lease, every write applied) | append_overlap `reads`, `checkpoint`; fails without at consensus:a0a9561 |
 
 
 Session 7 (fix round 4, durability review r3 CHANGES at consensus:1ce81f2, D219; V5: table first,
@@ -302,10 +303,17 @@ The mechanism, "the lease step" (read-lease.md, new section):
 Without `lease_drift` nothing changes (lease step off, no keepalives, answers as today), so the
 Driver and lease-free hosts keep today's behavior.
 
+Code: consensus:6157eb9 (append_overlap `reads` arm, CTest consensus_append_overlap_reads; the
+leader checkpoints in the `checkpoint` arm), consensus:be052b8 (core.h, worker.h, tests, docs,
+mutants: 54, every search text once; tools/mutants.sh --check 17 and driver_mutants.py check 45
+still apply). Probe 261214-194951-12a838 at be052b8 (read_lease_test, worker_test lease modes and
+whole, append_overlap six arms), pending.
+
 ## Next
 
-1. Read a46f0e (worker_test whole at 773258f, scarce probe); set the pools; then round 5's code by
-   the table, tests per row, mutants; evidence; State ready for review.
+1. Read a46f0e (worker_test whole at 773258f, scarce probe): set partial_control_pack's pools.
+2. Read 12a838 whole: fix what fails; then the round's evidence (A1 arms and fails-without at
+   consensus:a0a9561's core.h/worker.h, A2/A3, 54 mutants, warm build, verify), push, State.
 
 Round 4 (done):
 
@@ -571,7 +579,8 @@ Round 4 evidence at consensus:a0a9561 (pushed; CI run 49426991682), each after p
    three heartbeats at every measured pass (left > l_L - 300), the doc's "anchors age by a
    heartbeat and a round trip, not by a persist"; the lapse check alone let Ruling 18's hole
    through at 300-600 ms (consensus:8d975b0).
-22. held-unstamped is equivalent under the host contract (Receive::at never runs ahead of the
+22. (Withdrawn in round 5: the reviewer's R9 kills it with turns ticking below the receipt;
+   `--lease-install` now does.) held-unstamped is equivalent under the host contract (Receive::at never runs ahead of the
    Tick clock), so it is retired: a held frame's `at` moves the clock only if its lease step did not
    (core.h: an install in progress), and the Core leaves an install only at InstallActivated, which
    the Worker steps after a Tick at the turn's time, at or after every receipt it was handed. By
@@ -584,5 +593,14 @@ Round 4 evidence at consensus:a0a9561 (pushed; CI run 49426991682), each after p
    lease part answered at once, and a TimeoutNow ends the term's leases. With pipeline > 1 a later
    flight replacing a held one fails its log check and the leader rewinds (a refusal, then a
    resend): throughput while the Worker waits, never safety; Detent runs pipeline 1.
+25. Round 5 (B5): the newest non-done frame of a sender replaces its held one whatever the kinds
+   (D219's same-term rule goes). Dropping a never-stepped frame is a message lost on the wire; the
+   doc's cost table names each sender's recovery (a dropped TimeoutNow aborts the transfer, the
+   leader steps down). Read frames and pre-votes are stepped whole at their lease step (no storage),
+   so they never displace and are never displaced. Busy only while not ready or output waits.
+26. B4: `Core::lease_tick` (named so, not `heartbeat`, beside `lease_heartbeat`) is a Tick's clock and
+   a busy-shaped keepalive step: no drive, no CheckQuorum, no commit; the capture persists first.
+27. A leader admitting a read at a lease step sends no probe while it persists (`!busy()` guard in
+   admit_read): replicate sends up to last_index(), which includes the persisting batch.
 24. N4 (Peers::admit ends its pass at a Busy frame) is in peers.h, outside the file set: read-lease.md
    now says so; after B1 and B2 a leader's frames to a follower are Busy only behind another kind.
