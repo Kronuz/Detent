@@ -32601,7 +32601,114 @@
       "worktree": ""
     },
     "journal-compat": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-14T18:07:25",
+          "base": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
+          "blobs": {
+            "CHANGELOG.md": "100644:9fd40334d7e18475bb4c13908fba8ef54c816e40",
+            "docs/mechanisms/compatibility.md": "100644:7c96a7071667d593a9ccfba5984b6964a770164b",
+            "docs/mechanisms/framing.md": "100644:23483e4edcaaf3629b480212cc747830c791f5b2",
+            "docs/mechanisms/recovery-sync.md": "100644:14d68ac7e8f04756fe934bea9b807d88efefa7fb",
+            "fuzz/fuzz_framing.cc": "100644:fe620a70a89a622b56a7302ba3b8e261aa3a8be2",
+            "fuzz/fuzz_turn_log.cc": "100644:8d25a96dced476e3da2d8be48770dca79225dd1f",
+            "include/journal/artifact.h": "100644:70b67d34dac16329400863c90cd22aa9aecc800e",
+            "include/journal/codec.h": "100644:e46ffda02c8ac019ba211e13629763dfb5a973b5",
+            "include/journal/framing.h": "100644:997dffb0b987bdab0269e7df657f17efc576834a",
+            "include/journal/host.h": "100644:54b10cf343a5b0a6786e292461f0603a4d9bfbba",
+            "include/journal/host_table.h": "100644:2b1453ea4af305b984bcba3c4e476be6c2244786",
+            "include/journal/journal.h": "100644:3cd88e4a4877e8bd7092883b18ff922b2d323bc6",
+            "include/journal/store.h": "100644:a70c7ea5561fdec8766c7fe57afdf3f16c02a22a",
+            "include/journal/turn_driver.h": "100644:9395ff2df3bba66d5f8de3e5fa2a0171caa381bb",
+            "include/journal/turn_log.h": "100644:e49a0c8312c637473e4f7b2418cc89bd69030976",
+            "include/journal/turn_log_format.h": "100644:2ec9a5542ce9486449d0c1666ac531cd57f06b39",
+            "test/compat_cases.h": "100644:1b720451db8873741e8bfa72c2279eed90e536d2",
+            "test/host_test.cc": "100644:81fd334d4ad5b1084deab71fb8b02e641e64aee7",
+            "test/mutants.py": "100644:ba658a9e164d548fcf27a08419819ddb6272355f"
+          },
+          "by": "review",
+          "commit": "496f8beab756627beadf873c63e313bc269db701",
+          "criteria": "fb31c008cb1c866d",
+          "diffs": {
+            "CHANGELOG.md": "c6c68d47425ecaf0",
+            "docs/mechanisms/compatibility.md": "e359a9bc2236701a",
+            "docs/mechanisms/framing.md": "5a96ce6cac031ded",
+            "docs/mechanisms/recovery-sync.md": "bb8e3a26c72ec45f",
+            "fuzz/fuzz_framing.cc": "7031852b965dee86",
+            "fuzz/fuzz_turn_log.cc": "d4f67bf7af1adde2",
+            "include/journal/artifact.h": "a232938f26555747",
+            "include/journal/codec.h": "23fa40b7e40b79b9",
+            "include/journal/framing.h": "7391116e20c4f5c8",
+            "include/journal/host.h": "720b6ef12e303471",
+            "include/journal/host_table.h": "d75574aeb5110c38",
+            "include/journal/journal.h": "d810583abb792463",
+            "include/journal/store.h": "b49b30850400c0dc",
+            "include/journal/turn_driver.h": "ae3ec335e2a8c8f9",
+            "include/journal/turn_log.h": "6ebb3bf5939bd5af",
+            "include/journal/turn_log_format.h": "13b76cce29f3b4f0",
+            "test/compat_cases.h": "2440978daf5a6ea4",
+            "test/host_test.cc": "0d3766cfe7e92d6b",
+            "test/mutants.py": "936f625bf2d667a2"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "496f8beab756627beadf873c63e313bc269db701",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261214-171459-9201e9",
+                  "level": "light",
+                  "seconds": 324.2,
+                  "state": "done",
+                  "what": "journal-compat check suite at 496f8beab756"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-journal-compat/run.sh",
+                  "commit": "496f8beab756627beadf873c63e313bc269db701",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261214-171458-21fbf2",
+                  "level": "light",
+                  "seconds": 41.2,
+                  "state": "done",
+                  "what": "reviewer probes P1-P5 at the fixed head"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-journal-compat/run.sh",
+                  "commit": "496f8beab756627beadf873c63e313bc269db701",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261214-171458-21fbf2",
+                  "level": "light",
+                  "seconds": 41.2,
+                  "state": "done",
+                  "what": "reviewer probes P1-P5 at the fixed head"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
+          "note": "",
+          "review": "6740ccefaad719d9a666d12eeb8ea0b42477f315",
+          "reviewed": "16765166ad93e775f689062075b209effa149bba",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "bef285c46774b6a66288953e69ab3ff0b97bcea3",
       "branch": "quest/detent/journal-compat",
@@ -32635,7 +32742,7 @@
       "risk": "high",
       "status": "review",
       "title": "The turn log carries a version field; an unknown version is refused as unsupported",
-      "updated": "2026-12-14T16:55:02",
+      "updated": "2026-12-14T18:07:25",
       "worktree": "../journal-wt/detent/journal-compat"
     },
     "journal-delete-flush-by-mode": {
