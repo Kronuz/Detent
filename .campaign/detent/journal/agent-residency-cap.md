@@ -1,6 +1,6 @@
 # agent-residency-cap: journal
 
-State: ready for review (merged main 0164e1cf; docs check + suite rerun at head)
+State: waiting on jobs 261214-192629-43cc43 261214-192632-93df7a (docs check, suite; ready for review at the head; suite may fail only on test_authority_restart_wake/test_authority_daemon_stop, owned by authority-stop-tests)
 Quest: .campaign/detent/quests/agent-residency-cap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,10 +30,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | fails-without 261214-131942-00e6e6 (mutant/arc-cap-ignored 50ce7bcf: cap never applied; capped test must fail); passing run 261214-131157-d709a9 |
-| A2 | 261214-131157-d709a9 (`defaults`, test_managed_config) |
+| A1 | 261214-160601-e1c7d7 (passed at abad76ae); fails-without 261214-131942-00e6e6, 261214-160253-b279ad |
+| A2 | 261214-160601-e1c7d7 |
 | A3 | docs/mechanisms/store-residency.md, "The cap" |
-| A4 | suite 261214-150112-c86a67 (261214-132015-be69fb failed on main's certificate_fingerprint, fixed at 9a66d443) |
+| A4 | suite 261214-192632-93df7a, docs check 261214-192629-43cc43 (earlier 261214-160608-27aaa7 and 261214-160603-6d674b failed on red main / missing docs rows, fixed by merge of 0164e1cf) |
 
 ## Result
 
