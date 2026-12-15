@@ -1,6 +1,6 @@
 # authority-spki-pins: journal
 
-State: waiting on jobs 261214-144346-4305cd (spki_pins at the fixture fix) and CI run 49411756489 at a26d095d (FreeBSD leg)
+State: waiting on jobs 261214-163627-fbf6f3 (test_system_runner_runtime, the CI-red test) and CI at the pushed head; FreeBSD leg blocked on the lead (see Blocked on)
 Quest: .campaign/detent/quests/authority-spki-pins.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,19 +22,17 @@ Edits to vrf's five files (node.cc, node.hh, service.cc, service.hh, service_run
 
 ## Doing
 
-Round 2 code at Detent:a26d095d. Root cause of the spki_pins failure (job 814710's log): node 1 exited with "authority TLS key: cannot open private configuration": the fixture made `one-renewed.pem` on one's key but no `one-renewed.key` (not a consensus fault; node 1 never ran). Fixed in tls_certificates.cmake (copy of one.key). Job 4305cd reruns the test; CI 49411756489 runs the FreeBSD leg at the head. The journal commit after a26d095d is not pushed, to keep that CI run alive.
+Main merged again (pins consensus efab17c). CI 49411756489 at a26d095d was red on one test, test_system_runner_runtime: test_mixed.py's `test_shared_scope_credentials_remain_producer_specific` wrote placeholder `.pem` files while tests/detent_system/authority.py reads `<name>.spki` (not a fixture gap: that test builds its own fake directory). Fix: the test writes a `<name>.spki` pin per voter. Job fbf6f3 runs test_system_runner_runtime and test_support_ports at the fix.
 
 ## Next
 
-1. Read 4305cd whole (grep -a FAIL).
-2. Read the freebsd-x86_64 leg of CI 49411756489 whole for test_restart_wake (F3c) and the private_config tests (F3a).
-3. Commit State ready for review, `campaign job submit --for A1` and `campaign verify authority-spki-pins --for A3`.
+1. Read fbf6f3 whole (grep -a FAIL); read CI at the head.
+2. Commit State ready for review, `campaign job submit --for A1`, `campaign verify authority-spki-pins --for A3`.
+3. FreeBSD proof: see Blocked on.
 
 ## Blocked on
 
-Nothing. The lead widened the file set to tests/detent_relay/test_relay_service.py (required: it wrote `certificate_sha256`, now an unknown field); the change stays.
-
-Waiting: d509a6 (queued) and CI at f8ced69a (queued). When they report, read the freebsd-x86_64 leg whole for test_restart_wake and the private_config tests, then State ready for review and A1/A3 evidence.
+Lead: the FreeBSD leg does not run at this branch. ci.yml sets `freebsd: false` (main and every branch), so the shared workflow's freebsd-x86_64 job is skipped. The FreeBSD runs rc5-platforms read (run 49327337465, "freebsd-suite", "freebsd-acl-*") come from `.github/workflows/release-platforms.yml`, which exists only on quest/detent/rc5-platforms (push trigger for quest/** with changes under tests/release/platform/** or the workflow; workflow_dispatch needs it on main). Options: (1) the lead lands release-platforms.yml on main, then dispatches it on this branch; (2) the lead merges this branch's head into rc5-platforms (or a throwaway branch carrying the workflow) so it runs; (3) set `freebsd: true` in ci.yml for this branch (.github is outside my set). Recommend (2). My FreeBSD fixes are in tests/detent_authority/test_private_config.hh (F3a) and test_restart_wake.cc (F3c), nothing else; F3c is unproven until a FreeBSD run reads them.
 
 ## Evidence
 
