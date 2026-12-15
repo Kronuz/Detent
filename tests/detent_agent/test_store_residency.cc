@@ -90,13 +90,21 @@ void evict(int fd) {
 	if (!info.st_size)
 		return;
 	check(::fsync(fd) == 0);
-#ifdef __APPLE__
+#ifndef __APPLE__
+	check(::posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED) == 0);
+#endif
+#ifndef __linux__
+	// FreeBSD's DONTNEED releases the buffer cache's hold and only deactivates the pages; invalidating
+	// a mapping frees the clean, unwired ones (vm_object_page_remove). macOS has no fadvise.
 	auto *map = ::mmap(nullptr, std::size_t(info.st_size), PROT_READ, MAP_SHARED, fd, 0);
 	check(map != MAP_FAILED);
-	(void)::msync(map, std::size_t(info.st_size), MS_INVALIDATE); // wired pages refuse it
+	const int invalidated = ::msync(map, std::size_t(info.st_size), MS_INVALIDATE);
 	::munmap(map, std::size_t(info.st_size));
+#ifdef __FreeBSD__
+	check(invalidated == 0); // wired pages stay without an error
 #else
-	check(::posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED) == 0);
+	(void)invalidated; // macOS refuses a range with wired pages
+#endif
 #endif
 }
 // The file's pages in the page cache, and its pages, by mincore on a fresh mapping.
