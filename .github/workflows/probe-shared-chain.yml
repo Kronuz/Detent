@@ -1,0 +1,52 @@
+name: probe-shared-chain
+on:
+  push:
+    branches: ['probe/detent/reader-shared-chain-flake']
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: linux-x86_64-gcc shared_chain probe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build
+      - name: Configure
+        env: { CC: gcc, CXX: g++ }
+        run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g -D_GLIBCXX_ASSERTIONS"
+          -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=OFF
+      - name: Build
+        run: cmake --build build --parallel 4 --target test_reader_core
+      - name: Probe
+        working-directory: build/tests/detent_reader
+        run: |
+          set +e
+          echo "nproc $(nproc)"
+          echo "== the late lease, one collection per delta (main's test): must FAIL"
+          ./test_reader_core probe_late_lease_once; echo "exit $?"
+          echo "== the late lease at the fix: must pass"
+          ./test_reader_core shared_chain_late_lease; echo "exit $?"
+          # Main's test, 4 at once beside 8 CPU hogs, 100 rounds: 400 runs.
+          run() { # $1 test, $2 tag
+            pids=(); for i in $(seq 8); do (while :; do :; done) & pids+=($!); done
+            fails=0; runs=0
+            for round in $(seq 100); do
+              tp=(); for k in 1 2 3 4; do ./test_reader_core "$1" > "out-$2-$k.txt" 2>&1 & tp+=($!); done
+              wait "${tp[@]}"
+              for k in 1 2 3 4; do
+                runs=$((runs+1))
+                if ! grep -q '^ok' "out-$2-$k.txt"; then fails=$((fails+1)); cat "out-$2-$k.txt"; fi
+              done
+            done
+            kill "${pids[@]}"; wait 2>/dev/null
+            echo "== $1 under load: $fails of $runs failed"
+          }
+          run probe_chain_main main
+          run shared_chain fix
+          echo "== shared_chain 50 runs at the fix, no load"
+          f=0; for i in $(seq 50); do ./test_reader_core shared_chain > o.txt 2>&1 || { f=$((f+1)); cat o.txt; }; done
+          echo "== shared_chain at the fix, no load: $f of 50 failed"

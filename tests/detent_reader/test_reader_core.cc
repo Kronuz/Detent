@@ -1274,6 +1274,63 @@ void chain(const std::filesystem::path &root, std::int64_t late) {
 		                         " bytes more: the full segment (" + std::to_string(full) + ") was not offered");
 }
 void shared_chain(const std::filesystem::path &root) { chain(root, 0); }
+// Probe only (never lands): main's shared_chain with what each collection kept, printed on failure.
+void probe_chain_main(const std::filesystem::path &root) {
+	const auto store = root / "probe-chain";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
+	const auto full = largest_segment(store);
+	Opened r(store);
+	CHECK(get(r.handle, "a:k00005", DETENT_OK) == 5);
+	std::uint64_t steady = 0;
+	std::string history;
+	for (std::int64_t n = 2; n != 22; ++n) {
+		CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", n}}, {}) == std::uint64_t(n));
+		writer.collect();
+		const auto kept = leases(store);
+		const auto generations = t::stats(r.handle).generations;
+		std::size_t packs = 0;
+		for (const auto &file : std::filesystem::directory_iterator(store))
+			packs += file.path().extension() == ".pack";
+		CHECK(get(r.handle, "a:k00005", DETENT_OK) == n);
+		const auto charged = t::stats(r.handle).mapped_bytes;
+		history += " n=" + std::to_string(n) + ":leases=" + std::to_string(kept) + ",packs=" + std::to_string(packs) +
+		           ",reader_generations=" + std::to_string(generations) + ",charged=" + std::to_string(charged);
+		if (n == 11)
+			steady = charged;
+		else if (n > 11 && charged > steady)
+			throw std::runtime_error("publish " + std::to_string(n) + " holds " + std::to_string(charged) +
+			                         " mapped bytes, more than the tenth delta's " + std::to_string(steady) +
+			                         " (full " + std::to_string(full) + "):" + history);
+	}
+}
+// Probe only: the late lease with one collection per delta, as main's test does.
+void probe_late_lease_once(const std::filesystem::path &root) {
+	const auto store = root / "probe-late";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
+	Opened r(store);
+	CHECK(get(r.handle, "a:k00005", DETENT_OK) == 5);
+	std::uint64_t steady = 0;
+	int held = -1;
+	for (std::int64_t n = 2; n != 22; ++n) {
+		CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", n}}, {}) == std::uint64_t(n));
+		writer.collect();
+		const auto kept = leases(store);
+		if (n == 15 && held >= 0)
+			::close(std::exchange(held, -1));
+		CHECK(get(r.handle, "a:k00005", DETENT_OK) == n);
+		if (n == 13)
+			held = hold_lease(store, "a");
+		const auto charged = t::stats(r.handle).mapped_bytes;
+		if (n == 11)
+			steady = charged;
+		else if (n > 11 && charged > steady)
+			throw std::runtime_error("publish " + std::to_string(n) + " holds " + std::to_string(charged) +
+			                         " mapped bytes, more than the tenth delta's " + std::to_string(steady) +
+			                         " (leases kept " + std::to_string(kept) + ")");
+	}
+}
 // The writer's lease on a superseded generation outlives the collection after the next delta.
 void shared_chain_late_lease(const std::filesystem::path &root) { chain(root, 13); }
 // The process's threads as the kernel counts them: nothing a sanitizer takes for synchronization.
@@ -1405,6 +1462,8 @@ int main(int argc, char **argv) {
 	    {"shared_segments", shared_segments},
 	    {"shared_chain", shared_chain},
 	    {"shared_chain_late_lease", shared_chain_late_lease},
+	    {"probe_chain_main", probe_chain_main},
+	    {"probe_late_lease_once", probe_late_lease_once},
 	    {"fork_adoption", fork_adoption},
 	    {"fork_after_lookup", fork_after_lookup},
 	    {"regrow", regrow},
