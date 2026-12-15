@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: working
+State: waiting on jobs 261215-043120-13158b 261215-043122-1bf823 261215-043126-7eebfa
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -74,11 +74,11 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 
 ## Next
 
-1. Read round 6's jobs whole (grep -a FAIL) and CI on 95f3ad9; then State ready for review and
-   `campaign accept consensus-append-answer-overlap durability --confirm B6=<suite job>` is the lead's.
-2. Round 6 evidence at the fixed head: A1 six arms, fails-without (main; the B6 mutant on the
-   checkpoint arm and --lease-slot), A2/A3, the mutants, R11 crash model, warm build, verify; push;
-   CI; State ready for review naming the B6 confirm jobs.
+1. Read probes P1-P3 whole (queued behind 32 jobs at load 159 at 04:50); then round 7 evidence
+   (consensus .scratch/r7/submit_evidence.sh, ready) at the fixed head: A1 six arms, A2/A3, the
+   fails-without (held-chain-ungated on --lease-held, the driver section at 95f3ad9, B6's
+   held-after-preparation again), the suite (and consensus_simulation alone), push, CI whole.
+2. State ready for review naming the B6 confirm jobs.
 
 ## Decisions
 
@@ -101,16 +101,7 @@ fails-without main 39edcd, e0a05c, round 4 cb7bf6, 3cd25d, 236e0b; A2/A3 261214-
 54 mutants 261214-203748-732d2f through 261214-204043-639561; suite 261215-003351-9ee04d (210/210).
 The durability review r5 read each (its section 2).
 
-Round 6 (B6), probes before evidence:
-- 261215-021851-4b2804 at the held-after-preparation mutant (consensus:d985334 on b360fd0), failed
-  as required: "slot, preparation" commit 1 at both operations (x 2); commit stall 13,094 ms
-  (300-600) and 4,326 ms (100-200) over the bounds 12,000 and 4,000; leases 0 lapsed.
-- 261215-022425-283fd5 at consensus:b37502b: stall 8,195 ms and 3,042 ms, both arms pass; 3 lease-slot
-  FAILs, the tests': "slot, checkpoint" expected the follower's resend held through the checkpoint
-  (B6's behavior), and "slot, preparation" ran no clock for y's commit. Fixed at consensus:95f3ad9.
-- 261215-023619-4dfc6f at consensus:95f3ad9 passed, read whole (0 FAIL): read_lease_test 21 ok;
-  worker_test lease-cover 20/0, lease-slot 119/0, lease-install 16/0, lease-held 6/0, whole 96378/0;
-  append_overlap six arms passed, 0 lapsed, checkpoint stall 8,195 ms (300-600) and 3,042 ms (100-200).
+Round 6 probes (4b2804 at the mutant, 283fd5, 4dfc6f): this journal at Detent:84b06dda.
 
 Round 6 evidence at consensus:95f3ad9 (pushed), the B6 confirm jobs:
 - A1: 300 600 261215-024624-f881b2, 100 200 261215-024627-2bbefc, 300 600 checkpoint
