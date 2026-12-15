@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,21 +10,29 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 Round 4: A1's git_version.sh no-change rows failed at Detent:ed7f0fc4 (261214-231500-f87515: Ninja 58
-compiles and links, Make 7), and F4's mutant 62d2ac failed the same row, so it proved nothing. The class:
-every generated file in the build (table in tests/release/install/README.md "Generated files"). Code
-Detent:f7572a7d: the commit moves to detent_source_commit.h, included only by version.cc (the
-`detent_version` static library, whole-archived into libdetent_reader); version.h holds the release,
-at configure; the export lists use file(CONFIGURE) and are LINK_DEPENDS. git_version.sh rows: no-change
-rebuild and no-change reconfigure (0 compiles/links, no generated file rewritten, each generator), and a
-new commit compiles only version.cc.
-- Probe 261215-015023-899aa5 (Ninja -d explain, make --debug=b at Detent:ed7f0fc4): why the old code rebuilt.
-- Probe 261215-014955-cacb72: git_version.sh at Detent:f7572a7d.
+compiles and links, Make 7); F4's mutant 62d2ac failed the same row, so it proved nothing.
+- Cause (probe 261215-015023-899aa5, `ninja -d explain` at Detent:ed7f0fc4): "output ... older than most
+  recent input _deps/sha256-src/..." for every object. The machine's environment sets
+  CMAKE_CXX_COMPILER_LAUNCHER=ccache with `file_clone = true`: a cache hit is an APFS clone with the
+  cached object's old mtime, older than the sources FetchContent just checked out. Not the version
+  stamp: the split alone (probe 261215-014955-cacb72 at Detent:f7572a7d) failed the same 58/7.
+  Fix Detent:e333147c: git_version.sh configures with empty C/CXX launchers.
+- The class anyway (lead's steps 1-3), Detent:f7572a7d: table in tests/release/install/README.md
+  "Generated files". The commit moves to detent_source_commit.h (file(CONFIGURE), only on change),
+  included only by src/detent_reader/version.cc, the `detent_version` static library (whole-archived
+  into libdetent_reader, linked by every binary through detent_cli); version.h holds the release at
+  configure; the export lists use file(CONFIGURE) and are LINK_DEPENDS of their library. Binaries print
+  the commit from detent_version(); consumer.c prints detent_version() and DETENT_VERSION_STRING.
+- git_version.sh rows per generator: no-change rebuild and no-change reconfigure each compile and link 0
+  and rewrite no generated file; a new commit compiles only version.cc.
+- Mutants on Detent:47d8a8cd (merge of main): mutant/rc5-install-stamp (Detent:cbca46d4, the commit header
+  written with file(WRITE) at every build), mutant/rc5-install-F4-r4 (Detent:0912176e, git without
+  safe.directory: the other-user row).
 
 ## Next
 
-1. Read the two probes; if the rebuild cause is outside the table, fix it there.
-2. Mutant at the old stamping (killed by the no-change row); F4 mutant at F4's own change.
-3. A1 suite, clean_install, git_version; State ready for review; F1-F4 confirms for the lead.
+1. Read round 4's jobs (Evidence); push; then the lead: accept correctness --confirm F1=<Release install
+   run> F2=<docs job> F3=<pins job> F4=<git_version job>.
 
 ## Blocked on
 
