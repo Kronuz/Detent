@@ -1,6 +1,6 @@
 # bound-port-log-race: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/bound-port-log-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
