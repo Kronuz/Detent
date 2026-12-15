@@ -124,6 +124,7 @@ inline bool no_extended_acl(int fd) {
 #if defined(__linux__)
 	if (::fgetxattr(fd, "system.posix_acl_access", nullptr, 0) >= 0 || (errno != ENODATA && errno != EOPNOTSUPP))
 		return false;
+	return true; // MUTANT: no system.nfs4_acl check.
 	unsigned char acl[1024]; // A trivial ACL is a few dozen bytes; a larger one (ERANGE) is refused.
 	const auto size = ::fgetxattr(fd, "system.nfs4_acl", acl, sizeof acl);
 	if (size < 0)
