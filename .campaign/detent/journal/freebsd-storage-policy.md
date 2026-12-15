@@ -1,6 +1,6 @@
 # freebsd-storage-policy: journal
 
-State: waiting on jobs 261215-081440-1df40d 261215-081442-a0571b 261215-081445-e60b21 261215-081447-2531f0 261215-081449-4b18b5 261215-081452-becd3e 261215-081454-6d1e9a 261215-081454-296cc2
+State: ready for review
 Quest: .campaign/detent/quests/freebsd-storage-policy.md (the lead's; never edit it)
 
 ## Doing
