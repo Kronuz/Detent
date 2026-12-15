@@ -14339,6 +14339,19 @@
         ]
       },
       "text": "journal-append-one-barrier landed: unlocks journal-compat"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T16:26:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T16:26:26",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "install is the owner's; agent-campaign:0f9e62b (quest-prs) added to pending installs",
+      "id": "msg-1244",
+      "notice": "skill landed 0f9e62b54e09ecfd7fc7781aac49c4aa79fab625",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:0f9e62b campaign: land quest-prs (#54)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
