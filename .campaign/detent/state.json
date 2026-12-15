@@ -51585,6 +51585,8 @@
       "after": [
         "reader-test-thread-count"
       ],
+      "base": "d5ad845527f6b6cf1e85337dd4e4907fab6e1ce5",
+      "branch": "quest/detent/reader-shared-chain-flake",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -51607,9 +51609,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
-      "updated": "2026-12-15T10:43:19"
+      "updated": "2026-12-15T11:12:11",
+      "worktree": "../Detent-wt/detent/reader-shared-chain-flake"
     },
     "reader-test-thread-count": {
       "accepted": {},
