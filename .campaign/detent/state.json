@@ -48635,13 +48635,19 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
+      "parked": "2026-12-14T19:28:20",
       "provides": [],
-      "reason": "D204-D208 answered Q1-Q10",
+      "reason": "composes the release: A1-A4 run on the integrated source once rc5-install, rc5-platforms and rc5-services land",
       "repo": ".",
       "risk": "critical",
-      "status": "planned",
+      "status": "blocked",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-09T07:15:58",
+      "until": [
+        "rc5-install",
+        "rc5-platforms",
+        "rc5-services"
+      ],
+      "updated": "2026-12-14T19:28:20",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
