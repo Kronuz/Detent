@@ -233,6 +233,13 @@ Driver and lease-free hosts keep today's behavior.
 
 ## Next
 
+1. Read round 4's jobs whole (grep -a FAIL): A1 four arms pass, the four fails-without fail, A2/A3,
+   53 mutants killed, 714398 passes (held-unstamped equivalent), suite fbfa07, F5 main f6215b, CI
+   49426991682 (macos-x86_64 groups_budgets in particular). Fix what fails; then State ready for
+   review and the lead's whole-mechanism re-review at max.
+
+Older:
+
 1. Read 261214-133859-996444 and the evidence jobs whole (grep -a FAIL); then `campaign verify`
    (after the warm build), push, CI.
 2. Green: State ready for review at that head; evidence: A1 append_overlap 300-600 and 100-200 as
@@ -357,6 +364,8 @@ Round 4 evidence at consensus:a0a9561 (pushed; CI run 49426991682), each after p
   hold-busy-only 261214-161241-26bd8f, held-while-waiting 261214-161245-2c36ef,
   application-waits-maintenance 261214-161249-ff1234, held-uncovered 261214-161253-254eda,
   held-any 261214-161256-f7ce18, driver-serves-leases 261214-161300-1f53ac.
+  Read so far: F5 at a0a9561 0a4ac9 passed 30 of 30 budgets runs (macOS arm64); mutant
+  anchor-at-arrival 7639c2 failed (killed). The rest queued behind the suite fbfa07 (running).
   The 1ce81f2 mutant jobs still queued (lease-hold-off 421cb4 and six more) are the previous
   round's, kept as named fails-without jobs.
 
