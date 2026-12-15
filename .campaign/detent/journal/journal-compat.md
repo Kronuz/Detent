@@ -161,3 +161,8 @@ the RecordReader buffer bug, fixed in journal:1676516).
 5. Batches are judged where recovery meets them; replay callbacks before a refusal build unpublished
    state, as the Journal's contract already requires (a later batch can fail).
 6. Reclamation keeps a file of an unsupported version: it is not provably this journal's orphan.
+7. (Lead's ruling on F1, applied) R1 item 1's "an unknown one on a current sector" reads as a
+   fragment header wholly inside one current sector: one write wrote it. A header spanning two
+   sectors may hold two writes (a power-cut tear), so it is not judged; it parses as before.
+8. Host::open's re-partition judge pass moved from repartition() into open, ahead of
+   remove_leftovers: one whole read per old log before any removal, as before (no extra read).
