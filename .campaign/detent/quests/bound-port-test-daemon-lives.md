@@ -5,32 +5,30 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`test_bound_port.sh`'s fake daemons keep running after they log their port, as real daemons do. A
+fake that exits right after logging raced bound_port: a poll just before the line, then `kill -0`
+after the exit, returned 1 with the port in the log (freebsd-storage-policy CI run 49652828880,
+linux-x86_64-gcc and linux-asan-ubsan: "line 17 exited 1: return 1", direct.log holding the line).
+The test from bound-port-log-race (Detent:18e055a7) is on main, so main's CI carries the flake.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The test passes 200 of 200 runs beside CPU load: a job.
+- A2 The suite, and CI's Linux legs green at the head.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None: test only.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-15): the lead's own fix to its own test; bound_port.sh is unchanged (a daemon that
+  dies is reported as dead, as before).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: the lead's own edit.
