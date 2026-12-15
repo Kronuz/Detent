@@ -34,7 +34,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending |
+| A2 | pending |
+| A3 | pending |
+
+Probe (no --for), pending: 261214-230041-ad8f91 at f8411f5f (the pin, no fix), 32 `yes` burners
+beside 5 workers x 10 runs: expect "answered at seal X, the oracle's is Y" with X > Y.
 
 ## Result
 
