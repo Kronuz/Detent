@@ -1,6 +1,6 @@
 # authority-stop-tests: journal
 
-State: waiting on jobs 261214-213747-4ec247 261214-221951-fa21d3 261214-221947-3253d7 261214-221949-e40e41
+State: waiting on jobs 261214-225522-fc944b
 Quest: .campaign/detent/quests/authority-stop-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,12 @@ A1 x3 passed; A1 fails-without failed as intended. Suite 261214-213707-1283ea: 2
 test_authority_frames_service failed ("frames service invariant at 389", the byte-for-byte frames
 check), outside this quest's files and untouched by it. Probes: frames_service x20 at main c4ccd3a0
 261214-221947-3253d7 and at the quest head 261214-221949-e40e41; suite rerun 261214-221951-fa21d3.
+Round 2 close: A2 fails-without 261214-213747-4ec247 failed as intended ("a runtime failure did not
+reach the parent (status 0)"). frames_service x20 passed alone at main (261214-221947-3253d7) and at
+head (261214-221949-e40e41); the suite rerun 261214-221951-fa21d3 failed again only on it (line 389).
+agent-residency-cap's suite 261214-192632-93df7a (942d5c4d) failed on the same invariant: a
+load-sensitive flake outside this quest, not caused by it (this quest changes only two test files
+that do not build into it). Whole-suite probe at main c4ccd3a0: 261214-225522-fc944b.
 
 Round 1 jobs at Detent:5e0a6ce3: A2 261214-202819-578b39 failed on the setup's own check, "the first
 start left 1 journal data files: journal-0000000000000001" (plus manifest, owner.lock): the glob
@@ -40,11 +46,15 @@ setup 261214-202825-21962a failed as intended.
 
 ## Next
 
-1. Read the A2 fails-without, the suite rerun and the frames_service probes; a failure at main is the lead's (report it).
+1. Read 261214-225522-fc944b (suite at main); report frames_service to the lead either way (A3 waits on it).
 
 ## Blocked on
 
-Nothing.
+- lead: A3's suite fails only on test_authority_frames_service ("frames service invariant at 389",
+  byte-for-byte frames vs oracle) under suite load: 2 of 2 suites here, and agent-residency-cap's
+  261214-192632-93df7a; passes x20 alone at main and head. Outside this file set. Options: waive A3's
+  suite on it (`land --waive 261214-221951-fa21d3`), or a quest to fix the flake. Recommend the waive
+  now (main is red on daemon_stop/restart_wake, which this fixes) plus a flake quest.
 
 ## Evidence
 
@@ -58,8 +68,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261214-213727-3e0084; fails without: 261214-213744-68bdad |
-| A2 | 261214-213705-6b7ac2; fails without: 261214-213747-4ec247 (pending) |
-| A3 | 261214-221951-fa21d3 (pending); 261214-213707-1283ea failed on test_authority_frames_service only |
+| A2 | 261214-213705-6b7ac2; fails without: 261214-213747-4ec247 |
+| A3 | <261214-221951-fa21d3 and 261214-213707-1283ea failed only on test_authority_frames_service (pre-existing flake, see Blocked on)> |
 
 ## Result
 
