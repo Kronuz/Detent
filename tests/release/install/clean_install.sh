@@ -43,10 +43,14 @@ for profile in $profiles; do
   # The tarball source: no .git, so the commit comes from the export-substituted .git_archival.txt.
   grep -qx "commit: $commit" "$dir/src/.git_archival.txt" || { fail "the export's .git_archival.txt does not name $commit"; continue; }
   echo "== $profile: configure"
+  # The file API's cmakeFiles reply names every CMake file the configure reads, for check_pins.cmake.
+  mkdir -p "$dir/build/.cmake/api/v1/query"
+  : > "$dir/build/.cmake/api/v1/query/cmakeFiles-v1"
+  # A release build takes lz4 and zstd from the manifest, not the system.
   # shellcheck disable=SC2086
   cmake -S "$dir/src" -B "$dir/build" $generator -DCMAKE_BUILD_TYPE=Release "-DCMAKE_INSTALL_PREFIX=$dir/prefix" \
     -DDETENT_BUILD_TESTS=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_INSTALL_TESTING=ON \
-    $flags ${DETENT_INSTALL_CMAKE_ARGS:-} > "$dir/configure.log" 2>&1 || { tail -40 "$dir/configure.log"; fail "configure"; continue; }
+    -DCOMPRESSORS_LZ4_PINNED=ON -DCOMPRESSORS_ZSTD_PINNED=ON $flags ${DETENT_INSTALL_CMAKE_ARGS:-} > "$dir/configure.log" 2>&1 || { tail -40 "$dir/configure.log"; fail "configure"; continue; }
   cmake "-DBUILD=$dir/build" "-DMANIFEST=$dir/src/cmake/dependencies.json" -P "$here/check_pins.cmake" || { fail "pins"; continue; }
   echo "== $profile: build"
   cmake --build "$dir/build" --parallel "${DETENT_INSTALL_JOBS:-4}" > "$dir/build.log" 2>&1 || { grep -E "error|FAILED" "$dir/build.log" | head -40; fail "build"; continue; }

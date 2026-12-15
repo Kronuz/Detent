@@ -10,8 +10,13 @@ function(detent_source_commit source out)
   find_package(Git QUIET)
   if(GIT_FOUND)
     # Only SOURCE's own repository: a tarball unpacked inside another checkout is not that checkout's commit.
-    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${source}" rev-parse --show-toplevel HEAD
-                    RESULT_VARIABLE code OUTPUT_VARIABLE lines ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+    # safe.directory: another user's build of this checkout (`sudo make install`) still reads its commit.
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -c "safe.directory=${source}" -C "${source}"
+                            rev-parse --show-toplevel HEAD
+                    RESULT_VARIABLE code OUTPUT_VARIABLE lines ERROR_VARIABLE error OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(NOT code EQUAL 0 AND EXISTS "${source}/.git")
+      message(WARNING "git cannot read the checkout ${source}: ${error}")
+    endif()
     if(code EQUAL 0)
       string(REPLACE "\n" ";" lines "${lines}")
       list(GET lines 0 top)
