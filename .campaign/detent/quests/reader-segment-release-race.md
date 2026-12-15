@@ -17,7 +17,7 @@ before the fork).
 
 ## Acceptance criteria
 
-- A1 The cause is named in the journal with the interleaving (who drops the last holder while
+- A1 [manual] The cause is named in the journal with the interleaving (who drops the last holder while
   whom resolves) and every path that can reach `release` or a slot's retirement while a resolve
   holds a raw `Segment*` or a span into its mapping is tabled (site, its guard, the test per
   site); the class is closed, not the instance.
