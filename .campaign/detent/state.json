@@ -48964,7 +48964,7 @@
     "rc5-platforms": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-15T03:36:39",
+          "at": "2026-12-15T03:37:07",
           "base": "e84338d756aff2c562d3678b6e60f9af6d940345",
           "blobs": {
             ".github/workflows/release-platforms.yml": "100644:8e13e44759336274f4f26812b4cd6bcb45fede69",
@@ -48990,7 +48990,7 @@
           },
           "by": "review",
           "commit": "3c03ab68afaf1e5dd97a2c8b12e3f030c95784c7",
-          "criteria": "ffaee7195b55f744",
+          "criteria": "7f35ef3852dabc85",
           "diffs": {
             ".github/workflows/release-platforms.yml": "699ac246abef6b33",
             "include/detent/config_trust_internal.hh": "16c567faba361475",
@@ -49086,7 +49086,7 @@
       "risk": "high",
       "status": "review",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "updated": "2026-12-15T03:36:39",
+      "updated": "2026-12-15T03:37:07",
       "worktree": "../Detent-wt/detent/rc5-platforms"
     },
     "rc5-release-candidate": {
