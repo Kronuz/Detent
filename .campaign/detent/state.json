@@ -14438,6 +14438,30 @@
         "todo": "1c5bf0d9"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-services (nothing moved it for 3 h: working; new): `campaign status rc5-services`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T19:22:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T19:22:53",
+      "by": "campaign",
+      "closed": "started rc5-install and authority-stop-tests; rc5-release-candidate next",
+      "id": "msg-1251",
+      "items": {
+        "authority-stop-tests": "frees tests/detent_authority/test_restart_wake.cc, tests/detent_authority/test_daemon_stop.sh for authority-stop-tests",
+        "rc5-install": "rc5-install",
+        "rc5-release-candidate": "frees docs/design/release-candidate.md for rc5-release-candidate"
+      },
+      "settles": {
+        "start": [
+          "authority-stop-tests",
+          "rc5-install",
+          "rc5-release-candidate"
+        ]
+      },
+      "text": "authority-spki-pins landed: unlocks rc5-install; frees tests/detent_authority/test_restart_wake.cc, tests/detent_authority/test_daemon_stop.sh for authority-stop-tests; frees docs/design/release-candidate.md for rc5-release-candidate"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
