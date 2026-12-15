@@ -31352,12 +31352,11 @@
         "rc5-platforms"
       ],
       "provides": [],
-      "reason": "started by force: voter-read-freshness, the overlapping quest, is parked until freebsd-storage-policy lands (Release first, D193); only one writer runs",
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
-      "updated": "2026-12-15T07:17:03",
+      "updated": "2026-12-15T08:15:07",
       "worktree": "../Detent-wt/detent/freebsd-storage-policy"
     },
     "groups-upload-3s-class": {
