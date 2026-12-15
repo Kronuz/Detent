@@ -313,18 +313,12 @@ struct Service::Runtime {
 	std::shared_ptr<Driver> driver, history_driver;
 	Runtime(const ServiceOptions &options, detent::OwnerLoop &owner)
 		: io(owner.io()), scheduler(owner.scheduler()), wake(owner.wake()) {
-		for (auto *each : {&queue, &history_queue}) {
-#ifdef __linux__
-			using Policy = kronuz::journal::LinuxCompletionPolicy;
-			*each = std::make_shared<kronuz::journal::NativeCompletionQueue>(
-				options.storage_backend == "native"		? Policy::RequireNative
-				: options.storage_backend == "fallback" ? Policy::Fallback
-														: Policy::Automatic);
-#else
-			(void)options;
-			*each = std::make_shared<kronuz::journal::NativeCompletionQueue>();
-#endif
-		}
+		using Policy = kronuz::journal::CompletionPolicy;
+		const auto policy = options.storage_backend == "native"	  ? Policy::RequireNative
+							: options.storage_backend == "fallback" ? Policy::Fallback
+																	: Policy::Automatic;
+		for (auto *each : {&queue, &history_queue})
+			*each = std::make_shared<kronuz::journal::NativeCompletionQueue>(policy);
 		driver = std::make_shared<Driver>(scheduler, queue, true);
 		history_driver = std::make_shared<Driver>(scheduler, history_queue, true);
 	}
@@ -816,11 +810,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"io_original_drive_ns\":" + duration_json(driver_stats.original_drive) +
 			",\"io_history_drive_ns\":" + duration_json(history_driver->stats().original_drive);
 
-#ifdef __linux__
 		storage_health +=
 			",\"io_native_available\":" + std::string(queue->native_available() ? "true" : "false") +
-			",\"io_setup_error\":" + std::to_string(queue->setup_error()) +
-			",\"io_ring_errors\":" + std::to_string(io_stats.ring_errors);
+			",\"io_setup_error\":" + std::to_string(queue->setup_error());
+#ifdef __linux__
+		storage_health += ",\"io_ring_errors\":" + std::to_string(io_stats.ring_errors);
 #endif
 #else
 		const std::string storage_health = ",\"storage_async\":false";

@@ -20,8 +20,8 @@ source "$(dirname "$0")/../support/on_failure.sh"
 source "$(dirname "$0")/../support/bound_port.sh"
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
 token=authority-test-token-000000000000000000000000
-config() { # NAME [DATA]: a private authority configuration; its data directory is DATA's, by default its own
-    printf '{%s,"directory":"%s-data","secrets":"%s-secrets.json"}\n' "$identity" "$root/${2:-$1}" "$1" > "$root/$1.json"
+config() { # NAME [DATA [FIELDS]]: a private authority configuration; its data directory is DATA's, by default its own
+    printf '{%s,"directory":"%s-data","secrets":"%s-secrets.json"%s}\n' "$identity" "$root/${2:-$1}" "$1" "${3:+,$3}" > "$root/$1.json"
     printf '{"credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$token" > "$root/$1-secrets.json"
     chmod 600 "$root/$1.json" "$root/$1-secrets.json"
 }
@@ -110,7 +110,8 @@ fi
 # A6: a runtime failure after admission and before a leader is reported to the parent with its cause. The
 # node restarts on its own journal with no file allowed past the journal's data file size (SIGXFSZ ignored,
 # so such a write fails with EFBIG): the journal opens and recovers within that size, and the worker fences
-# on its first append, the election's, which grows the file, before it can elect itself.
+# on its first append, the election's, which grows the file, before it can elect itself. The restart runs
+# the fallback backend, whose worker thread the limit binds: FreeBSD's AIO daemons never see it.
 start failure
 finish failure
 if [[ "$status" != 0 ]]; then echo "STARTUP: the first start failed (status $status): $(cat "$root/failure.err")" >&2; exit 1; fi
@@ -128,7 +129,7 @@ if ((${#data[@]} != 1)) || [[ ! -f "${data[0]}" ]]; then
     echo "STARTUP: the first start left ${#data[@]} journal data files: $(ls "$root/failure-data")" >&2; exit 1
 fi
 limit=$(wc -c < "${data[0]}")
-config restart failure
+config restart failure '"storage_backend":"fallback"'
 "$python" -c 'import os, resource, signal, sys
 signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
 resource.setrlimit(resource.RLIMIT_FSIZE, (int(sys.argv[1]),) * 2)
