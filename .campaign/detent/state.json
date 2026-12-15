@@ -15638,6 +15638,35 @@
       "updated": "2026-12-14T18:42:56",
       "worktree": "../Detent-wt/detent/authority-spki-pins"
     },
+    "authority-stop-tests": {
+      "accepted": {},
+      "after": [
+        "authority-spki-pins"
+      ],
+      "checks": [
+        {
+          "cmd": "bash -c \"cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4\"",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_restart_wake.cc",
+        "tests/detent_authority/test_daemon_stop.sh"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "Authority stop tests exercise their faults again under the one-barrier journal",
+      "updated": "2026-12-14T19:06:07"
+    },
     "authority-test-reliability": {
       "accepted": {},
       "after": [],
