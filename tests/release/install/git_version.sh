@@ -27,8 +27,11 @@ git -C "$root" show HEAD:.git_archival.txt > "$out/repo/.git_archival.txt"
 gitr init -q
 gitr add -A
 gitr commit -q -m one
-# The other-user case needs git to refuse the checkout under its test knob.
-if GIT_TEST_ASSUME_DIFFERENT_OWNER=1 git -C "$out/repo" rev-parse HEAD > /dev/null 2>&1; then
+# Another user: git's test knob, without the global and system config, where a runner may trust every
+# directory (`safe.directory=*`). The case needs git to refuse the checkout there.
+other_user() { env GIT_TEST_ASSUME_DIFFERENT_OWNER=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 "$@"; }
+if other_user git -C "$out/repo" rev-parse HEAD > /dev/null 2>&1; then
+  git config --show-origin --get-all safe.directory || true
   echo "FAIL git $(git --version) does not refuse a checkout under GIT_TEST_ASSUME_DIFFERENT_OWNER"; exit 1
 fi
 
@@ -89,7 +92,7 @@ for generator in $generators; do
   gitr commit -q --allow-empty -m "three $tag"
   head=$(gitr rev-parse HEAD)
   # shellcheck disable=SC2086
-  GIT_TEST_ASSUME_DIFFERENT_OWNER=1 cmake --build "$b" --parallel "${DETENT_INSTALL_JOBS:-4}" $targets > "$b.4.log" 2>&1 || { tail -40 "$b.4.log"; echo "FAIL $tag: another user's rebuild"; failures=$((failures + 1)); continue; }
+  other_user cmake --build "$b" --parallel "${DETENT_INSTALL_JOBS:-4}" $targets > "$b.4.log" 2>&1 || { tail -40 "$b.4.log"; echo "FAIL $tag: another user's rebuild"; failures=$((failures + 1)); continue; }
   check "$tag another user's rebuild after a commit: --version" "$("$bin" --version)" "detent $version ($head)"
 done
 unset IFS

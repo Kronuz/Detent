@@ -94,6 +94,6 @@ script), the file API query (`clean_install.sh`), `install_manifest.txt` (`cmake
 and `detent_version()` name HEAD; a no-change rebuild, and a no-change reconfigure and build, compile and
 link nothing and rewrite none of the files above; after a new commit an incremental build compiles only
 `version.cc` and names the commit, and so does a rebuild where git refuses the checkout as another
-user's (`GIT_TEST_ASSUME_DIFFERENT_OWNER`). Then the precedence in script mode: a checkout over `-D`, a
+user's (`GIT_TEST_ASSUME_DIFFERENT_OWNER`, without the global and system git config). Then the precedence in script mode: a checkout over `-D`, a
 tarball inside another checkout, a tarball over `-D`, `-D` and `unknown` with an unsubstituted
 `.git_archival.txt`, and a non-hexadecimal `-D` refused. The workflow runs it on Linux and macOS.
