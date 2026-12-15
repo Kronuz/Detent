@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: ready for review
+State: waiting on jobs 261215-021525-c4bf66 261215-021534-960fb4 261215-021536-c68baa 261215-021539-a75ae7 261215-021541-8444a7 261215-021544-87b2e0 261215-021546-fba8dc 261215-021548-9d3ad2
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -52,11 +52,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261214-231435-db3a7f (clean_install.sh full agent sdk at Detent:25d91074), suite 261214-231548-cd3e7f, F2 261214-231512-2872b6 (fails without: 261214-231517-a465cb at mutant Detent:d9b62f38), F3 261214-231438-e78318 (fails without: 261214-231442-e6ba86 at mutant Detent:10faba0a), F4 261214-231500-f87515 (fails without: 261214-231507-62d2ac at mutant Detent:1ad8e430); ci: legs: Release install 49485966134 at Detent:2e09bd54 (F1: install-macos-arm64; the push of Detent:25d91074 changed no path it watches), CI 49486433680 at Detent:25d91074, Docs 49485965924 |
-| A2 | 261214-231435-db3a7f |
-| A3 | 261214-231438-e78318 (self-test), 261214-231452-313739 (--fails-without at mutant Detent:5399a1df, the new check without its FETCHCONTENT_SOURCE_DIR refusal) |
-| A4 | 261214-231543-e3b30e (agent-only config, rerun of 6ce249 at Detent:25d91074) |
+| A1 | suite 261215-021525-c4bf66, clean_install 261215-021534-960fb4, git_version 261215-021536-c68baa (fails without: 261215-021539-a75ae7 at mutant/rc5-install-stamp Detent:cbca46d4; 261215-021541-8444a7 at mutant/rc5-install-F4-r4 Detent:0912176e), pins 261215-021544-87b2e0, docs (F2) 261215-021548-9d3ad2; ci: legs of the push of Detent:47d8a8cd+ (pending) |
+| A2 | 261215-021534-960fb4 |
+| A3 | 261215-021544-87b2e0; fails without: 261214-231452-313739 (mutant Detent:5399a1df; check_pins.cmake unchanged since) |
+| A4 | 261215-021546-fba8dc |
 
+Round 4 examined: 261214-231500-f87515 and 261214-231507-62d2ac failed the no-change row (ccache file_clone,
+above); 261215-014955-cacb72 (probe at Detent:f7572a7d, same failure); 261215-015023-899aa5 (explain
+probe, cancelled once read); 261215-014222-561469 cancelled by the tool (superseded).
+Round 3 (at Detent:25d91074): db3a7f e78318 2872b6 e3b30e cd3e7f passed; e6ba86 313739 a465cb fails-without.
 Round 3 merged main (Detent:bf9be8b0: authority-stop-tests' fixes to main's 2 known reds) before its
 jobs ran; the first submission at Detent:2e09bd54 (70cfff 0cc1dd 4e74e0 45f2f3 fb99ba a083bc 4fe4a4)
 was cancelled as superseded, f3d66a (F2 fails-without at Detent:c6923bad) cancelled by the tool.
