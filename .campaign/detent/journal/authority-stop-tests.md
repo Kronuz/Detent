@@ -9,15 +9,28 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+Probe 261214-193611-217539 at Detent:5e0a6ce3 (warm slot detent-authority-spki-pins): restart_wake's
+round lines and daemon_stop's restart fault (RLIMIT_FSIZE), with the restart's stderr and log.
+
+## Cause (both preconditions, not authority behavior)
+
+- The owned journal's append is one barrier (journal:d2f0907, docs/mechanisms/append.md at
+  journal:496f8be): batch writes and one `SyncData`, no manifest create/rename/directory sync. An
+  owned journal has no close write (`Journal::close` is shared-only).
+- restart_wake: main's round 0 line (job 261214-190514-cb24c6) shows the stop's syncs are only the
+  persist's first (101 ms after blocks), 0 delayed after it: the guard counted the persist's manifest
+  and directory syncs, which no longer exist. The stop still waits for the write's one barrier.
+- daemon_stop: `chmod 500` on the data dir stopped failing because recovery and the election's append
+  write only inside the existing data file (no rename, no new file). A directory that cannot gain
+  entries is not a fault for the authority until it needs a new file: not a product bug.
 
 ## Next
 
-1. <step>
+1. Read the probe; fix what it shows; then the round: State ready for review, A1/A2 jobs, fails-without.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -40,4 +53,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- restart_wake: round 0's persist sync (the one that takes block stage 1) is held in the sync hook
+  until `begin_shutdown` returned (`stop_begun`), then counted and delayed 250 ms: the write's whole
+  barrier runs within the stop. The guard (`sync_lagged == stop_lagged`) is unchanged.
+- daemon_stop: the fault is RLIMIT_FSIZE at the journal data file's size with SIGXFSZ ignored (set by
+  the python exec wrapper the script already uses), replacing `chmod 500`. Recovery rewrites only
+  within the file; the election's append grows it and fails with EFBIG, so the worker fences in the
+  leader wait. docs/mechanisms/server-composition.md row T8 says "a read-only directory": outside
+  this quest's file set, for the lead.
