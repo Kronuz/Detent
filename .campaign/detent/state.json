@@ -14715,6 +14715,21 @@
         "todo": "54e53ec3"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-platforms (its journal waits on jobs 261215-001137-1dae9e, 261215-001139-6a2501 and 261215-001141-522523, which ended (done, failed) 3 min ago; new): `campaign status rc5-platforms`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T01:38:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T01:38:40",
+      "by": "campaign",
+      "closed": "rc5-install not ready for review: A1 git_version f87515 fails the no-change rebuild (58/7 recompiles); a fresh contributor fixes the stamping class",
+      "id": "msg-1269",
+      "settles": {
+        "todo": "8ad55130"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-install (its journal says waiting on jobs 261214-231435-db3a7f 261214-231438-e78318 261214-231442-e6ba86 261214-231452-313739 261214-231500-f87515 261214-231507-62d2ac 261214-231512-2872b6 261214-231517-a465cb 261214-231543-e3b30e 261214-231548-cd3e7f; then launch its correctness review; new): `campaign set rc5-install status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
