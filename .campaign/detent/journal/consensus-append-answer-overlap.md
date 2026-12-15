@@ -68,9 +68,7 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 
 ## Next
 
-1. Read probes 261215-022425-283fd5 (head b37502b) and 261215-021851-4b2804 (mutant
-   held-after-preparation) whole: the new row passes at head and fails at the mutant; the commit
-   stall's values against the bound in both checkpoint arms.
+1. Read probe 261215-023619-4dfc6f whole (grep -a FAIL).
 2. Round 6 evidence at the fixed head: A1 six arms, fails-without (main; the B6 mutant on the
    checkpoint arm and --lease-slot), A2/A3, the mutants, R11 crash model, warm build, verify; push;
    CI; State ready for review naming the B6 confirm jobs.
@@ -97,10 +95,14 @@ fails-without main 39edcd, e0a05c, round 4 cb7bf6, 3cd25d, 236e0b; A2/A3 261214-
 The durability review r5 read each (its section 2).
 
 Round 6 (B6), probes before evidence:
-- 261215-022425-283fd5 at consensus:b37502b (6e2225 at b360fd0 was cancelled as superseded):
-  worker_test --lease-slot, append_overlap 300 600 and 100 200 checkpoint (the commit stall). Pending.
-- 261215-021851-4b2804 at the held-after-preparation mutant (consensus:d985334 on b360fd0): the same;
-  "slot, preparation" and the stall check must fail. Pending.
+- 261215-021851-4b2804 at the held-after-preparation mutant (consensus:d985334 on b360fd0), failed
+  as required: "slot, preparation" commit 1 at both operations (x 2); commit stall 13,094 ms
+  (300-600) and 4,326 ms (100-200) over the bounds 12,000 and 4,000; leases 0 lapsed.
+- 261215-022425-283fd5 at consensus:b37502b: stall 8,195 ms and 3,042 ms, both arms pass; 3 lease-slot
+  FAILs, the tests': "slot, checkpoint" expected the follower's resend held through the checkpoint
+  (B6's behavior), and "slot, preparation" ran no clock for y's commit. Fixed at consensus:95f3ad9.
+- 261215-023619-4dfc6f at consensus:95f3ad9: read_lease_test, worker_test modes and whole,
+  append_overlap six arms. Pending.
 
 | Criterion | Evidence |
 |---|---|
