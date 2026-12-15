@@ -17,7 +17,15 @@ left, main, spinning in fork_adoption's wait `while (read == 0 || thread_count()
 (shared_chain's loop gives up at 10 s and prints; the output was empty). With one thread left,
 `before` counted a thread that was gone later: hypothesis, the writer's retirement worker, joined
 by `writer.reset()` just before `before`, is still listed by task_threads after pthread_join
-returns. fork_adoption is main's code, unchanged by this quest.
+returns. fork_adoption is main's code, unchanged by this quest: the wait came with Detent:17e2ea86
+("Test a child closing after a finished lookup on another thread"), landed by
+reader-segment-release-race (Detent:097651f0); fork_after_lookup has the same shape (the writer's
+scope ends just before its `before`). The writer's destructor joins the worker
+(allocators retirement.cc:249-264, `RetirementRuntime::~RetirementRuntime` at 344).
+
+Local check of the mechanism (this host, macOS x86_64; .scratch linger.cc, never lands): after
+`std::thread([]{}).join()`, task_threads still lists the joined thread in 1004 of 20000 joins
+(longest 68 polls). A `before` taken in that window never comes back once the thread is gone.
 
 Probe (never lands): branch probe/detent/reader-shared-chain-flake-macos, Detent:574814fe, main's
 tree (Detent:8b1e9e16) plus probe_fork_adoption (main's test with a 30 s give-up printing
