@@ -14848,6 +14848,26 @@
         ]
       },
       "text": "rc5-install landed: unlocks rc5-services (until agent-residency-cap, rc5-install met: `campaign set rc5-services status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T07:16:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T07:16:35",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1278",
+      "items": {
+        "voter-read-freshness": "voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "voter-read-freshness"
+        ]
+      },
+      "text": "consensus-append-answer-overlap landed: unlocks voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -56952,16 +56972,16 @@
       ],
       "parked": "2026-12-13T22:52:07",
       "provides": [],
-      "reason": "D212: waits on consensus-append-answer-overlap and the consensus pin bump (the lease lapses under writes)",
+      "reason": "Release first (D193): freebsd-storage-policy edits service.cc and service_runtime.cc, which voter-read-freshness holds; it resumes when that lands",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
       "status": "blocked",
       "title": "Voters serve history only after a leader-confirmed read",
       "until": [
-        "consensus-append-answer-overlap"
+        "freebsd-storage-policy"
       ],
-      "updated": "2026-12-13T22:52:07",
+      "updated": "2026-12-15T07:16:59",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
