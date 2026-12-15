@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: working: run 4 of release-platforms.yml at the merge of main (authority-spki-pins, agent-residency-cap, authority-stop-tests in) to confirm F3a-c on FreeBSD
+State: ready for review
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,17 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Merged origin/main (f42dea0a) at 4adfb6c7. Run 3 (49388285304 at 7ba968f1): the three ACL legs
-passed; freebsd-suite failed building test_store_residency.cc:100 (mincore's char vector), fixed on
-main by d036a4f1, now merged. Verify 261214-124403-554e66 at 0dbd8c66 passed (pre-merge).
-Next: push, read run 4's freebsd-suite whole; F3a, F3b (EMLINK, 4c9b39a1), F3c must pass.
+Round at 5106a16e (merge of main f42dea0a; F3b 4c9b39a1; F3a, F3c from authority-spki-pins and
+authority-stop-tests). Run 3 (49388285304 at 7ba968f1): the three ACL legs passed; freebsd-suite
+failed building test_store_residency.cc:100 (mincore char vector), fixed on main (d036a4f1), merged.
+Mutants rebuilt on 5106a16e as mutant/rc5-platforms-<name>-r4 (config_trust_internal.hh unchanged
+since their base 2e24bf40): freebsd-acl Detent:6f8c2298, linux-nfs4 Detent:ea1a8c5f, nfs4-trivial
+Detent:888f9718.
 
 ## Next
 
-1. Read run 2's freebsd-suite whole (grep FAIL/Failed); fix what the environment causes.
-2. Read run 3: dual_stack and reader_switch must pass. Then F3b on the lead's word (patch above).
-3. State ready for review; A1/A2 jobs: verify, gh_run.sh at the head, fails-without at each mutant
-   (mutant/rc5-platforms-nfs4-trivial for A2).
+1. Read the round's jobs whole (grep -a FAIL/Failed): gh_run.sh at the head (freebsd-suite with
+   F3a-c, the three legs), verify, A2's test, fails-without at each mutant; fix what is mine.
 
 ## Blocked on
 
