@@ -43,9 +43,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261214-163737-f073d2 (test_authority_spki_pins: a renewed certificate on the same key is admitted, all three ready; a CA-signed certificate with three's subject on another key is refused, node 3 never ready; plus voter_hosts, multivoter, transport_peers, history_transport at cb6cb681). Earlier pass of spki_pins 2 of 2: 261214-144346-4305cd at a26d095d |
-| A2 | 261214-170839-f8ff38 (grep at the fixed head: certificate_sha256, "leaf-certificate pin", "leaf certificate's DER", "certificate pin", certificate_fingerprint over src, include, docs, site, tests, README.md; 261214-163759-fc3768 failed at cb6cb681 on the stale docs, F1) |
-| A3 | CI at 59038620 (run 49430693180; the head cb6cb681 differs by the journal only, which CI ignores). `campaign verify --for A3` queued nothing: the suite gate is CI |
+| A1 | 261214-184343-ba579e (rerun at the merged head b6342fa8, 7 of 7); 261214-163737-f073d2 (test_authority_spki_pins: a renewed certificate on the same key is admitted, all three ready; a CA-signed certificate with three's subject on another key is refused, node 3 never ready; plus voter_hosts, multivoter, transport_peers, history_transport at cb6cb681). Earlier pass of spki_pins 2 of 2: 261214-144346-4305cd at a26d095d |
+| A2 | 261214-184343-2ed278 (rerun at the merged head b6342fa8); 261214-170839-f8ff38 (grep at the fixed head: certificate_sha256, "leaf-certificate pin", "leaf certificate's DER", "certificate pin", certificate_fingerprint over src, include, docs, site, tests, README.md; 261214-163759-fc3768 failed at cb6cb681 on the stale docs, F1) |
+| A3 | 261214-184328-389c2f (full suite at the merged head b5f60f4f: 243 of 245; the 2 failures, test_authority_restart_wake and test_authority_daemon_stop, fail on main at 888b28be too, CI 49429048841 6 of 6 legs, and move to authority-stop-tests) |
 
 Examined, no criterion: 261214-132321-d509a6 and 261214-134047-814710 (failed: the fixture's missing one-renewed.key, fixed at a26d095d; the rest passed), 261214-163627-fbf6f3 (cancelled, replaced by the evidence jobs), 261209-071952-5750e3, a build and ctest of voter_hosts, private_config and history_large_base at 1871e721 (queued).
 
