@@ -14772,6 +14772,19 @@
         "todo": "4ab81266"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-platforms (its journal waits on jobs 261215-020509-c7e7b6 and 261215-020512-d2e4c4, which ended (done, failed) 7 min ago; new): `campaign status rc5-platforms`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T05:05:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T05:05:35",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:dcea25b (worker-watchdog); installing agent-campaign is not the Detent lead's",
+      "id": "msg-1273",
+      "notice": "skill landed dcea25b10a1a8a3578420ed26b89fd38a2da24f7",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:dcea25b campaign: land worker-watchdog (#58)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
