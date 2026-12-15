@@ -37,6 +37,7 @@
 #include <atomic>
 #include <chrono>
 #include <climits>
+#include <cstring>
 #include <future>
 #include <completion/posix_sync.h>
 #include <fcntl.h>
@@ -49,6 +50,11 @@
 #include <thread>
 #include <vector>
 #include <unistd.h>
+#ifdef __FreeBSD__
+#include <sys/param.h>
+#include <sys/types.h>
+#include <sys/user.h>
+#endif
 
 using namespace detent::authority;
 namespace {
@@ -184,6 +190,13 @@ bool in_history(int fd) {
 #elif defined(__linux__)
 	if (::readlink(("/proc/self/fd/" + std::to_string(fd)).c_str(), path, sizeof(path) - 1) < 0)
 		return false;
+#elif defined(__FreeBSD__)
+	// No /proc: F_KINFO names the descriptor's file.
+	struct kinfo_file info{};
+	info.kf_structsize = sizeof(info);
+	if (::fcntl(fd, F_KINFO, &info) < 0)
+		return false;
+	std::strncpy(path, info.kf_path, sizeof(path) - 1);
 #endif
 	return !history_path.empty() && std::string_view(path).starts_with(history_path);
 }

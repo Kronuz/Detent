@@ -328,6 +328,7 @@ class MixedConfigurationTests(unittest.TestCase):
                 (directory / f"{name}.pem").write_text(
                     "-----BEGIN CERTIFICATE-----\nYQ==\n-----END CERTIFICATE-----\n"
                 )
+                (directory / f"{name}.spki").write_text("00" * 32 + "\n")
             evidence = Evidence(directory / "evidence.jsonl", 4096)
             try:
                 with patch(

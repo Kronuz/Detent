@@ -24,7 +24,7 @@ Never put secrets in knobs.
    loopback. Producer identity comes from the credential; each credential is
    authorized for specific namespaces, and `publish: false` makes it read-only.
 2. **Voters** authenticate each other with mutual TLS plus a per-voter SHA-256
-   certificate pin. A semantic fingerprint in the peer hello rejects voters
+   SPKI pin on the key. A semantic fingerprint in the peer hello rejects voters
    with a different quorum or limits.
 3. **Admission** is bounded at every layer: per-request bodies, aggregate
    bytes, request slots, per-producer concurrency, handshakes and connections,
