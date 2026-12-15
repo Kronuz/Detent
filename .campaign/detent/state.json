@@ -15658,14 +15658,15 @@
       ],
       "landed": [],
       "lenses": [],
-      "milestone": "Release",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "main red: release blocker",
       "repo": ".",
       "risk": "normal",
       "status": "planned",
       "title": "Authority stop tests exercise their faults again under the one-barrier journal",
-      "updated": "2026-12-14T19:06:07"
+      "updated": "2026-12-14T19:09:02"
     },
     "authority-test-reliability": {
       "accepted": {},
