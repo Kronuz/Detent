@@ -1,6 +1,6 @@
 # reader-segment-release-race: journal
 
-State: waiting on jobs 261215-024302-13cba7 261215-024305-967351 261215-024307-c908d5 261215-024309-78afe2, CI at the head
+State: waiting on jobs 261215-024429-3c7f9c 261215-024305-967351 261215-024307-c908d5 261215-024309-78afe2, CI at the head
 Quest: .campaign/detent/quests/reader-segment-release-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -73,7 +73,7 @@ lock, no allocation, no new atomic).
 | Criterion | Evidence |
 |---|---|
 | A1 | this journal: The cause; Class table |
-| A2 | 261215-024302-13cba7 (fails-without, TSan fork_after_lookup at 17e2ea86), 261215-024305-967351 + 261215-024307-c908d5 (macOS TSan test_reader_core 2 x 25), CI linux-tsan at the head |
+| A2 | 261215-024429-3c7f9c (fails-without, TSan fork_after_lookup at the mutant Detent:001ff378, head with core.cc reverted; branch mutant/detent/reader-segment-release-race), 261215-024305-967351 + 261215-024307-c908d5 (macOS TSan test_reader_core 2 x 25), CI linux-tsan at the head |
 | A3 | 261215-024309-78afe2 (suite), CI at the head |
 
 Probes (macOS TSan, Apple clang): 261215-020649-d504cd and 261215-022133-035d61, the test without
@@ -81,7 +81,8 @@ the fix: FAIL, child status 16896 (TSan exit 66), the CI signature (`~VerifiedPa
 against `VerifiedPages::test` in `resolve`) plus the view, slots and `~PageTable` frees of the same
 gap. 261215-022137-e02ae8, the fix: fork_after_lookup passed; fork_adoption failed on a TSan
 "thread leak" in the child (the parent's joinable reader, finished before the fork, is never
-joined there); R3 fixes the test.
+joined there); R3 fixes the test. 261215-024302-13cba7: cancelled by the tool (fails-without
+at the ancestor test commit counts core.cc as changed); replaced by the mutant job 261215-024429-3c7f9c.
 
 ## Result
 
