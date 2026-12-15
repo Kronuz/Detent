@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: fixing F5
+State: ready for review
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
