@@ -18,9 +18,16 @@ if(DETENT_BUILD_PYTHON OR DETENT_BUILD_RUST OR DETENT_BUILD_TESTS OR DETENT_INST
   target_compile_features(detent_reader_shared PUBLIC cxx_std_20)
   detent_export_only(detent_reader_shared "${CMAKE_CURRENT_SOURCE_DIR}/exports.list")
   add_library(detent::reader_shared ALIAS detent_reader_shared)
-  # The C++ API's version is the generated header's constants (D12); it installs beside reader.h.
-  install(FILES "${detent_version_header}" DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/detent
+  # The opt-in development component (D149) in every profile: this library, its C and C++ headers with
+  # the generated version.h (D12), and the `Detent` package; libdetent_testing joins it where it builds.
+  install(TARGETS detent_reader_shared EXPORT DetentDevelopment
+          LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT development EXCLUDE_FROM_ALL
+          RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT development EXCLUDE_FROM_ALL)
+  install(FILES "${PROJECT_SOURCE_DIR}/include/detent/reader.h" "${PROJECT_SOURCE_DIR}/include/detent/reader.hh"
+          "${detent_version_header}" DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/detent
           COMPONENT development EXCLUDE_FROM_ALL)
+  install(EXPORT DetentDevelopment NAMESPACE detent:: FILE DetentConfig.cmake
+          DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Detent COMPONENT development EXCLUDE_FROM_ALL)
 endif()
 # Test-only twin with the park hooks and stats (DETENT_READER_TEST_HOOKS); never installed or shipped.
 if(DETENT_BUILD_TESTS)

@@ -16,9 +16,9 @@ tests/release/install/test_check_pins.sh WORK
 | `agent` | authority and relay off, managed delivery on | `detent`, `detent-agent` |
 | `sdk` | authority, relay and managed delivery off | `detent`, `detent-agent` (local reads only) |
 
-Every profile also installs the `development` component (`libdetent_reader`, `libdetent_testing`,
-their headers, `detent/version.h` and the `Detent` CMake package), with tests, examples and
-benchmarks off.
+Every profile also installs the `development` component (`libdetent_reader`, its headers,
+`detent/version.h` and the `Detent` CMake package; `libdetent_testing` and its headers in `full` and
+`agent`, which build the publication code it needs), with tests, examples and benchmarks off.
 
 ## What `clean_install.sh` asserts
 
@@ -43,7 +43,9 @@ Once per run it also checks the git source: `cmake/Version.cmake` run on the che
 - A live override: a non-empty `FETCHCONTENT_SOURCE_DIR_<NAME>`, or
   `FETCHCONTENT_TRY_FIND_PACKAGE_MODE=ALWAYS`, which would let an installed package stand in.
 - A populated `_deps/<name>-src` that the manifest does not pin, that is checked out at another
-  commit, or that has tracked edits.
+  commit, or that has tracked edits. A library's own dependency (journal's crc32c) is pinned in the
+  manifest too: Detent's declaration comes first and wins, and `tools/check_pins.py` holds the
+  library's declaration to the same commit.
 
 `test_check_pins.sh` builds a one-dependency manifest and a build directory per case and expects the
 clean case to pass and each drift to be refused with its message.

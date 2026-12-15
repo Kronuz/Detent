@@ -168,6 +168,12 @@
     "source_subdir": "."
   },
   {
+    "name": "crc32c",
+    "repository": "https://github.com/Kronuz/crc32c.git",
+    "revision": "52889db30c9902c3ca42c932a4e6f4ca4f8da87b",
+    "source_subdir": "."
+  },
+  {
     "name": "faultlab",
     "repository": "https://github.com/Kronuz/faultlab.git",
     "revision": "b3f13880c6a5e9c5a1d14d49683563dd0b4e90e8",

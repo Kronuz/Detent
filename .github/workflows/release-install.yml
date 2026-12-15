@@ -14,6 +14,7 @@ on:
       - 'cmake/**'
       - 'src/CMakeLists.txt'
       - 'src/detent_reader/**'
+      - 'src/detent_testing/CMakeLists.txt'
       - 'src/detent_agent/main.cc'
       - 'src/detent_relay/main.cc'
       - 'src/detent_authority/main.cc'

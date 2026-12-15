@@ -20,17 +20,12 @@ if(TARGET detent::local_publication AND TARGET detent_reader_shared)
   target_compile_features(detent_testing_shared PUBLIC cxx_std_20)
   detent_export_only(detent_testing_shared "${CMAKE_CURRENT_SOURCE_DIR}/exports.list")
   add_library(detent::testing ALIAS detent_testing_shared)
-  # The opt-in development component (D149): both shared libraries, their C and C++ headers and the
-  # `Detent` package; `cmake --install BUILD --component development`. A plain install skips it.
-  include(CMakePackageConfigHelpers)
-  install(TARGETS detent_reader_shared detent_testing_shared EXPORT DetentDevelopment
+  # Joins libdetent_reader's development component and `Detent` package (src/detent_reader); `cmake
+  # --install BUILD --component development`. A plain install skips it.
+  install(TARGETS detent_testing_shared EXPORT DetentDevelopment
           LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT development EXCLUDE_FROM_ALL
           RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT development EXCLUDE_FROM_ALL)
-  install(FILES "${PROJECT_SOURCE_DIR}/include/detent/reader.h" "${PROJECT_SOURCE_DIR}/include/detent/reader.hh"
-          DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/detent COMPONENT development EXCLUDE_FROM_ALL)
   install(FILES "${PROJECT_SOURCE_DIR}/include/detent_testing/generation_writer.h"
           "${PROJECT_SOURCE_DIR}/include/detent_testing/store.hh"
           DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/detent_testing COMPONENT development EXCLUDE_FROM_ALL)
-  install(EXPORT DetentDevelopment NAMESPACE detent:: FILE DetentConfig.cmake
-          DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Detent COMPONENT development EXCLUDE_FROM_ALL)
 endif()
