@@ -30,7 +30,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261215-101207-69398d (test_bound_port.sh at the fix); fails-without 261215-101209-39dcf6 (the same test fails at main) |
+| A2 | 261215-101211-ab9f9a (suite at b7af5bf9) |
+Before the fix: freebsd-storage-policy's suite 261215-081707-a171a1 failed test_authority_daemon at bound_port.sh line 7.
 
 ## Result
 
