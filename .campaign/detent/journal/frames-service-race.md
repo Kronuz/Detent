@@ -1,6 +1,6 @@
 # frames-service-race: journal
 
-State: ready for review
+State: waiting on jobs 261214-230041-ad8f91 261214-230433-b54bf1 261214-230436-f05fdf 261214-230438-9adb23
 Quest: .campaign/detent/quests/frames-service-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,20 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Probe: the seal pin (X-Detent-Seal == the oracle table's index) plus mismatch diagnostics, without
-the fix, under load. Hypothesis: D136's idle seal (ServiceOptions::seal_after, 1 s default,
-service_runtime.cc ~1862) lands while the test walks its cursors, so ring_start moves from s to
-head after the oracle was built from the layout at s.
+Round 1 is in (18253cd9): the seal pin and mismatch diagnostics (f8411f5f), seal_after = 1 min
+(3957c69e). Waiting on the jobs below.
+
+Mechanism (from the code, the probe confirms): D136 (service_runtime.cc ~1862) proposes a seal
+entry once positioned changes stay unsealed for ServiceOptions::seal_after (1 s default). The test
+ends its writes with 1-2 unsealed transactions (head > s is what gives it Entries answers), builds
+the oracle from the layout at seal s, then walks head + 4 cursors over TLS. Alone the walk ends
+inside the 1 s window; under load it does not, the idle seal lands, the service answers from the
+new layout (ring_start = head), and the next comparison differs at line 389. The same seal before
+the oracle's read would fail at 346 (the layout at s never shows) instead.
 
 ## Next
 
-1. Fix: seal_after = 1 min in the test (the bound service.cc allows), the pin keeps any later seal
-   named; reproduction 50 of 50 under load at the head, fails-without at the base.
+1. When the jobs finish: fill Evidence from `campaign brief`, write Result, push.
 
 ## Blocked on
 
@@ -25,28 +30,23 @@ Nothing.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| A1 | pending |
-| A2 | pending |
-| A3 | pending |
+| A1 | 261214-230436-f05fdf (fails-without at main 4e48b881, pending); probe 261214-230041-ad8f91 |
+| A2 | 261214-230433-b54bf1 (50 of 50 under load at the head, pending); 261214-230436-f05fdf |
+| A3 | 261214-230438-9adb23 (suite, pending) |
 
 Probe (no --for), pending: 261214-230041-ad8f91 at f8411f5f (the pin, no fix), 32 `yes` burners
 beside 5 workers x 10 runs: expect "answered at seal X, the oracle's is Y" with X > Y.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Pending.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. The reproduction is load, not a hook: 32 `yes` burners beside 5 parallel workers running the
+   test binary 10 times each (50 runs), strict, one job.
+2. The fix keeps the byte-for-byte check and adds a check (D152): every compared answer's
+   X-Detent-Seal equals the seal of the layout the oracle read. seal_after = 1 min is the largest
+   value service.cc accepts; the walk takes well under it (6-13 s whole test under load).
