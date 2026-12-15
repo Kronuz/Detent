@@ -30,7 +30,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261215-101010-472855 (FreeBSD suite through gh_run, at b860bfc3) |
+| A2 | 261215-101014-e94bc2 (suite at b860bfc3: test_reader_core and test_reader_switch on macOS) |
+| A3 | 261215-101012-b43c3a (`/proc/self/task` only in thread_count.hh) |
+Before the fix: freebsd-storage-policy's 261215-081449-4b18b5 failed test_reader_core with "No such file or directory [/proc/self/task]".
 
 ## Result
 
