@@ -14630,6 +14630,26 @@
         "todo": "c977a97d"
       },
       "text": "to do, critical path first:\ntodo: review rc5-install (its journal says waiting on jobs 261214-210238-78e011 261214-210227-6c0ef5 261214-210227-6ce249 261214-210230-2b33ae; then launch its correctness review; new): `campaign set rc5-install status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T23:11:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T23:11:02",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1264",
+      "items": {
+        "agent-residency-cap": "agent-residency-cap (until authority-stop-tests met: `campaign set agent-residency-cap status=active`)"
+      },
+      "settles": {
+        "start": [
+          "agent-residency-cap"
+        ]
+      },
+      "text": "authority-stop-tests landed: unlocks agent-residency-cap (until authority-stop-tests met: `campaign set agent-residency-cap status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -14931,17 +14951,12 @@
       "needs": [
         "last-mile-reads"
       ],
-      "parked": "2026-12-14T21:40:18",
       "provides": [],
-      "reason": "suite 93df7a fails only main's 2 known tests (owned by authority-stop-tests) plus one frames_service failure that passed 10 of 10 alone (ca2082, hunt row); reruns its suite once authority-stop-tests lands",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "active",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "until": [
-        "authority-stop-tests"
-      ],
-      "updated": "2026-12-14T21:40:18",
+      "updated": "2026-12-14T23:11:33",
       "worktree": "../Detent-wt/detent/agent-residency-cap"
     },
     "api-unprefixed": {
