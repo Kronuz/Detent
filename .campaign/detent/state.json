@@ -14969,6 +14969,90 @@
         ]
       },
       "text": "set voter-read-freshness: unlocks frees src/detent_authority/service.cc, src/detent_authority/service_runtime.cc for freebsd-storage-policy; voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T13:08:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T13:08:28",
+      "by": "campaign",
+      "closed": "resumed: a fresh contributor attributes CI 49630143305's macos-arm64 test_reader_core kill (316 s vs 12-14 s usual) to main or this quest's wait",
+      "id": "msg-1287",
+      "settles": {
+        "todo": "c27dd7c4"
+      },
+      "text": "to do, critical path first:\ntodo: resume reader-shared-chain-flake (its journal waits on jobs 261215-112955-5e3602, 261215-113002-13e67d and 261215-113009-615abc, which passed 73 min ago; new): `campaign status reader-shared-chain-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T13:10:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T13:10:05",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign commit notice",
+      "id": "msg-1288",
+      "notice": "skill landed 2f7e8b00229831487c69cf99a96d56a738945780",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:2f7e8b0 campaign: land agent-economy (#61)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T13:19:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T13:19:06",
+      "by": "campaign",
+      "closed": "lead handles rc5-services: launchd legs of Release services 49575059824 rerun (macOS builds were cancelled runnerless); A2/A3 CI-check jobs 261215-131554-af7432, 261215-131604-c2c2e0 queued; A1's follows the rerun",
+      "id": "msg-1289",
+      "settles": {
+        "todo": "d81a28dd"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-services (its journal waits on jobs 261215-072302-59e292, which passed 6 h ago; new): `campaign status rc5-services`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T13:46:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T13:46:04",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign install notice",
+      "id": "msg-1290",
+      "notice": "skill installed 2f7e8b00229831487c69cf99a96d56a738945780",
+      "text": "campaign skill: agent-campaign:2f7e8b0 installed here, 3 commits: agent-campaign:f00d716 ci: one run per branch across push and pull_request; agent-campaign:0eeb096 campaign: land verdict-word (#59); agent-campaign:2f7e8b0 campaign: land agent-economy (#61)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T13:46:20",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T13:46:19",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "read: verdict-word, the 60-line status (reports read --full), and the shared push/PR concurrency group noted",
+      "id": "msg-1291",
+      "origin": "campaign-v3",
+      "text": "campaign skill installed at agent-campaign:2f7e8b0. 1) verdict-word: a review's 'Verdict: APPROVE. text' reads as APPROVE; 'APPROVE WITH CONDITIONS' still does not. 2) agent-economy: status and brief print at most 60 lines, the to-do list always whole at the end (--full shows all); wait on jobs with a background 'campaign wait' rather than polling; the economy rules are in the skill. 3) CI: a branch's push run and its PR run now share one concurrency group, so only the newest runs; a cancelled twin is not a red. Lead: restart your worker? not needed, it was restarted here."
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T14:46:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T14:46:24",
+      "by": "campaign",
+      "closed": "reader-shared-chain-flake answered (A4 folded in, contributor running); rc5-services waits on GitHub: Release services' macOS builds cancelled runnerless twice, so launchd (A1) never ran; owner asked how to treat runnerless cancels",
+      "id": "msg-1292",
+      "settles": {
+        "todo": "f10964cc"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-services (its journal waits on jobs 261215-072302-59e292, which passed 7 h ago; new): `campaign status rc5-services`, read them, or park it with a reason\ntodo: answer reader-shared-chain-flake (its journal waits on the lead: blocked on lead: CI's macos-arm64 hang is main's fork_adoption (reader-segment-release-race's wait), not this quest; route its fix; it asks: - Lead: main's fork_adoption (and fork_after_lookup, same shape: the writer's scope ends just before its `before`) hangs on macOS when a joined thread is still counted. It is in this quest's file (tests/detent_reader/test_reader_core.cc) but not this quest's outcome. Options: 1. A quest of its own\u2026; new): `campaign status reader-shared-chain-flake`, answer it (`campaign message reader-shared-chain-flake TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -16523,17 +16607,51 @@
         "tests/support/test_bound_port.sh",
         "tests/detent_system/CMakeLists.txt"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T13:32:53",
+          "ci": {
+            "carried": true,
+            "commit": "b7af5bf9ff79e08f52c6c240e08d59094feeb1d2",
+            "runs": [
+              49611891297
+            ]
+          },
+          "commit": "d23f9d6c8f7ed5066c872b2542533db473e7f431",
+          "criteria": {
+            "A1": "261215-101207-69398d (passed at fa53c9cbb5a6; only 1 merge from main since, none touching its files)",
+            "A2": "261215-101211-ab9f9a (suite at b7af5bf9)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "b7af5bf9ff79e08f52c6c240e08d59094feeb1d2",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-101211-ab9f9a",
+              "level": "light",
+              "seconds": 1194.4,
+              "state": "done",
+              "what": "bound-port-log-race check suite at b7af5bf9ff79"
+            }
+          ],
+          "final": true,
+          "from": "50ea1cb1b44a5f82e9f2b60b5063b95bd1b3bc8f",
+          "reason": "",
+          "tested": "f153e13109a4bc0001f381d541272df339ae3550"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "bound_port waits for a daemon's log to exist",
-      "updated": "2026-12-15T10:11:52",
-      "worktree": "../Detent-wt/detent/bound-port-log-race"
+      "updated": "2026-12-15T13:33:02",
+      "worktree": ""
     },
     "brand-head-links": {
       "accepted": {},
@@ -31414,7 +31532,68 @@
       "updated": "2026-11-20T06:55:53"
     },
     "freebsd-storage-policy": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-15T14:19:02",
+          "base": "cf894015492dbc659faf27620e6094593527aa5f",
+          "blobs": {
+            "cmake/dependencies.json": "100644:edd9ba93ee18fc498d6b74380a38d4ae6879cc7c",
+            "docs/LINUX_COMPLETION.md": "100644:17f59b1072ae86c811a9a2bc01bfb76bbc9c76c5",
+            "docs/mechanisms/server-composition.md": "100644:e53f5e8d4767a0d2bbb0ad5c164628024630441a",
+            "site/src/content/docs/operations/authority.md": "100644:936eece254d66d568de3750121dcb207951357e7",
+            "src/detent_authority/service.cc": "100644:1167bb0d82b01f68ac5564989b4627c21fabd449",
+            "src/detent_authority/service_options.cc": "100644:49f95e655af18da89e414604d7ae8c83b8e8116b",
+            "src/detent_authority/service_runtime.cc": "100644:0d15e9f164a084e85af30f09e3998a84d21fbe11",
+            "tests/detent_authority/CMakeLists.txt": "100644:dad23c2684bc6bbab83b3fa3000f29a96032003e",
+            "tests/detent_authority/test_daemon_stop.sh": "100755:49b4c9745c6f94ca355000d7345612387adcd7d9",
+            "tests/detent_authority/test_service_options_storage.cc": "100644:7ca262c465c06ac2aeec7e49a55a47619d8e6a1e",
+            "tests/detent_authority/test_transport_peers.cc": "100644:4d0a3975cd7e0e780af42c759c4ba7bba932e737",
+            "tests/release/platform/README.md": "100644:5d9d8be5cc7020efde847b198d8bfa11851705c3",
+            "tests/release/platform/freebsd_suite.sh": "100644:ffd83080fea9ae122daecc163c6420a4c9d73be6"
+          },
+          "by": "review",
+          "commit": "da397cfa05789f9b50c6e6272fc1be1a1c7b83b5",
+          "criteria": "4fa17f84c8dd9f75",
+          "diffs": {
+            "cmake/dependencies.json": "a45d2eb13ce234e8",
+            "docs/LINUX_COMPLETION.md": "ec1056d236d4331b",
+            "docs/mechanisms/server-composition.md": "5dbdad575b4d661e",
+            "site/src/content/docs/operations/authority.md": "3640cae85b9e9457",
+            "src/detent_authority/service.cc": "255f2deff86b5d0b",
+            "src/detent_authority/service_options.cc": "3ce498bac8e173c1",
+            "src/detent_authority/service_runtime.cc": "8817618f04accb68",
+            "tests/detent_authority/CMakeLists.txt": "217e49ee9cd9de76",
+            "tests/detent_authority/test_daemon_stop.sh": "ab9763a111eb009b",
+            "tests/detent_authority/test_service_options_storage.cc": "fffaf43545bff01a",
+            "tests/detent_authority/test_transport_peers.cc": "b776fa429ade3865",
+            "tests/release/platform/README.md": "4b4ee41e559ff144",
+            "tests/release/platform/freebsd_suite.sh": "b004eb0f5dcdd871"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-freebsd-storage-policy-correctness/post_loop_reason.sh 200",
+                  "commit": "4ad28bf13b424cb804167087bb0d63249a5cae37",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-133346-34b426",
+                  "level": "light",
+                  "seconds": 249.3,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review at 4ad28bf13b42"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "69acbf5d41900088275441788e7b23e9e2d8b409",
+          "reviewed": "fa24cd5bed4fa3b0f249841212c86792f4ea3788",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "reader-test-thread-count",
         "bound-port-log-race"
@@ -31467,7 +31646,7 @@
       "risk": "high",
       "status": "review",
       "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
-      "updated": "2026-12-15T10:10:48",
+      "updated": "2026-12-15T14:19:02",
       "worktree": "../Detent-wt/detent/freebsd-storage-policy"
     },
     "groups-upload-3s-class": {
@@ -51585,6 +51764,8 @@
       "after": [
         "reader-test-thread-count"
       ],
+      "base": "d5ad845527f6b6cf1e85337dd4e4907fab6e1ce5",
+      "branch": "quest/detent/reader-shared-chain-flake",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -51596,20 +51777,36 @@
       "consumes": [],
       "files": [
         "tests/detent_reader/test_reader_core.cc",
+        "tests/detent_reader/thread_count.hh",
         "src/detent_local/lazy_page_access.cc",
         "src/detent_local/lazy_page_access.hh",
         "src/detent_reader/**"
       ],
       "landed": [],
       "lenses": [],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-15T14:46:32",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "at": "2026-12-15T14:46:32",
+          "by": "lead",
+          "closed": "the lead's own routing note; the quest file carries it as A4",
+          "id": "msg-1",
+          "text": "Lead: routed. Option taken: this quest owns it as A4 (quest file Detent:88724b92), since the fix is in its file and one CI round lands both; thread_count.hh joined the file set. A fresh contributor fixes fork_adoption and fork_after_lookup and proves A4."
+        }
+      ],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
-      "updated": "2026-12-15T10:43:19"
+      "updated": "2026-12-15T14:46:48",
+      "worktree": "../Detent-wt/detent/reader-shared-chain-flake"
     },
     "reader-test-thread-count": {
       "accepted": {},
