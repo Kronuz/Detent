@@ -1,6 +1,6 @@
 # authority-spki-pins: journal
 
-State: ready for review
+State: waiting on jobs 261214-163737-f073d2 (A1), 261214-163759-fc3768 (A2) and CI at 59038620
 Quest: .campaign/detent/quests/authority-spki-pins.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -43,11 +43,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending the consensus pin bump: `test_authority_spki_pins` (tests/detent_authority/test_spki_pins.py: a renewed certificate on the same key is admitted, all three ready; a CA-signed certificate with three's subject on another key is refused, nodes 1 and 2 ready and node 3 never ready for 6 s), plus the config-key check in test_voter_hosts.cc. Not run: at the old pin `Peers` compares certificate digests. |
-| A2 | 261209-072219-f3e9d4 (grep job at b722b956: no `certificate_sha256` in src, include, docs, site or tests but the one rejection check in test_voter_hosts.cc) |
-| A3 | pending the pin bump |
+| A1 | 261214-163737-f073d2 (test_authority_spki_pins: a renewed certificate on the same key is admitted, all three ready; a CA-signed certificate with three's subject on another key is refused, node 3 never ready; plus voter_hosts, multivoter, transport_peers, history_transport at cb6cb681). Earlier pass of spki_pins 2 of 2: 261214-144346-4305cd at a26d095d |
+| A2 | 261214-163759-fc3768 (grep job at cb6cb681) |
+| A3 | CI at 59038620 (run 49430693180; the head cb6cb681 differs by the journal only, which CI ignores). `campaign verify --for A3` queued nothing: the suite gate is CI |
 
-Examined, no criterion: 261209-071952-5750e3, a build and ctest of voter_hosts, private_config and history_large_base at 1871e721 (queued).
+Examined, no criterion: 261214-132321-d509a6 and 261214-134047-814710 (failed: the fixture's missing one-renewed.key, fixed at a26d095d; the rest passed), 261214-163627-fbf6f3 (cancelled, replaced by the evidence jobs), 261209-071952-5750e3, a build and ctest of voter_hosts, private_config and history_large_base at 1871e721 (queued).
 
 ## Result
 
