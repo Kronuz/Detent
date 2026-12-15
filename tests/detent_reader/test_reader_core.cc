@@ -1276,7 +1276,47 @@ void chain(const std::filesystem::path &root, std::int64_t late) {
 void shared_chain(const std::filesystem::path &root) { chain(root, 0); }
 // The writer's lease on a superseded generation outlives the collection after the next delta.
 void shared_chain_late_lease(const std::filesystem::path &root) { chain(root, 13); }
-// The process's threads as the kernel counts them: nothing a sanitizer takes for synchronization.
+// The process's threads as the kernel lists them: nothing a sanitizer takes for synchronization.
+// Waits until `done` holds and no thread started since `before` is listed: the reader has exited and
+// the core left no thread behind. A thread of `before` that leaves late changes nothing. Past 30 s it
+// fails naming the counts, where a hang would only time out.
+template <class Done> void await_started_gone(const std::vector<std::uint64_t> &before, Done done) {
+	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+	while (!done() || t::threads_started_since(before)) {
+		if (std::chrono::steady_clock::now() > deadline) {
+			std::cout << "FAIL: a thread started since the lookup is listed after 30 s (" << t::thread_count()
+			          << " listed, " << before.size() << " before it)" << std::endl;
+			std::_Exit(1); // the reader may still use this frame: no unwinding
+		}
+		std::this_thread::yield();
+	}
+}
+// A thread list that lags joins: two threads listed in the caller's `before` that leave it before the
+// reader starts, as a joined retirement worker the kernel still lists does. Off, it starts none.
+class ListedThenGone {
+public:
+	explicit ListedThenGone(bool on) {
+		for (int i = 0; on && i != 2; ++i)
+			threads_.emplace_back([this] {
+				while (!go_.load())
+					std::this_thread::yield();
+			});
+	}
+	// Joins them and waits until the kernel lists neither of `before`'s.
+	void leave(const std::vector<std::uint64_t> &before) {
+		if (threads_.empty())
+			return;
+		go_ = true;
+		for (auto &thread : threads_)
+			thread.join();
+		while (t::thread_count() > before.size() - threads_.size())
+			std::this_thread::yield();
+	}
+
+private:
+	std::atomic<bool> go_{false};
+	std::vector<std::thread> threads_;
+};
 // A fork while a lookup adopts a segment: the fork waits for the adoption or the adoption for the fork,
 // and neither process maps any file of the store once it closes the handle. The writer maps its newest
 // generations, so it is gone before the fork: what the count sees then is the handle's alone.
@@ -1284,7 +1324,7 @@ struct ForkAdoption {
 	std::atomic<int> parked{0}; // 1 parked at Publish, 2 released
 };
 thread_local bool adopting = false;
-void fork_adoption(const std::filesystem::path &root) {
+void fork_adoption(const std::filesystem::path &root, bool lagging_list) {
 	const auto store = root / "shared-fork";
 	std::optional<detent::testing::GenerationWriter> writer(std::in_place, store,
 	                                                       detent::testing::GenerationWriter::Layout::PerNamespace);
@@ -1306,7 +1346,9 @@ void fork_adoption(const std::filesystem::path &root) {
 			std::this_thread::yield();
 	}, &race);
 	// Detached: a reader that ends before the fork is no unjoined thread for the child's TSan to report.
-	const auto before = t::thread_count();
+	ListedThenGone lag(lagging_list);
+	const auto before = t::thread_ids();
+	lag.leave(before);
 	std::atomic<std::int64_t> read{0};
 	std::thread([&] {
 		adopting = true;
@@ -1331,8 +1373,7 @@ void fork_adoption(const std::filesystem::path &root) {
 		std::_Exit(!ok ? 3 : left ? 4 : 0);
 	}
 	race.parked = 2; // a fork that did not wait still ends the reader's park
-	while (read.load(std::memory_order_acquire) == 0 || t::thread_count() != before)
-		std::this_thread::yield();
+	await_started_gone(before, [&] { return read.load(std::memory_order_acquire) != 0; });
 	x::LazyPageTesting::install(nullptr, nullptr);
 	int status = 0;
 	CHECK(::waitpid(child, &status, 0) == child);
@@ -1351,7 +1392,7 @@ void fork_adoption(const std::filesystem::path &root) {
 // bitmap and view that lookup read. The child's pin reset acquires the parent's unpins, so under TSan
 // the free happens after those reads. The reader is detached and gone before the fork: a fork with
 // one live thread keeps TSan reporting in the child, and no unjoined thread reports a leak there.
-void fork_after_lookup(const std::filesystem::path &root) {
+void fork_after_lookup(const std::filesystem::path &root, bool lagging_list) {
 	const auto store = root / "fork-after-lookup";
 	{
 		detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
@@ -1359,11 +1400,13 @@ void fork_after_lookup(const std::filesystem::path &root) {
 	} // the writer maps its newest generation: gone, so the child's count is the handle's alone
 	Opened r(store);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 1); // attaches and verifies the page the reader reads
-	const auto before = t::thread_count();
+	ListedThenGone lag(lagging_list);
+	const auto before = t::thread_ids();
+	lag.leave(before);
 	std::atomic<std::int64_t> read{0}; // acquired by the parent only, after the fork
 	std::thread([&] { read.store(get(r.handle, "t:rev", DETENT_OK), std::memory_order_release); }).detach();
-	while (t::thread_count() != before) // the reader has exited, and nothing orders its reads before the fork
-		std::this_thread::yield();
+	// The reader has exited, and nothing orders its reads before the fork.
+	await_started_gone(before, [] { return true; });
 	const auto child = ::fork();
 	CHECK(child >= 0);
 	if (child == 0) {
@@ -1405,8 +1448,10 @@ int main(int argc, char **argv) {
 	    {"shared_segments", shared_segments},
 	    {"shared_chain", shared_chain},
 	    {"shared_chain_late_lease", shared_chain_late_lease},
-	    {"fork_adoption", fork_adoption},
-	    {"fork_after_lookup", fork_after_lookup},
+	    {"fork_adoption", [](const std::filesystem::path &root) { fork_adoption(root, false); }},
+	    {"fork_adoption_lagging_list", [](const std::filesystem::path &root) { fork_adoption(root, true); }},
+	    {"fork_after_lookup", [](const std::filesystem::path &root) { fork_after_lookup(root, false); }},
+	    {"fork_after_lookup_lagging_list", [](const std::filesystem::path &root) { fork_after_lookup(root, true); }},
 	    {"regrow", regrow},
 	    {"slot_reused", slot_reused},
 	    {"readd_same_generation", readd_same_generation},
