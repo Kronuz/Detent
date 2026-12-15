@@ -31340,7 +31340,9 @@
         "tests/detent_authority/test_service_options*.cc",
         "tests/release/platform/**",
         ".github/workflows/release-platforms.yml",
-        "docs/LINUX_COMPLETION.md"
+        "docs/LINUX_COMPLETION.md",
+        "site/src/content/docs/operations/authority.md",
+        "docs/mechanisms/server-composition.md"
       ],
       "landed": [],
       "lenses": [
@@ -31356,7 +31358,7 @@
       "risk": "high",
       "status": "review",
       "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
-      "updated": "2026-12-15T08:15:07",
+      "updated": "2026-12-15T08:15:47",
       "worktree": "../Detent-wt/detent/freebsd-storage-policy"
     },
     "groups-upload-3s-class": {
