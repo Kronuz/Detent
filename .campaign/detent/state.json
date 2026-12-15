@@ -49075,19 +49075,70 @@
         "tests/detent_authority/test_multi_voter_idle_persist.cc",
         "tests/detent_agent/test_store_residency.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T04:00:32",
+          "ci": {
+            "commit": "ea59731f0a58b8f2bf7bcd188a431bdfe2d1395c",
+            "runs": [
+              49514602202,
+              49514603132
+            ]
+          },
+          "commit": "978513c7f293b76101ff3b01d543901618b09fa0",
+          "criteria": {
+            "A1": "261215-033713-cbe506, 261215-020509-65ca3e; fails without: 261215-012408-347f2c, 261215-012410-6c69c2",
+            "A2": "261215-020509-c7e7b6; fails without: 261215-012412-4d6c8c, 261215-012413-0058e4",
+            "A3": "[manual] R6: the quest's scripts call no HTTP route (`detent-agent --status` reads the pid file)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "3c03ab68afaf1e5dd97a2c8b12e3f030c95784c7",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-033713-cbe506",
+              "level": "light",
+              "seconds": 597.6,
+              "state": "done",
+              "what": "rc5-platforms check suite at 3c03ab68afaf"
+            }
+          ],
+          "final": true,
+          "from": "2983ea7980ff40dbbb1427d3903c56290270727b",
+          "reason": "",
+          "tested": "3c03ab68afaf1e5dd97a2c8b12e3f030c95784c7",
+          "waived": {
+            "261215-020512-d2e4c4": "verify failed only on test_authority_frames_service, the load race frames-service-race owns; the rerun cbe506 passed 246 of 246"
+          }
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-14T07:25:33",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "978513c7f293",
+          "at": "2026-12-14T07:25:33",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead: Detent ci.yml's macos-x86_64 leg spends its whole 60 minutes in the 'LLVM (macOS)' step and never builds (runs 49271439807 on last-mile-reads and 49267448347 on rc5-services). ci.yml is in your file set: find why that step hangs on the Intel runner (brew install of llvm building from source? a missing bottle for macos-15-intel?) and fix it, or cache it, so every quest's CI completes. Answer this by its id in your journal."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "updated": "2026-12-15T03:37:07",
-      "worktree": "../Detent-wt/detent/rc5-platforms"
+      "updated": "2026-12-15T04:00:42",
+      "worktree": ""
     },
     "rc5-release-candidate": {
       "accepted": {
