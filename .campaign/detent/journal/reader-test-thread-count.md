@@ -1,6 +1,6 @@
 # reader-test-thread-count: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/reader-test-thread-count.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-<The current step, precisely enough for a fresh contributor to continue it.>
+The lead's edit at Detent:985e91d2: tests/detent_reader/thread_count.hh holds the one thread counter; both reader tests use it.
 
 ## Next
 
-1. <step>
+1. Jobs for A1-A3 and the suite at the head.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
