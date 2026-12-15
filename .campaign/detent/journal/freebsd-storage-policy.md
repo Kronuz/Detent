@@ -1,12 +1,14 @@
 # freebsd-storage-policy: journal
 
-State: ready for review
+State: waiting on jobs 261215-081440-1df40d 261215-081442-a0571b 261215-081445-e60b21 261215-081447-2531f0 261215-081449-4b18b5 261215-081452-becd3e 261215-081454-6d1e9a 261215-081454-296cc2
 Quest: .campaign/detent/quests/freebsd-storage-policy.md (the lead's; never edit it)
 
 ## Doing
 
-A5 fix (Detent:fe344d58) under probe: job 261215-075341-4001b2 builds it, runs
-test_authority_storage_backend and daemon_stop x20; then restart_race.sh at the fix.
+Round 1 at Detent:474b046b (pushed): jobs below; probes 261215-080846-14d2f7 (x200, 0 writes)
+and 261215-080847-e7cc87 (x20, 300 writes) tally restart_race.sh at the fix. Probe
+261215-075341-4001b2 (fe344d58): storage_backend on macOS "auto: false, 45, 0, 6" and
+"fallback: false, 0, 0, 6", native refused; daemon_stop 20 of 20.
 
 ## A5: the cause
 
@@ -55,10 +57,10 @@ reason as "authority worker fenced" (now with ": storage fenced outside worker",
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <pending> |
-| A2 | <pending> |
-| A3 | <blocked: pin chain above> |
-| A5 | <pending> |
+| A1 | 261215-081440-1df40d (macOS unit); fails-without 261215-081442-a0571b at e8e58af4; suite 261215-081454-6d1e9a; Linux and FreeBSD: CI and the A2 suite run |
+| A2 | 261215-081449-4b18b5 (gh_run freebsd-suite at the head); fails-without 261215-081452-becd3e at a809d527 |
+| A3 | pins 261215-081454-296cc2: expected to fail on the chain under Blocked on |
+| A5 | 261215-081445-e60b21 (daemon_stop x20); fails-without 261215-081447-2531f0 at 36e0f3d2 |
 | A4 | docs/LINUX_COMPLETION.md, "storage_backend" (Detent:90ad665b) |
 
 ## Result
