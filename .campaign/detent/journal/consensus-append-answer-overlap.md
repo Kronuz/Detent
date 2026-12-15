@@ -126,7 +126,7 @@ Round 7 evidence at consensus:d6c8a9f (pushed), the B6 confirm jobs: A1 checkpoi
   held-after-preparation (--lease-slot) 261215-051123-957ffd; R11 p1 261215-051125-709338, p4
   261215-051128-21e984. A2's ack-stepped f6de6a holds (code unchanged).
 - Driver section 261215-051111-321386 (fails without: P2 1bf823 at 95f3ad9).
-- A5: warm build 261215-051130-e434bd, suite 261215-051135-0e74e9, CI on d6c8a9f.
+- A5: warm build 261215-051130-e434bd, suite 261215-051135-0e74e9, CI run 49547967835 on d6c8a9f (queued 13:11Z; 54 jobs queued at 05:12 local).
 
 | Criterion | Evidence |
 |---|---|
