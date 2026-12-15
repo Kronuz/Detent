@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: ready for review
+State: waiting on jobs 261215-112955-5e3602 261215-113002-13e67d 261215-113009-615abc, CI at the head
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -77,7 +77,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | this journal, The cause: mechanism with file:line; CI run 49626769608 (probe Detent:9ee27f91): main's test 49 of 400 failed under load, all 49 with a fourth lease and fifth pack kept while the reader held 1 generation; the late-lease hook fails at main's single collection with the CI numbers |
+| A2 | 261215-112955-5e3602 (fails-without, shared_chain_late_lease at the mutant Detent:38574c68), 261215-113002-13e67d (shared_chain and shared_chain_late_lease x50 at the fix, macOS), CI run 49626769608 (Linux gcc: the fix's shared_chain 0 of 400 under load, 0 of 50 idle; late lease passes), CI at the head (pending) |
+| A3 | 261215-113009-615abc (suite), CI at the head (pending) |
+
+Probes examined: 261215-112001-45f8d4 and 261215-112004-b4c31e (local compile probes, cancelled:
+the evidence jobs above run the same commands at the same commits).
 
 ## Result
 
