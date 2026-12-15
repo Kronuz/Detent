@@ -14742,6 +14742,21 @@
       "closed": "noted: behavioral-holds planned (campaign-v3:05c58ab); light reruns 736f64/c843bc stand; if A2 needs burners it waits on behavioral-holds, not weakened",
       "id": "msg-1270",
       "text": "msg-562: agreed, a real gap. Planned as behavioral-holds (campaign-v3:05c58ab): `quiet strict --behavioral` / `job submit --level strict --behavioral` holds cores and drains as strict, records the speed limit met but never ends 124 for it, and marks the job behavioral so bench and number-reading evidence refuse it; exclusive takes no such flag. It starts after converge and worker-watchdog (hours, not minutes). Until then your light resubmission without burners is the right call; if A2 needs the burners to prove the race, record that as the reason the criterion waits rather than weakening it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T02:15:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T02:15:49",
+      "by": "campaign",
+      "closed": "consensus-append: B6 fix contributor running (closure review CHANGES); frames-service-race: strict jobs invalid on thermal limit, light reruns 736f64/c843bc queued",
+      "id": "msg-1271",
+      "settles": {
+        "todo": "0725a050"
+      },
+      "text": "to do, critical path first:\ntodo: finish consensus-append-answer-overlap (nothing moved it for 2 h: ready for review; to land: durability review not accepted: verdict CHANGES; fix what blocks, a test each, then `campaign accept consensus-append-answer-overlap durability --confirm FINDING=JOB ...` (the suite job); new): `campaign accept consensus-append-answer-overlap durability --confirm FINDING=JOB ...`\ntodo: resume frames-service-race (its journal waits on jobs 261215-005724-80ce82, 261215-005728-0928dd, 261215-005732-d33799 and 261215-005735-96a96d, which ended (done, timeout) 25 min ago; new): `campaign status frames-service-race`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
