@@ -85,7 +85,7 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 | O1 new | append_overlap with each follower reading every 20 ms; checkpoint arm with the leader checkpointing too | A1's checks hold (no lapse, aging < 3 heartbeats, answers on arrival, grants leave a lease, every write applied) | append_overlap `reads`, `checkpoint`; fails without at consensus:a0a9561 |
 
 
-(Sessions 1-7 and rulings 1-21: consensus-append-answer-overlap.history.md.)
+(Sessions 1-7 and rulings 1-21: .campaign/detent/journal-history/consensus-append-answer-overlap.md on main.)
 
 ## Next
 
