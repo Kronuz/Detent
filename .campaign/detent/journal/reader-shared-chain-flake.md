@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: ready for review
+State: waiting on jobs 261215-145042-f3c80c 261215-145045-927668 261215-145049-c6ff79 261215-145055-ce84cf, CI 49667571019, probe 49667564937
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -37,8 +37,11 @@ tree plus .github/workflows/probe-fork-wait.yml): fork_adoption + fork_after_loo
 
 ## Next
 
-1. Submit A4 jobs (fails-without at the mutant; hook and fork tests at the fix), push the probe
-   branch, then the suite and CI at the head for A3.
+1. When the jobs and runs end: A4 rows from 261215-145042-f3c80c and 261215-145045-927668
+   (fails-without at Detent:23285eae), 261215-145049-c6ff79 (x20 at the fix); probe run
+   49667564937 (Detent:414c3f99), then a job at the fix checking that run's counts and that its
+   test code is the fix's; A3 from 261215-145055-ce84cf and CI run 49667571019 at Detent:550f138c.
+   A cancelled macOS leg (no runner) is rerun once.
 
 ## The cause (A1)
 
