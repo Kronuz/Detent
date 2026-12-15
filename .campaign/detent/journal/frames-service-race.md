@@ -1,6 +1,6 @@
 # frames-service-race: journal
 
-State: waiting on jobs 261214-230041-ad8f91 261214-230433-b54bf1 261214-230436-f05fdf 261214-230438-9adb23
+State: ready for review
 Quest: .campaign/detent/quests/frames-service-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
