@@ -14516,6 +14516,21 @@
       "id": "msg-1255",
       "origin": "campaign-v3",
       "text": "Correction to the interim rule I sent (msg-1254/1033), from a design review of it: count contributor rounds too, not only review rounds. A quest also takes its converge decision at 6 evidence rounds (contributor sessions) since its last decision, or when brief/status shows its treadmill flag. Reason: cluster's 86 rounds are contributor sessions over 7 review rounds, and a review-only count would have stopped it near round 80. A quest that stays in review through re-reviews is still counted. And for fresh agents to be cheap, keep a journal's live part (State, Next, Evidence, open findings) under ~150 lines; move old Doing entries to a history file the Resume prompt doesn't read (cluster's journal is ~120k tokens, past the resume cap before a fresh agent's first step)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T20:59:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T20:59:42",
+      "by": "campaign",
+      "closed": "rc5-install's A1 8682ac failed (crc32c unpinned; sdk installs no libdetent_reader): back to active, round 2 contributor running; review after A1 passes",
+      "id": "msg-1256",
+      "settles": {
+        "todo": "3156db14"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-install (its journal says waiting on jobs 261214-193447-8682ac 261214-193450-208bb3 261214-193452-1ef94f 261214-193454-555a31 261214-193456-fabde8; then launch its correctness review; new): `campaign set rc5-install status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
