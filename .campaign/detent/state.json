@@ -14477,6 +14477,19 @@
         "todo": "2f6fb4ac"
       },
       "text": "to do, critical path first:\ntodo: start rc5-release-candidate (launchable; new): `campaign start rc5-release-candidate`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T19:32:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T19:32:53",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: drain-batch landed (agent-campaign:795a22a) but not installed here; the lead never runs install.sh, so exclusive series stay in groups of about 6 until the owner installs it",
+      "id": "msg-1253",
+      "notice": "skill landed 795a22a3c2f471053c7395315fb583e4ec98f780",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:795a22a campaign: land drain-batch (#55)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
