@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # --daemonize startup, every point it can end: a SIGTERM at each phase before ready, and a SIGINT at the fork,
 # reach the parent as "stopped before startup completed", one after the ready decision is a clean stop, and a
-# runtime failure reaches it as its cause, all well before the 30 s startup timeout. The leader wait's three
-# exits are test_authority_leader_wait's.
+# storage failure before a leader reaches it with its cause, all well before the 30 s startup timeout. The
+# leader wait's three exits are test_authority_leader_wait's.
 # Usage: test_daemon_stop.sh DETENT_AUTHORITY STOP_HOOKED_TWIN PYTHON
 set -euo pipefail
 binary=$1
@@ -107,10 +107,12 @@ if [[ "$status" == 0 ]] || ! grep -qx 'detent-authority: stopped before startup 
     exit 1
 fi
 
-# A6: a runtime failure after admission and before a leader is reported to the parent with its cause. The
-# node restarts on its own journal with no file allowed past the journal's data file size (SIGXFSZ ignored,
-# so such a write fails with EFBIG): the journal opens and recovers within that size, and the worker fences
-# on its first append, the election's, which grows the file, before it can elect itself. The restart runs
+# A6: a storage failure before a leader is reported to the parent with its cause. The node restarts on its
+# own journal with no file allowed past the journal's data file size (SIGXFSZ ignored, so such a write fails
+# with EFBIG): the journal opens and recovers within that size, and the worker fences on its first append,
+# the election's, which grows the file, before it can elect itself. A lone voter's election is due at once
+# at its start, so that append runs beside the startup's replay: as the I/O falls, the replay's check reports
+# the fence, or the leader wait once the node is admitted; each names the storage fence. The restart runs
 # the fallback backend, whose worker thread the limit binds: FreeBSD's AIO daemons never see it.
 start failure
 finish failure
@@ -138,8 +140,9 @@ os.execv(sys.argv[2], sys.argv[2:])' "$limit" \
     > "$root/restart.out" 2> "$root/restart.err" &
 parent=$!
 finish restart
-if [[ "$status" == 0 ]] || ! grep -q 'authority stopped before a leader was elected' "$root/restart.err"; then
-    echo "STARTUP: a runtime failure did not reach the parent (status $status): $(cat "$root/restart.err")" >&2
+fenced='storage fenced outside worker'
+if [[ "$status" == 0 ]] || ! grep -qxE "detent-authority: authority (recovery application fenced|stopped before a leader was elected: authority worker fenced): $fenced" "$root/restart.err"; then
+    echo "STARTUP: the election's failed append did not reach the parent with its cause (status $status): $(cat "$root/restart.err")" >&2
     exit 1
 fi
-printf 'detent-authority --daemonize: a SIGTERM at every startup phase, a SIGINT at the fork and a runtime failure in the leader wait are reported\n'
+printf 'detent-authority --daemonize: a SIGTERM at every startup phase, a SIGINT at the fork and a storage failure before a leader are reported\n'

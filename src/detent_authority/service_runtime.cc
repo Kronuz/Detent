@@ -71,17 +71,23 @@ std::string duration_json(const kronuz::metrics::DurationSnapshot &sample) {
 	}
 	return result + "]}";
 }
-// `what` and the reason a fenced worker reports once, after its other actions: a startup refusal.
+std::optional<std::string> fenced_reason(kronuz::consensus::Actions &actions) {
+	for (auto &action : actions)
+		if (auto fenced = std::get_if<kronuz::consensus::Fenced>(&action))
+			return std::move(fenced->reason);
+	return std::nullopt;
+}
+// `what` and the reason a fenced worker reports once, after its other actions. A store that an IO
+// failure fenced has no reason until the worker's next turn reports it, so that turn runs here.
 std::string fence_reason(Node &node, std::string what) {
-	auto find = [](kronuz::consensus::Actions actions) -> std::optional<std::string> {
-		for (auto &action : actions)
-			if (auto fenced = std::get_if<kronuz::consensus::Fenced>(&action))
-				return std::move(fenced->reason);
-		return std::nullopt;
-	};
-	auto reason = find(node.take_network_actions());
-	for (unsigned turn = 0; !reason && turn < 2; ++turn)
-		reason = find(node.worker().take_actions());
+	auto actions = node.take_network_actions();
+	auto reason = fenced_reason(actions);
+	if (!reason)
+		node.worker().run_one({0, 0});
+	for (unsigned turn = 0; !reason && turn < 3; ++turn) {
+		actions = node.worker().take_actions();
+		reason = fenced_reason(actions);
+	}
 	return reason ? what + ": " + *reason : what;
 }
 // The storage format this build reads and writes: bump it with any change to a stored byte layout
@@ -699,6 +705,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	const auto run_began = Clock::now();
 	// A leader is known: this node leads, or follows one. Health reports it before has_leader() does.
 	bool leader_known = false;
+	std::optional<std::string> worker_fence; // the reason the worker reported when it fenced
 	// Last proof a follower's leader is alive: a RoleChanged naming it, or our reply to its append.
 	auto leader_contact = Clock::time_point{};
 	// A voter back from an absence of election_min or more (stopped, starved) reads the frames
@@ -1066,8 +1073,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					co_await task::yield();
 				}
 			}
+			// The election's append (due at once for a lone voter) may fail while replay ends.
 			if (node.worker().fenced())
-				throw std::invalid_argument(fence_reason(node, "authority committed application/profile mismatch"));
+				throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
 		} catch (const std::exception &error) {
 			if (unstamped)
 				refuse_format(options_.directory, "storage format 1 (no format stamp, and it does not read as format " +
@@ -1162,6 +1170,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						leader_contact = Clock::now();
 					publish_health();
 					service.leader_known_.store(leader_known, std::memory_order_release);
+				} else if (auto fenced = std::get_if<kronuz::consensus::Fenced>(&action)) {
+					worker_fence = std::move(fenced->reason);
 				}
 			}
 			if (peers)
@@ -1258,7 +1268,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			}
 
 			if (node.worker().fenced()) {
-				throw std::runtime_error("authority worker fenced");
+				throw std::runtime_error(worker_fence ? "authority worker fenced: " + *worker_fence
+													  : fence_reason(node, "authority worker fenced"));
 			}
 			std::deque<std::shared_ptr<Task>> expired;
 			{
