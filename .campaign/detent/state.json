@@ -30928,6 +30928,43 @@
       "title": "Stage 6 component 1: bounded runner and native fleet tooling",
       "updated": "2026-11-08T15:38:24"
     },
+    "follower-read-availability": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/core.h",
+        "include/consensus/worker.h",
+        "test/core_*",
+        "test/read_*",
+        "test/follower_*",
+        "docs/mechanisms/read-lease.md",
+        "docs/mechanisms/read-index.md",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [
+        "consensus-append-answer-overlap"
+      ],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "Follower ReadIndex reads complete under slow storage and steady writes",
+      "updated": "2026-12-15T02:14:04"
+    },
     "frames-service-race": {
       "accepted": {},
       "after": [],
