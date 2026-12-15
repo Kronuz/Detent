@@ -15468,7 +15468,106 @@
       "updated": "2026-12-09T01:28:39"
     },
     "authority-spki-pins": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-14T19:22:30",
+          "base": "5974769449078927ea97114d5654761a5e267805",
+          "blobs": {
+            "CHANGELOG.md": "100644:7959ea9f1e53ebd0698bbf51a4a1194db316ec0e",
+            "README.md": "100644:24481d925d632a8108f953db50f4cffb05c11bd8",
+            "docs/AUTHORITY_TRANSPORT.md": "100644:e2b5efa906159e73eed662abd9e5223be051f712",
+            "docs/LIBRARY_ADOPTION_ARCHITECTURE.md": "100644:6d75f8e272d44dcb7d79729af2d198aed2b25144",
+            "docs/SHARED_LIBRARY_DECISIONS.md": "100644:2f8f21cd85e11b427d8007b057157819f886ce23",
+            "docs/design/post-release-compat.md": "100644:65224a4a26aa7b6205be989bcc368663c0dfd7a4",
+            "docs/dev/docs-site-audit.md": "100644:2e40fae985e923297416fa8606c7ce445691e477",
+            "site/src/content/docs/guides/durable-authority.md": "100644:9b99d0891e5fb810e99e31de9a74073a7325c6d2",
+            "site/src/content/docs/operations/authority.md": "100644:98b334488fd510db19783128b14de0701279a660",
+            "site/src/content/docs/operations/security.md": "100644:b088a37b7b4d54068642d43c618802665e552d36",
+            "src/detent_authority/service_options.cc": "100644:1b84d5829eddb23653a1a81d714dd577269536ef",
+            "tests/detent_authority/CMakeLists.txt": "100644:9a2a9dff5e215fbcef1a87ba883c6b9a7e0a90a0",
+            "tests/detent_authority/test_daemon_alone.py": "100644:bc6608ef8943877064b373d3f82e87f23b65e109",
+            "tests/detent_authority/test_dns_voters.py": "100644:b2399c521eb92bf8ca20d08cc6072ffa87a77331",
+            "tests/detent_authority/test_history_large_base.cc": "100644:8a24ee3ccde4971700f923e9e4b2b8daf7426d92",
+            "tests/detent_authority/test_lost_quorum.py": "100644:b62066ebebef98da7b73f1c4f476d98055c1ba03",
+            "tests/detent_authority/test_multi_voter_idle.py": "100644:b3a21a0d7816688771ae40585e150b8a493d91d4",
+            "tests/detent_authority/test_multivoter.py": "100644:68a25be2e0ab555d426ea3ec08b978b249da07dc",
+            "tests/detent_authority/test_private_config.cc": "100644:1c6e6f97927fcc8ab67e8bf8ff61c796f5625552",
+            "tests/detent_authority/test_private_config.hh": "100644:7315ff3858b33c580a24599b7b61556c3c9a70e1",
+            "tests/detent_authority/test_restart_wake.cc": "100644:f1655c68431c369953ee149ad69fea925ff7275e",
+            "tests/detent_authority/test_spki_pins.py": "100644:6b0f4d1bc4a8454585a0a952c1958970fa610c22",
+            "tests/detent_authority/test_voter_hosts.cc": "100644:f7c8495b632e036608bd1d8162be1424f3840894",
+            "tests/detent_authority/tls_certificates.cmake": "100644:79a5996152b262ce22bb8815ea48f0ebdb87af16",
+            "tests/detent_relay/test_relay_service.py": "100644:06dc27c703b3a044bf12bf0d73a90d6c40472e40",
+            "tests/detent_system/authority.py": "100644:6e02b0d23e0ef9e3393fe7e889db59bff3e60d6e",
+            "tests/detent_system/test_dual_stack.py": "100644:202879dfbd060d5804b29fe300a7176e41f04543",
+            "tests/detent_system/test_mixed.py": "100644:3b98abfd80eeeba43855dcd6ce2201298c5b650b",
+            "tests/detent_system/test_relay_sigterm.py": "100644:41d3de1671b938b40043a5662c97a43ae08415f6"
+          },
+          "by": "review",
+          "commit": "a54675eb514f4e4ffa61e9492df053df08e7e494",
+          "criteria": "143f45f449f508ae",
+          "diffs": {
+            "CHANGELOG.md": "238a3b910c064b2d",
+            "README.md": "4bd4c95428cb5d2c",
+            "docs/AUTHORITY_TRANSPORT.md": "a3bc6ee5778e200c",
+            "docs/LIBRARY_ADOPTION_ARCHITECTURE.md": "d4a8f430a1019fac",
+            "docs/SHARED_LIBRARY_DECISIONS.md": "3fcda43ce5f689b5",
+            "docs/design/post-release-compat.md": "db7ef06917f6e91f",
+            "docs/dev/docs-site-audit.md": "3303acb48ee8af2c",
+            "site/src/content/docs/guides/durable-authority.md": "9454fd1cdb8424ff",
+            "site/src/content/docs/operations/authority.md": "bb3e423155a22630",
+            "site/src/content/docs/operations/security.md": "271efd24f035b539",
+            "src/detent_authority/service_options.cc": "b9b26af41f5f4a21",
+            "tests/detent_authority/CMakeLists.txt": "3d86c33aebf3c140",
+            "tests/detent_authority/test_daemon_alone.py": "e3951888953823b8",
+            "tests/detent_authority/test_dns_voters.py": "1a69761a15f0d0f6",
+            "tests/detent_authority/test_history_large_base.cc": "04f6d6912fee6dd4",
+            "tests/detent_authority/test_lost_quorum.py": "1f9f508d7b34337e",
+            "tests/detent_authority/test_multi_voter_idle.py": "71066955aa005c13",
+            "tests/detent_authority/test_multivoter.py": "388f0efeacae821b",
+            "tests/detent_authority/test_private_config.cc": "273d12d12ba49910",
+            "tests/detent_authority/test_private_config.hh": "155cc4020b73d399",
+            "tests/detent_authority/test_restart_wake.cc": "14b717b1f8720ff8",
+            "tests/detent_authority/test_spki_pins.py": "96ecd812accbe515",
+            "tests/detent_authority/test_voter_hosts.cc": "57f1a09859708f47",
+            "tests/detent_authority/tls_certificates.cmake": "8b347f6f25f54295",
+            "tests/detent_relay/test_relay_service.py": "a43650cf4f342393",
+            "tests/detent_system/authority.py": "33bdf05cf2db93d1",
+            "tests/detent_system/test_dual_stack.py": "e032f730a8f56837",
+            "tests/detent_system/test_mixed.py": "4ea642d8c5c86591",
+            "tests/detent_system/test_relay_sigterm.py": "ba3180b02ba340e8"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'if git grep -n -i -e certificate_sha256 -e \"leaf-certificate pin\" -e \"leaf certificate.s DER\" -e \"certificate pin\" -e \"certificate_fingerprint\" -- src include docs site tests README.md \":!tests/detent_authority/test_voter_hosts.cc\"; then echo \"FAIL: the certificate pin remains\"; exit 1; fi; test \"$(git grep -c certificate_sha256 -- tests/detent_authority/test_voter_hosts.cc | cut -d: -f2)\" = 1 && echo \"only the rejection test names it\"'",
+                  "commit": "b6342fa8e2d031348359098596183e9cd979893e",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261214-184343-2ed278",
+                  "level": "light",
+                  "seconds": 2.6,
+                  "state": "done",
+                  "what": "sh -c 'if git grep -n -i -e certificate_sha256 -e \"leaf-cert at b6342fa8e2d0"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "README.md"
+            ],
+            "reason": "F1's fix rewords docs (README.md, docs/**, CHANGELOG.md) to the SPKI key pin, exactly the four places the review named plus N3/N4; no code changed after the reviewed 59038620"
+          },
+          "note": "",
+          "review": "afcda28802c6c004b493a8ca91fccf2a2f2dbe95",
+          "reviewed": "5903862026982db2a7aa6751d7efab4a33391038",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "consensus-peers-spki"
       ],
@@ -15564,7 +15663,7 @@
       "risk": "normal",
       "status": "review",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "updated": "2026-12-14T19:22:07",
+      "updated": "2026-12-14T19:22:30",
       "worktree": "../Detent-wt/detent/authority-spki-pins"
     },
     "authority-stop-tests": {
