@@ -14800,6 +14800,19 @@
         "todo": "ae329474"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-install (its journal waits on jobs 261215-053542-e7c8a9, 261215-053545-5001f5, 261215-053547-fe7d79, 261215-053550-df5de2, 261215-053552-ef993d, 261215-053554-2f0b18 and 261215-053559-f25c5c, which passed 30 min ago; new): `campaign status rc5-install`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T07:00:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T07:00:45",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:e21dafb (converge); installing agent-campaign is not the Detent lead's",
+      "id": "msg-1275",
+      "notice": "skill landed e21dafbc92c7d71652381794431f3004c8a07664",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:e21dafb campaign: land converge (#57)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
