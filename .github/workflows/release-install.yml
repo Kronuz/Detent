@@ -1,8 +1,8 @@
 name: Release install
 # The clean install of each profile (full, agent, sdk) from a `git archive` export, its dependencies checked against
-# the manifest, and each installed binary's --version and libdetent_reader's detent_version()
-# (docs/design/release-candidate.md D1 row 2, D12; tests/release/install/README.md). It calls no reusable workflow
-# and pins each action by SHA, so a candidate's evidence does not move (D8).
+# the manifest, and each installed binary's --version and libdetent_reader's detent_version(); then the version of a
+# git checkout's build (docs/design/release-candidate.md D1 row 2, D12; tests/release/install/README.md). It calls
+# no reusable workflow and pins each action by SHA, so a candidate's evidence does not move (D8).
 on:
   workflow_dispatch:
   push:
@@ -46,8 +46,15 @@ jobs:
           else brew install ninja; fi
       - name: Pin check self-test
         run: sh tests/release/install/test_check_pins.sh "$RUNNER_TEMP/pins"
+      # libc++ 19 keeps std::jthread behind -fexperimental-library (ci.yml's macOS bindings job, the Homebrew formula).
       - name: Clean install
+        env:
+          DETENT_INSTALL_CMAKE_ARGS: ${{ runner.os == 'macOS' && '-DCMAKE_CXX_FLAGS=-fexperimental-library' || '' }}
         run: sh tests/release/install/clean_install.sh full agent sdk "$RUNNER_TEMP/install"
+      - name: Git checkout version
+        env:
+          DETENT_INSTALL_CMAKE_ARGS: ${{ runner.os == 'macOS' && '-DCMAKE_CXX_FLAGS=-fexperimental-library' || '' }}
+        run: sh tests/release/install/git_version.sh "$RUNNER_TEMP/git-version"
 
   freebsd:
     name: install-freebsd
