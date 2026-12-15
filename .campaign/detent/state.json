@@ -14670,6 +14670,21 @@
         ]
       },
       "text": "agent-residency-cap landed: unlocks rc5-platforms (until authority-spki-pins, agent-residency-cap met: `campaign set rc5-platforms status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T23:41:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T23:41:12",
+      "by": "campaign",
+      "closed": "rc5-platforms' fresh contributor is mid-round (merge main, F3b EMLINK, FreeBSD rerun); its review launches when that round's evidence is in",
+      "id": "msg-1266",
+      "settles": {
+        "todo": "0db4afdd"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-platforms (its journal says ready for review; then launch its correctness review; new): `campaign set rc5-platforms status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
