@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: working (B6 fix round 6)
+State: ready for review
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -101,8 +101,9 @@ Round 6 (B6), probes before evidence:
 - 261215-022425-283fd5 at consensus:b37502b: stall 8,195 ms and 3,042 ms, both arms pass; 3 lease-slot
   FAILs, the tests': "slot, checkpoint" expected the follower's resend held through the checkpoint
   (B6's behavior), and "slot, preparation" ran no clock for y's commit. Fixed at consensus:95f3ad9.
-- 261215-023619-4dfc6f at consensus:95f3ad9: read_lease_test, worker_test modes and whole,
-  append_overlap six arms. Pending.
+- 261215-023619-4dfc6f at consensus:95f3ad9 passed, read whole (0 FAIL): read_lease_test 21 ok;
+  worker_test lease-cover 20/0, lease-slot 119/0, lease-install 16/0, lease-held 6/0, whole 96378/0;
+  append_overlap six arms passed, 0 lapsed, checkpoint stall 8,195 ms (300-600) and 3,042 ms (100-200).
 
 | Criterion | Evidence |
 |---|---|
