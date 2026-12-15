@@ -15027,10 +15027,45 @@
         "tests/detent_delivery/test_managed_config.cc",
         "src/detent_agent/managed_host.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-14T23:31:47",
+          "ci_skipped": "CI at e60e9009 failed only on test_authority_restart_wake and test_authority_daemon_stop on all 7 legs, fixed by authority-stop-tests (merged at fa5821d2); local suite 6486e5 245/245 at the head; CI 49485848900 queued",
+          "commit": "0522d865b54fb830a2895e101d92a3dd0e5a5025",
+          "criteria": {
+            "A1": "261214-160601-e1c7d7 (passed at abad76aee5dc; only 2 merges from main since, none touching its files); fails without: 261214-131942-00e6e6, 261214-160253-b279ad",
+            "A2": "261214-160601-e1c7d7 (passed at abad76aee5dc; only 2 merges from main since, none touching its files)",
+            "A3": "docs/mechanisms/store-residency.md, \"The cap\"",
+            "A4": "261214-231201-6486e5, 261214-192629-43cc43 (passed at e60e9009b1d2; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "76817b197ca0d66ef5be8a6ab2f0ae52b74c06ec",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261214-231201-6486e5",
+              "level": "light",
+              "seconds": 1033.5,
+              "state": "done",
+              "what": "agent-residency-cap check suite at 76817b197ca0"
+            }
+          ],
+          "final": true,
+          "from": "a7c3e6c00d2727754851b775fdc0d7a42b703b34",
+          "reason": "",
+          "tested": "76817b197ca0d66ef5be8a6ab2f0ae52b74c06ec",
+          "waived": {
+            "261214-160603-6d674b": "6d674b: the docs check before the lead's site rows (Detent:0164e1cf, merged), 43cc43 passes at the head; 27aaa7 and 93df7a: suites on main's red tests (consensus pin bump; restart_wake and daemon_stop, fixed by authority-spki-pins and authority-stop-tests, merged) plus 93df7a's frames_service seal-timing race (frames-service-race); 6486e5 passes 245/245 at the head",
+            "261214-160608-27aaa7": "6d674b: the docs check before the lead's site rows (Detent:0164e1cf, merged), 43cc43 passes at the head; 27aaa7 and 93df7a: suites on main's red tests (consensus pin bump; restart_wake and daemon_stop, fixed by authority-spki-pins and authority-stop-tests, merged) plus 93df7a's frames_service seal-timing race (frames-service-race); 6486e5 passes 245/245 at the head",
+            "261214-192632-93df7a": "6d674b: the docs check before the lead's site rows (Detent:0164e1cf, merged), 43cc43 passes at the head; 27aaa7 and 93df7a: suites on main's red tests (consensus pin bump; restart_wake and daemon_stop, fixed by authority-spki-pins and authority-stop-tests, merged) plus 93df7a's frames_service seal-timing race (frames-service-race); 6486e5 passes 245/245 at the head"
+          }
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "last-mile-reads"
@@ -15038,10 +15073,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "updated": "2026-12-14T23:30:32",
-      "worktree": "../Detent-wt/detent/agent-residency-cap"
+      "updated": "2026-12-14T23:33:05",
+      "worktree": ""
     },
     "api-unprefixed": {
       "accepted": {},
