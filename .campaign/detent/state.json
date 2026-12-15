@@ -50750,9 +50750,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A reader's segment is never freed while another thread resolves through it",
-      "updated": "2026-12-15T02:00:51",
+      "updated": "2026-12-15T03:55:51",
       "worktree": "../Detent-wt/detent/reader-segment-release-race"
     },
     "reader-yield-stall": {
