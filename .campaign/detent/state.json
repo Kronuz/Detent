@@ -17579,7 +17579,71 @@
       "worktree": ""
     },
     "consensus-append-answer-overlap": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-15T07:15:59",
+          "base": "7deb6033ab068b89f07a76cca754954311084547",
+          "blobs": {
+            "CMakeLists.txt": "100644:53676b82c23adc8af0f34899ea9d33d989e7f109",
+            "docs/mechanisms/append-pacing.md": "100644:09ce01c94ea84b914415b4b0eacb8ca62691af11",
+            "docs/mechanisms/read-lease.md": "100644:a6d209b16d59e94401c4811d4a328d89bc692df0",
+            "include/consensus/core.h": "100644:c99b1ea193186b6bbcad474d3c20853f26382d30",
+            "include/consensus/worker.h": "100644:8c28ce109e81ddaf46c6c6237c2c003242286354",
+            "test/append_overlap_test.cc": "100644:7981b2dd9297d1c298acfaed8bc4203c3a219096",
+            "test/read_lease_mutants.py": "100755:dd0dcdb1130778c46d5dc6dbcedcaabb962f62a3",
+            "test/read_lease_test.cc": "100644:93a8a97973b18277e5a87bc4e8fbeb15ea76e3d5",
+            "test/worker_test.cc": "100644:cb2af862f45b62b0634f0bfaa4caa052d7631208"
+          },
+          "by": "review",
+          "commit": "d6c8a9fd1c4cdf06ba0db254dee77d02899e527a",
+          "criteria": "620d211cb6c18afc",
+          "diffs": {
+            "CMakeLists.txt": "bb0735579f71467c",
+            "docs/mechanisms/append-pacing.md": "a5445cf8e8661b5d",
+            "docs/mechanisms/read-lease.md": "0af9ad99045a958a",
+            "include/consensus/core.h": "e189b00e9d60a4d2",
+            "include/consensus/worker.h": "bfa8207b6df5bca5",
+            "test/append_overlap_test.cc": "d7b09eb4efc5ec56",
+            "test/read_lease_mutants.py": "ed02c87af2bf7bc1",
+            "test/read_lease_test.cc": "faf29af355e346f2",
+            "test/worker_test.cc": "58614cd50f00d77e"
+          },
+          "findings": {
+            "B6": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON >/dev/null && cmake --build .scratch/build -j4 --target consensus_append_overlap_test >/dev/null 2>&1 && cd .scratch/build && ./consensus_append_overlap_test 300 600 checkpoint'",
+                  "commit": "d6c8a9fd1c4cdf06ba0db254dee77d02899e527a",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-051058-729fc9",
+                  "level": "light",
+                  "seconds": 16.4,
+                  "state": "done",
+                  "what": "A1 append_overlap 300 600 checkpoint at d6c8a9f"
+                },
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "d6c8a9fd1c4cdf06ba0db254dee77d02899e527a",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-064441-71f2c0",
+                  "level": "light",
+                  "seconds": 1130.7,
+                  "state": "done",
+                  "what": "consensus-append-answer-overlap check suite at d6c8a9fd1c4c"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "e7e80802e5f84aabc1718a8dce414c9fc10c8ec6",
+          "reviewed": "c27a248c61d9ef458548756f2405e8f4aa1bfc21",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "1c52e4452253a9766ec9fdead43e20ddaf820c3b",
       "branch": "quest/detent/consensus-append-answer-overlap",
@@ -17644,7 +17708,7 @@
       "risk": "high",
       "status": "review",
       "title": "A follower answers appends and lease grants while a persist is outstanding",
-      "updated": "2026-12-15T06:44:32",
+      "updated": "2026-12-15T07:15:59",
       "worktree": "../consensus-wt/detent/consensus-append-answer-overlap"
     },
     "consensus-batch-turn-room": {
