@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261214-161005-b2acfd 261214-161007-6296ac 261214-161009-2fb96c 261214-161010-6470e7 261214-161013-2143e9 261214-161014-bff3ce 261214-161017-98219b 261214-161018-5b1548 261214-161020-1f9a43 261214-161320-fbfa07 261214-161310-714398 261214-160826-0a4ac9 261214-160832-f6215b (and the 53 mutant jobs under Evidence); CI 49426991682
+State: working
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,77 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 8 (fix round 5: main's red worker_test, then durability review r4 CHANGES at
+consensus:a0a9561, B3/B4/B5; V5: table first, class sweep). Main merged (consensus:7052509, journal
+pin 496f8be) into the branch.
+
+Step 1, consensus_worker on main (CI 49439265974, 10 checks, every leg). journal:bef285c makes an
+append its batch and one barrier, a data sync (`IO::sync_data_files`), with no manifest: footprint
+24 + n bytes and 0 entries (was 24 + n + 336, 1 entry). Every failure is its setup, not the Worker:
+- "a failed sync fences the worker", "a fenced worker answers Fenced", "storage failure fences Core
+  and Store while output is occupied", "terminal notice survives behind retained output without
+  overwrite", "terminal notice drains exactly once and uncertain accounting stays fenced": FaultIO's
+  injected barrier failure (`fail_sync`) failed only `sync_directory`, the old append's last
+  barrier; the append now syncs data only, so nothing failed. FaultIO now fails a data sync too.
+- "the continuation pack is 1191 bytes in 3 entries, not 183 in 0", "validate_configuration funds
+  exactly that pack": the pack is three appends at the new footprint, 3 x 24 + 34 + 43 + 34 = 183
+  bytes, 0 entries; the check stays exact (183, and 182 refused).
+- "control pressure preserves ordinary pack, validated candidate and storage frontier": the arm
+  relied on the campaign's three appends taking the control pool's 3 entries; appends take none
+  now. Its pool is now exactly the continuation pack (183), which the held campaign fills.
+- "partial campaign pack denial leaves recovered follower term unchanged", "partial pack acquisition
+  refunds every pre-IO reservation": scarce pools {1359, 100} / {1191, 3} were "the least that funds
+  the election" at the old footprint; probe 261214-193346-a46f0e finds the new least pair.
+Code consensus:773258f (the first three); the pools after the probe.
+
+Step 2, the round-5 rules (table below first, then code):
+- B3 (test): `--lease-install`'s turns after the install tick at 1000, below the held frame's
+  receipt (1020), as R9; held-unstamped (consensus:30c738a's change) joins the mutant list, killed
+  by `--lease-install`. Ruling 22 withdrawn.
+- B4: while a maintenance operation is out with a cutover owed and the Core idle, a turn steps a
+  heartbeat-only Tick (`Core::heartbeat`: the clock and `lease_heartbeat`, nothing of drive), so a
+  leased leader sends each peer a keepalive each heartbeat; the capture still persists first.
+- B5 (a)+(b): (a) a frame whose full step needs no storage is stepped whole at its lease step, done:
+  PreVoteRequest, and ReadIndexRequest/ReadIndexResponse of a term at or below the node's (a later
+  term persists); a leader admitting a read while busy sends its probe at the next drive. (b) a
+  frame not done takes its sender's slot whatever the kinds: the held one is dropped, a message lost
+  on the wire (`Core::replaces` goes). Busy only while not ready or output waits for the host.
+
+Table (V5): every transition of the slot mechanism, expected outcome, the test that checks it by
+value; "new" rows are round 5's, fails-without at the round-4 code or the named mutant.
+
+| # | Transition | Expected | Test (by value) |
+|---|---|---|---|
+| L1-L7 | follower lease step, leader's appends (keepalive, heartbeat with or without a commit to learn, entries, all present, log-check failure, below the base), each persist state | as read-lease.md's follower table (answer min(v, D); done or held) | read_lease_test lease-table (round 4) |
+| L8-L13 | leader lease step, answers (keepalive's, early, completing, failure in flight, superseded) | as the leader table (credited; done or held) | read_lease_test leader-answers (round 4) |
+| L14 new | follower, ReadIndexResponse of its term, Worker waiting, an append held | stepped whole, done: Ready -> ReadReady once applied (at once here), NotLeader -> Reject at once; the held append stays and steps whole later | worker_test --lease-slot "slot, reads"; mutant reads-held |
+| L15 new | leader, ReadIndexRequest of its term while persisting, a completing answer held | stepped whole, done: admitted; its probe goes at the next drive; answered Ready after the persist; the held answer stays | --lease-slot "slot, leader"; mutant reads-held |
+| L16 new | PreVoteRequest while the Worker waits | answered at once (guard), done | --lease-slot "slot, storage" (refused at once); mutant prevote-held |
+| L17 new | ReadIndexResponse of a later term | not done (its step persists the term): held, replacing | --lease-slot "slot, reads" (term 2 after the step) |
+| L18 | vote, TimeoutNow, InstallRequest, Gone, PreVoteResponse, VoteResponse, SnapshotResponse, a term not yet durable | not done: held | --lease-slot "slot, link", lease-cover |
+| S1 | slot empty, done frame | Accepted, slot empty | round 4 rows |
+| S2 | slot empty, frame not done | held, Accepted | round 4 rows |
+| S3 | slot holds F, done frame | Accepted, passes F, F stays | round 4 rows ("keepalive behind it") |
+| S4a | holds append F, later append of F's term | replaces F | round 4 rows |
+| S4b new | holds append F (term 1), append of term 2 | replaces F; stepped whole in term 2 | lease-cover "another term" (was Busy) |
+| S4c new | holds append F, TimeoutNow; then an append | TimeoutNow replaces F, the append replaces the TimeoutNow; it never steps (term 1, follower) | --lease-slot "slot, link"; --lease-install (was Busy) |
+| S4d new | leader holds a completing success, a failure from its sender | the failure replaces it; stepped whole: rewind, resend | --lease-slot "slot, leader" (was Busy); mutant held-same-kind |
+| S4e new | leader holds a failure, a success | the success replaces it; no rewind | --lease-slot "slot, leader" |
+| S4f | holds a success, a covering success | replaces | round 4 "slot, leader" |
+| S5 | not ready, or output waits for the host | Busy (the host keeps it) | round 4 "slot, own batch" output row |
+| S6 | another sender | its own slot | round 4 rows |
+| S7 | a turn that can step a frame | the held frame steps whole; Pressure drops it | round 4 rows |
+| S8 | crash | held frames lost, as on the wire | round 4 overlap-crash |
+| S9 | install (no lease part) | every frame held, any later one replacing | --lease-install |
+| S10 B3 | held frame stepped whole after an install, turns ticking below its receipt | the guard runs from its receipt (1020): pre-vote refused at 1119, granted at 1120 | --lease-install at 1000; mutant held-unstamped |
+| T1 | maintenance op out, nothing owed | maintenance Tick: drive | "slot, maintenance" |
+| T2 | application owed | stepped at once | "slot, maintenance"; application-waits-maintenance |
+| T3 | Core busy (persist, completion, capture) | Tick: keepalives each heartbeat | "slot, leader", overlap-leader |
+| T4 new | maintenance op out, cutover owed, Core idle | heartbeat step: a keepalive to each peer each heartbeat, no commit or entries, lease held | --lease-slot "slot, cutover"; mutant cutover-no-heartbeat |
+| T5 | output not taken | nothing | "slot, own batch" |
+| A1+ new | append_overlap with each follower reading every 20 ms; checkpoint arm with the leader checkpointing too | A1's checks hold (no lapse, aging < 3 heartbeats, answers on arrival, grants leave a lease, every write applied) | append_overlap `reads`, `checkpoint`; fails without at consensus:a0a9561 |
+
 
 Session 7 (fix round 4, durability review r3 CHANGES at consensus:1ce81f2, D219; V5: table first,
 class sweep). Table consensus:f24a16b (read-lease.md: maintenance, checkpoint preparing, checkpoint
@@ -232,6 +303,11 @@ Without `lease_drift` nothing changes (lease step off, no keepalives, answers as
 Driver and lease-free hosts keep today's behavior.
 
 ## Next
+
+1. Read a46f0e (worker_test whole at 773258f, scarce probe); set the pools; then round 5's code by
+   the table, tests per row, mutants; evidence; State ready for review.
+
+Round 4 (done):
 
 1. Read round 4's jobs whole (grep -a FAIL): A1 four arms pass, the four fails-without fail, A2/A3,
    53 mutants killed, 714398 passes (held-unstamped equivalent), suite fbfa07, F5 main f6215b, CI
