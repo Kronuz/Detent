@@ -30686,14 +30686,15 @@
       ],
       "landed": [],
       "lenses": [],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "release blocker: fails gating suites under load",
       "repo": ".",
       "risk": "normal",
       "status": "planned",
       "title": "test_authority_frames_service answers byte for byte under load",
-      "updated": "2026-12-14T22:55:35"
+      "updated": "2026-12-14T22:55:51"
     },
     "frames-session-busy-flake": {
       "accepted": {},
