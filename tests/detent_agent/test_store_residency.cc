@@ -17,6 +17,14 @@
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
+#ifdef __FreeBSD__
+#include <algorithm>
+#include <cstring>
+#include <sys/param.h>
+#include <sys/sysctl.h>
+#include <sys/user.h>
+#include <vector>
+#endif
 #include <unistd.h>
 
 extern char **environ;
@@ -108,7 +116,38 @@ std::pair<std::size_t, std::size_t> resident(int fd) {
 		in += bits & 1;
 	return {in, pages.size()};
 }
-#ifndef __APPLE__
+#ifdef __FreeBSD__
+// The bytes this process has locked: its map entries the kernel marks user-wired (mlock clips an entry
+// to the range it wires), from KERN_PROC_VMMAP's variable-length kinfo_vmentry records.
+std::uint64_t process_locked_bytes() {
+	int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_VMMAP, int(::getpid())};
+	std::vector<char> table;
+	for (;;) {
+		std::size_t size = 0;
+		check(::sysctl(mib, 4, nullptr, &size, nullptr, 0) == 0);
+		table.resize(size + size / 4 + 4096);
+		size = table.size();
+		if (::sysctl(mib, 4, table.data(), &size, nullptr, 0) == 0) {
+			table.resize(size);
+			break;
+		}
+		check(errno == ENOMEM);
+	}
+	if (table.empty())
+		throw std::runtime_error("no map entries from KERN_PROC_VMMAP");
+	std::uint64_t bytes = 0;
+	for (std::size_t offset = 0; offset < table.size();) {
+		kinfo_vmentry entry{};
+		std::memcpy(&entry, table.data() + offset, std::min(sizeof entry, table.size() - offset));
+		if (entry.kve_structsize <= 0)
+			throw std::runtime_error("a KERN_PROC_VMMAP record without its size");
+		if (entry.kve_flags & KVME_FLAG_USER_WIRED)
+			bytes += entry.kve_end - entry.kve_start;
+		offset += std::size_t(entry.kve_structsize);
+	}
+	return bytes;
+}
+#elif !defined(__APPLE__)
 // The bytes this process has locked (`VmLck`). Linux drops no page another mapping holds, so an
 // eviction cannot show what the store left unwired; the kernel's own count does.
 std::uint64_t process_locked_bytes() {
