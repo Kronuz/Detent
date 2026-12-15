@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: ready for review
+State: waiting on jobs 261214-235114-599ba7 261214-235116-a770ab 261214-235118-f9e186 261214-235120-40f0e3 261214-235122-312c54 261214-235125-b86337
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,11 @@ gh's log prefix (job, step, timestamp) kept FAIL off the line start. 9b502f57 st
 gh_run.sh (R13); the r4 jobs cancelled. Mutants rebuilt on 9b502f57 as
 mutant/rc5-platforms-<name>-r5 (config_trust_internal.hh unchanged since their base 2e24bf40):
 freebsd-acl Detent:3d803617, linux-nfs4 Detent:87e4202b, nfs4-trivial Detent:a19af2ac.
+Jobs at e17651d0: A1 gh_run.sh on push run 49491719171 (suite and three legs) 261214-235114-599ba7,
+verify 261214-235125-b86337; A2 test_config_acl_policy 261214-235120-40f0e3. Fails-without: A1
+freebsd-acl-r5 261214-235116-a770ab (run 49491719882), A1 linux-nfs4-r5 261214-235118-f9e186
+(run 49491719868), A2 nfs4-trivial-r5 261214-235122-312c54. The quest's jobs share one slot, so
+they run in turn. Remote mutant/rc5-platforms-*-r4 and the pre-r4 ones are stale (delete at land).
 
 ## Next
 
