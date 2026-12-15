@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261214-133944-42e125 261214-133947-d2ca9f 261214-133949-173de6 261214-133951-8853f1 261214-133953-c0f242 261214-133955-6c9368 (and the 52 mutant jobs under Evidence); CI 49400306509
+State: working (fix round 4: durability r3 B1, B2, B3, F5; D219)
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,31 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Session 7 (fix round 4, durability review r3 CHANGES at consensus:1ce81f2, D219; V5: table first,
+class sweep). Table consensus:f24a16b (read-lease.md: maintenance, checkpoint preparing, checkpoint
+captured, install, a compacted base; `Core::replaces`; the slot per held kind). Code and tests
+consensus:76b6076:
+- B1: `lease_append` returns `request.entries.empty()` below the base (core.h): a compacted
+  keepalive is done. Tests: lease-table base-2 rows in own batch, commit and storage (keepalive,
+  heartbeat done; append held); `--lease-slot` "slot, compacted" (keepalive in front of and behind
+  a held resend at base 1). Mutant compacted-keepalive-held.
+- B2 (a): `Core::replaces` (was covers): an append of the held append's term replaces it, covering
+  or not; answers keep the cover. Tests: lease-table Core::replaces rows; `--lease-cover` rewritten
+  (covering and non-covering replacement, another term and a TimeoutNow Busy); `--lease-slot`
+  storage/own-batch/link rows updated, "slot, checkpoint" (redundant held resend, checkpoint
+  preparing, next flight answered 2 and keepalive answered at once) and "slot, capture" (the same
+  while the capture holds the Core); append_overlap `checkpoint` arm (each follower two checkpoints
+  in the window, the second compacted), CTest consensus_append_overlap_checkpoint. Mutants
+  append-replaces-covering, append-replaces-any-term; cover-commit, cover-probe retired.
+- B3: guards gets R8's case (lease step's clock); frame-at-stale-tick names core.h's lease-step
+  line; new step-at-stale-tick (full step, guards). held-unstamped: `--lease-install` holds frames
+  through an install by value (no lease part, replacement, guard from receipt 1020: refused at
+  1119, granted at 1120); retired as equivalent (Rulings 22), its job must pass at the mutant.
+- F5: budgets uses Host transport only (no Core/Worker); main's CI aborted groups_test on
+  macos-x86_64 too (46872116991 fetch-alongside-*). Jobs: 261214-160029-5f4175 (head),
+  261214-160030-14a474 (main a02f17e), 30 runs each.
+Probe 261214-155912-611ae1 at 76b6076 (read_lease_test all, worker modes, append_overlap 4 arms).
 
 Session 6, fix probe 2cde80 (consensus:8d975b0), read whole (667 lines): read_lease_test every case
 ok; worker_test lease-cover 9/0, lease-held 6/0, lease-slot 59/3; append_overlap 300-600 passed
@@ -212,6 +237,13 @@ Driver and lease-free hosts keep today's behavior.
    `campaign verify`; push; CI. State "waiting on jobs <ids>".
 3. The lead launches the whole-mechanism re-review at max effort.
 
+## Decisions
+
+- Round 4 (D219, lead 2026-12-14): B1 a compacted keepalive is done (`entries.empty()`); B2 option
+  (a), the newest same-term append takes the per-sender slot, covering or not; read-lease.md states
+  the property for checkpoints as well as persists; B3 kill or retire the clock mutants by value;
+  F5 attribute the macOS abort.
+
 ## Blocked on
 
 Nothing.
@@ -395,6 +427,21 @@ Round 3 evidence at consensus:1ce81f2 (pushed; CI run 49400306509), each job aft
    earlier term: leader 3 in term 2 over 1..2 of term 1 (consensus:7d26569). The row's third
    kind, below the base, had no check: added (consensus:85553b8), with mutants refusal-late and
    base-refusal-late for the two refusals at arrival (52 mutants now).
+22. held-unstamped is equivalent under the host contract (Receive::at never runs ahead of the
+   Tick clock), so it is retired: a held frame's `at` moves the clock only if its lease step did not
+   (core.h: an install in progress), and the Core leaves an install only at InstallActivated, which
+   the Worker steps after a Tick at the turn's time, at or after every receipt it was handed. By
+   value: `--lease-install` holds appends through an install and the guard runs from the held
+   one's receipt; its job at the mutant passes.
+23. B2's class (a held frame waits out a long wait and its link's next non-done frame is refused),
+   by state: own batch, commit, maintenance, checkpoint preparing, checkpoint captured, install;
+   one `--lease-slot`/`--lease-install` row each. What still waits behind a held append: a frame
+   of another term or kind from its sender (a TimeoutNow, an InstallRequest, a vote): none has a
+   lease part answered at once, and a TimeoutNow ends the term's leases. With pipeline > 1 a later
+   flight replacing a held one fails its log check and the leader rewinds (a refusal, then a
+   resend): throughput while the Worker waits, never safety; Detent runs pipeline 1.
+24. N4 (Peers::admit ends its pass at a Busy frame) is in peers.h, outside the file set: read-lease.md
+   now says so; after B1 and B2 a leader's frames to a follower are Busy only behind another kind.
 21. append_overlap's window was a harness assumption (D152, nothing loosened): the 894 passes were
    all before the leader's first lease (d0132b: at 5886, 2 s after the election, committed 0;
    first commit 6778, lease from 6780 with no lapse after). A lapse needs a lease held, so the
