@@ -16566,17 +16566,51 @@
         "tests/support/test_bound_port.sh",
         "tests/detent_system/CMakeLists.txt"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T13:32:53",
+          "ci": {
+            "carried": true,
+            "commit": "b7af5bf9ff79e08f52c6c240e08d59094feeb1d2",
+            "runs": [
+              49611891297
+            ]
+          },
+          "commit": "d23f9d6c8f7ed5066c872b2542533db473e7f431",
+          "criteria": {
+            "A1": "261215-101207-69398d (passed at fa53c9cbb5a6; only 1 merge from main since, none touching its files)",
+            "A2": "261215-101211-ab9f9a (suite at b7af5bf9)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "b7af5bf9ff79e08f52c6c240e08d59094feeb1d2",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-101211-ab9f9a",
+              "level": "light",
+              "seconds": 1194.4,
+              "state": "done",
+              "what": "bound-port-log-race check suite at b7af5bf9ff79"
+            }
+          ],
+          "final": true,
+          "from": "50ea1cb1b44a5f82e9f2b60b5063b95bd1b3bc8f",
+          "reason": "",
+          "tested": "f153e13109a4bc0001f381d541272df339ae3550"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "bound_port waits for a daemon's log to exist",
-      "updated": "2026-12-15T10:11:52",
-      "worktree": "../Detent-wt/detent/bound-port-log-race"
+      "updated": "2026-12-15T13:33:02",
+      "worktree": ""
     },
     "brand-head-links": {
       "accepted": {},
