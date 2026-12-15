@@ -50560,6 +50560,43 @@
       ],
       "updated": "2026-12-09T01:29:17"
     },
+    "reader-segment-release-race": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_local/lazy_page_access.cc",
+        "src/detent_local/lazy_page_access.hh",
+        "src/detent_local/verified_pages.hh",
+        "src/detent_reader/core.cc",
+        "src/detent_reader/generation*.cc",
+        "src/detent_reader/generation*.hh",
+        "tests/detent_reader/test_reader_core.cc",
+        "tests/detent_reader/CMakeLists.txt",
+        "tests/detent_local/**"
+      ],
+      "hunt": "linux-tsan failed `test_reader_core`",
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "A reader's segment is never freed while another thread resolves through it",
+      "updated": "2026-12-15T02:00:33"
+    },
     "reader-yield-stall": {
       "accepted": {},
       "after": [],
