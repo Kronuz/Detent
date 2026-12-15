@@ -33,8 +33,9 @@ Round 5, F5 (closure review: the release install ships zstd's development files)
 1. Lead: land compressors:4de3c206 on compressors main once run 49551989304 is green.
 2. Lead: `campaign accept rc5-install correctness --confirm F1=<Release install 49552930165>
    F2=261215-053552-ef993d F3=261215-053547-fe7d79 F4=261215-053550-df5de2 F5=261215-053542-e7c8a9`
-   (F5 fails without: 261215-053545-5001f5). compressors: fix job 261215-053220-95960f, mutant probe
-   261215-053228-c56966 (expected to fail `compressors_pinned_install`).
+   (F5 fails without: 261215-053545-5001f5). compressors: 261215-053833-3d3f15 passed `compressors_pinned_install` at
+   4de3c206; 261215-053835-13eddc failed it at mutant 48c9d2d8 (zstd 1.6.0's 10 files listed); Linux,
+   FreeBSD and sanitizer legs of 49551989304 green, macOS legs queued.
 
 ## Blocked on
 
@@ -56,6 +57,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A3 | 261215-053547-fe7d79; fails without: 261214-231452-313739 (mutant Detent:5399a1df; check_pins.cmake unchanged since) |
 | A4 | 261215-053554-2f0b18 |
 
+Round 5 examined: compressors jobs 95960f and c56966 failed at the build (Homebrew llvm against
+/usr/local/include's libc++ headers), resubmitted with Apple clang as 3d3f15 and 13eddc.
 Round 4 (git log has it whole): CI red at db3b04d0 (49516628198) was the runners' git config trusting
 every directory, fixed by Detent:6b16c682 (49526257582 green); suite cce0e9 failed only
 test_authority_frames_service (frames-service-race's flake), rerun 3b57dc passed; superseded and
