@@ -1,6 +1,6 @@
 # freebsd-storage-policy: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/freebsd-storage-policy.md (the lead's; never edit it)
 
 ## Doing
