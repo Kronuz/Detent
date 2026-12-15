@@ -332,30 +332,31 @@ Round 4 evidence at consensus:a0a9561 (pushed; CI run 49426991682), each after p
 - F5: groups_budgets 30 runs at a0a9561 261214-160826-0a4ac9, at main a02f17e 261214-160832-f6215b.
 - Mutants (read_lease_mutants.py, 53, each its plain case with --fails-without, slot
   detent-consensus-append-answer-overlap-mutants; ack-stepped and ack-batch for A2, the rest A3):
-  anchor-at-arrival 261214-161022-7639c2, duplicate-recorded 261214-161025-aa9c7f, keepalive-
-  commit-zero 261214-161027-78a4a4, deadline-after-frame 261214-161029-b3cee3, start-guard-dropped
-  261214-161031-899900, frame-at-stale-tick 261214-161033-7d28c7, step-at-stale-tick
-  261214-161036-b7a942, earlier-tick-dropped 261214-161038-ae856a, leaving-unguarded
-  261214-161040-1fc173, timeout-now-unguarded 261214-161042-7ec30d, timeout-now-at-lease-end
-  261214-161045-b829be, trailing-counted 261214-161047-3e16df, leader-outside-counted
-  261214-161050-9e00f2, abort-keeps-leading 261214-161052-a1d7cb, gone-clears-guard
-  261214-161054-d50258, token-alone 261214-161057-8d057d, undominated-dropped
+  anchor-at-arrival 261214-161022-7639c2, duplicate-recorded 261214-161025-aa9c7f,
+  keepalive-commit-zero 261214-161027-78a4a4, deadline-after-frame 261214-161029-b3cee3,
+  start-guard-dropped 261214-161031-899900, frame-at-stale-tick 261214-161033-7d28c7,
+  step-at-stale-tick 261214-161036-b7a942, earlier-tick-dropped 261214-161038-ae856a,
+  leaving-unguarded 261214-161040-1fc173, timeout-now-unguarded 261214-161042-7ec30d,
+  timeout-now-at-lease-end 261214-161045-b829be, trailing-counted 261214-161047-3e16df,
+  leader-outside-counted 261214-161050-9e00f2, abort-keeps-leading 261214-161052-a1d7cb,
+  gone-clears-guard 261214-161054-d50258, token-alone 261214-161057-8d057d, undominated-dropped
   261214-161059-281d57, lone-early 261214-161102-f07739, void-records-early 261214-161105-ea17d2,
-  void-credits-early 261214-161107-beb941, lone-unguarded 261214-161110-425325, stamped-without-
-  lease 261214-161113-61e069, ack-stepped 261214-161116-3b8fa2, ack-batch 261214-161118-dc23f3,
-  grant-unstepped 261214-161121-90584d, keepalive-witness-bound 261214-161123-962d8b, busy-no-
-  keepalive 261214-161126-37289b, busy-no-credit 261214-161129-997ada, completing-done
-  261214-161132-8c5206, superseded-progress-done 261214-161134-678d7a, commit-done
-  261214-161137-8baa64, entries-done 261214-161140-0098ef, partial-done 261214-161142-408d69,
-  base-refusal-late 261214-161146-1c04df, refusal-late 261214-161150-bb8e6a, compacted-keepalive-
-  held 261214-161154-27ae2f, append-replaces-covering 261214-161158-923106, append-replaces-any-
-  term 261214-161202-231abb, answer-cover-off 261214-161206-89efd1, answer-cover-any
-  261214-161210-60a5f4, busy-no-deadline 261214-161214-c6321d, flight-no-keepalive
-  261214-161217-2e4a2b, worker-no-lease-step 261214-161221-046867, lease-step-busy-only
-  261214-161226-bfd312, held-passed 261214-161230-438b4b, done-held 261214-161234-5ee2d6, lease-
-  hold-off 261214-161238-41939f, hold-busy-only 261214-161241-26bd8f, held-while-waiting
-  261214-161245-2c36ef, application-waits-maintenance 261214-161249-ff1234, held-uncovered
-  261214-161253-254eda, held-any 261214-161256-f7ce18, driver-serves-leases 261214-161300-1f53ac.
+  void-credits-early 261214-161107-beb941, lone-unguarded 261214-161110-425325,
+  stamped-without-lease 261214-161113-61e069, ack-stepped 261214-161116-3b8fa2, ack-batch
+  261214-161118-dc23f3, grant-unstepped 261214-161121-90584d, keepalive-witness-bound
+  261214-161123-962d8b, busy-no-keepalive 261214-161126-37289b, busy-no-credit
+  261214-161129-997ada, completing-done 261214-161132-8c5206, superseded-progress-done
+  261214-161134-678d7a, commit-done 261214-161137-8baa64, entries-done 261214-161140-0098ef,
+  partial-done 261214-161142-408d69, base-refusal-late 261214-161146-1c04df, refusal-late
+  261214-161150-bb8e6a, compacted-keepalive-held 261214-161154-27ae2f, append-replaces-covering
+  261214-161158-923106, append-replaces-any-term 261214-161202-231abb, answer-cover-off
+  261214-161206-89efd1, answer-cover-any 261214-161210-60a5f4, busy-no-deadline
+  261214-161214-c6321d, flight-no-keepalive 261214-161217-2e4a2b, worker-no-lease-step
+  261214-161221-046867, lease-step-busy-only 261214-161226-bfd312, held-passed
+  261214-161230-438b4b, done-held 261214-161234-5ee2d6, lease-hold-off 261214-161238-41939f,
+  hold-busy-only 261214-161241-26bd8f, held-while-waiting 261214-161245-2c36ef,
+  application-waits-maintenance 261214-161249-ff1234, held-uncovered 261214-161253-254eda,
+  held-any 261214-161256-f7ce18, driver-serves-leases 261214-161300-1f53ac.
   The 1ce81f2 mutant jobs still queued (lease-hold-off 421cb4 and six more) are the previous
   round's, kept as named fails-without jobs.
 
