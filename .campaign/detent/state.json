@@ -14352,6 +14352,21 @@
       "id": "msg-1244",
       "notice": "skill landed 0f9e62b54e09ecfd7fc7781aac49c4aa79fab625",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:0f9e62b campaign: land quest-prs (#54)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T16:42:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T16:42:43",
+      "by": "campaign",
+      "closed": "ed7e63 read: 2 of 18 compat cases print FAIL despite exit 0; a fresh contributor fixes both and the exit path",
+      "id": "msg-1245",
+      "settles": {
+        "todo": "2a18eacd"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-compat (its journal waits on jobs 261214-162149-ed7e63, which passed 2 min ago; new): `campaign status journal-compat`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -15400,7 +15415,9 @@
         "docs/design/async-drivers-bench/peers_cost.cc",
         "cmake/dependencies.json",
         "cmake/DependencyPins.cmake",
-        "tests/detent_relay/test_relay_service.py"
+        "tests/detent_relay/test_relay_service.py",
+        "README.md",
+        "CHANGELOG.md"
       ],
       "history": [
         {
@@ -15437,9 +15454,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "updated": "2026-12-14T13:33:15",
+      "updated": "2026-12-14T17:07:57",
       "worktree": "../Detent-wt/detent/authority-spki-pins"
     },
     "authority-test-reliability": {
@@ -32545,7 +32562,8 @@
         "include/journal/**",
         "test/**",
         "docs/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "fuzz/**"
       ],
       "journal": "../Detent-wt/detent/journal-compat",
       "landed": [],
@@ -32559,9 +32577,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "The turn log carries a version field; an unknown version is refused as unsupported",
-      "updated": "2026-12-14T15:59:23",
+      "updated": "2026-12-14T16:55:02",
       "worktree": "../journal-wt/detent/journal-compat"
     },
     "journal-delete-flush-by-mode": {
@@ -47923,12 +47941,18 @@
       ],
       "milestone": "Release (D193)",
       "needs": [],
+      "parked": "2026-12-14T16:41:59",
       "provides": [],
+      "reason": "its FreeBSD suite needs authority-spki-pins' F3a/F3c fixes and agent-residency-cap's mincore type fix on main; rerun run 49388285304's legs once both land",
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "blocked",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "updated": "2026-12-14T12:42:53",
+      "until": [
+        "authority-spki-pins",
+        "agent-residency-cap"
+      ],
+      "updated": "2026-12-14T16:41:59",
       "worktree": "../Detent-wt/detent/rc5-platforms"
     },
     "rc5-release-candidate": {
