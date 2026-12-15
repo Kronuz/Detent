@@ -1,6 +1,6 @@
 # rc5-services: journal
 
-State: waiting on jobs 261215-072302-59e292 261215-072310-1e5339 261215-072319-814443, CI runs at Detent:a2a94ea3
+State: waiting on jobs 261215-072302-59e292, GitHub runs 49575059824 49575059898 49575059903 49575061236 at Detent:a2a94ea3
 Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 
 ## Doing
@@ -64,7 +64,7 @@ scope until it exists; A2 runs `publish=false`.
 | A1 | <no evidence yet> |
 | A2 | <no evidence yet> |
 | A3 | <no evidence yet> |
-| A4 | 261215-072310-1e5339 (check_routes.sh), negative control 261215-072319-814443 (pending) |
+| A4 | 261215-072310-1e5339 (check_routes.sh at Detent:22f7ce32: PASS), negative control 261215-072319-814443 (PASS: the check refuses a route literal) |
 
 Examined: unmanaged probe 261213-220834-394bb8 (failed before its first check; fixed round 4);
 unmanaged probe 261214-024051-4e106b at Detent:a29f511e (FAIL at the pid mode expectation, R12);
