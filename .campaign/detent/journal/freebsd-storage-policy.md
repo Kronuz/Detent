@@ -52,11 +52,11 @@ docs/mechanisms/server-composition.md T8, docs only.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261215-081440-1df40d (macOS unit); fails-without 261215-081442-a0571b at e8e58af4; suite 261215-081707-a171a1; Linux and FreeBSD: CI and the A2 suite run |
-| A2 | 261215-081449-4b18b5 (gh_run freebsd-suite at the head); fails-without 261215-081452-becd3e at a809d527 |
-| A3 | pins 261215-081708-bcc948: expected to fail on the chain under Blocked on |
-| A5 | 261215-081445-e60b21 (daemon_stop x20); fails-without 261215-081447-2531f0 at 36e0f3d2 |
-| A4 | docs/LINUX_COMPLETION.md, "storage_backend" (Detent:90ad665b); site operations/authority.md (Detent:8bff0933) |
+| A1 | 261215-133337-f19b78 (macOS unit at 4ad28bf1); fails-without 261215-081442-a0571b at e8e58af4; suite 261215-133340-8f42bd; Linux and FreeBSD: CI and the A2 run |
+| A2 | 261215-133338-0c9ff1 (gh_run freebsd-suite at 4ad28bf1, daemon_stop included); fails-without 261215-081452-becd3e at a809d527 |
+| A3 | pins 261215-133341-9f6fed at 4ad28bf1 (completion c4d6fab through faultlab:b07c702, journal:fa01cde, consensus:047bffa; LinuxCompletionPolicy gone) |
+| A5 | 261215-133338-d898b8 (daemon_stop x20 at 4ad28bf1); fails-without 261215-081447-2531f0 at 36e0f3d2; review F1: 261215-133346-34b426 (200 restarts, 1 at the post-replay check, with its reason; 0 without) |
+| A4 | docs/LINUX_COMPLETION.md, "storage_backend" (Detent:90ad665b) |
 
 ## Result
 
