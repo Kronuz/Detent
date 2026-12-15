@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: waiting on jobs 261215-112955-5e3602 261215-113002-13e67d 261215-113009-615abc, CI run 49630143305
+State: waiting on jobs CI run 49648607146 (probe: macos-arm64 hang attribution)
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,13 +9,26 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 evidence at the fix Detent:54c10c52 (test only); mutant Detent:38574c68 (branch
-mutant/detent/reader-shared-chain-flake: the fix's wait reverted, the late-lease test kept).
+Attributing CI run 49630143305's macos-arm64 failure at Detent:45a4ed96: test_reader_core
+"Subprocess killed" after 316 s, killed by the suite's hang watchdog. Its `sample` (artifact
+failure-macos-arm64, tests/detent_delivery/.scratch/hang-watchdog/watchdog.log) shows one thread
+left, main, spinning in fork_adoption's wait `while (read == 0 || thread_count() != before)`
+(test_reader_core.cc fork_adoption, in task_threads/yield): not this quest's collection wait
+(shared_chain's loop gives up at 10 s and prints; the output was empty). With one thread left,
+`before` counted a thread that was gone later: hypothesis, the writer's retirement worker, joined
+by `writer.reset()` just before `before`, is still listed by task_threads after pthread_join
+returns. fork_adoption is main's code, unchanged by this quest.
+
+Probe (never lands): branch probe/detent/reader-shared-chain-flake-macos, Detent:574814fe, main's
+tree (Detent:8b1e9e16) plus probe_fork_adoption (main's test with a 30 s give-up printing
+before/after_reset/now) and probe_linger (threads counted right after a writer's destruction and
+after a joined std::thread), run under load on macos-15: CI run 49648607146.
 
 ## Next
 
-1. Read the A2 and A3 jobs whole and CI run 49630143305 (dispatched at Detent:e6b0c8e9: the
-   push of a journal-only head ran no CI, paths-ignore); fill Evidence and Result.
+1. Read run 49648607146 whole: if main's fork_adoption hangs (or probe prints before > now), the
+   hang is main's: record it, stop, and report for the lead to route. If not, find what in this
+   quest's tests leaves a thread counted at fork_adoption's `before`.
 
 ## Blocked on
 
