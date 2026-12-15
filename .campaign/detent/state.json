@@ -32799,7 +32799,7 @@
       "risk": "high",
       "status": "landed",
       "title": "The turn log carries a version field; an unknown version is refused as unsupported",
-      "updated": "2026-12-14T18:07:59",
+      "updated": "2026-12-14T18:41:45",
       "worktree": ""
     },
     "journal-delete-flush-by-mode": {
