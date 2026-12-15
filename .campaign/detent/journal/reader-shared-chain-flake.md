@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: ready for review
+State: waiting on jobs 261215-151551-743ea7 261215-151601-9961b1, CI 49671984519, probe 49671978019
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,11 +44,12 @@ Probe at the fix: branch probe/detent/reader-shared-chain-flake-a4 (the fix's tr
 
 ## Next
 
-1. When the jobs and runs end: A4 rows from 261215-145042-f3c80c and 261215-145045-927668
-   (fails-without at Detent:23285eae), 261215-145049-c6ff79 (x20 at the fix); probe run
-   49667564937 (Detent:414c3f99), then a job at the fix checking that run's counts and that its
-   test code is the fix's; A3 from 261215-145055-ce84cf and CI run 49667571019 at Detent:550f138c.
-   A cancelled macOS leg (no runner) is rerun once.
+1. When they end: A4 rows from 261215-145042-f3c80c and 261215-145045-927668 (fails-without at
+   the mutant Detent:23285eae: both `FAIL: a thread started since the lookup is listed after 30 s
+   (1 listed, 3 before it)`), 261215-151551-743ea7 (x20 at Detent:71245085); probe run
+   49671978019 (Detent:15240867), then a job at the fix checking that run's counts and that its
+   test code is the fix's. A3: suite 261215-151601-9961b1 and CI 49671984519 at Detent:71245085.
+   A macOS leg with no runner is rerun once. Superseded and cancelled: CI 49667571019.
 
 ## The cause (A1)
 
