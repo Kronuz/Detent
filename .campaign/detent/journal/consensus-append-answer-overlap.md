@@ -593,6 +593,8 @@ Round 4 evidence at consensus:a0a9561 (pushed; CI run 49426991682), each after p
    lease part answered at once, and a TimeoutNow ends the term's leases. With pipeline > 1 a later
    flight replacing a held one fails its log check and the leader rewinds (a refusal, then a
    resend): throughput while the Worker waits, never safety; Detent runs pipeline 1.
+24. N4 (Peers::admit ends its pass at a Busy frame) is in peers.h, outside the file set: read-lease.md
+   now says so; after B1 and B2 a leader's frames to a follower are Busy only behind another kind.
 25. Round 5 (B5): the newest non-done frame of a sender replaces its held one whatever the kinds
    (D219's same-term rule goes). Dropping a never-stepped frame is a message lost on the wire; the
    doc's cost table names each sender's recovery (a dropped TimeoutNow aborts the transfer, the
@@ -602,5 +604,3 @@ Round 4 evidence at consensus:a0a9561 (pushed; CI run 49426991682), each after p
    a busy-shaped keepalive step: no drive, no CheckQuorum, no commit; the capture persists first.
 27. A leader admitting a read at a lease step sends no probe while it persists (`!busy()` guard in
    admit_read): replicate sends up to last_index(), which includes the persisting batch.
-24. N4 (Peers::admit ends its pass at a Busy frame) is in peers.h, outside the file set: read-lease.md
-   now says so; after B1 and B2 a leader's frames to a follower are Busy only behind another kind.
