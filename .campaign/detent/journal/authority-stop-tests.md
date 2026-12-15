@@ -1,6 +1,6 @@
 # authority-stop-tests: journal
 
-State: waiting on jobs 261214-213705-6b7ac2 261214-213707-1283ea 261214-213727-3e0084 261214-213744-68bdad 261214-213747-4ec247
+State: waiting on jobs 261214-213747-4ec247 261214-221951-fa21d3 261214-221947-3253d7 261214-221949-e40e41
 Quest: .campaign/detent/quests/authority-stop-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,6 +13,11 @@ Round 2 at Detent:492ada24 (code): daemon_stop's precondition counted the wrong 
 (261214-202815-b4c9b0; fails without 261214-202822-d88e34) at round 1's code. Round 2 jobs at
 9de2b138: A2 x3 261214-213705-6b7ac2; A3 suite 261214-213707-1283ea; A1 x3 rerun 261214-213727-3e0084;
 fails-without A1 261214-213744-68bdad, A2 261214-213747-4ec247 (main's 0164e1cf setups).
+Results: A2 x3 passed (restart reported 'authority stopped before a leader was elected');
+A1 x3 passed; A1 fails-without failed as intended. Suite 261214-213707-1283ea: 244/245, only
+test_authority_frames_service failed ("frames service invariant at 389", the byte-for-byte frames
+check), outside this quest's files and untouched by it. Probes: frames_service x20 at main c4ccd3a0
+261214-221947-3253d7 and at the quest head 261214-221949-e40e41; suite rerun 261214-221951-fa21d3.
 
 Round 1 jobs at Detent:5e0a6ce3: A2 261214-202819-578b39 failed on the setup's own check, "the first
 start left 1 journal data files: journal-0000000000000001" (plus manifest, owner.lock): the glob
@@ -35,7 +40,7 @@ setup 261214-202825-21962a failed as intended.
 
 ## Next
 
-1. Read round 2's A2 x3 and suite; if A2 passes, confirm restart.err's reason is the worker fence (EFBIG).
+1. Read the A2 fails-without, the suite rerun and the frames_service probes; a failure at main is the lead's (report it).
 
 ## Blocked on
 
@@ -52,7 +57,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261214-213727-3e0084; fails without: 261214-213744-68bdad |
+| A2 | 261214-213705-6b7ac2; fails without: 261214-213747-4ec247 (pending) |
+| A3 | 261214-221951-fa21d3 (pending); 261214-213707-1283ea failed on test_authority_frames_service only |
 
 ## Result
 
