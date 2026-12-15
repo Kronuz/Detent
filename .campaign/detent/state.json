@@ -48819,9 +48819,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "updated": "2026-12-14T23:33:36",
+      "updated": "2026-12-15T00:12:05",
       "worktree": "../Detent-wt/detent/rc5-platforms"
     },
     "rc5-release-candidate": {
