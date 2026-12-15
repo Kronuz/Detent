@@ -30,7 +30,9 @@ Local check of the mechanism (this host, macOS x86_64; .scratch linger.cc, never
 Probe (never lands): branch probe/detent/reader-shared-chain-flake-macos, Detent:574814fe, main's
 tree (Detent:8b1e9e16) plus probe_fork_adoption (main's test with a 30 s give-up printing
 before/after_reset/now) and probe_linger (threads counted right after a writer's destruction and
-after a joined std::thread), run under load on macos-15: CI run 49648607146.
+after a joined std::thread), run under load on macos-15: CI run 49648607146 (attempt 1 cancelled
+at 22:10 UTC with no runner after 58 min; rerun once, attempt 2 pending). Main's own CI run
+49624095818 at Detent:9fa0e1af: macos-arm64 passed (one run; a rare race needs the probe's rates).
 
 ## Next
 
