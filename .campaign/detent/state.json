@@ -51501,6 +51501,8 @@
     "reader-test-thread-count": {
       "accepted": {},
       "after": [],
+      "base": "b1dcacfb375f2c131991b4eeef0dfdc651346a8b",
+      "branch": "quest/detent/reader-test-thread-count",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -51522,9 +51524,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "One thread counter for the reader tests, FreeBSD included",
-      "updated": "2026-12-15T10:08:48"
+      "updated": "2026-12-15T10:09:08",
+      "worktree": "../Detent-wt/detent/reader-test-thread-count"
     },
     "reader-yield-stall": {
       "accepted": {},
