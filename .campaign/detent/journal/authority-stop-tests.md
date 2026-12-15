@@ -1,6 +1,6 @@
 # authority-stop-tests: journal
 
-State: ready for review
+State: waiting on jobs 261214-213705-6b7ac2 261214-213707-1283ea 261214-213727-3e0084 261214-213744-68bdad 261214-213747-4ec247
 Quest: .campaign/detent/quests/authority-stop-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,7 +10,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 Round 2 at Detent:492ada24 (code): daemon_stop's precondition counted the wrong name. A1 is done
-(261214-202815-b4c9b0; fails without 261214-202822-d88e34). Resubmitting A2 x3 and the A3 suite.
+(261214-202815-b4c9b0; fails without 261214-202822-d88e34) at round 1's code. Round 2 jobs at
+9de2b138: A2 x3 261214-213705-6b7ac2; A3 suite 261214-213707-1283ea; A1 x3 rerun 261214-213727-3e0084;
+fails-without A1 261214-213744-68bdad, A2 261214-213747-4ec247 (main's 0164e1cf setups).
 
 Round 1 jobs at Detent:5e0a6ce3: A2 261214-202819-578b39 failed on the setup's own check, "the first
 start left 1 journal data files: journal-0000000000000001" (plus manifest, owner.lock): the glob
