@@ -120,7 +120,10 @@ while kill -0 "$daemon" 2>/dev/null; do
     if ((SECONDS >= deadline)); then echo "STARTUP: the first daemon was still running after 20 s" >&2; exit 1; fi
     sleep 0.02
 done
-data=("$root"/failure-data/generation-*)
+# The journal's data file: journal-<16 hex> for a version 1 frontier, generation-<32 hex> for version 2.
+shopt -s nullglob
+data=("$root"/failure-data/journal-???????????????? "$root"/failure-data/generation-????????????????????????????????)
+shopt -u nullglob
 if ((${#data[@]} != 1)) || [[ ! -f "${data[0]}" ]]; then
     echo "STARTUP: the first start left ${#data[@]} journal data files: $(ls "$root/failure-data")" >&2; exit 1
 fi
