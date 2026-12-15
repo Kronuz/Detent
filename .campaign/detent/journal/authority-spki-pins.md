@@ -1,6 +1,6 @@
 # authority-spki-pins: journal
 
-State: waiting on jobs 261214-163627-fbf6f3 (test_system_runner_runtime, the CI-red test) and CI at the pushed head; FreeBSD leg blocked on the lead (see Blocked on)
+State: ready for review
 Quest: .campaign/detent/quests/authority-spki-pins.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,17 +22,15 @@ Edits to vrf's five files (node.cc, node.hh, service.cc, service.hh, service_run
 
 ## Doing
 
-Main merged again (pins consensus efab17c). CI 49411756489 at a26d095d was red on one test, test_system_runner_runtime: test_mixed.py's `test_shared_scope_credentials_remain_producer_specific` wrote placeholder `.pem` files while tests/detent_system/authority.py reads `<name>.spki` (not a fixture gap: that test builds its own fake directory). Fix: the test writes a `<name>.spki` pin per voter. Job fbf6f3 runs test_system_runner_runtime and test_support_ports at the fix.
+Round 2 code is done at Detent:59038620 (pin tests on key_pin, FreeBSD fixes, spki_pins fixture key, mixed-scope test pins). Evidence jobs submitted below.
 
 ## Next
 
-1. Read fbf6f3 whole (grep -a FAIL); read CI at the head.
-2. Commit State ready for review, `campaign job submit --for A1`, `campaign verify authority-spki-pins --for A3`.
-3. FreeBSD proof: see Blocked on.
+1. Read the A1 and A3 jobs whole (grep -a FAIL) and CI at the head; fix what fails.
 
 ## Blocked on
 
-Lead: the FreeBSD leg does not run at this branch. ci.yml sets `freebsd: false` (main and every branch), so the shared workflow's freebsd-x86_64 job is skipped. The FreeBSD runs rc5-platforms read (run 49327337465, "freebsd-suite", "freebsd-acl-*") come from `.github/workflows/release-platforms.yml`, which exists only on quest/detent/rc5-platforms (push trigger for quest/** with changes under tests/release/platform/** or the workflow; workflow_dispatch needs it on main). Options: (1) the lead lands release-platforms.yml on main, then dispatches it on this branch; (2) the lead merges this branch's head into rc5-platforms (or a throwaway branch carrying the workflow) so it runs; (3) set `freebsd: true` in ci.yml for this branch (.github is outside my set). Recommend (2). My FreeBSD fixes are in tests/detent_authority/test_private_config.hh (F3a) and test_restart_wake.cc (F3c), nothing else; F3c is unproven until a FreeBSD run reads them.
+Nothing. FreeBSD ruling (lead): none of A1-A3 needs a FreeBSD run; nothing is wired here.
 
 ## Evidence
 
@@ -61,6 +59,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 - msg-1: done. test_history_transport.cc, test_transport_peers.cc and docs/design/async-drivers-bench/peers_cost.cc call `key_pin` (Detent:136c47f2's parent).
 - msg-2 (a) F3a: done. test_private_config.hh acl() uses `setfacl -bn` on FreeBSD.
+- msg-2: answered: fixed, proof deferred to rc5-platforms' FreeBSD run by the lead's ruling (it reruns once this quest lands; a failure there is fixed forward by rc5-platforms).
 - msg-2 (b) F3c: cause found by reading: `in_history(fd)` in test_restart_wake.cc resolved a descriptor's path on macOS (F_GETPATH) and Linux (/proc/self/fd) only; on FreeBSD the path stayed empty, so no sync was classed as history's and `history_before_ms` was 0 (the wait for history's 250 ms sync also ran out its 10 s). Fix: FreeBSD branch via fcntl F_KINFO (kinfo_file.kf_path). The check is unchanged. Proof is CI's freebsd-x86_64 leg on the pushed branch (not available locally).
 
 ## Rulings I made
