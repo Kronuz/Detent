@@ -81,6 +81,8 @@ class AgentStore {
 		std::uint64_t maximum_segments = 1u << 20;
 		// Keep the reader files of the held table wired (docs/mechanisms/store-residency.md).
 		bool residency = false;
+		// What it may wire: bytes and mappings (the default leaves vm.max_map_count headroom).
+		ResidencyCap residency_cap = default_residency_cap;
 	};
 	// Takes `owner.lock` (creating it and `change` in a new store), then D11's startup: one barrier, the
 	// `.tmp-` names removed, the table read and each entry's `.image` and `.live` checked against

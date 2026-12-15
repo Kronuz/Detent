@@ -1,0 +1,9 @@
+#ifndef DETENT_VERSION_H
+#define DETENT_VERSION_H
+/* The release this build is (generated from cmake/version.h.in at configure; C and C++). The commit is
+ * the linked libdetent_reader's: detent_version() returns "<MAJOR.MINOR.PATCH>+<commit>". */
+#define DETENT_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define DETENT_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define DETENT_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define DETENT_VERSION_STRING "@PROJECT_VERSION@"
+#endif

@@ -1,4 +1,5 @@
 #include "store_residency.hh"
+#include <algorithm>
 #include <cerrno>
 #include <fcntl.h>
 #include <limits>
@@ -41,7 +42,15 @@ std::string limit_text(std::uint64_t limit) {
 } // namespace
 
 std::string residency_line(const ResidencyStats &s) {
-	const auto refused = "refused (" + error_name(s.last_errno) + ") with RLIMIT_MEMLOCK " + limit_text(s.limit);
+	const auto refused = s.refusals ? "refused (" + error_name(s.last_errno) + ") with RLIMIT_MEMLOCK " +
+										  limit_text(s.limit)
+									: std::string();
+	const auto capped = s.capped_files ? "capped at " + std::to_string(s.cap_bytes) + " bytes in " +
+											 std::to_string(s.cap_files) + " files, " +
+											 std::to_string(s.capped_files) + " files of " +
+											 std::to_string(s.capped_bytes) + " bytes left out"
+									   : std::string();
+	const auto why = refused.empty() ? capped : capped.empty() ? refused : refused + "; " + capped;
 	const auto skipped = s.skipped_files ? "; " + std::to_string(s.skipped_files) + " files skipped (" +
 											   error_name(s.skip_errno) + ")"
 										 : std::string();
@@ -54,24 +63,35 @@ std::string residency_line(const ResidencyStats &s) {
 	case ResidencyState::Partial:
 		return "residency partial: " + std::to_string(s.wired_bytes) + " of " + std::to_string(s.wanted_bytes) +
 			   " bytes in " + std::to_string(s.wired_files) + " of " + std::to_string(s.wanted_files) +
-			   " files wired; " + refused + "; the rest page in" + skipped;
+			   " files wired; " + why + "; the rest page in" + skipped;
 	case ResidencyState::Off:
 		break;
 	}
-	return "residency off: " + refused + ", store reader files " + std::to_string(s.wanted_bytes) + " bytes in " +
+	return "residency off: " + why + ", store reader files " + std::to_string(s.wanted_bytes) + " bytes in " +
 		   std::to_string(s.wanted_files) + " files; reads page in" + skipped;
 }
 } // namespace detent::local
 
 namespace detent::local::detail {
-StoreResidency::StoreResidency(bool enabled) noexcept {
-	if (enabled)
-		stats_.state = ResidencyState::On;
+namespace {
+void (*stat_hook)(void *, const std::string &) noexcept = nullptr;
+void *stat_hook_context = nullptr;
+} // namespace
+StoreResidency::StoreResidency(bool enabled, ResidencyCap cap) noexcept {
+	if (!enabled)
+		return;
+	stats_.state = ResidencyState::On;
+	stats_.cap_bytes = cap.bytes;
+	stats_.cap_files = cap.files;
 }
 StoreResidency::~StoreResidency() {
 	for (const auto &[name, mapping] : wired_)
 		if (mapping.address)
 			::munmap(mapping.address, mapping.size); // the lock goes with the mapping
+}
+void StoreResidency::install_stat_hook(void (*hook)(void *, const std::string &) noexcept, void *context) noexcept {
+	stat_hook = hook;
+	stat_hook_context = context;
 }
 void StoreResidency::refuse(int error) noexcept {
 	++stats_.refusals;
@@ -93,9 +113,7 @@ void StoreResidency::wire(int directory, std::span<const File> wanted) noexcept 
 	} catch (...) {
 		skip(ENOMEM); // an allocation of the pass itself
 	}
-	stats_.wired_bytes = 0;
-	for (const auto &[name, mapping] : wired_)
-		stats_.wired_bytes += mapping.size;
+	stats_.wired_bytes = held_bytes_;
 	stats_.wired_files = wired_.size();
 	stats_.state = stats_.wired_files == stats_.wanted_files ? ResidencyState::On
 				   : stats_.wired_files ? ResidencyState::Partial
@@ -105,6 +123,7 @@ void StoreResidency::wire_pass(int directory, std::span<const File> wanted) {
 	const auto unmap = [&](auto at) {
 		if (at->second.address)
 			::munmap(at->second.address, at->second.size); // unlocks: a remap never holds a page twice
+		held_bytes_ -= at->second.size;
 		return wired_.erase(at);
 	};
 	std::set<std::string_view> names;
@@ -112,7 +131,7 @@ void StoreResidency::wire_pass(int directory, std::span<const File> wanted) {
 		names.insert(file.name);
 	for (auto at = wired_.begin(); at != wired_.end();)
 		at = names.contains(at->first) ? std::next(at) : unmap(at);
-	stats_.wanted_files = stats_.wanted_bytes = stats_.skipped_files = 0;
+	stats_.wanted_files = stats_.wanted_bytes = stats_.skipped_files = stats_.capped_files = stats_.capped_bytes = 0;
 	bool refused = false; // the walk stops at the limit's first refusal: one refused call at most
 	for (const auto &file : wanted) {
 		const auto found = wired_.find(file.name);
@@ -143,6 +162,16 @@ void StoreResidency::wire_pass(int directory, std::span<const File> wanted) {
 			stats_.wanted_bytes += std::uint64_t(info.st_size);
 			continue;
 		}
+		const auto size = std::uint64_t(info.st_size);
+		if (wired_.size() >= stats_.cap_files || size > stats_.cap_bytes - std::min(held_bytes_, stats_.cap_bytes)) {
+			++stats_.wanted_files;
+			stats_.wanted_bytes += size;
+			++stats_.capped_files;
+			stats_.capped_bytes += size;
+			continue;
+		}
+		if (stat_hook)
+			stat_hook(stat_hook_context, file.name);
 		const int fd = ::openat(directory, file.name.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
 		if (fd < 0) {
 			skip(errno);
@@ -151,10 +180,12 @@ void StoreResidency::wire_pass(int directory, std::span<const File> wanted) {
 		// The mapping takes the descriptor's file, which a rename may have replaced since the stat.
 		Mapping mapping;
 		int error = 0;
-		bool limit = false;
+		bool limit = false, over = false;
 		if (::fstat(fd, &info) != 0)
 			error = errno;
-		else if ((mapping.size = std::uint64_t(info.st_size))) {
+		else if ((mapping.size = std::uint64_t(info.st_size)) > stats_.cap_bytes - std::min(held_bytes_, stats_.cap_bytes))
+			over = true; // the opened file is not the one stat saw, and it does not fit
+		else if (mapping.size) {
 			auto *address = ::mmap(nullptr, mapping.size, PROT_READ, MAP_SHARED, fd, 0);
 			if (address == MAP_FAILED)
 				error = errno;
@@ -172,6 +203,11 @@ void StoreResidency::wire_pass(int directory, std::span<const File> wanted) {
 		}
 		++stats_.wanted_files;
 		stats_.wanted_bytes += mapping.size;
+		if (over) {
+			++stats_.capped_files;
+			stats_.capped_bytes += mapping.size;
+			continue;
+		}
 		if (limit) {
 			refuse(error);
 			refused = true;
@@ -181,6 +217,7 @@ void StoreResidency::wire_pass(int directory, std::span<const File> wanted) {
 		mapping.inode = std::uint64_t(info.st_ino);
 		try {
 			wired_.emplace(file.name, mapping);
+			held_bytes_ += mapping.size;
 		} catch (...) {
 			if (mapping.address)
 				::munmap(mapping.address, mapping.size);

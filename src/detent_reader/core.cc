@@ -279,12 +279,13 @@ void fork_parent() noexcept {
 	registry_mutex.unlock();
 }
 // The child runs one thread, the one that forked, which is not inside a lookup (D1 item 8): counts
-// left by the parent's threads would pin their slots forever.
+// left by the parent's threads would pin their slots forever. The reset acquires each unpin, so a
+// lookup that ended before the fork happens before the child frees what it read.
 void fork_child() noexcept {
 	for (auto *handle = registry; handle; handle = handle->next) {
 		for (auto &slot : handle->ring) {
 			for (auto &stripe : slot.counts)
-				stripe.count.store(0, std::memory_order_relaxed);
+				stripe.count.exchange(0, std::memory_order_acquire);
 			if (const auto *view = slot.view.load(std::memory_order_relaxed))
 				for (const auto &entry : view->entries)
 					entry.generation->pages.child_after_fork();

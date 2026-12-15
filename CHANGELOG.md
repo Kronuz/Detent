@@ -11,6 +11,13 @@
   (launchd, rc.d, systemd, Homebrew) passes `--config`.
   ([server-composition.md](docs/mechanisms/server-composition.md))
 
+### Voters pin the peer's key
+
+- A voter entry in `detent-authority.json` carries `spki_sha256` (the SHA-256 of the key's DER
+  SubjectPublicKeyInfo) in place of `certificate_sha256`, which is refused as an unknown field. A
+  renewed certificate on the same key keeps its pin; a certificate on another key is refused,
+  whoever signed it. ([authority](site/src/content/docs/operations/authority.md))
+
 ### One rule per kind of private file
 
 - Every daemon's main file (`detent-authority.json`, `detent-relay.json`, `detent-agent.json`), its

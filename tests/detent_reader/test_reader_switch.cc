@@ -5,12 +5,14 @@
 #include "testing.hh"
 #include "lazy_page_access.hh"
 #include <algorithm>
+#include <cerrno>
 #include <climits>
 #include <csignal>
 #include <cstdio>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
+#include <cstring>
 #include <fcntl.h>
 #include <filesystem>
 #include <fstream>
@@ -28,6 +30,10 @@
 #include <libproc.h>
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
+#endif
+#ifdef __FreeBSD__
+#include <sys/sysctl.h>
+#include <sys/user.h>
 #endif
 
 namespace t = detent::reader::testing;
@@ -109,6 +115,20 @@ std::size_t threads() {
 		mach_port_deallocate(mach_task_self(), list[i]);
 	vm_deallocate(mach_task_self(), vm_address_t(list), count * sizeof(thread_act_t));
 	return count;
+#elif defined(__FreeBSD__)
+	// One kinfo_proc per thread; the table may grow between the two calls.
+	int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID | KERN_PROC_INC_THREAD, int(::getpid())};
+	for (;;) {
+		std::size_t size = 0;
+		CHECK(::sysctl(mib, 4, nullptr, &size, nullptr, 0) == 0);
+		std::vector<kinfo_proc> list(size / sizeof(kinfo_proc) + 8);
+		size = list.size() * sizeof(kinfo_proc);
+		if (::sysctl(mib, 4, list.data(), &size, nullptr, 0) == 0) {
+			CHECK(size % sizeof(kinfo_proc) == 0 && size != 0);
+			return size / sizeof(kinfo_proc);
+		}
+		CHECK(errno == ENOMEM);
+	}
 #else
 	std::size_t count = 0;
 	for ([[maybe_unused]] const auto &entry : std::filesystem::directory_iterator("/proc/self/task"))
@@ -174,6 +194,30 @@ std::size_t mappings(const std::filesystem::path &store) {
 		    std::string_view(path).starts_with(prefix))
 			++count;
 		address += size;
+	}
+#elif defined(__FreeBSD__)
+	// Variable-length kinfo_vmentry records, each kve_structsize bytes; vnode-backed ones carry a path.
+	int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_VMMAP, int(::getpid())};
+	std::vector<char> table;
+	for (;;) {
+		std::size_t size = 0;
+		CHECK(::sysctl(mib, 4, nullptr, &size, nullptr, 0) == 0);
+		table.resize(size + size / 4 + 4096);
+		size = table.size();
+		if (::sysctl(mib, 4, table.data(), &size, nullptr, 0) == 0) {
+			table.resize(size);
+			break;
+		}
+		CHECK(errno == ENOMEM);
+	}
+	CHECK(!table.empty());
+	for (std::size_t offset = 0; offset < table.size();) {
+		kinfo_vmentry entry{};
+		std::memcpy(&entry, table.data() + offset, std::min(sizeof entry, table.size() - offset));
+		CHECK(entry.kve_structsize > 0);
+		if (entry.kve_type == KVME_TYPE_VNODE && std::string_view(entry.kve_path).starts_with(prefix))
+			++count;
+		offset += std::size_t(entry.kve_structsize);
 	}
 #else
 	std::ifstream maps("/proc/self/maps");

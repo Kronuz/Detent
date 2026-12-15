@@ -7,12 +7,16 @@ detent-agent --managed PRIVATE_CONFIG [--daemonize] [--generation-dir PATH]
              [--initialize-managed] [--shutdown-timeout-ms MS]
 detent-agent --status
 detent-agent --help | -h
+detent-agent --version
 ```
 
 The host-local agent. It receives authenticated deliveries from the durable
 authority (or a relay) and publishes immutable generations on disk. Without
 `--managed` (or `managed_path` in `detent-agent.json`) it exits with status 1 and
 `no source configured`.
+
+`--version` prints one line, the binary, its release and the source commit it was
+built from (`detent-agent 1.0.0 (<commit>)`), and exits 0.
 
 ---
 

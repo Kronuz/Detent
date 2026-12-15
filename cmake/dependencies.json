@@ -164,7 +164,13 @@
   {
     "name": "journal",
     "repository": "https://github.com/Kronuz/journal.git",
-    "revision": "c0e0e75ef156de528592d594e0173a37a5242bbe",
+    "revision": "496f8beab756627beadf873c63e313bc269db701",
+    "source_subdir": "."
+  },
+  {
+    "name": "crc32c",
+    "repository": "https://github.com/Kronuz/crc32c.git",
+    "revision": "52889db30c9902c3ca42c932a4e6f4ca4f8da87b",
     "source_subdir": "."
   },
   {
@@ -182,7 +188,7 @@
   {
     "name": "consensus",
     "repository": "https://github.com/Kronuz/consensus.git",
-    "revision": "a02f17eeeca5282ae7f1847eeefd4d32ce13dd0d",
+    "revision": "70525095a83c634785742308fea4020fb4791431",
     "source_subdir": "."
   },
   {

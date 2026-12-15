@@ -80,6 +80,8 @@ ManagedOptions load_managed_options(const std::filesystem::path &configuration,
 					"ca",
 					"heap_bytes",
 					"mapping_bytes",
+					"residency_bytes",
+					"residency_files",
 					"artifact_mode",
 					"disk_bytes",
 					"disk_entries",
@@ -167,6 +169,10 @@ ManagedOptions load_managed_options(const std::filesystem::path &configuration,
 	result.heap_bytes = number(object, "heap_bytes", result.heap_bytes, 1024 * 1024, SIZE_MAX);
 	result.mapping_bytes =
 		number(object, "mapping_bytes", result.mapping_bytes, 4096, SIZE_MAX);
+	result.disk.residency_cap.bytes =
+		number(object, "residency_bytes", result.disk.residency_cap.bytes, 0, UINT64_MAX);
+	result.disk.residency_cap.files =
+		number(object, "residency_files", result.disk.residency_cap.files, 0, UINT64_MAX);
 	result.disk.limits = {number(object, "disk_bytes", 1024ull * 1024 * 1024, 1024, 1ull << 40),
 						  number(object, "disk_entries", 4096, 4, 1000000),
 						  number(object, "disk_generations", 1024, 1, 1000000)};
