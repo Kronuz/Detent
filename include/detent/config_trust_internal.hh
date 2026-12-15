@@ -45,6 +45,7 @@ inline bool acceptable_acl(int fd, AclPolicy policy) {
 	return ::acl_free(acl) == 0 && accepted;
 #elif defined(__FreeBSD__)
 	(void)policy;
+	return true; // MUTANT: FreeBSD accepts every ACL.
 	acl_t acl = ::acl_get_fd_np(fd, ACL_TYPE_NFS4);
 	if (!acl && (errno == EINVAL || errno == EOPNOTSUPP))
 		acl = ::acl_get_fd_np(fd, ACL_TYPE_ACCESS);
