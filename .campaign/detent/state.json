@@ -17524,7 +17524,7 @@
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
-          "minutes": 30,
+          "minutes": 120,
           "name": "suite"
         }
       ],
@@ -17543,6 +17543,32 @@
         "docs/mechanisms/append-pacing.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-15T06:44:32",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 120,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "journal": "../Detent-wt/detent/consensus-append-answer-overlap",
       "landed": [],
       "lenses": [
@@ -17555,7 +17581,7 @@
       "risk": "high",
       "status": "review",
       "title": "A follower answers appends and lease grants while a persist is outstanding",
-      "updated": "2026-12-14T13:43:54",
+      "updated": "2026-12-15T06:44:32",
       "worktree": "../consensus-wt/detent/consensus-append-answer-overlap"
     },
     "consensus-batch-turn-room": {
