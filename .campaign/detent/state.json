@@ -15437,9 +15437,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "Authority voters pin peers by SPKI, the one consensus pin kind",
-      "updated": "2026-12-14T13:33:15",
+      "updated": "2026-12-14T16:38:26",
       "worktree": "../Detent-wt/detent/authority-spki-pins"
     },
     "authority-test-reliability": {
