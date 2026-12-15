@@ -1,6 +1,6 @@
 # journal-compat: journal
 
-State: ready for review
+State: waiting on jobs 261214-171424-69e8a2 261214-171426-bd6ed6 261214-171427-a063d6 261214-171429-7a9e59 261214-171430-cc52ad 261214-171432-fea4a7 261214-171434-b21ff3 261214-171436-1bb193 261214-171437-88318a 261214-171439-5ac828 261214-171441-f70521 261214-171442-9c583f 261214-171444-8142b8 261214-171446-90a709 261214-171448-5c0ff7 261214-171449-6cbb95 261214-171451-280391 261214-171453-048656 261214-171455-5fc508 261214-171456-e0e42c 261214-171458-21fbf2 261214-171459-9201e9
 Quest: .campaign/detent/quests/journal-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,24 +9,36 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 fixes (journal:6687fb5, journal:1676516): the two compat failures of
-261214-162149-ed7e63 root-caused and fixed, fuzz harnesses accept Unsupported. Head journal:1676516,
-pushed for CI. Iteration 261214-164706-e17ea4 (whole build; host_*, framing, turn_log, journal, fuzz
-replays) and every criterion's evidence queued at the head (Evidence below); next: read each result
-whole, fix what fails.
+Review round 1 (reviews/journal-compat-correctness.md, CHANGES at journal:16765166) fixed at
+journal:496f8be, pushed for CI. Every criterion's evidence, the reviewer's probes (run.sh, fresh
+checkout) and the suite are queued at it; next: read each result whole.
 
-Root causes (no check loosened):
-- compat_framing, scan: the case resealed block 2's header with a CRC over the file from 0, not over
-  the header, so the header failed its own check and was never judged. Test fix: `reseal_end` takes
-  the sealed range's start.
-- compat_framing, record reader (and journal_fuzz_framing_replay, 261214-164418-71c4f7):
-  `RecordReader::enter_block` kept the header's fixed part as a view into the chunk buffer its
-  manifest/CRC reads reuse, then judged and matched it after they overwrote it. Code fix: its own
-  buffer.
-- compat_shared_admit: the case closed its store before the inventory scan completed, which close
-  refuses (`ready()`). Test fix: complete the scan first.
-- Exit 0 with FAIL lines (lead's note): host_test exits nonzero on a failed check; the iteration
-  command's `|| echo "FAIL case"` loop swallowed it. Every later iteration exits nonzero on any FAIL.
+- F1 (class: a fragment-rule judgment on bytes one write may not have produced). Rule narrowed per
+  the lead's ruling: `judge_fragment` runs only for a header wholly inside one current sector
+  (`within_sector`); a header spanning two sectors parses as before (a tear ends the data). R1
+  item 1's "on a current sector" holds: a split header lies on two sectors, so no escalation. The
+  class's other transitions: the zero-length end (ruling 4) and the reserved byte go through the
+  same call, so one gate covers all three. Tests: compat_fragment_split (splits 1/3, 2/2, 3/1,
+  each recovering the turn before it), the suite's journal_turn_log and journal_turn_log_power;
+  mutant fragment-split-judged (fails-without).
+- F2 (class: a removal in Host::open before every stored version is judged). Open now judges the
+  layout, every shard and every loop's log of the stored generation (deferred driver recovery, or
+  a re-partition's whole read moved from repartition() into open) before `remove_leftovers`, which
+  does all three removals: pending files, stale shards, other generations' logs; the fresh
+  layout is written after it. Tests: compat_host_leftovers (RFTW0003 beside layout.pending,
+  another generation's log, a stale shard; directory byte-identical), compat_rftw_host_loops;
+  mutant leftovers-before-judge (fails-without).
+- F3 (class: a version-1 rule applied before the version is judged). `parse_header` and
+  `RecordReader::enter_block` place the CRC from the count, verify, judge, then apply
+  `header_shape`. Tests: compat_framing_shape (byte 44, byte 52, a manifest count; scan and record
+  reader); mutant framing-shape-first (fails-without).
+- N1: no separate iteration; the suite at the head runs journal_turn_log and journal_turn_log_power.
+- N2: compatibility.md states the 64 KiB bound. N3: compat_shared_manifest (the reviewer's P5).
+  N4: not taken (A1 does not name artifacts; compat_artifacts runs in the suite).
+
+Round 0 (journal:6687fb5, journal:1676516): the test reseal over the wrong range, the
+RecordReader buffer reuse, the shared-admit inventory scan, and the iteration loop that swallowed
+exit codes.
 
 ## Next
 
@@ -110,13 +122,19 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | fails-without at each `<format>-unjudged` mutant (test/mutants.py): rftw 261214-165420-2932b3, manifest 261214-165422-25bab2, data file 261214-165424-b3e4e2, batch 261214-165426-09ae7d, layout 261214-165428-292299, table 261214-165430-1d8c79, framing 261214-165432-424b79; mutant host-loops-not-deferred killed 261214-165433-4c9fb8; every compat case passes at head 261214-165454-edab44 |
-| A2 | mutants killed: admit-after-rewrite 261214-165436-1fa7dd, shared-admit-after-reopen 261214-165438-cf060c, later-header-unjudged 261214-165439-351927; compat_admit, compat_shared_admit, compat_later_header pass at head 261214-165454-edab44 |
-| A3 | mutants killed: fragment-type-gap 261214-165441-b746c2, fragment-reserved-gap 261214-165443-5f5e80, fragment-end-gap 261214-165445-1238cb, turn-log-writes-older 261214-165447-d59e40, append-under-newer 261214-165448-6d8187; compat_fragment_*, compat_framing_fragment, compat_writers pass at head 261214-165454-edab44 |
-| A4 | `docs/mechanisms/compatibility.md` (journal:867e2f9): each format's family, digits, window and frozen envelope, and where each reader judges; CHANGELOG.md entry |
-| A5 | suite 261214-165456-4c3777 (campaign verify --for A5); CI on the pushed branch at journal:1676516 |
+| A1 | fails-without at each mutant: rftw-unjudged 261214-171424-69e8a2, manifest-unjudged 261214-171426-bd6ed6, data-file-unjudged 261214-171427-a063d6, batch-unjudged 261214-171429-7a9e59, layout-unjudged 261214-171430-cc52ad, table-unjudged 261214-171432-fea4a7, framing-unjudged 261214-171434-b21ff3, leftovers-before-judge 261214-171436-1bb193, framing-shape-first 261214-171437-88318a; host-loops-not-deferred killed 261214-171441-f70521; every compat case at head 261214-171456-e0e42c |
+| A2 | mutants killed: admit-after-rewrite 261214-171442-9c583f, shared-admit-after-reopen 261214-171444-8142b8, later-header-unjudged 261214-171446-90a709; compat cases at head 261214-171456-e0e42c |
+| A3 | fails-without: fragment-split-judged 261214-171439-5ac828; mutants killed: fragment-type-gap 261214-171448-5c0ff7, fragment-reserved-gap 261214-171449-6cbb95, fragment-end-gap 261214-171451-280391, turn-log-writes-older 261214-171453-048656, append-under-newer 261214-171455-5fc508; compat cases at head 261214-171456-e0e42c |
+| A4 | `docs/mechanisms/compatibility.md` (journal:496f8be): each format's family, digits, window and frozen envelope, where each reader judges, the 64 KiB judge bound; CHANGELOG.md entry |
+| A5 | suite 261214-171459-9201e9 (campaign verify --for A5); CI on the pushed branch at journal:496f8be |
 
-Other jobs examined: 261214-162149-ed7e63 (passed by exit code, but compat_framing and
+Reviewer probes at the fixed head: 261214-171458-21fbf2 (run.sh P1-P5, fresh checkout).
+
+Other jobs examined: suite 261214-165456-4c3777 failed at journal:16765166 (F1; fixed);
+reviewer probes 261214-165937-a7028a (F2, F3) and 261214-170443-b31f36 (F1); round 1 fails-without
+261214-165420-2932b3, 261214-165422-25bab2, 261214-165424-b3e4e2, 261214-165426-09ae7d,
+261214-165428-292299 passed at journal:1676516 and are resubmitted at the head; the other round 1
+evidence jobs were cancelled as superseded. 261214-162149-ed7e63 (passed by exit code, but compat_framing and
 compat_shared_admit printed FAIL: the iteration loop swallowed the exit, see Doing);
 261214-164418-71c4f7 failed (compat_framing at the record reader, journal_fuzz_framing_replay:
 the RecordReader buffer bug, fixed in journal:1676516).
