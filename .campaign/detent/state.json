@@ -14871,12 +14871,17 @@
       "needs": [
         "last-mile-reads"
       ],
+      "parked": "2026-12-14T21:40:18",
       "provides": [],
+      "reason": "suite 93df7a fails only main's 2 known tests (owned by authority-stop-tests) plus one frames_service failure that passed 10 of 10 alone (ca2082, hunt row); reruns its suite once authority-stop-tests lands",
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "blocked",
       "title": "An agent option caps wired bytes and mappings, defaulting under vm.max_map_count headroom",
-      "updated": "2026-12-14T18:47:06",
+      "until": [
+        "authority-stop-tests"
+      ],
+      "updated": "2026-12-14T21:40:18",
       "worktree": "../Detent-wt/detent/agent-residency-cap"
     },
     "api-unprefixed": {
