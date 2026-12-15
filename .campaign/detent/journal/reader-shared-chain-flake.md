@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,18 +9,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 probes. Fix Detent:54c10c52 (test only); mutant Detent:38574c68 (branch
+Round 1 evidence at the fix Detent:54c10c52 (test only); mutant Detent:38574c68 (branch
 mutant/detent/reader-shared-chain-flake: the fix's wait reverted, the late-lease test kept).
-Probe branch probe/detent/reader-shared-chain-flake (Detent:9ee27f91, never lands): CI run
-49626769608 on ubuntu-24.04 gcc: late lease at main's single collection (must FAIL, numbers),
-main's test x400 under 8 CPU hogs with per-collection lease counts, the fix x400 under load and
-x50 idle. Local probes: 261215-112001-45f8d4 (fix: both tests), 261215-112004-b4c31e (mutant).
 
 ## Next
 
-1. Read run 49626769608 and both probes whole; fill The cause's evidence; then the round:
-   State ready for review, A2 jobs (fails-without at the mutant, the fix), campaign verify A3,
-   push the quest branch.
+1. Read the A2 and A3 jobs whole and CI at the head; fill Evidence and Result.
 
 ## Blocked on
 
@@ -53,9 +47,20 @@ superseded generation's lease, which the documented bound allows the reader to k
 Not reader-segment-release-race's class: no free or pin is involved; the reader never holds
 more than its one generation (the probe prints its `generations` stat).
 
-Reproduction: `shared_chain_late_lease` holds the lease of the delta read at 13 until the first
-collection at 15, the ordering a worker lagging one delta produces. At main's single collection
-(the mutant) it fails at publish 15 with one delta's charge over; evidence below.
+Reproduction under load, Linux gcc (probe branch probe/detent/reader-shared-chain-flake,
+Detent:9ee27f91, never lands; CI run 49626769608, ubuntu-24.04, gcc RelWithDebInfo
+-D_GLIBCXX_ASSERTIONS as the CI leg, 4 vCPUs): main's shared_chain, copied as `probe_chain_main`
+with the store's lease and pack counts after each collection and the reader's `generations` stat,
+4 at once beside 8 CPU hogs: **49 of 400 failed**, each with the CI signature (492028 held vs
+487692; 487700 or 492028 when a lag also hit n=11). In all 49 the failing publish's collection
+kept 4 leases and 5 packs (want 3 and 4) while the reader held 1 generation: the extra holder
+is the writer, and the extra pack is the superseded delta it kept. The fix's shared_chain, same
+load: 0 of 400; idle: 0 of 50.
+
+Hook that forces the ordering: `shared_chain_late_lease` holds the lease of the delta read at
+13 until the first collection at 15, as a worker lagging one delta does. At main's single
+collection it fails at publish 15 with 492028 vs 487692, leases kept 4 (the probe's
+`probe_late_lease_once`, same run); at the fix it passes (same run).
 
 Fix (Detent:54c10c52): each delta's collection runs again (1 ms apart, at most 10 s) until the
 store keeps exactly the table's two generations and the reader's one; past 10 s it fails naming
