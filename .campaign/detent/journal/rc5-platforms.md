@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: ready for review
+State: waiting on jobs 261215-012407-c95735 261215-012408-347f2c 261215-012410-6c69c2 261215-012411-c94baf 261215-012412-4d6c8c 261215-012413-0058e4 261215-012414-8143b2
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -75,8 +75,8 @@ Earlier, kept for the lead:
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <this round's jobs> |
-| A2 | <this round's jobs; C1 confirm> |
+| A1 | gh_run.sh at 0e388b3f 261215-012407-c95735 (pending); fails-without freebsd-acl-r6 (Detent:34e62f6c) 261215-012408-347f2c, linux-nfs4-r6 (Detent:8a56365a) 261215-012410-6c69c2; verify 261215-012414-8143b2 |
+| A2 | unit test at 0e388b3f 261215-012411-c94baf (C1 confirm); fails-without nfs4-trivial-r6 (Detent:c2304fdd) 261215-012412-4d6c8c, named-attrs-r6 (Detent:daf47530, C1) 261215-012413-0058e4 |
 | A3 | [manual] R6: the quest's scripts call no HTTP route (`detent-agent --status` reads the pid file) |
 
 ## Result
