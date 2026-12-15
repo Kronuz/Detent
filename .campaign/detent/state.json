@@ -51784,6 +51784,20 @@
       ],
       "landed": [],
       "lenses": [],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-15T14:46:32",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "at": "2026-12-15T14:46:32",
+          "by": "lead",
+          "closed": "the lead's own routing note; the quest file carries it as A4",
+          "id": "msg-1",
+          "text": "Lead: routed. Option taken: this quest owns it as A4 (quest file Detent:88724b92), since the fix is in its file and one CI round lands both; thread_count.hh joined the file set. A fresh contributor fixes fork_adoption and fork_after_lookup and proves A4."
+        }
+      ],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
@@ -51791,7 +51805,7 @@
       "risk": "normal",
       "status": "active",
       "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
-      "updated": "2026-12-15T14:45:48",
+      "updated": "2026-12-15T14:46:48",
       "worktree": "../Detent-wt/detent/reader-shared-chain-flake"
     },
     "reader-test-thread-count": {
