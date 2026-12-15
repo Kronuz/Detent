@@ -21911,7 +21911,7 @@
       "risk": "high",
       "status": "landed",
       "title": "consensus transport::Peers authenticates voters by SPKI pin",
-      "updated": "2026-12-14T13:13:38",
+      "updated": "2026-12-14T18:41:49",
       "worktree": ""
     },
     "consensus-peers-wake": {
