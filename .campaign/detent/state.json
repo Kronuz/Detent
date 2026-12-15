@@ -31334,7 +31334,9 @@
     },
     "freebsd-storage-policy": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "reader-test-thread-count"
+      ],
       "base": "0f20808d8cb3fbe77402b9f2d8d1ff084b7b5a77",
       "branch": "quest/detent/freebsd-storage-policy",
       "checks": [
@@ -31383,7 +31385,7 @@
       "risk": "high",
       "status": "review",
       "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
-      "updated": "2026-12-15T08:15:47",
+      "updated": "2026-12-15T10:09:02",
       "worktree": "../Detent-wt/detent/freebsd-storage-policy"
     },
     "groups-upload-3s-class": {
