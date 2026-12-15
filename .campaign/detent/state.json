@@ -31517,7 +31517,68 @@
       "updated": "2026-11-20T06:55:53"
     },
     "freebsd-storage-policy": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-15T14:19:02",
+          "base": "cf894015492dbc659faf27620e6094593527aa5f",
+          "blobs": {
+            "cmake/dependencies.json": "100644:edd9ba93ee18fc498d6b74380a38d4ae6879cc7c",
+            "docs/LINUX_COMPLETION.md": "100644:17f59b1072ae86c811a9a2bc01bfb76bbc9c76c5",
+            "docs/mechanisms/server-composition.md": "100644:e53f5e8d4767a0d2bbb0ad5c164628024630441a",
+            "site/src/content/docs/operations/authority.md": "100644:936eece254d66d568de3750121dcb207951357e7",
+            "src/detent_authority/service.cc": "100644:1167bb0d82b01f68ac5564989b4627c21fabd449",
+            "src/detent_authority/service_options.cc": "100644:49f95e655af18da89e414604d7ae8c83b8e8116b",
+            "src/detent_authority/service_runtime.cc": "100644:0d15e9f164a084e85af30f09e3998a84d21fbe11",
+            "tests/detent_authority/CMakeLists.txt": "100644:dad23c2684bc6bbab83b3fa3000f29a96032003e",
+            "tests/detent_authority/test_daemon_stop.sh": "100755:49b4c9745c6f94ca355000d7345612387adcd7d9",
+            "tests/detent_authority/test_service_options_storage.cc": "100644:7ca262c465c06ac2aeec7e49a55a47619d8e6a1e",
+            "tests/detent_authority/test_transport_peers.cc": "100644:4d0a3975cd7e0e780af42c759c4ba7bba932e737",
+            "tests/release/platform/README.md": "100644:5d9d8be5cc7020efde847b198d8bfa11851705c3",
+            "tests/release/platform/freebsd_suite.sh": "100644:ffd83080fea9ae122daecc163c6420a4c9d73be6"
+          },
+          "by": "review",
+          "commit": "da397cfa05789f9b50c6e6272fc1be1a1c7b83b5",
+          "criteria": "4fa17f84c8dd9f75",
+          "diffs": {
+            "cmake/dependencies.json": "a45d2eb13ce234e8",
+            "docs/LINUX_COMPLETION.md": "ec1056d236d4331b",
+            "docs/mechanisms/server-composition.md": "5dbdad575b4d661e",
+            "site/src/content/docs/operations/authority.md": "3640cae85b9e9457",
+            "src/detent_authority/service.cc": "255f2deff86b5d0b",
+            "src/detent_authority/service_options.cc": "3ce498bac8e173c1",
+            "src/detent_authority/service_runtime.cc": "8817618f04accb68",
+            "tests/detent_authority/CMakeLists.txt": "217e49ee9cd9de76",
+            "tests/detent_authority/test_daemon_stop.sh": "ab9763a111eb009b",
+            "tests/detent_authority/test_service_options_storage.cc": "fffaf43545bff01a",
+            "tests/detent_authority/test_transport_peers.cc": "b776fa429ade3865",
+            "tests/release/platform/README.md": "4b4ee41e559ff144",
+            "tests/release/platform/freebsd_suite.sh": "b004eb0f5dcdd871"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-freebsd-storage-policy-correctness/post_loop_reason.sh 200",
+                  "commit": "4ad28bf13b424cb804167087bb0d63249a5cae37",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-133346-34b426",
+                  "level": "light",
+                  "seconds": 249.3,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review at 4ad28bf13b42"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "69acbf5d41900088275441788e7b23e9e2d8b409",
+          "reviewed": "fa24cd5bed4fa3b0f249841212c86792f4ea3788",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "reader-test-thread-count",
         "bound-port-log-race"
@@ -31570,7 +31631,7 @@
       "risk": "high",
       "status": "review",
       "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
-      "updated": "2026-12-15T10:10:48",
+      "updated": "2026-12-15T14:19:02",
       "worktree": "../Detent-wt/detent/freebsd-storage-policy"
     },
     "groups-upload-3s-class": {
