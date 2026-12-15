@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: ready for review
+State: waiting on jobs 261215-024624-f881b2 261215-024627-2bbefc 261215-024630-11509a 261215-024632-e6b2b2 261215-024634-528a25 261215-024636-34a049 261215-024639-a9d25a 261215-024642-757a9b 261215-024644-3b27ff 261215-024646-cb489c 261215-024649-625741 261215-024653-889608 261215-024657-f6de6a 261215-024705-1b3ef8
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -68,7 +68,8 @@ value; "new" rows are round 5's, fails-without at the round-4 code or the named 
 
 ## Next
 
-1. Read probe 261215-023619-4dfc6f whole (grep -a FAIL).
+1. Read round 6's jobs whole (grep -a FAIL) and CI on 95f3ad9; then State ready for review and
+   `campaign accept consensus-append-answer-overlap durability --confirm B6=<suite job>` is the lead's.
 2. Round 6 evidence at the fixed head: A1 six arms, fails-without (main; the B6 mutant on the
    checkpoint arm and --lease-slot), A2/A3, the mutants, R11 crash model, warm build, verify; push;
    CI; State ready for review naming the B6 confirm jobs.
@@ -105,13 +106,25 @@ Round 6 (B6), probes before evidence:
   worker_test lease-cover 20/0, lease-slot 119/0, lease-install 16/0, lease-held 6/0, whole 96378/0;
   append_overlap six arms passed, 0 lapsed, checkpoint stall 8,195 ms (300-600) and 3,042 ms (100-200).
 
+Round 6 evidence at consensus:95f3ad9 (pushed), the B6 confirm jobs:
+- A1: 300 600 261215-024624-f881b2, 100 200 261215-024627-2bbefc, 300 600 checkpoint
+  261215-024630-11509a, 100 200 checkpoint 261215-024632-e6b2b2, 300 600 reads 261215-024634-528a25,
+  100 200 reads 261215-024636-34a049.
+- B6 fails-without (mutant held-after-preparation): append_overlap 300 600 checkpoint
+  261215-024642-757a9b, 100 200 checkpoint 261215-024644-3b27ff; worker_test --lease-slot
+  261215-024646-cb489c.
+- A2/A3 261215-024639-a9d25a; R11 crash model (review r5 run_core.sh) pipeline 1
+  261215-024649-625741, pipeline 4 261215-024653-889608, ack-stepped must fail 261215-024657-f6de6a
+  (r5's 261215-004343-91173e failed as required: 55 failures, the oracle's teeth).
+- A5: warm build 261215-024659-1458df, suite 261215-024705-1b3ef8; CI on the push.
+
 | Criterion | Evidence |
 |---|---|
-| A1 | round 5 above; round 6 pending |
-| A2 | round 5 above (ack-stepped 7f799c, ack-batch 02ad1b); round 6 pending |
-| A3 | round 5 above; round 6 pending |
+| A1 | f881b2, 2bbefc, 11509a, e6b2b2, 528a25, 34a049; fails without 757a9b, 3b27ff (and round 5's) |
+| A2 | a9d25a; fails without f6de6a, 91173e, round 5's ack-stepped 7f799c, ack-batch 02ad1b |
+| A3 | a9d25a, R11 625741, 889608; fails without cb489c and round 5's mutants |
 | A4 | [artifact] consensus `docs/mechanisms/read-lease.md` "The lease step" (bbdafb4, held slot bf80672, the slot's bound b37502b); append-pacing.md pointer |
-| A5 | round 5 suite 9ee04d; round 6 pending |
+| A5 | suite 1b3ef8; CI on 95f3ad9 |
 
 ## Result
 
