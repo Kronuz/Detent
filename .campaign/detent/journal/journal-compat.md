@@ -1,6 +1,6 @@
 # journal-compat: journal
 
-State: waiting on jobs 261214-162149-ed7e63
+State: ready for review
 Quest: .campaign/detent/quests/journal-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
