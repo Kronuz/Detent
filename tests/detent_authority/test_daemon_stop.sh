@@ -108,8 +108,9 @@ if [[ "$status" == 0 ]] || ! grep -qx 'detent-authority: stopped before startup 
 fi
 
 # A6: a runtime failure after admission and before a leader is reported to the parent with its cause. The
-# node restarts on its own journal with the directory read-only: the journal opens, and the worker fences on
-# its first write there (the manifest's rename), before it can elect itself.
+# node restarts on its own journal with no file allowed past the journal's data file size (SIGXFSZ ignored,
+# so such a write fails with EFBIG): the journal opens and recovers within that size, and the worker fences
+# on its first append, the election's, which grows the file, before it can elect itself.
 start failure
 finish failure
 if [[ "$status" != 0 ]]; then echo "STARTUP: the first start failed (status $status): $(cat "$root/failure.err")" >&2; exit 1; fi
@@ -119,9 +120,20 @@ while kill -0 "$daemon" 2>/dev/null; do
     if ((SECONDS >= deadline)); then echo "STARTUP: the first daemon was still running after 20 s" >&2; exit 1; fi
     sleep 0.02
 done
-chmod 500 "$root/failure-data"
+# The journal's data file: journal-<16 hex> for a version 1 frontier, generation-<32 hex> for version 2.
+shopt -s nullglob
+data=("$root"/failure-data/journal-???????????????? "$root"/failure-data/generation-????????????????????????????????)
+shopt -u nullglob
+if ((${#data[@]} != 1)) || [[ ! -f "${data[0]}" ]]; then
+    echo "STARTUP: the first start left ${#data[@]} journal data files: $(ls "$root/failure-data")" >&2; exit 1
+fi
+limit=$(wc -c < "${data[0]}")
 config restart failure
-"$binary" --config "$root/restart.json" --port 0 --runtime-dir "$root/restart-runtime" --reactors 1 --daemonize \
+"$python" -c 'import os, resource, signal, sys
+signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+resource.setrlimit(resource.RLIMIT_FSIZE, (int(sys.argv[1]),) * 2)
+os.execv(sys.argv[2], sys.argv[2:])' "$limit" \
+    "$binary" --config "$root/restart.json" --port 0 --runtime-dir "$root/restart-runtime" --reactors 1 --daemonize \
     > "$root/restart.out" 2> "$root/restart.err" &
 parent=$!
 finish restart
