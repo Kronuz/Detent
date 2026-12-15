@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: waiting on jobs 261215-012407-c95735 261215-012408-347f2c 261215-012410-6c69c2 261215-012411-c94baf 261215-012412-4d6c8c 261215-012413-0058e4 261215-012414-8143b2
+State: ready for review
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,52 +9,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 6 (code head 36602b24 over ce4847f0), one commit per fix:
-- C1 (review F1, blocking) Detent:154a3e97: READ_NAMED_ATTRS (0x8) moved from `reads` to `always`
-  in trivial_nfs4_acl. Unit cases by value: FreeBSD's trivial ACL at 0644, 0640 and 0600 (GROUP@
-  with flag 0x40; the encoder now writes the flag word, F3), and 0600 with GROUP@ read refused.
-  acl_leg.sh adds a 0600 control that must reach `--status`; README states the rule. F2's three
-  decoder cases (who length 6 with 2 bytes left, a middle ACE cut inside its padding, EVERYONE@
-  WRITE_ATTRIBUTES) ride in the same commit.
-- F4, F5 Detent:b53c8eb0 (gh_run.sh): --same-tree also reads previous_filename and refuses a
-  compare at 300 files; --mutant prints only `--- leg`, `mode N`, `uid N write: succeeds` and the
-  "Detent accepted" FAIL. Self-check by value as R14 (e17651d0->fdeab155 0, 4adfb6c7->e17651d0 1,
-  fdeab155->e17651d0 1, same 0); the filter on a770ab's log keeps both legs' preconditions and FAILs.
-- FreeBSD suite (run 49494931200, A1 1dae9e, read whole): 4 of 246 failed, one class: a test's
-  storage interposition that FreeBSD's kernel AIO path bypasses (R15-R17).
-  - test_authority_restart_wake, test_authority_multi_voter_persist: Detent:36602b24 (R15).
-  - test_store_residency ("no VmLck"): Detent:9cb6558f (R16).
-  - test_authority_daemon_stop: outside my set (R17, Blocked on).
-- F6: A1 fails-without and A2's jobs rerun at this round's head on rebuilt mutants (-r6).
-- Probes 261215-011405-a7672d (fix) and -011406-ffda2b (mutant): cancelled (the tool superseded
-  the first; the round's evidence runs both).
+Round 7 (code head 7a79563b, over main af9e7447 merged at 8b727891). Round 6's jobs read whole:
+A2 c94baf passed; fails-without 347f2c, 6c69c2, 4d6c8c, 0058e4 failed as required; verify 8143b2
+passed; A1 c95735 failed 2 of 246 in the FreeBSD suite (restart_wake, multi_voter_persist pass):
+- test_store_residency:230 (control file stays resident after evict): Detent:320c8195 (R19).
+- test_authority_daemon_stop: left out of the FreeBSD suite by name, Detent:7a79563b (R20); its
+  FreeBSD row is quest freebsd-storage-policy (A1 amended, Detent:af9e7447). Linux and macOS run it.
+gh_run.sh unchanged this round: A1's fails-without 347f2c, 6c69c2 stand.
 
 ## Next
 
-1. Read the round's jobs whole (grep -a FAIL/Failed): gh_run.sh at the head (the suite's four
-   rows), fails-without at each -r6 mutant, A2's test and C1 confirm, verify; then
-   `campaign accept rc5-platforms correctness --confirm F1=<A2 job>` is the lead's.
+1. Push, then A1 gh_run.sh at the head and verify; read whole (grep -a FAIL/Failed). C1 confirm
+   for the lead: F1=261215-012411-c94baf (fails-without 261215-012413-0058e4).
 
 ## Blocked on
 
-Lead, test_authority_daemon_stop on FreeBSD (R17; tests/detent_authority/CMakeLists.txt, src and
-completion are outside my set). Its A6 row restarts the daemon under RLIMIT_FSIZE at the journal's
-data file size and expects the election's append to fail EFBIG. FreeBSD runs that write as native
-AIO (completion bsd_completion.h: aio_write for Write), performed by an aio daemon, a kernel process
-(freebsd-src releng/14.3 sys/kern/vfs_aio.c:774-777 `td = curthread; ... uio_td = td`, :1179
-kproc_create(aio_daemon)), and vn_rlimit_fsizex1 (sys/kern/vfs_vnops.c) checks
-`lim_cur(td, RLIMIT_FSIZE)` of that thread, not the requester's: the write succeeds, the node
-elects itself and the parent reports ready (status 0, empty restart.err in run 49494931200).
-Options:
-1. Recommended, one shape with Linux: completion's BsdCompletionQueue takes Linux's policy
-   (Automatic, RequireNative, Fallback), and Detent's service_runtime.cc passes `storage_backend`
-   on FreeBSD (today the option is accepted and silently ignored outside Linux). Then this row's
-   restart sets `"storage_backend":"fallback"` on FreeBSD (the worker's pwrite runs on a process
-   thread, under the limit), and restart_wake and multi_voter_persist use "fallback" as on Linux:
-   R15's aio_fsync interposers are then removed. A completion change, a pin bump, then this test.
-2. A test-only interposer of aio_write in the stop-hooked twin (tests/detent_authority, its
-   CMakeLists): smaller, but a second mechanism beside the backend option.
-Until then the row fails on FreeBSD as it is (not skipped, not loosened, D152).
+Nothing. R17 (test_authority_daemon_stop on FreeBSD) is quest freebsd-storage-policy's.
 
 Earlier, kept for the lead:
 - F1 test_system_dual_stack: reactor-dual-stack's (reactor pin bump, merged at 966b868a).
@@ -93,6 +63,8 @@ Earlier, kept for the lead:
 - Lead's ask (detent-agent alone fails to build, P1): not in my file set; the lead added it to
   rc5-install as A4 (Detent:80d9522b).
 
+- Lead's round 6 results (2026-12-15): residency fixed (R19), daemon_stop excluded on FreeBSD
+  (R20), main merged; reruns in Evidence.
 - Lead's message (review F1-F7, 2026-12-15): F1 fixed in its own commit (Detent:154a3e97), its
   C1 confirm is A2's test at the head with its fails-without at mutant named-attrs-r6 (ids in
   Evidence); F2-F5 fixed (R18); F7 a follow-up; F6 the -r6 reruns at this head.
@@ -155,5 +127,12 @@ Earlier, kept for the lead:
   gives for the checks (granted equals the wanted pages, refused 0, partial the limit).
 - R17 test_authority_daemon_stop: same class (RLIMIT_FSIZE does not reach FreeBSD's aio daemon);
   no in-set fix, Blocked on.
+- R19 FreeBSD eviction (test_store_residency evict): POSIX_FADV_DONTNEED there (vop_stdadvise)
+  releases the buffers (bnoreuselist) and only deactivates the pages (vm_object_page_noreuse);
+  then msync(MS_INVALIDATE) on a fresh mapping runs vm_object_sync -> vm_object_page_remove with
+  OBJPR_CLEANONLY (vm.old_msync 0), which frees clean unwired pages and keeps wired ones. The
+  eviction runs both, checks msync's 0 on FreeBSD; no check loosened. Linux unchanged.
+- R20 test_authority_daemon_stop excluded in freebsd_suite.sh by `-E "^test_authority_daemon_stop$"`,
+  comment and README name freebsd-storage-policy (the lead's A1 amendment).
 - R18 Review F2-F5 fixed (F2 cases, F3 flag word, F4 rename and cap, F5 mutant filter); F7 a
   follow-up for the owner.
