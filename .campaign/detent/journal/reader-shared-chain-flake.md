@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: blocked on lead: CI's macos-arm64 hang is main's fork_adoption (reader-segment-release-race's wait), not this quest; route its fix
+State: ready for review
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,66 +9,36 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Attributing CI run 49630143305's macos-arm64 failure at Detent:45a4ed96: test_reader_core
-"Subprocess killed" after 316 s, killed by the suite's hang watchdog. Its `sample` (artifact
-failure-macos-arm64, tests/detent_delivery/.scratch/hang-watchdog/watchdog.log) shows one thread
-left, main, spinning in fork_adoption's wait `while (read == 0 || thread_count() != before)`
-(test_reader_core.cc fork_adoption, in task_threads/yield): not this quest's collection wait
-(shared_chain's loop gives up at 10 s and prints; the output was empty). With one thread left,
-`before` counted a thread that was gone later: hypothesis, the writer's retirement worker, joined
-by `writer.reset()` just before `before`, is still listed by task_threads after pthread_join
-returns. fork_adoption is main's code, unchanged by this quest: the wait came with Detent:17e2ea86
-("Test a child closing after a finished lookup on another thread"), landed by
-reader-segment-release-race (Detent:097651f0); fork_after_lookup has the same shape (the writer's
-scope ends just before its `before`). The writer's destructor joins the worker
-(allocators retirement.cc:249-264, `RetirementRuntime::~RetirementRuntime` at 344).
+A4 (round 2, Detent:41710f7d): fork_adoption and fork_after_lookup wait on the threads started since
+`before`, not a count. Main's hang (probe run 49648607146 at Detent:574814fe on main's tree: 10 of
+33 hung idle, 10 of 54 beside 6 hogs, every one `before=2 now=1`; CI 49630143305's macos-arm64
+watchdog kill): `before = thread_count()` was taken right after `writer.reset()` joined the
+retirement worker (allocators retirement.cc:249-264, 344), which macOS task_threads can still
+list (a writer's worker listed after its destruction in 24 of 200 idle, 62 of 200 beside hogs; a
+joined std::thread in 1593 of 2000). Once it left, the count never came back to `before`.
 
-Local check of the mechanism (this host, macOS x86_64; .scratch linger.cc, never lands): after
-`std::thread([]{}).join()`, task_threads still lists the joined thread in 1004 of 20000 joins
-(longest 68 polls). A `before` taken in that window never comes back once the thread is gone.
+The fix (tests/detent_reader/thread_count.hh; test_reader_core.cc `await_started_gone`):
+`thread_ids()` lists the kernel's thread ids (macOS thread_identifier_info, FreeBSD ki_tid, Linux
+/proc/self/task); `before` is that list; the wait ends once no thread missing from `before` is
+listed (`threads_started_since`), and fails past 30 s naming the counts. It proves what the count
+proved (D152): the reader has exited and the core left no thread behind, whatever a thread of
+`before` does later. The count could also end early (worker gone, reader still listed: count ==
+before); this wait cannot. thread_count() is the list's size (test_reader_switch unchanged).
 
-Probe (never lands): branch probe/detent/reader-shared-chain-flake-macos, Detent:574814fe, main's
-tree (Detent:8b1e9e16) plus probe_fork_adoption (main's test with a 30 s give-up printing
-before/after_reset/now) and probe_linger (threads counted right after a writer's destruction and
-after a joined std::thread), run under load on macos-15: CI run 49648607146 (attempt 1 cancelled
-at 22:10 UTC with no runner after 58 min; rerun once, attempt 2 pending). Main's own CI run
-49624095818 at Detent:9fa0e1af: macos-arm64 passed (one run; a rare race needs the probe's rates).
+Hook: `fork_adoption_lagging_list`, `fork_after_lookup_lagging_list`: two threads listed in
+`before` leave the list before the reader starts (`ListedThenGone`), so a count reaches at most
+`before - 1`: main's wait hangs every time (the mutant fails at the 30 s give-up); the fix passes.
+Mutant: local branch mutant/detent/reader-shared-chain-flake-a4 (Detent:23285eae: the fix with
+main's count condition in the wait).
 
-Result of the probe, CI run 49648607146 attempt 2 (macos-15 arm64, 3 CPUs, main's tree
-Detent:8b1e9e16 plus probes at Detent:574814fe), stopping each set at 10 hangs:
-
-- main's fork_adoption verbatim, 3 at once beside 6 CPU hogs: **10 of 54 hung** (60 s alarm).
-- main's fork_adoption verbatim, 3 at once, no hogs: **10 of 33 hung**.
-- probe_fork_adoption (main's, 30 s give-up): 10 of 102 hung, every one
-  `HANG before=2 after_reset=2 now=1 read=12345`: the reader read its value and exited; `before`
-  counted a second thread right after `writer.reset()` that is gone later.
-- probe_linger: right after a writer's destruction, task_threads still lists its joined
-  retirement worker in 24 of 200 (idle) and 62 of 200 (beside 6 hogs); a joined std::thread in
-  1593 of 2000 and 1891 of 2000.
-
-So the hang is main's: fork_adoption's `while (read == 0 || thread_count() != before)` never ends
-when `before` counts the writer's worker in the window between pthread_join's return and the
-kernel's removal of the thread. Not this quest's collection wait (which gives up at 10 s and
-prints; the CI output was empty, and the watchdog's sample shows only main's thread in
-fork_adoption). That run's 316 s CI kill matches.
+Probe at the fix: branch probe/detent/reader-shared-chain-flake-a4 (Detent:414c3f99: the fix's
+tree plus .github/workflows/probe-fork-wait.yml): fork_adoption + fork_after_lookup, 3 at once,
+120 runs idle and 120 beside 6 CPU hogs, plus 30 + 30 lagging-list runs; a 60 s alarm is a hang.
 
 ## Next
 
-1. Lead routes the fork_adoption fix (see Blocked on); then rerun CI at this quest's head for A3.
-
-## Blocked on
-
-- Lead: main's fork_adoption (and fork_after_lookup, same shape: the writer's scope ends just
-  before its `before`) hangs on macOS when a joined thread is still counted. It is in this
-  quest's file (tests/detent_reader/test_reader_core.cc) but not this quest's outcome. Options:
-  1. A quest of its own (owner of reader-segment-release-race's test), recommended: the fix
-     changes what the wait proves (the reader's thread gone before the fork, for the child's TSan).
-  2. Extend this quest to fix it here.
-  A fix that keeps the proof: wait for the reader's own thread to leave the kernel's list
-  (record its mach port/tid in the thread, wait until task_threads, /proc/self/task or the
-  FreeBSD sysctl no longer lists it), or take `before` only once the count has settled after
-  `writer.reset()` (weaker: a late-dying thread from elsewhere still breaks it). Recommendation:
-  the reader's own id. This quest's A3 (CI green at the head) waits on it; A1 and A2 stand.
+1. Submit A4 jobs (fails-without at the mutant; hook and fork tests at the fix), push the probe
+   branch, then the suite and CI at the head for A3.
 
 ## The cause (A1)
 
