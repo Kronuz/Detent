@@ -7,11 +7,13 @@
 #include "change_file.hh"
 #include "generation_file_access.hh"
 #include "lazy_page_access.hh"
+#include "names.hh"
 #include "prepared_reader.hh"
 #include "testing.hh"
 #include "thread_count.hh"
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <climits>
 #include <cstdint>
 #include <cstdio>
@@ -25,6 +27,7 @@
 #include <string_view>
 #include <fcntl.h>
 #include <spawn.h>
+#include <sys/file.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -1201,12 +1204,34 @@ void shared_segments(const std::filesystem::path &root) {
 		CHECK(get(r.handle, "a:k19999", DETENT_OK) == 19999 && get(r.handle, "b:k", DETENT_OK) == 1);
 	}
 }
+// The generations whose leases the store holds.
+std::size_t leases(const std::filesystem::path &store) {
+	std::size_t count = 0;
+	for (const auto &file : std::filesystem::directory_iterator(store))
+		count += file.path().extension() == ".lease";
+	return count;
+}
+// A shared lock on the lease of the generation the store's table selects for `name`.
+int hold_lease(const std::filesystem::path &store, std::string_view name) {
+	const int directory = ::open(store.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	CHECK(directory >= 0);
+	const auto selected = x::read_selected(directory, ::getuid(), name);
+	CHECK(selected.has_value());
+	const x::GenerationName lease(selected->descriptor.generation, x::GenerationFile::Lease);
+	const int fd = ::openat(directory, std::string(lease.view()).c_str(), O_RDONLY | O_CLOEXEC);
+	::close(directory);
+	CHECK(fd >= 0 && ::flock(fd, LOCK_SH) == 0);
+	return fd;
+}
 // The chain bound (reader-core.md, shared segments): a table is offered its donor's segments and the
 // donor's unadopted offers whose files the store still holds. With collection after each delta, the
 // full segment stays offered while every superseded delta's segment leaves: the charge stops growing
-// once the chain is long, and an unchanged read after twenty deltas maps nothing more.
-void shared_chain(const std::filesystem::path &root) {
-	const auto store = root / "shared-chain";
+// once the chain is long, and an unchanged read after twenty deltas maps nothing more. The writer's
+// retirement worker drops a superseded head's lease after the publish returns, so collection runs
+// until the store keeps only the table's two generations and the reader's one. With `late`, the
+// lease of the delta read at `late` is released only after the first collection two deltas later.
+void chain(const std::filesystem::path &root, std::int64_t late) {
+	const auto store = root / ("shared-chain-" + std::to_string(late));
 	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
 	CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
 	const auto full = largest_segment(store);
@@ -1214,10 +1239,26 @@ void shared_chain(const std::filesystem::path &root) {
 	CHECK(get(r.handle, "a:k00005", DETENT_OK) == 5);
 	CHECK(t::stats(r.handle).mapped_bytes > full);
 	std::uint64_t steady = 0;
+	int held = -1;
 	for (std::int64_t n = 2; n != 22; ++n) {
 		CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", n}}, {}) == std::uint64_t(n));
-		writer.collect();
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+		for (;;) {
+			writer.collect();
+			if (n == late + 2 && held >= 0)
+				::close(std::exchange(held, -1));
+			const auto kept = leases(store);
+			if (kept == 3)
+				break;
+			if (std::chrono::steady_clock::now() >= deadline)
+				throw std::runtime_error("publish " + std::to_string(n) + ": the store keeps " + std::to_string(kept) +
+				                         " generations after collection, want the table's two and the reader's one (it holds " +
+				                         std::to_string(t::stats(r.handle).generations) + ")");
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
 		CHECK(get(r.handle, "a:k00005", DETENT_OK) == n);
+		if (n == late)
+			held = hold_lease(store, "a");
 		const auto charged = t::stats(r.handle).mapped_bytes;
 		if (n == 11)
 			steady = charged; // the full segment and the deltas collection has not removed yet
@@ -1232,6 +1273,9 @@ void shared_chain(const std::filesystem::path &root) {
 		throw std::runtime_error("the unchanged read after twenty deltas mapped " + std::to_string(after - before) +
 		                         " bytes more: the full segment (" + std::to_string(full) + ") was not offered");
 }
+void shared_chain(const std::filesystem::path &root) { chain(root, 0); }
+// The writer's lease on a superseded generation outlives the collection after the next delta.
+void shared_chain_late_lease(const std::filesystem::path &root) { chain(root, 13); }
 // The process's threads as the kernel counts them: nothing a sanitizer takes for synchronization.
 // A fork while a lookup adopts a segment: the fork waits for the adoption or the adoption for the fork,
 // and neither process maps any file of the store once it closes the handle. The writer maps its newest
@@ -1360,6 +1404,7 @@ int main(int argc, char **argv) {
 	    {"refresh_pages", refresh_pages},
 	    {"shared_segments", shared_segments},
 	    {"shared_chain", shared_chain},
+	    {"shared_chain_late_lease", shared_chain_late_lease},
 	    {"fork_adoption", fork_adoption},
 	    {"fork_after_lookup", fork_after_lookup},
 	    {"regrow", regrow},
