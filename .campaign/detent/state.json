@@ -48514,9 +48514,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Clean install per profile, pinned dependencies, --version and library version exports",
-      "updated": "2026-12-14T21:06:23",
+      "updated": "2026-12-14T22:17:47",
       "worktree": "../Detent-wt/detent/rc5-install"
     },
     "rc5-platforms": {
