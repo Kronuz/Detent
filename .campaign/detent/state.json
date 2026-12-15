@@ -50979,19 +50979,55 @@
         "tests/detent_local/**"
       ],
       "hunt": "linux-tsan failed `test_reader_core`",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T07:12:29",
+          "ci": {
+            "carried": true,
+            "commit": "0ba619494f7d9cd7d45360025a772015e6219cda",
+            "runs": [
+              49521574169,
+              49521575027
+            ]
+          },
+          "commit": "097651f003bdf6feeda70f01c70c57e2a1b58932",
+          "criteria": {
+            "A1": "this journal: The cause; Class table",
+            "A2": "261215-032905-222cbf (passed at 35da003af3fc; only 1 merge from main since, none touching its files), 261215-032907-470e3f (passed at 35da003af3fc; only 1 merge from main since, none touching its files), 261215-033629-a3a4c7 (passed at 35da003af3fc; only 1 merge from main since, none touching its files), 261215-061603-9e5ed4 (passed at 35da003af3fc; only 1 merge from main since, none touching its files), 261215-061604-dce0eb (passed at 35da003af3fc; only 1 merge from main since, none touching its files), 261215-061606-db55ef (passed at 35da003af3fc; only 1 merge from main since, none touching its files), 261215-061608-b4c658 (passed at 35da003af3fc; only 1 merge from main since, none touching its files); fails without: 261215-024429-3c7f9c",
+            "A3": "261215-024309-78afe2 (passed at 35da003af3fc; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "4dfde6ccb490e144b678440efb7bae1b1cb686d2",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-024309-78afe2",
+              "level": "light",
+              "seconds": 881.7,
+              "state": "done",
+              "what": "reader-segment-release-race check suite at 4dfde6ccb490"
+            }
+          ],
+          "final": true,
+          "from": "a8d0319e7fed38938b0dfa8683dff8159652938d",
+          "reason": "",
+          "tested": "3fc2782d09ee6443268ba280cd9436e669a75d13"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A reader's segment is never freed while another thread resolves through it",
-      "updated": "2026-12-15T07:12:02",
-      "worktree": "../Detent-wt/detent/reader-segment-release-race"
+      "updated": "2026-12-15T07:13:18",
+      "worktree": ""
     },
     "reader-yield-stall": {
       "accepted": {},
