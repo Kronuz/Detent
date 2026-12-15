@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: waiting on jobs 261215-112955-5e3602 261215-113002-13e67d 261215-113009-615abc, CI at the head
+State: waiting on jobs 261215-112955-5e3602 261215-113002-13e67d 261215-113009-615abc, CI run 49630143305
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -14,7 +14,8 @@ mutant/detent/reader-shared-chain-flake: the fix's wait reverted, the late-lease
 
 ## Next
 
-1. Read the A2 and A3 jobs whole and CI at the head; fill Evidence and Result.
+1. Read the A2 and A3 jobs whole and CI run 49630143305 (dispatched at Detent:e6b0c8e9: the
+   push of a journal-only head ran no CI, paths-ignore); fill Evidence and Result.
 
 ## Blocked on
 
@@ -78,8 +79,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | this journal, The cause: mechanism with file:line; CI run 49626769608 (probe Detent:9ee27f91): main's test 49 of 400 failed under load, all 49 with a fourth lease and fifth pack kept while the reader held 1 generation; the late-lease hook fails at main's single collection with the CI numbers |
-| A2 | 261215-112955-5e3602 (fails-without, shared_chain_late_lease at the mutant Detent:38574c68), 261215-113002-13e67d (shared_chain and shared_chain_late_lease x50 at the fix, macOS), CI run 49626769608 (Linux gcc: the fix's shared_chain 0 of 400 under load, 0 of 50 idle; late lease passes), CI at the head (pending) |
-| A3 | 261215-113009-615abc (suite), CI at the head (pending) |
+| A2 | 261215-112955-5e3602 (fails-without, shared_chain_late_lease at the mutant Detent:38574c68), 261215-113002-13e67d (shared_chain and shared_chain_late_lease x50 at the fix, macOS), CI run 49626769608 (Linux gcc: the fix's shared_chain 0 of 400 under load, 0 of 50 idle; late lease passes), CI run 49630143305 at the head (pending) |
+| A3 | 261215-113009-615abc (suite), CI run 49630143305 at the head (pending) |
 
 Probes examined: 261215-112001-45f8d4 and 261215-112004-b4c31e (local compile probes, cancelled:
 the evidence jobs above run the same commands at the same commits).
@@ -91,5 +92,18 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- R1: the fix is in the test, not the reader: the reader keeps exactly what reader-core.md's
+  bound allows (a delta whose file the store still holds), and the probe shows its own holding
+  is one generation in every failure. The test now waits for a settled store instead of
+  assuming the writer's retirement worker has run; the charge check is unchanged (D152).
+- R2: the wait counts `.lease` files (table's two plus the reader's one) rather than draining
+  the writer's retirement domain: generation_writer.cc is outside this quest's file set and the
+  domain has no drain short of close. A reader that kept a second generation would fail the
+  wait after 10 s, naming its `generations` stat.
+- For the lead: reader-core.md's Tests line for shared_chain could name the wait and
+  shared_chain_late_lease (docs are outside this quest's file set). The probe branch
+  probe/detent/reader-shared-chain-flake (pushed) and the local mutant branch can be deleted
+  after landing.
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
