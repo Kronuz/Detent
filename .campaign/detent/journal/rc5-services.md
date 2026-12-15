@@ -1,6 +1,6 @@
 # rc5-services: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 
 ## Doing
