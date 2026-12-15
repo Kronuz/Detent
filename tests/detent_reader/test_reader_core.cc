@@ -1325,7 +1325,7 @@ struct ForkAdoption {
 };
 thread_local bool adopting = false;
 void fork_adoption(const std::filesystem::path &root, bool lagging_list) {
-	const auto store = root / "shared-fork";
+	const auto store = root / (lagging_list ? "shared-fork-lagging" : "shared-fork");
 	std::optional<detent::testing::GenerationWriter> writer(std::in_place, store,
 	                                                       detent::testing::GenerationWriter::Layout::PerNamespace);
 	CHECK(writer->publish_json(knob_json(wide_namespace())) == 1);
@@ -1393,7 +1393,7 @@ void fork_adoption(const std::filesystem::path &root, bool lagging_list) {
 // the free happens after those reads. The reader is detached and gone before the fork: a fork with
 // one live thread keeps TSan reporting in the child, and no unjoined thread reports a leak there.
 void fork_after_lookup(const std::filesystem::path &root, bool lagging_list) {
-	const auto store = root / "fork-after-lookup";
+	const auto store = root / (lagging_list ? "fork-after-lookup-lagging" : "fork-after-lookup");
 	{
 		detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
 		CHECK(writer.publish_json(knobs(1)) == 1);
