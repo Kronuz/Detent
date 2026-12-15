@@ -30987,6 +30987,56 @@
       "title": "test_authority_frames_service gets 409 session_busy on macOS CI",
       "updated": "2026-11-20T06:55:53"
     },
+    "freebsd-storage-policy": {
+      "accepted": {},
+      "after": [
+        "rc5-platforms"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+          "level": "none",
+          "minutes": 10,
+          "name": "pins"
+        }
+      ],
+      "consumes": [
+        "completion"
+      ],
+      "files": [
+        "cmake/dependencies.json",
+        "src/detent_authority/service.cc",
+        "src/detent_authority/service_options.cc",
+        "src/detent_authority/service_runtime.cc",
+        "tests/detent_authority/test_transport_peers.cc",
+        "tests/detent_authority/test_daemon_stop.sh",
+        "tests/detent_authority/CMakeLists.txt",
+        "tests/detent_authority/test_service_options*.cc",
+        "tests/release/platform/**",
+        ".github/workflows/release-platforms.yml",
+        "docs/LINUX_COMPLETION.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "rc5-install"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
+      "updated": "2026-12-15T01:59:22"
+    },
     "groups-upload-3s-class": {
       "accepted": {},
       "after": [
