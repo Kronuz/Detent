@@ -1,0 +1,52 @@
+name: probe-fork-wait
+on:
+  push:
+    branches: ['probe/detent/reader-shared-chain-flake-a4']
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: macos-arm64 fork wait probe
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          brew install llvm ninja
+          echo "LLVM_PREFIX=$(brew --prefix llvm)" >> "$GITHUB_ENV"
+      - name: Configure
+        run: >-
+          CC="$LLVM_PREFIX/bin/clang" CXX="$LLVM_PREFIX/bin/clang++"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DCMAKE_OSX_SYSROOT=$(xcrun --sdk macosx --show-sdk-path)"
+          "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE"
+          -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=OFF
+      - name: Build
+        run: cmake --build build --parallel 4 --target test_reader_core
+      - name: Probe
+        working-directory: build/tests/detent_reader
+        run: |
+          set +e
+          echo "cpus $(sysctl -n hw.ncpu)"
+          hogs() { for i in $(seq "$1"); do (while :; do :; done) & done; }
+          unhog() { jobs -p | xargs kill 2>/dev/null; wait 2>/dev/null; }
+          # $1 label, $2 rounds of 3 at once, then the tests; a 60 s alarm counts as a hang.
+          runs() {
+            label=$1 rounds=$2; shift 2
+            pass=0 fail=0 hang=0 n=0
+            for round in $(seq "$rounds"); do
+              pids=(); for k in 1 2 3; do perl -e 'alarm 60; exec @ARGV' ./test_reader_core "$@" > "out-$k.txt" 2>&1 & pids+=($!); done
+              for k in 1 2 3; do
+                wait "${pids[$((k-1))]}"; rc=$?; n=$((n+1))
+                if [ $rc = 0 ]; then pass=$((pass+1)); elif [ $rc = 142 ]; then hang=$((hang+1)); echo "hang:"; cat "out-$k.txt"; else fail=$((fail+1)); cat "out-$k.txt"; echo "rc $rc"; fi
+              done
+            done
+            echo "== $label: $* : $n runs, $pass passed, $hang hung, $fail failed"
+          }
+          runs "idle" 40 fork_adoption fork_after_lookup
+          runs "idle, lagging list" 10 fork_adoption_lagging_list fork_after_lookup_lagging_list
+          hogs 6
+          runs "beside 6 CPU hogs" 40 fork_adoption fork_after_lookup
+          runs "beside 6 CPU hogs, lagging list" 10 fork_adoption_lagging_list fork_after_lookup_lagging_list
+          unhog
+          echo done
