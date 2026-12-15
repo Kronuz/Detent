@@ -12,6 +12,7 @@
 #include "../detent_cli/daemon.hh"
 #include "../detent_cli/descriptors.hh"
 #include "../detent_cli/logging.hh"
+#include "detent/version.h"
 #include <http_asio.h>
 #include <http_asio_tls.h>
 #include <lifecycle.hh>
@@ -85,6 +86,7 @@ void stop_at(const char* phase, const task::stop_source* handlers = nullptr) {
 void stop_at(const char*, const task::stop_source* = nullptr) {}
 #endif
 
+const char* kVersion = "detent-authority " DETENT_VERSION_STRING " (" DETENT_SOURCE_COMMIT ")\n";
 const char* kUsage =
 	"Logging: --log-level LEVEL, -v/-vv, --verbosity 0..2, --color auto|always|never|truecolor|256|16\n"
 	"usage: detent-authority [--config PATH] [--daemonize] [--runtime-dir PATH]\n"
@@ -92,6 +94,7 @@ const char* kUsage =
 	"                        [--idle-timeout-ms MS] [--shutdown-timeout-ms MS] [--system]\n"
 	"       detent-authority --status [--config PATH] [--runtime-dir PATH] [--port N]\n"
 	"                        [--upstream-ca FILE]\n"
+	"       detent-authority --help | -h | --version\n"
 	"\n"
 	"detent-authority: the durable authority daemon. It serves the authority the configuration\n"
 	"describes (bounded namespace transactions, producer sessions, snapshot and delta\n"
@@ -392,6 +395,10 @@ int main(int argc, char** argv) {
 	for (const auto& arg : args) {
 		if (arg == "--help" || arg == "-h") {
 			std::fputs(kUsage, stdout);
+			return 0;
+		}
+		if (arg == "--version") {
+			std::fputs(kVersion, stdout);
 			return 0;
 		}
 	}

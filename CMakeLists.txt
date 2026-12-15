@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
-project(detent LANGUAGES CXX)
+# The release: the one source of every binary's --version and detent_version() (cmake/Version.cmake).
+project(detent VERSION 1.0.0 LANGUAGES CXX)
+include(cmake/Version.cmake)
 
 # Static dependencies are linked into the shared reader and test-writer libraries.
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -90,9 +92,14 @@ FetchContent_MakeAvailable(
 # detent core library
 ########################################################################
 # Populate only the libraries required by this build profile.
+# task's process.hh runs every binary's daemon step (detent_cli); its Asio binding serves only the daemons.
 if(DETENT_BUILD_AUTHORITY OR DETENT_BUILD_MANAGED_AGENT OR DETENT_BUILD_RELAY)
-  FetchContent_MakeAvailable(reactor task)
+  set(TASK_ASIO ON CACHE BOOL "" FORCE)
+  FetchContent_MakeAvailable(reactor)
+else()
+  set(TASK_ASIO OFF CACHE BOOL "" FORCE)
 endif()
+FetchContent_MakeAvailable(task)
 # http's server (http::http) serves the authority and the relay; its client (http::client_tls) every
 # delivery and probe caller. A build without either daemon fetches neither the router nor its codecs.
 if(DETENT_BUILD_AUTHORITY OR DETENT_BUILD_MANAGED_AGENT OR DETENT_BUILD_RELAY)

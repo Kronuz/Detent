@@ -1,0 +1,10 @@
+#ifndef DETENT_VERSION_H
+#define DETENT_VERSION_H
+/* The release and the source commit this build is (generated from cmake/version.h.in; C and C++).
+ * libdetent_reader's detent_version() returns the linked library's own: "<MAJOR.MINOR.PATCH>+<commit>". */
+#define DETENT_VERSION_MAJOR @DETENT_VERSION_MAJOR@
+#define DETENT_VERSION_MINOR @DETENT_VERSION_MINOR@
+#define DETENT_VERSION_PATCH @DETENT_VERSION_PATCH@
+#define DETENT_VERSION_STRING "@DETENT_VERSION_STRING@"
+#define DETENT_SOURCE_COMMIT "@DETENT_COMMIT@"
+#endif

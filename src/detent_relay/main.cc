@@ -1,6 +1,7 @@
 #include "../detent_cli/config.hh"
 #include "../detent_cli/descriptors.hh"
 #include "../detent_cli/logging.hh"
+#include "detent/version.h"
 #include "detent_relay/configuration.hh"
 #include "detent_transport/https_client.hh"
 #include "host.hh"
@@ -30,10 +31,12 @@ std::chrono::milliseconds duration_ms(const std::string &field, const std::strin
 	return std::chrono::milliseconds(unsigned_value(field, value, minimum, std::uint64_t(kMaxDuration.count())));
 }
 
+const char *kVersion = "detent-relay " DETENT_VERSION_STRING " (" DETENT_SOURCE_COMMIT ")\n";
 const char *kUsage =
 	"Usage: detent-relay [--config FILE] [--system] [--daemonize] [--status] [--runtime-dir DIR]\n"
 	"                    [--log-level LEVEL] [--color MODE] [--max-clients N] [--max-in-flight N]\n"
 	"                    [--idle-timeout-ms MS] [--shutdown-timeout-ms MS]\n"
+	"       detent-relay --help | -h | --version\n"
 	"Runs in the foreground by default. --config selects the relay's configuration, else\n"
 	"detent-relay.json in the standard Detent config directory: process and role settings, and\n"
 	"`secrets`, the path of the one private file (no group or other access) that holds the\n"
@@ -151,6 +154,10 @@ int main(int argc, char **argv) {
 	for (const auto &arg : args) {
 		if (arg == "--help" || arg == "-h") {
 			std::fputs(kUsage, stdout);
+			return 0;
+		}
+		if (arg == "--version") {
+			std::fputs(kVersion, stdout);
 			return 0;
 		}
 	}
