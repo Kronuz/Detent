@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: waiting on jobs 261215-020509-65ca3e 261215-020509-c7e7b6 261215-020512-d2e4c4
+State: waiting on jobs 261215-020509-c7e7b6 261215-020512-d2e4c4
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,8 +19,7 @@ gh_run.sh unchanged this round: A1's fails-without 347f2c, 6c69c2 stand.
 
 ## Next
 
-1. Read the jobs whole (grep -a FAIL/Failed): A1 65ca3e (FreeBSD suite 245 tests, legs), A2
-   c7e7b6, verify d2e4c4. C1 confirm for the lead: F1=261215-020509-c7e7b6 (c94baf at the head;
+1. Read A2 c7e7b6 and verify d2e4c4 whole when they finish (A1 65ca3e passed, read whole). C1 confirm for the lead: F1=261215-020509-c7e7b6 (c94baf at the head;
    fails-without 261215-012413-0058e4).
 
 ## Blocked on
@@ -46,7 +45,7 @@ Earlier, kept for the lead:
 
 | Criterion | Evidence |
 |---|---|
-| A1 | gh_run.sh at ea59731f 261215-020509-65ca3e (pending); fails-without freebsd-acl-r6 (Detent:34e62f6c) 261215-012408-347f2c, linux-nfs4-r6 (Detent:8a56365a) 261215-012410-6c69c2; verify 261215-020512-d2e4c4 (pending) |
+| A1 | gh_run.sh at ea59731f 261215-020509-65ca3e (passed, run 49514602202: FreeBSD suite 245 of 245, test_store_residency passed; PASS freebsd-zfs, freebsd-ufs, linux-nfs4); fails-without freebsd-acl-r6 (Detent:34e62f6c) 261215-012408-347f2c, linux-nfs4-r6 (Detent:8a56365a) 261215-012410-6c69c2; verify 261215-020512-d2e4c4 (pending) |
 | A2 | unit test at ea59731f 261215-020509-c7e7b6 (pending; C1 confirm, rerun of c94baf); fails-without nfs4-trivial-r6 (Detent:c2304fdd) 261215-012412-4d6c8c, named-attrs-r6 (Detent:daf47530, C1) 261215-012413-0058e4 |
 | A3 | [manual] R6: the quest's scripts call no HTTP route (`detent-agent --status` reads the pid file) |
 
