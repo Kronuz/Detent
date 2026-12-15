@@ -1,6 +1,6 @@
 # journal-compat: journal
 
-State: working
+State: waiting on jobs 261214-162149-ed7e63
 Quest: .campaign/detent/quests/journal-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,7 +21,12 @@ Code round 1 committed (journal:42c656b, docs journal:867e2f9); iteration job
 
 ## Blocked on
 
-Nothing.
+Nothing blocking. Asks for the lead: (1) fuzz/fuzz_turn_log.cc and fuzz/fuzz_framing.cc catch only
+Corruption; an input reaching Unsupported would abort them. Recommend adding fuzz/** to the file
+set so they accept Unsupported. (2) CMakeLists.txt is outside the file set, so the compat cases run
+as `host_test compat_*` (registered by host_test.cc's case list) instead of their own target.
+(3) Pre-existing at main: 16 of test/mutants.py's mutants no longer apply (their text occurs 0
+times at journal:bef285c), e.g. open-skips-mark, reopen-from-log, wake-ignores-claim.
 
 ## Format table (before code)
 
