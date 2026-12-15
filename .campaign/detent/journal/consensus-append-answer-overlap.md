@@ -1,6 +1,6 @@
 # consensus-append-answer-overlap: journal
 
-State: waiting on jobs 261215-024624-f881b2 261215-024627-2bbefc 261215-024630-11509a 261215-024632-e6b2b2 261215-024634-528a25 261215-024636-34a049 261215-024639-a9d25a 261215-024642-757a9b 261215-024644-3b27ff 261215-031759-ceb400 261215-024649-625741 261215-024653-889608 261215-024657-f6de6a 261215-032046-17a591
+State: working
 Quest: .campaign/detent/quests/consensus-append-answer-overlap.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,24 +9,30 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Session 9 (fix round 6: durability review r5 at max, CHANGES at consensus:c27a248, B6 inside the
-class; nits N9, N12, N13; N8 the owner's, N11 a new quest's: not acted on).
-- B6 fix 1 (consensus:d72befb): `Worker::turn()` checks the slot (`steps_held`) before checkpoint
-  preparation and source maintenance. Test: worker_test --lease-slot "slot, preparation": a leased
-  leader holds both answers completing x while y persists, reserves a checkpoint; x commits before
-  the checkpoint's second operation. Mutant held-after-preparation (consensus:b360fd0, c27a248's
-  order).
-- B6 fix 2 (consensus:b37502b): read-lease.md rule 4, the slot table, the Worker-owes table and "How
-  long a frame stays held": a slot steps at the Worker's first turn that does not wait (`waits()`),
-  before the next checkpoint or source operation; it waits out back-to-back persists and a
-  checkpoint's captured persistence (cutover to publication), not one storage operation.
-- B6 fix 3 (d72befb): append_overlap's checkpoint arm checks the leader's commit stall while its own
-  checkpoint is active (R18's measure) <= 20 x persist_max, one checkpoint's bound (12 s at
-  300-600, 4 s at 100-200; review: 13.1 s and 4.3 s at c27a248, 8.2 s and 3.0 s with fix 1).
-- N9 (b37502b): drop table rows VoteRequest, SnapshotResponse, InstallRequest/Response, later-term
-  read frames; InstallRequest and InstallRequestResponse swapped in the two tables.
-- N13 (d72befb): a busy Core's Tick is `Core::lease_tick` (`handle(Tick)` calls it): one entry point.
-- N12: Evidence below rewritten.
+Session 9 (round 6, consensus:d72befb..95f3ad9): B6 fix 1 (held slot stepped before checkpoint
+preparation and source operations), fix 2 (read-lease.md's bound), fix 3 (checkpoint-arm stall
+bound), N9, N12, N13 (busy Core's Tick is `lease_tick`).
+
+Session 10 (round 7: CI 49522254643 fails on every platform in consensus_simulation's driver
+section, "driver seed 1: node 3 loop 1 spins").
+- Cause (by reading, probes confirm): B6 fix 1 put `steps_held()` ahead of preparation, but
+  `steps_held()` gated on `waits()` only with leases. The Driver runs no leases and its seeds batch
+  follower appends (D15): a chain held while a follower's checkpoint capture holds the Core was
+  stepped, held again at once (`hold`: Core busy), and the turn returned Idle with `runnable()`
+  true; preparation never ran again and the Driver's loop spun. N13 is behavior-equivalent
+  (`handle(Tick)` busy path: clock + lease_heartbeat, as before).
+- Fix (consensus:d6c8a9f): `steps_held()` = held and `!waits()` for both modes (rule 4, one rule).
+  Test: worker_test --lease-held "held chain, capture" (no lease, D15, chain held through a
+  follower's capture: checkpoint completes, entry 2 answered 2, 0 spinning turns). Mutant
+  held-chain-ungated (round 6's gating); held-while-waiting re-pointed.
+- Class (a turn that steps nothing yet reports work left: a held frame stepped while the Worker
+  waits): lease slot while waiting (held-while-waiting, --lease-slot rows, since round 4); D15 chain
+  while the Core persists or captures ("held chain, capture"). The Core-persist state is reached
+  only through persist_/io_job_/completion_ branches ahead of the slot; the capture is the one
+  open transition. read-lease.md's D15 paragraph names it.
+- Probes: P1 261215-043120-13158b (d6c8a9f: --lease-held, --lease-slot, driver 20 seeds),
+  P2 261215-043122-1bf823 (95f3ad9 driver: expect the spin), P3 261215-043126-7eebfa (bisect:
+  95f3ad9 with round 5's order, N13 kept: expect pass).
 
 Table (V5): every transition of the slot mechanism, expected outcome, the test that checks it by
 value; "new" rows are round 5's, fails-without at the round-4 code or the named mutant.
