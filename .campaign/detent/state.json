@@ -14828,6 +14828,26 @@
         "todo": "a80b0bee"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-append-answer-overlap (its journal waits on jobs 261215-051058-729fc9 and 261215-051135-0e74e9, which ended (done, timeout) 80 min ago; new): `campaign status consensus-append-answer-overlap`, read them, or park it with a reason\ntodo: resume reader-segment-release-race (its journal waits on jobs 261215-024429-3c7f9c, 261215-033629-a3a4c7, 261215-033632-fe1f28, 261215-032904-1fda4b, 261215-032905-222cbf and 261215-032907-470e3f, which ended (done, timeout) 55 min ago; new): `campaign status reader-segment-release-race`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T07:15:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T07:15:21",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1277",
+      "items": {
+        "rc5-services": "rc5-services (until agent-residency-cap, rc5-install met: `campaign set rc5-services status=active`)"
+      },
+      "settles": {
+        "start": [
+          "rc5-services"
+        ]
+      },
+      "text": "rc5-install landed: unlocks rc5-services (until agent-residency-cap, rc5-install met: `campaign set rc5-services status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -49688,18 +49708,12 @@
       ],
       "milestone": "Release (D193)",
       "needs": [],
-      "parked": "2026-12-14T18:11:32",
       "provides": [],
-      "reason": "every leg passes except --version (rc5-install) and the agent residency check (agent-residency-cap); resume to read runs 49413366269/49413367284 and finish A1-A4 once both land",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "active",
       "title": "Service lifecycle under systemd, launchd and rc.d; Homebrew bottles and the portable RPM",
-      "until": [
-        "agent-residency-cap",
-        "rc5-install"
-      ],
-      "updated": "2026-12-14T18:11:32",
+      "updated": "2026-12-15T07:15:47",
       "worktree": "../Detent-wt/detent/rc5-services"
     },
     "reactor-abortlist-thread": {
