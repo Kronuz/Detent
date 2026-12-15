@@ -1,6 +1,6 @@
 # rc5-platforms: journal
 
-State: waiting on jobs 261214-233803-b101bc 261214-233749-1a012a 261214-233752-9799b4 261214-233744-a63509 261214-233747-b6cdba
+State: ready for review
 Quest: .campaign/detent/quests/rc5-platforms.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,14 +12,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 Round at 5106a16e (merge of main f42dea0a; F3b 4c9b39a1; F3a, F3c from authority-spki-pins and
 authority-stop-tests). Run 3 (49388285304 at 7ba968f1): the three ACL legs passed; freebsd-suite
 failed building test_store_residency.cc:100 (mincore char vector), fixed on main (d036a4f1), merged.
-Mutants rebuilt on 5106a16e as mutant/rc5-platforms-<name>-r4 (config_trust_internal.hh unchanged
-since their base 2e24bf40): freebsd-acl Detent:6f8c2298, linux-nfs4 Detent:ea1a8c5f, nfs4-trivial
-Detent:888f9718.
-Jobs at d80a9eec (A1 gh_run.sh, all four jobs: 261214-233803-b101bc; verify reused
-261214-124403-554e66), A2 test_config_acl_policy 261214-233744-a63509; fails-without: A2
-nfs4-trivial-r4 261214-233747-b6cdba, A1 freebsd-acl-r4 261214-233749-1a012a (run 49489606419),
-A1 linux-nfs4-r4 261214-233752-9799b4 (run 49489606327). Push this State only after b101bc
-dispatched: gh_run.sh needs d80a9eec at the branch's head.
+Fails-without 261214-233749-1a012a (freebsd-acl-r4, run 49489606419): both FreeBSD legs printed
+"FAIL freebsd-<fs>: Detent accepted a file uid 2001 can write", but the tool saw no failed test:
+gh's log prefix (job, step, timestamp) kept FAIL off the line start. 9b502f57 strips it in
+gh_run.sh (R13); the r4 jobs cancelled. Mutants rebuilt on 9b502f57 as
+mutant/rc5-platforms-<name>-r5 (config_trust_internal.hh unchanged since their base 2e24bf40):
+freebsd-acl Detent:3d803617, linux-nfs4 Detent:87e4202b, nfs4-trivial Detent:a19af2ac.
 
 ## Next
 
@@ -138,6 +136,8 @@ mutant/rc5-platforms-linux-nfs4 (Detent:90acb4aa); local only: mutant/rc5-platfo
   named check: freebsd-acl-zfs and -ufs print "FAIL freebsd-<fs>: Detent accepted a file uid 2001
   can write" (linux-nfs4 passes); linux-nfs4 prints "FAIL linux-nfs4: Detent accepted ..." (both
   FreeBSD legs pass). Run 49230588471 at 833f69cc: the three ACL legs pass, the suite fails 24 of 244.
+- R13 gh_run.sh prints each job's log without gh's "job<TAB>step<TAB>timestamp " prefix, so a
+  leg's FAIL line starts its line as the leg printed it (what fails-without looks for).
 - R12 test_reader_switch counts on FreeBSD by value through sysctl: threads as KERN_PROC_PID |
   KERN_PROC_INC_THREAD (one kinfo_proc per thread), mappings as KERN_PROC_VMMAP vnode entries under
   the store. FreeBSD has no /proc/self/maps either, so its mapping count was 0 (vacuous) before.
