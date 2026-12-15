@@ -14984,6 +14984,19 @@
         "todo": "c27dd7c4"
       },
       "text": "to do, critical path first:\ntodo: resume reader-shared-chain-flake (its journal waits on jobs 261215-112955-5e3602, 261215-113002-13e67d and 261215-113009-615abc, which passed 73 min ago; new): `campaign status reader-shared-chain-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T13:10:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T13:10:05",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign commit notice",
+      "id": "msg-1288",
+      "notice": "skill landed 2f7e8b00229831487c69cf99a96d56a738945780",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:2f7e8b0 campaign: land agent-economy (#61)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
