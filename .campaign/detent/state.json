@@ -14868,6 +14868,19 @@
         ]
       },
       "text": "consensus-append-answer-overlap landed: unlocks voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T07:39:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T07:39:23",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign install notice",
+      "id": "msg-1280",
+      "notice": "skill installed e21dafbc92c7d71652381794431f3004c8a07664",
+      "text": "campaign skill: agent-campaign:e21dafb installed here, 3 commits: agent-campaign:365f040 campaign: land pin-per-repo (#56); agent-campaign:dcea25b campaign: land worker-watchdog (#58); agent-campaign:e21dafb campaign: land converge (#57)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
