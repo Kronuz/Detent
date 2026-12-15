@@ -9,13 +9,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Format table written (below); implementing in journal (quest/detent/journal-compat).
+Code round 1 committed (journal:42c656b, docs journal:867e2f9); iteration job
+261214-162149-ed7e63 (build + every compat case) queued; next: fix what it shows, then submit evidence.
 
 ## Next
 
-1. Implement `Format`/`Unsupported` (codec.h) and each format's judge, per the table.
-2. test/compat_test.cc: one case per A1 fixture (posix directory, byte-identical), A2 and A3 cases.
-3. docs/mechanisms/compatibility.md (A4); suite + TSan jobs; fails-without and mutants.
+1. Green the compat cases (`host_test compat_*`, test/compat_cases.h, registered from host_test.cc's
+   case list: CMakeLists.txt is outside the file set).
+2. Evidence: A1 fails-without per fixture (mutants.py --build <format>-unjudged), A2/A3 mutants
+   (mutants.py NAME), suite + TSan via campaign verify, push for CI.
 
 ## Blocked on
 
