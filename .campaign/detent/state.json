@@ -14408,6 +14408,21 @@
         "todo": "5959b837"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-append-answer-overlap (its journal waits on jobs 261214-161005-b2acfd, 261214-161007-6296ac, 261214-161009-2fb96c, 261214-161010-6470e7, 261214-161013-2143e9, 261214-161014-bff3ce, 261214-161017-98219b, 261214-161018-5b1548, 261214-161020-1f9a43, 261214-161320-fbfa07, 261214-161310-714398, 261214-160826-0a4ac9 and 261214-160832-f6215b, which ended (done, failed) 2 min ago; new): `campaign status consensus-append-answer-overlap`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-14T17:58:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-14T17:58:07",
+      "by": "campaign",
+      "closed": "read: the 5 jobs that never ran were rerun and pass (b05212, 000b00, df4173, acf2a9, ddfcdb); suite fbfa07 209/209; whole-mechanism re-review at max running on a0a9561",
+      "id": "msg-1249",
+      "settles": {
+        "todo": "0fbc2134"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-append-answer-overlap (its journal waits on jobs 261214-161005-b2acfd, 261214-161007-6296ac, 261214-161009-2fb96c, 261214-161010-6470e7, 261214-161013-2143e9, 261214-161014-bff3ce, 261214-161017-98219b, 261214-161018-5b1548, 261214-161020-1f9a43, 261214-161320-fbfa07, 261214-161310-714398, 261214-160826-0a4ac9 and 261214-160832-f6215b, which ended (done, failed) 7 min ago; new): `campaign status consensus-append-answer-overlap`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
