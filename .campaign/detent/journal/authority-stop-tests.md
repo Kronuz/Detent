@@ -1,6 +1,6 @@
 # authority-stop-tests: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/authority-stop-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
