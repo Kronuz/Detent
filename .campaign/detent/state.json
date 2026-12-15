@@ -48962,7 +48962,90 @@
       "worktree": "../Detent-wt/detent/rc5-install"
     },
     "rc5-platforms": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-15T03:36:39",
+          "base": "e84338d756aff2c562d3678b6e60f9af6d940345",
+          "blobs": {
+            ".github/workflows/release-platforms.yml": "100644:8e13e44759336274f4f26812b4cd6bcb45fede69",
+            "include/detent/config_trust_internal.hh": "100644:3429e114f2353adb72699b5e711e5cbdc44caf2f",
+            "src/detent_local/generation_file_access.hh": "100644:ea4df322fa3e73b159d8f8cafaccccdbd2008ecf",
+            "tests/detent/CMakeLists.txt": "100644:279ee4ad0a72a2d89fb37840d2d2e2f8fde33dfc",
+            "tests/detent/test_config_acl_policy.cc": "100644:3c332f753e960f14a43107ef2e1da729235fe438",
+            "tests/detent_agent/test_store_residency.cc": "100644:e36f4ee41131253dc6a8982996aded3b7b3676cb",
+            "tests/detent_authority/test_multi_voter_idle_persist.cc": "100644:723d1520485e3439b92219f1e93d05a7cc27b3fd",
+            "tests/detent_authority/test_restart_wake.cc": "100644:c076ee4a5c246e6214d07031f44463c3e0ecc591",
+            "tests/detent_reader/test_reader_switch.cc": "100644:e502149158c35f3b3de757af984e7a168f84aca0",
+            "tests/release/platform/README.md": "100644:c0f3bece9775dc3578a80f57526c813ec4ac7c69",
+            "tests/release/platform/acl_leg.sh": "100755:192ea3b0faddc8fc35f05fb2fa599579fc2b66fc",
+            "tests/release/platform/freebsd_fs.sh": "100755:a3c24feea0e216e0ffe62cd02d9968c47959f0c4",
+            "tests/release/platform/freebsd_suite.sh": "100644:90b27a7899d16cfd5707b12148e3ccfcece172c5",
+            "tests/release/platform/gh_run.sh": "100755:0d5a7e4491c5ae8861133111dc92a440d9f1ecec",
+            "tests/release/platform/vm/legs.sh": "100755:392ee53b8dfdce3565029658ce5bcbea60c4aded",
+            "tests/release/platform/vm/provision-freebsd.sh": "100755:610bb8099e981f7c502297834c7721917fdc4e4e",
+            "tests/release/platform/vm/provision-linux.sh": "100755:49bf72984496782f55c77064d5a6ec12ca379478",
+            "tests/release/platform/vm/seed/freebsd-user-data": "100644:7fe4e0c8461ff1ae47057d04ac80b1a74ebf42a3",
+            "tests/release/platform/vm/seed/linux-user-data": "100644:04416c9a06ce5800399dfdf22895dba68941b731",
+            "tests/release/platform/vm/vm.sh": "100755:c24723e40334a5dd9c77e1d1ea5b2afe35164e38"
+          },
+          "by": "review",
+          "commit": "3c03ab68afaf1e5dd97a2c8b12e3f030c95784c7",
+          "criteria": "ffaee7195b55f744",
+          "diffs": {
+            ".github/workflows/release-platforms.yml": "699ac246abef6b33",
+            "include/detent/config_trust_internal.hh": "16c567faba361475",
+            "src/detent_local/generation_file_access.hh": "2eaeffc9d9076d8f",
+            "tests/detent/CMakeLists.txt": "8e4581369bbc5ae2",
+            "tests/detent/test_config_acl_policy.cc": "6c4c389fb0449947",
+            "tests/detent_agent/test_store_residency.cc": "af84c7aa2ec456de",
+            "tests/detent_authority/test_multi_voter_idle_persist.cc": "a576ea6ce873be94",
+            "tests/detent_authority/test_restart_wake.cc": "ce2517275e5a5882",
+            "tests/detent_reader/test_reader_switch.cc": "991748c38de7836e",
+            "tests/release/platform/README.md": "2cd2f5420fa448ac",
+            "tests/release/platform/acl_leg.sh": "28a6ceb970b6b290",
+            "tests/release/platform/freebsd_fs.sh": "7ad4afb00149b236",
+            "tests/release/platform/freebsd_suite.sh": "288fa395180c8291",
+            "tests/release/platform/gh_run.sh": "456955097d3d2312",
+            "tests/release/platform/vm/legs.sh": "5d4c4d0c3f9b4ff4",
+            "tests/release/platform/vm/provision-freebsd.sh": "4b15042d220f3876",
+            "tests/release/platform/vm/provision-linux.sh": "0c0b980b5181758a",
+            "tests/release/platform/vm/seed/freebsd-user-data": "bd8ad8a90c2abb8c",
+            "tests/release/platform/vm/seed/linux-user-data": "236a9a7b51abc5ab",
+            "tests/release/platform/vm/vm.sh": "be60a6b1e50efcd2"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'c++ -std=c++20 -Wall -Wextra -Werror -Iinclude tests/detent/test_config_acl_policy.cc -o \"$JOB_OUT/t\" && \"$JOB_OUT/t\"'",
+                  "commit": "ea59731f0a58b8f2bf7bcd188a431bdfe2d1395c",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261215-020509-c7e7b6",
+                  "level": "light",
+                  "seconds": 7.3,
+                  "state": "done",
+                  "what": "A2 and C1 confirm: acl policy unit test at the head at ea59731f0a58"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "tests/detent_agent/test_store_residency.cc",
+              "tests/detent_authority/test_multi_voter_idle_persist.cc",
+              "tests/detent_authority/test_restart_wake.cc"
+            ],
+            "reason": "after the reviewed ce4847f0: the FreeBSD sync hooks, the residency eviction and the daemon_stop exclusion change tests only; gh_run.sh's F4/F5 fixes are the review's own non-blocking findings"
+          },
+          "note": "",
+          "review": "fc85d399a909e70d709aecc991530ab178f4ddc6",
+          "reviewed": "ce4847f0435cf50b06e561b3171d62495a74de03",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "authority-spki-pins",
         "last-mile-reads"
@@ -49003,7 +49086,7 @@
       "risk": "high",
       "status": "review",
       "title": "Release 1 platform and sanitizer matrix, FreeBSD and NFSv4 ACL legs",
-      "updated": "2026-12-15T01:10:04",
+      "updated": "2026-12-15T03:36:39",
       "worktree": "../Detent-wt/detent/rc5-platforms"
     },
     "rc5-release-candidate": {
