@@ -1,6 +1,6 @@
 # rc5-install: journal
 
-State: waiting on jobs 261214-231223-70cfff 261214-231225-0cc1dd 261214-231228-4e74e0 261214-231232-45f2f3 261214-231235-fb99ba 261214-231242-a083bc 261214-231245-f3d66a 261214-231247-4fe4a4 261214-225924-775548
+State: ready for review
 Quest: .campaign/detent/quests/rc5-install.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
