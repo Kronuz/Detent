@@ -2,8 +2,9 @@
 # Clean install per profile from a `git archive` export of HEAD (README.md here; release-candidate.md D1, D12):
 #   tests/release/install/clean_install.sh PROFILE... OUT       PROFILE: full, agent or sdk
 # Each profile configures, checks its dependencies against the manifest (check_pins.cmake), builds, installs,
-# and asserts the installed binaries' --version and a C consumer's detent_version(). Extra configure arguments
-# come from DETENT_INSTALL_CMAKE_ARGS; build parallelism from DETENT_INSTALL_JOBS (default 4).
+# and asserts the installed file list (expected/PROFILE.txt), the binaries' --version and a C consumer's
+# detent_version(). Extra configure arguments come from DETENT_INSTALL_CMAKE_ARGS; build parallelism from
+# DETENT_INSTALL_JOBS (default 4).
 set -eu
 [ $# -ge 2 ] || { echo "usage: clean_install.sh PROFILE... OUT" >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
@@ -57,9 +58,18 @@ for profile in $profiles; do
   cmake --install "$dir/build" > "$dir/install.log" 2>&1 &&
     cmake --install "$dir/build" --component development >> "$dir/install.log" 2>&1 || { cat "$dir/install.log"; fail "install"; continue; }
 
-  installed=$(cd "$dir/prefix/bin" && ls | sort | tr '\n' ' ')
-  expected=$(printf '%s\n' $binaries | sort | tr '\n' ' ')
-  [ "$installed" = "$expected" ] || fail "bin/ holds '$installed', the profile ships '$expected'"
+  # The whole prefix, by value: expected/PROFILE.txt names every file; a fetched dependency installs none.
+  suffix=so
+  [ "$(uname -s)" = Darwin ] && suffix=dylib
+  installdir=$(sed -n 's/^CMAKE_INSTALL_LIBDIR:PATH=//p' "$dir/build/CMakeCache.txt")
+  sed -e "s|@LIBDIR@|$installdir|" -e "s|@SO@|$suffix|" "$here/expected/$profile.txt" | LC_ALL=C sort > "$dir/expected.txt"
+  (cd "$dir/prefix" && find . -type f -o -type l) | sed 's|^\./||' | LC_ALL=C sort > "$dir/installed.txt"
+  if diff -u "$dir/expected.txt" "$dir/installed.txt" > "$dir/installed.diff"; then
+    echo "PASS $profile: the prefix holds the $(wc -l < "$dir/expected.txt" | tr -d ' ') files of expected/$profile.txt"
+  else
+    cat "$dir/installed.diff"
+    fail "the prefix differs from expected/$profile.txt (- missing, + not expected)"
+  fi
   for binary in $binaries; do
     line=$("$dir/prefix/bin/$binary" --version) || { fail "$binary --version exited $?"; continue; }
     if [ "$line" = "$binary $version ($commit)" ]; then

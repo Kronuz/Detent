@@ -31,7 +31,9 @@ For each profile, from `git archive HEAD` (no `.git`, no untracked file):
 
 1. The export's `.git_archival.txt` names HEAD (`.gitattributes` marks it `export-subst`).
 2. `check_pins.cmake` passes on the configured build (below).
-3. The build and both install steps succeed, and `bin/` holds exactly the profile's binaries.
+3. The build and both install steps succeed, and the prefix holds exactly the files
+   `expected/<profile>.txt` names (`@LIBDIR@` is `CMAKE_INSTALL_LIBDIR`, `@SO@` the shared-library
+   suffix); a missing or extra file fails with the diff.
 4. Each binary's `--version` prints `<binary> <MAJOR.MINOR.PATCH> (<commit>)` and exits 0, with the
    version from `project(detent VERSION ...)` and the commit HEAD.
 5. `consumer.c`, compiled with `cc` against the installed headers and library, prints
@@ -39,6 +41,21 @@ For each profile, from `git archive HEAD` (no `.git`, no untracked file):
    `DETENT_VERSION_STRING`, `<MAJOR.MINOR.PATCH>`.
 
 Once per run it also checks the git source: `cmake/Version.cmake` run on the checkout names HEAD.
+
+## Fetched dependencies install nothing
+
+Every dependency in `cmake/dependencies.json` is added with FetchContent, and a dependency's own
+install rules would run with Detent's `cmake --install`. The root `CMakeLists.txt` ends by marking each
+populated dependency's directory `EXCLUDE_FROM_ALL`, which drops its install rules (its targets still
+build where Detent links them). Set at the end, it covers a dependency whichever file or library made
+it available.
+
+| Dependency | Own install rules | Kept out by |
+|---|---|---|
+| zstd (through compressors, `build/cmake`) | yes, no component: `libzstd.a`, `zstd.h`, `zstd_errors.h`, `zdict.h`, `lib/cmake/zstd`, `libzstd.pc` | `EXCLUDE_FROM_ALL` (compressors marks it too from Kronuz/compressors 4de3c206 on) |
+| lz4 (through compressors, `build/cmake`) | yes, skipped by its `LZ4_BUNDLED_MODE` (on as a subproject) | `EXCLUDE_FROM_ALL` too |
+| rapidjson, cppcodec (`do-not-configure`) | yes, never configured | nothing to add |
+| every Kronuz library (asio has no CMake) | none | `EXCLUDE_FROM_ALL` too |
 
 ## The pin check
 
