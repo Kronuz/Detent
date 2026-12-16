@@ -15263,6 +15263,21 @@
         "todo": "ca50442a"
       },
       "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says ready for review; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T22:47:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T22:47:28",
+      "by": "campaign",
+      "closed": "frames-service-race's contributor waits on those jobs in its own background wait and resumes on them",
+      "id": "msg-1304",
+      "settles": {
+        "todo": "3bee9fcb"
+      },
+      "text": "to do, critical path first:\ntodo: resume frames-service-race (its journal waits on jobs 261215-214934-4ef016, 261215-214939-884115 and 261215-214944-18363b, which passed 1 min ago; new): `campaign status frames-service-race`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
