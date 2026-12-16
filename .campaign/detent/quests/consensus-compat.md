@@ -35,6 +35,13 @@ rc5-services and rc5-freeze assert it. Route prefixes live in one constant per s
 
 ## Decisions
 
+- Lead (2026-12-16, msg-1340): (1) the write-version knob reaches Core by a setter from Driver through Worker
+  to Core, covering every Configuration writer (`propose_membership`, Core's removals, the Worker's); core.h,
+  worker.h, driver.h join the file set. (2) fuzz/hello_fuzz.cc joins the set and treats every named
+  refusal (`HelloRefused`, `Unsupported`) as an expected outcome; sweep every caller that catches only
+  `Corruption` from a hello or stored-magic decode. (3) Every stored magic is checked, checkpoint.h's
+  RFTBCKP and core.h's RFTCLOS1 included, each with a refusal test.
+
 - Lead (2026-12-14): the mechanism is Xapiand's request R2 in docs/design/compatibility.md, section 'Requests to Detent's lead' (Xapiand quest/xapiand/compat-rules at 83ba99668, msg-1210), per D210 (4). Approved at Xapiand:c0ffd7d3e (msg-1212); the contributor builds from that text, verbatim in docs/design/compatibility.md 'Requests to Detent's lead'.
 
 - Lead (2026-12-13): consensus-peers-spki review N1 ruled: keep hashing OpenSSL's re-encoding (fails closed on a re-encoded key); document it here.
