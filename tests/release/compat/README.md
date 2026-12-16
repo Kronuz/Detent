@@ -1,0 +1,95 @@
+# Release compatibility checks
+
+Release 1 freezes its stored formats, wire surface, configuration and CLI; every later release
+changes them only under the upgrade and rollback contract in
+[`docs/DEPENDENCY_UPGRADES.md`](../../../docs/DEPENDENCY_UPGRADES.md#upgrade-and-rollback). These
+scripts hold one release's binaries to another release's bytes. All are bash 3.2 compatible (macOS
+`/bin/bash`), print `PASS`, `SKIP` and `FAIL` lines, and exit 1 on any `FAIL`.
+
+## Fixtures
+
+`tests/release/fixtures/release-1/` holds release 1's fixtures, written by `make_fixtures.sh` from the
+corpus `knobs.json`:
+
+| File | What |
+| --- | --- |
+| `knobs.json` | The knob corpus: every definition shape (default, group overrides, a percentage, a group percentage, the int64 bounds), across two namespaces, with a deletion, a whole-definition replacement, preconditions that apply and one that conflicts; the SDK probes (`reads`); and the transactions the round trip's HEAD writes (`upgrade`) |
+| `identity.env` | The cluster, group and epoch and three throwaway tokens; certificates are made fresh at each run |
+| `voter.tar`, `relay.tar`, `agent.tar` | The authority's directory (journal and history), the relay's mirror and the agent's store, archived with their modes: git keeps no directory modes, and the store and the mirror refuse a group-writable directory |
+| `state.json` | What the running daemons held: the authority's `/read` of every key, its `/history/layouts` and the relay's (decoded), what `detent get` reads for each probe, each daemon's `--status` by shape, and the agent store by value (each name's mode and size, the `change` words, each `.lease`'s bytes) |
+| `transcript.jsonl` | Every route's request and answer, at the authority and at the relay, refusals included |
+
+Regenerate them at the candidate commit, from its build:
+
+```sh
+tests/release/compat/make_fixtures.sh --record BINDIR tests/release/fixtures/release-1
+```
+
+Without `--record`, `make_fixtures.sh` refuses any OUT under `tests/release/fixtures/`: the committed
+set is a release's frozen bytes, and the ctests read it only.
+
+`BINDIR` holds `detent`, `detent-agent`, `detent-authority` and `detent-relay`. The run brings up one
+authority voter, one relay mirroring it and one managed agent following the relay (a relay consumer
+names one relay endpoint), publishes the corpus through the producer routes while recording the
+transcript, waits until the agent holds every namespace at the authority's revision, collects the
+state and stops all three with SIGTERM. A build keeps the fixtures of the previous release only.
+
+## Scripts
+
+| Script | Use |
+| --- | --- |
+| `make_fixtures.sh [--record] BINDIR OUT` | Writes OUT's fixtures from `OUT/knobs.json` |
+| `check_fixtures.sh BINDIR FIXTURES` | BINDIR's SDK reads the extracted agent store; then BINDIR's authority recovers the voter directory, its relay starts on the mirror and its agent on the store, and their state must equal `state.json`; then a fresh authority and relay of the same identity answer the transcript's requests as recorded |
+| `fixture_roundtrip.sh PREV_BIN HEAD_BIN KNOBS` | The round trip on one set of directories, below |
+| `compare_fixtures.py state A B [--sections S]`, `transcript A B`, `sets A B`, `consumer STATE OUT` | The comparisons, one `FAIL` line per difference: `sets` compares two runs' fixture sets with their random ids mapped |
+| `transcript.py record/replay/publish/state/store/synced` | The HTTP side and the agent store: recording, replaying, publishing, collecting the state |
+| `test_release_fixtures` (ctest) | `check_fixtures.sh` on the build's binaries and the committed set |
+| `cross_version.sh PREV HEAD` | D9's cross-version job, below |
+
+## The cross-version job
+
+`cross_version.sh PREV HEAD` takes two checkouts and builds the binaries and reader library of each
+(once when they are the same commit). PREV's fixtures, transcript, scripts, `VOLATILE` list and
+comparator come from PREV's checkout only, so a HEAD that changes a frozen byte and re-records the
+fixtures still fails. The cases:
+
+1. **PREV's set.** PREV's `make_fixtures.sh` writes a new set with PREV's binaries, and
+   `compare_fixtures.py sets` requires it to equal the committed one, ids mapped.
+2. **Forward.** PREV's `check_fixtures.sh HEAD_BIN` on PREV's fixtures: HEAD's SDK, voter, relay
+   and agent on PREV's directories, and HEAD's servers on PREV's requests.
+3. **Backward.** PREV's `make_fixtures.sh HEAD_BIN`, then its `check_fixtures.sh PREV_BIN` on them:
+   a one-release rollback. With equal storage stamps (`authority.history/format`) the state must be
+   the same; a refusal passes only when HEAD's stamp is newer and the text is
+   `authority storage format error: ...`. The job prints which outcome it took.
+4. **Round trip.** `fixture_roundtrip.sh`: PREV's authority, relay, agent and SDK write the corpus;
+   the SDK, the agent, the relay and the voter move to HEAD in D5's order, HEAD writes `upgrade`,
+   and they move back to PREV in reverse. Each step must read every acknowledged value; the relay
+   and the agent may instead refuse once and rebuild, which the log reports.
+5. **Consumer.** `tests/release/install/consumer.c` built against PREV's headers runs on HEAD's
+   `libdetent_reader` and reads PREV's agent store; its values must equal PREV's SDK reads. The
+   Python and Rust bindings' tests are not run here.
+6. **Configuration, CLI and operator.** PREV's `config_corpus.sh`, `config_strict.sh`,
+   `cli_flags.sh` (PREV's goldens and PREV's binaries) and `operator.sh`.
+7. **Peers.** PREV's `peers.sh PREV_BIN HEAD_BIN`.
+
+At release 1 PREV is the candidate commit, so every case runs head against head. Submit it as
+`campaign job submit --ref PREV=<tag> --inputs cmake/dependencies.json -- tests/release/compat/cross_version.sh '$JOB_REF_PREV' .`;
+the dependency pins are among its inputs, so a pin bump voids a passed run.
+
+## What a comparison masks
+
+The state of a recovered directory is compared field by field, random ids included: the same
+directory keeps its incarnations and file names. `--status` is compared by shape: equal exit codes,
+and the previous release's JSON key paths and text lines (digits as `N`, hex ids as `H`) a subset of
+the next one's, since a release may add and never remove.
+
+A transcript is replayed against a fresh authority, whose namespace incarnations and session ids
+are new random ids. The comparison maps them instead of masking them: each recorded incarnation to
+the replayed one from the layouts answers, each session id from the session open, and between two
+runs' sets the authority identity. Every recorded request, header, file name, file byte and frame
+payload is compared with them substituted. `VOLATILE` in `compare_fixtures.py` names the rest, each
+with its reason: `/health`'s values (its field names are compared), a history file's digest (it
+covers the incarnation) and a fragment's random update id. Between two runs' sets the agent store's
+generation and segment ids are random and its `change` counts follow the run's publications, so
+`sets` compares each suffix's count and modes, the number of `change` words and the leases' bytes;
+`check_fixtures.sh` compares the archived store exactly.

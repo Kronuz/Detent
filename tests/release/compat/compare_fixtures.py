@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""Compares two releases' fixtures by value (tests/release/compat/README.md).
+
+    compare_fixtures.py state EXPECTED ACTUAL [--sections a,b]
+    compare_fixtures.py transcript RECORDED REPLAYED
+    compare_fixtures.py consumer STATE CONSUMER_OUTPUT
+    compare_fixtures.py sets FIXTURES REGENERATED   (two runs' sets: ids mapped)
+
+Prints one FAIL line per difference and one PASS line per section or exchange that matches; exits 1
+on any FAIL. Everything is compared exactly except the fields VOLATILE names, each with its reason.
+Also the decoders transcript.py loads: DTMIRR01 layout tables and DTDIST01 fragments.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import re
+import struct
+import sys
+from typing import Any
+
+# The one list of what a comparison masks, and why. (kind, route or "*", field).
+# Random ids are mapped, never masked: a namespace incarnation (per authority directory) from the
+# layouts answers, a session id from the session open, and between two runs the authority identity;
+# every recorded request, header, file name, file byte and frame payload is compared with them
+# substituted.
+VOLATILE: list[tuple[str, str, str, str]] = [
+    ("health", "/health", "*", "/health freezes its status and field names, not its values (D3)"),
+    ("layouts", "*", "digest", "a history file's SHA-256 covers its incarnation"),
+    ("frames", "/distribution/session/next", "update", "a fragment's update identity is random"),
+]
+
+
+def masked(kind: str, route: str, field: str) -> bool:
+    return any(k == kind and r in ("*", route) and f in ("*", field) for k, r, f, _ in VOLATILE)
+
+
+class Reader:
+    """Little-endian reads over one DTMIRR01 table."""
+
+    def __init__(self, data: bytes, at: int) -> None:
+        self.data = data
+        self.at = at
+
+    def integer(self, width: int) -> int:
+        if len(self.data) - self.at < width:
+            raise ValueError("truncated")
+        value = int.from_bytes(self.data[self.at : self.at + width], "little")
+        self.at += width
+        return value
+
+    def raw(self, size: int) -> bytes:
+        if len(self.data) - self.at < size:
+            raise ValueError("truncated")
+        value = self.data[self.at : self.at + size]
+        self.at += size
+        return value
+
+
+def decode_layouts(data: bytes) -> dict[str, Any]:
+    """A DTMIRR01 table (src/detent_relay/layout.cc) as plain values; raises ValueError."""
+    if len(data) < 12 or data[:8] != b"DTMIRR01":
+        raise ValueError("not a DTMIRR01 table")
+    r = Reader(data, 8)
+    layout = r.integer(4)
+    if layout != 1:
+        return {"layout": layout}
+    if hashlib.sha256(data[:-32]).digest() != data[-32:]:
+        raise ValueError("DTMIRR01 digest")
+    r = Reader(data[:-32], 12)
+    count = r.integer(4)
+    table: dict[str, Any] = {"layout": layout, "sequence": r.integer(8), "seal": r.integer(8), "entries": []}
+    for _ in range(count):
+        entry: dict[str, Any] = {"name": r.raw(r.integer(1)).decode()}
+        entry["incarnation"] = r.raw(16).hex()
+        entry["seal"] = r.integer(8)
+        entry["ordinal"] = r.integer(8)
+        entry["cut"] = r.integer(8)
+        entry["policy"] = r.raw(r.integer(4)).hex()
+        files = []
+        for _ in range(r.integer(4)):
+            kind = r.integer(1)
+            first, last, size = r.integer(8), r.integer(8), r.integer(8)
+            digest = r.raw(32).hex()
+            name = r.raw(r.integer(1)).decode()
+            files.append({"kind": kind, "first": first, "last": last, "size": size, "digest": digest, "name": name})
+        entry["files"] = files
+        table["entries"].append(entry)
+    if r.at != len(r.data):
+        raise ValueError("DTMIRR01 trailing bytes")
+    return table
+
+
+def decode_fragments(data: bytes) -> list[dict[str, Any]]:
+    """DTDIST01 fragments (docs/DISTRIBUTION_ARCHITECTURE.md, big-endian 96-byte headers)."""
+    out = []
+    at = 0
+    while at < len(data):
+        header = data[at : at + 96]
+        if len(header) < 96 or header[:8] != b"DTDIST01":
+            raise ValueError(f"DTDIST01 header at {at}")
+        version, kind = header[8], header[9]
+        (flags, encoded, decoded, reserved) = struct.unpack(">HIII", header[10:24])
+        update = header[24:40].hex()
+        offset, total, reserved2 = struct.unpack(">QQQ", header[40:64])
+        payload = data[at + 96 : at + 96 + encoded]
+        if len(payload) != encoded:
+            raise ValueError("DTDIST01 truncated payload")
+        checksum = hashlib.sha256(header[:64] + payload).digest() == header[64:96]
+        out.append(
+            {
+                "version": version,
+                "kind": kind,
+                "flags": flags,
+                "encoded": encoded,
+                "decoded": decoded,
+                "reserved": reserved | reserved2,
+                "update": update,
+                "offset": offset,
+                "total": total,
+                "checksum": checksum,
+                "payload": payload.hex(),
+            }
+        )
+        at += 96 + encoded
+    return out
+
+
+def key_paths(value: Any, prefix: str = "") -> set[str]:
+    """Every object key path of a JSON value; array elements share their array's path."""
+    paths: set[str] = set()
+    if isinstance(value, dict):
+        for key, item in value.items():
+            path = f"{prefix}.{key}"
+            paths.add(path)
+            paths |= key_paths(item, path)
+    elif isinstance(value, list):
+        for item in value:
+            paths |= key_paths(item, prefix + "[]")
+    return paths
+
+
+def line_shape(line: str) -> str:
+    """A text line with each hex id (8 or more hex digits) as H and each run of digits as N."""
+    return re.sub(r"[0-9]+", "N", re.sub(r"\b[0-9a-f]{8,}\b", "H", line))
+
+
+class Comparison:
+    def __init__(self) -> None:
+        self.failures = 0
+
+    def fail(self, what: str) -> None:
+        print(f"FAIL {what}")
+        self.failures += 1
+
+    def same(self, what: str, expected: Any, actual: Any) -> bool:
+        if expected == actual:
+            return True
+        self.fail(
+            f"{what}: expected {json.dumps(expected, sort_keys=True)[:400]}, got {json.dumps(actual, sort_keys=True)[:400]}"
+        )
+        return False
+
+    def tree(self, what: str, expected: Any, actual: Any) -> None:
+        """Compares two JSON values, naming each differing path."""
+        if isinstance(expected, dict) and isinstance(actual, dict):
+            for key in sorted(set(expected) | set(actual)):
+                if key not in actual:
+                    self.fail(f"{what}.{key}: missing")
+                elif key not in expected:
+                    self.fail(f"{what}.{key}: unexpected {json.dumps(actual[key])[:200]}")
+                else:
+                    self.tree(f"{what}.{key}", expected[key], actual[key])
+        elif isinstance(expected, list) and isinstance(actual, list) and len(expected) == len(actual):
+            for i, (a, b) in enumerate(zip(expected, actual, strict=True)):
+                self.tree(f"{what}[{i}]", a, b)
+        else:
+            self.same(what, expected, actual)
+
+
+def layouts_shape(table: dict[str, Any], route: str) -> dict[str, Any]:
+    """A decoded table without the fields VOLATILE masks for layouts."""
+    shaped = json.loads(json.dumps(table))
+    for entry in shaped.get("entries", []):
+        for file in entry.get("files", []):
+            if masked("layouts", route, "digest"):
+                file.pop("digest", None)
+    return shaped
+
+
+def substitute(data: bytes, incarnations: dict[str, str]) -> bytes:
+    """`data` with each recorded incarnation, raw and in hex, replaced by its replayed one."""
+    for recorded, replayed in incarnations.items():
+        data = data.replace(bytes.fromhex(recorded), bytes.fromhex(replayed))
+        data = data.replace(recorded.encode(), replayed.encode())
+    return data
+
+
+def compare_status(c: Comparison, expected: dict[str, Any], actual: dict[str, Any]) -> None:
+    """--status by shape: equal exit codes; the expected JSON key paths and line shapes a subset of the
+    actual ones (a release may add, never remove: D5's configuration and CLI rule)."""
+    for name in sorted(expected):
+        mine = actual.get(name)
+        if mine is None:
+            c.fail(f"status {name}: not captured")
+            continue
+        c.same(f"status {name}: exit code", expected[name]["exit"], mine["exit"])
+        for part in ("json", "lines"):
+            missing = sorted(set(expected[name][part]) - set(mine[part]))
+            if missing:
+                c.fail(f"status {name}: {part} missing: {'; '.join(missing[:20])}")
+
+
+def compare_state(expected: dict[str, Any], actual: dict[str, Any], sections: list[str] | None) -> int:
+    """States of the same directories: equal in every field, random ids included; --status by shape."""
+    c = Comparison()
+    for section in sections or sorted(set(expected) | set(actual)):
+        before = c.failures
+        if section == "status" and isinstance(expected.get(section), dict):
+            compare_status(c, expected[section], actual.get(section) or {})
+        else:
+            c.tree(section, expected.get(section), actual.get(section))
+        if c.failures == before:
+            print(f"PASS state {section} is the same")
+    return c.failures
+
+
+def body(record: dict[str, Any]) -> bytes:
+    return base64.b64decode(record.get("body", ""))
+
+
+def learn(mapping: dict[str, str], kind: str, route: str, a: bytes, b: bytes) -> None:
+    """Maps the random ids an answer introduces, recorded to replayed: incarnations and session ids."""
+    try:
+        if kind == "application/vnd.detent.layouts":
+            for x, y in zip(decode_layouts(a)["entries"], decode_layouts(b)["entries"], strict=False):
+                mapping.setdefault(x["incarnation"], y["incarnation"])
+        elif route == "/distribution/session/open" and a and b:
+            x, y = json.loads(a).get("session"), json.loads(b).get("session")
+            if x and y:
+                mapping.setdefault(x, y)
+    except (KeyError, ValueError, AttributeError):
+        pass
+
+
+def compare_exchange(c: Comparison, expected: dict[str, Any], actual: dict[str, Any], mapping: dict[str, str]) -> None:
+    """One exchange: the request bytes, the status, the headers and the body, with `mapping`'s ids."""
+    route = expected["path"]
+    what = f"{expected['phase']} {expected['step']} {expected['method']} {route}"
+    kind = expected["headers"].get("content-type", "").split(";")[0]
+    a, b = body(expected), body(actual)
+    learn(mapping, kind, route, a, b)
+    if expected.get("request") is not None or actual.get("request") is not None:
+        request = substitute(base64.b64decode(expected.get("request") or ""), mapping)
+        c.same(
+            f"{what}: request",
+            request.decode(errors="replace"),
+            base64.b64decode(actual.get("request") or "").decode(errors="replace"),
+        )
+    c.same(f"{what}: status", expected["status"], actual["status"])
+    headers = json.loads(substitute(json.dumps(expected["headers"]).encode(), mapping))
+    c.tree(f"{what}: headers", headers, actual["headers"])
+
+    def mapped(value: Any) -> Any:
+        return json.loads(substitute(json.dumps(value).encode(), mapping))
+
+    if not a or not b:
+        c.same(f"{what}: body", a.hex(), b.hex())
+    elif route == "/health" and kind == "application/json" and masked("health", route, "*"):
+        missing = sorted(key_paths(json.loads(a)) - key_paths(json.loads(b)))
+        if missing:
+            c.fail(f"{what}: health fields missing: {', '.join(missing[:20])}")
+    elif kind == "application/json":
+        c.tree(f"{what}: body", mapped(json.loads(a)), json.loads(b))
+    elif kind == "application/vnd.detent.layouts":
+        left, right = layouts_shape(decode_layouts(a), route), layouts_shape(decode_layouts(b), route)
+        c.tree(f"{what}: layouts", mapped(left), right)
+    elif kind == "application/vnd.detent.frames":
+
+        def shape(fragments: list[dict[str, Any]]) -> list[dict[str, Any]]:
+            for fragment in fragments:
+                if masked("frames", route, "update"):
+                    fragment.pop("update")
+            return fragments
+
+        frames = shape(decode_fragments(b))
+        c.tree(f"{what}: frames", mapped(shape(decode_fragments(a))), frames)
+        if not all(f["checksum"] for f in frames):
+            c.fail(f"{what}: a fragment fails its SHA-256")
+    else:
+        c.same(f"{what}: body", substitute(a, mapping).hex(), b.hex())
+
+
+def compare_transcript(
+    recorded: list[dict[str, Any]], replayed: list[dict[str, Any]], ids: dict[str, str] | None = None
+) -> int:
+    """Two transcripts' exchanges in order; `ids` maps the recorded identity to the replayed one."""
+    c = Comparison()
+    mappings: dict[str, dict[str, str]] = {}  # per phase: recorded id -> replayed id
+    left = [r for r in recorded if "status" in r]
+    right = [r for r in replayed if "status" in r]
+    if len(left) != len(right):
+        c.fail(f"transcript: {len(left)} exchanges recorded, {len(right)} replayed")
+    for expected, actual in zip(left, right, strict=False):
+        before = c.failures
+        if (expected["phase"], expected["step"], expected["path"]) != (actual["phase"], actual["step"], actual["path"]):
+            c.fail(
+                f"transcript: recorded {expected['step']} {expected['path']}, replayed {actual['step']} {actual['path']}"
+            )
+            continue
+        compare_exchange(c, expected, actual, mappings.setdefault(expected["phase"], dict(ids or {})))
+        if c.failures == before:
+            print(
+                f"PASS {expected['phase']} {expected['step']} {expected['method']} {expected['path']}: {expected['status']}"
+            )
+    return c.failures
+
+
+def store_shape(store: dict[str, Any]) -> dict[str, Any]:
+    """An agent store across runs: its generation and segment ids are random, so each suffix's count
+    and modes, the `change` word count and the leases' bytes."""
+    shape: dict[str, Any] = {"mode": store["mode"], "suffixes": {}}
+    for name, entry in sorted(store["files"].items()):
+        suffix = name.rsplit(".", 1)[1] if name.startswith(("generation-", "segment-")) else name
+        info = shape["suffixes"].setdefault(suffix, {"count": 0, "modes": []})
+        info["count"] += 1
+        info["modes"] = sorted(set(info["modes"]) | {entry["mode"]})
+        if "words" in entry:  # its counts follow the run's publications: one word per slot, each counted
+            info.setdefault("words", []).append([word > 0 for word in entry["words"]])
+        if "bytes" in entry:
+            info.setdefault("bytes", []).append(entry["bytes"])
+    return shape
+
+
+def compare_sets(a_dir: str, b_dir: str) -> int:
+    """Two fixture sets written by separate runs (a committed set and one regenerated from the same
+    commit): identities, incarnations and store ids are mapped or shaped, all else equal."""
+    a_ids, b_ids = identity_env(f"{a_dir}/identity.env"), identity_env(f"{b_dir}/identity.env")
+    ids = {a_ids[k]: b_ids[k] for k in ("CLUSTER", "GROUP", "EPOCH")}
+    failures = compare_transcript(lines(f"{a_dir}/transcript.jsonl"), lines(f"{b_dir}/transcript.jsonl"), ids)
+    with open(f"{a_dir}/state.json", encoding="utf-8") as x, open(f"{b_dir}/state.json", encoding="utf-8") as y:
+        expected, actual = json.load(x), json.load(y)
+    mapping = dict(ids)
+    for left, right in zip(
+        expected["authority layouts"].get("entries", []), actual["authority layouts"].get("entries", []), strict=False
+    ):
+        mapping.setdefault(left["incarnation"], right["incarnation"])
+    for state in (expected, actual):
+        for section in ("authority layouts", "relay layouts"):
+            state[section] = layouts_shape(state[section], "*")
+        state["agent store"] = store_shape(state["agent store"])
+    expected = json.loads(substitute(json.dumps(expected).encode(), mapping))
+    return failures + compare_state(expected, actual, None)
+
+
+def compare_consumer(state: dict[str, Any], output: str) -> int:
+    """A consumer's probe lines against the SDK's reads: each value equal, each miss a miss."""
+    c = Comparison()
+    got = dict(line.split("\t", 1) for line in output.splitlines() if "\t" in line)
+    for label, expected in state["sdk"].items():
+        actual = got.get(label)
+        if actual is None:
+            c.fail(f"consumer {label}: not read")
+        elif expected.lstrip("-").isdigit() or not actual.startswith("!"):
+            c.same(f"consumer {label}", expected, actual)
+        else:
+            print(f"PASS consumer {label}: {actual[1:]}")
+    if c.failures == 0:
+        print(f"PASS consumer: {len(state['sdk'])} probes read as the fixture's SDK reads")
+    return c.failures
+
+
+def identity_env(path: str) -> dict[str, str]:
+    with open(path, encoding="utf-8") as stream:
+        return dict(line.strip().split("=", 1) for line in stream if "=" in line)
+
+
+def lines(path: str) -> list[dict[str, Any]]:
+    with open(path, encoding="utf-8") as stream:
+        return [json.loads(line) for line in stream if line.strip()]
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) >= 3 and argv[0] == "state":
+        sections = argv[4].split(",") if len(argv) == 5 and argv[3] == "--sections" else None
+        with open(argv[1], encoding="utf-8") as a, open(argv[2], encoding="utf-8") as b:
+            failures = compare_state(json.load(a), json.load(b), sections)
+    elif len(argv) == 3 and argv[0] == "transcript":
+        failures = compare_transcript(lines(argv[1]), lines(argv[2]))
+    elif len(argv) == 3 and argv[0] == "consumer":
+        with open(argv[1], encoding="utf-8") as a, open(argv[2], encoding="utf-8") as b:
+            failures = compare_consumer(json.load(a), b.read())
+    elif len(argv) == 3 and argv[0] == "sets":
+        failures = compare_sets(argv[1], argv[2])
+    else:
+        print(__doc__)
+        return 2
+    if failures:
+        print(f"FAIL {argv[0]}: {failures} differences between {argv[1]} and {argv[2]}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
