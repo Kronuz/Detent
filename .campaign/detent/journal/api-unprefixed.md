@@ -1,6 +1,6 @@
 # api-unprefixed: journal
 
-State: waiting on jobs 261216-124024-ddf8a6 261216-124025-a8118d 261216-124027-83a72c 261216-124030-925c6c 261216-124032-fbf847 261216-124048-eec087
+State: working
 Quest: .campaign/detent/quests/api-unprefixed.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -73,8 +73,12 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - Historical docs (docs/status, docs/reviews, docs/dev audits, perf evidence logs, mutant patches)
   were rewritten to the unprefixed paths so the A1 grep is clean; they describe past work, and the
   paths in them now read as today's routes.
-- An unauthenticated GET of an old path answers 401, as any unknown path does before auth (the
-  authority and relay authenticate before routing); the A2 tests send a token and get 404.
+- Round 1 failed (native 124024-ddf8a6: test_authority_service, test_relay_service; grep 83a72c matched the
+  mutant patch itself): an authenticated GET of `/v1/health` at the authority answered 400 (it checked
+  method and body before the route). Fix at 3d7c6532: the authority rejects a path no route names with
+  404 in `create_extension`, before authentication, as the relay already does (`service.cc`
+  admit); the mutant patch was regenerated on it and the grep skips the mutant file. Class: "an unknown
+  path is 404 before auth"; sites: authority (fixed), relay (already), both covered by the tests.
 - A body carrying the removed `version` field is refused by the existing unknown-field rule
   (`400 invalid_request`); no special case.
 - CMake's `.cmake/api/v1/` and libc++'s `c++/v1/` are not HTTP paths; the A1 grep skips them.
