@@ -5,32 +5,27 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`src/CMakeLists.txt:109` installs all of `packaging/` into `share/detent`. rc5-services (landed
+Detent:0d9e1b24) added `packaging/rpm/` (build.sh, cpack.cmake, check_pins.py, pins.json,
+smoke-test.sh, scriptlets, config samples): RPM build tooling, which every install profile now ships
+and the expected lists in `tests/release/install/expected/` lack, so Release install fails on every
+branch built from main (frames-service-race af2f2321, voter-read-freshness c9464958). The install
+rule excludes `packaging/rpm/`; the RPM build reads it from the source tree, not an install.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 `clean_install.sh full agent sdk` passes at the head (the install check), and fails at main
+  with the twelve `+share/detent/rpm/...` lines (`--fails-without`).
+- A2 [ci] Release install green on linux-x86_64, linux-arm64, macOS and FreeBSD at the head.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None: the installed tree loses build tooling it never needed. `rpm.yml` builds from the source tree.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Exclude rather than list: RPM build tooling is not part of any install profile (lead, 2026-12-16).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
-
-## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
