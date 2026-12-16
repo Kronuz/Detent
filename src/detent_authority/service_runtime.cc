@@ -505,8 +505,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	constexpr auto storage_wait = std::chrono::milliseconds(250);
 	std::size_t fetching = 0; // peer history fetches not yet answered
 	auto in_flight = [&] { return active || history_active || fetching; };
-	// Turns that ended with a retained peer input waiting on the Worker's persistence in flight, and the
-	// 1 ms polls among them.
+	// Turns that ended with a peer input retained, by Peers or held by the Worker, waiting on the Worker's
+	// persistence in flight, and the 1 ms polls among them.
 	kronuz::metrics::Counter retained_io_turns, retained_io_polls;
 	// A start step's visit that left `budget` did no work (none spent, nothing to reclaim, nothing runnable in
 	// the worker) and has I/O in flight: only then is a sleep waiting, not work left undone.
@@ -2472,7 +2472,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				continue;
 			}
 			auto until = Clock::now() + std::chrono::milliseconds(1);
-			if (retained && persisting) {
+			if ((retained || node.worker().held()) && persisting) {
 				retained_io_turns.add();
 				if (transient)
 					retained_io_polls.add();
