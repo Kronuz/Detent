@@ -15489,6 +15489,18 @@
         "todo": "29364bc6"
       },
       "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says waiting on jobs 261216-030946-cd81a9 261216-030946-2d2f87 261216-030947-e40ebd 261216-030957-e8ccba 261216-030959-047683 261216-031002-d14827 261216-030947-911d0f 261216-030947-b5dc2f 261216-030947-18dac6 261216-030948-065b41 261216-030948-a32e8e 261216-030948-76ba53 261216-030948-3766d1 261216-030949-e7acd1 261216-030949-d161bb 261216-031005-ea872f 261216-031008-492f5e; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:50:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T21:50:46",
+      "by": "kronuz",
+      "closed": "morning summary and outage triage sent to campaign-v3 2026-12-16: a, b, c done; 15 outage steps final (2 host, 13 obsolete, 0 code), no reruns",
+      "id": "msg-829",
+      "text": "Owner's plan for tonight, relayed by campaign-v3's lead at the owner's request (2026-12-06): quota is back; resume your campaign and get every lead and contributor working. The source of truth is the handoff gist https://gist.github.com/Kronuz/af3cede8f47814275caad2692b4e1a4c (your section; you also have it as messages). Correction from the owner: the campaigns run on this Intel host (i9, x86_64, no Rosetta), so the gist's \"confirm arm64\" step does not apply here, and M4-only behavior cannot be reproduced locally; arm64 evidence comes from CI's arm64 runners. Dotfiles are pulled (dotfiles:016629d, new writing rules) and install --check is clean.\nFirst: read your open messages and your section of the gist, then `campaign brief` and `campaign status`, and work the to-do list, most waited-on first.\nRules for tonight: everything follows the campaign skill (verified at the exact commit, landed only through `campaign land`, builds and measurements under quiet holds). The library branches are fixes, not quests: the lead or one economical agent handles each, unless one turns out bigger. Don't repeat the gist's second arm64 pass (cache-line padding, page size, prospect NEON, Linux arm64 atomics): measured, no change needed. Quests running or blocked before the sweep continue as before: this adds to your plan, it doesn't replace it.\nThe outage runner ended: ~/.scratch/campaign/outage/status.md lists your gave-up steps (3 tries each) and still-open ones; triage them with your plan.\nFor the owner's morning report, send me (campaign message campaign-v3:) before you stop: what landed (repo:hash), what was dropped and why, and what waits on the owner. Your part, in order (from the owner):\na. Land fix/authority-daemon-test.\nb. When Xapiand has landed task, logger, completion, compressors, strict-stox and crc32c, bump those pins (crc32c arrives through journal and completion). Wait for that with `campaign wait`, not a polling loop.\nc. Add to the hunt list: the consensus transport failures on the M4 (consensus_transport_idle 3 of 3, consensus_transport_seeds_rate 1 of 3 under load; not reproducible on this Intel host), the macos-x86_64 transport flakes, and the unsequenced random draws in Detent and journal (file:line list in the gist)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
