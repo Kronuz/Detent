@@ -50,8 +50,7 @@ user `detent-ci` with passwordless sudo (the root-path fixtures take it; root re
 in a copy of the checkout that user owns, on a UFS file system with POSIX.1e ACLs on an `md` device
 (the private-file ACL cases must run under CI, and the guest's own file system takes no `setfacl`).
 It takes about 30 minutes on a hosted runner (run 49327337465: build 10 min, ctest 16 min), inside
-the job's 360, so ctest runs in one job. It leaves out `test_authority_daemon_stop`: FreeBSD runs
-its RLIMIT_FSIZE append in the kernel AIO daemon, outside the limit (quest freebsd-storage-policy).
+the job's 360, so ctest runs in one job, every test included.
 
 ## Running them
 
