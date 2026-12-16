@@ -15053,6 +15053,21 @@
         "todo": "f10964cc"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-services (its journal waits on jobs 261215-072302-59e292, which passed 7 h ago; new): `campaign status rc5-services`, read them, or park it with a reason\ntodo: answer reader-shared-chain-flake (its journal waits on the lead: blocked on lead: CI's macos-arm64 hang is main's fork_adoption (reader-segment-release-race's wait), not this quest; route its fix; it asks: - Lead: main's fork_adoption (and fork_after_lookup, same shape: the writer's scope ends just before its `before`) hangs on macOS when a joined thread is still counted. It is in this quest's file (tests/detent_reader/test_reader_core.cc) but not this quest's outcome. Options: 1. A quest of its own\u2026; new): `campaign status reader-shared-chain-flake`, answer it (`campaign message reader-shared-chain-flake TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T16:07:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T16:07:49",
+      "by": "campaign",
+      "closed": "A2 cited (suite 261215-150754-e5c8fb); landing waits on CI",
+      "id": "msg-1293",
+      "settles": {
+        "todo": "4bd8c654"
+      },
+      "text": "to do, critical path first:\ntodo: finish bound-port-test-daemon-lives (nothing moved it for 60 min: ready for review; to land: criteria without evidence at 059056fb26f8: A2 (A2: nothing cited proves it; `campaign status bound-port-test-daemon-lives` lists them); new): `campaign status bound-port-test-daemon-lives`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
