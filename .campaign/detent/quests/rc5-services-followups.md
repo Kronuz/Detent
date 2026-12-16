@@ -5,32 +5,38 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The service lifecycle legs prove what they claim, and the packaging workflows have one version
+source and least-privilege tokens. The non-blocking findings N1-N3 and N5-N8 of
+`.campaign/detent/reviews/rc5-services-correctness.md` (rc5-services, landed Detent:0d9e1b24) are
+each fixed with a check that fails without the fix; N4 (product code, `store_residency.cc`) is a
+hunt row. Not release-gating.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 N1-N3 (lifecycle.sh): the SIGTERM step on rc.d and systemd proves a clean drain (the daemon's
+  own shutdown line, not only the pid's exit or `Result=success`); directories are re-checked after
+  the manager restart and the crash restart; the crash-restart residency check reads only lines the
+  new pid wrote. Evidence: Release services green at the head ([ci] run, checked with
+  `.scratch/detent/ci-check/ci_run_ok.sh`), plus a job per check running it against a fake daemon
+  that violates it (killed by SIGTERM's default action, directory removed after restart, stale
+  residency line) and failing.
+- A2 N7, N8: check_routes.sh flags a split prefix (`P=/v2` then `"$P/open"`), and smoke-test.sh
+  fails when `ldd` is missing; a job each runs the script on a fixture with the case and shows it
+  fail.
+- A3 N5, N6: bottles.yml takes the version from the tree only (the publish job's tag must equal
+  `project(detent VERSION)` or fail), and `contents: write` is granted only to the publishing job,
+  never on branch pushes: `[artifact]` the workflow lines, and Bottles and RPM dry runs green at
+  the head.
+- A4 The suite at the head.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None: release tests and workflows only.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- N4 goes to the hunt list (product code, outside a test-only quest); lead, 2026-12-15.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
-
-## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
