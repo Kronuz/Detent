@@ -1,6 +1,6 @@
 # frames-service-race: journal
 
-State: ready for review
+State: waiting on jobs 261215-225033-ff7669
 Quest: .campaign/detent/quests/frames-service-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -52,11 +52,11 @@ Nothing.
 
 ## Evidence
 
-Round 3, pending at 4d67879f (light, no burners, DETENT_FRAMES_SEAL_GAP=1):
+Round 3 at 4d67879f, A1's check pending at f4870bda (light, no burners, DETENT_FRAMES_SEAL_GAP=1):
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261215-214939-884115 (fails-without: head with seal_after = 1 min and both pin calls reverted, so the byte-for-byte check fires as at main; 10 runs). Probe 261215-213245-ead4ae (seal_after 100 ms, no load): 5 of 5 "cursor none answered at seal 50, the oracle's is 48". Load: base 5 of 5 FAIL at 389 under 32 burners (2ef53c, f05fdf; host-invalid, thermal). Same failure at light suite load: 261215-174445-c6659b, 261215-183638-d532a0, 261215-170559-9c032f. |
+| A1 | 261215-225033-ff7669 (pending: seal_after reverted, pin kept; each of 10 runs must answer at a seal past the oracle's); 261215-214939-884115 (fails-without: head with seal_after = 1 min and both pin calls reverted, so the byte-for-byte check fires as at main; 10 runs). Probe 261215-213245-ead4ae (seal_after 100 ms, no load): 5 of 5 "cursor none answered at seal 50, the oracle's is 48". Load: base 5 of 5 FAIL at 389 under 32 burners (2ef53c, f05fdf; host-invalid, thermal). Same failure at light suite load: 261215-174445-c6659b, 261215-183638-d532a0, 261215-170559-9c032f. |
 | A2 | 261215-214934-4ef016 (50 of 50 with the hook at the head); fails-without 261215-214939-884115 |
 | A3 | 261215-214944-18363b (suite at the head) |
 
