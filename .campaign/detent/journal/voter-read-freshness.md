@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261215-211504-54477e (probe r7; the evidence follows it)
+State: ready for review
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
