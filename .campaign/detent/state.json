@@ -50474,6 +50474,36 @@
       "updated": "2026-12-15T17:23:19",
       "worktree": ""
     },
+    "rc5-services-followups": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/release/services/**",
+        "packaging/rpm/smoke-test.sh",
+        ".github/workflows/bottles.yml",
+        ".github/workflows/rpm.yml",
+        ".github/actions/build-bottle/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "rc5-services review follow-ups: lifecycle checks that prove drain and re-check, one version source, scoped tokens",
+      "updated": "2026-12-15T17:24:01"
+    },
     "reactor-abortlist-thread": {
       "accepted": {},
       "after": [
