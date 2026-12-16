@@ -10,7 +10,7 @@ Nothing consumes v1 after namespace-s6-v1-removal, so the authority deletes it: 
 ## Acceptance criteria
 
 - A1 Q4: the one-shot route, the v1 session body and poll configuration are removed with nothing left behind: a grep job and the suites
-- A2 W1: `AuthorizedScope`, `export_scope`, `subscription`, `DeliveryMode`, the old `Cursor` and `authority::NamespaceCursor` are gone and the authority uses `include/detent/cursor.hh`'s one type: a grep job and the suites
+- A2 W1, the authority's half: `AuthorizedScope`, `export_scope`, `subscription`, `DeliveryMode` and `authority::NamespaceCursor` are gone from the authority, which uses `include/detent/cursor.hh`'s one type: a grep job and the suites. The internal v1 codec that still carries the old `Cursor` (distribution SnapshotDecoder/DeltaDecoder and the encoders, used as a fixture by local, distribution, relay, system tests, benchmarks and tools/w5) moves to quest v1-codec-removal (lead, 2026-12-16: not installed, so not a released surface)
 - A3 Docs and the website describe only v2 sessions: the docs check and a grep job
 
 ## Contracts
