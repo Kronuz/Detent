@@ -83,7 +83,7 @@ Round 4 (head 5fe29943; round 2's native failed on the F4 test's own request, ro
   docs, `docs/mechanisms/{trusted-restart,teardown,bound-port-report}.md` still say relay `bundle` (not v1
   sessions; the lead may extend).
 - R3 (blocking gap): `tests/detent_authority/test_frames_next_slot.py` (ctest `test_authority_frames_next_slot`):
-  S1 stalls a 26 MB full copy, S2's next (wait_ms 0) gets no answer for 3 s, then its frame once S1
+  S1 stalls a 14 MB full copy, S2's next (wait_ms 0) gets no answer for 3 s, then its frame once S1
   drains. Fails-without: `test_frames_next_slot_mutant_no_look.patch` (guard removed) through `test_mutant.sh`.
   Class: a next is never idled unseen. Sites: the one idle answer site (`service_runtime.cc` frames loop);
   `held_back` is the other gate and is covered by the frames and idle suites.

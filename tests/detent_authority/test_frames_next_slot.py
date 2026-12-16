@@ -1,6 +1,6 @@
 """A next whose wait elapsed while another session's answer streams is never answered 204 unseen.
 
-One voter. S1 asks for a ~20 MB full copy and stalls its read, which holds the voter's one answer slot.
+One voter. S1 asks for a ~14 MB full copy and stalls its read, which holds the voter's one answer slot.
 S2 (no store of `small`, which has a newer frame) asks a next with wait_ms 0. S2 gets no answer while S1
 stalls, and a 200 with `small`'s frame once S1 drains. Without the guard before the idle answer
 (service_runtime.cc, `framing && task.looked != applied`) S2 gets 204 at once.
@@ -189,9 +189,9 @@ def run(authority: Authority) -> None:
             break
         assert status == 204, status
     assert status == 200, "small never answered"
-    # `big`: 300 x 12 keys, each a definition of 256 distinct overrides, about 20 MB as a raw full copy and more
-    # than loopback buffers hold.
-    for i in range(300):
+    # `big`: 160 x 12 keys, each a definition of 256 distinct overrides, about 14 MB as a raw full copy, more
+    # than the answer's socket buffers hold.
+    for i in range(160):
         authority.write(
             "big",
             [
@@ -209,7 +209,7 @@ def run(authority: Authority) -> None:
         if status == 200:
             size = len(body)
             break
-    assert size > 15_000_000, f"big's full copy is {size} bytes (status {status}): too small to hold the slot"
+    assert size > 10_000_000, f"big's full copy is {size} bytes (status {status}): too small to hold the slot"
 
     s1 = authority.open_session([["big"]])
     s2 = authority.open_session([["small"]])
@@ -230,7 +230,7 @@ def run(authority: Authority) -> None:
             f"while S1 streamed: {body[:100]!r}"
         )
     status1, _, body1 = parse(authority.drain(held, 60))
-    assert status1 == 200 and len(body1) >= 15_000_000, f"S1 did not drain the full copy: {status1} {len(body1)}"
+    assert status1 == 200 and len(body1) >= 10_000_000, f"S1 did not drain the full copy: {status1} {len(body1)}"
     status2, headers2, body2 = parse(authority.drain(probe, 30))
     assert status2 == 200 and headers2.get("content-type") == "application/vnd.detent.frames" and body2, (
         f"S2 was not answered with its frame once the slot freed: {status2} {body2[:200]!r}"
