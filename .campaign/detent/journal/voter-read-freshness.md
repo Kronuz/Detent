@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: blocked on lead: a consensus pin with `Worker::held()` (D220) before the soaks, A3, A5 and verify
+State: ready for review
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -61,7 +61,7 @@ Read whole (logs in .scratch/vrf-r6):
 
 ## Next
 
-1. Once the lead pins a consensus with `Worker::held()` (D220): merge main, and submit at the head without the override: read_lease x12, seal_stamp x8, A3 branch x2 (instrument vrf-lease2), A5 x7, `campaign verify`; drop .scratch/vrf-held and the held trees.
+1. Round 8 at the merge Detent:a7d00422 (main at consensus fbb69f5): submit service x20, read_lease x12, seal_stamp x8, A3 branch x2, A5 x7, verify, and the output-untaken A/B probe.
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
