@@ -51851,7 +51851,9 @@
     },
     "rc5-freeze": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "consensus-compat"
+      ],
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -51875,7 +51877,8 @@
         "src/detent_authority/service_runtime.cc",
         "docs/mechanisms/format-refusal.md",
         "tests/detent_authority/test_format_refusal.cc",
-        "docs/DEPENDENCY_UPGRADES.md"
+        "docs/DEPENDENCY_UPGRADES.md",
+        ".github/workflows/bottles.yml"
       ],
       "history": [
         {
@@ -51919,7 +51922,6 @@
         "namespace-s6-authority-delete",
         "api-unprefixed",
         "journal-compat",
-        "consensus-compat",
         "agent-residency-cap",
         "rc5-install",
         "consensus-append-answer-overlap"
@@ -51929,7 +51931,7 @@
       "risk": "critical",
       "status": "planned",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-16T04:32:07"
+      "updated": "2026-12-16T14:32:42"
     },
     "rc5-install": {
       "accepted": {
