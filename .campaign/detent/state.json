@@ -15068,6 +15068,28 @@
         "todo": "4bd8c654"
       },
       "text": "to do, critical path first:\ntodo: finish bound-port-test-daemon-lives (nothing moved it for 60 min: ready for review; to land: criteria without evidence at 059056fb26f8: A2 (A2: nothing cited proves it; `campaign status bound-port-test-daemon-lives` lists them); new): `campaign status bound-port-test-daemon-lives`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T11:11:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T11:11:26",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1286",
+      "items": {
+        "reader-shared-chain-flake": "frees tests/detent_reader/test_reader_core.cc for reader-shared-chain-flake",
+        "voter-read-freshness": "voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "reader-shared-chain-flake",
+          "voter-read-freshness"
+        ]
+      },
+      "text": "reader-test-thread-count landed: unlocks frees tests/detent_reader/test_reader_core.cc for reader-shared-chain-flake; voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -31705,10 +31727,57 @@
         "site/src/content/docs/operations/authority.md",
         "docs/mechanisms/server-composition.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T16:56:43",
+          "ci": {
+            "commit": "bc1d27a161b7c4b89cbc39ac93f10f6fa7b6d1bf",
+            "runs": [
+              49680696467
+            ]
+          },
+          "commit": "ee14a64d4dfc14b2a9c3b25599159a95229e5aab",
+          "criteria": {
+            "A1": "261215-133337-f19b78 (passed at da397cfa0578; only 1 merge from main since, none touching its files), 261215-133340-8f42bd (passed at da397cfa0578; only 1 merge from main since, none touching its files), 261215-133341-9f6fed (passed at da397cfa0578; only 1 merge from main since, none touching its files); fails without: 261215-081442-a0571b",
+            "A2": "261215-133338-0c9ff1 (passed at da397cfa0578; only 1 merge from main since, none touching its files); fails without: 261215-081452-becd3e",
+            "A3": "261215-133340-8f42bd (passed at da397cfa0578; only 1 merge from main since, none touching its files), 261215-133341-9f6fed (passed at da397cfa0578; only 1 merge from main since, none touching its files)",
+            "A4": "docs/LINUX_COMPLETION.md, \"storage_backend\" (Detent:90ad665b)",
+            "A5": "261215-133338-d898b8 (passed at da397cfa0578; only 1 merge from main since, none touching its files), 261215-133346-34b426 (passed at da397cfa0578; only 1 merge from main since, none touching its files); fails without: 261215-081447-2531f0"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "4ad28bf13b424cb804167087bb0d63249a5cae37",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-133340-8f42bd",
+              "level": "light",
+              "seconds": 830.1,
+              "state": "done",
+              "what": "freebsd-storage-policy check suite at 4ad28bf13b42"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "4ad28bf13b424cb804167087bb0d63249a5cae37",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-133341-9f6fed",
+              "level": "none",
+              "seconds": 5.9,
+              "state": "done",
+              "what": "freebsd-storage-policy check pins at 4ad28bf13b42"
+            }
+          ],
+          "final": true,
+          "from": "30df1cb3a06a536cefc79a2c7364b233f2aad692",
+          "reason": "",
+          "tested": "bc1d27a161b7c4b89cbc39ac93f10f6fa7b6d1bf"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "rc5-install",
@@ -31717,9 +31786,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
-      "updated": "2026-12-15T15:08:00",
+      "updated": "2026-12-15T16:56:57",
       "worktree": "../Detent-wt/detent/freebsd-storage-policy"
     },
     "groups-upload-3s-class": {
