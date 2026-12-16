@@ -1,5 +1,4 @@
 #include "detent_delivery/response.hh"
-#include "detent_distribution/encoded_update.hh"
 #include "detent_distribution/memory_resource.hh"
 #include <algorithm>
 #include <limits>
@@ -11,7 +10,7 @@
 namespace detent::delivery {
 namespace d = distribution;
 std::uint64_t maximum_response_wire_bytes(std::uint64_t logical_bytes) {
-	const auto maximum = std::uint64_t(d::encoded_update_fragment_limit) * d::fragment_bytes;
+	const auto maximum = std::uint64_t(d::fragment_count_limit) * d::fragment_bytes;
 	if (!logical_bytes || logical_bytes > maximum)
 		throw std::invalid_argument("delivery payload exceeds fragment directory limit");
 	const auto frames = logical_bytes / d::fragment_bytes + 1;

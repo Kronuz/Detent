@@ -3,6 +3,12 @@
 #include "detent_distribution/protocol.hh"
 
 namespace detent::distribution {
+// A credential's principal and policy epoch: whose sessions a relay holds.
+struct SubscriptionPrincipal {
+	ScopeIdentity identity{};
+	std::uint64_t policy_epoch = 0;
+	bool operator==(const SubscriptionPrincipal &) const = default;
+};
 enum class SubscriptionRequestKind { Open, Next, Close };
 struct SubscriptionRequestLimits {
 	std::size_t opens = 16, polls = 256, closes = 16;

@@ -9,10 +9,6 @@ void check(bool value, std::source_location where = std::source_location::curren
 		throw std::runtime_error("session request invariant at " + std::to_string(where.line()));
 }
 std::string identity(char value, std::size_t length = 32) { return "\"" + std::string(length, value) + "\""; }
-std::string context() {
-	return "\"cluster\":" + identity('1') + ",\"group\":" + identity('2') + ",\"epoch\":" + identity('3') +
-		   ",\"scope\":" + identity('4', 64);
-}
 std::shared_ptr<d::OwnedBuffer> body(std::shared_ptr<d::StorageLedger> account, std::string_view bytes) {
 	auto result = d::make_owned_buffer(account, bytes.size());
 	result->append(bytes);
@@ -25,42 +21,27 @@ int main() {
 		{
 			d::RetirementRuntime runtime(account);
 			auto domain = runtime.domain(account, 64);
-			std::string open = "{\"version\":1," + context() +
-							   ",\"profile\":1,\"coding\":\"zstd\",\"namespaces\":[\"z\",\"app\",\"z\"],"
-							   "\"force_snapshot\":true}";
+			std::string open = "{\"version\":2,\"profile\":1,\"coding\":\"zstd\",\"namespaces\":[[\"app\"],[\"z\"]]}";
 			auto input = body(account, open);
 			std::weak_ptr<d::OwnedBuffer> original = input;
 			auto parsed = h::parse_session_request(domain, h::RequestKind::Open, input);
 			input.reset();
 			check(!original.expired());
 			const auto &request = parsed->request();
-			check(request.compressed && request.force_snapshot && request.namespaces.size() == 2);
-			check(request.namespaces[0] == "app" && request.namespaces[1] == "z");
-			check(request.identity.cluster[0] == '\x11' && request.identity.scope[0] == '\x44');
+			check(request.compressed && request.positions.size() == 2);
+			check(request.positions[0].name == "app" && request.positions[1].name == "z");
 			parsed.reset();
-			std::string next = "{\"version\":1,\"session\":" + identity('a') +
-							   ",\"after\":7,\"wait_ms\":0,\"published\":{" + context() + ",\"revision\":9}}";
-			parsed = h::parse_session_request(domain, h::RequestKind::Next, body(account, next));
-			check(parsed->request().after == 7 && parsed->request().wait_ms == 0 &&
-				  parsed->request().published->revision == 9);
-			parsed.reset();
-			parsed =
-				h::parse_session_request(domain, h::RequestKind::Close,
-										 body(account, "{\"version\":1,\"session\":" + identity('a') + "}"));
+			parsed = h::parse_session_request(
+				domain, h::RequestKind::Close, body(account, "{\"version\":2,\"session\":" + identity('a') + "}"));
 			check(parsed->request().kind == h::RequestKind::Close);
 			parsed.reset();
-			for (auto malformed :
-				 {"{\"version\":1,\"session\":" + identity('a') + ",\"after\":0,\"after\":0}",
-				  "{\"version\":1,\"session\":" + identity('a') + ",\"after\":0,\"extra\":0}",
-				  "{\"version\":2,\"session\":" + identity('a') + ",\"after\":0}",
-				  "{\"version\":1,\"session\":" + identity('A') + ",\"after\":0}",
-				  "{\"version\":1,\"session\":" + identity('0') + ",\"after\":0}",
-				  "{\"version\":1,\"session\":" + identity('a') + ",\"after\":-1}",
-				  "{\"version\":1,\"session\":" + identity('a') + ",\"after\":0,\"wait_ms\":30001}",
-				  "{\"version\":1,\"session\":" + identity('a') + ",\"after\":0,\"published\":null}",
-				  "{\"version\":1,\"session\":" + identity('a') + ",\"after\":0,\"published\":{" + context() +
-					  ",\"revision\":1,\"revision\":2}}",
-				  std::string(65, '[') + "0" + std::string(65, ']'), std::string("{}\0", 3)}) {
+			const auto next = "{\"version\":2,\"session\":" + identity('a') + ",\"namespaces\":[[\"a\"]],\"seal\":0";
+			for (auto malformed : {next + ",\"seal\":0}", next + ",\"extra\":0}",
+								   "{\"version\":1,\"session\":" + identity('a') + ",\"namespaces\":[[\"a\"]],\"seal\":0}",
+								   "{\"version\":2,\"session\":" + identity('A') + ",\"namespaces\":[[\"a\"]],\"seal\":0}",
+								   "{\"version\":2,\"session\":" + identity('0') + ",\"namespaces\":[[\"a\"]],\"seal\":0}",
+								   next + ",\"wait_ms\":30001}",
+								   std::string(65, '[') + "0" + std::string(65, ']'), std::string("{}\0", 3)}) {
 				bool refused = false;
 				try {
 					h::parse_session_request(domain, h::RequestKind::Next, body(account, malformed));
@@ -73,12 +54,12 @@ int main() {
 			for (unsigned i = 0; i < 4096; ++i) {
 				if (i)
 					names += ',';
-				names += "\"ns" + std::to_string(i) + "\"";
+				const auto number = std::to_string(i);
+				names += "[\"ns" + std::string(4 - number.size(), '0') + number + "\"]";
 			}
-			open = "{\"version\":1," + context() + ",\"profile\":1,\"coding\":\"raw\",\"namespaces\":[" +
-				   names + "]}";
+			open = "{\"version\":2,\"profile\":1,\"coding\":\"raw\",\"namespaces\":[" + names + "]}";
 			parsed = h::parse_session_request(domain, h::RequestKind::Open, body(account, open));
-			check(parsed->request().namespaces.size() == 4096 && !parsed->request().compressed);
+			check(parsed->request().positions.size() == 4096 && !parsed->request().compressed);
 			std::cout << "{\"namespaces\":4096,\"parser_capacity\":" << parsed->storage_capacity() << "}\n";
 			parsed.reset();
 			bool refused = false;
@@ -93,7 +74,7 @@ int main() {
 			{
 				d::RetirementRuntime pressure_runtime(pressure_account);
 				auto pressure_domain = pressure_runtime.domain(pressure_account, 4);
-				auto input = body(pressure_account, "{\"version\":1,\"session\":" + identity('a') + "}");
+				auto input = body(pressure_account, "{\"version\":2,\"session\":" + identity('a') + "}");
 				auto full = pressure_account->admit(pressure_account->limit() - pressure_account->used());
 				refused = false;
 				try {
@@ -110,8 +91,8 @@ int main() {
 			{
 				auto worker_result = h::parse_session_request(account, h::RequestKind::Open, open);
 				open.clear();
-				check(worker_result->request().namespaces.size() == 4096);
-				check(!worker_result->request().namespaces.front().empty());
+				check(worker_result->request().positions.size() == 4096);
+				check(!worker_result->request().positions.front().name.empty());
 			}
 
 			// W5: [{name, cursor}] under the request's cluster, or `all` with a directory cursor.
@@ -132,7 +113,7 @@ int main() {
 									 ",\"namespaces\":[[\"app\"],[\"pay\"," + identity('2') + ",41]],\"all\":7,"
 									 "\"wait_ms\":0}");
 				const auto &request = opened->request();
-				check(request.version == 2 && request.compressed && request.wait_ms == 0);
+				check(request.compressed && request.wait_ms == 0);
 				check(request.positions.size() == 2 && request.positions[0].name == "app" &&
 					  !request.positions[0].cursor && request.positions[1].name == "pay");
 				d::Identity one, two;
@@ -167,7 +148,7 @@ int main() {
 					  opened->request().records[0] == "a" && opened->request().records[1] == "z");
 				opened.reset();
 				opened = v2(h::RequestKind::Close, "{\"version\":2,\"session\":" + identity('a') + "}");
-				check(opened->request().version == 2);
+				check(opened->request().session[0] == '\xaa');
 				opened.reset();
 				const auto open2 = std::string("{\"version\":2,\"profile\":1,\"coding\":\"raw\",");
 				for (auto bad : {

@@ -127,7 +127,7 @@ struct ServiceRuntime::Impl {
 	std::shared_ptr<Admission> admit(const http::Request &request) {
 		const bool history = history_route(request.path);
 		const auto kind = history ? std::optional(h::RequestKind::Open) : h::classify_session_route(request.path);
-		if (request.method != "POST" || !kind || *kind == h::RequestKind::Distribution)
+		if (request.method != "POST" || !kind)
 			reject(404, "{\"error\":\"not_found\"}");
 		const auto *credential = registry->authenticate(request.header("Authorization"));
 		if (!credential)
@@ -367,8 +367,6 @@ task::task<void> Service::handle(http::Request &request, http::ResponseWriter &r
 			account, admission->kind, admission->lease->body().view(),
 			{p.lanes[index]->admission.body_limit(static_cast<d::SubscriptionRequestKind>(index)), 4096, 30000});
 		const auto &command = parsed->request();
-		if (command.version != 2)
-			reject(400, "{\"error\":\"invalid_request\"}");
 		job.kind = command.kind == h::RequestKind::Open	  ? MirrorJob::Kind::Open
 				   : command.kind == h::RequestKind::Next ? MirrorJob::Kind::Next
 														  : MirrorJob::Kind::Close;

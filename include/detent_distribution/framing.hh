@@ -5,6 +5,8 @@
 
 namespace detent::distribution {
 inline constexpr std::size_t frame_header_bytes = 96, fragment_bytes = 65536;
+// The most fragments one answer carries.
+inline constexpr std::uint32_t fragment_count_limit = 65536;
 struct Fragment {
 	UpdateKind kind = UpdateKind::Snapshot;
 	Identity update{};
