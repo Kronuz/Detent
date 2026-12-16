@@ -51,9 +51,8 @@ def sample(pair: Pair, probe: Path, spread_ms: int, agent_seal: bool) -> float:
     names = [["a", incarnation, position]]
     status, body = pair.call(
         pair.relay_port,
-        "/v2/distribution/session/open",
+        "/distribution/session/open",
         {
-            "version": 2,
             "profile": 1,
             "coding": "raw",
             "cluster": CONTEXT["cluster"],
@@ -67,7 +66,6 @@ def sample(pair: Pair, probe: Path, spread_ms: int, agent_seal: bool) -> float:
     answered: list[tuple[int, float]] = []
 
     body: dict[str, object] = {
-        "version": 2,
         "session": session,
         "cluster": CONTEXT["cluster"],
         "namespaces": names,
@@ -79,7 +77,7 @@ def sample(pair: Pair, probe: Path, spread_ms: int, agent_seal: bool) -> float:
     def park() -> None:
         # A 204 (the deadline) parks again at the same heads, as a W5 reader does.
         for _ in range(8):
-            status, _ = pair.call(pair.relay_port, "/v2/distribution/session/next", body, READER)
+            status, _ = pair.call(pair.relay_port, "/distribution/session/next", body, READER)
             if status != 204:
                 break
         answered.append((status, time.monotonic()))
@@ -89,7 +87,7 @@ def sample(pair: Pair, probe: Path, spread_ms: int, agent_seal: bool) -> float:
     time.sleep(0.05 + random.uniform(0, spread_ms / 1000))  # the next is parked by then
     pair.sequence += 1
     receipt = pair.write(
-        "/v2/transactions",
+        "/transactions",
         {
             "generation": 1,
             "sequence": pair.sequence,

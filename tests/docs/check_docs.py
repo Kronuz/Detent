@@ -1141,7 +1141,7 @@ PLAIN_CASES = (
     "Released 2026-01-07 at 12:00 +0700.",
     "It keeps 1,000 records and 1.000 ratios.",
     "See commit `a0640b2`.",
-    "HTTP 404 on `/v1/agents`.",
+    "HTTP 404 on `/agents`.",
     "The ACME directory and race-free spaces.",
     "Run `dd bs=4k count=640`.",
 )

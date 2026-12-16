@@ -4,10 +4,10 @@ Three voters as test_relay_service starts them, with history written. For a foll
 leader, each phase runs `--seconds` of open-loop load at `--rate` requests per second from
 `--threads` threads on kept connections, latency counted from each request's scheduled time:
 
-1. open: version 2 Open, each closed after; the Open's latency.
-2. next: version 2 Next with `wait_ms` 0 on sessions opened before, while a writer commits a
+1. open: Open, each closed after; the Open's latency.
+2. next: Next with `wait_ms` 0 on sessions opened before, while a writer commits a
    transaction every 50 ms at the leader; arrival to answer, and each write's latency (`write_`).
-3. layouts: `/v2/history/layouts` at 10 per second, a relay sync's first request.
+3. layouts: `/history/layouts` at 10 per second, a relay sync's first request.
 
 Each phase reports p50 and p99 in ms from the schedule and from the send (`service_`, which a
 client behind its schedule does not inflate), every voter's CPU seconds (`ps`), the CPU per request
@@ -211,14 +211,14 @@ class Measure:
     def target(self, target: int, leader: int) -> list[dict[str, Any]]:
         def open_close(client: Client, _: Any, index: int) -> tuple[int, float]:
             status, body = client.call(
-                "/v2/distribution/session/open",
-                {"version": 2, "profile": 1, "coding": "raw", "namespaces": NAMES},
+                "/distribution/session/open",
+                {"profile": 1, "coding": "raw", "namespaces": NAMES},
             )
             done = time.monotonic()
             if status == 200:
                 session = json.loads(body)["session"]
                 client.call(
-                    "/v2/distribution/session/close", {"version": 2, "session": session}
+                    "/distribution/session/close", {"session": session}
                 )
             return status, done
 
@@ -229,8 +229,8 @@ class Measure:
             deadline = time.monotonic() + 30
             while len(opened) < 4:
                 status, body = client.call(
-                    "/v2/distribution/session/open",
-                    {"version": 2, "profile": 1, "coding": "raw", "namespaces": NAMES},
+                    "/distribution/session/open",
+                    {"profile": 1, "coding": "raw", "namespaces": NAMES},
                 )
                 if (
                     status == 503
@@ -249,9 +249,8 @@ class Measure:
             client: Client, opened: list[str], index: int
         ) -> tuple[int, float]:
             status, _ = client.call(
-                "/v2/distribution/session/next",
+                "/distribution/session/next",
                 {
-                    "version": 2,
                     "session": opened[index % len(opened)],
                     "namespaces": NAMES,
                     "wait_ms": 0,
@@ -262,7 +261,7 @@ class Measure:
 
         def layouts(client: Client, _: Any, index: int) -> tuple[int, float]:
             status, _ = client.call(
-                "/v2/history/layouts", {"namespaces": service.NAMES}
+                "/history/layouts", {"namespaces": service.NAMES}
             )
             return status, time.monotonic()
 
@@ -307,7 +306,7 @@ def main() -> int:
     try:
         run.voters()
         run.positioned()
-        run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+        run.write("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         run.churn(12, 0)
         leader = run.settled()
         measure = Measure(run, arguments.rate, arguments.seconds, arguments.threads)

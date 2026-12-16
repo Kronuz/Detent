@@ -10,7 +10,7 @@ transactions.
 
 ## Common Request Rules
 
-Every `/v2` request:
+Every authority request:
 
 1. Uses `POST` with a JSON body.
 2. Carries `Authorization: Bearer TOKEN` for a configured credential.
@@ -23,16 +23,16 @@ bodies are limited to 256 KiB. Authentication and body-admission failures close
 the connection.
 
 Credentials with `"publish": false` can read and receive distributions, but get
-`403` from `/v2/open`, `/v2/close` and `/v2/transactions`.
+`403` from `/open`, `/close` and `/transactions`.
 
 ---
 
-## `POST /v2/open`
+## `POST /open`
 
 Opens (or reopens) the producer's session.
 
 ```rest
-POST /v2/open
+POST /open
 Authorization: Bearer TOKEN
 
 {
@@ -51,7 +51,7 @@ Authorization: Bearer TOKEN
 
 A successful open fences every older generation of this producer.
 
-## `POST /v2/close`
+## `POST /close`
 
 ```json
 { "cluster": "…", "group": "…", "epoch": "…", "generation": 1 }
@@ -62,10 +62,10 @@ bounded registry.
 
 ---
 
-## `POST /v2/transactions`
+## `POST /transactions`
 
 ```rest
-POST /v2/transactions
+POST /transactions
 Authorization: Bearer TOKEN
 
 {
@@ -131,7 +131,7 @@ contents is a conflict, and a sequence whose result was evicted returns
 
 ---
 
-## `POST /v2/read`
+## `POST /read`
 
 ```json
 { "cluster": "…", "group": "…", "epoch": "…",
@@ -143,7 +143,7 @@ carries the authority identity, the `namespace_revision`, the selected `knobs`
 and their `key_revisions`.
 Oversized selections return `reply_bound`.
 
-## `POST /v2/result`
+## `POST /result`
 
 ```json
 { "cluster": "…", "group": "…", "epoch": "…", "generation": 1, "sequence": 7 }
@@ -160,13 +160,13 @@ behind a quorum barrier.
 
 | Endpoint | Request | Response |
 | --- | --- | --- |
-| `POST /v2/distribution/session/open` | `version:2`, `profile:1`, `coding` (`raw` or `zstd`), `namespaces`, optional `cluster`, `all`, `wait_ms`, `pages`, `records` | JSON with `version`, an opaque `session` and `wait_ms`, the longest wait a next may ask |
-| `POST /v2/distribution/session/next` | `version:2`, `session`, `namespaces`, `seal`, optional `cluster`, `all`, `wait_ms`, `resume` | `200` frames, or a bodyless `204` when nothing changed for it within `wait_ms` |
-| `POST /v2/distribution/session/close` | `version:2`, `session` | Idempotent bodyless `204` |
+| `POST /distribution/session/open` | `profile:1`, `coding` (`raw` or `zstd`), `namespaces`, optional `cluster`, `all`, `wait_ms`, `pages`, `records` | JSON with an opaque `session` and `wait_ms`, the longest wait a next may ask |
+| `POST /distribution/session/next` | `session`, `namespaces`, `seal`, optional `cluster`, `all`, `wait_ms`, `resume` | `200` frames, or a bodyless `204` when nothing changed for it within `wait_ms` |
+| `POST /distribution/session/close` | `session` | Idempotent bodyless `204` |
 
 `namespaces` lists the followed names in strictly increasing order. Each entry is `[name]` for a name the client holds no store of, `[name, incarnation, position]` for a store at that cursor under `cluster`, or `[name, incarnation, position, true]` to ask for a repair: a full copy at or above that cursor. `all` is the client's directory cursor and asks for every granted namespace as well. A next carries its own cursors, so a session holds no position. `wait_ms` is how long a next may wait for a change (default and maximum 30,000). `seal` is the seal stamp of a reader that follows seals; an agent sends 2^64-1.
 
-A 200 next has type `application/vnd.detent.frames` and carries `X-Detent-Session-Version: 2`, `X-Detent-Session`, `X-Detent-Coding` and `X-Detent-Seal`. Its body is one frame per namespace that has something to send: a full copy, the entries after the cursor, or a drop. A 204 advances no cursor and asserts no linearizable freshness.
+A 200 next has type `application/vnd.detent.frames` and carries `X-Detent-Session`, `X-Detent-Coding` and `X-Detent-Seal`. Its body is one frame per namespace that has something to send: a full copy, the entries after the cursor, or a drop. A 204 advances no cursor and asserts no linearizable freshness.
 
 A 409 identifies `identity_changed` or `session_busy`; 410 identifies `session_expired`. Admission pressure returns a bounded 503, and separate request lanes preserve Close capacity when nexts are full. `session_busy` means the session's previous answer has not retired yet: the session stays open, and the reader asks again after a short wait.
 
@@ -180,8 +180,8 @@ A relay mirrors namespace history from a voter, or from another relay, through t
 
 | Endpoint | Request | Response |
 | --- | --- | --- |
-| `POST /v2/history/layouts` | `{"namespaces": [name, ...]}` | `200`, `application/vnd.detent.layouts`: each live name's layout at the voter's latest seal, the seal in the answer's header |
-| `POST /v2/history/file` | `{"namespace": name, "name": file}`, optionally with `"offset"` and `"length"` (above 0) together | `200`, `application/octet-stream`: the bytes of a file that the namespace's layout names, or at most `length` of them from `offset`; `404` otherwise, `416 range_not_satisfiable` for an offset at or past the file's end |
+| `POST /history/layouts` | `{"namespaces": [name, ...]}` | `200`, `application/vnd.detent.layouts`: each live name's layout at the voter's latest seal, the seal in the answer's header |
+| `POST /history/file` | `{"namespace": name, "name": file}`, optionally with `"offset"` and `"length"` (above 0) together | `200`, `application/octet-stream`: the bytes of a file that the namespace's layout names, or at most `length` of them from `offset`; `404` otherwise, `416 range_not_satisfiable` for an offset at or past the file's end |
 
 A layouts answer is built from the sealed state alone, so every voter at one seal gives the same bytes. A relay never adopts an answer at an older seal than it holds. A voter without a read lease, as for a session, answers both routes `503 not_ready`, so a reader stops following a voter cut off from the quorum within about 1 second and reads another. Both routes answer `503 history_unavailable` until positions are enabled and the history is sealed; a layouts request makes the leader propose the enabling entry, as a session does. A whole file larger than the reply bound answers `413 reply_bound`; a range answers at most the reply bound, so a reader reads any file in ranges and resumes from the bytes it holds.
 

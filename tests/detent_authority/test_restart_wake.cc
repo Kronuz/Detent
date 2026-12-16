@@ -105,11 +105,11 @@ ServiceOptions options(const std::filesystem::path &directory, const std::string
 long long since(Clock::time_point started) {
 	return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started).count();
 }
-// The /v1/health snapshot, and the number after `"key":` in it (nothing when it has no such field).
+// The /health snapshot, and the number after `"key":` in it (nothing when it has no such field).
 std::string health(Service &service) {
 	http::Request r;
 	r.method = "GET";
-	r.path = "/v1/health";
+	r.path = "/health";
 	Writer w;
 	detent_test::run_handle(service, r, w);
 	return w.body;
@@ -329,7 +329,7 @@ namespace {
 // The transaction that sets ns:key to `sequence`, on top of `revision`.
 Writer transaction(Service &service, unsigned sequence, unsigned revision) {
 	const auto n = std::to_string(sequence);
-	return call(service, "/v2/transactions",
+	return call(service, "/transactions",
 				"\"generation\":1,\"sequence\":" + n +
 					",\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:key\",\"value\":{\"default\":" + n +
 					"},\"expected_revision\":" + std::to_string(revision) +
@@ -410,7 +410,7 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 		if (round == 0) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
-				opened = call(service, "/v2/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
+				opened = call(service, "/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
 				if (opened.code != 200)
 					std::this_thread::sleep_for(std::chrono::milliseconds(20));
 			}
@@ -420,7 +420,7 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 			// A restarted voter answers once it leads again (an election of 100 to 200 ms).
 			Writer read;
 			for (unsigned attempt = 0; attempt < 300 && read.code != 200; ++attempt) {
-				read = call(service, "/v2/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
+				read = call(service, "/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
 				if (read.code != 200)
 					std::this_thread::sleep_for(std::chrono::milliseconds(20));
 			}

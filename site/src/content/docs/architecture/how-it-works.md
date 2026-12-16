@@ -482,7 +482,7 @@ it
 ([LOCAL_IMAGE_FORMAT.md](https://github.com/Kronuz/Detent/blob/main/docs/LOCAL_IMAGE_FORMAT.md)).
 It catches damage on pages nobody reads, and in the padding between pages, which
 no page digest covers. A damaged pack shows up in the coordinator status, as a
-warning in the agent's log, and in the relay's `/v1/health`
+warning in the agent's log, and in the relay's `/health`
 (`scrub_damaged_packs`, `scrub_source_failure`).
 
 **Repair is in progress** (step S3b). The design fails only the damaged

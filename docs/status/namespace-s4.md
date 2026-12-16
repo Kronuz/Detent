@@ -18,7 +18,7 @@ Frame SHA-256 is unchanged (`distribution` framing and the frame encoder), as is
 
 - `paged::hash_counts()` (pages, packs, metadata: calls and bytes), the new `paged::built_hash_counts()` (page and pack bytes hashed by builds to write their own generations), and `distribution::frame_hash_counts()` (frame SHA-256 bytes, encode and decode).
 - `delivery::HashStats` (`include/detent_delivery/hash_stats.hh`) composes them: `built_bytes()`, `checked_bytes()` (everything else the layer hashed: re-validation, first touch, restart), `total_bytes()` (adds frames).
-- Exposed per tier (a tier is a process): `CoordinatorStatus::hash`, the relay's `/v1/health` bundle fields `hash_page_bytes`, `hash_pack_bytes`, `hash_metadata_bytes`, `hash_frame_bytes`, `hash_built_bytes`, `hash_checked_bytes`, and the agent's log line after each publication.
+- Exposed per tier (a tier is a process): `CoordinatorStatus::hash`, the relay's `/health` bundle fields `hash_page_bytes`, `hash_pack_bytes`, `hash_metadata_bytes`, `hash_frame_bytes`, `hash_built_bytes`, `hash_checked_bytes`, and the agent's log line after each publication.
 
 ## Evidence
 

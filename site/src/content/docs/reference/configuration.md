@@ -197,7 +197,7 @@ The relay configuration accepts `max_clients` (default 1,024) and `service_limit
 
 ## Relay namespace mirror
 
-A relay configuration requires a `mirror` object: the relay mirrors namespace history from the authority's voters, or from another relay, and serves it to version 2 sessions and to downstream relays. Each of its credentials grants `namespaces` patterns.
+A relay configuration requires a `mirror` object: the relay mirrors namespace history from the authority's voters, or from another relay, and serves it to sessions and to downstream relays. Each of its credentials grants `namespaces` patterns.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -219,6 +219,6 @@ A managed source can set `authority_endpoints` to an array of up to eight object
 
 The coordinator tries members serially and stays on a successful member. Transport failures, unavailable authorities and follower read rejection permit rotation. Admission pressure and local storage failures retain the route. Authentication, authorization, TLS verification and unexpected identity or profile fail closed, including denials received while closing a session. Sessions and publication feedback remain bound to their opening endpoint.
 
-For pooled subscriptions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle: a member answers a version 2 Open or Next only while it holds a read lease from its leader, so a member cut off from the majority refuses it within about 1 second (976 ms) of its last contact and the agent moves to the next endpoint. The leader's answers are current; a follower's are bounded-stale, holding every write acknowledged more than about 1 second (988 ms) before the answer, and a session never moves backwards. A session's nexts already hold a read lease. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
+For pooled subscriptions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle: a member answers an Open or Next only while it holds a read lease from its leader, so a member cut off from the majority refuses it within about 1 second (976 ms) of its last contact and the agent moves to the next endpoint. The leader's answers are current; a follower's are bounded-stale, holding every write acknowledged more than about 1 second (988 ms) before the answer, and a session never moves backwards. A session's nexts already hold a read lease. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
 
 Pools contain authority endpoints. Relay Open does not establish current authority quorum. An agent consuming a relay must use a single relay endpoint.

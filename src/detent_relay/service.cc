@@ -31,7 +31,7 @@ std::size_t ordinal(h::RequestKind kind) {
 	throw http::RequestRejected(status, body, http::RejectionContent::Json);
 }
 // W8: what a downstream relay reads, answered from the mirror like the authority's own routes.
-bool history_route(std::string_view path) { return path == "/v2/history/layouts" || path == "/v2/history/file"; }
+bool history_route(std::string_view path) { return path == "/history/layouts" || path == "/history/file"; }
 void require(bool condition) {
 	if (!condition)
 		throw std::invalid_argument("invalid history request");
@@ -46,7 +46,7 @@ void parse_history(std::string_view path, std::string_view body, MirrorJob &job)
 	rapidjson::Document json;
 	json.Parse<rapidjson::kParseValidateEncodingFlag>(body.data(), body.size());
 	require(!json.HasParseError() && json.IsObject());
-	if (path == "/v2/history/layouts") {
+	if (path == "/history/layouts") {
 		require(json.MemberCount() == 1 && json.HasMember("namespaces") && json["namespaces"].IsArray() &&
 				json["namespaces"].Size() && json["namespaces"].Size() <= 4096);
 		job.kind = MirrorJob::Kind::Layouts;
@@ -294,7 +294,7 @@ struct Service::Extension final : http::RequestExtension {
 };
 std::unique_ptr<http::RequestExtension> Service::create_extension(const http::Request &request) try {
 	auto extension = std::make_unique<Extension>();
-	if (request.path == "/v1/health" && request.method == "GET") {
+	if (request.path == "/health" && request.method == "GET") {
 		if (!request.header("Transfer-Encoding").empty() ||
 			(!request.header("Content-Length").empty() && request.header("Content-Length") != "0"))
 			reject(400, "{\"error\":\"health_body_forbidden\"}");
@@ -309,7 +309,7 @@ std::unique_ptr<http::RequestExtension> Service::create_extension(const http::Re
 	reject(503, "{\"error\":\"admission_full\"}");
 }
 std::unique_ptr<http::BodySink> Service::on_request_body(http::Request &request) try {
-	if (request.path == "/v1/health" && request.method == "GET")
+	if (request.path == "/health" && request.method == "GET")
 		return nullptr;
 	class Sink final : public http::BodySink {
 		std::shared_ptr<d::SubscriptionRequests::Lease> lease_;
@@ -340,7 +340,7 @@ std::unique_ptr<http::BodySink> Service::on_request_body(http::Request &request)
 }
 task::task<void> Service::handle(http::Request &request, http::ResponseWriter &response) {
 	auto &p = *runtime_->impl_;
-	if (request.path == "/v1/health" && request.method == "GET") {
+	if (request.path == "/health" && request.method == "GET") {
 		std::shared_ptr<const d::OwnedBuffer> health;
 		{
 			std::lock_guard lock(p.mutex);

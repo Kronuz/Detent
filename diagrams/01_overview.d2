@@ -25,6 +25,6 @@ agent: Host agent\n(detent-agent) {
   shape: rectangle
 }
 
-publisher -> authority: "POST\n/v2/transactions"
+publisher -> authority: "POST\n/transactions"
 authority -> agent: "snapshot or\ndelta, TLS"
 agent -> reader: "immutable\ngenerations"

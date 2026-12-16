@@ -32,7 +32,7 @@ struct Following {
 	// it. A relay sends the seal its last sync read; an agent follows no seal and keeps 2^64-1 (D164).
 	std::uint64_t seal = UINT64_MAX;
 };
-// A W5 body (version 2). The request's cluster is the directory cursor's, else the first store
+// A W5 body. The request's cluster is the directory cursor's, else the first store
 // cursor's; a cursor of another cluster is sent as no store, which earns the same full copy.
 std::string namespace_session_body(SessionResponsePurpose, const Following &, bool compression,
 								   distribution::Identity session = {}, std::chrono::milliseconds wait = {});

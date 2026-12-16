@@ -2,7 +2,7 @@
 
 usage: test_relay_sigterm.py DETENT_AUTHORITY DETENT_RELAY TLS_FIXTURE [BOUND_MS]
 
-Three authority voters and a relay run in the foreground; eight clients loop HTTPS /v1/health on the
+Three authority voters and a relay run in the foreground; eight clients loop HTTPS /health on the
 relay (a new connection each). The relay gets SIGTERM and must exit 0 within --shutdown-timeout-ms;
 exit 0 says its drain found no admitted request unanswered. A response the relay began and did not
 finish fails the test. After the signal, a connection refused, reset or closed before any response
@@ -43,7 +43,7 @@ def request(port: int, context: ssl.SSLContext) -> str:
             context.wrap_socket(raw, server_hostname="localhost") as tls,
         ):
             tls.sendall(
-                b"GET /v1/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+                b"GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
             )
             while chunk := tls.recv(65536):
                 data += chunk

@@ -38,7 +38,7 @@ index d81d4d5c..b3175c92 100644
 -                    status = 0
 -                if status == 200:
 -                    _, observed = successful(
--                        "/v2/read", {"namespace": "ns", "keys": ["ns:key"]}
+-                        "/read", {"namespace": "ns", "keys": ["ns:key"]}
 -                    )
 -                    assert observed["key_revisions"]["ns:key"] == 2, observed
 -                print(

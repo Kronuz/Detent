@@ -32,7 +32,7 @@
 +            for sequence in range(3, 101):
 +                time.sleep(2)  # forced: a loaded host's degraded commit
 +                _, last_receipt = successful(
-+                    "/v2/transactions",
++                    "/transactions",
 +                    {
 +                        "generation": 1,
 +                        "sequence": sequence,
@@ -53,7 +53,7 @@
 -                if last >= 2 + LOG_ENTRIES // 2:
 -                    try:
 -                        checkpoints = [
--                            request(ports[index + 3], context, "/v1/health")[1]
+-                            request(ports[index + 3], context, "/health")[1]
 -                            for index in surviving
 -                        ]
 -                    except (OSError, http.client.HTTPException) as error:
@@ -66,7 +66,7 @@
 -                if last < 100:
 -                    last += 1
 -                    _, last_receipt = successful(
--                        "/v2/transactions",
+-                        "/transactions",
 -                        {
 -                            "generation": 1,
 -                            "sequence": last,
@@ -87,7 +87,7 @@
 -                    time.sleep(0.3)
 +                try:
 +                    checkpoints = [
-+                        request(ports[index + 3], context, "/v1/health")[1]
++                        request(ports[index + 3], context, "/health")[1]
 +                        for index in surviving
 +                    ]
 +                except (OSError, http.client.HTTPException) as error:
@@ -103,7 +103,7 @@
              deadline = time.monotonic() + 20
              while True:
                  try:
-                     health = request(ports[lagging + 3], context, "/v1/health")[1]
+                     health = request(ports[lagging + 3], context, "/health")[1]
                      if (
 -                        health.get("revision") == last
 +                        health.get("revision") == 100
@@ -114,15 +114,15 @@
                      "lagging voter did not install nonempty snapshot"
                  )
                  time.sleep(0.3)
--            _, replayed = successful("/v2/result", {"generation": 1, "sequence": last})
-+            _, replayed = successful("/v2/result", {"generation": 1, "sequence": 100})
+-            _, replayed = successful("/result", {"generation": 1, "sequence": last})
++            _, replayed = successful("/result", {"generation": 1, "sequence": 100})
              assert replayed == last_receipt
-             _, read = successful("/v2/read", {"namespace": "ns", "keys": ["ns:key"]})
+             _, read = successful("/read", {"namespace": "ns", "keys": ["ns:key"]})
 -            assert read["key_revisions"]["ns:key"] == last
 +            assert read["key_revisions"]["ns:key"] == 100
  
              _, continued = successful(
-                 "/v2/transactions",
+                 "/transactions",
                  {
                      "generation": 1,
 -                    "sequence": last + 1,
@@ -145,14 +145,14 @@
              children[replaced].kill()
              children[replaced].wait(timeout=5)
              _, after_election = successful(
-                 "/v2/read", {"namespace": "ns", "keys": ["ns:key"]}
+                 "/read", {"namespace": "ns", "keys": ["ns:key"]}
              )
 -            assert after_election["key_revisions"]["ns:key"] == last + 1
 -            _, retained = successful(
--                "/v2/result", {"generation": 1, "sequence": last + 1}
+-                "/result", {"generation": 1, "sequence": last + 1}
 -            )
 +            assert after_election["key_revisions"]["ns:key"] == 101
-+            _, retained = successful("/v2/result", {"generation": 1, "sequence": 101})
++            _, retained = successful("/result", {"generation": 1, "sequence": 101})
              assert retained == continued
              start(replaced)
              print(

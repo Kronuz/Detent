@@ -21,7 +21,7 @@ int main() {
 		{
 			d::RetirementRuntime runtime(account);
 			auto domain = runtime.domain(account, 64);
-			std::string open = "{\"version\":2,\"profile\":1,\"coding\":\"zstd\",\"namespaces\":[[\"app\"],[\"z\"]]}";
+			std::string open = "{\"profile\":1,\"coding\":\"zstd\",\"namespaces\":[[\"app\"],[\"z\"]]}";
 			auto input = body(account, open);
 			std::weak_ptr<d::OwnedBuffer> original = input;
 			auto parsed = h::parse_session_request(domain, h::RequestKind::Open, input);
@@ -32,14 +32,15 @@ int main() {
 			check(request.positions[0].name == "app" && request.positions[1].name == "z");
 			parsed.reset();
 			parsed = h::parse_session_request(
-				domain, h::RequestKind::Close, body(account, "{\"version\":2,\"session\":" + identity('a') + "}"));
+				domain, h::RequestKind::Close, body(account, "{\"session\":" + identity('a') + "}"));
 			check(parsed->request().kind == h::RequestKind::Close);
 			parsed.reset();
-			const auto next = "{\"version\":2,\"session\":" + identity('a') + ",\"namespaces\":[[\"a\"]],\"seal\":0";
+			const std::string removed = ",\"version\":2"; // the field no session body carries
+			const auto next = "{\"session\":" + identity('a') + ",\"namespaces\":[[\"a\"]],\"seal\":0";
 			for (auto malformed : {next + ",\"seal\":0}", next + ",\"extra\":0}",
-								   "{\"version\":1,\"session\":" + identity('a') + ",\"namespaces\":[[\"a\"]],\"seal\":0}",
-								   "{\"version\":2,\"session\":" + identity('A') + ",\"namespaces\":[[\"a\"]],\"seal\":0}",
-								   "{\"version\":2,\"session\":" + identity('0') + ",\"namespaces\":[[\"a\"]],\"seal\":0}",
+								   next + removed + "}",
+								   "{\"session\":" + identity('A') + ",\"namespaces\":[[\"a\"]],\"seal\":0}",
+								   "{\"session\":" + identity('0') + ",\"namespaces\":[[\"a\"]],\"seal\":0}",
 								   next + ",\"wait_ms\":30001}",
 								   std::string(65, '[') + "0" + std::string(65, ']'), std::string("{}\0", 3)}) {
 				bool refused = false;
@@ -57,7 +58,7 @@ int main() {
 				const auto number = std::to_string(i);
 				names += "[\"ns" + std::string(4 - number.size(), '0') + number + "\"]";
 			}
-			open = "{\"version\":2,\"profile\":1,\"coding\":\"raw\",\"namespaces\":[" + names + "]}";
+			open = "{\"profile\":1,\"coding\":\"raw\",\"namespaces\":[" + names + "]}";
 			parsed = h::parse_session_request(domain, h::RequestKind::Open, body(account, open));
 			check(parsed->request().positions.size() == 4096 && !parsed->request().compressed);
 			std::cout << "{\"namespaces\":4096,\"parser_capacity\":" << parsed->storage_capacity() << "}\n";
@@ -74,7 +75,7 @@ int main() {
 			{
 				d::RetirementRuntime pressure_runtime(pressure_account);
 				auto pressure_domain = pressure_runtime.domain(pressure_account, 4);
-				auto input = body(pressure_account, "{\"version\":2,\"session\":" + identity('a') + "}");
+				auto input = body(pressure_account, "{\"session\":" + identity('a') + "}");
 				auto full = pressure_account->admit(pressure_account->limit() - pressure_account->used());
 				refused = false;
 				try {
@@ -109,7 +110,7 @@ int main() {
 					return false;
 				};
 				auto opened = v2(h::RequestKind::Open,
-								 "{\"version\":2,\"profile\":1,\"coding\":\"zstd\",\"cluster\":" + identity('1') +
+								 "{\"profile\":1,\"coding\":\"zstd\",\"cluster\":" + identity('1') +
 									 ",\"namespaces\":[[\"app\"],[\"pay\"," + identity('2') + ",41]],\"all\":7,"
 									 "\"wait_ms\":0}");
 				const auto &request = opened->request();
@@ -124,12 +125,12 @@ int main() {
 				opened.reset();
 				// A first start: no cluster, no store, everything granted from the directory's start.
 				opened = v2(h::RequestKind::Open,
-							"{\"version\":2,\"profile\":1,\"coding\":\"raw\",\"namespaces\":[],\"all\":0}");
+							"{\"profile\":1,\"coding\":\"raw\",\"namespaces\":[],\"all\":0}");
 				check(opened->request().positions.empty() && opened->request().all == d::DirectoryCursor{} &&
 					  opened->request().wait_ms == 30000 && !opened->request().pages &&
 					  opened->request().records.empty());
 				opened.reset();
-				opened = v2(h::RequestKind::Next, "{\"version\":2,\"session\":" + identity('a') + ",\"cluster\":" +
+				opened = v2(h::RequestKind::Next, "{\"session\":" + identity('a') + ",\"cluster\":" +
 													  identity('1') + ",\"namespaces\":[[\"pay\"," + identity('2') +
 													  ",42]],\"wait_ms\":250,\"seal\":7}");
 				check(opened->request().session[0] == '\xaa' && opened->request().positions.size() == 1 &&
@@ -137,20 +138,20 @@ int main() {
 					  opened->request().wait_ms == 250 && opened->request().seal == 7);
 				opened.reset();
 				// An agent's stamp (D164): the largest seal.
-				opened = v2(h::RequestKind::Next, "{\"version\":2,\"session\":" + identity('a') +
+				opened = v2(h::RequestKind::Next, "{\"session\":" + identity('a') +
 													  ",\"namespaces\":[[\"a\"]],\"seal\":18446744073709551615}");
 				check(opened->request().seal == UINT64_MAX);
 				opened.reset();
 				// DD3: open asks for page transfers and names the namespaces asked as records; next does not.
-				opened = v2(h::RequestKind::Open, "{\"version\":2,\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"a\"],"
+				opened = v2(h::RequestKind::Open, "{\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"a\"],"
 												  "[\"b\"]],\"pages\":true,\"records\":[\"a\",\"z\"]}");
 				check(opened->request().pages && opened->request().records.size() == 2 &&
 					  opened->request().records[0] == "a" && opened->request().records[1] == "z");
 				opened.reset();
-				opened = v2(h::RequestKind::Close, "{\"version\":2,\"session\":" + identity('a') + "}");
+				opened = v2(h::RequestKind::Close, "{\"session\":" + identity('a') + "}");
 				check(opened->request().session[0] == '\xaa');
 				opened.reset();
-				const auto open2 = std::string("{\"version\":2,\"profile\":1,\"coding\":\"raw\",");
+				const auto open2 = std::string("{\"profile\":1,\"coding\":\"raw\",");
 				for (auto bad : {
 						 open2 + "\"namespaces\":[[\"b\"],[\"a\"]]}",					   // out of order
 						 open2 + "\"namespaces\":[[\"a\"],[\"a\"]]}",					   // duplicate
@@ -164,25 +165,25 @@ int main() {
 							 ",1]]}",															   // zero incarnation
 						 open2 + "\"namespaces\":[[\"a\"]],\"wait_ms\":30001}",			   // wait bound
 						 open2 + "\"namespaces\":[[\"a\"]],\"scope\":" + identity('4', 64) + "}", // v1 field
-						 std::string("{\"version\":3,\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"a\"]]}"),
+						 open2 + "\"namespaces\":[[\"a\"]]" + removed + "}", // the removed version field
 						 open2 + "\"namespaces\":[[\"a\"]],\"pages\":false}",						   // pages is true or absent
 						 open2 + "\"namespaces\":[[\"a\"]],\"records\":[]}",						   // empty records
 						 open2 + "\"namespaces\":[[\"a\"]],\"records\":[\"b\",\"a\"]}",			   // records out of order
 						 open2 + "\"namespaces\":[[\"a\"]],\"records\":[\"a b\"]}",					   // records name
 					 })
 					check(refused_v2(h::RequestKind::Open, bad));
-				const auto next2 = "{\"version\":2,\"session\":" + identity('a') + ",\"namespaces\":[[\"a\"]]";
+				const auto next2 = "{\"session\":" + identity('a') + ",\"namespaces\":[[\"a\"]]";
 				check(refused_v2(h::RequestKind::Next, next2 + "}"));					   // no seal
 				check(refused_v2(h::RequestKind::Next, next2 + ",\"seal\":-1}"));		   // seal not a count
 				check(refused_v2(h::RequestKind::Next, next2 + ",\"seal\":\"1\"}"));	   // seal not a number
 				check(refused_v2(h::RequestKind::Next, next2 + ",\"seal\":0,\"after\":1}")); // v1 field
 				check(refused_v2(h::RequestKind::Next, next2 + ",\"seal\":0,\"pages\":true}")); // open only
 				check(refused_v2(h::RequestKind::Next, next2 + ",\"seal\":0,\"records\":[\"a\"]}"));
-				check(refused_v2(h::RequestKind::Close, "{\"version\":2,\"session\":" + identity('a') +
+				check(refused_v2(h::RequestKind::Close, "{\"session\":" + identity('a') +
 															",\"namespaces\":[]}"));
 			}
-			check(h::classify_session_route("/v2/distribution/session/next") == h::RequestKind::Next);
-			check(!h::classify_session_route("/v2/distribution/session/next/extra"));
+			check(h::classify_session_route("/distribution/session/next") == h::RequestKind::Next);
+			check(!h::classify_session_route("/distribution/session/next/extra"));
 			domain.close().wait();
 			check(original.expired());
 		}

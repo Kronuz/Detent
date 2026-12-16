@@ -27,7 +27,7 @@ host: "Each host" {
   client -> gens: "map, read"
   shell -> gens: "map, read"
 }
-producer -> authority: "POST /v2/transactions"
+producer -> authority: "POST /transactions"
 authority -> relay: "history mirror"
 relay -> host.agent: "frames (W5 session)"
 authority -> host.agent: "or direct"

@@ -724,7 +724,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			   (owned_node->worker().role() == kronuz::consensus::Role::Leader ||
 				Clock::now() - leader_contact <= std::chrono::milliseconds(options_.node.timing.election_max));
 	};
-	// `/v1/health` `ready`; the history routes answer only while it holds (W8).
+	// `/health` `ready`; the history routes answer only while it holds (W8).
 	auto serving = [&] { return owned_node->worker().ready() && leader_alive(); };
 	auto publish_health = [&] {
 		auto &node = *owned_node;
@@ -1258,7 +1258,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				read_head = (read_head + 1) % ready_reads.size();
 				--read_count;
 			}
-			// W5/W6 sessions (version 2): every next answers from history (D6), or waits for a change.
+			// W5/W6 sessions: every next answers from history (D6), or waits for a change.
 			{
 				const auto capacity = options_.subscription_requests.opens + options_.subscription_requests.polls +
 									  options_.subscription_requests.closes;
@@ -1362,7 +1362,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							if (result != SessionResult::Accepted)
 								complete(held, session_reply(result));
 							else
-								complete(held, {200, "{\"version\":2,\"session\":\"" + hex(task.session) +
+								complete(held, {200, "{\"session\":\"" + hex(task.session) +
 														 "\",\"wait_ms\":" +
 														 std::to_string(options_.subscription_wait.count()) + "}"});
 							continue;
@@ -1489,7 +1489,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 									http::Response metadata;
 									metadata.status = 200;
 									metadata.content_type = "application/vnd.detent.frames";
-									metadata.headers.emplace_back("X-Detent-Session-Version", "2");
 									metadata.headers.emplace_back("X-Detent-Session", hex(slot.task->session));
 									metadata.headers.emplace_back("X-Detent-Coding",
 																  slot.task->compressed ? "zstd" : "raw");

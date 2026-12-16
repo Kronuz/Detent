@@ -83,18 +83,18 @@ detent-authority --config detent-authority.json --daemonize
 detent-authority --status --config detent-authority.json
 ```
 
-The authority binds `127.0.0.1` and defaults to port 8317. It rejects legacy multicast and legacy persistence overrides. Service managers should run it in the foreground; use the configuration and directory ownership conventions in [SERVICES.md](SERVICES.md). This profile has one voter and local disk durability, with no replicated availability. It does not serve legacy `/v1/snapshot` distribution to agents; that integration follows the authenticated transport component.
+The authority binds `127.0.0.1` and defaults to port 8317. It rejects legacy multicast and legacy persistence overrides. Service managers should run it in the foreground; use the configuration and directory ownership conventions in [SERVICES.md](SERVICES.md). This profile has one voter and local disk durability, with no replicated availability. It does not serve legacy `/snapshot` distribution to agents; that integration follows the authenticated transport component.
 
 Each request uses `Authorization: Bearer TOKEN` and carries the exact `cluster`, `group` and `epoch` fields. Producer identity comes from the credential, never JSON. Duplicate JSON fields, including nested knob definitions and override objects, are rejected before proposal. Namespace authorization covers transactions and strong reads. Result lookup is limited to that producer's session. Credential rotation preserves the producer name; changing restore identity fences older requests.
 
 | Endpoint | Additional JSON fields |
 |---|---|
-| `POST /v2/open` | `expected_generation`, nonzero 32-hex-character `nonce` |
-| `POST /v2/close` | `generation` |
-| `POST /v2/transactions` | `generation`, `sequence`, `namespace`, optional `expected_namespace`, `operations` |
-| `POST /v2/read` | `namespace`, unique `keys` (at most 128) |
-| `POST /v2/result` | `generation`, `sequence` |
-| `GET /v1/health` | None; loopback status is unauthenticated |
+| `POST /open` | `expected_generation`, nonzero 32-hex-character `nonce` |
+| `POST /close` | `generation` |
+| `POST /transactions` | `generation`, `sequence`, `namespace`, optional `expected_namespace`, `operations` |
+| `POST /read` | `namespace`, unique `keys` (at most 128) |
+| `POST /result` | `generation`, `sequence` |
+| `GET /health` | None; loopback status is unauthenticated |
 
 An operation supplies `key` and `value`, using the knob definition schema (`{"default":42}`, or `{"default":0,"rollout_pct":10,"rollout_value":1}`) or `null` for deletion. Omit `expected_revision` for unconditional replacement, use a positive modification revision to compare an existing key, or use zero together with `absent_namespace_revision` to compare absence.
 

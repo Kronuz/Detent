@@ -248,7 +248,7 @@ class Authority:
             refusal = "no request yet"
             while member.process.returncode is None:
                 try:
-                    await self.request(index, "/v1/health")
+                    await self.request(index, "/health")
                     return
                 except (OSError, http.client.HTTPException) as error:
                     refusal = repr(error)
@@ -401,7 +401,7 @@ class Authority:
                 if index in self.excluded:
                     continue
                 try:
-                    status, health = await self.request(index, "/v1/health")
+                    status, health = await self.request(index, "/health")
                     if (
                         status == 200
                         and health.get("role") == 2

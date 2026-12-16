@@ -26,7 +26,7 @@ Legacy single-endpoint managed sources retry one configured endpoint. In the pin
 
 ## Discovery bound
 
-A member answers a version 2 Open and Next only while it holds a read lease from its leader ([voter read freshness](design/voter-read-freshness.md)), which ends 976 ms after its last answer to that leader. A pooled agent whose session is at a member cut off from the majority reaches a majority member within the sum, over the cut-off members it tries first, of each one's cost:
+A member answers an Open and Next only while it holds a read lease from its leader ([voter read freshness](design/voter-read-freshness.md)), which ends 976 ms after its last answer to that leader. A pooled agent whose session is at a member cut off from the majority reaches a majority member within the sum, over the cut-off members it tries first, of each one's cost:
 
 1. Until the member's lease ends, at most 976 ms after the cut: its answers, bounded-stale.
 2. A Next parked then, or any request after: one refusal (`not_ready` for a Next, `source_not_leader` for the refresh's Open) at once, then the next endpoint at once.

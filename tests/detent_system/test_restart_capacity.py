@@ -84,7 +84,7 @@ async def run(arguments: argparse.Namespace) -> None:
         await authority.start()
         writers = Writers(authority, new, 1, 1)
         opened = await writers.successful(
-            0, "/v2/open", {"expected_generation": 0, "nonce": f"{1:032x}"}
+            0, "/open", {"expected_generation": 0, "nonce": f"{1:032x}"}
         )
         check(
             opened.get("generation") == 1, f"unexpected producer generation: {opened}"
@@ -154,7 +154,7 @@ async def run(arguments: argparse.Namespace) -> None:
 
         retried = await writers.successful(
             0,
-            "/v2/transactions",
+            "/transactions",
             {
                 "generation": 1,
                 "sequence": refused_sequence,

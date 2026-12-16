@@ -38,7 +38,7 @@ def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
             started = time.monotonic()
             try:
                 code, reply = request(
-                    "/v2/open",
+                    "/open",
                     {"expected_generation": 0, "nonce": f"{index + 1:032x}"},
                     token,
                 )
@@ -46,7 +46,7 @@ def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
                     return index, code, reply, time.monotonic() - started
                 assert reply["generation"] == 1, reply
                 code, reply = request(
-                    "/v2/transactions",
+                    "/transactions",
                     {
                         "generation": 1,
                         "sequence": 1,
@@ -117,7 +117,7 @@ def verify_receipts(request: Request, retained: dict[int, dict[str, Any]]) -> No
     writer_credentials = credentials()
     for index, expected in retained.items():
         code, actual = request(
-            "/v2/result",
+            "/result",
             {"generation": 1, "sequence": 1},
             writer_credentials[index]["token"],
         )

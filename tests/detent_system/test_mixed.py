@@ -49,9 +49,9 @@ class ModelAuthority:
         if fields is None:
             raise ValueError("model authority requires request fields")
         self.commands.append((producer, path, copy.deepcopy(fields)))
-        if path == "/v2/open":
+        if path == "/open":
             return 200, {"generation": 1}
-        if path == "/v2/read":
+        if path == "/read":
             keys = fields["keys"]
             knobs = {
                 key: copy.deepcopy(self.knobs[key]) for key in keys if key in self.knobs
@@ -70,9 +70,9 @@ class ModelAuthority:
             }
         sequence = int(fields["sequence"])
         identity = (producer, sequence)
-        if path == "/v2/result":
+        if path == "/result":
             receipt = self.receipts[identity]
-        elif path == "/v2/transactions":
+        elif path == "/transactions":
             if identity in self.receipts:
                 receipt = self.receipts[identity]
             else:
@@ -222,7 +222,7 @@ class MixedTests(unittest.IsolatedAsyncioTestCase):
         commands = [
             fields
             for _, path, fields in authority.commands[before:]
-            if path == "/v2/transactions"
+            if path == "/transactions"
         ]
         self.assertEqual(
             [len(fields["operations"]) for fields in commands], [128] * 7 + [104]
@@ -250,7 +250,7 @@ class MixedTests(unittest.IsolatedAsyncioTestCase):
         commands = [
             fields
             for _, path, fields in authority.commands
-            if path == "/v2/transactions"
+            if path == "/transactions"
         ]
         self.assertIn("expected_revision", commands[-1]["operations"][0])
         await writers.phase("verify")

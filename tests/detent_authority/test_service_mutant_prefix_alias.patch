@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/service.cc b/src/detent_authority/service.cc
+index e66746d4..3fb6a5df 100644
+--- a/src/detent_authority/service.cc
++++ b/src/detent_authority/service.cc
+@@ -228,6 +228,8 @@ std::shared_ptr<Service::Admission> Service::admit(const http::Request &request)
+ 	return admission;
+ }
+ std::unique_ptr<http::RequestExtension> Service::create_extension(const http::Request &request) {
++	if (request.path.starts_with("/v1/") || request.path.starts_with("/v2/"))
++		const_cast<http::Request &>(request).path.erase(0, 3);
+ 	if (request.path == "/health" && request.method == "GET") {
+ 		if (!request.header("Transfer-Encoding").empty() ||
+ 			(!request.header("Content-Length").empty() && request.header("Content-Length") != "0"))

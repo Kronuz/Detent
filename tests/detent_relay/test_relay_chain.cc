@@ -270,7 +270,7 @@ std::vector<std::optional<d::NamespaceCursor>> cursors(const Identity &cluster, 
 struct Totals {
 	std::uint64_t files = 0, answers = 0, answer_bytes = 0, steps = 0, unsealed_drops = 0;
 };
-// Voter `i`'s own layouts answer (W8's `/v2/history/layouts`), encoded; nothing between its table and
+// Voter `i`'s own layouts answer (W8's `/history/layouts`), encoded; nothing between its table and
 // its sealed state.
 std::array<LayoutExport, 3> exporters;
 std::optional<std::string> exported(Cluster &group, unsigned i) {

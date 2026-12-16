@@ -1,7 +1,7 @@
 """A three-voter authority at rest wakes only for its deadlines and its peers' frames (D124).
 
 Three daemon processes elect a leader, commit one transaction and then sit idle for 10 s.
-Each voter's `/v1/health` gives its owner turns (`owner_turn_ns.count`) and the frames it
+Each voter's `/health` gives its owner turns (`owner_turn_ns.count`) and the frames it
 admitted (`peer_decoded_to_admitted_ns`), read at both ends of the window:
 
 1. Turns: at most twice the wakes the window owes, its frames plus its deadlines (a health
@@ -144,7 +144,7 @@ def main() -> int:
     context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
 
     def health(index: int) -> dict[str, Any]:
-        status, body = request(ports[index + 3], context, "/v1/health")
+        status, body = request(ports[index + 3], context, "/health")
         assert status in (200, 503), (status, body)
         return body
 
@@ -194,9 +194,9 @@ def main() -> int:
                     stderr=subprocess.STDOUT,
                 )
             )
-        settled("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+        settled("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         settled(
-            "/v2/transactions",
+            "/transactions",
             {
                 "generation": 1,
                 "sequence": 1,

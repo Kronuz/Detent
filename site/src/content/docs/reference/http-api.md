@@ -7,13 +7,13 @@ with JSON bodies, over TLS when its configuration enables publisher TLS.
 
 | Endpoints | Authentication |
 | --- | --- |
-| [`/v2/*`](/Detent/reference/http-api/authority/) | Bearer token |
-| [`/v1/health`](/Detent/reference/http-api/health/) | None |
+| [Every route but `/health`](/Detent/reference/http-api/authority/) | Bearer token |
+| [`/health`](/Detent/reference/http-api/health/) | None |
 
 Examples on these pages are written as REST snippets:
 
 ```rest
-GET /v1/health
+GET /health
 ```
 
 <!-- e2e:begin
@@ -32,5 +32,5 @@ against `http://localhost:8317`.
 2. **Errors are JSON.** A rejected request returns `{"error":"..."}` with an
    appropriate status code. Authentication and body-admission failures close
    the connection.
-3. **Identity is exact.** Every `/v2` request names the authority's `cluster`,
+3. **Identity is exact.** Every authority request names the authority's `cluster`,
    `group` and `epoch`.

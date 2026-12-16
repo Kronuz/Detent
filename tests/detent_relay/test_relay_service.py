@@ -10,7 +10,7 @@ A2: A and B restart, fetch no file their mirror holds, and answer unchanged. At 
 wait on their upstreams and make no sync (relay-mirror-idle-wake).
 A3: the relays refuse member routes and a `voters` configuration and link no consensus.
 A5: a voter cut off from its leader (two voters stopped) refuses both history routes 503 `not_ready`,
-its read lease ended, while its `/v1/health` reports it not ready, also from its return when it was
+its read lease ended, while its `/health` reports it not ready, also from its return when it was
 stopped itself; relay D, reading it first, adopts nothing from it at its start and syncs nothing from
 it at D's seal, then converges with the live quorum once one voter resumes (voter-read-freshness A2,
 D101).
@@ -101,7 +101,7 @@ class Proxy:
                     return
                 if (
                     busy
-                    and self.path == "/v2/distribution/session/next"
+                    and self.path == "/distribution/session/next"
                     and next(nexts) % 2
                 ):
                     proxy.busy += 1
@@ -111,7 +111,7 @@ class Proxy:
                         b'{"error":"session_busy"}',
                     )
                     return
-                layouts = self.path == "/v2/history/layouts"
+                layouts = self.path == "/history/layouts"
                 if layouts and proxy.lagging and proxy.first:
                     proxy.stale += 1
                     self.answer(*proxy.first)
@@ -417,7 +417,7 @@ class Run:
 
     def health(self, port: int) -> dict[str, Any] | None:
         try:
-            status, body = self.call(port, "/v1/health")
+            status, body = self.call(port, "/health")
         except (OSError, http.client.HTTPException):
             return None
         return json.loads(body) if status == 200 else None
@@ -491,7 +491,7 @@ class Run:
             try:
                 status, _ = self.call(
                     self.http[self.leader()],
-                    "/v2/history/layouts",
+                    "/history/layouts",
                     {"namespaces": NAMES},
                     MIRROR,
                 )
@@ -534,7 +534,7 @@ class Run:
                     {"key": f"{name}:k{(step + salt + 1) % 5}", "value": None}
                 )
             receipt = self.write(
-                "/v2/transactions",
+                "/transactions",
                 {
                     "generation": 1,
                     "sequence": self.sequence,
@@ -585,17 +585,16 @@ class Run:
         names = [[name] for name in NAMES]
         status, body = self.call(
             port,
-            "/v2/distribution/session/open",
-            {"version": 2, "profile": 1, "coding": "raw", "namespaces": names},
+            "/distribution/session/open",
+            {"profile": 1, "coding": "raw", "namespaces": names},
             token,
         )
         check(status == 200, f"session open at {port} answered {status}: {body!r}")
         session = json.loads(body)["session"]
         status, body = self.call(
             port,
-            "/v2/distribution/session/next",
+            "/distribution/session/next",
             {
-                "version": 2,
                 "session": session,
                 "namespaces": names,
                 "wait_ms": 0,
@@ -683,14 +682,14 @@ class Run:
 
     def a3(self) -> None:
         for path in (
-            "/v2/open",
-            "/v2/close",
-            "/v2/transactions",
-            "/v2/read",
-            "/v2/result",
-            "/v2/distribution",
-            "/v1/transactions",
-            "/v2/administer",
+            "/open",
+            "/close",
+            "/transactions",
+            "/read",
+            "/result",
+            "/distribution",
+            "/transactions",
+            "/administer",
         ):
             for name in ("a", "b"):
                 status, _ = self.call(
@@ -703,6 +702,28 @@ class Run:
                     status == 404,
                     f"relay {name} answered member route {path} with {status}",
                 )
+        self.old_paths_are_gone()
+
+    def old_paths_are_gone(self) -> None:
+        """No route carries a version prefix: the old paths are 404 on the authority and the relays."""
+        routes = (
+            "/open",
+            "/read",
+            "/history/layouts",
+            "/history/file",
+            "/distribution/session/open",
+            "/distribution/session/next",
+            "/distribution/session/close",
+        )
+        for who, (port, token) in self.endpoints().items():
+            for prefix in ("/v1", "/v2"):
+                status, _ = self.call(port, prefix + "/health")
+                check(status == 404, f"{who} answered {prefix}/health with {status}")
+                for route in routes:
+                    status, _ = self.call(port, prefix + route, CONTEXT, token)
+                    check(status == 404, f"{who} answered {prefix}{route} with {status}")
+            status, _ = self.call(port, "/health")
+            check(status == 200, f"{who} answered /health with {status}")
         # A relay configured as a member does not start.
         bad = self.relay_configuration("a", self.http, MIRROR, voters=[{"id": 1}])
         refused = subprocess.run(
@@ -733,7 +754,7 @@ class Run:
     # A5 (D99, D101): a voter cut off from its leader refuses the history routes.
     def refuses(self, index: int, returned: float | None = None) -> dict[str, Any]:
         """Checks voter `index`, cut off from its leader, answers both history routes 503
-        `not_ready` (its read lease ended) while its `/v1/health` reports it not ready, for a
+        `not_ready` (its read lease ended) while its `/health` reports it not ready, for a
         second, and never reports ready again meanwhile. With `returned`, when it resumed from a
         stop of `election_max` or more, the second starts there and every answer must refuse,
         before its health (published every 250 ms) catches up: the leader frames queued during the
@@ -758,8 +779,8 @@ class Run:
                 f"voter {index}, knowing no leader, reported ready again: {health}",
             )
             for path, body in (
-                ("/v2/history/layouts", {"namespaces": NAMES}),
-                ("/v2/history/file", {"namespace": "a", "name": "absent"}),
+                ("/history/layouts", {"namespaces": NAMES}),
+                ("/history/file", {"namespace": "a", "name": "absent"}),
             ):
                 status, answer = self.call(port, path, body, MIRROR)
                 check(
@@ -926,7 +947,7 @@ def main() -> int:
         run.voters()
         run.leader()
         run.positioned()
-        run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+        run.write("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         run.churn(12, 0)  # history before any relay
         run.upstreams = {
             "a": (run.http, MIRROR),

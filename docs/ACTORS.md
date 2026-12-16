@@ -39,7 +39,7 @@ A **generation** is one immutable, complete copy of the knob state on disk. An a
 
 **What.** A producer writes knob changes. Detent ships no producer binary: it is your service, a deployment tool or `curl`, holding a bearer token from the authority's secrets file (`credentials`).
 
-**How.** Every request is an HTTPS `POST` with `Authorization: Bearer TOKEN` and the authority identity (`cluster`, `group`, `epoch`) in its JSON body. The producer opens a session with `POST /v2/open`, writes with `POST /v2/transactions` and ends with `POST /v2/close`. A transaction changes keys in one namespace atomically; it carries the session `generation`, a contiguous `sequence` and its `operations`. `POST /v2/read` and `POST /v2/result` give quorum reads and look up a past outcome. A credential with `"publish": false` gets `403` from the three write endpoints. The [authority API](../site/src/content/docs/reference/http-api/authority.md) lists the fields.
+**How.** Every request is an HTTPS `POST` with `Authorization: Bearer TOKEN` and the authority identity (`cluster`, `group`, `epoch`) in its JSON body. The producer opens a session with `POST /open`, writes with `POST /transactions` and ends with `POST /close`. A transaction changes keys in one namespace atomically; it carries the session `generation`, a contiguous `sequence` and its `operations`. `POST /read` and `POST /result` give quorum reads and look up a past outcome. A credential with `"publish": false` gets `403` from the three write endpoints. The [authority API](../site/src/content/docs/reference/http-api/authority.md) lists the fields.
 
 **What it stores.** The authority keeps the last 256 results of a session, so the producer keeps the exact request until it learns the outcome. On an unknown outcome it retries with the same generation, sequence and contents; a new sequence can apply the change twice.
 
@@ -53,7 +53,7 @@ A **generation** is one immutable, complete copy of the knob state on disk. An a
 
 **How.** One `detent-authority --config detent-authority.json` process per voter. Each voter has two listeners:
 
-1. The producer listener, on `publisher_bind` (loopback by default) and `--port` (8317 by default). It serves `/v2/open`, `/v2/close`, `/v2/transactions`, `/v2/read`, `/v2/result`, `POST /v2/distribution/session/open`, `/next` and `/close` (one session per follower), and `GET /v1/health`.
+1. The producer listener, on `publisher_bind` (loopback by default) and `--port` (8317 by default). It serves `/open`, `/close`, `/transactions`, `/read`, `/result`, `POST /distribution/session/open`, `/next` and `/close` (one session per follower), and `GET /health`.
 2. The peer listener, on this voter's `host` and `port` from the `voters` list. Voters replicate over mutually authenticated TLS (`peer_tls`), and each voter pins every peer's certificate by its SHA-256 fingerprint.
 
 The configuration either omits `voters` (a single voter, for development) or lists a fixed, odd set of 3, 5 or 7 voters with `node` naming the local one. Membership does not change in place. Only the leader commits: it groups up to 64 producers' transactions per log entry, waits up to 5 ms to fill a group, and answers a producer once a majority has the entry on disk and the leader has applied it. Followers do not forward producer requests.
@@ -73,7 +73,7 @@ The configuration either omits `voters` (a single voter, for development) or lis
 
 **What.** The relay is optional fan-out. It mirrors the sealed history of a fixed list of namespaces from the authority's voters, or from another relay, into its own durable directory and serves many agents from it, so the authority sees one reader instead of one per host. It is a reader, never a consensus member.
 
-**How.** Upstream, the mirror reads the `upstreams` in turn: it syncs the namespaces' history over `/v2/history/layouts` and `/v2/history/file` and waits for new seals with a session `next`, using the relay's credential at the authority ([the relay guide](RELAY.md)). Downstream, the relay listens with TLS on `127.0.0.1:8318` by default and serves the same W5 session routes as the authority, `POST /v2/distribution/session/open`, `/next` and `/close`, the two history routes a downstream relay reads and `GET /v1/health`. A downstream bearer token in `credentials` grants namespace patterns. Each `next` is answered from the mirror, namespace by namespace: the entries after the agent's cursor, compacted blocks, or a full copy. The relay keeps no cache of encoded updates.
+**How.** Upstream, the mirror reads the `upstreams` in turn: it syncs the namespaces' history over `/history/layouts` and `/history/file` and waits for new seals with a session `next`, using the relay's credential at the authority ([the relay guide](RELAY.md)). Downstream, the relay listens with TLS on `127.0.0.1:8318` by default and serves the same W5 session routes as the authority, `POST /distribution/session/open`, `/next` and `/close`, the two history routes a downstream relay reads and `GET /health`. A downstream bearer token in `credentials` grants namespace patterns. Each `next` is answered from the mirror, namespace by namespace: the entries after the agent's cursor, compacted blocks, or a full copy. The relay keeps no cache of encoded updates.
 
 **What it stores.** The mirror's `directory`, holding the namespaces' sealed history, private to the service account ([file permissions](../site/src/content/docs/reference/configuration.md#file-permissions)).
 
@@ -90,7 +90,7 @@ The configuration either omits `voters` (a single voter, for development) or lis
 
 **What.** One agent per host receives frames and publishes immutable local generations, so every process on the host reads the same state without its own network connection.
 
-**How.** `detent-agent --managed managed.json` connects to one authority endpoint, a pool of up to eight authority endpoints (`authority_endpoints`), or one relay, always over verified TLS with a bearer token. it opens one session (`POST /v2/distribution/session/open`), then asks `/next` and waits for the answer.
+**How.** `detent-agent --managed managed.json` connects to one authority endpoint, a pool of up to eight authority endpoints (`authority_endpoints`), or one relay, always over verified TLS with a bearer token. it opens one session (`POST /distribution/session/open`), then asks `/next` and waits for the answer.
 
 Each `next` carries the agent's cursor for every namespace it follows (a store's incarnation and position). The agent validates the frames it gets against the generation it already has, builds the next generation, syncs it, and atomically replaces `selected`. A failed update leaves the previous selection in place.
 
@@ -140,7 +140,7 @@ Without `--managed` (or `managed_path`), `detent-agent` exits with `no source co
 
 ![The path of one change from producer to client](diagrams/actors-write-to-read.png)
 
-1. The producer sends `POST /v2/transactions` to the leader voter.
+1. The producer sends `POST /transactions` to the leader voter.
 2. The leader appends the entry to its journal and replicates it to the followers.
 3. Once a majority has the entry on disk, the leader applies it, assigns the revision and answers the producer.
 4. The relay, subscribed to the leader, receives a delta and publishes its own durable generation.

@@ -68,7 +68,7 @@ async def relay_snapshot(cohort: ManagedCohort, evidence: Evidence, phase: str) 
     total = 0
     for index, port in enumerate(cohort.relay_ports):
         status, health = await cohort.authority.request(
-            0, "/v1/health", endpoint_port=port
+            0, "/health", endpoint_port=port
         )
         retained = health.get("sessions")
         if status != 200 or type(retained) is not int or retained < 0:
@@ -438,7 +438,7 @@ async def run(arguments: argparse.Namespace) -> None:
                         await writers.phase("verify")
                         barrier = await writers.successful(
                             0,
-                            "/v2/read",
+                            "/read",
                             {
                                 "namespace": authority.namespace(0),
                                 "keys": [f"{authority.namespace(0)}:key0"],

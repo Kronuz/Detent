@@ -151,7 +151,7 @@ class Authority:
         while True:
             assert self.child.poll() is None, "authority exited at startup"
             try:
-                status, _, body = self.call("/v1/health", None, 2)
+                status, _, body = self.call("/health", None, 2)
                 if status == 200 and json.loads(body).get("role") == 2:
                     break
             except OSError:
@@ -159,7 +159,7 @@ class Authority:
             assert time.monotonic() < deadline, "authority did not lead"
             time.sleep(0.05)
         for _ in range(200):
-            status, _, body = self.call("/v2/open", CTX | {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+            status, _, body = self.call("/open", CTX | {"expected_generation": 0, "nonce": "6e" + "00" * 15})
             if status == 200:
                 return
             time.sleep(0.05)
@@ -168,25 +168,25 @@ class Authority:
     def write(self, namespace: str, operations: list[dict[str, Any]]) -> None:
         self.sequence += 1
         status, _, body = self.retry(
-            "/v2/transactions",
+            "/transactions",
             CTX | {"generation": 1, "sequence": self.sequence, "namespace": namespace, "operations": operations},
         )
         assert status == 200, (status, body[:300])
 
     def open_session(self, names: list[list[str]]) -> str:
         status, _, body = self.retry(
-            "/v2/distribution/session/open", {"version": 2, "profile": 1, "coding": "raw", "namespaces": names}
+            "/distribution/session/open", {"profile": 1, "coding": "raw", "namespaces": names}
         )
         assert status == 200, (status, body)
         return json.loads(body)["session"]
 
 
 def next_body(session: str, names: list[list[str]], wait_ms: int) -> dict[str, Any]:
-    return {"version": 2, "session": session, "namespaces": names, "wait_ms": wait_ms, "seal": SEAL}
+    return {"session": session, "namespaces": names, "wait_ms": wait_ms, "seal": SEAL}
 
 
 def run(authority: Authority) -> None:
-    next_path = "/v2/distribution/session/next"
+    next_path = "/distribution/session/next"
     authority.start()
     # Positions enabled and sealed: a session on `small` gets a 200.
     s0 = authority.open_session([["small"]])

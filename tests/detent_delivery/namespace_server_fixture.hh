@@ -144,7 +144,7 @@ struct Server {
 			session_records.assign(request.records.begin(), request.records.end());
 			records_asked.push_back(session_records);
 			return reply("200 OK", "Content-Type: application/json\r\n",
-						 "{\"version\":2,\"session\":\"" + session_hex + "\",\"wait_ms\":1000}");
+						 "{\"session\":\"" + session_hex + "\",\"wait_ms\":1000}");
 		}
 		if (!open_session || request.session != session_id())
 			return control("410 Gone", "session_expired");
@@ -254,7 +254,7 @@ struct Server {
 			wire[last_fragment + (wire.size() - last_fragment) / 2] ^= 0x40;
 		++answered;
 		auto out = reply("200 OK",
-						 "Content-Type: application/vnd.detent.frames\r\nX-Detent-Session-Version: 2\r\n"
+						 "Content-Type: application/vnd.detent.frames\r\n"
 						 "X-Detent-Session: " +
 							 session_hex + "\r\nX-Detent-Coding: " + (compressed ? "zstd" : "raw") + "\r\n",
 						 wire);
@@ -283,11 +283,11 @@ struct Server {
 		const auto body = text().substr(body_start, length);
 		std::string out;
 		try {
-			if (header.starts_with("POST /v2/distribution/session/open "))
+			if (header.starts_with("POST /distribution/session/open "))
 				out = answer(h::RequestKind::Open, body);
-			else if (header.starts_with("POST /v2/distribution/session/next "))
+			else if (header.starts_with("POST /distribution/session/next "))
 				out = answer(h::RequestKind::Next, body);
-			else if (header.starts_with("POST /v2/distribution/session/close "))
+			else if (header.starts_with("POST /distribution/session/close "))
 				out = answer(h::RequestKind::Close, body);
 			else
 				out = control("400 Bad Request", "invalid_request");

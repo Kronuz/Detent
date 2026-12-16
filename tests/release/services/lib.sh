@@ -4,7 +4,7 @@
 # "FAIL <what>" line and exits 1; every passed one prints "PASS <what>".
 
 # The HTTP routes this harness calls, the one place it names them (api-unprefixed drops the prefixes).
-ROUTES='health=/v1/health open=/v2/open transactions=/v2/transactions read=/v2/read'
+ROUTES='health=/health open=/open transactions=/transactions read=/read'
 
 route() { # NAME: the path of route NAME
 	local entry

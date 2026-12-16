@@ -10,7 +10,7 @@ evaluate against it directly.
 
 ```d2 alt="The authority delivers authenticated session frames to the managed agent, which publishes immutable generations to a local directory; detent get and readers read the selected generation"
 direction: right
-authority: "detent-authority --config\n(/v2/distribution/session/*)"
+authority: "detent-authority --config\n(/distribution/session/*)"
 agent: "detent-agent --managed\n(private credential)"
 dir: "generation directory\n(selected + immutable\ngeneration images)" {shape: cylinder}
 readers: "detent get / detent::Reader\n(public, read-only)"

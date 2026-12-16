@@ -188,7 +188,7 @@ struct HttpComponent {
 };
 
 // A node that alone is a quorum waits for its own leader before it is ready; with other voters it
-// is ready at once, and /v1/health reports ready only when a leader is known. A stop or a runtime
+// is ready at once, and /health reports ready only when a leader is known. A stop or a runtime
 // failure ends the wait without ready, and the parent receives the cause.
 struct LeaderComponent {
 	detent::authority::Service& authority;

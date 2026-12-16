@@ -52,7 +52,7 @@ def health(port: int, context: ssl.SSLContext) -> dict[str, Any] | None:
         "localhost", port, timeout=2, context=context
     )
     try:
-        connection.request("GET", "/v1/health", headers={"Connection": "close"})
+        connection.request("GET", "/health", headers={"Connection": "close"})
         return json.loads(connection.getresponse().read())
     except (OSError, http.client.HTTPException, ValueError):
         return None

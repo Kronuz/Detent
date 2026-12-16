@@ -68,7 +68,7 @@ Every request carries the writer's token and the authority identity. Define a he
 api() {
   curl --fail-with-body -sS -w '\n' --cacert certs/ca.pem \
     -H "Authorization: Bearer $WRITER_TOKEN" -H 'Content-Type: application/json' \
-    --data "{$IDENTITY,$2}" "https://localhost:8317/v2/$1"
+    --data "{$IDENTITY,$2}" "https://localhost:8317/$1"
 }
 api open '"expected_generation":0,"nonce":"00000000000000000000000000000001"'
 ```

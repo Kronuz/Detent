@@ -78,11 +78,11 @@ d::Identity optional_identity(const Value &document, const char *name) {
 }
 } // namespace
 std::optional<RequestKind> classify_session_route(std::string_view path) noexcept {
-	if (path == "/v2/distribution/session/open")
+	if (path == "/distribution/session/open")
 		return RequestKind::Open;
-	if (path == "/v2/distribution/session/next")
+	if (path == "/distribution/session/next")
 		return RequestKind::Next;
-	if (path == "/v2/distribution/session/close")
+	if (path == "/distribution/session/close")
 		return RequestKind::Close;
 	return {};
 }
@@ -105,14 +105,14 @@ struct ParsedSessionRequest::Impl {
 					limits.namespaces <= 4096 && limits.maximum_wait_ms <= 60000,
 				"invalid session parser admission");
 	}
-	// W5: open {version: 2, profile, coding, cluster?, namespaces, all?, wait_ms?, pages?, records?};
-	// next {version: 2, session, cluster?, namespaces, all?, wait_ms?, seal, resume?}; close {version: 2, session}.
+	// W5: open {profile, coding, cluster?, namespaces, all?, wait_ms?, pages?, records?};
+	// next {session, cluster?, namespaces, all?, wait_ms?, seal, resume?}; close {session}.
 	// A namespace is [name] or [name, incarnation, position]; resume is [name, root, after, offset].
 	void parse_positions() {
 		switch (result.kind) {
 		case RequestKind::Open:
 			fields(document,
-				   {"version", "profile", "coding", "cluster", "namespaces", "all", "wait_ms", "pages", "records"});
+				   {"profile", "coding", "cluster", "namespaces", "all", "wait_ms", "pages", "records"});
 			require(number(field(document, "profile")) == 1, "unsupported session profile");
 			if (document.HasMember("pages")) {
 				require(field(document, "pages").IsTrue(), "session pages is true or absent");
@@ -125,7 +125,7 @@ struct ParsedSessionRequest::Impl {
 			}
 			break;
 		case RequestKind::Next:
-			fields(document, {"version", "session", "cluster", "namespaces", "all", "wait_ms", "seal", "resume"});
+			fields(document, {"session", "cluster", "namespaces", "all", "wait_ms", "seal", "resume"});
 			result.session = identity<d::Identity>(field(document, "session"));
 			result.seal = number(field(document, "seal"));
 			if (document.HasMember("resume")) {
@@ -140,7 +140,7 @@ struct ParsedSessionRequest::Impl {
 			}
 			break;
 		case RequestKind::Close:
-			fields(document, {"version", "session"});
+			fields(document, {"session"});
 			result.session = identity<d::Identity>(field(document, "session"));
 			return;
 		}
@@ -198,7 +198,6 @@ struct ParsedSessionRequest::Impl {
 		document.Parse<rapidjson::kParseIterativeFlag | rapidjson::kParseValidateEncodingFlag>(bytes.data(),
 																							   bytes.size());
 		require(!document.HasParseError() && document.IsObject(), "invalid session JSON");
-		require(number(field(document, "version")) == 2, "unsupported session version");
 		parse_positions();
 	}
 };

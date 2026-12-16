@@ -77,7 +77,7 @@ wait_until() {
 process_exited() { ! kill -0 "$1" 2>/dev/null; }
 agent_status_has() { "$agent" --status --config "$root/detent-agent.json" > "$root/$1" 2>&1 && grep -q "$2" "$root/$1"; }
 open_generation() {
-    post /v2/open "{$identity,\"expected_generation\":0,\"nonce\":\"$1\"}" > "$root/$2.json" 2> "$root/$2-post.log"
+    post /open "{$identity,\"expected_generation\":0,\"nonce\":\"$1\"}" > "$root/$2.json" 2> "$root/$2-post.log"
 }
 post() {
     curl -fsS --max-time 10 --cacert "$certificates/ca.pem" --resolve "localhost:$port:127.0.0.1" \
@@ -89,7 +89,7 @@ port=$(bound_port "$root/authority.log" "$authority_pid")
 set_port "$port" managed.json
 wait_until "the authority to open generation 1" open_generation 61000000000000000000000000000000 open
 grep -q '"generation":1' "$root/open.json"
-post /v2/transactions "{$identity,\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":{\"default\":42},\"expected_revision\":0,\"absent_namespace_revision\":0}]}" > "$root/first.json"
+post /transactions "{$identity,\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":{\"default\":42},\"expected_revision\":0,\"absent_namespace_revision\":0}]}" > "$root/first.json"
 first_revision=$("$interpreter" -c 'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' "$root/first.json")
 "$agent" --config "$root/detent-agent.json" --initialize-managed > "$root/agent.log" 2>&1 &
 agent_pid=$!
@@ -135,13 +135,13 @@ grep -q 'detent_open: invalid_argument' "$root/reader-limits.log"
 [[ $(DETENT_READER_MAPPING_BYTES=1 "$reader" get ns:feature --default 7 --system --config "$root/reader-limits.json" --reader-mapping-bytes 1055136) == 42 ]]
 check_format "$root/generations" root
 check_format "$root/generations" mark > "$root/storage-before"
-post /v2/transactions "{$identity,\"generation\":1,\"sequence\":2,\"namespace\":\"other\",\"operations\":[{\"key\":\"other:hidden\",\"value\":{\"default\":99},\"expected_revision\":0,\"absent_namespace_revision\":0}]}" > "$root/progress.json"
+post /transactions "{$identity,\"generation\":1,\"sequence\":2,\"namespace\":\"other\",\"operations\":[{\"key\":\"other:hidden\",\"value\":{\"default\":99},\"expected_revision\":0,\"absent_namespace_revision\":0}]}" > "$root/progress.json"
 # A namespace the agent does not follow gets no entry and moves none.
 "$agent" --status --config "$root/detent-agent.json" > "$root/progress-status.txt"
 grep -q "knob_count=1 namespace=ns$" "$root/progress-status.txt"
 ! grep -q 'namespace=other' "$root/progress-status.txt"
 [[ $("$reader" get other:hidden --system --config "$root/detent-agent.json" --default absent) == absent ]]
-post /v2/transactions "{$identity,\"generation\":1,\"sequence\":3,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":null,\"expected_revision\":$first_revision}]}" > "$root/deleted.json"
+post /transactions "{$identity,\"generation\":1,\"sequence\":3,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":null,\"expected_revision\":$first_revision}]}" > "$root/deleted.json"
 # Positions are the namespace's own (W1), so the deletion is found by its effect.
 wait_until "the agent to report the deleted knob (knob_count=0)" agent_status_has deleted-status.txt "knob_count=0 namespace=ns$"
 wait_value 7
@@ -181,7 +181,7 @@ identity=${identity/63000000000000000000000000000000/640000000000000000000000000
 authority_pid=$!
 wait_until "the restored authority to open generation 1" open_generation 62000000000000000000000000000000 reset-open
 grep -q '"generation":1' "$root/reset-open.json"
-post /v2/transactions "{$identity,\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":{\"default\":84},\"expected_revision\":0,\"absent_namespace_revision\":0}]}" > "$root/reset-value.json"
+post /transactions "{$identity,\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":{\"default\":84},\"expected_revision\":0,\"absent_namespace_revision\":0}]}" > "$root/reset-value.json"
 reset_revision=$("$interpreter" -c 'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' "$root/reset-value.json")
 "$agent" --config "$root/detent-agent.json" > "$root/agent-reset.log" 2>&1 &
 agent_pid=$!
@@ -203,7 +203,7 @@ wait_ready "$root/agent-fatal.log"
 mv "$root/generations" "$root/displaced-generations"
 mkdir "$root/generations"
 chmod 700 "$root/generations"
-post /v2/transactions "{$identity,\"generation\":1,\"sequence\":2,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":{\"default\":100},\"expected_revision\":$reset_revision}]}" > "$root/fatal-progress.json"
+post /transactions "{$identity,\"generation\":1,\"sequence\":2,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":{\"default\":100},\"expected_revision\":$reset_revision}]}" > "$root/fatal-progress.json"
 wait_until "the agent to exit on its lost generation store" process_exited "$agent_pid"
 wait_agent_failure "$agent_pid" "$root/agent-fatal.log"
 agent_pid=

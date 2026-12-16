@@ -112,7 +112,7 @@ async def rounds(certificates: Path, scratch: Path) -> None:
             progress(
                 f"member {index} answering {time.monotonic() - began:.2f} s after restart"
             )
-            status, _ = await authority.request(index, "/v1/health")
+            status, _ = await authority.request(index, "/health")
             assert status == 200, f"member {index} answered {status}"
     print("3 kills with the port squatted: every member rebound")
 

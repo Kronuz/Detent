@@ -149,7 +149,7 @@ def run(
             if children[index].poll() is not None:
                 raise AssertionError(f"node {index} exited at startup")
             try:
-                return request(ports[index + 3], context, "/v1/health")[1]
+                return request(ports[index + 3], context, "/health")[1]
             except (OSError, http.client.HTTPException, ValueError):
                 return None
 
@@ -188,11 +188,11 @@ def run(
             return request(
                 ports[current[0] + 3],
                 context,
-                "/v2/open",
+                "/open",
                 {"expected_generation": 0, "nonce": "6e" + "00" * 15},
             )
 
-        receipt = settled(open_on_leader, "/v2/open")
+        receipt = settled(open_on_leader, "/open")
         assert receipt.get("generation") == 1, receipt
         if scenario == "names":
             check_dual_stack(ports[0])

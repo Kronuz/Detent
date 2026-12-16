@@ -122,7 +122,7 @@ def serves(daemon: Daemon, port: int, clients: int, reactors: int) -> None:
             sock = socket.create_connection(("127.0.0.1", port), timeout=5)
             held.append(sock)
             try:
-                status, body = request(sock, "GET", "/v1/health")
+                status, body = request(sock, "GET", "/health")
             except OSError as error:
                 status, body = 0, repr(error)
             assert status == 200, (
@@ -131,7 +131,7 @@ def serves(daemon: Daemon, port: int, clients: int, reactors: int) -> None:
             )
         for index, sock in enumerate(held):
             try:
-                status, body = request(sock, "GET", "/v1/health")
+                status, body = request(sock, "GET", "/health")
             except OSError as error:
                 status, body = 0, repr(error)
             assert status == 200, (
@@ -143,7 +143,7 @@ def serves(daemon: Daemon, port: int, clients: int, reactors: int) -> None:
             status, body = request(
                 last,
                 "POST",
-                "/v2/open",
+                "/open",
                 IDENTITY | {"expected_generation": 0, "nonce": "61" + "00" * 15},
             )
             if '"applied"' in body:
@@ -155,7 +155,7 @@ def serves(daemon: Daemon, port: int, clients: int, reactors: int) -> None:
         status, body = request(
             last,
             "POST",
-            "/v2/transactions",
+            "/transactions",
             IDENTITY
             | {
                 "generation": 1,
