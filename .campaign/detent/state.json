@@ -15341,6 +15341,21 @@
         "todo": "23138a30"
       },
       "text": "to do, critical path first:\ntodo: answer voter-read-freshness (its journal waits on the lead: blocked on lead: a consensus pin with `Worker::held()` (D220) before the soaks, A3, A5 and verify; it asks: (none) Closed: 1 by D220 (option a: `Worker::held()`, Detent:b06ea6f7; the pin bump is the lead's), 2 by D221 (option a: one wait state, Detent:bf08f24f).; new): `campaign status voter-read-freshness`, answer it (`campaign message voter-read-freshness TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T00:37:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T00:37:13",
+      "by": "campaign",
+      "closed": "converge ruling recorded (D220/D221 class and design); design review launched next",
+      "id": "msg-1308",
+      "settles": {
+        "todo": "d050fbbb"
+      },
+      "text": "to do, critical path first:\ntodo: converge voter-read-freshness (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge voter-read-freshness --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge voter-read-freshness --ruling TEXT`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
