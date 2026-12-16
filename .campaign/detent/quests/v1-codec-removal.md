@@ -23,6 +23,8 @@ namespace-s6-authority-delete's journal, Blocked on). Greenfield (D43): nothing 
 - A3 The benchmarks that used the codec build and run once (smoke): a job.
 - A4 [artifact] Docs name one cursor type.
 
+- A5 `tools/w5/w5_store.cc` (it includes `encoded_update.hh` and `update_cache.hh`, deleted by namespace-s6-authority-delete) is ported to sessions or deleted with `docs/perf/pin-wave-w5.sh`, and the stray `tools/w5/.store_*.tmp` files go (s6 review R6).
+
 ## Contracts
 
 Internal only: no installed header changes (`include/detent/reader.h*`, `include/detent_testing/generation_writer.h` keep their API).
