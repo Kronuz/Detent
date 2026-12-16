@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: blocked on lead: msg-1344, file set for test/lazy_noop_test.cc (suite) and retained_state.h (RFTM)
+State: working
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
