@@ -17247,6 +17247,8 @@
     "ci-asserts-on": {
       "accepted": {},
       "after": [],
+      "base": "d34d3e8071aae76a30f5988f46d67907d6ced3cf",
+      "branch": "quest/detent/ci-asserts-on",
       "checks": [
         {
           "cmd": "! grep -nE \"ctest \" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | grep -v -- \"--no-tests=error\" && ! grep -nE \"CMAKE_BUILD_TYPE=Release\" .github/workflows/ci.yml && test $(grep -c \"CMAKE_BUILD_TYPE=RelWithDebInfo\" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | awk -F: \"{s+=\\$2} END {print s}\") -eq $(grep -c \"CMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | awk -F: \"{s+=\\$2} END {print s}\")",
@@ -17264,12 +17266,14 @@
       "lenses": [],
       "milestone": "",
       "needs": [],
+      "off_release": "D224 is the owner's gate rule; a workflow-only edit that serves the release's gates",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Detent's CI test jobs build with assertions on and fail on zero tests",
-      "updated": "2026-12-16T04:33:07"
+      "updated": "2026-12-16T04:33:31",
+      "worktree": "../Detent-wt/detent/ci-asserts-on"
     },
     "ci-test-flakes": {
       "accepted": {},
