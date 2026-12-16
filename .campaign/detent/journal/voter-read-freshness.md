@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261215-170557-2151af 261215-170559-9c032f 261215-170600-96b530 261215-170509-8eade6 261215-170715-104227 261215-170717-7bf7cb 261215-170719-6f1456 261215-170721-a787aa 261215-170723-a1e72b 261215-170725-a6bc75 261215-170735-624976 261215-170737-5ae0e3 261215-170509-4ce62e 261215-170509-41bf3a 261215-170509-58965d 261215-170510-81a073 261215-170510-4539de 261215-170510-2fdeb9 261215-170511-6ff2aa
+State: ready for review
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,13 +26,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   - Misfired and cancelled: measures 5b11de b33732 f02eac cc3493 (a bad `--run` argument); 9b0dc9 0be16b c3d3a1 9bf83b ff22aa caefac 1031ec b94e00 (submitted without the quest, at the home HEAD).
 - `campaign journal --trim` moves the top Doing entries: new entries go at the bottom of Doing.
 
+### Round 6 failures (session 11, code Detent:a05b4529)
+
+Read whole (logs in .scratch/vrf-r6):
+- A3 a1e72b 624976 (main band) and a6bc75 5ae0e3 (branch): harness bug, neither main nor the branch. The frozen instrument (.scratch/vrf-lease, Dec 9) writes `certificate_sha256`, which main's Detent:1871e721 (SPKI pins) removed; every voter refuses its config, health None, "elected no leader". Refrozen from the head as .scratch/vrf-lease2 (spki); band and branch resubmitted with it.
+- test_relay_seal_stamp (native 9c032f): code, introduced by the lease. A lone voter commits a write before applying it; `lease_until(applied)` is 0 there while `lease_until(max)` lives (debug print: applied 17, until 0, until_max 8184, now 7207), so the parked Next refused 503. Local repro 8 of 8 at Detent:37f896c2, 3 of 3 pass at the fix. Fix Detent:a05b4529: a parked Next refuses at `lease_until(max)`, the sleep ends there; mutant parked-next-trailing (old check), killed by test_relay_seal_stamp.
+  - Class: a lease check refuses a member whose apply trails its own lease's index as if the lease had ended. Sites: (1) parked Next lease end: fixed, test above; (2) a parked Next's idle/seal answer while trailing (`leased()` at its deadline): refuses; (3) export, (4) Open, (5) layouts/files: a request in the one-pass window refuses. (2)-(5) follow the design's "refuses at once": Blocked on 2.
+- test_authority_multi_voter_persist (native 9c032f, probe 2151af): introduced by the lease, by consensus design, not a Detent bug. With `lease_drift` set, consensus's Worker holds a frame it cannot step during a persist (worker.h `hold`, read-lease.md "The lease step"), so Peers never retains one and `peer_retained_io_turns` never moves. Local: 3 of 3 fail at the head; with `lease_drift` unset, 3 of 3 pass; it passed at main's code (suite 261215-183638-d532a0, src identical to 31f7b934). The owner still sleeps (Worker `runnable()` needs `!waits()`), but the test cannot see it: Blocked on 1.
+- test_authority_frames_service (native 9c032f): "invariant at 389", the known flake of quest frames-service-race (active); cited, not fixed.
+- Probe 2151af: 70 of 71, the one failure is multi_voter_persist above.
+
 ## Next
 
-1. Read each job whole (grep FAIL); A3 against the gates (Open p99 +5 ms, leader CPU +10%, no network round); record numbers and which job confirms F1 and F2.
+1. Read the round's jobs whole (Evidence, round 6); A3 against the gates (Open p99 +5 ms, leader CPU +10%, no network round).
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
 ## Messages
+
+- msg-8 (lead ruling, F1 site 3, v1 session reads): recorded. Site 3 is covered by the shared condition (`Node::output_pending` in the owner's sleep) and its mutant output-untaken (killed through site 2 by test_relay_read_lease, job 261215-170721-a787aa); no v1 value test (D190: v1 sessions go with namespace-s6-authority-delete).
 
 - msg-7 (lead, D212 option 1: consensus-append-answer-overlap, then rerun the probe, A2/A3/A5 and the mutants): main merged at consensus 047bffa (Detent:f03f62cf); the probe, A2/A3/A5, the mutants and verify are submitted at the head (Doing, session 10).
 
@@ -52,16 +64,11 @@ Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 5
 
 ## Blocked on
 
-Nothing. Resolved by msg-7 (D212 option 1), kept for the record:
-
-1. Lead (consensus, outside the file set): under steady writes a follower's lease lapses, because consensus steps and answers appends, heartbeats included, only between persists (~300 ms each here), so both the leader's anchor and the follower's grant age by a persist each. test_relay_read_lease's behind phase (the design's "a follower ... behind under writes answers Open") fails 3 of 3 runs on this host; not loosened (D152). Options:
-   (a) A consensus quest: a follower steps appends while a persist is outstanding and answers a heartbeat (and the lease part of any append) at once, with `matched` at its durable log, taking the grant at the step; the anchor then waits on no fsync. Safety is unchanged: the guard runs from the step, and the grant's index is the leader's commit. Recommended.
-   (b) Accept refusals under heavy writes on slow disks and change the design's behind case and the test (a user-visible change, the owner's).
-   (c) A longer election_min (a longer lease): it moves the failover bounds. Not recommended.
-
-Resolved: the former Blocked 1-2 of session 8 (pin, renames): main pins consensus 1c52e44, renamed (a).
-Resolved: the former Blocked 1-2 (R1-R3 confirmation, L5): D192 accepted the design, D191 settled L5 as (a).
-Resolved: the former Blocked 1 (D187(2) unreachable for follower-served Opens): the owner chose leases (D189), which removes the round.
+1. Lead (test outside the file set; consensus API): test_authority_multi_voter_persist fails at every run of the branch, because under the read lease consensus's Worker holds a peer frame during a persist itself, and Peers never retains one, so `peer_retained_io_turns` (what the test waits for) stays 0. Options:
+   (a) consensus adds a public count of held frames (`Worker::held()`), Detent counts `retained` as Peers' or the Worker's in service_runtime.cc, and the test stays as is. Recommended: the property (a waiting input costs no 1 ms poll) is kept and checked.
+   (b) Add tests/detent_authority/test_multi_voter_idle_persist.cc to the file set and make it count turns while persisting with a frame admitted since the persist began.
+   (c) Waive it for the landing and give it to a follow-up quest.
+2. Lead (user-visible): F-trailing sites (2)-(5) (Doing, round 6). A request that arrives, or a parked Next that reaches its deadline, in the window where a member's apply trails its lease (a write committed, not yet applied: every write at a lone voter, one pass) refuses 503 (an Open `source_not_leader`), per the design's "refuses at once". Options: (a) such a task waits for the application (a new wait state; needs a lifecycle table and a design check); (b) keep the refusal (clients rotate; a lone voter's agent retries itself). Recommended (a) for a lone voter's Opens, which otherwise refuse under writes with nowhere to rotate.
 
 ## Evidence
 
@@ -119,3 +126,5 @@ Built: the read round (Detent:c49b09d4) and fix round 1 (Detent:5f6673f4, Detent
 38. Mutant round-output-untaken is deleted with the round: no test kills it without rounds. `Node::output_pending` stays in the sleep condition (the design's "Kept"), covering proposals made after the flush.
 39. F1's surviving site is the leader's ReadIndex (`/v2/read`, `/v2/result`); its value test is an idle `/v2/read` p50 in test_relay_read_lease, and output-untaken (dropping `output_pending`) is its mutant, superseding ruling 38's "no test kills it".
 40. The A3 band is rerun at current main (consensus 047bffa): the consensus fix changes main's write path too, so the c9ec738b band (consensus 1c52e44) is not the same "before".
+41. The A3 instrument is refrozen from the head (.scratch/vrf-lease2): the measure is unchanged; only the harness's voter config (SPKI pins) follows main.
+42. A parked Next refuses at its member's lease end (`lease_until(max)`), not when its apply trails the lease; the design's answer-gate table gets a Trailing row.
