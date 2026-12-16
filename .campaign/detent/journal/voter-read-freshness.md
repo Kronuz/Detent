@@ -67,7 +67,9 @@ Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 5
 
 ## Blocked on
 
-(none) Closed: 1 by D220 (option a: `Worker::held()`, Detent:b06ea6f7; the pin bump is the lead's), 2 by D221 (option a: one wait state, Detent:bf08f24f).
+3. (lead, campaign records) `campaign status` keeps A3 and A5 pending although every job tagged for them at the head passed: each carries old `--fails-without` tags whose patches are deleted, and the rule wants one of a criterion's fails-without to kill at unchanged code. A3: 261207-010952-a9ff71 (round-output-untaken), 261207-010954-006d19 (behind-polled), 261215-170721-a787aa (output-untaken, survived; deleted per msg-9). A5: 261207-010957-5033c3 (session-gate-skipped), 261207-011000-b69a2d (parked-next-unrefused). The round's patches went with the round (rulings 9, 38); F1 is confirmed by value tests (msg-9). Options: (a) the lead drops or waives those five tags; (b) I add a new A5 fails-without (a lease mutant under test_system_managed_partition, which needs service_mutant.sh to build the agent and a probe that it kills), while A3, a measurement, has no honest mutant. Recommend (a). The "ran other code" jobs the brief offers to rerun measure the deleted round (read_round_measure, test_relay_read_round): not rerun.
+
+Closed: 1 by D220 (option a: `Worker::held()`, Detent:b06ea6f7; the pin bump is the lead's), 2 by D221 (option a: one wait state, Detent:bf08f24f).
 
 ## Evidence
 
