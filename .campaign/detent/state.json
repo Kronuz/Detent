@@ -15263,6 +15263,66 @@
         "todo": "ca50442a"
       },
       "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says ready for review; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T22:47:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T22:47:28",
+      "by": "campaign",
+      "closed": "frames-service-race's contributor waits on those jobs in its own background wait and resumes on them",
+      "id": "msg-1304",
+      "settles": {
+        "todo": "3bee9fcb"
+      },
+      "text": "to do, critical path first:\ntodo: resume frames-service-race (its journal waits on jobs 261215-214934-4ef016, 261215-214939-884115 and 261215-214944-18363b, which passed 1 min ago; new): `campaign status frames-service-race`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T22:53:31",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T22:53:31",
+      "by": "campaign",
+      "closed": "landing waits for frames-service-race's contributor to finish its round (journal still waiting on 225033-ff7669) and for main CI's TSan rerun (49729882607 attempt 2)",
+      "id": "msg-1305",
+      "settles": {
+        "todo": "49655b65"
+      },
+      "text": "to do, critical path first:\ntodo: land frames-service-race (nothing keeps it from landing; new): `campaign land frames-service-race`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T22:59:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T22:59:19",
+      "by": "campaign",
+      "closed": "landed locally (merge bad06afa); pushed after main CI's TSan rerun ends",
+      "id": "msg-1306",
+      "settles": {
+        "todo": "21c8ff11"
+      },
+      "text": "to do, critical path first:\ntodo: land frames-service-race (nothing keeps it from landing; new): `campaign land frames-service-race`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T23:05:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T23:05:42",
+      "by": "campaign",
+      "closed": "waits on the lead's consensus pin to fbb69f5 (Worker::held()), which waits on consensus CI 49737125298 (watcher buchqoi61)",
+      "id": "msg-1307",
+      "settles": {
+        "todo": "23138a30"
+      },
+      "text": "to do, critical path first:\ntodo: answer voter-read-freshness (its journal waits on the lead: blocked on lead: a consensus pin with `Worker::held()` (D220) before the soaks, A3, A5 and verify; it asks: (none) Closed: 1 by D220 (option a: `Worker::held()`, Detent:b06ea6f7; the pin bump is the lead's), 2 by D221 (option a: one wait state, Detent:bf08f24f).; new): `campaign status voter-read-freshness`, answer it (`campaign message voter-read-freshness TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -15301,6 +15361,12 @@
       "at": "2026-12-14T18:41:02",
       "check": "261214-183050-f76ebe",
       "commit": "247af043be8d6f9d5593d26389369ad6d6bf36df",
+      "repo": "."
+    },
+    {
+      "at": "2026-12-16T00:31:27",
+      "check": "261216-002656-711207",
+      "commit": "0965f28908fa9f8bbb5e0cbbdd145f7c3b1aee3d",
       "repo": "."
     }
   ],
@@ -31751,17 +31817,52 @@
       "files": [
         "tests/detent_authority/test_frames_service.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T22:59:33",
+          "ci": {
+            "carried": true,
+            "commit": "62c6dda46c3497eb4b305c5c444f0e45400fd6ca",
+            "runs": [
+              49729648616
+            ]
+          },
+          "commit": "bad06afa6f5bb2079c603995b5491b031dc57701",
+          "criteria": {
+            "A1": "261215-225033-ff7669; fails without: 261215-214939-884115",
+            "A2": "261215-214934-4ef016 (passed at 62c6dda46c34; only 1 merge from main since, none touching its files); fails without: 261215-214939-884115",
+            "A3": "261215-214944-18363b (passed at 62c6dda46c34; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "bash -c \"cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4\"",
+              "commit": "4d67879fdeb0ece4a09e8ac9ace1ca0948e759e4",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-214944-18363b",
+              "level": "light",
+              "seconds": 1319.5,
+              "state": "done",
+              "what": "frames-service-race check suite at 4d67879fdeb0"
+            }
+          ],
+          "final": true,
+          "from": "96d5045663b525ec062864df7965cf26bc1f4043",
+          "reason": "",
+          "tested": "e267b8a166d4c9ca0a02f24c35c48fc2e04a865f"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "test_authority_frames_service answers byte for byte under load",
-      "updated": "2026-12-15T18:58:19",
-      "worktree": "../Detent-wt/detent/frames-service-race"
+      "updated": "2026-12-15T23:00:07",
+      "worktree": ""
     },
     "frames-session-busy-flake": {
       "accepted": {},
@@ -52179,7 +52280,41 @@
         "src/detent_local/lazy_page_access.hh",
         "src/detent_reader/**"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T21:51:39",
+          "ci_skipped": "CI 49693124898 at 3f0e6fdf: all legs green but linux-x86_64-clang's test_support_bound_port, the fake-daemon test bug fixed on main by bound-port-test-daemon-lives (Detent:71120e9f; 0 of 400 at main, job 261215-170209-a383c2), which the main merge brings in; this quest's tests passed on every leg incl. macos-arm64 (49671984519), and the D1 head's fork tests passed on macos-arm64 (probe 49705890625)",
+          "commit": "dce27686a62fba9d5c7810934124a564da0bded0",
+          "criteria": {
+            "A1": "this journal, The cause: mechanism with file:line; CI run 49626769608 (probe Detent:9ee27f91): main's test 49 of 400 failed under load, all 49 with a fourth lease and fifth pack kept while the reader held 1 generation; the late-lease hook fails at main's single collection with the CI numbers",
+            "A2": "261215-174500-e2ffed (passed at c4475e06c3e6; only 1 merge from main since, none touching its files); fails without: 261215-112955-5e3602",
+            "A3": "261215-190124-074217",
+            "A4": "261215-174450-b2a45d (passed at c4475e06c3e6; only 1 merge from main since, none touching its files), 261215-174454-5eb7f9 (passed at c4475e06c3e6; only 1 merge from main since, none touching its files), 261215-190047-59b33c; fails without: 261215-183628-36b61f, 261215-183633-f560c9"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "1c175774b36571c3a2c258089b14b556de21199b",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-190124-074217",
+              "level": "light",
+              "seconds": 678.9,
+              "state": "done",
+              "what": "reader-shared-chain-flake check suite at 1c175774b365"
+            }
+          ],
+          "final": true,
+          "from": "eca19e41a58f3e0679f52ba63d675ce66aa562be",
+          "reason": "",
+          "tested": "1c175774b36571c3a2c258089b14b556de21199b",
+          "waived": {
+            "261215-174445-c6659b": "c6659b and d532a0: the suite's one failure each is test_authority_frames_service 'frames service invariant at 389', the known frames flake (quest frames-service-race, active); the rerun 261215-190124-074217 passed 248 of 248 at the same code. 0d480d checked the arm64 probe 49671978019, which ran the pre-D1 test code; probe 49705890625 at this code passed 120+120 and 30+30 (job 261215-190047-59b33c)",
+            "261215-183638-d532a0": "c6659b and d532a0: the suite's one failure each is test_authority_frames_service 'frames service invariant at 389', the known frames flake (quest frames-service-race, active); the rerun 261215-190124-074217 passed 248 of 248 at the same code. 0d480d checked the arm64 probe 49671978019, which ran the pre-D1 test code; probe 49705890625 at this code passed 120+120 and 30+30 (job 261215-190047-59b33c)",
+            "261215-183647-0d480d": "c6659b and d532a0: the suite's one failure each is test_authority_frames_service 'frames service invariant at 389', the known frames flake (quest frames-service-race, active); the rerun 261215-190124-074217 passed 248 of 248 at the same code. 0d480d checked the arm64 probe 49671978019, which ran the pre-D1 test code; probe 49705890625 at this code passed 120+120 and 30+30 (job 261215-190047-59b33c)"
+          }
+        }
+      ],
       "lenses": [
         "design"
       ],
@@ -52202,10 +52337,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
-      "updated": "2026-12-15T17:46:49",
-      "worktree": "../Detent-wt/detent/reader-shared-chain-flake"
+      "updated": "2026-12-15T21:52:14",
+      "worktree": ""
     },
     "reader-switch-thread-identity": {
       "accepted": {},

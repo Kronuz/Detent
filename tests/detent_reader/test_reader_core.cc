@@ -7,11 +7,13 @@
 #include "change_file.hh"
 #include "generation_file_access.hh"
 #include "lazy_page_access.hh"
+#include "names.hh"
 #include "prepared_reader.hh"
 #include "testing.hh"
 #include "thread_count.hh"
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <climits>
 #include <cstdint>
 #include <cstdio>
@@ -25,6 +27,7 @@
 #include <string_view>
 #include <fcntl.h>
 #include <spawn.h>
+#include <sys/file.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -1201,12 +1204,34 @@ void shared_segments(const std::filesystem::path &root) {
 		CHECK(get(r.handle, "a:k19999", DETENT_OK) == 19999 && get(r.handle, "b:k", DETENT_OK) == 1);
 	}
 }
+// The generations whose leases the store holds.
+std::size_t leases(const std::filesystem::path &store) {
+	std::size_t count = 0;
+	for (const auto &file : std::filesystem::directory_iterator(store))
+		count += file.path().extension() == ".lease";
+	return count;
+}
+// A shared lock on the lease of the generation the store's table selects for `name`.
+int hold_lease(const std::filesystem::path &store, std::string_view name) {
+	const int directory = ::open(store.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	CHECK(directory >= 0);
+	const auto selected = x::read_selected(directory, ::getuid(), name);
+	CHECK(selected.has_value());
+	const x::GenerationName lease(selected->descriptor.generation, x::GenerationFile::Lease);
+	const int fd = ::openat(directory, std::string(lease.view()).c_str(), O_RDONLY | O_CLOEXEC);
+	::close(directory);
+	CHECK(fd >= 0 && ::flock(fd, LOCK_SH) == 0);
+	return fd;
+}
 // The chain bound (reader-core.md, shared segments): a table is offered its donor's segments and the
 // donor's unadopted offers whose files the store still holds. With collection after each delta, the
 // full segment stays offered while every superseded delta's segment leaves: the charge stops growing
-// once the chain is long, and an unchanged read after twenty deltas maps nothing more.
-void shared_chain(const std::filesystem::path &root) {
-	const auto store = root / "shared-chain";
+// once the chain is long, and an unchanged read after twenty deltas maps nothing more. The writer's
+// retirement worker drops a superseded head's lease after the publish returns, so collection runs
+// until the store keeps only the table's two generations and the reader's one. With `late`, the
+// lease of the delta read at `late` is released only after the first collection two deltas later.
+void chain(const std::filesystem::path &root, std::int64_t late) {
+	const auto store = root / ("shared-chain-" + std::to_string(late));
 	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
 	CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
 	const auto full = largest_segment(store);
@@ -1214,10 +1239,26 @@ void shared_chain(const std::filesystem::path &root) {
 	CHECK(get(r.handle, "a:k00005", DETENT_OK) == 5);
 	CHECK(t::stats(r.handle).mapped_bytes > full);
 	std::uint64_t steady = 0;
+	int held = -1;
 	for (std::int64_t n = 2; n != 22; ++n) {
 		CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", n}}, {}) == std::uint64_t(n));
-		writer.collect();
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+		for (;;) {
+			writer.collect();
+			if (n == late + 2 && held >= 0)
+				::close(std::exchange(held, -1));
+			const auto kept = leases(store);
+			if (kept == 3)
+				break;
+			if (std::chrono::steady_clock::now() >= deadline)
+				throw std::runtime_error("publish " + std::to_string(n) + ": the store keeps " + std::to_string(kept) +
+				                         " generations after collection, want the table's two and the reader's one (it holds " +
+				                         std::to_string(t::stats(r.handle).generations) + ")");
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
 		CHECK(get(r.handle, "a:k00005", DETENT_OK) == n);
+		if (n == late)
+			held = hold_lease(store, "a");
 		const auto charged = t::stats(r.handle).mapped_bytes;
 		if (n == 11)
 			steady = charged; // the full segment and the deltas collection has not removed yet
@@ -1232,7 +1273,9 @@ void shared_chain(const std::filesystem::path &root) {
 		throw std::runtime_error("the unchanged read after twenty deltas mapped " + std::to_string(after - before) +
 		                         " bytes more: the full segment (" + std::to_string(full) + ") was not offered");
 }
-// The process's threads as the kernel counts them: nothing a sanitizer takes for synchronization.
+void shared_chain(const std::filesystem::path &root) { chain(root, 0); }
+// The writer's lease on a superseded generation outlives the collection after the next delta.
+void shared_chain_late_lease(const std::filesystem::path &root) { chain(root, 13); }
 // A fork while a lookup adopts a segment: the fork waits for the adoption or the adoption for the fork,
 // and neither process maps any file of the store once it closes the handle. The writer maps its newest
 // generations, so it is gone before the fork: what the count sees then is the handle's alone.
@@ -1240,8 +1283,8 @@ struct ForkAdoption {
 	std::atomic<int> parked{0}; // 1 parked at Publish, 2 released
 };
 thread_local bool adopting = false;
-void fork_adoption(const std::filesystem::path &root) {
-	const auto store = root / "shared-fork";
+void fork_adoption(const std::filesystem::path &root, bool lagging_list) {
+	const auto store = root / (lagging_list ? "shared-fork-lagging" : "shared-fork");
 	std::optional<detent::testing::GenerationWriter> writer(std::in_place, store,
 	                                                       detent::testing::GenerationWriter::Layout::PerNamespace);
 	CHECK(writer->publish_json(knob_json(wide_namespace())) == 1);
@@ -1262,7 +1305,9 @@ void fork_adoption(const std::filesystem::path &root) {
 			std::this_thread::yield();
 	}, &race);
 	// Detached: a reader that ends before the fork is no unjoined thread for the child's TSan to report.
-	const auto before = t::thread_count();
+	t::ListedThenGone lag(lagging_list);
+	const auto before = t::thread_ids();
+	lag.leave();
 	std::atomic<std::int64_t> read{0};
 	std::thread([&] {
 		adopting = true;
@@ -1287,8 +1332,7 @@ void fork_adoption(const std::filesystem::path &root) {
 		std::_Exit(!ok ? 3 : left ? 4 : 0);
 	}
 	race.parked = 2; // a fork that did not wait still ends the reader's park
-	while (read.load(std::memory_order_acquire) == 0 || t::thread_count() != before)
-		std::this_thread::yield();
+	t::await_started_gone(before, [&] { return read.load(std::memory_order_acquire) != 0; });
 	x::LazyPageTesting::install(nullptr, nullptr);
 	int status = 0;
 	CHECK(::waitpid(child, &status, 0) == child);
@@ -1307,19 +1351,21 @@ void fork_adoption(const std::filesystem::path &root) {
 // bitmap and view that lookup read. The child's pin reset acquires the parent's unpins, so under TSan
 // the free happens after those reads. The reader is detached and gone before the fork: a fork with
 // one live thread keeps TSan reporting in the child, and no unjoined thread reports a leak there.
-void fork_after_lookup(const std::filesystem::path &root) {
-	const auto store = root / "fork-after-lookup";
+void fork_after_lookup(const std::filesystem::path &root, bool lagging_list) {
+	const auto store = root / (lagging_list ? "fork-after-lookup-lagging" : "fork-after-lookup");
 	{
 		detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
 		CHECK(writer.publish_json(knobs(1)) == 1);
 	} // the writer maps its newest generation: gone, so the child's count is the handle's alone
 	Opened r(store);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 1); // attaches and verifies the page the reader reads
-	const auto before = t::thread_count();
+	t::ListedThenGone lag(lagging_list);
+	const auto before = t::thread_ids();
+	lag.leave();
 	std::atomic<std::int64_t> read{0}; // acquired by the parent only, after the fork
 	std::thread([&] { read.store(get(r.handle, "t:rev", DETENT_OK), std::memory_order_release); }).detach();
-	while (t::thread_count() != before) // the reader has exited, and nothing orders its reads before the fork
-		std::this_thread::yield();
+	// The reader has exited, and nothing orders its reads before the fork.
+	t::await_started_gone(before, [] { return true; });
 	const auto child = ::fork();
 	CHECK(child >= 0);
 	if (child == 0) {
@@ -1360,8 +1406,11 @@ int main(int argc, char **argv) {
 	    {"refresh_pages", refresh_pages},
 	    {"shared_segments", shared_segments},
 	    {"shared_chain", shared_chain},
-	    {"fork_adoption", fork_adoption},
-	    {"fork_after_lookup", fork_after_lookup},
+	    {"shared_chain_late_lease", shared_chain_late_lease},
+	    {"fork_adoption", [](const std::filesystem::path &root) { fork_adoption(root, false); }},
+	    {"fork_adoption_lagging_list", [](const std::filesystem::path &root) { fork_adoption(root, true); }},
+	    {"fork_after_lookup", [](const std::filesystem::path &root) { fork_after_lookup(root, false); }},
+	    {"fork_after_lookup_lagging_list", [](const std::filesystem::path &root) { fork_after_lookup(root, true); }},
 	    {"regrow", regrow},
 	    {"slot_reused", slot_reused},
 	    {"readd_same_generation", readd_same_generation},
