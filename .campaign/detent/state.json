@@ -47101,7 +47101,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "Next under writes costs no more leader CPU than without the read lease",
-      "updated": "2026-12-16T03:37:46"
+      "updated": "2026-12-16T03:37:58"
     },
     "ninja-only": {
       "accepted": {},
