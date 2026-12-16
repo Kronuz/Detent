@@ -21,7 +21,6 @@ source-only error producer_busy -- HTTP error name returned by the authority; th
 source-only error publish_forbidden -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error scope_forbidden -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error source_behind -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
-source-only error source_not_leader -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error unauthorized -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error unknown_endpoint -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only flag --quiet -- agent/daemon flag not on the CLI pages; the reference area quest documents it

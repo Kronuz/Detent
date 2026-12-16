@@ -102,6 +102,20 @@ if(TARGET detent::relay_mirror_service AND TARGET detent-authority AND TARGET de
         ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture ${case})
     set_tests_properties(test_relay_${case} PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 240)
   endforeach()
+  # voter-read-freshness: a voter answers v2 sessions and history only under its read lease, idle at once
+  # and behind its grants under writes; a resumed or cut-off follower refuses once its lease ends.
+  add_test(NAME test_relay_read_lease
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_relay_read_lease.py
+      $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-relay> $<TARGET_FILE:test_relay_probe>
+      ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture)
+  set_tests_properties(test_relay_read_lease PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 240)
+  # A follower whose apply stays below every live grant refuses at the lease end its wait began with.
+  add_executable(test_relay_follower_trailing test_relay_follower_trailing.cc)
+  target_link_libraries(test_relay_follower_trailing PRIVATE detent_authority_service)
+  add_test(NAME test_relay_follower_trailing
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_relay_read_lease.py --follower-trailing
+      $<TARGET_FILE:test_relay_follower_trailing> ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture)
+  set_tests_properties(test_relay_follower_trailing PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 90)
   # D179: the authority's and the relay's --status answer with their secrets file and TLS key unreadable.
   add_test(NAME test_status_unreadable
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_status_unreadable.py

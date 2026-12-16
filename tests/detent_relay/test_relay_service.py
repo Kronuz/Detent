@@ -9,10 +9,11 @@ refuses (503) within one sync, and past one that lags behind its mirror to the c
 A2: A and B restart, fetch no file their mirror holds, and answer unchanged. At rest the relays
 wait on their upstreams and make no sync (relay-mirror-idle-wake).
 A3: the relays refuse member routes and a `voters` configuration and link no consensus.
-A5: a voter that knows no live leader (two voters stopped) answers both history routes 503 while
-its `/v1/health` reports it not ready, and from its return when it was stopped itself (the absence
-rule); relay D, reading it first, converges with the live quorum once one voter resumes. That D
-never adopts from it is voter-read-freshness's (D101), kept disabled in `a5_voter_read_freshness`.
+A5: a voter cut off from its leader (two voters stopped) refuses both history routes 503 `not_ready`,
+its read lease ended, while its `/v1/health` reports it not ready, also from its return when it was
+stopped itself; relay D, reading it first, adopts nothing from it at its start and syncs nothing from
+it at D's seal, then converges with the live quorum once one voter resumes (voter-read-freshness A2,
+D101).
 
     test_relay_service.py DETENT-AUTHORITY DETENT-RELAY RELAY-PROBE CERTIFICATES
 """
@@ -235,10 +236,15 @@ class Run:
         lines = []
         for index, port in enumerate(self.http):
             health = self.health(port) or {}
-            fields = {k: health.get(k) for k in ("role", "term", "committed", "applied", "ready")}
+            fields = {
+                k: health.get(k)
+                for k in ("role", "term", "committed", "applied", "ready")
+            }
             lines.append(f"voter {index} (paused {index in self.paused}): {fields}")
         for name, answer in self.answers.items():
-            lines.append(f"{name}: {[file['name'] for file in answer.get('files', [])]}")
+            lines.append(
+                f"{name}: {[file['name'] for file in answer.get('files', [])]}"
+            )
         return "\n".join(lines)
 
     # Processes.
@@ -270,8 +276,26 @@ class Run:
             child.wait()
             raise AssertionError(f"{name} did not stop on SIGTERM")
 
-    def voters(self) -> None:
+    def voters(self, count: int = 3) -> None:
+        """Starts voters 0 to `count` - 1, of a group of `count`; a group of 1 is a single voter."""
+        for index, path in enumerate(self.configure(count)):
+            self.start(
+                f"voter-{index}",
+                [
+                    str(self.authority),
+                    "--config",
+                    str(path),
+                    "--port",
+                    str(self.http[index]),
+                    "--runtime-dir",
+                    str(self.directory / f"runtime-{index}"),
+                ],
+            )
+
+    def configure(self, count: int = 3, backend: str = "native") -> list[Path]:
+        """Writes the configurations of voters 0 to `count` - 1; `backend` is Linux's storage backend."""
         voters = []
+        paths = []
         for index, node in enumerate(("one", "two", "three")):
             pin = (self.certificates / f"{node}.spki").read_text().strip()
             voters.append(
@@ -282,7 +306,8 @@ class Run:
                     "spki_sha256": pin,
                 }
             )
-        for index, node in enumerate(("one", "two", "three")):
+        voters = voters[:count]
+        for index, node in enumerate(("one", "two", "three")[:count]):
             tls = {
                 "certificate": str(self.certificates / f"{node}.pem"),
                 "key": str(self.certificates / f"{node}.key"),
@@ -311,23 +336,15 @@ class Run:
                     },
                 ],
             }
+            if count == 1:
+                for key in ("node", "voters", "peer_tls"):
+                    del configuration[key]
             if sys.platform.startswith("linux"):
-                configuration["storage_backend"] = "native"
-            path = private_authority(
-                self.directory / f"voter-{index}.json", configuration
+                configuration["storage_backend"] = backend
+            paths.append(
+                private_authority(self.directory / f"voter-{index}.json", configuration)
             )
-            self.start(
-                f"voter-{index}",
-                [
-                    str(self.authority),
-                    "--config",
-                    str(path),
-                    "--port",
-                    str(self.http[index]),
-                    "--runtime-dir",
-                    str(self.directory / f"runtime-{index}"),
-                ],
-            )
+        return paths
 
     def relay_configuration(
         self, name: str, upstreams: list[int], token: str, **extra: Any
@@ -577,7 +594,13 @@ class Run:
         status, body = self.call(
             port,
             "/v2/distribution/session/next",
-            {"version": 2, "session": session, "namespaces": names, "wait_ms": 0, "seal": 2**64 - 1},
+            {
+                "version": 2,
+                "session": session,
+                "namespaces": names,
+                "wait_ms": 0,
+                "seal": 2**64 - 1,
+            },
             token,
         )
         check(status == 200, f"next at {port} answered {status}: {body[:256]!r}")
@@ -707,14 +730,14 @@ class Run:
             "A3: member routes 404 on both relays; a voters configuration refused; no consensus symbols"
         )
 
-    # A5 (D99, D101): a voter that knows no live leader refuses the history routes.
+    # A5 (D99, D101): a voter cut off from its leader refuses the history routes.
     def refuses(self, index: int, returned: float | None = None) -> dict[str, Any]:
-        """Checks voter `index`, knowing no live leader, answers both history routes 503
-        `not_ready` while its `/v1/health` reports it not ready, for a second, and never reports
-        ready again meanwhile. With `returned`, when it resumed from a stop of `election_max` or
-        more, the second starts there and every answer must refuse, before its health (published
-        every 250 ms) catches up: the leader frames queued during the stop arrive within ~100 ms
-        and none may prove a live leader (the absence rule, ruling 18)."""
+        """Checks voter `index`, cut off from its leader, answers both history routes 503
+        `not_ready` (its read lease ended) while its `/v1/health` reports it not ready, for a
+        second, and never reports ready again meanwhile. With `returned`, when it resumed from a
+        stop of `election_max` or more, the second starts there and every answer must refuse,
+        before its health (published every 250 ms) catches up: the leader frames queued during the
+        stop arrive within ~100 ms and their grants echo answers from before the stop."""
         port = self.http[index]
         reported: dict[str, Any] | None = None
         deadline = time.monotonic() + 20
@@ -741,7 +764,7 @@ class Run:
                 status, answer = self.call(port, path, body, MIRROR)
                 check(
                     status == 503 and b'"not_ready"' in answer,
-                    f"voter {index}, knowing no leader, answered {path} {status}: {answer[:200]!r}",
+                    f"voter {index}, cut off, answered {path} {status}: {answer[:200]!r}",
                 )
             time.sleep(0.02)
         while reported is None:
@@ -781,7 +804,8 @@ class Run:
     def a5(self) -> None:
         leader = self.leader()
         x, y = (leader + 1) % 3, (leader + 2) % 3
-        # x is stopped past election_max while the others seal, then is the only voter running.
+        # At D's start: x is stopped past election_max while the others seal, then is the only voter
+        # running.
         stopped = time.monotonic()
         self.pause(x)
         self.churn(9, 3)
@@ -791,12 +815,14 @@ class Run:
         time.sleep(max(0.0, stopped + 2.5 - time.monotonic()))
         self.resume(x)
         alone = self.refuses(x, time.monotonic())
-        # Relay D starts on [x, a stopped voter]: no assertion while no quorum lives (D101; the
-        # cases that x never serves it are voter-read-freshness's, below).
         self.upstreams["d"] = ([self.http[x], self.http[y]], MIRROR)
         self.mirror_options["d"] = {"timeout_ms": 1000}
         self.start_relay("d")
-        self.mirror("d")
+        mirror = self.failing("d", 2)
+        check(
+            not mirror["ready"] and mirror["fetched_files"] == 0,
+            f"relay D adopted from a voter cut off from its leader: {mirror}",
+        )
         self.resume(y)  # a quorum, x and y
         self.churn(6, 4)
         self.converged(
@@ -808,61 +834,8 @@ class Run:
         self.resume(leader)
         self.log(
             f"A5: voter {x} back alone (applied {alone.get('applied')}, the quorum's "
-            f"{quorum.get('applied')}) refused 503 from its return; relay D converged with the quorum"
-        )
-        # At D's seal: the voter D reads that does not lead is left alone.
-        leading = self.leader()
-        alone_index = x if leading != x else y
-        others = [index for index in range(3) if index != alone_index]
-        for index in others:
-            self.pause(index)
-        self.refuses(alone_index)
-        for index in others:
-            self.resume(index)
-        self.churn(6, 5)
-        self.converged(
-            {
-                "authority": self.endpoints()["authority"],
-                "d": (self.relay_ports["d"], READER),
-            }
-        )
-        self.log(
-            f"A5: voter {alone_index} at D's seal and alone refused 503; relay D converged with the quorum"
-        )
-
-    # voter-read-freshness A2 (D101): disabled, not called until that quest lands. A voter cut
-    # off from its leader serves a relay up to election_max today (suite 261116-073946-b0ee94).
-    def a5_voter_read_freshness(self) -> None:
-        leader = self.leader()
-        x, y = (leader + 1) % 3, (leader + 2) % 3
-        # At D's start: x is stopped while the others seal, then is the only voter running.
-        self.pause(x)
-        self.churn(9, 3)
-        quorum = self.health(self.http[leader]) or {}
-        self.pause(y)
-        self.pause(leader)
-        self.resume(x)
-        alone = self.refuses(x)
-        self.upstreams["d"] = ([self.http[x], self.http[y]], MIRROR)
-        self.mirror_options["d"] = {"timeout_ms": 1000}
-        self.start_relay("d")
-        mirror = self.failing("d", 2)
-        check(
-            not mirror["ready"] and mirror["fetched_files"] == 0,
-            f"relay D adopted from a voter that knows no leader: {mirror}",
-        )
-        self.resume(y)  # a quorum, x and y
-        self.churn(6, 4)
-        self.converged(
-            {
-                "authority": self.endpoints()["authority"],
-                "d": (self.relay_ports["d"], READER),
-            }
-        )
-        self.resume(leader)
-        self.log(
-            f"A5: voter {x} alone (applied {alone.get('applied')}, the quorum's {quorum.get('applied')}) "
-            f"refused 503; relay D adopted nothing in {mirror['sync_failures']} failed syncs, then converged"
+            f"{quorum.get('applied')}) refused 503 from its return; relay D adopted nothing in "
+            f"{mirror['sync_failures']} failed syncs, then converged"
         )
         # At D's seal: the voter D reads that does not lead is left alone.
         leading = self.leader()
@@ -875,7 +848,7 @@ class Run:
         after = self.failing("d", 2)
         check(
             after["syncs"] == before["syncs"],
-            f"relay D synced from a voter that knows no leader: {before} then {after}",
+            f"relay D synced from a voter cut off from its leader: {before} then {after}",
         )
         for index in others:
             self.resume(index)
@@ -887,7 +860,8 @@ class Run:
             }
         )
         self.log(
-            f"A5: voter {alone_index} at D's seal and alone refused 503; relay D synced nothing, then converged"
+            f"A5: voter {alone_index} at D's seal and alone refused 503; relay D synced nothing, then "
+            f"converged"
         )
 
 

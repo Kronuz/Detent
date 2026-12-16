@@ -23,6 +23,7 @@
 #include <cerrno>
 #include <fcntl.h>
 #include <http_owned_stream.h>
+#include <time.h>
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 #include <completion/asio_completion.h>
 #include <completion/native_completion.h>
@@ -169,6 +170,35 @@ int timed_fsync(int fd) noexcept {
 // The wait each slot's sync calls report to: a runtime holds one slot, and its journal's and history's
 // files sync through that slot's calls, so a sync on a storage worker reaches the owner awaiting it.
 constexpr std::size_t sync_slots = 64;
+// The read lease's drift bound, parts per million (voter-read-freshness.md, "Clocks"): 1%.
+constexpr std::uint64_t lease_drift = 10000;
+// The Core's clock (voter-read-freshness.md, "Clocks"): Ticks, frames' `Receive::at` and the lease
+// check read it, in ms since `origin_`. It is monotonic and counts system suspend, which
+// `steady_clock` does not on Linux or macOS. Ticks and frames round down, the check rounds up.
+class LeaseClock {
+  public:
+	std::uint64_t floor() const noexcept { return (read() - origin_) / 1000000; }
+	std::uint64_t ceil() const noexcept { return (read() - origin_ + 999999) / 1000000; }
+	// The owner's sleep deadline for Core time `at`.
+	Clock::time_point steady(std::uint64_t at) const noexcept {
+		const auto now = floor();
+		return Clock::now() + std::chrono::milliseconds(at > now ? at - now : 0);
+	}
+
+  private:
+	static std::uint64_t read() noexcept {
+		timespec at{};
+#if defined(__linux__)
+		::clock_gettime(CLOCK_BOOTTIME, &at);
+#elif defined(__APPLE__)
+		::clock_gettime(CLOCK_MONOTONIC_RAW, &at);
+#else
+		::clock_gettime(CLOCK_MONOTONIC, &at);
+#endif
+		return std::uint64_t(at.tv_sec) * 1000000000 + std::uint64_t(at.tv_nsec);
+	}
+	std::uint64_t origin_ = read();
+};
 std::array<std::atomic<StorageWait *>, sync_slots> sync_sinks{};
 template <std::size_t Slot, StorageWait::Queue Queue> int slot_fsync(int fd) noexcept {
 	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fsync_call(fd); });
@@ -475,8 +505,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	constexpr auto storage_wait = std::chrono::milliseconds(250);
 	std::size_t fetching = 0; // peer history fetches not yet answered
 	auto in_flight = [&] { return active || history_active || fetching; };
-	// Turns that ended with a retained peer input waiting on the Worker's persistence in flight, and the
-	// 1 ms polls among them.
+	// Turns that ended with a peer input retained, by Peers or held by the Worker, waiting on the Worker's
+	// persistence in flight, and the 1 ms polls among them.
 	kronuz::metrics::Counter retained_io_turns, retained_io_polls;
 	// A start step's visit that left `budget` did no work (none spent, nothing to reclaim, nothing runnable in
 	// the worker) and has I/O in flight: only then is a sleep waiting, not work left undone.
@@ -578,6 +608,41 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	std::optional<Clock::time_point> unsealed_since;
 	Clock::time_point sealing_at{};
 	kronuz::metrics::Counter frames_answers, frames_idle, frames_held_back, frames_errors;
+	// Voter read freshness (docs/design/voter-read-freshness.md, "Lease"): a v2 Open or Next and the history
+	// routes answer only while this member's read lease covers its applied state, checked against the
+	// clock read after the answer is composed. `lease_left` is the lease left at each answer.
+	const LeaseClock lease_clock;
+	kronuz::metrics::Counter lease_refusals;
+	kronuz::metrics::DurationHistogram<> lease_left;
+	auto lease_until = [&] { return owned_node->worker().lease_until(owned_node->state().applied_index()); };
+	// The lease left at the applied state, in ms; 0 for none.
+	auto lease_ms = [&] {
+		const auto until = lease_until(), now = lease_clock.ceil();
+		return until > now ? until - now : 0;
+	};
+	// The end of this member's lease at any index, as Core time; 0 for none. A member whose apply trails
+	// its lease's index (a write committed, not yet applied) still holds it.
+	auto lease_held_until = [&] {
+		return owned_node->worker().lease_until(std::numeric_limits<kronuz::consensus::Index>::max());
+	};
+	// Whether an answer composed before this call may leave ("Answer gate"): Leased counts its lease left,
+	// Trailing (the lease held past the applied index) a wait for the application, Ended a refusal.
+	enum class Gate { Leased, Trailing, Ended };
+	kronuz::metrics::Counter lease_waits;
+	auto lease_gate = [&] {
+		if (const auto left = lease_ms()) {
+			lease_left.observe(left * 1000000);
+			return Gate::Leased;
+		}
+		if (lease_held_until() > lease_clock.ceil()) {
+			lease_waits.add();
+			return Gate::Trailing;
+		}
+		lease_refusals.add();
+		return Gate::Ended;
+	};
+	// Layouts and files waiting for their member's application (Gate::Trailing).
+	std::vector<std::shared_ptr<Task>> history_trailing;
 	using SessionTasks =
 		std::vector<std::shared_ptr<Task>, distribution::StorageAllocator<std::shared_ptr<Task>>>;
 	SessionTasks session_tasks(
@@ -698,6 +763,34 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		if (callback) {
 			callback(std::move(reply));
 		}
+	};
+	// A gated task's refusal: an Open `source_not_leader`, a Next, layouts and a file `not_ready`.
+	auto unleased = [](const Task &task) -> Reply {
+		return {503, task.kind == Task::Kind::SessionOpen ? "{\"error\":\"source_not_leader\"}"
+														  : "{\"error\":\"not_ready\"}"};
+	};
+	// Whether a task with an answer composed waits or refuses instead: Trailing waits past the applied
+	// index until the lease's end read now (`Task::trailing`), Ended refuses.
+	auto held_back = [&](const std::shared_ptr<Task> &task) {
+		const auto gate = lease_gate();
+		if (gate == Gate::Trailing)
+			task->trailing = Task::Trailing{owned_node->state().applied_index(), lease_held_until()};
+		else if (gate == Gate::Ended)
+			complete(task, unleased(*task));
+		return gate != Gate::Leased;
+	};
+	// A waiting task's turn: it waits while its applied index stands, refuses at the lease's end read
+	// when it began to wait, and answers again once the application moves; true while it waits or refused.
+	auto still_trailing = [&](const std::shared_ptr<Task> &task) {
+		if (task->trailing->applied != owned_node->state().applied_index()) {
+			task->trailing.reset();
+			return false;
+		}
+		if (task->trailing->until <= lease_clock.ceil()) {
+			lease_refusals.add();
+			complete(task, unleased(*task));
+		}
+		return true;
 	};
 	auto last_health = Clock::time_point{};
 	// The start's length and the storage it waited on; the last snapshot before the start completes fixes both.
@@ -886,6 +979,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"frames_idle\":" + std::to_string(frames_idle.get()) +
 			",\"frames_held_back\":" + std::to_string(frames_held_back.get()) +
 			",\"frames_errors\":" + std::to_string(frames_errors.get()) +
+			",\"lease_ms\":" + std::to_string(lease_ms()) +
+			",\"lease_refusals\":" + std::to_string(lease_refusals.get()) +
+			",\"lease_waits\":" + std::to_string(lease_waits.get()) +
+			",\"lease_left_ns\":" + duration_json(lease_left.snapshot()) +
 			",\"owner_turn_ns\":" + duration_json(owner_turn.snapshot()) +
 			",\"owner_turn_cpu_ns\":" + duration_json(owner_cpu.snapshot()) +
 			",\"owner_cpu_clock_errors\":" + std::to_string(cpu_clock_errors.get()) +
@@ -949,6 +1046,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 		const bool unstamped = check_storage_format(options_.directory, history_directory);
 		auto node_options = options_.node;
+		// The member serves v2 reads under a read lease (voter-read-freshness.md, "Lease").
+		node_options.timing.lease_drift = lease_drift;
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 		node_options.scheduling.async_storage = true;
 #else
@@ -973,6 +1072,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 												  peer_options->fetch_bytes);
 			// Frames and events Peers leaves the owner wake it, as do answered history fetches (D124).
 			peer_options->wake = [wake = wake] { wake.raise(); };
+			// Each frame is stepped at its receipt on the Core's clock, not at the owner's next Tick.
+			peer_options->clock = [lease_clock] { return lease_clock.floor(); };
 			history::Fetch fetch = [&fetching, wake = wake, fetch = peer_history->fetch()](
 									   const std::string &name, history::Check good, history::Fetched done) {
 				++fetching;
@@ -1018,7 +1119,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 		// A directory with a journal and no stamp is read by replay: one that does not read as this
 		// format is format 1; one that does is stamped.
-		Clock::time_point origin;
 		try {
 			if (std::filesystem::exists(options_.directory / "manifest")) {
 				node.recover();
@@ -1033,7 +1133,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				}
 				node.create(id);
 			}
-			origin = Clock::now();
 			while (!node.worker().ready()) {
 				wake.begin_turn();
 				CommandWorkBudget budget;
@@ -1050,8 +1149,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					co_await task::yield();
 			}
 			// Seed the first deadline before Start. Later Tick samples affect future
-			// resets and cannot randomize a deadline that is already in force.
-			node.service({0, election_delay()});
+			// resets and cannot randomize a deadline that is already in force. The Tick
+			// before Start is now: the vote guard runs from it (read-lease.md, "Clock").
+			const auto started_at = lease_clock.floor();
+			node.service({started_at, election_delay()});
 			node.start();
 			// Storage readiness precedes incremental committed application replay.
 			// Finish that replay before admitting live requests.
@@ -1062,7 +1163,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				wake.begin_turn();
 				const auto applied = node.state().applied_index();
 				CommandWorkBudget budget;
-				node.service({0, election_delay()}, budget);
+				node.service({started_at, election_delay()}, budget);
 				dispatch(owned_node);
 				if (node.worker().fenced())
 					throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
@@ -1133,8 +1234,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				}
 			}
 			auto now = Clock::now();
-			auto tick = static_cast<std::uint64_t>(
-				std::chrono::duration_cast<std::chrono::milliseconds>(now - origin).count());
+			auto tick = lease_clock.floor();
 			// Fresh independent entropy avoids repeated split votes after partitions.
 			last_tick = tick;
 			if (peers)
@@ -1574,6 +1674,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							--subscription_ready;
 						}
 					}
+					if (!task.quorum_ready && !task.exporting &&
+						node.worker().role() != kronuz::consensus::Role::Leader) {
+						// Version 1 sessions stay at the leader: a follower's read would forward.
+						complete(held, {503, "{\"error\":\"source_not_leader\"}"});
+						continue;
+					}
 					if (!task.quorum_ready && !task.exporting && session_pending.size() < 4 &&
 						pending.size() + session_pending.size() <
 							std::max<std::size_t>(1, options_.node.waiters / 2)) {
@@ -1777,7 +1883,19 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							complete(held, *task.refused);
 							continue;
 						}
+						if (task.kind == Task::Kind::SessionClose) {
+							const auto result = frames_sessions->close(task.session, task.frames_principal);
+							complete(held, result == SessionResult::Accepted ? Reply{204, {}} : session_reply(result));
+							continue;
+						}
+						// An Open or a Next answers only under a read lease (voter-read-freshness.md, "Answer gate"):
+						// a member whose apply trails its lease waits for the application, and one without a
+						// lease refuses, so an agent rotates and a reader moves on.
+						if (task.trailing && still_trailing(held))
+							continue;
 						if (task.kind == Task::Kind::SessionOpen) {
+							if (held_back(held))
+								continue;
 							const auto result =
 								frames_sessions->open(task.session, task.frames_principal, task.compressed, now);
 							if (result != SessionResult::Accepted)
@@ -1786,17 +1904,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								complete(held, {200, "{\"version\":2,\"session\":\"" + hex(task.session) +
 														 "\",\"wait_ms\":" +
 														 std::to_string(options_.subscription_wait.count()) + "}"});
-							continue;
-						}
-						if (task.kind == Task::Kind::SessionClose) {
-							const auto result = frames_sessions->close(task.session, task.frames_principal);
-							complete(held, result == SessionResult::Accepted ? Reply{204, {}} : session_reply(result));
-							continue;
-						}
-						// A voter that knows no live leader may be cut off from the quorum: its nexts, parked
-						// or new, refuse as its history routes do, and the reader moves to another source.
-						if (!serving()) {
-							complete(held, {503, "{\"error\":\"not_ready\"}"});
 							continue;
 						}
 						if (!task.bound) {
@@ -1822,6 +1929,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								throw;
 							}
 							if (framing->exporter) {
+								if (held_back(held)) {
+									framing.reset();
+									continue;
+								}
 								framing->task = held;
 								task.exporting = true;
 								continue;
@@ -1829,8 +1940,14 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							framing.reset();
 						}
 						if (now >= task.poll_deadline || sealed) {
+							if (held_back(held))
+								continue;
 							frames_idle.add();
 							complete(held, idle());
+						} else if (lease_held_until() <= lease_clock.ceil()) {
+							// A parked Next refuses at its member's lease end, and a new one at once.
+							lease_refusals.add();
+							complete(held, unleased(task));
 						}
 					} catch (const std::exception &error) {
 						frames_errors.add();
@@ -1838,16 +1955,21 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						complete(held, {static_cast<int>(failure.status), std::string(failure.body)});
 					}
 				}
-				// A next looked at this applied index waits for the next one (a publish wakes the owner) or
-				// its deadlines; any other is visited again at once. An export is `framing`'s.
+				// A next looked at this applied index waits for the next one (a publish wakes the owner), its
+				// deadlines or its member's lease end, and a trailing task for the application, its deadline or
+				// the lease end; any other is visited again at once. An export is `framing`'s.
+				const auto lease_end = lease_clock.steady(lease_held_until());
+				const auto applied = node.state().applied_index();
 				for (const auto &held : frames_tasks) {
 					const auto &task = *held;
 					if (task.exporting)
 						continue;
-					if (task.settled || task.looked != node.state().applied_index())
+					if (task.settled || (task.trailing ? task.trailing->applied : task.looked) != applied)
 						frames_busy = true;
+					else if (task.trailing)
+						frames_until = std::min({frames_until, task.deadline, lease_clock.steady(task.trailing->until)});
 					else
-						frames_until = std::min({frames_until, task.poll_deadline, task.deadline});
+						frames_until = std::min({frames_until, task.poll_deadline, task.deadline, lease_end});
 				}
 				// The cutover's enabling entry, proposed by the leader as it leads: every consumer is a W5
 				// session, which a follower answers only once positions are enabled. A durable leader waits
@@ -2119,6 +2241,23 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				carry_task.reset();
 				carry.reset();
 			}
+			// W8: this voter's own history, by name, answered only under a read lease ("Answer gate"); a
+			// member without one refuses, and the relay reads another.
+			auto history_answer = [&](const std::shared_ptr<Task> &task) {
+				auto reply = Service::history_reply(*task, node, layout_export, held_file, options_.reply_bytes - 256);
+				if (!held_back(task))
+					complete(task, std::move(reply));
+				else if (!task->settled)
+					history_trailing.push_back(task);
+			};
+			for (auto waiting = std::exchange(history_trailing, {}); auto &task : waiting) {
+				if (now >= task->deadline)
+					complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
+				else if (!still_trailing(task))
+					history_answer(task);
+				else if (!task->settled)
+					history_trailing.push_back(task);
+			}
 			if (!preparing && publisher_budget.records) {
 				std::shared_ptr<Task> first;
 				if (carry_task)
@@ -2133,12 +2272,13 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					}
 				}
 				if (first && (first->kind == Task::Kind::HistoryLayouts || first->kind == Task::Kind::HistoryFile)) {
-					// W8: this voter's own history, by name; immutable files need no quorum read. A
-					// voter that knows no live leader may be cut off from the quorum: it refuses, and the
-					// relay reads another.
-					complete(first, serving() ? Service::history_reply(*first, node, layout_export, held_file,
-																		options_.reply_bytes - 256)
-											: Reply{503, "{\"error\":\"not_ready\"}"});
+					history_answer(first);
+					first.reset();
+				}
+				if (first && first->kind != Task::Kind::Command &&
+					node.worker().role() != kronuz::consensus::Role::Leader) {
+					// Version 1 reads and results stay at the leader: a follower's read would forward.
+					complete(first, {503, "{\"error\":\"source_not_leader\"}"});
 					first.reset();
 				}
 				if (first) {
@@ -2283,7 +2423,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			} else {
 				cpu_clock_errors.add();
 			}
-			if (node.application_work_pending() || retired_count || (read_count && !reading && !delivering) ||
+			if (node.application_work_pending() || node.output_pending() || retired_count ||
+				(read_count && !reading && !delivering) ||
 				(framing && !framing->retiring && framing->task->delivery->writable.load()) ||
 				(delivering && ((!delivering->retiring && delivering->task->delivery->writable.load()) ||
 								(delivering->retiring && !delivering->source_drained))) ||
@@ -2331,7 +2472,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				continue;
 			}
 			auto until = Clock::now() + std::chrono::milliseconds(1);
-			if (retained && persisting) {
+			if ((retained || node.worker().held()) && persisting) {
 				retained_io_turns.add();
 				if (transient)
 					retained_io_polls.add();
@@ -2341,9 +2482,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				subscriptions->collect(options_.subscriptions.sessions, now);
 				frames_sessions->collect(now, options_.subscriptions.sessions);
 				until = std::min({last_health + std::chrono::milliseconds(250), parked_until, frames_until});
-				// The worker's next Tick (heartbeats, elections), in `tick`'s milliseconds since origin.
+				// Layouts and files waiting for the application wait at most to their deadline or the lease's end.
+				for (const auto &task : history_trailing)
+					until = std::min({until, task->deadline, lease_clock.steady(task->trailing->until)});
+				// The worker's next Tick (heartbeats, elections), in Core time.
 				if (const auto deadline = node.worker().next_deadline(); deadline != std::numeric_limits<std::uint64_t>::max())
-					until = std::min(until, origin + std::chrono::milliseconds(deadline));
+					until = std::min(until, lease_clock.steady(deadline));
 				// A leader's own entries are due at their deadlines: the enabling entry's retry and D136's seal.
 				if (node.worker().role() == kronuz::consensus::Role::Leader &&
 					(!node.history() || node.history()->ready())) {
@@ -2478,6 +2622,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		carry_task.reset();
 		carry.reset();
 	}
+	for (auto &task : std::exchange(history_trailing, {}))
+		complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
 	if (peers)
 		peers->stop();
 	while (active || history_active || (storage_flight && storage_flight->operation->done()) ||

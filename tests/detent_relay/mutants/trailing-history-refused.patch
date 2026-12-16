@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+index c4a71162..2ded1ee4 100644
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -2247,7 +2247,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 				auto reply = Service::history_reply(*task, node, layout_export, held_file, options_.reply_bytes - 256);
+ 				if (!held_back(task))
+ 					complete(task, std::move(reply));
+-				else if (!task->settled)
++				else if ((complete(task, unleased(*task)), !task->settled)) // mutant: layouts and files refuse while trailing
+ 					history_trailing.push_back(task);
+ 			};
+ 			for (auto waiting = std::exchange(history_trailing, {}); auto &task : waiting) {

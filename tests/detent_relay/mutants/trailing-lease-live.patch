@@ -1,0 +1,12 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -788,7 +788,7 @@
+ 			task->trailing.reset();
+ 			return false;
+ 		}
+-		if (task->trailing->until <= lease_clock.ceil()) {
++		if (lease_held_until() <= lease_clock.ceil()) { // mutant: a waiting task re-reads its member's lease live
+ 			lease_refusals.add();
+ 			complete(task, unleased(*task));
+ 		}

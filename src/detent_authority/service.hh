@@ -152,6 +152,12 @@ class Service final : public http::HttpHandler {
 		std::uint64_t looked = UINT64_MAX, seal = UINT64_MAX;
 		SessionPrincipal frames_principal;
 		std::optional<Reply> refused;
+		// While its member's apply trails its lease: the applied index an Open, a Next, layouts or a file
+		// waits past, and the lease's end (Core time) read when the wait began, where it refuses.
+		struct Trailing {
+			std::uint64_t applied = 0, until = 0;
+		};
+		std::optional<Trailing> trailing;
 	};
 	ServiceOptions options_;
 	std::shared_ptr<Accounting> accounting_;

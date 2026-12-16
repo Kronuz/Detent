@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+index c4a71162..ed9f36bc 100644
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -630,7 +630,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 	enum class Gate { Leased, Trailing, Ended };
+ 	kronuz::metrics::Counter lease_waits;
+ 	auto lease_gate = [&] {
+-		if (const auto left = lease_ms()) {
++		if (const auto left = std::max<std::uint64_t>(lease_ms(), 1)) { // mutant: every answer leaves, leased or not
+ 			lease_left.observe(left * 1000000);
+ 			return Gate::Leased;
+ 		}

@@ -194,18 +194,20 @@ A 409 control identifies `snapshot_required`, `identity_changed`, `session_out_o
 
 `session_busy` means the session's previous answer has not retired yet: the session stays open, and the reader asks again after a short wait.
 
+A version 1 session, a strong read and a result lookup answer only at the leader; a follower answers `503 source_not_leader`. A version 2 Open and Next answer at any voter while it holds a read lease, which its leader's appends renew every heartbeat and which ends before any other leader can be elected. The leader's answers are linearizable. A follower's are bounded-stale: each holds every write acknowledged more than about 1 second (988 ms) before it, and a session never moves backwards. A voter without a lease, cut off from its leader for about 1 second (976 ms after its last answer to it) or a leader in the 100-200 ms after its election, answers an Open `503 source_not_leader` and a Next `503 not_ready` at once, and the reader moves to another voter; a parked Next answers `503 not_ready` when its voter's lease ends. A request that reaches a voter between a write's commit and its application, which every write at a lone voter opens for a moment, waits for the application, never past the lease's end. Close needs no lease.
+
 ---
 
 ## Namespace History for Relays
 
-A relay mirrors namespace history from a voter, or from another relay, through two routes. Both require a bearer credential whose namespace patterns grant every name asked for. A voter answers both from its own sealed history, with no quorum read, and a relay answers them from its mirror.
+A relay mirrors namespace history from a voter, or from another relay, through two routes. Both require a bearer credential whose namespace patterns grant every name asked for. A voter answers both from its own sealed history while it holds a read lease, and a relay answers them from its mirror.
 
 | Endpoint | Request | Response |
 | --- | --- | --- |
 | `POST /v2/history/layouts` | `{"namespaces": [name, ...]}` | `200`, `application/vnd.detent.layouts`: each live name's layout at the voter's latest seal, the seal in the answer's header |
 | `POST /v2/history/file` | `{"namespace": name, "name": file}`, optionally with `"offset"` and `"length"` (above 0) together | `200`, `application/octet-stream`: the bytes of a file that the namespace's layout names, or at most `length` of them from `offset`; `404` otherwise, `416 range_not_satisfiable` for an offset at or past the file's end |
 
-A layouts answer is built from the sealed state alone, so every voter at one seal gives the same bytes. A relay never adopts an answer at an older seal than it holds. Both routes answer `503 not_ready` while the voter knows no live leader (`/v1/health` reports `ready` false), so a reader never follows a voter cut off from the quorum and reads another, and `503 history_unavailable` until positions are enabled and the history is sealed; a layouts request makes the leader propose the enabling entry, as a version 2 session does. A whole file larger than the reply bound answers `413 reply_bound`; a range answers at most the reply bound, so a reader reads any file in ranges and resumes from the bytes it holds.
+A layouts answer is built from the sealed state alone, so every voter at one seal gives the same bytes. A relay never adopts an answer at an older seal than it holds. A voter without a read lease, as for a version 2 session, answers both routes `503 not_ready`, so a reader stops following a voter cut off from the quorum within about 1 second and reads another. Both routes answer `503 history_unavailable` until positions are enabled and the history is sealed; a layouts request makes the leader propose the enabling entry, as a version 2 session does. A whole file larger than the reply bound answers `413 reply_bound`; a range answers at most the reply bound, so a reader reads any file in ranges and resumes from the bytes it holds.
 
 ---
 
