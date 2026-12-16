@@ -2,6 +2,19 @@
   "campaign": "detent",
   "ci": "github",
   "converge": {
+    "namespace-s6-authority-delete": {
+      "at": 1797447742.404686,
+      "base": {},
+      "decisions": [
+        {
+          "at": "2026-12-16T11:02:22",
+          "was": "converge namespace-s6-authority-delete: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge namespace-s6-authority-delete --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "extended by 2 rounds: D226"
+        }
+      ],
+      "evidence": 6,
+      "extend": 2
+    },
     "reader-shared-chain-flake": {
       "at": 1797383069.656139,
       "base": {
@@ -45580,7 +45593,7 @@
       "risk": "normal",
       "status": "review",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
-      "updated": "2026-12-16T10:11:03",
+      "updated": "2026-12-16T11:02:22",
       "worktree": "../Detent-wt/detent/namespace-s6-authority-delete"
     },
     "namespace-s6-cutover": {

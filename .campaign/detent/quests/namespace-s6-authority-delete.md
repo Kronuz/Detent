@@ -21,6 +21,8 @@ Removes the v1 wire from the authority; `/v1/health` and producer/recovery forma
 
 D94 (lead, from the design review `reviews/namespace-s6-v1-removal-design.md`): P5.
 
+Lead, 2026-12-16 (converge): extended by 2 rounds: D226.
+
 ## May land early
 
 Nothing: it removes a wire.
