@@ -11,6 +11,7 @@
 #include "history.hh"
 #include "service.hh"
 #include "consensus/transport/tls.h"
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <http_asio_tls.h>
@@ -367,6 +368,17 @@ int main(int argc, char **argv) {
 		}
 		check(table.incarnation == incarnation && head == ring["ns"].rbegin()->first);
 		Oracle oracle(context.cluster, table, files, ring["ns"], head);
+		// DETENT_FRAMES_SEAL_GAP stalls the walk as load does: up to 3 s (3x D136's default seal_after)
+		// for a seal past the oracle's before the first request.
+		if (std::getenv("DETENT_FRAMES_SEAL_GAP")) {
+			const auto start = std::chrono::steady_clock::now();
+			auto now = sealed;
+			while (now == sealed && std::chrono::steady_clock::now() - start < 3s) {
+				std::this_thread::sleep_for(10ms);
+				now = h::decode_table(files.read("layout"), {}).index;
+			}
+			std::cerr << "seal gap: layout at seal " << now << " after the oracle's " << sealed << '\n';
+		}
 		// Every answer compared with the oracle comes from the seal it was built from (D165's
 		// X-Detent-Seal), so a later seal shows as itself and not as a byte mismatch.
 		auto pinned = [&](const Response &response, const std::string &where) {
