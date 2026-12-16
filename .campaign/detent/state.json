@@ -50347,12 +50347,18 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
+      "parked": "2026-12-15T17:25:28",
       "provides": [],
+      "reason": "waits on rc5-freeze and rc5-docs (D1 split written; 3 of 5 landed)",
       "repo": ".",
       "risk": "critical",
-      "status": "active",
+      "status": "blocked",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-15T17:24:07",
+      "until": [
+        "rc5-freeze",
+        "rc5-docs"
+      ],
+      "updated": "2026-12-15T17:25:28",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
