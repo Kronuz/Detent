@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: ready for review
+State: waiting on jobs 261215-223411-24f027 261215-223416-25e8f6 261215-223420-17fe3e 261215-223425-4241f2 261215-223429-74cef3 261215-223433-1b3fca 261215-223437-3273c8
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -52,12 +52,14 @@ Read whole (logs in .scratch/vrf-r6):
   Docs: design "Answer gate" table (a column for the application, Trailing row waits), its paragraph; authority reference; namespace-s8.
 - D220 (Blocked 1, option a), Detent:b06ea6f7: `retained_io_turns` counts a turn where Peers retains an input or `Worker::held()`; test_authority_multi_voter_persist unchanged. Builds only against consensus fbb69f5 (fix/worker-held, local, not yet pinned): every job until the lead's pin bump carries `--ref CONSENSUS=/Users/kronuz/code/Kronuz/consensus@fbb69f5` and a FetchContent override (.scratch/vrf-held/build.sh, its own tree .scratch/build-held; service_mutant.sh takes SERVICE_MUTANT_CMAKE_ARGS and SERVICE_MUTANT_BUILD).
 - Mutants Detent:e48ed642: four trailing-*-refused; lease-unchecked, parked-next-trailing, parked-next-unleased regenerated for the gate (the old patches no longer applied). output-untaken applies unchanged (its job a787aa stands).
-- Probe 261215-211504-54477e (no criterion): build at fbb69f5, test_relay_read_lease -V (the trailing phase's counts), seal_stamp, cut-off, service, multi_voter_persist x3.
+- Probe 261215-211504-54477e (no criterion, at Detent:4c33ba70, code e48ed642) passed, read whole: trailing phases open (1 wait in 375 asks, 0.97 s, all 200), layouts (1/125, all 200), file (1/225, all 404), idle next (1/50, all 204), frames next (1/670, all 200), `lease_waits` 5; read_lease, cut-off, seal_stamp, service passed; multi_voter_persist 3 of 3 (D220).
+- A2 fails-without at Detent:0472eaa8 (consensus ref fbb69f5): lease-unchecked 261215-223411-24f027 (read_lease), parked-next-trailing 261215-223416-25e8f6 (seal_stamp), parked-next-unleased 261215-223420-17fe3e (cut-off), trailing-open-refused 261215-223425-4241f2, trailing-frames-refused 261215-223429-74cef3, trailing-idle-refused 261215-223433-1b3fca, trailing-history-refused 261215-223437-3273c8 (read_lease each).
+- Not submitted until the pin (ruling 48): soaks (read_lease x12, seal_stamp x8), A3 branch x2, A5 x7, `campaign verify`.
 - Superseded, for the lead to cancel (my `campaign job cancel` was refused by the permission classifier): 261215-170717-7bf7cb 261215-210112-1c4e77 261215-210115-b03e3b (running) 261215-210121-59220e 261215-210152-7bbfeb 261215-210154-660f24 261215-210156-dd59c5 261215-210158-f55b80 261215-210229-8e0557 261215-210231-d4daff 261215-210233-acf404 261215-210236-1d3cf9 261215-210238-b1bad4 261215-210240-2ac434 261215-210243-31273a 261215-210209-a943e2. Kept: the A3 band at main 261215-210159-3b1dac 261215-210200-d8e101.
 
 ## Next
 
-1. Read probe 261215-211504-54477e whole: each trailing phase met its window (waits > 0), multi_voter_persist 3 of 3. Then commit State "ready for review" and submit, all with the consensus ref and override: A2 fails-without for the seven lease mutants (service_mutant.sh, SERVICE_MUTANT_BUILD=.scratch/build-mutant-held), test_relay_read_lease x12, seal_stamp x8; A3 branch x2 (instrument vrf-lease2, override build); A5 x7. `campaign verify` waits on the lead's pin bump to a consensus with `Worker::held()` (D220): merge main then and rerun what the merge invalidates.
+1. Read the seven mutant jobs whole (each must show its test failing). Then, once the lead pins a consensus with `Worker::held()` (D220): merge main, and submit at the head without the override: read_lease x12, seal_stamp x8, A3 branch x2 (instrument vrf-lease2), A5 x7, `campaign verify`; drop .scratch/vrf-held and the held trees.
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
@@ -90,7 +92,7 @@ Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 5
 | Criterion | Evidence |
 |---|---|
 | A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md |
-| A2 | pending round 7 (Detent:e48ed642, after the probe): the seven lease mutants and the soaks. Done at 3df99f70: test_relay_service x20 261215-170509-8eade6 |
+| A2 | pending at Detent:0472eaa8 (fails-without, consensus fbb69f5): 261215-223411-24f027 261215-223416-25e8f6 261215-223420-17fe3e 261215-223425-4241f2 261215-223429-74cef3 261215-223433-1b3fca 261215-223437-3273c8; soaks after the pin. Done at 3df99f70: test_relay_service x20 261215-170509-8eade6 |
 | A3 | band at main 31f7b934: 261215-210159-3b1dac 261215-210200-d8e101 (pending); branch: pending round 7; F1 fails-without 261215-170721-a787aa (output-untaken, its code unchanged). Invalid (harness, old config key): 261215-170723-a1e72b 261215-170735-624976 261215-170725-a6bc75 261215-170737-5ae0e3. Earlier bands: history file |
 | A5 | pending round 7. At 3df99f70 (code a66897e6), all 7 passed: 4ce62e 41bf3a 58965d 81a073 4539de 2fdeb9 6ff2aa |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
@@ -148,3 +150,4 @@ Built: the read round (Detent:c49b09d4) and fix round 1 (Detent:5f6673f4, Detent
 45. `lease_waits` (`/v1/health`) counts each gate that met a trailing apply, so the test proves each site met its window rather than assuming it.
 46. A waiting layouts or file task answers `outcome_unknown` at its deadline or the stop, as the publisher queue it came from does.
 47. Until the lead pins a consensus with `Worker::held()`, jobs build in their own tree (.scratch/build-held, .scratch/build-mutant-held) against `--ref CONSENSUS=...@fbb69f5`, so no slot tree keeps the override after the pin.
+48. Only the mutant (fails-without) jobs run before the consensus pin: they hold until the code they revert changes, while every soak, measure and verify at an override build reruns once the pin's merge changes the build. The probe already showed the suite's targeted tests and multi_voter_persist passing at the override.
