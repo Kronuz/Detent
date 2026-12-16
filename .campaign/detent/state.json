@@ -15714,6 +15714,21 @@
       "id": "msg-1332",
       "notice": "skill landed 223a8ae1afe85e838fc17cf087b13a6f9a3c9fe2",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:223a8ae campaign: land review-after-evidence (#63)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T10:46:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T10:46:11",
+      "by": "campaign",
+      "closed": "read: native failed on the new F4 test (400 invalid_request in its own request); contributor resumed to fix and rerun",
+      "id": "msg-1333",
+      "settles": {
+        "todo": "badf4a20"
+      },
+      "text": "to do, critical path first:\ntodo: resume namespace-s6-authority-delete (its journal waits on jobs 261216-103723-5945b3, 261216-103723-e90443, 261216-103756-f55a3a, 261216-103801-e7cb16, 261216-103807-46e370, 261216-103812-590a5a and 261216-103817-479e7c, which ended (cancelled, done, failed, skipped) 0 min ago; new): `campaign status namespace-s6-authority-delete`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
