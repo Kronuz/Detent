@@ -1,6 +1,6 @@
 # namespace-s6-authority-delete: journal
 
-State: ready for review
+State: waiting on jobs 261216-103723-5945b3 261216-103723-e90443 261216-103756-f55a3a 261216-103801-e7cb16 261216-103807-46e370 261216-103812-590a5a 261216-103817-479e7c
 Quest: .campaign/detent/quests/namespace-s6-authority-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -46,6 +46,16 @@ tests/docs/{rule,docs}_exceptions.txt updated (outside the file set): the reword
   `tests/detent_system/presets/capacity-5000000.json` and drop `records` from its `delivery` table
   (`capacity.py` requires only `image.records`). The dated scripts under `docs/perf` and
   `docs/measurements` that add `string_bytes` run at their own old trees and stay as measured.
+
+## Evidence
+
+Round 2 (head 21ffe963, fixes for review dc397893):
+
+| Criterion | Evidence |
+|---|---|
+| A1 | 261216-103723-5945b3 (native, asserts on, includes R1/R3/R4/R7 tests), 261216-103723-e90443 (pins); fails without: R1 261216-103756-f55a3a (keys accepted), R3 261216-103801-e7cb16 (F4 guard removed) |
+| A2 | 261216-095803-82d4f1 (authority half, per the lead's ruling, code unchanged); fails without: 261216-095805-7eb635 |
+| A3 | 261216-103807-46e370 (grep with the review's phrases), 261216-103817-479e7c (docs check); fails without: 261216-103812-590a5a (same grep at main cfd04383) |
 
 ## Fix round (review dc397893, CHANGES)
 
@@ -105,14 +115,7 @@ tests/docs/{rule,docs}_exceptions.txt updated (outside the file set): the reword
 
 ## Result
 
-Branch at the head below: build green, native (ctest, assertions on) and pins pass, grep jobs pass at head and fail at main (BASE=cfd04383).
-
-| Criterion | Evidence |
-|---|---|
-| A1 | 261216-095814-7d6640 (native), 261216-095814-a83e33 (pins), 261216-095759-204b76 (grep); fails without: 261216-095659-a0f04d, 261216-095801-011b84 |
-| A2 | 261216-095803-82d4f1 (authority half, per the lead's ruling); fails without: 261216-095703-f27225, 261216-095805-7eb635 |
-| A3 | 261216-095812-5e8fdc (docs check), 261216-095807-030ed7 (grep); fails without: 261216-095708-75274f, 261216-095810-d0bf7e |
-
+The table under Evidence stands for the round-2 head; round 1's jobs are in `campaign job list`.
 
 ## Rulings I made
 
