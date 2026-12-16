@@ -1,6 +1,6 @@
 # frames-service-race: journal
 
-State: waiting on jobs 261215-214934-4ef016 261215-214939-884115 261215-214944-18363b
+State: ready for review
 Quest: .campaign/detent/quests/frames-service-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,10 +35,16 @@ after the oracle's read until the layout's seal moves (D136's idle seal) or 3 s 
 261215-213245-ead4ae (head, seal_after 100 ms, no load) already shows the interleaving: 5 of 5
 "cursor none answered at seal 50, the oracle's is 48" (and 53/51).
 
+Round 3 result: the hook reproduces with no load. Head: 50 of 50 pass, each "seal gap: layout at
+seal 48 after the oracle's 48" (4ef016: the 1 min seal_after holds the seal through a 3 s stall).
+Mutant (seal_after and pin calls reverted, as main): 10 of 10 FAIL at the byte-for-byte check
+(line 422 there, 389 at main), each "seal gap: layout at seal 50 after the oracle's 48", "cursor
+none: answer 4, 265 bytes served, 288 expected" (884115). Suite at 4d67879f: 248 of 248 (18363b).
+
 ## Next
 
-1. When round 3's jobs finish: fill Evidence, write Result, push. If the hook does not reproduce,
-   path 2 (lead): burners on GitHub runners via probe/detent/frames-service-race-<n>.
+1. A1's passing job: the mechanism check (seal_after reverted, pin kept, hook on): every run fails
+   with "answered at seal N, the oracle's is M", N > M. Then Result, push.
 
 ## Blocked on
 
