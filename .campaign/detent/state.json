@@ -15424,6 +15424,18 @@
         "todo": "7271a440"
       },
       "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says waiting on jobs 261216-003626-17df08 261216-003630-206d4e 261216-003633-124af3 261216-003636-75cfa0 261216-003640-89213a 261216-003643-ae5e2f 261216-003646-441a24 261216-003649-0d472d 261216-003653-ec205a 261216-003656-57093f 261216-003659-314a93 261216-003702-1a3695 261216-003706-b749f3 261216-003707-f1ef78; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T02:54:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T02:54:57",
+      "by": "contributor voter-read-freshness",
+      "closed": "added tests/detent_relay/test_relay_follower_trailing.cc to voter-read-freshness's file set",
+      "id": "msg-1314",
+      "text": "voter-read-freshness file set: G1's follower-trailing value test (msg-10) needs one follower's syncs held while the leader keeps granting, which only an in-process harness can do (the sync seam, as test_multi_voter_idle_persist.cc). It is a new file, tests/detent_relay/test_relay_follower_trailing.cc (Detent:b55db9f6), outside the quest's file set; please add it (campaign set voter-read-freshness files). Its driver and registration are in-set files (test_relay_read_lease.py --follower-trailing, tests/detent_relay/CMakeLists.txt)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
