@@ -59,6 +59,8 @@ Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 5
 
 ## Messages
 
+- Lead (converge ruling, D220/D221 as the class's design; design reviewer on e3b2b905; submissions may refuse until a design APPROVE): none refused. Main was merged and every round-8 job and `campaign verify` was accepted at Detent:b6b56596 (ids under Round 8); the branch is pushed (Detent:c9464958). If the converge hold stops them from running, these are the jobs to keep; nothing was worked around.
+
 - msg-8 (lead ruling, F1 site 3, v1 session reads): recorded. Site 3 is covered by the shared condition (`Node::output_pending` in the owner's sleep) and its mutant output-untaken (killed through site 2 by test_relay_read_lease, job 261215-170721-a787aa); no v1 value test (D190: v1 sessions go with namespace-s6-authority-delete).
 
 - msg-7 (lead, D212 option 1: consensus-append-answer-overlap, then rerun the probe, A2/A3/A5 and the mutants): main merged at consensus 047bffa (Detent:f03f62cf); the probe, A2/A3/A5, the mutants and verify are submitted at the head (Doing, session 10).
