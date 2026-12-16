@@ -1,6 +1,6 @@
 # namespace-s6-authority-delete: journal
 
-State: ready for review
+State: fixing R1 R2 R3 R4 R5 R7
 Quest: .campaign/detent/quests/namespace-s6-authority-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
