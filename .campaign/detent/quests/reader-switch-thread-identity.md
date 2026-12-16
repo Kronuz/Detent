@@ -27,8 +27,9 @@ Test code only.
 
 ## Contracts
 
-Consumes `tests/detent_reader/thread_count.hh` (`thread_ids()`, `threads_started_since()`) as
-reader-shared-chain-flake lands it. Product code unchanged.
+Consumes `tests/detent_reader/thread_count.hh` (`thread_ids()`, `threads_started_since()`, the
+`ListedThenGone` lagging-list hook and `await_started_gone`, moved there by reader-shared-chain-flake's
+design finding D1) as reader-shared-chain-flake lands it. Product code unchanged.
 
 ## Decisions
 
