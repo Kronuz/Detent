@@ -1,6 +1,6 @@
 # namespace-s6-authority-delete: journal
 
-State: waiting on jobs 261216-105736-061558 261216-105736-202bd2 261216-105745-d4f8ba 261216-105747-f4bad8 261216-105749-4301f8 261216-105751-cc4c2c 261216-105753-021d3f
+State: fixing the F4 test duration
 Quest: .campaign/detent/quests/namespace-s6-authority-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
