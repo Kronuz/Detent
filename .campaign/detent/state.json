@@ -16685,17 +16685,45 @@
       "files": [
         "tests/support/test_bound_port.sh"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T16:08:36",
+          "ci_skipped": "CI run 49670497630: every Linux leg green (the fix's platform; test_support_bound_port passed there and 200 of 200 locally under load). Failures are known flakes in untouched tests: macos-arm64 test_pacing writer.peak 1 vs 2 (hunt row), macos-x86_64 test_authority_daemon_stop line 46's ps on a gone parent; bindings-macos-15 cancelled with no runner",
+          "commit": "71120e9f48eb301cdcc8eed0599359b148bedb48",
+          "criteria": {
+            "A1": "261215-150749-8c2e14",
+            "A2": "261215-150754-e5c8fb (suite); CI's Linux legs at the head"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "059056fb26f86258c4a5daf29b2f1a3bfb2b4832",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-150754-e5c8fb",
+              "level": "light",
+              "seconds": 1201.9,
+              "state": "done",
+              "what": "bound-port-test-daemon-lives check suite at 059056fb26f8"
+            }
+          ],
+          "final": true,
+          "from": "2ea0ea4f74cbcc67b616b8812422d9205d44271f",
+          "reason": "",
+          "tested": "6ace8664a5a8f56793b146de29ad852436bbf102"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "test_bound_port's fake daemons stay up after logging",
-      "updated": "2026-12-15T15:06:33",
-      "worktree": "../Detent-wt/detent/bound-port-test-daemon-lives"
+      "updated": "2026-12-15T16:08:40",
+      "worktree": ""
     },
     "brand-head-links": {
       "accepted": {},
