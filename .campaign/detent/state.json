@@ -17383,18 +17383,52 @@
         ".github/workflows/ci.yml",
         ".github/workflows/tls-fixture-diagnostics.yml"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-16T06:38:22",
+          "ci": {
+            "carried": true,
+            "commit": "c162790989f3b3ee8dd534016a1fd966ac60ef28",
+            "runs": [
+              49797707490
+            ]
+          },
+          "commit": "64f94c1330be930d9192b64348509b009325901c",
+          "criteria": {
+            "A1": "261216-043431-6e4670 (the workflows check)",
+            "A2": "CI green at c162790989f3 (carried to 64f94c1330be across clean merges)"
+          },
+          "evidence": [
+            {
+              "cmd": "! grep -nE \"ctest \" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | grep -v -- \"--no-tests=error\" && ! grep -nE \"CMAKE_BUILD_TYPE=Release\" .github/workflows/ci.yml && test $(grep -c \"CMAKE_BUILD_TYPE=RelWithDebInfo\" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | awk -F: \"{s+=\\$2} END {print s}\") -eq $(grep -c \"CMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | awk -F: \"{s+=\\$2} END {print s}\")",
+              "commit": "ffc1c4f04f2ee7d1ca0dc212b1a5c8ef0181dfa8",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-043431-6e4670",
+              "level": "none",
+              "seconds": 2.9,
+              "state": "done",
+              "what": "ci-asserts-on check workflows at ffc1c4f04f2e"
+            }
+          ],
+          "final": true,
+          "from": "3e3d7ab1bcc08891341665b9f8880c666ae9352b",
+          "reason": "",
+          "tested": "64f94c1330be930d9192b64348509b009325901c"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "off_release": "D224 is the owner's gate rule; a workflow-only edit that serves the release's gates",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Detent's CI test jobs build with assertions on and fail on zero tests",
-      "updated": "2026-12-16T04:33:31",
-      "worktree": "../Detent-wt/detent/ci-asserts-on"
+      "updated": "2026-12-16T06:38:24",
+      "worktree": ""
     },
     "ci-test-flakes": {
       "accepted": {},
