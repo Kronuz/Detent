@@ -1,6 +1,6 @@
 # frames-service-race: journal
 
-State: waiting on jobs 261215-225033-ff7669
+State: ready for review
 Quest: .campaign/detent/quests/frames-service-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,10 +41,12 @@ Mutant (seal_after and pin calls reverted, as main): 10 of 10 FAIL at the byte-f
 (line 422 there, 389 at main), each "seal gap: layout at seal 50 after the oracle's 48", "cursor
 none: answer 4, 265 bytes served, 288 expected" (884115). Suite at 4d67879f: 248 of 248 (18363b).
 
+A1 check (ff7669, seal_after reverted, pin and hook on): 10 of 10 "answered at seal 50, after the
+oracle's 48".
+
 ## Next
 
-1. A1's passing job: the mechanism check (seal_after reverted, pin kept, hook on): every run fails
-   with "answered at seal N, the oracle's is M", N > M. Then Result, push.
+1. Nothing: `campaign brief` says ready to land. The lead lands.
 
 ## Blocked on
 
@@ -52,22 +54,32 @@ Nothing.
 
 ## Evidence
 
-Round 3 at 4d67879f, A1's check pending at f4870bda (light, no burners, DETENT_FRAMES_SEAL_GAP=1):
+Round 3 at 4d67879f, A1's check at f4870bda (light, no burners, DETENT_FRAMES_SEAL_GAP=1):
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261215-225033-ff7669 (pending: seal_after reverted, pin kept; each of 10 runs must answer at a seal past the oracle's); 261215-214939-884115 (fails-without: head with seal_after = 1 min and both pin calls reverted, so the byte-for-byte check fires as at main; 10 runs). Probe 261215-213245-ead4ae (seal_after 100 ms, no load): 5 of 5 "cursor none answered at seal 50, the oracle's is 48". Load: base 5 of 5 FAIL at 389 under 32 burners (2ef53c, f05fdf; host-invalid, thermal). Same failure at light suite load: 261215-174445-c6659b, 261215-183638-d532a0, 261215-170559-9c032f. |
+| A1 | 261215-225033-ff7669 (seal_after reverted, pin kept: 10 of 10 answer at seal 50, the oracle's 48); 261215-214939-884115 (fails-without: head with seal_after = 1 min and both pin calls reverted, so the byte-for-byte check fires as at main; 10 runs). Probe 261215-213245-ead4ae (seal_after 100 ms, no load): 5 of 5 "cursor none answered at seal 50, the oracle's is 48". Load: base 5 of 5 FAIL at 389 under 32 burners (2ef53c, f05fdf; host-invalid, thermal). Same failure at light suite load: 261215-174445-c6659b, 261215-183638-d532a0, 261215-170559-9c032f. |
 | A2 | 261215-214934-4ef016 (50 of 50 with the hook at the head); fails-without 261215-214939-884115 |
 | A3 | 261215-214944-18363b (suite at the head) |
 
 ## Result
 
-Pending.
+Test race, not a product bug. The test built its oracle from the layout at seal s and then walked
+head + 4 cursors; D136's idle seal (seal_after, 1 s default) lands whenever that walk outlasts
+1 s, as it does under suite load, and the service correctly answers from the newer layout. Fix
+(tests/detent_authority/test_frames_service.cc): seal_after = 1 min for the walk, every compared
+answer pinned to the oracle's seal by X-Detent-Seal, byte-for-byte check unchanged (D152), and the
+DETENT_FRAMES_SEAL_GAP hook that forces the interleaving without load. Burner runs are
+host-invalid on this i9 (thermal: speed limit 72-78% within 25 s); the hook replaces them.
 
 ## Rulings I made
 
-1. The reproduction is load, not a hook: 32 `yes` burners beside 5 parallel workers running the
+1. (Superseded by 3.) The reproduction is load, not a hook: 32 `yes` burners beside 5 parallel workers running the
    test binary 10 times each (50 runs), strict, one job.
 2. The fix keeps the byte-for-byte check and adds a check (D152): every compared answer's
    X-Detent-Seal equals the seal of the layout the oracle read. seal_after = 1 min is the largest
    value service.cc accepts; the walk takes well under it (6-13 s whole test under load).
+3. The reproduction is the seal-gap hook (lead's path 1): a 3 s stall after the oracle's read,
+   3x the default seal_after, so the idle seal lands every time at the base and never at the fix.
+   The A2 fails-without reverts seal_after and both pin calls, so the byte-for-byte check is what
+   fails, as on main.
