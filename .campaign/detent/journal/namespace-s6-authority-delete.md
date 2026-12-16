@@ -1,6 +1,6 @@
 # namespace-s6-authority-delete: journal
 
-State: waiting on jobs 261216-103723-5945b3 261216-103723-e90443 261216-103756-f55a3a 261216-103801-e7cb16 261216-103807-46e370 261216-103812-590a5a 261216-103817-479e7c
+State: fixing the F4 test (round 3)
 Quest: .campaign/detent/quests/namespace-s6-authority-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -83,7 +83,7 @@ Round 2 (head 21ffe963, fixes for review dc397893):
   docs, `docs/mechanisms/{trusted-restart,teardown,bound-port-report}.md` still say relay `bundle` (not v1
   sessions; the lead may extend).
 - R3 (blocking gap): `tests/detent_authority/test_frames_next_slot.py` (ctest `test_authority_frames_next_slot`):
-  S1 stalls a 22 MB full copy, S2's next (wait_ms 0) gets no answer for 3 s, then its frame once S1
+  S1 stalls a 26 MB full copy, S2's next (wait_ms 0) gets no answer for 3 s, then its frame once S1
   drains. Fails-without: `test_frames_next_slot_mutant_no_look.patch` (guard removed) through `test_mutant.sh`.
   Class: a next is never idled unseen. Sites: the one idle answer site (`service_runtime.cc` frames loop);
   `held_back` is the other gate and is covered by the frames and idle suites.
