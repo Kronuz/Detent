@@ -58,7 +58,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 | A2 | pending the pin bump. Probe 261216-151645-270ab2 (unversioned, d9ba6b2e): `cross_version.sh . .` passes every case (regenerated set equal; forward; backward "stamps 2 and 2"; round trip; consumer; configuration both ways; strict; CLI both ways; operator; peers). Fails-without: `prev_mutant.sh tests/release/compat/mutants/authority_encoder_order.patch .` |
 | A3 | --fails-without, `mutant.sh PATCH TEST` at 45db88d3: authority_encoder_order/test_release_fixtures 261216-153252-54c0f1; agent_store_field/test_release_fixtures 261216-153258-40c461; relay_layout_order/test_release_fixtures 261216-153303-e08f1c; dtdist01_order/test_release_fixtures 261216-153307-510126; abi_open_options_order/test_reader_abi 261216-153313-12423d; config_key_renamed/test_release_config_corpus 261216-153318-f5b89d; flag_dropped/test_release_cli_flags 261216-153323-d3b662; env_dropped/test_release_operator 261216-153328-cc5ca7; default_limit_raised/test_peer_profile 261216-153333-f96d45; revert_relay_rule/test_relay_mirror 261216-153338-60c589; revert_refusal_text/test_authority_format_refusal 261216-153342-522d02 |
 | A4 | pending |
-| A5 | [manual] the lead dispatches bottles.yml on quest/detent/rc5-freeze with tap_dry_run=true (see Result) |
+| A5 | [manual] the lead (2026-12-16) dispatched bottles.yml on quest/detent/rc5-freeze at 14c8f986 with tap_dry_run=true: run 49933203855 passed; tests/release/tap/push.sh printed "HOMEBREW_TAP_TOKEN expires: never (no expiration reported)" and "can push Kronuz/homebrew-tap master (dry run: nothing pushed)". Repeat at D10's candidate step. |
 
 D3 rows and their proofs (A1):
 
