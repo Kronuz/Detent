@@ -620,6 +620,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		const auto until = lease_until(), now = lease_clock.ceil();
 		return until > now ? until - now : 0;
 	};
+	// The end of this member's lease at any index, as Core time; 0 for none. A member whose apply trails
+	// its lease's index (a write committed, not yet applied) still holds it.
+	auto lease_held_until = [&] {
+		return owned_node->worker().lease_until(std::numeric_limits<kronuz::consensus::Index>::max());
+	};
 	// Whether an answer composed before this call may leave: each answer counts as a refusal or by its lease left.
 	auto leased = [&] {
 		const auto left = lease_ms();
@@ -1904,8 +1909,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							}
 							frames_idle.add();
 							complete(held, idle());
-						} else if (!lease_ms()) {
-							// A parked Next refuses at its member's lease end, and a new one at once.
+						} else if (lease_held_until() <= lease_clock.ceil()) {
+							// A parked Next refuses at its member's lease end, and a new one at once; one whose
+							// member's apply trails its lease waits for that application.
 							lease_refusals.add();
 							complete(held, unleased);
 						}
@@ -1917,7 +1923,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				}
 				// A next looked at this applied index waits for the next one (a publish wakes the owner), its
 				// deadlines or its member's lease end; any other is visited again at once. An export is `framing`'s.
-				const auto lease_end = lease_clock.steady(lease_until());
+				const auto lease_end = lease_clock.steady(lease_held_until());
 				for (const auto &held : frames_tasks) {
 					const auto &task = *held;
 					if (task.exporting)

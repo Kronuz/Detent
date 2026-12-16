@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+index ebd475ae..4d4fb282 100644
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -1909,7 +1909,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 							}
+ 							frames_idle.add();
+ 							complete(held, idle());
+-						} else if (lease_held_until() <= lease_clock.ceil()) {
++						} else if (!lease_ms()) { // mutant: a parked Next refuses while its member's apply trails its lease
+ 							// A parked Next refuses at its member's lease end, and a new one at once; one whose
+ 							// member's apply trails its lease waits for that application.
+ 							lease_refusals.add();
