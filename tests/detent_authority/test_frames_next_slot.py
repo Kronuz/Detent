@@ -4,6 +4,7 @@ One voter. S1 asks for a ~20 MB full copy and stalls its read, which holds the v
 S2 (no store of `small`, which has a newer frame) asks a next with wait_ms 0. S2 gets no answer while S1
 stalls, and a 200 with `small`'s frame once S1 drains. Without the guard before the idle answer
 (service_runtime.cc, `framing && task.looked != applied`) S2 gets 204 at once.
+test_frames_next_slot_mutant_no_look.patch removes that guard; test_mutant.sh runs the test against it.
 Usage: test_frames_next_slot.py DETENT_AUTHORITY TLS_FIXTURE_DIR
 """
 

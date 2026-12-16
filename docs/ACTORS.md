@@ -31,7 +31,7 @@ A **generation** is one immutable, complete copy of the knob state on disk. An a
 | --- | --- | --- | --- | --- | --- | --- |
 | Producer | Anywhere that reaches the authority | Yours | None | Yours | Its unacknowledged requests | None |
 | Authority | Three machines, one voter each | `detent-authority` | `DETENT_BUILD_AUTHORITY=ON` (the default) | `detent-authority.json` and its private secrets file | The `directory` named in `detent-authority.json` | `src/detent_authority/`, `src/detent_authority/main.cc` |
-| Relay | Between the authority and agent hosts | `detent-relay` | `DETENT_BUILD_RELAY=ON` | `detent-relay.json` | One directory per bundle | `src/detent_relay/` |
+| Relay | Between the authority and agent hosts | `detent-relay` | `DETENT_BUILD_RELAY=ON` | `detent-relay.json` | The mirror directory | `src/detent_relay/` |
 | Agent | Every application host | `detent-agent` | Always built; managed delivery needs `DETENT_BUILD_MANAGED_AGENT=ON` | `detent-agent.json` (public), `managed.json` (private) | `generation_dir` | `src/detent_agent/`, `src/detent_delivery/`, `src/detent_local/` |
 | Client | Every application host, beside the agent | Your app; `detent` for `detent get` | Always built | The store directory and publisher uid in code; `detent-agent.json` for `detent get` | None | `src/detent_reader/`, `src/detent_local/` |
 

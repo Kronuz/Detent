@@ -170,7 +170,7 @@ and the rule is the mode bits it refuses.
 | `detent-agent.json` | root | `0644`: every local reader reads it | `main_file`: `022`, group or other write |
 | `managed.json`, the authority's `secrets` file, the relay's `secrets` file | service account | `0600` | `secret_file`: `077`, any group or other access |
 | TLS private key of the peers, the publisher and the relay's listener (`private_key`) | service account | `0600` | `secret_file`: `077`, any group or other access |
-| Authority state directory, the relay's mirror `directory` and bundle directories | service account | `0700`, with `0600` files | none |
+| Authority state directory, and the relay's mirror `directory` | service account | `0700`, with `0600` files | none |
 | User agent runtime directory | the user | `0700` | none |
 | System agent runtime directory | service account | `0755`, with `0644` pid and snapshot: every local user reads them | none |
 | Managed generation artifacts (`artifact_mode`) | service account | `0600` (`384`) for users; `0644` (`420`) by default for system agents, or `0640` (`416`) | none |
