@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: ready for review
+State: waiting on jobs 261216-030946-cd81a9 261216-030946-2d2f87 261216-030947-e40ebd 261216-030957-e8ccba 261216-030959-047683 261216-031002-d14827 261216-030947-911d0f 261216-030947-b5dc2f 261216-030947-18dac6 261216-030948-065b41 261216-030948-a32e8e 261216-030948-76ba53 261216-030948-3766d1 261216-030949-e7acd1 261216-030949-d161bb 261216-031005-ea872f 261216-031008-492f5e
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -40,11 +40,14 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   - Class, one line: a wait is bounded by one lease, read when it begins. Sites: frames tasks (Open, a Next's frames, the idle/seal 204: one `still_trailing` at the loop's top) and history tasks (layouts, files: the `history_trailing` revisit); each site's sleep bound. Value tests: Open (frames) and layouts (history), each timed.
   - New file outside the file set: tests/detent_relay/test_relay_follower_trailing.cc; asked the lead to add it (msg-1314).
 - Probes at b55db9f6 (no criterion): trailing x6 261216-025448-6b31f2 6 of 6 failed, the Open "answered 0" after 4-6 ms: the harness's `wire()` spins a fixed count of turns, so an owned-stream reply that waits read as no reply. Fixed in the test, Detent:f7e154fc (plays the stream up to 10 s). Mutant 799e71 ran the same broken test: void.
+- Jobs at Detent:b049007e (code f7e154fc): A2 service x20 261216-030946-cd81a9, read_lease x12 261216-030946-2d2f87, seal_stamp x8 261216-030947-e40ebd, follower_trailing x12 261216-030957-e8ccba and once verbose 261216-030959-047683, fails-without trailing-lease-live 261216-031002-d14827; A3 branch (strict, vrf-lease2) 261216-030947-911d0f 261216-030947-b5dc2f; A5 forced probe 261216-030947-18dac6, partition x50 261216-030948-065b41, TSan 261216-030948-a32e8e 261216-030948-76ba53, failover x50 261216-030948-3766d1, TSan 261216-030949-e7acd1 261216-030949-d161bb; verify native 261216-031005-ea872f, pins 261216-031008-492f5e. The seven A2 fails-without at 0472eaa8 stand (brief does not void them).
+- Superseded, not cancelled: probe 261216-025449-799e71 (ran the broken test); round 8's jobs at b6b56596 (finished).
+- CI at a5fe01bb (lead's, not this quest's code): Release install fails `clean_install` on Linux x86_64/arm64 and FreeBSD, the installed prefix has `share/detent/rpm/*` that expected/*.txt lacks; frames-service-race's run 49706687874 fails the same way (main's). RPM: the openSUSE mirror answered 403 (infrastructure). Release services was queued.
 - Probes at f7e154fc: trailing x6 261216-030130-da4829 0 of 6 failed (slowest 9.4 s); mutant 261216-030130-28ce53 killed exactly as G1 describes: "open answered 503 outcome_unknown after 5000.37 ms, 1 waits".
 
 ## Next
 
-1. Read probes 6b31f2 and 799e71; then State "ready for review" at the head, submit round 9 (A2 soaks with follower_trailing, A2 mutant trailing-lease-live --fails-without, A3 branch x2, A5, verify), push.
+1. Read round 9's jobs whole (State's ids); A3's four branch runs (75cfa0 89213a 911d0f b5dc2f) against the band 3b1dac d8e101; paste the brief's Evidence table; name each correctness finding's confirming job.
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
