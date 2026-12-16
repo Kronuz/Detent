@@ -1,6 +1,25 @@
 {
   "campaign": "detent",
   "ci": "github",
+  "converge": {
+    "reader-shared-chain-flake": {
+      "at": 1797383069.656139,
+      "base": {
+        "design": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-12-15T17:04:29",
+          "was": "converge reader-shared-chain-flake: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge reader-shared-chain-flake --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: Class: a reader test compares the kernel thread list (or a lease set) by count at one instant while a joined thread or a superseded lease is released late (macOS task_threads lag; retirement worker up to 20 ms). Design: tests wait on identities, polled to a deadline: thread waits compare thread_ids() sets (A4, Detent:41710f7d/15a87f15); lease checks run collection until the expected leases remain (A1). No test asserts a single-instant count. Sites in this quest: test_reader_core shared_chain, fork_adoption, fork_after_lookup (fixed). Sites outside its file set: test_reader_switch.cc:113, :254-265, :335 go to follow-up quest reader-switch-thread-identity.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 6,
+      "ruling": {
+        "text": "Class: a reader test compares the kernel thread list (or a lease set) by count at one instant while a joined thread or a superseded lease is released late (macOS task_threads lag; retirement worker up to 20 ms). Design: tests wait on identities, polled to a deadline: thread waits compare thread_ids() sets (A4, Detent:41710f7d/15a87f15); lease checks run collection until the expected leases remain (A1). No test asserts a single-instant count. Sites in this quest: test_reader_core shared_chain, fork_adoption, fork_after_lookup (fixed). Sites outside its file set: test_reader_switch.cc:113, :254-265, :335 go to follow-up quest reader-switch-thread-identity."
+      }
+    }
+  },
   "env": [
     "CMAKE_GENERATOR=Ninja"
   ],
@@ -15068,6 +15087,78 @@
         "todo": "4bd8c654"
       },
       "text": "to do, critical path first:\ntodo: finish bound-port-test-daemon-lives (nothing moved it for 60 min: ready for review; to land: criteria without evidence at 059056fb26f8: A2 (A2: nothing cited proves it; `campaign status bound-port-test-daemon-lives` lists them); new): `campaign status bound-port-test-daemon-lives`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T11:11:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T11:11:26",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1286",
+      "items": {
+        "reader-shared-chain-flake": "frees tests/detent_reader/test_reader_core.cc for reader-shared-chain-flake",
+        "voter-read-freshness": "voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "reader-shared-chain-flake",
+          "voter-read-freshness"
+        ]
+      },
+      "text": "reader-test-thread-count landed: unlocks frees tests/detent_reader/test_reader_core.cc for reader-shared-chain-flake; voter-read-freshness (until consensus-append-answer-overlap met: `campaign set voter-read-freshness status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T16:56:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T16:56:57",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1294",
+      "items": {
+        "voter-read-freshness": "voter-read-freshness (until freebsd-storage-policy met: `campaign set voter-read-freshness status=active`)"
+      },
+      "settles": {
+        "start": [
+          "voter-read-freshness"
+        ]
+      },
+      "text": "freebsd-storage-policy landed: unlocks voter-read-freshness (until freebsd-storage-policy met: `campaign set voter-read-freshness status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T17:03:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T17:03:54",
+      "by": "campaign",
+      "closed": "voter-read-freshness: Blocked on 1 answered by msg-7/D212 (consensus fix landed, pinned 047bffa); fresh contributor resumed it to merge main and rerun. reader-shared-chain-flake: converge ruling recorded (identity waits; remaining sites to quest reader-switch-thread-identity, Detent:dcea5d8e).",
+      "id": "msg-1295",
+      "settles": {
+        "todo": "2a4b81e5"
+      },
+      "text": "to do, critical path first:\ntodo: answer voter-read-freshness (its journal waits on the lead: blocked on lead: the lease lapses under writes because a follower answers appends only between persists (consensus); see Blocked on 1; it asks: 1. Lead (consensus, outside the file set): under steady writes a follower's lease lapses, because consensus steps and answers appends, heartbeats included, only between persists (~300 ms each here), so both the leader's anchor and the follower's grant age by a persist each. test_relay_read_lease's\u2026; new): `campaign status voter-read-freshness`, answer it (`campaign message voter-read-freshness TEXT`), or park it with a reason\ntodo: converge reader-shared-chain-flake (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge reader-shared-chain-flake --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge reader-shared-chain-flake --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T17:19:41",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T17:19:41",
+      "by": "campaign",
+      "closed": "design reviewer launched on the converge ruling (reviews/reader-shared-chain-flake-design.md)",
+      "id": "msg-1296",
+      "settles": {
+        "todo": "dfb609c8"
+      },
+      "text": "to do, critical path first:\ntodo: converge reader-shared-chain-flake (its ruling waits for a design-lens APPROVE reviewed after it. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge reader-shared-chain-flake --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge reader-shared-chain-flake --ruling TEXT`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -31705,10 +31796,57 @@
         "site/src/content/docs/operations/authority.md",
         "docs/mechanisms/server-composition.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T16:56:43",
+          "ci": {
+            "commit": "bc1d27a161b7c4b89cbc39ac93f10f6fa7b6d1bf",
+            "runs": [
+              49680696467
+            ]
+          },
+          "commit": "ee14a64d4dfc14b2a9c3b25599159a95229e5aab",
+          "criteria": {
+            "A1": "261215-133337-f19b78 (passed at da397cfa0578; only 1 merge from main since, none touching its files), 261215-133340-8f42bd (passed at da397cfa0578; only 1 merge from main since, none touching its files), 261215-133341-9f6fed (passed at da397cfa0578; only 1 merge from main since, none touching its files); fails without: 261215-081442-a0571b",
+            "A2": "261215-133338-0c9ff1 (passed at da397cfa0578; only 1 merge from main since, none touching its files); fails without: 261215-081452-becd3e",
+            "A3": "261215-133340-8f42bd (passed at da397cfa0578; only 1 merge from main since, none touching its files), 261215-133341-9f6fed (passed at da397cfa0578; only 1 merge from main since, none touching its files)",
+            "A4": "docs/LINUX_COMPLETION.md, \"storage_backend\" (Detent:90ad665b)",
+            "A5": "261215-133338-d898b8 (passed at da397cfa0578; only 1 merge from main since, none touching its files), 261215-133346-34b426 (passed at da397cfa0578; only 1 merge from main since, none touching its files); fails without: 261215-081447-2531f0"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "4ad28bf13b424cb804167087bb0d63249a5cae37",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-133340-8f42bd",
+              "level": "light",
+              "seconds": 830.1,
+              "state": "done",
+              "what": "freebsd-storage-policy check suite at 4ad28bf13b42"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "4ad28bf13b424cb804167087bb0d63249a5cae37",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-133341-9f6fed",
+              "level": "none",
+              "seconds": 5.9,
+              "state": "done",
+              "what": "freebsd-storage-policy check pins at 4ad28bf13b42"
+            }
+          ],
+          "final": true,
+          "from": "30df1cb3a06a536cefc79a2c7364b233f2aad692",
+          "reason": "",
+          "tested": "bc1d27a161b7c4b89cbc39ac93f10f6fa7b6d1bf"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "rc5-install",
@@ -31717,10 +31855,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
-      "updated": "2026-12-15T15:08:00",
-      "worktree": "../Detent-wt/detent/freebsd-storage-policy"
+      "updated": "2026-12-15T16:59:26",
+      "worktree": ""
     },
     "groups-upload-3s-class": {
       "accepted": {},
@@ -51856,7 +51994,9 @@
         "src/detent_reader/**"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "design"
+      ],
       "messages": [
         {
           "announced": {
@@ -51878,8 +52018,36 @@
       "risk": "normal",
       "status": "active",
       "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
-      "updated": "2026-12-15T14:46:48",
+      "updated": "2026-12-15T17:04:29",
       "worktree": "../Detent-wt/detent/reader-shared-chain-flake"
+    },
+    "reader-switch-thread-identity": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_reader/test_reader_switch.cc"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [
+        "reader-shared-chain-flake"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "test_reader_switch waits on thread identities, not an instant's count",
+      "updated": "2026-12-15T17:04:41"
     },
     "reader-test-thread-count": {
       "accepted": {},
@@ -57547,18 +57715,13 @@
       "needs": [
         "multi-voter-idle-wake"
       ],
-      "parked": "2026-12-13T22:52:07",
       "provides": [],
-      "reason": "Release first (D193): freebsd-storage-policy edits service.cc and service_runtime.cc, which voter-read-freshness holds; it resumes when that lands",
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "blocked",
+      "status": "active",
       "title": "Voters serve history only after a leader-confirmed read",
-      "until": [
-        "freebsd-storage-policy"
-      ],
-      "updated": "2026-12-15T07:16:59",
+      "updated": "2026-12-15T16:57:55",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {

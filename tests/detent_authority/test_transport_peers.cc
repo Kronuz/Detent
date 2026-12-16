@@ -99,7 +99,7 @@ int main(int argc, char **argv) {
 		node->start();
 		if (completion_storage) {
 #ifdef __linux__
-			auto queue = std::make_shared<Queue>(kronuz::journal::LinuxCompletionPolicy::RequireNative);
+			auto queue = std::make_shared<Queue>(kronuz::journal::CompletionPolicy::RequireNative);
 #else
 			auto queue = std::make_shared<Queue>();
 #endif

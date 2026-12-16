@@ -41,7 +41,7 @@ TLS, storage and service management. For a walkthrough, start with the
 | `retained_state` | no | Local recovery envelope: `command_bytes` (1 MiB), `log_bytes` (64 MiB), `log_entries` (65,536), `batch_bytes` (2 MiB), `batch_entries` (256). Each is at least its operating limit; see below |
 | `journal_limits` | no | `hard_bytes`, `hard_entries`, `control_bytes`, `control_entries`, `replacement_bytes` (512 MiB), `replacement_entries` |
 | `delivery_limits` | no | `heap_bytes` (default 128 MiB) and `wire_bytes` (default 256 MiB) |
-| `storage_backend` | no | `auto`, or `native`/`fallback` on Linux |
+| `storage_backend` | no | `auto` (default), `native` (Linux and FreeBSD) or `fallback` |
 
 The replacement pool (`journal_limits.replacement_bytes`) must hold the
 application image, the encoded retained log (`retained_state.log_bytes` and
@@ -109,10 +109,12 @@ application checkpoints, to its directory. Checkpoints start automatically when
 retained entries or bytes reach half their configured limits; old files are
 reclaimed by bounded maintenance afterwards.
 
-On macOS and FreeBSD the authority drives storage through a completion-based
-backend; on Linux it uses io_uring when available, with a fallback.
-`storage_backend` makes that choice explicit on Linux. Startup recovery is
-synchronous and completes before requests are admitted.
+The authority drives storage through a completion-based backend: io_uring on
+Linux and POSIX AIO on FreeBSD when available, else a worker thread, which macOS
+always uses. `storage_backend` makes that choice explicit on every platform:
+`native` requires the kernel backend (macOS refuses it at startup), `fallback`
+runs every operation on the worker. Startup recovery is synchronous and
+completes before requests are admitted.
 
 :::hint[Durability scope]{.info}
 Process-kill tests trace every acknowledged result across restarts. Power-loss
