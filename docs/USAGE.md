@@ -202,7 +202,7 @@ The coordinator tries members serially and stays on a successful member. Transpo
 
 For pooled subscriptions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle: a member answers a version 2 Open or Next only while it holds a read lease from its leader, so a member cut off from the majority refuses it within about 1 second (976 ms) of its last contact and the agent moves to the next endpoint. The leader's answers are current; a follower's are bounded-stale, holding every write acknowledged more than about 1 second (988 ms) before the answer, and a session never moves backwards. Polling already performs quorum reads. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
 
-Pools contain authority endpoints. Relay Open does not establish current authority quorum. An agent consuming a relay must use a single relay endpoint and explicit `"delivery_mode":"subscription"`.
+Pools contain authority endpoints. Relay Open does not establish current authority quorum. An agent consuming a relay must use a single relay endpoint.
 
 Both polling and subscription delivery stop on terminal trust denial while retaining the last-known-good durable generation.
 

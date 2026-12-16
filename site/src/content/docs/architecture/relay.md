@@ -38,12 +38,10 @@ scope: an authority identity, a principal, a policy epoch and a set of
 namespaces.
 
 **How.** Upstream, each bundle's `source` file uses the managed delivery
-configuration, and relay sources always subscribe: an explicit
-`"delivery_mode": "poll"` is rejected. Downstream, the relay listens with TLS
+configuration and follow one session. Downstream, the relay listens with TLS
 on `127.0.0.1:8318` by default and serves only `POST
 /v2/distribution/session/open`, `/next` and `/close`, plus `GET /v1/health`.
-A downstream bearer token grants a list of bundle indices. An agent behind a
-relay must set `"delivery_mode": "subscription"`.
+A downstream bearer token grants a list of bundle indices.
 
 Each upstream update becomes a durable generation in the bundle's directory and
 an entry in a bounded cache (64 recent edges and 64 MiB per bundle by

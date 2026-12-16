@@ -22,7 +22,7 @@ The authenticated authority delivery endpoint now joins quorum-backed owner capt
 | 5 | Resumable delivery, subscriptions, relays and incremental publication | Stages 5A, 5B and 5C have component acceptance. Sustained fleet behavior remains a Stage 6 gate |
 | 6 | Sustained system, fleet and failure qualification | Active: sustained delivery and overload component; short 10k transport checkpoint and conservation pass, sustained capacity remains unqualified |
 
-Stage 5A follows the [validated subscription blueprint](SUBSCRIPTIONS_ARCHITECTURE.md) and has consolidated component acceptance. Stage 5B follows the [validated relay blueprint](RELAY_ARCHITECTURE.md), with one consolidated review after complete implementation and qualification.
+Stage 5A (the subscription blueprint, since replaced by W5 sessions) had consolidated component acceptance. Stage 5B follows the [validated relay blueprint](RELAY_ARCHITECTURE.md), with one consolidated review after complete implementation and qualification.
 
 Authenticated authority and completion-driven IO were prerequisites added while executing Stage 4. The consolidated resumable-read and terminal-lifecycle component has [Architect source GO](AUTHORITY_COMPONENT_REVIEW.md). Supported-platform and sanitizer evidence is recorded in [authority readiness](AUTHORITY_READINESS.md); combined pressure/churn and whole-service telemetry gates remain open. That authority prerequisite did not establish distribution integration. The latter now has separate Stage 4 component acceptance.
 

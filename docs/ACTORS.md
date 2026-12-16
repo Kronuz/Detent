@@ -53,7 +53,7 @@ A **generation** is one immutable, complete copy of the knob state on disk. An a
 
 **How.** One `detent-authority --config detent-authority.json` process per voter. Each voter has two listeners:
 
-1. The producer listener, on `publisher_bind` (loopback by default) and `--port` (8317 by default). It serves `/v2/open`, `/v2/close`, `/v2/transactions`, `/v2/read`, `/v2/result`, `POST /v2/distribution` (one-shot poll), `POST /v2/distribution/session/open`, `/next` and `/close` (long-poll subscription), and `GET /v1/health`.
+1. The producer listener, on `publisher_bind` (loopback by default) and `--port` (8317 by default). It serves `/v2/open`, `/v2/close`, `/v2/transactions`, `/v2/read`, `/v2/result`, `POST /v2/distribution/session/open`, `/next` and `/close` (one session per follower), and `GET /v1/health`.
 2. The peer listener, on this voter's `host` and `port` from the `voters` list. Voters replicate over mutually authenticated TLS (`peer_tls`), and each voter pins every peer's certificate by its SHA-256 fingerprint.
 
 The configuration either omits `voters` (a single voter, for development) or lists a fixed, odd set of 3, 5 or 7 voters with `node` naming the local one. Membership does not change in place. Only the leader commits: it groups up to 64 producers' transactions per log entry, waits up to 5 ms to fill a group, and answers a producer once a majority has the entry on disk and the leader has applied it. Followers do not forward producer requests.
@@ -73,7 +73,7 @@ The configuration either omits `voters` (a single voter, for development) or lis
 
 **What.** The relay is optional fan-out. It takes one subscription per configured bundle from the authority and serves many agents from its own durable copy, so the authority sees one subscriber per bundle instead of one per host.
 
-**How.** Upstream, each bundle's `source` file uses the [managed delivery configuration](USAGE.md#managed-authority-delivery). Relay sources always subscribe (`/v2/distribution/session/*`); an explicit `"delivery_mode": "poll"` is rejected. Downstream, the relay listens with TLS on `127.0.0.1:8318` by default and serves only `POST /v2/distribution/session/open`, `/next` and `/close`, plus `GET /v1/health`. A downstream bearer token in `credentials` grants a list of bundle indices. Each request gets either a delta from the relay's cache of recent updates (64 edges and 64 MiB per bundle by default) or a full snapshot.
+**How.** Upstream, each bundle's `source` file uses the [managed delivery configuration](USAGE.md#managed-authority-delivery). Relay sources follow one session (`/v2/distribution/session/*`). Downstream, the relay listens with TLS on `127.0.0.1:8318` by default and serves only `POST /v2/distribution/session/open`, `/next` and `/close`, plus `GET /v1/health`. A downstream bearer token in `credentials` grants a list of bundle indices. Each request gets either a delta from the relay's cache of recent updates (64 edges and 64 MiB per bundle by default) or a full snapshot.
 
 **What it stores.** Each bundle has its own `directory`, holding durable generations in the same format as an agent's, private to the service account ([file permissions](../site/src/content/docs/reference/configuration.md#file-permissions)).
 
@@ -90,10 +90,7 @@ The configuration either omits `voters` (a single voter, for development) or lis
 
 **What.** One agent per host receives snapshots and deltas and publishes immutable local generations, so every process on the host reads the same state without its own network connection.
 
-**How.** `detent-agent --managed managed.json` connects to one authority endpoint, a pool of up to eight authority endpoints (`authority_endpoints`), or one relay, always over verified TLS with a bearer token. `delivery_mode` selects how it asks:
-
-1. `poll` (the default): `POST /v2/distribution` every `poll_interval_ms` (200 ms by default).
-2. `subscription`: `POST /v2/distribution/session/open`, then long-polls `/next`. An agent behind a relay must set this explicitly.
+**How.** `detent-agent --managed managed.json` connects to one authority endpoint, a pool of up to eight authority endpoints (`authority_endpoints`), or one relay, always over verified TLS with a bearer token. it opens one session (`POST /v2/distribution/session/open`), then long-polls `/next`.
 
 Each update carries a cursor (authority identity, scope and revision). The agent validates it against the generation it already has, builds the next generation, syncs it, and atomically replaces `selected`. A failed update leaves the previous selection in place.
 

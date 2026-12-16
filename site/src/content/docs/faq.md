@@ -4,10 +4,9 @@ title: "FAQ"
 
 ### How fast does a change reach my processes?
 
-Within one agent poll interval of the authority committing it, while the
-authority is reachable: `poll_interval_ms`, 200 ms by default in poll mode, or a
-long poll in [subscription mode](/Detent/guides/managed-delivery/). Once the
-agent publishes the generation, a reader's next lookup sees it.
+While the authority is reachable, the agent's open session answers as soon as
+the authority has the change (see [session delivery](/Detent/guides/managed-delivery/)).
+Once the agent publishes the generation, a reader's next lookup sees it.
 
 ### What happens if the source is down?
 
