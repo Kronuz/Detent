@@ -2,21 +2,6 @@
 
 Doing entries trimmed from the journal, oldest first.
 
-### Consensus 047bffa and the correctness findings (session 10)
-
-
-- msg-7 (D212 option 1): consensus-append-answer-overlap landed (consensus:d6c8a9f); main pins consensus 047bffa. Main merged (Detent:f03f62cf, no conflicts); cmake/dependencies.json pins consensus 047bffa38e6e.
-
-- Probe 261209-065047-792454 was read whole in session 9 (68 of 69, the behind phase); its cause is the consensus fix above, so the probe reruns at the head, not a code change here.
-
-- Correctness review (Detent:00ab3789, the round's code; CHANGES) under the lease:
-  - F1 (blocking). Class, one line: an answer or frame an owner pass makes after its network flush is taken before the owner sleeps. Sites: (1) v2 Open, Next, layouts, files: now answered in the pass by the lease check, no Node call (test: test_relay_read_lease idle at follower, leader, single voter, p50 <= 20 ms); (2) `/v2/read` and `/v2/result`, the leader's ReadIndex (`node.read`, service_runtime.cc:2232): new idle `/v2/read` samples at the leader and single voter, Detent:a66897e6; (3) v1 session reads (`node.read`, service_runtime.cc:1647): the same sleep condition, no v1 session client in the Python harness, so no value test of its own (open, for the lead); (4) proposals after the flush (`propose_prepared`, administrative): a write waits on a persist, so no latency bound separates a missed wake; covered by the same condition. Fix: `Node::output_pending` in the sleep condition (kept from fix round 1). Fails-without: mutant output-untaken (drops it), test_relay_read_lease.
-  - F2 (blocking). Class: a measure opens generation 1 before writing. Sites: read_lease_measure.py:310, test_relay_read_lease.py (group, single), test_relay_service main: each writes `/v2/open` before `churn`. Confirmed by the A3 measures passing (each exits nonzero on any setup failure).
-  - F3, N1 (nits): the round is gone. The session gate is the lease check before `open()`, killed by lease-unchecked (cut-off Open 200); no task waits behind a round, so no 1 ms poll (parked Nexts wake at the lease end, parked-next-unleased).
-
-- Design acceptance was voided because a criterion changed (brief); noted for the lead, nothing done here.
-
-
 ### Lease at the pin (session 9)
 
 msg-1022 (lead: probe failed, band died, branch skipped):
@@ -147,7 +132,13 @@ Other failures at Detent:94fdadb8:
 Fix round 1 jobs, read whole (session 3, head Detent:580e2896, the lead's docs_exceptions commit):
 
 - Passed: native 261207-010710-b0ca96, pins 711f84; A2 x20 261207-010944-5129ca (0 of 20 failed); test_relay_read_round x12 261207-011002-625f51; forced probe 261207-011016-0d5429 (8 of 8, agents converged in 3.3-4.9 s, out/converged.log); partition x50 261207-011018-e9e2af, TSan 25+25 261207-011021-c1f02e 261207-011023-a92559.
-
+- Mutants killed, each by its own assertion: confirmation-skipped 7f0eed ("every attempt was void"), late-joins-round b6d357, round-output-untaken a9ff71 (follower layouts p50 96.6 ms), behind-polled 006d19 (407 passes), session-gate-skipped 5033c3 (cut-off Open 200), parked-next-unrefused b69a2d (204 after 29 s).
+- A5 failover x50 261207-011026-61a31e, TSan 25+25 261207-011028-826e89 261207-011031-6960e8: 0 failed each.
+- M1 (blocking, A3). The strict measures (main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2) exit 0 but show the gate exceeded:
+  - Leader CPU (gate: at most 10% above main). 333 Opens/s at the leader: main 4.42/4.87 s, branch 5.60/5.96 s (+22 to +27%). 333 Opens/s at a follower: the leader spends 2.90/2.93 s, main 0.07/0.12 s; the other follower 1.22 s vs 0.07 s; the target 6.2 s vs 4.1/4.6 s. Rounds carry 1.12 tasks each at 333/s (5,920 rounds for 6,660 Opens), so each Open pays a whole round: about 440 us of leader CPU.
+  - Follower Open p99 15.0/14.9 ms vs main 10.6/11.6 ms (+3.3 to +4.4 ms, inside the 5 ms gate). Rounds per pass 0.12-0.19 (gate 1).
+  - Follower Next under writes collapses: p50 121/124 s from the schedule, 834/844 rounds for 3,332 Nexts. Local probe (.scratch/detent/vrf-r2/next_probe.py, load 16-25): at 20 Nexts/s from 4 threads, quiet p50 8-10 ms, with a write every 50 ms p50 5.7-11 s from the schedule, about 2 Nexts per round and one round per ~330 ms; writes alone took p50 345 ms there. A Next's round lasts about one write: while the Core persists, the Worker refuses the Read, a probe waits for the data flights in flight (core.h admit_read, `peer.flights.empty()`), and the follower then applies. 16 threads with one Next each then serve ~50 Nexts/s against a schedule of 333, and the queue grows without bound. Not yet A/B'd against main's write latency: the jobs below report it.
+  - The measure was also wrong: the Next phase's 16 threads opened 4 sessions each at once, past `per_principal_controls` (8), and died on `503 admission_full` (main 2-4 threads, branch 8), so each side measured a different load; and the writer's values repeated, so a later phase's writer died on `no_change`. Fixed at Detent:d0076797 (setup retries a full admission, values are new, service time and write latency reported).
 
 ### Fix round 2 (G1, design-delta review CHANGES at Detent:5a350d49, home .campaign/detent/reviews/voter-read-freshness-design-gather.md)
 
