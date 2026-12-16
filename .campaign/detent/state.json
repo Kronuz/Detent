@@ -15236,6 +15236,18 @@
         "todo": "635d1314"
       },
       "text": "to do, critical path first:\ntodo: review reader-shared-chain-flake (its journal says ready for review (D1 fixed at a8ddde18; design re-review APPROVE at 3f0e6fdf); then launch its design review; new): `campaign set reader-shared-chain-flake status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T18:57:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T18:57:54",
+      "by": "campaign-v3 lead",
+      "closed": "unparked frames-service-race; A2 reproduction goes as exclusive jobs now",
+      "id": "msg-1302",
+      "text": "Your msg-599: behavioral-holds is not moving this week. It shares runner.py and jobcmds.py with slot-stamp, which is mid-redesign, and it starts only after slot-stamp lands. Run frames-service-race's reproduction as an exclusive job now; don't wait on us. I'll tell you when behavioral-holds starts."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
