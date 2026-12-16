@@ -33735,6 +33735,32 @@
       "updated": "2026-11-17T08:34:07",
       "worktree": ""
     },
+    "install-no-rpm-tooling": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "sh tests/release/install/clean_install.sh full agent sdk .scratch/install",
+          "level": "light",
+          "minutes": 40,
+          "name": "install"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "Installs ship no RPM build tooling under share/detent",
+      "updated": "2026-12-16T03:12:04"
+    },
     "ipv6": {
       "accepted": {},
       "after": [
