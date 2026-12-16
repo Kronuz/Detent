@@ -22939,16 +22939,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
       "repo": "../consensus",
       "risk": "high",
-      "status": "blocked",
+      "status": "planned",
       "title": "A lazy leader with learners rests once every learner has matched its commit",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-16T05:10:21",
+      "updated": "2026-12-16T13:51:58",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
