@@ -9,11 +9,6 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- D220 (Blocked 1, option a), Detent:b06ea6f7: `retained_io_turns` counts a turn where Peers retains an input or `Worker::held()`; test_authority_multi_voter_persist unchanged. Builds only against consensus fbb69f5 (fix/worker-held, local, not yet pinned): every job until the lead's pin bump carries `--ref CONSENSUS=/Users/kronuz/code/Kronuz/consensus@fbb69f5` and a FetchContent override (.scratch/vrf-held/build.sh, its own tree .scratch/build-held; service_mutant.sh takes SERVICE_MUTANT_CMAKE_ARGS and SERVICE_MUTANT_BUILD).
-- Mutants Detent:e48ed642: four trailing-*-refused; lease-unchecked, parked-next-trailing, parked-next-unleased regenerated for the gate (the old patches no longer applied). output-untaken applies unchanged (its job a787aa stands).
-- Probe 261215-211504-54477e (no criterion, at Detent:4c33ba70, code e48ed642) passed, read whole: trailing phases open (1 wait in 375 asks, 0.97 s, all 200), layouts (1/125, all 200), file (1/225, all 404), idle next (1/50, all 204), frames next (1/670, all 200), `lease_waits` 5; read_lease, cut-off, seal_stamp, service passed; multi_voter_persist 3 of 3 (D220).
-- A2 fails-without at Detent:0472eaa8 (consensus ref fbb69f5): lease-unchecked 261215-223411-24f027 (read_lease), parked-next-trailing 261215-223416-25e8f6 (seal_stamp), parked-next-unleased 261215-223420-17fe3e (cut-off), trailing-open-refused 261215-223425-4241f2, trailing-frames-refused 261215-223429-74cef3, trailing-idle-refused 261215-223433-1b3fca, trailing-history-refused 261215-223437-3273c8 (read_lease each).
-  All seven read whole, each killed by its own site's check: lease-unchecked (stopped: the resumed follower answered 200 on queued frames), parked-next-trailing (seal_stamp "authority parked": seal None), parked-next-unleased (cut-off: parked Next refused after 29 s), trailing-open-refused (open 503 source_not_leader after 344 asks), trailing-frames-refused (frames next 503 after 146), trailing-idle-refused (idle next 503 after 49), trailing-history-refused (layouts 503 after 98).
 - Branch not pushed: CI builds at the pin (047bffa), which lacks `Worker::held()`; push after the pin's merge.
 - Not submitted until the pin (ruling 48): soaks (read_lease x12, seal_stamp x8), A3 branch x2, A5 x7, `campaign verify`.
 - Superseded, for the lead to cancel (my `campaign job cancel` was refused by the permission classifier): 261215-170717-7bf7cb 261215-210112-1c4e77 261215-210115-b03e3b (running) 261215-210121-59220e 261215-210152-7bbfeb 261215-210154-660f24 261215-210156-dd59c5 261215-210158-f55b80 261215-210229-8e0557 261215-210231-d4daff 261215-210233-acf404 261215-210236-1d3cf9 261215-210238-b1bad4 261215-210240-2ac434 261215-210243-31273a 261215-210209-a943e2. Kept: the A3 band at main 261215-210159-3b1dac 261215-210200-d8e101.
@@ -85,11 +80,16 @@ Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 5
 
 | Criterion | Evidence |
 |---|---|
-| A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md |
-| A2 | fails-without done at Detent:0472eaa8 (consensus fbb69f5), all killed: lease-unchecked 261215-223411-24f027, parked-next-trailing 261215-223416-25e8f6, parked-next-unleased 261215-223420-17fe3e, trailing-open-refused 261215-223425-4241f2, trailing-frames-refused 261215-223429-74cef3, trailing-idle-refused 261215-223433-1b3fca, trailing-history-refused 261215-223437-3273c8. Soaks at b6b56596 (pending): service x20 261216-003626-17df08, read_lease x12 261216-003630-206d4e, seal_stamp x8 261216-003633-124af3 |
-| A3 | band at main 31f7b934: 261215-210159-3b1dac 261215-210200-d8e101 (done); branch at b6b56596: 261216-003636-75cfa0 261216-003640-89213a (pending). F1: output-untaken survived (a787aa, ruling 49); probe 261216-003703-ec9dd6 (pending) measures its cost |
-| A5 | at b6b56596 (pending): 261216-003643-ae5e2f 261216-003646-441a24 261216-003649-0d472d 261216-003653-ec205a 261216-003656-57093f 261216-003659-314a93 261216-003702-1a3695 |
+| A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md; design re-review APPROVE at e3b2b905 (accepted) |
+| A2 | at b049007e (pending): service x20 261216-030946-cd81a9, read_lease x12 261216-030946-2d2f87, seal_stamp x8 261216-030947-e40ebd, follower_trailing x12 261216-030957-e8ccba and verbose 261216-030959-047683; fails-without trailing-lease-live 261216-031002-d14827. Fails-without at 0472eaa8, all killed: lease-unchecked 261215-223411-24f027, parked-next-trailing 261215-223416-25e8f6, parked-next-unleased 261215-223420-17fe3e, trailing-open-refused 261215-223425-4241f2, trailing-frames-refused 261215-223429-74cef3, trailing-idle-refused 261215-223433-1b3fca, trailing-history-refused 261215-223437-3273c8 |
+| A3 | band at main 31f7b934: 261215-210159-3b1dac 261215-210200-d8e101; branch at b049007e (pending) 261216-030947-911d0f 261216-030947-b5dc2f; at b6b56596 75cfa0 89213a (numbers in Round 9). F1's cost: probe 261216-003703-ec9dd6 |
+| A5 | at b049007e (pending): 261216-030947-18dac6 261216-030948-065b41 261216-030948-a32e8e 261216-030948-76ba53 261216-030948-3766d1 261216-030949-e7acd1 261216-030949-d161bb |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
+
+Correctness review (reviews/voter-read-freshness-correctness.md), once round 9 passes: `campaign accept voter-read-freshness correctness --confirm F1=261216-031005-ea872f F2=261216-030947-911d0f`.
+- F1 (idle request waits ~100 ms for its round): the round is gone; test_relay_read_lease bounds idle layouts, Open and `/v2/read` p50 at 20 ms at a follower, the leader and a lone voter, in the native suite 261216-031005-ea872f (also the soak 261216-030946-2d2f87); measured 0.6-3 ms (probe ec9dd6).
+- F2 (the measure could not run): read_lease_measure runs, every answer 200/204: 261216-030947-911d0f (and b5dc2f).
+- F3, N1 (non-blocking): the round's gate and `fresh.waiting` are gone; the lease gate's Open site is killed by trailing-open-refused 261215-223425-4241f2 and lease-unchecked 261215-223411-24f027; forced probe 261216-030947-18dac6.
 
 ## Result
 
