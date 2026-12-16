@@ -15,7 +15,7 @@ FramesExport::FramesExport(std::vector<FramesRequest> requests, std::optional<d:
 		requests_.back().repair = request.repair;
 	}
 	encoder_.emplace(directory, requests_, account_);
-	empty_ = !directory || directory->entries.empty();
+	empty_ = !directory; // A directory move with no granted entry still advances the client's cursor.
 	for (const auto &answer : encoder_->answers())
 		empty_ = empty_ && (answer.kind == d::AnswerKind::Current || answer.kind == d::AnswerKind::Ahead);
 }

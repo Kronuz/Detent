@@ -176,6 +176,8 @@ if(DETENT_BUILD_AUTHORITY)
   target_link_libraries(test_authority_frames_service PRIVATE detent_authority_service)
   add_test(NAME test_authority_frames_service COMMAND test_authority_frames_service ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture)
   set_tests_properties(test_authority_frames_service PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 120)
+  add_test(NAME test_authority_frames_service_wide_seal COMMAND test_authority_frames_service ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture 8)
+  set_tests_properties(test_authority_frames_service_wide_seal PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 120)
   add_test(NAME test_authority_multivoter COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_multivoter.py $<TARGET_FILE:detent-authority> ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture)
   set_tests_properties(test_authority_multivoter PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 60)
   # D124: three idle voters wake only for their deadlines and their peers' frames.

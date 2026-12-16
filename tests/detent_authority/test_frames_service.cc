@@ -211,7 +211,7 @@ struct DiskFiles final : h::Files {
 
 int main(int argc, char **argv) {
 	try {
-		check(argc == 2);
+		check(argc == 2 || argc == 3);
 		std::filesystem::path cert(argv[1]);
 		const auto directory =
 			std::filesystem::current_path() / ".scratch" / ("frames-service-" + std::to_string(getpid()));
@@ -229,7 +229,7 @@ int main(int argc, char **argv) {
 		options.node.configuration.local = 1;
 		options.node.configuration.voters = {1};
 		auto &policy = options.node.application.layout;
-		policy.seal_transactions = 3;
+		policy.seal_transactions = argc == 3 ? std::stoul(argv[2]) : 3; // a larger one gives the Entries tier more answers
 		policy.period = 1; // Every seal writes the table the oracle reads.
 		policy.carry_count = 0;
 		policy.alpha_num = 1;
@@ -462,6 +462,13 @@ int main(int argc, char **argv) {
 		auto narrow = decode(frames_body(next(reader, nid, "[]", 0, ",\"all\":0"), nid, false));
 		check(narrow.update && narrow.update->entries.size() == 1 && narrow.update->entries[0].name == "ns" &&
 			  narrow.frames.size() == 1 && narrow.frames[0].first == "ns" && narrow.update->to.position == at);
+		// A directory change the credential is not granted still moves its `all` cursor, with no entry.
+		write("d.zz", {{"d.zz:a", detent::KnobDef{1}}});
+		const auto moved = next(reader, nid, "[]", 0, ",\"cluster\":\"" + hex(context.cluster) + "\",\"all\":" + std::to_string(at));
+		check(moved.status == 200);
+		const auto advanced = decode(frames_body(moved, nid, false));
+		check(advanced.update && advanced.update->entries.empty() && advanced.update->to.position > at &&
+			  advanced.frames.empty());
 		// Sessions: another principal's is forbidden, a closed one has expired.
 		check(next(reader, id, "[[\"ns\"]]", 0).status == 403);
 		check(request(endpoint, cert, "/v2/distribution/session/close", "{\"version\":2,\"session\":\"" + id + "\"}",
