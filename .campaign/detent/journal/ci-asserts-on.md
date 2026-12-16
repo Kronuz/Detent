@@ -1,6 +1,6 @@
 # ci-asserts-on: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/ci-asserts-on.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Lead edit at c1627909: ci.yml bindings, benchmarks, source-checks builds RelWithDebInfo with `-O2 -g` C/C++ flags; every ctest in ci.yml and tls-fixture-diagnostics.yml takes `--no-tests=error`.
 
 ## Next
 
-1. <step>
+1. Land when the workflows check and CI are green.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -33,7 +33,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | the `workflows` gate at the head; fails-without at main (job below) |
+| A2 | CI at the landed commit |
 
 ## Result
 
