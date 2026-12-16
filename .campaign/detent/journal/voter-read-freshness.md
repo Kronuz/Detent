@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261215-170557-2151af 261215-170559-9c032f 261215-170600-96b530 261215-170509-8eade6 261215-170522-9b0dc9 261215-170523-0be16b 261215-170524-c3d3a1 261215-170525-9bf83b 261215-170545-ff22aa 261215-170546-caefac 261215-170547-1031ec 261215-170548-b94e00 261215-170509-4ce62e 261215-170509-41bf3a 261215-170509-58965d 261215-170510-81a073 261215-170510-4539de 261215-170510-2fdeb9 261215-170511-6ff2aa
+State: waiting on jobs 261215-170557-2151af 261215-170559-9c032f 261215-170600-96b530 261215-170509-8eade6 261215-170715-104227 261215-170717-7bf7cb 261215-170719-6f1456 261215-170721-a787aa 261215-170723-a1e72b 261215-170725-a6bc75 261215-170735-624976 261215-170737-5ae0e3 261215-170509-4ce62e 261215-170509-41bf3a 261215-170509-58965d 261215-170510-81a073 261215-170510-4539de 261215-170510-2fdeb9 261215-170511-6ff2aa
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,11 +19,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   - F3, N1 (nits): the round is gone. The session gate is the lease check before `open()`, killed by lease-unchecked (cut-off Open 200); no task waits behind a round, so no 1 ms poll (parked Nexts wake at the lease end, parked-next-unleased).
 - Design acceptance was voided because a criterion changed (brief); noted for the lead, nothing done here.
 - Jobs at Detent:3df99f70 (code Detent:a66897e6): probe 261215-170557-2151af (build, test_relay_read_lease, service, cut-off, authority_*); verify native 261215-170559-9c032f, pins 261215-170600-96b530.
-  - A2: test_relay_service x20 261215-170509-8eade6; test_relay_read_lease x12 261215-170522-9b0dc9; fails-without lease-unchecked 261215-170523-0be16b, parked-next-unleased 261215-170524-c3d3a1.
-  - F1 (A3): fails-without output-untaken 261215-170525-9bf83b (test_relay_read_lease).
-  - A3 (strict, frozen instrument .scratch/vrf-lease/detent_relay): main band at 31f7b934 261215-170545-ff22aa 261215-170547-1031ec; branch 261215-170546-caefac 261215-170548-b94e00. The c9ec738b band (e500e9 6422d5 6f80e7 7ba5fd, consensus 1c52e44) stays a second reference.
+  - A2: test_relay_service x20 261215-170509-8eade6; test_relay_read_lease x12 261215-170715-104227; fails-without lease-unchecked 261215-170717-7bf7cb, parked-next-unleased 261215-170719-6f1456.
+  - F1 (A3): fails-without output-untaken 261215-170721-a787aa (test_relay_read_lease).
+  - A3 (strict, frozen instrument .scratch/vrf-lease/detent_relay): main band at 31f7b934 261215-170723-a1e72b 261215-170735-624976; branch 261215-170725-a6bc75 261215-170737-5ae0e3. The c9ec738b band (e500e9 6422d5 6f80e7 7ba5fd, consensus 1c52e44) stays a second reference.
   - A5: forced probe 261215-170509-4ce62e; partition x50 261215-170509-41bf3a, TSan 261215-170509-58965d 261215-170510-81a073; failover x50 261215-170510-4539de, TSan 261215-170510-2fdeb9 261215-170511-6ff2aa.
-  - Misfired measures 5b11de b33732 f02eac cc3493 (a bad `--run` argument) cancelled.
+  - Misfired and cancelled: measures 5b11de b33732 f02eac cc3493 (a bad `--run` argument); 9b0dc9 0be16b c3d3a1 9bf83b ff22aa caefac 1031ec b94e00 (submitted without the quest, at the home HEAD).
 - `campaign journal --trim` moves the top Doing entries: new entries go at the bottom of Doing.
 
 ## Next
@@ -68,8 +68,8 @@ Resolved: the former Blocked 1 (D187(2) unreachable for follower-served Opens): 
 | Criterion | Evidence |
 |---|---|
 | A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md |
-| A2 | pending at Detent:3df99f70: 261215-170509-8eade6, 261215-170522-9b0dc9; fails-without 261215-170523-0be16b, 261215-170524-c3d3a1. Before: at code Detent:9977d062 (reruns at the head pending M1): 261207-010944-5129ca (20 of 20); fails-without 261207-010947-7f0eed, 261207-010949-b6d357 |
-| A3 | pending at Detent:3df99f70: band 261215-170545-ff22aa 261215-170547-1031ec, branch 261215-170546-caefac 261215-170548-b94e00; F1 fails-without 261215-170525-9bf83b. Before: pending at the lease: main band 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd; branch after the behind fix. The round's record: not met. Main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (leader 5.152 s mean, +10% 5.668 s; leader-served cluster 799 us/Open). Gather 0: 261207-052319-f7fded 261207-052348-fc3831 (leader +27%; follower-served cluster 1,602-1,631 us/Open vs D187(2)'s 879). Follower gather 1 ms: 261207-055242-596334 261207-055244-4ca27c (follower-served 1,517-1,529; their 50 ms leader point invalid, 56% 503). Leader fit at 5 ms 261207-083859-3a9bcb 261207-083902-2841bf (finished, the round's record); 10 ms aa0223/fc4023 cancelled as superseded (D189). The lease re-measures A3 from scratch. Earlier M1: 261207-011006-adaf81 261207-011011-f8adf4 261207-011008-92b789 261207-011013-9e21d2 |
+| A2 | pending at Detent:3df99f70: 261215-170509-8eade6, 261215-170715-104227; fails-without 261215-170717-7bf7cb, 261215-170719-6f1456. Before: at code Detent:9977d062 (reruns at the head pending M1): 261207-010944-5129ca (20 of 20); fails-without 261207-010947-7f0eed, 261207-010949-b6d357 |
+| A3 | pending at Detent:3df99f70: band 261215-170723-a1e72b 261215-170735-624976, branch 261215-170725-a6bc75 261215-170737-5ae0e3; F1 fails-without 261215-170721-a787aa. Before: pending at the lease: main band 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd; branch after the behind fix. The round's record: not met. Main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (leader 5.152 s mean, +10% 5.668 s; leader-served cluster 799 us/Open). Gather 0: 261207-052319-f7fded 261207-052348-fc3831 (leader +27%; follower-served cluster 1,602-1,631 us/Open vs D187(2)'s 879). Follower gather 1 ms: 261207-055242-596334 261207-055244-4ca27c (follower-served 1,517-1,529; their 50 ms leader point invalid, 56% 503). Leader fit at 5 ms 261207-083859-3a9bcb 261207-083902-2841bf (finished, the round's record); 10 ms aa0223/fc4023 cancelled as superseded (D189). The lease re-measures A3 from scratch. Earlier M1: 261207-011006-adaf81 261207-011011-f8adf4 261207-011008-92b789 261207-011013-9e21d2 |
 | A5 | pending at Detent:3df99f70: 261215-170509-4ce62e; 261215-170509-41bf3a, 261215-170509-58965d, 261215-170510-81a073; 261215-170510-4539de, 261215-170510-2fdeb9, 261215-170511-6ff2aa. Before: at code Detent:9977d062 (reruns at the head pending M1): 261207-011016-0d5429 (8 of 8, 3.3-4.9 s); 261207-011018-e9e2af, 261207-011021-c1f02e, 261207-011023-a92559; 261207-011026-61a31e, 261207-011028-826e89, 261207-011031-6960e8; fails-without 261207-010957-5033c3 |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
 
