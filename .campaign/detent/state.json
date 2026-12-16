@@ -59250,7 +59250,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "One cursor type: the internal v1 snapshot/delta codec and the old Cursor are gone",
-      "updated": "2026-12-16T09:53:51"
+      "updated": "2026-12-16T09:53:57"
     },
     "voter-read-freshness": {
       "accepted": {
