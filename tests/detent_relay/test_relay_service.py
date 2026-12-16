@@ -278,7 +278,24 @@ class Run:
 
     def voters(self, count: int = 3) -> None:
         """Starts voters 0 to `count` - 1, of a group of `count`; a group of 1 is a single voter."""
+        for index, path in enumerate(self.configure(count)):
+            self.start(
+                f"voter-{index}",
+                [
+                    str(self.authority),
+                    "--config",
+                    str(path),
+                    "--port",
+                    str(self.http[index]),
+                    "--runtime-dir",
+                    str(self.directory / f"runtime-{index}"),
+                ],
+            )
+
+    def configure(self, count: int = 3, backend: str = "native") -> list[Path]:
+        """Writes the configurations of voters 0 to `count` - 1; `backend` is Linux's storage backend."""
         voters = []
+        paths = []
         for index, node in enumerate(("one", "two", "three")):
             pin = (self.certificates / f"{node}.spki").read_text().strip()
             voters.append(
@@ -323,22 +340,11 @@ class Run:
                 for key in ("node", "voters", "peer_tls"):
                     del configuration[key]
             if sys.platform.startswith("linux"):
-                configuration["storage_backend"] = "native"
-            path = private_authority(
-                self.directory / f"voter-{index}.json", configuration
+                configuration["storage_backend"] = backend
+            paths.append(
+                private_authority(self.directory / f"voter-{index}.json", configuration)
             )
-            self.start(
-                f"voter-{index}",
-                [
-                    str(self.authority),
-                    "--config",
-                    str(path),
-                    "--port",
-                    str(self.http[index]),
-                    "--runtime-dir",
-                    str(self.directory / f"runtime-{index}"),
-                ],
-            )
+        return paths
 
     def relay_configuration(
         self, name: str, upstreams: list[int], token: str, **extra: Any

@@ -770,23 +770,23 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 														  : "{\"error\":\"not_ready\"}"};
 	};
 	// Whether a task with an answer composed waits or refuses instead: Trailing waits past the applied
-	// index (`Task::trailing`), Ended refuses.
+	// index until the lease's end read now (`Task::trailing`), Ended refuses.
 	auto held_back = [&](const std::shared_ptr<Task> &task) {
 		const auto gate = lease_gate();
 		if (gate == Gate::Trailing)
-			task->trailing = owned_node->state().applied_index();
+			task->trailing = Task::Trailing{owned_node->state().applied_index(), lease_held_until()};
 		else if (gate == Gate::Ended)
 			complete(task, unleased(*task));
 		return gate != Gate::Leased;
 	};
-	// A waiting task's turn: it waits while its applied index stands and the lease holds, refuses at the
-	// lease's end, and answers again once the application moves; true while it still waits or refused.
+	// A waiting task's turn: it waits while its applied index stands, refuses at the lease's end read
+	// when it began to wait, and answers again once the application moves; true while it waits or refused.
 	auto still_trailing = [&](const std::shared_ptr<Task> &task) {
-		if (*task->trailing != owned_node->state().applied_index()) {
+		if (task->trailing->applied != owned_node->state().applied_index()) {
 			task->trailing.reset();
 			return false;
 		}
-		if (lease_held_until() <= lease_clock.ceil()) {
+		if (task->trailing->until <= lease_clock.ceil()) {
 			lease_refusals.add();
 			complete(task, unleased(*task));
 		}
@@ -1964,10 +1964,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					const auto &task = *held;
 					if (task.exporting)
 						continue;
-					if (task.settled || (task.trailing ? *task.trailing : task.looked) != applied)
+					if (task.settled || (task.trailing ? task.trailing->applied : task.looked) != applied)
 						frames_busy = true;
 					else if (task.trailing)
-						frames_until = std::min({frames_until, task.deadline, lease_end});
+						frames_until = std::min({frames_until, task.deadline, lease_clock.steady(task.trailing->until)});
 					else
 						frames_until = std::min({frames_until, task.poll_deadline, task.deadline, lease_end});
 				}
@@ -2484,7 +2484,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				until = std::min({last_health + std::chrono::milliseconds(250), parked_until, frames_until});
 				// Layouts and files waiting for the application wait at most to their deadline or the lease's end.
 				for (const auto &task : history_trailing)
-					until = std::min({until, task->deadline, lease_clock.steady(lease_held_until())});
+					until = std::min({until, task->deadline, lease_clock.steady(task->trailing->until)});
 				// The worker's next Tick (heartbeats, elections), in Core time.
 				if (const auto deadline = node.worker().next_deadline(); deadline != std::numeric_limits<std::uint64_t>::max())
 					until = std::min(until, lease_clock.steady(deadline));

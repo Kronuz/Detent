@@ -29,7 +29,12 @@ is leased once its election commits, L1), and the idle checks.
    the window and waited) and TRAIL_MIN answers, within TRAIL_S; every answer is the leased one (200,
    404 for an absent file, 204 for the idle Next), none a 503.
 
+`--follower-trailing TEST CERTIFICATES` runs test_relay_follower_trailing.cc's three in-process voters
+on this harness's configurations instead: a follower whose apply stays below every live grant refuses
+an Open and layouts at the lease end its wait began with, not at the request's deadline.
+
     test_relay_read_lease.py DETENT-AUTHORITY DETENT-RELAY RELAY-PROBE CERTIFICATES
+    test_relay_read_lease.py --follower-trailing TEST CERTIFICATES
 """
 
 from __future__ import annotations
@@ -37,6 +42,7 @@ from __future__ import annotations
 import http.client
 import json
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -513,7 +519,23 @@ def group(run: t.Run) -> None:
     cut_off(run, (leader + 1) % 3)
 
 
+def follower_trailing(test: Path, certificates: Path) -> int:
+    run = t.Run(
+        test, test, test, certificates
+    )  # its directory, ports and configurations only
+    try:
+        # Linux's native queue syncs in the kernel ring, past the sync seam the test holds.
+        paths = run.configure(backend="fallback")
+        return subprocess.run([str(test), *map(str, paths)], check=False).returncode
+    finally:
+        shutil.rmtree(run.directory, ignore_errors=True)
+
+
 def main() -> int:
+    if sys.argv[1] == "--follower-trailing":
+        return follower_trailing(
+            Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve()
+        )
     paths = [Path(argument).resolve() for argument in sys.argv[1:5]]
     for scenario in (group, single):
         run = t.Run(*paths)
