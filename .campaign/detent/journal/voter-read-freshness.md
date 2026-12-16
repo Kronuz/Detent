@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261216-043246-56b3f1
+State: ready for review
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,11 +31,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 - A5: forced probe 8 of 8 (18dac6), 32 convergences 2.1-4.8 s (out/converged.log; the first wave's four partitions 4.0-4.8 s, the rest 2.1-3.3 s; the unpatched test's selection timeout is 30 s); partition x50 0 failed (065b41), TSan 0/25 + 0/25 (a32e8e, 76ba53); failover x50 0 failed (3766d1), TSan 0/25 + 0/25 (e7acd1, d161bb).
 - Verify: native 250 tests, 249 passed, test_local_trusted_paths skipped, test_relay_follower_trailing and test_relay_read_lease among the passed (ea872f); pins 33 libraries, 0 mismatches (492f5e).
 - A3: Result has the numbers and the gates.
+- D224 gate 261216-043246-56b3f1 at Detent:38c6261e (code b049007e), RelWithDebInfo -O2 -g with asserts on, `--no-tests=error`: exit 0, 250 tests, 249 passed, test_local_trusted_paths skipped (as in every native run); test_relay_service, read_lease, seal_stamp, follower_trailing among the passed. No finding.
 - Push: the pin (consensus fbb69f5, with `Worker::held()`) was merged in round 8 and main since changes only campaign files, so no CI runs at a stale pin. Code is pushed at Detent:8317019e (code b049007e); its CI run 49782803839 was queued and must still run. Journal commits after it stay unpushed so that run is not cancelled. No superseded job is queued.
 
 ## Next
 
-1. When the lead's D224 gate 261216-043246-56b3f1 ends, read its log whole and name it in Evidence; a failure is a finding to fix. Passing, State "ready for review" for the lead's correctness acceptance (the confirmations under Evidence).
+1. Lead: correctness acceptance (confirmations under Evidence) and Blocked on 3 (stale A3/A5 fails-without tags). CI run 49782803839 at Detent:8317019e (the head's code) must still finish.
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
@@ -76,7 +77,7 @@ Closed: 1 by D220 (option a: `Worker::held()`, Detent:b06ea6f7; the pin bump is 
 | Criterion | Evidence |
 |---|---|
 | A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md; design re-review APPROVE at e3b2b905 (accepted) |
-| A2 | at b049007e: service 0/20 261216-030946-cd81a9, read_lease 0/12 261216-030946-2d2f87, seal_stamp 0/8 261216-030947-e40ebd, follower_trailing 0/12 261216-030957-e8ccba and verbose 261216-030959-047683 (Open 770.6 ms, layouts 717.1 ms to the refusal); fails-without trailing-lease-live 261216-031002-d14827 killed. Fails-without at 0472eaa8, all killed: lease-unchecked 261215-223411-24f027, parked-next-trailing 261215-223416-25e8f6, parked-next-unleased 261215-223420-17fe3e, trailing-open-refused 261215-223425-4241f2, trailing-frames-refused 261215-223429-74cef3, trailing-idle-refused 261215-223433-1b3fca, trailing-history-refused 261215-223437-3273c8. Native 261216-031005-ea872f; D224 gate 261216-043246-56b3f1 (running) |
+| A2 | at b049007e: service 0/20 261216-030946-cd81a9, read_lease 0/12 261216-030946-2d2f87, seal_stamp 0/8 261216-030947-e40ebd, follower_trailing 0/12 261216-030957-e8ccba and verbose 261216-030959-047683 (Open 770.6 ms, layouts 717.1 ms to the refusal); fails-without trailing-lease-live 261216-031002-d14827 killed. Fails-without at 0472eaa8, all killed: lease-unchecked 261215-223411-24f027, parked-next-trailing 261215-223416-25e8f6, parked-next-unleased 261215-223420-17fe3e, trailing-open-refused 261215-223425-4241f2, trailing-frames-refused 261215-223429-74cef3, trailing-idle-refused 261215-223433-1b3fca, trailing-history-refused 261215-223437-3273c8. Native 261216-031005-ea872f; D224 gate (asserts on, --no-tests=error) 261216-043246-56b3f1: 250 tests, 249 passed, test_local_trusted_paths skipped |
 | A3 | band at main 31f7b934: 261215-210159-3b1dac 261215-210200-d8e101; branch at b049007e (head code) 261216-030947-911d0f 261216-030947-b5dc2f, at b6b56596 261216-003636-75cfa0 261216-003640-89213a; gates met (Result). F1's cost: probe 261216-003703-ec9dd6 |
 | A5 | at b049007e: forced probe 8/8, 2.1-4.8 s 261216-030947-18dac6; partition x50 261216-030948-065b41, TSan 261216-030948-a32e8e 261216-030948-76ba53; failover x50 261216-030948-3766d1, TSan 261216-030949-e7acd1 261216-030949-d161bb; docs/USAGE.md:203 and the site pages (msg-5) |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
