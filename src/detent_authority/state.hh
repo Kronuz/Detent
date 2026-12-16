@@ -1,5 +1,6 @@
 #pragma once
 
+#include "detent/cursor.hh"
 #include "detent/model.hh"
 #include "change_recorder.hh"
 #include "persistent_map.hh"
@@ -102,12 +103,6 @@ struct Namespace {
 	Revision origin = 0;		   // The position before this incarnation's first change.
 	bool live = true;			   // False for a dropped namespace's tombstone.
 	bool operator==(const Namespace &) const = default;
-};
-// A consumer's place in one namespace (design W1).
-struct NamespaceCursor {
-	Identity cluster{}, incarnation{};
-	std::uint64_t position = 0;
-	bool operator==(const NamespaceCursor &) const = default;
 };
 // What a cursor needs: nothing, the changes after it, a wait for this replica
 // to catch up, a full copy (another cluster or incarnation), or nothing to follow.
@@ -222,8 +217,6 @@ struct Producer {
 // runtime.
 class ImageEncoder;
 class ImageDecoder;
-class AuthorizedScope;
-class ExportCapture;
 class AdministrativeApplication;
 class State {
   public:
@@ -262,8 +255,8 @@ class State {
 	auto namespace_records(std::string_view name) const {
 		return records_.cursor_from(std::string(name) + ':');
 	}
-	NamespaceCursor namespace_cursor(std::string_view name) const;
-	CursorAnswer answer(std::string_view name, const NamespaceCursor &cursor) const;
+	distribution::NamespaceCursor namespace_cursor(std::string_view name) const;
+	CursorAnswer answer(std::string_view name, const distribution::NamespaceCursor &cursor) const;
 	const Producer *producer(std::string_view name) const;
 	// apply, apply_batch and administer take entries recorded under limits(); a node's replay
 	// applies each entry under the limits it carries (BatchDecoder::limits, recorded_limits).
@@ -297,15 +290,12 @@ class State {
 		return records_.allocations() + namespaces_.allocations() + directory_.allocations() +
 			   producers_.allocations() + touched_.allocations();
 	}
-	// Owner-executor capture of the authorized public projection.
-	std::shared_ptr<ExportCapture> capture(std::shared_ptr<const AuthorizedScope> scope) const;
 	Snapshot snapshot(std::string_view name_space = {}) const;
 	template <class F> void for_each(F &&f) const { records_.for_each(std::forward<F>(f)); }
 	std::string checkpoint() const;
 	static State restore(std::string_view bytes, Context context, Limits limits = {});
 
   private:
-	friend class ExportCapture;
 	friend class BatchApplication;
 	friend class CommandApplication;
 	friend class ImageEncoder;

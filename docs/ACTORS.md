@@ -31,7 +31,7 @@ A **generation** is one immutable, complete copy of the knob state on disk. An a
 | --- | --- | --- | --- | --- | --- | --- |
 | Producer | Anywhere that reaches the authority | Yours | None | Yours | Its unacknowledged requests | None |
 | Authority | Three machines, one voter each | `detent-authority` | `DETENT_BUILD_AUTHORITY=ON` (the default) | `detent-authority.json` and its private secrets file | The `directory` named in `detent-authority.json` | `src/detent_authority/`, `src/detent_authority/main.cc` |
-| Relay | Between the authority and agent hosts | `detent-relay` | `DETENT_BUILD_RELAY=ON` | `detent-relay.json` | One directory per bundle | `src/detent_relay/` |
+| Relay | Between the authority and agent hosts | `detent-relay` | `DETENT_BUILD_RELAY=ON` | `detent-relay.json` | The mirror directory | `src/detent_relay/` |
 | Agent | Every application host | `detent-agent` | Always built; managed delivery needs `DETENT_BUILD_MANAGED_AGENT=ON` | `detent-agent.json` (public), `managed.json` (private) | `generation_dir` | `src/detent_agent/`, `src/detent_delivery/`, `src/detent_local/` |
 | Client | Every application host, beside the agent | Your app; `detent` for `detent get` | Always built | The store directory and publisher uid in code; `detent-agent.json` for `detent get` | None | `src/detent_reader/`, `src/detent_local/` |
 
@@ -49,11 +49,11 @@ A **generation** is one immutable, complete copy of the knob state on disk. An a
 
 ## Authority
 
-**What.** The authority is the source of truth. It orders transactions, assigns revisions, keeps the state durable on a majority of voters, and serves snapshots and deltas to relays and agents.
+**What.** The authority is the source of truth. It orders transactions, assigns revisions, keeps the state durable on a majority of voters, and serves frames to relays and agents.
 
 **How.** One `detent-authority --config detent-authority.json` process per voter. Each voter has two listeners:
 
-1. The producer listener, on `publisher_bind` (loopback by default) and `--port` (8317 by default). It serves `/v2/open`, `/v2/close`, `/v2/transactions`, `/v2/read`, `/v2/result`, `POST /v2/distribution` (one-shot poll), `POST /v2/distribution/session/open`, `/next` and `/close` (long-poll subscription), and `GET /v1/health`.
+1. The producer listener, on `publisher_bind` (loopback by default) and `--port` (8317 by default). It serves `/v2/open`, `/v2/close`, `/v2/transactions`, `/v2/read`, `/v2/result`, `POST /v2/distribution/session/open`, `/next` and `/close` (one session per follower), and `GET /v1/health`.
 2. The peer listener, on this voter's `host` and `port` from the `voters` list. Voters replicate over mutually authenticated TLS (`peer_tls`), and each voter pins every peer's certificate by its SHA-256 fingerprint.
 
 The configuration either omits `voters` (a single voter, for development) or lists a fixed, odd set of 3, 5 or 7 voters with `node` naming the local one. Membership does not change in place. Only the leader commits: it groups up to 64 producers' transactions per log entry, waits up to 5 ms to fill a group, and answers a producer once a majority has the entry on disk and the leader has applied it. Followers do not forward producer requests.
@@ -71,31 +71,28 @@ The configuration either omits `voters` (a single voter, for development) or lis
 
 ## Relay
 
-**What.** The relay is optional fan-out. It takes one subscription per configured bundle from the authority and serves many agents from its own durable copy, so the authority sees one subscriber per bundle instead of one per host.
+**What.** The relay is optional fan-out. It mirrors the sealed history of a fixed list of namespaces from the authority's voters, or from another relay, into its own durable directory and serves many agents from it, so the authority sees one reader instead of one per host. It is a reader, never a consensus member.
 
-**How.** Upstream, each bundle's `source` file uses the [managed delivery configuration](USAGE.md#managed-authority-delivery). Relay sources always subscribe (`/v2/distribution/session/*`); an explicit `"delivery_mode": "poll"` is rejected. Downstream, the relay listens with TLS on `127.0.0.1:8318` by default and serves only `POST /v2/distribution/session/open`, `/next` and `/close`, plus `GET /v1/health`. A downstream bearer token in `credentials` grants a list of bundle indices. Each request gets either a delta from the relay's cache of recent updates (64 edges and 64 MiB per bundle by default) or a full snapshot.
+**How.** Upstream, the mirror reads the `upstreams` in turn: it syncs the namespaces' history over `/v2/history/layouts` and `/v2/history/file` and waits for new seals with a session `next`, using the relay's credential at the authority ([the relay guide](RELAY.md)). Downstream, the relay listens with TLS on `127.0.0.1:8318` by default and serves the same W5 session routes as the authority, `POST /v2/distribution/session/open`, `/next` and `/close`, the two history routes a downstream relay reads and `GET /v1/health`. A downstream bearer token in `credentials` grants namespace patterns. Each `next` is answered from the mirror, namespace by namespace: the entries after the agent's cursor, compacted blocks, or a full copy. The relay keeps no cache of encoded updates.
 
-**What it stores.** Each bundle has its own `directory`, holding durable generations in the same format as an agent's, private to the service account ([file permissions](../site/src/content/docs/reference/configuration.md#file-permissions)).
+**What it stores.** The mirror's `directory`, holding the namespaces' sealed history, private to the service account ([file permissions](../site/src/content/docs/reference/configuration.md#file-permissions)).
 
 **When.**
 
-1. First start: a bundle with `"mode": "fresh"` provisions an empty store. Change it to `"existing"` (or remove it) before the next restart.
-2. Startup: the relay recovers every bundle store and authenticates every upstream source. Only then does health report ready.
-3. Steady state: each upstream update becomes a new durable generation and a cache entry. A cache miss or gap produces a snapshot for the agent.
-4. Restart: the relay resumes from each bundle's last durable selection.
+1. First start: the relay creates the mirror directory and syncs.
+2. Startup: the relay recovers the mirror on disk. Health reports ready after the first sync, and a `next` before it gets `503 source_behind`.
+3. Steady state: each sync fetches the newly sealed history and wakes the sessions parked on it. The mirror trails the authority by about one second plus `interval_ms`.
+4. Restart: the relay resumes from the mirror on disk.
 
-**Where.** Between the authority and the agent hosts. Build with `-DDETENT_BUILD_RELAY=ON` (off by default; requires OpenSSL 3.0). The configuration is `detent-relay.json` in the user configuration directory, or the system one with `--system`; unlike `detent-agent.json` and `detent-authority.json`, there is no fallback from the user directory to the system directory. System bundle directories go under `/var/lib/detent-relay` (Linux) or `/var/db/detent-relay` (macOS, FreeBSD). The PID file is `relay.pid` in the runtime directory. See [the relay guide](RELAY.md).
+**Where.** Between the authority and the agent hosts. Build with `-DDETENT_BUILD_RELAY=ON` (off by default; requires OpenSSL 3.0). The configuration is `detent-relay.json` in the user configuration directory, or the system one with `--system`; unlike `detent-agent.json` and `detent-authority.json`, there is no fallback from the user directory to the system directory. The system mirror directory goes under `/var/lib/detent-relay` (Linux) or `/var/db/detent-relay` (macOS, FreeBSD). The PID file is `relay.pid` in the runtime directory. See [the relay guide](RELAY.md).
 
 ## Agent
 
-**What.** One agent per host receives snapshots and deltas and publishes immutable local generations, so every process on the host reads the same state without its own network connection.
+**What.** One agent per host receives frames and publishes immutable local generations, so every process on the host reads the same state without its own network connection.
 
-**How.** `detent-agent --managed managed.json` connects to one authority endpoint, a pool of up to eight authority endpoints (`authority_endpoints`), or one relay, always over verified TLS with a bearer token. `delivery_mode` selects how it asks:
+**How.** `detent-agent --managed managed.json` connects to one authority endpoint, a pool of up to eight authority endpoints (`authority_endpoints`), or one relay, always over verified TLS with a bearer token. it opens one session (`POST /v2/distribution/session/open`), then asks `/next` and waits for the answer.
 
-1. `poll` (the default): `POST /v2/distribution` every `poll_interval_ms` (200 ms by default).
-2. `subscription`: `POST /v2/distribution/session/open`, then long-polls `/next`. An agent behind a relay must set this explicitly.
-
-Each update carries a cursor (authority identity, scope and revision). The agent validates it against the generation it already has, builds the next generation, syncs it, and atomically replaces `selected`. A failed update leaves the previous selection in place.
+Each `next` carries the agent's cursor for every namespace it follows (a store's incarnation and position). The agent validates the frames it gets against the generation it already has, builds the next generation, syncs it, and atomically replaces `selected`. A failed update leaves the previous selection in place.
 
 **What it stores.** The `generation_dir` holds:
 
@@ -111,10 +108,10 @@ See [the local image format](LOCAL_IMAGE_FORMAT.md).
 
 **When.**
 
-1. First start: run once with `--initialize-managed` on an empty directory. The first update is a full snapshot.
+1. First start: run once with `--initialize-managed` on an empty directory. The first answer is a full copy.
 2. Startup: the agent opens the existing store, recovers the selected generation and its prepared metadata, then reports ready. Recovery has 180 seconds.
 3. Steady state: it asks for updates, publishes each one, and compacts packs every 60 seconds (`compaction_interval_ms`).
-4. Restart: it resumes from the cursor of its selected generation. The upstream sends a delta when its retained history covers that cursor, and a full snapshot otherwise.
+4. Restart: it resumes from the cursors of its selected generation. The upstream sends the entries after a cursor its history covers, compacted blocks beyond the ring, and a full copy otherwise.
 5. Upstream down: it keeps the last selection and retries with backoff.
 
 **Where.** Every application host. `detent-agent` is always built; `--managed` needs `DETENT_BUILD_MANAGED_AGENT=ON`, which is the default. The public `detent-agent.json` (in `~/.config/detent` on Linux and FreeBSD, `~/Library/Application Support/Detent` on macOS, or the system directory with `--system`) can name `managed_path` and `generation_dir`. The private `managed.json` holds the token and has no default path. `generation_dir` defaults to `agent` under the user state directory, or `/var/lib/detent-agent` (Linux) and `/var/db/detent-agent` (macOS, FreeBSD) for system services. `agent.pid` and `agent.log` live in the runtime directory.
@@ -155,8 +152,8 @@ Without `--managed` (or `managed_path`), `detent-agent` exits with `no source co
 | Actor | Empty store | Restart |
 | --- | --- | --- |
 | Authority voter | No `manifest`: creates a new store | Recovers the journal and checkpoint, replays committed entries, then admits requests |
-| Relay bundle | `"mode": "fresh"` provisions it | Recovers the last durable selection; ready after every bundle authenticates upstream |
-| Agent | `--initialize-managed` once; first update is a snapshot | Recovers `selected`; asks for a delta from its cursor |
+| Relay mirror | Creates its directory at first start | Recovers the mirror on disk; ready after its first sync |
+| Agent | `--initialize-managed` once; first answer is a full copy | Recovers `selected`; asks from its cursors |
 | Client | Returns each call's fallback with `DETENT_UNAVAILABLE` | Re-attaches to `selected` |
 
 Agents keep their last durable generation while anything upstream is down, and clients keep reading it. The data gets older; reads keep working.

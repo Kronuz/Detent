@@ -24,7 +24,7 @@ store -> a: "mmap read-only"
 store -> b: "mmap read-only"
 ```
 
-The agent receives snapshots and deltas over verified TLS, builds a new
+The agent receives namespace frames over verified TLS, builds a new
 immutable image for each, and selects it atomically. `detent get` maps the
 selected image read-only and evaluates directly against it: no socket, no
 request to the daemon, no JSON parsing. A generation stays readable with the

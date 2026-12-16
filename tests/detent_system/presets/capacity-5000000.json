@@ -9,7 +9,6 @@
     "replacement_bytes": 2147483648
   },
   "delivery": {
-    "records": 5000000,
     "wire_bytes": 536870912
   },
   "image": {

@@ -4,17 +4,17 @@ title: "Managed Delivery"
 
 Managed delivery connects `detent-agent` to the
 [durable authority](/Detent/guides/durable-authority/). The agent receives a
-compact binary snapshot or delta over authenticated TLS, and publishes it as a
+compact binary frames per namespace over authenticated TLS, and publishes them as a
 durable, **immutable generation** on local disk. Readers map a generation and
 evaluate against it directly.
 
-```d2 alt="The authority delivers authenticated snapshots and deltas to the managed agent, which publishes immutable generations to a local directory; detent get and readers read the selected generation"
+```d2 alt="The authority delivers authenticated session frames to the managed agent, which publishes immutable generations to a local directory; detent get and readers read the selected generation"
 direction: right
-authority: "detent-authority --config\n(/v2/distribution)"
+authority: "detent-authority --config\n(/v2/distribution/session/*)"
 agent: "detent-agent --managed\n(private credential)"
 dir: "generation directory\n(selected + immutable\ngeneration images)" {shape: cylinder}
 readers: "detent get / detent::Reader\n(public, read-only)"
-authority -> agent: "TLS, bearer token,\nsnapshot or exact-base delta"
+authority -> agent: "TLS, bearer token,\nW5 session frames"
 agent -> dir: "publish new generation,\nthen atomically select it"
 readers -> dir: "map + read"
 ```
@@ -29,8 +29,9 @@ known good configuration even before the agent reconnects.
 On the authority, add a credential for the agent: give it a `principal`, list
 the namespaces it may read, and set `"publish": false` so a leaked agent token
 can't write.
-The scope identity that binds readers to this subscription is derived from the
-principal, its policy epoch (default `1`) and the sorted namespaces.
+The principal and its policy epoch (default `1`) bind the sessions the agent
+opens, and every namespace the agent follows must match the credential's
+`namespaces`.
 
 ---
 
@@ -145,7 +146,7 @@ The agent follows the configured `namespaces` (every granted namespace when the 
 
 ## Paged local publication
 
-The agent and relay bundle sources publish incremental immutable pages. New deltas replace changed pages and their index paths, while progress updates replace only the root; readers holding an older generation remain valid.
+The agent publishes incremental immutable pages. New deltas replace changed pages and their index paths, while progress updates replace only the root; readers holding an older generation remain valid.
 
 Compaction runs between upstream exchanges and skips admission pressure. Disk limits must cover physical coexistence with pinned predecessors. A stopped agent's selected generation remains readable through the current SDK. A store written in an earlier layout is refused once and the agent bootstraps a fresh copy.
 

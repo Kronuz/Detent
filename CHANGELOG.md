@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### The authority serves sessions only
+
+- `POST /v2/distribution`, the version 1 session body (`force_snapshot`, `after`, `published`,
+  `X-Detent-Window`) and the authority's v1 export (`AuthorizedScope`, `ExportCapture`, the
+  subscription table) are removed. `/v2/distribution/session/{open,next,close}` answers W5 bodies
+  only: a body that is not version 2 is `400 invalid_request`, and `POST /v2/distribution` is `404`.
+  Health no longer reports `delivery_captures` or the `subscription_*` counters.
+
 ### detent-authority takes one configuration file
 
 - `detent-authority --config detent-authority.json` replaces `--authority`: one JSON file holds the

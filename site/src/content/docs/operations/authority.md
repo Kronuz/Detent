@@ -20,7 +20,7 @@ TLS, storage and service management. For a walkthrough, start with the
 | Transport security | Publisher TLS; mutual TLS between voters |
 | Consensus state | Durable terms, votes and log |
 | Applying a change | Copies the affected tree paths only |
-| Distribution | Authenticated snapshots and deltas to managed agents |
+| Distribution | Authenticated session frames to managed agents |
 
 ---
 
@@ -66,7 +66,7 @@ Each credential:
 | `token` | Bearer token, at least 32 characters, unique |
 | `producer` | Unique producer name |
 | `namespaces` | Namespaces this credential may write and read |
-| `principal` | Optional stable principal for scope identity; defaults to the producer |
+| `principal` | Optional stable principal that owns the sessions opened with the credential; defaults to the producer |
 | `policy_epoch` | Optional nonzero policy epoch, default `1`; bump it when grants change |
 | `publish` | Optional, default `true`; `false` makes a read-only agent credential |
 

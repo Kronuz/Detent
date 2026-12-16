@@ -154,47 +154,23 @@ behind a quorum barrier.
 
 ---
 
-## `POST /v2/distribution`
+## Sessions
 
-Used by [managed agents](/Detent/guides/managed-delivery/), not by publishers.
+[Managed agents](/Detent/guides/managed-delivery/) and relays follow namespaces over one session: three endpoints that need a bearer credential. A session binds the credential's principal and policy epoch; a session id grants no access by itself, and every followed name must be granted by the credential's namespace patterns (`403 scope_forbidden` otherwise).
 
-```json
-{
-  "cluster": "…", "group": "…", "epoch": "…",
-  "scope": "<64 hex digits>",
-  "namespaces": ["payments"],
-  "profile": 1,
-  "coding": "zstd",
-  "base": { "cluster": "…", "group": "…", "epoch": "…", "scope": "…", "revision": 41 }
-}
-```
-
-The response has type `application/vnd.detent.distribution` and carries
-`X-Detent-Profile: 1`, `X-Detent-Coding`, `X-Detent-Kind` (`1` snapshot, `2`
-delta, `3` progress) and `X-Detent-Revision`. The body is a sequence of bounded
-distribution frames. A delta or progress record is only sent when the retained
-history exactly covers the requested `base`; otherwise the authority sends a
-snapshot.
-
----
-
-## Subscription Sessions
-
-All three endpoints require a bearer credential. They bind the effective principal, policy epoch, canonical namespace scope and authority identity. Rotated credentials must still authorize every stored namespace; a session ID grants no access by itself.
-
-| Endpoint | Version 1 request | Response |
+| Endpoint | Request | Response |
 | --- | --- | --- |
-| `POST /v2/distribution/session/open` | Distribution request above plus `version:1`, optional `force_snapshot` | JSON with `version`, opaque `session`, `window:0`, `mode` (`snapshot` or `resume`) and `wait_ms` |
-| `POST /v2/distribution/session/next` | `version`, `session`, `after`, optional exact `published` cursor and `wait_ms` | One framed update or bodyless 204 |
-| `POST /v2/distribution/session/close` | `version`, `session` | Idempotent bodyless 204 |
+| `POST /v2/distribution/session/open` | `version:2`, `profile:1`, `coding` (`raw` or `zstd`), `namespaces`, optional `cluster`, `all`, `wait_ms`, `pages`, `records` | JSON with `version`, an opaque `session` and `wait_ms`, the longest wait a next may ask |
+| `POST /v2/distribution/session/next` | `version:2`, `session`, `namespaces`, `seal`, optional `cluster`, `all`, `wait_ms`, `resume` | `200` frames, or a bodyless `204` when nothing changed for it within `wait_ms` |
+| `POST /v2/distribution/session/close` | `version:2`, `session` | Idempotent bodyless `204` |
 
-Update responses additionally carry `X-Detent-Session-Version: 1`, `X-Detent-Session` and `X-Detent-Window`. The client validates those bindings before accepting frames. A 204 advances no cursor and asserts no linearizable freshness. Next requires exact publication feedback for the previous offered window; duplicate feedback is idempotent.
+`namespaces` lists the followed names in strictly increasing order. Each entry is `[name]` for a name the client holds no store of, `[name, incarnation, position]` for a store at that cursor under `cluster`, or `[name, incarnation, position, true]` to ask for a repair: a full copy at or above that cursor. `all` is the client's directory cursor and asks for every granted namespace as well. A next carries its own cursors, so a session holds no position. `wait_ms` is how long a next may wait for a change (default and maximum 30,000). `seal` is the seal stamp of a reader that follows seals; an agent sends 2^64-1.
 
-A 409 control identifies `snapshot_required`, `identity_changed`, `session_out_of_sync` or `session_busy`; 410 identifies `session_expired`. Snapshot resets include `reason` (`history_lost` or `representation_limit`) and require a new Open with `force_snapshot:true`. Admission pressure returns a bounded 503. Separate request lanes preserve Close capacity when polls are full. The existing distribution endpoint retains automatic snapshot fallback.
+A 200 next has type `application/vnd.detent.frames` and carries `X-Detent-Session-Version: 2`, `X-Detent-Session`, `X-Detent-Coding` and `X-Detent-Seal`. Its body is one frame per namespace that has something to send: a full copy, the entries after the cursor, or a drop. A 204 advances no cursor and asserts no linearizable freshness.
 
-`session_busy` means the session's previous answer has not retired yet: the session stays open, and the reader asks again after a short wait.
+A 409 identifies `identity_changed` or `session_busy`; 410 identifies `session_expired`. Admission pressure returns a bounded 503, and separate request lanes preserve Close capacity when nexts are full. `session_busy` means the session's previous answer has not retired yet: the session stays open, and the reader asks again after a short wait.
 
-A version 1 session, a strong read and a result lookup answer only at the leader; a follower answers `503 source_not_leader`. A version 2 Open and Next answer at any voter while it holds a read lease, which its leader's appends renew every heartbeat and which ends before any other leader can be elected. The leader's answers are linearizable. A follower's are bounded-stale: each holds every write acknowledged more than about 1 second (988 ms) before it, and a session never moves backwards. A voter without a lease, cut off from its leader for about 1 second (976 ms after its last answer to it) or a leader in the 100-200 ms after its election, answers an Open `503 source_not_leader` and a Next `503 not_ready` at once, and the reader moves to another voter; a parked Next answers `503 not_ready` when its voter's lease ends. A request that reaches a voter between a write's commit and its application, which every write at a lone voter opens for a moment, waits for the application, never past the lease's end. Close needs no lease.
+A strong read and a result lookup answer only at the leader; a follower answers `503 source_not_leader`. An Open and a Next answer at any voter while it holds a read lease, which its leader's appends renew every heartbeat and which ends before any other leader can be elected. The leader's answers are linearizable. A follower's are bounded-stale: each holds every write acknowledged more than about 1 second (988 ms) before it, and a session never moves backwards. A voter without a lease, cut off from its leader for about 1 second (976 ms after its last answer to it) or a leader in the 100-200 ms after its election, answers an Open `503 source_not_leader` and a Next `503 not_ready` at once, and the reader moves to another voter; a parked Next answers `503 not_ready` when its voter's lease ends. A request that reaches a voter between a write's commit and its application, which every write at a lone voter opens for a moment, waits for the application, never past the lease's end. Close needs no lease.
 
 ---
 
@@ -207,7 +183,7 @@ A relay mirrors namespace history from a voter, or from another relay, through t
 | `POST /v2/history/layouts` | `{"namespaces": [name, ...]}` | `200`, `application/vnd.detent.layouts`: each live name's layout at the voter's latest seal, the seal in the answer's header |
 | `POST /v2/history/file` | `{"namespace": name, "name": file}`, optionally with `"offset"` and `"length"` (above 0) together | `200`, `application/octet-stream`: the bytes of a file that the namespace's layout names, or at most `length` of them from `offset`; `404` otherwise, `416 range_not_satisfiable` for an offset at or past the file's end |
 
-A layouts answer is built from the sealed state alone, so every voter at one seal gives the same bytes. A relay never adopts an answer at an older seal than it holds. A voter without a read lease, as for a version 2 session, answers both routes `503 not_ready`, so a reader stops following a voter cut off from the quorum within about 1 second and reads another. Both routes answer `503 history_unavailable` until positions are enabled and the history is sealed; a layouts request makes the leader propose the enabling entry, as a version 2 session does. A whole file larger than the reply bound answers `413 reply_bound`; a range answers at most the reply bound, so a reader reads any file in ranges and resumes from the bytes it holds.
+A layouts answer is built from the sealed state alone, so every voter at one seal gives the same bytes. A relay never adopts an answer at an older seal than it holds. A voter without a read lease, as for a session, answers both routes `503 not_ready`, so a reader stops following a voter cut off from the quorum within about 1 second and reads another. Both routes answer `503 history_unavailable` until positions are enabled and the history is sealed; a layouts request makes the leader propose the enabling entry, as a session does. A whole file larger than the reply bound answers `413 reply_bound`; a range answers at most the reply bound, so a reader reads any file in ranges and resumes from the bytes it holds.
 
 ---
 
@@ -228,4 +204,4 @@ A layouts answer is built from the sealed state alone, so every voter at one sea
 | Aggregate body reservation | 16 MiB |
 | Producers grouped into one Raft entry | 64, within 5 ms |
 
-Subscription health adds `knobs` (the applied authority state size), `delivery_captures` (active export captures), `subscription_sessions`, `subscription_quorum_reads`, `subscription_exports` and `subscription_idle_responses`. Parked polls do not capture the authority state or submit new quorum reads until an applied revision makes an update available. A `204` response carries no publication cursor or freshness guarantee.
+Health adds `knobs` (the applied authority state size), `frames_sessions`, `frames_answers`, `frames_idle`, `frames_held_back` and `frames_errors`. A parked next submits no work until an applied revision makes an answer available. A `204` response carries no publication cursor or freshness guarantee.

@@ -41,7 +41,7 @@ upstream: "Upstream" {
   direction: left
   authority: "Authority\ndetent-authority, Raft voters" {style.multiple: true}
   relay: "Relay\ndetent-relay"
-  authority -> relay: "subscribe"
+  authority -> relay: "mirror"
 }
 host: "One host" {
   label.near: top-right
@@ -61,14 +61,12 @@ detent-authority.json`, one process per voter: a single voter for development, o
 fixed set of 3, 5 or 7 that replicate a Raft log and answer a producer once a
 majority has the entry on disk
 ([ACTORS.md](https://github.com/Kronuz/Detent/blob/main/docs/ACTORS.md)). It
-keeps the last 4,096 transactions, up to 16 MiB, in memory to serve deltas
-(`src/detent_authority/change_history.hh:8`).
+keeps the last 4,096 transactions, up to 16 MiB, in memory as the ring that
+answers a session's entries (`src/detent_authority/change_history.hh:8`).
 
-**The relay** is optional fan-out. `detent-relay` takes one subscription per
-configured bundle from the authority and serves many agents from its own durable
-copy, so the authority sees one subscriber per bundle instead of one per host.
-Each bundle keeps 64 recent updates (64 MiB) as exact deltas
-(`include/detent_relay/configuration.hh:8-9`).
+**The relay** is optional fan-out. `detent-relay` mirrors the sealed history of its
+configured namespaces from the authority and serves many agents from its own
+durable copy, so the authority sees one reader instead of one per host.
 
 **The agent** is one managed `detent-agent` per host, started with `--managed
 managed.json --generation-dir DIR`. It is the only writer of its store directory
@@ -338,11 +336,11 @@ nb -> y {style.stroke-dash: 4}
 nb -> nd
 ```
 
-**What arrives.** The agent subscribes upstream with its current position and
-receives either a delta (the changes after its position) or a full snapshot.
-Today a delta needs the agent's position inside the upstream's in-memory window:
-the authority's last 4,096 transactions, or the relay's 64 recent updates per
-bundle. Below that window, the agent gets the full snapshot.
+**What arrives.** The agent asks upstream with its cursor for each namespace
+and receives, per namespace, the entries after its position, compacted blocks
+or a full copy. Entries need the agent's position inside the upstream's
+in-memory ring: the authority's last 4,096 transactions, or the mirror's
+history. Below the ring, blocks or a full copy answer.
 
 **What the agent writes.** From a delta and the generation it already has, the
 agent repacks only the changed paths: the pages that hold changed leaves, the
@@ -383,8 +381,6 @@ of three tiers that reaches it (D6):
 | Full copy | R is older than the cut, or the agent has no store | The namespace's state, then the ring |
 
 The cut sits where serving history would cost more than the full copy.
-**Compacted blocks are designed, not built** (`Detent:814b605`); today only the
-ring and the full snapshot exist.
 
 ---
 

@@ -12,7 +12,7 @@ distribution can be down for an hour.
 
 ## The Big Picture
 
-```d2 alt="Producers write transactions to the authority; the optional relay subscribes to it and serves snapshots and deltas to each host's agent, which publishes immutable generations that the app process and detent get map and read"
+```d2 alt="Producers write transactions to the authority; the optional relay mirrors its namespace history and serves frames to each host's agent, which publishes immutable generations that the app process and detent get map and read"
 direction: down
 producer: Producers {shape: person}
 authority: "Authority\ndetent-authority --config\n(3 voters, durable Raft)" {style.multiple: true}
@@ -28,8 +28,8 @@ host: "Each host" {
   shell -> gens: "map, read"
 }
 producer -> authority: "POST /v2/transactions"
-authority -> relay: "subscription"
-relay -> host.agent: "snapshot or delta"
+authority -> relay: "history mirror"
+relay -> host.agent: "frames (W5 session)"
 authority -> host.agent: "or direct"
 ```
 
@@ -44,8 +44,8 @@ targets.
 | --- | --- | --- | --- |
 | Producer | Writes knob changes as namespaced transactions | Anywhere that reaches the authority | Your service, or `curl` |
 | Authority | Orders, stores and serves the source of truth | Three machines, one voter each | `detent-authority --config detent-authority.json` |
-| Relay | Optional fan-out: one upstream subscription per bundle, many agents | Between the authority and agent hosts | `detent-relay` |
-| Agent | Receives snapshots and deltas, publishes immutable generations | Every application host | `detent-agent --managed managed.json` |
+| Relay | Optional fan-out: one mirror of the authority's history, many agents | Between the authority and agent hosts | `detent-relay` |
+| Agent | Receives frames, publishes immutable generations | Every application host | `detent-agent --managed managed.json` |
 | Reader | Maps the selected generation and reads in memory | Every application host | Your app (`detent::Reader`), `detent get` |
 
 Voters, relays and agents are all daemons; "daemon" names no role. Each actor
@@ -82,7 +82,7 @@ installed view, so failures never reach readers. See
 
 The authority accepts transactions and replicates them durably across its
 voters; relays and agents carry the committed state to every host as
-snapshots and deltas. See [Authority](/Detent/architecture/authority/) and
+per-namespace frames. See [Authority](/Detent/architecture/authority/) and
 [Relay](/Detent/architecture/relay/).
 
 ---

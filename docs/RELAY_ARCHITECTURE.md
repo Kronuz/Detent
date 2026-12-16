@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-16): the Stage 5B design of the bundle relay, kept for its results and reasoning. The relay is now a namespace mirror ([RELAY.md](RELAY.md)); the one-shot and v1 session machinery its evidence names (`PublicationWindow`, `SnapshotExportEncoder`, `DeliveryExport`, `EncodedUpdate`, `UpdateCache`, `SessionTable`, `Subscriptions`) is deleted.
+
 # Shared durable distribution relays
 
 **Date:** 2026-10-10
@@ -159,7 +161,7 @@ Retained parser commands use retirement handles: final owner release queues clea
 
 The parser fixture covers canonical namespace normalization, 4,096 namespaces, raw/zstd, exact Next feedback, Close, duplicate/unknown fields, incomplete/null feedback, invalid versions/identities/integers/waits, nesting/NUL bounds, byte-limit refusal, allocation pressure, input retention and final physical release. It passes natively (0.30 seconds), under ASan/UBSan (0.34 seconds) and TSan (0.62 seconds). The 4,096-namespace case admits 403,481 bytes of parser arena capacity on the qualification host. Authority/relay routing integration remains part of the host component.
 
-Authority distribution and session endpoints now use that shared parser on their existing HTTP intake workers. Open is parsed once; immutable canonical namespace views feed account-backed scope construction and binary-search membership in the credential's admitted grant view. Existing `AuthorizedScope::authorize` callers remain compatible through normalization; the canonical entry point rejects unsorted/duplicate requested names, unsorted grants and unauthorized subsets. Queued tasks retain their existing body lease and independently stored scope, so no parser view escapes worker cleanup.
+Authority session endpoints use that shared parser on their existing HTTP intake workers. Open is parsed once; immutable canonical namespace views feed account-backed scope construction and binary-search membership in the credential's admitted grant view. The canonical entry point rejects unsorted/duplicate requested names, unsorted grants and unauthorized subsets. Queued tasks retain their existing body lease and independently stored scope, so no parser view escapes worker cleanup.
 
 The legacy distribution request parser now has a 1 MiB ceiling even when the authority application's transaction-body limit is larger. Default 256 KiB requests keep their configured bound; publication-command limits are unchanged. This bounds distribution grammar independently of ingestion sizing. Existing protocol clients default to 256 KiB request capacity.
 
@@ -179,7 +181,7 @@ The native credential/configuration fixture and both TLS agent process tests pas
 
 ### Relay startup configuration
 
-`detent::relay_config` validates a private JSON host configuration on the startup worker. It requires server TLS material, one to 256 source/durable-directory bindings and one to 10,000 downstream credential entries, within the private file reader’s 1 MiB limit. Source files retain the managed source grammar. An unspecified source delivery mode becomes subscription; an explicit poll mode is rejected. The default listener is loopback port 8318. Each credential grants explicit bundle indices with matching principal and policy epoch; startup stores token hashes and grant fingerprints rather than bearer tokens.
+`detent::relay_config` validates a private JSON host configuration on the startup worker. It requires server TLS material, one to 256 source/durable-directory bindings and one to 10,000 downstream credential entries, within the private file reader’s 1 MiB limit. Source files retain the managed source grammar. The default listener is loopback port 8318. Each credential grants explicit bundle indices with matching principal and policy epoch; startup stores token hashes and grant fingerprints rather than bearer tokens.
 
 Startup rejects duplicate canonical durable paths, duplicate configured identities, duplicate credential tokens, invalid or duplicate grants, unknown fields and an undersized root heap budget. The root covers baseline, control and every bundle’s publication/cache ceiling. The host must additionally verify actual opened directory identities before becoming ready; canonical path checks alone do not establish physical directory identity. Source/configuration parsing uses bounded startup-worker storage; the live registry must copy retained metadata into its admitted baseline account.
 

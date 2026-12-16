@@ -1,7 +1,6 @@
 // The authority's HTTP service: construction, admission and request handling.
 #include "service.hh"
 #include "service_internal.hh"
-#include "delivery_export.hh"
 #include "frames_export.hh"
 #include "history_format.hh"
 #include "layout_export.hh"
@@ -412,25 +411,6 @@ void Service::enqueue(const std::shared_ptr<Task> &task) {
 	}
 }
 
-std::shared_ptr<Service::Delivery>
-Service::distribution_request(const distribution_http::SessionRequest &request, const Admission &admission) {
-	const auto &context = options_.node.context;
-	check(request.identity.cluster == context.cluster && request.identity.group == context.group &&
-			  request.identity.restore_epoch == context.epoch,
-		  "foreign distribution authority");
-	const auto &credential = *admission.credential;
-	auto account = accounting_->delivery_account;
-	auto delivery = std::allocate_shared<Delivery>(distribution::StorageAllocator<Delivery>(account));
-	delivery->scope = AuthorizedScope::authorize_canonical(
-		credential.principal.empty() ? credential.producer : credential.principal, credential.policy_epoch,
-		request.namespaces, (*accounting_->credential_grants)[admission.credential_index].names, account,
-		options_.delivery.namespaces);
-	check(request.identity.scope == delivery->scope->identity(), "distribution policy or scope mismatch");
-	delivery->compress = request.compressed;
-	delivery->base = request.base;
-	return delivery;
-}
-
 void Service::stream_task(http::ResponseWriter &response, const std::shared_ptr<Task> &task) {
 	auto delivery = task->delivery;
 	auto account = accounting_->delivery_account;
@@ -448,94 +428,26 @@ void Service::stream_task(http::ResponseWriter &response, const std::shared_ptr<
 	check(static_cast<bool>(delivery->reply), "owned distribution streaming unavailable");
 }
 
-void Service::distribute(const http::Request &request, http::ResponseWriter &response,
-						 std::shared_ptr<Admission> admission) {
-	check(request.method == "POST", "distribution requires POST");
-	auto parsed = distribution_http::parse_session_request(
-		accounting_->delivery_account, distribution_http::RequestKind::Distribution, request.body,
-		{std::min<std::size_t>(admission->bytes, 1024 * 1024), options_.delivery.namespaces,
-		 static_cast<std::uint64_t>(options_.subscription_wait.count())});
-	auto delivery = distribution_request(parsed->request(), *admission);
-	auto task =
-		std::allocate_shared<Task>(distribution::StorageAllocator<Task>(accounting_->delivery_account));
-	task->kind = Task::Kind::Distribution;
-	task->admission = std::move(admission);
-	task->delivery = delivery;
-	task->deadline = Clock::now() + options_.delivery_timeout.value_or(options_.timeout);
-	std::lock_guard lock(mutex_);
-	check(!stopping_, "authority is stopping");
-	stream_task(response, task);
-	try {
-		queue_.push_back(std::move(task));
-		owner_.wake().raise();
-	} catch (...) {
-		delivery->reply->abandon();
-	}
-}
-
-void Service::subscription(const http::Request &request, http::ResponseWriter &response,
-						   std::shared_ptr<Admission> admission) {
-	check(request.method == "POST", "subscription requires POST");
+void Service::session(const http::Request &request, http::ResponseWriter &response,
+					  std::shared_ptr<Admission> admission) {
+	check(request.method == "POST", "session requires POST");
 	auto &input = admission->subscription->body();
 	if (!input.sealed()) {
 		input.append(request.body);
 		input.seal_prefix();
 	}
 	const auto kind = distribution_http::classify_session_route(request.path);
-	check(kind.has_value(), "unknown subscription route");
+	check(kind.has_value(), "unknown session route");
 	auto parsed = distribution_http::parse_session_request(
 		accounting_->delivery_account, *kind, input.view(),
 		{admission->bytes, options_.delivery.namespaces,
 		 static_cast<std::uint64_t>(options_.subscription_wait.count())});
-	const auto &command = parsed->request();
-	auto account = accounting_->delivery_account;
-	auto task = std::allocate_shared<Task>(distribution::StorageAllocator<Task>(account));
+	auto task = std::allocate_shared<Task>(distribution::StorageAllocator<Task>(accounting_->delivery_account));
 	task->admission = std::move(admission);
-	const auto &credential = *task->admission->credential;
-	if (command.version == 2) {
-		frames_request(command, response, std::move(task));
-		return;
-	}
-	task->principal = {distribution::canonical_scope_identity(
-						   credential.principal.empty() ? credential.producer : credential.principal, 1, {}),
-					   credential.policy_epoch};
-	task->deadline = Clock::now() + options_.timeout;
-	if (command.kind == distribution_http::RequestKind::Open) {
-		task->kind = Task::Kind::SessionOpen;
-		task->delivery = distribution_request(command, *task->admission);
-		task->force_snapshot = command.force_snapshot;
-		check(RAND_bytes(reinterpret_cast<unsigned char *>(task->session.data()), task->session.size()) == 1,
-			  "subscription identity entropy");
-	} else {
-		task->delivery = std::allocate_shared<Delivery>(distribution::StorageAllocator<Delivery>(account));
-		task->session = command.session;
-		if (command.kind == distribution_http::RequestKind::Close)
-			task->kind = Task::Kind::SessionClose;
-		else {
-			task->kind = Task::Kind::SessionNext;
-			task->sequence = command.after;
-			task->deadline = Clock::now() + options_.delivery_timeout.value_or(options_.timeout) +
-				std::chrono::milliseconds(command.wait_ms);
-			task->poll_deadline = Clock::now() + std::chrono::milliseconds(command.wait_ms);
-			task->published = command.published;
-		}
-	}
-	auto delivery = task->delivery;
-	std::lock_guard lock(mutex_);
-	check(!stopping_, "authority is stopping");
-	stream_task(response, task);
-	try {
-		if (task->kind == Task::Kind::SessionClose)
-			subscription_close_queue_.push_back(std::move(task));
-		else
-			subscription_queue_.push_back(std::move(task));
-		owner_.wake().raise();
-	} catch (...) {
-		delivery->reply->abandon();
-	}
+	frames_request(parsed->request(), response, std::move(task));
 }
 
-// W5: a session request of version 2, answered on the owner from history (W6).
+// W5: a session request, answered on the owner from history (W6).
 void Service::frames_request(const distribution_http::SessionRequest &command, http::ResponseWriter &response,
 							 std::shared_ptr<Task> task) {
 	const auto &credential = *task->admission->credential;
@@ -735,11 +647,7 @@ task::task<void> Service::handle(http::Request &request, http::ResponseWriter &r
 		} else {
 			auto admission = request.ext<Extension>().admission;
 			if (admission->subscription) {
-				subscription(request, response, std::move(admission));
-				co_return;
-			}
-			if (request.path == "/v2/distribution") {
-				distribute(request, response, std::move(admission));
+				session(request, response, std::move(admission));
 				co_return;
 			}
 			outcome_deadline = Clock::now() + options_.timeout;

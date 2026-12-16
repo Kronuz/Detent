@@ -144,11 +144,11 @@ Identity derive_incarnation(const Context &context, const Identity &seed, std::u
 	std::copy_n(reinterpret_cast<const char *>(hash.data()), result.size(), result.begin());
 	return result;
 }
-NamespaceCursor State::namespace_cursor(std::string_view name) const {
+distribution::NamespaceCursor State::namespace_cursor(std::string_view name) const {
 	auto entry = namespaces_.find(name);
 	return {context_.cluster, entry ? entry->incarnation : Identity{}, entry ? entry->position : 0};
 }
-CursorAnswer State::answer(std::string_view name, const NamespaceCursor &cursor) const {
+CursorAnswer State::answer(std::string_view name, const distribution::NamespaceCursor &cursor) const {
 	auto entry = namespaces_.find(name);
 	if (!entry || !entry->live)
 		return CursorAnswer::Absent;

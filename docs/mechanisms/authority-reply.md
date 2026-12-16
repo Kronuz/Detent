@@ -42,5 +42,5 @@ phases run (`teardown.md`). The destructor drains and runs the phases itself.
 ## Tests
 
 `tests/detent_authority/test_service.cc` (admission, quota, replay, and `begin_shutdown()` with sixteen
-readers waiting), `test_distribution_ownership.cc`, `test_transport_https.cc` (a reply pipelined over TLS
+readers waiting), `test_transport_https.cc` (a reply pipelined over TLS
 through an owned stream), all through `tests/support/handler_harness.hh`.

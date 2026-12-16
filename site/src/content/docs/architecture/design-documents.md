@@ -24,11 +24,9 @@ gates, measurements and audit findings in more depth than this site.
 | [ASYNC_AUTHORITY_ARCHITECTURE.md](https://github.com/Kronuz/Detent/blob/main/docs/ASYNC_AUTHORITY_ARCHITECTURE.md) | Authenticated multi-node transport and completion-based I/O |
 | [AUTHORITY_TRANSPORT.md](https://github.com/Kronuz/Detent/blob/main/docs/AUTHORITY_TRANSPORT.md) | Peer hello, framing, TLS and fixed-voter configuration |
 | [AUTHORITY_READINESS.md](https://github.com/Kronuz/Detent/blob/main/docs/AUTHORITY_READINESS.md) | Checkpoint ownership, admission, telemetry and qualification |
-| [AUTHORITY_EXPORT.md](https://github.com/Kronuz/Detent/blob/main/docs/AUTHORITY_EXPORT.md) | Scoped export, change history and the distribution endpoint |
 | [DISTRIBUTION_ARCHITECTURE.md](https://github.com/Kronuz/Detent/blob/main/docs/DISTRIBUTION_ARCHITECTURE.md) | Portable distribution and immutable local publication |
 | [DISTRIBUTION_CODEC.md](https://github.com/Kronuz/Detent/blob/main/docs/DISTRIBUTION_CODEC.md) | The codec comparison behind the MessagePack choice |
 | [DELIVERY_INTEGRATION_ARCHITECTURE.md](https://github.com/Kronuz/Detent/blob/main/docs/DELIVERY_INTEGRATION_ARCHITECTURE.md) | Authenticated authority-to-local-view delivery |
-| [SUBSCRIPTIONS_ARCHITECTURE.md](https://github.com/Kronuz/Detent/blob/main/docs/SUBSCRIPTIONS_ARCHITECTURE.md) | Stage 5A sessions, snapshot/history handoff and durable publication feedback; implementation in progress |
 | [LOCAL_IMAGE_FORMAT.md](https://github.com/Kronuz/Detent/blob/main/docs/LOCAL_IMAGE_FORMAT.md) | The generation image and descriptor formats |
 | [DISK_LIFECYCLE_ARCHITECTURE.md](https://github.com/Kronuz/Detent/blob/main/docs/DISK_LIFECYCLE_ARCHITECTURE.md) | Durable ownership, census and lease-protected GC |
 | [COMPLETION_ALLOCATION_ARCHITECTURE.md](https://github.com/Kronuz/Detent/blob/main/docs/COMPLETION_ALLOCATION_ARCHITECTURE.md) | Physical admission through completion controls |
