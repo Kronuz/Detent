@@ -52238,7 +52238,7 @@
       "risk": "normal",
       "status": "landed",
       "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
-      "updated": "2026-12-15T21:51:51",
+      "updated": "2026-12-15T21:52:14",
       "worktree": ""
     },
     "reader-switch-thread-identity": {
