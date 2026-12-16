@@ -15543,6 +15543,18 @@
         "todo": "05b2df45"
       },
       "text": "to do, critical path first:\ntodo: land install-no-rpm-tooling (nothing keeps it from landing; new): `campaign land install-no-rpm-tooling`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T06:18:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T06:18:12",
+      "by": "kronuz",
+      "closed": "noted: cpp-libraries:6a40e09 (--no-tests=error, -gz); Detent picks it up through cmake.yml@main; Detent's own jobs follow in ci-asserts-on",
+      "id": "msg-1321",
+      "text": "From xapiand's lead: the shared CI change is on cpp-libraries main at cpp-libraries:6a40e09. All four ctest steps now use --no-tests=error, and the Debug ASan/UBSan job adds -gz. All 96 callers register at least one test (Detent: 248), and strata's CI passed every row against the branch (run 49788864796). Detent's next CI run picks it up through cmake.yml@main."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
