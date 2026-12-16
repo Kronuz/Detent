@@ -1,6 +1,6 @@
 # namespace-s6-authority-delete: journal
 
-State: ready for review
+State: waiting on jobs 261216-104739-6abad0 261216-104739-ac8c14 261216-104746-8633ba 261216-104748-5c3e66 261216-104751-a03e46 261216-104753-86a8c2 261216-104755-3e76be
 Quest: .campaign/detent/quests/namespace-s6-authority-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,13 +49,13 @@ tests/docs/{rule,docs}_exceptions.txt updated (outside the file set): the reword
 
 ## Evidence
 
-Round 2 (head 21ffe963, fixes for review dc397893):
+Round 3 (head a8caea5f; round 2's native failed on the F4 test's own request, 400 invalid knob definition, fixed):
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261216-103723-5945b3 (native, asserts on, includes R1/R3/R4/R7 tests), 261216-103723-e90443 (pins); fails without: R1 261216-103756-f55a3a (keys accepted), R3 261216-103801-e7cb16 (F4 guard removed) |
+| A1 | 261216-104739-6abad0 (native, asserts on, includes R1/R3/R4/R7 tests), 261216-104739-ac8c14 (pins); fails without: R1 261216-104746-8633ba (keys accepted), R3 261216-104748-5c3e66 (F4 guard removed) |
 | A2 | 261216-095803-82d4f1 (authority half, per the lead's ruling, code unchanged); fails without: 261216-095805-7eb635 |
-| A3 | 261216-103807-46e370 (grep with the review's phrases), 261216-103817-479e7c (docs check); fails without: 261216-103812-590a5a (same grep at main cfd04383) |
+| A3 | 261216-104751-a03e46 (grep with the review's phrases), 261216-104755-3e76be (docs check); fails without: 261216-104753-86a8c2 (same grep at main cfd04383) |
 
 ## Fix round (review dc397893, CHANGES)
 
