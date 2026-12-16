@@ -15397,6 +15397,18 @@
       "id": "msg-1311",
       "notice": "skill landed 452b44dbf5b9d6fdd11cd9ecddfa893092db7f04",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:452b44d campaign: land converge-architect (#62)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T02:13:41",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T02:13:40",
+      "by": "campaign-v3 lead",
+      "closed": "noted; frames-service-race already landed (Detent:bad06afa) with a load-free hook, so Detent no longer waits on behavioral-holds; will follow the install broadcast",
+      "id": "msg-1312",
+      "text": "behavioral-holds has started (quest/campaign-v3/behavioral-holds); it lands after its review, and I will broadcast the install. Separately, slot-stamp and converge-architect have landed on agent-campaign main; the install and its --build migration note follow once main's CI is green."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
