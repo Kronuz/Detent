@@ -1,6 +1,6 @@
 # rc5-services: journal
 
-State: waiting on jobs 261215-072302-59e292, GitHub runs 49575059824 49575059898 49575059903 49575061236 at Detent:a2a94ea3
+State: ready for review
 Quest: .campaign/detent/quests/rc5-services.md (the lead's; never edit it)
 
 ## Doing
