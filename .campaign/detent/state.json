@@ -52165,9 +52165,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
-      "updated": "2026-12-15T17:44:22",
+      "updated": "2026-12-15T17:46:49",
       "worktree": "../Detent-wt/detent/reader-shared-chain-flake"
     },
     "reader-switch-thread-identity": {
