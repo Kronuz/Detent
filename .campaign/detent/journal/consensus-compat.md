@@ -26,20 +26,35 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - 2026-12-16 resumed (fresh contributor). msg-1340 answered by the lead: (1) setter Driver ->
   Worker -> Core; (2) hello_fuzz.cc treats named refusals as expected, sweep Corruption-only
   catchers; (3) judge RFTBCKP and RFTCLOS1 too. Building those.
+- consensus:a875102 round 2: knob setter Driver -> Worker (open_core) -> Core
+  (`configuration_version()`), RFTBCKP/RFTCLOS judged, hello_fuzz catches, compat tests
+  `core_write_version` (Solo leader) and `stored_versions`, four more mutants, hello.md.
+  Probe 261216-143322-28e117 (compat, hello, links, driver, worker, membership, lazy_noop).
+  The earlier probe 261216-142217-c077d2 built nothing (no binaries, no error line; slot stamped at
+  637c3cf): superseded by this one.
 
 ## Next
 
-1. Read probe 261216-142217-c077d2 (build + node_hello, hello_*, links, codec, connection,
-   peers, compat at consensus head after 'Include the POSIX IO'); fix what fails. The first
-   probe (261216-140553-eaa7f5) failed only on compat_test's missing completion/posix.h include.
-1b. Regenerate the six A4 mutants at the final head (test/transport/mutant_commit.py) and submit
-   each as --for A4 --fails-without; the plain tests as --for A1,A2,A3; verify --for A6.
-2. Storage judge + A3 test (compat_test, a real directory hashed before/after).
-3. membership.h encoder version + docs; then the Core wiring once the lead rules (Blocked on).
+1. Read probe 261216-143322-28e117; fix what fails.
+2. Commit State "ready for review"; regenerate the A4 mutants at that head
+   (test/transport/mutant_commit.py REF NAME, ten names: accept-disjoint-wire, accept-longer-hello,
+   accept-reserved-flag, accept-other-version, ignore-write-version, storage-skips-judge,
+   core-ignores-write-version, worker-drops-write-version, checkpoint-skips-judge,
+   closed-skips-judge); submit each plain test --for A4 (A1/A3 where it is their refusal)
+   --fails-without --commit SHA; plain tests --for A1,A2,A3; verify --for A6; push.
 
 ## Blocked on
 
-Nothing.
+The lead, on one sweep finding (the rest proceeds; nothing waits on it):
+
+1. **RFTM's version word is still Corruption.** `decode_membership` (membership.h) refuses an
+   unknown RFTM version as `Corruption("membership version")`, and RFTM is stored inside RFTBTCH2
+   batches, RFTBCKP3 bundles and RFTCLOS1. Turning it into `Unsupported` needs
+   `include/consensus/retained_state.h` (its `payload_valid` catches only `Corruption`, on recovery
+   and on received appends), outside the file set. Options: (a) add retained_state.h: storage
+   refuses an unknown RFTM as Unsupported, a received one stays a refused frame; (b) leave it: a
+   newer RFTM only appears under a raised knob, and the containing record's version (RFTBTCH,
+   RFTBCKP) is the one judged. Recommend (a) for one shape with the other stored magics.
 
 ## Evidence
 
@@ -49,6 +64,25 @@ checked what). A row cites only what proves its criterion: every job it names pa
 or is a fails-without result that still holds; a proof job still running stays in its row, where
 `land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
 lists failed jobs no journal names), and answer each message by its id (msg-N).
+
+- msg-1340 (ours to the lead): answered 2026-12-16 in the quest's Decisions; built in
+  consensus:a875102 (setter chain, hello_fuzz, RFTBCKP/RFTCLOS).
+- Jobs examined: 261216-140553-eaa7f5 failed (compat_test's missing include, fixed in 94250e7);
+  261216-142217-c077d2 failed (built nothing, superseded by a875102's probe).
+
+Sweep (msg-1340 (2)), callers catching only Corruption from a hello or stored-magic decode:
+
+| Site | Decodes | Verdict |
+|---|---|---|
+| fuzz/hello_fuzz.cc:17 | decode_node_hello | fixed: HelloRefused, Unsupported caught |
+| fuzz/rpc_fuzz.cc:84 | transport RPC codec | no hello or stored magic reached: unchanged |
+| fuzz/fuzz_decoders.cc:125 | case 9 decode_node_hello | catches std::exception: unchanged |
+| transport/links.h:234,300,369 | read_hello | catch HelloRefused and Unsupported (round 1) |
+| transport/session.h:132 | Peers decode_hello | no catch; reads exactly 120 bytes; caller sees the refusal by name |
+| retained_state.h:69 | decode_membership (RFTM) | RFTM stays Corruption: Blocked on 1 |
+| snapshot_channel.h:102,130 | RFTXFR01, RFTSNP (wire only) | still Corruption: unchanged |
+| worker.h:226,231,247 (recover) | RFTBCKP, RFTHARD | catch std::exception, fail, rethrow: Unsupported reaches the host |
+| driver.h:413 (recover) | RFTCLOS | no catch: Unsupported reaches the caller |
 
 | Criterion | Evidence |
 |---|---|
@@ -62,4 +96,14 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- The knob is a ceiling, not a target: `encode_membership` writes the lowest RFTM version that
+  carries the membership, so at knob 1 and 2 a limitless membership has the same bytes; the knob
+  bites only on limits (round 1's encoder, kept).
+- Core writes Configuration entries at `max(knob, version of the committed configuration)`: a
+  removal keeps the committed limits, and every member holding the committed entry already read
+  its version, so a lowered or lagging knob never stalls or throws in a removal. Requested changes
+  above that are rejected as InvalidMembership.
+- Driver-level wiring has no test of its own (a Driver harness is outside test/compat_*); the
+  Worker's (`worker-drops-write-version`) and Core's are tested, the Driver's loop is 3 lines.
+- RFTSNP and RFTXFR01 are wire-only (snapshot transfer frames), governed by the hello's wire
+  negotiation, not stored magics.
