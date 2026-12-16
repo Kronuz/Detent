@@ -45469,17 +45469,12 @@
       "lenses": [],
       "milestone": "Release (D193)",
       "needs": [],
-      "parked": "2026-12-09T06:46:06",
       "provides": [],
-      "reason": "D204 release item; its set overlaps voter-read-freshness (authority service.cc, docs): starts when that lands",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "planned",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
-      "until": [
-        "voter-read-freshness"
-      ],
-      "updated": "2026-12-16T04:31:50"
+      "updated": "2026-12-16T09:09:55"
     },
     "namespace-s6-cutover": {
       "accepted": {
