@@ -11,6 +11,9 @@ name: Bottles
 # publish=false (a dispatch, or any push of the packaging files) builds each bottle from the source at
 # ref, runs the formula's test and merges the DSL into a local clone of the tap; it attaches nothing to
 # a release and pushes nothing. Only a tag push, or a dispatch with publish=true, publishes.
+# tap_dry_run=true (a dispatch) builds nothing: the `tap-dry-run` job commits to a clone of the tap and
+# runs the tap step's push as `git push --dry-run`, which GitHub refuses unless HOMEBREW_TAP_TOKEN may
+# write the tap (D227). Both push with the token through a credential helper, never in a URL or log.
 # Actions are pinned by commit (D8).
 
 on:
@@ -28,6 +31,10 @@ on:
         description: "Commit or branch to build when publish is false (default: the dispatched ref)"
         required: false
         default: ""
+      tap_dry_run:
+        description: "Only check that HOMEBREW_TAP_TOKEN can push the tap (git push --dry-run); builds nothing"
+        type: boolean
+        default: false
   push:
     tags:
       - 'v[0-9]+.*'
@@ -52,8 +59,31 @@ env:
   REF: ${{ (github.event.inputs.publish == 'true' && github.event.inputs.tag) || github.event.inputs.ref || github.sha }}
 
 jobs:
+  tap-dry-run:
+    name: Tap push dry run
+    if: ${{ github.event.inputs.tap_dry_run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Push a commit to the tap with --dry-run
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -eu
+          test -n "$HOMEBREW_TAP_TOKEN" || { echo "HOMEBREW_TAP_TOKEN is not set"; exit 1; }
+          git clone --quiet --depth 1 --branch master https://github.com/Kronuz/homebrew-tap.git tap
+          cd tap
+          git config user.name "Germán Méndez Bravo"
+          git config user.email "german.mb@gmail.com"
+          git commit --quiet --allow-empty -m "detent: tap push dry run"
+          # The tap step's push, as a dry run: the receive-pack handshake needs write access.
+          git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo "password=$HOMEBREW_TAP_TOKEN"; }; f' \
+            push --dry-run --porcelain origin HEAD:master
+          echo "HOMEBREW_TAP_TOKEN can push Kronuz/homebrew-tap master (dry run: nothing pushed)"
+
   bottle:
     name: Bottle (${{ matrix.os }})
+    if: ${{ github.event.inputs.tap_dry_run != 'true' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -73,6 +103,7 @@ jobs:
 
   bottle-intel:
     name: Bottle (x86_64 on macos-15-intel)
+    if: ${{ github.event.inputs.tap_dry_run != 'true' }}
     runs-on: macos-15-intel
     # Homebrew runs on Intel macOS as a Tier 3 platform and builds no Intel bottles, so dependencies
     # may build from source. Best-effort: publish waits for it, and a failure degrades a release to
@@ -136,14 +167,15 @@ jobs:
         env:
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: |
-          set -eux
-          test -n "$HOMEBREW_TAP_TOKEN"
+          set -eu
+          test -n "$HOMEBREW_TAP_TOKEN" || { echo "HOMEBREW_TAP_TOKEN is not set"; exit 1; }
           TAP_DIR="$(brew --repository kronuz/tap)"
           cd "$TAP_DIR"
           git config user.name "Germán Méndez Bravo"
           git config user.email "german.mb@gmail.com"
-          git remote set-url origin "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/Kronuz/homebrew-tap.git"
+          git remote set-url origin https://github.com/Kronuz/homebrew-tap.git
           if ! git diff --quiet; then
             git commit -am "detent: bottles for ${TAG}"
-            git push origin HEAD:master
+            git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo "password=$HOMEBREW_TAP_TOKEN"; }; f' \
+              push origin HEAD:master
           fi
