@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: working
+State: blocked on lead: msg-1344, file set for test/lazy_noop_test.cc (suite) and retained_state.h (RFTM)
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -37,10 +37,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   catches only Corruption, and byte 7 ('2'->'3') is now RFTHARD3, Unsupported by design (round 1's
   judge). test/lazy_noop_test.cc is outside the file set: Blocked on 2. Full-suite probe
   261216-150314-18d1d8 finds any other such test before asking the lead once.
+- Full-suite probe 261216-150314-18d1d8 at a875102: 209/210 pass, only consensus_lazy_noop
+  (the RFTHARD3 flip). Asked the lead by msg-1344 (Blocked on 1-2).
 
 ## Next
 
-1. Read probe 261216-143322-28e117; fix what fails.
+1. On msg-1344's ruling: fix lazy_noop_test's closed_hard (and RFTM via retained_state.h if
+   ruled in), with value tests; one more full-suite probe.
 2. Commit State "ready for review"; regenerate the A4 mutants at that head
    (test/transport/mutant_commit.py REF NAME, ten names: accept-disjoint-wire, accept-longer-hello,
    accept-reserved-flag, accept-other-version, ignore-write-version, storage-skips-judge,
@@ -50,7 +53,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-The lead, on one sweep finding (the rest proceeds; nothing waits on it):
+The lead, msg-1344 (sent 2026-12-16), on two file-set questions; the suite waits on 2:
 
 1. **RFTM's version word is still Corruption.** `decode_membership` (membership.h) refuses an
    unknown RFTM version as `Corruption("membership version")`, and RFTM is stored inside RFTBTCH2
