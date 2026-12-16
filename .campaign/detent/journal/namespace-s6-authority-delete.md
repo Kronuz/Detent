@@ -1,6 +1,6 @@
 # namespace-s6-authority-delete: journal
 
-State: waiting on jobs 261216-104739-6abad0 261216-104739-ac8c14 261216-104746-8633ba 261216-104748-5c3e66 261216-104751-a03e46 261216-104753-86a8c2 261216-104755-3e76be
+State: fixing the docs check exception
 Quest: .campaign/detent/quests/namespace-s6-authority-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
