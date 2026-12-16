@@ -49,7 +49,7 @@ static void check_version(const char *version) {
 
 #define OFFSET(type, field, expected) check_size("offsetof(" #type ", " #field ")", offsetof(type, field), expected)
 #define STATUS(value, number) check_size(#value, (size_t)(value), number)
-#define STATUS_NAME(value) check_text("detent_status_name(" #value ")", detent_status_name(value), #value)
+#define STATUS_NAME(value, name) check_text("detent_status_name(" #value ")", detent_status_name(value), name)
 
 int main(void) {
 	/* Release 1's platforms are LP64 (64-bit macOS, Linux and FreeBSD); its table is theirs. */
@@ -84,16 +84,16 @@ int main(void) {
 	STATUS(DETENT_INVALID_ARGUMENT, 7);
 	STATUS(DETENT_NO_MEMORY, 8);
 	STATUS(DETENT_IO, 9);
-	STATUS_NAME(DETENT_OK);
-	STATUS_NAME(DETENT_MISSING);
-	STATUS_NAME(DETENT_INVALID_NAME);
-	STATUS_NAME(DETENT_NOT_OPENED);
-	STATUS_NAME(DETENT_SOURCE_FAILURE);
-	STATUS_NAME(DETENT_UNAVAILABLE);
-	STATUS_NAME(DETENT_UNTRUSTED);
-	STATUS_NAME(DETENT_INVALID_ARGUMENT);
-	STATUS_NAME(DETENT_NO_MEMORY);
-	STATUS_NAME(DETENT_IO);
+	STATUS_NAME(DETENT_OK, "ok");
+	STATUS_NAME(DETENT_MISSING, "missing");
+	STATUS_NAME(DETENT_INVALID_NAME, "invalid_name");
+	STATUS_NAME(DETENT_NOT_OPENED, "not_opened");
+	STATUS_NAME(DETENT_SOURCE_FAILURE, "source_failure");
+	STATUS_NAME(DETENT_UNAVAILABLE, "unavailable");
+	STATUS_NAME(DETENT_UNTRUSTED, "untrusted");
+	STATUS_NAME(DETENT_INVALID_ARGUMENT, "invalid_argument");
+	STATUS_NAME(DETENT_NO_MEMORY, "no_memory");
+	STATUS_NAME(DETENT_IO, "io");
 
 	check_version(detent_version());
 
