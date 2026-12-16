@@ -1276,47 +1276,6 @@ void chain(const std::filesystem::path &root, std::int64_t late) {
 void shared_chain(const std::filesystem::path &root) { chain(root, 0); }
 // The writer's lease on a superseded generation outlives the collection after the next delta.
 void shared_chain_late_lease(const std::filesystem::path &root) { chain(root, 13); }
-// The process's threads as the kernel lists them: nothing a sanitizer takes for synchronization.
-// Waits until `done` holds and no thread started since `before` is listed: the reader has exited and
-// the core left no thread behind. A thread of `before` that leaves late changes nothing. Past 30 s it
-// fails naming the counts, where a hang would only time out.
-template <class Done> void await_started_gone(const std::vector<std::uint64_t> &before, Done done) {
-	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
-	while (!done() || t::threads_started_since(before)) {
-		if (std::chrono::steady_clock::now() > deadline) {
-			std::cout << "FAIL: a thread started since the lookup is listed after 30 s (" << t::thread_count()
-			          << " listed, " << before.size() << " before it)" << std::endl;
-			std::_Exit(1); // the reader may still use this frame: no unwinding
-		}
-		std::this_thread::yield();
-	}
-}
-// A thread list that lags joins: two threads listed in the caller's `before` that leave it before the
-// reader starts, as a joined retirement worker the kernel still lists does. Off, it starts none.
-class ListedThenGone {
-public:
-	explicit ListedThenGone(bool on) {
-		for (int i = 0; on && i != 2; ++i)
-			threads_.emplace_back([this] {
-				while (!go_.load())
-					std::this_thread::yield();
-			});
-	}
-	// Joins them and waits until the kernel lists neither of `before`'s.
-	void leave(const std::vector<std::uint64_t> &before) {
-		if (threads_.empty())
-			return;
-		go_ = true;
-		for (auto &thread : threads_)
-			thread.join();
-		while (t::thread_count() > before.size() - threads_.size())
-			std::this_thread::yield();
-	}
-
-private:
-	std::atomic<bool> go_{false};
-	std::vector<std::thread> threads_;
-};
 // A fork while a lookup adopts a segment: the fork waits for the adoption or the adoption for the fork,
 // and neither process maps any file of the store once it closes the handle. The writer maps its newest
 // generations, so it is gone before the fork: what the count sees then is the handle's alone.
@@ -1346,9 +1305,9 @@ void fork_adoption(const std::filesystem::path &root, bool lagging_list) {
 			std::this_thread::yield();
 	}, &race);
 	// Detached: a reader that ends before the fork is no unjoined thread for the child's TSan to report.
-	ListedThenGone lag(lagging_list);
+	t::ListedThenGone lag(lagging_list);
 	const auto before = t::thread_ids();
-	lag.leave(before);
+	lag.leave();
 	std::atomic<std::int64_t> read{0};
 	std::thread([&] {
 		adopting = true;
@@ -1373,7 +1332,7 @@ void fork_adoption(const std::filesystem::path &root, bool lagging_list) {
 		std::_Exit(!ok ? 3 : left ? 4 : 0);
 	}
 	race.parked = 2; // a fork that did not wait still ends the reader's park
-	await_started_gone(before, [&] { return read.load(std::memory_order_acquire) != 0; });
+	t::await_started_gone(before, [&] { return read.load(std::memory_order_acquire) != 0; });
 	x::LazyPageTesting::install(nullptr, nullptr);
 	int status = 0;
 	CHECK(::waitpid(child, &status, 0) == child);
@@ -1400,13 +1359,13 @@ void fork_after_lookup(const std::filesystem::path &root, bool lagging_list) {
 	} // the writer maps its newest generation: gone, so the child's count is the handle's alone
 	Opened r(store);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 1); // attaches and verifies the page the reader reads
-	ListedThenGone lag(lagging_list);
+	t::ListedThenGone lag(lagging_list);
 	const auto before = t::thread_ids();
-	lag.leave(before);
+	lag.leave();
 	std::atomic<std::int64_t> read{0}; // acquired by the parent only, after the fork
 	std::thread([&] { read.store(get(r.handle, "t:rev", DETENT_OK), std::memory_order_release); }).detach();
 	// The reader has exited, and nothing orders its reads before the fork.
-	await_started_gone(before, [] { return true; });
+	t::await_started_gone(before, [] { return true; });
 	const auto child = ::fork();
 	CHECK(child >= 0);
 	if (child == 0) {
