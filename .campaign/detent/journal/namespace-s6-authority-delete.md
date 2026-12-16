@@ -45,9 +45,9 @@ nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | grep 261216-093713-e82b04 (head, done exit 0); main 261216-093715-251cc7 (--fails-without, queued); suites: native 261216-093728-a5586e (running), pins 261216-093728-38854b (done) |
-| A2 | grep 261216-093717-217308 (head), main 261216-093719-f479e0 (--fails-without); authority half only, see Blocked on |
-| A3 | grep 261216-093721-f9ef1b (head), main 261216-093724-396132 (--fails-without); docs check 261216-093726-ae6ca6 |
+| A1 | 261216-095814-7d6640 (native), 261216-095814-a83e33 (pins), 261216-095759-204b76 (grep); fails without: 261216-095659-a0f04d, 261216-095801-011b84 |
+| A2 | 261216-095803-82d4f1 (authority half, per the lead's ruling); fails without: 261216-095703-f27225, 261216-095805-7eb635 |
+| A3 | 261216-095812-5e8fdc (docs check), 261216-095807-030ed7 (grep); fails without: 261216-095708-75274f, 261216-095810-d0bf7e |
 
 ## F3 F4 F6 F8 (namespace-s6-cutover correctness review)
 
@@ -71,7 +71,14 @@ nothing.
 
 ## Result
 
-<pending>
+Branch at the head below: build green, native (ctest, assertions on) and pins pass, grep jobs pass at head and fail at main (BASE=cfd04383).
+
+| Criterion | Evidence |
+|---|---|
+| A1 | 261216-095814-7d6640 (native), 261216-095814-a83e33 (pins), 261216-095759-204b76 (grep); fails without: 261216-095659-a0f04d, 261216-095801-011b84 |
+| A2 | 261216-095803-82d4f1 (authority half, per the lead's ruling); fails without: 261216-095703-f27225, 261216-095805-7eb635 |
+| A3 | 261216-095812-5e8fdc (docs check), 261216-095807-030ed7 (grep); fails without: 261216-095708-75274f, 261216-095810-d0bf7e |
+
 
 ## Rulings I made
 
