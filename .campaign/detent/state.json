@@ -34103,18 +34103,53 @@
       "files": [
         "src/CMakeLists.txt"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-16T05:28:02",
+          "ci": {
+            "commit": "664c99d67a1b8616f1ae2cd22f757566af775b7c",
+            "runs": [
+              49783236599,
+              49783237259,
+              49783236600
+            ]
+          },
+          "commit": "35fd969b3063f0045d800ab2f3253bef622b4dcc",
+          "criteria": {
+            "A1": "261216-031244-ab2d81; fails without: 261216-031249-3a1c53",
+            "A2": "CI green at 664c99d67a1b"
+          },
+          "evidence": [
+            {
+              "cmd": "sh tests/release/install/clean_install.sh full agent sdk .scratch/install",
+              "commit": "664c99d67a1b8616f1ae2cd22f757566af775b7c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-031244-ab2d81",
+              "level": "light",
+              "seconds": 387.6,
+              "state": "done",
+              "what": "install-no-rpm-tooling check install at 664c99d67a1b"
+            }
+          ],
+          "final": true,
+          "from": "d73768fe218590fe4c36fad4d315639e08d98c82",
+          "reason": "",
+          "tested": "664c99d67a1b8616f1ae2cd22f757566af775b7c"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "off_release": "main's Release install fails on every branch since rc5-services; the release candidate needs it green",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Installs ship no RPM build tooling under share/detent",
-      "updated": "2026-12-16T03:12:26",
-      "worktree": "../Detent-wt/detent/install-no-rpm-tooling"
+      "updated": "2026-12-16T05:28:11",
+      "worktree": ""
     },
     "ipv6": {
       "accepted": {},
