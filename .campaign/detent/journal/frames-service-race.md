@@ -1,6 +1,6 @@
 # frames-service-race: journal
 
-State: waiting on jobs 261215-005724-80ce82 261215-005728-0928dd 261215-005732-d33799 261215-005735-96a96d
+State: ready for review
 Quest: .campaign/detent/quests/frames-service-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,20 +9,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 1 is in (18253cd9): the seal pin and mismatch diagnostics (f8411f5f), seal_after = 1 min
-(3957c69e). Waiting on the jobs below.
+Round 1 code is unchanged (f8411f5f seal pin + diagnostics, 3957c69e seal_after = 1 min). Round 2
+is evidence only, after merging main (dcd24523): the strict 25-run jobs all ended 124 because the
+32 burners drove CPU_Speed_Limit to 70-74% (quiet invalidates). Their logs still read: head 25/25 +
+25/25 pass (80ce82, 0928dd); base 4 of 5 workers FAIL at 389 on their first run (d33799), 5 of 5
+(f05fdf). Light runs without burners pass 50/50 at both base and head (736f64, c843bc): load is
+what reproduces it.
 
-Mechanism (from the code, the probe confirms): D136 (service_runtime.cc ~1862) proposes a seal
+Mechanism (from the code, the probe confirms): D136 (service_runtime.cc ~1867) proposes a seal
 entry once positioned changes stay unsealed for ServiceOptions::seal_after (1 s default). The test
 ends its writes with 1-2 unsealed transactions (head > s is what gives it Entries answers), builds
 the oracle from the layout at seal s, then walks head + 4 cursors over TLS. Alone the walk ends
 inside the 1 s window; under load it does not, the idle seal lands, the service answers from the
 new layout (ring_start = head), and the next comparison differs at line 389. The same seal before
-the oracle's read would fail at 346 (the layout at s never shows) instead.
+the oracle's read would fail at 346 (the layout at s never shows) instead. Not a product bug: the
+service answers correctly for the newer seal, which X-Detent-Seal names.
 
 ## Next
 
-1. When the jobs finish: fill Evidence from `campaign brief`, write Result, push.
+1. When the round-2 jobs finish: fill Evidence, write Result, push.
 
 ## Blocked on
 
