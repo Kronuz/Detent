@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: waiting on jobs: CI 49671984519 attempt 2 macos-arm64 leg (queued, no runner yet)
+State: ready for review (D1 fix a8ddde18)
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
