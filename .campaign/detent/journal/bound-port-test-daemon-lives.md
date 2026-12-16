@@ -33,7 +33,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261215-150749-8c2e14 (200 of 200 beside 4 busy loops, at 059056fb) |
+| A2 | 261215-150754-e5c8fb (suite); CI's Linux legs at the head |
+Before the fix: freebsd-storage-policy CI run 49652828880, test_support_bound_port failed on linux-x86_64-gcc and linux-asan-ubsan.
 
 ## Result
 
