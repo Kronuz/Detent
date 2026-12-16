@@ -15248,6 +15248,36 @@
       "closed": "unparked frames-service-race; A2 reproduction goes as exclusive jobs now",
       "id": "msg-1302",
       "text": "Your msg-599: behavioral-holds is not moving this week. It shares runner.py and jobcmds.py with slot-stamp, which is mid-redesign, and it starts only after slot-stamp lands. Run frames-service-race's reproduction as an exclusive job now; don't wait on us. I'll tell you when behavioral-holds starts."
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T21:02:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T21:02:35",
+      "by": "campaign",
+      "closed": "voter-read-freshness's 'ready for review' is a job-round marker; a fresh contributor is reading 6 failed jobs (native, probe, A3 measures), so no review yet",
+      "id": "msg-1303",
+      "settles": {
+        "todo": "ca50442a"
+      },
+      "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says ready for review; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T22:47:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T22:47:28",
+      "by": "campaign",
+      "closed": "frames-service-race's contributor waits on those jobs in its own background wait and resumes on them",
+      "id": "msg-1304",
+      "settles": {
+        "todo": "3bee9fcb"
+      },
+      "text": "to do, critical path first:\ntodo: resume frames-service-race (its journal waits on jobs 261215-214934-4ef016, 261215-214939-884115 and 261215-214944-18363b, which passed 1 min ago; new): `campaign status frames-service-race`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -52164,7 +52194,41 @@
         "src/detent_local/lazy_page_access.hh",
         "src/detent_reader/**"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T21:51:39",
+          "ci_skipped": "CI 49693124898 at 3f0e6fdf: all legs green but linux-x86_64-clang's test_support_bound_port, the fake-daemon test bug fixed on main by bound-port-test-daemon-lives (Detent:71120e9f; 0 of 400 at main, job 261215-170209-a383c2), which the main merge brings in; this quest's tests passed on every leg incl. macos-arm64 (49671984519), and the D1 head's fork tests passed on macos-arm64 (probe 49705890625)",
+          "commit": "dce27686a62fba9d5c7810934124a564da0bded0",
+          "criteria": {
+            "A1": "this journal, The cause: mechanism with file:line; CI run 49626769608 (probe Detent:9ee27f91): main's test 49 of 400 failed under load, all 49 with a fourth lease and fifth pack kept while the reader held 1 generation; the late-lease hook fails at main's single collection with the CI numbers",
+            "A2": "261215-174500-e2ffed (passed at c4475e06c3e6; only 1 merge from main since, none touching its files); fails without: 261215-112955-5e3602",
+            "A3": "261215-190124-074217",
+            "A4": "261215-174450-b2a45d (passed at c4475e06c3e6; only 1 merge from main since, none touching its files), 261215-174454-5eb7f9 (passed at c4475e06c3e6; only 1 merge from main since, none touching its files), 261215-190047-59b33c; fails without: 261215-183628-36b61f, 261215-183633-f560c9"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "1c175774b36571c3a2c258089b14b556de21199b",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-190124-074217",
+              "level": "light",
+              "seconds": 678.9,
+              "state": "done",
+              "what": "reader-shared-chain-flake check suite at 1c175774b365"
+            }
+          ],
+          "final": true,
+          "from": "eca19e41a58f3e0679f52ba63d675ce66aa562be",
+          "reason": "",
+          "tested": "1c175774b36571c3a2c258089b14b556de21199b",
+          "waived": {
+            "261215-174445-c6659b": "c6659b and d532a0: the suite's one failure each is test_authority_frames_service 'frames service invariant at 389', the known frames flake (quest frames-service-race, active); the rerun 261215-190124-074217 passed 248 of 248 at the same code. 0d480d checked the arm64 probe 49671978019, which ran the pre-D1 test code; probe 49705890625 at this code passed 120+120 and 30+30 (job 261215-190047-59b33c)",
+            "261215-183638-d532a0": "c6659b and d532a0: the suite's one failure each is test_authority_frames_service 'frames service invariant at 389', the known frames flake (quest frames-service-race, active); the rerun 261215-190124-074217 passed 248 of 248 at the same code. 0d480d checked the arm64 probe 49671978019, which ran the pre-D1 test code; probe 49705890625 at this code passed 120+120 and 30+30 (job 261215-190047-59b33c)",
+            "261215-183647-0d480d": "c6659b and d532a0: the suite's one failure each is test_authority_frames_service 'frames service invariant at 389', the known frames flake (quest frames-service-race, active); the rerun 261215-190124-074217 passed 248 of 248 at the same code. 0d480d checked the arm64 probe 49671978019, which ran the pre-D1 test code; probe 49705890625 at this code passed 120+120 and 30+30 (job 261215-190047-59b33c)"
+          }
+        }
+      ],
       "lenses": [
         "design"
       ],
@@ -52187,10 +52251,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
-      "updated": "2026-12-15T17:46:49",
-      "worktree": "../Detent-wt/detent/reader-shared-chain-flake"
+      "updated": "2026-12-15T21:52:14",
+      "worktree": ""
     },
     "reader-switch-thread-identity": {
       "accepted": {},
