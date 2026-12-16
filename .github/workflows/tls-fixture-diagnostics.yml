@@ -41,7 +41,7 @@ jobs:
       - name: Build the namespace coordinator fixture
         run: cmake --build build --parallel 4 --target test_namespace_coordinator
       - name: Generate certificates
-        run: ctest --test-dir build --output-on-failure -R '^delivery_tls_certificates$'
+        run: ctest --test-dir build --output-on-failure --no-tests=error -R '^delivery_tls_certificates$'
       - name: Repeat the namespace coordinator with cleanup diagnostics
         run: |
           [[ "$REPETITIONS" =~ ^[0-9]+$ ]] && (( REPETITIONS >= 1 && REPETITIONS <= 1000 ))
@@ -81,7 +81,7 @@ jobs:
             -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON \
             -DDETENT_BUILD_BENCHMARKS=OFF
       - name: Generate certificates
-        run: ctest --test-dir build --verbose --output-on-failure -R '^(authority_tls_certificates|delivery_tls_certificates)$'
+        run: ctest --test-dir build --verbose --output-on-failure --no-tests=error -R '^(authority_tls_certificates|delivery_tls_certificates)$'
       - name: Inspect the public certificate chain
         run: |
           grep -E '^(DETENT_.*TEST_OPENSSL|OPENSSL_.*LIBRARY|OPENSSL_INCLUDE_DIR):' build/CMakeCache.txt
@@ -131,9 +131,9 @@ jobs:
       - name: Generate certificates
         run: |
           if [[ "$MODE" == writers ]]; then
-            ctest --test-dir build --output-on-failure -R '^authority_tls_certificates$'
+            ctest --test-dir build --output-on-failure --no-tests=error -R '^authority_tls_certificates$'
           else
-            ctest --test-dir build --output-on-failure -R '^delivery_tls_certificates$'
+            ctest --test-dir build --output-on-failure --no-tests=error -R '^delivery_tls_certificates$'
           fi
       - name: Repeat managed delivery through restart and reset
         run: |
