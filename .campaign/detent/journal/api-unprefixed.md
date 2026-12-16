@@ -32,6 +32,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   A2 tests: `tests/detent_authority/test_service.cc` (authority, both prefixes x every route) and
   `test_relay_service.py` `old_paths_are_gone` (authority and relays, both prefixes); refusal of a
   body that carries `version` in `test_frames_service.cc` and `test_session_request.cc`.
+- Mutant for A2 (authority strips a version prefix before routing):
+  `tests/detent_authority/test_service_mutant_prefix_alias.patch`, run by `tests/ctest_mutant.sh` on
+  `test_authority_service`. The A1 grep also runs against `main`'s tree as its fails-without.
+- Needs the lead: the branch changes files outside the file set (all are version-path callers the A1
+  grep covers): QUICKSTART.md, bench/idle-wakeups/*.py, benchmarks/logging_compare.py,
+  benchmarks/read_response_bench.cc, diagrams/01_overview.{d2,svg}. Extend the file set or rule.
 
 ## Next
 
