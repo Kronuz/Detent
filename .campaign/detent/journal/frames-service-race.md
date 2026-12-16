@@ -25,9 +25,15 @@ new layout (ring_start = head), and the next comparison differs at line 389. The
 the oracle's read would fail at 346 (the layout at s never shows) instead. Not a product bug: the
 service answers correctly for the newer seal, which X-Detent-Seal names.
 
+Round 2 result (all ended 124, invalid): the 32 burners trip the limit themselves. Each started at
+CPU_Speed_Limit 100 and read 72-78% at the end, within 12-25 s. Logs: head 10/10 in each of
+17e359, 7adde0, 5df918, 758523, 1daf15 (50 of 50); base 2ef53c 5 of 5 FAIL at 389 on the first run.
+
 ## Next
 
-1. When the round-2 jobs finish: fill Evidence, write Result, push.
+1. Probes (no --for), pending: base under 4, 8, 16 burners (20c497, 2b6d8e, 75605e): a load that
+   fails at the base without tripping the limit; head with seal_after 100 ms and no load (ead4ae,
+   fresh checkout): the deterministic hook. Then rerun A2 at that load or the hook, or ask the lead.
 
 ## Blocked on
 
