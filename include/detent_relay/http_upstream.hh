@@ -6,8 +6,8 @@
 #include <memory>
 
 // An Upstream over HTTPS (W8; docs/status/namespace-s8.md, "The service"): the authority's voters or
-// an upstream relay, which answer the same routes, `POST /v2/history/layouts`, `/v2/history/file`
-// and W5's `/v2/distribution/session/{open,next}`. A relay reads them as any reader does, with a
+// an upstream relay, which answer the same routes, `POST /history/layouts`, `/history/file`
+// and W5's `/distribution/session/{open,next}`. A relay reads them as any reader does, with a
 // credential and no consensus. Blocking, one request per connection, one caller at a time.
 namespace detent::relay {
 struct HttpUpstreamOptions {

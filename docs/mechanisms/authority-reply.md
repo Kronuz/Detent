@@ -9,7 +9,7 @@ The runtime (consensus, storage, encoding) is one long task on the service's `Ow
 
 `create_extension` admits the request (credential, per-producer and global counts, subscription lanes)
 and returns an `Extension` holding the `Admission`; any refusal is a `RequestRejected` with Detent's JSON
-body before a body byte is read. `GET /v1/health` with a body header is refused the same way
+body before a body byte is read. `GET /health` with a body header is refused the same way
 (`health_body_forbidden`). Subscription bodies go to their lane lease through `on_request_body`; every other
 body is buffered in `Request::body` under the service's `set_max_body(request_bytes)`.
 

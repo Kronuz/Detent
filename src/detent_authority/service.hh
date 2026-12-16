@@ -83,7 +83,7 @@ class Service final : public http::HttpHandler {
 	// The runtime's loop; its D15 phases belong to the process.
 	[[nodiscard]] detent::OwnerLoop &owner() noexcept { return owner_; }
 	// Whether this node leads or follows a known leader: health reports ready only then, and
-	// /v2/open is accepted once it holds. Set after health is published, so health never lags it.
+	// /open is accepted once it holds. Set after health is published, so health never lags it.
 	[[nodiscard]] bool has_leader() const noexcept { return leader_known_.load(std::memory_order_acquire); }
 	// Why the runtime stopped after admission (the exception's text), or nothing while it runs.
 	[[nodiscard]] std::optional<std::string> failure() const;
@@ -131,7 +131,7 @@ class Service final : public http::HttpHandler {
 		std::optional<Reply> outcome;
 		std::chrono::steady_clock::time_point deadline;
 		std::chrono::steady_clock::time_point poll_deadline;
-		// W5 (version 2): the followed namespaces and their stores, `all`'s directory cursor, and
+		// W5: the followed namespaces and their stores, `all`'s directory cursor, and
 		// the group revision of the last look for changes, and the request's seal stamp: a next with
 		// nothing new answers 204 at once while this voter's seal is above it.
 		bool frames = false, bound = false, compressed = false;

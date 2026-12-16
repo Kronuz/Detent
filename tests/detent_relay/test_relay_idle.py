@@ -55,7 +55,7 @@ def main() -> int:
         pair.sequence += 1
         written = time.monotonic()
         pair.write(
-            "/v2/transactions",
+            "/transactions",
             {
                 "generation": 1,
                 "sequence": pair.sequence,

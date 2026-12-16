@@ -158,7 +158,7 @@ def main() -> None:
             for index in tuple(pending):
                 assert children[index].poll() is None, f"node {index} exited at startup"
                 try:
-                    request(ports[index + 3], context, "/v1/health")
+                    request(ports[index + 3], context, "/health")
                     pending.remove(index)
                 except (OSError, http.client.HTTPException):
                     pass
@@ -174,7 +174,7 @@ def main() -> None:
                 if child.poll() is not None:
                     continue
                 try:
-                    status, body = request(ports[index + 3], context, "/v1/health")
+                    status, body = request(ports[index + 3], context, "/health")
                     if sys.platform.startswith("linux"):
                         assert body.get("io_native_available") is True, body
                         assert body.get("storage_async") is True, body
@@ -207,7 +207,7 @@ def main() -> None:
         for index in range(3):
             start(index)
         await_startup()
-        successful("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+        successful("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         status = subprocess.run(
             [
                 str(binary),
@@ -240,8 +240,8 @@ def main() -> None:
                 }
             ],
         }
-        index, receipt = successful("/v2/transactions", transaction)
-        _, duplicate = successful("/v2/transactions", transaction)
+        index, receipt = successful("/transactions", transaction)
+        _, duplicate = successful("/transactions", transaction)
         assert receipt == duplicate, "retry changed the durable receipt"
         lost_transaction = {
             "generation": 1,
@@ -262,14 +262,14 @@ def main() -> None:
         try:
             lost.request(
                 "POST",
-                "/v2/transactions",
+                "/transactions",
                 json.dumps(CONTEXT | lost_transaction),
                 {"Authorization": f"Bearer {TOKEN}"},
             )
             deadline = time.monotonic() + 5
             while time.monotonic() < deadline:
                 _, observed = successful(
-                    "/v2/read", {"namespace": "ns", "keys": ["ns:key"]}
+                    "/read", {"namespace": "ns", "keys": ["ns:key"]}
                 )
                 if observed["key_revisions"]["ns:key"] == 2:
                     break
@@ -283,7 +283,7 @@ def main() -> None:
                     status = 0
                 if status == 200:
                     _, observed = successful(
-                        "/v2/read", {"namespace": "ns", "keys": ["ns:key"]}
+                        "/read", {"namespace": "ns", "keys": ["ns:key"]}
                     )
                     assert observed["key_revisions"]["ns:key"] == 2, observed
                 print(
@@ -293,17 +293,17 @@ def main() -> None:
         finally:
             # Deliberately discard the original HTTP response without reading it.
             lost.close()
-        _, retried = successful("/v2/transactions", lost_transaction)
+        _, retried = successful("/transactions", lost_transaction)
         assert retried["revision"] == 2, "lost response retry applied a second mutation"
         children[index].kill()
         children[index].wait(timeout=5)
-        _, recovered = successful("/v2/read", {"namespace": "ns", "keys": ["ns:key"]})
+        _, recovered = successful("/read", {"namespace": "ns", "keys": ["ns:key"]})
         assert recovered["key_revisions"]["ns:key"] == 2
         start(index)
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             try:
-                _, health = request(ports[index + 3], context, "/v1/health")
+                _, health = request(ports[index + 3], context, "/health")
                 if health.get("revision") == 2 and health.get("peer_admitted", 0) >= 4:
                     break
             except (OSError, http.client.HTTPException):
@@ -315,7 +315,7 @@ def main() -> None:
         if snapshots:
             snapshot_leader = leader()
             lagging = next(index for index in range(3) if index != snapshot_leader)
-            offline_commit = request(ports[lagging + 3], context, "/v1/health")[1][
+            offline_commit = request(ports[lagging + 3], context, "/health")[1][
                 "committed"
             ]
             children[lagging].kill()
@@ -331,7 +331,7 @@ def main() -> None:
                 if last >= 2 + LOG_ENTRIES // 2:
                     try:
                         checkpoints = [
-                            request(ports[index + 3], context, "/v1/health")[1]
+                            request(ports[index + 3], context, "/health")[1]
                             for index in surviving
                         ]
                     except (OSError, http.client.HTTPException) as error:
@@ -344,7 +344,7 @@ def main() -> None:
                 if last < 100:
                     last += 1
                     _, last_receipt = successful(
-                        "/v2/transactions",
+                        "/transactions",
                         {
                             "generation": 1,
                             "sequence": last,
@@ -367,7 +367,7 @@ def main() -> None:
             deadline = time.monotonic() + 20
             while True:
                 try:
-                    health = request(ports[lagging + 3], context, "/v1/health")[1]
+                    health = request(ports[lagging + 3], context, "/health")[1]
                     if (
                         health.get("revision") == last
                         and health.get("checkpoint_published_boundary", 0)
@@ -380,13 +380,13 @@ def main() -> None:
                     "lagging voter did not install nonempty snapshot"
                 )
                 time.sleep(0.3)
-            _, replayed = successful("/v2/result", {"generation": 1, "sequence": last})
+            _, replayed = successful("/result", {"generation": 1, "sequence": last})
             assert replayed == last_receipt
-            _, read = successful("/v2/read", {"namespace": "ns", "keys": ["ns:key"]})
+            _, read = successful("/read", {"namespace": "ns", "keys": ["ns:key"]})
             assert read["key_revisions"]["ns:key"] == last
 
             _, continued = successful(
-                "/v2/transactions",
+                "/transactions",
                 {
                     "generation": 1,
                     "sequence": last + 1,
@@ -405,11 +405,11 @@ def main() -> None:
             children[replaced].kill()
             children[replaced].wait(timeout=5)
             _, after_election = successful(
-                "/v2/read", {"namespace": "ns", "keys": ["ns:key"]}
+                "/read", {"namespace": "ns", "keys": ["ns:key"]}
             )
             assert after_election["key_revisions"]["ns:key"] == last + 1
             _, retained = successful(
-                "/v2/result", {"generation": 1, "sequence": last + 1}
+                "/result", {"generation": 1, "sequence": last + 1}
             )
             assert retained == continued
             start(replaced)
@@ -443,7 +443,7 @@ def main() -> None:
             assert receipts, "pressure fixture did not acknowledge any writes"
             time.sleep(0.3)
             original_health = readiness_load.assert_drained(
-                lambda: request(ports[load_leader + 3], context, "/v1/health")[1]
+                lambda: request(ports[load_leader + 3], context, "/health")[1]
             )
             print(
                 json.dumps(
@@ -479,7 +479,7 @@ def main() -> None:
             )
             time.sleep(0.3)
             sampled = readiness_load.assert_drained(
-                lambda: request(ports[load_leader + 3], context, "/v1/health")[1]
+                lambda: request(ports[load_leader + 3], context, "/health")[1]
             )
             print(
                 json.dumps({"phase": "post_pressure_health", "health": sampled}),
@@ -497,7 +497,7 @@ def main() -> None:
         code, failure = request(
             ports[survivor + 3],
             context,
-            "/v2/read",
+            "/read",
             {"namespace": "ns", "keys": ["ns:key"]},
             timeout=8,
         )

@@ -18,7 +18,7 @@ A detent is the click-stop that holds a knob at its setting. Detent is a C++ run
 
 A knob change moves through five actors:
 
-- **Producer**: your service, writing changes as namespaced transactions with `POST /v2/transactions` over HTTPS.
+- **Producer**: your service, writing changes as namespaced transactions with `POST /transactions` over HTTPS.
 - **Authority**: `detent-authority --config detent-authority.json` on three machines, one voter each. The voters replicate with Raft over mutual TLS and keep the journal on their own disks. This is the source of truth.
 - **Relay** (optional): `detent-relay`, following the authority, mirrors each namespace's sealed history and serves full copies and changes to many agents.
 - **Agent**: `detent-agent`, one per host. It receives full copies and changes per namespace and publishes immutable local generations on disk.
@@ -63,7 +63,7 @@ Open one `Reader` per process and share it; lookups are thread-safe. Only the co
 
 ### 3. Run the authority
 
-Start a voter with `detent-authority --config detent-authority.json` and publish with `POST /v2/transactions`; the [durable authority guide](site/src/content/docs/guides/durable-authority.md) walks through the configuration and a first transaction.
+Start a voter with `detent-authority --config detent-authority.json` and publish with `POST /transactions`; the [durable authority guide](site/src/content/docs/guides/durable-authority.md) walks through the configuration and a first transaction.
 
 ### 4. Testing
 

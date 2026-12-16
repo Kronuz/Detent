@@ -93,73 +93,73 @@ def normalize(response: bytes) -> bytes:
 
 
 def cases(first: bytes, second: bytes) -> list[tuple[str, list[bytes]]]:
-    post = "POST /v1/snapshot HTTP/1.1\r\nHost: localhost\r\n"
+    post = "POST /snapshot HTTP/1.1\r\nHost: localhost\r\n"
     out: list[tuple[str, list[bytes]]] = [
-        ("health", [request("GET", "/v1/health")]),
-        ("get-empty", [request("GET", "/v1/snapshot")]),
-        ("put-bad-json", [request("PUT", "/v1/snapshot", b"{")]),
+        ("health", [request("GET", "/health")]),
+        ("get-empty", [request("GET", "/snapshot")]),
+        ("put-bad-json", [request("PUT", "/snapshot", b"{")]),
         (
             "put-bad-version",
-            [request("PUT", "/v1/snapshot", b'{"schema_version":1,"version":0,"knobs":{}}')],
+            [request("PUT", "/snapshot", b'{"schema_version":1,"version":0,"knobs":{}}')],
         ),
-        ("put-first", [request("PUT", "/v1/snapshot", first)]),
-        ("put-stale", [request("PUT", "/v1/snapshot", first)]),
-        ("get-identity", [request("GET", "/v1/snapshot")]),
-        ("get-zstd", [request("GET", "/v1/snapshot", headers={"Accept-Encoding": "zstd"})]),
-        ("get-gzip", [request("GET", "/v1/snapshot", headers={"Accept-Encoding": "gzip"})]),
+        ("put-first", [request("PUT", "/snapshot", first)]),
+        ("put-stale", [request("PUT", "/snapshot", first)]),
+        ("get-identity", [request("GET", "/snapshot")]),
+        ("get-zstd", [request("GET", "/snapshot", headers={"Accept-Encoding": "zstd"})]),
+        ("get-gzip", [request("GET", "/snapshot", headers={"Accept-Encoding": "gzip"})]),
         (
             "get-zstd-gzip",
-            [request("GET", "/v1/snapshot", headers={"Accept-Encoding": "zstd, gzip"})],
+            [request("GET", "/snapshot", headers={"Accept-Encoding": "zstd, gzip"})],
         ),
-        ("get-etag", [request("GET", "/v1/snapshot", headers={"If-None-Match": '"1"'})]),
+        ("get-etag", [request("GET", "/snapshot", headers={"If-None-Match": '"1"'})]),
         (
             "get-since",
-            [request("GET", "/v1/snapshot?since=1", headers={"Accept-Encoding": "zstd"})],
+            [request("GET", "/snapshot?since=1", headers={"Accept-Encoding": "zstd"})],
         ),
-        ("put-second", [request("PUT", "/v1/snapshot", second)]),
+        ("put-second", [request("PUT", "/snapshot", second)]),
         (
             "get-since-diff",
-            [request("GET", "/v1/snapshot?since=1", headers={"Accept-Encoding": "zstd"})],
+            [request("GET", "/snapshot?since=1", headers={"Accept-Encoding": "zstd"})],
         ),
         (
             "get-since-diff-gzip",
-            [request("GET", "/v1/snapshot?since=1", headers={"Accept-Encoding": "gzip"})],
+            [request("GET", "/snapshot?since=1", headers={"Accept-Encoding": "gzip"})],
         ),
-        ("get-since-diff-identity", [request("GET", "/v1/snapshot?since=1")]),
+        ("get-since-diff-identity", [request("GET", "/snapshot?since=1")]),
         (
             "patch-knob",
             [
                 request(
                     "PATCH",
-                    "/v1/snapshot",
+                    "/snapshot",
                     b'{"schema_version":1,"version":3,"knobs":{"ns0:new_flag":{"default":1}}}',
                 )
             ],
         ),
         (
             "patch-bad",
-            [request("PATCH", "/v1/snapshot", b'{"schema_version":1,"version":2,"knobs":{}}')],
+            [request("PATCH", "/snapshot", b'{"schema_version":1,"version":2,"knobs":{}}')],
         ),
-        ("get-after-patch", [request("GET", "/v1/snapshot", headers={"Accept-Encoding": "zstd"})]),
+        ("get-after-patch", [request("GET", "/snapshot", headers={"Accept-Encoding": "zstd"})]),
         ("unknown-path", [request("GET", "/nope")]),
-        ("wrong-method", [request("DELETE", "/v1/snapshot")]),
-        ("head", [request("HEAD", "/v1/snapshot")]),
-        ("options", [request("OPTIONS", "/v1/snapshot")]),
+        ("wrong-method", [request("DELETE", "/snapshot")]),
+        ("head", [request("HEAD", "/snapshot")]),
+        ("options", [request("OPTIONS", "/snapshot")]),
         (
             "pipelined",
-            [request("GET", "/v1/health") + request("GET", "/v1/health") + request("GET", "/nope")],
+            [request("GET", "/health") + request("GET", "/health") + request("GET", "/nope")],
         ),
         (
             "pipelined-split",
             [
-                request("GET", "/v1/health")[:10],
-                request("GET", "/v1/health")[10:] + request("GET", "/v1/health"),
+                request("GET", "/health")[:10],
+                request("GET", "/health")[10:] + request("GET", "/health"),
             ],
         ),
-        ("connection-close", [request("GET", "/v1/health", headers={"Connection": "close"})]),
-        ("http10", [b"GET /v1/health HTTP/1.0\r\n\r\n"]),
-        ("http10-keepalive", [b"GET /v1/health HTTP/1.0\r\nConnection: keep-alive\r\n\r\n"]),
-        ("expect-continue", [request("PUT", "/v1/snapshot", first, {"Expect": "100-continue"})]),
+        ("connection-close", [request("GET", "/health", headers={"Connection": "close"})]),
+        ("http10", [b"GET /health HTTP/1.0\r\n\r\n"]),
+        ("http10-keepalive", [b"GET /health HTTP/1.0\r\nConnection: keep-alive\r\n\r\n"]),
+        ("expect-continue", [request("PUT", "/snapshot", first, {"Expect": "100-continue"})]),
         (
             "chunked-put",
             [
@@ -171,11 +171,11 @@ def cases(first: bytes, second: bytes) -> list[tuple[str, list[bytes]]]:
             ],
         ),
         # The smuggling and malformed classes.
-        ("bare-lf-request-line", [b"GET /v1/health HTTP/1.1\nHost: a\r\n\r\n"]),
-        ("bare-lf-header", [b"GET /v1/health HTTP/1.1\r\nHost: a\nX: y\r\n\r\n"]),
-        ("bare-lf-all", [b"GET /v1/health HTTP/1.1\nHost: a\n\n"]),
-        ("obs-fold", [b"GET /v1/health HTTP/1.1\r\nHost: a\r\nX: y\r\n  z\r\n\r\n"]),
-        ("ctl-in-value", [b"GET /v1/health HTTP/1.1\r\nHost: a\r\nX: y\x01z\r\n\r\n"]),
+        ("bare-lf-request-line", [b"GET /health HTTP/1.1\nHost: a\r\n\r\n"]),
+        ("bare-lf-header", [b"GET /health HTTP/1.1\r\nHost: a\nX: y\r\n\r\n"]),
+        ("bare-lf-all", [b"GET /health HTTP/1.1\nHost: a\n\n"]),
+        ("obs-fold", [b"GET /health HTTP/1.1\r\nHost: a\r\nX: y\r\n  z\r\n\r\n"]),
+        ("ctl-in-value", [b"GET /health HTTP/1.1\r\nHost: a\r\nX: y\x01z\r\n\r\n"]),
         (
             "te-gzip",
             [(post.replace("POST", "PUT") + "Transfer-Encoding: gzip\r\n\r\n0\r\n\r\n").encode()],
@@ -203,7 +203,7 @@ def cases(first: bytes, second: bytes) -> list[tuple[str, list[bytes]]]:
             [
                 (
                     post.replace("POST", "PUT")
-                    + "Content-Length: 4\r\nTransfer-Encoding: chunked\r\n\r\n5c\r\nGET /v1/health HTTP/1.1\r\nHost: a\r\n\r\nx=1\r\n0\r\n\r\n"
+                    + "Content-Length: 4\r\nTransfer-Encoding: chunked\r\n\r\n5c\r\nGET /health HTTP/1.1\r\nHost: a\r\n\r\nx=1\r\n0\r\n\r\n"
                 ).encode()
             ],
         ),
@@ -265,30 +265,30 @@ def cases(first: bytes, second: bytes) -> list[tuple[str, list[bytes]]]:
                 ).encode()
             ],
         ),
-        ("version-1.2", [b"GET /v1/health HTTP/1.2\r\nHost: a\r\n\r\n"]),
-        ("version-0.9", [b"GET /v1/health HTTP/0.9\r\nHost: a\r\n\r\n"]),
-        ("version-lower", [b"GET /v1/health http/1.1\r\nHost: a\r\n\r\n"]),
-        ("no-version", [b"GET /v1/health\r\n\r\n"]),
-        ("unknown-method", [b"FOO /v1/health HTTP/1.1\r\nHost: a\r\n\r\n"]),
-        ("space-before-colon", [b"GET /v1/health HTTP/1.1\r\nHost : a\r\n\r\n"]),
-        ("no-colon", [b"GET /v1/health HTTP/1.1\r\nHost a\r\n\r\n"]),
+        ("version-1.2", [b"GET /health HTTP/1.2\r\nHost: a\r\n\r\n"]),
+        ("version-0.9", [b"GET /health HTTP/0.9\r\nHost: a\r\n\r\n"]),
+        ("version-lower", [b"GET /health http/1.1\r\nHost: a\r\n\r\n"]),
+        ("no-version", [b"GET /health\r\n\r\n"]),
+        ("unknown-method", [b"FOO /health HTTP/1.1\r\nHost: a\r\n\r\n"]),
+        ("space-before-colon", [b"GET /health HTTP/1.1\r\nHost : a\r\n\r\n"]),
+        ("no-colon", [b"GET /health HTTP/1.1\r\nHost a\r\n\r\n"]),
         ("long-url", [b"GET /" + b"a" * 70000 + b" HTTP/1.1\r\nHost: a\r\n\r\n"]),
         (
             "long-header",
-            [b"GET /v1/health HTTP/1.1\r\nHost: a\r\nX: " + b"a" * 70000 + b"\r\n\r\n"],
+            [b"GET /health HTTP/1.1\r\nHost: a\r\nX: " + b"a" * 70000 + b"\r\n\r\n"],
         ),
         ("garbage", [b"\x16\x03\x01\x02\x00\x01\x00\x01\xfc\x03\x03"]),
         (
             "upgrade",
             [
-                b"GET /v1/health HTTP/1.1\r\nHost: a\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n"
+                b"GET /health HTTP/1.1\r\nHost: a\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n"
             ],
         ),
         ("connect", [b"CONNECT a:443 HTTP/1.1\r\nHost: a:443\r\n\r\n"]),
-        ("big-put", [request("PUT", "/v1/snapshot", snapshot(50, 20000))]),
-        ("get-big-zstd", [request("GET", "/v1/snapshot", headers={"Accept-Encoding": "zstd"})]),
-        ("get-big-gzip", [request("GET", "/v1/snapshot", headers={"Accept-Encoding": "gzip"})]),
-        ("get-big-identity", [request("GET", "/v1/snapshot")]),
+        ("big-put", [request("PUT", "/snapshot", snapshot(50, 20000))]),
+        ("get-big-zstd", [request("GET", "/snapshot", headers={"Accept-Encoding": "zstd"})]),
+        ("get-big-gzip", [request("GET", "/snapshot", headers={"Accept-Encoding": "gzip"})]),
+        ("get-big-identity", [request("GET", "/snapshot")]),
     ]
     return out
 

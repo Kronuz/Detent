@@ -130,14 +130,14 @@ int main(int argc, char **argv) {
 				Response open;
 				const auto deadline = std::chrono::steady_clock::now() + 5s;
 				while (std::chrono::steady_clock::now() < deadline) {
-					open = call("/v2/open",
+					open = call("/open",
 								"\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
 					if (open.status == 200)
 						break;
 					std::this_thread::sleep_for(20ms);
 				}
 				check(open.status == 200);
-				check(call("/v2/transactions",
+				check(call("/transactions",
 						   "\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":"
 						   "\"ns:a\",\"value\":{\"default\":7}}]")
 						  .status == 200);
@@ -147,7 +147,7 @@ int main(int argc, char **argv) {
 				bool elected = false;
 				const auto deadline = std::chrono::steady_clock::now() + 5s;
 				while (std::chrono::steady_clock::now() < deadline) {
-					if (call("/v2/read", "\"namespace\":\"ns\",\"keys\":[]").status == 200) {
+					if (call("/read", "\"namespace\":\"ns\",\"keys\":[]").status == 200) {
 						elected = true;
 						break;
 					}
@@ -222,7 +222,7 @@ int main(int argc, char **argv) {
 			}
 #endif
 			// The one-shot route is gone: sessions are the only delivery.
-			check(request(endpoint, cert, "/v2/distribution", "{" + identity + "\"profile\":1}", token).status == 404);
+			check(request(endpoint, cert, "/distribution", "{" + identity + "\"profile\":1}", token).status == 404);
 			server.stop();
 		}
 		std::filesystem::remove_all(directory);

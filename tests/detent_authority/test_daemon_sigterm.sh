@@ -24,13 +24,13 @@ chmod 600 "$root/config.json" "$root/secrets.json"
 pid=$!
 port=$(bound_port "$root/daemon.log" "$pid")
 for ((i=0;i<200;i++)); do
-    curl -fsS --max-time 1 "http://127.0.0.1:$port/v1/health" 2>/dev/null | grep -q '"ready":true' && break
+    curl -fsS --max-time 1 "http://127.0.0.1:$port/health" 2>/dev/null | grep -q '"ready":true' && break
     sleep 0.05
 done
 # Eight clients, each a loop of health requests; every curl's exit status goes to its own file.
 for ((c=0;c<8;c++)); do
     (while :; do
-        curl -sS --max-time 5 -o /dev/null "http://127.0.0.1:$port/v1/health" 2>/dev/null && echo 0 >> "$root/c$c" || echo $? >> "$root/c$c"
+        curl -sS --max-time 5 -o /dev/null "http://127.0.0.1:$port/health" 2>/dev/null && echo 0 >> "$root/c$c" || echo $? >> "$root/c$c"
     done) &
 done
 sleep 1.5

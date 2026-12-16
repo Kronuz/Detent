@@ -3,7 +3,7 @@ title: "Health API"
 ---
 
 ```rest
-GET /v1/health
+GET /health
 ```
 
 <!-- e2e:begin
@@ -12,7 +12,7 @@ json.mode: "durable_single_voter"
 json.fenced: false
 e2e:end -->
 
-The authority answers `GET /v1/health` without authentication. It's meant for
+The authority answers `GET /health` without authentication. It's meant for
 load-balancer checks, dashboards and `--status`. A request with a body is
 rejected with `400` and `{"error":"health_body_forbidden"}`.
 

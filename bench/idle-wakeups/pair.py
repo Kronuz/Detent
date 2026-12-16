@@ -148,7 +148,7 @@ class Pair:
 
     def health(self, port: int) -> dict[str, Any] | None:
         try:
-            status, body = self.call(port, "/v1/health")
+            status, body = self.call(port, "/health")
         except (OSError, http.client.HTTPException):
             return None
         result: dict[str, Any] | None = json.loads(body) if status == 200 else None
@@ -182,7 +182,7 @@ class Pair:
         while time.monotonic() < deadline:
             status, _ = self.call(
                 self.authority_port,
-                "/v2/history/layouts",
+                "/history/layouts",
                 {"namespaces": NAMES},
                 token=MIRROR,
             )
@@ -195,7 +195,7 @@ class Pair:
         """The seal of the upstream's layouts table, or None while it serves no history. Every
         configuration here mirrors "a"."""
         status, body = self.call(
-            port, "/v2/history/layouts", {"namespaces": ["a"]}, token
+            port, "/history/layouts", {"namespaces": ["a"]}, token
         )
         return int.from_bytes(body[24:32], "little") if status == 200 else None
 
@@ -288,12 +288,12 @@ class Pair:
             ],
         )
         self.wait("authority", lambda health: health.get("ready"))
-        self.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+        self.write("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         for step in range(self.transactions):
             self.sequence += 1
             name = NAMES[step % len(NAMES)]
             receipt = self.write(
-                "/v2/transactions",
+                "/transactions",
                 {
                     "generation": 1,
                     "sequence": self.sequence,

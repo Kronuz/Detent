@@ -1,6 +1,6 @@
 # Namespace S6 cutover: the authority answers W5/W6 from history
 
-The authority's half of S6 in [namespace delivery](../design/namespace-delivery.md) (W5, W6, W7, W13). Removing version 1, poll mode and the old cursor is namespace-s6-v1-removal (D93). A version-2 session (`/v2/distribution/session/{open,next,close}`) is answered on the owner from S5.2's history: per namespace, the tier the store's cursor falls in, chosen by the cut. Code: `src/detent_authority/namespace_history.{hh,cc}`, `frames_export.{hh,cc}`, `namespace_sessions.{hh,cc}`, and the version-2 path in `service.cc`.
+The authority's half of S6 in [namespace delivery](../design/namespace-delivery.md) (W5, W6, W7, W13). Removing version 1, poll mode and the old cursor is namespace-s6-v1-removal (D93). A session (`/distribution/session/{open,next,close}`) is answered on the owner from S5.2's history: per namespace, the tier the store's cursor falls in, chosen by the cut. Code: `src/detent_authority/namespace_history.{hh,cc}`, `frames_export.{hh,cc}`, `namespace_sessions.{hh,cc}`, and the session path in `service.cc`.
 
 ## A namespace's history on a voter
 
@@ -23,7 +23,7 @@ base [0, p] | blocks, then level-0 sections (p, s] | ring entries (s, h]
 
 `FramesExport` encodes a session answer (`SessionFramesEncoder`, W6) in bounded steps into 64 KiB chunks the delivery ledger admits, then sends them as DTDIST01 fragments of `UpdateKind::Frames`, since a fragment header carries the body's total length. An answer past `delivery.bytes` fails with 503. A next whose namespaces are all current and whose directory has not moved waits for a change until `wait_ms`, then answers 204.
 
-Response headers: `Content-Type: application/vnd.detent.frames`, `X-Detent-Session-Version: 2`, `X-Detent-Session`, `X-Detent-Coding: raw|zstd`.
+Response headers: `Content-Type: application/vnd.detent.frames`, `X-Detent-Session`, `X-Detent-Coding: raw|zstd`.
 
 ## A drop, and a namespace that cannot be frozen
 
@@ -32,7 +32,7 @@ Response headers: `Content-Type: application/vnd.detent.frames`, `X-Detent-Sessi
 - A followed namespace the voter has dropped, which the session still stores (it sent a cursor), gets a Dropped frame: kind 4, `after` 0, the dropped incarnation's cursor at the drop, no pieces. The store removes the namespace and stops following it. A session with no store of it, and `all`'s directory (which lists the entry with `live` false), is not sent one. A namespace the voter has never created gets nothing.
 - A live namespace the voter cannot freeze (its layout is not the sealed state's) fails the whole next with 503 `{"error":"source_behind"}`, whether it is followed or a directory entry `all` brings. The client's `SessionResetReason::SourceBehind` leaves its cursors where they were, directory included; the next try answers once the seal catches up. Nothing is ever omitted silently.
 
-Both additions are on the version-2 wire only: the frame kind in `session_frames.hh`, the error string in `service.cc`.
+Both additions are on the session wire only: the frame kind in `session_frames.hh`, the error string in `service.cc`.
 
 ## Sessions
 
@@ -46,11 +46,11 @@ The session codecs admit their memory through a `StorageLedger` (S6 ruling R8): 
 
 ## Grants (W13)
 
-A credential's `namespaces` are W13 patterns (an exact name, a whole-component prefix `p.*`, or `*`) built into `NamespaceGrants`. Version-2 sessions, `/v2/transactions` and `/v2/read` check `grants.allows(name)`. A session with `all` gets the directory entries its grants allow, and a full copy of each live granted namespace it does not follow, whenever the directory moves.
+A credential's `namespaces` are W13 patterns (an exact name, a whole-component prefix `p.*`, or `*`) built into `NamespaceGrants`. Sessions, `/transactions` and `/read` check `grants.allows(name)`. A session with `all` gets the directory entries its grants allow, and a full copy of each live granted namespace it does not follow, whenever the directory moves.
 
 ## Positions
 
-The enabling entry (D88) is proposed by the leader the first time a version-2 next needs positions, at most once a second.
+The enabling entry (D88) is proposed by the leader the first time a next needs positions, at most once a second.
 
 ## Evidence
 

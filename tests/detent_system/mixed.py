@@ -159,7 +159,7 @@ class MixedWriters(Writers):
         started = time.monotonic()
         self._pending[producer] = True
         try:
-            receipt = await self.successful(producer, "/v2/transactions", fields)
+            receipt = await self.successful(producer, "/transactions", fields)
             status = receipt.get("status")
             revision, namespace_revision = (
                 receipt.get("revision"),
@@ -211,7 +211,7 @@ class MixedWriters(Writers):
         self.namespace(producer)
         opened = await self.successful(
             producer,
-            "/v2/open",
+            "/open",
             {"expected_generation": 0, "nonce": f"{producer + 1:032x}"},
         )
         if opened.get("generation") != 1:
@@ -273,7 +273,7 @@ class MixedWriters(Writers):
             if mode == "cas":
                 reply = await self.successful(
                     producer,
-                    "/v2/read",
+                    "/read",
                     {
                         "namespace": self.namespace(producer),
                         "keys": [self.key(ordinal) for ordinal in selected],
@@ -338,7 +338,7 @@ class MixedWriters(Writers):
     async def verify(self, producer: int) -> None:
         receipt = await self.successful(
             producer,
-            "/v2/result",
+            "/result",
             {"generation": 1, "sequence": self.sequences[producer]},
         )
         if receipt != self.receipts[producer]:
@@ -352,7 +352,7 @@ class MixedWriters(Writers):
             selected = ordinals[offset : offset + ATOMIC_OPERATIONS]
             keys = [self.key(ordinal) for ordinal in selected]
             reply = await self.successful(
-                producer, "/v2/read", {"namespace": namespace, "keys": keys}
+                producer, "/read", {"namespace": namespace, "keys": keys}
             )
             expected: dict[str, Any] = {}
             for key, ordinal in zip(keys, selected, strict=True):

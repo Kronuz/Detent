@@ -66,7 +66,7 @@ int main(int argc, char **argv) {
 		Writer opened;
 		for (auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
 			 std::chrono::steady_clock::now() < deadline;) {
-			opened = call(service, "/v2/open",
+			opened = call(service, "/open",
 						  "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
 			if (opened.code == 200)
 				break;
@@ -92,7 +92,7 @@ int main(int argc, char **argv) {
 			if (i)
 				keys += ',';
 			keys += '"' + key + '"';
-			auto reply = call(service, "/v2/transactions",
+			auto reply = call(service, "/transactions",
 							  "\"generation\":1,\"sequence\":" + std::to_string(i + 1) +
 								  ",\"namespace\":\"ns\",\"operations\":[{\"key\":\"" + key +
 								  "\",\"value\":{\"default\":1,\"overrides\":{" +
@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
 		}
 		for (unsigned trial = 0; trial < 5; ++trial) {
 			auto start = std::chrono::steady_clock::now();
-			auto reply = call(service, "/v2/read", "\"namespace\":\"ns\",\"keys\":[" + keys + "]");
+			auto reply = call(service, "/read", "\"namespace\":\"ns\",\"keys\":[" + keys + "]");
 			auto ns =
 				std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start)
 					.count();
@@ -115,7 +115,7 @@ int main(int argc, char **argv) {
 		}
 		std::this_thread::sleep_for(std::chrono::milliseconds(300));
 		http::Request probe;
-		probe.path = "/v1/health";
+		probe.path = "/health";
 		probe.method = "GET";
 		Writer health;
 		detent_test::run_handle(service, probe, health);

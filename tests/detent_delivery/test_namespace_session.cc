@@ -337,14 +337,14 @@ void request_bodies() {
 	const auto ones = std::string(32, '0').replace(0, 32, "01010101010101010101010101010101");
 	const auto twos = std::string("22222222222222222222222222222222");
 	check(t::namespace_session_body(t::SessionResponsePurpose::Open, following, true) ==
-		  "{\"version\":2,\"profile\":1,\"coding\":\"zstd\",\"cluster\":\"" + ones + "\",\"namespaces\":[[\"a\",\"" +
+		  "{\"profile\":1,\"coding\":\"zstd\",\"cluster\":\"" + ones + "\",\"namespaces\":[[\"a\",\"" +
 			  twos + "\",5],[\"b\"],[\"c\"]],\"all\":3}");
 	check(t::namespace_session_body(t::SessionResponsePurpose::Next, following, false, session_id(), 250ms) ==
-		  "{\"version\":2,\"session\":\"" + session_hex + "\",\"cluster\":\"" + ones +
+		  "{\"session\":\"" + session_hex + "\",\"cluster\":\"" + ones +
 			  "\",\"namespaces\":[[\"a\",\"" + twos + "\",5],[\"b\"],[\"c\"]],\"all\":3,\"wait_ms\":250,"
 			  "\"seal\":18446744073709551615}");
 	check(t::namespace_session_body(t::SessionResponsePurpose::Close, {}, false, session_id()) ==
-		  "{\"version\":2,\"session\":\"" + session_hex + "\"}");
+		  "{\"session\":\"" + session_hex + "\"}");
 	// What the client writes, the server's parser reads back.
 	auto account = std::make_shared<d::StorageLedger>(16 * 1024 * 1024);
 	auto parsed = h::parse_session_request(account, h::RequestKind::Next,

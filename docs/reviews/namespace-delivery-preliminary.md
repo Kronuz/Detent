@@ -70,7 +70,7 @@ Fix: sync seeded files through read-only descriptors. Say where the store lives 
 
 **ND-R7. The wire list misses four changes (W1-W12; blocks S6).**
 
-1. **Producers.** One contiguous sequence spans namespaces (`AUTHORITY_ARCHITECTURE.md:16`, `state.cc:938`); a group per namespace needs sessions, sequences and `/v2/result` per group, and the preconditions change meaning. Under Q5 (d) with one group, sessions and sequences stay.
+1. **Producers.** One contiguous sequence spans namespaces (`AUTHORITY_ARCHITECTURE.md:16`, `state.cc:938`); a group per namespace needs sessions, sequences and `/result` per group, and the preconditions change meaning. Under Q5 (d) with one group, sessions and sequences stay.
 2. **Relays as learners.** D7 puts every relay in every group's membership, against `SCALING.md:52`; P2's range reads serve relays with one mechanism.
 3. **Incarnations.** The reader throws on any identity change (`reader.cc:58-61`), so a restore needs a stated reader status; if deletion arrives, restarted positions make preconditions ABA-prone unless positions continue.
 4. **Immutable ranges.** Shared HTTP caches do not authorize per namespace, and a range ending at each caller's head is a different object per agent: end ranges at sealed boundaries and serve the tail live.

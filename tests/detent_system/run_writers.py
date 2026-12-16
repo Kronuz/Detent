@@ -24,7 +24,7 @@ async def sample(authority: Authority, evidence: Evidence, stop: asyncio.Event) 
     while not stop.is_set():
         try:
             status, health = await authority.request(
-                authority.leader_index, "/v1/health"
+                authority.leader_index, "/health"
             )
         except (OSError, http.client.HTTPException):
             evidence.record("health_unavailable", monotonic_seconds=time.monotonic())
@@ -71,7 +71,7 @@ async def drained(authority: Authority, evidence: Evidence) -> None:
         quiet = True
         for index in range(3):
             try:
-                status, health = await authority.request(index, "/v1/health")
+                status, health = await authority.request(index, "/health")
             except (OSError, http.client.HTTPException) as error:
                 members[index] = {"error": str(error)}
                 quiet = False

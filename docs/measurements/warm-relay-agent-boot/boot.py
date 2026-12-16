@@ -244,7 +244,7 @@ async def run() -> dict[str, Any]:
                 state = await asyncio.wait_for(
                     writers.successful(
                         producer,
-                        "/v2/read",
+                        "/read",
                         {"namespace": name, "keys": [writers.key(producer)]},
                     ),
                     60,
@@ -302,7 +302,7 @@ async def run() -> dict[str, Any]:
                 marks["relay_ready_s"] = relay_ready[0] - relay_start
                 while True:
                     _, health = await authority.request(
-                        0, "/v1/health", endpoint_port=cohort.relay_ports[0]
+                        0, "/health", endpoint_port=cohort.relay_ports[0]
                     )
                     if health.get("ready") and health["mirror"]["ready"]:
                         break
@@ -347,7 +347,7 @@ async def run() -> dict[str, Any]:
             marks["agent_wire"] = nettop(agent)
             marks["relay_wire"] = nettop(relay)
             _, health = await authority.request(
-                0, "/v1/health", endpoint_port=cohort.relay_ports[0]
+                0, "/health", endpoint_port=cohort.relay_ports[0]
             )
             evidence.record("relay_health", phase="end", relay=0, snapshot=health)
             await cohort.close()

@@ -22,8 +22,8 @@ relay: "detent-relay" {
   store -> sessions: "frames"
 }
 agents: "Agents\n(W5 sessions)" {style.multiple: true}
-authority -> relay.mirror: "/v2/history/*, a waiting next"
-relay.sessions -> agents: "/v2/distribution/session/*"
+authority -> relay.mirror: "/history/*, a waiting next"
+relay.sessions -> agents: "/distribution/session/*"
 ```
 
 ---
@@ -35,13 +35,13 @@ relay.sessions -> agents: "/v2/distribution/session/*"
 follow only names the relay mirrors and its credential grants.
 
 **How.** Upstream, the mirror reads the authority's voters, or another relay,
-in turn: it syncs the namespaces' sealed history over `/v2/history/layouts` and
-`/v2/history/file`, waits for new seals with a session `next`, and keeps its own
+in turn: it syncs the namespaces' sealed history over `/history/layouts` and
+`/history/file`, waits for new seals with a session `next`, and keeps its own
 durable copy. Downstream, the relay
 listens with TLS on `127.0.0.1:8318` by default and serves the same W5
-session routes as the authority, `POST /v2/distribution/session/open`, `/next`
+session routes as the authority, `POST /distribution/session/open`, `/next`
 and `/close`, and the two history routes a downstream relay reads, plus `GET
-/v1/health`.
+/health`.
 
 An agent's cursor for each namespace is answered from the mirror's own
 history, as the authority answers it: entries past the cursor, compacted

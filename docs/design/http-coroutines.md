@@ -238,8 +238,8 @@ accounted lease.**
 
 | Route | Accepted today | After | Mechanism after |
 |---|---|---|---|
-| `detentd` PUT/PATCH `/v1/snapshot` | ≤ 16 MiB (`detentd.cc:146`); over it, the connection drops | ≤ 16 MiB; over it, 413 | `set_max_body(detent::kDefaultMaxBytes)` (`json_schema.hh:20`) |
-| Authority `/v2/open`, `/v2/close`, `/v2/transactions`, `/v2/read`, `/v2/result` | ≤ `request_bytes` (default 256 KiB, at most 16 MiB, `state.cc:313`); over it, the connection drops | Same bound; over it, 413 | `set_max_body(request_bytes)`; `Sink` (`service.cc:180`) removed |
+| `detentd` PUT/PATCH `/snapshot` | ≤ 16 MiB (`detentd.cc:146`); over it, the connection drops | ≤ 16 MiB; over it, 413 | `set_max_body(detent::kDefaultMaxBytes)` (`json_schema.hh:20`) |
+| Authority `/open`, `/close`, `/transactions`, `/read`, `/result` | ≤ `request_bytes` (default 256 KiB, at most 16 MiB, `state.cc:313`); over it, the connection drops | Same bound; over it, 413 | `set_max_body(request_bytes)`; `Sink` (`service.cc:180`) removed |
 | Authority session open/next/close | ≤ lane `body_limit`, 413 JSON `body_bound` | Unchanged | `SubscriptionSink` into the lease, read from the extension |
 | Relay session routes | ≤ lane `body_limit`, 413 JSON | Unchanged | Relay `Sink` into the lease (`service.cc:376`); `set_max_body` = largest lane limit |
 | Health (authority, relay) | Relay: 400 JSON `health_body_forbidden` (`service.cc:354-356`); authority: the connection drops (`service.cc:677`) | 400 JSON `health_body_forbidden` for both | Header check in `create_extension` |
@@ -301,7 +301,7 @@ reply with its `ReplyAdmission`, which the handler moves into the extension, so 
 reserved until the owned stream's write ends (D3); `ReplyAdmission`'s destructor releases it
 (`service.cc:500-511`).
 
-| Case | Command (`/v2/open`, `/v2/close`, `/v2/transactions`) | Read (`/v2/read`, `/v2/result`) |
+| Case | Command (`/open`, `/close`, `/transactions`) | Read (`/read`, `/result`) |
 |---|---|---|
 | Over the reply budget | 503 `{"error":"outcome_unknown"}` (a same-identity retry returns the retained outcome, `AUTHORITY_ARCHITECTURE.md:81`) | 503 `{"error":"admission_full"}` |
 | Over `reply_bytes` | Not reachable for a command reply | 413 `{"error":"reply_bound"}` (`service.cc:2343`) |
@@ -432,7 +432,7 @@ The delivery client's public functions (`client.hh:109-115`, `client_probe_inter
 | Oversize PUT/PATCH and authority bodies get 413 `Payload Too Large` (text/plain, close) instead of a dropped connection; a `Content-Length` over the cap is refused before any body byte | Publishers sending > 16 MiB or > `request_bytes` |
 | The old offload 503 is gone; the classic write-slot refusal is 503 + `Retry-After: 1` before the body | Classic publishers past 1024 pending writes |
 | Authority reply over budget or size: JSON 503 (`outcome_unknown` for commands, `admission_full` for reads) or 413 `reply_bound` instead of a close (D9) | Publisher readers and writers |
-| Authority `GET /v1/health` with a body: 400 JSON `health_body_forbidden` instead of a dropped connection | Non-conforming clients |
+| Authority `GET /health` with a body: 400 JSON `health_body_forbidden` instead of a dropped connection | Non-conforming clients |
 | `CONNECT` answered by the existing routing and the connection closed; HTTP/1.0 with `Transfer-Encoding` closes; trailers no longer reach `header()` | Non-conforming clients |
 | http-parser's strict mode drops requests with a bare LF, obs-fold, or a non-`chunked` `Transfer-Encoding`, without a reply | Non-conforming clients; Detent's own clients are checked in T7 |
 | Shutdown answers waiting writers at once by the outcome contract, buffered (D10); stalled sockets are forced after 5 s | Clients during shutdown |
@@ -495,7 +495,7 @@ without `NDEBUG`. Rows that count frames build their tests with `TASK_COUNT_FRAM
 | Row | Target | Procedure |
 |---|---|---|
 | T1 Owner wait | (b) first (N6): a stop request, made before the child reaches the owner and while it waits, wakes the wait and returns the truthful reply within 50 ms; (a) a completion settled before and after the child starts waiting; (c) a completion after the wait ended is clean; (d) a backstop expiry answers the backstop reply; (e) a hop after an authority runtime failure answers 503 `stopping`; (f) mutant: without the `cancel_callback`, (b) times out | `ctest -R owner_wait` in native, `build-asan`, `build-tsan`; (f) on a scratch commit, reverted |
-| T2 Writes never block reads | `--reactors 1`. Unclustered: a test hook holds the owner mid-commit on a latch; `GET /v1/snapshot` and `GET /v1/health` answer with the old version before the latch opens, then the new one. Clustered without a quorum: a waiting PUT, then `GET /v1/health` on the same loop answers before the PUT's 503 | `tests/detentd/test_distributor_basic.cc`, `test_raft_cluster.cc` |
+| T2 Writes never block reads | `--reactors 1`. Unclustered: a test hook holds the owner mid-commit on a latch; `GET /snapshot` and `GET /health` answer with the old version before the latch opens, then the new one. Clustered without a quorum: a waiting PUT, then `GET /health` on the same loop answers before the PUT's 503 | `tests/detentd/test_distributor_basic.cc`, `test_raft_cluster.cc` |
 | T3 No loop blocking | (a) D14 at every blocking point across the suites; (b) with `enable_lag_probe()`, T2's and T6's fixtures keep `reactor(i).lag().snapshot().max_us` under 250,000 while a 10 s wait is pending; (c) mutant: the classic commit moved back into the handler fails (a) and (b) | Fixtures assert the lag; (c) on a scratch commit |
 | T4 Admission | Each Detent cap (authority requests, per producer, bytes, subscription lanes, relay lanes, classic write slots) refuses with Detent's bytes before any body byte; every account returns to zero; `reserved_reply_bytes` returns to baseline after a late completion; a TLS client that does not read keeps `reserved_reply_bytes` until its write ends; no request sees http's gate (1025 concurrent clients against the authority) | `test_service.cc`, `relay_network_fixture` cases, native, `build-asan`, `build-tsan` |
 | T5 Body caps | Each D5 row: cap accepted, cap + 1 refused, with `Content-Length` and chunked; the 20 MiB classic PUT gets 413, or a reset if the client's write fails first | `test_distributor_basic.cc:112` rewritten; authority and relay cases |

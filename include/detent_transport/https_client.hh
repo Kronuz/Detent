@@ -7,14 +7,14 @@
 
 namespace detent::transport {
 namespace detail {
-// Sends GET /v1/health on a connected stream and returns the 200 body; `maximum_bytes` bounds the
+// Sends GET /health on a connected stream and returns the 200 body; `maximum_bytes` bounds the
 // bytes read. The client's failures keep the probe's messages: framing, bound, endpoint failed.
 template <class Stream>
 task::task<std::string> exchange_health(Stream &stream, const std::string &hostname, std::size_t maximum_bytes,
 										task::cancel_token token) {
 	http::Request request;
 	request.method = "GET";
-	request.target = "/v1/health";
+	request.target = "/health";
 	request.headers = {{"Host", hostname}};
 	request.keep_alive = false;
 	http::ResponseParser parser({.body_bytes = maximum_bytes, .wire_bytes = maximum_bytes});

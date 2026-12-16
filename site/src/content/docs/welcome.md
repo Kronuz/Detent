@@ -48,7 +48,7 @@ laid out and formatted.
 Examples of HTTP calls to the durable authority look like this:
 
 ```rest
-GET /v1/health
+GET /health
 ```
 
 For those, you can always copy the equivalent _curl_ command, aimed at a local

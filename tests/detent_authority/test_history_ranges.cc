@@ -90,7 +90,7 @@ int main() {
 		{
 			Service service(options(directory));
 			const std::string open = "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"";
-			until([&] { return call(service, "/v2/open", "{" + authority + open + "}").code == 200; }, "open");
+			until([&] { return call(service, "/open", "{" + authority + open + "}").code == 200; }, "open");
 			// Write until the layout names a file several times the bound. A layout answers only once
 			// history has written the latest seal (503 before): each write waits for it, so the writes
 			// never outrun a slow disk's history and leave every layout unanswered.
@@ -102,14 +102,14 @@ int main() {
 				for (unsigned i = 0; i < 100; ++i)
 					operations += std::string(i ? "," : "") + "{\"key\":\"ns:k" + std::to_string(sequence * 100 + i) +
 								  "\",\"value\":{\"default\":" + std::to_string(sequence * 7 + i) + "}}";
-				const auto written = call(service, "/v2/transactions",
+				const auto written = call(service, "/transactions",
 										  "{" + authority + "\"generation\":1,\"sequence\":" + std::to_string(++sequence) +
 											  ",\"namespace\":\"ns\",\"operations\":[" + operations + "]}");
 				CHECK(written.code == 200);
 				detent_test::Writer layouts;
 				until(
 					[&] {
-						layouts = call(service, "/v2/history/layouts", "{\"namespaces\":[\"ns\"]}");
+						layouts = call(service, "/history/layouts", "{\"namespaces\":[\"ns\"]}");
 						return layouts.code == 200;
 					},
 					"the layout at the latest seal");
@@ -121,7 +121,7 @@ int main() {
 			std::cout << "file " << large.name << ": " << large.size << " bytes, bound " << bound << "\n";
 
 			// The whole file is above the bound.
-			const auto whole = call(service, "/v2/history/file", file_body(large.name));
+			const auto whole = call(service, "/history/file", file_body(large.name));
 			CHECK(whole.code == 413 && whole.body.find("reply_bound") != std::string::npos);
 
 			// Ranges of 1000 bytes, then ranges longer than the bound, which answer the bound.
@@ -129,7 +129,7 @@ int main() {
 				std::string joined;
 				unsigned requests = 0;
 				while (joined.size() < large.size) {
-					const auto answer = call(service, "/v2/history/file", file_body(large.name, range(joined.size(), length)));
+					const auto answer = call(service, "/history/file", file_body(large.name, range(joined.size(), length)));
 					CHECK(answer.code == 200);
 					CHECK(answer.body.size() == std::min<std::uint64_t>({length, bound, large.size - joined.size()}));
 					joined += answer.body;
@@ -139,15 +139,15 @@ int main() {
 				CHECK(requests == (large.size + std::min<std::uint64_t>(length, bound) - 1) / std::min<std::uint64_t>(length, bound));
 			}
 			// A range out of order, from the middle: the file is the same bytes wherever a range starts.
-			const auto middle = call(service, "/v2/history/file", file_body(large.name, range(large.size / 2, 10)));
+			const auto middle = call(service, "/history/file", file_body(large.name, range(large.size / 2, 10)));
 			CHECK(middle.code == 200 && middle.body.size() == 10);
 
-			const auto end = call(service, "/v2/history/file", file_body(large.name, range(large.size, 10)));
+			const auto end = call(service, "/history/file", file_body(large.name, range(large.size, 10)));
 			CHECK(end.code == 416 && end.body.find("range_not_satisfiable") != std::string::npos);
-			CHECK(call(service, "/v2/history/file", file_body(large.name, ",\"offset\":0")).code == 400);
-			CHECK(call(service, "/v2/history/file", file_body(large.name, ",\"length\":10")).code == 400);
-			CHECK(call(service, "/v2/history/file", file_body(large.name, range(0, 0))).code == 400);
-			CHECK(call(service, "/v2/history/file", file_body("absent", range(0, 10))).code == 404);
+			CHECK(call(service, "/history/file", file_body(large.name, ",\"offset\":0")).code == 400);
+			CHECK(call(service, "/history/file", file_body(large.name, ",\"length\":10")).code == 400);
+			CHECK(call(service, "/history/file", file_body(large.name, range(0, 0))).code == 400);
+			CHECK(call(service, "/history/file", file_body("absent", range(0, 10))).code == 404);
 		}
 		std::filesystem::remove_all(directory);
 		std::filesystem::remove_all(directory.string() + ".history");

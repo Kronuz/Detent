@@ -10,7 +10,7 @@ A voter answers history and sessions only from state a current read lease covers
 
 ## Abstract
 
-Any voter answers a version 2 (W5) session Open and Next and the W8 history routes (`/v2/history/layouts`, `/v2/history/file`) from its own applied state, with no quorum read (`service.cc` `frames_request`, the owner's `frames_sessions->open` and `answer`). A voter cut off from the majority keeps answering: an agent opened there gets idle answers forever, failing failover gate 2 (`docs/MANAGED_FAILOVER_ARCHITECTURE.md`), and a relay starting there, or holding that voter's seal, adopts a frozen mirror (namespace-s8-wiring D11). D101's readiness gate (`serving()`: a leader, or a follower that heard its leader within `election_max`) narrows this to about 2 s; it cannot close it.
+Any voter answers a (W5) session Open and Next and the W8 history routes (`/history/layouts`, `/history/file`) from its own applied state, with no quorum read (`service.cc` `frames_request`, the owner's `frames_sessions->open` and `answer`). A voter cut off from the majority keeps answering: an agent opened there gets idle answers forever, failing failover gate 2 (`docs/MANAGED_FAILOVER_ARCHITECTURE.md`), and a relay starting there, or holding that voter's seal, adopts a frozen mirror (namespace-s8-wiring D11). D101's readiness gate (`serving()`: a leader, or a follower that heard its leader within `election_max`) narrows this to about 2 s; it cannot close it.
 
 The fix is a ReadIndex round, as in the Raft dissertation (section 6.4): before answering, a voter asks its leader for the commit index; the leader confirms its leadership with a quorum, names the index, and the voter answers once it has applied it. Consensus has the leader half today (`Read`, confirmed by quorum probes, no leases); the campaign quest consensus-follower-read adds the follower half to `Kronuz/consensus`, and this quest waits for it, then routes v2 Open, Next and layouts through the read path the version 1 sessions already use. A voter that cannot confirm refuses with an error each client already rotates or skips on. The expected cost is one round, about two network round trips, per owner pass, shared by its requests.
 
@@ -22,7 +22,7 @@ The fix is a ReadIndex round, as in the Raft dissertation (section 6.4): before 
 
 ## Lease
 
-D189 (owner, 2026-12-07): reads are confirmed by a read lease that the leader's appends extend, not by a round per read. A member, leader or follower, answers a v2 Open, a v2 Next and `/v2/history/layouts` from local state only while its lease holds, and every lease ends before any other leader can be elected.
+D189 (owner, 2026-12-07): reads are confirmed by a read lease that the leader's appends extend, not by a round per read. A member, leader or follower, answers an Open, a Next and `/history/layouts` from local state only while its lease holds, and every lease ends before any other leader can be elected.
 
 ### Guarantee
 
@@ -35,7 +35,7 @@ At the leader the two make answers linearizable, which is what the vote guard (G
 
 At a follower answers are bounded-stale: an answer holds every write acknowledged more than about 1 s (988 ms of real time) before it, and possibly later ones, so a write acknowledged 50 ms before an Open at a follower can be missing from it. A member's answers never go backwards (its applied index only grows); across members they can, by up to that bound. In steady state the anchor trails by a heartbeat (100 ms) plus a round trip. A member cut off from its leader stops answering at most `l_F` (976 ms of its clock, at most 986 ms of real time) after its last anchor, before any other leader can be elected, and answers again only once a current leader grants it a new lease. Whether bounded-stale follower answers are acceptable is the owner's call (design review L5): the quest's Outcome and A2, and `docs/USAGE.md:203`, still promise linearizable voter answers.
 
-Version 1 sessions, strong reads (`/v2/read`) and result lookups keep the leader's ReadIndex (`node.read`, unchanged) and stay linearizable. A client that mixes them with v2 Opens at followers gets no ordering across the two.
+Strong reads (`/read`) and result lookups keep the leader's ReadIndex (`node.read`, unchanged) and stay linearizable. A client that mixes them with Opens at followers gets no ordering across the two.
 
 ### Where it lives
 
@@ -152,7 +152,7 @@ D1's refusal of an answer older than the mirror now matters for voters too: a le
 
 ### What is removed
 
-The round and its gather: `fresh` (`waiting`, `batch`, `request`, `since`), `await_round`, `quorum_pending`, `quorum_ready`, `leader_gather`, `follower_gather`, `gather_tasks` and the gather's sleep deadline in `service_runtime.cc`; the v2 path through `node.read` (version 1 sessions keep `node.read` and `read_failure`); `/v1/health` `fresh_rounds`, `fresh_round_tasks` and `fresh_refusals`, replaced by `lease_ms` (the lease left at the member's applied index) and `lease_refusals`. Tests and mutants of the round go with it: `late_round` and `late-joins-round` (V5), `behind-polled` (N1), the gathered phase and `gather-skipped`/`gather-deadline-dropped`. `serving()` stays only as `/v1/health` `ready`. Kept: `Node::output_pending` (F1; it covers every Node call after the flush, not only rounds; without it the owner polls 1 ms for the leader's ReadIndex output, idle `/v2/read` p50 2.29 ms against 1.08 ms at a lone voter and 2.70 against 2.26 ms at a group's leader, probe 261216-003703-ec9dd6; no test bound kills a 1 ms poll, so it has no mutant), `Node::start`'s nonce, the v1 role checks, and D1's refusal.
+The round and its gather: `fresh` (`waiting`, `batch`, `request`, `since`), `await_round`, `quorum_pending`, `quorum_ready`, `leader_gather`, `follower_gather`, `gather_tasks` and the gather's sleep deadline in `service_runtime.cc`; the v2 path through `node.read` (version 1 sessions keep `node.read` and `read_failure`); `/health` `fresh_rounds`, `fresh_round_tasks` and `fresh_refusals`, replaced by `lease_ms` (the lease left at the member's applied index) and `lease_refusals`. Tests and mutants of the round go with it: `late_round` and `late-joins-round` (V5), `behind-polled` (N1), the gathered phase and `gather-skipped`/`gather-deadline-dropped`. `serving()` stays only as `/health` `ready`. Kept: `Node::output_pending` (F1; it covers every Node call after the flush, not only rounds; without it the owner polls 1 ms for the leader's ReadIndex output, idle `/read` p50 2.29 ms against 1.08 ms at a lone voter and 2.70 against 2.26 ms at a group's leader, probe 261216-003703-ec9dd6; no test bound kills a 1 ms poll, so it has no mutant), `Node::start`'s nonce, the v1 role checks, and D1's refusal.
 
 Consensus-follower-read's forwarded `Read` loses its only Detent caller; whether consensus keeps it is the lead's call.
 
@@ -175,7 +175,7 @@ Per append, one grant of three integers; per answer it sends, one ring write at 
 ## The mechanism
 
 ```text
-HTTP lane -> owner pass: batch B = {v2 Open, v2 Next, layouts admitted before this pass}
+HTTP lane -> owner pass: batch B = {Open, Next, layouts admitted before this pass}
            -> node.read(id)                     one read per batch
  follower:   ReadIndexRequest{term, start, token} ----> leader: PendingRead (existing probe round)
              <---- ReadIndexResponse{term, start, token, index | refusal}
@@ -199,7 +199,7 @@ The leader treats a forwarded request as one more `PendingRead` under its existi
 
 **Rest.** A follower holding a forwarded read never rests and puts its deadline in `Worker::next_deadline()`; a resting leader wakes on a `ReadIndexRequest` (today only an admitted read keeps it awake, core.h:570). The quiescence quests in flight (consensus-peers-wake, consensus-quiesce-election-stall, multi-voter-idle-wake) must keep both.
 
-**Authority.** One read per owner pass covers every v2 Open, v2 Next and layouts task admitted before it (the `Tasks` group a read already completes). A task admitted while a round is in flight never completes from that round, since that round's confirmation may precede the task: it joins the next one. So at most one round is in flight per voter for this class, and latency is at most two rounds. A Next is confirmed once, at arrival: it then answers from applied state at or past the index, and a parked Next that ends idle (`204`) is linearizable at its arrival. Its staleness while parked is bounded by `wait_ms` because the next Next confirms again, and by `election_max` at a cut-off voter: a confirmed Next, parked or new, refuses `503 not_ready` once the voter knows no live leader (`serving()`), as before this design. Close and `/v2/history/file` need no round (the lead's ruling): Close answers no state, a file answers only names in the voter's current layout, and the relay checks every byte against the layout's digest, so a cut-off voter answers the right bytes or a refusal, never stale state. Reader-facing W5 Next is gated as agents' is (the lead's ruling): it is one route, and the voter cannot tell the two apart. The `serving()` gate stays as `/v1/health` `ready` and for a confirmed Next.
+**Authority.** One read per owner pass covers every Open, Next and layouts task admitted before it (the `Tasks` group a read already completes). A task admitted while a round is in flight never completes from that round, since that round's confirmation may precede the task: it joins the next one. So at most one round is in flight per voter for this class, and latency is at most two rounds. A Next is confirmed once, at arrival: it then answers from applied state at or past the index, and a parked Next that ends idle (`204`) is linearizable at its arrival. Its staleness while parked is bounded by `wait_ms` because the next Next confirms again, and by `election_max` at a cut-off voter: a confirmed Next, parked or new, refuses `503 not_ready` once the voter knows no live leader (`serving()`), as before this design. Close and `/history/file` need no round (the lead's ruling): Close answers no state, a file answers only names in the voter's current layout, and the relay checks every byte against the layout's digest, so a cut-off voter answers the right bytes or a refusal, never stale state. Reader-facing W5 Next is gated as agents' is (the lead's ruling): it is one route, and the voter cannot tell the two apart. The `serving()` gate stays as `/health` `ready` and for a confirmed Next.
 
 **Gather.** Rounds that leave as soon as one task waits carry 1.12 tasks each at 333 Opens/s, so each Open pays a whole round: about 440 us of leader CPU at a follower's request, and +22 to +27% leader CPU when the leader serves the Opens (M1, the journal). The owner therefore holds a round until the oldest waiting task has waited `gather`, or until `waiting` holds `gather_tasks` (a trigger, not a cap: a flight's `waiting` is bounded only by admission, as before), whichever is first. `fresh.since` is when `waiting` last became non-empty; while no round flies, every owner sleep, idle or not, ends by `since + gather`.
 
@@ -220,14 +220,14 @@ When a follower serves the Opens, A3's leader-CPU gate reads as cluster CPU per 
 
 | Route | Answer | Client behaviour |
 | --- | --- | --- |
-| v2 Open, Next | `503 source_not_leader` (`read_failure`, as version 1 at a follower) | The agent rotates at once (`unavailable_reset`). A relay's Next throws `UpstreamUnavailable`: that sync fails and backs off, and the next one's layouts refusal skips the voter |
-| `/v2/history/layouts` | `503 not_ready` (the contract) | `HttpUpstream` throws `UpstreamBehind`; the sync skips to the next source within the same sync (D9) |
+| Open, Next | `503 source_not_leader` (`read_failure`, as a strong read at a follower) | The agent rotates at once (`unavailable_reset`). A relay's Next throws `UpstreamUnavailable`: that sync fails and backs off, and the next one's layouts refusal skips the voter |
+| `/history/layouts` | `503 not_ready` (the contract) | `HttpUpstream` throws `UpstreamBehind`; the sync skips to the next source within the same sync (D9) |
 | A leader's `NotReady` | sessions `503 outcome_unknown` (`read_failure`) | Rotates (`Unavailable`) |
 | A leader's `Busy` | sessions `503 admission_full` (`read_failure`) | Keeps the route and backs off |
 | The round's `election_max` passed | sessions `503 source_not_leader` (consensus refuses `NotLeader`) | Rotates at once |
 | The request's own deadline passed | `503 outcome_unknown` | Rotates (`Unavailable`) |
 
-Version 1 sessions and member reads (`/v2/read`) keep answering only at the leader: the service checks the role before `node.read`, so the follower half of `Read` changes nothing for them.
+Member reads (`/read`) keep answering only at the leader: the service checks the role before `node.read`, so the follower half of `Read` changes nothing for them.
 
 ## Interaction with D1 and D9
 
@@ -237,7 +237,7 @@ D1 (namespace-s8-wiring) makes a layouts answer a function of its seal, and a re
 
 | Request | Rounds | Expected added latency |
 | --- | --- | --- |
-| v2 Open | 1, shared per pass | 2 RTT + up to 2 owner passes (leader and voter) |
+| Open | 1, shared per pass | 2 RTT + up to 2 owner passes (leader and voter) |
 | v2 Next | 1 at arrival, shared per pass | same; nothing while parked |
 | Relay sync (layouts, Next, files) | 2, often sharing one pass | 2 rounds; files 0 |
 | At the leader | its probe round only | 1 RTT |
@@ -246,15 +246,15 @@ Agents Open once per refresh (30 s default) and park Next up to `subscription_wa
 
 | Measure | Where | Under |
 | --- | --- | --- |
-| v2 Open latency, p50 and p99 | a follower and the leader | 333 Opens/s of agent load |
+| Open latency, p50 and p99 | a follower and the leader | 333 Opens/s of agent load |
 | v2 Next arrival-to-answer latency, p50 and p99 | a follower and the leader | the same load, with writes |
 | Relay sync latency; voter CPU per history request | a follower | one relay at its interval |
 | Leader CPU | the leader | the same agent load |
-| Rounds per pass, tasks per round | each voter | counters in `/v1/health` |
+| Rounds per pass, tasks per round | each voter | counters in `/health` |
 
 Latency at a real RTT is then rounds × RTT plus the measured pass cost. The design goes back to review if any of these holds:
 
-1. A follower's v2 Open p99 is more than 5 ms above main's at the same load.
+1. A follower's Open p99 is more than 5 ms above main's at the same load.
 2. Leader CPU is more than 10% above main's at the same load.
 3. Rounds per pass exceed 1 at that load, which means batching does not hold.
 
@@ -266,7 +266,7 @@ The "Discovery bound" section (`Detent:b16a3ec9`) changes: an idle cut-off membe
 
 1. **A minority leader stalls reads for up to `election_max`** before CheckQuorum steps it down and they are refused. Silent to the client until then, except as latency.
 2. **A relay serving agents does not confirm.** Its answers are as fresh as its last successful sync; a relay whose upstream keeps refusing keeps serving its last mirror. Out of scope; USAGE already says relay Open does not establish quorum.
-3. **Health and the request gate diverge**: `/v1/health` may report `ready` while a round would fail. Nothing gates on health.
+3. **Health and the request gate diverge**: `/health` may report `ready` while a round would fail. Nothing gates on health.
 4. **A relay whose Next is refused after a confirmed layouts answer** (a cut between the two) loses one sync and its backoff before it skips the voter.
 
 ## Alternatives considered
@@ -277,7 +277,7 @@ The "Discovery bound" section (`Detent:b16a3ec9`) changes: an idle cut-off membe
 
 ## Built
 
-`src/detent_authority/service_runtime.cc`, on the owner: `fresh` holds the tasks waiting for a round (`waiting`) and the round in flight (`batch`, its read `request`). An Open, a Next or a layouts request joins `waiting` once (`await_round`, `quorum_pending`); at the end of each pass, with no round in flight, one `node.read` takes every waiting task into `batch`. The round's completion marks each task `quorum_ready` or refuses it: layouts always `503 not_ready`, sessions through `read_failure`. Confirmed layouts go back to the head of the request queue and answer there, one per pass as before. The owner sleeps only once it has taken every frame and completion Node made (`Node::output_pending`): a round submitted at the end of a pass leaves in the next one, and a completion made inside the read (no leader known, a single voter) answers there. A task waiting behind a round in flight is no work for the owner's sleep: the round's answer is a peer frame, which wakes it, and its deadline is the Core's. A confirmed Next refuses `503 not_ready`, parked or new, once the voter knows no live leader (`serving()`). Version 1 sessions, reads and results refuse `source_not_leader` at a follower before `node.read`. `Node::start` gives consensus a random start nonce, without which a follower refuses every `Read`. `/v1/health` reports `fresh_rounds`, `fresh_round_tasks` and `fresh_refusals`.
+`src/detent_authority/service_runtime.cc`, on the owner: `fresh` holds the tasks waiting for a round (`waiting`) and the round in flight (`batch`, its read `request`). An Open, a Next or a layouts request joins `waiting` once (`await_round`, `quorum_pending`); at the end of each pass, with no round in flight, one `node.read` takes every waiting task into `batch`. The round's completion marks each task `quorum_ready` or refuses it: layouts always `503 not_ready`, sessions through `read_failure`. Confirmed layouts go back to the head of the request queue and answer there, one per pass as before. The owner sleeps only once it has taken every frame and completion Node made (`Node::output_pending`): a round submitted at the end of a pass leaves in the next one, and a completion made inside the read (no leader known, a single voter) answers there. A task waiting behind a round in flight is no work for the owner's sleep: the round's answer is a peer frame, which wakes it, and its deadline is the Core's. A confirmed Next refuses `503 not_ready`, parked or new, once the voter knows no live leader (`serving()`). Version 1 sessions, reads and results refuse `source_not_leader` at a follower before `node.read`. `Node::start` gives consensus a random start nonce, without which a follower refuses every `Read`. `/health` reports `fresh_rounds`, `fresh_round_tasks` and `fresh_refusals`.
 
 Tests: `test_relay_service` A5 (relay D adopts nothing from a voter cut off at its start and syncs nothing at its seal) and `late_round` (V5: with the leader stopped, a layouts request that arrives while a follower's round waits gets a round of its own). `test_relay_read_round`: idle layouts and Opens answer within 20 ms (p50) at a follower, the leader and a single voter; a request behind a round costs the owner no polling; a voter cut off before it misses its leader refuses Open, Next and layouts. `test_relay_cut-off`: a Next parked at a cut-off follower refuses `not_ready`. Mutants in `tests/detent_relay/mutants`, run by `service_mutant.sh PATCH [TEST]`: `confirmation-skipped` (A2) and `late-joins-round` (V5) by `test_relay_service`; `round-output-untaken`, `behind-polled` and `session-gate-skipped` by `test_relay_read_round`; `parked-next-unrefused` by `test_relay_cut-off`. The cost is measured by `tests/detent_relay/read_round_measure.py`.
 
@@ -290,7 +290,7 @@ The lead ruled the first round's questions:
 1. Files skip the round.
 2. Reader-facing W5 Next is gated.
 3. Both refusal names stay: `source_not_leader` on sessions, which the agent rotates on (an unknown `503` keeps its route), and `not_ready` on layouts, which the relay skips whatever the name.
-4. D12 and D13 close for answers: none depends on `leader_contact`, `returned` or `trusting()`; only a matched response confers authority. They remain for `/v1/health` `ready`.
+4. D12 and D13 close for answers: none depends on `leader_contact`, `returned` or `trusting()`; only a matched response confers authority. They remain for `/health` `ready`.
 
 Tests this design owes:
 
@@ -299,6 +299,6 @@ Tests this design owes:
 
 Notes from review, not changed here:
 
-1. V6: `returned`, `trusting()` and the `leader_contact` stamps feed only `/v1/health` `ready`, where an idle voter's sleep past `election_min` would flap it. Options for the owner: keep it (Limit 3), reduce `ready` to `ready() && leader_known`, or cache the last round's result.
-2. V8: the role check before `node.read` for version 1 and `/v2/read` is check-then-act; a node deposed in between forwards the read, which is still linearizable.
+1. V6: `returned`, `trusting()` and the `leader_contact` stamps feed only `/health` `ready`, where an idle voter's sleep past `election_min` would flap it. Options for the owner: keep it (Limit 3), reduce `ready` to `ready() && leader_known`, or cache the last round's result.
+2. V8: the role check before `node.read` for version 1 and `/read` is check-then-act; a node deposed in between forwards the read, which is still linearizable.
 3. V9: the quest's Contracts name `503 not_ready` for every route; sessions answer `source_not_leader` (ruling 3). Limit 4 would go if the relay mapped a session `503` to `UpstreamBehind`; optional.

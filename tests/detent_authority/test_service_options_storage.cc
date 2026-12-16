@@ -70,7 +70,7 @@ ServiceOptions options(const std::filesystem::path &directory, const std::string
 std::string health(Service &service) {
 	http::Request r;
 	r.method = "GET";
-	r.path = "/v1/health";
+	r.path = "/health";
 	detent_test::Writer w;
 	detent_test::run_handle(service, r, w);
 	return w.body;
@@ -88,13 +88,13 @@ std::optional<bool> flag(const std::string &body, const std::string &key) {
 		return std::nullopt;
 	return body.compare(at + key.size() + 3, 4, "true") == 0;
 }
-// One append (/v2/open, once the lone voter leads), then the health snapshot that has published it.
+// One append (/open, once the lone voter leads), then the health snapshot that has published it.
 std::optional<std::string> appended(Service &service, const std::string &name) {
 	detent_test::Writer opened;
 	for (unsigned attempt = 0; attempt < 100 && opened.code != 200; ++attempt) {
 		http::Request r;
 		r.method = "POST";
-		r.path = "/v2/open";
+		r.path = "/open";
 		r.headers.emplace_back("Authorization", "Bearer 0123456789abcdef0123456789abcdef");
 		opened = {};
 		try {

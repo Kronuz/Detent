@@ -2,7 +2,7 @@
 
 S6 of `docs/design/namespace-delivery.md`, split by D84: this step lands the library pieces of the
 per-namespace session; namespace-s6-cutover moves the authority onto them, removes the scope body,
-`POST /v2/distribution` and the old `Cursor`; namespace-s8 makes the relay a W5/W6 reader.
+`POST /distribution` and the old `Cursor`; namespace-s8 makes the relay a W5/W6 reader.
 
 | Piece | Where | Tests |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ per-namespace session; namespace-s6-cutover moves the authority onto them, remov
 | W13 grants | `include/detent_distribution/grants.hh`: `NamespaceGrants` | `tests/detent_distribution/test_grants.cc` |
 | History interface (S5.2 implements it) | `include/detent_distribution/history.hh`: `NamespaceHistory`, `select_answer` | `tests/detent_distribution/test_session_frames.cc` |
 | W6 frames | `include/detent_distribution/session_frames.hh` | `tests/detent_distribution/test_session_frames.cc` |
-| W5 request (version 2) | `include/detent_distribution_http/session_request.hh` | `tests/detent_delivery/test_session_request.cc` |
+| W5 request | `include/detent_distribution_http/session_request.hh` | `tests/detent_delivery/test_session_request.cc` |
 | Agent client | `include/detent_delivery/namespace_session.hh` | `tests/detent_delivery/test_namespace_session.cc` |
 
 ## The history interface
@@ -81,14 +81,14 @@ above `after`, belongs to the frame's namespace, and a full copy holds no tombst
 Golden answer (`test_session_frames.cc`): x = 1, y = 2, delete x; block [1, 2]; store at 1:
 77 bytes, a span [1, 2] holding y at 2, then entry 3 deleting x.
 
-## W5: the request (version 2)
+## W5: the request
 
 ```text
-open  {"version":2, "profile":1, "coding":"raw"|"zstd", "cluster"?, "namespaces":[...], "all"?, "wait_ms"?,
+open  {"profile":1, "coding":"raw"|"zstd", "cluster"?, "namespaces":[...], "all"?, "wait_ms"?,
        "pages"?, "records"?}
-next  {"version":2, "session", "cluster"?, "namespaces":[...], "all"?, "wait_ms"?, "seal",
+next  {"session", "cluster"?, "namespaces":[...], "all"?, "wait_ms"?, "seal",
        "resume"?: [name, root hex, after, offset]}
-close {"version":2, "session"}
+close {"session"}
 namespace: [name] (no store), [name, incarnation, position], or [name, incarnation, position, true]
 ```
 
@@ -109,8 +109,8 @@ names a pages transfer a cut response left partly received, by its root, `after`
 chunks held: a sender with the same transfer resumes it at that offset (D8), any other frame for
 the namespace replaces it.
 
-Responses: open 200 `{"version":2,"session","wait_ms"}`; next 200
-`application/vnd.detent.frames` with `X-Detent-Session-Version: 2`, `X-Detent-Session` and
+Responses: open 200 `{"session","wait_ms"}`; next 200
+`application/vnd.detent.frames` with `X-Detent-Session` and
 `X-Detent-Coding`, or 204 when nothing changed within `wait_ms`, or at once when the source's seal
 is above `seal` (a relay sends the seal its last sync read, an agent 2^64-1;
 docs/mechanisms/relay-mirror-wait.md); both carry `X-Detent-Seal`, the source's seal, which

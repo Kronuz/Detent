@@ -51,7 +51,7 @@ class WriterTests(unittest.IsolatedAsyncioTestCase):
 
         async def health(index: int, path: str) -> tuple[int, dict[str, int | bool]]:
             nonlocal follower_attempts
-            self.assertEqual(path, "/v1/health")
+            self.assertEqual(path, "/health")
             if index == 2:
                 follower_attempts += 1
                 if follower_attempts == 1:

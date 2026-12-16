@@ -160,7 +160,7 @@ An image owned by another account is not adopted, and the agent reports `seed_ow
 
 **First touch.** Every page the agent reads from a trusted mapping is checked against its parent's reference the first time any read reaches it, with the same bitmap readers use. A damaged page fails that read with `SourceFailure`; it never returns a wrong value.
 
-**The scrub.** A task on the agent's owner loop hashes whole packs against their owner records, paced at `scrub_bytes_per_second`: 524,288 by default, 0 disables it ([LOCAL_IMAGE_FORMAT.md](LOCAL_IMAGE_FORMAT.md)). It catches damage on pages nobody reads, and in the padding between pages, which no page digest covers. A damaged pack shows up in the coordinator status, as a warning in the agent's log, and in the relay's `/v1/health` (`scrub_damaged_packs`, `scrub_source_failure`).
+**The scrub.** A task on the agent's owner loop hashes whole packs against their owner records, paced at `scrub_bytes_per_second`: 524,288 by default, 0 disables it ([LOCAL_IMAGE_FORMAT.md](LOCAL_IMAGE_FORMAT.md)). It catches damage on pages nobody reads, and in the padding between pages, which no page digest covers. A damaged pack shows up in the coordinator status, as a warning in the agent's log, and in the relay's `/health` (`scrub_damaged_packs`, `scrub_source_failure`).
 
 **Repair is in progress** (step S3b). The design fails only the damaged namespace, asks upstream for a full copy, publishes a fresh generation under new names that share no damaged pack, and lets the store's collection remove the damaged packs (D10.3). Today, reads of damaged pages fail, the scrub reports the pack, and the operator bootstraps a fresh store.
 

@@ -43,3 +43,10 @@ if(TARGET detent_reader_shared AND TARGET detent_testing_shared)
                    "-DCXX=${CMAKE_CXX_COMPILER}" "-DSYSROOT=${CMAKE_OSX_SYSROOT}" -P "${PROJECT_SOURCE_DIR}/tests/cmake_consumer/installed/check.cmake")
   set_tests_properties(test_installed_testing_component PROPERTIES TIMEOUT 300)
 endif()
+
+# No route, client, test or doc names a version-prefixed HTTP path or the session version.
+find_package(Python3 3.12 COMPONENTS Interpreter QUIET)
+if(Python3_FOUND AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
+  add_test(NAME test_unprefixed_api
+           COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tests/docs/check_unprefixed.py ${PROJECT_SOURCE_DIR})
+endif()

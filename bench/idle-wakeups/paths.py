@@ -2,8 +2,8 @@
 
 On one detent-authority and one relay (pair.py), --clients processes each hold one keep-alive connection
 and, for --seconds per path, send requests back to back:
-  authority  POST /v2/read of one key at detent-authority (the owner's read path);
-  relay      POST /v2/distribution/session/next, version 2, every name from no cursor, on one
+  authority  POST /read of one key at detent-authority (the owner's read path);
+  relay      POST /distribution/session/next, every name from no cursor, on one
              session per client (the relay's mirror answer path); a 409 session_busy is retried
              and counted.
 It prints one JSON line per path: requests per second and p50/p99 latency in microseconds.
@@ -46,19 +46,18 @@ def client(
         return response.status, response.read()
 
     if path == "authority":
-        route, token = "/v2/read", WRITER
+        route, token = "/read", WRITER
         body: dict[str, Any] = CONTEXT | {"namespace": "a", "keys": ["a:k0"]}
     else:
         status, opened = post(
-            "/v2/distribution/session/open",
+            "/distribution/session/open",
             READER,
-            {"version": 2, "profile": 1, "coding": "raw", "namespaces": names},
+            {"profile": 1, "coding": "raw", "namespaces": names},
         )
         if status != 200:
             raise RuntimeError(f"session open answered {status}: {opened[:200]!r}")
-        route, token = "/v2/distribution/session/next", READER
+        route, token = "/distribution/session/next", READER
         body = {
-            "version": 2,
             "session": json.loads(opened)["session"],
             "namespaces": names,
             "wait_ms": 0,

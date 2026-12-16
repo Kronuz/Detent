@@ -272,7 +272,7 @@ class ManagedCohort:
         states: dict[int, str] = {}
         for index in range(3):
             try:
-                code, health = await self.authority.request(index, "/v1/health")
+                code, health = await self.authority.request(index, "/health")
                 states[index] = (
                     f"{code} role={health.get('role')} fenced={health.get('fenced')} "
                     f"idle={health.get('frames_idle')}"

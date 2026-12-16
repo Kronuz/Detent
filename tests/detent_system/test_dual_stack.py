@@ -2,7 +2,7 @@
 
 usage: test_dual_stack.py DETENT_AUTHORITY DETENT_RELAY TLS_FIXTURE
 
-Each daemon listens on "::" (the `[::]` wildcard); the test sends HTTPS /v1/health to it over
+Each daemon listens on "::" (the `[::]` wildcard); the test sends HTTPS /health to it over
 127.0.0.1 and over ::1 and says which families ran. Exit 77 (skip) where the host has no ::1.
 """
 
@@ -39,14 +39,14 @@ def has_ipv6() -> bool:
 
 
 def health(address: str, port: int, context: ssl.SSLContext) -> dict[str, Any]:
-    """GET /v1/health over one family, verifying the certificate as "localhost"."""
+    """GET /health over one family, verifying the certificate as "localhost"."""
     family = socket.AF_INET6 if ":" in address else socket.AF_INET
     with socket.socket(family) as raw:
         raw.settimeout(3)
         raw.connect((address, port))
         with context.wrap_socket(raw, server_hostname="localhost") as tls:
             tls.sendall(
-                b"GET /v1/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+                b"GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
             )
             data = b""
             while chunk := tls.recv(65536):

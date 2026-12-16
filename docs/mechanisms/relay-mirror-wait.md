@@ -23,7 +23,7 @@ own sync moves past the cursor. The wait parks for `maximum_wait_ms`, bounded by
 `wait_ms` from its open and by half of `timeout_ms`, and the request's deadline is `timeout_ms`: a
 source that answers nothing within the timeout hangs, and the relay reads past it.
 
-A voter that knows no live leader (`serving()` false, as its `/v1/health` `ready`) answers its
+A voter that knows no live leader (`serving()` false, as its `/health` `ready`) answers its
 nexts, parked or new, 503 `not_ready`, as it answers the history routes: a follower cut off from
 the quorum releases a relay's wait once it notices, within `election_max`. An agent reads
 `not_ready` as `Unavailable` and moves to its next source, as a relay does.

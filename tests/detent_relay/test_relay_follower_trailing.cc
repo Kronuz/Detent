@@ -42,7 +42,7 @@ const std::string context = "\"cluster\":\"63000000000000000000000000000000\",\"
 const std::string writer_token = "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1";
 const std::string mirror_token = "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2";
 const std::string layouts = "{\"namespaces\":[\"a\",\"b\",\"c\",\"d\"]}";
-const std::string open_session = "{\"version\":2,\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"z\"]]}";
+const std::string open_session = "{\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"z\"]]}";
 // l_F (976.2 ms at election_min 1,000 ms, read-lease.md) and 1 ms of rounding, plus one owner pass.
 constexpr auto lease_bound = std::chrono::milliseconds(977 + 250);
 
@@ -158,7 +158,7 @@ Writer call(Service &service, std::string path, const std::string &token, const 
 std::string health(Service &service) {
 	http::Request r;
 	r.method = "GET";
-	r.path = "/v1/health";
+	r.path = "/health";
 	Writer w;
 	detent_test::run_handle(service, r, w);
 	return w.body;
@@ -219,19 +219,19 @@ int main(int argc, char **argv) {
 		auto &follower = *services[(*chief + 1) % 3];
 		auto write = [&] {
 			++sequence;
-			return call(leader, "/v2/transactions", writer_token,
+			return call(leader, "/transactions", writer_token,
 						"{" + context + ",\"generation\":1,\"sequence\":" + std::to_string(sequence) +
 							",\"namespace\":\"a\",\"operations\":[{\"key\":\"a:k" + std::to_string(sequence % 5) +
 							"\",\"value\":{\"default\":" + std::to_string(sequence) + "}}]}");
 		};
 		const auto opened = until_answers(200, std::chrono::seconds(10), [&] {
-			return call(leader, "/v2/open", writer_token,
+			return call(leader, "/open", writer_token,
 						"{" + context + ",\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"}");
 		});
 		if (opened.code != 200)
 			return fail("open: " + std::to_string(opened.code) + " " + opened.body);
 		// Positions are enabled and seal 0 cut once the leader's layouts answer.
-		if (const auto answer = until_answers(200, std::chrono::seconds(30), [&] { return call(leader, "/v2/history/layouts", mirror_token, layouts); });
+		if (const auto answer = until_answers(200, std::chrono::seconds(30), [&] { return call(leader, "/history/layouts", mirror_token, layouts); });
 			answer.code != 200)
 			return fail("the leader's layouts never answered: " + std::to_string(answer.code) + " " + answer.body);
 		for (unsigned i = 0; i < 6; ++i)
@@ -240,8 +240,8 @@ int main(int argc, char **argv) {
 		struct Ask {
 			std::string name, path, body, refusal;
 		};
-		const std::array asks{Ask{"open", "/v2/distribution/session/open", open_session, "\"source_not_leader\""},
-							  Ask{"layouts", "/v2/history/layouts", layouts, "\"not_ready\""}};
+		const std::array asks{Ask{"open", "/distribution/session/open", open_session, "\"source_not_leader\""},
+							  Ask{"layouts", "/history/layouts", layouts, "\"not_ready\""}};
 		// Leased: the follower answers both before the hold, and again after it.
 		auto answers = [&](const char *when) -> std::optional<int> {
 			for (const auto &ask : asks)

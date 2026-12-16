@@ -169,7 +169,7 @@ std::shared_ptr<Service::Admission> Service::admit(const http::Request &request)
 		throw http::RequestRejected(401, "{\"error\":\"unauthorized\"}", http::RejectionContent::Json);
 	}
 	if (!found->publish &&
-		(request.path == "/v2/open" || request.path == "/v2/close" || request.path == "/v2/transactions")) {
+		(request.path == "/open" || request.path == "/close" || request.path == "/transactions")) {
 		throw http::RequestRejected(403, "{\"error\":\"publish_forbidden\"}", http::RejectionContent::Json);
 	}
 	std::optional<SubscriptionRequestKind> subscription_kind;
@@ -228,7 +228,7 @@ std::shared_ptr<Service::Admission> Service::admit(const http::Request &request)
 	return admission;
 }
 std::unique_ptr<http::RequestExtension> Service::create_extension(const http::Request &request) {
-	if (request.path == "/v1/health" && request.method == "GET") {
+	if (request.path == "/health" && request.method == "GET") {
 		if (!request.header("Transfer-Encoding").empty() ||
 			(!request.header("Content-Length").empty() && request.header("Content-Length") != "0"))
 			throw http::RequestRejected(400, "{\"error\":\"health_body_forbidden\"}",
@@ -240,7 +240,7 @@ std::unique_ptr<http::RequestExtension> Service::create_extension(const http::Re
 	return extension;
 }
 std::unique_ptr<http::BodySink> Service::on_request_body(http::Request &request) {
-	if (request.path == "/v1/health" && request.method == "GET")
+	if (request.path == "/health" && request.method == "GET")
 		return nullptr;
 	// Subscription bodies land in their lease; every other body is buffered in Request::body, capped by
 	// the service's set_max_body (request_bytes).
@@ -287,18 +287,18 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 	task->command.context = options_.node.context;
 	task->command.producer = task->admission->credential->producer;
 	task->deadline = deadline;
-	if (request.path == "/v2/open") {
+	if (request.path == "/open") {
 		request_fields(d, {"expected_generation", "nonce"});
 		task->kind = Task::Kind::Command;
 		task->command.kind = Kind::Open;
 		task->command.generation = number(field(d, "expected_generation"));
 		task->command.nonce = identity(text(field(d, "nonce")));
-	} else if (request.path == "/v2/close") {
+	} else if (request.path == "/close") {
 		request_fields(d, {"generation"});
 		task->kind = Task::Kind::Command;
 		task->command.kind = Kind::Close;
 		task->command.generation = number(field(d, "generation"));
-	} else if (request.path == "/v2/transactions") {
+	} else if (request.path == "/transactions") {
 		request_fields(d, {"generation", "sequence", "namespace", "expected_namespace", "operations"});
 		task->kind = Task::Kind::Command;
 		auto &c = task->command;
@@ -324,7 +324,7 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 			}
 			c.mutations.push_back(std::move(op));
 		}
-	} else if (request.path == "/v2/read") {
+	} else if (request.path == "/read") {
 		request_fields(d, {"namespace", "keys"});
 		task->kind = Task::Kind::Read;
 		task->name_space = text(field(d, "namespace"));
@@ -339,12 +339,12 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 				  "invalid read key");
 			task->keys.push_back(std::move(key));
 		}
-	} else if (request.path == "/v2/result") {
+	} else if (request.path == "/result") {
 		request_fields(d, {"generation", "sequence"});
 		task->kind = Task::Kind::Result;
 		task->generation = number(field(d, "generation"));
 		task->sequence = number(field(d, "sequence"));
-	} else if (request.path == "/v2/history/layouts") {
+	} else if (request.path == "/history/layouts") {
 		// W8: a relay's read of its namespaces' layouts; every name is granted.
 		fields(d, {"namespaces"});
 		task->kind = Task::Kind::HistoryLayouts;
@@ -356,7 +356,7 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 				  "unauthorized namespace");
 			task->keys.push_back(std::move(name));
 		}
-	} else if (request.path == "/v2/history/file") {
+	} else if (request.path == "/history/file") {
 		// W8: one file of a granted namespace's layout, by the name the layout gives it, whole or a
 		// range of it (D138): `offset` and `length` together.
 		fields(d, {"namespace", "name", "offset", "length"});
@@ -631,7 +631,7 @@ task::task<void> Service::handle(http::Request &request, http::ResponseWriter &r
 	std::shared_ptr<Admission> submitted;
 	Clock::time_point outcome_deadline{};
 	try {
-		if (request.path == "/v1/health" && request.method == "GET") {
+		if (request.path == "/health" && request.method == "GET") {
 			std::lock_guard lock(mutex_);
 			outcome.reply = {200, health_};
 			auto &body = outcome.reply.body;

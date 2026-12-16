@@ -11,7 +11,7 @@ from pathlib import Path
 from authority import CONTEXT, READER_TOKEN
 from runtime import Actors, Evidence
 
-OPENED = b'{"version":2,"session":"11111111111111111111111111111111","wait_ms":1000}'
+OPENED = b'{"session":"11111111111111111111111111111111","wait_ms":1000}'
 
 
 class ControlServer:
@@ -91,7 +91,7 @@ class ControlServer:
                     body = OPENED
                 else:
                     content_type, body = b"application/vnd.detent.frames", b"\x00"
-                    extra = b"X-Detent-Session-Version: 2\r\nX-Detent-Session: 11111111111111111111111111111111\r\nX-Detent-Coding: raw\r\n"
+                    extra = b"X-Detent-Session: 11111111111111111111111111111111\r\nX-Detent-Coding: raw\r\n"
             writer.write(
                 f"HTTP/1.1 {status} Response\r\n".encode()
                 + b"Connection: close\r\nContent-Type: "

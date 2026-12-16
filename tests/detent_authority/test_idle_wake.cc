@@ -65,13 +65,13 @@ int main() {
 		Service service(options(directory));
 		Writer opened;
 		for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
-			opened = call(service, "/v2/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
+			opened = call(service, "/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
 			if (opened.code != 200)
 				std::this_thread::sleep_for(std::chrono::milliseconds(20));
 		}
 		if (opened.code != 200)
 			return fail("open: " + std::to_string(opened.code) + " " + opened.body);
-		const auto applied = call(service, "/v2/transactions",
+		const auto applied = call(service, "/transactions",
 								  "\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":"
 								  "\"ns:key\",\"value\":{\"default\":10},\"expected_revision\":0,"
 								  "\"absent_namespace_revision\":0}]");
@@ -83,7 +83,7 @@ int main() {
 		for (unsigned i = 0; i < 10; ++i) {
 			std::this_thread::sleep_for(std::chrono::milliseconds(300 + 23 * i));
 			const auto started = Clock::now();
-			const auto read = call(service, "/v2/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
+			const auto read = call(service, "/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
 			const auto took = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started).count();
 			if (read.code != 200 || read.body.find("\"default\":10") == std::string::npos)
 				return fail("read: " + std::to_string(read.code) + " " + read.body);

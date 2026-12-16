@@ -145,7 +145,7 @@ def measure(
                 if process.poll() is not None:
                     raise RuntimeError(f"daemon exited: {process.returncode}")
                 try:
-                    if exchange(connection, "GET", "/v1/health")[0] != 200:
+                    if exchange(connection, "GET", "/health")[0] != 200:
                         raise RuntimeError("health refused")
                     break
                 except OSError:
@@ -153,19 +153,19 @@ def measure(
                     time.sleep(0.05)
             else:
                 raise RuntimeError("daemon did not become ready")
-            if exchange(connection, "PUT", "/v1/snapshot", snapshot)[0] != 200:
+            if exchange(connection, "PUT", "/snapshot", snapshot)[0] != 200:
                 raise RuntimeError("snapshot refused")
-            status, etag = exchange(connection, "GET", "/v1/snapshot")
+            status, etag = exchange(connection, "GET", "/snapshot")
             if status != 200 or etag is None:
                 raise RuntimeError("snapshot unavailable")
             for _ in range(100):
-                if exchange(connection, "GET", "/v1/snapshot", etag=etag)[0] != 304:
+                if exchange(connection, "GET", "/snapshot", etag=etag)[0] != 304:
                     raise RuntimeError("warm conditional response changed")
             time.sleep(0.25)
             before_cpu, _ = counters(process.pid)
             start = time.perf_counter()
             for _ in range(requests):
-                if exchange(connection, "GET", "/v1/snapshot", etag=etag)[0] != 304:
+                if exchange(connection, "GET", "/snapshot", etag=etag)[0] != 304:
                     raise RuntimeError("measured conditional response changed")
             wall = time.perf_counter() - start
             time.sleep(0.25)

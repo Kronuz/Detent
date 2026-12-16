@@ -84,7 +84,7 @@ Every request carries `Authorization: Bearer TOKEN` and the exact authority
 identity. First, open a producer session:
 
 ```rest
-POST /v2/open
+POST /open
 Authorization: Bearer replace-with-a-random-token-at-least-32-characters
 
 {
@@ -100,7 +100,7 @@ The response carries your session `generation`. Then submit transactions with
 consecutive `sequence` numbers:
 
 ```rest
-POST /v2/transactions
+POST /transactions
 Authorization: Bearer replace-with-a-random-token-at-least-32-characters
 
 {
@@ -146,8 +146,8 @@ Without a precondition, an operation replaces unconditionally.
 
 A retried transaction with the same sequence and the same contents returns its
 original outcome; with different contents, it's a conflict. Never advance the
-sequence just because a connection dropped. Use `POST /v2/result` to look up
-the outcome of a sequence, and `POST /v2/read` for strong reads of up to 128
+sequence just because a connection dropped. Use `POST /result` to look up
+the outcome of a sequence, and `POST /read` for strong reads of up to 128
 keys.
 
 The [Authority API](/Detent/reference/http-api/authority/) documents every

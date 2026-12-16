@@ -209,11 +209,11 @@ int main(int argc, char **argv) {
 	const std::string file(1 << 20, 'f');
 	const std::string healthy = "HTTP/1.1 200 OK\r\nContent-Length: 7\r\nConnection: close\r\n\r\nhealthy";
 	Replay server(workload == "health-plain" ? nullptr : server_tls, [&](std::string_view head) {
-		if (head.starts_with("POST /v2/distribution/session/open "))
+		if (head.starts_with("POST /distribution/session/open "))
 			return open_reply;
-		if (head.starts_with("POST /v2/distribution/session/next "))
+		if (head.starts_with("POST /distribution/session/next "))
 			return next_reply;
-		if (head.starts_with("POST /v2/history/file "))
+		if (head.starts_with("POST /history/file "))
 			return "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nConnection: close\r\nContent-Length: " +
 				   std::to_string(file.size()) + "\r\n\r\n" + file;
 		return healthy;

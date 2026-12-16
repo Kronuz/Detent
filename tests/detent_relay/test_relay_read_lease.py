@@ -3,7 +3,7 @@
 Three detent-authority voters, history written:
 
 1. Idle: at a follower, then at the leader, SAMPLES sequential layouts requests and SAMPLES v2 Opens
-   (each Closed), GAP_S apart on a kept connection, and at the leader SAMPLES `/v2/read`s (the
+   (each Closed), GAP_S apart on a kept connection, and at the leader SAMPLES `/read`s (the
    leader's ReadIndex, whose output the pass makes after its flush): each answers 200 at a p50 within
    IDLE_MS, so no answer waits for an unrelated wake.
 2. Behind: a writer commits at the leader while the follower answers STREAM_RATE requests per
@@ -72,7 +72,7 @@ START_S = 10.0
 TRAIL_S = 30.0
 TRAIL_MIN = 20
 
-OPEN = {"version": 2, "profile": 1, "coding": "raw", "namespaces": [["z"]]}
+OPEN = {"profile": 1, "coding": "raw", "namespaces": [["z"]]}
 READ = {"namespace": "a", "keys": ["a:k0"]}
 
 
@@ -96,11 +96,11 @@ class Client:
 
     def open(self) -> tuple[int, bytes]:
         """An Open, Closed at once when it answers."""
-        status, body = self.call("/v2/distribution/session/open", OPEN)
+        status, body = self.call("/distribution/session/open", OPEN)
         if status == 200:
             self.call(
-                "/v2/distribution/session/close",
-                {"version": 2, "session": json.loads(body)["session"]},
+                "/distribution/session/close",
+                {"session": json.loads(body)["session"]},
             )
         return status, body
 
@@ -112,7 +112,6 @@ def next_body(
     session: str, wait_ms: int, names: list[list[Any]] | None = None
 ) -> dict[str, Any]:
     return {
-        "version": 2,
         "session": session,
         "namespaces": names or [["z"]],
         "wait_ms": wait_ms,
@@ -121,7 +120,7 @@ def next_body(
 
 
 def lease(run: t.Run, port: int) -> dict[str, Any]:
-    """The voter's lease counters from `/v1/health`, for the log."""
+    """The voter's lease counters from `/health`, for the log."""
     health = run.health(port) or {}
     left = health.get("lease_left_ns") or {}
     return {
@@ -145,10 +144,10 @@ def idle(run: t.Run, where: str, port: int, leading: bool) -> None:
                 began = time.monotonic()
                 if kind == "layouts":
                     status, body = client.call(
-                        "/v2/history/layouts", {"namespaces": t.NAMES}
+                        "/history/layouts", {"namespaces": t.NAMES}
                     )
                 elif kind == "read":
-                    status, body = client.call("/v2/read", t.CONTEXT | READ)
+                    status, body = client.call("/read", t.CONTEXT | READ)
                 else:
                     status, body = client.open()
                 samples.append((time.monotonic() - began) * 1000)
@@ -189,7 +188,7 @@ def behind(run: t.Run, leader: int, follower: int) -> None:
         try:
             while not writing.is_set():
                 status, body = client.call(
-                    "/v2/history/layouts", {"namespaces": t.NAMES}
+                    "/history/layouts", {"namespaces": t.NAMES}
                 )
                 t.check(
                     status == 200, f"behind: the leader's layouts answered {status}"
@@ -214,7 +213,7 @@ def behind(run: t.Run, leader: int, follower: int) -> None:
             sent = time.monotonic()
             if index % 2:
                 status, body = client.call(
-                    "/v2/history/layouts", {"namespaces": t.NAMES}
+                    "/history/layouts", {"namespaces": t.NAMES}
                 )
                 if status == 200:
                     answered.append((sent, seal(body)))
@@ -273,7 +272,7 @@ def stopped(run: t.Run, leader: int, follower: int) -> None:
         held = time.monotonic() + HELD_S
         while time.monotonic() < held:
             answers.append(
-                run.call(port, "/v2/history/layouts", {"namespaces": t.NAMES}, t.MIRROR)
+                run.call(port, "/history/layouts", {"namespaces": t.NAMES}, t.MIRROR)
             )
             time.sleep(POLL_S)
     finally:
@@ -287,7 +286,7 @@ def stopped(run: t.Run, leader: int, follower: int) -> None:
     resumed = time.monotonic()
     while True:
         status, body = run.call(
-            port, "/v2/history/layouts", {"namespaces": t.NAMES}, t.MIRROR
+            port, "/history/layouts", {"namespaces": t.NAMES}, t.MIRROR
         )
         if status == 200:
             break
@@ -304,7 +303,7 @@ def stopped(run: t.Run, leader: int, follower: int) -> None:
 
 def cut_off(run: t.Run, follower: int) -> None:
     port = run.http[follower]
-    status, body = run.call(port, "/v2/distribution/session/open", OPEN, t.MIRROR)
+    status, body = run.call(port, "/distribution/session/open", OPEN, t.MIRROR)
     t.check(
         status == 200, f"cut off: the open before the cut answered {status} {body!r}"
     )
@@ -318,7 +317,7 @@ def cut_off(run: t.Run, follower: int) -> None:
         try:
             while not polling.is_set():
                 sent = time.monotonic()
-                status, _ = client.call("/v2/history/layouts", {"namespaces": t.NAMES})
+                status, _ = client.call("/history/layouts", {"namespaces": t.NAMES})
                 polled.append((sent, status))
                 time.sleep(POLL_S)
         finally:
@@ -328,7 +327,7 @@ def cut_off(run: t.Run, follower: int) -> None:
         client = Client(run, port)
         try:
             status, body = client.call(
-                "/v2/distribution/session/next", next_body(session, PARK_MS)
+                "/distribution/session/next", next_body(session, PARK_MS)
             )
             parked.append((status, body, time.monotonic()))
         finally:
@@ -345,13 +344,13 @@ def cut_off(run: t.Run, follower: int) -> None:
     for index in others:
         run.pause(index)
     asks = {
-        "open": ("/v2/distribution/session/open", OPEN, b'"source_not_leader"'),
+        "open": ("/distribution/session/open", OPEN, b'"source_not_leader"'),
         "next": (
-            "/v2/distribution/session/next",
+            "/distribution/session/next",
             next_body(session, 0),
             b'"not_ready"',
         ),
-        "layouts": ("/v2/history/layouts", {"namespaces": t.NAMES}, b'"not_ready"'),
+        "layouts": ("/history/layouts", {"namespaces": t.NAMES}, b'"not_ready"'),
     }
     try:
         parker.join(PARK_MS / 1000 + 5)
@@ -401,7 +400,7 @@ def single(run: t.Run) -> None:
     while True:
         try:
             status, body = run.call(
-                run.http[0], "/v2/distribution/session/open", OPEN, t.MIRROR
+                run.http[0], "/distribution/session/open", OPEN, t.MIRROR
             )
         except (OSError, http.client.HTTPException):
             status, body = 0, b""
@@ -417,7 +416,7 @@ def single(run: t.Run) -> None:
         f"before any write"
     )
     run.positioned()
-    run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+    run.write("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
     run.churn(12, 0)
     idle(run, "single voter", run.http[0], True)
     trailing(run)
@@ -438,7 +437,7 @@ def trailing(run: t.Run) -> None:
 
     def session(client: Client, names: list[list[Any]]) -> str:
         status, body = client.call(
-            "/v2/distribution/session/open", OPEN | {"namespaces": names}
+            "/distribution/session/open", OPEN | {"namespaces": names}
         )
         t.check(status == 200, f"trailing: an Open answered {status} {body[:80]!r}")
         return str(json.loads(body)["session"])
@@ -448,7 +447,7 @@ def trailing(run: t.Run) -> None:
     ) -> tuple[int, bytes]:
         while True:
             status, body = client.call(
-                "/v2/distribution/session/next", next_body(opened, wait_ms, names)
+                "/distribution/session/next", next_body(opened, wait_ms, names)
             )
             if status != 409:  # session_busy: the last answer is still retiring
                 return status, body
@@ -460,12 +459,12 @@ def trailing(run: t.Run) -> None:
     sites = {
         "open": (lambda: client.open(), 200),
         "layouts": (
-            lambda: client.call("/v2/history/layouts", {"namespaces": t.NAMES}),
+            lambda: client.call("/history/layouts", {"namespaces": t.NAMES}),
             200,
         ),
         "file": (
             lambda: client.call(
-                "/v2/history/file", {"namespace": "a", "name": "absent"}
+                "/history/file", {"namespace": "a", "name": "absent"}
             ),
             404,
         ),
@@ -506,7 +505,7 @@ def trailing(run: t.Run) -> None:
 def group(run: t.Run) -> None:
     run.voters()
     run.positioned()
-    run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+    run.write("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
     run.churn(12, 0)
     leader = run.settled()
     follower = (leader + 1) % 3

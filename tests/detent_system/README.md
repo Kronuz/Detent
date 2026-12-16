@@ -40,7 +40,7 @@ The trust fixture uses two real TLS endpoints and requires zero requests to the 
 
 ## Relay pages
 
-`test_system_relay_pages` (`run_relay_pages.py`) runs dense distribution DD3 end to end on three voters, one relay and two agents: one agent reads the authority and builds from records, the other boots 100,000 keys from the relay's page transfer, logging zero bytes hashed to build, to the same root (the root page's content entry at the same position). A clustered rewrite of 55,555 keys made while the relay is stopped (SIGSTOP) then reaches the warm agent as one pages delta, counted in the relay's `/v1/health` `mirror.pages`. `forcing/relay-root-forced.patch` makes every full copy the relay sends name a wrong root; `forcing/relay_pages_forced.sh` runs the test under it with `--expect-refusal`: the agent refuses the transfer and boots from records, to the same root, and its session then takes the delta as records.
+`test_system_relay_pages` (`run_relay_pages.py`) runs dense distribution DD3 end to end on three voters, one relay and two agents: one agent reads the authority and builds from records, the other boots 100,000 keys from the relay's page transfer, logging zero bytes hashed to build, to the same root (the root page's content entry at the same position). A clustered rewrite of 55,555 keys made while the relay is stopped (SIGSTOP) then reaches the warm agent as one pages delta, counted in the relay's `/health` `mirror.pages`. `forcing/relay-root-forced.patch` makes every full copy the relay sends name a wrong root; `forcing/relay_pages_forced.sh` runs the test under it with `--expect-refusal`: the agent refuses the transfer and boots from records, to the same root, and its session then takes the delta as records.
 
 ## Flake forcings
 

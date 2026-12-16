@@ -2,7 +2,7 @@
 
 With no client, once both report ready and have settled, the script reads over --seconds each
 process's rusage (interrupt and package-idle wakeups, CPU) through the usage helper, the
-authority's owner turns (`owner_turn_ns.count` in /v1/health) and the relay's turns (`turns`,
+authority's owner turns (`owner_turn_ns.count` in /health) and the relay's turns (`turns`,
 where its build reports it) and the relay's mirror syncs. It prints one JSON line. The relay syncs every --interval-ms, by
 default once a minute, so the counts show each loop's own deadlines rather than sync traffic.
 

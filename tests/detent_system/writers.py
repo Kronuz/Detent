@@ -85,7 +85,7 @@ class Writers:
             terminal |= (
                 code == 409
                 and reply.get("status") == "conflict"
-                and path in ("/v2/transactions", "/v2/result")
+                and path in ("/transactions", "/result")
             )
             if code == 200 or terminal:
                 if attempts > 1:
@@ -118,7 +118,7 @@ class Writers:
         }
         self.counts["logical_commands"] += 1
         started = time.monotonic()
-        receipt = await self.successful(producer, "/v2/transactions", fields)
+        receipt = await self.successful(producer, "/transactions", fields)
         if receipt.get("generation") != 1 or receipt.get("sequence") != sequence:
             raise RuntimeError(f"unexpected producer receipt: {receipt}")
         if receipt.get("status") not in ("applied", "no_change", "capacity"):
@@ -139,7 +139,7 @@ class Writers:
     async def prepare(self, producer: int) -> None:
         opened = await self.successful(
             producer,
-            "/v2/open",
+            "/open",
             {"expected_generation": 0, "nonce": f"{producer + 1:032x}"},
         )
         if opened.get("generation") != 1:
@@ -187,7 +187,7 @@ class Writers:
     async def verify(self, producer: int) -> None:
         actual = await self.successful(
             producer,
-            "/v2/result",
+            "/result",
             {"generation": 1, "sequence": self.sequences[producer]},
         )
         if actual != self.receipts[producer]:
@@ -197,7 +197,7 @@ class Writers:
             batch = ordinals[offset : offset + 128]
             keys = [f"load{producer}:key{ordinal}" for ordinal in batch]
             reply = await self.successful(
-                producer, "/v2/read", {"namespace": f"load{producer}", "keys": keys}
+                producer, "/read", {"namespace": f"load{producer}", "keys": keys}
             )
             if reply.get("namespace_revision") != self.positions[producer]:
                 raise RuntimeError(

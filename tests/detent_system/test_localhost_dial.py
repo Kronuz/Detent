@@ -100,7 +100,7 @@ def exchange(certificates: Path, port: int) -> tuple[int, dict[str, Any]]:
         context=ssl.create_default_context(cafile=str(certificates / "ca.pem")),
         ports=[0] * 6,
     )
-    return Authority._exchange(fixture, 0, "/v1/health", None, 0, port)  # type: ignore[arg-type]
+    return Authority._exchange(fixture, 0, "/health", None, 0, port)  # type: ignore[arg-type]
 
 
 def squatted(certificates: Path) -> None:

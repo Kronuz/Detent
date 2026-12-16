@@ -5,7 +5,7 @@
 // sync of one follower's state files is held until the test releases it: a write committed by the
 // other two leaves that follower persisting, and the leader's retry of the unanswered append
 // (rpc_timeout) arrives during the write, which admit() refuses. The hold lasts until the follower's
-// `/v1/health` counts a turn that ended with such an input (`peer_retained_io_turns`), then 300 ms
+// `/health` counts a turn that ended with such an input (`peer_retained_io_turns`), then 300 ms
 // more, in which an owner polling at 1 ms takes hundreds of turns (`peer_retained_io_polls`).
 // FreeBSD's completion queue syncs with aio_fsync, in the kernel, past the seam: the test refuses each
 // (EAGAIN, a full AIO queue's answer), so the sync runs on the queue's fallback worker through the seam.
@@ -139,7 +139,7 @@ Writer call(Service &service, std::string path, std::string fields) {
 std::string health(Service &service) {
 	http::Request r;
 	r.method = "GET";
-	r.path = "/v1/health";
+	r.path = "/health";
 	Writer w;
 	detent_test::run_handle(service, r, w);
 	return w.body;
@@ -195,7 +195,7 @@ int main(int argc, char **argv) {
 		auto &leader = *services[*chief];
 		Writer opened;
 		for (unsigned attempt = 0; attempt < 100 && opened.code != 200; ++attempt) {
-			opened = call(leader, "/v2/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
+			opened = call(leader, "/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
 			if (opened.code != 200)
 				std::this_thread::sleep_for(std::chrono::milliseconds(20));
 		}
@@ -209,7 +209,7 @@ int main(int argc, char **argv) {
 			const auto turns_before = counter(service, "peer_retained_io_turns");
 			hold(directories[follower]);
 			++sequence;
-			const auto written = call(leader, "/v2/transactions",
+			const auto written = call(leader, "/transactions",
 									  "\"generation\":1,\"sequence\":" + std::to_string(sequence) +
 										  ",\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:key\",\"value\":{\"default\":" +
 										  std::to_string(sequence) + "}}]");

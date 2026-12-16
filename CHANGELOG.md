@@ -2,12 +2,21 @@
 
 ## Unreleased
 
+### HTTP routes carry no version
+
+- Every route drops its version prefix: `/health`, `/open`, `/close`, `/transactions`,
+  `/read`, `/result`, `/history/{layouts,file}` and `/distribution/session/{open,next,close}`, on
+  the authority and the relay alike. The old paths are `404`; nothing aliases them. The session
+  request's `version` field, the open response's `version` and the frames response's version header
+  are gone with the one session protocol left: a body that carries `version` is
+  `400 invalid_request`.
+
 ### The authority serves sessions only
 
-- `POST /v2/distribution`, the version 1 session body (`force_snapshot`, `after`, `published`,
+- `POST /distribution`, the version 1 session body (`force_snapshot`, `after`, `published`,
   `X-Detent-Window`) and the authority's v1 export (`AuthorizedScope`, `ExportCapture`, the
-  subscription table) are removed. `/v2/distribution/session/{open,next,close}` answers W5 bodies
-  only: a body that is not version 2 is `400 invalid_request`, and `POST /v2/distribution` is `404`.
+  subscription table) are removed. `/distribution/session/{open,next,close}` answers W5 bodies
+  only: `POST /distribution` is `404`.
   Health no longer reports `delivery_captures` or the `subscription_*` counters.
 
 ### detent-authority takes one configuration file
@@ -215,9 +224,9 @@
 
 ### detent-authority readiness
 
-- `detent-authority --status` and `/v1/health` report `"ready":true` only once the node has a leader: it leads,
+- `detent-authority --status` and `/health` report `"ready":true` only once the node has a leader: it leads,
   or it follows a known leader. `detent-authority --daemonize` waits for that when the node alone is a quorum
-  (the single-voter configuration, the quick-start case), so the first `/v2/open` after it succeeds
+  (the single-voter configuration, the quick-start case), so the first `/open` after it succeeds
   without a retry and the quick-start no longer loops on it. With a fixed voter set, `--daemonize`
   returns once the listener is up, as before, and `--status` reports `"ready":false` until a leader
   exists. A follower stays ready only while it hears from its leader within `election_max` (2 s); a
@@ -236,7 +245,7 @@
   frame SHA-256 is unchanged.
 - Hash counters per tier: `paged::built_hash_counts()` and `paged::checked_hash_counts()` (disjoint, each
   only growing), `distribution::frame_hash_counts()` and
-  `delivery::HashStats`, in `CoordinatorStatus::hash`, the relay's `/v1/health` bundle fields
+  `delivery::HashStats`, in `CoordinatorStatus::hash`, the relay's `/health` bundle fields
   `hash_*_bytes` and the agent's log line after each publication.
 
 ### Trusted restart (namespace S3)
@@ -252,7 +261,7 @@
   same way. There is no fallback path.
 - A paced scrub task hashes the selected generation's packs against their owner records at
   `scrub_bytes_per_second` (managed configuration; default 524,288; 0 disables). A damaged pack
-  is reported in the coordinator status, the agent's log and the relay's `/v1/health` bundles
+  is reported in the coordinator status, the agent's log and the relay's `/health` bundles
   (`scrub_passes`, `scrub_damaged_packs`, `scrub_source_failure`).
 - Removed the coordinator's "republish a missing `.read`" path and `PagedPlanBuilder::Republish`;
   `migrate_flat_head` now acts only on a flat (layout 1) base.
@@ -370,7 +379,7 @@
 
 - Removed the `detent_http` library (`detent_http::detent_http`,
   `make_http_poll_source()`, the blocking HTTP client) and its two tests. No
-  Detent daemon serves `GET /v1/snapshot`, so nothing polled it.
+  Detent daemon serves `GET /snapshot`, so nothing polled it.
 - `detent-agent` and `detent get` no longer take `--source-address`,
   `--source-http`, `DETENT_SOURCE_ADDRESS`, `DETENT_SOURCE_HTTP` or the
   `source_address` and `source_http` config fields; each is now an unknown
@@ -544,7 +553,7 @@ answers.
 - The authority answers a command, read or result through an owned stream that keeps the
   connection alive, and a reply over the reply budget is a JSON 503 (`outcome_unknown` for a
   command, `admission_full` for a read) instead of a closed connection.
-- Authority `GET /v1/health` with a body is answered 400 `health_body_forbidden` instead of a
+- Authority `GET /health` with a body is answered 400 `health_body_forbidden` instead of a
   dropped connection.
 - Shutdown answers waiting writers by the outcome contract at once (`begin_shutdown()`).
 

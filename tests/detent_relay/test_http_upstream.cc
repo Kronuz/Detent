@@ -1,5 +1,5 @@
 // The relay's HttpUpstream reading history files in ranges (PLAN.md D138), against a TLS server that
-// answers `/v2/history/file` as a voter does: the whole file only within its reply bound, a range as
+// answers `/history/file` as a voter does: the whole file only within its reply bound, a range as
 // at most the bound from its offset.
 // exact: a file several times the bound mirrors byte for byte, also when the relay asks ranges longer
 // than the bound; a file within one range is one whole request.
@@ -166,7 +166,7 @@ class FileServer {
 	// The answer to one request, and how many of its bytes go out (all but a cut one).
 	std::pair<std::string, std::size_t> answer(std::string_view header, std::string_view body) {
 		std::lock_guard lock(mutex_);
-		if (!header.starts_with("POST /v2/history/file "))
+		if (!header.starts_with("POST /history/file "))
 			return {reply("404 Not Found", "application/json", "{\"error\":\"unknown_endpoint\"}"), SIZE_MAX};
 		if (moved_) {
 			--moved_;
@@ -323,7 +323,7 @@ void exact(Fixture &f, const std::filesystem::path &root) {
 	check(f.server->served() == std::vector<Served>{{0, small.size(), false}});
 	// Its bytes on the wire are the ones the relay's own client wrote (Connection: close, Host first).
 	const std::string asked = "{\"namespace\":\"ns\",\"name\":\"" + name + "\"}";
-	check(f.server->last_request() == "POST /v2/history/file HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer token\r\n"
+	check(f.server->last_request() == "POST /history/file HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer token\r\n"
 									  "Content-Type: application/json\r\nConnection: close\r\nContent-Length: " +
 										  std::to_string(asked.size()) + "\r\n\r\n" + asked);
 	std::cout << "exact: " << bytes.size() << " bytes in " << stats.ranges << " ranges of " << bound << "\n";

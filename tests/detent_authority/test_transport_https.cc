@@ -15,7 +15,7 @@ struct App : http::HttpHandler {
 	std::condition_variable writable_ready;
 	bool writable = false;
 	task::task<void> handle(http::Request &request, http::ResponseWriter &writer) override {
-		if (request.path == "/v1/health") {
+		if (request.path == "/health") {
 			writer.send(200, "healthy");
 			co_return;
 		}

@@ -90,7 +90,7 @@ std::string frames_body(const Response &response, const std::string &session, bo
 	if (response.status != 200)
 		std::cerr << "frames status " << response.status << ": " << response.body << '\n';
 	check(response.status == 200 && response.headers.at("Content-Type") == "application/vnd.detent.frames" &&
-		  response.headers.at("X-Detent-Session-Version") == "2" && response.headers.at("X-Detent-Session") == session &&
+		  response.headers.at("X-Detent-Session") == session &&
 		  response.headers.at("X-Detent-Coding") == (compressed ? "zstd" : "raw") &&
 		  !response.headers.contains("X-Detent-Kind") && !response.headers.contains("X-Detent-Revision"));
 	d::FragmentDecoder decoder(d::UpdateKind::Frames, 256 * 1024 * 1024, compressed);
@@ -260,7 +260,7 @@ int main(int argc, char **argv) {
 		};
 		Response open;
 		for (auto deadline = std::chrono::steady_clock::now() + 5s; std::chrono::steady_clock::now() < deadline;) {
-			open = call("/v2/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
+			open = call("/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
 			if (open.status == 200)
 				break;
 			std::this_thread::sleep_for(20ms);
@@ -281,7 +281,7 @@ int main(int argc, char **argv) {
 					operations += "}}";
 				}
 			}
-			auto reply = call("/v2/transactions", "\"generation\":1,\"sequence\":" + std::to_string(++sequence) +
+			auto reply = call("/transactions", "\"generation\":1,\"sequence\":" + std::to_string(++sequence) +
 													  ",\"namespace\":\"" + name + "\",\"operations\":[" + operations + "]");
 			check(reply.status == 200);
 			rapidjson::Document json;
@@ -290,29 +290,30 @@ int main(int argc, char **argv) {
 			ring[name][json["namespace_revision"].GetUint64()] = std::move(ops);
 		};
 		auto session = [&](std::string_view token, const std::string &follows) {
-			auto opened = request(endpoint, cert, "/v2/distribution/session/open",
-								  "{\"version\":2,\"profile\":1,\"coding\":\"raw\",\"namespaces\":" + follows + "}", token);
+			auto opened = request(endpoint, cert, "/distribution/session/open",
+								  "{\"profile\":1,\"coding\":\"raw\",\"namespaces\":" + follows + "}", token);
 			check(opened.status == 200);
 			rapidjson::Document json;
 			json.Parse(opened.body.c_str());
-			check(json.MemberCount() == 3 && json["version"].GetUint64() == 2);
+			check(json.MemberCount() == 2 && json.HasMember("wait_ms"));
 			return std::string(json["session"].GetString());
 		};
 		auto next = [&](std::string_view token, const std::string &id, const std::string &follows, unsigned wait,
 						const std::string &extra = {}) {
-			return request(endpoint, cert, "/v2/distribution/session/next",
-						   "{\"version\":2,\"session\":\"" + id + "\",\"namespaces\":" + follows + extra +
+			return request(endpoint, cert, "/distribution/session/next",
+						   "{\"session\":\"" + id + "\",\"namespaces\":" + follows + extra +
 							   ",\"wait_ms\":" + std::to_string(wait) + ",\"seal\":18446744073709551615}",
 						   token);
 		};
 		const auto id = session(writer, "[[\"ns\"]]");
-		// A body that is not version 2 is refused on every session route.
+		// A body carrying the removed version field is refused on every session route.
+		const std::string removed = ",\"version\":2";
 		for (const auto &[route, body] : {
 				 std::pair<const char *, std::string>{
-					 "open", "{\"version\":1,\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"ns\"]]}"},
-				 {"next", "{\"version\":1,\"session\":\"" + id + "\",\"namespaces\":[[\"ns\"]],\"wait_ms\":0,\"seal\":0}"},
-				 {"close", "{\"version\":1,\"session\":\"" + id + "\"}"}}) {
-			const auto refused = request(endpoint, cert, std::string("/v2/distribution/session/") + route, body, writer);
+					 "open", "{\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"ns\"]]" + removed + "}"},
+				 {"next", "{\"session\":\"" + id + "\",\"namespaces\":[[\"ns\"]],\"wait_ms\":0,\"seal\":0" + removed + "}"},
+				 {"close", "{\"session\":\"" + id + "\"" + removed + "}"}}) {
+			const auto refused = request(endpoint, cert, std::string("/distribution/session/") + route, body, writer);
 			check(refused.status == 400);
 			check(refused.body.find("invalid_request") != std::string::npos);
 		}
@@ -444,8 +445,8 @@ int main(int argc, char **argv) {
 		}
 		// zstd: the same body.
 		{
-			auto zid = request(endpoint, cert, "/v2/distribution/session/open",
-							   "{\"version\":2,\"profile\":1,\"coding\":\"zstd\",\"namespaces\":[[\"ns\"]]}", writer);
+			auto zid = request(endpoint, cert, "/distribution/session/open",
+							   "{\"profile\":1,\"coding\":\"zstd\",\"namespaces\":[[\"ns\"]]}", writer);
 			rapidjson::Document json;
 			json.Parse(zid.body.c_str());
 			const std::string zs = json["session"].GetString();
@@ -459,8 +460,8 @@ int main(int argc, char **argv) {
 		check(granted.frames.size() == 2 && granted.frames[0].first == "d.x");
 		const auto rid = session(reader, "[[\"ns\"]]");
 		check(next(reader, rid, "[[\"d.x\"]]", 0).status == 403);
-		check(request(endpoint, cert, "/v2/distribution/session/open",
-					  "{\"version\":2,\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"d.x\"]]}", reader)
+		check(request(endpoint, cert, "/distribution/session/open",
+					  "{\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"d.x\"]]}", reader)
 				  .status == 403);
 		const auto wid = session(watcher, "[]," "\"all\":0");
 		auto all = decode(frames_body(next(watcher, wid, "[]", 0, ",\"all\":0"), wid, false));
@@ -482,7 +483,7 @@ int main(int argc, char **argv) {
 			  advanced.frames.empty());
 		// Sessions: another principal's is forbidden, a closed one has expired.
 		check(next(reader, id, "[[\"ns\"]]", 0).status == 403);
-		check(request(endpoint, cert, "/v2/distribution/session/close", "{\"version\":2,\"session\":\"" + id + "\"}",
+		check(request(endpoint, cert, "/distribution/session/close", "{\"session\":\"" + id + "\"}",
 					  writer)
 				  .status == 204);
 		check(next(writer, id, "[[\"ns\"]]", 0).status == 410);

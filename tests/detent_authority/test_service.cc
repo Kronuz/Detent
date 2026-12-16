@@ -26,7 +26,7 @@ struct Read {
 };
 void start_read(Service &service, Read &read, std::string_view token, std::string_view keys) {
 	read.request.method = "POST";
-	read.request.path = "/v2/read";
+	read.request.path = "/read";
 	read.request.headers.emplace_back("Authorization", "Bearer " + std::string(token));
 	read.run = std::make_unique<detent_test::Async>(service, read.request, read.writer, keys);
 }
@@ -315,7 +315,7 @@ int main() {
 		auto read_only = options(directory.string() + "-read-only");
 		read_only.credentials.front().publish = false;
 		Service service(std::move(read_only));
-		for (const auto *path : {"/v2/open", "/v2/close", "/v2/transactions"}) {
+		for (const auto *path : {"/open", "/close", "/transactions"}) {
 			http::Request request;
 			request.method = "POST";
 			request.path = path;
@@ -328,7 +328,7 @@ int main() {
 			}
 			assert(rejected);
 		}
-		for (const auto *path : {"/v2/read"}) {
+		for (const auto *path : {"/read"}) {
 			http::Request request;
 			request.method = "POST";
 			request.path = path;
@@ -344,7 +344,7 @@ int main() {
 		Service service(options(directory));
 		Writer opened;
 		for (unsigned attempt = 0; attempt < 20; ++attempt) {
-			opened = call(service, "/v2/open", open);
+			opened = call(service, "/open", open);
 			if (opened.code == 200) {
 				break;
 			}
@@ -358,13 +358,13 @@ int main() {
 		auto at = duplicate.find("\"default\":10");
 		assert(at != std::string::npos);
 		duplicate.replace(at, std::string("\"default\":10").size(), "\"default\":10,\"default\":99");
-		assert(call(service, "/v2/transactions", duplicate).code == 400);
-		auto applied = call(service, "/v2/transactions", transaction);
+		assert(call(service, "/transactions", duplicate).code == 400);
+		auto applied = call(service, "/transactions", transaction);
 		assert(applied.code == 200 && applied.body.find("\"revision\":1") != std::string::npos);
-		assert(call(service, "/v2/transactions", transaction).body == applied.body);
+		assert(call(service, "/transactions", transaction).body == applied.body);
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 		http::Request probe;
-		probe.path = "/v1/health";
+		probe.path = "/health";
 		probe.method = "GET";
 		Writer health;
 		detent_test::run_handle(service, probe, health);
@@ -405,14 +405,32 @@ int main() {
 #endif
 #endif
 
-		auto read = call(service, "/v2/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
+		auto read = call(service, "/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
 		assert(read.code == 200 && read.body.find("\"default\":10") != std::string::npos &&
 			   read.body.find("\"key_revisions\":{\"ns:key\":1}") != std::string::npos);
-		assert(call(service, "/v2/read", "\"namespace\":\"private\",\"keys\":[]").code == 400);
+		assert(call(service, "/read", "\"namespace\":\"private\",\"keys\":[]").code == 400);
 		// The one-shot distribution route is gone: sessions are the only delivery.
-		assert(call(service, "/v2/distribution", "\"namespace\":\"ns\"").code == 404);
+		assert(call(service, "/distribution", "\"namespace\":\"ns\"").code == 404);
+		// No route carries a version prefix.
+		for (const char *prefix : {"/v1", "/v2"}) {
+			for (const char *route : {"/open", "/close", "/transactions", "/read", "/result", "/history/layouts",
+									  "/history/file", "/distribution/session/open", "/distribution/session/next",
+									  "/distribution/session/close"})
+				assert(call(service, std::string(prefix) + route, "\"namespace\":\"ns\"").code == 404);
+			http::Request prefixed_health;
+			prefixed_health.path = std::string(prefix) + "/health";
+			prefixed_health.method = "GET";
+			prefixed_health.headers.emplace_back("Authorization", "Bearer 0123456789abcdef0123456789abcdef");
+			Writer prefixed_health_reply;
+			try {
+				detent_test::run_handler(service, prefixed_health, prefixed_health_reply);
+			} catch (const http::RequestRejected &error) {
+				prefixed_health_reply.code = error.status();
+			}
+			assert(prefixed_health_reply.code == 404);
+		}
 		http::Request unauthorized;
-		unauthorized.path = "/v2/open";
+		unauthorized.path = "/open";
 		unauthorized.method = "POST";
 		bool rejected = false;
 		try {
@@ -424,7 +442,7 @@ int main() {
 		for (const auto &token : {std::string("0123456789abcdef0123456789abcdee"),
 								  std::string("0123456789abcdef0123456789abcdeff"), std::string(129, 'a')}) {
 			http::Request invalid;
-			invalid.path = "/v2/open";
+			invalid.path = "/open";
 			invalid.headers.emplace_back("Authorization", "Bearer " + token);
 			bool denied = false;
 			try {
@@ -440,12 +458,12 @@ int main() {
 		Service service(options(directory.string() + "-admission"));
 		std::vector<http::Request> held(16);
 		for (auto &request : held) {
-			request.path = "/v2/open";
+			request.path = "/open";
 			request.headers.emplace_back("Authorization", "Bearer 0123456789abcdef0123456789abcdef");
 			request.extension = service.create_extension(request);
 		}
 		http::Request excess;
-		excess.path = "/v2/open";
+		excess.path = "/open";
 		excess.headers.emplace_back("Authorization", "Bearer 0123456789abcdef0123456789abcdef");
 		bool rejected = false;
 		try {
@@ -463,17 +481,17 @@ int main() {
 		Service service(options(directory));
 		Writer retained;
 		for (unsigned attempt = 0; attempt < 20; ++attempt) {
-			retained = call(service, "/v2/result", "\"generation\":1,\"sequence\":1");
+			retained = call(service, "/result", "\"generation\":1,\"sequence\":1");
 			if (retained.code == 200) {
 				break;
 			}
 			std::this_thread::sleep_for(std::chrono::milliseconds(20));
 		}
 		assert(retained.code == 200 && retained.body.find("\"revision\":1") != std::string::npos);
-		assert(call(service, "/v2/transactions", transaction).code == 200);
+		assert(call(service, "/transactions", transaction).code == 200);
 		http::Request request;
 		request.method = "POST";
-		request.path = "/v2/read";
+		request.path = "/read";
 		request.headers.emplace_back("Authorization", "Bearer 0123456789abcdef0123456789abcdef");
 		detent_test::intake(service, request, "{" + authority + "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]}");
 		detent_test::run_handle(service, request, delayed);
@@ -490,7 +508,7 @@ int main() {
 			}
 			groups += "\"region:group" + std::to_string(index) + "\":1";
 		}
-		auto wide = call(service, "/v2/transactions",
+		auto wide = call(service, "/transactions",
 						 "\"generation\":1,\"sequence\":2,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:"
 						 "wide\",\"value\":{\"default\":1,\"overrides\":{" +
 							 groups + "}}}]");
@@ -507,20 +525,20 @@ int main() {
 		Writer ordinary;
 		auto ready_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
 		do {
-			ordinary = call(service, "/v2/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
+			ordinary = call(service, "/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
 			if (ordinary.code != 503) {
 				break;
 			}
 			std::this_thread::sleep_for(std::chrono::milliseconds(20));
 		} while (std::chrono::steady_clock::now() < ready_deadline);
 		assert(ordinary.code == 200);
-		auto oversized = call(service, "/v2/read", "\"namespace\":\"ns\",\"keys\":[\"ns:wide\"]");
+		auto oversized = call(service, "/read", "\"namespace\":\"ns\",\"keys\":[\"ns:wide\"]");
 		assert(oversized.code == 413 && oversized.body.find("reply_bound") != std::string::npos);
 		// Counted reads wait for existing egress credit without allocating a
 		// second body. Original write settlement releases the same reservation.
 		auto deferred_read = [&](Read &read) {
 			read.request.method = "POST";
-			read.request.path = "/v2/read";
+			read.request.path = "/read";
 			read.request.headers.emplace_back("Authorization", "Bearer 0123456789abcdef0123456789abcdef");
 			read.run = std::make_unique<detent_test::Async>(
 				service, read.request, read.writer, "{" + authority + "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]}");
@@ -535,7 +553,7 @@ int main() {
 		deferred_read(second);
 		http::Request probe;
 		probe.method = "GET";
-		probe.path = "/v1/health";
+		probe.path = "/health";
 		auto quota_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
 		for (;;) {
 			Writer writer;
@@ -580,13 +598,13 @@ int main() {
 		Service service(std::move(constrained));
 		http::Request held;
 		held.method = "POST";
-		held.path = "/v2/read";
+		held.path = "/read";
 		held.headers.emplace_back("Authorization", "Bearer 0123456789abcdef0123456789abcdef");
 		held.extension = service.create_extension(held);
 		http::Request rejected;
 		rejected.method = held.method;
 		rejected.headers = held.headers;
-		rejected.path = "/v2/transactions";
+		rejected.path = "/transactions";
 		bool pressure = false;
 		try {
 			rejected.extension = service.create_extension(rejected);
@@ -597,7 +615,7 @@ int main() {
 		held.extension.reset();
 		Writer committed;
 		for (unsigned attempt = 0; attempt < 100; ++attempt) {
-			committed = call(service, "/v2/transactions",
+			committed = call(service, "/transactions",
 							 "\"generation\":1,\"sequence\":3,\"namespace\":\"ns\",\"operations\":[{\"key\":"
 							 "\"ns:pressure\",\"value\":{\"default\":1}}]");
 			if (committed.code != 503) {
@@ -618,7 +636,7 @@ int main() {
 		auto &service = *owner;
 		Writer opened;
 		for (unsigned attempt = 0; attempt < 100; ++attempt) {
-			opened = call(service, "/v2/open", open);
+			opened = call(service, "/open", open);
 			if (opened.code == 200)
 				break;
 			std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -642,13 +660,13 @@ int main() {
 				   ",\"namespace\":\"ns\",\"operations\":[" + operations + "]";
 		};
 		assert(large(1).size() > 240000 && large(1).size() + authority.size() + 2 < 256 * 1024);
-		auto changed = call(service, "/v2/transactions", large(1));
+		auto changed = call(service, "/transactions", large(1));
 		assert(changed.code == 200 && changed.body.find("\"status\":\"applied\"") != std::string::npos);
-		auto unchanged = call(service, "/v2/transactions", large(2));
+		auto unchanged = call(service, "/transactions", large(2));
 		assert(unchanged.code == 200 && unchanged.body.find("\"status\":\"no_change\"") != std::string::npos);
-		assert(call(service, "/v2/transactions", large(1)).body == changed.body);
+		assert(call(service, "/transactions", large(1)).body == changed.body);
 		http::Request probe;
-		probe.path = "/v1/health";
+		probe.path = "/health";
 		probe.method = "GET";
 		auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
 		for (;;) {
@@ -694,7 +712,7 @@ int main() {
 			assert(std::chrono::steady_clock::now() < backlog_deadline);
 			std::this_thread::sleep_for(std::chrono::milliseconds(5));
 		}
-		auto progress = call(service, "/v2/transactions",
+		auto progress = call(service, "/transactions",
 							 "\"generation\":1,\"sequence\":3,\"namespace\":\"ns\",\"operations\":[{\"key\":"
 							 "\"ns:heavy0\",\"value\":{\"default\":42}}]");
 		assert(progress.code == 200 && progress.body.find("\"revision\":2") != std::string::npos);
@@ -795,7 +813,7 @@ int main() {
 		auto ready = [&](Service &service) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 100 && opened.code != 200; ++attempt) {
-				opened = call(service, "/v2/open", open);
+				opened = call(service, "/open", open);
 				if (opened.code != 200)
 					std::this_thread::sleep_for(std::chrono::milliseconds(20));
 			}
@@ -810,8 +828,8 @@ int main() {
 		{
 			Service service(limited(1));
 			ready(service);
-			assert(call(service, "/v2/transactions", keyed(1, "ns:a")).code == 200);
-			auto full = call(service, "/v2/transactions", keyed(2, "ns:b"));
+			assert(call(service, "/transactions", keyed(1, "ns:a")).code == 200);
+			auto full = call(service, "/transactions", keyed(2, "ns:b"));
 			assert(full.code == 429 && full.body.find("\"capacity\"") != std::string::npos);
 			refused = full.body;
 		}
@@ -830,12 +848,12 @@ int main() {
 			Service service(limited(2));
 			Writer retried;
 			for (unsigned attempt = 0; attempt < 100 && retried.code != 429; ++attempt) {
-				retried = call(service, "/v2/transactions", keyed(2, "ns:b"));
+				retried = call(service, "/transactions", keyed(2, "ns:b"));
 				if (retried.code != 429)
 					std::this_thread::sleep_for(std::chrono::milliseconds(20));
 			}
 			assert(retried.body == refused);
-			assert(call(service, "/v2/transactions", keyed(3, "ns:b")).code == 200);
+			assert(call(service, "/transactions", keyed(3, "ns:b")).code == 200);
 		}
 		std::filesystem::remove_all(raise);
 		std::filesystem::remove_all(raise.string() + ".history");
