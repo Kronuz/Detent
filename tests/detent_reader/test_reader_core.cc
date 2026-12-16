@@ -9,6 +9,7 @@
 #include "lazy_page_access.hh"
 #include "prepared_reader.hh"
 #include "testing.hh"
+#include "thread_count.hh"
 #include <algorithm>
 #include <atomic>
 #include <climits>
@@ -1232,20 +1233,6 @@ void shared_chain(const std::filesystem::path &root) {
 		                         " bytes more: the full segment (" + std::to_string(full) + ") was not offered");
 }
 // The process's threads as the kernel counts them: nothing a sanitizer takes for synchronization.
-std::size_t threads() {
-#ifdef __APPLE__
-	thread_act_array_t list = nullptr;
-	mach_msg_type_number_t count = 0;
-	CHECK(::task_threads(::mach_task_self(), &list, &count) == KERN_SUCCESS);
-	for (mach_msg_type_number_t i = 0; i != count; ++i)
-		::mach_port_deallocate(::mach_task_self(), list[i]);
-	::vm_deallocate(::mach_task_self(), vm_address_t(list), count * sizeof *list);
-	return count;
-#else
-	const std::filesystem::directory_iterator tasks("/proc/self/task");
-	return std::size_t(std::distance(std::filesystem::begin(tasks), std::filesystem::end(tasks)));
-#endif
-}
 // A fork while a lookup adopts a segment: the fork waits for the adoption or the adoption for the fork,
 // and neither process maps any file of the store once it closes the handle. The writer maps its newest
 // generations, so it is gone before the fork: what the count sees then is the handle's alone.
@@ -1275,7 +1262,7 @@ void fork_adoption(const std::filesystem::path &root) {
 			std::this_thread::yield();
 	}, &race);
 	// Detached: a reader that ends before the fork is no unjoined thread for the child's TSan to report.
-	const auto before = threads();
+	const auto before = t::thread_count();
 	std::atomic<std::int64_t> read{0};
 	std::thread([&] {
 		adopting = true;
@@ -1300,7 +1287,7 @@ void fork_adoption(const std::filesystem::path &root) {
 		std::_Exit(!ok ? 3 : left ? 4 : 0);
 	}
 	race.parked = 2; // a fork that did not wait still ends the reader's park
-	while (read.load(std::memory_order_acquire) == 0 || threads() != before)
+	while (read.load(std::memory_order_acquire) == 0 || t::thread_count() != before)
 		std::this_thread::yield();
 	x::LazyPageTesting::install(nullptr, nullptr);
 	int status = 0;
@@ -1328,10 +1315,10 @@ void fork_after_lookup(const std::filesystem::path &root) {
 	} // the writer maps its newest generation: gone, so the child's count is the handle's alone
 	Opened r(store);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 1); // attaches and verifies the page the reader reads
-	const auto before = threads();
+	const auto before = t::thread_count();
 	std::atomic<std::int64_t> read{0}; // acquired by the parent only, after the fork
 	std::thread([&] { read.store(get(r.handle, "t:rev", DETENT_OK), std::memory_order_release); }).detach();
-	while (threads() != before) // the reader has exited, and nothing orders its reads before the fork
+	while (t::thread_count() != before) // the reader has exited, and nothing orders its reads before the fork
 		std::this_thread::yield();
 	const auto child = ::fork();
 	CHECK(child >= 0);
