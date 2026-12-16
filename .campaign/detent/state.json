@@ -15528,6 +15528,21 @@
         "todo": "ae9b940d"
       },
       "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says ready for review; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T05:27:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T05:27:47",
+      "by": "campaign",
+      "closed": "landed: install-no-rpm-tooling at Detent:664c99d6 (merge 35fd969b)",
+      "id": "msg-1320",
+      "settles": {
+        "todo": "05b2df45"
+      },
+      "text": "to do, critical path first:\ntodo: land install-no-rpm-tooling (nothing keeps it from landing; new): `campaign land install-no-rpm-tooling`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
