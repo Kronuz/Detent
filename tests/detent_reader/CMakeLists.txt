@@ -42,6 +42,12 @@ if(TARGET detent::testing_store)
 endif()
 
 if(TARGET detent::reader_shared)
+  # Release 1's frozen C ABI, compiled as C against the shared library (docs/DEPENDENCY_UPGRADES.md).
+  enable_language(C)
+  add_executable(test_reader_abi test_reader_abi.c)
+  target_include_directories(test_reader_abi PRIVATE "${detent_version_include}")
+  target_link_libraries(test_reader_abi PRIVATE detent::reader_shared)
+  add_test(NAME test_reader_abi COMMAND test_reader_abi)
   # The shared libraries export only their C ABI (docs/design/client-local-source.md D6).
   add_test(NAME test_reader_exports COMMAND ${CMAKE_COMMAND}
     -DLIBRARY=$<TARGET_FILE:detent_reader_shared> -DLIST=${PROJECT_SOURCE_DIR}/src/detent_reader/exports.list -P ${CMAKE_CURRENT_SOURCE_DIR}/check_exports.cmake)

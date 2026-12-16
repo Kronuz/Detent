@@ -1,9 +1,10 @@
-> Status: CURRENT (2026-11-18) how `detent-authority` refuses a directory of another storage format, read from `src/detent_authority/service_runtime.cc`.
+> Status: CURRENT (2026-12-16) how `detent-authority` refuses a directory of a storage format it does not read, read from `src/detent_authority/service_runtime.cc`.
 
 # Format refusal
 
-Detent reads one storage format. A voter started on a journal written in another format exits
-nonzero with a named error; it does not replay, fence and wait.
+A voter reads the storage formats its release reads: release 1 reads format 2. A voter started on a
+directory of another format exits nonzero with a named error before its journal opens, and changes
+nothing; it does not replay, fence and wait.
 
 ## The stamp
 
@@ -26,10 +27,16 @@ not match it, so the collector and the peer reader never touch it).
    naming it and the failure. If recovery succeeds, the directory reads as format 2 and is
    stamped before admission.
 
-The error reads `authority storage format error: <directory> is in storage format 1 (no format
-stamp, and it does not read as format 2: <failure>), this build expects storage format 2; Detent
-keeps no compatibility, so start from an empty directory`. The service constructor throws it, and
-`detent-authority` prints it and exits 1.
+A stamped refusal reads `authority storage format error: <directory> is in storage format N; this
+build reads storage format 2; run a Detent release that reads format N (the directory is unchanged)`,
+and an unreadable stamp `authority storage format error: <directory> has an unreadable format stamp;
+this build reads storage format 2 (the directory is unchanged)`. Both run before the journal opens,
+so the journal and history directories are byte-identical afterwards. An unstamped journal that does
+not replay reads `... is in storage format 1 (no format stamp, and it does not read as format 2:
+<failure>); this build reads storage format 2; run a Detent release that reads format 1`; that check
+replays, so the message makes no claim about the directory. No refusal suggests deleting anything:
+the directory is the cluster's acknowledged state, and the remedy is the release that reads it. The
+service constructor throws the error, and `detent-authority` prints it and exits 1.
 
 ## Startup failures settle the constructor
 
@@ -43,17 +50,29 @@ settled and the same handler fences the service.
 | Format | Directories |
 |---|---|
 | 1 | Written before `Detent:53abd637` (image magic `DTAIMG01`, no namespace directory), among them the journals of 2026-10-23. Refused. |
-| 2 | Written by this build. Current. |
+| 2 | Release 1 reads and writes it. Current. |
 
-Bump `storage_format` with any change to a stored or replicated byte layout: a magic, a command,
-image, history or layout field, the encoding of a value. Nothing migrates. A change that a replay
-reads without failing is not detected in an unstamped directory, so a bump is what keeps a stamped
-one honest.
+## Changing the format
+
+Every change to a stored or replicated byte (a magic, a command, image, history or layout field, the
+encoding of a value) takes two releases ([upgrade and
+rollback](../DEPENDENCY_UPGRADES.md#upgrade-and-rollback)):
+
+1. Release K reads formats F and F', accepts either stamp, and stamps and writes F.
+2. Release K+1 stamps and writes F', and still reads F.
+
+So a one-release rollback always finds a stamp its release reads. A directory two formats away, or
+a change that skipped the two steps, is refused by the stamp, before the journal opens, and the
+remedy the message names is the release that reads it. A change a replay reads without failing is
+not detected in an unstamped directory, so the stamp is what keeps a stamped one honest. A pinned
+library's own format (the journal's turn-log version, consensus's hello range and feature level)
+refuses a newer format as unsupported, never as damage.
 
 ## Tests
 
 `tests/detent_authority/test_format_refusal.cc` (`test_authority_format_refusal`) starts voters on
 a stamped format 2 directory (opens), the same directory with its stamp removed (opens and is
-stamped), a format 1 journal built by `Detent:53abd637^`, unstamped and stamped 1 (refused naming
-both formats), a stamp of 3 and an unreadable stamp (refused), and a corrupt manifest (the start
-settles with its error). Each start runs under a 20 s watchdog.
+stamped), stamps of 1 and 3 and an unreadable stamp (each refused with its exact text), and a
+corrupt manifest, stamped (the start settles with its error) and unstamped (refused as format 1).
+Every refusal leaves the journal and history directories byte-identical: the test compares each
+entry's type, mode and bytes before and after. Each start runs under a 20 s watchdog.

@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <string>
 #include <thread>
 #include <unistd.h>
@@ -65,6 +66,37 @@ std::string read(const fs::path &path) {
 	return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
 bool has(const std::string &text, const std::string &part) { return text.find(part) != std::string::npos; }
+// Every entry under `roots`, by path: its type, mode and bytes. Two equal trees are byte-identical.
+using Tree = std::map<std::string, std::string>;
+Tree tree(std::initializer_list<fs::path> roots) {
+	Tree out;
+	for (const auto &root : roots)
+		for (const auto &entry : fs::recursive_directory_iterator(root)) {
+			const auto status = entry.symlink_status();
+			auto &value = out[entry.path().string()];
+			value = std::to_string(int(status.type())) + ":" + std::to_string(int(status.permissions())) + ":";
+			if (status.type() == fs::file_type::regular)
+				value += read(entry.path());
+		}
+	return out;
+}
+// The refusal of a stamped directory: both formats, the release that reads it, nothing deleted.
+std::string stamped_refusal(const fs::path &directory, unsigned format) {
+	return "authority storage format error: " + directory.string() + " is in storage format " + std::to_string(format) +
+		   "; this build reads storage format 2; run a Detent release that reads format " + std::to_string(format) +
+		   " (the directory is unchanged)";
+}
+// Starts a voter that must refuse `directory`: returns the refusal, after checking that the journal and
+// history directories are byte-identical to what they were before the start.
+std::string refuse(const fs::path &directory, const fs::path &history) {
+	const auto before = tree({directory, history});
+	auto refusal = start(directory);
+	require(!refusal.empty(), "the start is refused");
+	require(tree({directory, history}) == before, "the refusal changes nothing, after '" + refusal + "'");
+	require(!has(refusal, "empty directory") && !has(refusal, "delete") && !has(refusal, "remove"),
+			"the refusal never suggests deleting, got '" + refusal + "'");
+	return refusal;
+}
 } // namespace
 int main() {
 	auto directory = fs::current_path() / ".scratch" / ("authority-format-" + std::to_string(getpid()));
@@ -84,21 +116,21 @@ int main() {
 	require(start(directory).empty(), "an unstamped journal of format 2 opens");
 	require(read(history / "format") == current, "an unstamped journal of format 2 is stamped on open");
 
-	// A journal stamped format 1 is refused naming both formats; it neither fences nor waits.
+	// A journal stamped format 1 is refused naming both formats and the remedy, changing nothing; it
+	// neither fences nor waits.
 	stamp(history, "detent authority storage format 1\n");
-	auto refused = start(directory);
-	require(has(refused, "storage format 1") && has(refused, "storage format 2") && !has(refused, "fenced"),
-			"a journal stamped format 1 is refused naming both formats, got '" + refused + "'");
-	require(read(history / "format") == "detent authority storage format 1\n", "the refusal leaves the stamp");
+	auto refused = refuse(directory, history);
+	require(refused == stamped_refusal(directory, 1), "a journal stamped format 1 is refused, got '" + refused + "'");
 
-	// A newer stamp, or an unreadable one, is refused the same way.
+	// A newer format: the stamp is the one check that runs before the journal opens, so a stamp of 3
+	// over this journal is what a release reading format 3 leaves behind for a rollback.
 	stamp(history, "detent authority storage format 3\n");
-	refused = start(directory);
-	require(has(refused, "storage format 3") && has(refused, "storage format 2"),
-			"format 3 is refused naming both, got '" + refused + "'");
+	refused = refuse(directory, history);
+	require(refused == stamped_refusal(directory, 3), "format 3 is refused, got '" + refused + "'");
 	stamp(history, "garbage");
-	refused = start(directory);
-	require(has(refused, "unreadable format stamp") && has(refused, "storage format 2"),
+	refused = refuse(directory, history);
+	require(refused == "authority storage format error: " + directory.string() +
+						   " has an unreadable format stamp; this build reads storage format 2 (the directory is unchanged)",
 			"an unreadable stamp is refused, got '" + refused + "'");
 
 	// The refusals changed nothing: the stamp restored, the journal recovers.
@@ -114,9 +146,11 @@ int main() {
 
 	// Unstamped, a journal that does not read as format 2 is format 1, naming both and the failure.
 	fs::remove(history / "format");
-	refused = start(directory);
-	require(has(refused, "storage format 1") && has(refused, "does not read as format 2") &&
-				has(refused, "storage format 2") && !fs::exists(history / "format"),
+	refused = refuse(directory, history);
+	const auto prefix = "authority storage format error: " + directory.string() +
+						" is in storage format 1 (no format stamp, and it does not read as format 2: ";
+	const std::string suffix = "); this build reads storage format 2; run a Detent release that reads format 1";
+	require(refused.starts_with(prefix) && refused.ends_with(suffix) && !fs::exists(history / "format"),
 			"an unstamped journal that does not read is refused as format 1, got '" + refused + "'");
 
 	fs::remove_all(directory);
