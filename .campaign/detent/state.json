@@ -59373,10 +59373,173 @@
         "tests/detent_relay/read_lease_measure.py",
         "tests/detent_relay/test_relay_follower_trailing.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-16T09:09:26",
+          "ci_skipped": "CI 49837907110 at the merged tree 5284fc07: every job passed except ci / macos-arm64, cancelled unstarted on 3 attempts (runner queue). The quest's code passed the full matrix incl. macos-arm64 at 84da21f1 (run 49818791953); the merge adds only ci-asserts-on's workflow edit, green on main incl. macos-arm64 at 3499b98d (run 49832326322)",
+          "commit": "7d7e75746851e1b40a075a7c578ef48ea9f6598e",
+          "criteria": {
+            "A1": "D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md; design re-review APPROVE at e3b2b905 (accepted)",
+            "A2": "261216-030946-cd81a9 (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files), 261216-030946-2d2f87 (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files), 261216-030947-e40ebd (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files), 261216-030957-e8ccba (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files), 261216-030959-047683 (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files); fails without: 261215-223411-24f027, 261215-223416-25e8f6, 261215-223420-17fe3e, 261215-223425-4241f2, 261215-223429-74cef3, 261215-223433-1b3fca, 261215-223437-3273c8, 261216-031002-d14827",
+            "A3": "261216-074937-a8cbb5, 261216-074938-6ccb80, 261216-074938-87a313, 261216-074939-d04a8e, 261216-074938-0d7d29, 261216-074938-4ff129; fails without: 261216-062433-25f4a1",
+            "A4": "docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md",
+            "A5": "261216-030947-18dac6 (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files), 261216-030948-065b41 (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files), 261216-030948-a32e8e (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files), 261216-030948-76ba53 (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files), 261216-030948-3766d1 (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files), 261216-030949-e7acd1 (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files), 261216-030949-d161bb (passed at 9b2f14f2579a; only 2 merges from main since, none touching its files); fails without: 261216-062435-61a91d"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "b049007ee927b2074539313638580308d4b68c9b",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-031005-ea872f",
+              "level": "light",
+              "seconds": 604.6,
+              "state": "done",
+              "what": "voter-read-freshness check native at b049007ee927"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "b049007ee927b2074539313638580308d4b68c9b",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-031008-492f5e",
+              "level": "none",
+              "seconds": 4.8,
+              "state": "done",
+              "what": "voter-read-freshness check pins at b049007ee927"
+            }
+          ],
+          "final": true,
+          "from": "36e94a6f7ba5df5cbb1a9f5fc602d4c2c1c4ad43",
+          "reason": "",
+          "tested": "2ef76af4024a8f0942b3f105498b75cb2cad776b"
+        }
+      ],
       "lenses": [
         "correctness",
         "design"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-07T05:30:05",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7d7e75746851",
+          "at": "2026-12-07T05:30:05",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead on Blocked 1-2. (2) A1: cite D185 (design approved at round 2) with D145 in the Evidence row; both are in PLAN.md's Decisions table. (1) M1: first read the clean strict A/B (329328, 77dd1a at main; f7fded, fc3831 at the branch) whole. If leader CPU at 333 Opens/s stays more than 10% above main's or a follower's Open p99 more than 5 ms above, take (a): coalesce rounds inside the quest (one round in flight per owner, requests arriving while it flies ride the next round, plus a gather bounded by the Open p99 budget), with the mechanism and its bound written into docs/design/voter-read-freshness.md 'Built' and the change sent to the design reviewer as a delta. Write the Next-under-writes probe ordering (probe beside the data flights) as a proposed consensus quest in your journal (outcome, file set, criteria) for the lead to create; don't change consensus here. (b) and (c) change A3's gate or D144 and are the owner's: the lead reports them, you don't wait on them."
+        },
+        {
+          "announced": {
+            "at": "2026-12-07T05:35:40",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7d7e75746851",
+          "at": "2026-12-07T05:35:40",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "Lead on the gather design check: a design-delta reviewer is reviewing 'Gather' at Detent:5a350d49 (review file reviews/voter-read-freshness-design-gather.md). The follower-served leader-CPU question goes to the owner with that review's answer. Don't push the branch until the macOS rerun of CI 47787517387 ends; then push. Waiting."
+        },
+        {
+          "announced": {
+            "at": "2026-12-07T07:14:29",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7d7e75746851",
+          "at": "2026-12-07T07:14:29",
+          "by": "lead",
+          "id": "msg-3",
+          "text": "Lead, owner's D187(2) on G2: when a follower serves the Opens, A3's leader-CPU gate reads as cluster CPU per Open (every member's CPU) against main's leader-served cost per Open; the leader-served gate stays +10% of main's. D187(3): the probes 5d96c6 and 47a113 are the owner's to cancel (the lead's cancel was refused too); they may still run ahead of the fit. Fold both into the design's cost model and the Evidence."
+        },
+        {
+          "announced": {
+            "at": "2026-12-07T09:33:07",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7d7e75746851",
+          "at": "2026-12-07T09:33:07",
+          "by": "lead",
+          "id": "msg-4",
+          "text": "lead: design review of 'Lease' at 444fc1a0 is running (design lens). consensus-read-lease is created (Kronuz/consensus, high, after consensus-lazy-membership-await); this quest is after it, and the lead bumps the consensus pin in cmake/dependencies.json. Implementation waits for the review verdict; park until then."
+        },
+        {
+          "announced": {
+            "at": "2026-12-07T11:23:54",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7d7e75746851",
+          "at": "2026-12-07T11:23:54",
+          "by": "lead",
+          "id": "msg-5",
+          "text": "lead: L5 settled by the owner (D191): bounded-stale follower answers (about 988 ms real time), leader answers linearizable, vote guard kept. The quest's Outcome, A2 and A3 are restated (Detent:17eb3e34); the implementation updates docs/USAGE.md (the old 'confirmed current' promise) and the authority reference to D191's wording. R1-R3 confirmation jobs are queued; the lead accepts the design on them."
+        },
+        {
+          "announced": {
+            "at": "2026-12-07T12:01:42",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7d7e75746851",
+          "at": "2026-12-07T12:01:42",
+          "by": "lead",
+          "id": "msg-6",
+          "text": "lead: the Lease design is accepted (D192, Detent:9d60b8d3) on the R1-R3 and L1 model jobs. Implementation waits for consensus-read-lease to land and its pin (it starts when consensus-committed-membership frees the consensus files); park until then."
+        },
+        {
+          "announced": {
+            "at": "2026-12-13T21:44:44",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7d7e75746851",
+          "at": "2026-12-13T21:44:43",
+          "by": "lead",
+          "id": "msg-7",
+          "text": "Lead: Blocked on 1 answered by D212, option 1: new quest consensus-append-answer-overlap (a follower answers heartbeats and lease grants while a persist is outstanding, acks only durable entries). This quest lands after it and the consensus pin bump; then rerun the lease probe, A2/A3/A5 and the mutants at the new head."
+        },
+        {
+          "announced": {
+            "at": "2026-12-15T17:08:12",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7d7e75746851",
+          "at": "2026-12-15T17:08:12",
+          "by": "lead",
+          "id": "msg-8",
+          "text": "Lead ruling on F1 site 3 (v1 session reads, service_runtime.cc:1647): no v1 value test. The site shares the one fix (Node::output_pending in the owner's sleep condition) that mutant output-untaken removes and test_relay_read_lease kills through site 2; v1 sessions are deleted by namespace-s6-authority-delete, which lands after this quest (D190: one session protocol), so a v1 harness client would be thrown away. Record site 3 as covered by the shared condition and its mutant."
+        },
+        {
+          "announced": {
+            "at": "2026-12-16T00:43:44",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7d7e75746851",
+          "at": "2026-12-16T00:43:44",
+          "by": "lead",
+          "id": "msg-9",
+          "text": "Lead ruling 49 (output-untaken.patch): delete the patch; a mutant no test can kill is not evidence. F1 is confirmed by its value tests (the idle /v2/read bounds in read_lease 261216-003630-206d4e and native 261216-003706-b749f3), not by a mutant. Keep output_pending in the sleep condition only if probe 261216-003703-ec9dd6 shows it buys the ~1 ms the journal describes (head vs mutant p50); if the two arms match within the A/A spread, remove it too (one wake path: the waiter every Node call leaves), with that probe cited. Superseded jobs: listed, not cancelled; the owner decides those."
+        },
+        {
+          "announced": {
+            "at": "2026-12-16T00:44:11",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7d7e75746851",
+          "at": "2026-12-16T00:44:11",
+          "by": "lead",
+          "id": "msg-10",
+          "text": "Lead on design review G1 (reviews/voter-read-freshness-design.md): option 2, as D221 states. A Trailing wait snapshots the lease end when it starts and refuses at that end (source_not_leader for an Open), so a follower whose apply stays below every live grant refuses at its lease end rather than at the 5 s request deadline with outcome_unknown. Add a follower-trailing value test and a mutant that re-reads the lease live (killed, --fails-without). N1 (the ruling's wording on D220) and N2 (recompose per applied move) need no change. Fold this into the next round after round 8's jobs are read."
+        }
       ],
       "milestone": "N1",
       "needs": [
@@ -59386,9 +59549,9 @@
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "review",
+      "status": "landed",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-16T06:16:49",
+      "updated": "2026-12-16T09:09:45",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
