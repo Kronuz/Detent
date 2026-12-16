@@ -16427,9 +16427,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "HTTP routes carry no /vN/ prefix and sessions no protocol version",
-      "updated": "2026-12-16T13:46:44",
+      "updated": "2026-12-16T14:24:30",
       "worktree": "../Detent-wt/detent/api-unprefixed"
     },
     "archive-stash-scheduler": {
