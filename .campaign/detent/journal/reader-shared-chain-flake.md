@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: ready for review (D1 fixed at a8ddde18; design re-review APPROVE at 3f0e6fdf)
+State: ready for review at the main merge (D1 fixed; design APPROVE at 3f0e6fdf)
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
