@@ -54,7 +54,7 @@ Round 5 (head 0b81be31). Earlier rounds failed on the F4 test itself (request sh
 | Criterion | Evidence |
 |---|---|
 | A1 | 261216-110638-5f02cb (native, asserts on, includes R1/R3/R4/R7 tests), 261216-110638-2d71cd (pins); fails without: R1 261216-110645-32a6f2 (keys accepted), R3 261216-110647-b9354a (F4 guard removed) |
-| A2 | 261216-095803-82d4f1 (authority half, per the lead's ruling, code unchanged); fails without: 261216-095805-7eb635 |
+| A2 | 261216-111704-be527d (authority half, per the lead's ruling), with the native and pins of A1; fails without: 261216-111706-955fb2 (at main cfd04383) |
 | A3 | 261216-110649-6e48bb (grep with the review's phrases), 261216-110653-b01272 (docs check); fails without: 261216-110651-71bc40 (same grep at main cfd04383) |
 
 ## Fix round (review dc397893, CHANGES)
