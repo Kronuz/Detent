@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: ready for review
+State: waiting on jobs 261215-170717-7bf7cb 261215-170721-a787aa 261215-210112-1c4e77 261215-210115-b03e3b 261215-210121-59220e 261215-210152-7bbfeb 261215-210154-660f24 261215-210156-dd59c5 261215-210158-f55b80 261215-210159-3b1dac 261215-210200-d8e101 261215-210209-a943e2 261215-210229-8e0557 261215-210231-d4daff 261215-210233-acf404 261215-210236-1d3cf9 261215-210238-b1bad4 261215-210240-2ac434 261215-210243-31273a
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,6 +35,12 @@ Read whole (logs in .scratch/vrf-r6):
 - test_authority_multi_voter_persist (native 9c032f, probe 2151af): introduced by the lease, by consensus design, not a Detent bug. With `lease_drift` set, consensus's Worker holds a frame it cannot step during a persist (worker.h `hold`, read-lease.md "The lease step"), so Peers never retains one and `peer_retained_io_turns` never moves. Local: 3 of 3 fail at the head; with `lease_drift` unset, 3 of 3 pass; it passed at main's code (suite 261215-183638-d532a0, src identical to 31f7b934). The owner still sleeps (Worker `runnable()` needs `!waits()`), but the test cannot see it: Blocked on 1.
 - test_authority_frames_service (native 9c032f): "invariant at 389", the known flake of quest frames-service-race (active); cited, not fixed.
 - Probe 2151af: 70 of 71, the one failure is multi_voter_persist above.
+- Jobs at Detent:efe739cc (code Detent:a05b4529): verify native 261215-210112-1c4e77 (expected to fail multi_voter_persist, Blocked 1; frames_service may flake), pins 261215-210112-f482a6 (done).
+  - A2: parked-next-trailing fails-without 261215-210152-7bbfeb (test_relay_seal_stamp); parked-next-unleased (patch moved to the new line) 261215-210154-660f24 (test_relay_cut-off); test_relay_read_lease x12 261215-210156-dd59c5; test_relay_seal_stamp x8 261215-210158-f55b80. Kept at 3df99f70 (mutated code unchanged): lease-unchecked 261215-170717-7bf7cb, output-untaken 261215-170721-a787aa.
+  - A3 (strict, instrument .scratch/vrf-lease2): main band at 31f7b934 261215-210159-3b1dac 261215-210200-d8e101; branch 261215-210115-b03e3b 261215-210121-59220e.
+  - A5 at the fix: forced probe 261215-210229-8e0557; partition x50 261215-210231-d4daff, TSan 261215-210233-acf404 261215-210236-1d3cf9; failover x50 261215-210238-b1bad4, TSan 261215-210240-2ac434 261215-210243-31273a.
+  - Attribution (no criterion): multi_voter_persist x3 at main 31f7b934 261215-210209-a943e2.
+  - Cancelled: superseded 261215-170715-104227 261215-170719-6f1456; misfired without the quest (zsh kept `$Q` one word) cca6d0 74c7ed b92cf5 bf518a c4cae0 bf8821 b902e0 37344d 750391.
 
 ## Next
 
@@ -75,9 +81,9 @@ Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 5
 | Criterion | Evidence |
 |---|---|
 | A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md |
-| A2 | pending at Detent:3df99f70: 261215-170509-8eade6, 261215-170715-104227; fails-without 261215-170717-7bf7cb, 261215-170719-6f1456. Before: at code Detent:9977d062 (reruns at the head pending M1): 261207-010944-5129ca (20 of 20); fails-without 261207-010947-7f0eed, 261207-010949-b6d357 |
-| A3 | pending at Detent:3df99f70: band 261215-170723-a1e72b 261215-170735-624976, branch 261215-170725-a6bc75 261215-170737-5ae0e3; F1 fails-without 261215-170721-a787aa. Before: pending at the lease: main band 261209-074003-e500e9 261209-074004-6422d5 261209-074005-6f80e7 261209-074005-7ba5fd; branch after the behind fix. The round's record: not met. Main band 261207-052303-329328 261207-052332-77dd1a 261207-055231-242388 261207-055233-3413a0 (leader 5.152 s mean, +10% 5.668 s; leader-served cluster 799 us/Open). Gather 0: 261207-052319-f7fded 261207-052348-fc3831 (leader +27%; follower-served cluster 1,602-1,631 us/Open vs D187(2)'s 879). Follower gather 1 ms: 261207-055242-596334 261207-055244-4ca27c (follower-served 1,517-1,529; their 50 ms leader point invalid, 56% 503). Leader fit at 5 ms 261207-083859-3a9bcb 261207-083902-2841bf (finished, the round's record); 10 ms aa0223/fc4023 cancelled as superseded (D189). The lease re-measures A3 from scratch. Earlier M1: 261207-011006-adaf81 261207-011011-f8adf4 261207-011008-92b789 261207-011013-9e21d2 |
-| A5 | pending at Detent:3df99f70: 261215-170509-4ce62e; 261215-170509-41bf3a, 261215-170509-58965d, 261215-170510-81a073; 261215-170510-4539de, 261215-170510-2fdeb9, 261215-170511-6ff2aa. Before: at code Detent:9977d062 (reruns at the head pending M1): 261207-011016-0d5429 (8 of 8, 3.3-4.9 s); 261207-011018-e9e2af, 261207-011021-c1f02e, 261207-011023-a92559; 261207-011026-61a31e, 261207-011028-826e89, 261207-011031-6960e8; fails-without 261207-010957-5033c3 |
+| A2 | pending at Detent:efe739cc: 261215-210156-dd59c5, 261215-210158-f55b80; fails-without 261215-210152-7bbfeb, 261215-210154-660f24, 261215-170717-7bf7cb. Done at 3df99f70: test_relay_service x20 261215-170509-8eade6 |
+| A3 | pending at Detent:efe739cc: band 261215-210159-3b1dac 261215-210200-d8e101, branch 261215-210115-b03e3b 261215-210121-59220e; F1 fails-without 261215-170721-a787aa. Invalid (harness, old config key): 261215-170723-a1e72b 261215-170735-624976 261215-170725-a6bc75 261215-170737-5ae0e3. Earlier bands and the round's record: history file |
+| A5 | pending at Detent:efe739cc: 261215-210229-8e0557; 261215-210231-d4daff, 261215-210233-acf404, 261215-210236-1d3cf9; 261215-210238-b1bad4, 261215-210240-2ac434, 261215-210243-31273a. At 3df99f70 (code a66897e6), all 7 passed: 4ce62e 41bf3a 58965d 81a073 4539de 2fdeb9 6ff2aa |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
 
 ## Result
