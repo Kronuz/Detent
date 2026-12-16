@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: blocked on lead: D1 fixed at a8ddde18; job submit and rerun are refused while the converge item stands
+State: ready for review (D1 fixed at a8ddde18; design re-review APPROVE at 3f0e6fdf)
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
