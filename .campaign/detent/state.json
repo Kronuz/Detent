@@ -33738,6 +33738,8 @@
     "install-no-rpm-tooling": {
       "accepted": {},
       "after": [],
+      "base": "0ac3ec21bb520ec162236502c2730ddf0990350a",
+      "branch": "quest/detent/install-no-rpm-tooling",
       "checks": [
         {
           "cmd": "sh tests/release/install/clean_install.sh full agent sdk .scratch/install",
@@ -33754,12 +33756,14 @@
       "lenses": [],
       "milestone": "",
       "needs": [],
+      "off_release": "main's Release install fails on every branch since rc5-services; the release candidate needs it green",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Installs ship no RPM build tooling under share/detent",
-      "updated": "2026-12-16T03:12:04"
+      "updated": "2026-12-16T03:12:26",
+      "worktree": "../Detent-wt/detent/install-no-rpm-tooling"
     },
     "ipv6": {
       "accepted": {},
