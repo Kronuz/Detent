@@ -59214,6 +59214,44 @@
       "updated": "2026-11-18T15:01:59",
       "worktree": ""
     },
+    "v1-codec-removal": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_distribution/**",
+        "include/detent_distribution/**",
+        "include/detent/**",
+        "src/detent/**",
+        "src/detent_local/**",
+        "src/detent_testing/**",
+        "src/detent_authority/**",
+        "tests/**",
+        "benchmarks/**",
+        "tools/w5/**",
+        "docs/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [
+        "namespace-s6-authority-delete"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "One cursor type: the internal v1 snapshot/delta codec and the old Cursor are gone",
+      "updated": "2026-12-16T09:53:51"
+    },
     "voter-read-freshness": {
       "accepted": {
         "correctness": {
