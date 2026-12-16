@@ -1,6 +1,6 @@
 # api-unprefixed: journal
 
-State: waiting on jobs 261216-132333-aa4572 261216-125404-64f54a
+State: ready for review
 Quest: .campaign/detent/quests/api-unprefixed.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,7 +41,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. A2 jobs 132333-aa4572 (plain) and 125404-64f54a (mutant) are queued behind other holds; when both pass, A1-A3 are met. CI at the pushed head 5129c435: all green except bindings-macos-15 ("job not acquired", runner capacity); re-run it.
+1. Nothing: A1-A3 have evidence. CI at 5129c435 was green except bindings-macos-15 (runner not acquired); re-run it.
 
 ## Blocked on
 
@@ -59,12 +59,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | native 261216-125356-907f78 (done, 239 of 239 pass at 9efbc7c4), rerun at the head 261216-132333-cfc17d, pins 261216-125357-45273a (done), grep 261216-125359-cefeaa (done), grep fails-without at main 261216-125937-b5ce37 (748 matches, FAIL line; 261216-125402-c06a73 exited 0 and is not cited) |
-| A2 | mutant 261216-125404-64f54a (authority aliases a version prefix: test_authority_service fails), plain tests 261216-132333-aa4572 (authority service, frames service, session request, relay service, grep; the first run 261216-125409-76ab4a hit "slot moved") ; native 125356-907f78 also ran test_authority_service, test_relay_service and test_unprefixed_api green |
+| A2 | mutant 261216-125404-64f54a (killed: test_authority_service fails its old-path 404 check), plain tests 261216-132333-aa4572 (8 of 8 pass: authority service, wire, frames service, session request, relay service, grep) |
 | A3 | [artifact] `site/src/content/docs/reference/http-api/authority.md`: its Sessions table lists the one protocol the agents use, with no version field and no version header; `CHANGELOG.md`: the Unreleased entry "HTTP routes carry no version". Checked at 3d7c6532 by reading both diffs. |
 
 ## Result
 
-Done but for the two queued A2 jobs. Every HTTP route is unprefixed on the authority and the relay; the old
+Done. Every HTTP route is unprefixed on the authority and the relay; the old
 paths and the session `version` field and header are removed; clients, tests, tools, bench, docs and
 the site name only the new ones; native 239 of 239 at the head (261216-132333-cfc17d); the grep
 (`tests/docs/check_unprefixed.py`, ctest `test_unprefixed_api`) has 0 matches at the head and 748 at main.
