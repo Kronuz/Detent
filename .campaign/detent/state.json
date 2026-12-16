@@ -15865,6 +15865,21 @@
         "todo": "cbd5e72e"
       },
       "text": "to do, critical path first:\ntodo: land api-unprefixed (nothing keeps it from landing; new): `campaign land api-unprefixed`\ntodo: answer consensus-compat (its journal waits on the lead: blocked on lead: msg-1340, file set for R2 item 5's knob (core.h) and fuzz/hello_fuzz.cc; it asks: The lead, on the file set (only item 5's wiring and the fuzzer wait; the rest proceeds):; new): `campaign status consensus-compat`, answer it (`campaign message consensus-compat TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T14:30:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T14:30:50",
+      "by": "campaign",
+      "closed": "held for the running correctness review of api-unprefixed (unrequested 404-before-auth change); lands after it",
+      "id": "msg-1342",
+      "settles": {
+        "todo": "bfad477a"
+      },
+      "text": "to do, critical path first:\ntodo: land api-unprefixed (nothing keeps it from landing; new): `campaign land api-unprefixed`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
