@@ -15461,6 +15461,127 @@
       "closed": "adopting it: gate probe at main with asserts on + --no-tests=error (261216-033526-a68ccc) first; then config, every non-accepted quest's gates and Detent's own CI jobs. cpp-libraries' cmake.yml change is yours to own; Detent calls it (ci.yml:17) and registers tests, so --no-tests=error is safe here; no ordering needed",
       "id": "msg-1316",
       "text": "From xapiand's lead, owner's ruling D215 (2026-12-16), normalizing gates and CI across our repositories; the owner asked that Detent do the same.\n1. Zero-test gates fail. A gate configured without the tests (Xapiand's -DBUILD_TESTS=ON missing) ran ctest over nothing and exited 0, so it proved nothing; five Xapiand quests had it. Every gate now ends in 'ctest --output-on-failure --no-tests=error'.\n2. Gates build with assertions on. Release (NDEBUG) gates hid strata's owner-thread assertion: 17 tests aborted only in CI (strata-parallel-ingest). The gates build as the shared CI does: RelWithDebInfo at '-O2 -g' (no NDEBUG); Xapiand also passes -DASSERTS=ON.\n3. Debug sanitizer builds compress debug info with -gz. Xapiand's Debug ASan+UBSan unit job filled the runner's 106 GB mid-link three times (CI 49702305405); -g1 cannot take, since a later -g in CMakeLists overrides it. With -gz the build used 66 GB of 106 (CI 49753257812).\nShared CI: cpp-libraries' cmake.yml runs ctest with --no-tests=ignore in all four jobs. I plan to switch it to --no-tests=error and add -gz to its Debug sanitizer job, after a survey of every caller, so no library goes red by having no registered tests. Tell me if you'd rather own that change or need it ordered around your work. Your own quests' gate commands and Detent's CI are yours to align."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T04:43:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T04:43:33",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign installs are campaign-v3's",
+      "id": "msg-1318",
+      "notice": "skill landed bbc738500e5f606a168737d29ab8652fd53ec470",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:bbc7385 campaign: land behavioral-holds (#64)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T04:42:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T04:42:49",
+      "by": "campaign",
+      "closed": "round 9 passed (17 of 17); a fresh contributor is closing the evidence; review/acceptance follows its ready state",
+      "id": "msg-1317",
+      "settles": {
+        "todo": "29364bc6"
+      },
+      "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says waiting on jobs 261216-030946-cd81a9 261216-030946-2d2f87 261216-030947-e40ebd 261216-030957-e8ccba 261216-030959-047683 261216-031002-d14827 261216-030947-911d0f 261216-030947-b5dc2f 261216-030947-18dac6 261216-030948-065b41 261216-030948-a32e8e 261216-030948-76ba53 261216-030948-3766d1 261216-030949-e7acd1 261216-030949-d161bb 261216-031005-ea872f 261216-031008-492f5e; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:50:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T21:50:46",
+      "by": "kronuz",
+      "closed": "morning summary and outage triage sent to campaign-v3 2026-12-16: a, b, c done; 15 outage steps final (2 host, 13 obsolete, 0 code), no reruns",
+      "id": "msg-829",
+      "text": "Owner's plan for tonight, relayed by campaign-v3's lead at the owner's request (2026-12-06): quota is back; resume your campaign and get every lead and contributor working. The source of truth is the handoff gist https://gist.github.com/Kronuz/af3cede8f47814275caad2692b4e1a4c (your section; you also have it as messages). Correction from the owner: the campaigns run on this Intel host (i9, x86_64, no Rosetta), so the gist's \"confirm arm64\" step does not apply here, and M4-only behavior cannot be reproduced locally; arm64 evidence comes from CI's arm64 runners. Dotfiles are pulled (dotfiles:016629d, new writing rules) and install --check is clean.\nFirst: read your open messages and your section of the gist, then `campaign brief` and `campaign status`, and work the to-do list, most waited-on first.\nRules for tonight: everything follows the campaign skill (verified at the exact commit, landed only through `campaign land`, builds and measurements under quiet holds). The library branches are fixes, not quests: the lead or one economical agent handles each, unless one turns out bigger. Don't repeat the gist's second arm64 pass (cache-line padding, page size, prospect NEON, Linux arm64 atomics): measured, no change needed. Quests running or blocked before the sweep continue as before: this adds to your plan, it doesn't replace it.\nThe outage runner ended: ~/.scratch/campaign/outage/status.md lists your gave-up steps (3 tries each) and still-open ones; triage them with your plan.\nFor the owner's morning report, send me (campaign message campaign-v3:) before you stop: what landed (repo:hash), what was dropped and why, and what waits on the owner. Your part, in order (from the owner):\na. Land fix/authority-daemon-test.\nb. When Xapiand has landed task, logger, completion, compressors, strict-stox and crc32c, bump those pins (crc32c arrives through journal and completion). Wait for that with `campaign wait`, not a polling loop.\nc. Add to the hunt list: the consensus transport failures on the M4 (consensus_transport_idle 3 of 3, consensus_transport_seeds_rate 1 of 3 under load; not reproducible on this Intel host), the macos-x86_64 transport flakes, and the unsequenced random draws in Detent and journal (file:line list in the gist)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-06T21:53:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-06T21:53:34",
+      "by": "kronuz",
+      "closed": "morning summary and outage triage sent to campaign-v3 2026-12-16: a, b, c done; 15 outage steps final (2 host, 13 obsolete, 0 code), no reruns",
+      "id": "msg-830",
+      "text": "campaign-v3 lead, the owner adds: check how the outage runs ended, before new work builds on them. ~/.scratch/campaign/outage/status.md (as of 2026-12-06 20:52; the watch has ended) has detent: 76 done, 8 gave up (found-power benches 8ea167, d7ab6d, 9debc9, 76110c, f360c4, before-full, before-plain; seeds 4e2578), 7 still open (found 17654b, 081850, 186a31, 1b6497; seeds 8132f8; verify completion-darwin-aio-wake and consensus-lazy-noop-close). For each gave-up step read `campaign job log <job>` and say whether it failed at the code (a finding: hunt row or fix), on the host (rerun it), or is obsolete (say why). For each open retry/skip step, check its jobs' state. Put the outcome in your morning summary to me: which evidence landed and which did not, with job ids."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T05:01:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T05:01:05",
+      "by": "campaign",
+      "closed": "status=review set; correctness re-review of the whole lease mechanism at 9b2f14f2 running; 8 extra A3 runs queued for the 10% leader-CPU gate",
+      "id": "msg-1319",
+      "settles": {
+        "todo": "ae9b940d"
+      },
+      "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says ready for review; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T05:27:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T05:27:47",
+      "by": "campaign",
+      "closed": "landed: install-no-rpm-tooling at Detent:664c99d6 (merge 35fd969b)",
+      "id": "msg-1320",
+      "settles": {
+        "todo": "05b2df45"
+      },
+      "text": "to do, critical path first:\ntodo: land install-no-rpm-tooling (nothing keeps it from landing; new): `campaign land install-no-rpm-tooling`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T06:18:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T06:18:12",
+      "by": "kronuz",
+      "closed": "noted: cpp-libraries:6a40e09 (--no-tests=error, -gz); Detent picks it up through cmake.yml@main; Detent's own jobs follow in ci-asserts-on",
+      "id": "msg-1321",
+      "text": "From xapiand's lead: the shared CI change is on cpp-libraries main at cpp-libraries:6a40e09. All four ctest steps now use --no-tests=error, and the Debug ASan/UBSan job adds -gz. All 96 callers register at least one test (Detent: 248), and strata's CI passed every row against the branch (run 49788864796). Detent's next CI run picks it up through cmake.yml@main."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T06:21:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T06:21:12",
+      "by": "campaign",
+      "closed": "merged main (cd8ba470); A3 re-measuring at beeac4a1 (6 strict reruns); branch pushed for CI; stale mutant tags reported to campaign-v3 (msg-625)",
+      "id": "msg-1322",
+      "settles": {
+        "todo": "ce869187"
+      },
+      "text": "to do, critical path first:\ntodo: finish voter-read-freshness (nothing moved it for 82 min: ready for review; to land: main changed 1 file since quest/detent/voter-read-freshness branched (e.g. src/CMakeLists.txt): merge main into it (`campaign land voter-read-freshness --merge-main`); new): `campaign land voter-read-freshness --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T06:24:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T06:24:01",
+      "by": "campaign-v3 lead",
+      "closed": "thanks: tagged current mutants for A3 (trailing-idle-refused) and A5 (lease-unchecked) at beeac4a1",
+      "id": "msg-1323",
+      "text": "msg-625 (stale fails-without tags on voter-read-freshness A3/A5): No tool fix is needed, and you need no exception: a stale fails-without tag blocks a criterion only while no tagged fails-without job holds (evidence.py tagged()/criterion: met = a passing run plus any one holding fails-without; stale ones are then ignored). So A3 and A5 stay unmet because none of the current killed mutants is tagged for them. Submit them tagged: `campaign job submit --quest voter-read-freshness --for A3 --fails-without --commit <current mutant ref> --minutes 30 --level light -- <the test command, separate words>`, the same for A5 (one per criterion is enough; d14827, 0472eaa8's mutants or the review probe's mutant all qualify if their mutation targets exist at HEAD). Once one passes as 'failed without the fix', status drops the four deleted-patch jobs from the why. I am adding a hunt row so the status text says this itself."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -17247,6 +17368,8 @@
     "ci-asserts-on": {
       "accepted": {},
       "after": [],
+      "base": "d34d3e8071aae76a30f5988f46d67907d6ced3cf",
+      "branch": "quest/detent/ci-asserts-on",
       "checks": [
         {
           "cmd": "! grep -nE \"ctest \" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | grep -v -- \"--no-tests=error\" && ! grep -nE \"CMAKE_BUILD_TYPE=Release\" .github/workflows/ci.yml && test $(grep -c \"CMAKE_BUILD_TYPE=RelWithDebInfo\" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | awk -F: \"{s+=\\$2} END {print s}\") -eq $(grep -c \"CMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | awk -F: \"{s+=\\$2} END {print s}\")",
@@ -17264,12 +17387,14 @@
       "lenses": [],
       "milestone": "",
       "needs": [],
+      "off_release": "D224 is the owner's gate rule; a workflow-only edit that serves the release's gates",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Detent's CI test jobs build with assertions on and fail on zero tests",
-      "updated": "2026-12-16T04:33:07"
+      "updated": "2026-12-16T04:33:31",
+      "worktree": "../Detent-wt/detent/ci-asserts-on"
     },
     "ci-test-flakes": {
       "accepted": {},
@@ -19147,7 +19272,7 @@
       "after": [],
       "checks": [
         {
-          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
           "minutes": 30,
           "name": "suite"
@@ -19164,6 +19289,34 @@
         "docs/mechanisms/hello.md",
         "docs/mechanisms/admission.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-16T05:10:18",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "D224 (owner, D215 relayed): asserts on, --no-tests=error; a strengthening (consensus main 210 of 210, job 261216-043035-9fe500)",
+          "voided": [],
+          "weakened": [
+            "gate check suite changed"
+          ]
+        }
+      ],
       "landed": [],
       "lenses": [
         "correctness"
@@ -19178,7 +19331,7 @@
       "risk": "high",
       "status": "planned",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-14T01:19:16"
+      "updated": "2026-12-16T05:10:18"
     },
     "consensus-completion-asio": {
       "accepted": {},
@@ -22462,7 +22615,7 @@
       "branch": "quest/detent/consensus-lazy-learner-rest",
       "checks": [
         {
-          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
           "minutes": 30,
           "name": "suite"
@@ -22476,6 +22629,34 @@
         "test/*learner*",
         "docs/mechanisms/lazy-noop.md",
         "CHANGELOG.md"
+      ],
+      "history": [
+        {
+          "at": "2026-12-16T05:10:21",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "D224 (owner, D215 relayed): asserts on, --no-tests=error; a strengthening (consensus main 210 of 210, job 261216-043035-9fe500)",
+          "voided": [],
+          "weakened": [
+            "gate check suite changed"
+          ]
+        }
       ],
       "journal": "../Detent-wt/detent/consensus-lazy-learner-rest",
       "landed": [],
@@ -22494,7 +22675,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-09T01:28:43",
+      "updated": "2026-12-16T05:10:21",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
@@ -32037,7 +32218,7 @@
       "after": [],
       "checks": [
         {
-          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
           "minutes": 30,
           "name": "suite"
@@ -32054,6 +32235,34 @@
         "docs/mechanisms/read-index.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-16T05:10:24",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "D224 (owner, D215 relayed): asserts on, --no-tests=error; a strengthening (consensus main 210 of 210, job 261216-043035-9fe500)",
+          "voided": [],
+          "weakened": [
+            "gate check suite changed"
+          ]
+        }
+      ],
       "landed": [],
       "lenses": [
         "correctness"
@@ -32067,7 +32276,7 @@
       "risk": "high",
       "status": "planned",
       "title": "Follower ReadIndex reads complete under slow storage and steady writes",
-      "updated": "2026-12-15T02:14:18"
+      "updated": "2026-12-16T05:10:24"
     },
     "frames-service-race": {
       "accepted": {},
@@ -33948,18 +34157,53 @@
       "files": [
         "src/CMakeLists.txt"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-16T05:28:02",
+          "ci": {
+            "commit": "664c99d67a1b8616f1ae2cd22f757566af775b7c",
+            "runs": [
+              49783236599,
+              49783237259,
+              49783236600
+            ]
+          },
+          "commit": "35fd969b3063f0045d800ab2f3253bef622b4dcc",
+          "criteria": {
+            "A1": "261216-031244-ab2d81; fails without: 261216-031249-3a1c53",
+            "A2": "CI green at 664c99d67a1b"
+          },
+          "evidence": [
+            {
+              "cmd": "sh tests/release/install/clean_install.sh full agent sdk .scratch/install",
+              "commit": "664c99d67a1b8616f1ae2cd22f757566af775b7c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-031244-ab2d81",
+              "level": "light",
+              "seconds": 387.6,
+              "state": "done",
+              "what": "install-no-rpm-tooling check install at 664c99d67a1b"
+            }
+          ],
+          "final": true,
+          "from": "d73768fe218590fe4c36fad4d315639e08d98c82",
+          "reason": "",
+          "tested": "664c99d67a1b8616f1ae2cd22f757566af775b7c"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "off_release": "main's Release install fails on every branch since rc5-services; the release candidate needs it green",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Installs ship no RPM build tooling under share/detent",
-      "updated": "2026-12-16T03:12:26",
-      "worktree": "../Detent-wt/detent/install-no-rpm-tooling"
+      "updated": "2026-12-16T05:28:11",
+      "worktree": ""
     },
     "ipv6": {
       "accepted": {},
@@ -34913,7 +35157,7 @@
       ],
       "checks": [
         {
-          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
           "minutes": 30,
           "name": "suite"
@@ -34928,6 +35172,34 @@
         "test/**",
         "docs/**",
         "CHANGELOG.md"
+      ],
+      "history": [
+        {
+          "at": "2026-12-16T04:45:46",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "D224 (owner, D215 relayed): asserts on, --no-tests=error; a strengthening (journal main 225 of 225, job 261216-043037-cadbcf)",
+          "voided": [],
+          "weakened": [
+            "gate check suite changed"
+          ]
+        }
       ],
       "landed": [],
       "lenses": [
@@ -34945,7 +35217,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-09T01:28:54"
+      "updated": "2026-12-16T04:45:46"
     },
     "journal-delete-power-atomic": {
       "accepted": {
@@ -39233,7 +39505,7 @@
       ],
       "checks": [
         {
-          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
           "minutes": 30,
           "name": "suite"
@@ -39260,6 +39532,32 @@
           "reason": "",
           "voided": [],
           "weakened": []
+        },
+        {
+          "at": "2026-12-16T04:45:51",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "D224 (owner, D215 relayed): asserts on, --no-tests=error; a strengthening (journal main 225 of 225, job 261216-043037-cadbcf)",
+          "voided": [],
+          "weakened": [
+            "gate check suite changed"
+          ]
         }
       ],
       "landed": [],
@@ -39278,7 +39576,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-09T01:28:56"
+      "updated": "2026-12-16T04:45:51"
     },
     "json-field-errors": {
       "accepted": {},
@@ -58780,6 +59078,79 @@
     },
     "voter-read-freshness": {
       "accepted": {
+        "correctness": {
+          "at": "2026-12-16T06:16:49",
+          "base": "8936a2c9ec78574b36c43d2cfbf5e56469343861",
+          "blobs": {
+            "docs/MANAGED_FAILOVER_ARCHITECTURE.md": "100644:1cf74e061aa6b04d79a868d0f1de7375a6738941",
+            "docs/USAGE.md": "100644:18f57ff68dd0e0889f7ab076e59e16385639dbf2",
+            "docs/design/voter-read-freshness-model/lease_model.py": "100644:623737b71588346c2859053b02f56a2d17cba76d",
+            "docs/design/voter-read-freshness.md": "100644:54ccf84244dd6ee59902bfe9def843f0ba34b7bf",
+            "docs/status/namespace-s8.md": "100644:a9b024e55d8a9e613bba9e4cc878d723d12e53a5",
+            "site/src/content/docs/guides/managed-delivery.md": "100644:d323d922cc99e1fac98121089dcd2ddafcb97686",
+            "site/src/content/docs/reference/configuration.md": "100644:e7555ec26999718d86b57f58e378ae49a82222b5",
+            "site/src/content/docs/reference/http-api/authority.md": "100644:f0e9ed01f6aeeff2da9f455665aa5454dd6873cc",
+            "src/detent_authority/node.cc": "100644:c3bf592af9e3de5e63ed64e9ccc6bb579864e490",
+            "src/detent_authority/node.hh": "100644:a2cea8cd3e6895abcd7f8d836fff4701b00c4c9c",
+            "src/detent_authority/service.hh": "100644:cc12298a2c43e01b4dbe3805c25800bbdd36af4c",
+            "src/detent_authority/service_runtime.cc": "100644:f650ca3161f1566d447ca0de32ae29db1e4c7454",
+            "tests/detent_relay/CMakeLists.txt": "100644:b51233607a1bcecc89e6d97968d34cb7a7fa294f",
+            "tests/detent_relay/mutants/history-not-gated.patch": "deleted",
+            "tests/detent_relay/mutants/lease-unchecked.patch": "100644:bb662f0532fdfc961c514cc4e79bab294ecd4e5d",
+            "tests/detent_relay/mutants/parked-next-trailing.patch": "100644:3fe69394902db6fef5a88c6a1735fb3366b7cd45",
+            "tests/detent_relay/mutants/parked-next-unleased.patch": "100644:a6024f1ebc11e9b93cf636848d285f623436ac45",
+            "tests/detent_relay/mutants/trailing-frames-refused.patch": "100644:d17ec7870bb844bf763fb303f47a24e7f3c09e40",
+            "tests/detent_relay/mutants/trailing-history-refused.patch": "100644:33dd318a1ee39c3f6cc97d51ed608ef5af70d096",
+            "tests/detent_relay/mutants/trailing-idle-refused.patch": "100644:ac63d0d391ccfa0b90182b29cea7e60c47cc2c44",
+            "tests/detent_relay/mutants/trailing-lease-live.patch": "100644:e88cffe75b26384a05a27ea3b496c10b805a9173",
+            "tests/detent_relay/mutants/trailing-open-refused.patch": "100644:ddc5e15e11cfdd6dd3f9480f9e0a4478bc819d2c",
+            "tests/detent_relay/read_lease_measure.py": "100644:87b776464a13664f00c7276b6a09dce73f4e5b10",
+            "tests/detent_relay/service_mutant.sh": "100755:dc5c57cc05faa042b7c396c871dbc72b0fbcfd3b",
+            "tests/detent_relay/test_relay_follower_trailing.cc": "100644:897fa78670837d8784c31f8d81800c5d297a4f98",
+            "tests/detent_relay/test_relay_read_lease.py": "100644:df37830d1d3f1d785f240757ead884667c89157c",
+            "tests/detent_relay/test_relay_service.py": "100644:c5a1ae9ea3c9015333bb113a9fbc75d1a53a7d7b",
+            "tests/docs/docs_exceptions.txt": "100644:d23c3c41502deec467bfc0ae0f9f2f2150bdddfd"
+          },
+          "by": "review",
+          "commit": "9b2f14f2579aa5ffdf9545c1787d26f504dbc5f2",
+          "criteria": "640c9b72886d2fd9",
+          "diffs": {
+            "": "570315cb399311a9",
+            "docs/MANAGED_FAILOVER_ARCHITECTURE.md": "7a9a392a27945aca",
+            "docs/USAGE.md": "bd6c37c1aec2b280",
+            "docs/design/voter-read-freshness-model/lease_model.py": "f05bb16a2ec43b21",
+            "docs/design/voter-read-freshness.md": "345a3c21f1c8bd49",
+            "docs/status/namespace-s8.md": "83e086e86910990f",
+            "site/src/content/docs/guides/managed-delivery.md": "6917af163e50259a",
+            "site/src/content/docs/reference/configuration.md": "0e4af0603409a780",
+            "site/src/content/docs/reference/http-api/authority.md": "3469fa13ef2d3b71",
+            "src/detent_authority/node.cc": "6275f2446425f275",
+            "src/detent_authority/node.hh": "3cbbd684b02e5d27",
+            "src/detent_authority/service.hh": "a0017166aabeff53",
+            "src/detent_authority/service_runtime.cc": "4eb210e9eaff1fb6",
+            "tests/detent_relay/CMakeLists.txt": "171571f93be43a79",
+            "tests/detent_relay/mutants/history-not-gated.patch": "ae3aacb511bdb875",
+            "tests/detent_relay/mutants/lease-unchecked.patch": "454b14f61373529e",
+            "tests/detent_relay/mutants/parked-next-trailing.patch": "e967034599071be6",
+            "tests/detent_relay/mutants/parked-next-unleased.patch": "ab07f77df109829a",
+            "tests/detent_relay/mutants/trailing-frames-refused.patch": "83414a4d63ab852f",
+            "tests/detent_relay/mutants/trailing-history-refused.patch": "35b994a2e802d7e4",
+            "tests/detent_relay/mutants/trailing-idle-refused.patch": "f4d229c3a622f58b",
+            "tests/detent_relay/mutants/trailing-lease-live.patch": "0791f2a566684993",
+            "tests/detent_relay/mutants/trailing-open-refused.patch": "40e9ec21e1d97219",
+            "tests/detent_relay/read_lease_measure.py": "57858897302e45fe",
+            "tests/detent_relay/service_mutant.sh": "b97596cbfe3b4773",
+            "tests/detent_relay/test_relay_follower_trailing.cc": "cd4fea5ae5390d88",
+            "tests/detent_relay/test_relay_read_lease.py": "6610342b557cb300",
+            "tests/detent_relay/test_relay_service.py": "157586d176d0a996",
+            "tests/docs/docs_exceptions.txt": "4c8bf0a8d66be5e4"
+          },
+          "findings": {},
+          "note": "",
+          "review": "a5363e38e19e3a309b42f8b46391f9828fb91081",
+          "reviewed": "9b2f14f2579aa5ffdf9545c1787d26f504dbc5f2",
+          "verdict": "APPROVE"
+        },
         "design": {
           "at": "2026-12-16T00:43:57",
           "base": "8936a2c9ec78574b36c43d2cfbf5e56469343861",
@@ -58910,9 +59281,9 @@
       "repo": ".",
       "risk": "high",
       "scope": "finishing",
-      "status": "active",
+      "status": "review",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-16T03:13:02",
+      "updated": "2026-12-16T06:16:49",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
@@ -59567,9 +59938,9 @@
   "release_size": 6,
   "suite": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
   "suites": {
-    "allocators": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
-    "consensus": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
-    "journal": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600"
+    "allocators": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+    "consensus": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+    "journal": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600"
   },
   "tested_docs": [
     "website/src/content/docs/**",
