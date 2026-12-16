@@ -52099,7 +52099,28 @@
       "worktree": ""
     },
     "reader-shared-chain-flake": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-15T17:44:22",
+          "base": "bbcda73657f34a91d8e797f9e7fd8129600177e9",
+          "blobs": {
+            "tests/detent_reader/test_reader_core.cc": "100644:038949f26423f701bbd6d51fe188f5db0358e36f",
+            "tests/detent_reader/thread_count.hh": "100644:7c905837a5f5b2dc6ff78b662985866093a9c708"
+          },
+          "by": "review",
+          "commit": "3f0e6fdf1fe1f840257f1352804338f6eea68fde",
+          "criteria": "2b0bff90db3e1030",
+          "diffs": {
+            "tests/detent_reader/test_reader_core.cc": "e6bcac0756006966",
+            "tests/detent_reader/thread_count.hh": "d6c256be1e484a80"
+          },
+          "findings": {},
+          "note": "",
+          "review": "1075b611441becb36ae01fb7bafdf7f111a32332",
+          "reviewed": "",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "reader-test-thread-count"
       ],
@@ -52146,7 +52167,7 @@
       "risk": "normal",
       "status": "active",
       "title": "test_reader_core shared_chain: a collected delta's segment stays offered",
-      "updated": "2026-12-15T17:04:29",
+      "updated": "2026-12-15T17:44:22",
       "worktree": "../Detent-wt/detent/reader-shared-chain-flake"
     },
     "reader-switch-thread-identity": {
