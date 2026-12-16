@@ -137,6 +137,15 @@ class Authority:
     def call(self, path: str, body: dict[str, Any] | None, timeout: float = 30) -> tuple[int, dict[str, str], bytes]:
         return parse(self.drain(self.send(path, body), timeout))
 
+    def retry(self, path: str, body: dict[str, Any], timeout: float = 30) -> tuple[int, dict[str, str], bytes]:
+        # A lapsed lease refuses with 503 source_not_leader until it renews; sanitizer builds hit it in setup.
+        deadline = time.monotonic() + 30
+        while True:
+            status, headers, answer = self.call(path, body, timeout)
+            if status != 503 or b"source_not_leader" not in answer or time.monotonic() >= deadline:
+                return status, headers, answer
+            time.sleep(0.1)
+
     def start(self) -> None:
         deadline = time.monotonic() + 20
         while True:
@@ -158,14 +167,14 @@ class Authority:
 
     def write(self, namespace: str, operations: list[dict[str, Any]]) -> None:
         self.sequence += 1
-        status, _, body = self.call(
+        status, _, body = self.retry(
             "/v2/transactions",
             CTX | {"generation": 1, "sequence": self.sequence, "namespace": namespace, "operations": operations},
         )
         assert status == 200, (status, body[:300])
 
     def open_session(self, names: list[list[str]]) -> str:
-        status, _, body = self.call(
+        status, _, body = self.retry(
             "/v2/distribution/session/open", {"version": 2, "profile": 1, "coding": "raw", "namespaces": names}
         )
         assert status == 200, (status, body)
@@ -184,7 +193,7 @@ def run(authority: Authority) -> None:
     status = 0
     for j in range(200):
         authority.write("small", [{"key": f"small:boot{j}", "value": {"default": j}}])
-        status, _, _ = authority.call(next_path, next_body(s0, [["small"]], 200))
+        status, _, _ = authority.retry(next_path, next_body(s0, [["small"]], 200))
         if status == 200:
             break
         assert status == 204, status
@@ -205,7 +214,7 @@ def run(authority: Authority) -> None:
     sb = authority.open_session([["big"]])
     size = 0
     for _ in range(50):
-        status, _, body = authority.call(next_path, next_body(sb, [["big"]], 2000), 60)
+        status, _, body = authority.retry(next_path, next_body(sb, [["big"]], 2000), 60)
         if status == 200:
             size = len(body)
             break
