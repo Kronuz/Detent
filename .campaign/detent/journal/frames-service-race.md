@@ -1,6 +1,6 @@
 # frames-service-race: journal
 
-State: ready for review
+State: waiting on jobs 261215-214934-4ef016 261215-214939-884115 261215-214944-18363b
 Quest: .campaign/detent/quests/frames-service-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -46,15 +46,13 @@ Nothing.
 
 ## Evidence
 
-Round 2, pending at 4cd3e063 (exclusive, 8 min each; each waits for CPU_Speed_Limit = 100, prints
-`pmset -g therm` before and after, exits 3 "invalid" if below 100; 32 `yes` burners beside 5
-workers x 2 runs):
+Round 3, pending at 4d67879f (light, no burners, DETENT_FRAMES_SEAL_GAP=1):
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261215-190250-2ef53c (fails-without at main 55238b25, 10 runs). Probe 261214-230041-ad8f91 at f8411f5f (pin, no fix): "cursor none answered at seal 50, the oracle's is 48" in 3 of 3 failures (run invalid: speed limit 72%). Base under burners: 261215-005732-d33799 4 of 5, 261214-230436-f05fdf 5 of 5 FAIL at 389 (both invalid: speed limit). The same failure at light suite load elsewhere: 261215-174445-c6659b, 261215-183638-d532a0 (reader-shared-chain-flake), 261215-170559-9c032f (voter-read-freshness). |
-| A2 | 261215-190237-17e359, 261215-190239-7adde0, 261215-190242-5df918, 261215-190244-758523, 261215-190246-1daf15 (10 of 10 each, 50 total, at the head); fails-without 261215-190250-2ef53c |
-| A3 | 261215-005735-96a96d (suite; `campaign verify` reuses it at 4e74961e, the merge touched none of its files) |
+| A1 | 261215-214939-884115 (fails-without: head with seal_after = 1 min and both pin calls reverted, so the byte-for-byte check fires as at main; 10 runs). Probe 261215-213245-ead4ae (seal_after 100 ms, no load): 5 of 5 "cursor none answered at seal 50, the oracle's is 48". Load: base 5 of 5 FAIL at 389 under 32 burners (2ef53c, f05fdf; host-invalid, thermal). Same failure at light suite load: 261215-174445-c6659b, 261215-183638-d532a0, 261215-170559-9c032f. |
+| A2 | 261215-214934-4ef016 (50 of 50 with the hook at the head); fails-without 261215-214939-884115 |
+| A3 | 261215-214944-18363b (suite at the head) |
 
 ## Result
 
