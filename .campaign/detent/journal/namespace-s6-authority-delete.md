@@ -29,6 +29,10 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   entry. Dated stage logs (IMPLEMENTATION.md, docs/status, reviews, measurements) keep their history.
 - Review findings (namespace-s6-cutover correctness review), dispositions below under "F3 F4 F6 F8".
 
+## Ruling: docs check exceptions
+
+tests/docs/{rule,docs}_exceptions.txt updated (outside the file set): the reworded RELAY_ARCHITECTURE line, and two source-only error exceptions that went stale when the v1 session errors left.
+
 ## Next
 
 1. Evidence jobs (see Evidence) run at this head; then the lead's review and landing.
