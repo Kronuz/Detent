@@ -26,10 +26,4 @@ class OwnedReplyPump {
 	void pump_control() noexcept;
 	http::StreamSubmit publish(std::shared_ptr<const distribution::OwnedBuffer> &pending);
 };
-struct SessionHeaders {
-	distribution::Identity identity{};
-	std::uint64_t window = 0;
-};
-http::Response update_headers(distribution::UpdateKind, const distribution::Cursor &, bool compressed,
-							  std::optional<SessionHeaders> = {});
 } // namespace detent::distribution_http

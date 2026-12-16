@@ -6,7 +6,7 @@
 #include <optional>
 
 namespace detent::distribution_http {
-enum class RequestKind { Distribution, Open, Next, Close };
+enum class RequestKind { Open, Next, Close };
 std::optional<RequestKind> classify_session_route(std::string_view) noexcept;
 struct RequestLimits {
 	std::size_t bytes = 256 * 1024;
@@ -32,16 +32,11 @@ struct TransferResume {
 };
 struct SessionRequest {
 	RequestKind kind;
-	// 1: the scope body (removed by namespace-s6-cutover); 2: W5's per-namespace body.
-	std::uint64_t version = 1;
-	distribution::Cursor identity;
 	distribution::Identity session{};
-	std::optional<distribution::Cursor> base, published;
-	std::span<const std::string_view> namespaces;
-	std::uint64_t after = 0, wait_ms = 0;
-	bool compressed = false, force_snapshot = false;
-	// Version 2. `positions` is in strictly increasing name order; `all` asks for every granted
-	// namespace too, with the client's directory cursor.
+	std::uint64_t wait_ms = 0;
+	bool compressed = false;
+	// `positions` is in strictly increasing name order; `all` asks for every granted namespace too,
+	// with the client's directory cursor.
 	std::span<const NamespacePosition> positions;
 	std::optional<distribution::DirectoryCursor> all;
 	// Dense distribution DD3, open only: `"pages":true` lets a full copy come as a page transfer;
@@ -53,7 +48,7 @@ struct SessionRequest {
 	// source's seal is above it; a reader that follows no seal (an agent) sends 2^64-1.
 	std::uint64_t seal = UINT64_MAX;
 };
-// Every answer to a version 2 next, 200 or 204, carries the source's seal in this header (D165).
+// Every answer to a next, 200 or 204, carries the source's seal in this header (D165).
 inline constexpr std::string_view seal_header = "X-Detent-Seal";
 // The admitted parser arena owns every returned view until worker retirement.
 class ParsedSessionRequest final : public distribution::RetirementNode {

@@ -315,7 +315,7 @@ int main() {
 			}
 			assert(rejected);
 		}
-		for (const auto *path : {"/v2/read", "/v2/distribution"}) {
+		for (const auto *path : {"/v2/read"}) {
 			http::Request request;
 			request.method = "POST";
 			request.path = path;
@@ -396,6 +396,8 @@ int main() {
 		assert(read.code == 200 && read.body.find("\"default\":10") != std::string::npos &&
 			   read.body.find("\"key_revisions\":{\"ns:key\":1}") != std::string::npos);
 		assert(call(service, "/v2/read", "\"namespace\":\"private\",\"keys\":[]").code == 400);
+		// The one-shot distribution route is gone: sessions are the only delivery.
+		assert(call(service, "/v2/distribution", "\"namespace\":\"ns\"").code == 404);
 		http::Request unauthorized;
 		unauthorized.path = "/v2/open";
 		unauthorized.method = "POST";
