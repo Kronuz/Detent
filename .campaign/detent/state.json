@@ -58209,7 +58209,8 @@
         "site/src/content/docs/reference/http-api/authority.md",
         "tests/docs/docs_exceptions.txt",
         "tests/detent_relay/test_relay_read_lease.py",
-        "tests/detent_relay/read_lease_measure.py"
+        "tests/detent_relay/read_lease_measure.py",
+        "tests/detent_relay/test_relay_follower_trailing.cc"
       ],
       "landed": [],
       "lenses": [
@@ -58226,7 +58227,7 @@
       "scope": "finishing",
       "status": "active",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-16T00:43:57",
+      "updated": "2026-12-16T03:13:02",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
