@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+index c4a71162..a38fea37 100644
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -1929,7 +1929,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 								throw;
+ 							}
+ 							if (framing->exporter) {
+-								if (held_back(held)) {
++								if (held_back(held) && (complete(held, unleased(task)), true)) { // mutant: frames refused while trailing
+ 									framing.reset();
+ 									continue;
+ 								}
