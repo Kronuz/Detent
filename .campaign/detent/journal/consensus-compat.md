@@ -20,6 +20,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   `Link::wire`), the floor pinned (`wire_floor`/`rpc_floor` = 1), storage item 6 (RFTINIT/RFTJOIN/
   RFTBTCH/RFTHARD judged, unknown version -> journal::Unsupported before any change),
   `encode_membership(m, version)` in membership.h, docs hello.md/admission.md.
+- consensus:2d12b22 code (hello/storage/knob encoder/tests), consensus:<docs> hello.md,
+  admission.md (N1, N4), six mutants in test/transport/mutant_commit.py. Lead asked by msg-1340
+  (file set, item 5's carrier). Probe job 261216-140419-7da711 builds the targeted tests.
 
 ## Next
 
