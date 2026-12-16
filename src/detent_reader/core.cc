@@ -115,10 +115,11 @@ struct Generation {
 	x::PageTable pages;
 	x::PagedReadState state;
 	std::size_t views = 0; // views holding it; changed only by the holder of `refreshing`
+	// With a donor (the namespace's previous generation), its mapped segments are offered to this one.
 	Generation(const l::TableEntry &entry, x::AttachedGeneration generation, int directory, uid_t publisher,
-	           const std::shared_ptr<d::StorageLedger> &mappings)
+	           const std::shared_ptr<d::StorageLedger> &mappings, const Generation *donor)
 	    : name(entry.name), slot(entry.slot), attached(std::move(generation)),
-	      pages(directory, publisher, attached.root, attached.limits, mappings, mappings),
+	      pages(directory, publisher, attached.root, attached.limits, mappings, mappings, donor ? &donor->pages : nullptr),
 	      state{attached.root, {}, std::shared_ptr<const x::PagedPageAccess>(std::shared_ptr<void>(), &pages)} {}
 };
 // One mapping of `change`, a member of every view built over it (reader.md D4 rule 4).
@@ -278,12 +279,13 @@ void fork_parent() noexcept {
 	registry_mutex.unlock();
 }
 // The child runs one thread, the one that forked, which is not inside a lookup (D1 item 8): counts
-// left by the parent's threads would pin their slots forever.
+// left by the parent's threads would pin their slots forever. The reset acquires each unpin, so a
+// lookup that ended before the fork happens before the child frees what it read.
 void fork_child() noexcept {
 	for (auto *handle = registry; handle; handle = handle->next) {
 		for (auto &slot : handle->ring) {
 			for (auto &stripe : slot.counts)
-				stripe.count.store(0, std::memory_order_relaxed);
+				stripe.count.exchange(0, std::memory_order_acquire);
 			if (const auto *view = slot.view.load(std::memory_order_relaxed))
 				for (const auto &entry : view->entries)
 					entry.generation->pages.child_after_fork();
@@ -539,7 +541,9 @@ Outcome refresh_locked(detent_reader &handle, std::string_view want, bool force)
 					throw Failure{DETENT_SOURCE_FAILURE};
 			}
 			fresh.push_back(nullptr);
-			fresh.back() = new Generation(entry, std::move(attached), handle.directory, handle.publisher, handle.mappings);
+			// detent_refresh re-verifies from the files: it offers nothing.
+			fresh.back() = new Generation(entry, std::move(attached), handle.directory, handle.publisher, handle.mappings,
+			                              force ? nullptr : previous);
 			return fresh.back();
 		};
 		// Watches `slot` from the sequence loaded before the table.
@@ -559,9 +563,21 @@ Outcome refresh_locked(detent_reader &handle, std::string_view want, bool force)
 			return status;
 		};
 		if (table) {
-			// Every attached namespace follows its entry; one that left the table keeps its generation.
+			// Every attached namespace follows its entry; one that left the table keeps its generation. One
+			// whose slot has not moved is carried without reaching the table: the agent moves the slot of
+			// every entry it changes, drops or reassigns (reader-core.md, "The walk across a publish").
+			const bool carry = !force && installed && installed->change &&
+			                   installed->change->mapping.device() == change->mapping.device() &&
+			                   installed->change->mapping.inode() == change->mapping.inode();
+			built->entries.reserve((installed ? installed->entries.size() : 0) + 1);
 			if (installed)
 				for (const auto &had : installed->entries) {
+					const auto slot = had.generation->slot;
+					if (carry && slot < table->sequences.size() && table->sequences[slot] == had.seen &&
+					    had.sequence == installed->change->mapping.sequence(slot)) {
+						add(had.generation, slot);
+						continue;
+					}
 					l::TableEntryView listed;
 					try {
 						listed = table->store.find(had.name);
@@ -586,17 +602,21 @@ Outcome refresh_locked(detent_reader &handle, std::string_view want, bool force)
 					}
 					add(generation, listed.slot());
 				}
+			// The walk kept the installed order, sorted by name; a first attach is moved to its place.
 			if (first)
 				try {
-					if (const auto listed = table->store.find(want))
+					if (const auto listed = table->store.find(want)) {
 						add(attach(listed, nullptr), listed.slot());
+						auto &entries = built->entries;
+						const auto at = std::lower_bound(entries.begin(), entries.end() - 1, want,
+						                                 [](const Entry &entry, std::string_view key) { return entry.name < key; });
+						std::rotate(at, entries.end() - 1, entries.end());
+					}
 				} catch (...) {
 					// Remembered at this store word, as a whole failed refresh is.
 					handle.failed_status.store(failed_attach(), std::memory_order_relaxed);
 					want_failed = true;
 				}
-			std::sort(built->entries.begin(), built->entries.end(),
-			          [](const Entry &a, const Entry &b) { return a.name < b.name; });
 		}
 		const auto same_table = [](const Table *a, const Table *b) {
 			return a == b || (a && b && a->store == b->store);

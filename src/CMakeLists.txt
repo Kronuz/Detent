@@ -78,10 +78,8 @@ target_compile_definitions(detent_logging PUBLIC LOGGER_DEBUG=1)
 
 add_library(detent_cli detent_cli/config.cc)
 target_link_libraries(detent_cli PUBLIC detent::detent)
-# daemon.hh re-exports task's process.hh (header-only).
-if(TARGET task::asio)
-  target_link_libraries(detent_cli PUBLIC task::asio)
-endif()
+# daemon.hh re-exports task's process.hh (header-only); detent/version.h names the release in --version.
+target_link_libraries(detent_cli PUBLIC task::task detent::version)
 
 ########################################################################
 # detent-agent: the host-local managed agent (see README's "detent-agent"

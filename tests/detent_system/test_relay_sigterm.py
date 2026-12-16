@@ -12,7 +12,6 @@ byte is the stop doing its work: it ends the TLS handshake and the read of a req
 
 from __future__ import annotations
 
-import hashlib
 import json
 import shutil
 import signal
@@ -75,9 +74,7 @@ def authority_configurations(
             "id": index + 1,
             "host": "127.0.0.1",
             "port": port,
-            "certificate_sha256": hashlib.sha256(
-                ssl.PEM_cert_to_DER_cert((certificates / f"{name}.pem").read_text())
-            ).hexdigest(),
+            "spki_sha256": (certificates / f"{name}.spki").read_text().strip(),
         }
         for index, (name, port) in enumerate(zip(NAMES, peers))
     ]

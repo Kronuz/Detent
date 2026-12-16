@@ -118,6 +118,8 @@ The managed agent accounts for its own memory, mappings and disk:
 | `disk_bytes` | 1 GiB named disk space |
 | `disk_entries` | 4,096 entries |
 | `disk_generations` | 1,024 generations |
+| `residency_bytes` | 256 MiB of readers' files kept resident; a file past it pages in on demand; 0 wires nothing |
+| `residency_files` | 16,000 resident files, one mapping each, under a quarter of Linux's `vm.max_map_count` |
 | `retry_interval_ms` | 200 |
 | `reconnect_maximum_ms` | 30,000, or the retry interval when larger |
 | `timeout_ms` | 60,000 |

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # --daemonize startup, every point it can end: a SIGTERM at each phase before ready, and a SIGINT at the fork,
 # reach the parent as "stopped before startup completed", one after the ready decision is a clean stop, and a
-# runtime failure reaches it as its cause, all well before the 30 s startup timeout. The leader wait's three
-# exits are test_authority_leader_wait's.
+# storage failure before a leader reaches it with its cause, all well before the 30 s startup timeout. The
+# leader wait's three exits are test_authority_leader_wait's.
 # Usage: test_daemon_stop.sh DETENT_AUTHORITY STOP_HOOKED_TWIN PYTHON
 set -euo pipefail
 binary=$1
@@ -20,8 +20,8 @@ source "$(dirname "$0")/../support/on_failure.sh"
 source "$(dirname "$0")/../support/bound_port.sh"
 identity='"cluster":"63000000000000000000000000000000","group":"67000000000000000000000000000000","epoch":"65000000000000000000000000000000"'
 token=authority-test-token-000000000000000000000000
-config() { # NAME [DATA]: a private authority configuration; its data directory is DATA's, by default its own
-    printf '{%s,"directory":"%s-data","secrets":"%s-secrets.json"}\n' "$identity" "$root/${2:-$1}" "$1" > "$root/$1.json"
+config() { # NAME [DATA [FIELDS]]: a private authority configuration; its data directory is DATA's, by default its own
+    printf '{%s,"directory":"%s-data","secrets":"%s-secrets.json"%s}\n' "$identity" "$root/${2:-$1}" "$1" "${3:+,$3}" > "$root/$1.json"
     printf '{"credentials":[{"token":"%s","producer":"writer","namespaces":["ns"]}]}\n' "$token" > "$root/$1-secrets.json"
     chmod 600 "$root/$1.json" "$root/$1-secrets.json"
 }
@@ -107,9 +107,13 @@ if [[ "$status" == 0 ]] || ! grep -qx 'detent-authority: stopped before startup 
     exit 1
 fi
 
-# A6: a runtime failure after admission and before a leader is reported to the parent with its cause. The
-# node restarts on its own journal with the directory read-only: the journal opens, and the worker fences on
-# its first write there (the manifest's rename), before it can elect itself.
+# A6: a storage failure before a leader is reported to the parent with its cause. The node restarts on its
+# own journal with no file allowed past the journal's data file size (SIGXFSZ ignored, so such a write fails
+# with EFBIG): the journal opens and recovers within that size, and the worker fences on its first append,
+# the election's, which grows the file, before it can elect itself. A lone voter's election is due at once
+# at its start, so that append runs beside the startup's replay: as the I/O falls, the replay's check reports
+# the fence, or the leader wait once the node is admitted; each names the storage fence. The restart runs
+# the fallback backend, whose worker thread the limit binds: FreeBSD's AIO daemons never see it.
 start failure
 finish failure
 if [[ "$status" != 0 ]]; then echo "STARTUP: the first start failed (status $status): $(cat "$root/failure.err")" >&2; exit 1; fi
@@ -119,14 +123,26 @@ while kill -0 "$daemon" 2>/dev/null; do
     if ((SECONDS >= deadline)); then echo "STARTUP: the first daemon was still running after 20 s" >&2; exit 1; fi
     sleep 0.02
 done
-chmod 500 "$root/failure-data"
-config restart failure
-"$binary" --config "$root/restart.json" --port 0 --runtime-dir "$root/restart-runtime" --reactors 1 --daemonize \
+# The journal's data file: journal-<16 hex> for a version 1 frontier, generation-<32 hex> for version 2.
+shopt -s nullglob
+data=("$root"/failure-data/journal-???????????????? "$root"/failure-data/generation-????????????????????????????????)
+shopt -u nullglob
+if ((${#data[@]} != 1)) || [[ ! -f "${data[0]}" ]]; then
+    echo "STARTUP: the first start left ${#data[@]} journal data files: $(ls "$root/failure-data")" >&2; exit 1
+fi
+limit=$(wc -c < "${data[0]}")
+config restart failure '"storage_backend":"fallback"'
+"$python" -c 'import os, resource, signal, sys
+signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+resource.setrlimit(resource.RLIMIT_FSIZE, (int(sys.argv[1]),) * 2)
+os.execv(sys.argv[2], sys.argv[2:])' "$limit" \
+    "$binary" --config "$root/restart.json" --port 0 --runtime-dir "$root/restart-runtime" --reactors 1 --daemonize \
     > "$root/restart.out" 2> "$root/restart.err" &
 parent=$!
 finish restart
-if [[ "$status" == 0 ]] || ! grep -q 'authority stopped before a leader was elected' "$root/restart.err"; then
-    echo "STARTUP: a runtime failure did not reach the parent (status $status): $(cat "$root/restart.err")" >&2
+fenced='storage fenced outside worker'
+if [[ "$status" == 0 ]] || ! grep -qxE "detent-authority: authority (recovery application fenced|stopped before a leader was elected: authority worker fenced): $fenced" "$root/restart.err"; then
+    echo "STARTUP: the election's failed append did not reach the parent with its cause (status $status): $(cat "$root/restart.err")" >&2
     exit 1
 fi
-printf 'detent-authority --daemonize: a SIGTERM at every startup phase, a SIGINT at the fork and a runtime failure in the leader wait are reported\n'
+printf 'detent-authority --daemonize: a SIGTERM at every startup phase, a SIGINT at the fork and a storage failure before a leader are reported\n'

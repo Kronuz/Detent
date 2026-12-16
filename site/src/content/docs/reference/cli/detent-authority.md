@@ -7,6 +7,7 @@ detent-authority [--config PATH] [--daemonize | --status] [--runtime-dir PATH]
                  [--port N] [--reactors N] [--max-clients N] [--max-in-flight N]
                  [--idle-timeout-ms MS] [--shutdown-timeout-ms MS] [--upstream-ca FILE] [--system]
 detent-authority --status [--config PATH] [--port N]
+detent-authority --version
 ```
 
 The [durable authority](/Detent/guides/durable-authority/) daemon. It reads
@@ -32,6 +33,7 @@ credentials in the private file it names) and listens on port `8317` unless
 | `--system` | | System config and runtime directories |
 | `--daemonize` | | Run in the background |
 | `--status` | | Query the local instance's health and PID, then exit |
+| `--version` | | Print `detent-authority 1.0.0 (<commit>)`, the release and source commit, then exit |
 
 PID and log filenames include the port, so several instances can share one
 runtime directory.

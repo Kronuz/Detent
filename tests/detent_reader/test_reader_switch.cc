@@ -3,14 +3,17 @@
 #include "detent/reader.h"
 #include "detent_testing/generation_writer.hh"
 #include "testing.hh"
+#include "thread_count.hh"
 #include "lazy_page_access.hh"
 #include <algorithm>
+#include <cerrno>
 #include <climits>
 #include <csignal>
 #include <cstdio>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
+#include <cstring>
 #include <fcntl.h>
 #include <filesystem>
 #include <fstream>
@@ -28,6 +31,10 @@
 #include <libproc.h>
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
+#endif
+#ifdef __FreeBSD__
+#include <sys/sysctl.h>
+#include <sys/user.h>
 #endif
 
 namespace t = detent::reader::testing;
@@ -100,26 +107,10 @@ std::int64_t get(detent_reader *h) {
 	CHECK_OK(detent_get(h, S("t:rev"), {nullptr, 0}, {nullptr, 0}, -1, &out));
 	return out;
 }
-std::size_t threads() {
-#ifdef __APPLE__
-	thread_act_array_t list;
-	mach_msg_type_number_t count = 0;
-	CHECK(task_threads(mach_task_self(), &list, &count) == KERN_SUCCESS);
-	for (mach_msg_type_number_t i = 0; i != count; ++i)
-		mach_port_deallocate(mach_task_self(), list[i]);
-	vm_deallocate(mach_task_self(), vm_address_t(list), count * sizeof(thread_act_t));
-	return count;
-#else
-	std::size_t count = 0;
-	for ([[maybe_unused]] const auto &entry : std::filesystem::directory_iterator("/proc/self/task"))
-		++count;
-	return count;
-#endif
-}
 // Joined threads can stay listed briefly while the kernel finishes their exit; a thread the core
 // started never leaves, so waiting for the count to settle keeps the check exact.
 bool threads_settle(std::size_t expected) {
-	for (auto deadline = std::chrono::steady_clock::now() + 5s; threads() != expected;) {
+	for (auto deadline = std::chrono::steady_clock::now() + 5s; t::thread_count() != expected;) {
 		if (std::chrono::steady_clock::now() >= deadline)
 			return false;
 		std::this_thread::sleep_for(1ms);
@@ -174,6 +165,30 @@ std::size_t mappings(const std::filesystem::path &store) {
 		    std::string_view(path).starts_with(prefix))
 			++count;
 		address += size;
+	}
+#elif defined(__FreeBSD__)
+	// Variable-length kinfo_vmentry records, each kve_structsize bytes; vnode-backed ones carry a path.
+	int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_VMMAP, int(::getpid())};
+	std::vector<char> table;
+	for (;;) {
+		std::size_t size = 0;
+		CHECK(::sysctl(mib, 4, nullptr, &size, nullptr, 0) == 0);
+		table.resize(size + size / 4 + 4096);
+		size = table.size();
+		if (::sysctl(mib, 4, table.data(), &size, nullptr, 0) == 0) {
+			table.resize(size);
+			break;
+		}
+		CHECK(errno == ENOMEM);
+	}
+	CHECK(!table.empty());
+	for (std::size_t offset = 0; offset < table.size();) {
+		kinfo_vmentry entry{};
+		std::memcpy(&entry, table.data() + offset, std::min(sizeof entry, table.size() - offset));
+		CHECK(entry.kve_structsize > 0);
+		if (entry.kve_type == KVME_TYPE_VNODE && std::string_view(entry.kve_path).starts_with(prefix))
+			++count;
+		offset += std::size_t(entry.kve_structsize);
 	}
 #else
 	std::ifstream maps("/proc/self/maps");
@@ -236,18 +251,18 @@ void switching(const std::filesystem::path &root) {
 	// A sanitizer runtime starts its own thread on the first pthread_create; the primer counts it.
 	// A joined thread stays listed until it exits, so wait for the count without the primer.
 	std::size_t primed = 0;
-	std::thread([&] { primed = threads() - 1; }).join();
+	std::thread([&] { primed = t::thread_count() - 1; }).join();
 	if (!threads_settle(primed)) {
-		std::fprintf(stderr, "primer still listed after 5 s: threads %zu (expected %zu)\n", threads(), primed);
+		std::fprintf(stderr, "primer still listed after 5 s: threads %zu (expected %zu)\n", t::thread_count(), primed);
 		CHECK(false);
 	}
-	const auto fds = descriptors(), maps = mappings(store), before = threads();
+	const auto fds = descriptors(), maps = mappings(store), before = t::thread_count();
 	const auto open_before = open_descriptors();
 	std::atomic<bool> stop{false};
 	std::atomic<std::uint64_t> lookups{0}, max_live{0}, refreshes{0}, unavailable{0};
 	{
 		Opened r(store);
-		CHECK(threads() == before);
+		CHECK(t::thread_count() == before);
 		std::vector<std::thread> readers;
 		for (std::uint64_t i = 0; i != reader_threads; ++i)
 			readers.emplace_back([&] {
@@ -317,7 +332,7 @@ void switching(const std::filesystem::path &root) {
 	const bool settled = threads_settle(before);
 	const auto end_fds = descriptors(), end_maps = mappings(store);
 	std::fprintf(stderr, "T3 after close: threads %zu (before %zu), descriptors %zu (before %zu), mappings %zu (before %zu)\n",
-	             threads(), before, end_fds, fds, end_maps, maps);
+	             t::thread_count(), before, end_fds, fds, end_maps, maps);
 	name_descriptors(open_before, open_descriptors());
 	CHECK(settled && end_fds == fds && end_maps == maps);
 	::munmap(shared, sizeof(Shared));

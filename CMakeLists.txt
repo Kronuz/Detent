@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
-project(detent LANGUAGES CXX)
+# The release: the one source of every binary's --version and detent_version() (cmake/Version.cmake).
+project(detent VERSION 1.0.0 LANGUAGES CXX)
+include(cmake/Version.cmake)
 
 # Static dependencies are linked into the shared reader and test-writer libraries.
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -90,9 +92,14 @@ FetchContent_MakeAvailable(
 # detent core library
 ########################################################################
 # Populate only the libraries required by this build profile.
+# task's process.hh runs every binary's daemon step (detent_cli); its Asio binding serves only the daemons.
 if(DETENT_BUILD_AUTHORITY OR DETENT_BUILD_MANAGED_AGENT OR DETENT_BUILD_RELAY)
-  FetchContent_MakeAvailable(reactor task)
+  set(TASK_ASIO ON CACHE BOOL "" FORCE)
+  FetchContent_MakeAvailable(reactor)
+else()
+  set(TASK_ASIO OFF CACHE BOOL "" FORCE)
 endif()
+FetchContent_MakeAvailable(task)
 # http's server (http::http) serves the authority and the relay; its client (http::client_tls) every
 # delivery and probe caller. A build without either daemon fetches neither the router nor its codecs.
 if(DETENT_BUILD_AUTHORITY OR DETENT_BUILD_MANAGED_AGENT OR DETENT_BUILD_RELAY)
@@ -122,20 +129,24 @@ endif()
 FetchContent_MakeAvailable(detent_logger)
 
 # Limits a shared library to exactly the C functions LIST names, one per line: a version script for
-# GNU ld and lld, an exported-symbols list for Apple ld, both written from LIST at configure time.
+# GNU ld and lld, an exported-symbols list for Apple ld, written from LIST at configure time only when its
+# content changes; a changed list relinks the library.
 function(detent_export_only target list)
   file(STRINGS "${list}" names)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${list}")
   if(APPLE)
     list(TRANSFORM names PREPEND "_")
     string(JOIN "\n" text ${names})
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${target}.exports" "${text}\n")
-    target_link_options(${target} PRIVATE "LINKER:-exported_symbols_list,${CMAKE_CURRENT_BINARY_DIR}/${target}.exports")
+    set(file "${CMAKE_CURRENT_BINARY_DIR}/${target}.exports")
+    file(CONFIGURE OUTPUT "${file}" CONTENT "${text}\n" @ONLY)
+    target_link_options(${target} PRIVATE "LINKER:-exported_symbols_list,${file}")
   else()
     string(JOIN "; " text ${names})
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${target}.map" "{ global: ${text}; local: *; };\n")
-    target_link_options(${target} PRIVATE "LINKER:--version-script=${CMAKE_CURRENT_BINARY_DIR}/${target}.map")
+    set(file "${CMAKE_CURRENT_BINARY_DIR}/${target}.map")
+    file(CONFIGURE OUTPUT "${file}" CONTENT "{ global: ${text}; local: *; };\n" @ONLY)
+    target_link_options(${target} PRIVATE "LINKER:--version-script=${file}")
   endif()
+  set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${file}")
 endfunction()
 
 include(GNUInstallDirs)
@@ -156,3 +167,25 @@ endif()
 if(DETENT_BUILD_PYTHON OR DETENT_BUILD_RUST)
   add_subdirectory(bindings)
 endif()
+
+# Nothing fetched installs into Detent's prefix: each dependency's directory leaves `all` and its install
+# rules are ignored (its targets still build where Detent links them). Install rules are generated after
+# this file ends, so this holds for a dependency any CMakeLists.txt or library made available.
+function(detent_install_no_dependency)
+  file(READ "${PROJECT_SOURCE_DIR}/cmake/dependencies.json" manifest)
+  string(JSON count LENGTH "${manifest}")
+  math(EXPR last "${count} - 1")
+  foreach(index RANGE ${last})
+    string(JSON name GET "${manifest}" ${index} name)
+    string(JSON subdir GET "${manifest}" ${index} source_subdir)
+    FetchContent_GetProperties(${name})
+    set(directory "${${name}_SOURCE_DIR}")
+    if(NOT subdir STREQUAL ".")
+      string(APPEND directory "/${subdir}")
+    endif()
+    if(${name}_POPULATED AND EXISTS "${directory}/CMakeLists.txt")
+      set_property(DIRECTORY "${directory}" PROPERTY EXCLUDE_FROM_ALL ON)
+    endif()
+  endforeach()
+endfunction()
+detent_install_no_dependency()

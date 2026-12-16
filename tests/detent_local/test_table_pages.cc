@@ -104,21 +104,23 @@ std::vector<char> older_table(unsigned layout, std::size_t entries) {
 	return bytes;
 }
 
-// An older layout's whole table is LayoutRefused at every size its encoder writes, the empty one's 96
-// bytes included (D43); a shorter or damaged one is damage.
+// A table of another layout, older or newer, is LayoutRefused whatever its shape, once its layout field
+// is there to read (D43): the store refetches it. One too short to hold the field is damage.
 void older_layouts() {
-	for (const unsigned layout : {1u, 2u}) {
+	for (const unsigned layout : {1u, 2u, unsigned(l::agent_store_layout) + 1}) {
 		const auto empty = older_table(layout, 0), full = older_table(layout, 3);
 		check(empty.size() == 96 && full.size() == 96 + 3 * 145, "older table sizes");
-		check(outcome([&] { l::PagedTable{std::vector<char>(empty)}; }) == 'L', "an empty older table");
-		check(outcome([&] { l::PagedTable{std::vector<char>(full)}; }) == 'L', "a full older table");
-		check(outcome([&] { l::decode_table(empty); }) == 'L', "the whole read of an empty older table");
+		check(outcome([&] { l::PagedTable{std::vector<char>(empty)}; }) == 'L', "an empty foreign table");
+		check(outcome([&] { l::PagedTable{std::vector<char>(full)}; }) == 'L', "a full foreign table");
+		check(outcome([&] { l::decode_table(empty); }) == 'L', "the whole read of an empty foreign table");
 		for (const std::size_t size : {std::size_t(12), std::size_t(64), std::size_t(95)})
-			check(outcome([&] { l::PagedTable{std::vector<char>(empty.begin(), empty.begin() + size)}; }) == 'T',
-			      "a short older table is damage");
+			check(outcome([&] { l::PagedTable{std::vector<char>(empty.begin(), empty.begin() + size)}; }) == 'L',
+			      "a short foreign table is refused as a layout");
+		check(outcome([&] { l::PagedTable{std::vector<char>(empty.begin(), empty.begin() + 11)}; }) == 'T',
+		      "a table too short for its layout field is damage");
 		auto damaged = empty;
 		damaged[20] ^= 1;
-		check(outcome([&] { l::PagedTable{std::move(damaged)}; }) == 'T', "a damaged older table is damage");
+		check(outcome([&] { l::PagedTable{std::move(damaged)}; }) == 'L', "a damaged foreign table is refused as a layout");
 	}
 	// The store read the agent's open relies on: an empty layout-2 `selected` is refused as a layout.
 	const auto store = std::filesystem::current_path() / ".scratch" / ("table-pages-" + std::to_string(::getpid()));

@@ -1,0 +1,75 @@
+name: Release install
+# The clean install of each profile (full, agent, sdk) from a `git archive` export, its dependencies checked against
+# the manifest, and each installed binary's --version and libdetent_reader's detent_version(); then the version of a
+# git checkout's build (docs/design/release-candidate.md D1 row 2, D12; tests/release/install/README.md). It calls
+# no reusable workflow and pins each action by SHA, so a candidate's evidence does not move (D8).
+on:
+  workflow_dispatch:
+  push:
+    branches: ['quest/**', 'mutant/**']
+    paths:
+      - '.github/workflows/release-install.yml'
+      - 'tests/release/install/**'
+      - 'CMakeLists.txt'
+      - 'cmake/**'
+      - 'src/CMakeLists.txt'
+      - 'src/detent_reader/**'
+      - 'src/detent_testing/CMakeLists.txt'
+      - 'src/detent_agent/main.cc'
+      - 'src/detent_relay/main.cc'
+      - 'src/detent_authority/main.cc'
+      - 'include/detent/reader.h'
+      - '.gitattributes'
+      - '.git_archival.txt'
+permissions:
+  contents: read
+env:
+  FREEBSD_RELEASE: '14.5'
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+jobs:
+  install:
+    name: install-${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04 }
+          - { name: linux-arm64, os: ubuntu-24.04-arm }
+          - { name: macos-arm64, os: macos-15 }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Packages
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -q && sudo apt-get install -y -q ninja-build libssl-dev
+          else brew install ninja; fi
+      - name: Pin check self-test
+        run: sh tests/release/install/test_check_pins.sh "$RUNNER_TEMP/pins"
+      # libc++ 19 keeps std::jthread behind -fexperimental-library (ci.yml's macOS bindings job, the Homebrew formula).
+      - name: Clean install
+        env:
+          DETENT_INSTALL_CMAKE_ARGS: ${{ runner.os == 'macOS' && '-DCMAKE_CXX_FLAGS=-fexperimental-library' || '' }}
+        run: sh tests/release/install/clean_install.sh full agent sdk "$RUNNER_TEMP/install"
+      - name: Git checkout version
+        env:
+          DETENT_INSTALL_CMAKE_ARGS: ${{ runner.os == 'macOS' && '-DCMAKE_CXX_FLAGS=-fexperimental-library' || '' }}
+        run: sh tests/release/install/git_version.sh "$RUNNER_TEMP/git-version"
+
+  freebsd:
+    name: install-freebsd
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: ${{ env.FREEBSD_RELEASE }}
+          mem: 8192
+          copyback: false
+          prepare: pkg install -y cmake git ninja
+          run: |
+            set -e
+            git config --global --add safe.directory '*'
+            sh tests/release/install/test_check_pins.sh /var/tmp/detent-pins
+            sh tests/release/install/clean_install.sh full agent sdk /var/tmp/detent-install

@@ -39,8 +39,8 @@ Service::Service(ServiceOptions options) : options_(std::move(options)) {
 	check(options_.storage_backend == "auto" || options_.storage_backend == "native" ||
 			  options_.storage_backend == "fallback",
 		  "authority storage backend policy");
-#ifndef __linux__
-	check(options_.storage_backend == "auto", "explicit storage backend policy currently requires Linux");
+#if !defined(__linux__) && !defined(__FreeBSD__)
+	check(options_.storage_backend != "native", "authority storage backend native: this platform has no native completion IO");
 #endif
 	check(options_.requests && options_.requests <= 65536 &&
 			  options_.queued_bytes >= options_.node.application.request_bytes &&
