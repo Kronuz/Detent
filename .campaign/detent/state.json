@@ -15474,6 +15474,21 @@
       "id": "msg-1318",
       "notice": "skill landed bbc738500e5f606a168737d29ab8652fd53ec470",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:bbc7385 campaign: land behavioral-holds (#64)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T04:42:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T04:42:49",
+      "by": "campaign",
+      "closed": "round 9 passed (17 of 17); a fresh contributor is closing the evidence; review/acceptance follows its ready state",
+      "id": "msg-1317",
+      "settles": {
+        "todo": "29364bc6"
+      },
+      "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says waiting on jobs 261216-030946-cd81a9 261216-030946-2d2f87 261216-030947-e40ebd 261216-030957-e8ccba 261216-030959-047683 261216-031002-d14827 261216-030947-911d0f 261216-030947-b5dc2f 261216-030947-18dac6 261216-030948-065b41 261216-030948-a32e8e 261216-030948-76ba53 261216-030948-3766d1 261216-030949-e7acd1 261216-030949-d161bb 261216-031005-ea872f 261216-031008-492f5e; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
