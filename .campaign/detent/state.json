@@ -40303,7 +40303,9 @@
       "consumes": [],
       "files": [
         "src/detent/**",
+        "include/detent/**",
         "src/detent_authority/service_internal.hh",
+        "src/detent_authority/service.cc",
         "src/detent_relay/configuration.cc",
         "src/detent_delivery/configuration.cc",
         "src/detent_distribution_http/session_request.cc",
@@ -40312,14 +40314,16 @@
         "src/detent_delivery/CMakeLists.txt",
         "src/detent_distribution_http/CMakeLists.txt",
         "src/CMakeLists.txt",
-        "include/detent/**",
         "tests/detent/**",
-        "tests/detent_authority/**",
-        "tests/detent_relay/**",
+        "tests/detent_authority/test_voter_hosts.cc",
+        "tests/detent_authority/test_service.cc",
+        "tests/detent_authority/test_config_fields.cc",
+        "tests/detent_authority/CMakeLists.txt",
+        "tests/detent_relay/test_relay_config.cc",
+        "tests/detent_relay/test_private_config.cc",
+        "tests/detent_relay/CMakeLists.txt",
         "tests/detent_delivery/**",
-        "tests/detent_distribution_http/**",
-        "docs/**",
-        "site/src/content/docs/**"
+        "tests/detent_distribution_http/**"
       ],
       "history": [
         {
@@ -40358,7 +40362,7 @@
       "risk": "low",
       "status": "planned",
       "title": "Every JSON field refusal names the field, through one shared helper",
-      "updated": "2026-12-16T04:31:26"
+      "updated": "2026-12-16T15:35:13"
     },
     "last-mile-reads": {
       "accepted": {
