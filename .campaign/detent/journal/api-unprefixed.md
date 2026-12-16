@@ -60,7 +60,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | native 261216-125356-907f78 (done, 239 of 239 pass at 9efbc7c4), rerun at the head 261216-132333-cfc17d, pins 261216-125357-45273a (done), grep 261216-125359-cefeaa (done), grep fails-without at main 261216-125937-b5ce37 (748 matches, FAIL line; 261216-125402-c06a73 exited 0 and is not cited) |
 | A2 | mutant 261216-125404-64f54a (authority aliases a version prefix: test_authority_service fails), plain tests 261216-132333-aa4572 (authority service, frames service, session request, relay service, grep; the first run 261216-125409-76ab4a hit "slot moved") ; native 125356-907f78 also ran test_authority_service, test_relay_service and test_unprefixed_api green |
-| A3 | [artifact] `site/src/content/docs/reference/http-api/authority.md` (Sessions table: `profile`/`session`/`namespaces`... with no `version`, no `X-Detent-Session-Version`; Common rules say "authority request"); `CHANGELOG.md` entry "HTTP routes carry no version" under Unreleased; both at the head (checked by the lead's diff, 4238f66a) |
+| A3 | [artifact] `site/src/content/docs/reference/http-api/authority.md`: its Sessions table lists the one protocol the agents use, with no version field and no version header; `CHANGELOG.md`: the Unreleased entry "HTTP routes carry no version". Checked at 3d7c6532 by reading both diffs. |
 
 ## Result
 
