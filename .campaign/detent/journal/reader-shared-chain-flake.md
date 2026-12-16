@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: ready for review (D1 fix a8ddde18)
+State: blocked on lead: D1 fixed at a8ddde18; job submit and rerun are refused while the converge item stands
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -147,3 +147,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   probe/detent/reader-shared-chain-flake (pushed) and the local mutant branch can be deleted
   after landing.
 
+
+## Design review D1
+
+D1: fixed at Detent:a8ddde18 (ListedThenGone and await_started_gone in thread_count.hh; leave waits on its
+threads' kernel ids to 30 s; both failures name ids; the thread_count-comparison grep prints nothing).
+Not yet confirmed by jobs: `campaign verify --for A4`, the x20 fork job, the grep job and the rerun of
+261215-165858-01ec0e were all refused with "converge ... waits for a design-lens APPROVE". Lead: clear
+the converge item (or submit them at this head), then they are the evidence for D1.
