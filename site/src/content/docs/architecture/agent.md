@@ -6,7 +6,7 @@ title: "Agent"
 one per process, and so that processes that can't link C++ still get fast,
 local reads.
 
-With `--managed managed.json` the agent receives snapshots and deltas from the
+With `--managed managed.json` the agent receives namespace frames from the
 authority or a [relay](/Detent/architecture/relay/) over verified TLS and
 publishes immutable generations, described in
 [Delivery and Local Images](/Detent/architecture/delivery/). `detent get` and

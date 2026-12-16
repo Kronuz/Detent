@@ -172,7 +172,7 @@ Provision `managed.json` owned by the user the agent runs as (the service accoun
 }
 ```
 
-Use the identities and reader credential configured on your authority. The scope identity is derived from the principal, policy epoch (default `1`), and sorted unique namespaces. Optional `address`, `port`, and TLS `hostname` default to `127.0.0.1`, `8317`, and `localhost`; the address must be an IP literal. Relative CA paths resolve against the credential file. Certificate verification is required.
+Use the identities and reader credential configured on your authority. The credential's principal and policy epoch (default `1`) bind the sessions the agent opens, and every namespace it follows must match the credential's `namespaces`. Optional `address`, `port`, and TLS `hostname` default to `127.0.0.1`, `8317`, and `localhost`; the address must be an IP literal. Relative CA paths resolve against the credential file. Certificate verification is required.
 
 Initialize an empty directory explicitly once. Missing directory components are provisioned on the configuration worker with child/parent namespace barriers; existing permissions are preserved:
 
@@ -200,11 +200,11 @@ A managed source can set `authority_endpoints` to an array of up to eight object
 
 The coordinator tries members serially and stays on a successful member. Transport failures, unavailable authorities and follower read rejection permit rotation. Admission pressure and local storage failures retain the route. Authentication, authorization, TLS verification and unexpected identity or profile fail closed, including denials received while closing a session. Sessions and publication feedback remain bound to their opening endpoint.
 
-For pooled subscriptions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle: a member answers a version 2 Open or Next only while it holds a read lease from its leader, so a member cut off from the majority refuses it within about 1 second (976 ms) of its last contact and the agent moves to the next endpoint. The leader's answers are current; a follower's are bounded-stale, holding every write acknowledged more than about 1 second (988 ms) before the answer, and a session never moves backwards. Polling already performs quorum reads. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
+For pooled sessions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle: a member answers a version 2 Open or Next only while it holds a read lease from its leader, so a member cut off from the majority refuses it within about 1 second (976 ms) of its last contact and the agent moves to the next endpoint. The leader's answers are current; a follower's are bounded-stale, holding every write acknowledged more than about 1 second (988 ms) before the answer, and a session never moves backwards. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
 
 Pools contain authority endpoints. Relay Open does not establish current authority quorum. An agent consuming a relay must use a single relay endpoint.
 
-Both polling and subscription delivery stop on terminal trust denial while retaining the last-known-good durable generation.
+A session stops on terminal trust denial while retaining the last-known-good durable generation.
 
 ## Managed reader capacity
 

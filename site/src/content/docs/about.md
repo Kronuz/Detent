@@ -29,7 +29,7 @@ flags, kill switches and live settings. It features:
 ##### Durable authority:
   * Authenticated, atomic, per-namespace transactions with compare-and-set.
   * Durable consensus with mutual TLS between fixed voters.
-  * Authenticated delivery of snapshots and deltas into immutable local
+  * Authenticated delivery of namespace frames into immutable local
     generations.
 
 ##### Everywhere:

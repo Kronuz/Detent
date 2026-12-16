@@ -3,29 +3,26 @@ title: "Relay"
 ---
 
 `detent-relay` is optional fan-out between the authority and the agents. It
-holds one upstream subscription per configured bundle, keeps its own durable
-copy, and serves many agents from it, so the authority sees one subscriber per
-bundle instead of one per host.
+mirrors the history of a fixed list of namespaces into its own durable
+directory and serves many agents from it, so the authority sees one reader
+instead of one per host. It is a reader, never a consensus member.
 
 ---
 
 ## Inside the Relay
 
-```d2 alt="The relay's upstream coordinator subscribes to the authority for each bundle, publishes a durable generation into the bundle directory and keeps encoded updates in a bounded cache; the session service answers agents over TLS with a delta from the cache or a snapshot"
+```d2 alt="The relay's mirror thread syncs sealed namespace history from the authority's voters into a durable mirror directory; the session service answers agents' W5 sessions over TLS with frames built from that mirror"
 direction: down
-authority: "Authority\n(leader voter)"
+authority: "Authority\n(voters)"
 relay: "detent-relay" {
-  upstream: "Upstream coordinator\n(one per bundle)"
-  store: "Bundle directory\n(durable generations)" {shape: cylinder}
-  cache: "Update cache\n(recent deltas)" {shape: queue}
+  mirror: "Mirror thread\n(sync every interval)"
+  store: "Mirror directory\n(sealed history)" {shape: cylinder}
   sessions: "Session service\n(TLS, port 8318)"
-  upstream -> store: "publish"
-  upstream -> cache: "encoded update"
-  store -> cache: "rebuild snapshot"
-  cache -> sessions: "snapshot or delta"
+  mirror -> store: "fetch sealed files"
+  store -> sessions: "frames"
 }
-agents: "Agents\n(subscription mode)" {style.multiple: true}
-authority -> relay.upstream: "/v2/distribution/session/*"
+agents: "Agents\n(W5 sessions)" {style.multiple: true}
+authority -> relay.mirror: "/v2/history/*, a waiting next"
 relay.sessions -> agents: "/v2/distribution/session/*"
 ```
 
@@ -33,37 +30,41 @@ relay.sessions -> agents: "/v2/distribution/session/*"
 
 ## What, How, When, Where
 
-**What.** One relay serves a fixed list of bundles. A bundle is one upstream
-scope: an authority identity, a principal, a policy epoch and a set of
-namespaces.
+**What.** One relay serves one cluster's fixed list of namespaces (at most
+4,096). A downstream credential grants namespace patterns, and a session may
+follow only names the relay mirrors and its credential grants.
 
-**How.** Upstream, each bundle's `source` file uses the managed delivery
-configuration and follow one session. Downstream, the relay listens with TLS
-on `127.0.0.1:8318` by default and serves only `POST
-/v2/distribution/session/open`, `/next` and `/close`, plus `GET /v1/health`.
-A downstream bearer token grants a list of bundle indices.
+**How.** Upstream, the mirror reads the authority's voters, or another relay,
+in turn: it syncs the namespaces' sealed history over `/v2/history/layouts` and
+`/v2/history/file`, waits for new seals with a session `next`, and keeps its own
+durable copy. Downstream, the relay
+listens with TLS on `127.0.0.1:8318` by default and serves the same W5
+session routes as the authority, `POST /v2/distribution/session/open`, `/next`
+and `/close`, and the two history routes a downstream relay reads, plus `GET
+/v1/health`.
 
-Each upstream update becomes a durable generation in the bundle's directory and
-an entry in a bounded cache (64 recent edges and 64 MiB per bundle by
-default). An agent whose cursor the cache covers gets a delta; anything else
-gets a snapshot. Simultaneous agents borrow the same encoded payload.
+An agent's cursor for each namespace is answered from the mirror's own
+history, as the authority answers it: entries past the cursor, compacted
+blocks, or a full copy. The relay holds no cache of encoded updates; sessions
+that ask for the same state build their answers from the same mirror. It
+mirrors sealed history only, so on a quiet cluster it trails the authority by
+about one second plus `interval_ms`.
 
 **When.**
 
-1. First start: a bundle with `"mode": "fresh"` provisions an empty store.
-   Switch it to `"existing"` (or remove it) before the next restart.
-2. Startup: the relay recovers every bundle and authenticates every upstream
-   source; health reports ready only after both.
-3. Steady state: upstream updates become generations and cache entries. Cache
-   pressure produces a gap, and the relay rebuilds a current snapshot with
-   bounded work.
-4. Restart: it resumes from each bundle's last durable selection.
+1. First start: the relay creates its mirror directory and syncs.
+2. Startup: the relay recovers the mirror on disk; health reports ready after
+   the first sync.
+3. Steady state: each sync fetches the newly sealed history and wakes the
+   sessions parked on it. A `next` before the first sync gets
+   `503 source_behind`.
+4. Restart: it resumes from the mirror on disk.
 
 **Where.** Between the authority and the agent hosts. Build with
 `-DDETENT_BUILD_RELAY=ON` (off by default; requires OpenSSL 3.0). The
 configuration is `detent-relay.json` in the user configuration directory, or the
-system one with `--system`. Bundle directories are private
-([File Permissions](/Detent/reference/configuration/#file-permissions)); system services put them under `/var/lib/detent-relay` on Linux or
+system one with `--system`. The mirror directory is private
+([File Permissions](/Detent/reference/configuration/#file-permissions)); system services put it under `/var/lib/detent-relay` on Linux or
 `/var/db/detent-relay` on macOS and FreeBSD. The source is in
 `src/detent_relay/`.
 

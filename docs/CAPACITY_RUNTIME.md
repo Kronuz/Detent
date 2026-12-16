@@ -17,15 +17,14 @@ Merge the following settings into each voter's existing private authority config
   },
   "journal_limits": {"hard_bytes": 4294967296, "replacement_bytes": 2147483648},
   "delivery_limits": {
-    "wire_bytes": 536870912,
-    "records": 5000000
+    "wire_bytes": 536870912
   }
 }
 ```
 
 `application_limits` forwards the existing `Limits` fields: `keys`, `namespaces`, `producers`, `mutations`, `request_bytes`, `state_bytes`, `image_bytes`, `definition_bytes`, `overrides` and `results`. The key count is bounded by the existing 32-bit record format, and image sizes must fit signed file offsets. Logical state plus namespace/producer receipt metadata must fit the application image budget. Request and mutation bounds still apply independently; increasing the total key count does not increase a transaction's admissible size.
 
-`delivery_limits` additionally accepts `records`, `namespaces`, `string_bytes`, `overrides` and `definition_bytes`, alongside its existing `heap_bytes` and `wire_bytes`. These are per-representation admission bounds; namespace subscriptions may carry much less than the complete authority state. Optional `delivery_limits.timeout_ms` sets a finite distribution response allowance from admission (1 through 86,400,000 milliseconds). It inherits the publisher timeout when omitted. It applies to legacy distribution and subscription Next; Next also includes its negotiated long-poll wait. Open, Close, publisher outcomes and HTTP request-body deadlines keep their existing bounds. Stream response deadlines use the resulting task deadline plus one second for terminal settlement; clients may impose a shorter deadline.
+`delivery_limits` accepts `heap_bytes`, `wire_bytes` and `namespaces`; any other key (`records`, `string_bytes`, `overrides` and `definition_bytes` included) is refused at load. They bound one answer's admission; a session answers only the namespaces it follows, which may be much less than the complete authority state. Optional `delivery_limits.timeout_ms` sets a finite distribution response allowance from admission (1 through 86,400,000 milliseconds). It inherits the publisher timeout when omitted. It applies to a session's Next, which also includes its negotiated long-poll wait. Open, Close, publisher outcomes and HTTP request-body deadlines keep their existing bounds. Stream response deadlines use the resulting task deadline plus one second for terminal settlement; clients may impose a shorter deadline.
 
 Larger application images can require more journal funding. Optional `journal_limits` forwards `hard_bytes`, `hard_entries`, `control_bytes`, `control_entries`, `replacement_bytes` and `replacement_entries` into the existing library admission pools. A replacement must fund the application image, the encoded retained suffix (`retained_state`, by default the operating defaults) and the 4096-byte publication allowance; a node that cannot refuses to start and names the shortfall. Checks use subtraction to avoid overflow. Journal admission still validates the protected pools against the hard budget; configuring a larger logical allowance does not reserve physical disk space or certify available storage.
 

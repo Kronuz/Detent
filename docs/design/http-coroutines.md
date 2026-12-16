@@ -239,7 +239,7 @@ accounted lease.**
 | Route | Accepted today | After | Mechanism after |
 |---|---|---|---|
 | `detentd` PUT/PATCH `/v1/snapshot` | ≤ 16 MiB (`detentd.cc:146`); over it, the connection drops | ≤ 16 MiB; over it, 413 | `set_max_body(detent::kDefaultMaxBytes)` (`json_schema.hh:20`) |
-| Authority `/v2/open`, `/v2/close`, `/v2/transactions`, `/v2/read`, `/v2/result`, `/v2/distribution` | ≤ `request_bytes` (default 256 KiB, at most 16 MiB, `state.cc:313`); over it, the connection drops | Same bound; over it, 413 | `set_max_body(request_bytes)`; `Sink` (`service.cc:180`) removed |
+| Authority `/v2/open`, `/v2/close`, `/v2/transactions`, `/v2/read`, `/v2/result` | ≤ `request_bytes` (default 256 KiB, at most 16 MiB, `state.cc:313`); over it, the connection drops | Same bound; over it, 413 | `set_max_body(request_bytes)`; `Sink` (`service.cc:180`) removed |
 | Authority session open/next/close | ≤ lane `body_limit`, 413 JSON `body_bound` | Unchanged | `SubscriptionSink` into the lease, read from the extension |
 | Relay session routes | ≤ lane `body_limit`, 413 JSON | Unchanged | Relay `Sink` into the lease (`service.cc:376`); `set_max_body` = largest lane limit |
 | Health (authority, relay) | Relay: 400 JSON `health_body_forbidden` (`service.cc:354-356`); authority: the connection drops (`service.cc:677`) | 400 JSON `health_body_forbidden` for both | Header check in `create_extension` |

@@ -9,12 +9,12 @@ readable without any per-read I/O.
 
 ## End to End
 
-```d2 alt="The authority captures a frozen scoped projection after a quorum read and encodes a snapshot, delta or progress record into framed MessagePack; the managed agent validates it against its pinned base, builds a new immutable image, publishes it with a descriptor swap, and readers lease and map the selected generation"
+```d2 alt="The authority answers a session's next from each namespace's retained history with a full copy, blocks or entries framed in MessagePack; the managed agent validates the frames against the store it holds, builds a new immutable image, publishes it with a descriptor swap, and readers lease and map the selected generation"
 direction: down
-authority: "Authority\n(quorum read, frozen scoped capture)"
-encode: "Encoder\n(snapshot | exact-base delta | progress)"
-frames: "Bounded frames\n(raw or zstd fragments)"
-agent: "Managed agent\n(validate against pinned base)"
+authority: "Authority\n(read lease, per-namespace history)"
+encode: "Frames\n(full copy | blocks | entries)"
+frames: "Bounded fragments\n(raw or zstd)"
+agent: "Managed agent\n(validate against its store)"
 build: "Builder\n(new immutable image)"
 select: "Atomic descriptor swap\n(DTSELECT)"
 readers: "Readers\n(lease + mmap)"
@@ -23,17 +23,21 @@ authority -> encode -> frames -> agent -> build -> select -> readers
 
 ---
 
-## Scope and Cursors
+## Sessions and Cursors
 
-A subscription is identified by a **scope identity**: SHA-256 over a fixed
-domain string, the stable principal, the policy epoch and the sorted list of
-authorized namespaces. Tokens never enter it, so rotating a token preserves the
-scope; changing grants requires a new policy epoch.
+A **session** is opened by a credential and binds its principal and policy
+epoch. It holds no position, and an id grants no access by itself: every name
+a request follows must match one of the credential's namespace patterns.
 
-A **cursor** names exactly where a host is: authority cluster, group, epoch,
-scope and revision. The authority sends a delta only if its retained,
-changed-only history exactly covers the requested base cursor; anything else
-gets a full snapshot. A mismatched base is never patched.
+A **cursor** names exactly where a host is for one namespace: the incarnation
+of the namespace's store and a position in its history, under the authority's
+cluster. Every `next` carries the cursor of each followed namespace it holds a
+store of, and the authority answers each namespace from its own retained
+history. Entries past the cursor answer a cursor the ring covers; compacted
+blocks answer one further back; a full copy answers a cursor of another
+incarnation or cluster, or none. A namespace already current is not answered,
+and a `next` with nothing to say returns `204` when its wait ends. A store at
+another incarnation is never patched.
 
 ---
 
@@ -91,7 +95,7 @@ state from disk instead of guessing.
 
 ## Status
 
-Managed delivery, subscriptions, the [relay](/Detent/architecture/relay/)
+Managed delivery, sessions, the [relay](/Detent/architecture/relay/)
 and incremental paged publication are
 implemented with component acceptance. Sustained fleet qualification remains
 open; see the [Roadmap](/Detent/roadmap/).

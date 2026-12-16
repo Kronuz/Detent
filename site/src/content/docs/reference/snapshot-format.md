@@ -104,8 +104,8 @@ published.
 ## Wire Formats Beyond JSON
 
 The durable authority and managed agents use a narrow, versioned MessagePack
-schema for snapshots, exact-base deltas and progress records, inside bounded
-raw or zstd frames. It carries the same definitions plus per-namespace and
+schema for per-namespace frames (full copies, blocks and entries), inside
+bounded raw or zstd fragments. It carries the same definitions plus per-namespace and
 per-key revisions. It's an internal protocol between Detent components, not a
 publishing format; publishers speak JSON. See
 [Delivery and Local Images](/Detent/architecture/delivery/).

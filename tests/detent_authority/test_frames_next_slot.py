@@ -188,9 +188,10 @@ def run(authority: Authority) -> None:
             break
         assert status == 204, status
     assert status == 200, "small never answered"
-    # `big`: 1300 x 128 keys of 120 bytes, about 20 MB as a raw full copy, more than loopback buffers hold.
-    for i in range(1300):
-        authority.write("big", [{"key": f"big:{i:04d}{j:04d}".ljust(120, "x"), "value": {"default": i}} for j in range(128)])
+    # `big`: 100 x 128 keys with 1,500-byte values, about 20 MB as a raw full copy, more than loopback buffers hold.
+    padding = "v" * 1500
+    for i in range(100):
+        authority.write("big", [{"key": f"big:{i:04d}{j:04d}", "value": {"default": padding}} for j in range(128)])
     sb = authority.open_session([["big"]])
     size = 0
     for _ in range(50):

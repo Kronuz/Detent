@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-16): the Stage 5B design of the bundle relay, kept for its results and reasoning. The relay is now a namespace mirror ([RELAY.md](RELAY.md)); the one-shot and v1 session machinery its evidence names (`PublicationWindow`, `SnapshotExportEncoder`, `DeliveryExport`, `EncodedUpdate`, `UpdateCache`, `SessionTable`, `Subscriptions`) is deleted.
+
 # Shared durable distribution relays
 
 **Date:** 2026-10-10
