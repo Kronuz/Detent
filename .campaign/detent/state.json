@@ -31781,17 +31781,52 @@
       "files": [
         "tests/detent_authority/test_frames_service.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T22:59:33",
+          "ci": {
+            "carried": true,
+            "commit": "62c6dda46c3497eb4b305c5c444f0e45400fd6ca",
+            "runs": [
+              49729648616
+            ]
+          },
+          "commit": "bad06afa6f5bb2079c603995b5491b031dc57701",
+          "criteria": {
+            "A1": "261215-225033-ff7669; fails without: 261215-214939-884115",
+            "A2": "261215-214934-4ef016 (passed at 62c6dda46c34; only 1 merge from main since, none touching its files); fails without: 261215-214939-884115",
+            "A3": "261215-214944-18363b (passed at 62c6dda46c34; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "bash -c \"cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4\"",
+              "commit": "4d67879fdeb0ece4a09e8ac9ace1ca0948e759e4",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-214944-18363b",
+              "level": "light",
+              "seconds": 1319.5,
+              "state": "done",
+              "what": "frames-service-race check suite at 4d67879fdeb0"
+            }
+          ],
+          "final": true,
+          "from": "96d5045663b525ec062864df7965cf26bc1f4043",
+          "reason": "",
+          "tested": "e267b8a166d4c9ca0a02f24c35c48fc2e04a865f"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "test_authority_frames_service answers byte for byte under load",
-      "updated": "2026-12-15T18:58:19",
-      "worktree": "../Detent-wt/detent/frames-service-race"
+      "updated": "2026-12-15T22:59:57",
+      "worktree": ""
     },
     "frames-session-busy-flake": {
       "accepted": {},
