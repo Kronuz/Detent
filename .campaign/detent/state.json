@@ -50423,19 +50423,56 @@
         ".github/workflows/rpm.yml",
         ".github/actions/build-bottle/**"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-15T17:23:12",
+          "ci": {
+            "carried": true,
+            "commit": "1cadf5c878792c6d11da5bacae094dd9726a0dcd",
+            "runs": [
+              49685886644,
+              49685884464
+            ]
+          },
+          "commit": "0d9e1b24bbbe9a7d9d5b87ceb94555818e52117b",
+          "criteria": {
+            "A1": "261215-072302-59e292 (passed at 07cdc82b7730; only 2 merges from main since, none touching its files)",
+            "A2": "261215-131554-af7432 (passed at 07cdc82b7730; only 2 merges from main since, none touching its files)",
+            "A3": "261215-131604-c2c2e0 (passed at 07cdc82b7730; only 2 merges from main since, none touching its files)",
+            "A4": "261215-072310-1e5339 (passed at 07cdc82b7730; only 2 merges from main since, none touching its files), 261215-072319-814443 (passed at 07cdc82b7730; only 2 merges from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "9d641856dff142123fabcf0764a0bff43db6c533",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261215-164242-6992a5",
+              "level": "light",
+              "seconds": 647.5,
+              "state": "done",
+              "what": "rc5-services check suite at 9d641856dff1"
+            }
+          ],
+          "final": true,
+          "from": "f34d7efd98e0607af656592e852c235d07d44c60",
+          "reason": "",
+          "tested": "0d9e1b24bbbe9a7d9d5b87ceb94555818e52117b"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Service lifecycle under systemd, launchd and rc.d; Homebrew bottles and the portable RPM",
-      "updated": "2026-12-15T07:31:23",
-      "worktree": "../Detent-wt/detent/rc5-services"
+      "updated": "2026-12-15T17:23:19",
+      "worktree": ""
     },
     "reactor-abortlist-thread": {
       "accepted": {},
