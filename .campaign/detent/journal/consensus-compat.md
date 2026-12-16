@@ -30,8 +30,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   (`configuration_version()`), RFTBCKP/RFTCLOS judged, hello_fuzz catches, compat tests
   `core_write_version` (Solo leader) and `stored_versions`, four more mutants, hello.md.
   Probe 261216-143322-28e117 (compat, hello, links, driver, worker, membership, lazy_noop).
-  The earlier probe 261216-142217-c077d2 built nothing (no binaries, no error line; slot stamped at
-  637c3cf): superseded by this one.
+  Probes 261216-142217-c077d2, -143322-28e117, -144104-b5e00d built nothing: `cmake --build
+  --keep-going` is not a cmake option (usage printed, filtered out); use `-- -k 0`.
+- Probe 261216-145445-abe9c0 at a875102: compat, membership, driver, worker, node_hello,
+  hello_*, links pass; lazy_noop aborts: its closed_hard() flips each byte of RFTHARD2 and
+  catches only Corruption, and byte 7 ('2'->'3') is now RFTHARD3, Unsupported by design (round 1's
+  judge). test/lazy_noop_test.cc is outside the file set: Blocked on 2. Full-suite probe
+  261216-150314-18d1d8 finds any other such test before asking the lead once.
 
 ## Next
 
@@ -55,6 +60,11 @@ The lead, on one sweep finding (the rest proceeds; nothing waits on it):
    refuses an unknown RFTM as Unsupported, a received one stays a refused frame; (b) leave it: a
    newer RFTM only appears under a raised knob, and the containing record's version (RFTBTCH,
    RFTBCKP) is the one judged. Recommend (a) for one shape with the other stored magics.
+2. **Tests that flip a stored magic's version digit and catch only Corruption.**
+   test/lazy_noop_test.cc:383 (closed_hard: byte 7 of RFTHARD2 flipped is RFTHARD3, now
+   `Unsupported`) aborts the suite. Recommend adding it (and any site the full-suite probe
+   261216-150314-18d1d8 finds) to the file set: the flip of a version digit is checked as
+   `Unsupported`, every other byte as `Corruption`, a value check per byte.
 
 ## Evidence
 
