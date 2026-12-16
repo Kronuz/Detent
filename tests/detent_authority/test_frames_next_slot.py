@@ -189,10 +189,19 @@ def run(authority: Authority) -> None:
             break
         assert status == 204, status
     assert status == 200, "small never answered"
-    # `big`: 100 x 128 keys with 1,500-byte values, about 20 MB as a raw full copy, more than loopback buffers hold.
-    padding = "v" * 1500
+    # `big`: 100 x 28 keys, each a definition of 256 distinct overrides, about 20 MB as a raw full copy and more
+    # than loopback buffers hold.
     for i in range(100):
-        authority.write("big", [{"key": f"big:{i:04d}{j:04d}", "value": {"default": padding}} for j in range(128)])
+        authority.write(
+            "big",
+            [
+                {
+                    "key": f"big:{i:03d}{j:03d}",
+                    "value": {"default": 0, "overrides": {f"g{i:03d}{j:03d}{k:03d}".ljust(24, "x"): 1 for k in range(256)}},
+                }
+                for j in range(28)
+            ],
+        )
     sb = authority.open_session([["big"]])
     size = 0
     for _ in range(50):
