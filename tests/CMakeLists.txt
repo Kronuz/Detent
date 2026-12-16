@@ -50,3 +50,31 @@ if(Python3_FOUND AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
   add_test(NAME test_unprefixed_api
            COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tests/docs/check_unprefixed.py ${PROJECT_SOURCE_DIR})
 endif()
+
+# Release 1's frozen surfaces (docs/DEPENDENCY_UPGRADES.md, "Upgrade and rollback"), against this
+# build's four binaries linked into one directory: the CLI rule (with a fake PREV whose --help names a
+# flag HEAD lacks, which it must refuse), the configuration corpus and its strictness.
+if(TARGET detent-agent AND TARGET detent-reader AND TARGET detent-authority AND TARGET detent-relay)
+  set(release_bin "${CMAKE_CURRENT_BINARY_DIR}/release-bin")
+  set(release_prev "${CMAKE_CURRENT_BINARY_DIR}/release-prev")
+  add_test(NAME test_release_bindir
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/link_bindir.sh "${release_bin}" "${release_prev}"
+                   $<TARGET_FILE:detent-reader> $<TARGET_FILE:detent-agent> $<TARGET_FILE:detent-authority>
+                   $<TARGET_FILE:detent-relay>)
+  set_tests_properties(test_release_bindir PROPERTIES FIXTURES_SETUP release_bin)
+  add_test(NAME test_release_cli_flags
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/cli_flags.sh "${release_bin}" "${release_bin}")
+  add_test(NAME test_release_cli_flags_removed
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/cli_flags.sh "${release_prev}" "${release_bin}")
+  set_tests_properties(test_release_cli_flags_removed PROPERTIES
+    PASS_REGULAR_EXPRESSION "FAIL cli: detent-relay: HEAD's --help drops PREV's flags: --removed-flag")
+  add_test(NAME test_release_config_corpus
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_corpus.sh "${release_bin}"
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config)
+  add_test(NAME test_release_config_strict
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_strict.sh "${release_bin}"
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config)
+  set_tests_properties(test_release_cli_flags test_release_cli_flags_removed test_release_config_corpus
+                       test_release_config_strict PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 600
+                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+endif()

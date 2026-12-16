@@ -1,0 +1,17 @@
+{
+  "address": "127.0.0.1", "port": @RELAY_PORT@, "hostname": "localhost",
+  "certificate": "@TLS@/leaf.pem", "private_key": "@TLS@/leaf.key", "ca": "@TLS@/ca.pem",
+  "secrets": "@CONFIG@/relay-secrets.json",
+  "control_bytes": 67108864, "baseline_bytes": 16777216, "heap_bytes": 150994944,
+  "max_clients": 1024,
+  "service_limits": {"opens": 16, "polls": 640, "closes": 16},
+  "mirror": {
+    "directory": "@ROOT@/relay-state/mirror", "cluster": "@CLUSTER@", "namespaces": ["svc"],
+    "upstreams": [{"address": "127.0.0.1", "port": @PORT@}],
+    "hostname": "localhost", "ca": "@TLS@/ca.pem", "interval_ms": 100, "reconnect_maximum_ms": 1000,
+    "timeout_ms": 10000, "compression": false, "sessions": 1024, "answer_bytes": 67108864
+  },
+  "log_level": "info", "verbosity": 0, "color": "never",
+  "runtime_dir": "@ROOT@/relay-run",
+  "max_in_flight": 1024, "idle_timeout_ms": 75000, "shutdown_timeout_ms": 35000
+}

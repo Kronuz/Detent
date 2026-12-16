@@ -1,0 +1,6 @@
+{
+  "cluster": "@CLUSTER@", "namespaces": ["svc"], "token": "@READER_TOKEN@",
+  "authority_endpoints": [{"address": "127.0.0.1", "port": @PORT@}],
+  "quorum_refresh_ms": 30000, "hostname": "localhost", "ca": "@TLS@/ca.pem",
+  "retry_interval_ms": 100, "reconnect_maximum_ms": 1000
+}
