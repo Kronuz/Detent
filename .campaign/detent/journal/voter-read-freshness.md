@@ -9,23 +9,6 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Probe 261209-065047-792454 was read whole in session 9 (68 of 69, the behind phase); its cause is the consensus fix above, so the probe reruns at the head, not a code change here.
-- Correctness review (Detent:00ab3789, the round's code; CHANGES) under the lease:
-  - F1 (blocking). Class, one line: an answer or frame an owner pass makes after its network flush is taken before the owner sleeps. Sites: (1) v2 Open, Next, layouts, files: now answered in the pass by the lease check, no Node call (test: test_relay_read_lease idle at follower, leader, single voter, p50 <= 20 ms); (2) `/v2/read` and `/v2/result`, the leader's ReadIndex (`node.read`, service_runtime.cc:2232): new idle `/v2/read` samples at the leader and single voter, Detent:a66897e6; (3) v1 session reads (`node.read`, service_runtime.cc:1647): the same sleep condition, no v1 session client in the Python harness, so no value test of its own (open, for the lead); (4) proposals after the flush (`propose_prepared`, administrative): a write waits on a persist, so no latency bound separates a missed wake; covered by the same condition. Fix: `Node::output_pending` in the sleep condition (kept from fix round 1). Fails-without: mutant output-untaken (drops it), test_relay_read_lease.
-  - F2 (blocking). Class: a measure opens generation 1 before writing. Sites: read_lease_measure.py:310, test_relay_read_lease.py (group, single), test_relay_service main: each writes `/v2/open` before `churn`. Confirmed by the A3 measures passing (each exits nonzero on any setup failure).
-  - F3, N1 (nits): the round is gone. The session gate is the lease check before `open()`, killed by lease-unchecked (cut-off Open 200); no task waits behind a round, so no 1 ms poll (parked Nexts wake at the lease end, parked-next-unleased).
-- Design acceptance was voided because a criterion changed (brief); noted for the lead, nothing done here.
-- Jobs at Detent:3df99f70 (code Detent:a66897e6): probe 261215-170557-2151af (build, test_relay_read_lease, service, cut-off, authority_*); verify native 261215-170559-9c032f, pins 261215-170600-96b530.
-  - A2: test_relay_service x20 261215-170509-8eade6; test_relay_read_lease x12 261215-170715-104227; fails-without lease-unchecked 261215-170717-7bf7cb, parked-next-unleased 261215-170719-6f1456.
-  - F1 (A3): fails-without output-untaken 261215-170721-a787aa (test_relay_read_lease).
-  - A3 (strict, frozen instrument .scratch/vrf-lease/detent_relay): main band at 31f7b934 261215-170723-a1e72b 261215-170735-624976; branch 261215-170725-a6bc75 261215-170737-5ae0e3. The c9ec738b band (e500e9 6422d5 6f80e7 7ba5fd, consensus 1c52e44) stays a second reference.
-  - A5: forced probe 261215-170509-4ce62e; partition x50 261215-170509-41bf3a, TSan 261215-170509-58965d 261215-170510-81a073; failover x50 261215-170510-4539de, TSan 261215-170510-2fdeb9 261215-170511-6ff2aa.
-  - Misfired and cancelled: measures 5b11de b33732 f02eac cc3493 (a bad `--run` argument); 9b0dc9 0be16b c3d3a1 9bf83b ff22aa caefac 1031ec b94e00 (submitted without the quest, at the home HEAD).
-- `campaign journal --trim` moves the top Doing entries: new entries go at the bottom of Doing.
-
-### Round 6 failures (session 11, code Detent:a05b4529)
-
-Read whole (logs in .scratch/vrf-r6):
 - A3 a1e72b 624976 (main band) and a6bc75 5ae0e3 (branch): harness bug, neither main nor the branch. The frozen instrument (.scratch/vrf-lease, Dec 9) writes `certificate_sha256`, which main's Detent:1871e721 (SPKI pins) removed; every voter refuses its config, health None, "elected no leader". Refrozen from the head as .scratch/vrf-lease2 (spki); band and branch resubmitted with it.
 - test_relay_seal_stamp (native 9c032f): code, introduced by the lease. A lone voter commits a write before applying it; `lease_until(applied)` is 0 there while `lease_until(max)` lives (debug print: applied 17, until 0, until_max 8184, now 7207), so the parked Next refused 503. Local repro 8 of 8 at Detent:37f896c2, 3 of 3 pass at the fix. Fix Detent:a05b4529: a parked Next refuses at `lease_until(max)`, the sleep ends there; mutant parked-next-trailing (old check), killed by test_relay_seal_stamp.
   - Class: a lease check refuses a member whose apply trails its own lease's index as if the lease had ended. Sites: (1) parked Next lease end: fixed, test above; (2) a parked Next's idle/seal answer while trailing (`leased()` at its deadline): refuses; (3) export, (4) Open, (5) layouts/files: a request in the one-pass window refuses. (2)-(5) follow the design's "refuses at once": Blocked on 2.
