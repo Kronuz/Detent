@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,9 +26,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Read the fork's probe 261216-151645-270ab2 (check + cross_version.sh . .); fix.
-2. Commit State "ready for review"; campaign verify --for A1; cross_version --for A2; one
-   mutant.sh --fails-without per family --for A3; operator/config/cli jobs --for A4.
+1. A3 mutant jobs (--fails-without, one per family plus the two reverts); read each log whole.
+2. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin (they name
+   cmake/dependencies.json; running them before the bump would be voided). A4 rides on both.
 3. After consensus-compat lands (lead tells me): pin bump, hello refusals in peers.sh, re-record
    peer-profile.hex if it moved, re-run A1/A2 at that head.
 
