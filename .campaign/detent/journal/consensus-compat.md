@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: blocked on lead: msg-1340, file set for R2 item 5's knob (core.h) and fuzz/hello_fuzz.cc
+State: working
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -23,6 +23,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - consensus:2d12b22 code (hello/storage/knob encoder/tests), consensus:<docs> hello.md,
   admission.md (N1, N4), six mutants in test/transport/mutant_commit.py. Lead asked by msg-1340
   (file set, item 5's carrier). Probe job 261216-140419-7da711 builds the targeted tests.
+- 2026-12-16 resumed (fresh contributor). msg-1340 answered by the lead: (1) setter Driver ->
+  Worker -> Core; (2) hello_fuzz.cc treats named refusals as expected, sweep Corruption-only
+  catchers; (3) judge RFTBCKP and RFTCLOS1 too. Building those.
 
 ## Next
 
@@ -36,26 +39,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-The lead, on the file set (only item 5's wiring and the fuzzer wait; the rest proceeds):
-
-1. **Item 5, the write-version knob, needs `include/consensus/core.h`.** Core authors every
-   Configuration entry (`propose_membership`, core.h:1164; its own removals at :1892 and the
-   Worker's at worker.h:918). R2 does not say how the knob reaches Core, and Xapiand raises its
-   cluster level at run time, so the carrier is a design choice:
-   - (a) Recommended: a host-wide setter, `Driver::write_version(v)` -> each Worker -> `Core::
-     write_version(v)`, read by `propose_membership`; deterministic (set between steps on the
-     owning executor). Files: core.h, worker.h, driver.h.
-   - (b) Per request: `ChangeMembership::version` and a `change_membership` parameter; Core keeps
-     the last one for the removals it authors itself. Files: core.h, driver.h (types.h is in).
-   - (c) Static: a Core constructor option through `Worker::Scheduling`; a raise needs a reopen,
-     which does not fit a live cluster-level raise. Files: core.h, worker.h.
-   membership.h's half is in the set and is being built: `encode_membership(m, version)`.
-2. **`fuzz/hello_fuzz.cc`** catches only `Corruption`; a named refusal (`Unsupported`,
-   `HelloRefused`) would abort it. It needs one more catch, as journal-compat did (journal 6687fb5).
-3. Question: item 6 names storage.h, but the checkpoint bundle (`RFTBCKP1-3`, checkpoint.h:70) and
-   the closed state (`RFTCLOS1`, core.h:97) are stored too and read during recovery. Judge them
-   as well (add checkpoint.h, core.h), or leave them to a later quest? Recommend: include them,
-   since (1) already opens core.h.
+Nothing.
 
 ## Evidence
 
