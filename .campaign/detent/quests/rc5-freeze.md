@@ -72,6 +72,12 @@ rc5-services and rc5-freeze assert it. Route prefixes live in one constant per s
 
 ## Decisions
 
+- Lead (2026-12-16, the contributor's blockers 2-3): A4's "naming it" comes from json-field-errors,
+  pulled before the tag and an `after` of this quest (its one helper names the field in all four
+  loaders). A4's "same effective value" uses a test-only dumper in tests/release/compat/ that links
+  each loader and prints its parsed configuration; no binary gains a `--print-config` (a new public
+  surface would itself need freezing). PREV's dumper output comes from PREV's checkout.
+
 - Lead (2026-12-16): criteria revised for the design review's F1-F11; F2 (feature level) and F7
   (install name) are the owner's (D228). Until D228 lands, build everything else; recommendation:
   release 1 has no group feature level (F2 option b), and the reader library takes `SOVERSION 1`.
