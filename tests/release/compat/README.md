@@ -45,6 +45,13 @@ state and stops all three with SIGTERM. A build keeps the fixtures of the previo
 | `transcript.py record/replay/publish/state/store/synced` | The HTTP side and the agent store: recording, replaying, publishing, collecting the state |
 | `test_release_fixtures` (ctest) | `check_fixtures.sh` on the build's binaries and the committed set |
 | `cross_version.sh PREV HEAD` | D9's cross-version job, below |
+| `prev_mutant.sh PATCH HEAD` | The job's fails-without: PREV is HEAD with PATCH and its fixtures re-recorded; forward and backward must each fail (exit 1) |
+| `config_corpus.sh BINDIR CORPUS [KEYS_OF]`, `config_strict.sh BINDIR CORPUS` | The daemons start on the rendered corpus (`tests/release/fixtures/config/`); each loader refuses an unknown key in each object |
+| `cli_flags.sh PREV HEAD_BINDIR`, `cli_flags.sh --record GOLDEN BINDIR` | PREV's flags, `--version` line and exit codes held by HEAD; PREV is a bindir or a golden (`release-1/cli/`) |
+| `operator.sh BINDIR GOLDEN [--record]` | Environment variables, file locations, flags over environment over file, `detent get`'s golden (`release-1/operator/`) |
+| `peers.sh PREV_BIN HEAD_BIN` | Two HEAD voters and one PREV voter commit the same entries |
+| `mutant.sh PATCH TEST` | One frozen-family mutant (`mutants/`) and the ctest that must kill it |
+| `test_peer_profile` (ctest) | The peer profile fingerprint's input bytes against `release-1/peer-profile.hex` |
 
 ## The cross-version job
 
