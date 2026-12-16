@@ -28,6 +28,8 @@ Consumes consensus's read path (or adds a ReadIndex primitive to it, then a ques
 
 D101 (owner, 2026-11-16): split from namespace-s8-wiring. Also D12 (namespace-s8-wiring review, non-blocking): a stall that starts mid owner pass escapes the top-of-pass absence check for that pass; stamp `leader_contact = owner_started` (service.cc:2038, :2045) or cover it with the leader-confirmed read. Nits D13-D15 of that review (frame backlog slower than election_max, the website reference omits the absence rule, enabling the moved test starts relay D twice). Open, for the design review: whether W5 `next` (reader-facing) is gated the same way (namespace-s8-wiring ruling 1 left it ungated).
 
+Lead, 2026-12-16 (converge): ruling: Class: a lease check treats a member whose apply trails its own live lease (a write committed, not yet applied) as if the lease had ended, and refuses. Design (D221): one wait state, lease_gate() -> Leased | Trailing | Ended; a Trailing task records the applied index it needs and waits for the application, refusing only when the lease ends; every site of the class uses it (parked Next at its lease end, idle/seal answer, a Next's frames, Open, layouts and files), each with a value test and a killed mutant (Detent:bf08f24f). The owner's sleep condition counts frames held by Peers or the consensus Worker (D220, Worker::held(), consensus fbb69f5). Remaining rounds are evidence at the merged head, not new instances.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 None.
