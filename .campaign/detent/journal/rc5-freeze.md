@@ -9,38 +9,58 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- 2026-12-16 round 1 code: test_reader_abi.c + mutant (A1, A3); relay MirrorLayoutRefused rule
+  (layout.cc, mirror.cc, test_relay_mirror foreign_codec/foreign_layout, RELAY.md "Layout");
+  authority refusal text + byte-identical tree check (service_runtime.cc, test_format_refusal.cc,
+  format-refusal.md); bottles.yml tap_dry_run (A5); config corpus + config_corpus.sh,
+  config_strict.sh, cli_flags.sh, peers.sh, ctests test_release_* (A4); DEPENDENCY_UPGRADES.md D5.
+- A fork builds make_fixtures.sh, check_fixtures.sh, compare_fixtures.py, cross_version.sh and
+  tests/release/fixtures/release-1/ (D3 fixtures and transcript, D9).
+- Iteration probes (unversioned, worktree build): 261216-144146-4dc264 (build + ABI/relay/format
+  tests), 261216-145201-c1e7ce (test_release_*).
 
 ## Next
 
-1. <step>
+1. Read the iteration probes; fix; land the fork's fixtures; add test_release_fixtures ctest.
+2. Commit State "ready for review", then verify --for A1, cross_version --for A2, mutant
+   --fails-without --for A3, A4 jobs.
+3. After consensus-compat lands (lead tells me): consensus pin bump's bytes, DTHL0003 dial in peers.sh.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing yet. consensus-compat (an `after`) for the hello bytes and the pin bump.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending |
+| A2 | pending |
+| A3 | pending |
+| A4 | pending |
+| A5 | [manual] the lead dispatches bottles.yml on quest/detent/rc5-freeze with tap_dry_run=true (see Result) |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+A5 dispatch for the lead (after the branch is pushed):
+`gh workflow run bottles.yml --repo Kronuz/Detent --ref quest/detent/rc5-freeze -f tap_dry_run=true`
+(GH_TOKEN of Kronuz). Only job `tap-dry-run` runs (Ubuntu, under a minute); it passes when GitHub
+accepts `git push --dry-run` to Kronuz/homebrew-tap master with HOMEBREW_TAP_TOKEN, and prints
+"HOMEBREW_TAP_TOKEN can push Kronuz/homebrew-tap master (dry run: nothing pushed)". The token goes
+through a credential helper, never a URL or log. Probed locally: a bad token is refused
+("Invalid username or token"), a write-scoped token passes the dry run.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- The relay logs the refused layout on stderr (`detent-relay: warning: ...`); stderr is the relay's
+  log when daemonized (task's run_daemon dup2s it). The logger library is not linked into
+  detent_relay_mirror and mirror.hh is outside the file set, so no accessor like the agent store's.
+- The unstamped-replay refusal (format 1) does not claim "the directory is unchanged": that path
+  replays the journal. Stamped and unreadable-stamp refusals do, and the test checks every refusal's
+  tree byte for byte, the unstamped one included.
+- docs/design/release-candidate.md is not on main; my docs point at DEPENDENCY_UPGRADES.md's new
+  "Upgrade and rollback" section, which carries D5.
+- "Loads" a configuration means the daemon starts and serves on it; a multi-voter file is checked by
+  --status's strict parse (main_only), which needs no peers.
+- ABI checks run at run time (FAIL lines), not static asserts, so a frozen-byte mutant builds and
+  fails the test (ctest_mutant.sh gives no verdict to a mutant that does not build).
