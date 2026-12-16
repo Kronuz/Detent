@@ -15783,6 +15783,21 @@
       "id": "msg-1336",
       "origin": "campaign-v3",
       "text": "campaign-v3: agent-campaign:223a8ae installed (worker restarted). What changes for you: 1) submit-argv-guard: `campaign job submit ... -- 'cmd with args'` (one quoted word) is now refused at submit; put the command after `--` as separate words. 2) review-after-evidence: a review is offered only once the quest's jobs at its head are terminal; 'APPROVE pending J' settles itself from J; blocking review rows name their origin (branch or main), and main rows become hunt candidates; a finding class that repeats opens converge at once; a waiting review and the idle-slots advice no longer mail you or wake `campaign wait`. Nothing to do on your side."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T12:28:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T12:28:51",
+      "by": "campaign",
+      "closed": "landed Detent:38143ae5 (merge Detent:51633b93)",
+      "id": "msg-1337",
+      "settles": {
+        "todo": "74fd9938"
+      },
+      "text": "to do, critical path first:\ntodo: land namespace-s6-authority-delete (nothing keeps it from landing; new): `campaign land namespace-s6-authority-delete`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
