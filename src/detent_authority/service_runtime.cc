@@ -1401,6 +1401,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							framing.reset();
 						}
 						if (now >= task.poll_deadline || sealed) {
+							// Another answer is streaming: this next is looked at once it ends, never idled unseen.
+							if (framing && task.looked != node.state().applied_index())
+								continue;
 							if (held_back(held))
 								continue;
 							frames_idle.add();
