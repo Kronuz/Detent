@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: ready for review
+State: waiting on jobs 261216-153252-54c0f1 261216-153258-40c461 261216-153303-e08f1c 261216-153307-510126 261216-153313-12423d 261216-153318-f5b89d 261216-153323-d3b662 261216-153328-cc5ca7 261216-153333-f96d45 261216-153338-60c589 261216-153342-522d02
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -29,7 +29,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 1. A3 mutant jobs (--fails-without, one per family plus the two reverts); read each log whole.
 2. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin (they name
    cmake/dependencies.json; running them before the bump would be voided). A4 rides on both.
-3. After consensus-compat lands (lead tells me): pin bump, hello refusals in peers.sh, re-record
+3. A2 gaps: the bindings' tests against HEAD's reader library (only consumer.c runs now); the
+   refuse-at-a-newer-stamp branch is reached only by a later release.
+4. After consensus-compat lands (lead tells me): pin bump, hello refusals in peers.sh, re-record
    peer-profile.hex if it moved, re-run A1/A2 at that head.
 
 ## Blocked on
@@ -53,8 +55,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 | Criterion | Evidence |
 |---|---|
 | A1 | pending (table below) |
-| A2 | pending |
-| A3 | pending |
+| A2 | pending the pin bump. Probe 261216-151645-270ab2 (unversioned, d9ba6b2e): `cross_version.sh . .` passes every case (regenerated set equal; forward; backward "stamps 2 and 2"; round trip; consumer; configuration both ways; strict; CLI both ways; operator; peers). Fails-without: `prev_mutant.sh tests/release/compat/mutants/authority_encoder_order.patch .` |
+| A3 | --fails-without, `mutant.sh PATCH TEST` at 45db88d3: authority_encoder_order/test_release_fixtures 261216-153252-54c0f1; agent_store_field/test_release_fixtures 261216-153258-40c461; relay_layout_order/test_release_fixtures 261216-153303-e08f1c; dtdist01_order/test_release_fixtures 261216-153307-510126; abi_open_options_order/test_reader_abi 261216-153313-12423d; config_key_renamed/test_release_config_corpus 261216-153318-f5b89d; flag_dropped/test_release_cli_flags 261216-153323-d3b662; env_dropped/test_release_operator 261216-153328-cc5ca7; default_limit_raised/test_peer_profile 261216-153333-f96d45; revert_relay_rule/test_relay_mirror 261216-153338-60c589; revert_refusal_text/test_authority_format_refusal 261216-153342-522d02 |
 | A4 | pending |
 | A5 | [manual] the lead dispatches bottles.yml on quest/detent/rc5-freeze with tap_dry_run=true (see Result) |
 
