@@ -18,6 +18,24 @@
       "ruling": {
         "text": "Class: a reader test compares the kernel thread list (or a lease set) by count at one instant while a joined thread or a superseded lease is released late (macOS task_threads lag; retirement worker up to 20 ms). Design: tests wait on identities, polled to a deadline: thread waits compare thread_ids() sets (A4, Detent:41710f7d/15a87f15); lease checks run collection until the expected leases remain (A1). No test asserts a single-instant count. Sites in this quest: test_reader_core shared_chain, fork_adoption, fork_after_lookup (fixed). Sites outside its file set: test_reader_switch.cc:113, :254-265, :335 go to follow-up quest reader-switch-thread-identity."
       }
+    },
+    "voter-read-freshness": {
+      "at": 1797410243.42748,
+      "base": {
+        "correctness": 1,
+        "design": 3
+      },
+      "decisions": [
+        {
+          "at": "2026-12-16T00:37:24",
+          "was": "converge voter-read-freshness: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge voter-read-freshness --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: Class: a lease check treats a member whose apply trails its own live lease (a write committed, not yet applied) as if the lease had ended, and refuses. Design (D221): one wait state, lease_gate() -> Leased | Trailing | Ended; a Trailing task records the applied index it needs and waits for the application, refusing only when the lease ends; every site of the class uses it (parked Next at its lease end, idle/seal answer, a Next's frames, Open, layouts and files), each with a value test and a killed mutant (Detent:bf08f24f). The owner's sleep condition counts frames held by Peers or the consensus Worker (D220, Worker::held(), consensus fbb69f5). Remaining rounds are evidence at the merged head, not new instances.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 6,
+      "ruling": {
+        "text": "Class: a lease check treats a member whose apply trails its own live lease (a write committed, not yet applied) as if the lease had ended, and refuses. Design (D221): one wait state, lease_gate() -> Leased | Trailing | Ended; a Trailing task records the applied index it needs and waits for the application, refusing only when the lease ends; every site of the class uses it (parked Next at its lease end, idle/seal answer, a Next's frames, Open, layouts and files), each with a value test and a killed mutant (Detent:bf08f24f). The owner's sleep condition counts frames held by Peers or the consensus Worker (D220, Worker::held(), consensus fbb69f5). Remaining rounds are evidence at the merged head, not new instances."
+      }
     }
   },
   "env": [
@@ -58042,7 +58060,7 @@
       "scope": "finishing",
       "status": "active",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-15T16:57:55",
+      "updated": "2026-12-16T00:37:24",
       "worktree": "../Detent-wt/detent/voter-read-freshness"
     },
     "w2-leftovers": {
