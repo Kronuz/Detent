@@ -15880,6 +15880,26 @@
         "todo": "bfad477a"
       },
       "text": "to do, critical path first:\ntodo: land api-unprefixed (nothing keeps it from landing; new): `campaign land api-unprefixed`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T14:32:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T14:32:42",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1343",
+      "items": {
+        "rc5-freeze": "rc5-freeze"
+      },
+      "settles": {
+        "start": [
+          "rc5-freeze"
+        ]
+      },
+      "text": "set rc5-freeze: unlocks rc5-freeze"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -51854,6 +51874,8 @@
       "after": [
         "consensus-compat"
       ],
+      "base": "7cec7293da49be2f2884285a04bc174789b3ecaa",
+      "branch": "quest/detent/rc5-freeze",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -51929,9 +51951,10 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "planned",
+      "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-16T14:32:42"
+      "updated": "2026-12-16T14:33:03",
+      "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
       "accepted": {
