@@ -1,6 +1,6 @@
 # api-unprefixed: journal
 
-State: waiting on jobs 261216-132333-cfc17d 261216-132333-aa4572 261216-125404-64f54a
+State: waiting on jobs 261216-132333-aa4572 261216-125404-64f54a
 Quest: .campaign/detent/quests/api-unprefixed.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,7 +41,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Wait for the round-2 jobs above (round 1 at 8a324f7a failed: see Rulings); fold failures in. A3 is the authority.md and CHANGELOG diff (journal row).
+1. A2 jobs 132333-aa4572 (plain) and 125404-64f54a (mutant) are queued behind other holds; when both pass, A1-A3 are met. CI at the pushed head 5129c435: all green except bindings-macos-15 ("job not acquired", runner capacity); re-run it.
 
 ## Blocked on
 
@@ -63,6 +63,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A3 | [artifact] `site/src/content/docs/reference/http-api/authority.md`: its Sessions table lists the one protocol the agents use, with no version field and no version header; `CHANGELOG.md`: the Unreleased entry "HTTP routes carry no version". Checked at 3d7c6532 by reading both diffs. |
 
 ## Result
+
+Done but for the two queued A2 jobs. Every HTTP route is unprefixed on the authority and the relay; the old
+paths and the session `version` field and header are removed; clients, tests, tools, bench, docs and
+the site name only the new ones; native 239 of 239 at the head (261216-132333-cfc17d); the grep
+(`tests/docs/check_unprefixed.py`, ctest `test_unprefixed_api`) has 0 matches at the head and 748 at main.
+Docs: site `reference/http-api/authority.md`, `CHANGELOG.md`.
 
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
