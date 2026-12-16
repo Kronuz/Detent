@@ -1,6 +1,6 @@
 # reader-shared-chain-flake: journal
 
-State: waiting on jobs: probe run 49671978019 attempt 2, CI 49671984519 attempt 2 (failed and no-runner legs rerun once)
+State: waiting on jobs: CI 49671984519 attempt 2 (A3)
 Quest: .campaign/detent/quests/reader-shared-chain-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,10 +44,8 @@ Probe at the fix: branch probe/detent/reader-shared-chain-flake-a4 (the fix's tr
 
 ## Next
 
-1. Probe run 49671978019 attempt 2 (A4 rates), then a job at the fix checking its counts and that
-   its test code is the fix's (`git diff 15240867 HEAD -- tests/detent_reader` empty).
-2. CI 49671984519 attempt 2 for A3; test_authority_restart_wake and test_support_bound_port are
-   main's (lead's) if they fail again.
+1. CI 49671984519 attempt 2 for A3 (failed and no-runner legs rerun once); if
+   test_authority_restart_wake or test_support_bound_port fail again they are main's (lead's).
 
 ## Blocked on
 
@@ -120,7 +118,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A1 | this journal, The cause: mechanism with file:line; CI run 49626769608 (probe Detent:9ee27f91): main's test 49 of 400 failed under load, all 49 with a fourth lease and fifth pack kept while the reader held 1 generation; the late-lease hook fails at main's single collection with the CI numbers |
 | A2 | 261215-112955-5e3602 (fails-without, shared_chain_late_lease at the mutant Detent:38574c68), 261215-113002-13e67d (shared_chain and shared_chain_late_lease x50 at the fix, macOS), CI run 49626769608 (Linux gcc: the fix's shared_chain 0 of 400 under load, 0 of 50 idle; late lease passes), CI run 49630143305 at Detent:45a4ed96: linux-x86_64-gcc passed (the suite, shared_chain included) |
 | A3 | 261215-151601-9961b1 (suite at Detent:71245085: 247 of 247); CI run 49671984519 at Detent:71245085 attempt 1: every Linux leg green but linux-arm64-gcc (test_support_bound_port, main's: Blocked on); macos-x86_64 failed on test_authority_restart_wake (main's timing check: "round 3 published 226 ms of storage for 288 ms of syncs"); macos-arm64 and bindings-macos-15 got no runner; attempt 2 (those legs rerun once) pending |
-| A4 | 261215-145042-f3c80c, 261215-145045-927668 (fails-without at the mutant Detent:23285eae, main's count wait: both lagging-list hooks fail at the 30 s give-up, "1 listed, 3 before it"); 261215-151551-743ea7 (fork_adoption, fork_after_lookup and both lagging-list hooks x20 at Detent:71245085: 20 of 20 ok); probe run 49671978019 at Detent:15240867 (the fix's tree): attempt 1 got no runner, attempt 2 pending |
+| A4 | 261215-145042-f3c80c, 261215-145045-927668 (fails-without at the mutant Detent:23285eae, main's count wait: both lagging-list hooks fail at the 30 s give-up, "1 listed, 3 before it"); 261215-151551-743ea7 (fork_adoption, fork_after_lookup and both lagging-list hooks x20 at Detent:71245085: 20 of 20 ok); probe run 49671978019 attempt 2 at Detent:15240867 (the fix's tree, macos-15 arm64, 3 CPUs): fork_adoption + fork_after_lookup 120 of 120 idle and 120 of 120 beside 6 CPU hogs, no hang; lagging-list hooks 30 + 30 passed (main: 10 of 33 and 10 of 54 hung); checked at the fix's test code by 261215-164351-8191fd |
 
 Failed at my test bug, superseded: 261215-145049-c6ff79, 261215-145055-ce84cf (Detent:550f138c,
 a lagging-list variant reused its plain test's store). Probe 261215-153850-b30db7: main's
