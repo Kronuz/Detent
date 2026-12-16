@@ -1,6 +1,6 @@
 # namespace-s6-authority-delete: journal
 
-State: ready for review
+State: waiting on jobs 261216-093713-e82b04 261216-093715-251cc7 261216-093717-217308 261216-093719-f479e0 261216-093721-f9ef1b 261216-093724-396132 261216-093726-ae6ca6 261216-093728-a5586e 261216-093728-38854b
 Quest: .campaign/detent/quests/namespace-s6-authority-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
