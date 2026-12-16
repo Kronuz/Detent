@@ -1,0 +1,244 @@
+"""A next whose wait elapsed while another session's answer streams is never answered 204 unseen.
+
+One voter. S1 asks for a ~20 MB full copy and stalls its read, which holds the voter's one answer slot.
+S2 (no store of `small`, which has a newer frame) asks a next with wait_ms 0. S2 gets no answer while S1
+stalls, and a 200 with `small`'s frame once S1 drains. Without the guard before the idle answer
+(service_runtime.cc, `framing && task.looked != applied`) S2 gets 204 at once.
+Usage: test_frames_next_slot.py DETENT_AUTHORITY TLS_FIXTURE_DIR
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import socket
+import ssl
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
+from ports import lease_ports  # noqa: E402
+
+CTX = {"cluster": "63" + "00" * 15, "group": "67" + "00" * 15, "epoch": "65" + "00" * 15}
+TOKEN = "0123456789abcdef0123456789abcdef"
+SEAL = 18446744073709551615
+STALL_SECONDS = 3
+
+
+def dechunk(body: bytes) -> bytes:
+    out, at = bytearray(), 0
+    while True:
+        end = body.index(b"\r\n", at)
+        n = int(body[at:end].split(b";")[0], 16)
+        at = end + 2
+        if not n:
+            return bytes(out)
+        out += body[at : at + n]
+        at += n + 2
+
+
+def parse(raw: bytes) -> tuple[int, dict[str, str], bytes]:
+    split = raw.find(b"\r\n\r\n")
+    if split < 0:
+        return 0, {}, b""
+    head = raw[:split].decode("latin-1").split("\r\n")
+    headers = {k.strip().lower(): v.strip() for k, v in (line.split(":", 1) for line in head[1:])}
+    body = raw[split + 4 :]
+    if headers.get("transfer-encoding") == "chunked":
+        body = dechunk(body)
+    return int(head[0][9:12]), headers, body
+
+
+class Authority:
+    def __init__(self, binary: Path, certificates: Path) -> None:
+        self.root = Path.cwd() / ".scratch" / f"frames-next-slot-{os.getpid()}"
+        self.root.mkdir(parents=True)
+        self.port = lease_ports(1)[0]
+        tls = {
+            "certificate": str(certificates / "one.pem"),
+            "key": str(certificates / "one.key"),
+            "ca": str(certificates / "ca.pem"),
+        }
+        configuration: dict[str, Any] = CTX | {
+            "directory": str(self.root / "state"),
+            "publisher_tls": tls,
+            "publisher_bind": "127.0.0.1",
+            "publisher_name": "localhost",
+            "delivery_limits": {"timeout_ms": 30000},
+            "secrets": "secrets.json",
+        }
+        if sys.platform.startswith("linux"):
+            configuration["storage_backend"] = "native"
+        secrets = self.root / "secrets.json"
+        secrets.write_text(
+            json.dumps({"credentials": [{"token": TOKEN, "producer": "writer", "namespaces": ["big", "small"]}]})
+        )
+        secrets.chmod(0o600)
+        config = self.root / "authority.json"
+        config.write_text(json.dumps(configuration))
+        config.chmod(0o600)
+        self.log = (self.root / "authority.log").open("wb")
+        self.child = subprocess.Popen(
+            [str(binary), "--config", str(config), "--port", str(self.port), "--runtime-dir", str(self.root / "runtime")],
+            stdout=self.log,
+            stderr=subprocess.STDOUT,
+        )
+        self.context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
+        self.sequence = 0
+
+    def close(self) -> None:
+        self.child.terminate()
+        try:
+            self.child.wait(10)
+        except subprocess.TimeoutExpired:
+            self.child.kill()
+        self.log.close()
+
+    def send(self, path: str, body: dict[str, Any] | None, small_window: bool = False) -> ssl.SSLSocket:
+        raw = socket.socket()
+        if small_window:
+            raw.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 65536)
+        raw.settimeout(10)
+        raw.connect(("127.0.0.1", self.port))
+        s = self.context.wrap_socket(raw, server_hostname="localhost")
+        if body is None:
+            s.sendall(f"GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".encode())
+        else:
+            data = json.dumps(body).encode()
+            s.sendall(
+                (
+                    f"POST {path} HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {TOKEN}\r\n"
+                    f"Content-Type: application/json\r\nConnection: close\r\nContent-Length: {len(data)}\r\n\r\n"
+                ).encode()
+                + data
+            )
+        return s
+
+    @staticmethod
+    def drain(s: ssl.SSLSocket, timeout: float) -> bytes:
+        s.settimeout(timeout)
+        chunks = []
+        while True:
+            try:
+                b = s.recv(1 << 20)
+            except (ssl.SSLZeroReturnError, ConnectionResetError):
+                break
+            if not b:
+                break
+            chunks.append(b)
+        s.close()
+        return b"".join(chunks)
+
+    def call(self, path: str, body: dict[str, Any] | None, timeout: float = 30) -> tuple[int, dict[str, str], bytes]:
+        return parse(self.drain(self.send(path, body), timeout))
+
+    def start(self) -> None:
+        deadline = time.monotonic() + 20
+        while True:
+            assert self.child.poll() is None, "authority exited at startup"
+            try:
+                status, _, body = self.call("/v1/health", None, 2)
+                if status == 200 and json.loads(body).get("role") == 2:
+                    break
+            except OSError:
+                pass
+            assert time.monotonic() < deadline, "authority did not lead"
+            time.sleep(0.05)
+        for _ in range(200):
+            status, _, body = self.call("/v2/open", CTX | {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+            if status == 200:
+                return
+            time.sleep(0.05)
+        raise AssertionError(f"open: {status} {body!r}")
+
+    def write(self, namespace: str, operations: list[dict[str, Any]]) -> None:
+        self.sequence += 1
+        status, _, body = self.call(
+            "/v2/transactions",
+            CTX | {"generation": 1, "sequence": self.sequence, "namespace": namespace, "operations": operations},
+        )
+        assert status == 200, (status, body[:300])
+
+    def open_session(self, names: list[list[str]]) -> str:
+        status, _, body = self.call(
+            "/v2/distribution/session/open", {"version": 2, "profile": 1, "coding": "raw", "namespaces": names}
+        )
+        assert status == 200, (status, body)
+        return json.loads(body)["session"]
+
+
+def next_body(session: str, names: list[list[str]], wait_ms: int) -> dict[str, Any]:
+    return {"version": 2, "session": session, "namespaces": names, "wait_ms": wait_ms, "seal": SEAL}
+
+
+def run(authority: Authority) -> None:
+    next_path = "/v2/distribution/session/next"
+    authority.start()
+    # Positions enabled and sealed: a session on `small` gets a 200.
+    s0 = authority.open_session([["small"]])
+    status = 0
+    for j in range(200):
+        authority.write("small", [{"key": f"small:boot{j}", "value": {"default": j}}])
+        status, _, _ = authority.call(next_path, next_body(s0, [["small"]], 200))
+        if status == 200:
+            break
+        assert status == 204, status
+    assert status == 200, "small never answered"
+    # `big`: 1300 x 128 keys of 120 bytes, about 20 MB as a raw full copy, more than loopback buffers hold.
+    for i in range(1300):
+        authority.write("big", [{"key": f"big:{i:04d}{j:04d}".ljust(120, "x"), "value": {"default": i}} for j in range(128)])
+    sb = authority.open_session([["big"]])
+    size = 0
+    for _ in range(50):
+        status, _, body = authority.call(next_path, next_body(sb, [["big"]], 2000), 60)
+        if status == 200:
+            size = len(body)
+            break
+    assert size > 15_000_000, f"big's full copy is {size} bytes (status {status}): too small to hold the slot"
+
+    s1 = authority.open_session([["big"]])
+    s2 = authority.open_session([["small"]])
+    held = authority.send(next_path, next_body(s1, [["big"]], 0), small_window=True)
+    time.sleep(1.5)  # S1's answer streams into buffers its reader does not drain.
+    asked = time.monotonic()
+    probe = authority.send(next_path, next_body(s2, [["small"]], 0))
+    # A TLS socket turns readable on session tickets alone: wait on application bytes instead.
+    probe.settimeout(STALL_SECONDS)
+    try:
+        first: bytes | None = probe.recv(1 << 20)
+    except TimeoutError:
+        first = None
+    if first is not None:
+        status, _, body = parse(first + authority.drain(probe, 10))
+        raise AssertionError(
+            f"S2's next (wait_ms 0, never looked at) got {status} after {time.monotonic() - asked:.3f} s "
+            f"while S1 streamed: {body[:100]!r}"
+        )
+    status1, _, body1 = parse(authority.drain(held, 60))
+    assert status1 == 200 and len(body1) >= 15_000_000, f"S1 did not drain the full copy: {status1} {len(body1)}"
+    status2, headers2, body2 = parse(authority.drain(probe, 30))
+    assert status2 == 200 and headers2.get("content-type") == "application/vnd.detent.frames" and body2, (
+        f"S2 was not answered with its frame once the slot freed: {status2} {body2[:200]!r}"
+    )
+    print(f"frames next slot: S1 drained {len(body1)} bytes; S2 waited, then got {len(body2)} bytes of frames")
+
+
+def main() -> int:
+    authority = Authority(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+    try:
+        run(authority)
+    except AssertionError as error:
+        print(f"FAIL: frames next slot: {error}")
+        return 1
+    finally:
+        authority.close()
+        shutil.rmtree(authority.root, ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

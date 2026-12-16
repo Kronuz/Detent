@@ -240,6 +240,19 @@ int main() {
 			}
 		}
 		{
+			// delivery_limits holds only the keys the frames answer reads; the v1 export's keys are refused.
+			for (const auto *removed : {"records", "string_bytes", "overrides", "definition_bytes"}) {
+				const auto message =
+					refusal(std::string(R"(,"delivery_limits":{")") + removed + R"(":1})");
+				assert(message.find("unknown or duplicate field") != std::string::npos);
+			}
+			ServiceOptions loaded;
+			assert(refusal(R"(,"delivery_limits":{"heap_bytes":2097152,"wire_bytes":3145728,"namespaces":7,"timeout_ms":5000})",
+						   &loaded).empty());
+			assert(loaded.delivery_heap_bytes == 2097152 && loaded.delivery.bytes == 3145728 &&
+				   loaded.delivery.namespaces == 7 && loaded.delivery_timeout == std::chrono::milliseconds(5000));
+		}
+		{
 			// The replacement pool funds the application image, the retained suffix and 4096 bytes.
 			const std::string pool = R"(,"journal_limits":{"replacement_bytes":)";
 			const Limits application;

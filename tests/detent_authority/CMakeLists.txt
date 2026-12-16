@@ -178,6 +178,9 @@ if(DETENT_BUILD_AUTHORITY)
   set_tests_properties(test_authority_frames_service PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 120)
   add_test(NAME test_authority_frames_service_wide_seal COMMAND test_authority_frames_service ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture 8)
   set_tests_properties(test_authority_frames_service_wide_seal PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 120)
+  # A next never idles unseen while another session's answer streams (F4): a stalled reader holds the slot.
+  add_test(NAME test_authority_frames_next_slot COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_frames_next_slot.py $<TARGET_FILE:detent-authority> ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture)
+  set_tests_properties(test_authority_frames_next_slot PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 120)
   add_test(NAME test_authority_multivoter COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_multivoter.py $<TARGET_FILE:detent-authority> ${CMAKE_CURRENT_BINARY_DIR}/tls-fixture)
   set_tests_properties(test_authority_multivoter PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 60)
   # D124: three idle voters wake only for their deadlines and their peers' frames.

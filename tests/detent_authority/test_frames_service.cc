@@ -306,6 +306,16 @@ int main(int argc, char **argv) {
 						   token);
 		};
 		const auto id = session(writer, "[[\"ns\"]]");
+		// A body that is not version 2 is refused on every session route.
+		for (const auto &[route, body] : {
+				 std::pair<const char *, std::string>{
+					 "open", "{\"version\":1,\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"ns\"]]}"},
+				 {"next", "{\"version\":1,\"session\":\"" + id + "\",\"namespaces\":[[\"ns\"]],\"wait_ms\":0,\"seal\":0}"},
+				 {"close", "{\"version\":1,\"session\":\"" + id + "\"}"}}) {
+			const auto refused = request(endpoint, cert, std::string("/v2/distribution/session/") + route, body, writer);
+			check(refused.status == 400);
+			check(refused.body.find("invalid_request") != std::string::npos);
+		}
 		// The first next needs positions: the leader proposes the enabling entry; an answer comes
 		// once a seal follows it.
 		for (unsigned j = 0;; ++j) {
@@ -426,7 +436,8 @@ int main(int argc, char **argv) {
 			blocks += answer.kind == d::AnswerKind::Blocks;
 			entries += answer.kind == d::AnswerKind::Entries;
 		}
-		if (!(full > 2 && blocks && entries && idle == 2)) {
+		// The wide-seal run (argv[2]) serves the Entries tier more answers.
+		if (!(full > 2 && blocks && entries >= (argc == 3 ? 4u : 1u) && idle == 2)) {
 			std::cerr << full << " full, " << blocks << " blocks, " << entries << " entries, " << idle << " idle; cut "
 					  << table.base.last << ", ring from " << s << ", head " << head << '\n';
 			check(false);
