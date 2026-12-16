@@ -31840,7 +31840,7 @@
       "risk": "normal",
       "status": "landed",
       "title": "test_authority_frames_service answers byte for byte under load",
-      "updated": "2026-12-15T22:59:57",
+      "updated": "2026-12-15T23:00:07",
       "worktree": ""
     },
     "frames-session-busy-flake": {
