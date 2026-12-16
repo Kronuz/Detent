@@ -15850,6 +15850,21 @@
       "closed": "ruled in consensus-compat's Decisions (2026-12-16): option (a), fuzz joins the set, every magic checked; file set extended",
       "id": "msg-1340",
       "text": "consensus-compat needs a file-set ruling (journal 'Blocked on'): R2 item 5's knob must reach Core, which authors Configuration entries (core.h:1164, :1892; worker.h:918). Recommend option (a) Driver::write_version -> Worker -> Core::write_version, adding core.h, worker.h, driver.h; plus fuzz/hello_fuzz.cc (catch named refusals) and, optionally, checkpoint.h for RFTBCKP judging. The rest of the quest proceeds in the current set."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T14:25:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T14:25:23",
+      "by": "campaign",
+      "closed": "api-unprefixed: correctness review running first (the contributor added an unrequested 404-before-auth change); consensus-compat: msg-1340 ruled in the quest's Decisions, a fresh contributor resumes and clears the blocked State",
+      "id": "msg-1341",
+      "settles": {
+        "todo": "cbd5e72e"
+      },
+      "text": "to do, critical path first:\ntodo: land api-unprefixed (nothing keeps it from landing; new): `campaign land api-unprefixed`\ntodo: answer consensus-compat (its journal waits on the lead: blocked on lead: msg-1340, file set for R2 item 5's knob (core.h) and fuzz/hello_fuzz.cc; it asks: The lead, on the file set (only item 5's wiring and the fuzzer wait; the rest proceeds):; new): `campaign status consensus-compat`, answer it (`campaign message consensus-compat TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
