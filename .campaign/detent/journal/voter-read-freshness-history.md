@@ -212,3 +212,36 @@ Withdrawn: consensus-read-probe-beside-flights (proposed in session 3 for the ro
 
 Read whole (logs in .scratch/vrf-r6):
 
+- A3 a1e72b 624976 (main band) and a6bc75 5ae0e3 (branch): harness bug, neither main nor the branch. The frozen instrument (.scratch/vrf-lease, Dec 9) writes `certificate_sha256`, which main's Detent:1871e721 (SPKI pins) removed; every voter refuses its config, health None, "elected no leader". Refrozen from the head as .scratch/vrf-lease2 (spki); band and branch resubmitted with it.
+
+- test_relay_seal_stamp (native 9c032f): code, introduced by the lease. A lone voter commits a write before applying it; `lease_until(applied)` is 0 there while `lease_until(max)` lives (debug print: applied 17, until 0, until_max 8184, now 7207), so the parked Next refused 503. Local repro 8 of 8 at Detent:37f896c2, 3 of 3 pass at the fix. Fix Detent:a05b4529: a parked Next refuses at `lease_until(max)`, the sleep ends there; mutant parked-next-trailing (old check), killed by test_relay_seal_stamp.
+  - Class: a lease check refuses a member whose apply trails its own lease's index as if the lease had ended. Sites: (1) parked Next lease end: fixed, test above; (2) a parked Next's idle/seal answer while trailing (`leased()` at its deadline): refuses; (3) export, (4) Open, (5) layouts/files: a request in the one-pass window refuses. (2)-(5) follow the design's "refuses at once": Blocked on 2.
+
+- test_authority_multi_voter_persist (native 9c032f, probe 2151af): introduced by the lease, by consensus design, not a Detent bug. With `lease_drift` set, consensus's Worker holds a frame it cannot step during a persist (worker.h `hold`, read-lease.md "The lease step"), so Peers never retains one and `peer_retained_io_turns` never moves. Local: 3 of 3 fail at the head; with `lease_drift` unset, 3 of 3 pass; it passed at main's code (suite 261215-183638-d532a0, src identical to 31f7b934). The owner still sleeps (Worker `runnable()` needs `!waits()`), but the test cannot see it: Blocked on 1.
+
+- test_authority_frames_service (native 9c032f): "invariant at 389", the known flake of quest frames-service-race (active); cited, not fixed.
+
+- Probe 2151af: 70 of 71, the one failure is multi_voter_persist above.
+
+- Jobs at Detent:efe739cc (code Detent:a05b4529): verify native 261215-210112-1c4e77 (expected to fail multi_voter_persist, Blocked 1; frames_service may flake), pins 261215-210112-f482a6 (done).
+  - A2: parked-next-trailing fails-without 261215-210152-7bbfeb (test_relay_seal_stamp); parked-next-unleased (patch moved to the new line) 261215-210154-660f24 (test_relay_cut-off); test_relay_read_lease x12 261215-210156-dd59c5; test_relay_seal_stamp x8 261215-210158-f55b80. Kept at 3df99f70 (mutated code unchanged): lease-unchecked 261215-170717-7bf7cb, output-untaken 261215-170721-a787aa.
+  - A3 (strict, instrument .scratch/vrf-lease2): main band at 31f7b934 261215-210159-3b1dac 261215-210200-d8e101; branch 261215-210115-b03e3b 261215-210121-59220e.
+  - A5 at the fix: forced probe 261215-210229-8e0557; partition x50 261215-210231-d4daff, TSan 261215-210233-acf404 261215-210236-1d3cf9; failover x50 261215-210238-b1bad4, TSan 261215-210240-2ac434 261215-210243-31273a.
+  - Attribution (no criterion): multi_voter_persist x3 at main 31f7b934 261215-210209-a943e2.
+  - Cancelled: superseded 261215-170715-104227 261215-170719-6f1456; misfired without the quest (zsh kept `$Q` one word) cca6d0 74c7ed b92cf5 bf518a c4cae0 bf8821 b902e0 37344d 750391.
+
+
+### Round 7: D221 wait state, D220 held turns (session 12)
+
+
+- Main merged (Detent:5cc6f7e7, no conflicts; consensus pin still 047bffa).
+
+- D221 (Blocked 2, option a), Detent:bf08f24f. Class, one line: a lease check that meets a member whose apply trails its live lease refuses as if the lease had ended. One wait state for every site: `lease_gate()` answers Leased, Trailing or Ended; `held_back(task)` sets `Task::trailing = applied` on Trailing and refuses on Ended; `still_trailing(task)` keeps it waiting while applied stands, refuses at the lease end, and lets it compose again once applied moves. `/v1/health` `lease_waits` counts the waits. Sites, each with its value test (test_relay_read_lease `trailing`, a lone voter under writes, each site asked until `lease_waits` moved and 20 answers, every answer the leased one) and its mutant:
+  1. Parked Next at its lease end (a05b4529): killed by test_relay_seal_stamp, mutant parked-next-trailing (refreshed).
+  2. Parked Next's idle/seal answer: `trailing` phase "idle next" (204 each), mutant trailing-idle-refused.
+  3. A Next's frames (export): "frames next" (200 each), mutant trailing-frames-refused.
+  4. Open: "open" (200 each), mutant trailing-open-refused.
+  5. Layouts and files (one gate, `history_answer`; waiting tasks in `history_trailing`, answered again when applied moves, refused at the lease end or `outcome_unknown` at their deadline or the stop): "layouts" (200, a DTMIRR01 table each) and "file" (404 for an absent name, never 503), mutant trailing-history-refused.
+  Sleep: a waiting frames task wakes at the application, its deadline or the lease end (not its poll deadline); a waiting history task bounds the owner's sleep by its deadline and the lease end.
+  Docs: design "Answer gate" table (a column for the application, Trailing row waits), its paragraph; authority reference; namespace-s8.
+
