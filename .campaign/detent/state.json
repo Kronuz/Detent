@@ -15436,6 +15436,19 @@
       "closed": "added tests/detent_relay/test_relay_follower_trailing.cc to voter-read-freshness's file set",
       "id": "msg-1314",
       "text": "voter-read-freshness file set: G1's follower-trailing value test (msg-10) needs one follower's syncs held while the leader keeps granting, which only an in-process harness can do (the sync seam, as test_multi_voter_idle_persist.cc). It is a new file, tests/detent_relay/test_relay_follower_trailing.cc (Detent:b55db9f6), outside the quest's file set; please add it (campaign set voter-read-freshness files). Its driver and registration are in-set files (test_relay_read_lease.py --follower-trailing, tests/detent_relay/CMakeLists.txt)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T03:17:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T03:17:53",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's",
+      "id": "msg-1315",
+      "notice": "skill landed a45e71b8802a5858bf853fdc045237da665a4484",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:a45e71b ci: raise the test job timeout to 60 minutes"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
