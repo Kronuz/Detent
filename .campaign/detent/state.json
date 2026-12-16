@@ -15513,6 +15513,21 @@
       "closed": "morning summary and outage triage sent to campaign-v3 2026-12-16: a, b, c done; 15 outage steps final (2 host, 13 obsolete, 0 code), no reruns",
       "id": "msg-830",
       "text": "campaign-v3 lead, the owner adds: check how the outage runs ended, before new work builds on them. ~/.scratch/campaign/outage/status.md (as of 2026-12-06 20:52; the watch has ended) has detent: 76 done, 8 gave up (found-power benches 8ea167, d7ab6d, 9debc9, 76110c, f360c4, before-full, before-plain; seeds 4e2578), 7 still open (found 17654b, 081850, 186a31, 1b6497; seeds 8132f8; verify completion-darwin-aio-wake and consensus-lazy-noop-close). For each gave-up step read `campaign job log <job>` and say whether it failed at the code (a finding: hunt row or fix), on the host (rerun it), or is obsolete (say why). For each open retry/skip step, check its jobs' state. Put the outcome in your morning summary to me: which evidence landed and which did not, with job ids."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T05:01:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T05:01:05",
+      "by": "campaign",
+      "closed": "status=review set; correctness re-review of the whole lease mechanism at 9b2f14f2 running; 8 extra A3 runs queued for the 10% leader-CPU gate",
+      "id": "msg-1319",
+      "settles": {
+        "todo": "ae9b940d"
+      },
+      "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says ready for review; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
