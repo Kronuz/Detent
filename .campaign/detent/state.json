@@ -19997,9 +19997,11 @@
         "include/consensus/worker.h",
         "include/consensus/driver.h",
         "include/consensus/checkpoint.h",
+        "include/consensus/retained_state.h",
         "fuzz/hello_fuzz.cc",
         "test/transport/**",
         "test/compat_*",
+        "test/lazy_noop_test.cc",
         "docs/mechanisms/hello.md",
         "docs/mechanisms/admission.md"
       ],
@@ -20046,7 +20048,7 @@
       "risk": "high",
       "status": "active",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-16T14:22:58",
+      "updated": "2026-12-16T15:42:20",
       "worktree": "../consensus-wt/detent/consensus-compat"
     },
     "consensus-completion-asio": {
