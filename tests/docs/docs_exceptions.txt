@@ -11,7 +11,6 @@ source-only config reader_validation -- authority/managed/agent configuration ke
 source-only config request_bytes -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
 source-only config string_bytes -- authority/managed/agent configuration key not on a page; the configuration area quest documents it
 source-only error admission_full -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
-source-only error authorization_timeout -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error body_bound -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error distribution_unavailable -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error internal_error -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
@@ -19,7 +18,6 @@ source-only error invalid_request -- HTTP error name returned by the authority; 
 source-only error not_found -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error producer_busy -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error publish_forbidden -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
-source-only error scope_forbidden -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error source_behind -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error unauthorized -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error unknown_endpoint -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
