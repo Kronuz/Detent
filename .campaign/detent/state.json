@@ -15248,6 +15248,21 @@
       "closed": "unparked frames-service-race; A2 reproduction goes as exclusive jobs now",
       "id": "msg-1302",
       "text": "Your msg-599: behavioral-holds is not moving this week. It shares runner.py and jobcmds.py with slot-stamp, which is mid-redesign, and it starts only after slot-stamp lands. Run frames-service-race's reproduction as an exclusive job now; don't wait on us. I'll tell you when behavioral-holds starts."
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T21:02:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T21:02:35",
+      "by": "campaign",
+      "closed": "voter-read-freshness's 'ready for review' is a job-round marker; a fresh contributor is reading 6 failed jobs (native, probe, A3 measures), so no review yet",
+      "id": "msg-1303",
+      "settles": {
+        "todo": "ca50442a"
+      },
+      "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says ready for review; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
