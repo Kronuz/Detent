@@ -15673,6 +15673,21 @@
         ]
       },
       "text": "voter-read-freshness landed: unlocks namespace-s6-authority-delete (until voter-read-freshness met: `campaign set namespace-s6-authority-delete status=planned`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T09:10:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T09:10:22",
+      "by": "campaign",
+      "closed": "started after voter-read-freshness landed",
+      "id": "msg-1330",
+      "settles": {
+        "todo": "b0f3cd44"
+      },
+      "text": "to do, critical path first:\ntodo: start namespace-s6-authority-delete (launchable; new): `campaign start namespace-s6-authority-delete`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
