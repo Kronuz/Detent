@@ -1,6 +1,6 @@
 # namespace-s6-authority-delete: journal
 
-State: fixing the docs check exception
+State: ready for review
 Quest: .campaign/detent/quests/namespace-s6-authority-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
