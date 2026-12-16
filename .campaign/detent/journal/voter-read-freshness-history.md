@@ -254,3 +254,27 @@ Read whole (logs in .scratch/vrf-r6):
 - A2 fails-without at Detent:0472eaa8 (consensus ref fbb69f5): lease-unchecked 261215-223411-24f027 (read_lease), parked-next-trailing 261215-223416-25e8f6 (seal_stamp), parked-next-unleased 261215-223420-17fe3e (cut-off), trailing-open-refused 261215-223425-4241f2, trailing-frames-refused 261215-223429-74cef3, trailing-idle-refused 261215-223433-1b3fca, trailing-history-refused 261215-223437-3273c8 (read_lease each).
   All seven read whole, each killed by its own site's check: lease-unchecked (stopped: the resumed follower answered 200 on queued frames), parked-next-trailing (seal_stamp "authority parked": seal None), parked-next-unleased (cut-off: parked Next refused after 29 s), trailing-open-refused (open 503 source_not_leader after 344 asks), trailing-frames-refused (frames next 503 after 146), trailing-idle-refused (idle next 503 after 49), trailing-history-refused (layouts 503 after 98).
 
+- Pin merged at round 8 (consensus fbb69f5, which has `Worker::held()`); main since changes only campaign files (pin unchanged). Code is pushed at Detent:8317019e (code b049007e); its CI run 49782803839 is queued. Journal commits after it are not pushed, so that run is not cancelled.
+
+- No superseded job is still queued: the quest's only unfinished job is the lead's D224 gate 261216-043246-56b3f1.
+
+
+### Round 8: main merged at consensus fbb69f5 (session 13)
+
+
+- Main merged, Detent:a7d00422 (no conflicts; main changed cmake/dependencies.json to consensus fbb69f5, test_frames_service, reader tests, campaign files; no src/ or tests/detent_relay change). No override left: every job builds at the pin; .scratch/vrf-held and the slot's build-held, build-mutant-held, build-consensus-main trees deleted.
+
+- A3 main band 3b1dac/d8e101 stands: main's measured code changed only by consensus 047bffa..fbb69f5, which adds `Worker::held()` (an inline accessor main never calls), a doc line and a test.
+
+- Mutants: the seven A2 fails-without at Detent:0472eaa8 (consensus fbb69f5) ran the same code the merge has; not resubmitted unless the brief names them.
+
+- Finding, read whole: F1 fails-without 261215-170721-a787aa did not kill output-untaken ("MUTANT SURVIVED", test_relay_read_lease passed); the journal's "stands" was wrong. Cause, read from service_runtime.cc:2426-2475: every Node call after the flush leaves a waiter (`pending`, `read_count`, `preparing`), which makes the pass `transient`, so the owner sleeps 1 ms, not to its next deadline; dropping `output_pending` costs at most that 1 ms, under the test's 20 ms p50 bound (head: leader `/v2/read` p50 1.76 ms, probe 54477e). Probe 261216-003703-ec9dd6 measures it: idle samples at the head and at the mutant, paired x2. Ruling 49.
+
+- Jobs at Detent:b6b56596 (code a7d00422): A2 service x20 261216-003626-17df08, read_lease x12 261216-003630-206d4e, seal_stamp x8 261216-003633-124af3; A3 branch (strict, vrf-lease2) 261216-003636-75cfa0 261216-003640-89213a; A5 forced probe 261216-003643-ae5e2f, partition x50 261216-003646-441a24, TSan 261216-003649-0d472d 261216-003653-ec205a, failover x50 261216-003656-57093f, TSan 261216-003659-314a93 261216-003702-1a3695; verify native 261216-003706-b749f3, pins 261216-003707-f1ef78; probe F1 261216-003703-ec9dd6.
+
+- Superseded, for the lead (not cancelled here): 261215-210112-f482a6 (pins at efe739cc), 261215-210115-b03e3b (A3 branch at efe739cc), 261215-170509-8eade6 and the A5 seven at 3df99f70 (ran other code). Obsolete mutants of the deleted round (patches gone, ruling 38): 261207-010952-a9ff71 261207-010954-006d19 261207-010957-5033c3 261207-011000-b69a2d.
+
+
+### Round 9: G1 (msg-10), output-untaken (msg-9) (session 14)
+
+

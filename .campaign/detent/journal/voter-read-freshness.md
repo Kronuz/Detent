@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: waiting on jobs 261216-030946-cd81a9 261216-030946-2d2f87 261216-030947-e40ebd 261216-030957-e8ccba 261216-030959-047683 261216-031002-d14827 261216-030947-911d0f 261216-030947-b5dc2f 261216-030947-18dac6 261216-030948-065b41 261216-030948-a32e8e 261216-030948-76ba53 261216-030948-3766d1 261216-030949-e7acd1 261216-030949-d161bb 261216-031005-ea872f 261216-031008-492f5e
+State: waiting on jobs 261216-043246-56b3f1
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,21 +8,6 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
-
-- Branch not pushed: CI builds at the pin (047bffa), which lacks `Worker::held()`; push after the pin's merge.
-- Not submitted until the pin (ruling 48): soaks (read_lease x12, seal_stamp x8), A3 branch x2, A5 x7, `campaign verify`.
-- Superseded, for the lead to cancel (my `campaign job cancel` was refused by the permission classifier): 261215-170717-7bf7cb 261215-210112-1c4e77 261215-210115-b03e3b (running) 261215-210121-59220e 261215-210152-7bbfeb 261215-210154-660f24 261215-210156-dd59c5 261215-210158-f55b80 261215-210229-8e0557 261215-210231-d4daff 261215-210233-acf404 261215-210236-1d3cf9 261215-210238-b1bad4 261215-210240-2ac434 261215-210243-31273a 261215-210209-a943e2. Kept: the A3 band at main 261215-210159-3b1dac 261215-210200-d8e101.
-
-### Round 8: main merged at consensus fbb69f5 (session 13)
-
-- Main merged, Detent:a7d00422 (no conflicts; main changed cmake/dependencies.json to consensus fbb69f5, test_frames_service, reader tests, campaign files; no src/ or tests/detent_relay change). No override left: every job builds at the pin; .scratch/vrf-held and the slot's build-held, build-mutant-held, build-consensus-main trees deleted.
-- A3 main band 3b1dac/d8e101 stands: main's measured code changed only by consensus 047bffa..fbb69f5, which adds `Worker::held()` (an inline accessor main never calls), a doc line and a test.
-- Mutants: the seven A2 fails-without at Detent:0472eaa8 (consensus fbb69f5) ran the same code the merge has; not resubmitted unless the brief names them.
-- Finding, read whole: F1 fails-without 261215-170721-a787aa did not kill output-untaken ("MUTANT SURVIVED", test_relay_read_lease passed); the journal's "stands" was wrong. Cause, read from service_runtime.cc:2426-2475: every Node call after the flush leaves a waiter (`pending`, `read_count`, `preparing`), which makes the pass `transient`, so the owner sleeps 1 ms, not to its next deadline; dropping `output_pending` costs at most that 1 ms, under the test's 20 ms p50 bound (head: leader `/v2/read` p50 1.76 ms, probe 54477e). Probe 261216-003703-ec9dd6 measures it: idle samples at the head and at the mutant, paired x2. Ruling 49.
-- Jobs at Detent:b6b56596 (code a7d00422): A2 service x20 261216-003626-17df08, read_lease x12 261216-003630-206d4e, seal_stamp x8 261216-003633-124af3; A3 branch (strict, vrf-lease2) 261216-003636-75cfa0 261216-003640-89213a; A5 forced probe 261216-003643-ae5e2f, partition x50 261216-003646-441a24, TSan 261216-003649-0d472d 261216-003653-ec205a, failover x50 261216-003656-57093f, TSan 261216-003659-314a93 261216-003702-1a3695; verify native 261216-003706-b749f3, pins 261216-003707-f1ef78; probe F1 261216-003703-ec9dd6.
-- Superseded, for the lead (not cancelled here): 261215-210112-f482a6 (pins at efe739cc), 261215-210115-b03e3b (A3 branch at efe739cc), 261215-170509-8eade6 and the A5 seven at 3df99f70 (ran other code). Obsolete mutants of the deleted round (patches gone, ruling 38): 261207-010952-a9ff71 261207-010954-006d19 261207-010957-5033c3 261207-011000-b69a2d.
-
-### Round 9: G1 (msg-10), output-untaken (msg-9) (session 14)
 
 - Round 8 read whole, all exit 0 at Detent:b6b56596: A2 service 0/20 (17df08), read_lease 0/12 (206d4e), seal_stamp 0/8 (124af3); A5 forced probe 8 of 8, 32 agent convergences 2.3-3.4 s (ae5e2f, out/converged.log), partition x50 0 failed (441a24), TSan 0/25 + 0/25 (0d472d, ec205a), failover x50 0 failed (57093f), TSan 0/25 + 0/25 (314a93, 1a3695); native 249 tests, 248 passed, test_local_trusted_paths skipped (b749f3); pins 0 mismatches (f1ef78).
 - A3, strict, branch 75cfa0 89213a against main 3b1dac d8e101 (333/s, 20 s, 6,660 requests a phase, every answer 200/204, lease_refusals 0):
@@ -40,9 +25,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 - CI at a5fe01bb (lead's, not this quest's code): Release install fails `clean_install` on Linux x86_64/arm64 and FreeBSD, the installed prefix has `share/detent/rpm/*` that expected/*.txt lacks; frames-service-race's run 49706687874 fails the same way (main's). RPM: the openSUSE mirror answered 403 (infrastructure). Release services was queued.
 - Probes at f7e154fc: trailing x6 261216-030130-da4829 0 of 6 failed (slowest 9.4 s); mutant 261216-030130-28ce53 killed exactly as G1 describes: "open answered 503 outcome_unknown after 5000.37 ms, 1 waits".
 
+### Round 9 results read whole (session 15)
+
+- All 17 jobs at Detent:b049007e exit 0 but the fails-without (exit 8, as it must). A2: service 0 of 20 (cd81a9, slowest 115.8 s), read_lease 0 of 12 (2d2f87), seal_stamp 0 of 8 (e40ebd), follower_trailing 0 of 12 (e8ccba, slowest 8.8 s); verbose 047683: Open refused 503 `source_not_leader` after 770.6 ms, layouts 503 `not_ready` after 717.1 ms, each 1 wait, 1 sync held. Fails-without d14827: "MUTANT KILLED: trailing-lease-live", the Open answered 503 `outcome_unknown` after 5000.2 ms, not `source_not_leader`.
+- A5: forced probe 8 of 8 (18dac6), 32 convergences 2.1-4.8 s (out/converged.log; the first wave's four partitions 4.0-4.8 s, the rest 2.1-3.3 s; the unpatched test's selection timeout is 30 s); partition x50 0 failed (065b41), TSan 0/25 + 0/25 (a32e8e, 76ba53); failover x50 0 failed (3766d1), TSan 0/25 + 0/25 (e7acd1, d161bb).
+- Verify: native 250 tests, 249 passed, test_local_trusted_paths skipped, test_relay_follower_trailing and test_relay_read_lease among the passed (ea872f); pins 33 libraries, 0 mismatches (492f5e).
+- A3: Result has the numbers and the gates.
+- Push: the pin (consensus fbb69f5, with `Worker::held()`) was merged in round 8 and main since changes only campaign files, so no CI runs at a stale pin. Code is pushed at Detent:8317019e (code b049007e); its CI run 49782803839 was queued and must still run. Journal commits after it stay unpushed so that run is not cancelled. No superseded job is queued.
+
 ## Next
 
-1. Read round 9's jobs whole (State's ids); A3's four branch runs (75cfa0 89213a 911d0f b5dc2f) against the band 3b1dac d8e101; paste the brief's Evidence table; name each correctness finding's confirming job.
+1. When the lead's D224 gate 261216-043246-56b3f1 ends, read its log whole and name it in Evidence; a failure is a finding to fix. Passing, State "ready for review" for the lead's correctness acceptance (the confirmations under Evidence).
 
 Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 543cc8eb, the same code as af3f869c): check native 261207-010710-b0ca96, pins 261207-010710-711f84. A2: test_relay_service x20 261207-010944-5129ca; mutants confirmation-skipped 261207-010947-7f0eed, late-joins-round 261207-010949-b6d357. F1/N1/F3: round-output-untaken 261207-010952-a9ff71, behind-polled 261207-010954-006d19, session-gate-skipped 261207-010957-5033c3, parked-next-unrefused 261207-011000-b69a2d; test_relay_read_round x12 261207-011002-625f51. A3 (invalid, M1): main 261207-011006-adaf81 261207-011011-f8adf4, branch 261207-011008-92b789 261207-011013-9e21d2. A5: forced probe 261207-011016-0d5429; partition x50 261207-011018-e9e2af, TSan 261207-011021-c1f02e 261207-011023-a92559; failover x50 261207-011026-61a31e, TSan 261207-011028-826e89 261207-011031-6960e8. Root cause (no criterion), still queued: frames_service + cut-off at main 261207-011034-d8bc7b and at the fix 261207-011039-5d96c6; test_relay_service x8 at main 261207-011041-47a113.
 
@@ -81,9 +74,9 @@ Earlier jobs (fix round 1, code Detent:9977d062, head Detent:3936d1a5; main is 5
 | Criterion | Evidence |
 |---|---|
 | A1 | D185 (design approved at round 2), D145; docs/design/voter-read-freshness.md; design re-review APPROVE at e3b2b905 (accepted) |
-| A2 | at b049007e (pending): service x20 261216-030946-cd81a9, read_lease x12 261216-030946-2d2f87, seal_stamp x8 261216-030947-e40ebd, follower_trailing x12 261216-030957-e8ccba and verbose 261216-030959-047683; fails-without trailing-lease-live 261216-031002-d14827. Fails-without at 0472eaa8, all killed: lease-unchecked 261215-223411-24f027, parked-next-trailing 261215-223416-25e8f6, parked-next-unleased 261215-223420-17fe3e, trailing-open-refused 261215-223425-4241f2, trailing-frames-refused 261215-223429-74cef3, trailing-idle-refused 261215-223433-1b3fca, trailing-history-refused 261215-223437-3273c8 |
-| A3 | band at main 31f7b934: 261215-210159-3b1dac 261215-210200-d8e101; branch at b049007e (pending) 261216-030947-911d0f 261216-030947-b5dc2f; at b6b56596 75cfa0 89213a (numbers in Round 9). F1's cost: probe 261216-003703-ec9dd6 |
-| A5 | at b049007e (pending): 261216-030947-18dac6 261216-030948-065b41 261216-030948-a32e8e 261216-030948-76ba53 261216-030948-3766d1 261216-030949-e7acd1 261216-030949-d161bb |
+| A2 | at b049007e: service 0/20 261216-030946-cd81a9, read_lease 0/12 261216-030946-2d2f87, seal_stamp 0/8 261216-030947-e40ebd, follower_trailing 0/12 261216-030957-e8ccba and verbose 261216-030959-047683 (Open 770.6 ms, layouts 717.1 ms to the refusal); fails-without trailing-lease-live 261216-031002-d14827 killed. Fails-without at 0472eaa8, all killed: lease-unchecked 261215-223411-24f027, parked-next-trailing 261215-223416-25e8f6, parked-next-unleased 261215-223420-17fe3e, trailing-open-refused 261215-223425-4241f2, trailing-frames-refused 261215-223429-74cef3, trailing-idle-refused 261215-223433-1b3fca, trailing-history-refused 261215-223437-3273c8. Native 261216-031005-ea872f; D224 gate 261216-043246-56b3f1 (running) |
+| A3 | band at main 31f7b934: 261215-210159-3b1dac 261215-210200-d8e101; branch at b049007e (head code) 261216-030947-911d0f 261216-030947-b5dc2f, at b6b56596 261216-003636-75cfa0 261216-003640-89213a; gates met (Result). F1's cost: probe 261216-003703-ec9dd6 |
+| A5 | at b049007e: forced probe 8/8, 2.1-4.8 s 261216-030947-18dac6; partition x50 261216-030948-065b41, TSan 261216-030948-a32e8e 261216-030948-76ba53; failover x50 261216-030948-3766d1, TSan 261216-030949-e7acd1 261216-030949-d161bb; docs/USAGE.md:203 and the site pages (msg-5) |
 | A4 | docs/status/namespace-s8.md, site/src/content/docs/reference/http-api/authority.md |
 
 Correctness review (reviews/voter-read-freshness-correctness.md), once round 9 passes: `campaign accept voter-read-freshness correctness --confirm F1=261216-031005-ea872f F2=261216-030947-911d0f`.
@@ -94,6 +87,14 @@ Correctness review (reviews/voter-read-freshness-correctness.md), once round 9 p
 ## Result
 
 Built: the read round (Detent:c49b09d4) and fix round 1 (Detent:5f6673f4, Detent:9977d062, Detent:c486377e). Tests: tests/detent_relay/test_relay_read_round.py, test_relay_service (A5, late_round), test_relay_cut-off; mutants in tests/detent_relay/mutants; measure tests/detent_relay/read_round_measure.py; design docs/design/voter-read-freshness.md.
+
+A3 (strict, 333/s, 20 s, 6,660 requests a phase; every answer 200/204 and lease_refusals 0 in all 24 branch phases). Band at main 3b1dac d8e101; head pair 911d0f b5dc2f (code b049007e); round 8 pair 75cfa0 89213a (b6b56596, before G1). CPU is read at 0.01 s: one tick is 1.5 us per Open or Next and 50 us per layouts request.
+- Follower Open p99 (gate main + 5 ms): main 11.83/11.97 ms; head 12.05/6.68; round 8 11.86/12.10. Worst +0.20 ms over main's mean. Met. (b5dc2f and 911d0f's leader phases read client p50 ~4 ms where every other run reads ~8 ms, service p50 unchanged at 0.46-0.84 ms: a client-timing shift between runs, so 6.68 is not a gain.)
+- Leader CPU at 333 Opens/s (gate main + 10%): leader-served Open main 830.3/836.3 us (spread 0.7%); head 888.9/888.9 (5.92 s both; spread 0) = +6.7%; four runs 1034.5/704.2/888.9/888.9, mean 879.1 = +5.5%, spread -15%..+24% (round 8's pair had one noisy phase each, service p50 doubled). Leader CPU per follower-served Open: main 21.0/21.0; head 22.5/21.0 (+3.6%); four runs mean 23.25 (+10.7%, +2.25 us: within two ticks; the 27.0 is 89213a's noisy phase). Cluster per follower-served Open (D187(2), vs main's leader-served cluster 857/860): head 925/836 (+2.5%), four runs 924 (+7.6%). Met at the head; the follower-served leader share's four-run mean sits at the resolution limit, the lead's to read.
+- No Open or Next waits on a network round: leader CPU per follower-served Open 21-27 us (the round's era paid ~440), Open service p50 0.69-0.84 ms at the head. Met.
+- Lease left at each answer (mean): follower 722-792 ms, leader 920-930 ms.
+- Reported, not gated (D223; post-release next-lease-cpu): Next under writes, leader-served leader CPU main 518.0/521.0 us, head 430.9/555.6 (mean -5.0%; the pair's spread 29%), four runs mean 564.2 (+8.6%); follower-served Next, leader CPU main 150.2/180.2, head 237.2/225.2 (+40%), four runs +48%; cluster main 559/658, head 851/794 (+35%). Layouts (10/s), leader-served leader CPU main 1,350/1,550, head 1,050/1,650 (mean -6.9%; spread 57%), four runs +8.6%; follower-served leader CPU main 750/850, head 1,050/950 (+25%: 0.04 s more leader CPU over 20 s). Write p50 head 117-135 ms.
+
 
 ## Rulings I made
 
