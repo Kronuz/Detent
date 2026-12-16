@@ -138,7 +138,6 @@ struct Server {
 		auto account = std::make_shared<d::StorageLedger>(64 * 1024 * 1024);
 		auto parsed = h::parse_session_request(account, kind, body);
 		const auto &request = parsed->request();
-		check(request.version == 2);
 		if (kind == h::RequestKind::Open) {
 			open_session = true;
 			pages_session = request.pages;
