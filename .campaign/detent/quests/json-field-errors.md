@@ -5,32 +5,41 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A configuration file or request body with an unknown, duplicate or missing field is refused with a
+message that names the field, e.g. `unknown field "certificate_sha256"`, `duplicate field "pins"`,
+`missing field "address"`, with the component's existing prefix where it has one. Today four copies
+of one `fields()`/`field()` helper refuse without naming it (authority-spki-pins review N1):
+`src/detent_authority/service_internal.hh:27`, `src/detent_relay/configuration.cc:25`,
+`src/detent_delivery/configuration.cc:20`, `src/detent_distribution_http/session_request.cc:36`.
+They become one helper in one place, used by all four; the relay's top-level process-field allowance
+stays, as an argument. Refusal behavior is unchanged: the same inputs are refused, only the text
+names the field. A key echoed into a message is escaped (no control bytes, quotes escaped) and
+capped (e.g. 64 bytes, then `...`), since request bodies come from clients.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 One helper: the four local copies are gone and every site calls the shared one
+  (`grep` in the journal); the suite passes.
+- A2 Each site has a value test asserting the exact message for unknown, duplicate and missing
+  fields (authority config, relay config, managed delivery config, session request), including
+  `test_voter_hosts.cc:111`'s case; each fails at main.
+- A3 A key with a control byte, a quote and 1,000 bytes is echoed escaped and capped: a value test.
+- A4 [artifact] Docs that quote the old messages are updated (`grep -rn "unknown or duplicate"`
+  over docs/ and site/ returns nothing).
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Error message text only; no wire, format or status-code change.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-16): name the field rather than keep the message (review N1's two options); one
+  helper rather than four copies.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None; it is small.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+- T1 Whole quest (implementation, economical, medium).
