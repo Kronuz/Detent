@@ -19,6 +19,8 @@ candidate.md (rc5-release-candidate branch, Detent:91ab11c0).
 - A2 D9's cross-version job passes at the head.
 - A3 A mutant that changes a frozen byte (the `DTDIST01` frame's field order, or `detent_open_options`'s field offsets) is killed (--fails-without).
 - A4 The configuration and CLI rules of D5 are tests by value: unknown keys refused, rollback restores the previous configuration, the previous release's flags a subset of HEAD's.
+- A5 [manual] D227: before the tag, a dry run proves HOMEBREW_TAP_TOKEN can push to Kronuz/homebrew-tap
+  (bottles.yml's tap step with `git push --dry-run`, by workflow_dispatch); the journal row names the run.
 
 ## Contracts
 
