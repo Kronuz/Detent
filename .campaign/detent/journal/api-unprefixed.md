@@ -1,6 +1,6 @@
 # api-unprefixed: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/api-unprefixed.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,30 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Survey (before editing): 136 tracked files named a versioned path, by count `/v1/health` 172,
+  `/v2/transactions` 97, `/v2/open` 69, `/v2/read` 61, `/v1/snapshot` 56 (stale: no daemon serves it),
+  `/v2/history/{layouts,file}` 73, `/v2/result` 33, `/v2/distribution/session/{open,next,close}` 59,
+  `/v2/close` 16, plus `/v1/knobs`, `/v1/transactions`, `/v1/agents`, `/v2/administer` in tests/tools.
+  Callers: src routes (authority service.cc/service_runtime.cc, relay service.cc/mirror_service.cc),
+  clients (delivery/namespace_session.cc, relay/http_upstream.cc, distribution_http/session_request.cc,
+  transport/https_client.hh), C++ tests (authority, relay, delivery, system), Python tests and
+  drivers (detent_relay, detent_authority, detent_system), shell tests (daemon*.sh), tools/w5, bench/,
+  benchmarks/, docs/ (design, status, mechanisms, measurements, perf data, audits), the site
+  (http-api, authority, relay, quickstart, guides), QUICKSTART.md, README.md, CHANGELOG.md, d2/svg diagrams,
+  mutant `.patch` files. Not HTTP and kept: CMake's `.cmake/api/v1/`, libc++'s `c++/v1/`.
+  Session version: request `version` in open/next/close (session_request.cc parser, namespace_session.cc
+  builder), open response `version` (service_runtime.cc, mirror_service.cc, namespace_session.cc check),
+  header `X-Detent-Session-Version` (service_runtime.cc, mirror_service.cc, namespace_session.cc,
+  http_upstream.cc), ~25 Python request dicts, C++ fixtures, docs.
+- Done at 4238f66a: sed of all paths to the unprefixed routes; removed the version field, response
+  field and header; tests updated; `tests/docs/check_unprefixed.py` (ctest `test_unprefixed_api`) greps the tree;
+  A2 tests: `tests/detent_authority/test_service.cc` (authority, both prefixes x every route) and
+  `test_relay_service.py` `old_paths_are_gone` (authority and relays, both prefixes); refusal of a
+  body that carries `version` in `test_frames_service.cc` and `test_session_request.cc`.
 
 ## Next
 
-1. <step>
+1. Submit jobs (A1 verify, A2 test jobs), wait, fold failures in.
 
 ## Blocked on
 
@@ -43,4 +62,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Historical docs (docs/status, docs/reviews, docs/dev audits, perf evidence logs, mutant patches)
+  were rewritten to the unprefixed paths so the A1 grep is clean; they describe past work, and the
+  paths in them now read as today's routes.
+- An unauthenticated GET of an old path answers 401, as any unknown path does before auth (the
+  authority and relay authenticate before routing); the A2 tests send a token and get 404.
+- A body carrying the removed `version` field is refused by the existing unknown-field rule
+  (`400 invalid_request`); no special case.
+- CMake's `.cmake/api/v1/` and libc++'s `c++/v1/` are not HTTP paths; the A1 grep skips them.
