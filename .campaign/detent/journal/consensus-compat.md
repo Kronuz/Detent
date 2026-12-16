@@ -39,35 +39,30 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   261216-150314-18d1d8 finds any other such test before asking the lead once.
 - Full-suite probe 261216-150314-18d1d8 at a875102: 209/210 pass, only consensus_lazy_noop
   (the RFTHARD3 flip). Asked the lead by msg-1344 (Blocked on 1-2).
+- 2026-12-16 resumed (fresh contributor). msg-1344 ruled: an unknown RFTM version is Unsupported
+  (retained_state.h joins); lazy_noop's flip expects Unsupported on the version digit, Corruption
+  elsewhere, by value.
+- consensus:1886e91 round 3: decode_membership refuses another RFTM version as Unsupported
+  (Corruption past 32 bits); payload_valid lets it through recovery; the transport codec turns it
+  into Corruption naming it (rpc_fuzz and the links catch a frame's refusal as Corruption);
+  Core::valid_entry drops it from another transport's append. lazy_noop closed_hard by value.
+  compat_test: stored_versions RFTM cases, unknown_storage_versions RFTM3 batch,
+  received_membership_versions (follower + codec). Mutants membership-skips-judge,
+  core-throws-unknown-membership, codec-passes-unsupported. Probe 261216-155139-1aaa1a.
 
 ## Next
 
-1. On msg-1344's ruling: fix lazy_noop_test's closed_hard (and RFTM via retained_state.h if
-   ruled in), with value tests; one more full-suite probe.
-2. Commit State "ready for review"; regenerate the A4 mutants at that head
-   (test/transport/mutant_commit.py REF NAME, ten names: accept-disjoint-wire, accept-longer-hello,
+1. On probe 261216-155139-1aaa1a passing: commit State "ready for review"; regenerate the A4 mutants at that head
+   (test/transport/mutant_commit.py REF NAME, thirteen names: accept-disjoint-wire, accept-longer-hello,
    accept-reserved-flag, accept-other-version, ignore-write-version, storage-skips-judge,
    core-ignores-write-version, worker-drops-write-version, checkpoint-skips-judge,
-   closed-skips-judge); submit each plain test --for A4 (A1/A3 where it is their refusal)
+   closed-skips-judge, membership-skips-judge, core-throws-unknown-membership,
+   codec-passes-unsupported); submit each plain test --for A4 (A1/A3 where it is their refusal)
    --fails-without --commit SHA; plain tests --for A1,A2,A3; verify --for A6; push.
 
 ## Blocked on
 
-The lead, msg-1344 (sent 2026-12-16), on two file-set questions; the suite waits on 2:
-
-1. **RFTM's version word is still Corruption.** `decode_membership` (membership.h) refuses an
-   unknown RFTM version as `Corruption("membership version")`, and RFTM is stored inside RFTBTCH2
-   batches, RFTBCKP3 bundles and RFTCLOS1. Turning it into `Unsupported` needs
-   `include/consensus/retained_state.h` (its `payload_valid` catches only `Corruption`, on recovery
-   and on received appends), outside the file set. Options: (a) add retained_state.h: storage
-   refuses an unknown RFTM as Unsupported, a received one stays a refused frame; (b) leave it: a
-   newer RFTM only appears under a raised knob, and the containing record's version (RFTBTCH,
-   RFTBCKP) is the one judged. Recommend (a) for one shape with the other stored magics.
-2. **Tests that flip a stored magic's version digit and catch only Corruption.**
-   test/lazy_noop_test.cc:383 (closed_hard: byte 7 of RFTHARD2 flipped is RFTHARD3, now
-   `Unsupported`) aborts the suite. Recommend adding it (and any site the full-suite probe
-   261216-150314-18d1d8 finds) to the file set: the flip of a version digit is checked as
-   `Unsupported`, every other byte as `Corruption`, a value check per byte.
+Nothing.
 
 ## Evidence
 
@@ -78,6 +73,8 @@ or is a fails-without result that still holds; a proof job still running stays i
 `land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
 lists failed jobs no journal names), and answer each message by its id (msg-N).
 
+- msg-1344 (ours to the lead): answered 2026-12-16 in the quest's Decisions; built in
+  consensus:1886e91 (RFTM Unsupported, lazy_noop by value).
 - msg-1340 (ours to the lead): answered 2026-12-16 in the quest's Decisions; built in
   consensus:a875102 (setter chain, hello_fuzz, RFTBCKP/RFTCLOS).
 - Jobs examined: 261216-140553-eaa7f5 failed (compat_test's missing include, fixed in 94250e7);
@@ -92,7 +89,10 @@ Sweep (msg-1340 (2)), callers catching only Corruption from a hello or stored-ma
 | fuzz/fuzz_decoders.cc:125 | case 9 decode_node_hello | catches std::exception: unchanged |
 | transport/links.h:234,300,369 | read_hello | catch HelloRefused and Unsupported (round 1) |
 | transport/session.h:132 | Peers decode_hello | no catch; reads exactly 120 bytes; caller sees the refusal by name |
-| retained_state.h:69 | decode_membership (RFTM) | RFTM stays Corruption: Blocked on 1 |
+| retained_state.h:69 | decode_membership (RFTM) | catches Corruption only, so Unsupported reaches recovery (msg-1344) |
+| core.h valid_entry | received append's RFTM | catches Unsupported: a refused frame |
+| transport/codec.h:219 | received frame's RFTM | Unsupported rethrown as Corruption naming it (rpc_fuzz.cc:84, links catch Corruption) |
+| test/lazy_noop_test.cc:383 | RFTHARD2 byte flips | Unsupported for byte 7, Corruption elsewhere, by value |
 | snapshot_channel.h:102,130 | RFTXFR01, RFTSNP (wire only) | still Corruption: unchanged |
 | worker.h:226,231,247 (recover) | RFTBCKP, RFTHARD | catch std::exception, fail, rethrow: Unsupported reaches the host |
 | driver.h:413 (recover) | RFTCLOS | no catch: Unsupported reaches the caller |
@@ -118,5 +118,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   above that are rejected as InvalidMembership.
 - Driver-level wiring has no test of its own (a Driver harness is outside test/compat_*); the
   Worker's (`worker-drops-write-version`) and Core's are tested, the Driver's loop is 3 lines.
+- RFTM's version is a 64-bit word: a version that fits 32 bits is Unsupported, named in as
+  many digits as it takes (RFTM12 reads RFTM01 through RFTM02); a word past 32 bits is
+  Corruption (journal::Unsupported carries a uint32).
+- A received frame with an unknown RFTM stays a refused frame (option (a) of msg-1344): the
+  transport codec rethrows it as Corruption naming it, so fuzz/rpc_fuzz.cc (outside the file set,
+  catches Corruption) and the links' frame handling are unchanged.
 - RFTSNP and RFTXFR01 are wire-only (snapshot transfer frames), governed by the hello's wire
   negotiation, not stored magics.
