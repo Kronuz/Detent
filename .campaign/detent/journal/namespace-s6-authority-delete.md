@@ -1,6 +1,6 @@
 # namespace-s6-authority-delete: journal
 
-State: ready for review
+State: waiting on jobs 261216-105736-061558 261216-105736-202bd2 261216-105745-d4f8ba 261216-105747-f4bad8 261216-105749-4301f8 261216-105751-cc4c2c 261216-105753-021d3f
 Quest: .campaign/detent/quests/namespace-s6-authority-delete.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,13 +49,13 @@ tests/docs/{rule,docs}_exceptions.txt updated (outside the file set): the reword
 
 ## Evidence
 
-Round 3 (head a8caea5f; round 2's native failed on the F4 test's own request, 400 invalid knob definition, fixed):
+Round 4 (head 5fe29943; round 2's native failed on the F4 test's own request, round 3's docs check on a stale exception: both fixed). Round 3 at a8caea5f: native 261216-104739-6abad0 and pins ac8c14 passed; mutants 261216-104746-8633ba (R1) and 261216-104748-5c3e66 (R3) failed on the mutant's own check ("unknown or duplicate field" assert; "S2's next ... got 204 after 0.004 s while S1 streamed").
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261216-104739-6abad0 (native, asserts on, includes R1/R3/R4/R7 tests), 261216-104739-ac8c14 (pins); fails without: R1 261216-104746-8633ba (keys accepted), R3 261216-104748-5c3e66 (F4 guard removed) |
+| A1 | 261216-105736-061558 (native, asserts on, includes R1/R3/R4/R7 tests), 261216-105736-202bd2 (pins); fails without: R1 261216-105745-d4f8ba (keys accepted), R3 261216-105747-f4bad8 (F4 guard removed) |
 | A2 | 261216-095803-82d4f1 (authority half, per the lead's ruling, code unchanged); fails without: 261216-095805-7eb635 |
-| A3 | 261216-104751-a03e46 (grep with the review's phrases), 261216-104755-3e76be (docs check); fails without: 261216-104753-86a8c2 (same grep at main cfd04383) |
+| A3 | 261216-105749-4301f8 (grep with the review's phrases), 261216-105753-021d3f (docs check); fails without: 261216-105751-cc4c2c (same grep at main cfd04383) |
 
 ## Fix round (review dc397893, CHANGES)
 
