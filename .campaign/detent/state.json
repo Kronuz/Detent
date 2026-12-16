@@ -45557,7 +45557,8 @@
         "tests/detent_distribution/CMakeLists.txt",
         "tests/detent_distribution/test_encoded_update.cc",
         "tests/docs/docs_exceptions.txt",
-        "tests/docs/rule_exceptions.txt"
+        "tests/docs/rule_exceptions.txt",
+        "tests/detent_system/presets/capacity-5000000.json"
       ],
       "history": [
         {
@@ -45608,7 +45609,7 @@
       "risk": "normal",
       "status": "review",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
-      "updated": "2026-12-16T11:02:22",
+      "updated": "2026-12-16T11:20:00",
       "worktree": "../Detent-wt/detent/namespace-s6-authority-delete"
     },
     "namespace-s6-cutover": {
