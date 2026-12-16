@@ -1,6 +1,8 @@
 #include "../detent_cli/config.hh"
 #include "../detent_cli/descriptors.hh"
 #include "../detent_cli/logging.hh"
+#include "detent/reader.h"
+#include "detent/version.h"
 #include "detent_relay/configuration.hh"
 #include "detent_transport/https_client.hh"
 #include "host.hh"
@@ -8,6 +10,7 @@
 #include <chrono>
 #include <csignal>
 #include <cstdio>
+#include <cstring>
 #include <sysexits.h>
 
 namespace {
@@ -30,10 +33,12 @@ std::chrono::milliseconds duration_ms(const std::string &field, const std::strin
 	return std::chrono::milliseconds(unsigned_value(field, value, minimum, std::uint64_t(kMaxDuration.count())));
 }
 
+const char *kBinary = "detent-relay";
 const char *kUsage =
 	"Usage: detent-relay [--config FILE] [--system] [--daemonize] [--status] [--runtime-dir DIR]\n"
 	"                    [--log-level LEVEL] [--color MODE] [--max-clients N] [--max-in-flight N]\n"
 	"                    [--idle-timeout-ms MS] [--shutdown-timeout-ms MS]\n"
+	"       detent-relay --help | -h | --version\n"
 	"Runs in the foreground by default. --config selects the relay's configuration, else\n"
 	"detent-relay.json in the standard Detent config directory: process and role settings, and\n"
 	"`secrets`, the path of the one private file (no group or other access) that holds the\n"
@@ -146,11 +151,18 @@ int run(const std::vector<std::string> &input) {
 }
 } // namespace
 
+// <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
+static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
+
 int main(int argc, char **argv) {
 	std::vector<std::string> args(argv + 1, argv + argc);
 	for (const auto &arg : args) {
 		if (arg == "--help" || arg == "-h") {
 			std::fputs(kUsage, stdout);
+			return 0;
+		}
+		if (arg == "--version") {
+			print_version();
 			return 0;
 		}
 	}

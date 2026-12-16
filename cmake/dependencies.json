@@ -158,19 +158,25 @@
   {
     "name": "completion",
     "repository": "https://github.com/Kronuz/completion.git",
-    "revision": "9289796612910bf2cb95d2cfa98094e46ae6a85e",
+    "revision": "c4d6fabd3e01dca44a364a0146119c3b0b17a651",
     "source_subdir": "."
   },
   {
     "name": "journal",
     "repository": "https://github.com/Kronuz/journal.git",
-    "revision": "496f8beab756627beadf873c63e313bc269db701",
+    "revision": "fa01cdef33da3d5ac082c2d2940212012ab8cb12",
+    "source_subdir": "."
+  },
+  {
+    "name": "crc32c",
+    "repository": "https://github.com/Kronuz/crc32c.git",
+    "revision": "52889db30c9902c3ca42c932a4e6f4ca4f8da87b",
     "source_subdir": "."
   },
   {
     "name": "faultlab",
     "repository": "https://github.com/Kronuz/faultlab.git",
-    "revision": "b3f13880c6a5e9c5a1d14d49683563dd0b4e90e8",
+    "revision": "b07c7025ec1cd0a8ee7c054c01104495adefc721",
     "source_subdir": "."
   },
   {
@@ -182,7 +188,7 @@
   {
     "name": "consensus",
     "repository": "https://github.com/Kronuz/consensus.git",
-    "revision": "70525095a83c634785742308fea4020fb4791431",
+    "revision": "047bffa38e6e284f29e3fe180fbc10c8fa6a4000",
     "source_subdir": "."
   },
   {

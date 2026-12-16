@@ -1,0 +1,153 @@
+name: RPM
+
+# The portable RPM (docs/design/release-candidate.md D11), as EternalTerminal's deploy_linux_rpm.yml:
+# built with CPack inside rockylinux:8 (glibc 2.28, gcc-toolset-14, static OpenSSL 3, lz4 and zstd
+# from packaging/rpm/pins.json), one job per architecture, then installed on nine distributions for
+# both architectures by packaging/rpm/smoke-test.sh. The release job checks that each file's version
+# is the tag's; it uploads only when publishing: a tag push, or a dispatch with publish=true. A branch
+# push or a dispatch with publish=false builds and tests and attaches nothing.
+# Actions are pinned by commit (D8).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag whose version the files must carry (e.g. v1.0.0); empty skips the check"
+        required: false
+        default: ""
+      publish:
+        description: "Upload the RPMs to the tag's release"
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'v[0-9]+.*'
+    branches: [main, 'quest/**']
+    paths:
+      - packaging/rpm/**
+      - packaging/systemd/**
+      - .github/workflows/rpm.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rpm-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  TAG: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
+  PUBLISH: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || (github.event_name == 'workflow_dispatch' && github.event.inputs.publish == 'true') }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pins:
+    name: Pins
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Each pin's tag names its commit
+        run: python3 packaging/rpm/check_pins.py
+
+  build:
+    name: Build RPM (${{ matrix.arch }})
+    needs: pins
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      # The oldest supported glibc sets the floor for every distribution the package installs on.
+      - name: Build on Rocky Linux 8
+        run: |
+          mkdir -p dist
+          docker run --rm -v "${GITHUB_WORKSPACE}:/src" rockylinux:8 /src/packaging/rpm/build.sh /src /src/dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rpm-${{ matrix.arch }}
+          path: dist/*.rpm
+          if-no-files-found: error
+
+  test:
+    name: Install (${{ matrix.arch }}, ${{ matrix.name }})
+    needs: build
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+        name: [rocky-8, rocky-9, alma-10, fedora, amazon-2023, opensuse-leap-15, opensuse-tumbleweed, mariner-2, azure-linux-3]
+        include:
+          - name: rocky-8
+            image: rockylinux:8
+          - name: rocky-9
+            image: rockylinux:9
+          - name: alma-10
+            image: almalinux:10
+          - name: fedora
+            image: fedora:latest
+          - name: amazon-2023
+            image: amazonlinux:2023
+          - name: opensuse-leap-15
+            image: opensuse/leap:15.6
+          - name: opensuse-tumbleweed
+            image: opensuse/tumbleweed:latest
+          - name: mariner-2
+            image: mcr.microsoft.com/cbl-mariner/base/core:2.0
+          - name: azure-linux-3
+            image: mcr.microsoft.com/azurelinux/base/core:3.0
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: packaging/rpm
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-${{ matrix.arch }}
+          path: dist
+      - name: Install and run on ${{ matrix.image }}
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" "${IMAGE}" sh /w/packaging/rpm/smoke-test.sh "/w/dist/${rpm_file}"
+
+  release:
+    name: Check the version and publish
+    needs: test
+    if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: rpm-*
+          path: dist
+          merge-multiple: true
+      - name: Each file's version is the tag's
+        run: |
+          version="${TAG#v}"
+          ls -l dist
+          for arch in x86_64 aarch64; do
+            if [[ ! -f "dist/detent-${version}-1.${arch}.rpm" ]]; then
+              echo "FAIL rpm: expected dist/detent-${version}-1.${arch}.rpm for tag ${TAG}; built:" dist/*.rpm
+              exit 1
+            fi
+          done
+          echo "PASS rpm: both files carry version ${version}"
+      - name: Upload release assets
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${TAG}" dist/*.rpm --repo "${GITHUB_REPOSITORY}" --clobber

@@ -239,8 +239,8 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
 		o.storage_backend = text(field(d, "storage_backend"), 16);
 	check(o.storage_backend == "auto" || o.storage_backend == "native" || o.storage_backend == "fallback",
 		  "authority storage backend policy");
-#ifndef __linux__
-	check(o.storage_backend == "auto", "explicit storage backend policy currently requires Linux");
+#if !defined(__linux__) && !defined(__FreeBSD__)
+	check(o.storage_backend != "native", "authority storage backend native: this platform has no native completion IO");
 #endif
 	o.node.context = {identity(text(field(d, "cluster"))), identity(text(field(d, "group"))),
 					  identity(text(field(d, "epoch")))};

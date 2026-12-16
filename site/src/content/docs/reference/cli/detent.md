@@ -7,6 +7,7 @@ detent get NAME [--hash VAL] [--switch VAL] [--default VAL]
                 [--config PATH] [--runtime-dir PATH] [--system]
                 [--generation-dir PATH] [--managed PRIVATE_CONFIG]
 detent help | --help
+detent --version
 ```
 
 `detent get` reads one knob and prints its integer value; a flag prints `0`
@@ -14,6 +15,9 @@ or `1`. It maps the managed agent's published generation read-only and
 evaluates locally; it doesn't send a request to the agent. With neither
 `--managed` nor `--generation-dir` (or `managed_path` and `generation_dir` in
 `detent-agent.json`), it fails with `no source configured`.
+
+`--version` prints one line, the binary, its release and the source commit it was
+built from (`detent 1.0.0 (<commit>)`), and exits 0.
 
 ---
 
