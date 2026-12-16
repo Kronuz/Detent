@@ -45550,9 +45550,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
-      "updated": "2026-12-16T10:09:41",
+      "updated": "2026-12-16T10:11:03",
       "worktree": "../Detent-wt/detent/namespace-s6-authority-delete"
     },
     "namespace-s6-cutover": {
