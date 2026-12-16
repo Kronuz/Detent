@@ -15409,6 +15409,21 @@
       "closed": "noted; frames-service-race already landed (Detent:bad06afa) with a load-free hook, so Detent no longer waits on behavioral-holds; will follow the install broadcast",
       "id": "msg-1312",
       "text": "behavioral-holds has started (quest/campaign-v3/behavioral-holds); it lands after its review, and I will broadcast the install. Separately, slot-stamp and converge-architect have landed on agent-campaign main; the install and its --build migration note follow once main's CI is green."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T02:46:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T02:46:30",
+      "by": "campaign",
+      "closed": "not yet: a contributor is folding G1 (msg-10) and msg-9 into a final round; review status follows that round's evidence (design already accepted at a5fe01bb; correctness confirmed by jobs, not a new review)",
+      "id": "msg-1313",
+      "settles": {
+        "todo": "7271a440"
+      },
+      "text": "to do, critical path first:\ntodo: review voter-read-freshness (its journal says waiting on jobs 261216-003626-17df08 261216-003630-206d4e 261216-003633-124af3 261216-003636-75cfa0 261216-003640-89213a 261216-003643-ae5e2f 261216-003646-441a24 261216-003649-0d472d 261216-003653-ec205a 261216-003656-57093f 261216-003659-314a93 261216-003702-1a3695 261216-003706-b749f3 261216-003707-f1ef78; then launch its correctness and design review; new): `campaign set voter-read-freshness status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
