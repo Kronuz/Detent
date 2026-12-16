@@ -16365,17 +16365,12 @@
       "lenses": [],
       "milestone": "Release (D193)",
       "needs": [],
-      "parked": "2026-12-09T06:46:30",
       "provides": [],
-      "reason": "D204: starts after s6-authority-delete lands (its set covers src, include, tests, docs)",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "planned",
       "title": "HTTP routes carry no /vN/ prefix and sessions no protocol version",
-      "until": [
-        "namespace-s6-authority-delete"
-      ],
-      "updated": "2026-12-16T04:31:07"
+      "updated": "2026-12-16T12:29:06"
     },
     "archive-stash-scheduler": {
       "accepted": {},
