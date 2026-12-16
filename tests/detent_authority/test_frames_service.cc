@@ -11,6 +11,7 @@
 #include "history.hh"
 #include "service.hh"
 #include "consensus/transport/tls.h"
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <http_asio_tls.h>
@@ -218,6 +219,8 @@ int main(int argc, char **argv) {
 		a::ServiceOptions options;
 		options.directory = directory;
 		options.requests = 8;
+		// No D136 idle seal while the test walks the cursors: the oracle is the layout at one seal.
+		options.seal_after = std::chrono::minutes(1);
 		options.node.context.cluster[0] = 'c';
 		options.node.context.group[0] = 'g';
 		options.node.context.epoch[0] = 'e';
@@ -331,7 +334,7 @@ int main(int argc, char **argv) {
 		// The head and the ring start from a full copy, then the table on disk at that seal. Where the
 		// seals fall depends on how many writes the bootstrap took, so single-key writes follow until
 		// every tier is there: a base, a span above the cut and a ring above it (0 < cut < s < head).
-		std::uint64_t head = 0, s = 0, padding = 0;
+		std::uint64_t head = 0, s = 0, padding = 0, sealed = 0; // sealed: the seal of `table`.
 		d::Identity incarnation{};
 		h::TableNamespace table;
 		DiskFiles files;
@@ -349,6 +352,7 @@ int main(int argc, char **argv) {
 				auto decoded = h::decode_table(files.read("layout"), {});
 				if (const auto *n = decoded.find("ns"); n && n->position == s) {
 					table = *n;
+					sealed = decoded.index;
 					break;
 				}
 			}
@@ -364,6 +368,28 @@ int main(int argc, char **argv) {
 		}
 		check(table.incarnation == incarnation && head == ring["ns"].rbegin()->first);
 		Oracle oracle(context.cluster, table, files, ring["ns"], head);
+		// DETENT_FRAMES_SEAL_GAP stalls the walk as load does: up to 3 s (3x D136's default seal_after)
+		// for a seal past the oracle's before the first request.
+		if (std::getenv("DETENT_FRAMES_SEAL_GAP")) {
+			const auto start = std::chrono::steady_clock::now();
+			auto now = sealed;
+			while (now == sealed && std::chrono::steady_clock::now() - start < 3s) {
+				std::this_thread::sleep_for(10ms);
+				now = h::decode_table(files.read("layout"), {}).index;
+			}
+			std::cerr << "seal gap: layout at seal " << now << " after the oracle's " << sealed << '\n';
+		}
+		// Every answer compared with the oracle comes from the seal it was built from (D165's
+		// X-Detent-Seal), so a later seal shows as itself and not as a byte mismatch.
+		auto pinned = [&](const Response &response, const std::string &where) {
+			const auto stamp = response.headers.find("X-Detent-Seal");
+			if (stamp != response.headers.end() && stamp->second == std::to_string(sealed))
+				return;
+			std::cerr << "cursor " << where << " answered at seal "
+					  << (stamp == response.headers.end() ? "none" : stamp->second) << ", the oracle's is "
+					  << sealed << '\n';
+			check(false);
+		};
 		auto other = d::NamespaceCursor{context.cluster, incarnation, head};
 		other.incarnation[0] ^= 1;
 		std::vector<std::optional<d::NamespaceCursor>> stores{std::nullopt, other};
@@ -378,6 +404,9 @@ int main(int argc, char **argv) {
 			follows += "]]";
 			const auto cluster = ",\"cluster\":\"" + hex(context.cluster) + "\"";
 			auto response = next(writer, id, follows, 0, store ? cluster : std::string{});
+			const auto where = store ? std::to_string(store->position) + (store->incarnation == incarnation ? "" : "'")
+									 : std::string("none");
+			pinned(response, where);
 			d::NamespaceRequest want{"ns", &oracle, store};
 			const auto answer = d::select_answer(oracle, store);
 			if (answer.kind == d::AnswerKind::Current || answer.kind == d::AnswerKind::Ahead) {
@@ -386,7 +415,12 @@ int main(int argc, char **argv) {
 				continue;
 			}
 			const auto body = frames_body(response, id, false);
-			check(body == d::encode_session_frames(std::nullopt, {&want, 1})); // Byte for byte.
+			const auto expected = d::encode_session_frames(std::nullopt, {&want, 1});
+			if (body != expected)
+				std::cerr << "cursor " << where << ": answer " << static_cast<int>(answer.kind) << ", " << body.size()
+						  << " bytes served, " << expected.size() << " expected; cut " << table.base.last
+						  << ", ring from " << s << ", head " << head << '\n';
+			check(body == expected); // Byte for byte.
 			bytes += body.size();
 			full += answer.kind == d::AnswerKind::FullCopy;
 			blocks += answer.kind == d::AnswerKind::Blocks;
@@ -405,8 +439,9 @@ int main(int argc, char **argv) {
 			json.Parse(zid.body.c_str());
 			const std::string zs = json["session"].GetString();
 			d::NamespaceRequest want{"ns", &oracle, std::nullopt};
-			check(frames_body(next(writer, zs, "[[\"ns\"]]", 0), zs, true) ==
-				  d::encode_session_frames(std::nullopt, {&want, 1}));
+			const auto response = next(writer, zs, "[[\"ns\"]]", 0);
+			pinned(response, "none, zstd");
+			check(frames_body(response, zs, true) == d::encode_session_frames(std::nullopt, {&want, 1}));
 		}
 		// W13: `d.*` grants d.x; an exact grant of ns does not; `*` follows the directory.
 		auto granted = decode(frames_body(next(writer, id, "[[\"d.x\"],[\"ns\"]]", 0), id, false));
