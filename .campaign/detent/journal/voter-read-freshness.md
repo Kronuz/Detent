@@ -1,6 +1,6 @@
 # voter-read-freshness: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/voter-read-freshness.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,7 +39,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 - G1 (msg-10), Detent:b55db9f6: `Task::trailing` is (applied, until): `held_back` reads `lease_until(max)` once as the wait begins, `still_trailing` refuses at that end, the frames and history sleeps end there. Test `test_relay_follower_trailing` (in-process, the sync seam holds one follower's state syncs while the leader writes; driver `test_relay_read_lease.py --follower-trailing`, configs from `Run.configure`): an Open and layouts at the follower each wait (`lease_waits` moves) and refuse 503 `source_not_leader` / `not_ready` within 1,227 ms of the send; released, both answer 200. Mutant trailing-lease-live (the live re-read). Design doc: Answer gate Trailing row and paragraph, "Kept" output_pending with the probe's numbers. output-untaken.patch deleted.
   - Class, one line: a wait is bounded by one lease, read when it begins. Sites: frames tasks (Open, a Next's frames, the idle/seal 204: one `still_trailing` at the loop's top) and history tasks (layouts, files: the `history_trailing` revisit); each site's sleep bound. Value tests: Open (frames) and layouts (history), each timed.
   - New file outside the file set: tests/detent_relay/test_relay_follower_trailing.cc; asked the lead to add it (msg-1314).
-- Probes at b55db9f6 (no criterion): trailing x6 261216-025448-6b31f2, mutant 261216-025449-799e71.
+- Probes at b55db9f6 (no criterion): trailing x6 261216-025448-6b31f2 6 of 6 failed, the Open "answered 0" after 4-6 ms: the harness's `wire()` spins a fixed count of turns, so an owned-stream reply that waits read as no reply. Fixed in the test, Detent:f7e154fc (plays the stream up to 10 s). Mutant 799e71 ran the same broken test: void.
+- Probes at f7e154fc: trailing x6 261216-030130-da4829 0 of 6 failed (slowest 9.4 s); mutant 261216-030130-28ce53 killed exactly as G1 describes: "open answered 503 outcome_unknown after 5000.37 ms, 1 waits".
 
 ## Next
 
