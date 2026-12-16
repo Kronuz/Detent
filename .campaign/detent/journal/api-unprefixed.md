@@ -1,6 +1,6 @@
 # api-unprefixed: journal
 
-State: ready for review
+State: waiting on jobs 261216-125356-907f78 261216-125357-45273a 261216-125359-cefeaa 261216-125402-c06a73 261216-125404-64f54a 261216-125409-76ab4a
 Quest: .campaign/detent/quests/api-unprefixed.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,7 +41,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. (Jobs queue behind the native in one slot; it ran >40 min under load 50.) Wait for the jobs (native 124024-ddf8a6, pins, A1 grep 83a72c, A1 base fails-without 925c6c, A2 mutant fbf847, A2 plain eec087); fold failures in; A3 is the authority.md and CHANGELOG diff at ebac4c0b (journal row below).
+1. Wait for the round-2 jobs above (round 1 at 8a324f7a failed: see Rulings); fold failures in. A3 is the authority.md and CHANGELOG diff (journal row).
 
 ## Blocked on
 
@@ -58,8 +58,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | native 261216-124024-ddf8a6, pins 261216-124025-a8118d (done, exit 0), grep 261216-124027-83a72c, grep fails-without at main 261216-124030-925c6c |
-| A2 | mutant 261216-124032-fbf847 (authority aliases a version prefix: test_authority_service fails), plain tests 261216-124048-eec087 (authority service, frames service, session request, relay service, grep) |
+| A1 | native 261216-125356-907f78, pins 261216-125357-45273a, grep 261216-125359-cefeaa, grep fails-without at main 261216-125402-c06a73 |
+| A2 | mutant 261216-125404-64f54a (authority aliases a version prefix: test_authority_service fails), plain tests 261216-125409-76ab4a (authority service, frames service, session request, relay service, grep) |
 | A3 | [artifact] `site/src/content/docs/reference/http-api/authority.md` (Sessions table: `profile`/`session`/`namespaces`... with no `version`, no `X-Detent-Session-Version`; Common rules say "authority request"); `CHANGELOG.md` entry "HTTP routes carry no version" under Unreleased; both at the head (checked by the lead's diff, 4238f66a) |
 
 ## Result
