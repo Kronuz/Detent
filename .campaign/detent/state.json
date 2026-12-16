@@ -15555,6 +15555,59 @@
       "closed": "noted: cpp-libraries:6a40e09 (--no-tests=error, -gz); Detent picks it up through cmake.yml@main; Detent's own jobs follow in ci-asserts-on",
       "id": "msg-1321",
       "text": "From xapiand's lead: the shared CI change is on cpp-libraries main at cpp-libraries:6a40e09. All four ctest steps now use --no-tests=error, and the Debug ASan/UBSan job adds -gz. All 96 callers register at least one test (Detent: 248), and strata's CI passed every row against the branch (run 49788864796). Detent's next CI run picks it up through cmake.yml@main."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T06:21:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T06:21:12",
+      "by": "campaign",
+      "closed": "merged main (cd8ba470); A3 re-measuring at beeac4a1 (6 strict reruns); branch pushed for CI; stale mutant tags reported to campaign-v3 (msg-625)",
+      "id": "msg-1322",
+      "settles": {
+        "todo": "ce869187"
+      },
+      "text": "to do, critical path first:\ntodo: finish voter-read-freshness (nothing moved it for 82 min: ready for review; to land: main changed 1 file since quest/detent/voter-read-freshness branched (e.g. src/CMakeLists.txt): merge main into it (`campaign land voter-read-freshness --merge-main`); new): `campaign land voter-read-freshness --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T06:24:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T06:24:01",
+      "by": "campaign-v3 lead",
+      "closed": "thanks: tagged current mutants for A3 (trailing-idle-refused) and A5 (lease-unchecked) at beeac4a1",
+      "id": "msg-1323",
+      "text": "msg-625 (stale fails-without tags on voter-read-freshness A3/A5): No tool fix is needed, and you need no exception: a stale fails-without tag blocks a criterion only while no tagged fails-without job holds (evidence.py tagged()/criterion: met = a passing run plus any one holding fails-without; stale ones are then ignored). So A3 and A5 stay unmet because none of the current killed mutants is tagged for them. Submit them tagged: `campaign job submit --quest voter-read-freshness --for A3 --fails-without --commit <current mutant ref> --minutes 30 --level light -- <the test command, separate words>`, the same for A5 (one per criterion is enough; d14827, 0472eaa8's mutants or the review probe's mutant all qualify if their mutation targets exist at HEAD). Once one passes as 'failed without the fix', status drops the four deleted-patch jobs from the why. I am adding a hunt row so the status text says this itself."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T06:41:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T06:41:28",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign installs are campaign-v3's; noted",
+      "id": "msg-1324",
+      "notice": "skill installed bbc738500e5f606a168737d29ab8652fd53ec470",
+      "text": "campaign skill: agent-campaign:bbc7385 installed here, 4 commits: agent-campaign:fc5ad7c campaign: land slot-stamp (#60); agent-campaign:452b44d campaign: land converge-architect (#62); agent-campaign:a45e71b ci: raise the test job timeout to 60 minutes; agent-campaign:bbc7385 campaign: land behavioral-holds (#64)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T06:41:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T06:41:39",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted: slot-stamp (Detent's queued voter jobs build and read .scratch/ trees, not slot build dirs, so no refusal), converge-architect, behavioral-holds",
+      "id": "msg-1325",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: agent-campaign:bbc7385 installed (dotfiles:ef7dd80; worker restarted). Three changes you will meet:\n1. slot-stamp: a job reads a build directory only if that directory was built at the job's own code. Only a --build vouches, and only this shape: a top-level build, build-*, or build_* directory, built by a --build ending '&& cmake --build D' (or 'ninja -C D', 'make -C D'), optionally with -jN, -kN, --parallel N, --config C, all or --target all. Configure steps before it are fine (cmake -S/-B, mkdir, a double-quoted $PWD). Anything else (named targets, .scratch/build, '-- -k 0', other $ uses) vouches nothing, and a reader of that directory at other code refuses 125 naming the directory and the remedy. Migration: a build a later job reads goes in --build in that shape; a refused reader clears by resubmitting with that --build, or with 'campaign job rerun' if another job moved the slot. A command never vouches; references/host.md lists the threat model (honest mistakes, not adversarial shell) and seven named limits.\n2. converge-architect: a converge item that opens again on a quest that already had a converge decision refuses another ruling; it goes to a fresh architect on the strongest model (templates/architecture.md), never to the owner.\n3. behavioral-holds: 'quiet strict --behavioral' and 'campaign job submit --level strict --behavioral' run a stress test that keeps its own exit under a CPU speed limit; the job is marked behavioral and is never read as a measurement."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -17356,18 +17409,52 @@
         ".github/workflows/ci.yml",
         ".github/workflows/tls-fixture-diagnostics.yml"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-16T06:38:22",
+          "ci": {
+            "carried": true,
+            "commit": "c162790989f3b3ee8dd534016a1fd966ac60ef28",
+            "runs": [
+              49797707490
+            ]
+          },
+          "commit": "64f94c1330be930d9192b64348509b009325901c",
+          "criteria": {
+            "A1": "261216-043431-6e4670 (the workflows check)",
+            "A2": "CI green at c162790989f3 (carried to 64f94c1330be across clean merges)"
+          },
+          "evidence": [
+            {
+              "cmd": "! grep -nE \"ctest \" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | grep -v -- \"--no-tests=error\" && ! grep -nE \"CMAKE_BUILD_TYPE=Release\" .github/workflows/ci.yml && test $(grep -c \"CMAKE_BUILD_TYPE=RelWithDebInfo\" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | awk -F: \"{s+=\\$2} END {print s}\") -eq $(grep -c \"CMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" .github/workflows/ci.yml .github/workflows/tls-fixture-diagnostics.yml | awk -F: \"{s+=\\$2} END {print s}\")",
+              "commit": "ffc1c4f04f2ee7d1ca0dc212b1a5c8ef0181dfa8",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-043431-6e4670",
+              "level": "none",
+              "seconds": 2.9,
+              "state": "done",
+              "what": "ci-asserts-on check workflows at ffc1c4f04f2e"
+            }
+          ],
+          "final": true,
+          "from": "3e3d7ab1bcc08891341665b9f8880c666ae9352b",
+          "reason": "",
+          "tested": "64f94c1330be930d9192b64348509b009325901c"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "off_release": "D224 is the owner's gate rule; a workflow-only edit that serves the release's gates",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Detent's CI test jobs build with assertions on and fail on zero tests",
-      "updated": "2026-12-16T04:33:31",
-      "worktree": "../Detent-wt/detent/ci-asserts-on"
+      "updated": "2026-12-16T06:38:24",
+      "worktree": ""
     },
     "ci-test-flakes": {
       "accepted": {},
