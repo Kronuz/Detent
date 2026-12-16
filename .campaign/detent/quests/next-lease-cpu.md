@@ -5,32 +5,34 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A Next served under steady writes costs the leader, and the cluster, about the CPU it cost before
+voter-read-freshness's lease: today it costs +22% leader CPU when the leader serves and +50%
+cluster CPU when a follower serves (voter-read-freshness A3, both runs). The lease's guarantees
+(D218-D221) and the gated latencies stay as they are. Post-release (D223).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 Profile: the journal names where the extra CPU goes, per serving role, with the profile
+  job ids at the landed voter-read-freshness commit.
+- A2 Leader CPU per Next under writes, leader-served and follower-served, is within 5% of the
+  no-lease baseline: `tests/detent_relay/read_lease_measure.py` before and after at named commits,
+  exclusive jobs, 5 runs each.
+- A3 Open p99 and Next p99 under writes do not regress beyond voter-read-freshness's landed
+  numbers: the same exclusive jobs.
+- A4 The suite passes, and voter-read-freshness's lease tests and mutants still pass and kill.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None changed: the lease's semantics (D221's Leased, Trailing, Ended) and the wire stay as they are.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- D223 (owner): accept the cost for the release; recover it in this quest after the tag.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Measurement harness changes and tests.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+- T1 Profile, then fix (src/detent_authority/**; performance, strong, high).
