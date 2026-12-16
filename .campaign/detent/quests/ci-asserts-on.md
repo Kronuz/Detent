@@ -5,32 +5,29 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+D224 in Detent's own workflows: every ctest in `ci.yml` and `tls-fixture-diagnostics.yml` takes
+`--no-tests=error` (a `-R` that matches nothing fails); every gate build there is RelWithDebInfo with
+`-O2 -g` C and C++ flags, so NDEBUG is off (the bindings job moves from Release). The shared matrix
+(`ci.yml:17`, cpp-libraries' cmake.yml) is xapiand's change. Release artifact builds
+(release-platforms, release-services) stay Release: they ship binaries, not gates.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The `workflows` check passes at the head and fails at main.
+- A2 [ci] CI green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- D224 (owner, relayed): asserts on, `--no-tests=error`.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+- T1 The edit (lead).
