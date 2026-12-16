@@ -39121,6 +39121,49 @@
       ],
       "updated": "2026-12-09T01:28:56"
     },
+    "json-field-errors": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent/**",
+        "src/detent_authority/service_internal.hh",
+        "src/detent_relay/configuration.cc",
+        "src/detent_delivery/configuration.cc",
+        "src/detent_distribution_http/session_request.cc",
+        "src/detent_authority/CMakeLists.txt",
+        "src/detent_relay/CMakeLists.txt",
+        "src/detent_delivery/CMakeLists.txt",
+        "src/detent_distribution_http/CMakeLists.txt",
+        "src/CMakeLists.txt",
+        "include/detent/**",
+        "tests/detent/**",
+        "tests/detent_authority/**",
+        "tests/detent_relay/**",
+        "tests/detent_delivery/**",
+        "tests/detent_distribution_http/**",
+        "docs/**",
+        "site/src/content/docs/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "Every JSON field refusal names the field, through one shared helper",
+      "updated": "2026-12-16T03:39:24"
+    },
     "last-mile-reads": {
       "accepted": {
         "correctness": {
