@@ -31808,8 +31808,8 @@
       "risk": "high",
       "status": "landed",
       "title": "storage_backend on every platform; FreeBSD's daemon_stop row under the fallback backend",
-      "updated": "2026-12-15T16:56:57",
-      "worktree": "../Detent-wt/detent/freebsd-storage-policy"
+      "updated": "2026-12-15T16:59:26",
+      "worktree": ""
     },
     "groups-upload-3s-class": {
       "accepted": {},
