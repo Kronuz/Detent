@@ -35,19 +35,53 @@ tests/docs/{rule,docs}_exceptions.txt updated (outside the file set): the reword
 
 ## Next
 
-1. Evidence jobs (see Evidence) run at this head; then the lead's review and landing.
+1. `campaign verify` and the fix-round jobs (Evidence), then the lead's re-review.
 
 ## Blocked on
 
-nothing.
+- R1's sweep found one consumer outside the file set: `tests/detent_system/presets/capacity-5000000.json`
+  puts `"records": 5000000` in its `delivery` table, and `tests/detent_system/authority.py:164` sends the table
+  to the authority as `delivery_limits`, which now refuses `records`. Only manual fleet runs
+  (`run_fleet.py --capacity-config`) read it; no ctest does. Recommend: extend the file set by
+  `tests/detent_system/presets/capacity-5000000.json` and drop `records` from its `delivery` table
+  (`capacity.py` requires only `image.records`). The dated scripts under `docs/perf` and
+  `docs/measurements` that add `string_bytes` run at their own old trees and stay as measured.
 
-## Evidence
+## Fix round (review dc397893, CHANGES)
 
-| Criterion | Evidence |
-|---|---|
-| A1 | 261216-095814-7d6640 (native), 261216-095814-a83e33 (pins), 261216-095759-204b76 (grep); fails without: 261216-095659-a0f04d, 261216-095801-011b84 |
-| A2 | 261216-095803-82d4f1 (authority half, per the lead's ruling); fails without: 261216-095703-f27225, 261216-095805-7eb635 |
-| A3 | 261216-095812-5e8fdc (docs check), 261216-095807-030ed7 (grep); fails without: 261216-095708-75274f, 261216-095810-d0bf7e |
+- R1 (blocking) fixed in `service_options.cc`: `delivery_limits` keeps `heap_bytes`, `wire_bytes`,
+  `namespaces`, `timeout_ms`; `records`, `string_bytes`, `overrides`, `definition_bytes` are refused
+  (`unknown or duplicate field`). Test: `test_service.cc` refuses each key and loads the four live keys to
+  their values; fails-without is `test_service_mutant_delivery_keys.patch`. Class: a configuration key
+  parsed but read nowhere. Sweep (every `fields(...)` list, each key traced to a reader):
+  authority top level, `application_limits`, `retained_state`, `journal_limits`, `consensus_limits`,
+  `subscription_limits` (every key feeds `SessionLimits`, `RequestAdmission` or `subscription_wait`),
+  voters, TLS, credentials: live. `delivery_limits`: four dead, removed. Relay `configuration.cc`
+  (host, mirror, `service_limits`, credentials): live. Delivery `configuration.cc` (managed keys): live;
+  its `image_limits` `records`, `namespaces`, `string_bytes`, `overrides` feed `view_limits`, `wire_bytes`
+  and `decoded_bytes` the frames decoder; `definition_bytes` reaches only the v1 codec's `Limits`, which
+  quest v1-codec-removal deletes (not dead through this quest). `session_request.cc`: every key read.
+  Sites with a value-checking test: the four refusals plus the four accepted keys, in one test.
+- R2 (blocking): the pages the review named, plus `how-it-works.md`, `snapshot-format.md`, `agent.md`,
+  `about.md`, `shell-and-agent.md`, `durable-relay.md`, `reference/configuration.md`, `docs/HOW_IT_WORKS.md`,
+  `docs/CAPACITY_RUNTIME.md` now describe per-namespace cursors, frames and the relay's mirror (also dropped
+  the stale "compacted blocks are designed, not built" line). The A3 grep (`grep_a3c.sh`) adds scope
+  identity, exact-base, base cursor, subscription mode, snapshot or delta(s), recent edges, update cache,
+  64-edge/64 recent, polling and subscription, polling already, subscription delivery, frozen scoped, scoped
+  capture, relay bundle, over the user-facing pages (site, README, ACTORS, USAGE, HOW_IT_WORKS, RELAY,
+  SCALING, SERVICES, CAPACITY_RUNTIME, mechanisms). Left as history, outside it: dated architecture
+  docs, `docs/mechanisms/{trusted-restart,teardown,bound-port-report}.md` still say relay `bundle` (not v1
+  sessions; the lead may extend).
+- R3 (blocking gap): `tests/detent_authority/test_frames_next_slot.py` (ctest `test_authority_frames_next_slot`):
+  S1 stalls a 22 MB full copy, S2's next (wait_ms 0) gets no answer for 3 s, then its frame once S1
+  drains. Fails-without: `test_frames_next_slot_mutant_no_look.patch` (guard removed) through `test_mutant.sh`.
+  Class: a next is never idled unseen. Sites: the one idle answer site (`service_runtime.cc` frames loop);
+  `held_back` is the other gate and is covered by the frames and idle suites.
+- R4: wide-seal run asserts `entries >= 4` (6 measured, default run 1). R5: dropped the
+  `test_distribution_ownership.cc` citation; `/v2/distribution` out of the http-coroutines route table;
+  `RELAY_ARCHITECTURE.md` carries a HISTORY banner naming the deleted code. R7: every session route refuses
+  a `"version":1` body with `400 invalid_request` (`test_frames_service.cc`). R6: v1-codec-removal's
+  (lead noted). R8: the owner's.
 
 ## F3 F4 F6 F8 (namespace-s6-cutover correctness review)
 
