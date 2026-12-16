@@ -45901,19 +45901,64 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-16T12:28:51",
+          "ci": {
+            "commit": "c5366fb8dd4a3134fc2c6ede05236ec338bf8b41",
+            "runs": [
+              49890042781
+            ]
+          },
+          "commit": "51633b93f9e55f96edb9ee28573f12ef366b09f5",
+          "criteria": {
+            "A1": "261216-115131-f98a12, 261216-115132-4db1a5; fails without: 261216-104746-8633ba, 261216-104748-5c3e66, 261216-110645-32a6f2, 261216-110647-b9354a",
+            "A2": "261216-115638-8ad020; fails without: 261216-122817-5cda7a",
+            "A3": "261216-115638-c905e3, 261216-115639-875294; fails without: 261216-122819-839d30"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "c5366fb8dd4a3134fc2c6ede05236ec338bf8b41",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-115131-f98a12",
+              "level": "light",
+              "seconds": 445.6,
+              "state": "done",
+              "what": "namespace-s6-authority-delete check native at c5366fb8dd4a"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "c5366fb8dd4a3134fc2c6ede05236ec338bf8b41",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-115132-4db1a5",
+              "level": "none",
+              "seconds": 4.1,
+              "state": "done",
+              "what": "namespace-s6-authority-delete check pins at c5366fb8dd4a"
+            }
+          ],
+          "final": true,
+          "from": "8a8fd3dbe59fa0bab652084c809a3634d7eabaa3",
+          "reason": "",
+          "tested": "38143ae5463ecf2633d9768d061b113b15c2fd8d"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
-      "updated": "2026-12-16T11:59:39",
-      "worktree": "../Detent-wt/detent/namespace-s6-authority-delete"
+      "updated": "2026-12-16T12:28:55",
+      "worktree": ""
     },
     "namespace-s6-cutover": {
       "accepted": {
