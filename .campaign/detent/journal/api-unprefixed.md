@@ -1,6 +1,6 @@
 # api-unprefixed: journal
 
-State: ready for review
+State: waiting on jobs 261216-124024-ddf8a6 261216-124025-a8118d 261216-124027-83a72c 261216-124030-925c6c 261216-124032-fbf847 261216-124048-eec087
 Quest: .campaign/detent/quests/api-unprefixed.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,7 +41,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit jobs (A1 verify, A2 test jobs), wait, fold failures in.
+1. Wait for the jobs (native 124024-ddf8a6, pins, A1 grep 83a72c, A1 base fails-without 925c6c, A2 mutant fbf847, A2 plain eec087); fold failures in; A3 is the authority.md and CHANGELOG diff at ebac4c0b (journal row below).
 
 ## Blocked on
 
