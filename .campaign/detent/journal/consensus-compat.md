@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: working
+State: blocked on lead: msg-1340, file set for R2 item 5's knob (core.h) and fuzz/hello_fuzz.cc
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,7 +26,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Hello + wire negotiation + tests (node_hello_test, hello_test `version`, compat_test).
+1. Read probe 261216-142217-c077d2 (build + node_hello, hello_*, links, codec, connection,
+   peers, compat at consensus head after 'Include the POSIX IO'); fix what fails. The first
+   probe (261216-140553-eaa7f5) failed only on compat_test's missing completion/posix.h include.
+1b. Regenerate the six A4 mutants at the final head (test/transport/mutant_commit.py) and submit
+   each as --for A4 --fails-without; the plain tests as --for A1,A2,A3; verify --for A6.
 2. Storage judge + A3 test (compat_test, a real directory hashed before/after).
 3. membership.h encoder version + docs; then the Core wiring once the lead rules (Blocked on).
 
