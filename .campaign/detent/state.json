@@ -15653,6 +15653,26 @@
         "todo": "3c0a329b"
       },
       "text": "to do, critical path first:\ntodo: land voter-read-freshness (nothing keeps it from landing; new): `campaign land voter-read-freshness`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T09:09:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T09:09:45",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1329",
+      "items": {
+        "namespace-s6-authority-delete": "namespace-s6-authority-delete (until voter-read-freshness met: `campaign set namespace-s6-authority-delete status=planned`)"
+      },
+      "settles": {
+        "start": [
+          "namespace-s6-authority-delete"
+        ]
+      },
+      "text": "voter-read-freshness landed: unlocks namespace-s6-authority-delete (until voter-read-freshness met: `campaign set namespace-s6-authority-delete status=planned`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -45402,6 +45422,8 @@
         "rc5-platforms",
         "rc5-install"
       ],
+      "base": "1e3fc94bd8b92b7fb940a53cc1fdee955869be61",
+      "branch": "quest/detent/namespace-s6-authority-delete",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -45472,9 +45494,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Authority v1 deletion: one-shot, v1 sessions, AuthorizedScope, old cursor (P5)",
-      "updated": "2026-12-16T09:09:55"
+      "updated": "2026-12-16T09:10:24",
+      "worktree": "../Detent-wt/detent/namespace-s6-authority-delete"
     },
     "namespace-s6-cutover": {
       "accepted": {
