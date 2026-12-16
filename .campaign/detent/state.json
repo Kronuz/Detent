@@ -16288,7 +16288,9 @@
         "CHANGELOG.md",
         "QUICKSTART.md",
         "bench/**",
-        "benchmarks/**"
+        "benchmarks/**",
+        "diagrams/01_overview.d2",
+        "diagrams/01_overview.svg"
       ],
       "history": [
         {
@@ -16395,7 +16397,7 @@
       "risk": "normal",
       "status": "active",
       "title": "HTTP routes carry no /vN/ prefix and sessions no protocol version",
-      "updated": "2026-12-16T12:40:55",
+      "updated": "2026-12-16T13:46:44",
       "worktree": "../Detent-wt/detent/api-unprefixed"
     },
     "archive-stash-scheduler": {
