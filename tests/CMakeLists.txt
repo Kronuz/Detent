@@ -53,7 +53,7 @@ endif()
 
 # Release 1's frozen surfaces (docs/DEPENDENCY_UPGRADES.md, "Upgrade and rollback"), against this
 # build's four binaries linked into one directory: the CLI rule (with a fake PREV whose --help names a
-# flag HEAD lacks, which it must refuse), the configuration corpus and its strictness.
+# flag HEAD lacks, which it must refuse), the configuration corpus and its strictness, and the peer case.
 if(TARGET detent-agent AND TARGET detent-reader AND TARGET detent-authority AND TARGET detent-relay)
   set(release_bin "${CMAKE_CURRENT_BINARY_DIR}/release-bin")
   set(release_prev "${CMAKE_CURRENT_BINARY_DIR}/release-prev")
@@ -74,7 +74,9 @@ if(TARGET detent-agent AND TARGET detent-reader AND TARGET detent-authority AND 
   add_test(NAME test_release_config_strict
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_strict.sh "${release_bin}"
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config)
+  add_test(NAME test_release_peers
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/peers.sh "${release_bin}" "${release_bin}")
   set_tests_properties(test_release_cli_flags test_release_cli_flags_removed test_release_config_corpus
-                       test_release_config_strict PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 600
+                       test_release_config_strict test_release_peers PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 600
                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 endif()
