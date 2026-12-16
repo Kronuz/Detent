@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
+# Release 1's operator surfaces, by value (A4): each environment variable a binary reads (the test
+# hooks DETENT_AUTHORITY_STOP_AT and DETENT_AUTHORITY_STOP_SIGNAL excluded by name), the configuration
+# file locations, the precedence flags over environment over file, the removed names' refusals, and
+# `detent get`'s output and exit codes against GOLDEN/detent-get.txt. Run from PREV's checkout against
+# HEAD's binaries, every variable and case PREV knows must hold at HEAD: PREV's set is a subset.
+#   operator.sh BINDIR GOLDEN_DIR [--record]   (--record writes GOLDEN_DIR/detent-get.txt instead)
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../services/lib.sh"
+. "$here/corpus_env.sh"
+LEG=operator
+golden=${2:?usage: operator.sh BINDIR GOLDEN_DIR [--record]}
+record=${3:-}
+corpus_setup operator "${1:?usage: operator.sh BINDIR GOLDEN_DIR [--record]}"
+write_authority_config "$config" "$root/state" "$TLS" "$port"
+write_agent_config "$config" "$TLS" "$port" ",\"generation_dir\":\"$root/agent-state\",\"runtime_dir\":\"$root/agent-run\""
+chmod 0600 "$config/detent-authority.json" "$config/detent-agent.json"
+authority=("$bin/detent-authority" --config "$config/detent-authority.json" --runtime-dir "$root/authority-run")
+empty=$root/home
+mkdir -p "$empty"
+# Every run sees only the variables a case sets: no inherited DETENT_*, XDG_* or HOME.
+clean() { env -i PATH="$PATH" HOME="$empty" "$@"; }
+
+serving() { # PORT: an authority answers health on PORT
+	health_ready "$1"
+}
+stop_status() { # STATUS_CMD...: SIGTERM the daemon --status names and wait for it
+	local out pid
+	out=$("$@" 2>&1) || fail "--status before a stop: $out"
+	pid=$(sed -n 's/^running (pid \([0-9][0-9]*\)).*/\1/p' <<<"$out" | head -n 1)
+	[ -n "$pid" ] || fail "--status names no pid: $out"
+	kill -TERM "$pid"
+	wait_until "$STOP_SECONDS" "pid $pid stops after SIGTERM" gone "$pid"
+}
+
+# The authority: file, then DETENT_AUTHORITY_PORT and _RUNTIME_DIR over the file, then --port over both.
+envport=$voter_port
+flagport=$peer_port
+clean "${authority[@]}" --daemonize >"$root/start1.txt" 2>&1 || fail "authority: start: $(cat "$root/start1.txt")"
+serving "$port" || fail "authority: the file's port $port does not serve"
+pass "authority: the configuration file's port $port serves"
+clean "${authority[@]}" --status >/dev/null 2>&1 || fail "authority: --status"
+stop_status clean "${authority[@]}" --status
+clean DETENT_AUTHORITY_PORT="$envport" DETENT_AUTHORITY_RUNTIME_DIR="$root/env-run" \
+	"$bin/detent-authority" --config "$config/detent-authority.json" --daemonize >"$root/start2.txt" 2>&1 ||
+	fail "authority: start with DETENT_AUTHORITY_PORT: $(cat "$root/start2.txt")"
+serving "$envport" || fail "authority: DETENT_AUTHORITY_PORT=$envport does not serve over the file's port"
+[ -f "$root/env-run/detent-authority-$envport.pid" ] || fail "authority: DETENT_AUTHORITY_RUNTIME_DIR holds no pid file"
+pass "authority: DETENT_AUTHORITY_PORT and DETENT_AUTHORITY_RUNTIME_DIR override the file"
+stop_status clean DETENT_AUTHORITY_PORT="$envport" DETENT_AUTHORITY_RUNTIME_DIR="$root/env-run" \
+	"$bin/detent-authority" --config "$config/detent-authority.json" --status
+clean DETENT_AUTHORITY_PORT="$envport" "${authority[@]}" --port "$flagport" --daemonize >"$root/start3.txt" 2>&1 ||
+	fail "authority: start with --port: $(cat "$root/start3.txt")"
+serving "$flagport" || fail "authority: --port $flagport does not serve over DETENT_AUTHORITY_PORT"
+pass "authority: --port overrides DETENT_AUTHORITY_PORT"
+stop_status clean "${authority[@]}" --port "$flagport" --status
+for case in "DETENT_AUTHORITY_REACTORS=0|reactors" "DETENT_AUTHORITY_WORKERS=4|DETENT_AUTHORITY_WORKERS was removed"; do
+	assignment=${case%%|*} expected=${case#*|}
+	out=$(clean "$assignment" "${authority[@]}" --daemonize 2>&1) && fail "authority: $assignment starts: $out"
+	grep -q -- "$expected" <<<"$out" || fail "authority: $assignment refused without naming '$expected': $out"
+	[ -z "$(daemons)" ] || fail "authority: a daemon runs after $assignment"
+	pass "authority: $assignment is read and refused: $out"
+done
+
+# Locations: with no --config, the user file under XDG_CONFIG_HOME, else under HOME.
+case $(uname -s) in Darwin) home_dir="Library/Application Support/Detent" ;; *) home_dir=".config/detent" ;; esac
+clean "${authority[@]}" --daemonize >"$root/start4.txt" 2>&1 || fail "authority: restart: $(cat "$root/start4.txt")"
+for where in "xdg|$root/xdg/detent" "home|$root/home-located/$home_dir"; do
+	name=${where%%|*} dir=${where#*|}
+	mkdir -p "$dir"
+	cp -p "$config/detent-authority.json" "$dir/detent-authority.json"
+	if [ "$name" = xdg ]; then
+		out=$(clean XDG_CONFIG_HOME="$root/xdg" "$bin/detent-authority" --status 2>&1) || fail "location: XDG_CONFIG_HOME: $out"
+	else
+		out=$(env -i PATH="$PATH" HOME="$root/home-located" "$bin/detent-authority" --status 2>&1) ||
+			fail "location: HOME/$home_dir: $out"
+	fi
+	grep -q '"ready":true' <<<"$out" || fail "location: $dir/detent-authority.json was not read: $out"
+	pass "location: detent-authority.json is found in $dir"
+done
+
+# The agent and `detent get`: the file, DETENT_GENERATION_DIR over the file, the flag over both.
+agent=("$bin/detent-agent" --config "$config/detent-agent.json")
+publish "$config" "$port" 42
+clean "${agent[@]}" --initialize-managed --daemonize >"$root/agent.txt" 2>&1 || fail "agent: start: $(cat "$root/agent.txt")"
+wait_until "$READY_SECONDS" "agent: detent get reads 42" reads 42 --config "$config/detent-agent.json"
+printf '{"generation_dir":"%s","runtime_dir":"%s"}\n' "$root/agent-state" "$root/agent-run" >"$config/get.json"
+chmod 0600 "$config/get.json"
+check_get() { # WHAT EXPECTED ARGS...
+	local what=$1 expected=$2 out
+	shift 2
+	out=$(clean "$@" 2>/dev/null) || true
+	[ "$out" = "$expected" ] || fail "get: $what printed '$out', expected '$expected'"
+	pass "get: $what reads '$expected'"
+}
+check_get "the file's generation_dir" 42 "$DETENT" get "$KNOB" --config "$config/get.json"
+check_get "DETENT_GENERATION_DIR over the file's" "" DETENT_GENERATION_DIR="$root/nowhere" "$DETENT" get "$KNOB" --config "$config/get.json"
+check_get "DETENT_GENERATION_DIR with no file" 42 DETENT_GENERATION_DIR="$root/agent-state" "$DETENT" get "$KNOB"
+check_get "--generation-dir over DETENT_GENERATION_DIR" 42 DETENT_GENERATION_DIR="$root/nowhere" "$DETENT" get "$KNOB" --generation-dir "$root/agent-state"
+check_get "DETENT_READER_MAPPING_BYTES below the floor" "" DETENT_READER_MAPPING_BYTES=4096 "$DETENT" get "$KNOB" --config "$config/get.json"
+out=$(clean DETENT_READER_MAPPING_BYTES=4096 "$DETENT" get "$KNOB" --config "$config/get.json" 2>&1) || true
+grep -q 'invalid_argument' <<<"$out" || fail "get: DETENT_READER_MAPPING_BYTES=4096 is not refused as invalid_argument: $out"
+# --status reads the durable generations with the reader_* capacity; DETENT_READER_RECORDS=0 refuses it.
+out=$(clean DETENT_READER_RECORDS=0 "$bin/detent-agent" --config "$config/detent-agent.json" --status 2>&1) || true
+grep -q 'local generation unavailable: invalid reader capacity: records' <<<"$out" ||
+	fail "agent: DETENT_READER_RECORDS=0 is not refused by --status's read: $out"
+pass "agent: DETENT_READER_RECORDS and DETENT_READER_MAPPING_BYTES are read"
+out=$(clean DETENT_RUNTIME_DIR="$root/agent-run" "$bin/detent-agent" --status 2>&1) || fail "agent: --status with DETENT_RUNTIME_DIR: $out"
+grep -q '^running (pid' <<<"$out" || fail "agent: DETENT_RUNTIME_DIR does not find the running agent: $out"
+pass "agent: DETENT_RUNTIME_DIR locates the running agent"
+# DETENT_MANAGED_CONFIG, DETENT_GENERATION_DIR and DETENT_RUNTIME_DIR with no file: the agent they name serves.
+envagent=(DETENT_MANAGED_CONFIG="$config/managed.json" DETENT_GENERATION_DIR="$root/env-agent-state"
+	DETENT_RUNTIME_DIR="$root/env-agent-run")
+clean "${envagent[@]}" "$bin/detent-agent" --initialize-managed --daemonize >"$root/agent-env.txt" 2>&1 ||
+	fail "agent: start from DETENT_MANAGED_CONFIG: $(cat "$root/agent-env.txt")"
+wait_until "$READY_SECONDS" "agent: DETENT_MANAGED_CONFIG's agent publishes 42" \
+	reads 42 --generation-dir "$root/env-agent-state"
+pass "agent: DETENT_MANAGED_CONFIG starts the agent it names"
+stop_status clean "${envagent[@]}" "$bin/detent-agent" --status
+
+# `detent get`'s output and exit codes, against the golden file.
+cases="value|$KNOB
+missing|svc:absent
+missing with --default|svc:absent --default 5
+invalid name|Bad!Name
+other namespace|other:knob
+no name|
+no source|$KNOB --no-config"
+: >"$root/detent-get.txt"
+while IFS='|' read -r label args; do
+	if [ "${args% --no-config}" != "$args" ]; then
+		set -- ${args% --no-config}
+	else
+		set -- $args --config "$config/get.json"
+	fi
+	out=$(clean "$DETENT" get "$@" 2>"$root/stderr") && status=0 || status=$?
+	printf '%s | exit %s | stdout %s | stderr %s\n' "$label" "$status" "$out" \
+		"$(sed "s|$root|<root>|g" "$root/stderr" | tr '\n' ' ' | sed 's/ *$//')" >>"$root/detent-get.txt"
+done <<<"$cases"
+if [ "$record" = --record ]; then
+	mkdir -p "$golden"
+	cp "$root/detent-get.txt" "$golden/detent-get.txt"
+	pass "recorded $golden/detent-get.txt"
+else
+	diff -u "$golden/detent-get.txt" "$root/detent-get.txt" >"$root/get.diff" ||
+		fail "get: output or exit codes differ from $golden/detent-get.txt: $(tr '\n' ' ' <"$root/get.diff")"
+	pass "get: $(wc -l <"$root/detent-get.txt" | tr -d ' ') cases match $golden/detent-get.txt"
+fi
+
+stop_status clean "${agent[@]}" --status
+keep=0
+pass "operator surfaces hold"

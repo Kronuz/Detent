@@ -3,11 +3,21 @@
 # detent-agent, detent-authority and detent-relay: every flag PREV's --help names, HEAD's --help names
 # too; both print one --version line "<binary> <MAJOR.MINOR.PATCH> (<commit>)" and exit 0; and the
 # exit codes of --help, an unknown flag and --status with no daemon are PREV's.
-#   cli_flags.sh PREV_BINDIR HEAD_BINDIR
+#   cli_flags.sh PREV HEAD_BINDIR     PREV: a directory of binaries, or of a release's goldens
+#   cli_flags.sh --record GOLDEN_DIR BINDIR   writes BINDIR's goldens: <binary>.flags, <binary>.exits
 # Bash 3.2 compatible. Prints PASS or FAIL lines; exits 1 on any FAIL.
 set -uo pipefail
-prev=$(cd "${1:?usage: cli_flags.sh PREV_BINDIR HEAD_BINDIR}" && pwd)
-head=$(cd "${2:?usage: cli_flags.sh PREV_BINDIR HEAD_BINDIR}" && pwd)
+binaries='detent detent-agent detent-authority detent-relay'
+record=
+if [ "${1:-}" = --record ]; then
+	record=$(mkdir -p "${2:?usage: cli_flags.sh --record GOLDEN_DIR BINDIR}" && cd "$2" && pwd)
+	shift 2
+	set -- "${1:?usage: cli_flags.sh --record GOLDEN_DIR BINDIR}" "$1"
+fi
+prev=$(cd "${1:?usage: cli_flags.sh PREV HEAD_BINDIR}" && pwd)
+head=$(cd "${2:?usage: cli_flags.sh PREV HEAD_BINDIR}" && pwd)
+golden=0
+[ ! -f "$prev/detent.flags" ] || golden=1
 failures=0
 fail() { printf 'FAIL cli: %s\n' "$*"; failures=$((failures + 1)); }
 pass() { printf 'PASS cli: %s\n' "$*"; }
@@ -39,11 +49,38 @@ version_line() { # BINARY NAME
 	fi
 }
 
-for binary in detent detent-agent detent-authority detent-relay; do
-	for dir in "$prev" "$head"; do
-		[ -x "$dir/$binary" ] || { fail "$dir/$binary is missing"; continue 2; }
+cases_of() { # BINARY: the exit-code cases, one per line
+	printf '%s\n' --help --no-such-flag
+	[ "$1" = detent ] || printf '%s\n' --status
+}
+if [ -n "$record" ]; then
+	for binary in $binaries; do
+		flags "$head/$binary" >"$record/$binary.flags"
+		: >"$record/$binary.exits"
+		for args in $(cases_of "$binary"); do
+			printf '%s %s\n' "$args" "$(exit_of "$head/$binary" $args)" >>"$record/$binary.exits"
+		done
+		pass "recorded $record/$binary.flags ($(wc -l <"$record/$binary.flags" | tr -d ' ') flags) and $binary.exits"
 	done
-	flags "$prev/$binary" >"$scratch/$binary.prev"
+	exit 0
+fi
+prev_exit() { # BINARY ARGS: PREV's exit status for ARGS
+	if [ "$golden" = 1 ]; then
+		sed -n "s/^$2 //p" "$prev/$1.exits"
+	else
+		exit_of "$prev/$1" $2
+	fi
+}
+
+for binary in $binaries; do
+	[ -x "$head/$binary" ] || { fail "$head/$binary is missing"; continue; }
+	if [ "$golden" = 1 ]; then
+		[ -f "$prev/$binary.flags" ] || { fail "$prev/$binary.flags is missing"; continue; }
+		cp "$prev/$binary.flags" "$scratch/$binary.prev"
+	else
+		[ -x "$prev/$binary" ] || { fail "$prev/$binary is missing"; continue; }
+		flags "$prev/$binary" >"$scratch/$binary.prev"
+	fi
 	flags "$head/$binary" >"$scratch/$binary.head"
 	count=$(wc -l <"$scratch/$binary.prev" | tr -d ' ')
 	[ "$count" -gt 0 ] || fail "$binary: PREV's --help names no flag"
@@ -53,15 +90,10 @@ for binary in detent detent-agent detent-authority detent-relay; do
 	else
 		pass "$binary: PREV's $count flags are a subset of HEAD's $(wc -l <"$scratch/$binary.head" | tr -d ' ')"
 	fi
-	version_line "$prev/$binary" "$binary"
-	[ "$prev" = "$head" ] || version_line "$head/$binary" "$binary"
-	cases='--help|--no-such-flag'
-	[ "$binary" = detent ] || cases="$cases|--status"
-	old_ifs=$IFS
-	IFS='|'
-	for args in $cases; do
-		IFS=$old_ifs
-		before=$(exit_of "$prev/$binary" $args)
+	[ "$golden" = 1 ] || [ "$prev" = "$head" ] || version_line "$prev/$binary" "$binary"
+	version_line "$head/$binary" "$binary"
+	for args in $(cases_of "$binary"); do
+		before=$(prev_exit "$binary" "$args")
 		after=$(exit_of "$head/$binary" $args)
 		if [ "$before" = "$after" ]; then
 			pass "$binary $args exits $after, as PREV's"
@@ -69,7 +101,6 @@ for binary in detent detent-agent detent-authority detent-relay; do
 			fail "$binary $args exits $after; PREV's exits $before"
 		fi
 	done
-	IFS=$old_ifs
 	[ "$(exit_of "$head/$binary" --help)" = 0 ] || fail "$binary --help does not exit 0"
 done
 

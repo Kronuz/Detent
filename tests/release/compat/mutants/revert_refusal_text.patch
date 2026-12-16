@@ -1,0 +1,59 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+index 1f7b636c..386347fe 100644
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -90,20 +90,17 @@ std::string fence_reason(Node &node, std::string what) {
+ 	}
+ 	return reason ? what + ": " + *reason : what;
+ }
+-// The storage format this build reads and writes. A change to a stored or replicated byte takes D5's
+-// two releases: K reads both formats and stamps the old, K+1 stamps the new; a format K does not read
+-// is refused here, before the journal opens (docs/mechanisms/format-refusal.md).
++// The storage format this build reads and writes: bump it with any change to a stored byte layout
++// (docs/mechanisms/format-refusal.md lists what each number means). Format 1 is the layout before
++// Detent:53abd637, whose images and replay this build does not read.
+ constexpr unsigned storage_format = 2;
+ constexpr const char *format_file = "format";
+ std::string format_stamp(unsigned format) { return "detent authority storage format " + std::to_string(format) + "\n"; }
+-// A directory of a format this build does not read is refused at startup, naming both formats and the
+-// release that reads it; `unchanged` when the refusal ran before anything opened the directory.
+-[[noreturn]] void refuse_format(const std::filesystem::path &directory, const std::string &found,
+-								const std::optional<unsigned> &format, bool unchanged) {
+-	throw std::runtime_error("authority storage format error: " + directory.string() + " " + found +
+-							 "; this build reads storage format " + std::to_string(storage_format) +
+-							 (format ? "; run a Detent release that reads format " + std::to_string(*format) : "") +
+-							 (unchanged ? " (the directory is unchanged)" : ""));
++// A directory of another format is refused at startup: Detent reads one format only.
++[[noreturn]] void refuse_format(const std::filesystem::path &directory, const std::string &found) {
++	throw std::runtime_error("authority storage format error: " + directory.string() + " is in " + found +
++							 ", this build expects storage format " + std::to_string(storage_format) +
++							 "; Detent keeps no compatibility, so start from an empty directory");
+ }
+ // The time the owner waits on storage: blocked in its own syncs, or asleep while a sync it awaits runs
+ // on a storage worker (the journal's always, history's once the stop awaits it). A sleep counts in slices,
+@@ -280,10 +277,10 @@ bool check_storage_format(const std::filesystem::path &journal, const std::files
+ 		for (unsigned format = 0; format < 100; ++format)
+ 			if (text == format_stamp(format)) {
+ 				if (format != storage_format)
+-					refuse_format(journal, "is in storage format " + std::to_string(format), format, true);
++					refuse_format(journal, "storage format " + std::to_string(format));
+ 				return false;
+ 			}
+-		refuse_format(journal, "has an unreadable format stamp", std::nullopt, true);
++		refuse_format(journal, "an unreadable format stamp");
+ 	}
+ 	if (std::filesystem::exists(journal / "manifest"))
+ 		return true;
+@@ -1069,10 +1066,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 				throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
+ 		} catch (const std::exception &error) {
+ 			if (unstamped)
+-				refuse_format(options_.directory,
+-							  "is in storage format 1 (no format stamp, and it does not read as format " +
+-								  std::to_string(storage_format) + ": " + error.what() + ")",
+-							  1, false);
++				refuse_format(options_.directory, "storage format 1 (no format stamp, and it does not read as format " +
++													  std::to_string(storage_format) + ": " + error.what() + ")");
+ 			throw;
+ 		}
+ 		if (unstamped)

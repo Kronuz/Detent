@@ -62,8 +62,9 @@ if(TARGET detent-agent AND TARGET detent-reader AND TARGET detent-authority AND 
                    $<TARGET_FILE:detent-reader> $<TARGET_FILE:detent-agent> $<TARGET_FILE:detent-authority>
                    $<TARGET_FILE:detent-relay>)
   set_tests_properties(test_release_bindir PROPERTIES FIXTURES_SETUP release_bin)
+  set(release_golden "${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1")
   add_test(NAME test_release_cli_flags
-           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/cli_flags.sh "${release_bin}" "${release_bin}")
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/cli_flags.sh "${release_golden}/cli" "${release_bin}")
   add_test(NAME test_release_cli_flags_removed
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/cli_flags.sh "${release_prev}" "${release_bin}")
   set_tests_properties(test_release_cli_flags_removed PROPERTIES
@@ -74,9 +75,30 @@ if(TARGET detent-agent AND TARGET detent-reader AND TARGET detent-authority AND 
   add_test(NAME test_release_config_strict
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_strict.sh "${release_bin}"
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config)
+  add_test(NAME test_release_operator
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/operator.sh "${release_bin}" "${release_golden}/operator")
   add_test(NAME test_release_peers
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/peers.sh "${release_bin}" "${release_bin}")
   set_tests_properties(test_release_cli_flags test_release_cli_flags_removed test_release_config_corpus
-                       test_release_config_strict test_release_peers PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 600
+                       test_release_config_strict test_release_operator test_release_peers PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 600
                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+endif()
+
+# Release 1's committed fixtures under this build: the agent store, the SDK, the voter, relay and agent
+# directories by value, and the transcript replayed against a fresh authority and relay (D3).
+if(TARGET detent-agent AND TARGET detent-reader AND TARGET detent-authority AND TARGET detent-relay)
+  add_test(NAME test_release_fixtures
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/check_fixtures.sh "${CMAKE_CURRENT_BINARY_DIR}/release-bin"
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1)
+  set_tests_properties(test_release_fixtures PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 600
+                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+endif()
+
+# The peer profile's input bytes, against release 1's golden (review F1).
+if(TARGET detent_authority_service)
+  add_executable(test_peer_profile release/compat/test_peer_profile.cc)
+  target_include_directories(test_peer_profile PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_authority")
+  target_link_libraries(test_peer_profile PRIVATE detent_authority_service)
+  add_test(NAME test_peer_profile COMMAND test_peer_profile
+           ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/peer-profile.hex)
 endif()

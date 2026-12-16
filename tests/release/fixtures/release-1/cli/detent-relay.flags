@@ -1,0 +1,14 @@
+--color
+--config
+--daemonize
+--help
+--idle-timeout-ms
+--log-level
+--max-clients
+--max-in-flight
+--runtime-dir
+--shutdown-timeout-ms
+--status
+--system
+--version
+-h
