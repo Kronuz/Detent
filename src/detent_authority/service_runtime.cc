@@ -625,15 +625,24 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	auto lease_held_until = [&] {
 		return owned_node->worker().lease_until(std::numeric_limits<kronuz::consensus::Index>::max());
 	};
-	// Whether an answer composed before this call may leave: each answer counts as a refusal or by its lease left.
-	auto leased = [&] {
-		const auto left = lease_ms();
-		if (!left)
-			lease_refusals.add();
-		else
+	// Whether an answer composed before this call may leave ("Answer gate"): Leased counts its lease left,
+	// Trailing (the lease held past the applied index) a wait for the application, Ended a refusal.
+	enum class Gate { Leased, Trailing, Ended };
+	kronuz::metrics::Counter lease_waits;
+	auto lease_gate = [&] {
+		if (const auto left = lease_ms()) {
 			lease_left.observe(left * 1000000);
-		return left != 0;
+			return Gate::Leased;
+		}
+		if (lease_held_until() > lease_clock.ceil()) {
+			lease_waits.add();
+			return Gate::Trailing;
+		}
+		lease_refusals.add();
+		return Gate::Ended;
 	};
+	// Layouts and files waiting for their member's application (Gate::Trailing).
+	std::vector<std::shared_ptr<Task>> history_trailing;
 	using SessionTasks =
 		std::vector<std::shared_ptr<Task>, distribution::StorageAllocator<std::shared_ptr<Task>>>;
 	SessionTasks session_tasks(
@@ -754,6 +763,34 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		if (callback) {
 			callback(std::move(reply));
 		}
+	};
+	// A gated task's refusal: an Open `source_not_leader`, a Next, layouts and a file `not_ready`.
+	auto unleased = [](const Task &task) -> Reply {
+		return {503, task.kind == Task::Kind::SessionOpen ? "{\"error\":\"source_not_leader\"}"
+														  : "{\"error\":\"not_ready\"}"};
+	};
+	// Whether a task with an answer composed waits or refuses instead: Trailing waits past the applied
+	// index (`Task::trailing`), Ended refuses.
+	auto held_back = [&](const std::shared_ptr<Task> &task) {
+		const auto gate = lease_gate();
+		if (gate == Gate::Trailing)
+			task->trailing = owned_node->state().applied_index();
+		else if (gate == Gate::Ended)
+			complete(task, unleased(*task));
+		return gate != Gate::Leased;
+	};
+	// A waiting task's turn: it waits while its applied index stands and the lease holds, refuses at the
+	// lease's end, and answers again once the application moves; true while it still waits or refused.
+	auto still_trailing = [&](const std::shared_ptr<Task> &task) {
+		if (*task->trailing != owned_node->state().applied_index()) {
+			task->trailing.reset();
+			return false;
+		}
+		if (lease_held_until() <= lease_clock.ceil()) {
+			lease_refusals.add();
+			complete(task, unleased(*task));
+		}
+		return true;
 	};
 	auto last_health = Clock::time_point{};
 	// The start's length and the storage it waited on; the last snapshot before the start completes fixes both.
@@ -944,6 +981,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"frames_errors\":" + std::to_string(frames_errors.get()) +
 			",\"lease_ms\":" + std::to_string(lease_ms()) +
 			",\"lease_refusals\":" + std::to_string(lease_refusals.get()) +
+			",\"lease_waits\":" + std::to_string(lease_waits.get()) +
 			",\"lease_left_ns\":" + duration_json(lease_left.snapshot()) +
 			",\"owner_turn_ns\":" + duration_json(owner_turn.snapshot()) +
 			",\"owner_turn_cpu_ns\":" + duration_json(owner_cpu.snapshot()) +
@@ -1851,13 +1889,13 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							continue;
 						}
 						// An Open or a Next answers only under a read lease (voter-read-freshness.md, "Answer gate"):
-						// a member without one refuses at once, an agent rotates and a reader moves on.
-						const Reply unleased{503, "{\"error\":\"not_ready\"}"};
+						// a member whose apply trails its lease waits for the application, and one without a
+						// lease refuses, so an agent rotates and a reader moves on.
+						if (task.trailing && still_trailing(held))
+							continue;
 						if (task.kind == Task::Kind::SessionOpen) {
-							if (!leased()) {
-								complete(held, {503, "{\"error\":\"source_not_leader\"}"});
+							if (held_back(held))
 								continue;
-							}
 							const auto result =
 								frames_sessions->open(task.session, task.frames_principal, task.compressed, now);
 							if (result != SessionResult::Accepted)
@@ -1891,9 +1929,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								throw;
 							}
 							if (framing->exporter) {
-								if (!leased()) {
+								if (held_back(held)) {
 									framing.reset();
-									complete(held, unleased);
 									continue;
 								}
 								framing->task = held;
@@ -1903,17 +1940,14 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							framing.reset();
 						}
 						if (now >= task.poll_deadline || sealed) {
-							if (!leased()) {
-								complete(held, unleased);
+							if (held_back(held))
 								continue;
-							}
 							frames_idle.add();
 							complete(held, idle());
 						} else if (lease_held_until() <= lease_clock.ceil()) {
-							// A parked Next refuses at its member's lease end, and a new one at once; one whose
-							// member's apply trails its lease waits for that application.
+							// A parked Next refuses at its member's lease end, and a new one at once.
 							lease_refusals.add();
-							complete(held, unleased);
+							complete(held, unleased(task));
 						}
 					} catch (const std::exception &error) {
 						frames_errors.add();
@@ -1922,14 +1956,18 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					}
 				}
 				// A next looked at this applied index waits for the next one (a publish wakes the owner), its
-				// deadlines or its member's lease end; any other is visited again at once. An export is `framing`'s.
+				// deadlines or its member's lease end, and a trailing task for the application, its deadline or
+				// the lease end; any other is visited again at once. An export is `framing`'s.
 				const auto lease_end = lease_clock.steady(lease_held_until());
+				const auto applied = node.state().applied_index();
 				for (const auto &held : frames_tasks) {
 					const auto &task = *held;
 					if (task.exporting)
 						continue;
-					if (task.settled || task.looked != node.state().applied_index())
+					if (task.settled || (task.trailing ? *task.trailing : task.looked) != applied)
 						frames_busy = true;
+					else if (task.trailing)
+						frames_until = std::min({frames_until, task.deadline, lease_end});
 					else
 						frames_until = std::min({frames_until, task.poll_deadline, task.deadline, lease_end});
 				}
@@ -2203,6 +2241,23 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				carry_task.reset();
 				carry.reset();
 			}
+			// W8: this voter's own history, by name, answered only under a read lease ("Answer gate"); a
+			// member without one refuses, and the relay reads another.
+			auto history_answer = [&](const std::shared_ptr<Task> &task) {
+				auto reply = Service::history_reply(*task, node, layout_export, held_file, options_.reply_bytes - 256);
+				if (!held_back(task))
+					complete(task, std::move(reply));
+				else if (!task->settled)
+					history_trailing.push_back(task);
+			};
+			for (auto waiting = std::exchange(history_trailing, {}); auto &task : waiting) {
+				if (now >= task->deadline)
+					complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
+				else if (!still_trailing(task))
+					history_answer(task);
+				else if (!task->settled)
+					history_trailing.push_back(task);
+			}
 			if (!preparing && publisher_budget.records) {
 				std::shared_ptr<Task> first;
 				if (carry_task)
@@ -2217,10 +2272,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					}
 				}
 				if (first && (first->kind == Task::Kind::HistoryLayouts || first->kind == Task::Kind::HistoryFile)) {
-					// W8: this voter's own history, by name, answered only under a read lease; a member
-					// without one refuses, and the relay reads another.
-					auto reply = Service::history_reply(*first, node, layout_export, held_file, options_.reply_bytes - 256);
-					complete(first, leased() ? std::move(reply) : Reply{503, "{\"error\":\"not_ready\"}"});
+					history_answer(first);
 					first.reset();
 				}
 				if (first && first->kind != Task::Kind::Command &&
@@ -2430,6 +2482,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				subscriptions->collect(options_.subscriptions.sessions, now);
 				frames_sessions->collect(now, options_.subscriptions.sessions);
 				until = std::min({last_health + std::chrono::milliseconds(250), parked_until, frames_until});
+				// Layouts and files waiting for the application wait at most to their deadline or the lease's end.
+				for (const auto &task : history_trailing)
+					until = std::min({until, task->deadline, lease_clock.steady(lease_held_until())});
 				// The worker's next Tick (heartbeats, elections), in Core time.
 				if (const auto deadline = node.worker().next_deadline(); deadline != std::numeric_limits<std::uint64_t>::max())
 					until = std::min(until, lease_clock.steady(deadline));
@@ -2567,6 +2622,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		carry_task.reset();
 		carry.reset();
 	}
+	for (auto &task : std::exchange(history_trailing, {}))
+		complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
 	if (peers)
 		peers->stop();
 	while (active || history_active || (storage_flight && storage_flight->operation->done()) ||

@@ -23,6 +23,12 @@ Three detent-authority voters, history written:
 Then a single voter, before any write: an Open answers 200 within START_S of its start (a lone voter
 is leased once its election commits, L1), and the idle checks.
 
+5. Trailing (D221): a writer commits at the lone voter, so each write leaves its apply trailing its
+   lease for a moment. One site at a time asks in a loop: an Open, layouts, a file, a Next parked
+   for an idle 204 and a Next with frames. Each phase runs until `lease_waits` moved (that site met
+   the window and waited) and TRAIL_MIN answers, within TRAIL_S; every answer is the leased one (200,
+   404 for an absent file, 204 for the idle Next), none a 503.
+
     test_relay_read_lease.py DETENT-AUTHORITY DETENT-RELAY RELAY-PROBE CERTIFICATES
 """
 
@@ -57,6 +63,8 @@ LEASE_S = 0.977
 BOUND_S = 0.988
 PASS_S = 0.25  # the owner's wake at the lease's end, on a loaded host
 START_S = 10.0
+TRAIL_S = 30.0
+TRAIL_MIN = 20
 
 OPEN = {"version": 2, "profile": 1, "coding": "raw", "namespaces": [["z"]]}
 READ = {"namespace": "a", "keys": ["a:k0"]}
@@ -94,11 +102,13 @@ class Client:
         self.connection.close()
 
 
-def next_body(session: str, wait_ms: int) -> dict[str, Any]:
+def next_body(
+    session: str, wait_ms: int, names: list[list[Any]] | None = None
+) -> dict[str, Any]:
     return {
         "version": 2,
         "session": session,
-        "namespaces": [["z"]],
+        "namespaces": names or [["z"]],
         "wait_ms": wait_ms,
         "seal": 2**64 - 1,
     }
@@ -111,6 +121,7 @@ def lease(run: t.Run, port: int) -> dict[str, Any]:
     return {
         "lease_ms": health.get("lease_ms"),
         "lease_refusals": health.get("lease_refusals"),
+        "lease_waits": health.get("lease_waits"),
         "answers": left.get("count"),
         "mean_left_ms": round(left["sum_ns"] / left["count"] / 1e6, 1)
         if left.get("count")
@@ -403,6 +414,87 @@ def single(run: t.Run) -> None:
     run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
     run.churn(12, 0)
     idle(run, "single voter", run.http[0], True)
+    trailing(run)
+
+
+def trailing(run: t.Run) -> None:
+    port = run.http[0]
+    writing = threading.Event()
+    salt = [400]
+
+    def writer() -> None:
+        while not writing.is_set():
+            salt[0] += 1
+            run.churn(1, salt[0])
+
+    def waits() -> int:
+        return int((run.health(port) or {}).get("lease_waits") or 0)
+
+    def session(client: Client, names: list[list[Any]]) -> str:
+        status, body = client.call(
+            "/v2/distribution/session/open", OPEN | {"namespaces": names}
+        )
+        t.check(status == 200, f"trailing: an Open answered {status} {body[:80]!r}")
+        return str(json.loads(body)["session"])
+
+    def ask_next(
+        client: Client, opened: str, wait_ms: int, names: list[list[Any]]
+    ) -> tuple[int, bytes]:
+        while True:
+            status, body = client.call(
+                "/v2/distribution/session/next", next_body(opened, wait_ms, names)
+            )
+            if status != 409:  # session_busy: the last answer is still retiring
+                return status, body
+            time.sleep(0.001)
+
+    client = Client(run, port)
+    idle_session = session(client, [["z"]])
+    frames_session = session(client, [["a"]])
+    sites = {
+        "open": (lambda: client.open(), 200),
+        "layouts": (
+            lambda: client.call("/v2/history/layouts", {"namespaces": t.NAMES}),
+            200,
+        ),
+        "file": (
+            lambda: client.call(
+                "/v2/history/file", {"namespace": "a", "name": "absent"}
+            ),
+            404,
+        ),
+        "idle next": (lambda: ask_next(client, idle_session, 2, [["z"]]), 204),
+        "frames next": (lambda: ask_next(client, frames_session, 0, [["a"]]), 200),
+    }
+    thread = threading.Thread(target=writer)
+    thread.start()
+    try:
+        for site, (ask, expected) in sites.items():
+            before, began, count, moved = waits(), time.monotonic(), 0, 0
+            while not moved or count < TRAIL_MIN:
+                status, body = ask()
+                count += 1
+                t.check(
+                    status == expected,
+                    f"trailing: {site} answered {status} {body[:80]!r} after {count} asks",
+                )
+                if site == "layouts":
+                    seal(body)
+                if count % 5 == 0 or moved:
+                    moved = waits() - before
+                    t.check(
+                        moved or time.monotonic() - began < TRAIL_S,
+                        f"trailing: {site} met no trailing apply in {count} asks over {TRAIL_S} s",
+                    )
+            run.log(
+                f"trailing: {site} waited {moved} times over {count} asks in "
+                f"{time.monotonic() - began:.2f} s, all {expected}"
+            )
+    finally:
+        writing.set()
+        thread.join()
+        client.close()
+    run.log(f"trailing: lease {lease(run, port)} under {salt[0] - 400} writes")
 
 
 def group(run: t.Run) -> None:

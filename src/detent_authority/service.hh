@@ -152,6 +152,8 @@ class Service final : public http::HttpHandler {
 		std::uint64_t looked = UINT64_MAX, seal = UINT64_MAX;
 		SessionPrincipal frames_principal;
 		std::optional<Reply> refused;
+		// The applied index an Open, a Next, layouts or a file waits past while its member's apply trails its lease.
+		std::optional<std::uint64_t> trailing;
 	};
 	ServiceOptions options_;
 	std::shared_ptr<Accounting> accounting_;
