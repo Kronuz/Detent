@@ -17,6 +17,7 @@
 #include <chrono>
 #include <completion/posix_sync.h>
 #include <condition_variable>
+#include <cstdlib>
 #include <fcntl.h>
 #include <filesystem>
 #include <iostream>
@@ -130,10 +131,27 @@ Writer call(Service &service, std::string path, const std::string &token, const 
 	r.headers.emplace_back("Authorization", "Bearer " + token);
 	Writer w;
 	try {
-		detent_test::run_handler(service, r, w, body);
+		detent_test::intake(service, r, body);
+		detent_test::run_handle(service, r, w);
 	} catch (const http::RequestRejected &error) {
 		w.code = error.status();
 		w.body = error.what();
+		return w;
+	}
+	// A reply the owner sends later leaves through the owned stream: plays its transport until it settles.
+	std::string head;
+	for (const auto deadline = Clock::now() + std::chrono::seconds(10); w.exchange && Clock::now() < deadline;) {
+		if (auto original = w.exchange->take_write()) {
+			head.append(original->head);
+			w.body.append(original->chunk.bytes);
+			w.exchange->complete_write(original->serial, http::ReplySettlement::Written);
+		}
+		if (w.exchange->settle()) {
+			if (head.size() > 12 && head.compare(0, 9, "HTTP/1.1 ") == 0)
+				w.code = std::atoi(head.c_str() + 9);
+			break;
+		}
+		std::this_thread::sleep_for(std::chrono::microseconds(200));
 	}
 	return w;
 }
