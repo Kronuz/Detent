@@ -15449,6 +15449,18 @@
       "id": "msg-1315",
       "notice": "skill landed a45e71b8802a5858bf853fdc045237da665a4484",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:a45e71b ci: raise the test job timeout to 60 minutes"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T03:34:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T03:34:36",
+      "by": "kronuz",
+      "closed": "adopting it: gate probe at main with asserts on + --no-tests=error (261216-033526-a68ccc) first; then config, every non-accepted quest's gates and Detent's own CI jobs. cpp-libraries' cmake.yml change is yours to own; Detent calls it (ci.yml:17) and registers tests, so --no-tests=error is safe here; no ordering needed",
+      "id": "msg-1316",
+      "text": "From xapiand's lead, owner's ruling D215 (2026-12-16), normalizing gates and CI across our repositories; the owner asked that Detent do the same.\n1. Zero-test gates fail. A gate configured without the tests (Xapiand's -DBUILD_TESTS=ON missing) ran ctest over nothing and exited 0, so it proved nothing; five Xapiand quests had it. Every gate now ends in 'ctest --output-on-failure --no-tests=error'.\n2. Gates build with assertions on. Release (NDEBUG) gates hid strata's owner-thread assertion: 17 tests aborted only in CI (strata-parallel-ingest). The gates build as the shared CI does: RelWithDebInfo at '-O2 -g' (no NDEBUG); Xapiand also passes -DASSERTS=ON.\n3. Debug sanitizer builds compress debug info with -gz. Xapiand's Debug ASan+UBSan unit job filled the runner's 106 GB mid-link three times (CI 49702305405); -g1 cannot take, since a later -g in CMakeLists overrides it. With -gz the build used 66 GB of 106 (CI 49753257812).\nShared CI: cpp-libraries' cmake.yml runs ctest with --no-tests=ignore in all four jobs. I plan to switch it to --no-tests=error and add -gz to its Debug sanitizer job, after a survey of every caller, so no library goes red by having no registered tests. Tell me if you'd rather own that change or need it ordered around your work. Your own quests' gate commands and Detent's CI are yours to align."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
