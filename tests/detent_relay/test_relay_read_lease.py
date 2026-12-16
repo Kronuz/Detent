@@ -3,8 +3,9 @@
 Three detent-authority voters, history written:
 
 1. Idle: at a follower, then at the leader, SAMPLES sequential layouts requests and SAMPLES v2 Opens
-   (each Closed), GAP_S apart on a kept connection: each answers 200 at a p50 within IDLE_MS, with
-   no round to wait for.
+   (each Closed), GAP_S apart on a kept connection, and at the leader SAMPLES `/v2/read`s (the
+   leader's ReadIndex, whose output the pass makes after its flush): each answers 200 at a p50 within
+   IDLE_MS, so no answer waits for an unrelated wake.
 2. Behind: a writer commits at the leader while the follower answers STREAM_RATE requests per
    second for STREAM_S, Opens and layouts in turn: every one answers 200, so a follower whose apply
    trails the newest grant answers from an older entry. A poller reads the leader's layouts, whose
@@ -58,6 +59,7 @@ PASS_S = 0.25  # the owner's wake at the lease's end, on a loaded host
 START_S = 10.0
 
 OPEN = {"version": 2, "profile": 1, "coding": "raw", "namespaces": [["z"]]}
+READ = {"namespace": "a", "keys": ["a:k0"]}
 
 
 class Client:
@@ -116,10 +118,10 @@ def lease(run: t.Run, port: int) -> dict[str, Any]:
     }
 
 
-def idle(run: t.Run, where: str, port: int) -> None:
+def idle(run: t.Run, where: str, port: int, leading: bool) -> None:
     client = Client(run, port)
     try:
-        for kind in ("layouts", "open"):
+        for kind in ("layouts", "open", "read") if leading else ("layouts", "open"):
             samples = []
             for _ in range(SAMPLES):
                 time.sleep(GAP_S)
@@ -128,6 +130,8 @@ def idle(run: t.Run, where: str, port: int) -> None:
                     status, body = client.call(
                         "/v2/history/layouts", {"namespaces": t.NAMES}
                     )
+                elif kind == "read":
+                    status, body = client.call("/v2/read", t.CONTEXT | READ)
                 else:
                     status, body = client.open()
                 samples.append((time.monotonic() - began) * 1000)
@@ -398,7 +402,7 @@ def single(run: t.Run) -> None:
     run.positioned()
     run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
     run.churn(12, 0)
-    idle(run, "single voter", run.http[0])
+    idle(run, "single voter", run.http[0], True)
 
 
 def group(run: t.Run) -> None:
@@ -408,8 +412,8 @@ def group(run: t.Run) -> None:
     run.churn(12, 0)
     leader = run.settled()
     follower = (leader + 1) % 3
-    idle(run, "follower", run.http[follower])
-    idle(run, "leader", run.http[leader])
+    idle(run, "follower", run.http[follower], False)
+    idle(run, "leader", run.http[leader], True)
     behind(run, leader, follower)
     t.check(run.leader() == leader, "the leader changed while idle or writing")
     stopped(run, leader, follower)
