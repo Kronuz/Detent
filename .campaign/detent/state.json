@@ -15293,6 +15293,21 @@
         "todo": "49655b65"
       },
       "text": "to do, critical path first:\ntodo: land frames-service-race (nothing keeps it from landing; new): `campaign land frames-service-race`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T22:59:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T22:59:19",
+      "by": "campaign",
+      "closed": "landed locally (merge bad06afa); pushed after main CI's TSan rerun ends",
+      "id": "msg-1306",
+      "settles": {
+        "todo": "21c8ff11"
+      },
+      "text": "to do, critical path first:\ntodo: land frames-service-race (nothing keeps it from landing; new): `campaign land frames-service-race`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
