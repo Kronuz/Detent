@@ -189,9 +189,9 @@ def run(authority: Authority) -> None:
             break
         assert status == 204, status
     assert status == 200, "small never answered"
-    # `big`: 160 x 12 keys, each a definition of 256 distinct overrides, about 20 MB as a raw full copy and more
+    # `big`: 300 x 12 keys, each a definition of 256 distinct overrides, about 20 MB as a raw full copy and more
     # than loopback buffers hold.
-    for i in range(160):
+    for i in range(300):
         authority.write(
             "big",
             [
