@@ -15308,6 +15308,21 @@
         "todo": "21c8ff11"
       },
       "text": "to do, critical path first:\ntodo: land frames-service-race (nothing keeps it from landing; new): `campaign land frames-service-race`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T23:05:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T23:05:42",
+      "by": "campaign",
+      "closed": "waits on the lead's consensus pin to fbb69f5 (Worker::held()), which waits on consensus CI 49737125298 (watcher buchqoi61)",
+      "id": "msg-1307",
+      "settles": {
+        "todo": "23138a30"
+      },
+      "text": "to do, critical path first:\ntodo: answer voter-read-freshness (its journal waits on the lead: blocked on lead: a consensus pin with `Worker::held()` (D220) before the soaks, A3, A5 and verify; it asks: (none) Closed: 1 by D220 (option a: `Worker::held()`, Detent:b06ea6f7; the pin bump is the lead's), 2 by D221 (option a: one wait state, Detent:bf08f24f).; new): `campaign status voter-read-freshness`, answer it (`campaign message voter-read-freshness TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
