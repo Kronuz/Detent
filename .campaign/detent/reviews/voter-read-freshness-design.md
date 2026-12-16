@@ -1,116 +1,122 @@
 # voter-read-freshness review: design
 
-Commit: Detent:fa29b47d (round 2; round 1 was Detent:9bc009ce369a2e4a68c4c1f3ca62710ea07fb6de), against consensus:e35356a97d8fc849bd017ba718e625435f3ec10d
+Commit: Detent:e3b2b9051b1db1c911088247cc1d97e1c5a0f053 (consensus:fbb69f5f6aa58fb0a6df9ecc7a89e0c1d0480f36)
 Verdict: APPROVE
-Date: 2026-11-21
+Date: 2026-12-16
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
 blocking finding's fix and its test pass the suite at the fixed commit; with only nits, an APPROVE.
 REJECT: the approach is wrong; the quest is re-planned.
 
-The approach is right: a follower ReadIndex in consensus, batched per owner pass, refusing with the
-errors each client already rotates or skips on. Two text fixes before code: forwarded-read identity
-must survive a follower restart (V1), and A3 must measure the class D144 adds (V2).
+This re-accepts the design against the current quest file. It covers the converge ruling, D220, D221,
+and the Answer gate lifecycle in `docs/design/voter-read-freshness.md` (lines 121-131). The code is
+`src/detent_authority/service_runtime.cc` at e3b2b905. Every line number below is in that file at
+that commit unless another file is named.
 
-## Round 2 (Detent:fa29b47d)
+The ruling names the class correctly: a lease check treats a member whose apply trails its own live
+lease as if the lease had ended. The mechanism that ends it is right. There is one gate,
+`lease_gate()` (:632-643), with three outcomes: Leased, Trailing and Ended. One task-side state,
+`Task::trailing` (`service.hh`), is set by `held_back` (:774-782) and resolved by `still_trailing`
+(:784-795). Every site uses that pair, and each site has a killed mutant. Nothing blocks.
 
-A check that each blocking finding is closed, not a new round. Both are, so the verdict is APPROVE.
-
-- V1 closed: forwarded reads are keyed `{start, token}`, where `start` is a random per-start nonce. A response counts only if it comes from the peer asked, at the request's term, with the current `start` and a pending token, while (term, leader) is unchanged. The restart test and the `start` mutant are listed under "Tests this design owes".
-- V2 closed: A3 (quest :19 and design "Cost") measures follower and leader Open/Next p50/p99 at 333 Opens/s, leader CPU, and rounds and tasks per pass. Latency at a real RTT is rounds × RTT plus the pass cost. It goes back to review if Open p99 is more than 5 ms over main, leader CPU more than 10% over, or rounds per pass above 1.
-- V3 folded in: every leader refusal answers with a reason (refusal table, `read_failure` mapping).
-- V4 folded in: one `election_max` deadline runs from the send to `applied >= index`.
-- V5 folded in: the "Authority" invariant, with its test and mutant.
-- V6 kept as a note: options for the owner.
-- V7 folded in: the "Rest" paragraph and the rested-group test.
-- V8 kept as a note.
-- V9 kept as a note: the rulings are recorded under "Status"; A1's Decisions row is the lead's to write.
+One gap is left. A member that stays behind waits until the request's deadline, not until "the
+lease's end" as D221 and the doc's prose say (G1). How long that wait should be is the owner's call.
 
 ## Evidence I relied on
 
-None: the quest has no jobs (A1-A5 pending, `campaign status voter-read-freshness`). The design
-is prose; I checked it against code at the commits above.
+- 261215-211504-54477e (done, at Detent:e48ed642): read_lease (with the trailing phases), seal_stamp,
+  cut-off, service, and multi_voter_persist x3. `git diff e48ed642 e3b2b905` touches only journal
+  files, so this job stands for e3b2b905's code. Its log shows each trailing site at the lone voter
+  waiting once and answering its leased reply: Open 200, layouts 200, file 404, idle Next 204,
+  frames Next 200. No site answered 503. multi_voter_persist passed 3 of 3 with polls 0.
+- Mutants at consensus fbb69f5, each killed (exit 8):
+  - 261215-223411-24f027 lease-unchecked
+  - 261215-223416-25e8f6 parked-next-trailing
+  - 261215-223420-17fe3e parked-next-unleased
+  - 261215-223425-4241f2 trailing-open-refused
+  - 261215-223429-74cef3 trailing-frames-refused
+  - 261215-223433-1b3fca trailing-idle-refused
+  - 261215-223437-3273c8 trailing-history-refused
+
+  These are the fails-without for every site D221 lists.
+- consensus:fbb69f5 `test/worker_test.cc` `follower_batching` checks `held()` by value: 0 before,
+  1 per sender while a persist is outstanding, and 0 after the held frames step.
 
 ## What I checked myself
 
-Code reading only, no probe jobs (nothing is built yet to probe). Sources:
-consensus `include/consensus/core.h` (Read handler :983-1001, probe correlation :612-620 and
-:1255-1257, `ready_reads` :1462-1469, tokens :637-639 and :1485, step-down :643-651, quiescence
-:570), `types.h` (:150, :174, :176, :188, :247); Detent `service.cc` (`read_failure` :259-267,
-`serving` gate :1859-1877, session reads :2617-2630, history gate :3145-3152, the read issue
-:3155-3166, v2 frames tasks :2786-2860), `detent_delivery/client.cc:30-52`,
-`coordinator.cc:32-34`, `detent_relay/http_upstream.cc:247-380`, `namespace_relay.cc:336-343`;
-docs/status/namespace-s8.md:76-79, MANAGED_FAILOVER_ARCHITECTURE.md gates, USAGE.md:242, PLAN.md
-D144, and the namespace-s8-wiring durability review (D1, D9, D11-D15), which is where the
-design's D-numbers come from (dense-distribution's own D1 root check and D9 repair are untouched
-by this design).
+I read the code and the doc. I submitted no probe jobs (see "Not run"). A copy of the runtime as
+reviewed is at `.scratch/detent/review-voter-read-freshness-design/service_runtime.cc`.
 
-### The lead's questions
+**Risk 1: is the class complete?** Every lease check in `src/` at e3b2b905 is one of these: the
+gate, `still_trailing`, the parked-Next lease-end refusal (:1947), and `/v1/health` `lease_ms`. Each
+answer site goes through `held_back` or `still_trailing`:
 
-1. **Correctness.** Holds, with V1 as the one hole.
-   - Leader change mid-round: the follower rejects on a new term or leader; accepting would also be
-     safe (the old leader confirmed after admission), so rejecting is the conservative choice.
-   - Stale leader: a probe counts only acknowledgements of a probe sent after admission
-     (core.h:612-620, :1255-1257), so a minority leader never confirms; it steps down at CheckQuorum
-     and rejects (core.h:650). Limit 1 states the stall.
-   - Voter resumed after a stop with queued frames: a queued response matching a still-pending
-     token was confirmed after that read's admission, so the answer is linearizable at the
-     confirmation point; tasks the lanes queued during the stall wait for the next round. That
-     invariant needs its own test (V5). A restart is not a stop: tokens restart at 0 (V1).
-   - Term checks on the response: accept only from the peer the request went to, at the request's
-     term, while the follower's (term, leader) is unchanged; a ReadIndexRequest below the leader's
-     term is refused. The design implies this; the consensus quest's tests should state it (V3).
-2. **Smallest change.** A consensus quest is needed. `Read` rejects at a follower
-   (core.h:985), and `read_probe` is the leader's own correlation token on AppendRequest, echoed in
-   AppendResponse (types.h:150, :174; core.h:1255-1257): a follower can neither start nor observe
-   a probe round. The alternative without consensus changes, a voter asking the leader over HTTP
-   for a `node.read` index, needs voter-to-voter HTTP addressing and credentials Detent does not
-   have, and re-derives term and leader tracking the Core already owns. Two messages, their codec
-   entries (`transport/codec.h`, not named in the design) and a follower `PendingRead` are close
-   to minimal. The rejection of the AppendRequest watermark is sound: a probe received after the
-   request may have been sent before it.
-3. **Cost.** A3 as written cannot decide (V2): it measures relays only, while D144's class is
-   agent Open and Next at followers, and on one host the 2 RTT term is near zero.
-4. **The doc's four questions.**
-   1. Files skip the round: yes. A file answers only names in the current layout
-      (namespace-s8.md:76), the relay checks every byte against the layout's digest and asks the
-      next voter on a 503 (http_upstream.cc:298-301); a cut-off voter can answer right bytes or
-      a refusal, never stale state. Record it in the Decisions row, since the quest's Outcome
-      lists files.
-   2. Reader-facing W5 Next gated: yes. It is one route; the voter cannot tell an agent from a
-      reader, and gate 1 includes an independent reader. Gating both keeps one shape.
-   3. Two refusal names: keep them. Each consumer already reacts right: the agent rotates on
-      `source_not_leader` (client.cc:44-45, coordinator.cc:32-34) and maps an unknown 503 to
-      AdmissionFull, keeping the route (client.cc:50-51), so `not_ready` on sessions would break
-      gate 2 without a client change; the relay maps any layouts 503 to UpstreamBehind regardless
-      of the name (http_upstream.cc:255-256). If one name is wanted, `source_not_leader` on
-      layouts is the cheaper direction (no client change, one contract line). Owner's call (V9).
-   4. D12 and D13 close for answers: no answer depends on `leader_contact`, `returned` or
-      `trusting()`; only a token-matched response confers authority. They stay true for
-      `/v1/health` `ready` (Limit 4), which nothing in `src/` gates on. See V6 for removing the
-      leftover.
+- The Open: :1897.
+- A Next's frames: :1932. `framing` is dropped, and `looked` is kept, so the Next recomposes once
+  the application moves.
+- The idle or seal 204: :1943.
+- Layouts and files: `history_answer` (:2246-2252) and the `history_trailing` revisit
+  (:2253-2260). Both routes enter only at :2274, and that is the single creation point
+  (`service.cc:351,364`).
+- A parked Next: it waits for the next application whether Leased or Trailing. It refuses only when
+  `lease_held_until()` has passed (:1947).
+
+Close (:1886), a `refused` reply (:1882) and session `begin` derive nothing from state, so leaving
+them ungated is right. The v1 role checks (:1677, :2278) keep main's `source_not_leader`, which
+main's `node.read` at a follower already returned. I found no missing site.
+
+**Risk 2: can the wait outlive the lease, starve, or lose its wake?** It cannot outlive the lease:
+`still_trailing` refuses once `lease_held_until() <= ceil()` (:789). The owner wakes on time for
+each kind of wait:
+
+- A frames wait sleeps to `min(deadline, lease_end)` (:1969-1970).
+- A history wait sleeps to the same bound (:2486-2487).
+
+No wake is lost between the check and the sleep:
+
+- Only the owner applies entries (`node.service`, :1247).
+- Any application during a pass moves `applied_seen`, which sets `rescan` (:2439-2441). That forces
+  another pass before any sleep (:2463).
+- What leads to an application wakes the owner: a storage completion or a peer frame (:1074).
+- A lease dropped by a term change or `LeaderGone` is seen in the same pass, because `node.service`
+  runs before the frames loop. Failing that, it is seen at the old lease end, at most 976 ms later.
+
+It can starve up to the request deadline. That is G1.
+
+**Risk 3: D220.** The change touches only the counter: `(retained || node.worker().held()) &&
+persisting` (:2475). The sleep condition is unchanged, and it is right as it stands:
+
+- A frame held behind a persist is woken by the storage completion.
+- A frame the Worker can step makes `runnable()` true (consensus `worker.h:322`, `steps_held()`),
+  so the owner does not sleep past it.
+
+So the test's property is real. Under the lease the Worker, not Peers, holds the input. That turn
+now counts, and `polls == 0` (`test_multi_voter_idle_persist.cc:240-243`) checks that no 1 ms poll
+happens while it is held. `held()` is the right measure: `held_` is exactly "received, not yet
+stepped" (worker.h:1474). One entry per sender is enough for a nonzero test.
+
+**Risk 4: does D221 narrow user-visible behavior?** No, it only widens what D189 refused at once:
+
+- A lone voter under writes waits microseconds and answers.
+- Before D221 (round 6), the same requests were refused with 503.
+- Compared with main, every refusal comes from D189's lease, which the owner decided, not from D221.
+
+D221's one new visible effect is how a refusal arrives at a member that stays behind: after a wait
+of up to 5 s, as `outcome_unknown`, instead of at once (G1).
 
 ## Findings
 
-| ID | Blocking | Kind | Finding | Evidence | Fix |
-|---|---|---|---|---|---|
-| V1 | no (fixed at fa29b47d) | defect | A forwarded read is identified by `{term, token}`, and tokens are a per-Core counter from 0 (core.h:637-639, :1485). A follower that restarts in the same term while the leader holds its forwarded read (no quorum yet, up to `election_max`) can reuse that token; when the leader regains quorum it answers the old read, and the new read matches it. The old read's index is the commit at the old admission, and its probe may predate the new request: a stale answer. "A response queued during a stop matches only the read that asked it" holds for a stop, not a restart. | core.h:637-639, :1485; design "The mechanism" | Give forwarded reads an identity unique across a follower's restarts (a random per-start nonce carried and echoed, or the follower's start epoch beside the token), checked on the response. Test in the consensus quest: follower forwards, leader holds it without quorum, follower restarts and forwards again with the same token, leader regains quorum and answers the old read; the new read must not complete from it. Mutant: drop the nonce check (`--fails-without`). |
-| V2 | no (fixed at fa29b47d) | gap | A3 measures relay sync latency and voter CPU only. D144's added cost is agent v2 Open and Next at followers (about 333 Opens/s at 10,000 agents on the 30 s refresh, MANAGED_FAILOVER item 7) and the leader's probe work for every follower's forwarded reads; neither is measured. On one host RTT is near zero, so "2 RTT" stays an estimate, and no result is named that would change the design. | design "Cost"; quest A3 | Add to A3: v2 Open and Next latency (p50, p99) at a follower and at the leader under an agent load, leader CPU, and two counters (rounds per pass, tasks per round), so latency at any RTT is rounds times RTT plus the measured pass cost; and state the threshold that would send it back (for example, follower Open p99 over the leader's by more than N passes). Strict jobs against an A/A band, as A3 says. |
-| V3 | no | gap | The leader's refusals of a forwarded read (NotReady before its term commits an entry, Busy at `limits.reads`, NotLeader on step-down or at a non-leader) have no response message: each would cost the follower `election_max`. NotReady follows every election, so every follower stalls reads 2 s after each one. | core.h:986-989, :650; design table | `ReadIndexResponse` carries a refusal reason, mapped by `read_failure` as today (NotReady to `outcome_unknown`, Busy to `admission_full`). Tests: each refusal reaches the follower at once; a response from a non-leader peer or at another term is ignored. |
-| V4 | no | gap | The follower's timeout covers the response only; after it, "applied >= index" has no bound but the request deadline (60 s default), so a follower that gets the index but not the entries (a cut between them, a slow catch-up) breaks the Discovery bound's "at most `election_max`". | design follower table rows 2-3, "Discovery bound" | One deadline from send to `applied >= index`, or the bound names the request deadline for that case. The trade-off (a lagging follower refusing at 2 s under write load) is the contributor's to state. |
-| V5 | no | gap | Closing D12 rests on one invariant: a task admitted while a round is in flight never completes from that round. The design states it; A2's listed tests (relay D cases, the skip mutant) do not force it. | design "Authority" | A deterministic service test: hold a round's response, admit a task, release the response; the task waits for the next round. Mutant: put late tasks in the in-flight batch. |
-| V6 | no | nit | After this design, `returned`, `trusting()` and the `leader_contact` stamps (service.cc:1862-1877, :2206, :2213) only feed `/v1/health` `ready`, where D12 and D13 remain. With multi-voter-idle-wake the loop sleeps past `election_min` by design, so the absence rule would flap `ready` on an idle voter. | service.cc:1859-1877 | Owner's call, user-visible: 1. keep as is (Limit 4); 2. reduce `ready` to `ready() && leader_known` and remove the absence rule; 3. make `ready` a cached result of the last round. |
-| V7 | no | gap | Quiescence and idle wake are in flight (consensus-peers-wake, consensus-quiesce-election-stall, multi-voter-idle-wake). A follower holding a forwarded read must not rest and its deadline must appear in `Worker::next_deadline()`; a resting leader must wake on a ReadIndexRequest (core.h:570 keeps it awake only once the read is admitted). | core.h:570, :409; multi-voter-idle-wake quest | Name both in the consensus quest's criteria, with a test that a forwarded read at a rested group completes or refuses within `election_max`. |
-| V8 | no | nit | Keeping v1 and `/v2/read` leader-only by a service role check before `node.read` is a check-then-act: a node deposed between the check and the call forwards the read. Harmless, since the forwarded read is linearizable too. | design "Refusals" last paragraph | None needed; or a flag on `Read` if the leader-only rule must be exact. |
-| V9 | no | nit | The quest's Contracts say a not-yet-confirmed voter answers `503 not_ready`; the design answers sessions with `source_not_leader`, which gate 2 needs (see question 4.3). Limit 5 (relay Next refused after a confirmed layouts answer loses a sync) could go if the relay mapped a session 503 to UpstreamBehind (http_upstream.cc:355-357, namespace_relay.cc:339-343). | quest Contracts; design Limit 5 | Record the refusal names, files leaving the round, and gated reader Next in the Decisions row (A1). The relay mapping is optional. |
-
-Blocking: yes or no. Kind: defect (wrong behavior), gap (unproven claim or missing test), nit. A
-finding that would remove or narrow user-visible behavior offers options, including keeping it,
-and is never blocking.
+| ID | Blocking | Kind | Finding | Evidence | Fix | Class | Regression |
+|---|---|---|---|---|---|---|---|
+| G1 | no | gap | A Trailing wait is bounded by the request deadline, not the lease end, when grants keep renewing the lease while the member's apply stays below every live entry (a follower lagging more than `l_F` behind its grants: catch-up after a stop or a slow disk). `still_trailing` re-reads `lease_held_until()` live (:789), and `held_back` re-arms `trailing` at each applied move (:777). The doc says "at most to the lease's end" (doc :131), and D221 says "bounded by the lease's end"; only the table's "Owner sleeps" cell (doc :126) names the deadline. Effect at such a member: an Open waits up to `timeout` (5 s, `service.hh:57`) and answers `503 outcome_unknown`, which the client still rotates on (`client.cc:63`). A Next waits up to `delivery_timeout + wait_ms` instead of answering 204 at `poll_deadline`. Each waiting task holds a `frames_tasks` slot meanwhile. No test covers a follower Trailing; the trailing phases run only at a lone voter. | file:line above | Owner's call; this sets how long a request may wait. (a) Keep the deadline bound, and say so in D221, doc :131 and the table. (b) Bound each wait by the lease end read when it starts (`trailing_until = lease_held_until()` in `held_back`; refuse at it), so a member that stays behind refuses within `l_F` as round 6 did. Test: a follower's apply held past `l_F` under live grants refuses within `l_F` plus one pass. Mutant: the live re-read. I recommend (b). It is what D221's text says, and it gives rotation at about 1 s rather than 5 s. | lease gate: a wait is bounded by one lease | round 7 (D221) |
+| N1 | no | nit | The ruling says "the owner's sleep condition counts frames held by Peers or the consensus Worker". The code changes only the retained-turn counter (:2475). The sleep condition (:2455-2461) is unchanged, and correctly so (Risk 3). D220's own text ("counts a retained turn") is accurate. | :2475, :2455-2461 | Word the ruling as D220 does when it is next touched. | D220 measure | "" |
+| N2 | no | nit | A waiting layouts or file task recomposes its whole reply, a full file export for an unranged file, at every applied move while it trails (:2256 then :2247). Under G1's lag that is one export per application per waiting task. | :2246-2259 | Optional: check `lease_until(applied)` before composing, and gate again after. | lease gate cost | round 7 (D221) |
 
 ## Not run
 
-No jobs and no probes: there is no implementation. The token-collision window in V1 comes from
-code reading, not a reproduction; its consensus test settles it. I did not check the website
-pages, the codec's size bounds for the new messages, or the restart-capacity and
-server-composition-adoption branches that hold `service.cc`.
+- No probe jobs. G1 rests on file:line, not a run: I did not hold a follower's apply past `l_F`
+  under live grants to measure the wait.
+- I did not check A2, A3 or A5 evidence at the merged head; those jobs are queued or running
+  (261216-003626-17df08 and later). Their coverage is not verified here.
+- TSan, sanitizers and other platforms are CI's.
+- The consensus lease's own safety is outside this review. It was accepted earlier (D192).
