@@ -15818,6 +15818,26 @@
         ]
       },
       "text": "namespace-s6-authority-delete landed: unlocks api-unprefixed (until namespace-s6-authority-delete met: `campaign set api-unprefixed status=planned`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T13:51:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T13:51:58",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1339",
+      "items": {
+        "consensus-compat": "frees include/consensus/transport/**, include/consensus/storage.h, include/consensus/membership.h, include/consensus/types.h, test/transport/**, test/compat_* for consensus-compat"
+      },
+      "settles": {
+        "start": [
+          "consensus-compat"
+        ]
+      },
+      "text": "set consensus-lazy-learner-rest: unlocks frees include/consensus/transport/**, include/consensus/storage.h, include/consensus/membership.h, include/consensus/types.h, test/transport/**, test/compat_* for consensus-compat"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -19543,6 +19563,8 @@
     "consensus-compat": {
       "accepted": {},
       "after": [],
+      "base": "fbb69f5f6aa58fb0a6df9ecc7a89e0c1d0480f36",
+      "branch": "quest/detent/consensus-compat",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -19590,6 +19612,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/consensus-compat",
       "landed": [],
       "lenses": [
         "correctness"
@@ -19602,9 +19625,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-16T05:10:18"
+      "updated": "2026-12-16T13:52:17",
+      "worktree": "../consensus-wt/detent/consensus-compat"
     },
     "consensus-completion-asio": {
       "accepted": {},
