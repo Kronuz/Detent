@@ -1,6 +1,7 @@
 #include "detent_delivery/configuration.hh"
 #include "detent/identity.hh"
 #include "detent/config_trust_internal.hh"
+#include "detent/json_fields_internal.hh"
 #include "detent/json_schema_internal.hh"
 #include "detent_distribution/grants.hh"
 #include "source_selection.hh"
@@ -18,17 +19,10 @@ void require(bool value, const char *message) {
 		throw std::invalid_argument(message);
 }
 void fields(const Value &object, std::initializer_list<std::string_view> allowed) {
-	require(object.IsObject(), "managed configuration requires an object");
-	std::set<std::string_view> seen;
-	for (auto it = object.MemberBegin(); it != object.MemberEnd(); ++it) {
-		std::string_view name(it->name.GetString(), it->name.GetStringLength());
-		require(seen.insert(name).second && std::find(allowed.begin(), allowed.end(), name) != allowed.end(),
-				"unknown or duplicate managed configuration field");
-	}
+	detent::internal::fields(object, "managed configuration", allowed);
 }
 const Value &field(const Value &object, const char *name) {
-	require(object.HasMember(name), "missing managed configuration field");
-	return object[name];
+	return detent::internal::field(object, "managed configuration", name);
 }
 std::string text(const Value &value, std::size_t maximum = 4096) {
 	require(value.IsString() && value.GetStringLength() && value.GetStringLength() <= maximum,

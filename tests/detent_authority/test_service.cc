@@ -233,6 +233,11 @@ int main() {
 				   "authority retained_state.log_bytes 0 is outside 1 to 17179869184");
 			assert(refusal(R"(,"retained_state":{"log_bytes":17179869185})") ==
 				   "authority retained_state.log_bytes 17179869185 is outside 1 to 17179869184");
+			assert(refusal(R"(,"retained_state":{"unknown":1})") == R"(unknown field "unknown")");
+			assert(refusal(R"(,"retained_state":{"log_bytes":67108864,"log_bytes":67108864})") ==
+				   R"(duplicate field "log_bytes")");
+			assert(refusal(R"(,"retained_state":{"log_bytes":67108864,"unknown\u0001":1})") ==
+				   R"(unknown field "unknown\x01")");
 			for (const auto *invalid :
 				 {R"({"unknown":1})", R"({"log_bytes":-1})", R"({"log_bytes":"1"})", R"({"log_bytes":1.5})",
 				  R"({"log_bytes":67108864,"log_bytes":67108864})", "null", "[]", "1"}) {
@@ -244,7 +249,7 @@ int main() {
 			for (const auto *removed : {"records", "string_bytes", "overrides", "definition_bytes"}) {
 				const auto message =
 					refusal(std::string(R"(,"delivery_limits":{")") + removed + R"(":1})");
-				assert(message.find("unknown or duplicate field") != std::string::npos);
+				assert(message == std::string("unknown field \"") + removed + "\"");
 			}
 			ServiceOptions loaded;
 			assert(refusal(R"(,"delivery_limits":{"heap_bytes":2097152,"wire_bytes":3145728,"namespaces":7,"timeout_ms":5000})",
@@ -359,6 +364,11 @@ int main() {
 		assert(at != std::string::npos);
 		duplicate.replace(at, std::string("\"default\":10").size(), "\"default\":10,\"default\":99");
 		assert(call(service, "/transactions", duplicate).code == 400);
+		// A request's refusal names the field (the detail is JSON text, so its quotes are escaped).
+		auto unknown_field = call(service, "/transactions", transaction + ",\"bogus\":1");
+		assert(unknown_field.code == 400 && unknown_field.body.find(R"("detail":"unknown field \"bogus\"")") != std::string::npos);
+		auto repeated_field = call(service, "/transactions", transaction + ",\"namespace\":\"ns\"");
+		assert(repeated_field.code == 400 && repeated_field.body.find(R"(duplicate field \"namespace\")") != std::string::npos);
 		auto applied = call(service, "/transactions", transaction);
 		assert(applied.code == 200 && applied.body.find("\"revision\":1") != std::string::npos);
 		assert(call(service, "/transactions", transaction).body == applied.body);
