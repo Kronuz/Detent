@@ -15838,6 +15838,18 @@
         ]
       },
       "text": "set consensus-lazy-learner-rest: unlocks frees include/consensus/transport/**, include/consensus/storage.h, include/consensus/membership.h, include/consensus/types.h, test/transport/**, test/compat_* for consensus-compat"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T13:59:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T13:59:02",
+      "by": "contributor consensus-compat",
+      "closed": "ruled in consensus-compat's Decisions (2026-12-16): option (a), fuzz joins the set, every magic checked; file set extended",
+      "id": "msg-1340",
+      "text": "consensus-compat needs a file-set ruling (journal 'Blocked on'): R2 item 5's knob must reach Core, which authors Configuration entries (core.h:1164, :1892; worker.h:918). Recommend option (a) Driver::write_version -> Worker -> Core::write_version, adding core.h, worker.h, driver.h; plus fuzz/hello_fuzz.cc (catch named refusals) and, optionally, checkpoint.h for RFTBCKP judging. The rest of the quest proceeds in the current set."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
