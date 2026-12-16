@@ -1,5 +1,5 @@
 diff --git a/src/detent_authority/service.cc b/src/detent_authority/service.cc
-index 5c554015..e8c5b789 100644
+index e66746d4..3fb6a5df 100644
 --- a/src/detent_authority/service.cc
 +++ b/src/detent_authority/service.cc
 @@ -228,6 +228,8 @@ std::shared_ptr<Service::Admission> Service::admit(const http::Request &request)

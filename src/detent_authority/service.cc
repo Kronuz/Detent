@@ -235,6 +235,13 @@ std::unique_ptr<http::RequestExtension> Service::create_extension(const http::Re
 										http::RejectionContent::Json);
 		return nullptr;
 	}
+	// A path no route names is 404 before authentication, as on the relay.
+	static constexpr std::string_view routes[] = {"/open",   "/close",           "/transactions",
+												  "/read",   "/result",          "/history/layouts",
+												  "/history/file"};
+	if (std::find(std::begin(routes), std::end(routes), request.path) == std::end(routes) &&
+		!distribution_http::classify_session_route(request.path))
+		throw http::RequestRejected(404, "{\"error\":\"unknown_endpoint\"}", http::RejectionContent::Json);
 	auto extension = std::make_unique<Extension>();
 	extension->admission = admit(request);
 	return extension;

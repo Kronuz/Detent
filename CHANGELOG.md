@@ -10,6 +10,7 @@
   request's `version` field, the open response's `version` and the frames response's version header
   are gone with the one session protocol left: a body that carries `version` is
   `400 invalid_request`.
+  The authority answers a path no route names `404` before it authenticates, as the relay does.
 
 ### The authority serves sessions only
 

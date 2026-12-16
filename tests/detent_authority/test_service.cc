@@ -420,7 +420,6 @@ int main() {
 			http::Request prefixed_health;
 			prefixed_health.path = std::string(prefix) + "/health";
 			prefixed_health.method = "GET";
-			prefixed_health.headers.emplace_back("Authorization", "Bearer 0123456789abcdef0123456789abcdef");
 			Writer prefixed_health_reply;
 			try {
 				detent_test::run_handler(service, prefixed_health, prefixed_health_reply);

@@ -8,7 +8,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SKIP = ("site/package-lock.json", "tests/docs/check_unprefixed.py")
+SKIP = (
+    "site/package-lock.json",
+    "tests/docs/check_unprefixed.py",
+    "tests/detent_authority/test_service_mutant_prefix_alias.patch",  # the mutant adds the prefix back
+)
 SESSION_KEYS = r"(profile|session|wait_ms)"
 RULES = (
     # `.cmake/api/v1/` is CMake's file API and `c++/v1/` libc++'s include directory, not HTTP paths.

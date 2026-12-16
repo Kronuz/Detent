@@ -398,7 +398,6 @@ class Run:
         path: str,
         body: dict[str, Any] | None = None,
         token: str = WRITER,
-        authorize: bool = False,
     ) -> tuple[int, bytes]:
         connection = http.client.HTTPSConnection(
             "localhost", port, context=self.context, timeout=10
@@ -406,8 +405,6 @@ class Run:
         try:
             headers = {"Connection": "close"}
             if body is None:
-                if authorize:
-                    headers["Authorization"] = f"Bearer {token}"
                 connection.request("GET", path, headers=headers)
             else:
                 headers["Authorization"] = f"Bearer {token}"
@@ -720,7 +717,7 @@ class Run:
         )
         for who, (port, token) in self.endpoints().items():
             for prefix in ("/v1", "/v2"):
-                status, _ = self.call(port, prefix + "/health", token=token, authorize=True)
+                status, _ = self.call(port, prefix + "/health")
                 check(status == 404, f"{who} answered {prefix}/health with {status}")
                 for route in routes:
                     status, _ = self.call(port, prefix + route, CONTEXT, token)
