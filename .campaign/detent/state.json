@@ -16754,19 +16754,65 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-16T14:31:35",
+          "ci": {
+            "commit": "e444e0a208312b4075c9dec1e03ba64bd8dbbac0",
+            "runs": [
+              49902464555,
+              49902462937
+            ]
+          },
+          "commit": "53f8048fec3cdf461c418e0b90a5030592426e81",
+          "criteria": {
+            "A1": "261216-132333-cfc17d, 261216-125357-45273a, 261216-125359-cefeaa; fails without: 261216-125937-b5ce37",
+            "A2": "261216-132333-aa4572; fails without: 261216-125404-64f54a",
+            "A3": "[artifact] `site/src/content/docs/reference/http-api/authority.md`: its Sessions table lists the one protocol the agents use, with no version field and no version header; `CHANGELOG.md`: the Unreleased entry \"HTTP routes carry no version\". Checked at 3d7c6532 by reading both diffs."
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "e444e0a208312b4075c9dec1e03ba64bd8dbbac0",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-132333-cfc17d",
+              "level": "light",
+              "seconds": 535.0,
+              "state": "done",
+              "what": "api-unprefixed check native at e444e0a20831"
+            },
+            {
+              "cmd": "/usr/local/bin/python3 -I tools/check_pins.py",
+              "commit": "9efbc7c4b6bb44bba3f609eed2a60f6a9f1950f2",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-125357-45273a",
+              "level": "none",
+              "seconds": 5.1,
+              "state": "done",
+              "what": "api-unprefixed check pins at 9efbc7c4b6bb"
+            }
+          ],
+          "final": true,
+          "from": "e77c5f7c58336a0e05461f01f62849ddd403b117",
+          "reason": "",
+          "tested": "3d25088d0a73e111e14023718c2f0febabcb9e76"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "HTTP routes carry no /vN/ prefix and sessions no protocol version",
-      "updated": "2026-12-16T14:31:10",
-      "worktree": "../Detent-wt/detent/api-unprefixed"
+      "updated": "2026-12-16T14:31:47",
+      "worktree": ""
     },
     "archive-stash-scheduler": {
       "accepted": {},
