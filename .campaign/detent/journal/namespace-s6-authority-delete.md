@@ -31,6 +31,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
+0. Jobs queue behind native in the quest slot (up to 2 h): read the evidence jobs above first, then rerun `campaign brief`.
+   The grep scripts are `.scratch/grep_a{1,2,3}.sh` (run inline by the jobs).
+
 1. Build at the head (261216-092626-8ce33b), fix what it shows, then `campaign verify` (native + pins)
    and the grep jobs (A1, A2 authority half, A3).
 2. Blocked on: the old `Cursor` and the v1 snapshot/delta wire codec (below).
@@ -65,9 +68,9 @@ different review surface.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending |
-| A2 | pending (authority half only; see Blocked on) |
-| A3 | pending |
+| A1 | grep 261216-093713-e82b04 (head, done exit 0); main 261216-093715-251cc7 (--fails-without, queued); suites: native 261216-093728-a5586e (running), pins 261216-093728-38854b (done) |
+| A2 | grep 261216-093717-217308 (head), main 261216-093719-f479e0 (--fails-without); authority half only, see Blocked on |
+| A3 | grep 261216-093721-f9ef1b (head), main 261216-093724-396132 (--fails-without); docs check 261216-093726-ae6ca6 |
 
 ## F3 F4 F6 F8 (namespace-s6-cutover correctness review)
 
