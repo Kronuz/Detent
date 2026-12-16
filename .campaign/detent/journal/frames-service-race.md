@@ -1,6 +1,6 @@
 # frames-service-race: journal
 
-State: waiting on jobs 261215-190237-17e359 261215-190239-7adde0 261215-190242-5df918 261215-190244-758523 261215-190246-1daf15 261215-190250-2ef53c
+State: ready for review
 Quest: .campaign/detent/quests/frames-service-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,15 +25,20 @@ new layout (ring_start = head), and the next comparison differs at line 389. The
 the oracle's read would fail at 346 (the layout at s never shows) instead. Not a product bug: the
 service answers correctly for the newer seal, which X-Detent-Seal names.
 
-Round 2 result (all ended 124, invalid): the 32 burners trip the limit themselves. Each started at
-CPU_Speed_Limit 100 and read 72-78% at the end, within 12-25 s. Logs: head 10/10 in each of
-17e359, 7adde0, 5df918, 758523, 1daf15 (50 of 50); base 2ef53c 5 of 5 FAIL at 389 on the first run.
+Round 2 result: host-invalid (thermal), not failures. The 32 burners drive CPU_Speed_Limit from
+100 to 72-78% within one 12-25 s run, so quiet voids every strict or exclusive run at that load
+(17e359, 7adde0, 5df918, 758523, 1daf15 at the head; 2ef53c at the base). Their logs, for the
+record: head 50 of 50 pass, base 5 of 5 FAIL at 389. The lead ruled: no more local burner jobs.
+
+Round 3 (a20536d0): a deterministic hook instead of load. DETENT_FRAMES_SEAL_GAP holds the walk
+after the oracle's read until the layout's seal moves (D136's idle seal) or 3 s pass. Probe
+261215-213245-ead4ae (head, seal_after 100 ms, no load) already shows the interleaving: 5 of 5
+"cursor none answered at seal 50, the oracle's is 48" (and 53/51).
 
 ## Next
 
-1. Probes (no --for), pending: base under 4, 8, 16 burners (20c497, 2b6d8e, 75605e): a load that
-   fails at the base without tripping the limit; head with seal_after 100 ms and no load (ead4ae,
-   fresh checkout): the deterministic hook. Then rerun A2 at that load or the hook, or ask the lead.
+1. When round 3's jobs finish: fill Evidence, write Result, push. If the hook does not reproduce,
+   path 2 (lead): burners on GitHub runners via probe/detent/frames-service-race-<n>.
 
 ## Blocked on
 
