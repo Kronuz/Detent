@@ -1,6 +1,6 @@
 # frames-service-race: journal
 
-State: ready for review
+State: waiting on jobs 261215-190237-17e359 261215-190239-7adde0 261215-190242-5df918 261215-190244-758523 261215-190246-1daf15 261215-190250-2ef53c
 Quest: .campaign/detent/quests/frames-service-race.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,14 +35,15 @@ Nothing.
 
 ## Evidence
 
+Round 2, pending at 4cd3e063 (exclusive, 8 min each; each waits for CPU_Speed_Limit = 100, prints
+`pmset -g therm` before and after, exits 3 "invalid" if below 100; 32 `yes` burners beside 5
+workers x 2 runs):
+
 | Criterion | Evidence |
 |---|---|
-| A1 | 261215-005732-d33799 (fails-without at main 4e48b881, 5x5 runs, line 389); probe 261214-230041-ad8f91: "cursor none answered at seal 50, the oracle's is 48" in 3 of 3. The test builds the oracle from the layout at seal s, then walks head + cursors; under load the walk outlives seal_after (1 s), D136 proposes a seal, the layout moves (ring_start = head) and the service answers at the newer seal. seal_after = 1 min pins the seal for the whole walk. |
-| A2 | 261215-005724-80ce82, 261215-005728-0928dd (25 of 25 each under 32 burners at the head) |
-| A3 | 261215-005735-96a96d (suite at the merged head) |
-
-Probe (no --for), pending: 261214-230041-ad8f91 at f8411f5f (the pin, no fix), 32 `yes` burners
-beside 5 workers x 10 runs: expect "answered at seal X, the oracle's is Y" with X > Y.
+| A1 | 261215-190250-2ef53c (fails-without at main 55238b25, 10 runs). Probe 261214-230041-ad8f91 at f8411f5f (pin, no fix): "cursor none answered at seal 50, the oracle's is 48" in 3 of 3 failures (run invalid: speed limit 72%). Base under burners: 261215-005732-d33799 4 of 5, 261214-230436-f05fdf 5 of 5 FAIL at 389 (both invalid: speed limit). The same failure at light suite load elsewhere: 261215-174445-c6659b, 261215-183638-d532a0 (reader-shared-chain-flake), 261215-170559-9c032f (voter-read-freshness). |
+| A2 | 261215-190237-17e359, 261215-190239-7adde0, 261215-190242-5df918, 261215-190244-758523, 261215-190246-1daf15 (10 of 10 each, 50 total, at the head); fails-without 261215-190250-2ef53c |
+| A3 | 261215-005735-96a96d (suite; `campaign verify` reuses it at 4e74961e, the merge touched none of its files) |
 
 ## Result
 
