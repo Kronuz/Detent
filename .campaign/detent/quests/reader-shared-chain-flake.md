@@ -45,6 +45,8 @@ None: the reader's offered segments keep their documented bound (reader.md).
 - Lead (2026-12-15): main's CI is red on this flake; release quests land after it is fixed or
   named. A check is never loosened (D152).
 
+Lead, 2026-12-15 (converge): ruling: Class: a reader test compares the kernel thread list (or a lease set) by count at one instant while a joined thread or a superseded lease is released late (macOS task_threads lag; retirement worker up to 20 ms). Design: tests wait on identities, polled to a deadline: thread waits compare thread_ids() sets (A4, Detent:41710f7d/15a87f15); lease checks run collection until the expected leases remain (A1). No test asserts a single-instant count. Sites in this quest: test_reader_core shared_chain, fork_adoption, fork_after_lookup (fixed). Sites outside its file set: test_reader_switch.cc:113, :254-265, :335 go to follow-up quest reader-switch-thread-identity.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 None.

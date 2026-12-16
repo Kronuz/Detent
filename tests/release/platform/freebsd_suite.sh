@@ -35,10 +35,7 @@ exec sudo -H -u "$user" env CI=true PATH="$PATH" sh -c '
 	cmake --build build --parallel 4
 	built=$(date +%s)
 	status=0
-	# FreeBSD runs the append under RLIMIT_FSIZE in the kernel AIO daemon, outside the limit: the
-	# FreeBSD row of test_authority_daemon_stop is quest freebsd-storage-policy.
-	ctest --test-dir build --output-on-failure --no-tests=error --parallel 4 \
-		-E "^test_authority_daemon_stop\$" || status=$?
+	ctest --test-dir build --output-on-failure --no-tests=error --parallel 4 || status=$?
 	echo "freebsd-suite timing: build $(( (built - start) / 60 )) min, ctest $(( ($(date +%s) - built) / 60 )) min"
 	exit $status
 ' freebsd_suite "$root/src" "$@"
