@@ -15129,6 +15129,21 @@
         ]
       },
       "text": "freebsd-storage-policy landed: unlocks voter-read-freshness (until freebsd-storage-policy met: `campaign set voter-read-freshness status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-15T17:03:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-15T17:03:54",
+      "by": "campaign",
+      "closed": "voter-read-freshness: Blocked on 1 answered by msg-7/D212 (consensus fix landed, pinned 047bffa); fresh contributor resumed it to merge main and rerun. reader-shared-chain-flake: converge ruling recorded (identity waits; remaining sites to quest reader-switch-thread-identity, Detent:dcea5d8e).",
+      "id": "msg-1295",
+      "settles": {
+        "todo": "2a4b81e5"
+      },
+      "text": "to do, critical path first:\ntodo: answer voter-read-freshness (its journal waits on the lead: blocked on lead: the lease lapses under writes because a follower answers appends only between persists (consensus); see Blocked on 1; it asks: 1. Lead (consensus, outside the file set): under steady writes a follower's lease lapses, because consensus steps and answers appends, heartbeats included, only between persists (~300 ms each here), so both the leader's anchor and the follower's grant age by a persist each. test_relay_read_lease's\u2026; new): `campaign status voter-read-freshness`, answer it (`campaign message voter-read-freshness TEXT`), or park it with a reason\ntodo: converge reader-shared-chain-flake (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge reader-shared-chain-flake --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge reader-shared-chain-flake --ruling TEXT`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
