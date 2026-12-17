@@ -1,3 +1,118 @@
+// detent-relay: the relay daemon (host.cc runs it).
+// DETENT_PROCESS_SETTINGS_ONLY keeps only detent::relay::process, for A4's configuration dumper
+// (tests/release/compat/config_dump.cc).
+#include "../detent_cli/config.hh"
+#include "../detent_cli/logging.hh"
+#include "detent_relay/configuration.hh"
+#include "host.hh"
+
+#include <charconv>
+#include <chrono>
+#include <cstdint>
+#include <filesystem>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <system_error>
+#include <utility>
+#include <vector>
+
+// The process settings, their flags and defaults (HostSettings's; max_clients's is the role's, the
+// same key): the binary's and the dumper's.
+namespace detent::relay::process {
+// A bad option value exits EX_USAGE.
+struct usage_error : std::invalid_argument { using std::invalid_argument::invalid_argument; };
+
+constexpr std::chrono::milliseconds kMaxDuration{std::chrono::hours(24 * 365)};
+
+inline std::uint64_t unsigned_value(const std::string &field, const std::string &value, std::uint64_t minimum,
+									std::uint64_t maximum) {
+	std::uint64_t number = 0;
+	auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), number);
+	if (value.empty() || error != std::errc{} || end != value.data() + value.size() || number < minimum ||
+		number > maximum)
+		throw usage_error(field + " must be an integer between " + std::to_string(minimum) + " and " +
+						  std::to_string(maximum));
+	return number;
+}
+inline std::chrono::milliseconds duration_ms(const std::string &field, const std::string &value, std::uint64_t minimum) {
+	return std::chrono::milliseconds(unsigned_value(field, value, minimum, std::uint64_t(kMaxDuration.count())));
+}
+
+struct Settings {
+	HostSettings host; // configuration is the file found, empty for none
+	detent_logging::Settings logging;
+	bool system = false, status = false, max_clients_explicit = false;
+	std::filesystem::path runtime_dir;
+};
+
+// Flags override the file's process fields.
+inline Settings parse(std::vector<std::string> args) {
+	using enum detent_cli::FieldKind;
+	// One file holds process and role settings; load_config reads the process ones, load_host_options the role's.
+	auto file = detent_cli::load_config(args, "detent-relay.json",
+										{
+											{"log_level", {"--log-level", String}},
+											{"verbosity", {"--verbosity", NonnegativeInt}},
+											{"color", {"--color", String}},
+											{"runtime_dir", {"--runtime-dir", Path}},
+											{"max_clients", {"--max-clients", PositiveInt}},
+											{"max_in_flight", {"--max-in-flight", NonnegativeInt}},
+											{"idle_timeout_ms", {"--idle-timeout-ms", NonnegativeInt}},
+											{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
+										},
+										true);
+	Settings settings;
+	auto values = std::move(file.values);
+	settings.logging = detent_logging::parse(args, values);
+	for (std::size_t index = 0; index < args.size(); ++index) {
+		const auto &arg = args[index];
+		if (arg == "--system")
+			settings.system = true;
+		else if (arg == "--daemonize")
+			settings.host.detach = true;
+		else if (arg == "--status")
+			settings.status = true;
+		else if (arg == "--config" || arg == "--runtime-dir" || arg == "--max-clients" ||
+				 arg == "--max-in-flight" || arg == "--idle-timeout-ms" || arg == "--shutdown-timeout-ms") {
+			if (++index == args.size() || args[index].starts_with("--"))
+				throw usage_error(arg + " requires a value");
+			if (arg != "--config")
+				values[arg] = args[index];
+		} else
+			throw usage_error("unknown relay option: " + arg);
+	}
+	auto value = [&](const char *flag) -> std::optional<std::string> {
+		if (const auto found = values.find(flag); found != values.end())
+			return found->second;
+		return std::nullopt;
+	};
+	auto &host = settings.host;
+	if (const auto v = value("--max-clients")) {
+		host.max_clients = unsigned_value("max_clients", *v, 1, 65536);
+		settings.max_clients_explicit = true;
+	} else
+		host.max_clients = HostOptions{}.connections; // the role's default
+	if (const auto v = value("--max-in-flight"))
+		host.max_in_flight = unsigned_value("max_in_flight", *v, 0, 1u << 24);
+	if (const auto v = value("--idle-timeout-ms"))
+		host.idle_timeout = duration_ms("idle_timeout_ms", *v, 0);
+	if (const auto v = value("--shutdown-timeout-ms"))
+		host.shutdown_timeout = duration_ms("shutdown_timeout_ms", *v, 1);
+	if (settings.system && host.detach)
+		throw usage_error("system services must run in the foreground");
+	if (settings.status && host.detach)
+		throw usage_error("--status and --daemonize are mutually exclusive");
+	if (file.path.empty())
+		throw usage_error("no relay configuration: pass --config FILE or create detent-relay.json");
+	host.configuration = file.path;
+	settings.runtime_dir = value("--runtime-dir") ? std::filesystem::path(*value("--runtime-dir"))
+												   : detent_cli::default_runtime_dir(settings.system);
+	return settings;
+}
+} // namespace detent::relay::process
+
+#ifndef DETENT_PROCESS_SETTINGS_ONLY
 #include "../detent_cli/config.hh"
 #include "../detent_cli/descriptors.hh"
 #include "../detent_cli/logging.hh"
@@ -14,24 +129,7 @@
 #include <sysexits.h>
 
 namespace {
-// A bad option value exits EX_USAGE.
-struct usage_error : std::invalid_argument { using std::invalid_argument::invalid_argument; };
-
-constexpr std::chrono::milliseconds kMaxDuration{std::chrono::hours(24 * 365)};
-
-std::uint64_t unsigned_value(const std::string &field, const std::string &value, std::uint64_t minimum,
-							 std::uint64_t maximum) {
-	std::uint64_t number = 0;
-	auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), number);
-	if (value.empty() || error != std::errc{} || end != value.data() + value.size() || number < minimum ||
-		number > maximum)
-		throw usage_error(field + " must be an integer between " + std::to_string(minimum) + " and " +
-						  std::to_string(maximum));
-	return number;
-}
-std::chrono::milliseconds duration_ms(const std::string &field, const std::string &value, std::uint64_t minimum) {
-	return std::chrono::milliseconds(unsigned_value(field, value, minimum, std::uint64_t(kMaxDuration.count())));
-}
+using detent::relay::process::usage_error;
 
 const char *kBinary = "detent-relay";
 const char *kUsage =
@@ -51,68 +149,15 @@ const char *kUsage =
 	"(5 s) later, not at the bound. A third flushes and dies.\n"
 	"Flags override the configuration.\n";
 
-int run(const std::vector<std::string> &input) {
-	auto args = input;
-	using enum detent_cli::FieldKind;
-	// One file holds process and role settings; load_config reads the process ones, load_host_options the role's.
-	auto file = detent_cli::load_config(args, "detent-relay.json",
-										{
-											{"log_level", {"--log-level", String}},
-											{"verbosity", {"--verbosity", NonnegativeInt}},
-											{"color", {"--color", String}},
-											{"runtime_dir", {"--runtime-dir", Path}},
-											{"max_clients", {"--max-clients", PositiveInt}},
-											{"max_in_flight", {"--max-in-flight", NonnegativeInt}},
-											{"idle_timeout_ms", {"--idle-timeout-ms", NonnegativeInt}},
-											{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
-										},
-										true);
-	auto values = std::move(file.values);
-	const auto logging = detent_logging::parse(args, values);
-	bool system = false, detach = false, status = false;
-	for (std::size_t index = 0; index < args.size(); ++index) {
-		const auto &arg = args[index];
-		if (arg == "--system")
-			system = true;
-		else if (arg == "--daemonize")
-			detach = true;
-		else if (arg == "--status")
-			status = true;
-		else if (arg == "--config" || arg == "--runtime-dir" || arg == "--max-clients" ||
-				 arg == "--max-in-flight" || arg == "--idle-timeout-ms" || arg == "--shutdown-timeout-ms") {
-			if (++index == args.size() || args[index].starts_with("--"))
-				throw usage_error(arg + " requires a value");
-			if (arg != "--config")
-				values[arg] = args[index];
-		} else
-			throw usage_error("unknown relay option: " + arg);
-	}
-	auto value = [&](const char *flag) -> std::optional<std::string> {
-		if (const auto found = values.find(flag); found != values.end())
-			return found->second;
-		return std::nullopt;
-	};
-	detent::relay::HostSettings settings;
-	if (const auto v = value("--max-clients"))
-		settings.max_clients = unsigned_value("max_clients", *v, 1, 65536);
-	if (const auto v = value("--max-in-flight"))
-		settings.max_in_flight = unsigned_value("max_in_flight", *v, 0, 1u << 24);
-	if (const auto v = value("--idle-timeout-ms"))
-		settings.idle_timeout = duration_ms("idle_timeout_ms", *v, 0);
-	if (const auto v = value("--shutdown-timeout-ms"))
-		settings.shutdown_timeout = duration_ms("shutdown_timeout_ms", *v, 1);
-	if (system && detach)
-		throw usage_error("system services must run in the foreground");
-	if (status && detach)
-		throw usage_error("--status and --daemonize are mutually exclusive");
-	if (file.path.empty())
-		throw usage_error("no relay configuration: pass --config FILE or create detent-relay.json");
-	const auto directory = value("--runtime-dir") ? std::filesystem::path(*value("--runtime-dir"))
-												   : detent_cli::default_runtime_dir(system);
+int run(const std::vector<std::string> &args) {
+	auto process = detent::relay::process::parse(args);
+	auto &settings = process.host;
+	const bool detach = settings.detach;
+	const auto &directory = process.runtime_dir;
 	const auto pid = directory / "relay.pid";
-	if (status) {
+	if (process.status) {
 		// The probe reads only the main file's endpoint and CA, never the secrets file or the key.
-		const auto options = detent::relay::load_status_target(file.path);
+		const auto options = detent::relay::load_status_target(settings.configuration);
 		auto endpoint = options.endpoint;
 		if (endpoint.address().is_unspecified())
 			endpoint.address(endpoint.address().is_v4() ? asio::ip::address(asio::ip::address_v4::loopback())
@@ -124,26 +169,22 @@ int run(const std::vector<std::string> &input) {
 		std::printf("%s\n", body.c_str());
 		return 0;
 	}
-	// The default is the role file's, 1024; the file's own max_clients is read here too (the same key).
 	// The relay has no peers; its upstream link is in the reserve's fixed part.
-	const auto fitted = detent_cli::fit_clients(settings.max_clients.value_or(detent::relay::HostOptions{}.connections),
-												settings.max_clients.has_value(),
+	const auto fitted = detent_cli::fit_clients(*settings.max_clients, process.max_clients_explicit,
 												detent_cli::descriptor_reserve(settings.reactors, 0));
 	// The terminal hears the warning before the fork; the log, once it is open.
 	if (detach && !fitted.warning.empty())
 		std::fprintf(stderr, "detent-relay: warning: %s\n", fitted.warning.c_str());
 	settings.max_clients = fitted.max_clients;
-	settings.configuration = file.path;
-	settings.detach = detach;
 	return detent_cli::run_daemon(detach, directory / "relay.log", [&](const detent_cli::Ready &ready) {
-		detent_cli::ProcessLock lock(pid, system);
+		detent_cli::ProcessLock lock(pid, process.system);
 		if (!lock.acquired()) {
 			std::puts("detent-relay: already running");
 			return 0;
 		}
 		task::stop_signals signals; // the first thread after the fork; SIGINT and SIGTERM stop
 		std::signal(SIGPIPE, SIG_IGN);
-		detent_logging::Session session(logging);
+		detent_logging::Session session(process.logging);
 		if (!fitted.warning.empty())
 			L_WARNING("detent-relay: {}", fitted.warning);
 		return detent::relay::run_host(settings, ready, signals);
@@ -179,3 +220,4 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 }
+#endif // DETENT_PROCESS_SETTINGS_ONLY

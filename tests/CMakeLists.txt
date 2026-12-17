@@ -101,7 +101,7 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
   target_include_directories(release_config_dump PRIVATE "${PROJECT_SOURCE_DIR}/src"
     "${PROJECT_SOURCE_DIR}/src/detent_authority")
   target_link_libraries(release_config_dump PRIVATE detent_authority_service detent::relay_config
-    detent::delivery_config detent_cli detent::local_view)
+    detent::delivery_config detent_cli detent_logging detent::local_view)
   add_test(NAME test_release_config_effective
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_dump.sh $<TARGET_FILE:release_config_dump>
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config

@@ -37,11 +37,14 @@ render() { # SRC OUT: the templates filled, each file private; the minimal ones 
 render "$corpus" "$root/full"
 [ ! -d "$corpus/minimal" ] || render "$corpus/minimal" "$root/minimal"
 
+# The dumper runs in an environment of its own: no DETENT_* override, and the default directories
+# under ROOT.
 dump() { # SET FILE ROLE [ARG]: DUMPER's lines for SET/FILE, each prefixed by SET/FILE
 	local set=$1 file=$2 role=$3
 	shift 3
 	[ -f "$root/$set/$file" ] || return 0
-	"$dumper" "$role" "$root/$set/$file" "$@" >"$root/out.txt" 2>"$root/err.txt" ||
+	env -i PATH="$PATH" HOME="$root/home" XDG_RUNTIME_DIR="$root/run" XDG_STATE_HOME="$root/state" \
+		"$dumper" "$role" "$root/$set/$file" "$@" >"$root/out.txt" 2>"$root/err.txt" ||
 		fail "$set/$file does not load: $(cat "$root/err.txt")"
 	sed "s|^|$set/$file: |" "$root/out.txt" >>"$root/raw.txt"
 }

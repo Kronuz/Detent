@@ -1,7 +1,16 @@
 // A4's test-only configuration dumper (tests/release/compat/README.md): links each loader and prints
-// the configuration it parsed, one `key=value` line per configuration key, defaults included.
+// the configuration it parsed, one `key=value` line per configuration key, defaults included. The
+// daemons' process settings (`process.` keys) come from each main.cc's own process namespace, the
+// code the binary runs, compiled here without the rest of main.cc.
 //   release_config_dump authority FILE | relay FILE | managed FILE GENERATION_DIR | agent FILE
+#define DETENT_PROCESS_SETTINGS_ONLY 1
+#include "detent_agent/main.cc"
+#include "detent_authority/main.cc"
+#include "detent_relay/main.cc"
+
 #include "detent_agent/config.hh"
+#include "detent_agent/managed_host.hh"
+#include "detent_agent/reader_capacity.hh"
 #include "detent_authority/service.hh"
 #include "detent_delivery/configuration.hh"
 #include "detent_relay/configuration.hh"
@@ -14,6 +23,7 @@
 #include <sstream>
 #include <string>
 #include <type_traits>
+#include <vector>
 
 namespace {
 template <class T> struct is_duration : std::false_type {};
@@ -54,6 +64,12 @@ template <class List> std::string joined(const List &list) {
 		out += (out.empty() ? "" : ",") + show(item);
 	return out;
 }
+void put_logging(const detent_logging::Settings &logging) {
+	put("process.log_level", logging.level);
+	put("process.color", logging.color);
+	put("process.color_depth", logging.color_depth);
+}
+
 void put_tls(const std::string &key, const reactor::tls::Options &tls) {
 	put(key + ".certificate", tls.certificate);
 	put(key + ".key", tls.private_key);
@@ -61,6 +77,16 @@ void put_tls(const std::string &key, const reactor::tls::Options &tls) {
 }
 
 void authority(const std::filesystem::path &file) {
+	const auto p = detent::authority::process::parse({"--config", file.string()});
+	put_logging(p.logging);
+	put("process.runtime_dir", p.runtime_dir);
+	put("process.port", p.port);
+	put("process.reactors", p.reactors);
+	put("process.max_clients", p.max_clients);
+	put("process.max_in_flight", p.max_in_flight);
+	put("process.idle_timeout_ms", p.idle_timeout);
+	put("process.shutdown_timeout_ms", p.shutdown_timeout);
+	put("process.upstream_ca", p.upstream_ca);
 	const auto o = detent::authority::load_service_options(file);
 	const auto &node = o.node;
 	put("cluster", node.context.cluster);
@@ -148,6 +174,14 @@ void authority(const std::filesystem::path &file) {
 }
 
 void relay(const std::filesystem::path &file) {
+	const auto p = detent::relay::process::parse({"--config", file.string()});
+	put_logging(p.logging);
+	put("process.runtime_dir", p.runtime_dir);
+	put("process.reactors", p.host.reactors);
+	put("process.max_clients", p.host.max_clients);
+	put("process.max_in_flight", p.host.max_in_flight);
+	put("process.idle_timeout_ms", p.host.idle_timeout);
+	put("process.shutdown_timeout_ms", p.host.shutdown_timeout);
 	const auto o = detent::relay::load_host_options(file);
 	put("endpoint", o.endpoint);
 	put("hostname", o.hostname);
@@ -219,8 +253,29 @@ void managed(const std::filesystem::path &file, const std::filesystem::path &dir
 }
 
 void agent(const std::filesystem::path &file) {
-	for (const auto &[flag, value] : detent_agent::load_config({"--config", file.string()}))
+	std::vector<std::string> args{"--config", file.string()};
+	const auto p = detent_agent::process::load(args);
+	for (const auto &[flag, value] : p.config)
 		put(flag, value);
+	put_logging(p.logging);
+	put("process.runtime_dir", detent_agent::process::runtime_dir(p));
+	put("process.managed", p.managed);
+	put("process.generation_dir", p.generation_dir);
+	put("process.shutdown_timeout_ms",
+		detent_agent::process::shutdown_timeout(p, args).value_or(detent_agent::ManagedSettings{}.shutdown_timeout));
+	const bool prepared = detent_agent::process::prepared_reader(p, args);
+	put("process.reader_validation", prepared ? "prepared" : "full");
+	const detent_agent::ReaderCapacity capacity(
+		[&](const std::string &flag, const char *env) { return detent_agent::process::setting(p, args, flag, env); },
+		prepared);
+	const auto &limits = capacity.limits();
+	put("process.reader.bytes", limits.bytes);
+	put("process.reader.strings", limits.strings);
+	put("process.reader.namespaces", limits.namespaces);
+	put("process.reader.records", limits.records);
+	put("process.reader.overrides", limits.overrides);
+	put("process.reader.pages", limits.pages);
+	put("process.reader.segments", limits.segments);
 }
 } // namespace
 
