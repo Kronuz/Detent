@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: waiting on jobs 261216-185212-dd873b 261216-185215-a4a886 261216-185219-a39d06 261216-185222-e2e109
+State: fixing F1 F3 F4 N1 N4 (correctness review CHANGES at 1886e91)
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -61,10 +61,18 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   read the fence as "refused". consensus:33107bd: each outcome names a fence, and the follower that
   refused RFTM3 must persist the next RFTM1 frame. Mutant regenerated at 944de67.
 
+- 2026-12-16 round 5 (review fix round, fresh contributor). consensus:a3607bd code + tests:
+  F1 `received()` in membership.h (codec, RFTSNP descriptor and its RFTM, RFTXFR frame and
+  prefix; is_transfer takes any RFTXFR version); F3 Worker passes `admit` judging
+  `frontier.closed` (RFTHARD); N1 Links refuses raised floors / wire_max (CONSENSUS_SPOOF_VERSIONS
+  in hello_test). Tests: worker_test hostile_transfer_frames, driver_test write_version_knob,
+  driver_close_test closed_unknown_hard, links_test version_floor. consensus:8ce8c18 hello.md
+  (Received versions, shared-Host order, floor refusal) and 6 mutants. Probe 261216-191749-eed354.
+
 ## Next
 
-1. When the jobs end: paste `campaign brief`'s Evidence table, read each result whole (a
-   fails-without "failed" means the mutant survived), write the Result.
+1. Probe 261216-191749-eed354 green, then: cancel a4a886/e2e109 (33107bd, superseded), submit
+   plain A1/A2-A4 runs, the six mutants' fails-without, `campaign verify --for A6`, push.
 
 ## Blocked on
 
