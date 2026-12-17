@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: waiting on jobs 261216-223933-a2acf3 261216-223939-153f90
+State: waiting on jobs 261216-223933-a2acf3 261216-223939-153f90 261216-224334-2a0309 261216-224335-e955f7 261216-224335-f70315 261216-224336-e1b5c5 261216-224337-87dc4c
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -125,6 +125,9 @@ journal pin, and the only test change (closed_unknown_checkpoint) is new, outsid
 - F4: stands on driver-drops-write-version -192452-b1e338 and driver-skips-open-groups
   -192457-98024e (driver.h, driver_test unchanged).
 - A6: suite 261216-223933-a2acf3 at c7b919a (campaign verify).
+- Plain reruns at c7b919a (the journal pin changed, so brief counts round 5's plain jobs as other
+  code): A1 261216-224334-2a0309 (node_hello, hello_*), A2,A3 -224335-e955f7 (compat, lazy_noop),
+  F1 worker -224335-f70315, F3,F4 driver+driver_close -224336-e1b5c5, N1 links+codec -224337-87dc4c.
 Examined: probes 261216-221958-c8ec28 (at 7aa2bf1, 1 FAIL: the RFTBCKP3 expectation, fixed in
 c7b919a) and -221959-4d2bc6 (the same FAIL plus the 3 expected RFTBCKP4 checks at mutant f2678e3).
 
@@ -135,8 +138,10 @@ Earlier rounds' superseded jobs: journal history.
 
 | Criterion | Evidence |
 |---|---|
-| A1-A4 | round 5 jobs above (F1, F2, F4 code unchanged); F3 RFTBCKP: 261216-223939-153f90 (pending) |
-| A6 | pending: suite 261216-223933-a2acf3 at consensus:c7b919a; CI on its push |
+| A1 | pending at consensus:c7b919a: 261216-224334-2a0309, 261216-224337-87dc4c |
+| A2 | pending: 261216-224335-e955f7 |
+| A3 | pending: 261216-224335-e955f7, 261216-224336-e1b5c5; fails-without 261216-223939-153f90 (F3 RFTBCKP) |
+| A4 | pending: 261216-224335-f70315, 261216-224336-e1b5c5, 261216-224337-87dc4c; round-5 mutants above stand |
 | A5 | [artifact] consensus:1886e91 `docs/mechanisms/hello.md` (Bytes, Refusals, Versions, The floor never rises, The write-version knob, Stored versions incl. RFTM) and `docs/mechanisms/admission.md` (review N1, N4 of consensus-peers-spki) |
 
 ## Result
