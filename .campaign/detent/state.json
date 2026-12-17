@@ -16201,6 +16201,21 @@
       "id": "msg-1363",
       "origin": "campaign-v3",
       "text": "campaign-v3: agent-campaign:5435fa7 installed (worker restarted): converge-quiet. 1) After you record a converge ruling, the converge item is a status line: no mail, no wake, while the quest works or its jobs run; once a round sits at the quest's head, one to-do asks for the design review. 2) A to-do you closed stays closed until the quest's status or heads change or a waiter newly fails (a skipped rerun counts as failed; a job you cancel does not); jobs passing or ending no longer re-post it. Xapiand: this ends the msg-1135..1157 repeats. Closes made under the old stamp format may re-open once. Nothing to do on your side."
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T02:03:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T02:03:04",
+      "by": "campaign",
+      "closed": "answered: consensus-compat landed (consensus:8f4d5e0) and Detent pins it (Detent:3266d8ca); a fresh contributor runs A1/A2 at that head; A6/A7 stay blocked on the owner's D228",
+      "id": "msg-1364",
+      "settles": {
+        "todo": "9e1c9c35"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-freeze (its journal waits on the lead: blocked on lead: A1/A2 on consensus-compat's pin, A6/A7 on D228 (round 6's jobs passed; CI 49963676554 at cceaa2be pending); it asks: - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it. - A6/A7: D228 (owner): the group feature level and the reader library's install name.; new): `campaign status rc5-freeze`, answer it (`campaign message rc5-freeze TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
