@@ -36,9 +36,10 @@ read -r p1 p2 p3 q1 q2 q3 <"$root/ports2"
 publisher=("$p1" "$p2" "$p3")
 peer=("$q1" "$q2" "$q3")
 
-# One leaf per voter under the run's CA: each voter pins the others' SPKI.
+# One leaf per voter under the run's CA: each voter pins the others' SPKI. The certificates carry
+# lib.sh's key identifiers and minimal request configuration, which macOS's curl verifies.
 leaf() { # NAME
-	openssl req -sha256 -new -newkey rsa:2048 -nodes -subj /CN=localhost -keyout "$TLS/$1.key" \
+	openssl req -config "$TLS/request.cnf" -sha256 -new -newkey rsa:2048 -nodes -subj /CN=localhost -keyout "$TLS/$1.key" \
 		-out "$TLS/$1.csr" >/dev/null 2>&1 || fail "setup: $1 request"
 	openssl x509 -sha256 -req -in "$TLS/$1.csr" -CA "$TLS/ca.pem" -CAkey "$TLS/ca.key" -CAcreateserial \
 		-days 2 -extfile "$TLS/leaf.ext" -out "$TLS/$1.pem" >/dev/null 2>&1 || fail "setup: $1 certificate"
@@ -46,10 +47,11 @@ leaf() { # NAME
 	openssl x509 -in "$TLS/$1.pem" -noout -pubkey | openssl pkey -pubin -outform der |
 		openssl dgst -sha256 | sed 's/^.*= *//'
 }
-openssl req -sha256 -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=Detent-Peers-CA -keyout "$TLS/ca.key" \
-	-out "$TLS/ca.pem" -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign \
-	>/dev/null 2>&1 || fail "setup: CA"
-printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth,clientAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\n' >"$TLS/leaf.ext"
+printf '[req]\ndistinguished_name=dn\n[dn]\n' >"$TLS/request.cnf"
+openssl req -config "$TLS/request.cnf" -sha256 -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=Detent-Peers-CA \
+	-keyout "$TLS/ca.key" -out "$TLS/ca.pem" -addext basicConstraints=critical,CA:TRUE \
+	-addext keyUsage=critical,keyCertSign,cRLSign -addext subjectKeyIdentifier=hash >/dev/null 2>&1 || fail "setup: CA"
+printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth,clientAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n' >"$TLS/leaf.ext"
 pins=()
 for i in 1 2 3; do pins+=("$(leaf "voter$i")"); done
 
