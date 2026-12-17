@@ -16031,6 +16031,21 @@
         "todo": "af28c5cf"
       },
       "text": "to do, critical path first:\ntodo: review consensus-compat (its journal says waiting on jobs 261216-173821-9f83ec 261216-174305-9e970b 261216-174314-306b20 261216-174317-8c8081 261216-174320-bd85b8 261216-174323-29e385 261216-174327-6df4df 261216-174330-10ac1a 261216-174333-b3b077 261216-174338-3cda98 261216-174342-5aa8dc 261216-174349-d47c17 261216-174355-f1e9c8 261216-174402-aaa1ce 261216-174408-9d28dd 261216-174417-1113fe; then launch its correctness review; new): `campaign set consensus-compat status=review`\ntodo: converge rc5-freeze (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge rc5-freeze --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T18:55:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T18:55:44",
+      "by": "campaign",
+      "closed": "msg-1350 answered: file added; consensus pin and D228 remain the owner's and consensus-compat's",
+      "id": "msg-1353",
+      "settles": {
+        "todo": "852cd77b"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-freeze (its journal waits on the lead: blocked on lead: msg-1350 (tests/detent_agent/test_agent_cli.cmake into the set, for the ruling at 7d1a3bf2); A1/A2 on consensus-compat's pin, A6/A7 on D228; it asks: - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it. - A6/A7: D228 (owner): the group feature level and the reader library's install name. - msg-1350 (to the lead): add tests/detent_agent/test_agent_cli.cmake to the set; the ruling's config.cc change breaks its th\u2026; new): `campaign status rc5-freeze`, answer it (`campaign message rc5-freeze TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
