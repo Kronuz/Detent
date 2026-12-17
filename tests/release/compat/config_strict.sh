@@ -50,10 +50,9 @@ for path in "$config"/*.json; do
 		chmod 0600 "$config/$file"
 		out=$(load "$file" 2>&1) && status=0 || status=$?
 		[ "$status" != 0 ] || fail "$file: an unknown key at '${where:-top}' loads (exit 0): $out"
-		# The refusal names the key: the role loaders' `unknown field "KEY"` (json_fields_internal.hh),
-		# the process loader's `unknown field: KEY` (detent_cli/config.cc).
+		# The refusal names the key one way in every loader: `unknown field "KEY"` (json_fields_internal.hh).
 		case $out in
-		*"unknown field \"x_unknown_field\""* | *"unknown field: x_unknown_field"*) ;;
+		*"unknown field \"x_unknown_field\""*) ;;
 		*) fail "$file: an unknown key at '${where:-top}' exits $status without naming x_unknown_field: $out" ;;
 		esac
 		[ -z "$(daemons)" ] || fail "$file: a daemon runs after the refusal at '${where:-top}': $(daemons)"
