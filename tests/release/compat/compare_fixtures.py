@@ -213,6 +213,35 @@ def line_shape(line: str) -> str:
     return re.sub(r"[0-9]+", "N", re.sub(r"\b[0-9a-f]{8,}\b", "H", line))
 
 
+def identical(a: Any, b: Any) -> bool:
+    """JSON values equal in type and value: 2, 2.0 and true differ, as they do to a strict client."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(identical(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(identical(x, y) for x, y in zip(a, b, strict=True))
+    return a == b
+
+
+def refuse_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError(f"duplicate JSON field {key!r}")
+        out[key] = value
+    return out
+
+
+def refuse_constant(name: str) -> Any:
+    raise ValueError(f"non-standard JSON constant {name}")
+
+
+def loads(data: str | bytes) -> Any:
+    """JSON as a strict client reads it: a duplicate field or NaN/Infinity is refused."""
+    return json.loads(data, object_pairs_hook=refuse_duplicates, parse_constant=refuse_constant)
+
+
 class Comparison:
     def __init__(self) -> None:
         self.failures = 0
@@ -222,7 +251,7 @@ class Comparison:
         self.failures += 1
 
     def same(self, what: str, expected: Any, actual: Any) -> bool:
-        if expected == actual:
+        if identical(expected, actual):
             return True
         self.fail(
             f"{what}: expected {json.dumps(expected, sort_keys=True)[:400]}, got {json.dumps(actual, sort_keys=True)[:400]}"
@@ -335,11 +364,14 @@ def compare_exchange(c: Comparison, expected: dict[str, Any], actual: dict[str, 
     if not a or not b:
         c.same(f"{what}: body", a.hex(), b.hex())
     elif route == "/health" and kind == "application/json" and masked("health", route, "*"):
-        missing = sorted(key_paths(json.loads(a)) - key_paths(json.loads(b)))
+        missing = sorted(key_paths(loads(a)) - key_paths(loads(b)))
         if missing:
             c.fail(f"{what}: health fields missing: {', '.join(missing[:20])}")
     elif kind == "application/json":
-        c.tree(f"{what}: body", mapped(json.loads(a)), json.loads(b))
+        try:
+            c.tree(f"{what}: body", mapped(loads(a)), loads(b))
+        except ValueError as error:
+            c.fail(f"{what}: body: {error}")
     elif kind == "application/vnd.detent.layouts":
         left, right = layouts_shape(decode_layouts(a), route), layouts_shape(decode_layouts(b), route)
         c.tree(f"{what}: layouts", mapped(left), right)
@@ -453,7 +485,7 @@ def compare_sets(a_dir: str, b_dir: str) -> int:
     ids = {a_ids[k]: b_ids[k] for k in ("CLUSTER", "GROUP", "EPOCH")}
     failures = compare_transcript(lines(f"{a_dir}/transcript.jsonl"), lines(f"{b_dir}/transcript.jsonl"), ids)
     with open(f"{a_dir}/state.json", encoding="utf-8") as x, open(f"{b_dir}/state.json", encoding="utf-8") as y:
-        expected, actual = json.load(x), json.load(y)
+        expected, actual = loads(x.read()), loads(y.read())
     mapping = dict(ids)
     for left, right in zip(
         expected["authority layouts"].get("entries", []), actual["authority layouts"].get("entries", []), strict=False
@@ -468,16 +500,20 @@ def compare_sets(a_dir: str, b_dir: str) -> int:
 
 
 def compare_consumer(state: dict[str, Any], output: str) -> int:
-    """A consumer's probe lines against the SDK's reads: each value equal, each miss a miss."""
+    """A consumer's probe lines against the SDK's reads: each value equal, each miss the SDK's status
+    (`exit 1: ERR missing: KEY` is `!missing`)."""
     c = Comparison()
     got = dict(line.split("\t", 1) for line in output.splitlines() if "\t" in line)
     for label, expected in state["sdk"].items():
         actual = got.get(label)
+        miss = re.fullmatch(r"exit [0-9]+: ERR ([a-z_]+): .*", expected)
         if actual is None:
             c.fail(f"consumer {label}: not read")
-        elif expected.lstrip("-").isdigit() or not actual.startswith("!"):
+        elif expected.lstrip("-").isdigit():
             c.same(f"consumer {label}", expected, actual)
-        else:
+        elif miss is None:
+            c.fail(f"consumer {label}: the fixture's SDK read {expected!r} is neither a value nor a miss")
+        elif c.same(f"consumer {label}", f"!{miss.group(1)}", actual):
             print(f"PASS consumer {label}: {actual[1:]}")
     if c.failures == 0:
         print(f"PASS consumer: {len(state['sdk'])} probes read as the fixture's SDK reads")
@@ -491,24 +527,24 @@ def identity_env(path: str) -> dict[str, str]:
 
 def lines(path: str) -> list[dict[str, Any]]:
     with open(path, encoding="utf-8") as stream:
-        return [json.loads(line) for line in stream if line.strip()]
+        return [loads(line) for line in stream if line.strip()]
 
 
 def main(argv: list[str]) -> int:
     if len(argv) >= 3 and argv[0] == "state":
         sections = argv[4].split(",") if len(argv) == 5 and argv[3] == "--sections" else None
         with open(argv[1], encoding="utf-8") as a, open(argv[2], encoding="utf-8") as b:
-            failures = compare_state(json.load(a), json.load(b), sections)
+            failures = compare_state(loads(a.read()), loads(b.read()), sections)
     elif len(argv) == 3 and argv[0] == "transcript":
         failures = compare_transcript(lines(argv[1]), lines(argv[2]))
     elif len(argv) == 3 and argv[0] == "consumer":
         with open(argv[1], encoding="utf-8") as a, open(argv[2], encoding="utf-8") as b:
-            failures = compare_consumer(json.load(a), b.read())
+            failures = compare_consumer(loads(a.read()), b.read())
     elif len(argv) == 3 and argv[0] == "sets":
         failures = compare_sets(argv[1], argv[2])
     elif len(argv) == 3 and argv[0] == "written":
         with open(argv[1], encoding="utf-8") as a, open(argv[2], encoding="utf-8") as b:
-            failures = compare_written(json.load(a)["agent store"], json.load(b)["agent store"])
+            failures = compare_written(loads(a.read())["agent store"], loads(b.read())["agent store"])
     else:
         print(__doc__)
         return 2

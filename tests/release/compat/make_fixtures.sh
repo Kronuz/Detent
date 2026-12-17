@@ -15,9 +15,14 @@ record=0
 if [ "${1:-}" = --record ]; then record=1; shift; fi
 usage="usage: make_fixtures.sh [--record] BINDIR OUT"
 out=$(cd "${2:?$usage}" && pwd -P)
-case $out/ in
-*/tests/release/fixtures/*) [ "$record" = 1 ] || fail "setup: $out holds committed fixtures; pass --record to rewrite them" ;;
-esac
+# By identity, not text: a symlink or another letter case (APFS) names the same directory.
+committed=$here/../fixtures
+dir=$out
+while [ "$record" = 0 ]; do
+	[ ! "$dir" -ef "$committed" ] || fail "setup: $out holds committed fixtures; pass --record to rewrite them"
+	[ "$dir" != / ] || break
+	dir=$(dirname "$dir")
+done
 [ -f "$out/knobs.json" ] || fail "setup: $out/knobs.json is missing"
 fixture_setup "${1:?$usage}" "$out/knobs.json"
 

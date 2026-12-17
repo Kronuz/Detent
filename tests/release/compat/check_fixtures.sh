@@ -49,13 +49,15 @@ recovers "agent store: the agent opens agent.tar" start_agent
 wait_until "$READY_SECONDS" "agent: holds every namespace at the authority's revision" agent_current
 pass "agent: holds every namespace at the authority's revision"
 agent_refused=0
-if grep -qi 'layout' "$root/fixtures/agent-run/agent.log" 2>/dev/null; then
-	note "$(grep -i 'layout' "$root/fixtures/agent-run/agent.log" | head -n 1)"
+if grep -q 'agent store table: layout' "$root/fixtures/agent-run/agent.log" 2>/dev/null; then
+	note "$(grep 'agent store table: layout' "$root/fixtures/agent-run/agent.log" | head -n 1)"
 	agent_refused=1
 fi
 collect_state "$root/state.json"
 check "the recovered state equals the fixtures'" compare state "$fixtures/state.json" "$root/state.json" \
 	--sections "authority read,authority layouts,relay layouts,sdk,status"
+check "every history file the layouts list is served as archived" transcript files --archive "$root/fixtures/state/authority.history" \
+	--port "$port" --relay-port "$relay_port" --ca "$TLS/ca.pem" --identity "$IDENTITY_FILE" --knobs "$KNOBS"
 
 # BINDIR's agent writes on the store it read: one more publication, then `selected` decoded by
 # release 1's layout, the `change` words and the leases by value.

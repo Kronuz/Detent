@@ -68,18 +68,23 @@ fixtures still fails. The cases:
    and agent on PREV's directories, and HEAD's servers on PREV's requests.
 3. **Backward.** PREV's `make_fixtures.sh HEAD_BIN`, then its `check_fixtures.sh PREV_BIN` on them:
    a one-release rollback. With equal storage stamps (`authority.history/format`) the state must be
-   the same; a refusal passes only when HEAD's stamp is newer and the text is
-   `authority storage format error: ...`. The job prints which outcome it took.
+   the same; a refusal passes only when HEAD's stamp is newer and the text is the stamp's own,
+   `authority storage format error: DIR is in storage format HEAD; this build reads storage format
+   PREV; run a Detent release that reads format HEAD ...`. The job prints which outcome it took.
 4. **Round trip.** `fixture_roundtrip.sh`: PREV's authority, relay, agent and SDK write the corpus;
    the SDK, the agent, the relay and the voter move to HEAD in D5's order, HEAD writes `upgrade`,
    and they move back to PREV in reverse. Each step must read every acknowledged value; the relay
    and the agent may instead refuse once and rebuild, which the log reports.
-5. **Consumer.** `tests/release/install/consumer.c` built against PREV's headers runs on HEAD's
-   `libdetent_reader` and reads PREV's agent store; its values must equal PREV's SDK reads. The
-   Python and Rust bindings' tests are not run here.
+5. **Consumer.** Three consumers built at PREV run on HEAD's `libdetent_reader` and read PREV's
+   agent store: `tests/release/install/consumer.c` (PREV's headers), `consumer.py` (PREV's Python
+   binding) and `rust-consumer` (PREV's Rust binding). Each prints the `detent_version()` it
+   loaded, which must carry HEAD's commit, and its values and misses must equal PREV's SDK reads,
+   a miss by its exact status. Then PREV's Python and Rust binding tests (the scenarios) run on
+   HEAD's library.
 6. **Configuration, CLI and operator.** PREV's `config_corpus.sh`, `config_strict.sh`,
    `cli_flags.sh` (PREV's goldens and PREV's binaries) and `operator.sh`.
-7. **Peers.** PREV's `peers.sh PREV_BIN HEAD_BIN`.
+7. **Peers.** PREV's `peers.sh PREV_BIN HEAD_BIN`: the voters agree on their committed index,
+   revision and knob count, and each voter's `/read` answers the values written.
 
 At release 1 PREV is the candidate commit, so every case runs head against head. Submit it as
 `campaign job submit --ref PREV=<tag> --inputs cmake/dependencies.json -- bash -c 'tests/release/compat/cross_version.sh "$JOB_REF_PREV" .'`;
@@ -87,8 +92,12 @@ the dependency pins are among its inputs, so a pin bump voids a passed run.
 
 ## What a comparison masks
 
-The state of a recovered directory is compared field by field, random ids included: the same
-directory keeps its incarnations and file names. `--status` is compared by shape: equal exit codes,
+JSON compares as a strict client reads it: a leaf by type and value (`2`, `2.0` and `true` differ),
+and an answer with a duplicate field or `NaN` fails (`test_release_comparators`). The state of a
+recovered directory is compared field by field, random ids included: the same directory keeps its
+incarnations and file names, and every history file the recovered authority's and relay's layouts
+list is fetched through `/history/file` and must match its layout's size and SHA-256 and, for the
+authority, the archived bytes (`test_release_fixtures_mutated` flips one byte in each archive). `--status` is compared by shape: equal exit codes,
 and the previous release's JSON key paths and text lines (digits as `N`, hex ids as `H`) a subset of
 the next one's, since a release may add and never remove.
 

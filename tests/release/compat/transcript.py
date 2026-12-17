@@ -7,6 +7,7 @@
                         --detent BIN --agent-config FILE [--sdk-only]
     transcript.py publish OUT --generation G --port P --ca CA --identity ENV --knobs KNOBS
     transcript.py store DIRECTORY OUT
+    transcript.py files --archive HISTORY --port P --relay-port R --ca CA --identity ENV --knobs KNOBS
     transcript.py synced --port P --relay-port R --ca CA --identity ENV --knobs KNOBS
 
 PHASE is `authority` (the voter's routes) or `relay` (the relay's). `record` appends each exchange
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import http.client
 import importlib.util
 import json
@@ -485,6 +487,46 @@ def store_section(args: argparse.Namespace) -> int:
     return 0
 
 
+def files(args: argparse.Namespace) -> int:
+    """Every history file the authority's and the relay's layouts list, fetched through /history/file:
+    its size and SHA-256 the layout's, and an authority file's bytes the voter directory's."""
+    knobs = json.loads(Path(args.knobs).read_text())
+    ids = identity(args.identity)
+    failures = checked = 0
+    for who, port, token in (("authority", args.port, "reader"), ("relay", args.relay_port, "relay")):
+        client = Client(port, args.ca, ids)
+        table = client.layouts(knobs["namespaces"], token)
+        if table is None:
+            print(f"FAIL files: the {who} answers no layouts")
+            failures += 1
+            continue
+        for entry in compare.decode_layouts(table)["entries"]:
+            for file in entry["files"]:
+                what = f"{who} {entry['name']} {file['name']}"
+                body = json_bytes({"namespace": entry["name"], "name": file["name"]})
+                status, _, data = client.send("POST", ROUTES["file"], token, body)
+                archived = Path(args.archive) / file["name"]
+                if status != 200:
+                    print(f"FAIL files: {what}: status {status}")
+                elif len(data) != file["size"] or hashlib.sha256(data).hexdigest() != file["digest"]:
+                    print(
+                        f"FAIL files: {what}: {len(data)} bytes, SHA-256 {hashlib.sha256(data).hexdigest()}; "
+                        f"the layout lists {file['size']} bytes, {file['digest']}"
+                    )
+                elif who == "authority" and (not archived.is_file() or archived.read_bytes() != data):
+                    print(f"FAIL files: {what}: the answer is not {archived}'s bytes")
+                else:
+                    checked += 1
+                    continue
+                failures += 1
+    if checked == 0:
+        print("FAIL files: no history file listed")
+        failures += 1
+    if failures == 0:
+        print(f"PASS files: {checked} history files served as their layouts and the voter directory hold them")
+    return 1 if failures else 0
+
+
 def synced(args: argparse.Namespace) -> int:
     knobs = json.loads(Path(args.knobs).read_text())
     ids = identity(args.identity)
@@ -495,9 +537,9 @@ def synced(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["record", "replay", "publish", "state", "store", "synced"])
+    parser.add_argument("command", choices=["record", "replay", "publish", "state", "store", "files", "synced"])
     parser.add_argument("rest", nargs="*")
-    for option in ("--ca", "--identity", "--knobs", "--detent", "--agent-config", "--status-dir"):
+    for option in ("--ca", "--identity", "--knobs", "--detent", "--agent-config", "--status-dir", "--archive"):
         parser.add_argument(option)
     parser.add_argument("--port", type=int)
     parser.add_argument("--relay-port", type=int)
@@ -519,6 +561,8 @@ def main() -> int:
     if args.command == "state":
         (args.out,) = args.rest
         return state(args)
+    if args.command == "files":
+        return files(args)
     return synced(args)
 
 

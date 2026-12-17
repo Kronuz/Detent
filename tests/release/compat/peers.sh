@@ -105,13 +105,25 @@ field() { # NAME JSON: a top-level field of a health document
 }
 all_ready() { local p; for p in "${publisher[@]}"; do health "$p" | grep '"ready":true' >/dev/null || return 1; done; }
 
-# The group agrees: every voter at the same committed index, revision and knob count, at WANT knobs.
+# Each voter's committed entries by value: its /read of k1..kWANT, every key at the value written.
+values() { # PORT WANT
+	local keys
+	keys=$(seq -s, -f "\"$NAMESPACE:k%g\"" 1 "$2")
+	api "$config" "$1" read "\"namespace\":\"$NAMESPACE\",\"keys\":[$keys]" 2>/dev/null |
+		"$python" -I -c 'import json, sys
+answer, want, ns = json.load(sys.stdin), int(sys.argv[1]), sys.argv[2]
+knobs = {k: v["default"] for k, v in answer["knobs"].items()}
+sys.exit(0 if knobs == {f"{ns}:k{i}": i for i in range(1, want + 1)} else 1)' "$2" "$NAMESPACE"
+}
+# The group agrees: every voter at the same committed index, revision and knob count, at WANT knobs,
+# and each voter's entries the values written.
 agreed() { # WANT
 	local p doc first="" line
 	for p in "${publisher[@]}"; do
 		doc=$(health "$p") || return 1
 		line="$(field committed "$doc") $(field revision "$doc") $(field knobs "$doc")"
 		[ "$(field knobs "$doc")" = "$1" ] || return 1
+		values "$p" "$1" || return 1
 		if [ -z "$first" ]; then first=$line; elif [ "$line" != "$first" ]; then return 1; fi
 	done
 	echo "$first"

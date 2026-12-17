@@ -42,9 +42,9 @@ build() { # CHECKOUT BINDIR: CHECKOUT's binaries and reader library, linked into
 		"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g" "-DCMAKE_CXX_COMPILER=${CXX:-/usr/bin/clang++}" \
 		"-DCMAKE_C_COMPILER=${CC:-/usr/bin/clang}" -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON \
 		-DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF \
-		-DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON -DDETENT_INSTALL_TESTING=ON >"$log" 2>&1 &&
+		-DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON -DDETENT_INSTALL_TESTING=ON -DDETENT_BUILD_PYTHON=ON >"$log" 2>&1 &&
 		cmake --build "$build" -j"${JOBS:-4}" --target detent-authority detent-relay detent-agent detent-reader \
-			detent_reader_shared >>"$log" 2>&1 ||
+			detent_reader_shared detent_testing_shared detent_python >>"$log" 2>&1 ||
 		{ grep -E 'error|Error' "$log" | head -n 40; return 1; }
 	# The configuration dumper (A4), when this checkout has one.
 	if grep -q release_config_dump "$checkout/tests/CMakeLists.txt" 2>/dev/null; then
@@ -60,6 +60,7 @@ build() { # CHECKOUT BINDIR: CHECKOUT's binaries and reader library, linked into
 	found=$(find "$build" -type f -name release_config_dump -perm -u+x | head -n 1)
 	[ -z "$found" ] || ln -sf "$found" "$bindir/release_config_dump"
 	ln -sfn "$build/src/detent_reader" "$bindir/lib"
+	ln -sfn "$build" "$bindir/build"
 	ln -sfn "$build/generated/include" "$bindir/generated"
 }
 
@@ -105,7 +106,8 @@ if run "backward setup: HEAD writes PREV's fixture set" "$compat/make_fixtures.s
 	if [ "$status" = 0 ]; then
 		echo "PASS cross-version: backward: PREV holds HEAD's state (stamps ${prev_stamp:-none} and ${head_stamp:-none})"
 	elif [ -n "$prev_stamp" ] && [ -n "$head_stamp" ] && [ "$head_stamp" -gt "$prev_stamp" ] &&
-		{ grep -rh 'authority storage format error: ' "$root/backward.txt" ${kept:+"$kept"} 2>/dev/null | head -n 1 | grep .; }; then
+		{ grep -rhE "authority storage format error: .* is in storage format $head_stamp; this build reads storage format $prev_stamp; run a Detent release that reads format $head_stamp " \
+			"$root/backward.txt" ${kept:+"$kept"} 2>/dev/null | head -n 1 | grep .; }; then
 		echo "PASS cross-version: backward: PREV refused HEAD's newer storage stamp $head_stamp by its text"
 	else
 		echo "FAIL cross-version: backward: PREV on HEAD's fixtures and transcript (exit $status; stamps ${prev_stamp:-none} and ${head_stamp:-none})"
@@ -117,25 +119,85 @@ fi
 # reopens them and reads every acknowledged value.
 optional fixture_roundtrip.sh "round trip: PREV, HEAD, PREV on the same directories" "$prev_bin" "$head_bin" "$fixtures/knobs.json"
 
-# 4. A consumer built at PREV against HEAD's reader library, on PREV's agent store.
-consumer() {
-	local store=$root/consumer-store probes
-	mkdir -p "$store"
-	tar -C "$store" -xpf "$fixtures/agent.tar" || return 1
+# 4. Consumers built at PREV against HEAD's reader library, on PREV's agent store: the C consumer and
+# the Python and Rust bindings' consumers read every probe as PREV's SDK did, each naming the library
+# it loaded (HEAD's commit); then PREV's binding tests (the scenarios) run on HEAD's library.
+head_version=$(git -C "$head" rev-parse HEAD)
+# Exports, not env(1): macOS drops DYLD_* when it starts a protected binary such as /usr/bin/env.
+on_head() { (export DYLD_LIBRARY_PATH=$head_bin/lib LD_LIBRARY_PATH=$head_bin/lib && "$@"); }
+consumer_probes() {
+	python3 -I -c 'import json, sys
+for p in json.load(open(sys.argv[1]))["reads"]:
+    print(",".join([p["key"]] + [f"{o}={p[o]}" for o in ("hash", "switch") if o in p]))' "$fixtures/knobs.json"
+}
+# NAME OUTPUT: OUTPUT's first line is HEAD's detent_version(); the rest compare with PREV's SDK reads
+consumer_compare() {
+	local loaded
+	loaded=$(head -n 1 "$2")
+	case $loaded in
+	*+"$head_version") echo "PASS consumer $1: loaded HEAD's library ($loaded)" ;;
+	*) echo "FAIL consumer $1: loaded '$loaded', not HEAD's library (+$head_version)"; return 1 ;;
+	esac
+	python3 -I "$compat/compare_fixtures.py" consumer "$fixtures/state.json" "$2"
+}
+consumer_store() {
+	rm -rf "$root/consumer-store" && mkdir -p "$root/consumer-store" && tar -C "$root/consumer-store" -xpf "$fixtures/agent.tar"
+}
+consumer_c() {
+	local probes
+	consumer_store || return 1
 	${CC:-cc} -std=c11 -Wall -Werror -I"$prev/include" -I"$prev_bin/generated" "$prev/tests/release/install/consumer.c" \
 		-L"$prev_bin/lib" -ldetent_reader -o "$root/consumer" || return 1
-	probes=$(python3 -I -c 'import json, sys
-for p in json.load(open(sys.argv[1]))["reads"]:
-    print(",".join([p["key"]] + [f"{o}={p[o]}" for o in ("hash", "switch") if o in p]))' "$fixtures/knobs.json") || return 1
+	probes=$(consumer_probes) || return 1
+	on_head "$root/consumer" >"$root/consumer-c.txt" || return 1
 	# shellcheck disable=SC2086 # one probe per word
-	DYLD_LIBRARY_PATH=$head_bin/lib LD_LIBRARY_PATH=$head_bin/lib "$root/consumer" "$store" "$(id -u)" $probes >"$root/consumer.txt" ||
+	on_head "$root/consumer" "$root/consumer-store" "$(id -u)" $probes >>"$root/consumer-c.txt" || return 1
+	consumer_compare C "$root/consumer-c.txt"
+}
+python_binary() { sed -n 's/^Python3_EXECUTABLE:[A-Z]*=//p' "$prev_bin/build/CMakeCache.txt"; }
+consumer_python() {
+	local probes module
+	consumer_store || return 1
+	probes=$(consumer_probes) || return 1
+	module=$(dirname "$(find "$prev_bin/build/bindings/python" -name 'detent*.so' | head -n 1)")
+	# shellcheck disable=SC2086 # one probe per word
+	PYTHONPATH=$module on_head "$(python_binary)" -I "$prev/tests/release/install/consumer.py" "$root/consumer-store" \
+		"$(id -u)" $probes >"$root/consumer-python.txt" || return 1
+	consumer_compare Python "$root/consumer-python.txt"
+}
+consumer_rust() {
+	local probes
+	consumer_store || return 1
+	probes=$(consumer_probes) || return 1
+	DETENT_BUILD_DIR=$prev_bin/build CARGO_TARGET_DIR=$root/rust-target cargo build --quiet --offline \
+		--manifest-path "$prev/tests/release/install/rust-consumer/Cargo.toml" || return 1
+	# shellcheck disable=SC2086 # one probe per word
+	on_head "$root/rust-target/debug/detent-consumer" "$root/consumer-store" "$(id -u)" $probes >"$root/consumer-rust.txt" ||
 		return 1
-	python3 -I "$compat/compare_fixtures.py" consumer "$fixtures/state.json" "$root/consumer.txt"
+	consumer_compare Rust "$root/consumer-rust.txt"
+}
+binding_tests() {
+	mkdir -p "$root/binding-tests"
+	local module testing
+	module=$(dirname "$(find "$prev_bin/build/bindings/python" -name 'detent*.so' | head -n 1)")
+	testing=$(find "$prev_bin/build/src/detent_testing" -name 'libdetent_testing.*' -type f | head -n 1)
+	PYTHONPATH=$module DETENT_TESTING_LIB=$testing DETENT_TEST_ROOT=$root/binding-tests \
+		DETENT_SCENARIOS=$prev/bindings/tests/scenarios.json on_head "$(python_binary)" "$prev/bindings/python/tests/test_detent.py" ||
+		return 1
+	(cd "$prev/bindings/rust" && DETENT_BUILD_DIR=$prev_bin/build CARGO_TARGET_DIR=$root/rust-binding-target \
+		DETENT_SCENARIOS=$prev/bindings/tests/scenarios.json on_head cargo test --quiet)
 }
 if [ -f "$prev/tests/release/install/consumer.c" ]; then
-	run "consumer: PREV's consumer on HEAD's library reads PREV's store" consumer
+	run "consumer: PREV's C consumer on HEAD's library reads PREV's store" consumer_c
 else
 	echo "SKIP cross-version: consumer: PREV has no tests/release/install/consumer.c"
+fi
+if [ -f "$prev/tests/release/install/consumer.py" ]; then
+	run "consumer: PREV's Python binding on HEAD's library reads PREV's store" consumer_python
+	run "consumer: PREV's Rust binding on HEAD's library reads PREV's store" consumer_rust
+	run "bindings: PREV's Python and Rust binding tests on HEAD's library" binding_tests
+else
+	echo "SKIP cross-version: binding consumers: PREV has no tests/release/install/consumer.py"
 fi
 
 # 5. Configuration, CLI and operator surfaces, from PREV's corpus, goldens and scripts.

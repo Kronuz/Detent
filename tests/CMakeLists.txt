@@ -92,7 +92,20 @@ if(TARGET detent-agent AND TARGET detent-reader AND TARGET detent-authority AND 
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1)
   set_tests_properties(test_release_fixtures PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 600
                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+  # A flipped history-file byte in voter.tar or relay.tar fails check_fixtures.sh by name.
+  add_test(NAME test_release_fixtures_mutated
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/fixtures_mutated.sh "${CMAKE_CURRENT_BINARY_DIR}/release-bin"
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1)
+  set_tests_properties(test_release_fixtures_mutated PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 900
+                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 endif()
+# compare_fixtures.py refuses what a strict client refuses; make_fixtures.sh's record guard by identity.
+add_test(NAME test_release_comparators
+         COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/comparators_check.sh
+                 ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1)
+add_test(NAME test_release_record_guard COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/record_guard.sh)
+set_tests_properties(test_release_comparators test_release_record_guard PROPERTIES TIMEOUT 120
+                     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
 # A4's configuration dumper: each loader's parsed configuration, for config_dump.sh.
 if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET detent::delivery_config)
