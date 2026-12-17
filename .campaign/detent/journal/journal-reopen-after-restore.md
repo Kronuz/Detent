@@ -1,6 +1,6 @@
 # journal-reopen-after-restore: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/journal-reopen-after-restore.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,10 +20,17 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   after group 9's table commit and after a host restart; then an accepting recovery (A4). Mutant
   `reopen-before-restore`. Doc: docs/mechanisms/compatibility.md "Admission". Probes 261216-191539-64eb9b
   (build+run), 261216-191540-11a35b (mutant).
+- 2026-12-16 probe 261216-191539-64eb9b failed on setup: `recover_group` appended (reserve_append)
+  before the recovered Store's inventory scan, so `ready()` threw "storage inventory not ready" and
+  each case's last steps never ran. Fix journal:cf89a67 (scan inventory after recovery; no check
+  loosened). Merged journal main fa01cde (journal:87b0dfa, CHANGELOG conflict resolved, both entries
+  kept). Probe 261216-192029-bc3f2d at 87b0dfa: `reopen_judged: 42 checks, 0 failures` (14 per kind).
+  The earlier mutant run 261216-191540-11a35b killed on non-setup lines ("restore: the refusal leaves
+  the table entry closed" and 5 more); re-proved at head by the A3 job.
 
 ## Next
 
-1. Read probes; fix the test if needed; then State ready for review and submit A1-A5 jobs.
+1. Read the A1-A5 gate jobs; fill the Evidence table from `campaign brief`.
 
 ## Blocked on
 
