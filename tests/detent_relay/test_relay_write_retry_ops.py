@@ -12,7 +12,7 @@ def churn_operations(
     operations: list[dict[str, Any]] = [
         {
             "key": f"{name}:k{(step + salt) % 5}",
-            "value": {"default": step * 7 + salt},
+            "value": {"default": sequence},
         }
     ]
     if step % 11 == 10:
