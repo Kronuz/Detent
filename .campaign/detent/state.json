@@ -16144,6 +16144,24 @@
         "todo": "3bc90aa8"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-compat (its journal waits on jobs 261216-192408-a52aa4, 261216-192412-f39c8c, 261216-192416-9f88a0, 261216-192419-b7648a, 261216-192423-a2652a, 261216-192438-c502eb, 261216-192442-acab89, 261216-192447-b636b8, 261216-192452-b1e338, 261216-192457-98024e, 261216-192502-39ebc5, 261216-192508-8471b6, 261216-192516-1a5da4, 261216-192520-2713b8, 261216-192524-efce32, 261216-192527-4ce07d, 261216-192531-671b27, 261216-192534-01eeaa and 261216-192540-f42ecd, which passed 89 min ago; new): `campaign status consensus-compat`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T00:41:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T00:41:48",
+      "by": "campaign xapiand",
+      "closed": "consensus-compat is accepted and lands once its CI rerun is green (consensus:8f4d5e0); no --after: it lands first, xapiand's quest merges consensus main after",
+      "id": "msg-1360",
+      "settles": {
+        "ours": [
+          "consensus-compat"
+        ],
+        "quest": "xapiand:consensus-issuer-seconds"
+      },
+      "text": "xapiand:consensus-issuer-seconds started and may change files your consensus-compat changes (order them with --after xapiand:consensus-issuer-seconds, or narrow the files)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
