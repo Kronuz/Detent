@@ -51256,8 +51256,43 @@
         "test/transport/peers_test.cc",
         "docs/mechanisms/hello.md"
       ],
-      "journal": "../Detent-wt/detent/peers-refusal-names",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-17T05:12:55",
+          "ci": {
+            "commit": "514f00863ab129199a3602b463dd546a39d7e7bb",
+            "runs": [
+              50046073300
+            ]
+          },
+          "commit": "514f00863ab129199a3602b463dd546a39d7e7bb",
+          "criteria": {
+            "A1": "261217-051000-2130cb; fails without: 261217-031549-ca1dc4",
+            "A2": "261217-051000-2130cb; fails without: 261217-031521-1ac623, 261217-031525-6d2904, 261217-031529-cd5222",
+            "A3": "261217-051000-2130cb; fails without: 261217-031533-d7c5ff",
+            "A4": "261217-031600-c0174a (passed at 45d84b6f0508; only 1 merge from main since, none touching its files)",
+            "A5": "docs/mechanisms/hello.md, \"Refusals\": consensus c852075, 45d84b6 (counting, drops)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "45d84b6f050828c71233b36081799e2bf723ccdc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261217-031600-c0174a",
+              "level": "light",
+              "seconds": 1396.4,
+              "state": "done",
+              "what": "peers-refusal-names check suite at 45d84b6f0508"
+            }
+          ],
+          "final": true,
+          "from": "008482d1c6684584e5ecc98dd9845d830a40b3b0",
+          "reason": "",
+          "tested": "514f00863ab129199a3602b463dd546a39d7e7bb"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
@@ -51280,10 +51315,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "Peers names each refused hello: the received magic and its own, in its log and a counter",
-      "updated": "2026-12-17T04:01:07",
-      "worktree": "../consensus-wt/detent/peers-refusal-names"
+      "updated": "2026-12-17T05:13:03",
+      "worktree": ""
     },
     "peers-retry-flake": {
       "accepted": {},
