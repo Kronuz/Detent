@@ -1,6 +1,6 @@
 # peers-refusal-names: journal
 
-State: waiting on jobs 261217-024205-cdbff9 261217-024208-caaff5 261217-024212-66e284 261217-024215-148bf6 261217-024217-9c99ce 261217-024220-53ca34 261217-024223-5a00a1 (code pushed at consensus c2b249e; ready for review)
+State: ready for review (round 2 at consensus 45d84b6: F1-F4, F6 folded in)
 Quest: .campaign/detent/quests/peers-refusal-names.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,6 +15,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Peers: `refuse()` counts and reports "<site>: <why>" via new `PeerOptions::refused`; `PeerStats::version_refused` counts HelloRefused/Unsupported; the three `rejected` sites use it (accept limit, run's catch, launch's completion).
 - Test: peers_test scenario `refused-hellos` (listener: DTHL0002 120 and 121 bytes, garbage, failing host channel -> listener + task refusals, handshake limit; dialer: same replies).
 - Docs: hello.md "Refusals" gains Peers' reporting table (A5).
+- Round 2 (correctness review F1-F6, consensus 45d84b6): close() catches a throwing channel (released, counted once, wakes the host; a dialer lane redials); run's catch counts an admitted lane's end in `dropped`, no reason; HelloRefused catch removed; refused-hellos split into refused-hellos (listener) and refused-dials (dialer); listener deadline 1h; hello.md states the counting.
 
 ## Next
 
@@ -50,3 +51,7 @@ Pending the jobs. Changed: include/consensus/transport/peers.h (refuse(), PeerOp
 - Reason surface: a `PeerOptions::refused` callback (Peers has no log hook), shape `<site>: <why>`, sites `peer listener`, `peer dial to N`, `peer task`; why is the decoder's message (names the received magic and DTHL0001).
 - Version refusals count in `version_refused` only, not also in `rejected` ("apart from rejected").
 - A later major's 121-byte hello is refused by its magic (Peers reads 120 bytes; wire unchanged).
+- Lead (round 2): F1 fixed here (this quest's class: every refusal counted once, every dropped peer released); F3: a disconnect after admission is no refusal, it counts in `dropped`; F2 docs state the counting; F6 driven by a deadline the test owns (listener 1h; no case waits on it), no check loosened; F4 dead `HelloRefused` branch removed; F5 left as documented.
+- F1 class (one line): every ended connection leaves connections_ exactly once, whatever the host's channel throws. Sites: run's tail at the listener and at the dialer (both through close()); stop() and the admission-expiry close (peers.h:153, 263) share close() and so the catch. Tests: refused-hellos Bulk case (rejected 2, no "peer task", connections 0; the limit text "1 connections"), refused-dials Bulk reply (>= 3 refusals: the lane redials).
+- A close() whose channel throws reports `lost` (wakes the host): its state is unknown, so the host looks.
+- The "peer task" site (launch's completion) is now reached only by a failure outside run (allocation): run no longer throws. No test reaches it; the round-1 mutant task-without-reason (148bf6) cannot be killed at 45d84b6 and is cancelled, not rerun. Open for the lead: keep it as the guard (recommended) or drop it.
