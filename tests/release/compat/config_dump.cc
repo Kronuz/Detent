@@ -3,17 +3,19 @@
 // daemons' process settings (`process.` keys) come from each main.cc's own process namespace, the
 // code the binary runs, compiled here without the rest of main.cc.
 //   release_config_dump authority FILE | relay FILE | managed FILE GENERATION_DIR | agent FILE
-#define DETENT_PROCESS_SETTINGS_ONLY 1
-#include "detent_agent/main.cc"
-#include "detent_authority/main.cc"
-#include "detent_relay/main.cc"
+// service.hh comes first: node.hh's SHA256 member must precede OpenSSL's SHA256 function.
+#include "detent_authority/service.hh"
 
 #include "detent_agent/config.hh"
 #include "detent_agent/managed_host.hh"
 #include "detent_agent/reader_capacity.hh"
-#include "detent_authority/service.hh"
 #include "detent_delivery/configuration.hh"
 #include "detent_relay/configuration.hh"
+
+#define DETENT_PROCESS_SETTINGS_ONLY 1
+#include "detent_agent/main.cc"
+#include "detent_authority/main.cc"
+#include "detent_relay/main.cc"
 
 #include <chrono>
 #include <cstdio>

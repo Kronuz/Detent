@@ -28,14 +28,16 @@ cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DCMAKE_C_FLAGS_RELWIT
 	-DDETENT_BUILD_TESTS=ON >/dev/null || no_verdict "configure failed"
 # TEST's executable, when its command runs one this build makes: that target is built by name.
 # The listing also holds the fixtures TEST requires (test_release_bindir): TEST is the one by its name.
+# ctest omits the command of an executable not built yet: TEST's target is then the one named TEST.
 executable=$(ctest --test-dir "$build" -R "^$name\$" --show-only=json-v1 | "$python" -I -c '
 import json, sys
 tests = [t for t in json.load(sys.stdin)["tests"] if t["name"] == sys.argv[1]]
 if len(tests) != 1:
     sys.exit(1)
-print(tests[0]["command"][0])' "$name") || no_verdict "ctest has no test $name"
+print(tests[0].get("command", [""])[0])' "$name") || no_verdict "ctest has no test $name"
 targets="detent-reader detent-agent detent-authority detent-relay"
 case $executable in
+"") targets="$targets $name" ;;
 "$(cd "$build" && pwd)"/*) targets="$targets ${executable##*/}" ;;
 esac
 echo "building $targets"
