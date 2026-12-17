@@ -64,7 +64,7 @@ int main() {
 		hostile.SetObject();
 		hostile.AddMember(rapidjson::Value(key.data(), static_cast<rapidjson::SizeType>(key.size()),
 										   hostile.GetAllocator()),
-						  1, hostile.GetAllocator());
+						  rapidjson::Value(1), hostile.GetAllocator());
 		const auto message = refusal([&] { fields(hostile, "", {"a"}); });
 		EXPECT(message == R"(unknown field "a\x01\"\\\x7f)" + std::string(64 - 5, 'b') + R"(...")");
 		for (unsigned char c : message)
@@ -78,7 +78,7 @@ int main() {
 		hostile.SetObject();
 		hostile.AddMember(rapidjson::Value(key.data(), static_cast<rapidjson::SizeType>(key.size()),
 										   hostile.GetAllocator()),
-						  1, hostile.GetAllocator());
+						  rapidjson::Value(1), hostile.GetAllocator());
 		EXPECT(refusal([&] { fields(hostile, "", {"a"}); }) == "unknown field \"" + std::string(63, 'a') + "...\"");
 	}
 	// A 64-byte key is echoed whole.
@@ -86,7 +86,8 @@ int main() {
 		std::string key(64, 'k');
 		rapidjson::Document exact;
 		exact.SetObject();
-		exact.AddMember(rapidjson::Value(key.data(), 64, exact.GetAllocator()), 1, exact.GetAllocator());
+		exact.AddMember(rapidjson::Value(key.data(), 64, exact.GetAllocator()), rapidjson::Value(1),
+					exact.GetAllocator());
 		EXPECT(refusal([&] { fields(exact, "", {"a"}); }) == "unknown field \"" + key + "\"");
 	}
 	std::cout << "json fields passed\n";

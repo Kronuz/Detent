@@ -81,7 +81,7 @@ void fields(const Value &object, std::string_view prefix, std::initializer_list<
 	}
 }
 
-template <class Value> const Value &field(const Value &object, std::string_view prefix, const char *name) {
+template <class Value> decltype(auto) field(const Value &object, std::string_view prefix, const char *name) {
 	if (!object.HasMember(name))
 		refuse_field(prefix, "missing field " + quoted_field(name));
 	return object[name];
