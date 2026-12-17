@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: waiting on jobs 261216-192408-a52aa4 261216-192412-f39c8c 261216-192416-9f88a0 261216-192419-b7648a 261216-192423-a2652a 261216-192438-c502eb 261216-192442-acab89 261216-192447-b636b8 261216-192452-b1e338 261216-192457-98024e 261216-192502-39ebc5 261216-192508-8471b6 261216-192516-1a5da4 261216-192520-2713b8 261216-192524-efce32 261216-192527-4ce07d 261216-192531-671b27 261216-192534-01eeaa 261216-192540-f42ecd
+State: ready for review
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,10 +25,27 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   (raw Store needs its inventory ready) failed: fixed in consensus:9cffd3c. Probe
   261216-192153-b49a89 at 9cffd3c: driver, driver_close, codec, hello_*, links 8/8 passed.
 
+- 2026-12-16 round 5 result (lead): all green at consensus:9cffd3c: suite 261216-192540-f42ecd;
+  plain -192419-b7648a, -192423-a2652a; the 13 mutants -192438-c502eb .. -192534-01eeaa each
+  killed by a real check.
+- consensus:116b373 merges main (consensus:0b4995f pins journal 9e507b4, journal-reopen-after-restore:
+  restore/judge before the reopen). consensus:7aa2bf1 adds driver_close_test
+  closed_unknown_checkpoint (F3's RFTBCKP half) and mutant journal-reopens-before-restore.
+  Probe 261216-221958-c8ec28 at 7aa2bf1: closed_unknown_hard 19/0; closed_unknown_checkpoint 1 FAIL
+  "restores this build's RFTBCKP3 checkpoint: RFTBCKP1". Probe -221959-4d2bc6 (old journal order):
+  that FAIL plus the 3 expected RFTBCKP4 table checks.
+- 2026-12-16 round 6 (fresh contributor). Cause: the test's expectation, not the knob. The
+  encoder picks RFTBCKP by content (checkpoint_encoder.h: v3 only with a membership, v2 only with
+  an application format, else v1); the write-version knob governs RFTM only (encode_membership
+  writes the lowest version carrying it, capped by the knob). The case's lone group has a fixed
+  configuration and no application format, so RFTBCKP1 is exact. consensus:c7b919a checks
+  RFTBCKP1 exactly (no loosening, D152). Not an F4-class defect: no stored-version writer reads the
+  knob except RFTM (Core's Configuration entries, tested by write_version_knob and compat).
+
 ## Next
 
-1. When the round-5 jobs end: read each whole (a fails-without "failed" means the mutant
-   survived), paste `campaign brief`'s Evidence table, `campaign accept` needs the lead.
+1. When round 6's jobs end: read each whole; the fails-without must show the 3 RFTBCKP4 table
+   checks failing (the RFTBCKP1 check now passes there). Paste `campaign brief`'s table.
 
 ## Blocked on
 
