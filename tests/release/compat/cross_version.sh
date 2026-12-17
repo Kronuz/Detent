@@ -42,16 +42,23 @@ build() { # CHECKOUT BINDIR: CHECKOUT's binaries and reader library, linked into
 		"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g" "-DCMAKE_CXX_COMPILER=${CXX:-/usr/bin/clang++}" \
 		"-DCMAKE_C_COMPILER=${CC:-/usr/bin/clang}" -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON \
 		-DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF \
-		-DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=OFF -DDETENT_INSTALL_TESTING=ON >"$log" 2>&1 &&
+		-DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON -DDETENT_INSTALL_TESTING=ON >"$log" 2>&1 &&
 		cmake --build "$build" -j"${JOBS:-4}" --target detent-authority detent-relay detent-agent detent-reader \
 			detent_reader_shared >>"$log" 2>&1 ||
 		{ grep -E 'error|Error' "$log" | head -n 40; return 1; }
+	# The configuration dumper (A4), when this checkout has one.
+	if grep -q release_config_dump "$checkout/tests/CMakeLists.txt" 2>/dev/null; then
+		cmake --build "$build" -j"${JOBS:-4}" --target release_config_dump >>"$log" 2>&1 ||
+			{ grep -E 'error|Error' "$log" | head -n 40; return 1; }
+	fi
 	mkdir -p "$bindir"
 	for binary in detent detent-agent detent-authority detent-relay; do
 		found=$(find "$build" -type f -name "$binary" -perm -u+x | head -n 1)
 		[ -n "$found" ] || { echo "no $binary under $build"; return 1; }
 		ln -sf "$found" "$bindir/$binary"
 	done
+	found=$(find "$build" -type f -name release_config_dump -perm -u+x | head -n 1)
+	[ -z "$found" ] || ln -sf "$found" "$bindir/release_config_dump"
 	ln -sfn "$build/src/detent_reader" "$bindir/lib"
 	ln -sfn "$build/generated/include" "$bindir/generated"
 }
@@ -136,6 +143,16 @@ optional config_corpus.sh "configuration: HEAD loads PREV's corpus" "$head_bin" 
 optional config_corpus.sh "configuration: PREV loads HEAD's corpus restricted to PREV's keys" \
 	"$prev_bin" "$head/tests/release/fixtures/config" "$prev/tests/release/fixtures/config"
 optional config_strict.sh "configuration: PREV refuses keys only HEAD has" "$prev_bin" "$head/tests/release/fixtures/config"
+# HEAD's loaders on PREV's corpus give the values PREV's loaders give, defaults included (A4).
+effective() {
+	"$compat/config_dump.sh" "$prev_bin/release_config_dump" "$prev/tests/release/fixtures/config" >"$root/prev-effective.txt" &&
+		"$compat/config_dump.sh" "$head_bin/release_config_dump" "$prev/tests/release/fixtures/config" "$root/prev-effective.txt"
+}
+if [ -x "$compat/config_dump.sh" ] && [ -x "$prev_bin/release_config_dump" ]; then
+	run "configuration: HEAD's effective values on PREV's corpus are PREV's" effective
+else
+	echo "SKIP cross-version: configuration effective values: PREV has no release_config_dump"
+fi
 optional cli_flags.sh "CLI: HEAD keeps PREV's recorded flags and exit codes" "$fixtures/cli" "$head_bin"
 optional cli_flags.sh "CLI: PREV's flags a subset of HEAD's" "$prev_bin" "$head_bin"
 optional operator.sh "operator: HEAD answers PREV's detent get golden" "$head_bin" "$fixtures/operator"

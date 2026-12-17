@@ -94,6 +94,22 @@ if(TARGET detent-agent AND TARGET detent-reader AND TARGET detent-authority AND 
                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 endif()
 
+# A4's configuration dumper: each loader's parsed configuration, for config_dump.sh.
+if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET detent::delivery_config)
+  add_executable(release_config_dump release/compat/config_dump.cc
+    ../src/detent_agent/config.cc ../src/detent_agent/reader_capacity.cc)
+  target_include_directories(release_config_dump PRIVATE "${PROJECT_SOURCE_DIR}/src"
+    "${PROJECT_SOURCE_DIR}/src/detent_authority")
+  target_link_libraries(release_config_dump PRIVATE detent_authority_service detent::relay_config
+    detent::delivery_config detent_cli detent::local_view)
+  add_test(NAME test_release_config_effective
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_dump.sh $<TARGET_FILE:release_config_dump>
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt)
+  set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 120
+                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+endif()
+
 # The peer profile's input bytes, against release 1's golden (review F1).
 if(TARGET detent_authority_service)
   add_executable(test_peer_profile release/compat/test_peer_profile.cc)
