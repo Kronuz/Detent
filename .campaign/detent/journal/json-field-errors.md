@@ -31,7 +31,7 @@ Nothing.
 | A1 | suite 261216-164710-e5ffa3 at cd26b550; `grep -rnE "std::set<std::string_view> seen|void fields\(|Value &field\(" src` shows only the four one-line forwarders that bind the prefix and call `detent::internal::fields`/`field` (json_fields_internal.hh) |
 | A2 | head run 261216-164740-0d25e6 (voter_hosts, service, relay_config, managed_config, session_request); fails-without 261216-164717-753db1 at mutant 205002a4 (branch jfe-mutant-old-helpers, local: src and include/detent at main, tests at head) |
 | A3 | tests/detent/test_json_fields.cc and test_session_request.cc (hostile key), same two jobs as A2 |
-| A4 | artifact: `grep -rn "unknown or duplicate" docs site` returns nothing (rc 1) at e1412a8c; `grep -rn "unknown or duplicate" src include tests` also returns nothing |
+| A4 | artifact, `docs/USAGE.md` and `site/src/content/docs/guides/managed-delivery.md` (the only pages on the refusal; they say "Unknown or duplicate fields are rejected", still true, no quoted message): `grep -rn "unknown or duplicate" docs site` returns nothing (rc 1) at e1412a8c; `grep -rn "unknown or duplicate" src include tests` also returns nothing |
 
 ## Result
 
