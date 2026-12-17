@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: ready for review
+State: waiting on jobs 261216-170555-7ff609 261216-170624-7f1661 261216-170655-de8b61 261216-170728-db2647 261216-170758-e6ceaa 261216-170829-d46e59 261216-170856-c7c11e 261216-170918-b045c0 261216-170941-edbf92 261216-170958-5520e0 261216-172451-459fdb 261216-172454-4ceecb
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -78,43 +78,32 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Read the round-2b jobs whole (`grep -n 'NO VERDICT\|KILLED\|SURVIVED\|FAIL' a1/log`, never tail):
-   each A3 mutant must say "MUTANT KILLED ... by TEST: FAIL ..."; probe 5520e0 must pass every
-   ctest. A survivor or no verdict: fix, cancel nothing that still counts, resubmit that one.
-2. A4 golden: copy probe 5520e0's lines between "== config-effective" and "== end
-   config-effective" into tests/release/fixtures/release-1/config-effective.txt (check no run path,
-   port lease or random id leaked: all must read @NAME@), commit. Then the A4 fails-without:
-   mutants/default_relay_clients_raised.patch (include/detent_relay/configuration.hh
-   `connections = 1024` -> 2048; minimal relay's max_clients shows the default), `--for A4
-   --fails-without` by test_release_config_effective, plus a plain run of that ctest.
-3. CI at the pushed head (f59f3280): macos-arm64 test_release_peers (cert fix is a hypothesis) and
-   linux-asan-ubsan test_reader_abi link; `gh run list --branch quest/detent/rc5-freeze`.
-4. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin (they name
-   cmake/dependencies.json; running them before the bump would be voided).
+1. Read every job whole when it ends (`campaign job log ID | grep -n 'NO VERDICT\|KILLED\|SURVIVED\|^FAIL'`,
+   never tail): the 9 A3 mutants left at 8fd6e41b must say "MUTANT KILLED ... by TEST: FAIL ...";
+   459fdb (ctest_mutant fails-without) must kill test_ctest_mutant with "FAIL ctest-mutant: test not
+   built" (and fixture setup); probe 4ceecb must build, pass every listed ctest (the round-3 main.cc
+   move: daemon, private-config, CLI and release tests; test_ctest_mutant's six PASS lines;
+   test_release_config_strict naming x_unknown_field) and print config-effective.
+2. A4 golden: copy 4ceecb's lines between "== config-effective" and "== end config-effective" into
+   tests/release/fixtures/release-1/config-effective.txt (no run path, port or id may leak: all
+   @NAME@; process.runtime_dir reads @ROOT@/run/detent), commit. Then `--for A4 --fails-without`
+   `mutant.sh mutants/default_relay_clients_raised.patch test_release_config_effective` (new patch:
+   include/detent_relay/configuration.hh `connections = 1024` -> 2048; minimal relay's max_clients
+   and process.max_clients show it) and a plain `--for A4` run of test_release_config_effective.
+3. CI: push done at this round's head; `gh run list -R Kronuz/Detent -b quest/detent/rc5-freeze`
+   (`GH_TOKEN=$(gh auth token --user Kronuz)`), read failures with `gh run view ID --log-failed`:
+   macos-arm64 test_release_peers (the cert fix fa97d5aa is a hypothesis), linux-asan-ubsan
+   test_reader_abi link, and the new main.cc code on Linux.
+4. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin.
 5. A2 gap: the bindings' tests against HEAD's reader library (only consumer.c runs now).
-6. After consensus-compat lands: pin bump, hello refusals in peers.sh, re-record peer-profile.hex
-   if it moved, re-run A1/A2. After json-field-errors lands: config_strict.sh checks the named key.
 
 ## Blocked on
 
 - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it.
-- json-field-errors (an `after`): A4's "PREV's loader refuses a HEAD-only key, naming it".
 - A6/A7: D228 (owner): the group feature level and the reader library's install name.
-- A4 "same effective value for every PREV key" covers what the role loaders parse
-  (load_service_options, load_host_options, load_managed_options, the agent's load_config map).
-  The process settings each daemon's main.cc reads through detent_cli::load_config with an inline
-  schema and its own defaults (log_level, verbosity, color, runtime_dir, port, reactors,
-  max_clients, max_in_flight, idle_timeout_ms, shutdown_timeout_ms, upstream_ca; the agent's
-  defaults) are out of the dumper's reach: src/detent_authority/main.cc, src/detent_relay/main.cc
-  and src/detent_agent/main.cc are outside my file set. Options: (a) extend the file set by those
-  three to move each schema and its defaults into a function (authority, relay: a new
-  `process_settings(args)` beside load_config; the agent's into config.cc) that main and the dumper
-  share; (b) accept behavior checks for them (config_corpus.sh serves on the port and paths;
-  cli_flags.sh and operator.sh cover flags, environment and precedence). Recommend (a): a
-  mechanical move, and A4 then reads "every key" literally.
-- For the lead (same class as A3's false kills, outside my file set): tests/ctest_mutant.sh also
-  counts ctest's "Not Run" as a kill (it exits ctest's status 8); `campaign job submit
-  --fails-without` excludes only 124/126/127. Fix: the verdict rule of tests/release/compat/mutant.sh.
+- For the lead (one shape): detent_cli's process loader (src/detent_cli/config.cc, outside my set)
+  still refuses as `unknown field: KEY` / `duplicate field: KEY`; json-field-errors moved the role
+  loaders to `unknown field "KEY"`. config_strict.sh accepts both (each names the key).
 
 ## Evidence
 
@@ -122,8 +111,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 |---|---|
 | A1 | pending (table below) |
 | A2 | pending the pin bump. Probe 261216-151645-270ab2 (unversioned, d9ba6b2e): `cross_version.sh . .` passes every case (regenerated set equal; forward; backward "stamps 2 and 2"; round trip; consumer; configuration both ways; strict; CLI both ways; operator; peers). Fails-without: `prev_mutant.sh tests/release/compat/mutants/authority_encoder_order.patch .` |
-| A3 | --fails-without, `mutant.sh PATCH TEST` at 8fd6e41b (a kill needs TEST to run and fail with its own FAIL line): authority_encoder_order/test_release_fixtures 261216-170505-7fd0a6; agent_store_field/test_release_fixtures 261216-170530-a4e3d7; relay_layout_order/test_release_fixtures 261216-170555-7ff609; dtdist01_order/test_release_fixtures 261216-170624-7f1661; abi_open_options_offset/test_reader_abi 261216-170655-de8b61; config_key_renamed/test_release_config_corpus 261216-170728-db2647; flag_dropped/test_release_cli_flags 261216-170758-e6ceaa; env_dropped/test_release_operator 261216-170829-d46e59; default_limit_raised/test_peer_profile 261216-170856-c7c11e; revert_relay_rule/test_relay_mirror 261216-170918-b045c0; revert_refusal_text/test_authority_format_refusal 261216-170941-edbf92. Unmutated probe of the same tests, test_release_peers, and the dumper's first output (for release-1/config-effective.txt) 261216-170958-5520e0. Superseded: round 1 (45db88d3, ctest "Not Run" counted as a kill) and round 2 at b00b971c (fixture listing gave no verdict; 4 ran, 7 cancelled). |
-| A4 | pending |
+| A3 | --fails-without, `mutant.sh PATCH TEST` at 8fd6e41b (a kill needs TEST to run and fail with its own FAIL line): authority_encoder_order/test_release_fixtures 261216-170505-7fd0a6; agent_store_field/test_release_fixtures 261216-170530-a4e3d7; relay_layout_order/test_release_fixtures 261216-170555-7ff609; dtdist01_order/test_release_fixtures 261216-170624-7f1661; abi_open_options_offset/test_reader_abi 261216-170655-de8b61; config_key_renamed/test_release_config_corpus 261216-170728-db2647; flag_dropped/test_release_cli_flags 261216-170758-e6ceaa; env_dropped/test_release_operator 261216-170829-d46e59; default_limit_raised/test_peer_profile 261216-170856-c7c11e; revert_relay_rule/test_relay_mirror 261216-170918-b045c0; revert_refusal_text/test_authority_format_refusal 261216-170941-edbf92. Killed so far: 7fd0a6 (by "FAIL check_fixtures: authority: --daemonize exited 1 ... invalid close command"), a4e3d7 (by "FAIL written table: sequence 2 does not follow the fixture's 2"). Unmutated probe of the same tests and test_release_peers 261216-170958-5520e0. ctest_mutant.sh's fix: `mutant.sh mutants/ctest_mutant_not_run_kills.patch test_ctest_mutant` 261216-172451-459fdb (80c30cb1). Superseded: round 1 (45db88d3, ctest "Not Run" counted as a kill) and round 2 at b00b971c (fixture listing gave no verdict; 4 ran, 7 cancelled). |
+| A4 | pending: golden from probe 261216-172454-4ceecb (80c30cb1). "Naming it": config_strict.sh requires x_unknown_field in each refusal (d18f86c3), run by 4ceecb and, for PREV, by cross_version.sh (A2 final run). |
 | A5 | [manual] the lead (2026-12-16) dispatched bottles.yml on quest/detent/rc5-freeze at 14c8f986 with tap_dry_run=true: run 49933203855 passed; tests/release/tap/push.sh printed "HOMEBREW_TAP_TOKEN expires: never (no expiration reported)" and "can push Kronuz/homebrew-tap master (dry run: nothing pushed)". Repeat at D10's candidate step. |
 
 D3 rows and their proofs (A1):
@@ -154,6 +143,16 @@ through a credential helper, never a URL or log. Probed locally: a bad token is 
 ("Invalid username or token"), a write-scoped token passes the dry run.
 
 ## Rulings I made
+
+- ctest_mutant.sh counts a crash (ctest "***Exception") as a kill, unlike mutant.sh: its tests are
+  generic (no FAIL-line convention) and a sanitizer or segfault under a mutant is a test that ran
+  and failed. A timeout is no verdict in both.
+- The process settings stay in each main.cc (the ruling's file set), as a namespace the dumper
+  includes with DETENT_PROCESS_SETTINGS_ONLY: a header and source per daemon library would need
+  src/CMakeLists.txt. The agent's shutdown default stays ManagedSettings's (the dumper prints
+  `shutdown_timeout(...).value_or(ManagedSettings{}.shutdown_timeout)`); the relay's max_clients
+  default (HostOptions{}.connections) moved into its parse with a max_clients_explicit flag, as
+  the authority's. Relay max_in_flight prints "none" (run_host resolves it from the bound).
 
 - The relay logs the refused layout on stderr (`detent-relay: warning: ...`); stderr is the relay's
   log when daemonized (task's run_daemon dup2s it). The logger library is not linked into
