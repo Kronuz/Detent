@@ -15,6 +15,22 @@
       "evidence": 6,
       "extend": 2
     },
+    "rc5-freeze": {
+      "at": 1797475926.471728,
+      "base": {
+        "correctness": 0,
+        "design": 1
+      },
+      "decisions": [
+        {
+          "at": "2026-12-16T18:52:07",
+          "was": "converge rc5-freeze: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "extended by 2 rounds: D229"
+        }
+      ],
+      "evidence": 6,
+      "extend": 2
+    },
     "reader-shared-chain-flake": {
       "at": 1797383069.656139,
       "base": {
@@ -15985,9 +16001,212 @@
         "todo": "2d64f4a9"
       },
       "text": "to do, critical path first:\ntodo: review consensus-compat (its journal says waiting on jobs 261216-161505-f1859b 261216-161516-9b0ef1 261216-161523-a10310 261216-161531-04d317 261216-161539-518a38 261216-161547-db7985 261216-161554-78aa7f 261216-161601-85fbb4 261216-161607-5824fd 261216-161614-797f21 261216-161620-82e65e 261216-161627-3092d7 261216-161633-66c185 261216-161640-368384 261216-161646-72aba4 261216-161655-b89eb3; then launch its correctness review; new): `campaign set consensus-compat status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T18:45:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T18:45:00",
+      "by": "campaign",
+      "closed": "rc5-freeze is not reviewable yet: 1 of 7 criteria has evidence; round 4 jobs queued; A1/A2 wait on consensus-compat's pin, A6/A7 on the owner's D228",
+      "id": "msg-1351",
+      "settles": {
+        "todo": "868921d2"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261216-183030-147333 261216-183034-baa4c8 261216-183037-d64091 261216-183041-fb47c0 261216-183044-e911cd 261216-183048-155a28 261216-183058-1f546c; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T18:50:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T18:50:27",
+      "by": "campaign",
+      "closed": "consensus-compat: correctness review launched (5/6 met; A4 rows pending); rc5-freeze: converge extended 2 by D229",
+      "id": "msg-1352",
+      "settles": {
+        "todo": "af28c5cf"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-compat (its journal says waiting on jobs 261216-173821-9f83ec 261216-174305-9e970b 261216-174314-306b20 261216-174317-8c8081 261216-174320-bd85b8 261216-174323-29e385 261216-174327-6df4df 261216-174330-10ac1a 261216-174333-b3b077 261216-174338-3cda98 261216-174342-5aa8dc 261216-174349-d47c17 261216-174355-f1e9c8 261216-174402-aaa1ce 261216-174408-9d28dd 261216-174417-1113fe; then launch its correctness review; new): `campaign set consensus-compat status=review`\ntodo: converge rc5-freeze (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge rc5-freeze --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T18:55:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T18:55:44",
+      "by": "campaign",
+      "closed": "msg-1350 answered: file added; consensus pin and D228 remain the owner's and consensus-compat's",
+      "id": "msg-1353",
+      "settles": {
+        "todo": "852cd77b"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-freeze (its journal waits on the lead: blocked on lead: msg-1350 (tests/detent_agent/test_agent_cli.cmake into the set, for the ruling at 7d1a3bf2); A1/A2 on consensus-compat's pin, A6/A7 on D228; it asks: - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it. - A6/A7: D228 (owner): the group feature level and the reader library's install name. - msg-1350 (to the lead): add tests/detent_agent/test_agent_cli.cmake to the set; the ruling's config.cc change breaks its th\u2026; new): `campaign status rc5-freeze`, answer it (`campaign message rc5-freeze TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T17:48:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T17:48:06",
+      "by": "rc5-freeze contributor",
+      "closed": "tests/detent_agent/test_agent_cli.cmake joined rc5-freeze's set (follows the ruling at 7d1a3bf2)",
+      "id": "msg-1350",
+      "text": "rc5-freeze: the ruling at 7d1a3bf2 (detent_cli's loader refuses as unknown field \"x\") breaks tests/detent_agent/test_agent_cli.cmake lines 46,47,50, which match 'unknown field: FIELD' (outside my set). Please add tests/detent_agent/test_agent_cli.cmake to rc5-freeze's files; the edit is those 3 lines to 'unknown field \"FIELD\"'. I commit config.cc with it once the set has it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T19:06:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T19:06:12",
+      "by": "campaign",
+      "closed": "rc5-freeze parked until consensus-compat lands (now after journal-reopen-after-restore) and the owner's D228",
+      "id": "msg-1354",
+      "settles": {
+        "todo": "ea936564"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-freeze (its journal waits on the lead: blocked on lead: A1/A2 on consensus-compat's pin, A6/A7 on D228 (round 6's jobs passed; CI 49963676554 at cceaa2be pending); it asks: - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it. - A6/A7: D228 (owner): the group feature level and the reader library's install name.; new): `campaign status rc5-freeze`, answer it (`campaign message rc5-freeze TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T20:06:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T20:06:17",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign:c0fc654 skill install notice",
+      "id": "msg-1355",
+      "notice": "skill installed c0fc654161641f594f9815ad506eb63c50ef1286",
+      "text": "campaign skill: agent-campaign:c0fc654 installed here, 1 commit: agent-campaign:c0fc654 campaign: land observed-writes (#65)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T20:06:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T20:06:24",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "not the Detent lead's: agent-campaign:c0fc654 observed-writes, informational, nothing to do",
+      "id": "msg-1356",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: agent-campaign:c0fc654 installed (worker restarted): observed-writes. A job's slot stamp line now records what the job actually wrote (a walk of the slot's build directories before and after it, under the slot lock), not what its command text predicts. Effects for you: a build that changes nothing no longer moves other chains; `cp -p`/`touch -r` writes are caught; a write between jobs (outside any job) stamps that directory and refuses its readers until rebuilt; directories the walk cannot prove it read (a symlink leading out, an unlistable directory) keep the old prediction. Cost: about 0.6 s per job at the median (about 1% of the median job). Limits are in references/host.md. Nothing to do on your side."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T21:12:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T21:12:18",
+      "by": "campaign",
+      "closed": "read all 19 jobs: suite and plain runs green, 13 A4 mutants killed by real checks; resume held until journal-reopen-after-restore lands and the consensus journal pin moves, so one fresh contributor merges the pin, reruns gates and fills evidence",
+      "id": "msg-1357",
+      "settles": {
+        "todo": "fbf4ad70"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-compat (its journal waits on jobs 261216-192408-a52aa4, 261216-192412-f39c8c, 261216-192416-9f88a0, 261216-192419-b7648a, 261216-192423-a2652a, 261216-192438-c502eb, 261216-192442-acab89, 261216-192447-b636b8, 261216-192452-b1e338, 261216-192457-98024e, 261216-192502-39ebc5, 261216-192508-8471b6, 261216-192516-1a5da4, 261216-192520-2713b8, 261216-192524-efce32, 261216-192527-4ce07d, 261216-192531-671b27, 261216-192534-01eeaa and 261216-192540-f42ecd, which passed 5 min ago; new): `campaign status consensus-compat`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T21:54:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T21:54:16",
+      "by": "campaign",
+      "closed": "landed journal:9e507b4",
+      "id": "msg-1358",
+      "settles": {
+        "todo": "f232ab9a"
+      },
+      "text": "to do, critical path first:\ntodo: land journal-reopen-after-restore (nothing keeps it from landing; new): `campaign land journal-reopen-after-restore`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T22:36:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T22:36:29",
+      "by": "campaign",
+      "closed": "resumed: a fresh contributor is on round 6 (checkpoint write version on the shared Host); the round-5 jobs were read whole and stand",
+      "id": "msg-1359",
+      "settles": {
+        "todo": "3bc90aa8"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-compat (its journal waits on jobs 261216-192408-a52aa4, 261216-192412-f39c8c, 261216-192416-9f88a0, 261216-192419-b7648a, 261216-192423-a2652a, 261216-192438-c502eb, 261216-192442-acab89, 261216-192447-b636b8, 261216-192452-b1e338, 261216-192457-98024e, 261216-192502-39ebc5, 261216-192508-8471b6, 261216-192516-1a5da4, 261216-192520-2713b8, 261216-192524-efce32, 261216-192527-4ce07d, 261216-192531-671b27, 261216-192534-01eeaa and 261216-192540-f42ecd, which passed 89 min ago; new): `campaign status consensus-compat`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T00:41:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T00:41:48",
+      "by": "campaign xapiand",
+      "closed": "consensus-compat is accepted and lands once its CI rerun is green (consensus:8f4d5e0); no --after: it lands first, xapiand's quest merges consensus main after",
+      "id": "msg-1360",
+      "settles": {
+        "ours": [
+          "consensus-compat"
+        ],
+        "quest": "xapiand:consensus-issuer-seconds"
+      },
+      "text": "xapiand:consensus-issuer-seconds started and may change files your consensus-compat changes (order them with --after xapiand:consensus-issuer-seconds, or narrow the files)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T01:54:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T01:54:59",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign:5435fa7 landing notice",
+      "id": "msg-1361",
+      "notice": "skill landed 5435fa767e70d7330d6e5875cf192283157731bd",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:5435fa7 campaign: land converge-quiet (#67)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T01:55:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T01:55:13",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign:5435fa7 converge-quiet install notice, informational",
+      "id": "msg-1362",
+      "notice": "skill installed 5435fa767e70d7330d6e5875cf192283157731bd",
+      "text": "campaign skill: agent-campaign:5435fa7 installed here, 1 commit: agent-campaign:5435fa7 campaign: land converge-quiet (#67)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T01:55:14",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T01:55:14",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "not the Detent lead's: agent-campaign:5435fa7 converge-quiet install notice, informational",
+      "id": "msg-1363",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: agent-campaign:5435fa7 installed (worker restarted): converge-quiet. 1) After you record a converge ruling, the converge item is a status line: no mail, no wake, while the quest works or its jobs run; once a round sits at the quest's head, one to-do asks for the design review. 2) A to-do you closed stays closed until the quest's status or heads change or a waiter newly fails (a skipped rerun counts as failed; a job you cancel does not); jobs passing or ending no longer re-post it. Xapiand: this ends the msg-1135..1157 repeats. Closes made under the old stamp format may re-open once. Nothing to do on your side."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
+  "pin_checks": {
+    "consensus": "cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/pin-build -j4"
+  },
   "pins": [
     {
       "at": "2026-12-06T23:14:59",
@@ -16029,6 +16248,25 @@
       "at": "2026-12-16T00:31:27",
       "check": "261216-002656-711207",
       "commit": "0965f28908fa9f8bbb5e0cbbdd145f7c3b1aee3d",
+      "repo": "."
+    },
+    {
+      "at": "2026-12-16T21:56:54",
+      "check": "",
+      "commit": "0b4995ff9da17d2461f651eecd8f678913050792",
+      "note": "no pin check for consensus",
+      "repo": "../consensus"
+    },
+    {
+      "at": "2026-12-16T22:14:30",
+      "check": "261216-215713-e4e235",
+      "commit": "0b4995ff9da17d2461f651eecd8f678913050792",
+      "repo": "../consensus"
+    },
+    {
+      "at": "2026-12-17T01:59:24",
+      "check": "261217-014146-045ac0",
+      "commit": "3266d8ca0ff428b8c3b3de4aab7572aa6046a5c0",
       "repo": "."
     }
   ],
@@ -20060,8 +20298,168 @@
       "worktree": ""
     },
     "consensus-compat": {
-      "accepted": {},
-      "after": [],
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-17T00:00:09",
+          "base": "0b4995ff9da17d2461f651eecd8f678913050792",
+          "blobs": {
+            "docs/mechanisms/admission.md": "100644:846a0ecca10b63e03c656c152a3081f9a2152051",
+            "docs/mechanisms/hello.md": "100644:8ea3bc10c54094847f46fd6b92a9569a269543ed",
+            "fuzz/hello_fuzz.cc": "100644:5c325221823d9aef74be43b455026191c5f31b4c",
+            "include/consensus/checkpoint.h": "100644:1be35820b998dbdeeda13f78bf8db060d23b48c9",
+            "include/consensus/core.h": "100644:1a382ed5b83221a8e528ad558f18ae16b5f6396b",
+            "include/consensus/driver.h": "100644:ca5eeb2ca37f0df3699b576a4a0d5cc3912ff8bd",
+            "include/consensus/membership.h": "100644:4916c36f26ef1983eeec143b38138a0213cf6878",
+            "include/consensus/retained_state.h": "100644:1ba677ae12a11de7c2d9fe4d9854ff41588f322e",
+            "include/consensus/snapshot.h": "100644:e1d0fc338c531098ab9e59b55dbab711dc332c88",
+            "include/consensus/snapshot_channel.h": "100644:9da1bb27f5228d4ed112f73a2018f171f20dc05f",
+            "include/consensus/snapshot_transfer.h": "100644:a2edde15bfd076774481dee2d92f60242f57fbfa",
+            "include/consensus/storage.h": "100644:010ced5b0d557fc638447eb086d432483b2b9910",
+            "include/consensus/transport/codec.h": "100644:8a37cc45236d1e005c607484e778bf97b3552dfb",
+            "include/consensus/transport/fetch.h": "100644:6b0ea33bcf230f31d5d09d5102563908d48a1c1f",
+            "include/consensus/transport/hello.h": "100644:e88db22e3eaea8fa7aab48a10d0f29b5efe0bd04",
+            "include/consensus/transport/host_transport.h": "100644:69d97913b30740ed293ca6a52c91464157d1718d",
+            "include/consensus/transport/links.h": "100644:2d3d5deea9889c210982ed7b6f1d2db403edc1ab",
+            "include/consensus/transport/node_hello.h": "100644:189bd91ae55c0c46770f5a4aa9865366e99f22ca",
+            "include/consensus/worker.h": "100644:28c000f9e315bc5211983acfc7f85536b98d83c5",
+            "test/compat_test.cc": "100644:b9d5797aad2ef2a6773ac84ab7d597cc67c7ba69",
+            "test/driver_close_test.cc": "100644:7aade239b216e3799c280afdfb8c5aedd7f2ca77",
+            "test/driver_test.cc": "100644:2f16e1120c96b28c5fc2f2465856bbc9413efa79",
+            "test/lazy_noop_test.cc": "100644:b41eb0a9ed6dd4dce1c83be83278e527f22e5767",
+            "test/transport/codec_test.cc": "100644:2a3ba6c1a54b0207acb2354228973464f881c162",
+            "test/transport/hello_test.cc": "100644:9db7d6fa6b1ea6e0fb2724161509183b5be697ae",
+            "test/transport/links_test.cc": "100644:b95e196651270e974524eae2ac65a1b19ca77809",
+            "test/transport/mutant_commit.py": "100755:42bff7de5d77a9890ec67c5378c6a8878b50e58c",
+            "test/transport/node_hello_test.cc": "100644:c5b52041feb0da630865205e607ffbf5c6491e10",
+            "test/worker_test.cc": "100644:ec128828a6a0e87541fd77c99dd2f9ca889a030b"
+          },
+          "by": "review",
+          "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+          "criteria": "8842006cc6f7fa03",
+          "diffs": {
+            "docs/mechanisms/admission.md": "c9d996e708544af3",
+            "docs/mechanisms/hello.md": "c7074ad921de2046",
+            "fuzz/hello_fuzz.cc": "bece32310f2f1bdb",
+            "include/consensus/checkpoint.h": "fede627cb07552b6",
+            "include/consensus/core.h": "20d9d5163dd2a4a1",
+            "include/consensus/driver.h": "fe5931b16a0b03cb",
+            "include/consensus/membership.h": "063179d2d2fa8229",
+            "include/consensus/retained_state.h": "ec18c340bbbfa9b7",
+            "include/consensus/snapshot.h": "d59ae7465221a500",
+            "include/consensus/snapshot_channel.h": "5b0007d9acc6a7c7",
+            "include/consensus/snapshot_transfer.h": "dbe8b59a0949262a",
+            "include/consensus/storage.h": "2c93e45aca590c1d",
+            "include/consensus/transport/codec.h": "d7264a2313826b76",
+            "include/consensus/transport/fetch.h": "12d3885485b36650",
+            "include/consensus/transport/hello.h": "59c13c48e38d5549",
+            "include/consensus/transport/host_transport.h": "77b746cb877fb16c",
+            "include/consensus/transport/links.h": "6af71f990d0c1d98",
+            "include/consensus/transport/node_hello.h": "5f83a2827cda103b",
+            "include/consensus/worker.h": "8bdfa4815c5fca32",
+            "test/compat_test.cc": "91f16b13adb7166f",
+            "test/driver_close_test.cc": "33977029fd53531b",
+            "test/driver_test.cc": "f091c1818aa8623f",
+            "test/lazy_noop_test.cc": "390fc619135447fd",
+            "test/transport/codec_test.cc": "dc3bdd0cdb9e1c93",
+            "test/transport/hello_test.cc": "7e49726d9e02d744",
+            "test/transport/links_test.cc": "9873737ff1a55658",
+            "test/transport/mutant_commit.py": "d0e0815d264d24bc",
+            "test/transport/node_hello_test.cc": "e588c49a949a60fe",
+            "test/worker_test.cc": "ca7849f4adc1e8fa"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON >/dev/null 2>&1 || exit 2; cmake --build .scratch/build -j4 --target consensus_worker_test -- -k 0 > .scratch/build.log 2>&1 || { grep -E -A8 \"error:|FAILED:\" .scratch/build.log | head -100; exit 3; }; ctest --no-tests=error --test-dir .scratch/build --output-on-failure --timeout 900 -R \"^consensus_worker$\" > .scratch/ctest.log 2>&1; rc=$?; tail -60 .scratch/ctest.log; exit $rc'",
+                  "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261216-235216-835d58",
+                  "level": "light",
+                  "seconds": 78.1,
+                  "state": "done",
+                  "what": "F1 plain: worker at 8f4d5e08d765"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON >/dev/null 2>&1 || exit 2; cmake --build .scratch/build -j4 --target consensus_compat_test consensus_lazy_noop_test -- -k 0 > .scratch/build.log 2>&1 || { grep -E -A8 \"error:|FAILED:\" .scratch/build.log | head -100; exit 3; }; ctest --no-tests=error --test-dir .scratch/build --output-on-failure --timeout 900 -R \"^consensus_(compat|lazy_noop)$\" > .scratch/ctest.log 2>&1; rc=$?; tail -60 .scratch/ctest.log; exit $rc'",
+                  "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261216-235216-c4892b",
+                  "level": "light",
+                  "seconds": 10.4,
+                  "state": "done",
+                  "what": "A2,A3 plain: compat, lazy_noop at 8f4d5e08d765"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON >/dev/null 2>&1 || exit 2; cmake --build .scratch/build -j4 --target consensus_driver_test consensus_driver_close_test -- -k 0 > .scratch/build.log 2>&1 || { grep -E -A8 \"error:|FAILED:\" .scratch/build.log | head -100; exit 3; }; ctest --no-tests=error --test-dir .scratch/build --output-on-failure --timeout 900 -R \"^consensus_(driver|driver_close)$\" > .scratch/ctest.log 2>&1; rc=$?; tail -60 .scratch/ctest.log; exit $rc'",
+                  "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261216-233025-79f96b",
+                  "level": "light",
+                  "seconds": 9.9,
+                  "state": "done",
+                  "what": "F3,F4 plain: driver, driver_close at 8f4d5e08d765"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F4": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON >/dev/null 2>&1 || exit 2; cmake --build .scratch/build -j4 --target consensus_driver_test consensus_driver_close_test -- -k 0 > .scratch/build.log 2>&1 || { grep -E -A8 \"error:|FAILED:\" .scratch/build.log | head -100; exit 3; }; ctest --no-tests=error --test-dir .scratch/build --output-on-failure --timeout 900 -R \"^consensus_(driver|driver_close)$\" > .scratch/ctest.log 2>&1; rc=$?; tail -60 .scratch/ctest.log; exit $rc'",
+                  "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261216-233025-79f96b",
+                  "level": "light",
+                  "seconds": 9.9,
+                  "state": "done",
+                  "what": "F3,F4 plain: driver, driver_close at 8f4d5e08d765"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "include/consensus/snapshot.h",
+              "include/consensus/snapshot_channel.h",
+              "include/consensus/snapshot_transfer.h",
+              "include/consensus/transport/fetch.h",
+              "test/driver_close_test.cc",
+              "test/driver_test.cc",
+              "test/transport/codec_test.cc",
+              "test/transport/links_test.cc",
+              "test/worker_test.cc"
+            ],
+            "reason": "since the reviewed 9cffd3c the only non-test change is the journal pin (journal:9e507b4, F3's journal half, itself reviewed and landed); the rest are tests, mutant_commit.py and hello.md (N4)"
+          },
+          "note": "",
+          "review": "85605496b35545b7a4b54b79f359dd70b952538c",
+          "reviewed": "1886e9153edab2a83f00cc966b8acf7179eeb293",
+          "verdict": "CHANGES"
+        }
+      },
+      "after": [
+        "journal-reopen-after-restore"
+      ],
       "base": "fbb69f5f6aa58fb0a6df9ecc7a89e0c1d0480f36",
       "branch": "quest/detent/consensus-compat",
       "checks": [
@@ -20088,7 +20486,13 @@
         "test/compat_*",
         "test/lazy_noop_test.cc",
         "docs/mechanisms/hello.md",
-        "docs/mechanisms/admission.md"
+        "docs/mechanisms/admission.md",
+        "include/consensus/snapshot.h",
+        "include/consensus/snapshot_channel.h",
+        "include/consensus/snapshot_transfer.h",
+        "include/consensus/codec.h",
+        "test/worker_test.cc",
+        "test/driver_*"
       ],
       "history": [
         {
@@ -20142,11 +20546,48 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-compat",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-17T01:39:39",
+          "ci": {
+            "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+            "runs": [
+              50001354713
+            ]
+          },
+          "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+          "criteria": {
+            "A1": "261216-235216-a358d0, 261216-235216-a6b540; fails without: 261216-174314-306b20, 261216-174317-8c8081, 261216-174320-bd85b8, 261216-174323-29e385",
+            "A2": "261216-235216-c4892b; fails without: 261216-174327-6df4df, 261216-174330-10ac1a, 261216-174333-b3b077",
+            "A3": "261216-235216-c4892b, 261216-233025-79f96b; fails without: 261216-174338-3cda98, 261216-174342-5aa8dc, 261216-174349-d47c17, 261216-174355-f1e9c8, 261216-223939-153f90, 261216-233030-7a2ca8",
+            "A4": "261216-235216-835d58, 261216-233025-79f96b, 261216-235216-a6b540; fails without: 261216-174314-306b20, 261216-174317-8c8081, 261216-174320-bd85b8, 261216-174323-29e385, 261216-174327-6df4df, 261216-174330-10ac1a, 261216-174333-b3b077, 261216-174338-3cda98, 261216-174342-5aa8dc, 261216-174349-d47c17, 261216-174355-f1e9c8, 261216-185219-a39d06, 261216-192438-c502eb, 261216-192442-acab89, 261216-192447-b636b8, 261216-192452-b1e338, 261216-192457-98024e, 261216-192502-39ebc5, 261216-192508-8471b6, 261216-192516-1a5da4, 261216-192520-2713b8, 261216-192524-efce32, 261216-192527-4ce07d, 261216-192531-671b27, 261216-192534-01eeaa, 261216-223939-153f90, 261216-233030-7a2ca8",
+            "A5": "[artifact] consensus:1886e91 `docs/mechanisms/hello.md` (Bytes, Refusals, Versions, The floor never rises, The write-version knob, Stored versions incl. RFTM) and `docs/mechanisms/admission.md` (review N1, N4 of consensus-peers-spki)",
+            "A6": "261216-233021-010a9b"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-233021-010a9b",
+              "level": "light",
+              "seconds": 1208.6,
+              "state": "done",
+              "what": "consensus-compat check suite at 8f4d5e08d765"
+            }
+          ],
+          "final": true,
+          "from": "0b4995ff9da17d2461f651eecd8f678913050792",
+          "reason": "",
+          "tested": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "consensus-peers-spki",
@@ -20155,10 +20596,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "landed",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-16T17:38:33",
-      "worktree": "../consensus-wt/detent/consensus-compat"
+      "updated": "2026-12-17T01:40:36",
+      "worktree": ""
     },
     "consensus-completion-asio": {
       "accepted": {},
@@ -38972,6 +39413,110 @@
       "updated": "2026-12-08T11:17:26",
       "worktree": ""
     },
+    "journal-reopen-after-restore": {
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-16T21:53:42",
+          "base": "fa01cdef33da3d5ac082c2d2940212012ab8cb12",
+          "blobs": {
+            "CHANGELOG.md": "100644:8868a80eccfe6a827a41e681e4d3489069780ebb",
+            "CMakeLists.txt": "100644:92b2026716e3309d38d9b0a1d65e3f0b4d64b804",
+            "docs/mechanisms/compatibility.md": "100644:3c6a93e666a19482965ca2279c2ef88aaae508c5",
+            "include/journal/journal.h": "100644:090f59906fe1f265a39026037c2d12f7472bab81",
+            "test/mutants.py": "100644:3c68081e06431db335b2a109e148ec0582547ce0",
+            "test/shared_store_test.cc": "100644:b3998cbef3627f8a200499430e2a699527bf4b53"
+          },
+          "by": "review",
+          "commit": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "criteria": "d81b0fcf1acd76d9",
+          "diffs": {
+            "CHANGELOG.md": "a6d9895a292798da",
+            "CMakeLists.txt": "1c0cbc39bfc552fc",
+            "docs/mechanisms/compatibility.md": "2076dd236e838cad",
+            "include/journal/journal.h": "82c973093cdf3048",
+            "test/mutants.py": "620d4439af1bbbee",
+            "test/shared_store_test.cc": "c220a6d5effd6004"
+          },
+          "findings": {},
+          "note": "",
+          "review": "4a21904313e456ca2bbcbc65e1647b3dc6f1fe44",
+          "reviewed": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "verdict": "APPROVE"
+        }
+      },
+      "after": [],
+      "base": "496f8beab756627beadf873c63e313bc269db701",
+      "branch": "quest/detent/journal-reopen-after-restore",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 45,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/journal.h",
+        "test/shared_store_test.cc",
+        "test/journal_reopen_test.cc",
+        "test/mutants.py",
+        "test/CMakeLists.txt",
+        "CMakeLists.txt",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-16T21:55:55",
+          "ci": {
+            "commit": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+            "runs": [
+              49968762833
+            ]
+          },
+          "commit": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "criteria": {
+            "A1": "261216-193359-7ac274; fails without: 261216-193403-c14621",
+            "A2": "261216-193359-7ac274",
+            "A3": "261216-193411-a0111e",
+            "A4": "261216-193359-7ac274",
+            "A5": "261216-193415-395b35; fails without: 261216-193407-1060a0"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-193415-395b35",
+              "level": "light",
+              "seconds": 184.6,
+              "state": "done",
+              "what": "journal-reopen-after-restore check suite at 9e507b4b93c8"
+            }
+          ],
+          "final": true,
+          "from": "fa01cdef33da3d5ac082c2d2940212012ab8cb12",
+          "reason": "",
+          "tested": "9e507b4b93c81fd2986b96cd614b10335664aab0"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "high",
+      "status": "landed",
+      "title": "A shared Store restores a closed group's checkpoint before it reopens the group in the table",
+      "updated": "2026-12-16T21:56:07",
+      "worktree": ""
+    },
     "journal-reopen-closed": {
       "accepted": {
         "durability": {
@@ -52062,7 +52607,8 @@
         "src/detent_relay/main.cc",
         "src/detent_agent/main.cc",
         "tests/ctest_mutant.sh",
-        "src/detent_cli/config.cc"
+        "src/detent_cli/config.cc",
+        "tests/detent_agent/test_agent_cli.cmake"
       ],
       "history": [
         {
@@ -52115,7 +52661,7 @@
       "risk": "critical",
       "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-16T17:28:22",
+      "updated": "2026-12-17T01:59:43",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
