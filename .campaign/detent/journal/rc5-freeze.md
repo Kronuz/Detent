@@ -62,22 +62,43 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Read the round-2 jobs whole (A3 mutants, the plain probe); push; CI's macos-arm64 peers and
-   linux-asan-ubsan at the pushed head.
-2. A4's test-only config dumper (tests/release/compat/, links each loader, prints its parsed
-   configuration; PREV's output from PREV's checkout), per the lead's ruling of 2026-12-16.
-3. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin (they name
+1. Read the round-2b jobs whole (`grep -n 'NO VERDICT\|KILLED\|SURVIVED\|FAIL' a1/log`, never tail):
+   each A3 mutant must say "MUTANT KILLED ... by TEST: FAIL ..."; probe 5520e0 must pass every
+   ctest. A survivor or no verdict: fix, cancel nothing that still counts, resubmit that one.
+2. A4 golden: copy probe 5520e0's lines between "== config-effective" and "== end
+   config-effective" into tests/release/fixtures/release-1/config-effective.txt (check no run path,
+   port lease or random id leaked: all must read @NAME@), commit. Then the A4 fails-without:
+   mutants/default_relay_clients_raised.patch (include/detent_relay/configuration.hh
+   `connections = 1024` -> 2048; minimal relay's max_clients shows the default), `--for A4
+   --fails-without` by test_release_config_effective, plus a plain run of that ctest.
+3. CI at the pushed head (f59f3280): macos-arm64 test_release_peers (cert fix is a hypothesis) and
+   linux-asan-ubsan test_reader_abi link; `gh run list --branch quest/detent/rc5-freeze`.
+4. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin (they name
    cmake/dependencies.json; running them before the bump would be voided).
-4. A2 gaps: the bindings' tests against HEAD's reader library (only consumer.c runs now).
-5. After consensus-compat lands: pin bump, hello refusals in peers.sh, re-record peer-profile.hex
-   if it moved, re-run A1/A2 at that head. After json-field-errors lands: config_strict.sh checks
-   the named key.
+5. A2 gap: the bindings' tests against HEAD's reader library (only consumer.c runs now).
+6. After consensus-compat lands: pin bump, hello refusals in peers.sh, re-record peer-profile.hex
+   if it moved, re-run A1/A2. After json-field-errors lands: config_strict.sh checks the named key.
 
 ## Blocked on
 
 - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it.
 - json-field-errors (an `after`): A4's "PREV's loader refuses a HEAD-only key, naming it".
 - A6/A7: D228 (owner): the group feature level and the reader library's install name.
+- A4 "same effective value for every PREV key" covers what the role loaders parse
+  (load_service_options, load_host_options, load_managed_options, the agent's load_config map).
+  The process settings each daemon's main.cc reads through detent_cli::load_config with an inline
+  schema and its own defaults (log_level, verbosity, color, runtime_dir, port, reactors,
+  max_clients, max_in_flight, idle_timeout_ms, shutdown_timeout_ms, upstream_ca; the agent's
+  defaults) are out of the dumper's reach: src/detent_authority/main.cc, src/detent_relay/main.cc
+  and src/detent_agent/main.cc are outside my file set. Options: (a) extend the file set by those
+  three to move each schema and its defaults into a function (authority, relay: a new
+  `process_settings(args)` beside load_config; the agent's into config.cc) that main and the dumper
+  share; (b) accept behavior checks for them (config_corpus.sh serves on the port and paths;
+  cli_flags.sh and operator.sh cover flags, environment and precedence). Recommend (a): a
+  mechanical move, and A4 then reads "every key" literally.
+- For the lead (same class as A3's false kills, outside my file set): tests/ctest_mutant.sh also
+  counts ctest's "Not Run" as a kill (it exits ctest's status 8); `campaign job submit
+  --fails-without` excludes only 124/126/127. Fix: the verdict rule of tests/release/compat/mutant.sh.
 
 ## Evidence
 
