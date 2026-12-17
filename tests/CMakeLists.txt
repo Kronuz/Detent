@@ -110,6 +110,11 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 endif()
 
+# tests/ctest_mutant.sh's verdicts: a test that did not run is no kill.
+add_test(NAME test_ctest_mutant COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/ctest_mutant_check.sh)
+set_tests_properties(test_ctest_mutant PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77
+                     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+
 # The peer profile's input bytes, against release 1's golden (review F1).
 if(TARGET detent_authority_service)
   add_executable(test_peer_profile release/compat/test_peer_profile.cc)
