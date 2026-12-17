@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on jobs 261217-103318-322ffa 261217-103322-2a374c (A3 mutants); gates 092042-f34692, 092104-8a75db, 092111-030d5e run once after main merges
+State: waiting on probes 261217-104510-a31bcb (plain cli_flags) and 261217-104513-9b30f1 (flag_dropped against it) at 25445570; 2a374c survived (cli_flags.sh read --help only)
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,6 +19,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 1. Wait for f34692, 8a75db, 030d5e (a9bf99 passed). Read each whole (grep PASS/FAIL). Then State
    "ready to land" at the head, commit the journal only, and report to the lead.
 2. Design acceptance: the command is under "Design review findings" below; the lead runs it.
+
+## cli_flags.sh strengthening (25445570; goes back to the correctness reviewer)
+
+Class: a flag PREV names must be parsed by HEAD, not only documented. Sites, one per binary:
+- detent: `detent get k FLAG` (flags follow a command): not "unknown argument: FLAG".
+- detent-agent, detent-authority, detent-relay: `FLAG --status` (relay with `--config` of `{}`): not
+  "unknown ...: FLAG"; no daemon starts (--status, scratch HOME).
+- Value check: a flag whose parser tells `@bogus@` from `1` in PREV (golden `<binary>.parsed`: 2, 7, 12,
+  6 flags) must in HEAD. flag_dropped reads the value into nothing, so only this catches it.
+Probes: a31bcb (plain, test_release_cli_flags and _removed), 9b30f1 (flag_dropped against it). Locally
+the mutant fails: "no longer checks the values of PREV's flags: --idle-timeout-ms".
 
 ## Blocked on
 
