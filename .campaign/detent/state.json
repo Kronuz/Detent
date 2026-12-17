@@ -39071,6 +39071,8 @@
     "journal-reopen-after-restore": {
       "accepted": {},
       "after": [],
+      "base": "496f8beab756627beadf873c63e313bc269db701",
+      "branch": "quest/detent/journal-reopen-after-restore",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -39090,6 +39092,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/journal-reopen-after-restore",
       "landed": [],
       "lenses": [
         "correctness"
@@ -39099,9 +39102,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A shared Store restores a closed group's checkpoint before it reopens the group in the table",
-      "updated": "2026-12-16T19:07:04"
+      "updated": "2026-12-16T19:07:19",
+      "worktree": "../journal-wt/detent/journal-reopen-after-restore"
     },
     "journal-reopen-closed": {
       "accepted": {
