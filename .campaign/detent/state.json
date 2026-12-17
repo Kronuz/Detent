@@ -16351,6 +16351,21 @@
         "todo": "b474becd"
       },
       "text": "to do, critical path first:\ntodo: answer relay-write-retry (its journal waits on the lead: blocked on lead: the resend premise is contradicted by the server code; it asks: Cited code (lead decides): - `no_change` is produced only by a FRESH evaluation: src/detent_authority/state.cc:383-385 (and state_application.cc:111-113): status Applied and nothing `changed` becomes NoChange, i.e. every mutation writes the value the key already holds. - A resent, already-applied s\u2026; new): `campaign status relay-write-retry`, answer it (`campaign message relay-write-retry TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T10:40:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T10:40:01",
+      "by": "campaign",
+      "closed": "read both: env_dropped killed; flag_dropped survived (cli_flags.sh checks --help text only); contributor resumed to close the parse gap",
+      "id": "msg-1374",
+      "settles": {
+        "todo": "853db7da"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-freeze (its journal waits on jobs 261217-103318-322ffa and 261217-103322-2a374c, which ended (done, failed) 0 min ago; new): `campaign status rc5-freeze`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
