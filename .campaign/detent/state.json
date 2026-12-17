@@ -20501,11 +20501,48 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-compat",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-17T01:39:39",
+          "ci": {
+            "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+            "runs": [
+              50001354713
+            ]
+          },
+          "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+          "criteria": {
+            "A1": "261216-235216-a358d0, 261216-235216-a6b540; fails without: 261216-174314-306b20, 261216-174317-8c8081, 261216-174320-bd85b8, 261216-174323-29e385",
+            "A2": "261216-235216-c4892b; fails without: 261216-174327-6df4df, 261216-174330-10ac1a, 261216-174333-b3b077",
+            "A3": "261216-235216-c4892b, 261216-233025-79f96b; fails without: 261216-174338-3cda98, 261216-174342-5aa8dc, 261216-174349-d47c17, 261216-174355-f1e9c8, 261216-223939-153f90, 261216-233030-7a2ca8",
+            "A4": "261216-235216-835d58, 261216-233025-79f96b, 261216-235216-a6b540; fails without: 261216-174314-306b20, 261216-174317-8c8081, 261216-174320-bd85b8, 261216-174323-29e385, 261216-174327-6df4df, 261216-174330-10ac1a, 261216-174333-b3b077, 261216-174338-3cda98, 261216-174342-5aa8dc, 261216-174349-d47c17, 261216-174355-f1e9c8, 261216-185219-a39d06, 261216-192438-c502eb, 261216-192442-acab89, 261216-192447-b636b8, 261216-192452-b1e338, 261216-192457-98024e, 261216-192502-39ebc5, 261216-192508-8471b6, 261216-192516-1a5da4, 261216-192520-2713b8, 261216-192524-efce32, 261216-192527-4ce07d, 261216-192531-671b27, 261216-192534-01eeaa, 261216-223939-153f90, 261216-233030-7a2ca8",
+            "A5": "[artifact] consensus:1886e91 `docs/mechanisms/hello.md` (Bytes, Refusals, Versions, The floor never rises, The write-version knob, Stored versions incl. RFTM) and `docs/mechanisms/admission.md` (review N1, N4 of consensus-peers-spki)",
+            "A6": "261216-233021-010a9b"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-233021-010a9b",
+              "level": "light",
+              "seconds": 1208.6,
+              "state": "done",
+              "what": "consensus-compat check suite at 8f4d5e08d765"
+            }
+          ],
+          "final": true,
+          "from": "0b4995ff9da17d2461f651eecd8f678913050792",
+          "reason": "",
+          "tested": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "consensus-peers-spki",
@@ -20514,10 +20551,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-17T00:00:09",
-      "worktree": "../consensus-wt/detent/consensus-compat"
+      "updated": "2026-12-17T01:40:36",
+      "worktree": ""
     },
     "consensus-completion-asio": {
       "accepted": {},
