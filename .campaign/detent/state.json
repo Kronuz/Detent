@@ -52656,19 +52656,12 @@
         "rc5-install",
         "consensus-append-answer-overlap"
       ],
-      "parked": "2026-12-16T19:07:59",
       "provides": [],
-      "question": "D228: does release 1 carry a group feature level (recommend no), and does libdetent_reader take SOVERSION 1 (recommend yes)?",
-      "reason": "A1/A2 need consensus-compat at Detent's pin; A6/A7 need the owner's D228; everything else is proven",
       "repo": ".",
       "risk": "critical",
-      "status": "blocked",
+      "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "until": [
-        "consensus-compat",
-        "owner"
-      ],
-      "updated": "2026-12-16T19:07:59",
+      "updated": "2026-12-17T01:59:43",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
