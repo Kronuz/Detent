@@ -116,6 +116,16 @@ agreed() { # WANT
 	done
 	echo "$first"
 }
+# Waits up to 30 s for the group to agree on WANT knobs and keeps that agreement in $agreement: the
+# leader keeps committing, so a second look may catch one voter an entry ahead.
+agreement=""
+settle() { # WANT WHAT
+	local deadline=$(($(date +%s) + 30))
+	until agreement=$(agreed "$1" 2>/dev/null); do
+		[ "$(date +%s)" -lt "$deadline" ] || fail "$2 (not within 30 s)"
+		sleep 0.5
+	done
+}
 
 # 0 once every voter is ready; 2 as soon as a voter logs a hello refused for its version range.
 ready_or_refused() {
@@ -158,15 +168,15 @@ for sequence in 1 2 3 4 5 6 7 8; do
 		fail "publish: transaction $sequence found no leader"
 	grep -q '"status":"applied"' <<<"$answer" || fail "publish: transaction $sequence answered $answer"
 done
-wait_until 30 "the three voters agree on 8 knobs" agreed 8
-before=$(agreed 8)
+settle 8 "the three voters agree on 8 knobs"
+before=$agreement
 pass "the three voters commit the same entries: committed, revision, knobs = $before"
 
 stop_all
 start_all
 wait_until "$READY_SECONDS" "the restarted group is ready" all_ready
-wait_until 30 "the restarted voters agree on 8 knobs" agreed 8
-after=$(agreed 8)
+settle 8 "the restarted voters agree on 8 knobs"
+after=$agreement
 [ "${after#* }" = "${before#* }" ] || fail "after a restart the group holds revision and knobs '${after#* }', not '${before#* }'"
 pass "after a restart of all three: the same revision and knobs ($after)"
 stop_all
