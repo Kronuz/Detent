@@ -39,7 +39,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
    `mutant.sh mutants/default_relay_clients_raised.patch test_release_config_effective` (new patch:
    include/detent_relay/configuration.hh `connections = 1024` -> 2048; minimal relay's max_clients
    and process.max_clients show it) and a plain `--for A4` run of test_release_config_effective.
-3. CI: push done at this round's head; `gh run list -R Kronuz/Detent -b quest/detent/rc5-freeze`
+3. CI: run 49948183399 (f59f3280, cancelled by the next push) had linux-x86_64-clang fail
+   test_release_peers: voters ready and agreed on 8 knobs, then `before=$(agreed 8)` (peers.sh:153)
+   hit "curl: (7) Failed to connect to localhost port 22964": a voter stopped listening right after
+   agreeing. Cause unknown; peers.sh now prints each voter's log tail on failure (this commit), so
+   read the next CI run's log for it. test_release_config_effective fails there until the golden
+   (step 2) is committed. CI: push done at this round's head; `gh run list -R Kronuz/Detent -b quest/detent/rc5-freeze`
    (`GH_TOKEN=$(gh auth token --user Kronuz)`), read failures with `gh run view ID --log-failed`:
    macos-arm64 test_release_peers (the cert fix fa97d5aa is a hypothesis), linux-asan-ubsan
    test_reader_abi link, and the new main.cc code on Linux.
