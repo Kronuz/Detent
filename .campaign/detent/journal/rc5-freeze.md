@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: blocked on lead: msg-1350 (tests/detent_agent/test_agent_cli.cmake into the set, for the ruling at 7d1a3bf2); A1/A2 on consensus-compat's pin, A6/A7 on D228
+State: ready for review
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,10 +41,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   - Round-5 results (at e84c2f8e): b2ef08 KILLED by "FAIL ctest-mutant: test not built: exit 1,
     wanted 126" (and fixture setup); plain 4146bf 15/15 passed (release tests, test_ctest_mutant,
     reader ABI, peer profile, relay mirror, format refusal, test_agent_cli).
-  - Ruling 7d1a3bf2: change ready in .scratch/rc5/ruling-7d1a3bf2.patch (config.cc refuses
-    `unknown field "x"` / `duplicate field "x"` via detent::internal::quoted_field; config_strict.sh
-    accepts only that). Not committed: it breaks tests/detent_agent/test_agent_cli.cmake:46,47,50
-    (outside my set); msg-1350 asks the lead to add that file.
+  - msg-1350 (answered by the lead: test_agent_cli.cmake joined the set). 6befc975 (ruling
+    7d1a3bf2): src/detent_cli/config.cc refuses `config PATH: unknown field "x"` / `duplicate field
+    "x"` via detent::internal::quoted_field; config_strict.sh accepts only that shape;
+    test_agent_cli.cmake expects `unknown field "FIELD"`; mutants/cli_refusal_unquoted.patch
+    restores the old text.
 
 - 2026-12-16 round 3 (a fresh contributor; merged main twice: the ruling at 707a02ba,
   json-field-errors at 8fbc1506):
@@ -64,19 +65,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. CI run 49962254204 (b4cca6fc): read failures (`gh run view ID --log-failed`, GH_TOKEN of Kronuz).
-2. Once the lead adds tests/detent_agent/test_agent_cli.cmake (msg-1350): apply
-   .scratch/rc5/ruling-7d1a3bf2.patch, change that file's three `unknown field: X` matches to
-   `unknown field "X"`, plain run of test_agent_cli, test_release_config_strict (and the README row).
-3. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin.
-4. A2 gap: the bindings' tests against HEAD's reader library (only consumer.c runs now).
+1. Read the round-6 jobs whole (State lists them): the cli_refusal_unquoted mutant must be KILLED by
+   test_release_config_strict naming x_unknown_field; the plain run must pass test_agent_cli and
+   test_release_config_strict. Then the CI run of the pushed head (`gh run list -R Kronuz/Detent -b
+   quest/detent/rc5-freeze`, GH_TOKEN of Kronuz; 49962254204 at b4cca6fc was cancelled by the push).
+2. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin.
+3. A2 gap: the bindings' tests against HEAD's reader library (only consumer.c runs now).
 
 ## Blocked on
 
 - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it.
 - A6/A7: D228 (owner): the group feature level and the reader library's install name.
-- msg-1350 (to the lead): add tests/detent_agent/test_agent_cli.cmake to the set; the ruling's
-  config.cc change breaks its three `unknown field: FIELD` matches.
 
 ## Evidence
 
