@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: waiting on jobs 261216-173821-9f83ec 261216-174305-9e970b 261216-174314-306b20 261216-174317-8c8081 261216-174320-bd85b8 261216-174323-29e385 261216-174327-6df4df 261216-174330-10ac1a 261216-174333-b3b077 261216-174338-3cda98 261216-174342-5aa8dc 261216-174349-d47c17 261216-174355-f1e9c8 261216-174402-aaa1ce 261216-174408-9d28dd 261216-174417-1113fe; CI rerun of run 49939808696's failed leg
+State: waiting on jobs 261216-173821-9f83ec 261216-174305-9e970b 261216-174314-306b20 261216-174317-8c8081 261216-174320-bd85b8 261216-174323-29e385 261216-174327-6df4df 261216-174330-10ac1a 261216-174333-b3b077 261216-174338-3cda98 261216-174342-5aa8dc 261216-174349-d47c17 261216-174355-f1e9c8 261216-174402-aaa1ce 261216-174408-9d28dd 261216-174417-1113fe
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -59,7 +59,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 ## Next
 
 1. When the jobs end: paste `campaign brief`'s Evidence table, read each result whole (a
-   fails-without "failed" means the mutant survived), write the Result; CI rerun green.
+   fails-without "failed" means the mutant survived), write the Result.
 
 ## Blocked on
 
@@ -118,11 +118,11 @@ CI run 49939808696 at consensus:1886e91: macos-x86_64 failed only consensus_tran
 failed, process stalled 9 ms, queue held 261 ms of a 300 ms dead_after. Not this branch: the case
 uses the hello only to open the link (it completed; frames flowed), and the branch changes nothing
 in connection.h or the frame path; every other leg green, main's CI at fbb69f5 green. Failed leg
-rerun (`gh run rerun 49939808696 --failed`).
+rerun (`gh run rerun 49939808696 --failed`): attempt 2 success, every leg green at 1886e91.
 
 | Criterion | Evidence |
 |---|---|
-| A1-A4, A6 | pending: the jobs above; CI rerun |
+| A1-A4, A6 | pending: the jobs above (CI green: run 49939808696 attempt 2) |
 | A5 | [artifact] consensus:1886e91 `docs/mechanisms/hello.md` (Bytes, Refusals, Versions, The floor never rises, The write-version knob, Stored versions incl. RFTM) and `docs/mechanisms/admission.md` (review N1, N4 of consensus-peers-spki) |
 
 ## Result
