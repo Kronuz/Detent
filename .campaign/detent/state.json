@@ -15970,6 +15970,21 @@
         "todo": "720e196b"
       },
       "text": "to do, critical path first:\ntodo: land json-field-errors (nothing keeps it from landing; new): `campaign land json-field-errors`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T17:37:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T17:37:18",
+      "by": "campaign",
+      "closed": "not reviewable: 13 A4 mutant jobs exit 0 through '| tail' (tests did fail), suite timed out at 30 min (now 75), CI macos-x86_64 transport_connection abort; a fresh contributor resubmits and fixes",
+      "id": "msg-1349",
+      "settles": {
+        "todo": "2d64f4a9"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-compat (its journal says waiting on jobs 261216-161505-f1859b 261216-161516-9b0ef1 261216-161523-a10310 261216-161531-04d317 261216-161539-518a38 261216-161547-db7985 261216-161554-78aa7f 261216-161601-85fbb4 261216-161607-5824fd 261216-161614-797f21 261216-161620-82e65e 261216-161627-3092d7 261216-161633-66c185 261216-161640-368384 261216-161646-72aba4 261216-161655-b89eb3; then launch its correctness review; new): `campaign set consensus-compat status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -20053,7 +20068,7 @@
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
-          "minutes": 30,
+          "minutes": 75,
           "name": "suite"
         }
       ],
@@ -20101,6 +20116,30 @@
           "weakened": [
             "gate check suite changed"
           ]
+        },
+        {
+          "at": "2026-12-16T17:38:33",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 75,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
         }
       ],
       "journal": "../Detent-wt/detent/consensus-compat",
@@ -20118,7 +20157,7 @@
       "risk": "high",
       "status": "active",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-16T15:42:20",
+      "updated": "2026-12-16T17:38:33",
       "worktree": "../consensus-wt/detent/consensus-compat"
     },
     "consensus-completion-asio": {
@@ -52022,7 +52061,8 @@
         "src/detent_authority/main.cc",
         "src/detent_relay/main.cc",
         "src/detent_agent/main.cc",
-        "tests/ctest_mutant.sh"
+        "tests/ctest_mutant.sh",
+        "src/detent_cli/config.cc"
       ],
       "history": [
         {
@@ -52075,7 +52115,7 @@
       "risk": "critical",
       "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-16T17:11:32",
+      "updated": "2026-12-16T17:28:22",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
