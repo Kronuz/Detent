@@ -1,6 +1,6 @@
 # journal-reopen-after-restore: journal
 
-State: waiting on jobs 261216-192231-846eda 261216-192234-e69bc8
+State: ready for review
 Quest: .campaign/detent/quests/journal-reopen-after-restore.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -28,6 +28,19 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   The earlier mutant run 261216-191540-11a35b killed on non-setup lines ("restore: the refusal leaves
   the table entry closed" and 5 more); re-proved at head by the A3 job.
 - 2026-12-16 State ready for review at journal:87b0dfa; pushed the quest branch; gate jobs A1-A5 above.
+- 2026-12-16 msg (lead): A5 suite 261216-192234-e69bc8 failed at 87b0dfa: reopen_judged aborted
+  under ctest ("mutex lock failed: Invalid argument"). Repro 261216-193109-1e95e5 (aborts 3/3 run
+  directly from .scratch/build; passed once under ctest: flaky). Backtrace 261216-193205-5d2487:
+  ~StoreAppend -> ~Journal -> ~Hold -> Host::unhold on a destroyed Host, at reopen_judged's end.
+  Cause: the test kept the b1 append handle past `store.reset(); host.reset();`, so its Journal
+  outlived its Host (journal.h: "the host outlives the journal"); use-after-free, so it passes or
+  aborts by memory layout. Fix journal:9e507b4 (test only): the handle is scoped to its host.
+  Class: every Journal on a host (Store, append or publication handle) ends before that host.
+  Sites: setup host, refused host, twin, restarted twin, reopening host (the bug), last host; each
+  now ends through `end_host`, which checks by value that `Host::holding` is false for groups 7, 9
+  (and leaks rather than destroys a held host). create_other's and the refusal's Stores end inside
+  their scope before any host end. A correctness review was running at 87b0dfa: re-point it to
+  journal:9e507b4 (diff 87b0dfa..9e507b4 is test/shared_store_test.cc only).
 
 ## Next
 
