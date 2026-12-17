@@ -51199,9 +51199,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "Peers names each refused hello: the received magic and its own, in its log and a counter",
-      "updated": "2026-12-17T02:09:18",
+      "updated": "2026-12-17T02:59:49",
       "worktree": "../consensus-wt/detent/peers-refusal-names"
     },
     "peers-retry-flake": {
