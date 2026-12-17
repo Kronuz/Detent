@@ -39045,6 +39045,41 @@
       "updated": "2026-12-08T11:17:26",
       "worktree": ""
     },
+    "journal-reopen-after-restore": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 45,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/journal.h",
+        "test/shared_store_test.cc",
+        "test/journal_reopen_test.cc",
+        "test/mutants.py",
+        "test/CMakeLists.txt",
+        "CMakeLists.txt",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "high",
+      "status": "planned",
+      "title": "A shared Store restores a closed group's checkpoint before it reopens the group in the table",
+      "updated": "2026-12-16T19:05:45"
+    },
     "journal-reopen-closed": {
       "accepted": {
         "durability": {
