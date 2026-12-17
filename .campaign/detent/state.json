@@ -51261,6 +51261,20 @@
       "lenses": [
         "correctness"
       ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-17T03:16:41",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "at": "2026-12-17T03:16:40",
+          "by": "lead",
+          "closed": "guard ruling recorded; the re-review covers it",
+          "id": "msg-1",
+          "text": "Lead ruling on the 'peer task' refusal site (only reachable on allocation failure after F1): keep it as a guard so an unexpected throw is still counted and named, never escapes; no test or mutant needed for it, the journal says why (148bf6 cancelled)."
+        }
+      ],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
@@ -51268,7 +51282,7 @@
       "risk": "normal",
       "status": "review",
       "title": "Peers names each refused hello: the received magic and its own, in its log and a counter",
-      "updated": "2026-12-17T04:01:04",
+      "updated": "2026-12-17T04:01:07",
       "worktree": "../consensus-wt/detent/peers-refusal-names"
     },
     "peers-retry-flake": {
