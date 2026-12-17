@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on jobs 261216-153252-54c0f1 261216-153258-40c461 261216-153303-e08f1c 261216-153307-510126 261216-153313-12423d 261216-153318-f5b89d 261216-153323-d3b662 261216-153328-cc5ca7 261216-153333-f96d45 261216-153338-60c589 261216-153342-522d02
+State: ready for review
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,30 +24,50 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   - New: peer profile golden (test_peer_profile), fixtures/transcript/cross_version (41dfbb9f),
     one mutant per frozen family (1b48a565).
 
+- 2026-12-16 round 2 (resumed by a fresh contributor after the lead read the 11 A3 jobs), 07b97d34,
+  fa97d5aa:
+  - False kills (f96d45, 60c589, 522d02): mutant.sh's `cmake --target help | grep -q` under pipefail
+    never found the test target, ctest said "Not Run" (status 8) and the script called it a kill.
+    mutant.sh now builds the executable TEST's ctest command names (ctest --show-only=json-v1) and
+    kills only when ctest reports TEST "***Failed" and TEST's own output holds a FAIL line that is
+    not a harness `setup:` line; Not Run, a crash, a timeout, no such test or no build exit 126.
+  - Class "a verdict needs a test that ran" swept over every runner in tests/release/compat:
+    mutant.sh (fixed above); prev_mutant.sh (A2's fails-without): each case's verdict is read from
+    its own section, a kill needs its own FAIL line beside "FAIL cross-version: forward|backward",
+    and no verdict now exits 126 (was 0); cross_version.sh's cases are verdicts of scripts that run
+    (no runner of its own). test_relay_mirror prints "FAIL test_relay_mirror: ..." so a failure is
+    named. Outside my file set, same class: tests/ctest_mutant.sh counts "Not Run" as a kill too.
+  - Survivor agent_store_field (40c461): the check compared agent.tar with its own recording. Now
+    transcript.py decodes `selected` by release 1's layout (digests checked) into state.json's
+    agent store section, and check_fixtures.sh has BINDIR's agent write one more publication on
+    the fixture's store (generation 2), then `compare_fixtures.py written` checks by value:
+    sequence advances, directory/profile/slots/count equal, namespaces and slots equal, each changed
+    slot's `change` word advanced, each entry's .image/.live/.lease present, lease bytes empty.
+  - No build abi_open_options_order (12423d): swapping fields broke positional brace initializers.
+    Now abi_open_options_offset.patch aligns publisher_uid to 16 (offset 40 -> 48), which compiles.
+  - CI at 6b843aa7 failed twice, both mine: linux-asan-ubsan could not link test_reader_abi (C
+    driver, no C++ UBSan runtime: LINKER_LANGUAGE CXX); macos-arm64 test_release_peers timed out,
+    curl "unable to get local issuer certificate" on the voters' certs: peers.sh now makes them as
+    lib.sh does (minimal -config, SKI/AKI). Not reproduced locally (both cert sets verify with
+    /usr/bin/curl here); CI judges after the push.
+
 ## Next
 
-1. A3 mutant jobs (--fails-without, one per family plus the two reverts); read each log whole.
-2. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin (they name
-   cmake/dependencies.json; running them before the bump would be voided). A4 rides on both.
-3. A2 gaps: the bindings' tests against HEAD's reader library (only consumer.c runs now); the
-   refuse-at-a-newer-stamp branch is reached only by a later release.
-4. After consensus-compat lands (lead tells me): pin bump, hello refusals in peers.sh, re-record
-   peer-profile.hex if it moved, re-run A1/A2 at that head.
+1. Read the round-2 jobs whole (A3 mutants, the plain probe); push; CI's macos-arm64 peers and
+   linux-asan-ubsan at the pushed head.
+2. A4's test-only config dumper (tests/release/compat/, links each loader, prints its parsed
+   configuration; PREV's output from PREV's checkout), per the lead's ruling of 2026-12-16.
+3. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin (they name
+   cmake/dependencies.json; running them before the bump would be voided).
+4. A2 gaps: the bindings' tests against HEAD's reader library (only consumer.c runs now).
+5. After consensus-compat lands: pin bump, hello refusals in peers.sh, re-record peer-profile.hex
+   if it moved, re-run A1/A2 at that head. After json-field-errors lands: config_strict.sh checks
+   the named key.
 
 ## Blocked on
 
 - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it.
-- A4 "PREV's loader refuses a HEAD-only key, naming it": detent_cli/config.cc names the key
-  ("unknown field: X"); the authority, relay and managed loaders say "unknown or duplicate ...
-  field" without it (service_internal.hh, src/detent_relay/configuration.cc,
-  src/detent_delivery/configuration.cc, outside my file set). Options: (a) extend the file set by
-  those three and name the key in each; (b) accept "unknown" without the name. Recommend (a): a
-  one-line change per loader, and config_strict.sh then checks the name.
-- A4 "same effective value per key, defaults included": no binary prints its effective
-  configuration. Options: (a) a `--print-config` (or `--status` field) on each daemon, a
-  user-visible CLI addition for the lead/owner; (b) prove it by behavior per key (served port,
-  paths, limits) as config_corpus.sh does for the keys it can observe. Recommend (a), frozen with
-  the rest of the CLI; I check by behavior until then.
+- json-field-errors (an `after`): A4's "PREV's loader refuses a HEAD-only key, naming it".
 - A6/A7: D228 (owner): the group feature level and the reader library's install name.
 
 ## Evidence
@@ -100,4 +120,10 @@ through a credential helper, never a URL or log. Probed locally: a bad token is 
 - "Loads" a configuration means the daemon starts and serves on it; a multi-voter file is checked by
   --status's strict parse (main_only), which needs no peers.
 - ABI checks run at run time (FAIL lines), not static asserts, so a frozen-byte mutant builds and
-  fails the test (ctest_mutant.sh gives no verdict to a mutant that does not build).
+  fails the test (mutant.sh gives no verdict to a mutant that does not build).
+- state.json's "agent store" section gains `selected` decoded (`transcript.py store` on the
+  committed agent.tar; every other field identical, checked): a derived description of unchanged
+  bytes, so no re-record. compare_sets' store shape drops the decoded table's sequence, generation
+  ids and hashes (the agent's cycle count follows the run's timing).
+- A refused-and-rebuilt agent store (allowed for the agent) skips the written-table comparison,
+  with a note; it is never a pass of that comparison.
