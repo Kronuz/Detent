@@ -1,6 +1,6 @@
 # journal-reopen-after-restore: journal
 
-State: ready for review
+State: waiting on jobs 261216-192231-846eda 261216-192234-e69bc8
 Quest: .campaign/detent/quests/journal-reopen-after-restore.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -27,6 +27,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   kept). Probe 261216-192029-bc3f2d at 87b0dfa: `reopen_judged: 42 checks, 0 failures` (14 per kind).
   The earlier mutant run 261216-191540-11a35b killed on non-setup lines ("restore: the refusal leaves
   the table entry closed" and 5 more); re-proved at head by the A3 job.
+- 2026-12-16 State ready for review at journal:87b0dfa; pushed the quest branch; gate jobs A1-A5 above.
 
 ## Next
 
@@ -47,7 +48,21 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261216-192029-bc3f2d; fails without: 261216-192228-a97106 |
+| A2 | 261216-192029-bc3f2d |
+| A3 | <261216-192231-846eda queued> |
+| A4 | 261216-192029-bc3f2d |
+| A5 | <261216-192234-e69bc8 running> |
+
+- 261216-192029-bc3f2d at journal:87b0dfa: `reopen_judged: 42 checks, 0 failures`.
+- 261216-192228-a97106 (BASE=journal@fa01cde's journal.h): six FAIL lines, all `restore: ...`
+  (entry closed, files after another group's commit, host end, restart); admit and hard-state cases
+  pass at base, as expected: admit already ran before the reopen there (A2 is by value).
+- Examined: 261216-191539-64eb9b failed (test setup, fixed in cf89a67); 261216-191540-11a35b
+  (mutant at d6c48ea, KILLED on the same restore lines) superseded by 261216-192231-846eda.
+- `brief` flags bench/completion_bench.cc, test/completion_test.cc, test/linux_completion_test.cc as
+  outside the file set: they come from merging journal main fa01cde (the pin bump); the local
+  `main` ref of ../journal is still 496f8be. `git diff origin/main..HEAD` touches only the set.
 
 ## Result
 
