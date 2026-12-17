@@ -156,6 +156,7 @@ int main(int argc, char **argv) {
 		check(refusal().empty());
 		object.AddMember("quorum_refresh_ms", 1000, object.GetAllocator());
 		write();
+		rejected();
 		auto pool = [&](const char *json) {
 			rapidjson::Document parsed;
 			parsed.Parse(json);
