@@ -51967,7 +51967,11 @@
         "docs/DEPENDENCY_UPGRADES.md",
         ".github/workflows/bottles.yml",
         "src/detent_reader/CMakeLists.txt",
-        "tests/detent_cli/**"
+        "tests/detent_cli/**",
+        "src/detent_authority/main.cc",
+        "src/detent_relay/main.cc",
+        "src/detent_agent/main.cc",
+        "tests/ctest_mutant.sh"
       ],
       "history": [
         {
@@ -52020,7 +52024,7 @@
       "risk": "critical",
       "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-16T15:35:47",
+      "updated": "2026-12-16T17:11:32",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
