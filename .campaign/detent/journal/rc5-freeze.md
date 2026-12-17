@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on jobs 261216-183030-147333 261216-183034-baa4c8 261216-183037-d64091 261216-183041-fb47c0 261216-183044-e911cd 261216-183048-155a28 261216-183058-1f546c
+State: ready for review
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -29,6 +29,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
     body follows json-field-errors' `duplicate field "cluster"` (the replay's only difference, in the
     probe and on every CI job); ctest_mutant_check.sh runs ../../ctest_mutant.sh (local run: six
     PASS; with the patch, one FAIL).
+  - Round-4 results: killed 147333 (offsetof publisher_uid 48, froze 40), baa4c8 (peer profile
+    input differs), d64091 (relay mirror table: layout 2), fb47c0 (refusal never suggests deleting),
+    155a28 (minimal relay process.max_clients 1024 became 2048); plain 1f546c 15/15 passed.
+    e911cd SURVIVED: ctest_mutant.sh's `ctest -N | grep -q` under pipefail fails at random
+    (SIGPIPE) as "ctest has no test", and the check only asked for "NO VERDICT". 3708643a: grep
+    reads all input; each no-verdict case names its reason. Class (a pipe into grep -q under
+    pipefail fails when the writer is still writing) swept: ctest_mutant.sh, peers.sh,
+    fixture_roundtrip.sh, services/lib.sh (5), services/lifecycle.sh (3), platform/freebsd_*.sh (3).
+    Locally: unmutated 3/3 six PASS; mutated 3/3 FAIL on not-built and fixture-setup.
   - Ruling 7d1a3bf2: change ready in .scratch/rc5/ruling-7d1a3bf2.patch (config.cc refuses
     `unknown field "x"` / `duplicate field "x"` via detent::internal::quoted_field; config_strict.sh
     accepts only that). Not committed: it breaks tests/detent_agent/test_agent_cli.cmake:46,47,50
