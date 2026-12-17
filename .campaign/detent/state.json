@@ -16321,6 +16321,21 @@
         "todo": "a5b3bd4c"
       },
       "text": "to do, critical path first:\ntodo: converge rc5-freeze (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-freeze-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge rc5-freeze --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T08:38:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T08:38:33",
+      "by": "campaign",
+      "closed": "read all seven: green; round-11 CI found the reader manifests missing SOVERSION names, fixed at faf14718, probe 261217-083922-a96079 queued",
+      "id": "msg-1372",
+      "settles": {
+        "todo": "47e2b8f2"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-freeze (its journal waits on jobs 261217-065835-70bc52, 261217-065839-001306, 261217-065851-f10e70, 261217-065855-f3fa66, 261217-060959-da652d, 261217-061004-0244cc and 261217-061007-428742, which passed 2 min ago; new): `campaign status rc5-freeze`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
