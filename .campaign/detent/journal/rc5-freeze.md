@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: ready for review
+State: waiting on jobs 261216-165309-301b3a 261216-165329-b365f0 261216-165343-ce49d0 261216-165358-89fcc2 261216-165421-58f65f 261216-165443-fd571f 261216-165509-fae3d2 261216-165517-4998c4 261216-165524-74e414 261216-165530-0ca680 261216-165541-373759 261216-165554-0f8ab7
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -76,7 +76,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 |---|---|
 | A1 | pending (table below) |
 | A2 | pending the pin bump. Probe 261216-151645-270ab2 (unversioned, d9ba6b2e): `cross_version.sh . .` passes every case (regenerated set equal; forward; backward "stamps 2 and 2"; round trip; consumer; configuration both ways; strict; CLI both ways; operator; peers). Fails-without: `prev_mutant.sh tests/release/compat/mutants/authority_encoder_order.patch .` |
-| A3 | --fails-without, `mutant.sh PATCH TEST` at 45db88d3: authority_encoder_order/test_release_fixtures 261216-153252-54c0f1; agent_store_field/test_release_fixtures 261216-153258-40c461; relay_layout_order/test_release_fixtures 261216-153303-e08f1c; dtdist01_order/test_release_fixtures 261216-153307-510126; abi_open_options_order/test_reader_abi 261216-153313-12423d; config_key_renamed/test_release_config_corpus 261216-153318-f5b89d; flag_dropped/test_release_cli_flags 261216-153323-d3b662; env_dropped/test_release_operator 261216-153328-cc5ca7; default_limit_raised/test_peer_profile 261216-153333-f96d45; revert_relay_rule/test_relay_mirror 261216-153338-60c589; revert_refusal_text/test_authority_format_refusal 261216-153342-522d02 |
+| A3 | --fails-without, `mutant.sh PATCH TEST` at b00b971c (round 2: a kill needs TEST to run and fail with its own FAIL line): authority_encoder_order/test_release_fixtures 261216-165309-301b3a; agent_store_field/test_release_fixtures 261216-165329-b365f0; relay_layout_order/test_release_fixtures 261216-165343-ce49d0; dtdist01_order/test_release_fixtures 261216-165358-89fcc2; abi_open_options_offset/test_reader_abi 261216-165421-58f65f; config_key_renamed/test_release_config_corpus 261216-165443-fd571f; flag_dropped/test_release_cli_flags 261216-165509-fae3d2; env_dropped/test_release_operator 261216-165517-4998c4; default_limit_raised/test_peer_profile 261216-165524-74e414; revert_relay_rule/test_relay_mirror 261216-165530-0ca680; revert_refusal_text/test_authority_format_refusal 261216-165541-373759. Unmutated probe of the same tests (and test_release_peers) 261216-165554-0f8ab7. Round 1 (45db88d3) superseded: its mutant.sh counted ctest "Not Run" as a kill. |
 | A4 | pending |
 | A5 | [manual] the lead (2026-12-16) dispatched bottles.yml on quest/detent/rc5-freeze at 14c8f986 with tap_dry_run=true: run 49933203855 passed; tests/release/tap/push.sh printed "HOMEBREW_TAP_TOKEN expires: never (no expiration reported)" and "can push Kronuz/homebrew-tap master (dry run: nothing pushed)". Repeat at D10's candidate step. |
 
