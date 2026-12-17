@@ -15970,6 +15970,21 @@
         "todo": "720e196b"
       },
       "text": "to do, critical path first:\ntodo: land json-field-errors (nothing keeps it from landing; new): `campaign land json-field-errors`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T17:37:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T17:37:18",
+      "by": "campaign",
+      "closed": "not reviewable: 13 A4 mutant jobs exit 0 through '| tail' (tests did fail), suite timed out at 30 min (now 75), CI macos-x86_64 transport_connection abort; a fresh contributor resubmits and fixes",
+      "id": "msg-1349",
+      "settles": {
+        "todo": "2d64f4a9"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-compat (its journal says waiting on jobs 261216-161505-f1859b 261216-161516-9b0ef1 261216-161523-a10310 261216-161531-04d317 261216-161539-518a38 261216-161547-db7985 261216-161554-78aa7f 261216-161601-85fbb4 261216-161607-5824fd 261216-161614-797f21 261216-161620-82e65e 261216-161627-3092d7 261216-161633-66c185 261216-161640-368384 261216-161646-72aba4 261216-161655-b89eb3; then launch its correctness review; new): `campaign set consensus-compat status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
