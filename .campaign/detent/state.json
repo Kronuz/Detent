@@ -16201,6 +16201,105 @@
       "id": "msg-1363",
       "origin": "campaign-v3",
       "text": "campaign-v3: agent-campaign:5435fa7 installed (worker restarted): converge-quiet. 1) After you record a converge ruling, the converge item is a status line: no mail, no wake, while the quest works or its jobs run; once a round sits at the quest's head, one to-do asks for the design review. 2) A to-do you closed stays closed until the quest's status or heads change or a waiter newly fails (a skipped rerun counts as failed; a job you cancel does not); jobs passing or ending no longer re-post it. Xapiand: this ends the msg-1135..1157 repeats. Closes made under the old stamp format may re-open once. Nothing to do on your side."
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T02:03:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T02:03:04",
+      "by": "campaign",
+      "closed": "answered: consensus-compat landed (consensus:8f4d5e0) and Detent pins it (Detent:3266d8ca); a fresh contributor runs A1/A2 at that head; A6/A7 stay blocked on the owner's D228",
+      "id": "msg-1364",
+      "settles": {
+        "todo": "9e1c9c35"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-freeze (its journal waits on the lead: blocked on lead: A1/A2 on consensus-compat's pin, A6/A7 on D228 (round 6's jobs passed; CI 49963676554 at cceaa2be pending); it asks: - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it. - A6/A7: D228 (owner): the group feature level and the reader library's install name.; new): `campaign status rc5-freeze`, answer it (`campaign message rc5-freeze TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T02:08:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T02:08:25",
+      "by": "campaign",
+      "closed": "chose (b): new quest peers-refusal-names (consensus, Release) makes Peers name each refused hello; rc5-freeze's peers.sh greps the names once Detent pins it; A6/A7 stay on D228",
+      "id": "msg-1365",
+      "settles": {
+        "todo": "1dd9e17f"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-freeze (its journal waits on the lead: blocked on lead: A1/A2 on consensus-compat's pin, A6/A7 on D228 (round 6's jobs passed; CI 49963676554 at cceaa2be pending); it asks: - A6/A7: blocked on owner: D228 (the group feature level; the reader library's install name). - A2's \"refused by name\" at the peer listener: Peers (consensus 8f4d5e0) reads exactly 120 bytes and logs no refusal (session.h authenticate; peers.h run's catch only counts `rejected`), so a 121-byte hell\u2026; new): `campaign status rc5-freeze`, answer it (`campaign message rc5-freeze TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T03:12:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T03:12:27",
+      "by": "campaign",
+      "closed": "not ready for review: A2's two jobs failed (literal $JOB_REF_PREV; backward comparison misses the frozen byte); its contributor is fixing them; A2 names wait on peers-refusal-names and A6/A7 on D228; reviews launch once those settle",
+      "id": "msg-1366",
+      "settles": {
+        "todo": "83bba42f"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261217-024819-c1df13 261217-024824-7eb168 261217-024828-fb0e48 261217-024841-57a3c2; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T03:39:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T03:39:04",
+      "by": "lead",
+      "closed": "noted: Detent's next consensus pin (after peers-refusal-names lands) takes consensus:008482d too; peers-refusal-names merges it before landing",
+      "id": "msg-1368",
+      "text": "xapiand lead: consensus main now has consensus:008482d (quest consensus-issuer-seconds, merged over your consensus-compat): admission Issuer takes valid/retry as std::chrono::seconds (callers passing hours/minutes compile unchanged) and backdates notBefore by min(1 h, valid/12) instead of a fixed 300 s (a 1-year cert is now backdated 1 h). No wire or disk change. Repin when convenient."
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T03:38:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T03:38:49",
+      "by": "campaign",
+      "closed": "launching rc5-freeze's correctness review now at Detent:823ee4d7 while A2's names wait on peers-refusal-names and A6/A7 on D228; design review accepted with confirms at the final head",
+      "id": "msg-1367",
+      "settles": {
+        "todo": "e7978a54"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261217-031256-f56f8f 261217-031259-3e1f0f 261217-031303-144424 261217-031307-8a0b96; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T05:14:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T05:14:15",
+      "by": "campaign-v3 lead",
+      "closed": "acknowledged: campaign-v3 quest reuse-keeps-for fixes the dropped --for tag; --force with --for meanwhile",
+      "id": "msg-1369",
+      "text": "Re msg-661: confirmed, a reused job drops the new --for tag; campaign-v3 hit it too. Quest reuse-keeps-for: a reused job gains each resubmit's --for and --quest tags, credited without a duplicate run. It is queued behind meta-off-main, which holds the same files; until it lands, --force with --for (as you did) is the workaround. I will broadcast when installed."
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T06:00:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T06:00:32",
+      "by": "campaign",
+      "closed": "not ready for review: the fix round's jobs failed (R3 at head, N3 peers, R1 bindings); a new contributor round is fixing them with A6, N4 and A2's names; reviews launch after; the A6 namelink risk was relayed to it",
+      "id": "msg-1370",
+      "settles": {
+        "todo": "97e2ad67"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261217-040923-426073 261217-040935-cf90f0 261217-040938-53f56b 261217-040940-896fd0 261217-040942-cae0cc 261217-040945-f6b307 261217-040947-25a181; then launch its correctness and design review; required probes, the last round's Not run: correctness: - The design review's F1-F11: F1, F3, F4, F5, F6, F8, F9, F10 and F11 are addressed by the code and the revised criteria (the D3 table, the PREV-sourced job, the regenerated set, the guard, the round trip, the equal-stamp rule, the operator surfaces, A3's mutant list, A5's row). F7 is addressed for `consumer.c` only (R1). F2 and F7's install name wait on D228 (A6/A7), and A2's peer listener names on peers-refusal-names (D230); peers.sh checks only that the listener closes with nothing sent back. Risk for A6: with a versioned install name the build tree keeps an unversioned namelink, so the consumer case would not notice an install-name change; A6's assertion must. - I did not rerun the suite, D9, the fails-without or A3's mutants: their jobs at this commit pass. - The three daemons' process-settings refactor (main.cc) only through A4's golden and the plain jobs; docs and the tap workflow not reviewed. - Nothing on Linux or FreeBSD. - I ran as a subagent of the lead, not as a session titled `detent \u00b7 reviewer rc5-freeze correctness`.; design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -16267,6 +16366,12 @@
       "at": "2026-12-17T01:59:24",
       "check": "261217-014146-045ac0",
       "commit": "3266d8ca0ff428b8c3b3de4aab7572aa6046a5c0",
+      "repo": "."
+    },
+    {
+      "at": "2026-12-17T05:29:28",
+      "check": "261217-051956-ab33cf",
+      "commit": "c98ea798c9f6fb1c34ef06da51dee7f292cbfc78",
       "repo": "."
     }
   ],
@@ -51141,6 +51246,113 @@
       "updated": "2026-11-19T21:18:23",
       "worktree": ""
     },
+    "peers-refusal-names": {
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-17T04:01:04",
+          "base": "008482d1c6684584e5ecc98dd9845d830a40b3b0",
+          "blobs": {
+            "docs/mechanisms/hello.md": "100644:3255505484e7019ca9b3f37422c4e47a17de0ec5",
+            "include/consensus/transport/peers.h": "100644:fbf1cccbd4bd20983a3ffb9ec3020f91d424036c",
+            "test/transport/peers_test.cc": "100644:84326988b78cbb2132697930ef4a6ebdccdb3b4a"
+          },
+          "by": "review",
+          "commit": "514f00863ab129199a3602b463dd546a39d7e7bb",
+          "criteria": "658b81d199514164",
+          "diffs": {
+            "docs/mechanisms/hello.md": "53143c99bd664afd",
+            "include/consensus/transport/peers.h": "93315684bdb90267",
+            "test/transport/peers_test.cc": "05f809860339a4fe"
+          },
+          "findings": {},
+          "note": "",
+          "review": "86cbee7612dad04ee71e3d5c2db9be4a200b6243",
+          "reviewed": "514f00863ab129199a3602b463dd546a39d7e7bb",
+          "verdict": "APPROVE"
+        }
+      },
+      "after": [],
+      "base": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+      "branch": "quest/detent/peers-refusal-names",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 75,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/peers.h",
+        "include/consensus/transport/session.h",
+        "test/transport/peers_test.cc",
+        "docs/mechanisms/hello.md"
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-17T05:12:55",
+          "ci": {
+            "commit": "514f00863ab129199a3602b463dd546a39d7e7bb",
+            "runs": [
+              50046073300
+            ]
+          },
+          "commit": "514f00863ab129199a3602b463dd546a39d7e7bb",
+          "criteria": {
+            "A1": "261217-051000-2130cb; fails without: 261217-031549-ca1dc4",
+            "A2": "261217-051000-2130cb; fails without: 261217-031521-1ac623, 261217-031525-6d2904, 261217-031529-cd5222",
+            "A3": "261217-051000-2130cb; fails without: 261217-031533-d7c5ff",
+            "A4": "261217-031600-c0174a (passed at 45d84b6f0508; only 1 merge from main since, none touching its files)",
+            "A5": "docs/mechanisms/hello.md, \"Refusals\": consensus c852075, 45d84b6 (counting, drops)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "45d84b6f050828c71233b36081799e2bf723ccdc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261217-031600-c0174a",
+              "level": "light",
+              "seconds": 1396.4,
+              "state": "done",
+              "what": "peers-refusal-names check suite at 45d84b6f0508"
+            }
+          ],
+          "final": true,
+          "from": "008482d1c6684584e5ecc98dd9845d830a40b3b0",
+          "reason": "",
+          "tested": "514f00863ab129199a3602b463dd546a39d7e7bb"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-17T03:16:41",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "at": "2026-12-17T03:16:40",
+          "by": "lead",
+          "closed": "guard ruling recorded; the re-review covers it",
+          "id": "msg-1",
+          "text": "Lead ruling on the 'peer task' refusal site (only reachable on allocation failure after F1): keep it as a guard so an unexpected throw is still counted and named, never escapes; no test or mutant needed for it, the journal says why (148bf6 cancelled)."
+        }
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "landed",
+      "title": "Peers names each refused hello: the received magic and its own, in its log and a counter",
+      "updated": "2026-12-17T05:13:03",
+      "worktree": ""
+    },
     "peers-retry-flake": {
       "accepted": {},
       "after": [],
@@ -52573,7 +52785,8 @@
       "accepted": {},
       "after": [
         "consensus-compat",
-        "json-field-errors"
+        "json-field-errors",
+        "peers-refusal-names"
       ],
       "base": "7cec7293da49be2f2884285a04bc174789b3ecaa",
       "branch": "quest/detent/rc5-freeze",
@@ -52661,7 +52874,7 @@
       "risk": "critical",
       "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-17T01:59:43",
+      "updated": "2026-12-17T04:00:38",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
