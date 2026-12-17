@@ -72,3 +72,71 @@ Doing entries trimmed from the journal, oldest first.
     ReaderCapacity). config_dump.sh runs the dumper under `env -i` with HOME/XDG_* under the run root.
   - config_strict.sh (d18f86c3): the refusal must name x_unknown_field (`unknown field "x"` from the
     role loaders, `unknown field: x` from detent_cli's process loader).
+- 2026-12-16 round 4 (a fresh contributor; merged main at 139b3aec for the ruling at 7d1a3bf2):
+  - Round 3's results (logs ~/.scratch/campaign/jobs/ID/a1/log): killed 7ff609 7f1661 db2647 e6ceaa
+    d46e59. No verdict de8b61 c7c11e b045c0 edbf92: ctest's json-v1 omits the command of an
+    executable not built yet (KeyError 'command'), not a configure gap. 459fdb's "kill" was
+    spurious: ctest_mutant_check.sh ran ../ctest_mutant.sh (no such file, exit 127 for every case).
+  - 7ff74164: config_dump.cc includes service.hh first (node.hh's `SHA256 hash` was hidden by
+    OpenSSL's SHA256 function through the relay main.cc's TLS includes: probe 4ceecb and CI
+    49950788839 on every compiler); mutant.sh builds TEST's own target when ctest lists no command.
+  - f160bfa0: mutant.sh builds every word of TEST's command under the build dir that names a target
+    (`cmake --build --target help`), so script tests get their tool (release_config_dump);
+    mutants/default_relay_clients_raised.patch (HostOptions::connections 1024 -> 2048).
+  - 2b2fbd55 peers.sh: CI 49948183399's linux-clang failure was `before=$(agreed 8)` returning 1
+    right after wait_until saw agreement (the two curl errors are the readiness poll's, printed
+    before "ready"): a second look catches one voter's committed index an entry ahead. settle keeps
+    the agreement it observed. CI 49953955203 (7ff74164): test_release_peers passed on all 7 jobs.
+  - c00eb022: config-effective.txt golden from probe 261216-175113-f88796 (relay token hash as
+    @RELAY_TOKEN_SHA256@: the token is random per run); transcript.jsonl's "read, duplicate field"
+    body follows json-field-errors' `duplicate field "cluster"` (the replay's only difference, in the
+    probe and on every CI job); ctest_mutant_check.sh runs ../../ctest_mutant.sh (local run: six
+    PASS; with the patch, one FAIL).
+  - Round-4 results: killed 147333 (offsetof publisher_uid 48, froze 40), baa4c8 (peer profile
+    input differs), d64091 (relay mirror table: layout 2), fb47c0 (refusal never suggests deleting),
+    155a28 (minimal relay process.max_clients 1024 became 2048); plain 1f546c 15/15 passed.
+    e911cd SURVIVED: ctest_mutant.sh's `ctest -N | grep -q` under pipefail fails at random
+    (SIGPIPE) as "ctest has no test", and the check only asked for "NO VERDICT". 3708643a: grep
+    reads all input; each no-verdict case names its reason. Class (a pipe into grep -q under
+    pipefail fails when the writer is still writing) swept: ctest_mutant.sh, peers.sh,
+    fixture_roundtrip.sh, services/lib.sh (5), services/lifecycle.sh (3), platform/freebsd_*.sh (3).
+    Locally: unmutated 3/3 six PASS; mutated 3/3 FAIL on not-built and fixture-setup.
+  - Round-5 results (at e84c2f8e): b2ef08 KILLED by "FAIL ctest-mutant: test not built: exit 1,
+    wanted 126" (and fixture setup); plain 4146bf 15/15 passed (release tests, test_ctest_mutant,
+    reader ABI, peer profile, relay mirror, format refusal, test_agent_cli).
+  - msg-1350 (answered by the lead: test_agent_cli.cmake joined the set). 6befc975 (ruling
+    7d1a3bf2): src/detent_cli/config.cc refuses `config PATH: unknown field "x"` / `duplicate field
+    "x"` via detent::internal::quoted_field; config_strict.sh accepts only that shape;
+    test_agent_cli.cmake expects `unknown field "FIELD"`; mutants/cli_refusal_unquoted.patch
+    restores the old text.
+  - Round-6 results (at 6849a9fe): 92c688 KILLED by "FAIL config-strict: detent-agent-pool.json: an
+    unknown key at 'top' exits 1 without naming x_unknown_field"; plain 955a15 22/22 passed (release,
+    agent and CLI tests, test_agent_cli included).
+
+
+- 2026-12-17 round 7 (a fresh contributor). Merged main at 146fd7be (journal 9e507b4, consensus
+  8f4d5e0). 11d36c4b: Peers' DTHL0001 has no version range, so peers.sh drops its version-range
+  pass path (a mixed group must agree); it dials voter 2's peer listener as voter 1 with a DTHL0002
+  hello and a 121-byte one (each closed, nothing sent back) after a silent control dial (open at
+  2 s: the certificate is accepted). test_peer_profile freezes DTHL0001's 120 bytes and checks the
+  decoder's texts, `unsupported DTHL0002: this build reads DTHL0001 through DTHL0001` and
+  `peer hello: 121 bytes, DTHL0001 is 120`. Probe 261217-020527-989c4a.
+
+
+- 2026-12-17 round 8 (lead's message on round 7's A2 failures; A1 c1df13 252/252 and A3/A4
+  57a3c2 26/26 passed at f7780b8c, code since changed in tests/release/compat only):
+  - 7eb168 failed: `'$JOB_REF_PREV'` reached the script unexpanded and cross_version.sh went on
+    with an empty PREV. 774cad41: cross_version.sh exits 2 "FAIL cross-version: setup: PREV '...'
+    is not a directory" (HEAD too); prev_mutant.sh refuses a missing PATCH/HEAD (126); README and
+    the header submit `bash -c '... "$JOB_REF_PREV" .'`.
+  - fb0e48 (exit 1, killed): backward did fail (FAIL backward: PREV on HEAD's fixtures, stamps 2
+    and 2); the PASS read was the writing step, now named "backward setup:". Both sides failed on
+    the only comparison that reads the command encoding, the authority's recovery of voter.tar
+    (state.json and the transcript are decoded values the swap leaves equal), but the line named
+    a daemon start, not the comparison. Class: a start on a directory another build wrote is a
+    comparison and must name its directory. Sites (each through fixture_lib.sh `recovers`):
+    check_fixtures.sh voter.tar, relay.tar, agent.tar; fixture_roundtrip.sh swap's authority, relay,
+    agent. prev_mutant.sh's verdict no longer counts a bare `FAIL x: authority|relay|agent:` start
+    failure as named, so the resubmitted fails-without proves the voter-directory site by name.
+
+
