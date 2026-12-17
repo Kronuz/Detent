@@ -20170,9 +20170,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-16T17:38:33",
+      "updated": "2026-12-16T18:51:18",
       "worktree": "../consensus-wt/detent/consensus-compat"
     },
     "consensus-completion-asio": {
