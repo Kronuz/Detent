@@ -40412,18 +40412,54 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-16T17:22:24",
+          "ci": {
+            "commit": "0af128d864e0d4eb8b86b73b2ad8f96b967a839f",
+            "runs": [
+              49944687038,
+              49944686577
+            ]
+          },
+          "commit": "8fbc150657ff338173a1db2fb01440f890430dba",
+          "criteria": {
+            "A1": "261216-164710-e5ffa3",
+            "A2": "261216-164740-0d25e6; fails without: 261216-164717-753db1",
+            "A3": "261216-164740-0d25e6; fails without: 261216-164717-753db1",
+            "A4": "artifact, `docs/USAGE.md` and `site/src/content/docs/guides/managed-delivery.md` (the only pages on the refusal; they say \"Unknown or duplicate fields are rejected\", still true, no quoted message): `grep -rn \"unknown or duplicate\" docs site` returns nothing (rc 1) at e1412a8c; `grep -rn \"unknown or duplicate\" src include tests` also returns nothing"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "0af128d864e0d4eb8b86b73b2ad8f96b967a839f",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-164710-e5ffa3",
+              "level": "light",
+              "seconds": 1229.2,
+              "state": "done",
+              "what": "json-field-errors check suite at 0af128d864e0"
+            }
+          ],
+          "final": true,
+          "from": "707a02baf81599a33c2414d46dc8c4be9880943c",
+          "reason": "",
+          "tested": "c653c78b8f76281516280c4b1864be628224e3a3"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "off_release": "rc5-freeze A4 freezes refusal text that names the key; the loaders must name it before the freeze, not change it after (review F10)",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Every JSON field refusal names the field, through one shared helper",
-      "updated": "2026-12-16T15:35:42",
-      "worktree": "../Detent-wt/detent/json-field-errors"
+      "updated": "2026-12-16T17:22:42",
+      "worktree": ""
     },
     "last-mile-reads": {
       "accepted": {
