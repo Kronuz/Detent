@@ -1,7 +1,8 @@
 # peers-refusal-names review: correctness
 
 Commit: consensus:c2b249e
-Verdict: APPROVE pending 261217-024208-caaff5 261217-024212-66e284 261217-024215-148bf6 261217-024217-9c99ce 261217-024220-53ca34 261217-024223-5a00a1
+Verdict: APPROVE
+Lead, 2026-12-17: the review approved pending six jobs; they ended: caaff5, 66e284, 53ca34 killed or failed as wanted (FAIL lines), suite 5a00a1 passed 210/210; 148bf6 cancelled by the guard ruling (msg-1), 9c99ce replaced by d7c5ff at 45d84b6 (killed). The reviewer's text below is unchanged.
 Date: 2026-12-17
 
 ## Evidence I relied on
