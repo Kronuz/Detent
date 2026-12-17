@@ -16216,6 +16216,21 @@
         "todo": "9e1c9c35"
       },
       "text": "to do, critical path first:\ntodo: answer rc5-freeze (its journal waits on the lead: blocked on lead: A1/A2 on consensus-compat's pin, A6/A7 on D228 (round 6's jobs passed; CI 49963676554 at cceaa2be pending); it asks: - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it. - A6/A7: D228 (owner): the group feature level and the reader library's install name.; new): `campaign status rc5-freeze`, answer it (`campaign message rc5-freeze TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T02:08:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T02:08:25",
+      "by": "campaign",
+      "closed": "chose (b): new quest peers-refusal-names (consensus, Release) makes Peers name each refused hello; rc5-freeze's peers.sh greps the names once Detent pins it; A6/A7 stay on D228",
+      "id": "msg-1365",
+      "settles": {
+        "todo": "1dd9e17f"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-freeze (its journal waits on the lead: blocked on lead: A1/A2 on consensus-compat's pin, A6/A7 on D228 (round 6's jobs passed; CI 49963676554 at cceaa2be pending); it asks: - A6/A7: blocked on owner: D228 (the group feature level; the reader library's install name). - A2's \"refused by name\" at the peer listener: Peers (consensus 8f4d5e0) reads exactly 120 bytes and logs no refusal (session.h authenticate; peers.h run's catch only counts `rejected`), so a 121-byte hell\u2026; new): `campaign status rc5-freeze`, answer it (`campaign message rc5-freeze TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
