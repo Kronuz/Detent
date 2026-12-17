@@ -26,20 +26,24 @@ cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DCMAKE_C_FLAGS_RELWIT
 	-DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=ON \
 	-DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF \
 	-DDETENT_BUILD_TESTS=ON >/dev/null || no_verdict "configure failed"
-# TEST's executable, when its command runs one this build makes: that target is built by name.
-# The listing also holds the fixtures TEST requires (test_release_bindir): TEST is the one by its name.
-# ctest omits the command of an executable not built yet: TEST's target is then the one named TEST.
-executable=$(ctest --test-dir "$build" -R "^$name\$" --show-only=json-v1 | "$python" -I -c '
-import json, sys
+# The targets TEST's command runs: each word under the build directory that names a target (the
+# executable, or a tool a script is given), by name. The listing also holds the fixtures TEST requires
+# (test_release_bindir): TEST is the one by its name. ctest omits the command of an executable not
+# built yet: TEST's target is then the one named TEST.
+words=$(ctest --test-dir "$build" -R "^$name\$" --show-only=json-v1 | "$python" -I -c '
+import json, os, sys
 tests = [t for t in json.load(sys.stdin)["tests"] if t["name"] == sys.argv[1]]
 if len(tests) != 1:
     sys.exit(1)
-print(tests[0].get("command", [""])[0])' "$name") || no_verdict "ctest has no test $name"
+build = os.path.realpath(sys.argv[2]) + "/"
+for word in tests[0].get("command", [build + sys.argv[1]]):
+    if os.path.realpath(word).startswith(build):
+        print(os.path.basename(word))' "$name" "$build") || no_verdict "ctest has no test $name"
+known=$(cmake --build "$build" --target help | sed -n 's/^\([^ :]*\): .*/\1/p')
 targets="detent-reader detent-agent detent-authority detent-relay"
-case $executable in
-"") targets="$targets $name" ;;
-"$(cd "$build" && pwd)"/*) targets="$targets ${executable##*/}" ;;
-esac
+for word in $words; do
+	grep -qxF -- "$word" <<<"$known" && targets="$targets $word"
+done
 echo "building $targets"
 # shellcheck disable=SC2086 # one target per word
 cmake --build "$build" -j4 --target $targets >/dev/null || no_verdict "$targets do not build"
