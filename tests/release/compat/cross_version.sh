@@ -167,8 +167,9 @@ consumer_python() {
 	probes=$(consumer_probes) || return 1
 	module=$(dirname "$(find "$prev_bin/build/bindings/python" -name 'detent*.so' | head -n 1)")
 	python=$(python_binary) || return 1
+	# Not -I, which drops PYTHONPATH, the module's only path; -s skips the user site.
 	# shellcheck disable=SC2086 # one probe per word
-	PYTHONPATH=$module on_head "$python" -I "$prev/tests/release/install/consumer.py" "$root/consumer-store" \
+	PYTHONPATH=$module on_head "$python" -s "$prev/tests/release/install/consumer.py" "$root/consumer-store" \
 		"$(id -u)" $probes >"$root/consumer-python.txt" || return 1
 	consumer_compare Python "$root/consumer-python.txt"
 }

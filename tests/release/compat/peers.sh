@@ -108,8 +108,9 @@ all_ready() { local p; for p in "${publisher[@]}"; do health "$p" | grep '"ready
 # The group's committed entries by value: the leader's /read of k1..kWANT, every key at the value
 # written. Version 1 answers /read only at the leader (a follower answers source_not_leader).
 values() { # WANT
-	local keys
-	keys=$(seq -s, -f "\"$NAMESPACE:k%g\"" 1 "$1")
+	local keys="" i
+	# A loop, not seq -s: BSD seq ends the list with the separator, which is no JSON array.
+	for ((i = 1; i <= $1; i++)); do keys="$keys${keys:+,}\"$NAMESPACE:k$i\""; done
 	leader_api read "\"namespace\":\"$NAMESPACE\",\"keys\":[$keys]" |
 		"$python" -I -c 'import json, sys
 answer, want, ns = json.load(sys.stdin), int(sys.argv[1]), sys.argv[2]
