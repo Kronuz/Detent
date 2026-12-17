@@ -12,15 +12,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- 2026-12-16 round 1: fix at journal:d6c48ea. `recover_shared` reads the entry, admits, takes the
+  owner lock, restores, and only then `reopen_group`s (restore reads nothing reopen sets up: PrefixIO's
+  owner lock is a no-op and artifacts open by name, not through the view's range scan). Test
+  `journal_shared_store_test reopen_judged` (ctest journal_shared_store_reopen_judged): restore /
+  admit / hard-state refusals, entry by value + files byte-identical after refusal, vs a twin disk
+  after group 9's table commit and after a host restart; then an accepting recovery (A4). Mutant
+  `reopen-before-restore`. Doc: docs/mechanisms/compatibility.md "Admission". Probes 261216-191539-64eb9b
+  (build+run), 261216-191540-11a35b (mutant).
 
 ## Next
 
-1. <step>
+1. Read probes; fix the test if needed; then State ready for review and submit A1-A5 jobs.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -43,4 +50,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Test lives in test/shared_store_test.cc (own `main` arg `reopen_judged`), not journal_reopen_test.cc:
+  journal_test's case list (test/journal_test.cc, journal_support.h) is outside the file set.
+- "Files byte-identical after another group's table commit / restart" is checked against a twin
+  disk (snapshot taken before the refusal) that ran the same steps with no refused recovery.
+- The invariant is stated once, in docs/mechanisms/compatibility.md's Admission bullet; journal.h's
+  comment points there.
