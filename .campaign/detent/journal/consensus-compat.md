@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: working (probe 261216-232808-e4d161)
+State: ready for review
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
