@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: working (round 4: probe 261216-175113-f88796 at f160bfa0 prints the A4 golden)
+State: ready for review
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,17 +10,29 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 - 2026-12-16 round 4 (a fresh contributor; merged main at 139b3aec for the ruling at 7d1a3bf2):
-  - Round 3's results (logs in ~/.scratch/campaign/jobs/ID/a1/log): killed 7ff609 7f1661 db2647
-    e6ceaa d46e59 459fdb; no verdict de8b61 c7c11e b045c0 edbf92: ctest's json-v1 listing omits the
-    command of an executable not built yet (KeyError 'command'), not a configure gap. 7ff74164:
-    mutant.sh then builds the target named TEST. Plain run 5520e0 passed.
-  - Probe 4ceecb and CI run 49950788839 (every compiler): release_config_dump did not compile,
-    node.hh's `SHA256 hash` hidden by OpenSSL's SHA256 function (sha.h through the relay main.cc's
-    TLS includes). 7ff74164: config_dump.cc includes service.hh first (clang -fsyntax-only clean).
-  - Ruling 7d1a3bf2 (uncommitted until msg-1350 is answered): src/detent_cli/config.cc refuses as
-    `unknown field "x"` / `duplicate field "x"` through detent::internal::quoted_field (prefix
-    `config PATH`); config_strict.sh and README accept only that shape. It breaks
-    tests/detent_agent/test_agent_cli.cmake:46,47,50 (outside my set): msg-1350 asks the lead to add it.
+  - Round 3's results (logs ~/.scratch/campaign/jobs/ID/a1/log): killed 7ff609 7f1661 db2647 e6ceaa
+    d46e59. No verdict de8b61 c7c11e b045c0 edbf92: ctest's json-v1 omits the command of an
+    executable not built yet (KeyError 'command'), not a configure gap. 459fdb's "kill" was
+    spurious: ctest_mutant_check.sh ran ../ctest_mutant.sh (no such file, exit 127 for every case).
+  - 7ff74164: config_dump.cc includes service.hh first (node.hh's `SHA256 hash` was hidden by
+    OpenSSL's SHA256 function through the relay main.cc's TLS includes: probe 4ceecb and CI
+    49950788839 on every compiler); mutant.sh builds TEST's own target when ctest lists no command.
+  - f160bfa0: mutant.sh builds every word of TEST's command under the build dir that names a target
+    (`cmake --build --target help`), so script tests get their tool (release_config_dump);
+    mutants/default_relay_clients_raised.patch (HostOptions::connections 1024 -> 2048).
+  - 2b2fbd55 peers.sh: CI 49948183399's linux-clang failure was `before=$(agreed 8)` returning 1
+    right after wait_until saw agreement (the two curl errors are the readiness poll's, printed
+    before "ready"): a second look catches one voter's committed index an entry ahead. settle keeps
+    the agreement it observed. CI 49953955203 (7ff74164): test_release_peers passed on all 7 jobs.
+  - c00eb022: config-effective.txt golden from probe 261216-175113-f88796 (relay token hash as
+    @RELAY_TOKEN_SHA256@: the token is random per run); transcript.jsonl's "read, duplicate field"
+    body follows json-field-errors' `duplicate field "cluster"` (the replay's only difference, in the
+    probe and on every CI job); ctest_mutant_check.sh runs ../../ctest_mutant.sh (local run: six
+    PASS; with the patch, one FAIL).
+  - Ruling 7d1a3bf2: change ready in .scratch/rc5/ruling-7d1a3bf2.patch (config.cc refuses
+    `unknown field "x"` / `duplicate field "x"` via detent::internal::quoted_field; config_strict.sh
+    accepts only that). Not committed: it breaks tests/detent_agent/test_agent_cli.cmake:46,47,50
+    (outside my set); msg-1350 asks the lead to add that file.
 
 - 2026-12-16 round 3 (a fresh contributor; merged main twice: the ruling at 707a02ba,
   json-field-errors at 8fbc1506):
@@ -40,29 +52,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Read every job whole when it ends (`campaign job log ID | grep -n 'NO VERDICT\|KILLED\|SURVIVED\|^FAIL'`,
-   never tail): the 9 A3 mutants left at 8fd6e41b must say "MUTANT KILLED ... by TEST: FAIL ...";
-   459fdb (ctest_mutant fails-without) must kill test_ctest_mutant with "FAIL ctest-mutant: test not
-   built" (and fixture setup); probe 4ceecb must build, pass every listed ctest (the round-3 main.cc
-   move: daemon, private-config, CLI and release tests; test_ctest_mutant's six PASS lines;
-   test_release_config_strict naming x_unknown_field) and print config-effective.
-2. A4 golden: copy 4ceecb's lines between "== config-effective" and "== end config-effective" into
-   tests/release/fixtures/release-1/config-effective.txt (no run path, port or id may leak: all
-   @NAME@; process.runtime_dir reads @ROOT@/run/detent), commit. Then `--for A4 --fails-without`
-   `mutant.sh mutants/default_relay_clients_raised.patch test_release_config_effective` (new patch:
-   include/detent_relay/configuration.hh `connections = 1024` -> 2048; minimal relay's max_clients
-   and process.max_clients show it) and a plain `--for A4` run of test_release_config_effective.
-3. CI: run 49948183399 (f59f3280, cancelled by the next push) had linux-x86_64-clang fail
-   test_release_peers: voters ready and agreed on 8 knobs, then `before=$(agreed 8)` (peers.sh:153)
-   hit "curl: (7) Failed to connect to localhost port 22964": a voter stopped listening right after
-   agreeing. Cause unknown; peers.sh now prints each voter's log tail on failure (this commit), so
-   read the next CI run's log for it. test_release_config_effective fails there until the golden
-   (step 2) is committed. CI: push done at this round's head; `gh run list -R Kronuz/Detent -b quest/detent/rc5-freeze`
-   (`GH_TOKEN=$(gh auth token --user Kronuz)`), read failures with `gh run view ID --log-failed`:
-   macos-arm64 test_release_peers (the cert fix fa97d5aa is a hypothesis), linux-asan-ubsan
-   test_reader_abi link, and the new main.cc code on Linux.
-4. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin.
-5. A2 gap: the bindings' tests against HEAD's reader library (only consumer.c runs now).
+1. Read each job whole when it ends (`grep -n 'NO VERDICT\|KILLED\|SURVIVED\|^FAIL\|^PASS'`, never tail).
+2. Once the lead adds tests/detent_agent/test_agent_cli.cmake (msg-1350): apply
+   .scratch/rc5/ruling-7d1a3bf2.patch, change that file's three `unknown field: X` matches to
+   `unknown field "X"`, plain run of test_agent_cli, test_release_config_strict (and the README row).
+3. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin.
+4. A2 gap: the bindings' tests against HEAD's reader library (only consumer.c runs now).
 
 ## Blocked on
 
