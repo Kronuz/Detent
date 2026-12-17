@@ -15985,6 +15985,21 @@
         "todo": "2d64f4a9"
       },
       "text": "to do, critical path first:\ntodo: review consensus-compat (its journal says waiting on jobs 261216-161505-f1859b 261216-161516-9b0ef1 261216-161523-a10310 261216-161531-04d317 261216-161539-518a38 261216-161547-db7985 261216-161554-78aa7f 261216-161601-85fbb4 261216-161607-5824fd 261216-161614-797f21 261216-161620-82e65e 261216-161627-3092d7 261216-161633-66c185 261216-161640-368384 261216-161646-72aba4 261216-161655-b89eb3; then launch its correctness review; new): `campaign set consensus-compat status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T18:45:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T18:45:00",
+      "by": "campaign",
+      "closed": "rc5-freeze is not reviewable yet: 1 of 7 criteria has evidence; round 4 jobs queued; A1/A2 wait on consensus-compat's pin, A6/A7 on the owner's D228",
+      "id": "msg-1351",
+      "settles": {
+        "todo": "868921d2"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261216-183030-147333 261216-183034-baa4c8 261216-183037-d64091 261216-183041-fb47c0 261216-183044-e911cd 261216-183048-155a28 261216-183058-1f546c; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
