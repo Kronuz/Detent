@@ -51214,7 +51214,30 @@
       "worktree": ""
     },
     "peers-refusal-names": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-17T04:01:04",
+          "base": "008482d1c6684584e5ecc98dd9845d830a40b3b0",
+          "blobs": {
+            "docs/mechanisms/hello.md": "100644:3255505484e7019ca9b3f37422c4e47a17de0ec5",
+            "include/consensus/transport/peers.h": "100644:fbf1cccbd4bd20983a3ffb9ec3020f91d424036c",
+            "test/transport/peers_test.cc": "100644:84326988b78cbb2132697930ef4a6ebdccdb3b4a"
+          },
+          "by": "review",
+          "commit": "514f00863ab129199a3602b463dd546a39d7e7bb",
+          "criteria": "658b81d199514164",
+          "diffs": {
+            "docs/mechanisms/hello.md": "53143c99bd664afd",
+            "include/consensus/transport/peers.h": "93315684bdb90267",
+            "test/transport/peers_test.cc": "05f809860339a4fe"
+          },
+          "findings": {},
+          "note": "",
+          "review": "86cbee7612dad04ee71e3d5c2db9be4a200b6243",
+          "reviewed": "514f00863ab129199a3602b463dd546a39d7e7bb",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
       "branch": "quest/detent/peers-refusal-names",
@@ -51235,7 +51258,9 @@
       ],
       "journal": "../Detent-wt/detent/peers-refusal-names",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
@@ -51243,7 +51268,7 @@
       "risk": "normal",
       "status": "review",
       "title": "Peers names each refused hello: the received magic and its own, in its log and a counter",
-      "updated": "2026-12-17T02:59:49",
+      "updated": "2026-12-17T04:01:04",
       "worktree": "../consensus-wt/detent/peers-refusal-names"
     },
     "peers-retry-flake": {
