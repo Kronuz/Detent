@@ -5,32 +5,47 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A Peers listener or dialer that refuses a peer's hello says why, by name, where an operator reads
+it: the received magic and its own (`DTHL0001`), as consensus-compat's HelloRefused and
+`journal::Unsupported` already do for the node hello and stored versions. Today Peers reads exactly
+120 bytes, refuses, and only increments `stats_.rejected` (peers.h:481, 515, 713), so a later
+major's hello and garbage look the same. Found by rc5-freeze's A2 (a `DTHL0002` hello and a
+121-byte hello sent to the peer listener must be refused by name).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A `DTHL0002` hello and a 121-byte hello (a later major's longer hello) sent to a Peers
+  listener are each refused, and the refusal names the received magic and `DTHL0001` in what Peers
+  reports (its log hook if it has one, else a reason the caller can read), with a version-refusal
+  count apart from `rejected`: a peers_test case per hello, failing without the fix (fails-without
+  at the quest's base).
+- A2 Every refusal site in Peers (listener and dialer: peers.h:481, 515, 713 and any other
+  `rejected` increment) reports its reason by name; a test per site; no refusal is counted without
+  a reason.
+- A3 A mutant that drops the name from the refusal (or counts a version refusal as plain
+  `rejected`) is killed by A1's or A2's tests, with a FAIL line from a test that ran.
+- A4 The suite passes at the D224 flags (RelWithDebInfo, `-O2 -g`, `ctest --no-tests=error`), and CI
+  is green.
+- A5 [artifact] `docs/mechanisms/hello.md` states how Peers reports a refused hello.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides: Peers' refusal reason (received magic and its own) and a version-refusal count. rc5-freeze
+A2 consumes it: its `tests/release/peers.sh` greps the voter's log for the names once Detent pins
+this. No wire bytes change: Peers' hello stays `DTHL0001`, 120 bytes.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-17, rc5-freeze's msg-1365): option (b), a consensus change, over splitting A2's
+  proof between the decoder and the wire. Errors never pass silently, and rc5-freeze waits on D228
+  anyway, so this costs the release no time.
+- How Peers surfaces the reason (an existing log hook, a callback, or a reason beside the stats) is
+  the contributor's ruling, in one shape for every site.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor.
