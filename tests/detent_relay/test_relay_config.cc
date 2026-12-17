@@ -83,16 +83,37 @@ int main(int argc, char **argv) {
 			}
 			check(failed);
 		};
+		// A refusal's text, or empty when the configuration loads.
+		auto refusal = [&] {
+			try {
+				load();
+			} catch (const std::invalid_argument &error) {
+				return std::string(error.what());
+			}
+			return std::string();
+		};
 		// The mirror is required; bundles are no configuration field, at the top or in a credential.
 		rapidjson::Value saved(host["mirror"], host.GetAllocator());
 		host.RemoveMember("mirror");
 		rejected();
+		check(refusal() == R"(relay configuration: missing field "mirror")");
 		host.AddMember("mirror", saved, host.GetAllocator());
 		host.AddMember("bundles", rapidjson::Value(rapidjson::kArrayType), host.GetAllocator());
 		rejected();
+		check(refusal() == R"(relay configuration: unknown field "bundles")");
 		host.RemoveMember("bundles");
+		// The process settings the daemon reads are allowed at the top level only.
+		host["mirror"].AddMember("log_level", "info", host.GetAllocator());
+		check(refusal() == R"(relay configuration: unknown field "log_level")");
+		host["mirror"].RemoveMember("log_level");
+		host.AddMember("port", 8318, host.GetAllocator());
+		host.AddMember("port", 8319, host.GetAllocator());
+		check(refusal() == R"(relay configuration: duplicate field "port")");
+		host.RemoveMember("port");
+		host.RemoveMember("port");
 		secrets["credentials"][0].AddMember("bundles", rapidjson::Value(rapidjson::kArrayType), host.GetAllocator());
 		rejected();
+		check(refusal() == R"(relay configuration: unknown field "bundles")");
 		secrets["credentials"][0].RemoveMember("bundles");
 		// A credential grants W13 namespace patterns, at least one, each well formed.
 		rapidjson::Value patterns(secrets["credentials"][0]["namespaces"], host.GetAllocator());
@@ -154,6 +175,7 @@ int main(int argc, char **argv) {
 		rejected();
 		host["mirror"]["upstreams"].PushBack(rapidjson::Value(rapidjson::kObjectType), host.GetAllocator());
 		rejected();
+		check(refusal() == R"(relay configuration: missing field "address")");
 		host["mirror"]["upstreams"][0].AddMember("address", "127.0.0.1", host.GetAllocator());
 		host["mirror"]["upstreams"][0].AddMember("port", 8317, host.GetAllocator());
 		// The upstream token is a secret: required in the secrets file, refused in the configuration.

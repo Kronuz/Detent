@@ -1,4 +1,5 @@
 #include "detent_distribution_http/session_request.hh"
+#include "detent/json_fields_internal.hh"
 #include "detent/json_schema_internal.hh"
 #include "detent/validation.hh"
 #include <rapidjson/document.h>
@@ -34,19 +35,9 @@ void require(bool condition, const char *message) {
 		throw std::invalid_argument(message);
 }
 void fields(const Value &value, std::initializer_list<std::string_view> allowed) {
-	require(value.IsObject() && value.MemberCount() <= allowed.size(), "session request object bound");
-	for (auto member = value.MemberBegin(); member != value.MemberEnd(); ++member) {
-		std::string_view name(member->name.GetString(), member->name.GetStringLength());
-		require(std::find(allowed.begin(), allowed.end(), name) != allowed.end(), "unknown session field");
-		for (auto previous = value.MemberBegin(); previous != member; ++previous)
-			require(name != std::string_view(previous->name.GetString(), previous->name.GetStringLength()),
-					"duplicate session field");
-	}
+	detent::internal::fields(value, "session", allowed);
 }
-const Value &field(const Value &value, const char *name) {
-	require(value.HasMember(name), "missing session field");
-	return value[name];
-}
+const Value &field(const Value &value, const char *name) { return detent::internal::field(value, "session", name); }
 std::string_view text(const Value &value, std::size_t maximum) {
 	require(value.IsString() && value.GetStringLength() <= maximum, "session string bound");
 	std::string_view result(value.GetString(), value.GetStringLength());

@@ -280,14 +280,7 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 				  identity(text(field(value, "group"))) == options_.node.context.group &&
 				  identity(text(field(value, "epoch"))) == options_.node.context.epoch,
 			  "foreign request authority");
-		std::set<std::string_view> seen;
-		for (auto it = value.MemberBegin(); it != value.MemberEnd(); ++it) {
-			std::string_view key(it->name.GetString(), it->name.GetStringLength());
-			check(seen.insert(key).second &&
-					  (key == "cluster" || key == "group" || key == "epoch" ||
-					   std::find(allowed.begin(), allowed.end(), key) != allowed.end()),
-				  "unknown or duplicate request field");
-		}
+		detent::internal::fields(value, "", allowed, {"cluster", "group", "epoch"});
 	};
 	auto task = std::make_shared<Task>();
 	task->admission = std::move(admission);
