@@ -1,6 +1,6 @@
 # peers-refusal-names: journal
 
-State: working (round 1: code and test committed at consensus 40833e6, docs next; job 261217-021443-9041b7 builds and runs refused-hellos)
+State: ready for review
 Quest: .campaign/detent/quests/peers-refusal-names.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
