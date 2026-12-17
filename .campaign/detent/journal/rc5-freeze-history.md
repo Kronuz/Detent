@@ -56,3 +56,19 @@ Doing entries trimmed from the journal, oldest first.
     PREV's corpus; its builds configure tests ON so the target exists.
 
 
+
+- 2026-12-16 round 3 (a fresh contributor; merged main twice: the ruling at 707a02ba,
+  json-field-errors at 8fbc1506):
+  - ctest_mutant.sh (3b5a99a1): killed only by a test that ran and failed (Failed or a crash, unless
+    every FAIL line is a harness `setup:` one); Not Run (executable not built, fixture setup failed),
+    a timeout, setup-only FAIL lines or no such test give no verdict (126). test_ctest_mutant
+    (ctest_mutant_check.sh) checks the six verdicts on a small CMake project of its own (skips, 77,
+    without /usr/bin/clang); fails-without mutants/ctest_mutant_not_run_kills.patch (Not Run -> kill).
+  - Process settings (839b134a): each main.cc opens with a process namespace
+    (detent::authority::process::parse, detent::relay::process::parse, detent_agent::process::load,
+    runtime_dir, prepared_reader, shutdown_timeout) holding the schema, flags, environment and
+    defaults; the binary calls it; DETENT_PROCESS_SETTINGS_ONLY keeps only it, and config_dump.cc
+    includes the three main.cc and prints `process.*` keys (agent: also its reader limits through
+    ReaderCapacity). config_dump.sh runs the dumper under `env -i` with HOME/XDG_* under the run root.
+  - config_strict.sh (d18f86c3): the refusal must name x_unknown_field (`unknown field "x"` from the
+    role loaders, `unknown field: x` from detent_cli's process loader).

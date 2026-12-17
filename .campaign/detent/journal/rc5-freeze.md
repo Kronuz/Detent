@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: blocked on lead: A1/A2 on consensus-compat's pin, A6/A7 on D228 (round 6's jobs passed; CI 49963676554 at cceaa2be pending)
+State: ready for review
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -50,35 +50,32 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
     unknown key at 'top' exits 1 without naming x_unknown_field"; plain 955a15 22/22 passed (release,
     agent and CLI tests, test_agent_cli included).
 
-- 2026-12-16 round 3 (a fresh contributor; merged main twice: the ruling at 707a02ba,
-  json-field-errors at 8fbc1506):
-  - ctest_mutant.sh (3b5a99a1): killed only by a test that ran and failed (Failed or a crash, unless
-    every FAIL line is a harness `setup:` one); Not Run (executable not built, fixture setup failed),
-    a timeout, setup-only FAIL lines or no such test give no verdict (126). test_ctest_mutant
-    (ctest_mutant_check.sh) checks the six verdicts on a small CMake project of its own (skips, 77,
-    without /usr/bin/clang); fails-without mutants/ctest_mutant_not_run_kills.patch (Not Run -> kill).
-  - Process settings (839b134a): each main.cc opens with a process namespace
-    (detent::authority::process::parse, detent::relay::process::parse, detent_agent::process::load,
-    runtime_dir, prepared_reader, shutdown_timeout) holding the schema, flags, environment and
-    defaults; the binary calls it; DETENT_PROCESS_SETTINGS_ONLY keeps only it, and config_dump.cc
-    includes the three main.cc and prints `process.*` keys (agent: also its reader limits through
-    ReaderCapacity). config_dump.sh runs the dumper under `env -i` with HOME/XDG_* under the run root.
-  - config_strict.sh (d18f86c3): the refusal must name x_unknown_field (`unknown field "x"` from the
-    role loaders, `unknown field: x` from detent_cli's process loader).
+- 2026-12-17 round 7 (a fresh contributor). Merged main at 146fd7be (journal 9e507b4, consensus
+  8f4d5e0). 11d36c4b: Peers' DTHL0001 has no version range, so peers.sh drops its version-range
+  pass path (a mixed group must agree); it dials voter 2's peer listener as voter 1 with a DTHL0002
+  hello and a 121-byte one (each closed, nothing sent back) after a silent control dial (open at
+  2 s: the certificate is accepted). test_peer_profile freezes DTHL0001's 120 bytes and checks the
+  decoder's texts, `unsupported DTHL0002: this build reads DTHL0001 through DTHL0001` and
+  `peer hello: 121 bytes, DTHL0001 is 120`. Probe 261217-020527-989c4a.
 
 ## Next
 
-1. CI run 49963676554 (cceaa2be): read failures by `gh api --allow-escape-sequences
-   repos/Kronuz/Detent/actions/jobs/JOB/logs` (GH_TOKEN of Kronuz); CI 49953955203 (7ff74164) had
-   test_release_peers passing on all 7 jobs and only the three failures fixed since (golden,
-   transcript, ctest_mutant path).
-2. A1 verify and A2 cross_version + prev_mutant at the head with consensus-compat's pin.
-3. A2 gap: the bindings' tests against HEAD's reader library (only consumer.c runs now).
+1. When the round's jobs end: read each whole (grep PASS/FAIL), cite them in Evidence.
+2. After peers-refusal-names lands and the pin moves: merge main, peers.sh greps voter 2's log
+   for the refusal names, rerun A1/A2.
+3. A6/A7: blocked on owner (D228); nothing to build until it lands.
 
 ## Blocked on
 
-- consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it.
-- A6/A7: D228 (owner): the group feature level and the reader library's install name.
+- A6/A7: blocked on owner: D228 (the group feature level; the reader library's install name).
+- A2's "refused by name" at the peer listener: waiting on peers-refusal-names (D230; msg-1).
+  Proven now: the names at the decoder Detent links (test_peer_profile) and the wire refusal
+  (peers.sh). Once Peers names each refused hello and Detent pins it, peers.sh greps voter 2's log.
+
+## Messages
+
+- msg-1 (lead, option (b), D230): taken. A2's peer-listener names stay open as "waiting on
+  peers-refusal-names"; the rest of A1/A2 runs at this head (round 7's jobs). A6/A7 stay on D228.
 
 ## Evidence
 
@@ -103,8 +100,9 @@ D3 rows and their proofs (A1):
 | relay rule | test_relay_mirror foreign_codec, foreign_layout |
 | authority refusal | test_authority_format_refusal |
 | peer profile input bytes | test_peer_profile (release-1/peer-profile.hex, 224 bytes) |
+| Peers' hello DTHL0001, 120 bytes | test_peer_profile (size, magic; DTHL0002 and 121-byte refusals by name); test_release_peers (wire refusal) |
 | configuration and CLI | test_release_config_corpus, test_release_config_strict, test_release_cli_flags(_removed), test_release_operator |
-| peer protocol | test_release_peers; D9 peers case |
+| peer protocol | test_release_peers (2 HEAD + 1 PREV voters commit the same entries); D9 peers case |
 
 ## Result
 
