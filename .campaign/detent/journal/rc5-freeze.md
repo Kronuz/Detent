@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: ready for review (A3 mutants env_dropped and flag_dropped regenerated; gates run once after main merges)
+State: waiting on jobs 261217-103318-322ffa 261217-103322-2a374c (A3 mutants); gates 092042-f34692, 092104-8a75db, 092111-030d5e run once after main merges
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -43,7 +43,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 |---|---|
 | A1 | suite `campaign verify` 261217-092042-f34692 (rerun at cd0f8063, queued); plain 261217-092104-8a75db; D9 261217-065835-70bc52 (every D3 row in the table below). R4 record guard fails-without 261217-092112-a9bf99 (passed: killed). Peer-listener names: peers.sh in 70bc52 |
 | A2 | D9 `cross_version.sh "$JOB_REF_PREV" .` 261217-065835-70bc52 (passed at 7c230385, --inputs cmake/dependencies.json; PREV=7c230385; R1/N3 fixed, probe 7c577c); fails-without storage 261217-060959-da652d, consumer (N4) 261217-065855-f3fa66; install probe 261217-083922-a96079 (faf14718). Peer names (DTHL0002, 121-byte) checked by peers.sh in 70bc52 |
-| A3 | plain 261217-092104-8a75db (rerun at the head). Killed mutants (--fails-without, `mutant.sh PATCH TEST`): authority_encoder_order 261216-170505-7fd0a6; agent_store_field 261216-170530-a4e3d7; relay_layout_order 261216-170555-7ff609; dtdist01_order 261216-170624-7f1661; config_key_renamed 261216-170728-db2647; flag_dropped 261216-170758-e6ceaa; env_dropped 261216-170829-d46e59; abi_open_options_offset 261216-183030-147333; default_limit_raised 261216-183034-baa4c8; revert_relay_rule 261216-183037-d64091; revert_refusal_text 261216-183041-fb47c0; ctest_mutant_not_run_kills 261216-184726-b2ef08. R3 files check 261217-092111-030d5e (rerun at faf14718). Older ids: history |
+| A3 | plain 261217-092104-8a75db (rerun at the head). Killed mutants (--fails-without, `mutant.sh PATCH TEST`): authority_encoder_order, agent_store_field, relay_layout_order, dtdist01_order, config_key_renamed (rerun at 11fa0e94: 261217-102031-091bc2, 102031-ffa765, 102031-21df9e, 102032-57b8df, 102032-ef2c30; matched to the families by the lead's list order, unverified); env_dropped/test_release_operator 261217-103318-322ffa and flag_dropped/test_release_cli_flags 261217-103322-2a374c (patches regenerated at the head; 0bfcc4 and c77ba1 were no verdict); abi_open_options_offset 261216-183030-147333; default_limit_raised 261216-183034-baa4c8; revert_relay_rule 261216-183037-d64091; revert_refusal_text 261216-183041-fb47c0; ctest_mutant_not_run_kills 261216-184726-b2ef08. R3 files check 261217-092111-030d5e (rerun at faf14718). Older ids: history |
 | A4 | plain 261217-092104-8a75db; suite 261217-092042-f34692; golden release-1/config-effective.txt; fails-without default_relay_clients_raised 261216-183048-155a28 KILLED; cli_refusal_unquoted 261216-185742-92c688 KILLED; config_strict.sh checked by D9 70bc52 for PREV |
 | A5 | [manual] the lead (2026-12-16) dispatched bottles.yml on quest/detent/rc5-freeze at 14c8f986 with tap_dry_run=true: run 49933203855 passed; tests/release/tap/push.sh printed "HOMEBREW_TAP_TOKEN expires: never (no expiration reported)" and "can push Kronuz/homebrew-tap master (dry run: nothing pushed)". Repeat at D10's candidate step. |
 | A6 | test_reader_soname in plain 261217-092104-8a75db and suite 261217-092042-f34692; fails-without `mutant.sh mutants/reader_unversioned.patch test_reader_soname` 261217-061004-0244cc (killed; 29a869 was the cancelled N4 run) |
@@ -92,8 +92,8 @@ D3 rows and their proofs (A1):
 | F5 round trip, fails-without | A2 | 70bc52; da652d; f3fa66 |
 | F6 backward stamps | A2 | 70bc52 (prints the outcome it took) |
 | F7 install name, consumer | A2, A6 | 8a75db (test_reader_soname); 0244cc (reader_unversioned killed); f3fa66; 70bc52 |
-| F8 operator surfaces, D3 rows | A1, A4 | f34692; 8a75db; d46e59 (env_dropped killed) |
-| F9 one mutant per family | A3 | 7fd0a6, a4e3d7, 7ff609, 7f1661, db2647, e6ceaa, d46e59, 147333, baa4c8, d64091, fb47c0 |
+| F8 operator surfaces, D3 rows | A1, A4 | f34692; 8a75db; 322ffa (env_dropped killed); 2a374c (flag_dropped killed) |
+| F9 one mutant per family | A3 | 091bc2, ffa765, 21df9e, 57b8df, ef2c30, 322ffa, 2a374c, 147333, baa4c8, d64091, fb47c0 |
 
 (All ids carry the prefix 261217-... except the 261216 mutants; the command spells them out.)
 
@@ -106,8 +106,8 @@ Command, once f34692, 8a75db and 030d5e pass:
       --confirm F5=261217-065835-70bc52,261217-060959-da652d,261217-065855-f3fa66 \
       --confirm F6=261217-065835-70bc52 \
       --confirm F7=261217-092104-8a75db,261217-061004-0244cc,261217-065855-f3fa66 \
-      --confirm F8=261217-092042-f34692,261217-092104-8a75db,261216-170829-d46e59 \
-      --confirm F9=261216-170505-7fd0a6,261216-170530-a4e3d7,261216-170555-7ff609,261216-170624-7f1661,261216-170728-db2647,261216-170758-e6ceaa,261216-183030-147333,261216-183037-d64091,261216-183041-fb47c0 \
+      --confirm F8=261217-092042-f34692,261217-092104-8a75db,261217-103318-322ffa,261217-103322-2a374c \
+      --confirm F9=261217-102031-091bc2,261217-102031-ffa765,261217-102031-21df9e,261217-102032-57b8df,261217-102032-ef2c30,261217-103318-322ffa,261217-103322-2a374c,261216-183030-147333,261216-183034-baa4c8,261216-183037-d64091,261216-183041-fb47c0 \
       --deferred F2=D228
 
 F2 is a decision with no job, so it takes `--deferred F2=D228`; if the tool refuses a job for it,
