@@ -15940,6 +15940,21 @@
         "todo": "1add9f5e"
       },
       "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261216-153252-54c0f1 261216-153258-40c461 261216-153303-e08f1c 261216-153307-510126 261216-153313-12423d 261216-153318-f5b89d 261216-153323-d3b662 261216-153328-cc5ca7 261216-153333-f96d45 261216-153338-60c589 261216-153342-522d02; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T16:44:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T16:44:16",
+      "by": "campaign",
+      "closed": "same as msg-1346: the round-2 contributor is fixing 5 of 11 A3 jobs; review follows its round",
+      "id": "msg-1347",
+      "settles": {
+        "todo": "7682bc1f"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261216-153252-54c0f1 261216-153258-40c461 261216-153303-e08f1c 261216-153307-510126 261216-153313-12423d 261216-153318-f5b89d 261216-153323-d3b662 261216-153328-cc5ca7 261216-153333-f96d45 261216-153338-60c589 261216-153342-522d02; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
