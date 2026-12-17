@@ -130,6 +130,9 @@ int main() {
 					  R"(session: missing field "seal")");
 				check(message_v2(h::RequestKind::Close, session + ",\"a\\u0001\\\"\":1}") ==
 					  R"(session: unknown field "a\x01\"")");
+				// A client's key is echoed escaped and capped at 64 bytes.
+				check(message_v2(h::RequestKind::Close, session + ",\"a\\u0001\\\"" + std::string(1000, 'b') + "\":1}") ==
+					  "session: unknown field \"a\\x01\\\"" + std::string(64 - 3, 'b') + "...\"");
 				auto opened = v2(h::RequestKind::Open,
 								 "{\"profile\":1,\"coding\":\"zstd\",\"cluster\":" + identity('1') +
 									 ",\"namespaces\":[[\"app\"],[\"pay\"," + identity('2') + ",41]],\"all\":7,"
