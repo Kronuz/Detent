@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: ready for review (round 11 plus the lead's install-manifest fix faf14718; clean_install probe 261217-083922-a96079 passed at faf14718)
+State: waiting on jobs 261217-092042-f34692 261217-092104-8a75db 261217-092111-030d5e 261217-092112-a9bf99 (round-11 gates rerun at cd0f8063, code faf14718; correctness APPROVED and accepted)
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,26 +9,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- 2026-12-17 round 11. D9 d784f1 at d894df99 failed R1 and N3 again (round 10's causes were wrong,
-  never probed). Root causes from its log (kept dir was cleaned):
-  1. R1: `python -I consumer.py` with PYTHONPATH: -I implies -E, which ignores PYTHONPATH, the
-     module's only path ("ModuleNotFoundError: No module named 'detent'"). Now `-s` (user site
-     still skipped); binding_tests already ran without -I and passed.
-  2. N3: `seq -s, -f ...` on macOS ends the list with the separator (`"k1","k2",`, checked
-     locally): /read's body was no JSON array, every voter refused it, `values` never passed. A
-     bash loop builds the list. Round 9's per-voter read used the same seq.
-  Commit Detent:cb87f425. Probe 261217-064823-7c577c (`cross_version.sh "$JOB_REF_PREV" .`,
-  --ref PREV=cb87f425, inputs cmake/dependencies.json): PREV's peers.sh runs, so PREV must be the
-  fix commit. Probe PASSED (exit 0, 450 s, no FAIL line): Python consumer loaded
-  1.0.0+cb87f425; peers agree "12 8 8", both refusals logged by name, restart "13 8 8".
+- Round 11 done: D9 R1 (`-s` for the consumer) and N3 (bash list for /read) fixed at cb87f425;
+  probe 7c577c and D9 70bc52 passed; faf14718 fixed the release install manifest (probe a96079).
+  The correctness re-review APPROVED faf14718 (reviews/rc5-freeze-correctness.md); the lead accepted.
+  Evidence and findings tables rewritten at the head; superseded rows are in git history.
 
 ## Next
 
-1. Round 11 gates at 7c230385 (code cb87f425): D9 70bc52 (--for A2, PREV=7c230385), suite 001306
-   (A1), plain f10e70 (A3/A4/A6, rerun of dfb537), N4 fails-without f3fa66 (replaces 29a869).
-   Standing from round 10: da652d, 0244cc, 428742. Read each whole (grep PASS/FAIL), cite in
-   Evidence and the findings table; `campaign accept rc5-freeze correctness --confirm R1=70bc52
-   N3=70bc52 ...`.
+1. Wait for f34692, 8a75db, 030d5e (a9bf99 passed). Read each whole (grep PASS/FAIL). Then State
+   "ready to land" at the head, commit the journal only, and report to the lead.
+2. Design acceptance: the command is under "Design review findings" below; the lead runs it.
 
 ## Blocked on
 
@@ -51,12 +41,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: suite `campaign verify rc5-freeze --for A1` 261217-031303-144424 at 823ee4d7 (c1df13 passed 252/252 at f7780b8c, before 774cad41) (every D3 row in the table below; peer-listener names wait on peers-refusal-names) |
-| A2 | pending at 823ee4d7 (pin: journal 9e507b4, consensus 8f4d5e0): `bash -c 'cross_version.sh "$JOB_REF_PREV" .'` --ref PREV=Detent@823ee4d7 --inputs cmake/dependencies.json 261217-031256-f56f8f; fails-without `prev_mutant.sh mutants/authority_encoder_order.patch .` 261217-031259-3e1f0f (superseded: 7eb168, fb0e48, round 8) (forward and backward each fail naming their comparison). Peer-listener names: waiting on peers-refusal-names (D230). Earlier: Probe 261216-151645-270ab2 (unversioned, d9ba6b2e): `cross_version.sh . .` passes every case (regenerated set equal; forward; backward "stamps 2 and 2"; round trip; consumer; configuration both ways; strict; CLI both ways; operator; peers). Fails-without: `prev_mutant.sh tests/release/compat/mutants/authority_encoder_order.patch .` |
-| A3 | Plain rerun at 823ee4d7 261217-031307-8a0b96 (also A4; 57a3c2 passed 26/26 at f7780b8c). --fails-without, `mutant.sh PATCH TEST` (a kill needs TEST to run and fail with its own FAIL line). Killed at 8fd6e41b: authority_encoder_order/test_release_fixtures 261216-170505-7fd0a6; agent_store_field/test_release_fixtures 261216-170530-a4e3d7; relay_layout_order/test_release_fixtures 261216-170555-7ff609; dtdist01_order/test_release_fixtures 261216-170624-7f1661; config_key_renamed/test_release_config_corpus 261216-170728-db2647; flag_dropped/test_release_cli_flags 261216-170758-e6ceaa; env_dropped/test_release_operator 261216-170829-d46e59. At 78d85df7 (round 4): killed: abi_open_options_offset/test_reader_abi 261216-183030-147333; default_limit_raised/test_peer_profile 261216-183034-baa4c8; revert_relay_rule/test_relay_mirror 261216-183037-d64091; revert_refusal_text/test_authority_format_refusal 261216-183041-fb47c0; plain run of the same tests 261216-183058-1f546c. At 3708643a (round 5): ctest_mutant_not_run_kills/test_ctest_mutant 261216-184726-b2ef08 KILLED (e911cd survived: the flaky check, fixed); plain run 261216-184734-4146bf passed 15/15. Superseded: rounds 1-3's no-verdict and 459fdb (ran nothing: wrong runner path). |
-| A4 | Plain rerun at 823ee4d7 261217-031307-8a0b96. Golden release-1/config-effective.txt (c00eb022, from probe 261216-175113-f88796). Fails-without: `mutant.sh mutants/default_relay_clients_raised.patch test_release_config_effective` 261216-183048-155a28 KILLED ("minimal/detent-relay.json: process.max_clients: 1024 became 2048"); plain runs 261216-183058-1f546c (78d85df7, 15/15) and 261216-184734-4146bf (3708643a, after the grep sweep). "Naming it": config_strict.sh requires x_unknown_field in each refusal (d18f86c3), run by 1f546c and, for PREV, by cross_version.sh (A2 final run); the CLI loader's one shape (6befc975): `mutant.sh mutants/cli_refusal_unquoted.patch test_release_config_strict` 261216-185742-92c688 KILLED (--fails-without); plain run 261216-185807-955a15 passed 22/22 (release, agent and CLI tests). |
+| A1 | suite `campaign verify` 261217-092042-f34692 (rerun at cd0f8063, queued); plain 261217-092104-8a75db; D9 261217-065835-70bc52 (every D3 row in the table below). R4 record guard fails-without 261217-092112-a9bf99 (passed: killed). Peer-listener names: peers.sh in 70bc52 |
+| A2 | D9 `cross_version.sh "$JOB_REF_PREV" .` 261217-065835-70bc52 (passed at 7c230385, --inputs cmake/dependencies.json; PREV=7c230385; R1/N3 fixed, probe 7c577c); fails-without storage 261217-060959-da652d, consumer (N4) 261217-065855-f3fa66; install probe 261217-083922-a96079 (faf14718). Peer names (DTHL0002, 121-byte) checked by peers.sh in 70bc52 |
+| A3 | plain 261217-092104-8a75db (rerun at the head). Killed mutants (--fails-without, `mutant.sh PATCH TEST`): authority_encoder_order 261216-170505-7fd0a6; agent_store_field 261216-170530-a4e3d7; relay_layout_order 261216-170555-7ff609; dtdist01_order 261216-170624-7f1661; config_key_renamed 261216-170728-db2647; flag_dropped 261216-170758-e6ceaa; env_dropped 261216-170829-d46e59; abi_open_options_offset 261216-183030-147333; default_limit_raised 261216-183034-baa4c8; revert_relay_rule 261216-183037-d64091; revert_refusal_text 261216-183041-fb47c0; ctest_mutant_not_run_kills 261216-184726-b2ef08. R3 files check 261217-092111-030d5e (rerun at faf14718). Older ids: history |
+| A4 | plain 261217-092104-8a75db; suite 261217-092042-f34692; golden release-1/config-effective.txt; fails-without default_relay_clients_raised 261216-183048-155a28 KILLED; cli_refusal_unquoted 261216-185742-92c688 KILLED; config_strict.sh checked by D9 70bc52 for PREV |
 | A5 | [manual] the lead (2026-12-16) dispatched bottles.yml on quest/detent/rc5-freeze at 14c8f986 with tap_dry_run=true: run 49933203855 passed; tests/release/tap/push.sh printed "HOMEBREW_TAP_TOKEN expires: never (no expiration reported)" and "can push Kronuz/homebrew-tap master (dry run: nothing pushed)". Repeat at D10's candidate step. |
-| A6 | pending: test_reader_soname in 261217-060955-dfb537 and suite 261217-060953-51c7a3 (d894df99); fails-without `mutant.sh mutants/reader_unversioned.patch test_reader_soname` 261217-061002-29a869 |
+| A6 | test_reader_soname in plain 261217-092104-8a75db and suite 261217-092042-f34692; fails-without `mutant.sh mutants/reader_unversioned.patch test_reader_soname` 261217-061004-0244cc (killed; 29a869 was the cancelled N4 run) |
 | A7 | [decision] D228 (PLAN.md, the owner, msg-2): release 1 carries no group feature level, so there is none to freeze or check |
 
 D3 rows and their proofs (A1):
@@ -80,16 +70,49 @@ D3 rows and their proofs (A1):
 
 | ID | Fix | Test | Confirming job | Fails without |
 |---|---|---|---|---|
-| R1 | 7c532ca3; cc929b7e (`_Python3_EXECUTABLE`) | D9 | 261217-060957-d784f1 (round 9's cf90f0 failed: no interpreter) | 261217-060959-da652d (storage), 261217-061004-0244cc (consumer) |
-| R2 | 7c532ca3 compare_fixtures.py `identical`, `loads`, exact miss | test_release_comparators | 261217-060953-51c7a3, 261217-060955-dfb537 | 261217-040942-cae0cc |
-| R3 | 7c532ca3; cc929b7e (against voter.tar and relay.tar) | test_release_fixtures_mutated | 261217-060953-51c7a3, 261217-060955-dfb537 | 261217-061007-428742 (round 9's files check, BASE 7c532ca3); 261217-040945-f6b307 (823ee4d7) |
-| R4 | 7c532ca3 make_fixtures.sh `-ef` guard | test_release_record_guard | 261217-060953-51c7a3, 261217-060955-dfb537 | 261217-040947-25a181 |
-| N1 | 7c532ca3 exact agent refusal grep | test_release_fixtures | 261217-060955-dfb537 | none (unreached at release 1) |
-| N2 | 7c532ca3 exact stamp refusal text | D9 | 261217-060957-d784f1 | none (unreachable: equal stamps) |
-| N3 | cc929b7e values at the leader (followers refuse /read) | test_release_peers, D9 | 261217-060955-dfb537, 261217-060957-d784f1 | none |
-| N4 | 7c532ca3 consumers name detent_version(); cc929b7e prev_mutant.sh consumer | D9 | 261217-060957-d784f1 | 261217-061004-0244cc (reader_override_value.patch) |
-| A6 | 09362e82 SOVERSION 1 | test_reader_soname | 261217-060955-dfb537, suite 261217-060953-51c7a3 | 261217-061002-29a869 (reader_unversioned.patch) |
-| D230 | cc929b7e PeerOptions::refused logged | test_release_peers, D9 | 261217-060955-dfb537, 261217-060957-d784f1 | none |
+| R1 | 7c532ca3; cc929b7e (`_Python3_EXECUTABLE`); 7c230385 (`-s`) | D9 | 261217-065835-70bc52 | 261217-060959-da652d (storage), 261217-065855-f3fa66 (consumer) |
+| R2 | 7c532ca3 compare_fixtures.py `identical`, `loads`, exact miss | test_release_comparators | 261217-092042-f34692, 261217-092104-8a75db | 261217-040942-cae0cc |
+| R3 | 7c532ca3; cc929b7e (against voter.tar and relay.tar) | test_release_fixtures_mutated | 261217-092042-f34692, 261217-092104-8a75db | 261217-092111-030d5e (files check at faf14718); 261217-072237-ae0362 |
+| R4 | 7c532ca3 make_fixtures.sh `-ef` guard | test_release_record_guard | 261217-092042-f34692, 261217-092104-8a75db | 261217-092112-a9bf99 (killed at faf14718) |
+| N1 | 7c532ca3 exact agent refusal grep | test_release_fixtures | 261217-092104-8a75db | none (unreached at release 1) |
+| N2 | 7c532ca3 exact stamp refusal text | D9 | 261217-065835-70bc52 | none (unreachable: equal stamps) |
+| N3 | cc929b7e values at the leader (followers refuse /read) | test_release_peers, D9 | 261217-092104-8a75db, 261217-065835-70bc52 | none |
+| N4 | 7c532ca3 consumers name detent_version(); cc929b7e prev_mutant.sh consumer | D9 | 261217-065835-70bc52 | 261217-065855-f3fa66 (reader_override_value.patch; replaces cancelled 29a869) |
+| A6 | test_reader_soname in plain 261217-092104-8a75db and suite 261217-092042-f34692; fails-without `mutant.sh mutants/reader_unversioned.patch test_reader_soname` 261217-061004-0244cc (killed; 29a869 was the cancelled N4 run) |
+| D230 | cc929b7e PeerOptions::refused logged | test_release_peers, D9 | 261217-092104-8a75db, 261217-065835-70bc52 | none |
+
+### Design review (462fc142) findings, confirmed at the head
+
+| ID | Criterion | Jobs (passing, or killed for fails-without) |
+|---|---|---|
+| F1 peer hello and profile | A1, A2, A3 | D9 70bc52 (peers case: 2 HEAD + 1 PREV voters; DTHL0002 and 121-byte refusals by name); f34692 (test_peer_profile golden); baa4c8 (default_limit_raised killed) |
+| F2 feature level | A7 | D228: no level in release 1 (decision only; no job) |
+| F3 pin | A1, A2 | D9 70bc52 (command names cmake/dependencies.json); f34692 |
+| F4 re-recorded fixtures | A1, A2 | D9 70bc52 (PREV's checkout); a9bf99 (record guard killed); da652d (storage mutant) |
+| F5 round trip, fails-without | A2 | 70bc52; da652d; f3fa66 |
+| F6 backward stamps | A2 | 70bc52 (prints the outcome it took) |
+| F7 install name, consumer | A2, A6 | 8a75db (test_reader_soname); 0244cc (reader_unversioned killed); f3fa66; 70bc52 |
+| F8 operator surfaces, D3 rows | A1, A4 | f34692; 8a75db; d46e59 (env_dropped killed) |
+| F9 one mutant per family | A3 | 7fd0a6, a4e3d7, 7ff609, 7f1661, db2647, e6ceaa, d46e59, 147333, baa4c8, d64091, fb47c0 |
+
+(All ids carry the prefix 261217-... except the 261216 mutants; the command spells them out.)
+
+Command, once f34692, 8a75db and 030d5e pass:
+
+    campaign accept rc5-freeze design \
+      --confirm F1=261217-065835-70bc52,261217-092042-f34692,261216-183034-baa4c8 \
+      --confirm F3=261217-065835-70bc52 \
+      --confirm F4=261217-065835-70bc52,261217-092112-a9bf99,261217-060959-da652d \
+      --confirm F5=261217-065835-70bc52,261217-060959-da652d,261217-065855-f3fa66 \
+      --confirm F6=261217-065835-70bc52 \
+      --confirm F7=261217-092104-8a75db,261217-061004-0244cc,261217-065855-f3fa66 \
+      --confirm F8=261217-092042-f34692,261217-092104-8a75db,261216-170829-d46e59 \
+      --confirm F9=261216-170505-7fd0a6,261216-170530-a4e3d7,261216-170555-7ff609,261216-170624-7f1661,261216-170728-db2647,261216-170758-e6ceaa,261216-183030-147333,261216-183037-d64091,261216-183041-fb47c0 \
+      --deferred F2=D228
+
+F2 is a decision with no job, so it takes `--deferred F2=D228`; if the tool refuses a job for it,
+that is the only form. If it refuses a 261216 id as stale at the head, rerun it with `campaign job
+rerun` and swap the id.
 
 ## Result
 
