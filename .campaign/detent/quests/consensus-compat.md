@@ -35,6 +35,11 @@ rc5-services and rc5-freeze assert it. Route prefixes live in one constant per s
 
 ## Decisions
 
+- Lead (2026-12-16, msg-1344): RFTM is a stored magic too: retained_state.h joins the set and an
+  unknown RFTM version is `Unsupported`, with a refusal test. test/lazy_noop_test.cc joins the set:
+  its byte-flip check expects `Unsupported` for a version-digit flip and `Corruption` elsewhere,
+  each asserted by value.
+
 - Lead (2026-12-16, msg-1340): (1) the write-version knob reaches Core by a setter from Driver through Worker
   to Core, covering every Configuration writer (`propose_membership`, Core's removals, the Worker's); core.h,
   worker.h, driver.h join the file set. (2) fuzz/hello_fuzz.cc joins the set and treats every named

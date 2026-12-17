@@ -15900,6 +15900,46 @@
         ]
       },
       "text": "set rc5-freeze: unlocks rc5-freeze"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T15:41:52",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T15:41:52",
+      "by": "contributor consensus-compat",
+      "closed": "ruled in consensus-compat's Decisions (2026-12-16): both files join the set; RFTM checked",
+      "id": "msg-1344",
+      "text": "consensus-compat needs two file-set rulings (journal Blocked on 1-2). (1) test/lazy_noop_test.cc: closed_hard() flips every byte of RFTHARD2 and catches only Corruption; byte 7 ('2'->'3') is RFTHARD3, now journal::Unsupported by design (the round-1 judge), so lazy_noop aborts. It is the only failure in the full suite at consensus:a875102 (probe 261216-150314-18d1d8: 209/210 pass). Recommend adding it to the file set: the version-digit flip checked as Unsupported, every other byte as Corruption. (2) RFTM's version word stays Corruption('membership version'); making it Unsupported like the other stored magics needs include/consensus/retained_state.h (payload_valid catches only Corruption). Recommend adding it; or rule RFTM out (it is judged through its containing RFTBTCH/RFTBCKP/RFTCLOS and the knob). Everything else of msg-1340 is built and passes: knob setter Driver->Worker->Core, RFTBCKP/RFTCLOS judged with refusal tests, hello_fuzz catches."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T16:15:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T16:15:15",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "not the Detent lead's: agent-campaign installs belong to campaign-v3",
+      "id": "msg-1345",
+      "notice": "skill landed c0fc654161641f594f9815ad506eb63c50ef1286",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:c0fc654 campaign: land observed-writes (#65)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T16:38:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T16:38:46",
+      "by": "campaign",
+      "closed": "not ready for review: 5 of 11 A3 jobs are false kills, a survivor or no build; a fresh contributor fixes them, and A1/A2 wait on the consensus pin, A4 on json-field-errors, A6/A7 on the owner's D228. Correctness review after that round",
+      "id": "msg-1346",
+      "settles": {
+        "todo": "1add9f5e"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261216-153252-54c0f1 261216-153258-40c461 261216-153303-e08f1c 261216-153307-510126 261216-153313-12423d 261216-153318-f5b89d 261216-153323-d3b662 261216-153328-cc5ca7 261216-153333-f96d45 261216-153338-60c589 261216-153342-522d02; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -19997,9 +20037,11 @@
         "include/consensus/worker.h",
         "include/consensus/driver.h",
         "include/consensus/checkpoint.h",
+        "include/consensus/retained_state.h",
         "fuzz/hello_fuzz.cc",
         "test/transport/**",
         "test/compat_*",
+        "test/lazy_noop_test.cc",
         "docs/mechanisms/hello.md",
         "docs/mechanisms/admission.md"
       ],
@@ -20046,7 +20088,7 @@
       "risk": "high",
       "status": "active",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-16T14:22:58",
+      "updated": "2026-12-16T15:42:20",
       "worktree": "../consensus-wt/detent/consensus-compat"
     },
     "consensus-completion-asio": {
@@ -40292,6 +40334,8 @@
     "json-field-errors": {
       "accepted": {},
       "after": [],
+      "base": "62674850a0e5dbe5fb604b29c1eae9186672e1c1",
+      "branch": "quest/detent/json-field-errors",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -40303,7 +40347,9 @@
       "consumes": [],
       "files": [
         "src/detent/**",
+        "include/detent/**",
         "src/detent_authority/service_internal.hh",
+        "src/detent_authority/service.cc",
         "src/detent_relay/configuration.cc",
         "src/detent_delivery/configuration.cc",
         "src/detent_distribution_http/session_request.cc",
@@ -40312,14 +40358,16 @@
         "src/detent_delivery/CMakeLists.txt",
         "src/detent_distribution_http/CMakeLists.txt",
         "src/CMakeLists.txt",
-        "include/detent/**",
         "tests/detent/**",
-        "tests/detent_authority/**",
-        "tests/detent_relay/**",
+        "tests/detent_authority/test_voter_hosts.cc",
+        "tests/detent_authority/test_service.cc",
+        "tests/detent_authority/test_config_fields.cc",
+        "tests/detent_authority/CMakeLists.txt",
+        "tests/detent_relay/test_relay_config.cc",
+        "tests/detent_relay/test_private_config.cc",
+        "tests/detent_relay/CMakeLists.txt",
         "tests/detent_delivery/**",
-        "tests/detent_distribution_http/**",
-        "docs/**",
-        "site/src/content/docs/**"
+        "tests/detent_distribution_http/**"
       ],
       "history": [
         {
@@ -40353,12 +40401,14 @@
       "lenses": [],
       "milestone": "",
       "needs": [],
+      "off_release": "rc5-freeze A4 freezes refusal text that names the key; the loaders must name it before the freeze, not change it after (review F10)",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Every JSON field refusal names the field, through one shared helper",
-      "updated": "2026-12-16T04:31:26"
+      "updated": "2026-12-16T15:35:42",
+      "worktree": "../Detent-wt/detent/json-field-errors"
     },
     "last-mile-reads": {
       "accepted": {
@@ -51872,7 +51922,8 @@
     "rc5-freeze": {
       "accepted": {},
       "after": [
-        "consensus-compat"
+        "consensus-compat",
+        "json-field-errors"
       ],
       "base": "7cec7293da49be2f2884285a04bc174789b3ecaa",
       "branch": "quest/detent/rc5-freeze",
@@ -51954,7 +52005,7 @@
       "risk": "critical",
       "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-16T15:06:20",
+      "updated": "2026-12-16T15:35:47",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
