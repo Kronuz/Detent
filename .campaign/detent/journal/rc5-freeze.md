@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on jobs 261217-040923-426073 261217-040935-cf90f0 261217-040938-53f56b 261217-040940-896fd0 261217-040942-cae0cc 261217-040945-f6b307 261217-040947-25a181
+State: ready for review
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,6 +9,24 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
+- 2026-12-17 round 10 (the round-9 jobs at 2346f601 failed: suite 426073, plain 896fd0, D9 cf90f0;
+  CI at 1eb169bd failed the same way). Merged main 6010a6e0 (consensus 514f008, D230). Causes:
+  1. R3: `transcript.py files` compared served files with the running directories; HEAD's
+     authority and relay rewrite a flipped file, so they matched their own copies (8 PASS). Now
+     compared with the committed voter.tar (authority.history/NAME) and relay.tar (mirror files).
+  2. R1: PREV's interpreter is cached as `_Python3_EXECUTABLE:INTERNAL` (FindPython3); the sed read
+     `Python3_EXECUTABLE`, ran "" ("line 127: : command not found"). Now both, and an empty one fails
+     naming the cache.
+  3. N3: a follower answers /read with source_not_leader in version 1 (service_runtime.cc:1648), so
+     the per-voter values never agreed. Values are read at the leader; the per-voter agreement stays
+     committed, revision, knobs.
+  4. D230 wired: the authority logs `peer refused: <site>: <why>` (main.cc, PeerOptions::refused);
+     peers.sh requires voter 2's line for each refused hello.
+  5. A6 (D228): SOVERSION 1, compatibility version 1.0.0; test_reader_soname reads LC_ID_DYLIB and
+     the library's compatibility version, test_reader_abi's load command (otool), or SONAME and
+     NEEDED (readelf). Local check on the old unversioned build: 3 FAIL lines.
+  6. N4: prev_mutant.sh CASES consumer; mutant reader_override_value.patch (an override's value + 1).
+  Commits Detent:09362e82 (A6), Detent:cc929b7e (the rest).
 - 2026-12-17 round 9 (correctness review CHANGES at 823ee4d7, R1-R4, N1-N4; reviewer's probe
   261217-034751-0187a7 exit 1 on m3, m8, c1, c2, c5, c6, g3). Fix commit 7c532ca3. Class: "a
   release comparison accepts something it should refuse". Sites swept:
@@ -34,23 +52,27 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. When the round's jobs end: read each whole (grep PASS/FAIL), cite them in Evidence and in the
+1. When the round-10 jobs end: read each whole (grep PASS/FAIL), cite them in Evidence and in the
    findings table; then `campaign accept rc5-freeze correctness --confirm R1=<D9> R2=<suite> ...`.
-2. N4's fails-without (a PREV mutant changing a reader-visible value) not yet submitted: needs a
-   reader-evaluation patch for prev_mutant.sh; next round.
-3. After peers-refusal-names lands and the pin moves: merge main, peers.sh greps voter 2's log
-   for the refusal names, rerun A1/A2.
-4. A6/A7: blocked on owner (D228); nothing to build until it lands.
+2. A7 cites D228 (no group feature level at release 1): [decision] row in Evidence.
 
 ## Blocked on
 
-- A6/A7: blocked on owner: D228 (the group feature level; the reader library's install name).
-- A2's "refused by name" at the peer listener: waiting on peers-refusal-names (D230; msg-1).
-  Proven now: the names at the decoder Detent links (test_peer_profile) and the wire refusal
-  (peers.sh). Once Peers names each refused hello and Detent pins it, peers.sh greps voter 2's log.
+- Lead: A2's "exact names for the 121-byte hello" at the listener. Peers reads exactly 120 bytes
+  (consensus docs/mechanisms/hello.md), so a 121-byte send is judged on its first 120: DTHL0001 with
+  node 0, refused as `peer listener: invalid peer hello`, which names neither 121 nor DTHL0001. The
+  name `peer hello: 121 bytes, DTHL0001 is 120` exists only at the decoder (test_peer_profile).
+  peers.sh checks the DTHL0002 name exactly and the 121-byte send by Peers' actual text. Options:
+  (a) accept this split (recommended: it is what Peers can say on the wire); (b) a consensus quest
+  to read past 120 bytes before judging, which changes Peers' framing.
 
 ## Messages
 
+- msg-2 (lead, D228/D231): done. A6 built: SOVERSION 1 with compatibility version 1.0.0
+  (Detent:09362e82), test_reader_soname checks the recorded install name and its fails-without is
+  reader_unversioned.patch; A7 cites D228 (no group feature level). N4's fails-without submitted.
+  The coordinator's note (the namelink hides an install-name change) is why the test reads otool -D
+  and -L / readelf -d, not a consumer run.
 - msg-1 (lead, option (b), D230): taken. A2's peer-listener names stay open as "waiting on
   peers-refusal-names"; the rest of A1/A2 runs at this head (round 7's jobs). A6/A7 stay on D228.
 
@@ -63,6 +85,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 | A3 | Plain rerun at 823ee4d7 261217-031307-8a0b96 (also A4; 57a3c2 passed 26/26 at f7780b8c). --fails-without, `mutant.sh PATCH TEST` (a kill needs TEST to run and fail with its own FAIL line). Killed at 8fd6e41b: authority_encoder_order/test_release_fixtures 261216-170505-7fd0a6; agent_store_field/test_release_fixtures 261216-170530-a4e3d7; relay_layout_order/test_release_fixtures 261216-170555-7ff609; dtdist01_order/test_release_fixtures 261216-170624-7f1661; config_key_renamed/test_release_config_corpus 261216-170728-db2647; flag_dropped/test_release_cli_flags 261216-170758-e6ceaa; env_dropped/test_release_operator 261216-170829-d46e59. At 78d85df7 (round 4): killed: abi_open_options_offset/test_reader_abi 261216-183030-147333; default_limit_raised/test_peer_profile 261216-183034-baa4c8; revert_relay_rule/test_relay_mirror 261216-183037-d64091; revert_refusal_text/test_authority_format_refusal 261216-183041-fb47c0; plain run of the same tests 261216-183058-1f546c. At 3708643a (round 5): ctest_mutant_not_run_kills/test_ctest_mutant 261216-184726-b2ef08 KILLED (e911cd survived: the flaky check, fixed); plain run 261216-184734-4146bf passed 15/15. Superseded: rounds 1-3's no-verdict and 459fdb (ran nothing: wrong runner path). |
 | A4 | Plain rerun at 823ee4d7 261217-031307-8a0b96. Golden release-1/config-effective.txt (c00eb022, from probe 261216-175113-f88796). Fails-without: `mutant.sh mutants/default_relay_clients_raised.patch test_release_config_effective` 261216-183048-155a28 KILLED ("minimal/detent-relay.json: process.max_clients: 1024 became 2048"); plain runs 261216-183058-1f546c (78d85df7, 15/15) and 261216-184734-4146bf (3708643a, after the grep sweep). "Naming it": config_strict.sh requires x_unknown_field in each refusal (d18f86c3), run by 1f546c and, for PREV, by cross_version.sh (A2 final run); the CLI loader's one shape (6befc975): `mutant.sh mutants/cli_refusal_unquoted.patch test_release_config_strict` 261216-185742-92c688 KILLED (--fails-without); plain run 261216-185807-955a15 passed 22/22 (release, agent and CLI tests). |
 | A5 | [manual] the lead (2026-12-16) dispatched bottles.yml on quest/detent/rc5-freeze at 14c8f986 with tap_dry_run=true: run 49933203855 passed; tests/release/tap/push.sh printed "HOMEBREW_TAP_TOKEN expires: never (no expiration reported)" and "can push Kronuz/homebrew-tap master (dry run: nothing pushed)". Repeat at D10's candidate step. |
+| A6 | pending (Next 1) |
+| A7 | [decision] D228 (PLAN.md, the owner, msg-2): release 1 carries no group feature level, so there is none to freeze or check |
 
 D3 rows and their proofs (A1):
 
