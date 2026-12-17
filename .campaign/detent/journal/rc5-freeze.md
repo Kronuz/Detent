@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: ready for review
+State: waiting on jobs 261217-060953-51c7a3 261217-060957-d784f1 261217-060959-da652d 261217-061002-29a869 261217-061004-0244cc 261217-061007-428742 261217-060955-dfb537
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -85,7 +85,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 | A3 | Plain rerun at 823ee4d7 261217-031307-8a0b96 (also A4; 57a3c2 passed 26/26 at f7780b8c). --fails-without, `mutant.sh PATCH TEST` (a kill needs TEST to run and fail with its own FAIL line). Killed at 8fd6e41b: authority_encoder_order/test_release_fixtures 261216-170505-7fd0a6; agent_store_field/test_release_fixtures 261216-170530-a4e3d7; relay_layout_order/test_release_fixtures 261216-170555-7ff609; dtdist01_order/test_release_fixtures 261216-170624-7f1661; config_key_renamed/test_release_config_corpus 261216-170728-db2647; flag_dropped/test_release_cli_flags 261216-170758-e6ceaa; env_dropped/test_release_operator 261216-170829-d46e59. At 78d85df7 (round 4): killed: abi_open_options_offset/test_reader_abi 261216-183030-147333; default_limit_raised/test_peer_profile 261216-183034-baa4c8; revert_relay_rule/test_relay_mirror 261216-183037-d64091; revert_refusal_text/test_authority_format_refusal 261216-183041-fb47c0; plain run of the same tests 261216-183058-1f546c. At 3708643a (round 5): ctest_mutant_not_run_kills/test_ctest_mutant 261216-184726-b2ef08 KILLED (e911cd survived: the flaky check, fixed); plain run 261216-184734-4146bf passed 15/15. Superseded: rounds 1-3's no-verdict and 459fdb (ran nothing: wrong runner path). |
 | A4 | Plain rerun at 823ee4d7 261217-031307-8a0b96. Golden release-1/config-effective.txt (c00eb022, from probe 261216-175113-f88796). Fails-without: `mutant.sh mutants/default_relay_clients_raised.patch test_release_config_effective` 261216-183048-155a28 KILLED ("minimal/detent-relay.json: process.max_clients: 1024 became 2048"); plain runs 261216-183058-1f546c (78d85df7, 15/15) and 261216-184734-4146bf (3708643a, after the grep sweep). "Naming it": config_strict.sh requires x_unknown_field in each refusal (d18f86c3), run by 1f546c and, for PREV, by cross_version.sh (A2 final run); the CLI loader's one shape (6befc975): `mutant.sh mutants/cli_refusal_unquoted.patch test_release_config_strict` 261216-185742-92c688 KILLED (--fails-without); plain run 261216-185807-955a15 passed 22/22 (release, agent and CLI tests). |
 | A5 | [manual] the lead (2026-12-16) dispatched bottles.yml on quest/detent/rc5-freeze at 14c8f986 with tap_dry_run=true: run 49933203855 passed; tests/release/tap/push.sh printed "HOMEBREW_TAP_TOKEN expires: never (no expiration reported)" and "can push Kronuz/homebrew-tap master (dry run: nothing pushed)". Repeat at D10's candidate step. |
-| A6 | pending (Next 1) |
+| A6 | pending: test_reader_soname in 261217-060955-dfb537 and suite 261217-060953-51c7a3 (d894df99); fails-without `mutant.sh mutants/reader_unversioned.patch test_reader_soname` 261217-061002-29a869 |
 | A7 | [decision] D228 (PLAN.md, the owner, msg-2): release 1 carries no group feature level, so there is none to freeze or check |
 
 D3 rows and their proofs (A1):
@@ -109,14 +109,16 @@ D3 rows and their proofs (A1):
 
 | ID | Fix | Test | Confirming job | Fails without |
 |---|---|---|---|---|
-| R1 | 7c532ca3 cross_version.sh consumer case: Python, Rust consumers + binding tests | D9 | 261217-040935-cf90f0 | 261217-040938-53f56b (PREV mutant) |
-| R2 | 7c532ca3 compare_fixtures.py `identical`, `loads`, exact miss | test_release_comparators | 261217-040923-426073, 261217-040940-896fd0 | 261217-040942-cae0cc |
-| R3 | 7c532ca3 transcript.py `files`, check_fixtures.sh | test_release_fixtures_mutated | 261217-040923-426073, 261217-040940-896fd0 | 261217-040945-f6b307 |
-| R4 | 7c532ca3 make_fixtures.sh `-ef` guard | test_release_record_guard | 261217-040923-426073, 261217-040940-896fd0 | 261217-040947-25a181 |
-| N1 | 7c532ca3 exact agent refusal grep | test_release_fixtures | 261217-040940-896fd0 | none (unreached at release 1) |
-| N2 | 7c532ca3 exact stamp refusal text | D9 | 261217-040935-cf90f0 | none (unreachable: equal stamps) |
-| N3 | 7c532ca3 peers.sh per-voter /read values | test_release_peers, D9 | 261217-040940-896fd0, 261217-040935-cf90f0 | none yet |
-| N4 | 7c532ca3 consumers print detent_version(), must be HEAD's | D9 | 261217-040935-cf90f0 | not submitted (Next 2) |
+| R1 | 7c532ca3; cc929b7e (`_Python3_EXECUTABLE`) | D9 | 261217-060957-d784f1 (round 9's cf90f0 failed: no interpreter) | 261217-060959-da652d (storage), 261217-061004-0244cc (consumer) |
+| R2 | 7c532ca3 compare_fixtures.py `identical`, `loads`, exact miss | test_release_comparators | 261217-060953-51c7a3, 261217-060955-dfb537 | 261217-040942-cae0cc |
+| R3 | 7c532ca3; cc929b7e (against voter.tar and relay.tar) | test_release_fixtures_mutated | 261217-060953-51c7a3, 261217-060955-dfb537 | 261217-061007-428742 (round 9's files check, BASE 7c532ca3); 261217-040945-f6b307 (823ee4d7) |
+| R4 | 7c532ca3 make_fixtures.sh `-ef` guard | test_release_record_guard | 261217-060953-51c7a3, 261217-060955-dfb537 | 261217-040947-25a181 |
+| N1 | 7c532ca3 exact agent refusal grep | test_release_fixtures | 261217-060955-dfb537 | none (unreached at release 1) |
+| N2 | 7c532ca3 exact stamp refusal text | D9 | 261217-060957-d784f1 | none (unreachable: equal stamps) |
+| N3 | cc929b7e values at the leader (followers refuse /read) | test_release_peers, D9 | 261217-060955-dfb537, 261217-060957-d784f1 | none |
+| N4 | 7c532ca3 consumers name detent_version(); cc929b7e prev_mutant.sh consumer | D9 | 261217-060957-d784f1 | 261217-061004-0244cc (reader_override_value.patch) |
+| A6 | 09362e82 SOVERSION 1 | test_reader_soname | 261217-060955-dfb537, suite 261217-060953-51c7a3 | 261217-061002-29a869 (reader_unversioned.patch) |
+| D230 | cc929b7e PeerOptions::refused logged | test_release_peers, D9 | 261217-060955-dfb537, 261217-060957-d784f1 | none |
 
 ## Result
 
@@ -159,3 +161,7 @@ through a credential helper, never a URL or log. Probed locally: a bad token is 
   ids and hashes (the agent's cycle count follows the run's timing).
 - A refused-and-rebuilt agent store (allowed for the agent) skips the written-table comparison,
   with a note; it is never a pass of that comparison.
+- A6's assertion is its own ctest, test_reader_soname, registered beside test_reader_abi (D228 says
+  "test_reader_abi or clean_install.sh"): it needs otool or readelf on the built files, which a C
+  test cannot run portably, and the script lives in tests/release/compat (the file set).
+- N3: values are compared at the leader only; version 1 serves /read only there.
