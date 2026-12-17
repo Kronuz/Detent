@@ -52765,9 +52765,9 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "review",
+      "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-17T03:39:27",
+      "updated": "2026-12-17T04:00:38",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
