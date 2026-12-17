@@ -56700,6 +56700,8 @@
     "relay-write-retry": {
       "accepted": {},
       "after": [],
+      "base": "19381c8ef36aa9653dafccecd47cf8f07e2abdc7",
+      "branch": "quest/detent/relay-write-retry",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -56718,12 +56720,14 @@
       "lenses": [],
       "milestone": "Release",
       "needs": [],
+      "off_release": "D234: rc5-freeze's CI is red on this harness defect",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Relay test harness: a write resent after a lost answer is confirmed, not read as refused",
-      "updated": "2026-12-17T10:24:30"
+      "updated": "2026-12-17T10:25:52",
+      "worktree": "../Detent-wt/detent/relay-write-retry"
     },
     "release-compat-sketch": {
       "accepted": {},
