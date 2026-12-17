@@ -39162,20 +39162,56 @@
         "docs/**",
         "CHANGELOG.md"
       ],
-      "journal": "../Detent-wt/detent/journal-reopen-after-restore",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-16T21:55:55",
+          "ci": {
+            "commit": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+            "runs": [
+              49968762833
+            ]
+          },
+          "commit": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "criteria": {
+            "A1": "261216-193359-7ac274; fails without: 261216-193403-c14621",
+            "A2": "261216-193359-7ac274",
+            "A3": "261216-193411-a0111e",
+            "A4": "261216-193359-7ac274",
+            "A5": "261216-193415-395b35; fails without: 261216-193407-1060a0"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-193415-395b35",
+              "level": "light",
+              "seconds": 184.6,
+              "state": "done",
+              "what": "journal-reopen-after-restore check suite at 9e507b4b93c8"
+            }
+          ],
+          "final": true,
+          "from": "fa01cdef33da3d5ac082c2d2940212012ab8cb12",
+          "reason": "",
+          "tested": "9e507b4b93c81fd2986b96cd614b10335664aab0"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A shared Store restores a closed group's checkpoint before it reopens the group in the table",
-      "updated": "2026-12-16T21:53:42",
-      "worktree": "../journal-wt/detent/journal-reopen-after-restore"
+      "updated": "2026-12-16T21:56:07",
+      "worktree": ""
     },
     "journal-reopen-closed": {
       "accepted": {
