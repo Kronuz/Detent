@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on jobs 261217-024819-c1df13 261217-024824-7eb168 261217-024828-fb0e48 261217-024841-57a3c2
+State: ready for review
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -57,6 +57,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   2 s: the certificate is accepted). test_peer_profile freezes DTHL0001's 120 bytes and checks the
   decoder's texts, `unsupported DTHL0002: this build reads DTHL0001 through DTHL0001` and
   `peer hello: 121 bytes, DTHL0001 is 120`. Probe 261217-020527-989c4a.
+
+- 2026-12-17 round 8 (lead's message on round 7's A2 failures; A1 c1df13 252/252 and A3/A4
+  57a3c2 26/26 passed at f7780b8c, code since changed in tests/release/compat only):
+  - 7eb168 failed: `'$JOB_REF_PREV'` reached the script unexpanded and cross_version.sh went on
+    with an empty PREV. 774cad41: cross_version.sh exits 2 "FAIL cross-version: setup: PREV '...'
+    is not a directory" (HEAD too); prev_mutant.sh refuses a missing PATCH/HEAD (126); README and
+    the header submit `bash -c '... "$JOB_REF_PREV" .'`.
+  - fb0e48 (exit 1, killed): backward did fail (FAIL backward: PREV on HEAD's fixtures, stamps 2
+    and 2); the PASS read was the writing step, now named "backward setup:". Both sides failed on
+    the only comparison that reads the command encoding, the authority's recovery of voter.tar
+    (state.json and the transcript are decoded values the swap leaves equal), but the line named
+    a daemon start, not the comparison. Class: a start on a directory another build wrote is a
+    comparison and must name its directory. Sites (each through fixture_lib.sh `recovers`):
+    check_fixtures.sh voter.tar, relay.tar, agent.tar; fixture_roundtrip.sh swap's authority, relay,
+    agent. prev_mutant.sh's verdict no longer counts a bare `FAIL x: authority|relay|agent:` start
+    failure as named, so the resubmitted fails-without proves the voter-directory site by name.
 
 ## Next
 
