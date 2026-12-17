@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: waiting on jobs 261216-161505-f1859b 261216-161516-9b0ef1 261216-161523-a10310 261216-161531-04d317 261216-161539-518a38 261216-161547-db7985 261216-161554-78aa7f 261216-161601-85fbb4 261216-161607-5824fd 261216-161614-797f21 261216-161620-82e65e 261216-161627-3092d7 261216-161633-66c185 261216-161640-368384 261216-161646-72aba4 261216-161655-b89eb3
+State: waiting on jobs 261216-173821-9f83ec 261216-174305-9e970b 261216-174314-306b20 261216-174317-8c8081 261216-174320-bd85b8 261216-174323-29e385 261216-174327-6df4df 261216-174330-10ac1a 261216-174333-b3b077 261216-174338-3cda98 261216-174342-5aa8dc 261216-174349-d47c17 261216-174355-f1e9c8 261216-174402-aaa1ce 261216-174408-9d28dd 261216-174417-1113fe; CI rerun of run 49939808696's failed leg
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,11 +49,17 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   compat_test: stored_versions RFTM cases, unknown_storage_versions RFTM3 batch,
   received_membership_versions (follower + codec). Mutants membership-skips-judge,
   core-throws-unknown-membership, codec-passes-unsupported. Probe 261216-155139-1aaa1a.
+- 2026-12-16 resumed (fresh contributor). Round 3's 13 mutant jobs ended `ctest ... | tail -60`
+  without pipefail, so each exited 0 although its log shows the tests failing: resubmitted at the
+  same mutant commits with ctest's exit kept (log to .scratch/ctest.log, tail it, `exit $rc`), the
+  command of the lead's plain A1 261216-173821-9f83ec; plain A2,A3 resubmitted in the same form.
+  Suite reverified under the 75-minute check. CI's macos-x86_64 failure read (below): not this
+  branch; failed leg rerun.
 
 ## Next
 
 1. When the jobs end: paste `campaign brief`'s Evidence table, read each result whole (a
-   fails-without "failed" means the mutant survived), write the Result; CI on the pushed branch.
+   fails-without "failed" means the mutant survived), write the Result; CI rerun green.
 
 ## Blocked on
 
@@ -92,19 +98,31 @@ Sweep (msg-1340 (2)), callers catching only Corruption from a hello or stored-ma
 | worker.h:226,231,247 (recover) | RFTBCKP, RFTHARD | catch std::exception, fail, rethrow: Unsupported reaches the host |
 | driver.h:413 (recover) | RFTCLOS | no catch: Unsupported reaches the caller |
 
-Round 3 jobs at consensus:1886e91 (pushed): plain A1 261216-161505-f1859b (node_hello, hello_*);
-plain A2,A3 261216-161516-9b0ef1 (compat, lazy_noop); A6 suite 261216-161655-b89eb3. A4
-mutants, --fails-without on the plain test of their criterion: accept-disjoint-wire
-261216-161523-a10310, accept-longer-hello -161531-04d317, accept-reserved-flag -161539-518a38,
-accept-other-version -161547-db7985 (A1,A4); ignore-write-version -161554-78aa7f,
-core-ignores-write-version -161601-85fbb4, worker-drops-write-version -161607-5824fd (A2,A4);
-storage-skips-judge -161614-797f21, checkpoint-skips-judge -161620-82e65e, closed-skips-judge
--161627-3092d7, membership-skips-judge -161633-66c185 (A3,A4); core-throws-unknown-membership
--161640-368384, codec-passes-unsupported -161646-72aba4 (A4).
+Round 3 jobs at consensus:1886e91 (pushed). Plain, exit kept: A1 261216-173821-9f83ec (passed,
+node_hello, hello_*), A2,A3 261216-174305-9e970b (compat, lazy_noop); A6 suite 261216-174417-1113fe.
+A4 mutants, --fails-without on the plain test of their criterion, exit kept: accept-disjoint-wire
+261216-174314-306b20, accept-longer-hello -174317-8c8081, accept-reserved-flag -174320-bd85b8,
+accept-other-version -174323-29e385 (A1,A4); ignore-write-version -174327-6df4df,
+core-ignores-write-version -174330-10ac1a, worker-drops-write-version -174333-b3b077 (A2,A4);
+storage-skips-judge -174338-3cda98, checkpoint-skips-judge -174342-5aa8dc, closed-skips-judge
+-174349-d47c17, membership-skips-judge -174355-f1e9c8 (A3,A4); core-throws-unknown-membership
+-174402-aaa1ce, codec-passes-unsupported -174408-9d28dd (A4).
+
+Superseded, examined: 261216-161523-a10310 through -161646-72aba4 (the 13 mutants piped into
+tail: exit 0 with failing tests in the log, recorded "passed without the fix"); plain
+261216-161505-f1859b and -161516-9b0ef1 passed (logs: 5/5 and 2/2), same pipe, replaced by the
+exit-kept ones; suite 261216-161655-b89eb3 timed out at the old 30-minute check (10 of 210).
+
+CI run 49939808696 at consensus:1886e91: macos-x86_64 failed only consensus_transport_connection,
+`slow_reader` (connection_test.cc:993, `(stalled || held) && attempt < 3`): 11 of 64 frames, dialer
+failed, process stalled 9 ms, queue held 261 ms of a 300 ms dead_after. Not this branch: the case
+uses the hello only to open the link (it completed; frames flowed), and the branch changes nothing
+in connection.h or the frame path; every other leg green, main's CI at fbb69f5 green. Failed leg
+rerun (`gh run rerun 49939808696 --failed`).
 
 | Criterion | Evidence |
 |---|---|
-| A1-A4, A6 | pending: the jobs above |
+| A1-A4, A6 | pending: the jobs above; CI rerun |
 | A5 | [artifact] consensus:1886e91 `docs/mechanisms/hello.md` (Bytes, Refusals, Versions, The floor never rises, The write-version knob, Stored versions incl. RFTM) and `docs/mechanisms/admission.md` (review N1, N4 of consensus-peers-spki) |
 
 ## Result
