@@ -1,7 +1,7 @@
 # rc5-freeze review: correctness
 
-Commit: Detent:823ee4d7
-Verdict: CHANGES
+Commit: Detent:faf147187bc08b204a8bcb99e8fd7303ea04a275
+Verdict: APPROVE
 Date: 2026-12-17
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
@@ -12,106 +12,121 @@ not pass, and reads it pending until then. A job still running is never a gap, n
 re-check after an APPROVE covers the diff since that APPROVE's commit; a new class outside the diff is
 a new quest or a hunt row, not a CHANGES.
 
-The mechanism is sound: PREV's fixtures, transcript, comparator and scripts come from PREV's
-checkout, a missing PREV is refused, backward with equal stamps requires the same state, and the
-fails-without kills forward and backward by name. Four things block. A2's consumer clause runs no
-binding test (R1). The comparator equates `2`, `2.0` and `true`, so a changed JSON byte passes the
-transcript and the state (R2). test_release_fixtures never reads the history files in voter.tar and
-relay.tar, so a changed byte there passes (R3). make_fixtures.sh's guard is bypassed by a path in
-another letter case on macOS and rewrote the committed set (R4).
+Re-review of 823ee4d7..faf14718 for R1-R4 and N1-N4, plus the mechanism the round added (the
+binding consumers, D230's refused-hello log, SOVERSION and reader_soname.cmake) and the lead's
+manifest fix. Each finding is closed by a test that runs in the suite or D9, and R1-R4 and N4 each
+have a fails-without that ran and failed by value. The round-11 gates at 7c230385 pass whole, and
+7c230385..faf14718 changes only clean_install.sh, expected/{agent,full,sdk}.txt and the journal.
+faf14718's substitutions give exactly the names Release install CI found in the prefix on Linux
+(x86_64, arm64), FreeBSD and macOS, and Release install passes there at faf14718. Nothing
+blocks; four notes (N5-N8). The macOS arm64 test_relay_read_lease failure is the harness's retry,
+not this diff.
 
 ## Evidence I relied on
 
-- Suite 261217-031303-144424 at 823ee4d7 (252/252): every D3 row's ctest passes on the committed set.
-- D9 261217-031256-f56f8f at 823ee4d7 (`--ref PREV=Detent@823ee4d7`, `--inputs
-  cmake/dependencies.json` in its spec): read whole. PREV is `jobs/.../ref-PREV`, a separate
-  checkout; every case passed, backward "stamps 2 and 2", the written-table comparison ran (no agent
-  "layout" skip), 31 consumer probes.
-- Fails-without 261217-031259-3e1f0f: read whole. PREV is a committed mutant clone (two builds);
-  forward and backward each fail naming "voter directory: the authority recovers voter.tar" with
-  stamps 2 and 2, so the equal-stamp rule rejected a refusal; round trip and peers fail too.
-- Plain release tests 261217-031307-8a0b96 (26/26) and the A3/A4 kills `campaign status` lists.
-- Consensus pin: `cmake/dependencies.json` at 823ee4d7 holds consensus 8f4d5e08d765, consensus-compat's
-  landing (`campaign status consensus-compat`).
+- D9 261217-065835-70bc52 at 7c230385 (`--ref PREV=7c230385`, inputs cmake/dependencies.json), read
+  whole: 458 lines, 405 PASS, no FAIL, SKIP or traceback. C, Python and Rust consumers each "loaded
+  HEAD's library (1.0.0+7c230385...)" and matched PREV's SDK reads; PREV's Python binding tests (5)
+  and Rust tests (7) passed on HEAD's library; backward "stamps 2 and 2"; peers agree "13 8 8", both
+  hellos refused and logged by Peers' name, restart "14 8 8". One stderr line, `head: illegal byte
+  count -- 0` (N7).
+- Suite 261217-065839-001306 at 7c230385: 256/256 (test_local_trusted_paths Skipped), including
+  test_release_comparators, _record_guard, _fixtures_mutated, _peers, _fixtures and
+  test_reader_soname. Plain 261217-065851-f10e70: 30/30.
+- Fails-without, each read: f3fa66 (7c230385, reader_override_value.patch, consumer cases): C, Python
+  and Rust each FAIL by value (`app:batch switch=beta: expected "8", got "7"`) after their "loaded
+  HEAD's library" PASS, so each consumer reads HEAD's library; MUTANT KILLED. The binding tests passed
+  under that mutant although scenarios.json holds override reads, so they too read HEAD's library.
+  da652d (storage: forward and backward fail by name), 0244cc (test_reader_soname, 3 checks by
+  value), 428742 and f6b307 (test_release_fixtures_mutated, both cases), cae0cc (comparators),
+  25a181 and ae0362 (record guard on the letter-case path).
+- CI: Release install at fdc8fd56 (run 50072229037) failed on all four platforms with the same diff:
+  two `+` lines, the reader's versioned names, and no `-` line. CI at d8191bd5 (run 50082344004):
+  every job passed but macos-arm64 (1 of 257, test_relay_read_lease); ci / freebsd-x86_64 is skipped
+  on quest branches (ci.yml `freebsd: false`). Release install at faf14718 (run 50103836627) passed on
+  all four platforms, its Clean install and, on Linux and macOS, Git checkout version (git_version.sh);
+  CI at faf14718 (run 50103837584) was in progress when this was written, and landing waits on it.
 
 ## What I checked myself
 
-Scripts under `.scratch/detent/review-rc5-freeze-correctness/` (`probe.sh`, `mutate.py`); rerun with
-`campaign job submit --quest rc5-freeze --commit <head> --level light --minutes 90 -- bash
-<dir>/probe.sh <dir>`.
+Scripts under `.scratch/detent/review-rc5-freeze-correctness/`; `install_names.sh` is this round's.
 
-- Job 261217-034751-0187a7 (exit 1: five probes contradict the claims). A copy of release-1 with one
-  byte changed, under the commit's own check_fixtures.sh (test_release_fixtures's command):
+- Probe 261217-085112-49bcd7 (`install_names.sh . "$JOB_REF_BASE"`, BASE=fdc8fd56, at faf14718): runs
+  clean_install.sh's own substitution lines with `uname -s` stubbed to Linux, FreeBSD and Darwin and
+  CI's `lib` libdir, for each profile, and requires the result to equal CI's prefix at fdc8fd56
+  (that commit's expected list plus CI's two `+` names; no src/, cmake/ or CMakeLists.txt change
+  since). Control: fdc8fd56's own lines and manifests must miss those names. Passed (exit 0, 19
+  PASS lines): all nine OS and profile pairs equal CI's prefix (27, 25 and 22 names; the reader's
+  `.so`, `.so.1`, `.so.1.0.0` on Linux and FreeBSD, `.dylib`, `.1.dylib`, `.1.0.0.dylib` on Darwin),
+  and each control lacks exactly the two versioned names, CI's failure.
+- 261217-083922-a96079 (the lead's `clean_install.sh full agent sdk` at faf14718, macOS), read whole:
+  exit 0; each prefix holds the 27, 25 and 22 files of its manifest, every --version and
+  `detent_version()` names 1.0.0 and faf14718.
+- By reading, faf14718 is right on each platform: `version` parses `1.0.0` from project()
+  (clean_install.sh:13), the library's VERSION is `${PROJECT_VERSION}` with SOVERSION 1
+  (src/detent_reader/CMakeLists.txt:22-24), so `so.1`/`so.1.0.0` (Linux, FreeBSD) and
+  `1.dylib`/`1.0.0.dylib` (Darwin) are CMake's names and CI's; `@SO@` is no substring of
+  `@SOMAJOR@`, so the sed order is free; `find -type f -o -type l` lists both symlinks; the C
+  consumer (clean_install.sh:84-94) links by the namelink and now loads the versioned name, so the
+  installed prefix is exercised too. git_version.sh:45 finds the build tree's namelink, which
+  SOVERSION keeps. No package names the library: the development component (EXCLUDE_FROM_ALL) is
+  installed by nothing but clean_install.sh; Homebrew and the RPM install binaries only.
+- test_reader_soname's patterns: otool -D/-L on macOS, readelf -d SONAME and NEEDED elsewhere
+  (reader_soname.cmake:29-43); it passed on every Linux and macOS CI job at d8191bd5, and 0244cc
+  kills it by value.
+- R2's class in the new code: peers.sh's `values()` compares /read defaults with Python `==`
+  (peers.sh:115-118), but it checks agreement, not frozen bytes; HEAD's /read bytes are the
+  transcript's, compared by `identical`. No site added.
+- D230's hook (src/detent_authority/main.cc:367-371) catches whatever the logger throws, as Peers'
+  `noexcept` caller needs; it is set only with peers. Its text is written nowhere else (git grep:
+  main.cc:370), and peers.sh:186,196 waits for it, so the test cannot pass without it (N8).
+- test_relay_read_lease on macos-arm64 (run 50082344004): not this diff's. (1) Neither the test nor
+  its harness changed in 823ee4d7..faf14718 (their last commit, 3d7c6532, is on main). (2) The
+  receipt is `no_change` for sequence 114 at revision 113; `write()` re-sends the same sequence after
+  OSError, HTTPException or a non-200 (tests/detent_relay/test_relay_service.py:505-520, a 10 s
+  timeout at :403), so an applied transaction whose answer was lost reads as refused, the hunt row's
+  cause. (3) The diff's runtime changes cannot reach it: the refused hook logs only a refused hello or
+  admission, and the failing run's three voter logs hold only their listening line; consensus 514f008
+  (merged from main, on main too) changes refusal counting, close()'s exception handling and
+  certificate backdating, none on the transaction path; SOVERSION is the shared reader's, which no
+  daemon links (only the bindings and tests do).
 
-  | Probe | Change | Result |
-  |---|---|---|
-  | m0 | none | PASS (control) |
-  | m1 | transcript, `read app` answer, `namespace_revision` 2 to 3 | FAIL, names the exchange |
-  | m2 | voter.tar journal byte 3840 | FAIL, "a damaged batch before a later one" |
-  | m3 | voter.tar `authority.history/base-a172...-1` byte 192 | **PASS** (R3) |
-  | m4 | agent.tar `change` byte 12 | FAIL, agent store comparison |
-  | m5 | agent.tar `.image` byte 256 | FAIL, SDK `source_failure` |
-  | m6 | agent.tar `.lease` given one byte | FAIL, lease bytes and size |
-  | m7 | relay.tar `mirror/mirror` byte 435 | FAIL, "relay mirror table: digest" |
-  | m8 | relay.tar `mirror/m-da707...` byte 192 | **PASS** (R3) |
+## Closure of R1-R4 and N1-N4
 
-  The comparator alone, committed copy against a mutated copy: c1 `"namespace_revision":2.0` and c2
-  `"app:batch":true` in the `read app` answer, and c5 `authority read` `key_revisions.app:batch` 1.0
-  in state.json, all **PASS** (R2); c3 (a history file byte) and c4 (a DTDIST01 payload byte) FAIL;
-  c6, every expected miss as `!corrupt` in the consumer output, **PASS** (R2). test_peer_profile:
-  committed golden PASS, one hex digit changed FAIL. make_fixtures.sh without `--record`: the
-  committed directory and a symlink to it refused; `<src>/Tests/Release/Fixtures/release-1`
-  **written** (git status: all six archives and files modified) (R4).
-- Job 261217-034823-30a378 (level none): `cross_version.sh "$JOB_REF_PREV" .` with no `--ref`, and with
-  `/nonexistent/prev`, each exit 2 "FAIL cross-version: setup: PREV '...' is not a directory";
-  `prev_mutant.sh /nonexistent.patch .` exits 126.
-- Read: cross_version.sh (every PREV path is `$prev/...`; HEAD's tree only where intended: HEAD's
-  corpus for the restricted and strict cases), check_fixtures.sh, fixture_lib.sh, make_fixtures.sh,
-  prev_mutant.sh, fixture_roundtrip.sh, peers.sh, compare_fixtures.py (VOLATILE has three rows, each
-  needed: /health values, a history file's digest, a fragment's update id; ids are mapped, not
-  masked), transcript.py's replay (sends the recorded request bytes), the relay rule and the refusal
-  text in src/, test_peer_profile.cc, test_reader_abi.c, tests/CMakeLists.txt.
+| Finding | Fix | Test | Passes in | Fails without |
+|---|---|---|---|---|
+| R1 | 7c532ca3, cc929b7e, cb87f425 | D9 consumer_c, consumer_python, consumer_rust, binding_tests | 70bc52 | f3fa66 (consumers), da652d (storage) |
+| R2 | 7c532ca3 (`identical`, `loads`, exact miss) | test_release_comparators (c1, c2, c5, c6, a duplicate field) | 001306, f10e70 | cae0cc |
+| R3 | 7c532ca3, cc929b7e (served files against voter.tar and relay.tar) | test_release_fixtures_mutated (both archives) | 001306, f10e70 | f6b307 (no files check), 428742 (round 9's) |
+| R4 | 7c532ca3 (`-ef` up the parents) | test_release_record_guard | 001306, f10e70 | 25a181, ae0362 |
+| N1 | 7c532ca3 (`agent store table: layout`, store_table.cc:254) | test_release_fixtures | 001306 | none: unreached at release 1 |
+| N2 | 7c532ca3 (the stamp's own text, service_runtime.cc:103-106) | D9 backward | 70bc52 | none: unreachable at equal stamps |
+| N3 | cc929b7e, cb87f425 (the leader's /read by value) | test_release_peers, D9 peers | 001306, 70bc52 | none |
+| N4 | 7c532ca3, cc929b7e (each consumer prints `detent_version()`; prev_mutant.sh `consumer`) | D9 | 70bc52 | f3fa66 |
+| A6 | 09362e82 (SOVERSION 1, compatibility 1.0.0) | test_reader_soname | 001306, f10e70 | 0244cc |
 
-Answers to the named risks:
-
-1. Rows compare committed bytes and fail on one byte for the transcript, the journal, the agent store
-   (`change`, `.lease`, images), the relay table, and the peer profile golden; the reader ABI, the
-   relay rule and the refusal text are proven by A3's kills. Not for the history files the voter and
-   relay directories hold (R3), and JSON leaves compare by Python `==` (R2).
-2. Yes for every case, and a missing or unexpanded PREV is refused (exit 2). VOLATILE is minimal; the
-   equality under it is wider than the bytes (R2).
-3. Equal stamps require the same state (cross_version.sh:105-113), shown by 3e1f0f. No vacuous pass at
-   this head; two narrow ones are notes N2 and N3.
-4. consumer.c is built at PREV (PREV's headers and source) and run with HEAD's library first on the
-   path, on PREV's agent.tar, values compared; the bindings' tests are not run (R1); misses compare
-   loosely (R2).
-5. No in the plain case (g1, g2); yes through a letter-case path on macOS (R4). The ctests read only
-   committed files.
+The journal's own table still names round 10's jobs and swaps 0244cc and 29a869 (the architecture
+review's note); this table is the one to `--confirm` from. ae0362 holds by content (faf14718 touches
+neither make_fixtures.sh nor record_guard.sh), but `campaign status` voids it on the set change:
+resubmit its command at faf14718 for A1.
 
 ## Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| R1 | yes | gap | this branch | A2's consumer clause names "the bindings' tests", built at PREV and run against HEAD's reader library on PREV's store. The job runs only `consumer.c`; the README says the Python and Rust bindings' tests are not run. D3's API row also names "the binding scenarios at the head against PREV's headers". | `tests/release/compat/README.md:77-79`; `cross_version.sh:120-139`; quest A2; design (91ab11c0) D3 row "Installed C++ API ... and the Python and Rust binding APIs". | Add the case: build the Rust crate and the Python extension at PREV, run their tests (the scenarios) with HEAD's `libdetent_reader` first on the library path and PREV's store, values compared; the D9 job prints its PASS lines. Or the lead records a decision narrowing A2 (for example, that `consumer.c` stands for the C ABI the bindings link). | cross-version consumer coverage | |
-| R2 | yes | defect | this branch | The comparator is wider than the bytes it freezes. `Comparison.same` and `tree` compare JSON leaves with Python `==`, so `2 == 2.0 == true`-style changes pass: a transcript answer whose integer becomes a float or a boolean passes the replay (c1, c2), and a state.json integer as a float passes compare_state (c5). A strict client (serde, a C parser reading an integer) refuses those answers. Second site: `compare_consumer` passes any `!status` for an expected `ERR missing` (c6), so a HEAD library answering a missing key with another status passes. The README says "Everything is compared exactly except the fields VOLATILE names". | Probe 0187a7 c1, c2, c5, c6; `compare_fixtures.py:224-246` (same, tree), `:470-484` (consumer). | Leaves compare type and value (for example `type(a) is type(b) and a == b`, bool before int), and a miss compares its status name with the SDK's (`ERR missing` against `!missing`). Test: a ctest running compare_fixtures.py on the committed transcript, state and a consumer output against copies with one integer as a float, one as a boolean, and one miss as `!corrupt`, each required to FAIL; it fails at 823ee4d7 (the fails-without). | comparison wider than the frozen bytes | |
-| R3 | yes | gap | this branch | test_release_fixtures never reads the history files the voter and relay directories hold. A byte flipped in voter.tar's `authority.history/base-...` (m3) or in relay.tar's `mirror/m-...` (m8) passes check_fixtures.sh whole (76 PASS lines). The recovered state compares layouts, whose digests come from the stored layout and table, not from the files; the transcript reads history files only from a fresh authority and relay; the agent is already current. So the voter-directory and relay-directory rows prove the journal, the layout and the table, not that HEAD serves PREV's files. | Probe 0187a7 m3, m8; `check_fixtures.sh:40-58`; `fixture_lib.sh:191-200`. | check_fixtures.sh fetches every file the recovered authority's and relay's layouts list (`/history/file`) and requires its SHA-256 to equal the layout's digest and its bytes the archive's. Test: check_fixtures.sh on a copy of release-1 with one history-file byte flipped in voter.tar and one in relay.tar, each required to FAIL; both pass at 823ee4d7 (the fails-without). | frozen directory not read whole | |
-| R4 | yes | defect | this branch | make_fixtures.sh's record guard matches the path's text with a case-sensitive glob, and `pwd -P` keeps the case the caller typed. On macOS (case-insensitive APFS, where the jobs run) `make_fixtures.sh BINDIR <checkout>/Tests/Release/Fixtures/release-1` passed and rewrote agent.tar, identity.env, relay.tar, state.json, transcript.jsonl and voter.tar without `--record`. A1: "writes outside tests/release/fixtures/ unless told to record". | Probe 0187a7 g3; `make_fixtures.sh:17-20`. | Refuse when OUT or any parent is the same directory as the checkout's `tests/release/fixtures` (`[ "$dir" -ef "$here/../fixtures" ]` up the parents), not by text. Test: make_fixtures.sh without `--record` on the letter-case path must refuse and leave `git status -- tests/release/fixtures` empty; it writes at 823ee4d7. | record guard by path text | |
-| N1 | no | nit | this branch | The agent refusal check greps the whole agent log for `layout` case-insensitively and then skips the written-table comparison; the refusal's text is `agent store table: layout`. Not reached at this head (f56f8f ran the comparison). | `check_fixtures.sh:51-55`; `src/detent_local/store_table.cc:254`. | Match `agent store table: layout`, as the relay check matches its text. | | |
-| N2 | no | gap | this branch | The backward refusal passes on any `authority storage format error: ` line, the unreadable-stamp refusal included; A2 asks for the stamp's text. When PREV refuses, check_fixtures.sh stops at the authority, so the relay, agent and transcript backward checks never run. Unreachable at release 1 (equal stamps). | `cross_version.sh:107-109`; `check_fixtures.sh:40`. | Require `is in storage format $head_stamp`; consider running the transcript replay after a refusal. | | |
-| N3 | no | gap | this branch | peers.sh's agreement compares each voter's committed index, revision and knob count, not values. Forward and backward compare the decoded state by value, so a divergent application is caught there. | `peers.sh:108-118`. | Optionally compare each voter's `/read` answers. | | |
-| N4 | no | gap | this branch | The consumer case cannot fail at release 1 (one build), has no fails-without, and does not show which library it loaded. | `cross_version.sh:74-76,131`; `consumer.c:39`. | Compare `detent_version()`'s commit with HEAD's in the case. | | |
+| N5 | no | nit | this branch | tests/release/compat/README.md:86-87 says each voter's /read answers the values written; the code reads at the leader only, as version 1 answers /read there. README.md:98-100 says the archived bytes are compared for the authority; transcript.py also requires each relay answer to be one of relay.tar's mirror files. | README.md:86-87, :98-100; peers.sh:108-119; transcript.py:531-534 | Say the leader's /read, and both archives. | doc drift | round 10 (cc929b7e) |
+| N6 | no | nit | this branch | tests/release/install/README.md:35-36 names `@LIBDIR@` and `@SO@` but not faf14718's `@SOMAJOR@` and `@SOFULL@`. | install/README.md:35-36; clean_install.sh:63-67 | Name both placeholders. | doc drift | faf14718 |
+| N7 | no | nit | this branch | The control dial sends `head -c 0 /dev/zero` (peers.sh:172, 180); BSD head refuses a zero count, so macOS and FreeBSD runs print `head: illegal byte count -- 0` in a passing log. The control still holds: `s_client -quiet` ignores stdin's end, and the dial is open at 2 s. 1.1's D9 runs this script. | D9 70bc52 log; peers.sh:169-182 | `[ "$3" = 0 ] \|\| head -c "$3" /dev/zero`. | | |
+| N8 | no | gap | this branch | D230's refused-hello hook has no revert job. Its test waits for a text only the hook writes, so it cannot pass without it. | main.cc:367-371; git grep `peer refused`; peers.sh:186,196 | Optional: `mutant.sh` with the hook removed, test_release_peers, `--fails-without`. | fails-without per behavior change | |
 
 ## Not run
 
-- The design review's F1-F11: F1, F3, F4, F5, F6, F8, F9, F10 and F11 are addressed by the code and
-  the revised criteria (the D3 table, the PREV-sourced job, the regenerated set, the guard, the
-  round trip, the equal-stamp rule, the operator surfaces, A3's mutant list, A5's row). F7 is
-  addressed for `consumer.c` only (R1). F2 and F7's install name wait on D228 (A6/A7), and A2's peer
-  listener names on peers-refusal-names (D230); peers.sh checks only that the listener closes with
-  nothing sent back. Risk for A6: with a versioned install name the build tree keeps an unversioned
-  namelink, so the consumer case would not notice an install-name change; A6's assertion must.
-- I did not rerun the suite, D9, the fails-without or A3's mutants: their jobs at this commit pass.
-- The three daemons' process-settings refactor (main.cc) only through A4's golden and the plain jobs;
-  docs and the tap workflow not reviewed.
-- Nothing on Linux or FreeBSD.
+- FreeBSD: test_reader_soname's readelf patterns (elftoolchain's readelf) run only in
+  release-platforms.yml's freebsd-suite; no FreeBSD ctest runs on quest branches.
+- Byte flips in voter.tar's seal-*, layout and superseded block-*-1-1 files: not probed. R3's sites
+  were the files the layouts list; recovery decodes seals (src/detent_authority/history.cc:467-487),
+  and seals are not among A3's frozen families.
+- D9 runs on macOS only; nothing of it on Linux or FreeBSD.
+- I did not rerun the suite, D9 or the fails-without jobs: their jobs at 7c230385 pass, and
+  7c230385..faf14718 changes none of their code.
 - I ran as a subagent of the lead, not as a session titled `detent · reviewer rc5-freeze correctness`.
