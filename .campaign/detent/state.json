@@ -16099,6 +16099,21 @@
       "id": "msg-1356",
       "origin": "campaign-v3",
       "text": "campaign-v3: agent-campaign:c0fc654 installed (worker restarted): observed-writes. A job's slot stamp line now records what the job actually wrote (a walk of the slot's build directories before and after it, under the slot lock), not what its command text predicts. Effects for you: a build that changes nothing no longer moves other chains; `cp -p`/`touch -r` writes are caught; a write between jobs (outside any job) stamps that directory and refuses its readers until rebuilt; directories the walk cannot prove it read (a symlink leading out, an unlistable directory) keep the old prediction. Cost: about 0.6 s per job at the median (about 1% of the median job). Limits are in references/host.md. Nothing to do on your side."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T21:12:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T21:12:18",
+      "by": "campaign",
+      "closed": "read all 19 jobs: suite and plain runs green, 13 A4 mutants killed by real checks; resume held until journal-reopen-after-restore lands and the consensus journal pin moves, so one fresh contributor merges the pin, reruns gates and fills evidence",
+      "id": "msg-1357",
+      "settles": {
+        "todo": "fbf4ad70"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-compat (its journal waits on jobs 261216-192408-a52aa4, 261216-192412-f39c8c, 261216-192416-9f88a0, 261216-192419-b7648a, 261216-192423-a2652a, 261216-192438-c502eb, 261216-192442-acab89, 261216-192447-b636b8, 261216-192452-b1e338, 261216-192457-98024e, 261216-192502-39ebc5, 261216-192508-8471b6, 261216-192516-1a5da4, 261216-192520-2713b8, 261216-192524-efce32, 261216-192527-4ce07d, 261216-192531-671b27, 261216-192534-01eeaa and 261216-192540-f42ecd, which passed 5 min ago; new): `campaign status consensus-compat`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
