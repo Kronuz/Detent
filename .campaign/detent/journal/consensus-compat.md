@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: waiting on jobs 261216-223933-a2acf3 261216-223939-153f90 261216-224334-2a0309 261216-224335-e955f7 261216-224335-f70315 261216-224336-e1b5c5 261216-224337-87dc4c
+State: working (probe 261216-232808-e4d161)
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,6 +41,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   configuration and no application format, so RFTBCKP1 is exact. consensus:c7b919a checks
   RFTBCKP1 exactly (no loosening, D152). Not an F4-class defect: no stored-version writer reads the
   knob except RFTM (Core's Configuration entries, tested by write_version_knob and compat).
+
+- Round 6 red (lead): suite 261216-223933-a2acf3 and plain -224336-e1b5c5 failed only
+  closed_unknown_checkpoint's compound check (RFTBCKP1 magic matched). Passed at c7b919a:
+  -224334-2a0309, -224335-e955f7, -224335-f70315, -224337-87dc4c; F3 mutant -223939-153f90 killed
+  on the 3 expected RFTBCKP4 checks. consensus:8f4d5e0 splits the check per value (restores,
+  magic, closed, dependency count, application). Hypothesis: `closed` is empty by design
+  (Worker::close_store records no closed hard state when the checkpoint covers every batch), so
+  the case checks `closed.empty()`. Probe 261216-232808-e4d161.
 
 ## Next
 
