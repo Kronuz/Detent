@@ -72,6 +72,11 @@ rc5-services and rc5-freeze assert it. Route prefixes live in one constant per s
 
 ## Decisions
 
+- Lead (2026-12-16, round 2's blockers): the three daemons' main.cc join the set, so each schema and
+  its defaults live in one shared function the binary and the dumper both call. tests/ctest_mutant.sh
+  joins too: like mutant.sh, a test that did not run (ctest "Not Run", a setup-only failure) is no
+  verdict, never a kill.
+
 - Lead (2026-12-16, the contributor's blockers 2-3): A4's "naming it" comes from json-field-errors,
   pulled before the tag and an `after` of this quest (its one helper names the field in all four
   loaders). A4's "same effective value" uses a test-only dumper in tests/release/compat/ that links
