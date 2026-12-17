@@ -58,11 +58,13 @@ for set in full minimal; do
 	dump "$set" detent-agent.json agent
 	dump "$set" detent-agent-pool.json agent
 done
-# The run's values back to their placeholders: the longest first, so a path's prefix never wins.
+# The run's values back to their placeholders: the longest first, so a path's prefix never wins. A
+# token's SHA-256 (the relay keeps only that) is NAME_SHA256.
 "$python" -I - "$root/raw.txt" "${values[@]}" "CONFIG=$root/full" "CONFIG=$root/minimal" >"$root/effective.txt" <<'EOF'
-import sys
+import hashlib, sys
 lines = open(sys.argv[1], encoding="utf-8").read().splitlines()
 pairs = [a.split("=", 1) for a in sys.argv[2:]]
+pairs += [[n + "_SHA256", hashlib.sha256(v.encode()).hexdigest()] for n, v in pairs if n.endswith("_TOKEN")]
 numeric = {v: n for n, v in pairs if v.isdigit()}
 texts = sorted(((v, n) for n, v in pairs if not v.isdigit()), key=lambda p: -len(p[0]))
 for line in lines:
