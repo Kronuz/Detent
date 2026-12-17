@@ -56743,7 +56743,8 @@
       "consumes": [],
       "files": [
         "tests/detent_relay/test_relay_service.py",
-        "tests/detent_relay/test_relay_write_retry*"
+        "tests/detent_relay/test_relay_write_retry*",
+        "tests/detent_relay/CMakeLists.txt"
       ],
       "hunt": "test_relay_read_lease stopped()",
       "landed": [],
@@ -56755,8 +56756,8 @@
       "repo": ".",
       "risk": "low",
       "status": "active",
-      "title": "Relay test harness: a write resent after a lost answer is confirmed, not read as refused",
-      "updated": "2026-12-17T10:25:52",
+      "title": "Relay test harness: churn writes never repeat a value, so applied is always expected",
+      "updated": "2026-12-17T10:42:34",
       "worktree": "../Detent-wt/detent/relay-write-retry"
     },
     "release-compat-sketch": {
