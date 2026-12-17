@@ -132,21 +132,27 @@ stop_daemon() { # NAME STATUS_CMD...: SIGTERM to the daemon --status names, unti
 	wait_until "$STOP_SECONDS" "$name: pid $pid exits after SIGTERM" gone "$pid"
 }
 
+# A start on a directory another build wrote is a comparison: `recovers WHAT start_X` names a refusal.
+recovers() { # WHAT START_FN [ARGS...]
+	local what=$1
+	shift
+	OPENS="$what" "$@"
+}
 start_authority() {
 	"${authority[@]}" --daemonize >"$root/authority-start.txt" 2>&1 ||
-		fail "authority: --daemonize exited $?: $(cat "$root/authority-start.txt")"
+		fail "${OPENS:+$OPENS: }authority: --daemonize exited $?: $(cat "$root/authority-start.txt")"
 	wait_until "$READY_SECONDS" "authority: health ready" health_ready "$port"
 }
 start_relay() {
 	"${relay[@]}" --daemonize >"$root/relay-start.txt" 2>&1 ||
-		fail "relay: --daemonize exited $?: $(cat "$root/relay-start.txt")"
+		fail "${OPENS:+$OPENS: }relay: --daemonize exited $?: $(cat "$root/relay-start.txt")"
 	wait_until "$READY_SECONDS" "relay: health ready" health_ready "$relay_port"
 	wait_until "$READY_SECONDS" "relay: serves the authority's layouts" \
 		transcript synced --port "$port" --relay-port "$relay_port" --ca "$TLS/ca.pem" --identity "$IDENTITY_FILE" --knobs "$KNOBS"
 }
 start_agent() { # [--initialize-managed]: a new store needs it
 	"${agent[@]}" "$@" --daemonize >"$root/agent-start.txt" 2>&1 ||
-		fail "agent: --daemonize exited $?: $(cat "$root/agent-start.txt")"
+		fail "${OPENS:+$OPENS: }agent: --daemonize exited $?: $(cat "$root/agent-start.txt")"
 }
 
 # The agent holds what the authority acknowledged: its --status names each namespace at the revision

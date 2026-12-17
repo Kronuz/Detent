@@ -7,8 +7,9 @@
 #   prev_mutant.sh PATCH HEAD
 set -uo pipefail
 usage="usage: prev_mutant.sh PATCH HEAD"
-patch=$(cd "$(dirname "${1:?$usage}")" && pwd)/${1##*/}
-head=$(cd "${2:?$usage}" && pwd)
+patch=$(cd "$(dirname "${1:?$usage}")" 2>/dev/null && pwd)/${1##*/}
+[ -f "$patch" ] || { echo "NO VERDICT: prev-mutant: PATCH '$1' is not a file"; exit 126; }
+head=$(cd "${2:?$usage}" 2>/dev/null && pwd) || { echo "NO VERDICT: prev-mutant: HEAD '$2' is not a directory"; exit 126; }
 mkdir -p .scratch
 root=$(mktemp -d "$PWD/.scratch/prev-mutant.XXXXXX")
 prev=$root/prev
@@ -44,13 +45,13 @@ echo "PREV is HEAD with ${patch##*/}, fixtures re-recorded"
 "$head/tests/release/compat/cross_version.sh" "$prev" "$head" | tee "$root/cross.txt"
 # A case's verdict, read from its START line to its own verdict line: "pass", "fail" (it failed
 # naming a comparison) or "none" (it did not run, or failed with no FAIL line of its own; a harness
-# "setup:" line is not one).
+# "setup:" line or a daemon start that names no directory is not one).
 verdict() { # START VERDICT_PREFIX
 	awk -v start="$1" -v prefix="$2" '
 		index($0, start) == 1 { inside = 1; next }
 		inside && index($0, "PASS cross-version: " prefix) == 1 { print "pass"; done = 1; exit }
 		inside && index($0, "FAIL cross-version: " prefix) == 1 { print (named ? "fail" : "none"); done = 1; exit }
-		inside && /^FAIL / && index($0, "FAIL cross-version: ") != 1 && !/^FAIL ([^ ]+: )?setup: / { named = 1; print "named: " $0 > "/dev/stderr" }
+		inside && /^FAIL / && index($0, "FAIL cross-version: ") != 1 && !/^FAIL ([^ ]+: )?setup: / && !/^FAIL [^ ]+: (authority|relay|agent): / { named = 1; print "named: " $0 > "/dev/stderr" }
 		END { if (!done) print "none" }' "$root/cross.txt" | tail -n 1
 }
 forward=$(verdict "== forward: " "forward: HEAD on PREV")

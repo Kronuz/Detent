@@ -6,12 +6,12 @@
 # candidate commit, so every case runs head against head.
 #   cross_version.sh PREV HEAD
 #   campaign job submit --ref PREV=<tag> --inputs cmake/dependencies.json -- \
-#     tests/release/compat/cross_version.sh '$JOB_REF_PREV' .
+#     bash -c 'tests/release/compat/cross_version.sh "$JOB_REF_PREV" .' 
 # Bash 3.2 compatible. Prints PASS, SKIP and FAIL lines; exits 1 when any case fails.
 set -uo pipefail
 usage="usage: cross_version.sh PREV HEAD"
-prev=$(cd "${1:?$usage}" && pwd)
-head=$(cd "${2:?$usage}" && pwd)
+prev=$(cd "${1:?$usage}" 2>/dev/null && pwd) || { echo "FAIL cross-version: setup: PREV '$1' is not a directory"; exit 2; }
+head=$(cd "${2:?$usage}" 2>/dev/null && pwd) || { echo "FAIL cross-version: setup: HEAD '$2' is not a directory"; exit 2; }
 compat=$prev/tests/release/compat
 fixtures=$prev/tests/release/fixtures/release-1
 mkdir -p .scratch
@@ -94,7 +94,7 @@ run "forward: HEAD on PREV's fixtures and transcript" "$compat/check_fixtures.sh
 stamp() { tar -xOf "$1/voter.tar" ./authority.history/format 2>/dev/null | tr -dc 0-9; }
 mkdir -p "$root/head-fixtures"
 cp "$fixtures/knobs.json" "$root/head-fixtures/"
-if run "backward: HEAD writes PREV's fixture set" "$compat/make_fixtures.sh" "$head_bin" "$root/head-fixtures"; then
+if run "backward setup: HEAD writes PREV's fixture set" "$compat/make_fixtures.sh" "$head_bin" "$root/head-fixtures"; then
 	prev_stamp=$(stamp "$fixtures")
 	head_stamp=$(stamp "$root/head-fixtures")
 	echo "storage stamps: PREV ${prev_stamp:-none}, HEAD ${head_stamp:-none}"

@@ -38,18 +38,18 @@ swap() { # COMPONENT BINDIR: restarts COMPONENT from BINDIR on its own directory
 	local logs
 	case $1 in
 	sdk) use_binaries "$2" sdk ;;
-	agent) stop_daemon agent "${agent[@]}" --status; use_binaries "$2" agent; start_agent ;;
+	agent) stop_daemon agent "${agent[@]}" --status; use_binaries "$2" agent; recovers "agent store: ${2##*/}'s agent reopens it" start_agent ;;
 	relay)
 		stop_daemon relay "${relay[@]}" --status
 		use_binaries "$2" relay
 		logs=$(wc -c <"$case_dir/relay-run/relay.log")
-		start_relay
+		recovers "relay directory: ${2##*/}'s relay reopens it" start_relay
 		if tail -c +$((logs + 1)) "$case_dir/relay-run/relay.log" | grep 'relay mirror table: layout' >/dev/null; then
 			note "$(tail -c +$((logs + 1)) "$case_dir/relay-run/relay.log" | grep 'relay mirror table: layout' | head -n 1)"
 			pass "relay: refused its mirror's layout once and rebuilt from upstream"
 		fi
 		;;
-	authority) stop_daemon authority "${authority[@]}" --status; use_binaries "$2" authority; start_authority ;;
+	authority) stop_daemon authority "${authority[@]}" --status; use_binaries "$2" authority; recovers "voter directory: ${2##*/}'s authority recovers it" start_authority ;;
 	esac
 	settled
 }

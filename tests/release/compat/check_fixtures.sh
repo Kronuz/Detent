@@ -37,15 +37,15 @@ check "the agent store holds its change words and leases" compare state "$fixtur
 collect_state "$root/sdk.json" --sdk-only
 check "the SDK reads every knob of the agent store by value" compare state "$fixtures/state.json" "$root/sdk.json" --sections sdk
 
-start_authority
+recovers "voter directory: the authority recovers voter.tar" start_authority
 pass "authority: recovered the voter directory and is ready"
-start_relay
+recovers "relay directory: the relay opens relay.tar" start_relay
 pass "relay: started on its mirror and serves the authority's layouts"
 if grep -q 'relay mirror table: layout' "$root/fixtures/relay-run/relay.log" 2>/dev/null; then
 	note "$(grep 'relay mirror table: layout' "$root/fixtures/relay-run/relay.log" | head -n 1)"
 	pass "relay: refused its mirror's layout once and rebuilt from upstream"
 fi
-start_agent
+recovers "agent store: the agent opens agent.tar" start_agent
 wait_until "$READY_SECONDS" "agent: holds every namespace at the authority's revision" agent_current
 pass "agent: holds every namespace at the authority's revision"
 agent_refused=0

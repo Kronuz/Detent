@@ -82,7 +82,7 @@ fixtures still fails. The cases:
 7. **Peers.** PREV's `peers.sh PREV_BIN HEAD_BIN`.
 
 At release 1 PREV is the candidate commit, so every case runs head against head. Submit it as
-`campaign job submit --ref PREV=<tag> --inputs cmake/dependencies.json -- tests/release/compat/cross_version.sh '$JOB_REF_PREV' .`;
+`campaign job submit --ref PREV=<tag> --inputs cmake/dependencies.json -- bash -c 'tests/release/compat/cross_version.sh "$JOB_REF_PREV" .'`;
 the dependency pins are among its inputs, so a pin bump voids a passed run.
 
 ## What a comparison masks
