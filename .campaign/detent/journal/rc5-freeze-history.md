@@ -140,18 +140,6 @@ Doing entries trimmed from the journal, oldest first.
     failure as named, so the resubmitted fails-without proves the voter-directory site by name.
 
 
-- 2026-12-17 round 11. D9 d784f1 at d894df99 failed R1 and N3 again (round 10's causes were wrong,
-  never probed). Root causes from its log (kept dir was cleaned):
-  1. R1: `python -I consumer.py` with PYTHONPATH: -I implies -E, which ignores PYTHONPATH, the
-     module's only path ("ModuleNotFoundError: No module named 'detent'"). Now `-s` (user site
-     still skipped); binding_tests already ran without -I and passed.
-  2. N3: `seq -s, -f ...` on macOS ends the list with the separator (`"k1","k2",`, checked
-     locally): /read's body was no JSON array, every voter refused it, `values` never passed. A
-     bash loop builds the list. Round 9's per-voter read used the same seq.
-  Commit Detent:cb87f425. Probe 261217-064823-7c577c (`cross_version.sh "$JOB_REF_PREV" .`,
-  --ref PREV=cb87f425, inputs cmake/dependencies.json): PREV's peers.sh runs, so PREV must be the
-  fix commit.
-
 - 2026-12-17 round 10 (the round-9 jobs at 2346f601 failed: suite 426073, plain 896fd0, D9 cf90f0;
   CI at 1eb169bd failed the same way). Merged main 6010a6e0 (consensus 514f008, D230). Causes:
   1. R3: `transcript.py files` compared served files with the running directories; HEAD's
@@ -170,4 +158,25 @@ Doing entries trimmed from the journal, oldest first.
      NEEDED (readelf). Local check on the old unversioned build: 3 FAIL lines.
   6. N4: prev_mutant.sh CASES consumer; mutant reader_override_value.patch (an override's value + 1).
   Commits Detent:09362e82 (A6), Detent:cc929b7e (the rest).
-
+- 2026-12-17 round 9 (correctness review CHANGES at 823ee4d7, R1-R4, N1-N4; reviewer's probe
+  261217-034751-0187a7 exit 1 on m3, m8, c1, c2, c5, c6, g3). Fix commit 7c532ca3. Class: "a
+  release comparison accepts something it should refuse". Sites swept:
+  1. compare_fixtures.py `Comparison.same` (every tree/status/written/transcript leaf): `identical`,
+     type and value (R2). JSON parse of answers, state, transcript lines: duplicate field and NaN
+     refused (`loads`).
+  2. compare_consumer: a miss must be `!<status>` of the SDK's `ERR <status>` (R2).
+  3. check_fixtures.sh: history files unread; `transcript.py files` fetches every file both layouts
+     list, size + SHA-256 + the archive's bytes (R3). Agent refusal grep: exact
+     `agent store table: layout` (N1); relay grep already exact.
+  4. make_fixtures.sh record guard: `-ef` on OUT and each parent (R4).
+  5. cross_version.sh backward refusal: the stamp's exact text with both stamps (N2); consumer case:
+     C, Python and Rust consumers built at PREV on HEAD's library, each names its detent_version()
+     (must end +HEAD commit) (R1, N4); PREV's binding tests (Python test_detent.py, cargo test) on
+     HEAD's library (R1).
+  6. peers.sh agreement: each voter's /read of k1..kN equals the written values (N3).
+  Checked, no change: compare_status (subset by D5 rule), `synced` (byte equality), learn/map_tables
+  (id mapping only; a missed mapping fails the comparison), prev_mutant.sh verdict (round 8),
+  test_peer_profile (probe p2 FAIL).
+  Tests: test_release_comparators (c1, c2, c5, c6 + duplicate field), test_release_fixtures_mutated
+  (m3, m8), test_release_record_guard (g1, g2, g3 + upper-case dir). Local: comparators 8/8 PASS,
+  at BASE's compare_fixtures.py 4 FAIL; record guard 4/4 refused.
