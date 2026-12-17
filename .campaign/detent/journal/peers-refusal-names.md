@@ -1,6 +1,6 @@
 # peers-refusal-names: journal
 
-State: working
+State: working (round 1: code and test committed at consensus 40833e6, docs next; job 261217-021443-9041b7 builds and runs refused-hellos)
 Quest: .campaign/detent/quests/peers-refusal-names.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Peers: `refuse()` counts and reports "<site>: <why>" via new `PeerOptions::refused`; `PeerStats::version_refused` counts HelloRefused/Unsupported; the three `rejected` sites use it (accept limit, run's catch, launch's completion).
+- Test: peers_test scenario `refused-hellos` (listener: DTHL0002 120 and 121 bytes, garbage, failing host channel -> listener + task refusals, handshake limit; dialer: same replies).
+- Docs: hello.md "Refusals" gains Peers' reporting table (A5).
 
 ## Next
 
-1. <step>
+1. Run the scenario; then fails-without at base, mutants, suite, push.
 
 ## Blocked on
 
@@ -43,4 +45,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Reason surface: a `PeerOptions::refused` callback (Peers has no log hook), shape `<site>: <why>`, sites `peer listener`, `peer dial to N`, `peer task`; why is the decoder's message (names the received magic and DTHL0001).
+- Version refusals count in `version_refused` only, not also in `rejected` ("apart from rejected").
+- A later major's 121-byte hello is refused by its magic (Peers reads 120 bytes; wire unchanged).
