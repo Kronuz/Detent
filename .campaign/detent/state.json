@@ -39102,9 +39102,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A shared Store restores a closed group's checkpoint before it reopens the group in the table",
-      "updated": "2026-12-16T19:07:19",
+      "updated": "2026-12-16T19:27:34",
       "worktree": "../journal-wt/detent/journal-reopen-after-restore"
     },
     "journal-reopen-closed": {
