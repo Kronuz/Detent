@@ -1,6 +1,6 @@
 # peers-refusal-names: journal
 
-State: ready for review
+State: waiting on jobs 261217-024205-cdbff9 261217-024208-caaff5 261217-024212-66e284 261217-024215-148bf6 261217-024217-9c99ce 261217-024220-53ca34 261217-024223-5a00a1 (code pushed at consensus c2b249e; ready for review)
 Quest: .campaign/detent/quests/peers-refusal-names.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Run the scenario; then fails-without at base, mutants, suite, push.
+1. When the jobs end: read each log whole (fails-without "done" means FAIL line seen); fix and resubmit if any mutant survives or the suite fails; then CI.
 
 ## Blocked on
 
@@ -35,13 +35,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261217-024220-53ca34 (fails-without at base 8f4d5e0: head's test over base's peers.h plus the two declarations); passing run of refused-hellos: 261217-023844-7f8b3b (281 ms, at cd86c1a, before the CHECK prefix commit) |
+| A2 | 261217-024212-66e284, 261217-024215-148bf6, 261217-024217-9c99ce (a site counting without a reason is killed), 261217-024220-53ca34; the test has a case per site: listener hello, dialer reply, garbage, handshake limit, session task |
+| A3 | 261217-024205-cdbff9 (drops the name), 261217-024208-caaff5 (version counted as rejected), 261217-024212-66e284, 261217-024215-148bf6, 261217-024217-9c99ce |
+| A4 | 261217-024223-5a00a1 (suite); CI on the pushed branch |
+| A5 | docs/mechanisms/hello.md, "Refusals": consensus c852075 |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Pending the jobs. Changed: include/consensus/transport/peers.h (refuse(), PeerOptions::refused, PeerStats::version_refused), test/transport/peers_test.cc (refused-hellos), docs/mechanisms/hello.md. Open: a Bulk session whose close() throws leaves its connection in connections_ (not changed here; the test reaches it through a host whose channel() throws).
 
 ## Rulings I made
 
