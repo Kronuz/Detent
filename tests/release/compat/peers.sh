@@ -3,9 +3,10 @@
 # D9's peer case: a fixed group of three voters, two of HEAD and one of PREV (voter 3), runs on one
 # host. Each voter must become ready and the group must commit the same entries: after a run of
 # transactions through the leader every voter's /health reports the same committed index, applied
-# revision and knob count, and after a restart of all three the same again. A PREV voter that refuses
-# HEAD's hello must name both version ranges and never fence or diverge (consensus-compat; at
-# release 1 PREV is HEAD, so the group is uniform and must simply agree).
+# revision and knob count, and after a restart of all three the same again. Peers' hello, DTHL0001,
+# has no version range (consensus-compat): a mixed group shares it and must agree. A DTHL0002 hello
+# and a 121-byte one dialed to a HEAD voter's peer listener are refused: the connection closes with
+# nothing sent back (the decoder's names for them are test_peer_profile's; Peers logs none).
 #   peers.sh PREV_BINDIR HEAD_BINDIR
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -103,7 +104,6 @@ field() { # NAME JSON: a top-level field of a health document
 	"$python" -I -c 'import json, sys; print(json.loads(sys.argv[2]).get(sys.argv[1], ""))' "$1" "$2"
 }
 all_ready() { local p; for p in "${publisher[@]}"; do health "$p" | grep '"ready":true' >/dev/null || return 1; done; }
-refused_hello() { grep -l 'version range' "$root"/voter*.log 2>/dev/null | head -n 1; }
 
 # The group agrees: every voter at the same committed index, revision and knob count, at WANT knobs.
 agreed() { # WANT
@@ -127,30 +127,8 @@ settle() { # WANT WHAT
 	done
 }
 
-# 0 once every voter is ready; 2 as soon as a voter logs a hello refused for its version range.
-ready_or_refused() {
-	local deadline=$(($(date +%s) + READY_SECONDS))
-	until all_ready; do
-		[ -z "$(refused_hello)" ] || return 2
-		[ "$(date +%s)" -lt "$deadline" ] || return 1
-		sleep 0.5
-	done
-}
 start_all
-ready_or_refused && outcome=0 || outcome=$?
-if [ "$outcome" = 2 ]; then
-	line=$(grep -h 'version range' "$root"/voter*.log | head -n 1)
-	case $line in
-	*fenc*) fail "a voter fenced on the hello refusal: $line" ;;
-	esac
-	pass "PREV and HEAD refuse each other at the hello, naming both ranges: $line"
-	stop_all
-	keep=0
-	exit 0
-elif [ "$outcome" != 0 ]; then
-	for i in 1 2 3; do note "voter$i: $(tail -n 3 "$root/voter$i.log" | tr '\n' ' ')"; done
-	fail "the mixed group is not ready within $READY_SECONDS s"
-fi
+wait_until "$READY_SECONDS" "the mixed group is ready" all_ready
 pass "voters 1 and 2 (HEAD) and 3 (PREV) are ready"
 
 # Writes through whichever voter leads: open once, then one transaction per knob value.
@@ -171,6 +149,34 @@ done
 settle 8 "the three voters agree on 8 knobs"
 before=$agreement
 pass "the three voters commit the same entries: committed, revision, knobs = $before"
+
+# Dials voter 2's peer listener as voter 1, with its pinned certificate, and sends MAGIC and ZEROS
+# zero bytes: NAME's pid in $dial_pid, what came back in $root/dial-NAME.out.
+dial() { # NAME MAGIC ZEROS
+	{
+		printf '%s' "$2"
+		head -c "$3" /dev/zero
+		sleep 8
+	} | openssl s_client -quiet -connect "127.0.0.1:${peer[1]}" -servername localhost -cert "$TLS/voter1.pem" \
+		-key "$TLS/voter1.key" -CAfile "$TLS/ca.pem" >"$root/dial-$1.out" 2>"$root/dial-$1.err" &
+	dial_pid=$!
+}
+# The control sends no hello: Peers waits 5 s for one, so it is open at 2 s and the TLS handshake
+# with voter 1's certificate was accepted.
+dial silent "" 0
+sleep 2
+gone "$dial_pid" && fail "a dial that sends no hello was closed within 2 s: $(tr '\n' ' ' <"$root/dial-silent.err")"
+kill "$dial_pid" 2>/dev/null || true
+for hello in "DTHL0002 112" "DTHL0001 113"; do
+	read -r magic zeros <<<"$hello"
+	what="$magic, $((8 + zeros)) bytes"
+	dial "$magic-$zeros" "$magic" "$zeros"
+	wait_until 4 "voter 2 closes the connection of a $what hello" gone "$dial_pid"
+	[ ! -s "$root/dial-$magic-$zeros.out" ] ||
+		fail "voter 2 answered a $what hello with $(wc -c <"$root/dial-$magic-$zeros.out") bytes"
+	pass "voter 2's peer listener refuses a $what hello: closed, nothing sent back"
+done
+settle 8 "the voters still agree on 8 knobs after the refused hellos"
 
 stop_all
 start_all
