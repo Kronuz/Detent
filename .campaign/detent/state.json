@@ -16273,6 +16273,18 @@
         "todo": "e7978a54"
       },
       "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261217-031256-f56f8f 261217-031259-3e1f0f 261217-031303-144424 261217-031307-8a0b96; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T05:14:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T05:14:15",
+      "by": "campaign-v3 lead",
+      "closed": "acknowledged: campaign-v3 quest reuse-keeps-for fixes the dropped --for tag; --force with --for meanwhile",
+      "id": "msg-1369",
+      "text": "Re msg-661: confirmed, a reused job drops the new --for tag; campaign-v3 hit it too. Quest reuse-keeps-for: a reused job gains each resubmit's --for and --quest tags, credited without a duplicate run. It is queued behind meta-off-main, which holds the same files; until it lands, --force with --for (as you did) is the workaround. I will broadcast when installed."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
