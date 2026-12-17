@@ -98,6 +98,8 @@ rc5-services and rc5-freeze assert it. Route prefixes live in one constant per s
 
 Lead, 2026-12-16 (converge): extended by 2 rounds: D229.
 
+Lead, 2026-12-17 (converge): extended by 1 rounds: D232.
+
 ## May land early
 
 None.

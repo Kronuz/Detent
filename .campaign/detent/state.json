@@ -16,9 +16,9 @@
       "extend": 2
     },
     "rc5-freeze": {
-      "at": 1797475926.471728,
+      "at": 1797520949.863575,
       "base": {
-        "correctness": 0,
+        "correctness": 1,
         "design": 1
       },
       "decisions": [
@@ -26,10 +26,16 @@
           "at": "2026-12-16T18:52:07",
           "was": "converge rc5-freeze: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
           "what": "extended by 2 rounds: D229"
+        },
+        {
+          "architecture": "618a22f8df73e27a3fffb6db9b66a7f64a630b2f",
+          "at": "2026-12-17T07:22:30",
+          "was": "converge rc5-freeze: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-freeze-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "extended by 1 rounds: D232"
         }
       ],
-      "evidence": 6,
-      "extend": 2
+      "evidence": 12,
+      "extend": 1
     },
     "reader-shared-chain-flake": {
       "at": 1797383069.656139,
@@ -52889,7 +52895,7 @@
       "risk": "critical",
       "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-17T04:00:38",
+      "updated": "2026-12-17T07:22:30",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
