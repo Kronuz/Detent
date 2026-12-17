@@ -52108,7 +52108,8 @@
         "src/detent_relay/main.cc",
         "src/detent_agent/main.cc",
         "tests/ctest_mutant.sh",
-        "src/detent_cli/config.cc"
+        "src/detent_cli/config.cc",
+        "tests/detent_agent/test_agent_cli.cmake"
       ],
       "history": [
         {
@@ -52161,7 +52162,7 @@
       "risk": "critical",
       "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-16T18:52:07",
+      "updated": "2026-12-16T18:55:51",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
