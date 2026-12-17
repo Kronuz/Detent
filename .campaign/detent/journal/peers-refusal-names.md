@@ -38,7 +38,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261217-031549-ca1dc4 (fails-without at base 8f4d5e0, at 45d84b6); 261217-031557-f9467d (plain refused-hellos and refused-dials) |
 | A2 | 261217-031557-f9467d; 261217-031521-1ac623 (F1 listener), 261217-031525-6d2904 (F1 dialer), 261217-031529-cd5222 (F3); 261217-024212-66e284 (accept site) |
-| A3 | 261217-024205-cdbff9 (drops the name, done: FAIL peers_test.cc:1489), 261217-024208-caaff5 (version as rejected), 261217-024212-66e284 (accept), 261217-031533-d7c5ff (run site, rerun at 45d84b6: its code moved) |
+| A3 | 261217-031557-f9467d (the killing test, passed); fails without: 261217-031533-d7c5ff, 261217-024205-cdbff9, 261217-024208-caaff5, 261217-024212-66e284 (mutants, each killed by a FAIL at peers_test.cc:1489) |
 | A4 | 261217-031600-c0174a (suite at 45d84b6); CI on the pushed branch |
 | A5 | docs/mechanisms/hello.md, "Refusals": consensus c852075, 45d84b6 (counting, drops) |
 
