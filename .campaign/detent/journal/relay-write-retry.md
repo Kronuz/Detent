@@ -10,7 +10,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 - msg-1 answered: option A done. churn values come from the run's sequence through `churn_operations` (test_relay_write_retry_ops.py, so the fix and its test are separate files for the fails-without), the one path; case `churn_changes_every_write()` (tests/detent_relay/test_relay_write_retry.py, run first in test_relay_service's main, so ctest test_relay_service covers it; it also runs alone) drives the read-lease overlap (salts 200+w up to 139, 301..339, 0 x12) and fails on any write that changes nothing.
-- Ruling: no CMakeLists change (outside the quest's file set), hence the case lives in test_relay_service main and the standalone runner is a thin wrapper.
+- Ruling: no CMakeLists change (outside the quest's file set), hence the case runs first in test_relay_service main (ctest test_relay_service covers it) and alone as test_relay_write_retry.py.
 - Commits: 39187ab0 = test + helper with the old value `step*7+salt` (fails: "FAIL: salt 0 at sequence 180 ... no_change"; it is also the A3 mutant); the next commit is the fix.
 - A2 sweep, every churn caller (all go through Run.churn, value from self.sequence, salt only picks keys; no check loosened):
   test_relay_service.py:832,848,876,951,966,1023,1049; test_relay_hung.py:92,102,130,221; test_relay_read_lease.py:184,267,420,433,509; read_lease_measure.py:277,310. Other salt-derived writers: none (grep "salt" in tests/ shows only these; read_lease_measure's line-273 comment on `no_change` is now guaranteed by construction). No golden depends on churn's values (grep `* 7` / "default" in tests/detent_relay).
