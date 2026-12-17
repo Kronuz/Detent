@@ -2,7 +2,7 @@
 # shellcheck source-path=SCRIPTDIR
 # D5's configuration rule, by value: configuration stays strict. For every object of every file of the
 # corpus (each top level, each nested object, each array member), the file with one unknown key added
-# there is refused by BINDIR's loader with an error naming an unknown field, and the daemon does not
+# there is refused by BINDIR's loader with an error naming that key, and the daemon does not
 # start. A main file is checked by --status's strict parse where it has one; a secrets or managed file
 # by a start, which must fail.
 #   config_strict.sh BINDIR CORPUS
@@ -50,9 +50,11 @@ for path in "$config"/*.json; do
 		chmod 0600 "$config/$file"
 		out=$(load "$file" 2>&1) && status=0 || status=$?
 		[ "$status" != 0 ] || fail "$file: an unknown key at '${where:-top}' loads (exit 0): $out"
+		# The refusal names the key: the role loaders' `unknown field "KEY"` (json_fields_internal.hh),
+		# the process loader's `unknown field: KEY` (detent_cli/config.cc).
 		case $out in
-		*unknown*) ;;
-		*) fail "$file: an unknown key at '${where:-top}' exits $status without naming an unknown field: $out" ;;
+		*"unknown field \"x_unknown_field\""* | *"unknown field: x_unknown_field"*) ;;
+		*) fail "$file: an unknown key at '${where:-top}' exits $status without naming x_unknown_field: $out" ;;
 		esac
 		[ -z "$(daemons)" ] || fail "$file: a daemon runs after the refusal at '${where:-top}': $(daemons)"
 		checked=$((checked + 1))
