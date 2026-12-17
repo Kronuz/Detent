@@ -16300,6 +16300,21 @@
         "todo": "97e2ad67"
       },
       "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261217-040923-426073 261217-040935-cf90f0 261217-040938-53f56b 261217-040940-896fd0 261217-040942-cae0cc 261217-040945-f6b307 261217-040947-25a181; then launch its correctness and design review; required probes, the last round's Not run: correctness: - The design review's F1-F11: F1, F3, F4, F5, F6, F8, F9, F10 and F11 are addressed by the code and the revised criteria (the D3 table, the PREV-sourced job, the regenerated set, the guard, the round trip, the equal-stamp rule, the operator surfaces, A3's mutant list, A5's row). F7 is addressed for `consumer.c` only (R1). F2 and F7's install name wait on D228 (A6/A7), and A2's peer listener names on peers-refusal-names (D230); peers.sh checks only that the listener closes with nothing sent back. Risk for A6: with a versioned install name the build tree keeps an unversioned namelink, so the consumer case would not notice an install-name change; A6's assertion must. - I did not rerun the suite, D9, the fails-without or A3's mutants: their jobs at this commit pass. - The three daemons' process-settings refactor (main.cc) only through A4's golden and the plain jobs; docs and the tap workflow not reviewed. - Nothing on Linux or FreeBSD. - I ran as a subagent of the lead, not as a session titled `detent \u00b7 reviewer rc5-freeze correctness`.; design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T07:03:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T07:03:38",
+      "by": "campaign",
+      "closed": "a repeat converge: a fresh architect (opus, max) writes reviews/rc5-freeze-architecture.md; the converge decision cites it; round 11's gates (probed green first) run meanwhile",
+      "id": "msg-1371",
+      "settles": {
+        "todo": "a5b3bd4c"
+      },
+      "text": "to do, critical path first:\ntodo: converge rc5-freeze (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-freeze-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge rc5-freeze --ruling TEXT`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
