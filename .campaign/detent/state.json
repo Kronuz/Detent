@@ -16016,6 +16016,21 @@
         "todo": "868921d2"
       },
       "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261216-183030-147333 261216-183034-baa4c8 261216-183037-d64091 261216-183041-fb47c0 261216-183044-e911cd 261216-183048-155a28 261216-183058-1f546c; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T18:50:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T18:50:27",
+      "by": "campaign",
+      "closed": "consensus-compat: correctness review launched (5/6 met; A4 rows pending); rc5-freeze: converge extended 2 by D229",
+      "id": "msg-1352",
+      "settles": {
+        "todo": "af28c5cf"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-compat (its journal says waiting on jobs 261216-173821-9f83ec 261216-174305-9e970b 261216-174314-306b20 261216-174317-8c8081 261216-174320-bd85b8 261216-174323-29e385 261216-174327-6df4df 261216-174330-10ac1a 261216-174333-b3b077 261216-174338-3cda98 261216-174342-5aa8dc 261216-174349-d47c17 261216-174355-f1e9c8 261216-174402-aaa1ce 261216-174408-9d28dd 261216-174417-1113fe; then launch its correctness review; new): `campaign set consensus-compat status=review`\ntodo: converge rc5-freeze (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge rc5-freeze --ruling TEXT`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
