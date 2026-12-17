@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on jobs 261217-092042-f34692 261217-092104-8a75db 261217-092111-030d5e 261217-092112-a9bf99 (round-11 gates rerun at cd0f8063, code faf14718; correctness APPROVED and accepted)
+State: ready for review (A3 mutants env_dropped and flag_dropped regenerated; gates run once after main merges)
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
