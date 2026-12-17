@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: ready for review
+State: waiting on jobs 261216-223933-a2acf3 261216-223939-153f90
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -110,6 +110,24 @@ closed-skips-judge -174349-d47c17 (compat failed each); F2: core-throws-unknown-
 944de67, 261216-185219-a39d06 exit 8, read whole: compat failed 2 checks ("got: fenced"): killed,
 F2 closed (plain 261216-185212-dd873b passed at 33107bd).
 
+Round 6 at consensus:c7b919a (pushed). Since 9cffd3c the branch changed only CMakeLists.txt (journal
+pin 9e507b4, from main), test/driver_close_test.cc, test/transport/mutant_commit.py and
+docs/mechanisms/hello.md (shared-Host order): no file the review saw as code changed except the
+journal pin, and the only test change (closed_unknown_checkpoint) is new, outside F1/F2/F4.
+- F1: stands on worker plain 261216-192416-9f88a0 and mutant snapshot-passes-unsupported
+  -192438-c502eb (worker.h, snapshot*.h, membership.h, worker_test unchanged since); suite
+  261216-223933-a2acf3 reruns the plain at c7b919a.
+- F2: stands on fails-without 261216-185219-a39d06 (core-throws-unknown-membership) and
+  codec-passes-unsupported -192442-acab89 (core.h, codec.h, compat_test unchanged).
+- F3: RFTHARD half stands on worker-skips-admit -192447-b636b8 (worker.h unchanged); RFTBCKP half
+  (closed_unknown_checkpoint, new): fails-without 261216-223939-153f90 at mutant
+  journal-reopens-before-restore (consensus:e707747, journal fa01cde), plain in suite -223933-a2acf3.
+- F4: stands on driver-drops-write-version -192452-b1e338 and driver-skips-open-groups
+  -192457-98024e (driver.h, driver_test unchanged).
+- A6: suite 261216-223933-a2acf3 at c7b919a (campaign verify).
+Examined: probes 261216-221958-c8ec28 (at 7aa2bf1, 1 FAIL: the RFTBCKP3 expectation, fixed in
+c7b919a) and -221959-4d2bc6 (the same FAIL plus the 3 expected RFTBCKP4 checks at mutant f2678e3).
+
 Superseded, examined: round 4 plain A1 261216-185215-a4a886 and suite -185222-e2e109 at 33107bd
 both passed (exit 0), code since changed. Probe 261216-191749-eed354 at a3607bd failed (driver,
 driver_close: test bugs, fixed in 9cffd3c); probe -192153-b49a89 at 9cffd3c passed 8/8.
@@ -117,7 +135,8 @@ Earlier rounds' superseded jobs: journal history.
 
 | Criterion | Evidence |
 |---|---|
-| A1-A4, A6 | pending: round 5's jobs above; CI on the push of 9cffd3c |
+| A1-A4 | round 5 jobs above (F1, F2, F4 code unchanged); F3 RFTBCKP: 261216-223939-153f90 (pending) |
+| A6 | pending: suite 261216-223933-a2acf3 at consensus:c7b919a; CI on its push |
 | A5 | [artifact] consensus:1886e91 `docs/mechanisms/hello.md` (Bytes, Refusals, Versions, The floor never rises, The write-version knob, Stored versions incl. RFTM) and `docs/mechanisms/admission.md` (review N1, N4 of consensus-peers-spki) |
 
 ## Result
