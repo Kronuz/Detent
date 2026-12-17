@@ -51156,6 +51156,35 @@
       "updated": "2026-11-19T21:18:23",
       "worktree": ""
     },
+    "peers-refusal-names": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 75,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/peers.h",
+        "include/consensus/transport/session.h",
+        "test/transport/peers_test.cc",
+        "docs/mechanisms/hello.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "planned",
+      "title": "Peers names each refused hello: the received magic and its own, in its log and a counter",
+      "updated": "2026-12-17T02:08:58"
+    },
     "peers-retry-flake": {
       "accepted": {},
       "after": [],
