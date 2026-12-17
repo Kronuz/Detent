@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: ready for review
+State: waiting on jobs 261216-185212-dd873b 261216-185215-a4a886 261216-185219-a39d06 261216-185222-e2e109
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -103,15 +103,21 @@ Sweep (msg-1340 (2)), callers catching only Corruption from a hello or stored-ma
 | worker.h:226,231,247 (recover) | RFTBCKP, RFTHARD | catch std::exception, fail, rethrow: Unsupported reaches the host |
 | driver.h:413 (recover) | RFTCLOS | no catch: Unsupported reaches the caller |
 
-Round 3 jobs at consensus:1886e91 (pushed). Plain, exit kept: A1 261216-173821-9f83ec (passed,
-node_hello, hello_*), A2,A3 261216-174305-9e970b (compat, lazy_noop); A6 suite 261216-174417-1113fe.
-A4 mutants, --fails-without on the plain test of their criterion, exit kept: accept-disjoint-wire
-261216-174314-306b20, accept-longer-hello -174317-8c8081, accept-reserved-flag -174320-bd85b8,
-accept-other-version -174323-29e385 (A1,A4); ignore-write-version -174327-6df4df,
-core-ignores-write-version -174330-10ac1a, worker-drops-write-version -174333-b3b077 (A2,A4);
+Round 4 at consensus:33107bd (pushed; only compat_test.cc changed since 1886e91). Plain, exit
+kept: A1 261216-185215-a4a886, A2,A3 261216-185212-dd873b; A6 suite 261216-185222-e2e109; CI on
+the push. A4 core-throws-unknown-membership at 944de67 (mutant on 33107bd) 261216-185219-a39d06.
+The other 12 mutants, exit kept, killed at 1886e91 (their mutated code and tests are unchanged at
+33107bd): accept-disjoint-wire 261216-174314-306b20 (3/5 failed), accept-longer-hello
+-174317-8c8081, accept-reserved-flag -174320-bd85b8, accept-other-version -174323-29e385 (each
+node_hello failed; A1,A4); ignore-write-version -174327-6df4df, core-ignores-write-version
+-174330-10ac1a, worker-drops-write-version -174333-b3b077 (compat failed; A2,A4);
 storage-skips-judge -174338-3cda98, checkpoint-skips-judge -174342-5aa8dc, closed-skips-judge
--174349-d47c17, membership-skips-judge -174355-f1e9c8 (A3,A4); core-throws-unknown-membership
--174402-aaa1ce, codec-passes-unsupported -174408-9d28dd (A4).
+-174349-d47c17, membership-skips-judge -174355-f1e9c8 (compat failed; A3,A4);
+codec-passes-unsupported -174408-9d28dd (compat failed; A4).
+
+At 1886e91, passed: plain A1 261216-173821-9f83ec (5/5), A2,A3 261216-174305-9e970b (2/2), suite
+261216-174417-1113fe (210/210); core-throws-unknown-membership 261216-174402-aaa1ce survived
+(fixed in 33107bd).
 
 Superseded, examined: 261216-161523-a10310 through -161646-72aba4 (the 13 mutants piped into
 tail: exit 0 with failing tests in the log, recorded "passed without the fix"); plain
