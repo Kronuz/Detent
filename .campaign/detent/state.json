@@ -39094,14 +39094,14 @@
       "lenses": [
         "correctness"
       ],
-      "milestone": "Release",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "high",
       "status": "planned",
       "title": "A shared Store restores a closed group's checkpoint before it reopens the group in the table",
-      "updated": "2026-12-16T19:05:45"
+      "updated": "2026-12-16T19:07:04"
     },
     "journal-reopen-closed": {
       "accepted": {
