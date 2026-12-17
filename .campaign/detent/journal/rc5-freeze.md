@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on jobs 261216-165309-301b3a 261216-165329-b365f0 261216-165343-ce49d0 261216-165358-89fcc2 261216-165421-58f65f 261216-165443-fd571f 261216-165509-fae3d2 261216-165517-4998c4 261216-165524-74e414 261216-165530-0ca680 261216-165541-373759 261216-165554-0f8ab7
+State: ready for review
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -50,6 +50,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
     curl "unable to get local issuer certificate" on the voters' certs: peers.sh now makes them as
     lib.sh does (minimal -config, SKI/AKI). Not reproduced locally (both cert sets verify with
     /usr/bin/curl here); CI judges after the push.
+  - Round-2 jobs at b00b971c: 301b3a, b365f0, ce49d0, 89fcc2 exited 126 "ctest has no test X":
+    a FIXTURES_REQUIRED test's listing also holds test_release_bindir, and mutant.sh wanted one
+    test. Fixed (TEST by name); the rest cancelled before they ran, all resubmitted.
+  - A4 dumper (24466692): tests/release/compat/config_dump.cc (release_config_dump) links the
+    authority, relay, managed and agent loaders and prints key=value per key; config_dump.sh runs it
+    on the corpus and on fixtures/config/minimal/ (required keys only: defaults), de-renders the
+    run's paths/identity/tokens to @NAME@, and checks a golden (release-1/config-effective.txt,
+    recorded from the first job's output). cross_version.sh compares PREV's dumper with HEAD's on
+    PREV's corpus; its builds configure tests ON so the target exists.
 
 ## Next
 
