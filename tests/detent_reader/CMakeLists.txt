@@ -50,6 +50,10 @@ if(TARGET detent::reader_shared)
   # Linked by the C++ driver: a sanitized library needs the C++ sanitizer runtime (UBSan's vptr checks).
   set_target_properties(test_reader_abi PROPERTIES LINKER_LANGUAGE CXX)
   add_test(NAME test_reader_abi COMMAND test_reader_abi)
+  # The install name it links by (D228), as the library and test_reader_abi record it.
+  add_test(NAME test_reader_soname COMMAND ${CMAKE_COMMAND} -DSYSTEM=${CMAKE_SYSTEM_NAME}
+    -P ${PROJECT_SOURCE_DIR}/tests/release/compat/reader_soname.cmake
+    $<TARGET_FILE:detent_reader_shared> $<TARGET_FILE:test_reader_abi>)
   # The shared libraries export only their C ABI (docs/design/client-local-source.md D6).
   add_test(NAME test_reader_exports COMMAND ${CMAKE_COMMAND}
     -DLIBRARY=$<TARGET_FILE:detent_reader_shared> -DLIST=${PROJECT_SOURCE_DIR}/src/detent_reader/exports.list -P ${CMAKE_CURRENT_SOURCE_DIR}/check_exports.cmake)

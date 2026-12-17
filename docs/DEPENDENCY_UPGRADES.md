@@ -64,8 +64,9 @@ per-group, K+1 migrates.
 |---|---|
 | Agent store, relay mirror, authority directories and history | fixtures in `tests/release/fixtures/release-1/`; `check_fixtures.sh` |
 | Wire: routes, request and response bytes and headers, `/health` | the fixtures' transcript, replayed by `check_fixtures.sh` |
-| Voter peer protocol | `tests/release/compat/peers.sh`: two HEAD voters and one PREV voter agree, or refuse naming both ranges |
+| Voter peer protocol | `tests/release/compat/peers.sh`: two HEAD voters and one PREV voter agree; a HEAD voter refuses another hello and logs Peers' name for it |
 | C ABI of `libdetent_reader` | `tests/detent_reader/test_reader_abi.c`: offsets, sizes, status values, `detent_version()` |
+| `libdetent_reader`'s install name (D228) | `test_reader_soname`: `libdetent_reader.so.1` (SONAME and a consumer's NEEDED), `@rpath/libdetent_reader.1.dylib` with compatibility version 1.0.0 (LC_ID_DYLIB and a consumer's load command) |
 | Daemon configuration | `tests/release/fixtures/config/` (every accepted key); `config_corpus.sh` loads it, `config_strict.sh` refuses an unknown key in each object |
 | CLI flags, `--version`, exit codes | `tests/release/compat/cli_flags.sh` |
 | Relay layout rule and authority refusal | `test_relay_mirror` (`foreign_layout`), `test_authority_format_refusal` |
