@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: waiting on jobs 261216-173821-9f83ec 261216-174305-9e970b 261216-174314-306b20 261216-174317-8c8081 261216-174320-bd85b8 261216-174323-29e385 261216-174327-6df4df 261216-174330-10ac1a 261216-174333-b3b077 261216-174338-3cda98 261216-174342-5aa8dc 261216-174349-d47c17 261216-174355-f1e9c8 261216-174402-aaa1ce 261216-174408-9d28dd 261216-174417-1113fe
+State: ready for review
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -55,6 +55,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   command of the lead's plain A1 261216-173821-9f83ec; plain A2,A3 resubmitted in the same form.
   Suite reverified under the 75-minute check. CI's macos-x86_64 failure read (below): not this
   branch; failed leg rerun.
+- Results at 1886e91: 12 of 13 mutants killed; core-throws-unknown-membership survived
+  (261216-174402-aaa1ce, compat 2/2 passed): with valid_entry catching Corruption, Unsupported
+  escapes to Core::step's catch and the Core fences; no Persist, so received_membership_versions
+  read the fence as "refused". consensus:33107bd: each outcome names a fence, and the follower that
+  refused RFTM3 must persist the next RFTM1 frame. Mutant regenerated at 944de67.
 
 ## Next
 
