@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on jobs 261217-060953-51c7a3 261217-060957-d784f1 261217-060959-da652d 261217-061002-29a869 261217-061004-0244cc 261217-061007-428742 261217-060955-dfb537
+State: working (round 11: probe 261217-064823-7c577c at cb87f425 before any gate)
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,24 +9,6 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- 2026-12-17 round 10 (the round-9 jobs at 2346f601 failed: suite 426073, plain 896fd0, D9 cf90f0;
-  CI at 1eb169bd failed the same way). Merged main 6010a6e0 (consensus 514f008, D230). Causes:
-  1. R3: `transcript.py files` compared served files with the running directories; HEAD's
-     authority and relay rewrite a flipped file, so they matched their own copies (8 PASS). Now
-     compared with the committed voter.tar (authority.history/NAME) and relay.tar (mirror files).
-  2. R1: PREV's interpreter is cached as `_Python3_EXECUTABLE:INTERNAL` (FindPython3); the sed read
-     `Python3_EXECUTABLE`, ran "" ("line 127: : command not found"). Now both, and an empty one fails
-     naming the cache.
-  3. N3: a follower answers /read with source_not_leader in version 1 (service_runtime.cc:1648), so
-     the per-voter values never agreed. Values are read at the leader; the per-voter agreement stays
-     committed, revision, knobs.
-  4. D230 wired: the authority logs `peer refused: <site>: <why>` (main.cc, PeerOptions::refused);
-     peers.sh requires voter 2's line for each refused hello.
-  5. A6 (D228): SOVERSION 1, compatibility version 1.0.0; test_reader_soname reads LC_ID_DYLIB and
-     the library's compatibility version, test_reader_abi's load command (otool), or SONAME and
-     NEEDED (readelf). Local check on the old unversioned build: 3 FAIL lines.
-  6. N4: prev_mutant.sh CASES consumer; mutant reader_override_value.patch (an override's value + 1).
-  Commits Detent:09362e82 (A6), Detent:cc929b7e (the rest).
 - 2026-12-17 round 9 (correctness review CHANGES at 823ee4d7, R1-R4, N1-N4; reviewer's probe
   261217-034751-0187a7 exit 1 on m3, m8, c1, c2, c5, c6, g3). Fix commit 7c532ca3. Class: "a
   release comparison accepts something it should refuse". Sites swept:
@@ -52,22 +34,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. When the round-10 jobs end: read each whole (grep PASS/FAIL), cite them in Evidence and in the
-   findings table; then `campaign accept rc5-freeze correctness --confirm R1=<D9> R2=<suite> ...`.
-2. A7 cites D228 (no group feature level at release 1): [decision] row in Evidence.
+1. Read probe 7c577c whole (grep PASS/FAIL). Passes: submit at this head D9 `--for A2` (--force),
+   the suite (`campaign verify --for A1`), the plain release tests (A3/A4/A6: test_release_peers
+   runs peers.sh) and N4's consumer fails-without (prev_mutant.sh runs cross_version.sh's Python
+   consumer). Cancelled as superseded: 51c7a3 (suite), dfb537 (plain), 29a869 (N4). Standing:
+   da652d, 0244cc, 428742 (their scripts did not change).
+2. Then cite the jobs in Evidence and the findings table;
+   `campaign accept rc5-freeze correctness --confirm R1=<D9> R2=<suite> ...`.
 
 ## Blocked on
 
-- Lead: A2's "exact names for the 121-byte hello" at the listener. Peers reads exactly 120 bytes
-  (consensus docs/mechanisms/hello.md), so a 121-byte send is judged on its first 120: DTHL0001 with
-  node 0, refused as `peer listener: invalid peer hello`, which names neither 121 nor DTHL0001. The
-  name `peer hello: 121 bytes, DTHL0001 is 120` exists only at the decoder (test_peer_profile).
-  peers.sh checks the DTHL0002 name exactly and the 121-byte send by Peers' actual text. Options:
-  (a) accept this split (recommended: it is what Peers can say on the wire); (b) a consensus quest
-  to read past 120 bytes before judging, which changes Peers' framing.
+- Nothing.
 
 ## Messages
 
+- msg-3 (lead, A2's 121-byte hello): accepted and recorded under Rulings. peers.sh already checks
+  both exact texts (`unsupported DTHL0002: ...` and `peer listener: invalid peer hello`);
+  test_peer_profile names the length at the decoder. No code change.
 - msg-2 (lead, D228/D231): done. A6 built: SOVERSION 1 with compatibility version 1.0.0
   (Detent:09362e82), test_reader_soname checks the recorded install name and its fails-without is
   reader_unversioned.patch; A7 cites D228 (no group feature level). N4's fails-without submitted.
@@ -165,3 +148,6 @@ through a credential helper, never a URL or log. Probed locally: a bad token is 
   "test_reader_abi or clean_install.sh"): it needs otool or readelf on the built files, which a C
   test cannot run portably, and the script lives in tests/release/compat (the file set).
 - N3: values are compared at the leader only; version 1 serves /read only there.
+- A2's 121-byte hello (lead's msg-3): a 121-byte DTHL0001 hello is no version's hello; Peers reads
+  120 bytes and names it `peer listener: invalid peer hello`; a longer later hello carries its own
+  magic (DTHL0002). peers.sh checks both exact texts; the decoder test names the length.

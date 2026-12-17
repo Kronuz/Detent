@@ -140,3 +140,34 @@ Doing entries trimmed from the journal, oldest first.
     failure as named, so the resubmitted fails-without proves the voter-directory site by name.
 
 
+- 2026-12-17 round 11. D9 d784f1 at d894df99 failed R1 and N3 again (round 10's causes were wrong,
+  never probed). Root causes from its log (kept dir was cleaned):
+  1. R1: `python -I consumer.py` with PYTHONPATH: -I implies -E, which ignores PYTHONPATH, the
+     module's only path ("ModuleNotFoundError: No module named 'detent'"). Now `-s` (user site
+     still skipped); binding_tests already ran without -I and passed.
+  2. N3: `seq -s, -f ...` on macOS ends the list with the separator (`"k1","k2",`, checked
+     locally): /read's body was no JSON array, every voter refused it, `values` never passed. A
+     bash loop builds the list. Round 9's per-voter read used the same seq.
+  Commit Detent:cb87f425. Probe 261217-064823-7c577c (`cross_version.sh "$JOB_REF_PREV" .`,
+  --ref PREV=cb87f425, inputs cmake/dependencies.json): PREV's peers.sh runs, so PREV must be the
+  fix commit.
+
+- 2026-12-17 round 10 (the round-9 jobs at 2346f601 failed: suite 426073, plain 896fd0, D9 cf90f0;
+  CI at 1eb169bd failed the same way). Merged main 6010a6e0 (consensus 514f008, D230). Causes:
+  1. R3: `transcript.py files` compared served files with the running directories; HEAD's
+     authority and relay rewrite a flipped file, so they matched their own copies (8 PASS). Now
+     compared with the committed voter.tar (authority.history/NAME) and relay.tar (mirror files).
+  2. R1: PREV's interpreter is cached as `_Python3_EXECUTABLE:INTERNAL` (FindPython3); the sed read
+     `Python3_EXECUTABLE`, ran "" ("line 127: : command not found"). Now both, and an empty one fails
+     naming the cache.
+  3. N3: a follower answers /read with source_not_leader in version 1 (service_runtime.cc:1648), so
+     the per-voter values never agreed. Values are read at the leader; the per-voter agreement stays
+     committed, revision, knobs.
+  4. D230 wired: the authority logs `peer refused: <site>: <why>` (main.cc, PeerOptions::refused);
+     peers.sh requires voter 2's line for each refused hello.
+  5. A6 (D228): SOVERSION 1, compatibility version 1.0.0; test_reader_soname reads LC_ID_DYLIB and
+     the library's compatibility version, test_reader_abi's load command (otool), or SONAME and
+     NEEDED (readelf). Local check on the old unversioned build: 3 FAIL lines.
+  6. N4: prev_mutant.sh CASES consumer; mutant reader_override_value.patch (an override's value + 1).
+  Commits Detent:09362e82 (A6), Detent:cc929b7e (the rest).
+
