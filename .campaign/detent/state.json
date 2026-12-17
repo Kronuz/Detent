@@ -16231,6 +16231,21 @@
         "todo": "1dd9e17f"
       },
       "text": "to do, critical path first:\ntodo: answer rc5-freeze (its journal waits on the lead: blocked on lead: A1/A2 on consensus-compat's pin, A6/A7 on D228 (round 6's jobs passed; CI 49963676554 at cceaa2be pending); it asks: - A6/A7: blocked on owner: D228 (the group feature level; the reader library's install name). - A2's \"refused by name\" at the peer listener: Peers (consensus 8f4d5e0) reads exactly 120 bytes and logs no refusal (session.h authenticate; peers.h run's catch only counts `rejected`), so a 121-byte hell\u2026; new): `campaign status rc5-freeze`, answer it (`campaign message rc5-freeze TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T03:12:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T03:12:27",
+      "by": "campaign",
+      "closed": "not ready for review: A2's two jobs failed (literal $JOB_REF_PREV; backward comparison misses the frozen byte); its contributor is fixing them; A2 names wait on peers-refusal-names and A6/A7 on D228; reviews launch once those settle",
+      "id": "msg-1366",
+      "settles": {
+        "todo": "83bba42f"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261217-024819-c1df13 261217-024824-7eb168 261217-024828-fb0e48 261217-024841-57a3c2; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
