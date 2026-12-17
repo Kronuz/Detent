@@ -136,11 +136,11 @@ int main(int argc, char **argv) {
 			}
 			return std::string();
 		};
-		object.AddMember("quorum_refresh_ms", 1000, object.GetAllocator());
+		object.AddMember("bogus", 1, object.GetAllocator());
 		write();
 		rejected();
-		check(refusal() == R"(managed configuration: unknown field "quorum_refresh_ms")");
-		object.RemoveMember("quorum_refresh_ms");
+		check(refusal() == R"(managed configuration: unknown field "bogus")");
+		object.RemoveMember("bogus");
 		object.AddMember("heap_bytes", 1073741824, object.GetAllocator());
 		object.AddMember("heap_bytes", 1073741824, object.GetAllocator());
 		write();

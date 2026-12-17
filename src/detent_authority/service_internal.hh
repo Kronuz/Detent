@@ -78,8 +78,9 @@ inline void unique_members(const rapidjson::Value &value) {
 	if (value.IsObject()) {
 		std::set<std::string_view> names;
 		for (auto it = value.MemberBegin(); it != value.MemberEnd(); ++it) {
-			check(names.insert({it->name.GetString(), it->name.GetStringLength()}).second,
-				  "duplicate JSON field");
+			std::string_view name(it->name.GetString(), it->name.GetStringLength());
+			if (!names.insert(name).second)
+				detent::internal::refuse_field("", "duplicate field " + detent::internal::quoted_field(name));
 			unique_members(it->value);
 		}
 	} else if (value.IsArray())

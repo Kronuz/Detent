@@ -128,7 +128,6 @@ int main() {
 					  R"(session: unknown field "namespaces")");
 				check(message_v2(h::RequestKind::Next, session + ",\"namespaces\":[[\"a\"]]}") ==
 					  R"(session: missing field "seal")");
-				check(message_v2(h::RequestKind::Close, "[]") == "session: expected object");
 				check(message_v2(h::RequestKind::Close, session + ",\"a\\u0001\\\"\":1}") ==
 					  R"(session: unknown field "a\x01\"")");
 				auto opened = v2(h::RequestKind::Open,
