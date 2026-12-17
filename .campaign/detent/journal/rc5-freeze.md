@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on jobs 261216-170555-7ff609 261216-170624-7f1661 261216-170655-de8b61 261216-170728-db2647 261216-170758-e6ceaa 261216-170829-d46e59 261216-170856-c7c11e 261216-170918-b045c0 261216-170941-edbf92 261216-170958-5520e0 261216-172451-459fdb 261216-172454-4ceecb
+State: working (round 4: probe 261216-174928-a3f2bc at 7ff74164 prints the A4 golden)
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,19 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+- 2026-12-16 round 4 (a fresh contributor; merged main at 139b3aec for the ruling at 7d1a3bf2):
+  - Round 3's results (logs in ~/.scratch/campaign/jobs/ID/a1/log): killed 7ff609 7f1661 db2647
+    e6ceaa d46e59 459fdb; no verdict de8b61 c7c11e b045c0 edbf92: ctest's json-v1 listing omits the
+    command of an executable not built yet (KeyError 'command'), not a configure gap. 7ff74164:
+    mutant.sh then builds the target named TEST. Plain run 5520e0 passed.
+  - Probe 4ceecb and CI run 49950788839 (every compiler): release_config_dump did not compile,
+    node.hh's `SHA256 hash` hidden by OpenSSL's SHA256 function (sha.h through the relay main.cc's
+    TLS includes). 7ff74164: config_dump.cc includes service.hh first (clang -fsyntax-only clean).
+  - Ruling 7d1a3bf2 (uncommitted until msg-1350 is answered): src/detent_cli/config.cc refuses as
+    `unknown field "x"` / `duplicate field "x"` through detent::internal::quoted_field (prefix
+    `config PATH`); config_strict.sh and README accept only that shape. It breaks
+    tests/detent_agent/test_agent_cli.cmake:46,47,50 (outside my set): msg-1350 asks the lead to add it.
 
 - 2026-12-16 round 3 (a fresh contributor; merged main twice: the ruling at 707a02ba,
   json-field-errors at 8fbc1506):
@@ -55,9 +68,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it.
 - A6/A7: D228 (owner): the group feature level and the reader library's install name.
-- For the lead (one shape): detent_cli's process loader (src/detent_cli/config.cc, outside my set)
-  still refuses as `unknown field: KEY` / `duplicate field: KEY`; json-field-errors moved the role
-  loaders to `unknown field "KEY"`. config_strict.sh accepts both (each names the key).
+- msg-1350 (to the lead): add tests/detent_agent/test_agent_cli.cmake to the set; the ruling's
+  config.cc change breaks its three `unknown field: FIELD` matches.
 
 ## Evidence
 
