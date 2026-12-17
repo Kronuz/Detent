@@ -20134,7 +20134,9 @@
     },
     "consensus-compat": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "journal-reopen-after-restore"
+      ],
       "base": "fbb69f5f6aa58fb0a6df9ecc7a89e0c1d0480f36",
       "branch": "quest/detent/consensus-compat",
       "checks": [
@@ -20161,7 +20163,13 @@
         "test/compat_*",
         "test/lazy_noop_test.cc",
         "docs/mechanisms/hello.md",
-        "docs/mechanisms/admission.md"
+        "docs/mechanisms/admission.md",
+        "include/consensus/snapshot.h",
+        "include/consensus/snapshot_channel.h",
+        "include/consensus/snapshot_transfer.h",
+        "include/consensus/codec.h",
+        "test/worker_test.cc",
+        "test/driver_*"
       ],
       "history": [
         {
@@ -20230,7 +20238,7 @@
       "risk": "high",
       "status": "review",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-16T18:51:18",
+      "updated": "2026-12-16T19:06:22",
       "worktree": "../consensus-wt/detent/consensus-compat"
     },
     "consensus-completion-asio": {
