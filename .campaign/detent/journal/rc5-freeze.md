@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: working (round 4: probe 261216-174928-a3f2bc at 7ff74164 prints the A4 golden)
+State: working (round 4: probe 261216-175113-f88796 at f160bfa0 prints the A4 golden)
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -78,7 +78,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 | A1 | pending (table below) |
 | A2 | pending the pin bump. Probe 261216-151645-270ab2 (unversioned, d9ba6b2e): `cross_version.sh . .` passes every case (regenerated set equal; forward; backward "stamps 2 and 2"; round trip; consumer; configuration both ways; strict; CLI both ways; operator; peers). Fails-without: `prev_mutant.sh tests/release/compat/mutants/authority_encoder_order.patch .` |
 | A3 | --fails-without, `mutant.sh PATCH TEST` at 8fd6e41b (a kill needs TEST to run and fail with its own FAIL line): authority_encoder_order/test_release_fixtures 261216-170505-7fd0a6; agent_store_field/test_release_fixtures 261216-170530-a4e3d7; relay_layout_order/test_release_fixtures 261216-170555-7ff609; dtdist01_order/test_release_fixtures 261216-170624-7f1661; abi_open_options_offset/test_reader_abi 261216-170655-de8b61; config_key_renamed/test_release_config_corpus 261216-170728-db2647; flag_dropped/test_release_cli_flags 261216-170758-e6ceaa; env_dropped/test_release_operator 261216-170829-d46e59; default_limit_raised/test_peer_profile 261216-170856-c7c11e; revert_relay_rule/test_relay_mirror 261216-170918-b045c0; revert_refusal_text/test_authority_format_refusal 261216-170941-edbf92. Killed so far: 7fd0a6 (by "FAIL check_fixtures: authority: --daemonize exited 1 ... invalid close command"), a4e3d7 (by "FAIL written table: sequence 2 does not follow the fixture's 2"). Unmutated probe of the same tests and test_release_peers 261216-170958-5520e0. ctest_mutant.sh's fix: `mutant.sh mutants/ctest_mutant_not_run_kills.patch test_ctest_mutant` 261216-172451-459fdb (80c30cb1). Superseded: round 1 (45db88d3, ctest "Not Run" counted as a kill) and round 2 at b00b971c (fixture listing gave no verdict; 4 ran, 7 cancelled). |
-| A4 | pending: golden from probe 261216-172454-4ceecb (80c30cb1). "Naming it": config_strict.sh requires x_unknown_field in each refusal (d18f86c3), run by 4ceecb and, for PREV, by cross_version.sh (A2 final run). |
+| A4 | pending: golden from probe 261216-175113-f88796 (f160bfa0; 4ceecb at 80c30cb1 and a3f2bc at 7ff74164 did not print it: the dumper did not compile, then superseded). "Naming it": config_strict.sh requires x_unknown_field in each refusal (d18f86c3), run by 4ceecb and, for PREV, by cross_version.sh (A2 final run). |
 | A5 | [manual] the lead (2026-12-16) dispatched bottles.yml on quest/detent/rc5-freeze at 14c8f986 with tap_dry_run=true: run 49933203855 passed; tests/release/tap/push.sh printed "HOMEBREW_TAP_TOKEN expires: never (no expiration reported)" and "can push Kronuz/homebrew-tap master (dry run: nothing pushed)". Repeat at D10's candidate step. |
 
 D3 rows and their proofs (A1):
