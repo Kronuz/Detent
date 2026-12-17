@@ -5,32 +5,43 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+On the shared Host, `Store::recover_shared` reopens a closed group in the table only after the
+caller has accepted everything the group's records hold: `admit` judges the table's checkpoint
+record (it already runs first), then the checkpoint artifact is restored through the caller's
+`restore`, and only then does `host_->reopen_group` change the table and the checkpoint record get
+staged. A refusal from `admit` or `restore` (consensus-compat's `Unsupported` for an RFTBCKP or
+RFTHARD version it does not know, or a `Corruption`) leaves the table entry, the group's closed
+status and every file byte-identical, through a later table commit and a Host restart. Today
+`reopen_group` runs between `admit` and `restore_checkpoint` (journal.h:704-711), so a refused
+checkpoint leaves the group reopened (consensus-compat correctness review F3, probe P2).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A shared Store's closed group whose `restore` refuses: the table entry and its closed status
+  are unchanged and the Host's files byte-identical right after the refusal, after the next table
+  commit by another group, and after a Host restart; a test by value that fails without the change
+  (--fails-without at main).
+- A2 The same for an `admit` refusal, and for a closed group with no checkpoint artifact (the hard
+  state judged by `admit`): tests by value.
+- A3 A mutant that moves `reopen_group` back before `restore_checkpoint` is killed.
+- A4 A refused-then-accepted recovery (the caller's second attempt accepts) reopens the group
+  exactly once and recovers its state by value.
+- A5 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+`Store::recover_shared`'s order is the contract consensus relies on: every judge runs before the
+table changes. No signature changes. consensus-compat consumes it through Detent's consensus pin
+(journal pin bump in consensus by the lead after this lands).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-16): split from consensus-compat's review F3; consensus-compat lands after it.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor (implementation, strong, high).
