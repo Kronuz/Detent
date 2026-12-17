@@ -30,7 +30,16 @@ while os.getppid() == parent and os.path.exists(sys.argv[2]):
     time.sleep(0.5)
 EOF
 holder2=$!
-trap 'kill "$holder2" 2>/dev/null || true; corpus_cleanup' EXIT
+# A failed run prints each voter's log tail and whether it still runs: CI keeps no scratch directory.
+diagnose() {
+	local i
+	for i in 1 2 3; do
+		[ -f "$root/voter$i.log" ] || continue
+		echo "voter$i (pid ${pids[$((i - 1))]:-none}, $(kill -0 "${pids[$((i - 1))]:-0}" 2>/dev/null && echo running || echo gone)):"
+		tail -n 15 "$root/voter$i.log" | sed 's/^/  /'
+	done
+}
+trap 'status=$?; [ "$status" = 0 ] || diagnose; kill "$holder2" 2>/dev/null || true; corpus_cleanup' EXIT
 wait_until 30 "setup: port lease" test -s "$root/ports2"
 read -r p1 p2 p3 q1 q2 q3 <"$root/ports2"
 publisher=("$p1" "$p2" "$p3")
