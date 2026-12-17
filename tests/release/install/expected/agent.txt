@@ -1,6 +1,8 @@
 @LIBDIR@/cmake/Detent/DetentConfig-release.cmake
 @LIBDIR@/cmake/Detent/DetentConfig.cmake
 @LIBDIR@/libdetent_reader.@SO@
+@LIBDIR@/libdetent_reader.@SOMAJOR@
+@LIBDIR@/libdetent_reader.@SOFULL@
 @LIBDIR@/libdetent_testing.@SO@
 bin/detent
 bin/detent-agent
