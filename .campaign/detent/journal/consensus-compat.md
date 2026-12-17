@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: ready for review
+State: waiting on jobs 261216-233021-010a9b 261216-233025-79f96b 261216-233030-7a2ca8
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,6 +49,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   magic, closed, dependency count, application). Hypothesis: `closed` is empty by design
   (Worker::close_store records no closed hard state when the checkpoint covers every batch), so
   the case checks `closed.empty()`. Probe 261216-232808-e4d161.
+- Probe -232808-e4d161 at 8f4d5e0 passed (closed_unknown_hard 19/0, closed_unknown_checkpoint
+  21/0, ctest driver_close passed): the failing part was `!closed.empty()`, a wrong expectation,
+  not a restore defect. Gates at 8f4d5e0: suite 261216-233021-010a9b, F3/F4 driver plain
+  -233025-79f96b, F3 fails-without -233030-7a2ca8 (mutant consensus:e369991). Plain runs that passed
+  at c7b919a (2a0309, e955f7, f70315, 87dc4c) ran code unchanged by 8f4d5e0 (test/driver_close only).
 
 ## Next
 
@@ -146,12 +151,12 @@ Earlier rounds' superseded jobs: journal history.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending at consensus:c7b919a: 261216-224334-2a0309, 261216-224337-87dc4c |
-| A2 | pending: 261216-224335-e955f7 |
-| A3 | pending: 261216-224335-e955f7, 261216-224336-e1b5c5; fails-without 261216-223939-153f90 (F3 RFTBCKP) |
-| A4 | pending: 261216-224335-f70315, 261216-224336-e1b5c5, 261216-224337-87dc4c; round-5 mutants above stand |
+| A1 | 261216-224334-2a0309, 261216-224337-87dc4c (c7b919a, passed) |
+| A2 | 261216-224335-e955f7 (c7b919a, passed) |
+| A3 | 261216-224335-e955f7 (c7b919a, passed); pending at 8f4d5e0: 261216-233025-79f96b, fails-without 261216-233030-7a2ca8 (F3 RFTBCKP) |
+| A4 | 261216-224335-f70315, 261216-224337-87dc4c (c7b919a, passed); pending: 261216-233025-79f96b; round-5 mutants above stand |
 | A5 | [artifact] consensus:1886e91 `docs/mechanisms/hello.md` (Bytes, Refusals, Versions, The floor never rises, The write-version knob, Stored versions incl. RFTM) and `docs/mechanisms/admission.md` (review N1, N4 of consensus-peers-spki) |
-| A6 | pending: suite 261216-223933-a2acf3 at consensus:c7b919a; CI on its push |
+| A6 | pending: suite 261216-233021-010a9b at consensus:8f4d5e0; CI on its push (suite -223933-a2acf3 at c7b919a failed: the closed check, fixed) |
 
 ## Result
 
