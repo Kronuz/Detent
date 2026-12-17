@@ -16129,6 +16129,21 @@
         "todo": "f232ab9a"
       },
       "text": "to do, critical path first:\ntodo: land journal-reopen-after-restore (nothing keeps it from landing; new): `campaign land journal-reopen-after-restore`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T22:36:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T22:36:29",
+      "by": "campaign",
+      "closed": "resumed: a fresh contributor is on round 6 (checkpoint write version on the shared Host); the round-5 jobs were read whole and stand",
+      "id": "msg-1359",
+      "settles": {
+        "todo": "3bc90aa8"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-compat (its journal waits on jobs 261216-192408-a52aa4, 261216-192412-f39c8c, 261216-192416-9f88a0, 261216-192419-b7648a, 261216-192423-a2652a, 261216-192438-c502eb, 261216-192442-acab89, 261216-192447-b636b8, 261216-192452-b1e338, 261216-192457-98024e, 261216-192502-39ebc5, 261216-192508-8471b6, 261216-192516-1a5da4, 261216-192520-2713b8, 261216-192524-efce32, 261216-192527-4ce07d, 261216-192531-671b27, 261216-192534-01eeaa and 261216-192540-f42ecd, which passed 89 min ago; new): `campaign status consensus-compat`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
