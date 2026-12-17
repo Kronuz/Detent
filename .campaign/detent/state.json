@@ -20235,7 +20235,165 @@
       "worktree": ""
     },
     "consensus-compat": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-17T00:00:09",
+          "base": "0b4995ff9da17d2461f651eecd8f678913050792",
+          "blobs": {
+            "docs/mechanisms/admission.md": "100644:846a0ecca10b63e03c656c152a3081f9a2152051",
+            "docs/mechanisms/hello.md": "100644:8ea3bc10c54094847f46fd6b92a9569a269543ed",
+            "fuzz/hello_fuzz.cc": "100644:5c325221823d9aef74be43b455026191c5f31b4c",
+            "include/consensus/checkpoint.h": "100644:1be35820b998dbdeeda13f78bf8db060d23b48c9",
+            "include/consensus/core.h": "100644:1a382ed5b83221a8e528ad558f18ae16b5f6396b",
+            "include/consensus/driver.h": "100644:ca5eeb2ca37f0df3699b576a4a0d5cc3912ff8bd",
+            "include/consensus/membership.h": "100644:4916c36f26ef1983eeec143b38138a0213cf6878",
+            "include/consensus/retained_state.h": "100644:1ba677ae12a11de7c2d9fe4d9854ff41588f322e",
+            "include/consensus/snapshot.h": "100644:e1d0fc338c531098ab9e59b55dbab711dc332c88",
+            "include/consensus/snapshot_channel.h": "100644:9da1bb27f5228d4ed112f73a2018f171f20dc05f",
+            "include/consensus/snapshot_transfer.h": "100644:a2edde15bfd076774481dee2d92f60242f57fbfa",
+            "include/consensus/storage.h": "100644:010ced5b0d557fc638447eb086d432483b2b9910",
+            "include/consensus/transport/codec.h": "100644:8a37cc45236d1e005c607484e778bf97b3552dfb",
+            "include/consensus/transport/fetch.h": "100644:6b0ea33bcf230f31d5d09d5102563908d48a1c1f",
+            "include/consensus/transport/hello.h": "100644:e88db22e3eaea8fa7aab48a10d0f29b5efe0bd04",
+            "include/consensus/transport/host_transport.h": "100644:69d97913b30740ed293ca6a52c91464157d1718d",
+            "include/consensus/transport/links.h": "100644:2d3d5deea9889c210982ed7b6f1d2db403edc1ab",
+            "include/consensus/transport/node_hello.h": "100644:189bd91ae55c0c46770f5a4aa9865366e99f22ca",
+            "include/consensus/worker.h": "100644:28c000f9e315bc5211983acfc7f85536b98d83c5",
+            "test/compat_test.cc": "100644:b9d5797aad2ef2a6773ac84ab7d597cc67c7ba69",
+            "test/driver_close_test.cc": "100644:7aade239b216e3799c280afdfb8c5aedd7f2ca77",
+            "test/driver_test.cc": "100644:2f16e1120c96b28c5fc2f2465856bbc9413efa79",
+            "test/lazy_noop_test.cc": "100644:b41eb0a9ed6dd4dce1c83be83278e527f22e5767",
+            "test/transport/codec_test.cc": "100644:2a3ba6c1a54b0207acb2354228973464f881c162",
+            "test/transport/hello_test.cc": "100644:9db7d6fa6b1ea6e0fb2724161509183b5be697ae",
+            "test/transport/links_test.cc": "100644:b95e196651270e974524eae2ac65a1b19ca77809",
+            "test/transport/mutant_commit.py": "100755:42bff7de5d77a9890ec67c5378c6a8878b50e58c",
+            "test/transport/node_hello_test.cc": "100644:c5b52041feb0da630865205e607ffbf5c6491e10",
+            "test/worker_test.cc": "100644:ec128828a6a0e87541fd77c99dd2f9ca889a030b"
+          },
+          "by": "review",
+          "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+          "criteria": "8842006cc6f7fa03",
+          "diffs": {
+            "docs/mechanisms/admission.md": "c9d996e708544af3",
+            "docs/mechanisms/hello.md": "c7074ad921de2046",
+            "fuzz/hello_fuzz.cc": "bece32310f2f1bdb",
+            "include/consensus/checkpoint.h": "fede627cb07552b6",
+            "include/consensus/core.h": "20d9d5163dd2a4a1",
+            "include/consensus/driver.h": "fe5931b16a0b03cb",
+            "include/consensus/membership.h": "063179d2d2fa8229",
+            "include/consensus/retained_state.h": "ec18c340bbbfa9b7",
+            "include/consensus/snapshot.h": "d59ae7465221a500",
+            "include/consensus/snapshot_channel.h": "5b0007d9acc6a7c7",
+            "include/consensus/snapshot_transfer.h": "dbe8b59a0949262a",
+            "include/consensus/storage.h": "2c93e45aca590c1d",
+            "include/consensus/transport/codec.h": "d7264a2313826b76",
+            "include/consensus/transport/fetch.h": "12d3885485b36650",
+            "include/consensus/transport/hello.h": "59c13c48e38d5549",
+            "include/consensus/transport/host_transport.h": "77b746cb877fb16c",
+            "include/consensus/transport/links.h": "6af71f990d0c1d98",
+            "include/consensus/transport/node_hello.h": "5f83a2827cda103b",
+            "include/consensus/worker.h": "8bdfa4815c5fca32",
+            "test/compat_test.cc": "91f16b13adb7166f",
+            "test/driver_close_test.cc": "33977029fd53531b",
+            "test/driver_test.cc": "f091c1818aa8623f",
+            "test/lazy_noop_test.cc": "390fc619135447fd",
+            "test/transport/codec_test.cc": "dc3bdd0cdb9e1c93",
+            "test/transport/hello_test.cc": "7e49726d9e02d744",
+            "test/transport/links_test.cc": "9873737ff1a55658",
+            "test/transport/mutant_commit.py": "d0e0815d264d24bc",
+            "test/transport/node_hello_test.cc": "e588c49a949a60fe",
+            "test/worker_test.cc": "ca7849f4adc1e8fa"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON >/dev/null 2>&1 || exit 2; cmake --build .scratch/build -j4 --target consensus_worker_test -- -k 0 > .scratch/build.log 2>&1 || { grep -E -A8 \"error:|FAILED:\" .scratch/build.log | head -100; exit 3; }; ctest --no-tests=error --test-dir .scratch/build --output-on-failure --timeout 900 -R \"^consensus_worker$\" > .scratch/ctest.log 2>&1; rc=$?; tail -60 .scratch/ctest.log; exit $rc'",
+                  "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261216-235216-835d58",
+                  "level": "light",
+                  "seconds": 78.1,
+                  "state": "done",
+                  "what": "F1 plain: worker at 8f4d5e08d765"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON >/dev/null 2>&1 || exit 2; cmake --build .scratch/build -j4 --target consensus_compat_test consensus_lazy_noop_test -- -k 0 > .scratch/build.log 2>&1 || { grep -E -A8 \"error:|FAILED:\" .scratch/build.log | head -100; exit 3; }; ctest --no-tests=error --test-dir .scratch/build --output-on-failure --timeout 900 -R \"^consensus_(compat|lazy_noop)$\" > .scratch/ctest.log 2>&1; rc=$?; tail -60 .scratch/ctest.log; exit $rc'",
+                  "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261216-235216-c4892b",
+                  "level": "light",
+                  "seconds": 10.4,
+                  "state": "done",
+                  "what": "A2,A3 plain: compat, lazy_noop at 8f4d5e08d765"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON >/dev/null 2>&1 || exit 2; cmake --build .scratch/build -j4 --target consensus_driver_test consensus_driver_close_test -- -k 0 > .scratch/build.log 2>&1 || { grep -E -A8 \"error:|FAILED:\" .scratch/build.log | head -100; exit 3; }; ctest --no-tests=error --test-dir .scratch/build --output-on-failure --timeout 900 -R \"^consensus_(driver|driver_close)$\" > .scratch/ctest.log 2>&1; rc=$?; tail -60 .scratch/ctest.log; exit $rc'",
+                  "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261216-233025-79f96b",
+                  "level": "light",
+                  "seconds": 9.9,
+                  "state": "done",
+                  "what": "F3,F4 plain: driver, driver_close at 8f4d5e08d765"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F4": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON >/dev/null 2>&1 || exit 2; cmake --build .scratch/build -j4 --target consensus_driver_test consensus_driver_close_test -- -k 0 > .scratch/build.log 2>&1 || { grep -E -A8 \"error:|FAILED:\" .scratch/build.log | head -100; exit 3; }; ctest --no-tests=error --test-dir .scratch/build --output-on-failure --timeout 900 -R \"^consensus_(driver|driver_close)$\" > .scratch/ctest.log 2>&1; rc=$?; tail -60 .scratch/ctest.log; exit $rc'",
+                  "commit": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261216-233025-79f96b",
+                  "level": "light",
+                  "seconds": 9.9,
+                  "state": "done",
+                  "what": "F3,F4 plain: driver, driver_close at 8f4d5e08d765"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "include/consensus/snapshot.h",
+              "include/consensus/snapshot_channel.h",
+              "include/consensus/snapshot_transfer.h",
+              "include/consensus/transport/fetch.h",
+              "test/driver_close_test.cc",
+              "test/driver_test.cc",
+              "test/transport/codec_test.cc",
+              "test/transport/links_test.cc",
+              "test/worker_test.cc"
+            ],
+            "reason": "since the reviewed 9cffd3c the only non-test change is the journal pin (journal:9e507b4, F3's journal half, itself reviewed and landed); the rest are tests, mutant_commit.py and hello.md (N4)"
+          },
+          "note": "",
+          "review": "85605496b35545b7a4b54b79f359dd70b952538c",
+          "reviewed": "1886e9153edab2a83f00cc966b8acf7179eeb293",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "journal-reopen-after-restore"
       ],
@@ -20340,7 +20498,7 @@
       "risk": "high",
       "status": "review",
       "title": "Hellos carry a version range and the group a durable feature level",
-      "updated": "2026-12-16T19:06:22",
+      "updated": "2026-12-17T00:00:09",
       "worktree": "../consensus-wt/detent/consensus-compat"
     },
     "consensus-completion-asio": {
