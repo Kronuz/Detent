@@ -39110,7 +39110,36 @@
       "worktree": ""
     },
     "journal-reopen-after-restore": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-16T21:53:42",
+          "base": "fa01cdef33da3d5ac082c2d2940212012ab8cb12",
+          "blobs": {
+            "CHANGELOG.md": "100644:8868a80eccfe6a827a41e681e4d3489069780ebb",
+            "CMakeLists.txt": "100644:92b2026716e3309d38d9b0a1d65e3f0b4d64b804",
+            "docs/mechanisms/compatibility.md": "100644:3c6a93e666a19482965ca2279c2ef88aaae508c5",
+            "include/journal/journal.h": "100644:090f59906fe1f265a39026037c2d12f7472bab81",
+            "test/mutants.py": "100644:3c68081e06431db335b2a109e148ec0582547ce0",
+            "test/shared_store_test.cc": "100644:b3998cbef3627f8a200499430e2a699527bf4b53"
+          },
+          "by": "review",
+          "commit": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "criteria": "d81b0fcf1acd76d9",
+          "diffs": {
+            "CHANGELOG.md": "a6d9895a292798da",
+            "CMakeLists.txt": "1c0cbc39bfc552fc",
+            "docs/mechanisms/compatibility.md": "2076dd236e838cad",
+            "include/journal/journal.h": "82c973093cdf3048",
+            "test/mutants.py": "620d4439af1bbbee",
+            "test/shared_store_test.cc": "c220a6d5effd6004"
+          },
+          "findings": {},
+          "note": "",
+          "review": "4a21904313e456ca2bbcbc65e1647b3dc6f1fe44",
+          "reviewed": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "496f8beab756627beadf873c63e313bc269db701",
       "branch": "quest/detent/journal-reopen-after-restore",
@@ -39145,7 +39174,7 @@
       "risk": "high",
       "status": "review",
       "title": "A shared Store restores a closed group's checkpoint before it reopens the group in the table",
-      "updated": "2026-12-16T19:27:34",
+      "updated": "2026-12-16T21:53:42",
       "worktree": "../journal-wt/detent/journal-reopen-after-restore"
     },
     "journal-reopen-closed": {
