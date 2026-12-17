@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: ready for review
+State: waiting on jobs 261216-161505-f1859b 261216-161516-9b0ef1 261216-161523-a10310 261216-161531-04d317 261216-161539-518a38 261216-161547-db7985 261216-161554-78aa7f 261216-161601-85fbb4 261216-161607-5824fd 261216-161614-797f21 261216-161620-82e65e 261216-161627-3092d7 261216-161633-66c185 261216-161640-368384 261216-161646-72aba4 261216-161655-b89eb3
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -52,13 +52,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. On probe 261216-155139-1aaa1a passing: commit State "ready for review"; regenerate the A4 mutants at that head
-   (test/transport/mutant_commit.py REF NAME, thirteen names: accept-disjoint-wire, accept-longer-hello,
-   accept-reserved-flag, accept-other-version, ignore-write-version, storage-skips-judge,
-   core-ignores-write-version, worker-drops-write-version, checkpoint-skips-judge,
-   closed-skips-judge, membership-skips-judge, core-throws-unknown-membership,
-   codec-passes-unsupported); submit each plain test --for A4 (A1/A3 where it is their refusal)
-   --fails-without --commit SHA; plain tests --for A1,A2,A3; verify --for A6; push.
+1. When the jobs end: paste `campaign brief`'s Evidence table, read each result whole (a
+   fails-without "failed" means the mutant survived), write the Result; CI on the pushed branch.
 
 ## Blocked on
 
@@ -97,9 +92,20 @@ Sweep (msg-1340 (2)), callers catching only Corruption from a hello or stored-ma
 | worker.h:226,231,247 (recover) | RFTBCKP, RFTHARD | catch std::exception, fail, rethrow: Unsupported reaches the host |
 | driver.h:413 (recover) | RFTCLOS | no catch: Unsupported reaches the caller |
 
+Round 3 jobs at consensus:1886e91 (pushed): plain A1 261216-161505-f1859b (node_hello, hello_*);
+plain A2,A3 261216-161516-9b0ef1 (compat, lazy_noop); A6 suite 261216-161655-b89eb3. A4
+mutants, --fails-without on the plain test of their criterion: accept-disjoint-wire
+261216-161523-a10310, accept-longer-hello -161531-04d317, accept-reserved-flag -161539-518a38,
+accept-other-version -161547-db7985 (A1,A4); ignore-write-version -161554-78aa7f,
+core-ignores-write-version -161601-85fbb4, worker-drops-write-version -161607-5824fd (A2,A4);
+storage-skips-judge -161614-797f21, checkpoint-skips-judge -161620-82e65e, closed-skips-judge
+-161627-3092d7, membership-skips-judge -161633-66c185 (A3,A4); core-throws-unknown-membership
+-161640-368384, codec-passes-unsupported -161646-72aba4 (A4).
+
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1-A4, A6 | pending: the jobs above |
+| A5 | [artifact] consensus:1886e91 `docs/mechanisms/hello.md` (Bytes, Refusals, Versions, The floor never rises, The write-version knob, Stored versions incl. RFTM) and `docs/mechanisms/admission.md` (review N1, N4 of consensus-peers-spki) |
 
 ## Result
 
