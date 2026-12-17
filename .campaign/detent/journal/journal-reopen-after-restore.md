@@ -1,6 +1,6 @@
 # journal-reopen-after-restore: journal
 
-State: ready for review
+State: waiting on jobs 261216-193359-7ac274 261216-193403-c14621 261216-193407-1060a0 261216-193411-a0111e 261216-193415-395b35
 Quest: .campaign/detent/quests/journal-reopen-after-restore.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,7 +44,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read the A1-A5 gate jobs; fill the Evidence table from `campaign brief`.
+1. Read the A1-A5 gate jobs at journal:9e507b4; fill the Evidence table from `campaign brief`.
 
 ## Blocked on
 
@@ -61,16 +61,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261216-192029-bc3f2d; fails without: 261216-192228-a97106 |
-| A2 | 261216-192029-bc3f2d |
-| A3 | <261216-192231-846eda queued> |
-| A4 | 261216-192029-bc3f2d |
-| A5 | <261216-192234-e69bc8 running> |
+| A1 | <261216-193359-7ac274>; fails without: <261216-193403-c14621> (BASE=journal@fa01cde's journal.h) |
+| A2 | <261216-193359-7ac274> |
+| A3 | <261216-193411-a0111e> |
+| A4 | <261216-193359-7ac274> |
+| A5 | <suite 261216-193415-395b35>; host-lifetime fix fails without: <261216-193407-1060a0> (b1 handle unscoped) |
 
-- 261216-192029-bc3f2d at journal:87b0dfa: `reopen_judged: 42 checks, 0 failures`.
-- 261216-192228-a97106 (BASE=journal@fa01cde's journal.h): six FAIL lines, all `restore: ...`
-  (entry closed, files after another group's commit, host end, restart); admit and hard-state cases
-  pass at base, as expected: admit already ran before the reopen there (A2 is by value).
+All at journal:9e507b4. Superseded at 87b0dfa: 261216-192029-bc3f2d, 261216-192228-a97106 and
+261216-192231-846eda passed (A3 killed on six restore FAILs); suite 261216-192234-e69bc8 failed
+(the host-lifetime use-after-free, Doing above); probes 261216-193109-1e95e5, 261216-193205-5d2487.
 - Examined: 261216-191539-64eb9b failed (test setup, fixed in cf89a67); 261216-191540-11a35b
   (mutant at d6c48ea, KILLED on the same restore lines) superseded by 261216-192231-846eda.
 - `brief` flags bench/completion_bench.cc, test/completion_test.cc, test/linux_completion_test.cc as
