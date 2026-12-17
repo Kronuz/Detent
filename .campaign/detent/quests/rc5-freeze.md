@@ -96,6 +96,8 @@ rc5-services and rc5-freeze assert it. Route prefixes live in one constant per s
 - Lead (2026-12-13): split from rc5-release-candidate's design D1 (Detent:91ab11c0), with the
   owner's answers D201-D211.
 
+Lead, 2026-12-16 (converge): extended by 2 rounds: D229.
+
 ## May land early
 
 None.

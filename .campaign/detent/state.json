@@ -15,6 +15,22 @@
       "evidence": 6,
       "extend": 2
     },
+    "rc5-freeze": {
+      "at": 1797475926.471728,
+      "base": {
+        "correctness": 0,
+        "design": 1
+      },
+      "decisions": [
+        {
+          "at": "2026-12-16T18:52:07",
+          "was": "converge rc5-freeze: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "extended by 2 rounds: D229"
+        }
+      ],
+      "evidence": 6,
+      "extend": 2
+    },
     "reader-shared-chain-flake": {
       "at": 1797383069.656139,
       "base": {
@@ -52130,7 +52146,7 @@
       "risk": "critical",
       "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-16T17:28:22",
+      "updated": "2026-12-16T18:52:07",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
