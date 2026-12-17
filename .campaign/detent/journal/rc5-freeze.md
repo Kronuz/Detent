@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on jobs 261217-065835-70bc52 261217-065839-001306 261217-065851-f10e70 261217-065855-f3fa66 261217-060959-da652d 261217-061004-0244cc 261217-061007-428742
+State: ready for review (round 11 plus the lead's install-manifest fix faf14718; clean_install probe 261217-083922-a96079 passed at faf14718)
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
