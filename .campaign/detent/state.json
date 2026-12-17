@@ -16058,6 +16058,21 @@
       "closed": "tests/detent_agent/test_agent_cli.cmake joined rc5-freeze's set (follows the ruling at 7d1a3bf2)",
       "id": "msg-1350",
       "text": "rc5-freeze: the ruling at 7d1a3bf2 (detent_cli's loader refuses as unknown field \"x\") breaks tests/detent_agent/test_agent_cli.cmake lines 46,47,50, which match 'unknown field: FIELD' (outside my set). Please add tests/detent_agent/test_agent_cli.cmake to rc5-freeze's files; the edit is those 3 lines to 'unknown field \"FIELD\"'. I commit config.cc with it once the set has it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T19:06:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T19:06:12",
+      "by": "campaign",
+      "closed": "rc5-freeze parked until consensus-compat lands (now after journal-reopen-after-restore) and the owner's D228",
+      "id": "msg-1354",
+      "settles": {
+        "todo": "ea936564"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-freeze (its journal waits on the lead: blocked on lead: A1/A2 on consensus-compat's pin, A6/A7 on D228 (round 6's jobs passed; CI 49963676554 at cceaa2be pending); it asks: - consensus-compat (an `after`): A1 and A2 need a head whose consensus pin includes it. - A6/A7: D228 (owner): the group feature level and the reader library's install name.; new): `campaign status rc5-freeze`, answer it (`campaign message rc5-freeze TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
