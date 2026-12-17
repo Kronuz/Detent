@@ -56749,7 +56749,7 @@
       "hunt": "test_relay_read_lease stopped()",
       "landed": [],
       "lenses": [],
-      "milestone": "Release",
+      "milestone": "Release (D193)",
       "needs": [],
       "off_release": "D234: rc5-freeze's CI is red on this harness defect",
       "provides": [],
@@ -56757,7 +56757,7 @@
       "risk": "low",
       "status": "active",
       "title": "Relay test harness: churn writes never repeat a value, so applied is always expected",
-      "updated": "2026-12-17T10:42:34",
+      "updated": "2026-12-17T10:42:50",
       "worktree": "../Detent-wt/detent/relay-write-retry"
     },
     "release-compat-sketch": {
