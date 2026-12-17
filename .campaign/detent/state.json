@@ -51159,6 +51159,8 @@
     "peers-refusal-names": {
       "accepted": {},
       "after": [],
+      "base": "8f4d5e08d7654d59467fa5b3ffc42a9d934c296c",
+      "branch": "quest/detent/peers-refusal-names",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -51174,6 +51176,7 @@
         "test/transport/peers_test.cc",
         "docs/mechanisms/hello.md"
       ],
+      "journal": "../Detent-wt/detent/peers-refusal-names",
       "landed": [],
       "lenses": [],
       "milestone": "Release (D193)",
@@ -51181,9 +51184,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Peers names each refused hello: the received magic and its own, in its log and a counter",
-      "updated": "2026-12-17T02:08:58"
+      "updated": "2026-12-17T02:09:18",
+      "worktree": "../consensus-wt/detent/peers-refusal-names"
     },
     "peers-retry-flake": {
       "accepted": {},
