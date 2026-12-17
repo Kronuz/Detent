@@ -1,6 +1,6 @@
 # peers-refusal-names: journal
 
-State: ready for review (round 2 at consensus 45d84b6: F1-F4, F6 folded in)
+State: waiting on jobs 261217-031521-1ac623 261217-031525-6d2904 261217-031529-cd5222 261217-031533-d7c5ff 261217-031549-ca1dc4 261217-031557-f9467d 261217-031600-c0174a 261217-024208-caaff5 261217-024212-66e284 (round 2 pushed at consensus 45d84b6)
 Quest: .campaign/detent/quests/peers-refusal-names.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,11 +19,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. When the jobs end: read each log whole (fails-without "done" means FAIL line seen); fix and resubmit if any mutant survives or the suite fails; then CI.
+1. When the jobs end: grep each log whole (a fails-without passes only on a FAIL line from a test that ran); fix and resubmit what fails; then CI on 45d84b6.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing. Open for the lead (not blocking): the "peer task" site is untested since F1 (see Rulings).
 
 ## Evidence
 
@@ -36,15 +36,22 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261217-024220-53ca34 (fails-without at base 8f4d5e0: head's test over base's peers.h plus the two declarations); passing run of refused-hellos: 261217-023844-7f8b3b (281 ms, at cd86c1a, before the CHECK prefix commit) |
-| A2 | 261217-024212-66e284, 261217-024215-148bf6, 261217-024217-9c99ce (a site counting without a reason is killed), 261217-024220-53ca34; the test has a case per site: listener hello, dialer reply, garbage, handshake limit, session task |
-| A3 | 261217-024205-cdbff9 (drops the name), 261217-024208-caaff5 (version counted as rejected), 261217-024212-66e284, 261217-024215-148bf6, 261217-024217-9c99ce |
-| A4 | 261217-024223-5a00a1 (suite); CI on the pushed branch |
-| A5 | docs/mechanisms/hello.md, "Refusals": consensus c852075 |
+| A1 | 261217-031549-ca1dc4 (fails-without at base 8f4d5e0, at 45d84b6); 261217-031557-f9467d (plain refused-hellos and refused-dials) |
+| A2 | 261217-031557-f9467d; 261217-031521-1ac623 (F1 listener), 261217-031525-6d2904 (F1 dialer), 261217-031529-cd5222 (F3); 261217-024212-66e284 (accept site) |
+| A3 | 261217-024205-cdbff9 (drops the name, done: FAIL peers_test.cc:1489), 261217-024208-caaff5 (version as rejected), 261217-024212-66e284 (accept), 261217-031533-d7c5ff (run site, rerun at 45d84b6: its code moved) |
+| A4 | 261217-031600-c0174a (suite at 45d84b6); CI on the pushed branch |
+| A5 | docs/mechanisms/hello.md, "Refusals": consensus c852075, 45d84b6 (counting, drops) |
+
+Round 2 findings, each with its confirming job:
+- F1 listener: 261217-031521-1ac623 (c2b249e's peers.h under head's refused-hellos: the Bulk case leaks its connection). Dialer: 261217-031525-6d2904 (refused-dials: the Bulk lane never redials).
+- F3: 261217-031529-cd5222 (admission never recorded: an admitted lane's end is refused, not dropped).
+- F6: no wall-clock race left: listener deadline 1h (a deadline the test owns); confirmed by 261217-031557-f9467d and the suite passing.
+- F2: hello.md "Refusals" at 45d84b6. F4: `HelloRefused` catch removed (45d84b6). F5: unchanged, documented.
+Examined: 261217-024223-5a00a1 suite at c2b249e passed (superseded); 261217-024215-148bf6, 261217-024217-9c99ce cancelled (superseded); 261217-024220-53ca34 superseded by ca1dc4; probes 01940e, 5e62d4 cancelled by the reviewer.
 
 ## Result
 
-Pending the jobs. Changed: include/consensus/transport/peers.h (refuse(), PeerOptions::refused, PeerStats::version_refused), test/transport/peers_test.cc (refused-hellos), docs/mechanisms/hello.md. Open: a Bulk session whose close() throws leaves its connection in connections_ (not changed here; the test reaches it through a host whose channel() throws).
+Pending the jobs. Changed: include/consensus/transport/peers.h (refuse(), PeerOptions::refused, PeerStats::version_refused), test/transport/peers_test.cc (refused-hellos), docs/mechanisms/hello.md. Round 2: close() releases a connection whose channel throws (F1); an admitted lane's end counts in dropped (F3); refused-dials is the dialer half.
 
 ## Rulings I made
 
