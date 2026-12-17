@@ -1,6 +1,6 @@
 # relay-write-retry: journal
 
-State: ready for review
+State: waiting on jobs 261217-104810-d1890c 261217-104819-a30231 261217-104823-28f888
 Quest: .campaign/detent/quests/relay-write-retry.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
