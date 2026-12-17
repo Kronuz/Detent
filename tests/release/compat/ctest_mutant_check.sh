@@ -66,8 +66,8 @@ expect() { # CASE PATCH TARGET STATUS WORDS: the runner's exit status and its ve
 }
 expect killed killing.patch t_runs 1 "MUTANT KILLED"
 expect survived harmless.patch t_runs 0 "MUTANT SURVIVED"
-expect "test not built" harmless.patch t_not_built 126 "NO VERDICT"
-expect "fixture setup failed" harmless.patch t_fixtured 126 "NO VERDICT"
-expect "setup lines only" harmless.patch t_setup_lines 126 "NO VERDICT"
-expect "no such test" harmless.patch t_untested 126 "NO VERDICT"
+expect "test not built" harmless.patch t_not_built 126 "did not run to a verdict"
+expect "fixture setup failed" harmless.patch t_fixtured 126 "did not run to a verdict"
+expect "setup lines only" harmless.patch t_setup_lines 126 "failed on setup only"
+expect "no such test" harmless.patch t_untested 126 "ctest has no test t_untested"
 [ "$failures" -eq 0 ] || exit 1

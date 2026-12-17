@@ -60,7 +60,7 @@ create_account() {
 	launchd)
 		if ! dscl . -read "/Users/$ACCOUNT" >/dev/null 2>&1; then
 			local id=300
-			while dscl . -search /Users UniqueID "$id" | grep -q . || dscl . -search /Groups PrimaryGroupID "$id" | grep -q .; do
+			while dscl . -search /Users UniqueID "$id" | grep . >/dev/null || dscl . -search /Groups PrimaryGroupID "$id" | grep . >/dev/null; do
 				id=$((id + 1))
 			done
 			dscl . -create "/Groups/$ACCOUNT" PrimaryGroupID "$id"
@@ -206,7 +206,7 @@ sigterm() { # DAEMON
 		;;
 	launchd)
 		wait_until 30 "$1: launchd starts it again after SIGTERM" new_pid "$1" "$pid"
-		launchctl print "system/$(unit "$1")" | grep -q 'last exit code = 0' ||
+		launchctl print "system/$(unit "$1")" | grep 'last exit code = 0' >/dev/null ||
 			fail "$1: SIGTERM exit: $(launchctl print "system/$(unit "$1")" | grep -i 'last exit')"
 		pass "$1: SIGTERM stopped pid $pid with exit code 0; KeepAlive started pid $(pid_of "$1")"
 		;;

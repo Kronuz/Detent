@@ -102,7 +102,7 @@ health() { # PORT
 field() { # NAME JSON: a top-level field of a health document
 	"$python" -I -c 'import json, sys; print(json.loads(sys.argv[2]).get(sys.argv[1], ""))' "$1" "$2"
 }
-all_ready() { local p; for p in "${publisher[@]}"; do health "$p" | grep -q '"ready":true' || return 1; done; }
+all_ready() { local p; for p in "${publisher[@]}"; do health "$p" | grep '"ready":true' >/dev/null || return 1; done; }
 refused_hello() { grep -l 'version range' "$root"/voter*.log 2>/dev/null | head -n 1; }
 
 # The group agrees: every voter at the same committed index, revision and knob count, at WANT knobs.

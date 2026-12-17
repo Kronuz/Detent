@@ -34,7 +34,7 @@ cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release \
     -DDETENT_BUILD_TESTS=ON "-DCMAKE_C_FLAGS=$flags" "-DCMAKE_CXX_FLAGS=$flags" \
     "-DCMAKE_EXE_LINKER_FLAGS=${sanitize:+-fsanitize=$sanitize}" > /dev/null || no_verdict "configure failed"
 cmake --build "$build" -j4 --target "$target" > /dev/null || no_verdict "target does not build"
-ctest --test-dir "$build" -N -R "^$target\$" | grep -q -E "Test +#[0-9]+: $target\$" ||
+ctest --test-dir "$build" -N -R "^$target\$" | grep -E "Test +#[0-9]+: $target\$" >/dev/null ||
     no_verdict "ctest has no test $target"
 log=$build/ctest-mutant.log
 ctest --test-dir "$build" -R "^$target\$" --output-on-failure --timeout 600 > "$log" 2>&1

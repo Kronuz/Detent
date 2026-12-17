@@ -44,7 +44,7 @@ swap() { # COMPONENT BINDIR: restarts COMPONENT from BINDIR on its own directory
 		use_binaries "$2" relay
 		logs=$(wc -c <"$case_dir/relay-run/relay.log")
 		start_relay
-		if tail -c +$((logs + 1)) "$case_dir/relay-run/relay.log" | grep -q 'relay mirror table: layout'; then
+		if tail -c +$((logs + 1)) "$case_dir/relay-run/relay.log" | grep 'relay mirror table: layout' >/dev/null; then
 			note "$(tail -c +$((logs + 1)) "$case_dir/relay-run/relay.log" | grep 'relay mirror table: layout' | head -n 1)"
 			pass "relay: refused its mirror's layout once and rebuilt from upstream"
 		fi
