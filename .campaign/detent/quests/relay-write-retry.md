@@ -5,32 +5,28 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The relay test harness's `Run.write()` (tests/detent_relay/test_relay_service.py) resends a POST after an attempt's answer is lost (OSError, HTTPException, a non-200). When a resend of the same transaction answers `no_change`, `write()` confirms by value that the lost attempt applied it (a read-back of the namespace equals the transaction's operations) and returns it as applied, printing that it was resent after a lost answer. A first-attempt `no_change`, or a resend whose read-back differs, still fails the caller's `status == applied` check. This closes the failure test_relay_read_lease showed twice on CI macOS arm64 (rc5-freeze at Detent:d8191bd5 and Detent:faf14718: `transaction refused ... 'status': 'no_change', 'sequence': 114` in stopped()), which blocks rc5-freeze's CI.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A resend after a lost answer that the server answers `no_change` is confirmed by a read-back and returned as applied; a first-attempt `no_change` and a resend whose read-back differs still fail: a new test (tests/detent_relay/test_relay_write_retry*) that loses an answer after the server applied the write (a proxy that drops the response, or a forced client timeout), with a fails-without job at the code before the fix.
+- A2 The class: every caller of `write()` and every other helper in the harness that resends a POST is listed in the journal with file:line, and each goes through the one confirmed path; no caller loosens its own check (D152).
+- A3 A mutant of `write()` that accepts any `no_change` on a resend without the read-back is killed by A1's test (--fails-without).
+- A4 The suite passes at the landed code (a job tagged --for A4).
+- A5 [ci] CI is green at the landed commit, macOS arm64 included.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None: test harness only.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-17): pulled into the Release milestone ahead of D193's hold because rc5-freeze's CI is red on this harness defect; read-lease 20/20 at both the rc5-freeze head and main on the x86_64 host (jobs 261217-092701-30cad4, 261217-092703-01f658), so the defect shows only on CI's slower arm64 runners. Verify first how the server answers a resent sequence (the relay or authority code that returns `no_change`), and cite it.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, sonnet, medium.
