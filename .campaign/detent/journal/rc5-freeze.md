@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: ready for review
+State: waiting on jobs 261217-065835-70bc52 261217-065839-001306 261217-065851-f10e70 261217-065855-f3fa66 261217-060959-da652d 261217-061004-0244cc 261217-061007-428742
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,13 +24,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Read probe 7c577c whole (grep PASS/FAIL). Passes: submit at this head D9 `--for A2` (--force),
-   the suite (`campaign verify --for A1`), the plain release tests (A3/A4/A6: test_release_peers
-   runs peers.sh) and N4's consumer fails-without (prev_mutant.sh runs cross_version.sh's Python
-   consumer). Cancelled as superseded: 51c7a3 (suite), dfb537 (plain), 29a869 (N4). Standing:
-   da652d, 0244cc, 428742 (their scripts did not change).
-2. Then cite the jobs in Evidence and the findings table;
-   `campaign accept rc5-freeze correctness --confirm R1=<D9> R2=<suite> ...`.
+1. Round 11 gates at 7c230385 (code cb87f425): D9 70bc52 (--for A2, PREV=7c230385), suite 001306
+   (A1), plain f10e70 (A3/A4/A6, rerun of dfb537), N4 fails-without f3fa66 (replaces 29a869).
+   Standing from round 10: da652d, 0244cc, 428742. Read each whole (grep PASS/FAIL), cite in
+   Evidence and the findings table; `campaign accept rc5-freeze correctness --confirm R1=70bc52
+   N3=70bc52 ...`.
 
 ## Blocked on
 
