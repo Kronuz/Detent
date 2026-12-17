@@ -1,6 +1,6 @@
 # consensus-compat: journal
 
-State: fixing F1 F3 F4 N1 N4 (correctness review CHANGES at 1886e91)
+State: ready for review
 Quest: .campaign/detent/quests/consensus-compat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -68,11 +68,16 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   in hello_test). Tests: worker_test hostile_transfer_frames, driver_test write_version_knob,
   driver_close_test closed_unknown_hard, links_test version_floor. consensus:8ce8c18 hello.md
   (Received versions, shared-Host order, floor refusal) and 6 mutants. Probe 261216-191749-eed354.
+- consensus:fee72cb DTFT fetch frames named the same way (is_fetch_frame any version; codec_test,
+  hello_test is_transfer). Probe -191749-eed354 at a3607bd: worker, compat, lazy_noop, codec,
+  hello_*, links passed; driver (Sink hears the next range only after apply) and driver_close
+  (raw Store needs its inventory ready) failed: fixed in consensus:9cffd3c. Probe
+  261216-192153-b49a89 at 9cffd3c: driver, driver_close, codec, hello_*, links 8/8 passed.
 
 ## Next
 
-1. Probe 261216-191749-eed354 green, then: cancel a4a886/e2e109 (33107bd, superseded), submit
-   plain A1/A2-A4 runs, the six mutants' fails-without, `campaign verify --for A6`, push.
+1. When the round-5 jobs end: read each whole (a fails-without "failed" means the mutant
+   survived), paste `campaign brief`'s Evidence table, `campaign accept` needs the lead.
 
 ## Blocked on
 
@@ -94,22 +99,30 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 - Jobs examined: 261216-140553-eaa7f5 failed (compat_test's missing include, fixed in 94250e7);
   261216-142217-c077d2 failed (built nothing, superseded by a875102's probe).
 
-Sweep (msg-1340 (2)), callers catching only Corruption from a hello or stored-magic decode:
+Class (F1, F2, lead's ruling): a version this build does not know, received from a peer or read
+from storage, is a refusal by name at the receiving boundary, never a throw that escapes into a
+fence or a crash. Received sites (re-judged; round 5 at consensus:fee72cb), each with its
+value-checking test (hello.md "Received versions" has the same table):
 
-| Site | Decodes | Verdict |
-|---|---|---|
-| fuzz/hello_fuzz.cc:17 | decode_node_hello | fixed: HelloRefused, Unsupported caught |
-| fuzz/rpc_fuzz.cc:84 | transport RPC codec | no hello or stored magic reached: unchanged |
-| fuzz/fuzz_decoders.cc:125 | case 9 decode_node_hello | catches std::exception: unchanged |
-| transport/links.h:234,300,369 | read_hello | catch HelloRefused and Unsupported (round 1) |
-| transport/session.h:132 | Peers decode_hello | no catch; reads exactly 120 bytes; caller sees the refusal by name |
-| retained_state.h:69 | decode_membership (RFTM) | catches Corruption only, so Unsupported reaches recovery (msg-1344) |
-| core.h valid_entry | received append's RFTM | catches Unsupported: a refused frame |
-| transport/codec.h:219 | received frame's RFTM | Unsupported rethrown as Corruption naming it (rpc_fuzz.cc:84, links catch Corruption) |
-| test/lazy_noop_test.cc:383 | RFTHARD2 byte flips | Unsupported for byte 7, Corruption elsewhere, by value |
-| snapshot_channel.h:102,130 | RFTXFR01, RFTSNP (wire only) | still Corruption: unchanged |
-| worker.h:226,231,247 (recover) | RFTBCKP, RFTHARD | catch std::exception, fail, rethrow: Unsupported reaches the host |
-| driver.h:413 (recover) | RFTCLOS | no catch: Unsupported reaches the caller |
+| Site | Decodes | Verdict | Test |
+|---|---|---|---|
+| transport/codec.h control entry | append's RFTM | `received()`: Corruption `control entry: unsupported RFTM3: ...` | compat received_membership_versions (codec-passes-unsupported) |
+| core.h valid_entry | another transport's append RFTM | dropped, follower persists the next RFTM1 | compat received_membership_versions (core-throws-unknown-membership, F2) |
+| snapshot.h decode_snapshot (was "unchanged": F1) | Begin's RFTSNP02 embedded RFTM | `snapshot membership: unsupported RFTM3: ...`; session Closed, Worker unfenced | worker_test hostile_transfer_frames (snapshot-passes-unsupported) |
+| snapshot.h decode_snapshot (was "unchanged") | RFTSNP version | `snapshot descriptor: unsupported RFTSNP03: ...` (was unnamed framing) | worker_test hostile_transfer_frames, by value |
+| snapshot_channel.h frame_length, snapshot_transfer.h decode_transfer (was "unchanged") | RFTXFR version (Begin/Chunk/all) | `transfer frame: unsupported RFTXFR02: ...` (was "invalid frame magic") | worker_test hostile_transfer_frames, by value |
+| transport/host_transport.h is_transfer | RFTXFR family | any version is a transfer, so the channel names it (was RPC codec drop) | hello_test version |
+| transport/fetch.h decode_fetch, is_fetch_frame | Peers DTFT version | `fetch frame: unsupported DTFT0002: ...` (was unnamed) | codec_test fetch_frames, by value |
+| transport/peers.h:761 | Peers bulk transfer frames | same SnapshotChannel::receive | worker_test (Peers test file outside the set: ruling) |
+| links.h read_hello, session.h, hello_fuzz.cc | DTHL (node, Peers) | HelloRefused / Unsupported by name (round 1-2) | node_hello_test, hello_test (A1) |
+| rpc_fuzz.cc:84, fuzz_decoders.cc:125 | RPC codec, case 9 | catch Corruption / std::exception: unchanged, `received()` keeps them right | fuzz corpus in suite |
+| admission_join.h:564 | DTJN | JoinFault::version (admission.md): unchanged | admission tests |
+
+Stored sites (A3): RFTINIT/RFTJOIN/RFTBTCH/RFTHARD/RFTBCKP/RFTCLOS/RFTM judged first (compat
+stored_versions, unknown_storage_versions; retained_state.h:69 lets Unsupported through). Shared
+Host: worker.h recover now judges RFTHARD in `admit` before the reopen (F3, driver_close_test
+closed_unknown_hard, worker-skips-admit); RFTBCKP before the reopen is journal-reopen-after-restore's.
+driver.h:413 RFTCLOS: judged before open, Unsupported reaches the caller (compat stored_versions).
 
 Round 4 at consensus:33107bd (pushed; only compat_test.cc changed since 1886e91). Plain, exit
 kept: A1 261216-185215-a4a886, A2,A3 261216-185212-dd873b; A6 suite 261216-185222-e2e109; CI on
