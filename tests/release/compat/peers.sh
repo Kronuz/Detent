@@ -6,7 +6,7 @@
 # revision and knob count, and after a restart of all three the same again. Peers' hello, DTHL0001,
 # has no version range (consensus-compat): a mixed group shares it and must agree. A DTHL0002 hello
 # and a 121-byte one dialed to a HEAD voter's peer listener are refused: the connection closes with
-# nothing sent back (the decoder's names for them are test_peer_profile's; Peers logs none).
+# nothing sent back, and voter 2 logs Peers' name for each refusal (PeerOptions::refused).
 #   peers.sh PREV_BINDIR HEAD_BINDIR
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -105,27 +105,28 @@ field() { # NAME JSON: a top-level field of a health document
 }
 all_ready() { local p; for p in "${publisher[@]}"; do health "$p" | grep '"ready":true' >/dev/null || return 1; done; }
 
-# Each voter's committed entries by value: its /read of k1..kWANT, every key at the value written.
-values() { # PORT WANT
+# The group's committed entries by value: the leader's /read of k1..kWANT, every key at the value
+# written. Version 1 answers /read only at the leader (a follower answers source_not_leader).
+values() { # WANT
 	local keys
-	keys=$(seq -s, -f "\"$NAMESPACE:k%g\"" 1 "$2")
-	api "$config" "$1" read "\"namespace\":\"$NAMESPACE\",\"keys\":[$keys]" 2>/dev/null |
+	keys=$(seq -s, -f "\"$NAMESPACE:k%g\"" 1 "$1")
+	leader_api read "\"namespace\":\"$NAMESPACE\",\"keys\":[$keys]" |
 		"$python" -I -c 'import json, sys
 answer, want, ns = json.load(sys.stdin), int(sys.argv[1]), sys.argv[2]
 knobs = {k: v["default"] for k, v in answer["knobs"].items()}
-sys.exit(0 if knobs == {f"{ns}:k{i}": i for i in range(1, want + 1)} else 1)' "$2" "$NAMESPACE"
+sys.exit(0 if knobs == {f"{ns}:k{i}": i for i in range(1, want + 1)} else 1)' "$1" "$NAMESPACE"
 }
 # The group agrees: every voter at the same committed index, revision and knob count, at WANT knobs,
-# and each voter's entries the values written.
+# and the leader's entries the values written.
 agreed() { # WANT
 	local p doc first="" line
 	for p in "${publisher[@]}"; do
 		doc=$(health "$p") || return 1
 		line="$(field committed "$doc") $(field revision "$doc") $(field knobs "$doc")"
 		[ "$(field knobs "$doc")" = "$1" ] || return 1
-		values "$p" "$1" || return 1
 		if [ -z "$first" ]; then first=$line; elif [ "$line" != "$first" ]; then return 1; fi
 	done
+	values "$1" || return 1
 	echo "$first"
 }
 # Waits up to 30 s for the group to agree on WANT knobs and keeps that agreement in $agreement: the
@@ -179,14 +180,20 @@ dial silent "" 0
 sleep 2
 gone "$dial_pid" && fail "a dial that sends no hello was closed within 2 s: $(tr '\n' ' ' <"$root/dial-silent.err")"
 kill "$dial_pid" 2>/dev/null || true
-for hello in "DTHL0002 112" "DTHL0001 113"; do
-	read -r magic zeros <<<"$hello"
+# Each refusal is logged by Peers' name for it. Peers reads exactly 120 bytes, so the 121-byte hello's
+# first 120 (DTHL0001, node 0) are judged: the decoder's "121 bytes" name is test_peer_profile's.
+refused() { grep -F -q "detent-authority: peer refused: peer listener: $1" "$root/voter2.log"; }
+for hello in "DTHL0002 112|unsupported DTHL0002: this build reads DTHL0001 through DTHL0001" \
+	"DTHL0001 113|invalid peer hello"; do
+	reason=${hello#*|}
+	read -r magic zeros <<<"${hello%%|*}"
 	what="$magic, $((8 + zeros)) bytes"
 	dial "$magic-$zeros" "$magic" "$zeros"
 	wait_until 4 "voter 2 closes the connection of a $what hello" gone "$dial_pid"
 	[ ! -s "$root/dial-$magic-$zeros.out" ] ||
 		fail "voter 2 answered a $what hello with $(wc -c <"$root/dial-$magic-$zeros.out") bytes"
-	pass "voter 2's peer listener refuses a $what hello: closed, nothing sent back"
+	wait_until 4 "voter 2 logs the $what hello refused as '$reason'" refused "$reason"
+	pass "voter 2's peer listener refuses a $what hello: closed, nothing sent back, logged as '$reason'"
 done
 settle 8 "the voters still agree on 8 knobs after the refused hellos"
 

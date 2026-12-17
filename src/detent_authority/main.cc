@@ -364,6 +364,11 @@ int run(const std::vector<std::string>& args) {
 		if (!fitted.warning.empty()) L_WARNING("detent-authority: {}", fitted.warning);
 		try {
 			auto authority_options = std::move(authority_configuration);
+			// Peers names each refused hello or admission, "<site>: <why>"; the hook must not throw.
+			if (authority_options.peers)
+				authority_options.peers->refused = [](std::string_view why) {
+					try { L_WARNING("detent-authority: peer refused: {}", why); } catch (...) {}
+				};
 			const auto authority_network_timeout = authority_options.timeout;
 			const auto authority_bind = authority_options.publisher_bind.to_string();
 			const char* authority_mode = authority_options.peers ? "fixed-voter" : "single-voter";

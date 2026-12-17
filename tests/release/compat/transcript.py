@@ -7,7 +7,8 @@
                         --detent BIN --agent-config FILE [--sdk-only]
     transcript.py publish OUT --generation G --port P --ca CA --identity ENV --knobs KNOBS
     transcript.py store DIRECTORY OUT
-    transcript.py files --archive HISTORY --port P --relay-port R --ca CA --identity ENV --knobs KNOBS
+    transcript.py files --voter-archive TAR --relay-archive TAR
+        --port P --relay-port R --ca CA --identity ENV --knobs KNOBS
     transcript.py synced --port P --relay-port R --ca CA --identity ENV --knobs KNOBS
 
 PHASE is `authority` (the voter's routes) or `relay` (the relay's). `record` appends each exchange
@@ -30,6 +31,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import tarfile
 import time
 from pathlib import Path
 from typing import Any
@@ -489,9 +491,23 @@ def store_section(args: argparse.Namespace) -> int:
 
 def files(args: argparse.Namespace) -> int:
     """Every history file the authority's and the relay's layouts list, fetched through /history/file:
-    its size and SHA-256 the layout's, and an authority file's bytes the voter directory's."""
+    its size and SHA-256 the layout's, and its bytes the committed archive's: an authority file is
+    voter.tar's authority.history/NAME, a relay file one of relay.tar's mirror files. The archives,
+    not the running directories, since a server that rewrote a file would match its own copy."""
     knobs = json.loads(Path(args.knobs).read_text())
     ids = identity(args.identity)
+    with tarfile.open(args.voter_archive) as voter:
+        history = {
+            m.name.rsplit("/", 1)[1]: voter.extractfile(m).read()  # type: ignore[union-attr]
+            for m in voter.getmembers()
+            if m.isfile() and m.name.lstrip("./").startswith("authority.history/")
+        }
+    with tarfile.open(args.relay_archive) as relay:
+        mirror = {
+            relay.extractfile(m).read()  # type: ignore[union-attr]
+            for m in relay.getmembers()
+            if m.isfile() and m.name.rsplit("/", 1)[1].startswith("m-")
+        }
     failures = checked = 0
     for who, port, token in (("authority", args.port, "reader"), ("relay", args.relay_port, "relay")):
         client = Client(port, args.ca, ids)
@@ -505,7 +521,6 @@ def files(args: argparse.Namespace) -> int:
                 what = f"{who} {entry['name']} {file['name']}"
                 body = json_bytes({"namespace": entry["name"], "name": file["name"]})
                 status, _, data = client.send("POST", ROUTES["file"], token, body)
-                archived = Path(args.archive) / file["name"]
                 if status != 200:
                     print(f"FAIL files: {what}: status {status}")
                 elif len(data) != file["size"] or hashlib.sha256(data).hexdigest() != file["digest"]:
@@ -513,8 +528,10 @@ def files(args: argparse.Namespace) -> int:
                         f"FAIL files: {what}: {len(data)} bytes, SHA-256 {hashlib.sha256(data).hexdigest()}; "
                         f"the layout lists {file['size']} bytes, {file['digest']}"
                     )
-                elif who == "authority" and (not archived.is_file() or archived.read_bytes() != data):
-                    print(f"FAIL files: {what}: the answer is not {archived}'s bytes")
+                elif who == "authority" and history.get(file["name"]) != data:
+                    print(f"FAIL files: {what}: the answer is not voter.tar's authority.history/{file['name']}")
+                elif who == "relay" and data not in mirror:
+                    print(f"FAIL files: {what}: the answer is none of relay.tar's mirror files")
                 else:
                     checked += 1
                     continue
@@ -523,7 +540,7 @@ def files(args: argparse.Namespace) -> int:
         print("FAIL files: no history file listed")
         failures += 1
     if failures == 0:
-        print(f"PASS files: {checked} history files served as their layouts and the voter directory hold them")
+        print(f"PASS files: {checked} history files served as their layouts and voter.tar and relay.tar hold them")
     return 1 if failures else 0
 
 
@@ -539,7 +556,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["record", "replay", "publish", "state", "store", "files", "synced"])
     parser.add_argument("rest", nargs="*")
-    for option in ("--ca", "--identity", "--knobs", "--detent", "--agent-config", "--status-dir", "--archive"):
+    options = ("--ca", "--identity", "--knobs", "--detent", "--agent-config", "--status-dir")
+    for option in (*options, "--voter-archive", "--relay-archive"):
         parser.add_argument(option)
     parser.add_argument("--port", type=int)
     parser.add_argument("--relay-port", type=int)

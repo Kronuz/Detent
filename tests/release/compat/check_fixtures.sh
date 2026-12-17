@@ -56,7 +56,7 @@ fi
 collect_state "$root/state.json"
 check "the recovered state equals the fixtures'" compare state "$fixtures/state.json" "$root/state.json" \
 	--sections "authority read,authority layouts,relay layouts,sdk,status"
-check "every history file the layouts list is served as archived" transcript files --archive "$root/fixtures/state/authority.history" \
+check "every history file the layouts list is served as archived" transcript files --voter-archive "$fixtures/voter.tar" --relay-archive "$fixtures/relay.tar" \
 	--port "$port" --relay-port "$relay_port" --ca "$TLS/ca.pem" --identity "$IDENTITY_FILE" --knobs "$KNOBS"
 
 # BINDIR's agent writes on the store it read: one more publication, then `selected` decoded by

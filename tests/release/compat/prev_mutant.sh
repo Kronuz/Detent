@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # cross_version.sh's fails-without (A2): PREV is HEAD with PATCH applied (a changed frozen byte) and
 # its fixtures re-recorded by the mutant's own make_fixtures.sh, so only the frozen byte differs.
-# The forward and the backward case must each run and fail, naming a comparison (a FAIL line of its
-# own beside its verdict). Exits 1 when both do (the mutant is caught), 0 when either passes, and 126
-# with no verdict (the mutant does not build or record, or a case did not run to a verdict).
-#   prev_mutant.sh PATCH HEAD
+# The forward and the backward case (CASES "storage", the default), or PREV's C, Python and Rust
+# consumers on HEAD's library (CASES "consumer", a reader-visible value), must each run and fail,
+# naming a comparison (a FAIL line of its own beside its verdict). Exits 1 when all do (the mutant is
+# caught), 0 when one passes, and 126 with no verdict (the mutant does not build or record, or a case
+# did not run to a verdict).
+#   prev_mutant.sh PATCH HEAD [storage|consumer]
 set -uo pipefail
-usage="usage: prev_mutant.sh PATCH HEAD"
+usage="usage: prev_mutant.sh PATCH HEAD [storage|consumer]"
 patch=$(cd "$(dirname "${1:?$usage}")" 2>/dev/null && pwd)/${1##*/}
 [ -f "$patch" ] || { echo "NO VERDICT: prev-mutant: PATCH '$1' is not a file"; exit 126; }
 head=$(cd "${2:?$usage}" 2>/dev/null && pwd) || { echo "NO VERDICT: prev-mutant: HEAD '$2' is not a directory"; exit 126; }
+cases=${3:-storage}
+case $cases in storage | consumer) ;; *) echo "NO VERDICT: prev-mutant: CASES '$cases': $usage"; exit 126 ;; esac
 mkdir -p .scratch
 root=$(mktemp -d "$PWD/.scratch/prev-mutant.XXXXXX")
 prev=$root/prev
@@ -54,15 +58,28 @@ verdict() { # START VERDICT_PREFIX
 		inside && /^FAIL / && index($0, "FAIL cross-version: ") != 1 && !/^FAIL ([^ ]+: )?setup: / && !/^FAIL [^ ]+: (authority|relay|agent): / { named = 1; print "named: " $0 > "/dev/stderr" }
 		END { if (!done) print "none" }' "$root/cross.txt" | tail -n 1
 }
-forward=$(verdict "== forward: " "forward: HEAD on PREV")
-backward=$(verdict "storage stamps: " "backward: PREV")
-echo "forward: $forward, backward: $backward"
-if [ "$forward" = fail ] && [ "$backward" = fail ]; then
-	echo "MUTANT KILLED: ${patch##*/}: forward and backward both fail"
+# NAME=START|PREFIX per case of CASES
+if [ "$cases" = storage ]; then
+	checks=("forward=== forward: |forward: HEAD on PREV" "backward=storage stamps: |backward: PREV")
+else
+	checks=()
+	for consumer in C Python Rust; do
+		checks+=("$consumer=== consumer: PREV's $consumer |consumer: PREV's $consumer ")
+	done
+fi
+verdicts="" killed=1 none=0
+for check in "${checks[@]}"; do
+	what=${check%%=*} spec=${check#*=}
+	result=$(verdict "${spec%%|*}" "${spec#*|}")
+	verdicts="${verdicts:+$verdicts, }$what $result"
+	[ "$result" = fail ] || killed=0
+	[ "$result" != none ] || none=1
+done
+echo "$cases: $verdicts"
+if [ "$killed" = 1 ]; then
+	echo "MUTANT KILLED: ${patch##*/}: $cases cases all fail ($verdicts)"
 	exit 1
 fi
-if [ "$forward" = none ] || [ "$backward" = none ]; then
-	no_verdict "forward $forward, backward $backward"
-fi
-echo "MUTANT SURVIVED: ${patch##*/}: forward $forward, backward $backward (kept $root)"
+[ "$none" = 0 ] || no_verdict "$verdicts"
+echo "MUTANT SURVIVED: ${patch##*/}: $verdicts (kept $root)"
 exit 0

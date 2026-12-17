@@ -154,14 +154,21 @@ consumer_c() {
 	on_head "$root/consumer" "$root/consumer-store" "$(id -u)" $probes >>"$root/consumer-c.txt" || return 1
 	consumer_compare C "$root/consumer-c.txt"
 }
-python_binary() { sed -n 's/^Python3_EXECUTABLE:[A-Z]*=//p' "$prev_bin/build/CMakeCache.txt"; }
+# FindPython3 caches the interpreter as _Python3_EXECUTABLE unless the configure named Python3_EXECUTABLE.
+python_binary() {
+	local python
+	python=$(sed -n 's/^_\{0,1\}Python3_EXECUTABLE:[A-Z]*=//p' "$prev_bin/build/CMakeCache.txt" | head -n 1)
+	[ -x "$python" ] || { echo "FAIL cross-version: no Python3_EXECUTABLE in $prev_bin/build/CMakeCache.txt" >&2; return 1; }
+	echo "$python"
+}
 consumer_python() {
-	local probes module
+	local probes module python
 	consumer_store || return 1
 	probes=$(consumer_probes) || return 1
 	module=$(dirname "$(find "$prev_bin/build/bindings/python" -name 'detent*.so' | head -n 1)")
+	python=$(python_binary) || return 1
 	# shellcheck disable=SC2086 # one probe per word
-	PYTHONPATH=$module on_head "$(python_binary)" -I "$prev/tests/release/install/consumer.py" "$root/consumer-store" \
+	PYTHONPATH=$module on_head "$python" -I "$prev/tests/release/install/consumer.py" "$root/consumer-store" \
 		"$(id -u)" $probes >"$root/consumer-python.txt" || return 1
 	consumer_compare Python "$root/consumer-python.txt"
 }
@@ -178,11 +185,12 @@ consumer_rust() {
 }
 binding_tests() {
 	mkdir -p "$root/binding-tests"
-	local module testing
+	local module testing python
+	python=$(python_binary) || return 1
 	module=$(dirname "$(find "$prev_bin/build/bindings/python" -name 'detent*.so' | head -n 1)")
 	testing=$(find "$prev_bin/build/src/detent_testing" -name 'libdetent_testing.*' -type f | head -n 1)
 	PYTHONPATH=$module DETENT_TESTING_LIB=$testing DETENT_TEST_ROOT=$root/binding-tests \
-		DETENT_SCENARIOS=$prev/bindings/tests/scenarios.json on_head "$(python_binary)" "$prev/bindings/python/tests/test_detent.py" ||
+		DETENT_SCENARIOS=$prev/bindings/tests/scenarios.json on_head "$python" "$prev/bindings/python/tests/test_detent.py" ||
 		return 1
 	(cd "$prev/bindings/rust" && DETENT_BUILD_DIR=$prev_bin/build CARGO_TARGET_DIR=$root/rust-binding-target \
 		DETENT_SCENARIOS=$prev/bindings/tests/scenarios.json on_head cargo test --quiet)
