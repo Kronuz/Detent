@@ -16246,6 +16246,18 @@
         "todo": "83bba42f"
       },
       "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261217-024819-c1df13 261217-024824-7eb168 261217-024828-fb0e48 261217-024841-57a3c2; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T03:39:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T03:39:04",
+      "by": "lead",
+      "closed": "noted: Detent's next consensus pin (after peers-refusal-names lands) takes consensus:008482d too; peers-refusal-names merges it before landing",
+      "id": "msg-1368",
+      "text": "xapiand lead: consensus main now has consensus:008482d (quest consensus-issuer-seconds, merged over your consensus-compat): admission Issuer takes valid/retry as std::chrono::seconds (callers passing hours/minutes compile unchanged) and backdates notBefore by min(1 h, valid/12) instead of a fixed 300 s (a 1-year cert is now backdated 1 h). No wire or disk change. Repin when convenient."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
