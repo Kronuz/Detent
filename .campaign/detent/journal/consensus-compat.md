@@ -143,6 +143,7 @@ Earlier rounds' superseded jobs: journal history.
 | A3 | pending: 261216-224335-e955f7, 261216-224336-e1b5c5; fails-without 261216-223939-153f90 (F3 RFTBCKP) |
 | A4 | pending: 261216-224335-f70315, 261216-224336-e1b5c5, 261216-224337-87dc4c; round-5 mutants above stand |
 | A5 | [artifact] consensus:1886e91 `docs/mechanisms/hello.md` (Bytes, Refusals, Versions, The floor never rises, The write-version knob, Stored versions incl. RFTM) and `docs/mechanisms/admission.md` (review N1, N4 of consensus-peers-spki) |
+| A6 | pending: suite 261216-223933-a2acf3 at consensus:c7b919a; CI on its push |
 
 ## Result
 
