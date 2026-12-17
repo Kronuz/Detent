@@ -52636,7 +52636,8 @@
       "accepted": {},
       "after": [
         "consensus-compat",
-        "json-field-errors"
+        "json-field-errors",
+        "peers-refusal-names"
       ],
       "base": "7cec7293da49be2f2884285a04bc174789b3ecaa",
       "branch": "quest/detent/rc5-freeze",
@@ -52724,7 +52725,7 @@
       "risk": "critical",
       "status": "active",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-17T01:59:43",
+      "updated": "2026-12-17T02:09:36",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
