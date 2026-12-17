@@ -16336,6 +16336,21 @@
         "todo": "47e2b8f2"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-freeze (its journal waits on jobs 261217-065835-70bc52, 261217-065839-001306, 261217-065851-f10e70, 261217-065855-f3fa66, 261217-060959-da652d, 261217-061004-0244cc and 261217-061007-428742, which passed 2 min ago; new): `campaign status rc5-freeze`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-17T10:29:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-17T10:29:30",
+      "by": "campaign",
+      "closed": "answered relay-write-retry: option A, quest rewritten at cfb57c56",
+      "id": "msg-1373",
+      "settles": {
+        "todo": "b474becd"
+      },
+      "text": "to do, critical path first:\ntodo: answer relay-write-retry (its journal waits on the lead: blocked on lead: the resend premise is contradicted by the server code; it asks: Cited code (lead decides): - `no_change` is produced only by a FRESH evaluation: src/detent_authority/state.cc:383-385 (and state_application.cc:111-113): status Applied and nothing `changed` becomes NoChange, i.e. every mutation writes the value the key already holds. - A resent, already-applied s\u2026; new): `campaign status relay-write-retry`, answer it (`campaign message relay-write-retry TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
