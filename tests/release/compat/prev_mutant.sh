@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # cross_version.sh's fails-without (A2): PREV is HEAD with PATCH applied (a changed frozen byte) and
 # its fixtures re-recorded by the mutant's own make_fixtures.sh, so only the frozen byte differs.
-# The forward and the backward case must each fail. Exits 1 when both fail (the mutant is caught),
-# 0 when either passes or the run gives no verdict, printing which.
+# The forward and the backward case must each run and fail, naming a comparison (a FAIL line of its
+# own beside its verdict). Exits 1 when both do (the mutant is caught), 0 when either passes, and 126
+# with no verdict (the mutant does not build or record, or a case did not run to a verdict).
 #   prev_mutant.sh PATCH HEAD
 set -uo pipefail
 usage="usage: prev_mutant.sh PATCH HEAD"
@@ -13,7 +14,7 @@ root=$(mktemp -d "$PWD/.scratch/prev-mutant.XXXXXX")
 prev=$root/prev
 no_verdict() {
 	echo "NO VERDICT: prev-mutant: $1 (kept $root)"
-	exit 0
+	exit 126
 }
 git clone -q --shared --no-checkout "$head" "$prev" && git -C "$prev" checkout -q "$(git -C "$head" rev-parse HEAD)" ||
 	no_verdict "cannot clone HEAD"
@@ -41,12 +42,26 @@ git -C "$prev" -c user.name=prev-mutant -c user.email=prev-mutant@localhost comm
 	no_verdict "cannot commit the mutant"
 echo "PREV is HEAD with ${patch##*/}, fixtures re-recorded"
 "$head/tests/release/compat/cross_version.sh" "$prev" "$head" | tee "$root/cross.txt"
-grep -E '^FAIL ' "$root/cross.txt" | grep -v '^FAIL cross-version: ' | sed 's/^/named: /'
-forward=$(grep -c '^FAIL cross-version: forward:' "$root/cross.txt")
-backward=$(grep -c '^FAIL cross-version: backward:' "$root/cross.txt")
-if [ "$forward" != 0 ] && [ "$backward" != 0 ]; then
+# A case's verdict, read from its START line to its own verdict line: "pass", "fail" (it failed
+# naming a comparison) or "none" (it did not run, or failed with no FAIL line of its own; a harness
+# "setup:" line is not one).
+verdict() { # START VERDICT_PREFIX
+	awk -v start="$1" -v prefix="$2" '
+		index($0, start) == 1 { inside = 1; next }
+		inside && index($0, "PASS cross-version: " prefix) == 1 { print "pass"; done = 1; exit }
+		inside && index($0, "FAIL cross-version: " prefix) == 1 { print (named ? "fail" : "none"); done = 1; exit }
+		inside && /^FAIL / && index($0, "FAIL cross-version: ") != 1 && !/^FAIL ([^ ]+: )?setup: / { named = 1; print "named: " $0 > "/dev/stderr" }
+		END { if (!done) print "none" }' "$root/cross.txt" | tail -n 1
+}
+forward=$(verdict "== forward: " "forward: HEAD on PREV")
+backward=$(verdict "storage stamps: " "backward: PREV")
+echo "forward: $forward, backward: $backward"
+if [ "$forward" = fail ] && [ "$backward" = fail ]; then
 	echo "MUTANT KILLED: ${patch##*/}: forward and backward both fail"
 	exit 1
 fi
-echo "MUTANT SURVIVED: ${patch##*/}: forward failed $forward, backward failed $backward (kept $root)"
+if [ "$forward" = none ] || [ "$backward" = none ]; then
+	no_verdict "forward $forward, backward $backward"
+fi
+echo "MUTANT SURVIVED: ${patch##*/}: forward $forward, backward $backward (kept $root)"
 exit 0

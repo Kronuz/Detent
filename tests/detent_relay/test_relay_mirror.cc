@@ -594,7 +594,7 @@ int main(int argc, char **argv) {
 		behind(scratch / "behind");
 		chain(scratch);
 	} catch (const std::exception &error) {
-		std::fprintf(stderr, "test_relay_mirror: %s\n", error.what());
+		std::fprintf(stderr, "FAIL test_relay_mirror: %s\n", error.what());
 		return 1;
 	}
 	std::filesystem::remove_all(scratch);

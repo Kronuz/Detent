@@ -1,16 +1,20 @@
 #!/bin/bash
 # A release-freeze mutant (tests/release/compat/mutants/): applies PATCH, builds the four binaries and
-# TEST's own executable when it has one, and runs TEST through ctest (with its fixtures). Exits the
-# test's nonzero status when the mutant is killed, 0 when it survives, 126 with no verdict (the patch
-# does not apply or the build fails), as tests/ctest_mutant.sh. Builds RelWithDebInfo -O2 -g (D224).
+# the executable TEST's ctest command names, and runs TEST through ctest (with its fixtures). The
+# mutant is killed only when TEST ran and failed: ctest reports it Failed and its output holds a FAIL
+# line that is not a harness "setup:" one. Exits 1 when killed, 0 when TEST passes (it survives), and
+# 126 with no verdict: the patch does not apply, ctest has no TEST, a target does not build, or TEST
+# did not run or failed without a FAIL line (Not Run, a crash, a timeout). Builds RelWithDebInfo -O2 -g
+# (D224).
 #   tests/release/compat/mutant.sh PATCH TEST
 set -uo pipefail
 test $# -eq 2 || { echo "NO VERDICT: usage: $0 PATCH TEST"; exit 126; }
 patch=$1
 name=$2
 build=${RELEASE_MUTANT_BUILD:-.scratch/build-release-mutant}
+python=${PYTHON:-python3}
 no_verdict() {
-	echo "NO VERDICT: $patch: $1"
+	echo "NO VERDICT: $patch by $name: $1"
 	git apply -R "$patch" 2>/dev/null
 	exit 126
 }
@@ -22,15 +26,39 @@ cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DCMAKE_C_FLAGS_RELWIT
 	-DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=ON \
 	-DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF \
 	-DDETENT_BUILD_TESTS=ON >/dev/null || no_verdict "configure failed"
+# TEST's executable, when its command runs one this build makes: that target is built by name.
+executable=$(ctest --test-dir "$build" -R "^$name\$" --show-only=json-v1 | "$python" -I -c '
+import json, sys
+tests = json.load(sys.stdin)["tests"]
+if len(tests) != 1:
+    sys.exit(1)
+print(tests[0]["command"][0])') || no_verdict "ctest has no test $name"
 targets="detent-reader detent-agent detent-authority detent-relay"
-if cmake --build "$build" --target help | grep -q "^\.\.\. $name\$\|: $name\$\| $name\$"; then targets="$targets $name"; fi
-cmake --build "$build" -j4 --target $targets >/dev/null || no_verdict "the binaries do not build"
-ctest --test-dir "$build" -R "^$name\$" --output-on-failure --timeout 900
-status=$?
+case $executable in
+"$(cd "$build" && pwd)"/*) targets="$targets ${executable##*/}" ;;
+esac
+echo "building $targets"
+# shellcheck disable=SC2086 # one target per word
+cmake --build "$build" -j4 --target $targets >/dev/null || no_verdict "$targets do not build"
+log=$build/mutant-ctest.log
+ctest --test-dir "$build" -R "^$name\$" --output-on-failure --timeout 900 >"$log" 2>&1
+cat "$log"
 git apply -R "$patch"
-if test "$status" -ne 0; then
-	echo "MUTANT KILLED: $patch by $name (status $status)"
-else
+# TEST's result line, then its own output (ctest prints it after that line).
+result=$(grep -E "Test +#[0-9]+: $name " "$log" | tail -n 1)
+own=$(sed -n "/Test  *#[0-9]*: $name /,\$p" "$log" | sed 1d)
+case $result in
+*" Passed"*)
 	echo "MUTANT SURVIVED: $patch, $name passes"
-fi
-exit "$status"
+	exit 0
+	;;
+*"***Failed"*)
+	named=$(grep '^FAIL' <<<"$own" | grep -v -E '^FAIL ([^ ]+: )?setup: ' | head -n 1)
+	if [ -n "$named" ]; then
+		echo "MUTANT KILLED: $patch by $name: $named"
+		exit 1
+	fi
+	no_verdict "$name failed without a FAIL line"
+	;;
+esac
+no_verdict "$name did not run to a verdict: ${result:-no result line}"

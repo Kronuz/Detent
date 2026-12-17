@@ -3,7 +3,8 @@
 # Runs BINDIR's binaries on a release's fixtures (tests/release/compat/README.md): the SDK reads the
 # agent store first; then the authority recovers the voter directory, the relay starts on its mirror
 # and the agent on its store, and their state must equal FIXTURES/state.json (a relay or agent that
-# refuses its directory's layout once and rebuilds is reported and passes). Then a fresh authority and
+# refuses its directory's layout once and rebuilds is reported and passes); one more publication, and
+# the agent store BINDIR's agent wrote must follow the fixture's by value. Then a fresh authority and
 # relay of the same identity answer FIXTURES/transcript.jsonl's requests with the recorded answers.
 #   check_fixtures.sh BINDIR FIXTURES
 set -euo pipefail
@@ -47,13 +48,29 @@ fi
 start_agent
 wait_until "$READY_SECONDS" "agent: holds every namespace at the authority's revision" agent_current
 pass "agent: holds every namespace at the authority's revision"
+agent_refused=0
 if grep -qi 'layout' "$root/fixtures/agent-run/agent.log" 2>/dev/null; then
 	note "$(grep -i 'layout' "$root/fixtures/agent-run/agent.log" | head -n 1)"
+	agent_refused=1
 fi
 collect_state "$root/state.json"
 check "the recovered state equals the fixtures'" compare state "$fixtures/state.json" "$root/state.json" \
 	--sections "authority read,authority layouts,relay layouts,sdk,status"
+
+# BINDIR's agent writes on the store it read: one more publication, then `selected` decoded by
+# release 1's layout, the `change` words and the leases by value.
+transcript publish "$root/written.jsonl" --generation 2 --port "$port" --ca "$TLS/ca.pem" \
+	--identity "$IDENTITY_FILE" --knobs "$KNOBS" || fail "the upgrade transactions on the recovered authority"
+wait_until "$READY_SECONDS" "relay: serves the authority's layouts" \
+	transcript synced --port "$port" --relay-port "$relay_port" --ca "$TLS/ca.pem" --identity "$IDENTITY_FILE" --knobs "$KNOBS"
+wait_until "$READY_SECONDS" "agent: holds the publication" agent_current
 stop_all
+transcript store "$root/fixtures/agent-state" "$root/written.json"
+if [ "$agent_refused" = 1 ]; then
+	note "the agent refused its store and rebuilt it: no written-table comparison"
+else
+	check "the agent store it wrote follows the fixture's by value" compare written "$fixtures/state.json" "$root/written.json"
+fi
 
 # The transcript: a fresh authority and relay of the same identity answer the recorded requests.
 fixture_configs replay "$fixtures/identity.env"

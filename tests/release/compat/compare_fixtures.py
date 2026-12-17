@@ -5,6 +5,7 @@
     compare_fixtures.py transcript RECORDED REPLAYED
     compare_fixtures.py consumer STATE CONSUMER_OUTPUT
     compare_fixtures.py sets FIXTURES REGENERATED   (two runs' sets: ids mapped)
+    compare_fixtures.py written STATE STORE         (STATE's agent store after one more publication)
 
 Prints one FAIL line per difference and one PASS line per section or exchange that matches; exits 1
 on any FAIL. Everything is compared exactly except the fields VOLATILE names, each with its reason.
@@ -126,6 +127,71 @@ def decode_fragments(data: bytes) -> list[dict[str, Any]]:
         )
         at += 96 + encoded
     return out
+
+
+def decode_store_table(data: bytes) -> dict[str, Any]:
+    """The agent store's `selected` (DTTABLE1 layout 4, docs/LOCAL_IMAGE_FORMAT.md, big-endian) as
+    plain values, its table digest and page digests checked; raises ValueError."""
+    if len(data) < 12 or data[:8] != b"DTTABLE1":
+        raise ValueError("not a DTTABLE1 table")
+    layout = int.from_bytes(data[8:12], "big")
+    if layout != 4:
+        return {"layout": layout}
+    if len(data) < 72 + 32 or any(data[68:72]):
+        raise ValueError("DTTABLE1 header")
+
+    def big(at: int, width: int) -> int:
+        return int.from_bytes(data[at : at + width], "big")
+
+    count, pages = big(12, 4), big(60, 4)
+    table: dict[str, Any] = {
+        "layout": layout,
+        "count": count,
+        "sequence": big(16, 8),
+        "directory": {"cluster": data[24:40].hex(), "position": big(40, 8)},
+        "profile": {"semantic_id": big(48, 4), "required_capabilities": big(52, 8)},
+        "pages": pages,
+        "slots": big(64, 4),
+        "entries": [],
+    }
+    at, digests = 72, []
+    for _ in range(pages):
+        digests.append(data[at : at + 32])
+        at += 33 + data[at + 32]
+    if hashlib.sha256(data[:at]).digest() != data[at : at + 32]:
+        raise ValueError("DTTABLE1 table digest")
+    page_at = at + 32
+    for k, page_digest in enumerate(digests):
+        end = page_at + 4096 if k + 1 < pages else len(data)
+        if hashlib.sha256(data[page_at:end]).digest() != page_digest:
+            raise ValueError(f"DTTABLE1 page {k} digest")
+        at = page_at
+        while at < end and data[at]:
+            name_end = at + 1 + data[at]
+            fields = data[name_end : name_end + 136]
+            if len(fields) != 136:
+                raise ValueError("DTTABLE1 truncated entry")
+            table["entries"].append(
+                {
+                    "name": data[at + 1 : name_end].decode(),
+                    "cursor": {
+                        "cluster": fields[0:16].hex(),
+                        "incarnation": fields[16:32].hex(),
+                        "position": int.from_bytes(fields[32:40], "big"),
+                    },
+                    "slot": int.from_bytes(fields[40:44], "big"),
+                    "generation": fields[44:60].hex(),
+                    "ordinal": int.from_bytes(fields[60:64], "big"),
+                    "root_length": int.from_bytes(fields[64:72], "big"),
+                    "root": fields[72:104].hex(),
+                    "read": fields[104:136].hex(),
+                }
+            )
+            at = name_end + 136
+        page_at = end
+    if len(table["entries"]) != count:
+        raise ValueError(f"DTTABLE1 {len(table['entries'])} entries, the header says {count}")
+    return table
 
 
 def key_paths(value: Any, prefix: str = "") -> set[str]:
@@ -320,7 +386,8 @@ def compare_transcript(
 
 def store_shape(store: dict[str, Any]) -> dict[str, Any]:
     """An agent store across runs: its generation and segment ids are random, so each suffix's count
-    and modes, the `change` word count and the leases' bytes."""
+    and modes, the `change` word count, the leases' bytes, and `selected` without its generation ids,
+    hashes and sequence (the agent's cycle count follows the run's timing)."""
     shape: dict[str, Any] = {"mode": store["mode"], "suffixes": {}}
     for name, entry in sorted(store["files"].items()):
         suffix = name.rsplit(".", 1)[1] if name.startswith(("generation-", "segment-")) else name
@@ -331,7 +398,52 @@ def store_shape(store: dict[str, Any]) -> dict[str, Any]:
             info.setdefault("words", []).append([word > 0 for word in entry["words"]])
         if "bytes" in entry:
             info.setdefault("bytes", []).append(entry["bytes"])
+        if "table" in entry:
+            table = {k: v for k, v in entry["table"].items() if k not in ("sequence", "entries")}
+            table["entries"] = [
+                {k: v for k, v in e.items() if k not in ("generation", "root", "read")}
+                for e in entry["table"].get("entries", [])
+            ]
+            info["table"] = table
     return shape
+
+
+def compare_written(fixture: dict[str, Any], written: dict[str, Any]) -> int:
+    """The agent store after a binary read the fixture's store and wrote one publication on it
+    (check_fixtures.sh): `selected` decoded by release 1's layout follows the fixture's table field
+    by field, every changed slot's `change` word advanced, and each entry's generation has its
+    `.image`, `.live` and empty `.lease`."""
+    c = Comparison()
+    before, after = fixture["files"]["selected"]["table"], written["files"]["selected"]["table"]
+    c.same("written table: layout", before["layout"], after["layout"])
+    if after.get("sequence", 0) <= before["sequence"]:
+        c.fail(f"written table: sequence {after.get('sequence')} does not follow the fixture's {before['sequence']}")
+    for field in ("directory", "profile", "slots", "count"):
+        c.same(f"written table: {field}", before[field], after.get(field))
+    old = {e["name"]: e for e in before["entries"]}
+    new = {e["name"]: e for e in after.get("entries", [])}
+    c.same("written table: namespaces", sorted(old), sorted(new))
+    words_before = fixture["files"]["change"]["words"]
+    words_after = written["files"]["change"]["words"]
+    if len(words_after) < 1 + after.get("slots", 0):
+        c.fail(f"written change: {len(words_after)} words for {after.get('slots')} slots")
+    for name in sorted(set(old) & set(new)):
+        a, b = old[name], new[name]
+        c.same(f"written table: {name} slot", a["slot"], b["slot"])
+        c.same(f"written table: {name} cursor cluster", a["cursor"]["cluster"], b["cursor"]["cluster"])
+        if b["cursor"]["position"] <= a["cursor"]["position"] or b["generation"] == a["generation"]:
+            c.fail(f"written table: {name} did not take the publication: {a['cursor']} -> {b['cursor']}")
+        slot = 1 + b["slot"]
+        if slot >= len(words_after) or words_after[slot] <= words_before[slot]:
+            c.fail(f"written change: {name}'s word {slot} did not advance from {words_before[slot]}")
+        for suffix in ("image", "live", "lease"):
+            if f"generation-{b['generation']}.{suffix}" not in written["files"]:
+                c.fail(f"written store: {name}'s generation-{b['generation']}.{suffix} is missing")
+        lease = written["files"].get(f"generation-{b['generation']}.lease", {})
+        c.same(f"written store: {name}'s lease bytes", "", lease.get("bytes"))
+    if c.failures == 0:
+        print(f"PASS written: sequence {before['sequence']} -> {after['sequence']}, {len(new)} namespaces advanced")
+    return c.failures
 
 
 def compare_sets(a_dir: str, b_dir: str) -> int:
@@ -394,6 +506,9 @@ def main(argv: list[str]) -> int:
             failures = compare_consumer(json.load(a), b.read())
     elif len(argv) == 3 and argv[0] == "sets":
         failures = compare_sets(argv[1], argv[2])
+    elif len(argv) == 3 and argv[0] == "written":
+        with open(argv[1], encoding="utf-8") as a, open(argv[2], encoding="utf-8") as b:
+            failures = compare_written(json.load(a)["agent store"], json.load(b)["agent store"])
     else:
         print(__doc__)
         return 2

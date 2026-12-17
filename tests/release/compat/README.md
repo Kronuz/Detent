@@ -16,7 +16,7 @@ corpus `knobs.json`:
 | `knobs.json` | The knob corpus: every definition shape (default, group overrides, a percentage, a group percentage, the int64 bounds), across two namespaces, with a deletion, a whole-definition replacement, preconditions that apply and one that conflicts; the SDK probes (`reads`); and the transactions the round trip's HEAD writes (`upgrade`) |
 | `identity.env` | The cluster, group and epoch and three throwaway tokens; certificates are made fresh at each run |
 | `voter.tar`, `relay.tar`, `agent.tar` | The authority's directory (journal and history), the relay's mirror and the agent's store, archived with their modes: git keeps no directory modes, and the store and the mirror refuse a group-writable directory |
-| `state.json` | What the running daemons held: the authority's `/read` of every key, its `/history/layouts` and the relay's (decoded), what `detent get` reads for each probe, each daemon's `--status` by shape, and the agent store by value (each name's mode and size, the `change` words, each `.lease`'s bytes) |
+| `state.json` | What the running daemons held: the authority's `/read` of every key, its `/history/layouts` and the relay's (decoded), what `detent get` reads for each probe, each daemon's `--status` by shape, and the agent store by value (each name's mode and size, the `change` words, each `.lease`'s bytes, and `selected` decoded by release 1's layout) |
 | `transcript.jsonl` | Every route's request and answer, at the authority and at the relay, refusals included |
 
 Regenerate them at the candidate commit, from its build:
@@ -39,18 +39,18 @@ state and stops all three with SIGTERM. A build keeps the fixtures of the previo
 | Script | Use |
 | --- | --- |
 | `make_fixtures.sh [--record] BINDIR OUT` | Writes OUT's fixtures from `OUT/knobs.json` |
-| `check_fixtures.sh BINDIR FIXTURES` | BINDIR's SDK reads the extracted agent store; then BINDIR's authority recovers the voter directory, its relay starts on the mirror and its agent on the store, and their state must equal `state.json`; then a fresh authority and relay of the same identity answer the transcript's requests as recorded |
+| `check_fixtures.sh BINDIR FIXTURES` | BINDIR's SDK reads the extracted agent store; then BINDIR's authority recovers the voter directory, its relay starts on the mirror and its agent on the store, and their state must equal `state.json`; after one more publication, the agent store BINDIR's agent wrote must follow the fixture's by value (`selected`'s sequence, directory, profile, slots and namespaces, each changed slot's `change` word, each entry's files and empty lease); then a fresh authority and relay of the same identity answer the transcript's requests as recorded |
 | `fixture_roundtrip.sh PREV_BIN HEAD_BIN KNOBS` | The round trip on one set of directories, below |
 | `compare_fixtures.py state A B [--sections S]`, `transcript A B`, `sets A B`, `consumer STATE OUT` | The comparisons, one `FAIL` line per difference: `sets` compares two runs' fixture sets with their random ids mapped |
 | `transcript.py record/replay/publish/state/store/synced` | The HTTP side and the agent store: recording, replaying, publishing, collecting the state |
 | `test_release_fixtures` (ctest) | `check_fixtures.sh` on the build's binaries and the committed set |
 | `cross_version.sh PREV HEAD` | D9's cross-version job, below |
-| `prev_mutant.sh PATCH HEAD` | The job's fails-without: PREV is HEAD with PATCH and its fixtures re-recorded; forward and backward must each fail (exit 1) |
+| `prev_mutant.sh PATCH HEAD` | The job's fails-without: PREV is HEAD with PATCH and its fixtures re-recorded; forward and backward must each run and fail naming a comparison (exit 1); 0 when either passes; 126, no verdict, when the mutant does not build or record or a case did not run to a verdict |
 | `config_corpus.sh BINDIR CORPUS [KEYS_OF]`, `config_strict.sh BINDIR CORPUS` | The daemons start on the rendered corpus (`tests/release/fixtures/config/`); each loader refuses an unknown key in each object |
 | `cli_flags.sh PREV HEAD_BINDIR`, `cli_flags.sh --record GOLDEN BINDIR` | PREV's flags, `--version` line and exit codes held by HEAD; PREV is a bindir or a golden (`release-1/cli/`) |
 | `operator.sh BINDIR GOLDEN [--record]` | Environment variables, file locations, flags over environment over file, `detent get`'s golden (`release-1/operator/`) |
 | `peers.sh PREV_BIN HEAD_BIN` | Two HEAD voters and one PREV voter commit the same entries |
-| `mutant.sh PATCH TEST` | One frozen-family mutant (`mutants/`) and the ctest that must kill it |
+| `mutant.sh PATCH TEST` | One frozen-family mutant (`mutants/`) and the ctest that must kill it: builds TEST's executable by name; killed (exit 1) only when ctest reports TEST Failed and its output holds a FAIL line that is not a harness `setup:` one; 0 when TEST passes; 126, no verdict, otherwise (Not Run, a crash, a timeout, no such test, no build) |
 | `test_peer_profile` (ctest) | The peer profile fingerprint's input bytes against `release-1/peer-profile.hex` |
 
 ## The cross-version job

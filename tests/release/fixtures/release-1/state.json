@@ -58,7 +58,52 @@
    },
    "selected": {
     "mode": "0o600",
-    "size": 420
+    "size": 420,
+    "table": {
+     "count": 2,
+     "directory": {
+      "cluster": "00000000000000000000000000000000",
+      "position": 0
+     },
+     "entries": [
+      {
+       "cursor": {
+        "cluster": "47363386e0d7ab6423e3b5a83bcca2fa",
+        "incarnation": "0b6f899dd8e22bed3d2b3b510966b29f",
+        "position": 2
+       },
+       "generation": "61363e81cc347b3f5d224fb774bf689a",
+       "name": "app",
+       "ordinal": 0,
+       "read": "8ab2f7dba4faea6e976c265f0b2e24e7d834588d021b59bfe3754d7a645ce9bd",
+       "root": "392cd94ff463bd9301edeef7187e4e7e72d755c5f949e17c3b16a1f7104f8a4b",
+       "root_length": 320,
+       "slot": 0
+      },
+      {
+       "cursor": {
+        "cluster": "47363386e0d7ab6423e3b5a83bcca2fa",
+        "incarnation": "c8bb381d5dc0f1967c670fa541cfbe97",
+        "position": 2
+       },
+       "generation": "e1a2d758631c9d7e6a837aa679be996c",
+       "name": "svc",
+       "ordinal": 0,
+       "read": "317ee11f8d43a034c8879bd90280e909e49ba03b1376de789d7f5bddfc89fb10",
+       "root": "d9b64c6ca2bad412eae904f7884524f9d5755f83b06f53c5092fed266bddbd83",
+       "root_length": 320,
+       "slot": 1
+      }
+     ],
+     "layout": 4,
+     "pages": 1,
+     "profile": {
+      "required_capabilities": 1,
+      "semantic_id": 1
+     },
+     "sequence": 2,
+     "slots": 2
+    }
    }
   },
   "mode": "0o700"

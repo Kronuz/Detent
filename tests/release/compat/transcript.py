@@ -455,7 +455,8 @@ def state(args: argparse.Namespace) -> int:
 
 
 def store(directory: Path) -> dict[str, Any]:
-    """The agent store by value: each name's mode and size, the `change` words and each `.lease`."""
+    """The agent store by value: each name's mode and size, the `change` words, each `.lease` and
+    `selected` decoded by release 1's layout."""
     out: dict[str, Any] = {"mode": oct(directory.stat().st_mode & 0o7777), "files": {}}
     for path in sorted(directory.iterdir()):
         info = path.stat()
@@ -465,9 +466,13 @@ def store(directory: Path) -> dict[str, Any]:
             entry["words"] = [int.from_bytes(data[i : i + 8], sys.byteorder) for i in range(0, len(data), 8)]
         elif path.suffix == ".lease":
             entry["bytes"] = path.read_bytes().hex()
+        elif path.name == "selected":
+            entry["table"] = compare.decode_store_table(path.read_bytes())
         out["files"][path.name] = entry
-    if "change" not in out["files"] or not any(name.endswith(".lease") for name in out["files"]):
-        raise SystemExit(f"FAIL agent store {directory}: no `change` word file or no `.lease` file")
+    if "selected" not in out["files"] or "change" not in out["files"]:
+        raise SystemExit(f"FAIL agent store {directory}: no `selected` table or no `change` word file")
+    if not any(name.endswith(".lease") for name in out["files"]):
+        raise SystemExit(f"FAIL agent store {directory}: no `.lease` file")
     return out
 
 
