@@ -1,6 +1,6 @@
 # peers-refusal-names: journal
 
-State: waiting on jobs 261217-031521-1ac623 261217-031525-6d2904 261217-031529-cd5222 261217-031533-d7c5ff 261217-031549-ca1dc4 261217-031557-f9467d 261217-031600-c0174a 261217-024208-caaff5 261217-024212-66e284 (round 2 pushed at consensus 45d84b6)
+State: ready for review (round 2 at consensus 45d84b6, merged with main 008482d at 514f008; all round-2 jobs passed, re-review APPROVE accepted at 514f008)
 Quest: .campaign/detent/quests/peers-refusal-names.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
