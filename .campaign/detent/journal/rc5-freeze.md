@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: working (round 11: probe 261217-064823-7c577c at cb87f425 before any gate)
+State: ready for review
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
