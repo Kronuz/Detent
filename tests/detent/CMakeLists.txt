@@ -3,6 +3,7 @@ set(DETENT_TESTS
   test_hash_golden
   test_json_patch
   test_json_strings
+  test_json_fields
   test_flat_map
   test_duplicate_precedence
   test_one_knob_differential)

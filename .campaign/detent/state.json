@@ -15955,6 +15955,21 @@
         "todo": "7682bc1f"
       },
       "text": "to do, critical path first:\ntodo: review rc5-freeze (its journal says waiting on jobs 261216-153252-54c0f1 261216-153258-40c461 261216-153303-e08f1c 261216-153307-510126 261216-153313-12423d 261216-153318-f5b89d 261216-153323-d3b662 261216-153328-cc5ca7 261216-153333-f96d45 261216-153338-60c589 261216-153342-522d02; then launch its correctness and design review; required probes, the last round's Not run: design: - No build or ctest of the freeze, no D9 and no fixtures. - No dry run with a token that lacks write access. F11's claim that GitHub refuses the receive-pack handshake without write access is GitHub's documented behavior; I did not observe it. - Nothing on Linux or FreeBSD. - The branch's relay rule, refusal text, ABI test, configuration corpus and journal are the correctness lens's; I read only the three files listed above, to calibrate A4 and A5. - I did not inspect a built Python extension for the install name it records; F7 rests on how it links.; new): `campaign set rc5-freeze status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-16T17:21:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-16T17:21:33",
+      "by": "campaign",
+      "closed": "landed Detent:c653c78b (merge Detent:8fbc1506)",
+      "id": "msg-1348",
+      "settles": {
+        "todo": "720e196b"
+      },
+      "text": "to do, critical path first:\ntodo: land json-field-errors (nothing keeps it from landing; new): `campaign land json-field-errors`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -40412,18 +40427,54 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-16T17:22:24",
+          "ci": {
+            "commit": "0af128d864e0d4eb8b86b73b2ad8f96b967a839f",
+            "runs": [
+              49944687038,
+              49944686577
+            ]
+          },
+          "commit": "8fbc150657ff338173a1db2fb01440f890430dba",
+          "criteria": {
+            "A1": "261216-164710-e5ffa3",
+            "A2": "261216-164740-0d25e6; fails without: 261216-164717-753db1",
+            "A3": "261216-164740-0d25e6; fails without: 261216-164717-753db1",
+            "A4": "artifact, `docs/USAGE.md` and `site/src/content/docs/guides/managed-delivery.md` (the only pages on the refusal; they say \"Unknown or duplicate fields are rejected\", still true, no quoted message): `grep -rn \"unknown or duplicate\" docs site` returns nothing (rc 1) at e1412a8c; `grep -rn \"unknown or duplicate\" src include tests` also returns nothing"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "0af128d864e0d4eb8b86b73b2ad8f96b967a839f",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261216-164710-e5ffa3",
+              "level": "light",
+              "seconds": 1229.2,
+              "state": "done",
+              "what": "json-field-errors check suite at 0af128d864e0"
+            }
+          ],
+          "final": true,
+          "from": "707a02baf81599a33c2414d46dc8c4be9880943c",
+          "reason": "",
+          "tested": "c653c78b8f76281516280c4b1864be628224e3a3"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "off_release": "rc5-freeze A4 freezes refusal text that names the key; the loaders must name it before the freeze, not change it after (review F10)",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Every JSON field refusal names the field, through one shared helper",
-      "updated": "2026-12-16T15:35:42",
-      "worktree": "../Detent-wt/detent/json-field-errors"
+      "updated": "2026-12-16T17:22:42",
+      "worktree": ""
     },
     "last-mile-reads": {
       "accepted": {

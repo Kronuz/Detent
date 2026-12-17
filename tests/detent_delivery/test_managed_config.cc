@@ -127,6 +127,33 @@ int main(int argc, char **argv) {
 		check(load().disk.residency_cap == detent::local::ResidencyCap{1048576, 8});
 		object.RemoveMember("residency_bytes");
 		object.RemoveMember("residency_files");
+		// A refusal names the field.
+		auto refusal = [&] {
+			try {
+				load();
+			} catch (const std::invalid_argument &error) {
+				return std::string(error.what());
+			}
+			return std::string();
+		};
+		object.AddMember("bogus", 1, object.GetAllocator());
+		write();
+		rejected();
+		check(refusal() == R"(managed configuration: unknown field "bogus")");
+		object.RemoveMember("bogus");
+		object.AddMember("heap_bytes", 1073741824, object.GetAllocator());
+		object.AddMember("heap_bytes", 1073741824, object.GetAllocator());
+		write();
+		check(refusal() == R"(managed configuration: duplicate field "heap_bytes")");
+		object.RemoveMember("heap_bytes");
+		object.RemoveMember("heap_bytes");
+		rapidjson::Value token(object["token"], object.GetAllocator());
+		object.RemoveMember("token");
+		write();
+		check(refusal() == R"(managed configuration: missing field "token")");
+		object.AddMember("token", token, object.GetAllocator());
+		write();
+		check(refusal().empty());
 		object.AddMember("quorum_refresh_ms", 1000, object.GetAllocator());
 		write();
 		rejected();
