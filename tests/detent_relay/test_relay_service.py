@@ -38,6 +38,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
 from ports import lease_ports  # noqa: E402
+from test_relay_write_retry import churn_changes_every_write  # noqa: E402
+from test_relay_write_retry_ops import churn_operations  # noqa: E402
 
 CONTEXT = {
     "cluster": "63" + "00" * 15,
@@ -523,16 +525,7 @@ class Run:
         for step in range(count):
             name = "d" if step % 9 == 4 else NAMES[step % 3]
             self.sequence += 1
-            operations = [
-                {
-                    "key": f"{name}:k{(step + salt) % 5}",
-                    "value": {"default": step * 7 + salt},
-                }
-            ]
-            if step % 11 == 10:
-                operations.append(
-                    {"key": f"{name}:k{(step + salt + 1) % 5}", "value": None}
-                )
+            operations = churn_operations(name, step, salt, self.sequence)
             receipt = self.write(
                 "/transactions",
                 {
@@ -942,6 +935,8 @@ def converged_probe() -> int:
 def main() -> int:
     if os.environ.get("RELAY_SERVICE_CONVERGED_PROBE"):
         return converged_probe()
+    if churn_changes_every_write():
+        return 1
     run = Run(*(Path(argument).resolve() for argument in sys.argv[1:5]))
     try:
         run.voters()
