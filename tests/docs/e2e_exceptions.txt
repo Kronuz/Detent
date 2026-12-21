@@ -3,7 +3,9 @@
 # a listed block that has an assertion block or does not exist, so area quests delete a line when
 # they make the example runnable and assert it.
 welcome#1 -- the authority does not exist until the Quick-start; reference/http-api/health#1 runs the same request
-quickstart#1 -- clones from GitHub and builds; the runner builds this checkout instead
+quickstart#1 -- brew install of the released package; the runner uses its own build
+quickstart#2 -- dnf install of a released RPM; the runner uses its own build
+quickstart#3 -- clones from GitHub and builds; the runner builds this checkout instead
 next#1 -- stops the daemons the later reference pages query; the runner stops its own at the end of the run
 installation#1 -- brew install of the released package
 installation#2 -- dnf install of a released RPM

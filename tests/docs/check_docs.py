@@ -633,6 +633,11 @@ RULE_LINES: tuple[tuple[str, str, str], ...] = (
         "the e2e run starts the agent from this file",
     ),
     (
+        "site/src/content/docs/quickstart.md",
+        "chmod 600 certs/authority-key.pem",
+        "the e2e run starts the authority with this key",
+    ),
+    (
         "site/src/content/docs/guides/durable-authority.md",
         "chmod 600 detent-authority.json authority-secrets.json",
         "the guide's authority starts from these files",

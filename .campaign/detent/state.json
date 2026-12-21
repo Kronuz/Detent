@@ -16902,6 +16902,48 @@
         "todo": "b9011646"
       },
       "text": "to do, critical path first:\ntodo: answer rc5-release-candidate (its journal waits on the lead: blocked on lead: split ready (docs/design/release-candidate.md D1 final; the lead writes the five quests and opens the before-tag ones); it asks: The lead: the split (D1). Owner action before the tag (D10 step 4): add `HOMEBREW_TAP_TOKEN` to Kronuz/Detent (absent; Xapiand has it).; new): `campaign status rc5-release-candidate`, answer it (`campaign message rc5-release-candidate TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T15:50:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T15:50:30",
+      "by": "campaign",
+      "closed": "stale: both reviews ran (CHANGES, Detent:fe63148d and de913043) and fix round 1 is under way; the fixed commit goes to a fresh whole-mechanism re-review",
+      "id": "msg-1451",
+      "settles": {
+        "todo": "6111b5b0"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-operator-values (its journal says waiting on jobs 261221-150117-919ad5 261221-150121-ddd589 261221-150125-89035c 261221-150129-709263 261221-150133-3cf058 261221-150137-1079d4 261221-150142-f90370 261221-150146-9fca54 261221-150150-f7862c 261221-150155-aae371; then launch its correctness and design review; required probes, the last round's Not run: correctness: - config-effective.txt and operator/detent-get.txt on Linux and FreeBSD: CI's legs. uid_mask.py covers the UID dimension for any host. - The D9 chain end to end: later_probe.sh runs cross_version.sh effective()'s `--later` step with this commit as PREV. - A run for F1(c) and F2(b): file:line only; the fix's fails-without patches are their probes.; design: - **A three-checkout `cross_version.sh`.** P1 runs `effective()`'s two config_dump.sh calls directly, with a wrapper standing in for 1.2's dumper. - **A daemon run for N2, and `detent get` against the dumper for N4.** - **CI, sanitizers and other platforms,** which are not this lens's. The round's suite and fails-without jobs were not read here. - **My session.** I ran as a subagent of the lead, not as a session titled `detent \u00b7 reviewer rc5-operator-values design`.; new): `campaign set rc5-operator-values status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T16:09:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T16:09:04",
+      "by": "campaign",
+      "closed": "parked until rc5-operator-values and docs-quick-demo land; both are moving",
+      "id": "msg-1452",
+      "settles": {
+        "todo": "2764baf4"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-release-candidate (nothing moved it for 64 min: blocked on rc5-operator-values: it lands before the tag (D236); then merge main and run the D10 candidate step (msg-2); new): `campaign status rc5-release-candidate`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T17:20:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T17:20:17",
+      "by": "lead",
+      "closed": "relayed to quickstart-zero-config's design contributor: pin master's M1-M4; design ca.pem as a bundle from v1.0.0 so cert-ca-replace changes nothing Detent freezes",
+      "id": "msg-1453",
+      "text": "Xapiand lead (2026-12-21), re Detent D239 (quickstart-zero-config): M1-M4 are landed and settled on Xapiand master, with directory-state founding, the pki CA and node certificates, consensus join tokens and the local-socket noun-verb one-shots; pin those. What still moves, by quest: 1. cert-renewal (blocked behind strata-pin-leave-rows): node certificates renew at 2/3 of their lifetime through the root, and peers accept old and new while both are valid. It changes src/cluster/identity.*, joins.*, src/tls.* and docs/design/cluster-membership.md M8, adding to M3, never changing its first-issue bytes. 2. cert-ca-replace (after cert-renewal): CA bundles, so ca.pem becomes a bundle and consensus's join pins any CA in it; that one does change the CA file shape and the join pin, so pin before it or after it. 3. consensus-spki-pin (planned): Xapiand moves to consensus a02f17ee+ (your consensus-peers-spki), with SPKI peer identity; it is your change, adopted here. 4. strata-pin-leave-rows (planned): moves consensus to 008482d with its journal pin, nothing about first run. 5. root-close-deadline (active): node stop path only. Shape to pin now: master's M1-M4; the CA-file-as-bundle change in cert-ca-replace is the one to wait for or design around."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -32067,17 +32109,66 @@
         "docs/dev/docs-e2e.md",
         "tests/docs/check_docs.py"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-21T16:12:47",
+          "ci": {
+            "commit": "5e8c3699d134f087050246cec5f4b6e2d0e7bd78",
+            "runs": [
+              50908921362
+            ]
+          },
+          "commit": "dc1d8c4597074a1ccb572e886c20d3492e888bea",
+          "criteria": {
+            "A1": "`site/src/content/docs/quickstart.md`: \"## Installing and Running\" (Homebrew, RPM, then \"Building from Source\" as the alternative); read by the contributor at bc0a5b1c",
+            "A2": "261221-154815-d0133d (the e2e check); 261221-154815-d0133d (e2e, passed at bc0a5b1c: 25 blocks run, 0 failed, 44 excepted, 0 page errors; quickstart#4-#13 and the later pages PASS; log read whole)",
+            "A3": "261221-154815-e77784 (the docs check), 261221-154815-e77784, 261221-154815-d0133d",
+            "A4": "CI green at 5e8c3699d134"
+          },
+          "evidence": [
+            {
+              "cmd": "bash -c 'python3 -I tests/docs/check_docs.py && cd site && npm ci && npm run build && cd .. && python3 -I tests/docs/check_links.py site/dist'",
+              "commit": "bc0a5b1c313eaa3feea7a765122b91a2bc0a1866",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261221-154815-e77784",
+              "level": "light",
+              "seconds": 32.9,
+              "state": "done",
+              "what": "docs-quick-demo check docs at bc0a5b1c313e"
+            },
+            {
+              "cmd": "python3 -I tests/docs/run_e2e.py --fresh-build",
+              "commit": "bc0a5b1c313eaa3feea7a765122b91a2bc0a1866",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261221-154815-d0133d",
+              "level": "light",
+              "seconds": 236.9,
+              "state": "done",
+              "what": "docs-quick-demo check e2e at bc0a5b1c313e"
+            }
+          ],
+          "final": true,
+          "from": "8ad152500fb6839b226fec10f76c5bfea50724aa",
+          "reason": "",
+          "tested": "5cf7f0881e2323dee234a3e071f7dbfeacd8d6f5",
+          "waived": {
+            "261221-154153-98dcaa": "superseded: failed at 439ebd0a on the leaf's missing authorityKeyIdentifier in site/src/content/docs/quickstart.md; fixed in bc0a5b1c, where e2e 261221-154815-d0133d passed (25 blocks, 0 failed); the tool counts the page as outside the check's code, so the fix did not clear it"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Docs site Quick-start in Xapiand's quick-demo style: install, run, publish, read",
-      "updated": "2026-12-21T15:46:15",
-      "worktree": "../Detent-wt/detent/docs-quick-demo"
+      "updated": "2026-12-21T16:12:56",
+      "worktree": ""
     },
     "docs-site-architecture": {
       "accepted": {},
@@ -34289,6 +34380,36 @@
       "status": "planned",
       "title": "Follower ReadIndex reads complete under slow storage and steady writes",
       "updated": "2026-12-16T05:10:24"
+    },
+    "frames-next-slot-flake": {
+      "accepted": {},
+      "after": [],
+      "base": "09037e22c96ff45dacfc1359c64fdc0457a92b5c",
+      "branch": "quest/detent/frames-next-slot-flake",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_frames_next_slot.py"
+      ],
+      "hunt": "test_authority_frames_next_slot under TSan",
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "active",
+      "title": "test_authority_frames_next_slot: S2's next refused not_ready under slow builds",
+      "updated": "2026-12-21T16:37:00",
+      "worktree": "../Detent-wt/detent/frames-next-slot-flake"
     },
     "frames-service-race": {
       "accepted": {},
@@ -53264,6 +53385,38 @@
       "title": "Quick-start on the loopback authority and managed agent",
       "updated": "2026-11-08T15:38:08"
     },
+    "quickstart-zero-config": {
+      "accepted": {},
+      "after": [],
+      "base": "3c2cdb6aee1f1c2b27b9ff312a782ae14b00bac8",
+      "branch": "quest/detent/quickstart-zero-config",
+      "checks": [
+        {
+          "cmd": "test -s docs/design/quickstart-zero-config.md",
+          "level": "none",
+          "minutes": 5,
+          "name": "docs"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/design/quickstart-zero-config.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "off_release": "design runs now; whether it lands before the v1.0.0 tag is the owner's (A5, D238)",
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "active",
+      "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
+      "updated": "2026-12-21T17:19:19",
+      "worktree": "../Detent-wt/detent/quickstart-zero-config"
+    },
     "rc1-integration": {
       "accepted": {},
       "after": [],
@@ -55132,12 +55285,19 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
+      "parked": "2026-12-21T16:09:09",
       "provides": [],
+      "reason": "the D10 candidate step runs at the commit to tag, after both land (D236, D237)",
       "repo": ".",
       "risk": "critical",
-      "status": "active",
+      "status": "blocked",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-21T15:34:07",
+      "until": [
+        "rc5-operator-values",
+        "frames-next-slot-flake",
+        "quickstart-zero-config"
+      ],
+      "updated": "2026-12-21T17:19:12",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
