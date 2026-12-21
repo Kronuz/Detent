@@ -55147,12 +55147,18 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
+      "parked": "2026-12-21T16:09:09",
       "provides": [],
+      "reason": "the D10 candidate step runs at the commit to tag, after both land (D236, D237)",
       "repo": ".",
       "risk": "critical",
-      "status": "active",
+      "status": "blocked",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-21T15:34:07",
+      "until": [
+        "rc5-operator-values",
+        "docs-quick-demo"
+      ],
+      "updated": "2026-12-21T16:09:09",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
