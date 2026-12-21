@@ -1,6 +1,6 @@
 # docs-quick-demo: journal
 
-State: ready for review
+State: waiting on jobs 261221-154152-57a1f4 261221-154153-98dcaa
 Quest: .campaign/detent/quests/docs-quick-demo.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,7 +19,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs docs 261221-153955-100c76 (A3) and e2e 261221-153956-d8ee26 (A2) run; when green, paste the brief table below (A1 row: `site/src/content/docs/quickstart.md` "## Installing and Running") and write Result.
+1. Jobs docs 261221-154152-57a1f4 (A3) and e2e 261221-154153-98dcaa (A2) run; when green, paste the brief table below (A1 row: `site/src/content/docs/quickstart.md` "## Installing and Running") and write Result.
 
 ## Blocked on
 
