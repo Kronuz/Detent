@@ -13,9 +13,26 @@ it from source with CMake.
 brew install Kronuz/tap/detent
 ```
 
-That installs `detent-authority`, `detent-agent` and `detent`, plus the launchd service
+That installs `detent-authority`, `detent-agent`, `detent-relay` and `detent`, plus the launchd service
 templates under `$(brew --prefix)/share/detent/`. To track `main` instead of the
-pinned revision, use `brew install --HEAD Kronuz/tap/detent`.
+release, use `brew install --HEAD Kronuz/tap/detent`.
+
+---
+
+## RPM
+
+Each release attaches a portable RPM per architecture (x86_64 and aarch64), built
+against glibc 2.28 with OpenSSL, lz4 and zstd linked statically:
+
+```sh
+sudo dnf install ./detent-<version>-1.x86_64.rpm
+```
+
+It installs the four binaries under `/usr`, the systemd units for the agent,
+authority and relay, and `/etc/detent` with the agent's configuration and the
+authority's and relay's `.sample` files. A first install creates the `detent`
+system account and starts no unit: configure first, then
+`systemctl enable --now detent-agent`. See [System Services](/Detent/operations/services/).
 
 ---
 

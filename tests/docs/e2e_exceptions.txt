@@ -6,11 +6,12 @@ welcome#1 -- the authority does not exist until the Quick-start; reference/http-
 quickstart#1 -- clones from GitHub and builds; the runner builds this checkout instead
 next#1 -- stops the daemons the later reference pages query; the runner stops its own at the end of the run
 installation#1 -- brew install of the released package
-installation#2 -- clones from GitHub
-installation#3 -- configures a build with a sibling reactor checkout that the sandbox lacks
-installation#4 -- a second full configure of the build the runner already made
-installation#5 -- runs the test suite, which the runner's build leaves out
-installation#6 -- installs under /usr/local
+installation#2 -- dnf install of a released RPM
+installation#3 -- clones from GitHub
+installation#4 -- configures a build with a sibling reactor checkout that the sandbox lacks
+installation#5 -- a second full configure of the build the runner already made
+installation#6 -- runs the test suite, which the runner's build leaves out
+installation#7 -- installs under /usr/local
 benchmarks#1 -- needs the benchmark build, which the runner leaves out
 guides/shell-and-agent#1 -- example values (max_results 25, user-42 true) differ from the state the Quick-start pages leave
 guides/shell-and-agent#2 -- a shell fragment that calls run_new_path, which is undefined
