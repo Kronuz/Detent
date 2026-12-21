@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: blocked on lead: split ready (docs/design/release-candidate.md D1 final; the lead writes the five quests and opens the before-tag ones)
+State: blocked on rc5-operator-values: it lands before the tag (D236); then merge main and run the D10 candidate step (msg-2)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
