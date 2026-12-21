@@ -16366,6 +16366,423 @@
         "todo": "853db7da"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-freeze (its journal waits on jobs 261217-103318-322ffa and 261217-103322-2a374c, which ended (done, failed) 0 min ago; new): `campaign status rc5-freeze`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T10:56:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T10:56:03",
+      "by": "campaign",
+      "closed": "quota out Dec 17-21; both quests resumed on reset",
+      "id": "msg-1442",
+      "settles": {
+        "todo": "e60e81c3"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-freeze (nothing moved it for 94 h: waiting on probes 261217-104510-a31bcb (plain cli_flags) and 261217-104513-9b30f1 (flag_dropped against it) at 25445570; 2a374c survived (cli_flags.sh read --help only); listed 93 h): `campaign status rc5-freeze`, or park it with a reason\ntodo: resume relay-write-retry (its journal waits on jobs 261217-104810-d1890c, 261217-104819-a30231 and 261217-104823-28f888, which ended (cancelled, done) 94 h ago; 1 job cancelled: 261217-104810-d1890c (the code its mutation reverts, or its test, changed by 6a86dd153ebb (tests/detent_relay/test_relay_write_retry_ops.py)); listed 94 h): `campaign status relay-write-retry`, read them, or park it with a reason"
+    },
+    {
+      "at": "2026-12-17T11:11:32",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1375"
+    },
+    {
+      "at": "2026-12-17T11:42:38",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1376"
+    },
+    {
+      "at": "2026-12-17T11:49:06",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1377"
+    },
+    {
+      "at": "2026-12-17T12:16:00",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1378"
+    },
+    {
+      "at": "2026-12-17T12:48:08",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1379"
+    },
+    {
+      "at": "2026-12-17T13:20:16",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1380"
+    },
+    {
+      "at": "2026-12-17T13:52:19",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1381"
+    },
+    {
+      "at": "2026-12-17T14:24:33",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1382"
+    },
+    {
+      "at": "2026-12-17T14:56:54",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1383"
+    },
+    {
+      "at": "2026-12-17T15:28:56",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1384"
+    },
+    {
+      "at": "2026-12-17T16:01:09",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1385"
+    },
+    {
+      "at": "2026-12-17T16:33:22",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1386"
+    },
+    {
+      "at": "2026-12-17T17:05:40",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1387"
+    },
+    {
+      "at": "2026-12-17T17:37:56",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1388"
+    },
+    {
+      "at": "2026-12-17T18:10:12",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1389"
+    },
+    {
+      "at": "2026-12-17T18:42:41",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1390"
+    },
+    {
+      "at": "2026-12-17T19:15:06",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1391"
+    },
+    {
+      "at": "2026-12-17T19:47:33",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1392"
+    },
+    {
+      "at": "2026-12-17T20:20:08",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1393"
+    },
+    {
+      "at": "2026-12-17T20:52:36",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1394"
+    },
+    {
+      "at": "2026-12-17T21:25:08",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1395"
+    },
+    {
+      "at": "2026-12-17T21:57:40",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1396"
+    },
+    {
+      "at": "2026-12-17T22:30:12",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1397"
+    },
+    {
+      "at": "2026-12-17T23:02:44",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1398"
+    },
+    {
+      "at": "2026-12-17T23:35:15",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1399"
+    },
+    {
+      "at": "2026-12-18T00:07:46",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1400"
+    },
+    {
+      "at": "2026-12-18T00:40:18",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1401"
+    },
+    {
+      "at": "2026-12-18T01:12:45",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1402"
+    },
+    {
+      "at": "2026-12-18T01:45:19",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1403"
+    },
+    {
+      "at": "2026-12-18T02:17:49",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1404"
+    },
+    {
+      "at": "2026-12-18T02:50:18",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1405"
+    },
+    {
+      "at": "2026-12-18T03:22:50",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1406"
+    },
+    {
+      "at": "2026-12-18T03:55:22",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1407"
+    },
+    {
+      "at": "2026-12-18T04:27:55",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1408"
+    },
+    {
+      "at": "2026-12-18T05:00:24",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1409"
+    },
+    {
+      "at": "2026-12-18T05:32:54",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1410"
+    },
+    {
+      "at": "2026-12-18T06:05:25",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1411"
+    },
+    {
+      "at": "2026-12-18T06:37:57",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1412"
+    },
+    {
+      "at": "2026-12-18T07:10:28",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1413"
+    },
+    {
+      "at": "2026-12-18T07:42:56",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1414"
+    },
+    {
+      "at": "2026-12-18T08:15:25",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1415"
+    },
+    {
+      "at": "2026-12-18T08:47:54",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1416"
+    },
+    {
+      "at": "2026-12-18T09:20:23",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1417"
+    },
+    {
+      "at": "2026-12-18T09:52:55",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1418"
+    },
+    {
+      "at": "2026-12-18T10:25:28",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1419"
+    },
+    {
+      "at": "2026-12-18T10:58:00",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1420"
+    },
+    {
+      "at": "2026-12-18T22:02:03",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1421"
+    },
+    {
+      "at": "2026-12-19T00:17:17",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1422"
+    },
+    {
+      "at": "2026-12-19T02:19:30",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1423"
+    },
+    {
+      "at": "2026-12-19T03:21:07",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1424"
+    },
+    {
+      "at": "2026-12-19T05:06:02",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1425"
+    },
+    {
+      "at": "2026-12-19T07:24:43",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1426"
+    },
+    {
+      "at": "2026-12-19T09:26:41",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1427"
+    },
+    {
+      "at": "2026-12-19T11:28:41",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1428"
+    },
+    {
+      "at": "2026-12-19T22:41:18",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1429"
+    },
+    {
+      "at": "2026-12-20T00:42:33",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1430"
+    },
+    {
+      "at": "2026-12-20T02:44:17",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1431"
+    },
+    {
+      "at": "2026-12-20T03:45:55",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1432"
+    },
+    {
+      "at": "2026-12-20T05:05:31",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1433"
+    },
+    {
+      "at": "2026-12-20T06:48:23",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1434"
+    },
+    {
+      "at": "2026-12-20T08:50:28",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1435"
+    },
+    {
+      "at": "2026-12-20T10:52:58",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1436"
+    },
+    {
+      "at": "2026-12-21T01:07:26",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1437"
+    },
+    {
+      "at": "2026-12-21T03:09:10",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1438"
+    },
+    {
+      "at": "2026-12-21T05:11:11",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1439"
+    },
+    {
+      "at": "2026-12-21T06:23:54",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1440"
+    },
+    {
+      "at": "2026-12-21T08:00:21",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1441"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
