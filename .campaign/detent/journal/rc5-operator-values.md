@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: working (table committed first; code next)
+State: working (code committed at 0485c9d3, first build queued: job 261221-132456-7f787e)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,7 +21,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   --version, removed --workers/DETENT_AUTHORITY_WORKERS, the STOP_AT/STOP_SIGNAL hooks,
   agent --quiet, get's --hash/--switch/--default lookups and --reader-validation, the
   detent-agent keys detent get never reads).
-- Mechanism (next commit): each process namespace exposes the flag and variable lists its
+- Mechanism (0485c9d3, unbuilt): each process namespace exposes the flag and variable lists its
   parser runs on; `release_config_dump ROLE FILE|- [ARGS...]` dumps flags, variables and keys
   (roles authority, relay, managed, agent, get) and `inputs ROLE` lists them; config_dump.sh
   reads CORPUS/inputs.txt, dumps each row, requires each KEYS line to differ from the BASE dump
@@ -30,10 +30,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Refactor the four process namespaces to expose their input lists; extend config_dump.cc.
-2. config_dump.sh row engine, coverage (dumper inputs, corpus leaves, loader field lists).
-3. operator.sh: detent get --hash/--switch rows that each change the printed answer.
-4. Record goldens with --record; regenerate the mutants against the new code, same shapes.
+1. Build (job 261221-132456-7f787e, unversioned, `.scratch/probe/build.sh print`); fix the
+   table's values the self-check refuses.
+2. Record config-effective.txt (`config_dump.sh --record`) and operator/detent-get.txt.
 5. Probe (D232): plain run and every mutant as jobs, logs read whole; then gates.
 
 ## Blocked on
@@ -62,4 +61,23 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- The table lives in the corpus (`tests/release/fixtures/config/inputs.txt`): D9 runs PREV's
+  config_dump.sh on PREV's corpus, so PREV's rows and PREV's dumper make the reference and HEAD's
+  dumper is checked against it with no new cross_version case (`--later` marks HEAD's extra
+  inputs as new, not gaps).
+- Coverage of the role loaders' keys: no loader exposes its `fields()` lists (service_options.cc,
+  relay and delivery configuration.cc are outside the file set), so config_dump.py reads them from
+  the sources (F10's "checked against their key tables"), and each must be a corpus key; each
+  corpus leaf needs a row. Flags and variables come from the process namespaces' own lists through
+  `release_config_dump inputs`; detent_logging's flags are a list in the dumper (logging.cc is
+  outside the file set).
+- Agent dump drops the raw file values (`--flag=` lines) for effective ones; adds the mode flags,
+  publisher UID, reader heap, mapping and owner limits (owners by what the retirement domain
+  admits). TLS contexts dump by digest (certificate, SPKI, trusted CAs), so a ca, certificate or
+  key file the loader keeps only inside a context is checked by value.
+- The agent has no config-path output (detent_agent::load_config drops it, outside the file set):
+  its location rows use base `none:agent` and place a file.
+- Mutants regenerated in their shapes: env_dropped (variable renamed in kVariables),
+  ignored_system (accepted into a dummy), ignored_mapping_bytes (read under another name); new
+  ignored_authority_flag (--reactors dropped by the loop, key still read) and ignored_reader_env
+  (DETENT_READER_STRING_BYTES not read).
