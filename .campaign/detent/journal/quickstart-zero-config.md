@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,18 +9,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Round 1 design written: docs/design/quickstart-zero-config.md (D1-D6, First run, Changes C1-C6,
+  Contracts, Security, Shared with Xapiand, Quick-start, Q1-Q3). Read at Detent fc5fb2bd, Xapiand
+  d440bd8a8, consensus 514f0086, pki 4fc07ef. No probes run: every claim is a cited line.
 
 ## Next
 
-1. <step>
+1. Design review (lens `design`, with the security questions); fold findings by id.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+The owner: Q1 (founding under --system), Q2 (`detent set` name), Q3 (founded producer grant `*`),
+in the design's "Questions for the owner". Each has a recommendation; none blocks the review.
 
 ## Evidence
 
@@ -33,14 +33,33 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | `docs/design/quickstart-zero-config.md`: "## First run" |
+| A2 | `docs/design/quickstart-zero-config.md`: "## Changes" |
+| A3 | `docs/design/quickstart-zero-config.md`: "## Security" |
+| A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
+| A5 | D239 (owner): a must for v1.0.0, before the tag |
+
+No jobs examined or run this round.
+
+Messages: D239 relay (owner input): done, "## Shared with Xapiand" maps every first-run piece onto
+consensus (Issuer, Joined::save, pin 514f0086 containing Xapiand's f6bc2785 and a02f17ee) and pki
+(Consumer::detent, identity form, check); Xapiand's CA creation is local (identity.cc:232), so C1
+moves it into consensus with C2 for Xapiand, no Detent copy. msg-1453 (Xapiand lead): done, ca.pem
+is a one-entry bundle from the start (reactor_tls.h:315-320 loads every certificate), so
+cert-ca-replace changes nothing frozen; renewal at 2/3 named, C3 inherits consensus's call.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Design only: `docs/design/quickstart-zero-config.md`. First run: `detent-authority --daemonize`,
+`detent set NAME DEFINITION`, `detent get NAME`. Implementation quests C1-C6 in its Changes.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Founding by directory state, user mode only in v1.0.0 (D1; Q1 asks about --system).
+- Founding writes the operator's configuration files, then takes release 1's load path (D2).
+- Agent credential via `C/managed.json` default path; empty or absent generation dir initializes
+  (D3, D4), one rule with the authority and Xapiand.
+- Producer command in the `detent` binary, gated on a measured `detent get` wall time (D5, C4).
+- CA creation goes to consensus beside Issuer (C1), not pki: pki is the offline toolkit and signs
+  nothing at 4fc07ef; consensus already signs online.
+- Session title: this run is a subagent, not a `claude -n` session.
