@@ -16917,6 +16917,21 @@
         "todo": "6111b5b0"
       },
       "text": "to do, critical path first:\ntodo: review rc5-operator-values (its journal says waiting on jobs 261221-150117-919ad5 261221-150121-ddd589 261221-150125-89035c 261221-150129-709263 261221-150133-3cf058 261221-150137-1079d4 261221-150142-f90370 261221-150146-9fca54 261221-150150-f7862c 261221-150155-aae371; then launch its correctness and design review; required probes, the last round's Not run: correctness: - config-effective.txt and operator/detent-get.txt on Linux and FreeBSD: CI's legs. uid_mask.py covers the UID dimension for any host. - The D9 chain end to end: later_probe.sh runs cross_version.sh effective()'s `--later` step with this commit as PREV. - A run for F1(c) and F2(b): file:line only; the fix's fails-without patches are their probes.; design: - **A three-checkout `cross_version.sh`.** P1 runs `effective()`'s two config_dump.sh calls directly, with a wrapper standing in for 1.2's dumper. - **A daemon run for N2, and `detent get` against the dumper for N4.** - **CI, sanitizers and other platforms,** which are not this lens's. The round's suite and fails-without jobs were not read here. - **My session.** I ran as a subagent of the lead, not as a session titled `detent \u00b7 reviewer rc5-operator-values design`.; new): `campaign set rc5-operator-values status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T16:09:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T16:09:04",
+      "by": "campaign",
+      "closed": "parked until rc5-operator-values and docs-quick-demo land; both are moving",
+      "id": "msg-1452",
+      "settles": {
+        "todo": "2764baf4"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc5-release-candidate (nothing moved it for 64 min: blocked on rc5-operator-values: it lands before the tag (D236); then merge main and run the D10 candidate step (msg-2); new): `campaign status rc5-release-candidate`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
