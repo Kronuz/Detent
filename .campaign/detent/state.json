@@ -16783,6 +16783,21 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-1441"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T11:12:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T11:12:05",
+      "by": "campaign",
+      "closed": "converge pending: fresh architecture review launched (second converge); lead leans split A4 into rc5-cli-flags",
+      "id": "msg-1443",
+      "settles": {
+        "todo": "cb1f6bbd"
+      },
+      "text": "to do, critical path first:\ntodo: converge rc5-freeze (2 correctness review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-freeze-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge rc5-freeze --ruling TEXT`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
