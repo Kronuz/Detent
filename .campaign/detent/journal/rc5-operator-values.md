@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: waiting on jobs 261221-150117-919ad5 261221-150121-ddd589 261221-150125-89035c 261221-150129-709263 261221-150133-3cf058 261221-150137-1079d4 261221-150142-f90370 261221-150146-9fca54 261221-150150-f7862c 261221-150155-aae371
+State: fixing C-F1 C-F2 C-F3 D-F1 D-F2 D-F3 (fix round 1)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,15 +30,39 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read each job's log whole (`/Users/kronuz/.scratch/campaign/jobs/<id>/a1/log`): A4 suite
-   261221-150117-919ad5 (must pass); A8 fails-without (each must print MUTANT KILLED with a value
-   line, env_dropped's second FAIL, config_key_renamed's load refusal): config_key_renamed
-   261221-150121-ddd589, ignored_application_keys 150125-89035c, flag_dropped 150129-709263,
-   ignored_authority_flag 150133-3cf058, ignored_system 150137-1079d4, ignored_mapping_bytes
-   150142-f90370, env_dropped 150146-9fca54, ignored_reader_env 150150-f7862c,
-   ignored_runtime_dir 150155-aae371.
-2. Paste `campaign brief`'s Evidence table, write the Result; the lead pushes (not pushed) and
-   launches the correctness and design reviews.
+1. Read probe 261221-160008-9bf076 (build + print at a3e68a0c, `.scratch/probe/print.txt`): fix
+   build errors and coverage FAILs (which flags/env each role now reports; add rows or reasoned
+   exclusions), then re-record goldens with `.scratch/probe/record.sh` (config-effective.txt and
+   release-1/cli via `cli_flags.sh --record`, for the -h/help cases).
+2. Probe each new mutant (unversioned, `mutant.sh PATCH TEST`), then the round: commit, State "ready
+   for review", A4 suite, the nine A8 fails-without and one per class test (table below).
+
+## Fix round 1 (reviews at b45ee559: correctness C-F1..F5, design D-F1..F3, N1..N5)
+
+Classes, invariant and sites; each site's value-checking test and the mutant that reintroduces it:
+
+| Class (invariant) | Site | Test (value) | Mutant (fails-without) |
+|---|---|---|---|
+| 1. coverage from the parsers' own lists (D-F3, C-F1) | loader key lists (fields(), every loader) | coverage: every listed key in the corpus | loader_key_shared_name (P3a) |
+| | logging flags (logging.cc kSpellings) | rows -vvv, -v -v per daemon role | logging_flag_added (P4a), verbose_not_repeated |
+| | location variables (config.cc lists) | rows env:TMP/TEMP/TEMPDIR + TMPDIR precedence per role | location_variable_added (P4b), tmp_fallbacks |
+| | process schema keys (detent_cli::load_config) | coverage, through the same observer | (as P3a) |
+| | NO_COLOR (pinned logger) | rows env:NO_COLOR, `process.color_terminal` | none: Detent does not read it (ruling) |
+| 2. every accepted input checked (D-F2, C-F2) | exclusions name an accepted input | coverage: `exclude ... names no input` | excluded_flag_dropped |
+| | agent --quiet | row KEYS `-` (dump equals base) | quiet_refused |
+| | get --reader-validation prepared | row KEYS `-` | get_validation_refused |
+| | -h, detent help | cli_flags.sh exit cases | (record) |
+| | system config location | `process.config_path` in every dump; agent/get --system-config | system_dir |
+| | system publisher default | `process.system_publisher` (agent/get --system-config) | system_publisher |
+| 3. freeze carried release to release (D-F1) | rows, exclusions, corpus keys | config_selftest.sh carry cases; --later runs carry | carry_disabled |
+| placeholders deterministic on every host (C-F3) | UID | config_selftest.sh UIDs 0,500,501,1000,1001,2002 | uid_whole |
+
+Non-blocking: C-F4 folded (class 2). C-F5, D-N1 (value domains): not folded, the quest's per-input
+scope (D235); owner's call. D-N2 (stops at the parse): not folded, the outcome says parsed. D-N3
+folded (config_dump.cc header). D-N4: the get role skips the logging scope's reports; the flavor
+difference stays (one TU cannot compile main.cc twice). D-N5: not folded (cosmetic).
+C notes: `exclude get key` now checked (names an agent corpus leaf); TMPDIR SITE fixed; TZ, TERM,
+COLORTERM, TERM_PROGRAM, LC_TERMINAL: the logger's, not listed (ruling below).
 
 ## Blocked on
 
@@ -100,6 +124,23 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   existing config_strict/cli_flags tests; cite them in Evidence.
 
 ## Rulings I made
+
+- Round 1: one mechanism for coverage, `detent::internal::input_observer` (json_fields_internal.hh):
+  fields() reports each list with the members present, detent_cli::load_config its schema, logging
+  parse its spellings, config.cc each location's variable list, and two chosen values (the config
+  path searched, the system publisher). The dumper prints them; config_dump.py groups key lists by
+  their names (one object kind each, so path-level) and unions the members the corpus gave. The
+  regex over sources and SOURCES are gone. logging.cc includes the header by relative path (the
+  detent_logging target links no detent target; src/CMakeLists.txt is outside the file set).
+- config.cc reads TMPDIR, TMP, TEMP, TEMPDIR itself (the order and directory check of libc++'s and
+  libstdc++'s temp_directory_path) so the list it reports is the one it runs on.
+- Carry: option (a), the one table at HEAD is the one place to add an input; PREV's config_dump.py
+  `--later` requires HEAD's table and corpus to keep each PREV row (ID, BASE, INPUTS, KEYS a subset),
+  exclusion (or a row naming its input) and corpus key. cross_version.sh passes HEAD's corpus.
+- NO_COLOR, TERM, COLORTERM, TERM_PROGRAM, LC_TERMINAL, TZ are the pinned logger's reads: NO_COLOR
+  gets rows through term_color::colorize; the terminal conventions get no row (no doc lists them).
+- `process.publisher_uid` and `process.system_publisher` are masked by key; the system account's
+  UID prints as `account` (host-dependent).
 
 - The table lives in the corpus (`tests/release/fixtures/config/inputs.txt`): D9 runs PREV's
   config_dump.sh on PREV's corpus, so PREV's rows and PREV's dumper make the reference and HEAD's

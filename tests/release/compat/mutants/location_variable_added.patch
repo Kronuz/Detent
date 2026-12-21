@@ -1,0 +1,19 @@
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -18,7 +18,7 @@
+ 
+ namespace {
+ // The variables each location reads (A4's dumper lists them through the input observer).
+-constexpr std::string_view kConfigVariables[]{"XDG_CONFIG_HOME", "HOME"};
++constexpr std::string_view kConfigVariables[]{"DETENT_CONFIG_HOME", "XDG_CONFIG_HOME", "HOME"};
+ constexpr std::string_view kStateVariables[]{"XDG_STATE_HOME", "HOME"};
+ // XDG_RUNTIME_DIR, then std::filesystem::temp_directory_path's order (libc++ and libstdc++).
+ constexpr std::string_view kRuntimeVariables[]{"XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP", "TEMPDIR"};
+@@ -37,6 +37,7 @@
+ 
+ std::filesystem::path user_config_dir() {
+ 	detent::internal::observe_inputs("env", "config location", kConfigVariables);
++	if (const char* own = std::getenv("DETENT_CONFIG_HOME"); own && *own) return own;
+ 	if (const char* xdg = std::getenv("XDG_CONFIG_HOME"); xdg && *xdg && std::filesystem::path(xdg).is_absolute()) {
+ 		return std::filesystem::path(xdg) / "detent";
+ 	}

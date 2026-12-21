@@ -1,0 +1,11 @@
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -24,7 +24,7 @@
+ constexpr std::string_view kRuntimeVariables[]{"XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP", "TEMPDIR"};
+ 
+ std::filesystem::path temp_directory() {
+-	for (const auto name : std::span(kRuntimeVariables).subspan(1))
++	for (const auto name : std::span(kRuntimeVariables).subspan(1, 1))
+ 		if (const char* value = std::getenv(std::string(name).c_str()); value && *value) {
+ 			if (!std::filesystem::is_directory(value))
+ 				throw std::filesystem::filesystem_error("temp_directory_path", value,

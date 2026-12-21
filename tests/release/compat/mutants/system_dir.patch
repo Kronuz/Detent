@@ -1,0 +1,17 @@
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -67,11 +67,11 @@
+ 
+ std::filesystem::path system_config_dir() {
+ #ifdef __APPLE__
+-	return "/Library/Application Support/Detent";
++	return "/Library/Application Support/Detent-moved";
+ #elif defined(__FreeBSD__)
+-	return "/usr/local/etc/detent";
++	return "/usr/local/etc/detent-moved";
+ #else
+-	return "/etc/detent";
++	return "/etc/detent-moved";
+ #endif
+ }
+ 

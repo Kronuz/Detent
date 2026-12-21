@@ -1,0 +1,14 @@
+--- a/src/detent_cli/logging.cc
++++ b/src/detent_cli/logging.cc
+@@ -9,9 +9,9 @@
+ namespace {
+ // The flags parse runs on: each value flag as `FLAG VALUE` or `FLAG=VALUE`, --no-color, and -v, -vv,
+ // -vvv... (each v one level, two at most). The observer lists each spelling through the clamp.
+-constexpr std::string_view kValueFlags[]{"--log-level", "--verbosity", "--color"};
++constexpr std::string_view kValueFlags[]{"--log-level", "--verbosity", "--color", "--log-format"};
+ constexpr std::string_view kSpellings[]{"--log-level", "--log-level=", "--verbosity", "--verbosity=", "--color",
+-	"--color=", "--no-color", "-v", "-vv", "-vvv"};
++	"--color=", "--log-format", "--log-format=", "--no-color", "-v", "-vv", "-vvv"};
+ static_assert(std::size(kSpellings) == 2 * std::size(kValueFlags) + 4);
+ bool verbose_flag(const std::string& arg) {
+ 	return arg.size() >= 2 && arg[0] == '-' && arg.find_first_not_of('v', 1) == std::string::npos;

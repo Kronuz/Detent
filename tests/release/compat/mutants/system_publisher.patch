@@ -1,0 +1,14 @@
+--- a/src/detent_agent/config.cc
++++ b/src/detent_agent/config.cc
+@@ -15,9 +15,9 @@
+ 	if (!user && !system) return ::geteuid();
+ 	if (!user) {
+ #ifdef __APPLE__
+-		user = "_detent";
++		user = "_detentd";
+ #else
+-		user = "detent";
++		user = "detentd";
+ #endif
+ 		const std::string_view account[]{*user};
+ 		detent::internal::observe_inputs("value", "system publisher", account);

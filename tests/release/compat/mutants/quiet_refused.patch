@@ -1,0 +1,20 @@
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -30,7 +30,7 @@
+ // The inputs detent-agent reads besides detent_logging's and the reader_* ones (is_reader_option,
+ // ReaderCapacity): the mode flags, the flags with a value and the variables (each a flag's). A4's
+ // dumper lists them; --quiet is accepted for the agent detent get starts and changes nothing.
+-inline constexpr std::string_view kModeFlags[]{"--system", "--daemonize", "--status", "--initialize-managed", "--quiet"};
++inline constexpr std::string_view kModeFlags[]{"--system", "--daemonize", "--status", "--initialize-managed"};
+ inline constexpr std::string_view kValueFlags[]{"--config", "--runtime-dir", "--managed", "--generation-dir",
+ 	"--publisher-user", "--reader-validation", "--shutdown-timeout-ms"};
+ inline constexpr std::pair<const char*, const char*> kVariables[]{
+@@ -113,7 +113,7 @@
+ 	Settings settings;
+ 	// The first four mode flags set a field; --quiet sets none.
+ 	bool* const modes[]{&settings.system, &settings.daemonize, &settings.status, &settings.initialize_managed};
+-	static_assert(sizeof modes / sizeof *modes + 1 == std::size(kModeFlags));
++	static_assert(sizeof modes / sizeof *modes == std::size(kModeFlags));
+ 	for (std::size_t i = 0; i != std::size(modes); ++i) *modes[i] = has_flag(args, std::string(kModeFlags[i]));
+ 	settings.config = detent_agent::load_config(args);
+ #ifndef DETENT_READER

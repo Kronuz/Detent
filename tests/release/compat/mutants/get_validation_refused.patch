@@ -1,0 +1,11 @@
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -102,7 +102,7 @@
+ 			throw std::runtime_error("unknown argument: " + arg);
+ 		if (++i == args.size() || args[i].starts_with("--"))
+ 			throw std::runtime_error(arg + " requires a value");
+-		if (arg == "--reader-validation" && args[i] != "prepared")
++		if (arg == "--reader-validation")
+ 			throw std::runtime_error("detent get reads prepared generations only; --reader-validation " + args[i] +
+ 									 " is detent-agent --status's");
+ 	}
