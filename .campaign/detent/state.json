@@ -55104,7 +55104,8 @@
         }
       },
       "after": [
-        "rc5-operator-values"
+        "rc5-operator-values",
+        "docs-quick-demo"
       ],
       "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
       "branch": "quest/detent/rc5-release-candidate",
@@ -55129,7 +55130,7 @@
       "risk": "critical",
       "status": "active",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-21T15:00:17",
+      "updated": "2026-12-21T15:34:07",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
