@@ -18,6 +18,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -111,8 +112,6 @@ class Authority:
         raw.settimeout(10)
         raw.connect(("127.0.0.1", self.port))
         s = self.context.wrap_socket(raw, server_hostname="localhost")
-        if lapse:
-            os.kill(self.child.pid, signal.SIGSTOP)
         if body is None:
             s.sendall(f"GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".encode())
         else:
@@ -125,9 +124,14 @@ class Authority:
                 + data
             )
         if lapse:
-            time.sleep(lapse)
-            os.kill(self.child.pid, signal.SIGCONT)
+            threading.Thread(target=self.pause, args=(lapse,), daemon=True).start()
         return s
+
+    def pause(self, seconds: float) -> None:
+        time.sleep(0.3)
+        os.kill(self.child.pid, signal.SIGSTOP)
+        time.sleep(seconds)
+        os.kill(self.child.pid, signal.SIGCONT)
 
     def health(self) -> dict[str, Any]:
         status, _, body = self.call("/health", None, 5)
