@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: working
+State: working (table committed first; code next)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,34 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Input table (the first artifact): `tests/release/fixtures/config/inputs.txt`, one row per
+  input of detent, detent-agent, detent-authority, detent-relay and the managed file: ID, BASE
+  dump set, INPUTS (flag, `env:`, `key:`, `place:`), the dump KEYS it changes, and the parser
+  site file:line. Built from the parsers (main.cc process namespaces, logging.cc, config.cc
+  location functions, reader_capacity.cc, the loaders' `fields()` lists), not `--help`.
+  Exclusions are `exclude ROLE KIND NAME: reason` lines at its end (--config, --help/-h,
+  --version, removed --workers/DETENT_AUTHORITY_WORKERS, the STOP_AT/STOP_SIGNAL hooks,
+  agent --quiet, get's --hash/--switch/--default lookups and --reader-validation, the
+  detent-agent keys detent get never reads).
+- Mechanism (next commit): each process namespace exposes the flag and variable lists its
+  parser runs on; `release_config_dump ROLE FILE|- [ARGS...]` dumps flags, variables and keys
+  (roles authority, relay, managed, agent, get) and `inputs ROLE` lists them; config_dump.sh
+  reads CORPUS/inputs.txt, dumps each row, requires each KEYS line to differ from the BASE dump
+  and the role's minimal dump, records `row/ID: key=value` lines in config-effective.txt
+  (`--record`), and checks HEAD's row dump against PREV's base overlaid with the row's lines.
 
 ## Next
 
-1. <step>
+1. Refactor the four process namespaces to expose their input lists; extend config_dump.cc.
+2. config_dump.sh row engine, coverage (dumper inputs, corpus leaves, loader field lists).
+3. operator.sh: detent get --hash/--switch rows that each change the printed answer.
+4. Record goldens with --record; regenerate the mutants against the new code, same shapes.
+5. Probe (D232): plain run and every mutant as jobs, logs read whole; then gates.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing. The table is ready for the design lens (architecture review section 3 asks the design
+review to read it before code); I continue with the code meanwhile and fold in its findings.
 
 ## Evidence
 
