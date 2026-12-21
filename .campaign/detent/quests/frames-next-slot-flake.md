@@ -5,32 +5,37 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`test_authority_frames_next_slot` fails only when the property it states fails (S2's next with
+wait_ms 0 answers while S1 streams), never on the authority's own readiness gate under slow builds.
+Three sightings: main b393d6d7 (CI 50058436603, linux-tsan), relay-write-retry 61a4b033 (CI
+50854442606, macos-x86_64 plain, `503 outcome_unknown`), main dc1d8c45 (CI 50911709982, linux-tsan,
+`503 not_ready` after 0.876 s). The cause is found first, from `src/detent_authority/service_runtime.cc`
+(the gated refusal at :679) and the test's own setup, and named with `file:line`.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause, reproduced: a job that makes the failure happen on demand at the base (a slowed lease, a forced gate, or a loop under `quiet light` load), named in the journal with its `file:line`: a `--fails-without` job of the fixed test at the base or at a mutant that restores the cause.
+- A2 The fixed test passes repeatedly under the slow condition that reproduced it: a job running it at least 50 times there.
+- A3 The suite passes at the landed code: the suite check.
+- A4 [ci] CI is green at the landed commit, linux-tsan included.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+1. D152: the test's check is never loosened. If the refusal is the authority's correct answer to a
+   lapsed lease or an unready gate, the test waits for readiness before the measured step (as
+   `retry` already does for `source_not_leader` in setup); it never accepts a 503 in the measured
+   step. If the refusal is wrong (the gate refuses a ready authority), the fix is in the authority:
+   write it under "Blocked on" with the `file:line`, since `service_runtime.cc` is held by
+   rc5-operator-values until it lands.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
