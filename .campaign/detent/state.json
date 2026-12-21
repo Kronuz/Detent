@@ -53912,8 +53912,8 @@
       "repo": ".",
       "risk": "critical",
       "status": "planned",
-      "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback (split from rc5-freeze)",
-      "updated": "2026-12-21T11:45:25"
+      "title": "Release 1's operator inputs by effective value: every flag, variable and key",
+      "updated": "2026-12-21T11:45:59"
     },
     "rc5-platforms": {
       "accepted": {
