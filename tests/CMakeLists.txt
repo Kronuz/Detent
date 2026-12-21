@@ -50,3 +50,89 @@ if(Python3_FOUND AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
   add_test(NAME test_unprefixed_api
            COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tests/docs/check_unprefixed.py ${PROJECT_SOURCE_DIR})
 endif()
+
+# Release 1's frozen surfaces (docs/DEPENDENCY_UPGRADES.md, "Upgrade and rollback"), against this
+# build's four binaries linked into one directory: the CLI rule (with a fake PREV whose --help names a
+# flag HEAD lacks, which it must refuse), the configuration corpus and its strictness, and the peer case.
+if(TARGET detent-agent AND TARGET detent-reader AND TARGET detent-authority AND TARGET detent-relay)
+  set(release_bin "${CMAKE_CURRENT_BINARY_DIR}/release-bin")
+  set(release_prev "${CMAKE_CURRENT_BINARY_DIR}/release-prev")
+  add_test(NAME test_release_bindir
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/link_bindir.sh "${release_bin}" "${release_prev}"
+                   $<TARGET_FILE:detent-reader> $<TARGET_FILE:detent-agent> $<TARGET_FILE:detent-authority>
+                   $<TARGET_FILE:detent-relay>)
+  set_tests_properties(test_release_bindir PROPERTIES FIXTURES_SETUP release_bin)
+  set(release_golden "${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1")
+  add_test(NAME test_release_cli_flags
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/cli_flags.sh "${release_golden}/cli" "${release_bin}")
+  add_test(NAME test_release_cli_flags_removed
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/cli_flags.sh "${release_prev}" "${release_bin}")
+  set_tests_properties(test_release_cli_flags_removed PROPERTIES
+    PASS_REGULAR_EXPRESSION "FAIL cli: detent-relay: HEAD's --help drops PREV's flags: --removed-flag")
+  add_test(NAME test_release_config_corpus
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_corpus.sh "${release_bin}"
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config)
+  add_test(NAME test_release_config_strict
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_strict.sh "${release_bin}"
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config)
+  add_test(NAME test_release_operator
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/operator.sh "${release_bin}" "${release_golden}/operator")
+  add_test(NAME test_release_peers
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/peers.sh "${release_bin}" "${release_bin}")
+  set_tests_properties(test_release_cli_flags test_release_cli_flags_removed test_release_config_corpus
+                       test_release_config_strict test_release_operator test_release_peers PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 600
+                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+endif()
+
+# Release 1's committed fixtures under this build: the agent store, the SDK, the voter, relay and agent
+# directories by value, and the transcript replayed against a fresh authority and relay (D3).
+if(TARGET detent-agent AND TARGET detent-reader AND TARGET detent-authority AND TARGET detent-relay)
+  add_test(NAME test_release_fixtures
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/check_fixtures.sh "${CMAKE_CURRENT_BINARY_DIR}/release-bin"
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1)
+  set_tests_properties(test_release_fixtures PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 600
+                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+  # A flipped history-file byte in voter.tar or relay.tar fails check_fixtures.sh by name.
+  add_test(NAME test_release_fixtures_mutated
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/fixtures_mutated.sh "${CMAKE_CURRENT_BINARY_DIR}/release-bin"
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1)
+  set_tests_properties(test_release_fixtures_mutated PROPERTIES FIXTURES_REQUIRED release_bin TIMEOUT 900
+                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+endif()
+# compare_fixtures.py refuses what a strict client refuses; make_fixtures.sh's record guard by identity.
+add_test(NAME test_release_comparators
+         COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/comparators_check.sh
+                 ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1)
+add_test(NAME test_release_record_guard COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/record_guard.sh)
+set_tests_properties(test_release_comparators test_release_record_guard PROPERTIES TIMEOUT 120
+                     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+
+# A4's configuration dumper: each loader's parsed configuration, for config_dump.sh.
+if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET detent::delivery_config)
+  add_executable(release_config_dump release/compat/config_dump.cc
+    ../src/detent_agent/config.cc ../src/detent_agent/reader_capacity.cc)
+  target_include_directories(release_config_dump PRIVATE "${PROJECT_SOURCE_DIR}/src"
+    "${PROJECT_SOURCE_DIR}/src/detent_authority")
+  target_link_libraries(release_config_dump PRIVATE detent_authority_service detent::relay_config
+    detent::delivery_config detent_cli detent_logging detent::local_view)
+  add_test(NAME test_release_config_effective
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_dump.sh $<TARGET_FILE:release_config_dump>
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt)
+  set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 120
+                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+endif()
+
+# tests/ctest_mutant.sh's verdicts: a test that did not run is no kill.
+add_test(NAME test_ctest_mutant COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/ctest_mutant_check.sh)
+set_tests_properties(test_ctest_mutant PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77
+                     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+
+# The peer profile's input bytes, against release 1's golden (review F1).
+if(TARGET detent_authority_service)
+  add_executable(test_peer_profile release/compat/test_peer_profile.cc)
+  target_include_directories(test_peer_profile PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_authority")
+  target_link_libraries(test_peer_profile PRIVATE detent_authority_service)
+  add_test(NAME test_peer_profile COMMAND test_peer_profile
+           ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/peer-profile.hex)
+endif()

@@ -59,10 +59,12 @@ for profile in $profiles; do
     cmake --install "$dir/build" --component development >> "$dir/install.log" 2>&1 || { cat "$dir/install.log"; fail "install"; continue; }
 
   # The whole prefix, by value: expected/PROFILE.txt names every file; a fetched dependency installs none.
-  suffix=so
-  [ "$(uname -s)" = Darwin ] && suffix=dylib
+  # The reader carries SOVERSION 1 (D228): its versioned names are part of the prefix.
+  suffix=so somajor=so.1 sofull=so.$version
+  [ "$(uname -s)" = Darwin ] && suffix=dylib somajor=1.dylib sofull=$version.dylib
   installdir=$(sed -n 's/^CMAKE_INSTALL_LIBDIR:PATH=//p' "$dir/build/CMakeCache.txt")
-  sed -e "s|@LIBDIR@|$installdir|" -e "s|@SO@|$suffix|" "$here/expected/$profile.txt" | LC_ALL=C sort > "$dir/expected.txt"
+  sed -e "s|@LIBDIR@|$installdir|" -e "s|@SOMAJOR@|$somajor|" -e "s|@SOFULL@|$sofull|" -e "s|@SO@|$suffix|" \
+    "$here/expected/$profile.txt" | LC_ALL=C sort > "$dir/expected.txt"
   (cd "$dir/prefix" && find . -type f -o -type l) | sed 's|^\./||' | LC_ALL=C sort > "$dir/installed.txt"
   if diff -u "$dir/expected.txt" "$dir/installed.txt" > "$dir/installed.diff"; then
     echo "PASS $profile: the prefix holds the $(wc -l < "$dir/expected.txt" | tr -d ' ') files of expected/$profile.txt"

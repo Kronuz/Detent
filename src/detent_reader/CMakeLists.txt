@@ -17,7 +17,11 @@ add_library(detent::reader ALIAS detent_reader)
 # carries its C++ dependencies inside (docs/design/client-local-source.md D6).
 if(DETENT_BUILD_PYTHON OR DETENT_BUILD_RUST OR DETENT_BUILD_TESTS OR DETENT_INSTALL_TESTING)
   add_library(detent_reader_shared SHARED core.cc)
-  set_target_properties(detent_reader_shared PROPERTIES OUTPUT_NAME detent_reader EXPORT_NAME reader)
+  # D228: the install name carries the ABI's major, libdetent_reader.so.1 and libdetent_reader.1.dylib
+  # with compatibility version 1.0.0; a compatible release keeps them (docs/DEPENDENCY_UPGRADES.md).
+  set_target_properties(detent_reader_shared PROPERTIES OUTPUT_NAME detent_reader EXPORT_NAME reader
+                        VERSION ${PROJECT_VERSION} SOVERSION 1
+                        MACHO_COMPATIBILITY_VERSION 1.0.0 MACHO_CURRENT_VERSION ${PROJECT_VERSION})
   target_include_directories(detent_reader_shared PUBLIC "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
                              "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
                              PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")

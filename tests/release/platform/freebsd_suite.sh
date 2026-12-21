@@ -11,7 +11,7 @@ image=/var/tmp/detent-suite.img
 id "$user" >/dev/null 2>&1 || pw useradd "$user" -u 2002 -m -d "/home/$user" -s /bin/sh || die "useradd"
 mkdir -p /usr/local/etc/sudoers.d
 echo "$user ALL=(ALL) NOPASSWD: ALL" >/usr/local/etc/sudoers.d/detent-ci
-if ! mount | grep -q " $root "; then
+if ! mount | grep " $root " >/dev/null; then
 	truncate -s 64g "$image"
 	md=$(mdconfig -a -t vnode -f "$image") || die "mdconfig"
 	newfs -U "/dev/$md" >/dev/null || die "newfs"

@@ -1,7 +1,8 @@
 #include "config.hh"
 
-#include "detent/json_schema_internal.hh"
 #include "detent/config_trust_internal.hh"
+#include "detent/json_fields_internal.hh"
+#include "detent/json_schema_internal.hh"
 #include <rapidjson/document.h>
 
 #include <algorithm>
@@ -150,10 +151,10 @@ ConfigFile load_config(const std::vector<std::string>& args, const std::string& 
 			for (const auto& removed : kRemoved)
 				if (removed.field == key && filename == std::string(removed.program) + ".json")
 					fail(std::string(removed.field) + " was removed: " + std::string(removed.reason));
-			fail("unknown field: " + key);
+			fail("unknown field " + detent::internal::quoted_field(key));
 		}
 		const auto& flag = field->second.flag;
-		if (settings.contains(flag)) fail("duplicate field: " + key);
+		if (settings.contains(flag)) fail("duplicate field " + detent::internal::quoted_field(key));
 		std::string value;
 		if (field->second.kind == FieldKind::StringOrUint64 && it->value.IsUint64()) {
 			value = std::to_string(it->value.GetUint64());

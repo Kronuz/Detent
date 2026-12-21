@@ -66,7 +66,7 @@ check_version() { # BINARY NAME
 	printf '%s\n' "$out" | grep -Eq "^$2 [0-9]+\.[0-9]+\.[0-9]+ \([0-9a-f]{7,40}\)\$" ||
 		fail "version: $2 --version printed '$out', not '$2 <MAJOR.MINOR.PATCH> (<commit>)'"
 	if [ -n "${EXPECTED_VERSION:-}" ]; then
-		printf '%s\n' "$out" | grep -q "^$2 $EXPECTED_VERSION (" ||
+		printf '%s\n' "$out" | grep "^$2 $EXPECTED_VERSION (" >/dev/null ||
 			fail "version: $2 --version printed '$out', expected version $EXPECTED_VERSION"
 	fi
 	pass "$out"
@@ -177,7 +177,7 @@ open_session() { # CONFIG PORT: opens the writer's session once (generation 1)
 	local answer
 	answer=$(api "$1" "$2" open '"expected_generation":0,"nonce":"'"$(hex 16)"'"') ||
 		fail "publish: open at the authority failed"
-	printf '%s\n' "$answer" | grep -q '"generation":1' || fail "publish: open answered $answer"
+	printf '%s\n' "$answer" | grep '"generation":1' >/dev/null || fail "publish: open answered $answer"
 	echo 0 >"$1/sequence"
 }
 
@@ -187,17 +187,17 @@ publish() { # CONFIG PORT VALUE: sets KNOB's default to VALUE
 	sequence=$(($(cat "$1/sequence") + 1))
 	answer=$(api "$1" "$2" transactions "\"generation\":1,\"sequence\":$sequence,\"namespace\":\"$NAMESPACE\",\"operations\":[{\"key\":\"$KNOB\",\"value\":{\"default\":$3}}]") ||
 		fail "publish: transaction $sequence failed"
-	printf '%s\n' "$answer" | grep -q '"status":"applied"' || fail "publish: transaction $sequence answered $answer"
+	printf '%s\n' "$answer" | grep '"status":"applied"' >/dev/null || fail "publish: transaction $sequence answered $answer"
 	echo "$sequence" >"$1/sequence"
 }
 
 authority_reads() { # CONFIG PORT VALUE: the authority's read of KNOB holds VALUE
-	api "$1" "$2" read "\"namespace\":\"$NAMESPACE\",\"keys\":[\"$KNOB\"]" | grep -q "\"default\":$3"
+	api "$1" "$2" read "\"namespace\":\"$NAMESPACE\",\"keys\":[\"$KNOB\"]" | grep "\"default\":$3" >/dev/null
 }
 
 health_ready() { # PORT: the daemon on PORT answers health with "ready":true
 	curl -fsS --max-time 2 --cacert "$TLS/ca.pem" --resolve "localhost:$1:127.0.0.1" \
-		"https://localhost:$1$(route health)" | grep -q '"ready":true'
+		"https://localhost:$1$(route health)" | grep '"ready":true' >/dev/null
 }
 
 reads() { # VALUE ARGS...: `detent get KNOB ARGS...` prints VALUE

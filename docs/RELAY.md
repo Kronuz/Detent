@@ -96,6 +96,26 @@ The daemon runs in the foreground. `--daemonize` provides unmanaged user operati
 
 `--status` queries `GET /health` over HTTPS and never starts the daemon. It reads only the main file, never the secrets file or the TLS key, so any account the main file's row in [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) admits can run it. The health snapshot reports `ready`, the heap's use, peak and limit, the requests in flight per lane (`opens`, `polls`, `closes`), and the mirror's counters under `mirror` (`syncs`, `sync_failures`, `entries`, `fetched_files`, `fetched_bytes`, `reused_files`, `collected_files`, `answers`, `idle`, `sessions`, `failed_namespaces`, and under `pages` the generations built `builds` (`incremental` of them over the previous head), the canonical relocations `relocations` and `build_failures`, and the answers `full_copies` and `deltas` sent as pages and `delta_records` kept as records by D6). It holds no tokens. The relay reports ready after the mirror's first sync; a mirror that stops on a logic error stops the relay. SIGTERM stops intake, drains requests in flight (a response being written gets a 5 s grace, within `shutdown_timeout_ms`, default 35,000), stops the mirror thread and exits 0, or `EX_TEMPFAIL` (75) when work was left; a second signal hurries the stop (a drain not finished is abandoned one grace, 5 s, later instead of at the bound) and a third flushes and dies. A restart resumes from the mirror on disk.
 
+## Layout
+
+The mirror's table, `mirror` in the mirror directory, is a `DTMIRR01` table of layout 1, the same
+encoding as a `/history/layouts` answer. Its layout field, the four bytes after the magic, is read
+before the digest and any size rule, so a table of another layout, older or newer and whatever its
+shape, is told apart from a damaged one. At startup the relay refuses such a table once: it logs
+`detent-relay: warning: relay mirror table: layout N, this build reads layout 1; the mirror starts
+empty and rebuilds from upstream`, removes the table and syncs the directory, and its startup sweep
+removes every mirrored file. The relay then fetches its namespaces from upstream as on a first start,
+and the next start adopts the rebuilt table. No operator action is needed: the mirror is a cache, and
+this is the agent store's rule ([upgrade and rollback](DEPENDENCY_UPGRADES.md#upgrade-and-rollback)). A one-release rollback or
+upgrade across a layout change costs one rebuild.
+
+A table of layout 1 that fails its digest or any other check still stops the relay, as damage. In an
+upstream's `/history/layouts` answer, another layout is a sync error naming both layouts: the relay
+rotates to its next upstream and keeps serving its mirror.
+
+The refusal and the rebuild are tested in `tests/detent_relay/test_relay_mirror.cc`
+(`foreign_codec`, `foreign_layout`).
+
 ## Capacity
 
 `max_clients` bounds accepted connections (default 1,024, range 1 to 65,536); `max_in_flight` bounds the requests admitted per reactor (default `max_clients`) and `idle_timeout_ms` closes an idle connection (default 75,000; 0 never). `service_limits` sets the requests in flight per admission lane, each 1 to 65,536: `opens` (default 16; the history routes share it), `polls` (640) and `closes` (16).

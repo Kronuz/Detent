@@ -18,7 +18,7 @@ zfs_fs() {
 	zfs get -H aclmode,aclinherit detent
 }
 ufs_fs() {
-	mount | grep -q ' /detent-ufs ' && return
+	mount | grep ' /detent-ufs ' >/dev/null && return
 	md=$(mdconfig -a -t swap -s 256m) || die "mdconfig"
 	newfs -U "/dev/$md" >/dev/null || die "newfs"
 	tunefs -N enable "/dev/$md" || die "tunefs -N enable"
@@ -37,7 +37,7 @@ nfs_export() {
 		service "$service" status >/dev/null 2>&1 || service "$service" start || die "service $service"
 	done
 	showmount -e localhost || true
-	sockstat -4l -p 2049 | grep -q nfsd || die "nfsd does not listen on 2049"
+	sockstat -4l -p 2049 | grep nfsd >/dev/null || die "nfsd does not listen on 2049"
 }
 case ${1:-} in
 zfs) zfs_fs ;;

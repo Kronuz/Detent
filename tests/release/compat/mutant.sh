@@ -1,0 +1,71 @@
+#!/bin/bash
+# A release-freeze mutant (tests/release/compat/mutants/): applies PATCH, builds the four binaries and
+# the executable TEST's ctest command names, and runs TEST through ctest (with its fixtures). The
+# mutant is killed only when TEST ran and failed: ctest reports it Failed and its output holds a FAIL
+# line that is not a harness "setup:" one. Exits 1 when killed, 0 when TEST passes (it survives), and
+# 126 with no verdict: the patch does not apply, ctest has no TEST, a target does not build, or TEST
+# did not run or failed without a FAIL line (Not Run, a crash, a timeout). Builds RelWithDebInfo -O2 -g
+# (D224).
+#   tests/release/compat/mutant.sh PATCH TEST
+set -uo pipefail
+test $# -eq 2 || { echo "NO VERDICT: usage: $0 PATCH TEST"; exit 126; }
+patch=$1
+name=$2
+build=${RELEASE_MUTANT_BUILD:-.scratch/build-release-mutant}
+python=${PYTHON:-python3}
+no_verdict() {
+	echo "NO VERDICT: $patch by $name: $1"
+	git apply -R "$patch" 2>/dev/null
+	exit 126
+}
+git apply --check "$patch" && git apply "$patch" || { echo "NO VERDICT: $patch: patch does not apply"; exit 126; }
+git diff --stat
+cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g" \
+	"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g" \
+	-DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang \
+	-DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=ON \
+	-DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF \
+	-DDETENT_BUILD_TESTS=ON >/dev/null || no_verdict "configure failed"
+# The targets TEST's command runs: each word under the build directory that names a target (the
+# executable, or a tool a script is given), by name. The listing also holds the fixtures TEST requires
+# (test_release_bindir): TEST is the one by its name. ctest omits the command of an executable not
+# built yet: TEST's target is then the one named TEST.
+words=$(ctest --test-dir "$build" -R "^$name\$" --show-only=json-v1 | "$python" -I -c '
+import json, os, sys
+tests = [t for t in json.load(sys.stdin)["tests"] if t["name"] == sys.argv[1]]
+if len(tests) != 1:
+    sys.exit(1)
+build = os.path.realpath(sys.argv[2]) + "/"
+for word in tests[0].get("command", [build + sys.argv[1]]):
+    if os.path.realpath(word).startswith(build):
+        print(os.path.basename(word))' "$name" "$build") || no_verdict "ctest has no test $name"
+known=$(cmake --build "$build" --target help | sed -n 's/^\([^ :]*\): .*/\1/p')
+targets="detent-reader detent-agent detent-authority detent-relay"
+for word in $words; do
+	grep -qxF -- "$word" <<<"$known" && targets="$targets $word"
+done
+echo "building $targets"
+# shellcheck disable=SC2086 # one target per word
+cmake --build "$build" -j4 --target $targets >/dev/null || no_verdict "$targets do not build"
+log=$build/mutant-ctest.log
+ctest --test-dir "$build" -R "^$name\$" --output-on-failure --timeout 900 >"$log" 2>&1
+cat "$log"
+git apply -R "$patch"
+# TEST's result line, then its own output (ctest prints it after that line).
+result=$(grep -E "Test +#[0-9]+: $name " "$log" | tail -n 1)
+own=$(sed -n "/Test  *#[0-9]*: $name /,\$p" "$log" | sed 1d)
+case $result in
+*" Passed"*)
+	echo "MUTANT SURVIVED: $patch, $name passes"
+	exit 0
+	;;
+*"***Failed"*)
+	named=$(grep '^FAIL' <<<"$own" | grep -v -E '^FAIL ([^ ]+: )?setup: ' | head -n 1)
+	if [ -n "$named" ]; then
+		echo "MUTANT KILLED: $patch by $name: $named"
+		exit 1
+	fi
+	no_verdict "$name failed without a FAIL line"
+	;;
+esac
+no_verdict "$name did not run to a verdict: ${result:-no result line}"

@@ -1,0 +1,28 @@
+diff --git a/src/detent_local/store_table.cc b/src/detent_local/store_table.cc
+index 547d7e4e..ec04fef5 100644
+--- a/src/detent_local/store_table.cc
++++ b/src/detent_local/store_table.cc
+@@ -195,9 +195,9 @@ std::string encode_table(const StoreTable &table) {
+ 	at = table_magic.size();
+ 	put(out, at, agent_store_layout, 4);
+ 	put(out, at, table.entries.size(), 4);
+-	put(out, at, table.sequence, 8);
+-	put(out, at, table.directory.cluster);
+ 	put(out, at, table.directory.position, 8);
++	put(out, at, table.directory.cluster);
++	put(out, at, table.sequence, 8);
+ 	put(out, at, table.profile.semantic_id, 4);
+ 	put(out, at, table.profile.required_capabilities, 8);
+ 	put(out, at, pages.size(), 4);
+@@ -278,9 +278,9 @@ PagedTable::PagedTable(std::vector<char> owned, Mapping mapping, std::shared_ptr
+ 	std::size_t at = table_layout_bytes;
+ 	refuse(in.size() >= table_header + 32, "header");
+ 	count_ = take(in, at, 4);
+-	sequence_ = take(in, at, 8);
+-	take(in, at, directory_.cluster);
+ 	directory_.position = take(in, at, 8);
++	take(in, at, directory_.cluster);
++	sequence_ = take(in, at, 8);
+ 	profile_.semantic_id = static_cast<std::uint32_t>(take(in, at, 4));
+ 	profile_.required_capabilities = take(in, at, 8);
+ 	const auto pages = take(in, at, 4);

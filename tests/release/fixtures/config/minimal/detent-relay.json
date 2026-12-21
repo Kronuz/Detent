@@ -1,0 +1,8 @@
+{
+  "certificate": "@TLS@/leaf.pem", "private_key": "@TLS@/leaf.key", "ca": "@TLS@/ca.pem",
+  "secrets": "@FULL@/relay-secrets.json",
+  "mirror": {
+    "directory": "@ROOT@/relay-state/mirror", "cluster": "@CLUSTER@", "namespaces": ["svc"],
+    "upstreams": [{"address": "127.0.0.1", "port": @PORT@}]
+  }
+}

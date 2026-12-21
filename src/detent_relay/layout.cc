@@ -6,7 +6,7 @@
 namespace detent::relay {
 namespace {
 constexpr std::string_view table_magic = "DTMIRR01";
-constexpr std::size_t table_header = 32, maximum_policy = 1u << 16, maximum_files = 1u << 16,
+constexpr std::size_t table_layout_bytes = 12, table_header = 32, maximum_policy = 1u << 16, maximum_files = 1u << 16,
 					  maximum_entries = 1u << 20;
 
 Digest digest(std::string_view bytes) {
@@ -59,6 +59,11 @@ struct Reader {
 };
 bool is_tier(MirrorFile::Kind kind) { return kind == MirrorFile::Kind::Block || kind == MirrorFile::Kind::Section; }
 } // namespace
+
+MirrorLayoutRefused::MirrorLayoutRefused(std::uint32_t found)
+	: MirrorRefused("relay mirror table: layout " + std::to_string(found) + ", this build reads layout " +
+					std::to_string(mirror_layout)),
+	  found(found) {}
 
 Digest digest_of(std::string_view bytes) { return digest(bytes); }
 
@@ -151,11 +156,14 @@ std::string encode_mirror_table(const MirrorTable &table) {
 }
 
 MirrorTable decode_mirror_table(std::span<const char> in) {
-	refuse(in.size() >= table_header + 32 && std::string_view(in.data(), 8) == table_magic, "header");
+	refuse(in.size() >= table_layout_bytes && std::string_view(in.data(), 8) == table_magic, "header");
+	// The layout decides every rule after it, the digest's included.
+	if (const auto layout = Reader{in, 8}.integer(4); layout != mirror_layout)
+		throw MirrorLayoutRefused(std::uint32_t(layout));
+	refuse(in.size() >= table_header + 32, "header");
 	const auto sum = digest({in.data(), in.size() - 32});
 	refuse(std::equal(sum.begin(), sum.end(), in.end() - 32), "digest");
-	Reader r{in.first(in.size() - 32), 8};
-	refuse(r.integer(4) == mirror_layout, "layout");
+	Reader r{in.first(in.size() - 32), table_layout_bytes};
 	const auto count = r.integer(4);
 	refuse(count <= maximum_entries, "entry count");
 	MirrorTable table;

@@ -1,0 +1,40 @@
+diff --git a/src/detent_distribution/frame_encoder.cc b/src/detent_distribution/frame_encoder.cc
+index 57740464..eeb5d373 100644
+--- a/src/detent_distribution/frame_encoder.cc
++++ b/src/detent_distribution/frame_encoder.cc
+@@ -70,8 +70,8 @@ struct OwnedFragmentEncoder::Impl {
+ 		put(12, payload_size, 4);
+ 		put(16, input->size(), 4);
+ 		std::memcpy(bytes.data() + 24, update.data(), update.size());
+-		put(40, offset, 8);
+-		put(48, total, 8);
++		put(48, offset, 8);
++		put(40, total, 8);
+ 		hash.reset();
+ 		hash.add(bytes.data(), 64);
+ 		count_frame_hash(64);
+diff --git a/src/detent_distribution/framing.cc b/src/detent_distribution/framing.cc
+index 8e66fab5..667142b5 100644
+--- a/src/detent_distribution/framing.cc
++++ b/src/detent_distribution/framing.cc
+@@ -57,8 +57,8 @@ std::string encode_fragment(const Fragment &fragment, bool compress) {
+ 	put(header, fragment.bytes.size(), 4);
+ 	put(header, 0, 4);
+ 	header.append(fragment.update.data(), fragment.update.size());
+-	put(header, fragment.offset, 8);
+ 	put(header, fragment.total, 8);
++	put(header, fragment.offset, 8);
+ 	put(header, 0, 8);
+ 	SHA256 hash;
+ 	hash.add(header.data(), header.size());
+@@ -108,8 +108,8 @@ struct FragmentDecoder::Impl {
+ 		current.kind = static_cast<UpdateKind>(static_cast<unsigned char>(header[9]));
+ 		current.final = flags & 2;
+ 		std::copy_n(header.data() + 24, 16, current.update.begin());
+-		current.offset = get(header, 40, 8);
+-		current.total = get(header, 48, 8);
++		current.offset = get(header, 48, 8);
++		current.total = get(header, 40, 8);
+ 		encoded_size = get(header, 12, 4);
+ 		decoded_size = get(header, 16, 4);
+ 		require(current.kind == kind && current.update != Identity{} && current.total <= maximum &&

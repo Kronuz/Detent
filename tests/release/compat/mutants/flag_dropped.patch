@@ -1,0 +1,13 @@
+diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
+index 3a05f489..790a7ddb 100644
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -95,7 +95,7 @@ inline Settings parse(std::vector<std::string> args) {
+ 		host.max_clients = HostOptions{}.connections; // the role's default
+ 	if (const auto v = value("--max-in-flight"))
+ 		host.max_in_flight = unsigned_value("max_in_flight", *v, 0, 1u << 24);
+-	if (const auto v = value("--idle-timeout-ms"))
++	if (const auto v = value("--idle-timeout"))
+ 		host.idle_timeout = duration_ms("idle_timeout_ms", *v, 0);
+ 	if (const auto v = value("--shutdown-timeout-ms"))
+ 		host.shutdown_timeout = duration_ms("shutdown_timeout_ms", *v, 1);

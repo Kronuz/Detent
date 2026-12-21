@@ -2,6 +2,100 @@
 // DETENT_READER excludes daemon and HTTP code from the reader binary.
 //
 // Configuration: flags override environment variables, then detent-agent.json.
+// DETENT_PROCESS_SETTINGS_ONLY keeps only detent_agent::process, for A4's configuration dumper
+// (tests/release/compat/config_dump.cc).
+#include "../detent_cli/config.hh"
+#include "config.hh"
+#ifndef DETENT_READER
+#include "../detent_cli/logging.hh"
+#endif
+
+#include <charconv>
+#include <chrono>
+#include <cstdint>
+#include <cstdlib>
+#include <filesystem>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <system_error>
+#include <vector>
+
+// The process settings, their flags, environment variables and defaults: the binary's and the dumper's.
+namespace detent_agent::process {
+struct Settings {
+	bool system = false;
+	Config config; // detent-agent.json's values, by flag
+#ifndef DETENT_READER
+	detent_logging::Settings logging;
+#endif
+	std::optional<std::string> runtime_dir, managed, generation_dir;
+};
+
+inline std::optional<std::string> arg_value(const std::vector<std::string>& args, const std::string& flag) {
+	for (std::size_t i = 0; i + 1 < args.size(); ++i) {
+		if (args[i] == flag) return args[i + 1];
+	}
+	return std::nullopt;
+}
+
+inline bool has_flag(const std::vector<std::string>& args, const std::string& flag) {
+	for (const auto& a : args) if (a == flag) return true;
+	return false;
+}
+
+// A flag, else the environment variable ENV, else the file's value.
+inline std::optional<std::string> setting(const Settings& settings, const std::vector<std::string>& args,
+										  const std::string& flag, const char* env) {
+	if (auto value = arg_value(args, flag)) return value;
+	if (env) if (const char* value = std::getenv(env); value && *value) return value;
+	if (auto it = settings.config.find(flag); it != settings.config.end()) return it->second;
+	return std::nullopt;
+}
+
+// Reads the file and the environment; removes the logging flags from ARGS.
+inline Settings load(std::vector<std::string>& args) {
+	Settings settings;
+	settings.system = has_flag(args, "--system");
+	settings.config = detent_agent::load_config(args);
+#ifndef DETENT_READER
+	settings.logging = detent_logging::parse(args, settings.config);
+#endif
+	settings.runtime_dir = setting(settings, args, "--runtime-dir", "DETENT_RUNTIME_DIR");
+	settings.managed = setting(settings, args, "--managed", "DETENT_MANAGED_CONFIG");
+	settings.generation_dir = setting(settings, args, "--generation-dir", "DETENT_GENERATION_DIR");
+	if (settings.managed && !settings.generation_dir)
+		settings.generation_dir = detent_cli::default_agent_state_dir(settings.system).string();
+	return settings;
+}
+
+inline std::filesystem::path runtime_dir(const Settings& settings) {
+	if (settings.runtime_dir) return *settings.runtime_dir;
+	return detent_agent::default_runtime_dir(settings.system);
+}
+
+inline bool prepared_reader(const Settings& settings, const std::vector<std::string>& args) {
+	const auto validation = setting(settings, args, "--reader-validation", nullptr).value_or("prepared");
+	if (validation != "prepared" && validation != "full")
+		throw std::invalid_argument("reader validation must be prepared or full");
+	return validation == "prepared";
+}
+
+// Unset: ManagedSettings's default.
+inline std::optional<std::chrono::milliseconds> shutdown_timeout(const Settings& settings,
+																 const std::vector<std::string>& args) {
+	const auto timeout = setting(settings, args, "--shutdown-timeout-ms", nullptr);
+	if (!timeout) return std::nullopt;
+	std::uint64_t milliseconds = 0;
+	const auto [end, error] = std::from_chars(timeout->data(), timeout->data() + timeout->size(), milliseconds);
+	if (error != std::errc{} || end != timeout->data() + timeout->size() || milliseconds < 1 ||
+		milliseconds > 365ull * 24 * 3600 * 1000)
+		throw std::invalid_argument("shutdown_timeout_ms must be an integer between 1 and 31536000000");
+	return std::chrono::milliseconds(milliseconds);
+}
+} // namespace detent_agent::process
+
+#ifndef DETENT_PROCESS_SETTINGS_ONLY
 #ifndef DETENT_READER
 #include "../detent_cli/logging.hh"
 #ifdef DETENT_WITH_MANAGED_AGENT
@@ -46,49 +140,22 @@ namespace {
 
 using namespace std::chrono_literals;
 
-detent_agent::Config g_config;
-#ifndef DETENT_READER
-detent_logging::Settings g_logging_settings;
-#endif
-std::optional<std::string> g_runtime_dir;
-std::optional<std::string> g_managed_config;
-std::optional<std::string> g_generation_dir;
-bool g_system = false;
+using detent_agent::process::arg_value;
+using detent_agent::process::has_flag;
+
+detent_agent::process::Settings g_settings;
 std::string g_executable;
 
-std::filesystem::path runtime_dir() {
-	if (g_runtime_dir) return *g_runtime_dir;
-	return detent_agent::default_runtime_dir(g_system);
-}
+std::filesystem::path runtime_dir() { return detent_agent::process::runtime_dir(g_settings); }
 
 std::filesystem::path pid_path() { return runtime_dir() / "agent.pid"; }
 
-std::optional<std::string> arg_value(const std::vector<std::string>& args, const std::string& flag) {
-	for (std::size_t i = 0; i + 1 < args.size(); ++i) {
-		if (args[i] == flag) return args[i + 1];
-	}
-	return std::nullopt;
-}
-
-bool has_flag(const std::vector<std::string>& args, const std::string& flag) {
-	for (const auto& a : args) if (a == flag) return true;
-	return false;
-}
-
 std::optional<std::string> setting(const std::vector<std::string>& args, const std::string& flag, const char* env) {
-	if (auto value = arg_value(args, flag)) return value;
-	if (env) if (const char* value = std::getenv(env); value && *value) return value;
-	if (auto it = g_config.find(flag); it != g_config.end()) return it->second;
-	return std::nullopt;
+	return detent_agent::process::setting(g_settings, args, flag, env);
 }
 
 #ifndef DETENT_READER
-bool prepared_reader(const std::vector<std::string> &args) {
-	const auto validation = setting(args, "--reader-validation", nullptr).value_or("prepared");
-	if (validation != "prepared" && validation != "full")
-		throw std::invalid_argument("reader validation must be prepared or full");
-	return validation == "prepared";
-}
+bool prepared_reader(const std::vector<std::string> &args) { return detent_agent::process::prepared_reader(g_settings, args); }
 #endif
 
 std::optional<pid_t> locked_pid() { return detent_cli::locked_pid(pid_path()); }
@@ -96,32 +163,26 @@ std::optional<pid_t> locked_pid() { return detent_cli::locked_pid(pid_path()); }
 #ifndef DETENT_READER
 int run_agent(const std::vector<std::string> &args) {
 	const bool detach = has_flag(args, "--daemonize");
-	if (g_system && detach) throw std::runtime_error("system services must run in the foreground");
-	if (!g_managed_config)
+	if (g_settings.system && detach) throw std::runtime_error("system services must run in the foreground");
+	if (!g_settings.managed)
 		throw std::runtime_error("no source configured; pass --managed PRIVATE_CONFIG or set managed_path");
 #ifdef DETENT_WITH_MANAGED_AGENT
 	detent_agent::ManagedSettings managed;
 	managed.detach = detach;
-	if (const auto timeout = setting(args, "--shutdown-timeout-ms", nullptr)) {
-		std::uint64_t milliseconds = 0;
-		const auto [end, error] = std::from_chars(timeout->data(), timeout->data() + timeout->size(), milliseconds);
-		if (error != std::errc{} || end != timeout->data() + timeout->size() || milliseconds < 1 ||
-			milliseconds > 365ull * 24 * 3600 * 1000)
-			throw std::invalid_argument("shutdown_timeout_ms must be an integer between 1 and 31536000000");
-		managed.shutdown_timeout = std::chrono::milliseconds(milliseconds);
-	}
+	if (const auto timeout = detent_agent::process::shutdown_timeout(g_settings, args))
+		managed.shutdown_timeout = *timeout;
 	return detent_cli::run_daemon(
 		detach, runtime_dir() / "agent.log", [&](const detent_cli::Ready &ready) {
-			detent_cli::ProcessLock lock(pid_path(), g_system);
+			detent_cli::ProcessLock lock(pid_path(), g_settings.system);
 			if (!lock.acquired())
 				return 0;
 			task::stop_signals signals; // the first thread after the fork; SIGINT and SIGTERM stop
-			detent_logging::Session logging(g_logging_settings);
+			detent_logging::Session logging(g_settings.logging);
 			return detent_agent::run_managed(
-				*g_managed_config, *g_generation_dir,
+				*g_settings.managed, *g_settings.generation_dir,
 				has_flag(args, "--initialize-managed") ? detent::local::StoreOpenMode::FreshEmpty
 													   : detent::local::StoreOpenMode::ExistingManaged,
-				g_system, managed, ready, signals);
+				g_settings.system, managed, ready, signals);
 		}, detent_agent::managed_startup_timeout);
 #else
 	throw std::runtime_error("managed agent support is disabled in this build");
@@ -134,13 +195,13 @@ int cmd_status(const std::vector<std::string> &args) {
 		std::printf("running (pid %d)\n", *pid);
 	else
 		std::printf("not running\n");
-	if (g_generation_dir) {
+	if (g_settings.generation_dir) {
 		try {
 			const bool prepared = prepared_reader(args);
 			detent_agent::ReaderCapacity capacity([&](const auto &flag, const char *env) { return setting(args, flag, env); }, prepared);
-			for (const auto &[name, descriptor] : detent::local::read_generation_selections(*g_generation_dir)) {
-				detent::local::GenerationReader reader(*g_generation_dir, capacity.limits(), std::nullopt,
-					prepared ? std::optional(detent_agent::publisher_uid(setting(args, "--publisher-user", nullptr), g_system)) : std::nullopt,
+			for (const auto &[name, descriptor] : detent::local::read_generation_selections(*g_settings.generation_dir)) {
+				detent::local::GenerationReader reader(*g_settings.generation_dir, capacity.limits(), std::nullopt,
+					prepared ? std::optional(detent_agent::publisher_uid(setting(args, "--publisher-user", nullptr), g_settings.system)) : std::nullopt,
 					name);
 				reader.refresh();
 				auto view = reader.read_view();
@@ -238,7 +299,7 @@ std::uint64_t mapping_bytes(const std::vector<std::string> &args) {
 // one. A failed lookup is an error, or the per-read `--default`, unless the store failed verification or
 // trust.
 int cmd_get(const std::vector<std::string> &args) {
-	if (!g_generation_dir)
+	if (!g_settings.generation_dir)
 		throw std::runtime_error("no source configured; pass --managed PRIVATE_CONFIG or --generation-dir PATH");
 	const auto fallback = arg_value(args, "--default");
 	const auto &name = args[0];
@@ -246,8 +307,8 @@ int cmd_get(const std::vector<std::string> &args) {
 	std::vector<std::string_view> namespaces;
 	if (colon != std::string::npos)
 		namespaces.push_back(std::string_view(name).substr(0, colon));
-	const detent::Reader reader(*g_generation_dir,
-								detent_agent::publisher_uid(setting(args, "--publisher-user", nullptr), g_system),
+	const detent::Reader reader(*g_settings.generation_dir,
+								detent_agent::publisher_uid(setting(args, "--publisher-user", nullptr), g_settings.system),
 								namespaces, mapping_bytes(args));
 	const auto hash = arg_value(args, "--hash"), switch_value = arg_value(args, "--switch");
 	auto read = [&] {
@@ -259,7 +320,7 @@ int cmd_get(const std::vector<std::string> &args) {
 	};
 	auto found = read();
 	// A durable selected generation remains useful with the daemon stopped.
-	if (found.status == DETENT_UNAVAILABLE && !g_system && g_managed_config) {
+	if (found.status == DETENT_UNAVAILABLE && !g_settings.system && g_settings.managed) {
 		try {
 			launch_agent(args);
 			const auto deadline = std::chrono::steady_clock::now() + detent_agent::managed_startup_timeout;
@@ -369,10 +430,8 @@ int main(int argc, char** argv) {
 		}
 		validate_get_args(args);
 #endif
-		g_system = has_flag(args, "--system");
-		g_config = detent_agent::load_config(args);
+		g_settings = detent_agent::process::load(args);
 #ifndef DETENT_READER
-		g_logging_settings = detent_logging::parse(args, g_config);
 		for (std::size_t i = 0; i < args.size(); ++i) {
 			const auto& arg = args[i];
 			if (arg == "--system" || arg == "--daemonize" || arg == "--status" || arg == "--quiet" ||
@@ -387,11 +446,6 @@ int main(int argc, char** argv) {
 			throw std::runtime_error("unknown argument: " + arg);
 		}
 #endif
-		g_runtime_dir = setting(args, "--runtime-dir", "DETENT_RUNTIME_DIR");
-		g_managed_config = setting(args, "--managed", "DETENT_MANAGED_CONFIG");
-		g_generation_dir = setting(args, "--generation-dir", "DETENT_GENERATION_DIR");
-		if (g_managed_config && !g_generation_dir)
-			g_generation_dir = detent_cli::default_agent_state_dir(g_system).string();
 #ifndef DETENT_READER
 		if (has_flag(args, "--status")) {
 			if (has_flag(args, "--daemonize")) throw std::runtime_error("--status and --daemonize are mutually exclusive");
@@ -407,3 +461,4 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 }
+#endif // DETENT_PROCESS_SETTINGS_ONLY

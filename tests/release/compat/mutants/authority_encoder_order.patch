@@ -1,0 +1,34 @@
+diff --git a/src/detent_authority/state_codec.cc b/src/detent_authority/state_codec.cc
+index 9f3011ca..811cef73 100644
+--- a/src/detent_authority/state_codec.cc
++++ b/src/detent_authority/state_codec.cc
+@@ -111,8 +111,8 @@ std::string encode(const Command &c, Limits l) {
+ 	encode_context(w, c.context);
+ 	w.number(static_cast<std::uint8_t>(c.kind));
+ 	w.text(c.producer);
+-	w.number(c.generation);
+ 	w.number(c.sequence);
++	w.number(c.generation);
+ 	w.identity(c.nonce);
+ 	w.text(c.name_space);
+ 	w.optional(c.expected_namespace);
+@@ -141,8 +141,8 @@ static Command command_prefix(Reader &r) {
+ 	require(kind >= 1 && kind <= 3, "unknown command kind");
+ 	c.kind = static_cast<Kind>(kind);
+ 	c.producer = r.text(128);
+-	c.generation = r.number();
+ 	c.sequence = r.number();
++	c.generation = r.number();
+ 	c.nonce = r.identity();
+ 	c.name_space = r.text(199);
+ 	c.expected_namespace = r.optional();
+@@ -286,8 +286,8 @@ void CommandEncoder::step(CommandWorkBudget &budget) {
+ 				encode_context(w, c.context);
+ 				w.number(static_cast<std::uint8_t>(c.kind));
+ 				w.text(c.producer);
+-				w.number(c.generation);
+ 				w.number(c.sequence);
++				w.number(c.generation);
+ 				w.identity(c.nonce);
+ 				w.text(c.name_space);
+ 				w.optional(c.expected_namespace);

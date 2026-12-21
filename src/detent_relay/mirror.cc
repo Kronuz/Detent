@@ -1,6 +1,7 @@
 #include "detent_relay/mirror.hh"
 #include <algorithm>
 #include <cerrno>
+#include <cstdio>
 #include <map>
 #include <random>
 #include <set>
@@ -130,7 +131,17 @@ struct MirrorStore::Impl {
 			const auto bytes = slurp(table_name, options.maximum_table);
 			if (!bytes)
 				throw MirrorRefused("relay mirror table unreadable");
-			table = decode_mirror_table(*bytes);
+			try {
+				table = decode_mirror_table(*bytes);
+			} catch (const MirrorLayoutRefused &error) {
+				// Another layout is refused once (docs/RELAY.md, "Layout"): the table goes, the sweep below
+				// removes every file, and the relay rebuilds from upstream.
+				std::fprintf(stderr, "detent-relay: warning: %s; the mirror starts empty and rebuilds from upstream\n",
+							 error.what());
+				io->remove(table_name);
+				io->sync_directory();
+				primitive("refuse layout");
+			}
 		}
 		rebuild();
 		for (const auto &[name, reach] : reached)

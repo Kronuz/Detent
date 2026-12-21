@@ -1,0 +1,7 @@
+value | exit 0 | stdout 42 | stderr 
+missing | exit 1 | stdout  | stderr ERR missing: svc:absent
+missing with --default | exit 0 | stdout 5 | stderr 
+invalid name | exit 1 | stdout  | stderr ERR invalid_name: Bad!Name
+other namespace | exit 1 | stdout  | stderr ERR unavailable: other:knob (no durable local generation available)
+no name | exit 1 | stdout  | stderr detent: get requires a knob name
+no source | exit 1 | stdout  | stderr detent: no source configured; pass --managed PRIVATE_CONFIG or --generation-dir PATH

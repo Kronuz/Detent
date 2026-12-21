@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/main.cc b/src/detent_authority/main.cc
+index 68e238c3..f6085701 100644
+--- a/src/detent_authority/main.cc
++++ b/src/detent_authority/main.cc
+@@ -82,7 +82,7 @@ inline Settings parse(std::vector<std::string> args) {
+ 	settings.logging = detent_logging::parse(args, values);
+ 	for (const auto& [flag, env] : {
+ 		std::pair{"--runtime-dir", "DETENT_AUTHORITY_RUNTIME_DIR"},
+-		std::pair{"--port", "DETENT_AUTHORITY_PORT"},
++		std::pair{"--port", "DETENT_AUTHORITY_LISTEN_PORT"},
+ 		std::pair{"--reactors", "DETENT_AUTHORITY_REACTORS"},
+ 	}) {
+ 		if (const char* value = std::getenv(env); value && *value) values[flag] = value;

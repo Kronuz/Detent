@@ -52,8 +52,16 @@ class MirrorRefused : public std::runtime_error {
   public:
 	using std::runtime_error::runtime_error;
 };
+// A table of another layout, older or newer, whatever its shape (docs/RELAY.md, "Layout"): the
+// mirror's startup removes it and rebuilds; an upstream's answer is a sync error.
+class MirrorLayoutRefused : public MirrorRefused {
+  public:
+	explicit MirrorLayoutRefused(std::uint32_t found);
+	std::uint32_t found;
+};
 std::string encode_mirror_table(const MirrorTable &);
-// Throws MirrorRefused for anything but a whole, current table.
+// Throws MirrorRefused for anything but a whole, current table. The layout, right after the magic, is
+// read before the digest or any size rule: another layout throws MirrorLayoutRefused.
 MirrorTable decode_mirror_table(std::span<const char>);
 // Throws std::invalid_argument when the files are not an optional base at the cut, blocks, sections
 // and at most one copy, contiguous from the cut to s, or a name is invalid.
