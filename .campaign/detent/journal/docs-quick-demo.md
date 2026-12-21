@@ -1,6 +1,6 @@
 # docs-quick-demo: journal
 
-State: waiting on jobs 261221-154815-e77784 261221-154815-d0133d
+State: ready for review
 Quest: .campaign/detent/quests/docs-quick-demo.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,7 +15,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Rewrote `site/src/content/docs/quickstart.md`: "Installing and Running" (Homebrew, RPM, source build as the alternative, a `--version` check of the three programs), then certificates from plain `openssl` (CA block, leaf block with subjectAltName DNS:localhost, one day), then the unchanged identity, authority, publish, agent and read sections.
 - `tests/docs/e2e_exceptions.txt`: `quickstart#1` split into #1 brew, #2 dnf, #3 clone and build. Block validation prints [].
 - Docs job 261221-153955-100c76 failed (`chmod`/`077` outside the permissions table, quickstart.md:99,107): fixed by naming the key `certs/authority-key.pem` (the READS row's file name) and listing its `chmod` line in RULE_LINES; `check_docs.py` now prints 0 unlisted. The e2e job 261221-153956-d8ee26 was cancelled as superseded.
-- e2e job 261221-154153-98dcaa failed at reference/http-api#1 and health#1: Python's strict TLS refused the leaf ('Missing Authority Key Identifier'). Fixed: CA gets subjectKeyIdentifier=hash, leaf gets authorityKeyIdentifier=keyid; a strict Python client handshake against both OpenSSL 4.1 and LibreSSL certs passes.
+- Failed jobs (superseded, examined): docs 261221-153955-100c76; e2e 261221-154153-98dcaa. The latter failed at reference/http-api#1 and health#1: Python's strict TLS refused the leaf ('Missing Authority Key Identifier'). Fixed: CA gets subjectKeyIdentifier=hash, leaf gets authorityKeyIdentifier=keyid; a strict Python client handshake against both OpenSSL 4.1 and LibreSSL certs passes.
 - openssl commands tried by hand with OpenSSL 4.1 and macOS LibreSSL 3.3.6: both sign a leaf that `openssl verify` accepts.
 
 ## Next
@@ -24,7 +24,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-Not blocking, for the lead: `tests/docs/check_docs.py` is outside the file set; I added one `RULE_LINES` tuple there (`chmod 600 certs/authority-key.pem`), because macOS LibreSSL writes a key at the umask's mode and the authority refuses a readable key, and `chmod` outside RULE_LINES fails the docs check. Add it to the file set or tell me another way. Also: the repository's root `QUICKSTART.md` is a second copy of the old guide (clone, build, `tls_certificates.cmake`); outside this quest's file set.
+Nothing. `tests/docs/check_docs.py` joined the file set (lead). Note: the repository's root `QUICKSTART.md` is a second copy of the old guide (clone, build, `tls_certificates.cmake`).
 
 ## Evidence
 
@@ -37,13 +37,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | `site/src/content/docs/quickstart.md`: "## Installing and Running" (Homebrew, RPM, then "Building from Source" as the alternative); read by the contributor at bc0a5b1c |
+| A2 | 261221-154815-d0133d (e2e, passed at bc0a5b1c: 25 blocks run, 0 failed, 44 excepted, 0 page errors; quickstart#4-#13 and the later pages PASS; log read whole) |
+| A3 | 261221-154815-e77784 (docs, passed at bc0a5b1c: docs check 28 gaps 28 listed 0 unlisted 0 stale; link check 60 pages, 4991 internal links, 0 broken) |
+| A4 | CI green at the pushed head (lead) |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+The Quick-start (`site/src/content/docs/quickstart.md`) installs from the Homebrew or RPM package, with a source build as the alternative, checks the three programs with `--version`, makes its throwaway CA and `localhost` certificate with plain `openssl` (key `certs/authority-key.pem`), and continues unchanged: identity, tokens, authority, publish, agent, read. The later pages run as before; `next.md` and the `build/quickstart` directory are untouched. `tests/docs/e2e_exceptions.txt` lists the three package and build blocks (quickstart#1-#3); `tests/docs/check_docs.py` lists the key's `chmod` line in RULE_LINES. Evidence: e2e 261221-154815-d0133d (25 blocks, 0 failed) and docs 261221-154815-e77784. Open: the repo-root `QUICKSTART.md` is still the old guide.
 
 ## Rulings I made
 
