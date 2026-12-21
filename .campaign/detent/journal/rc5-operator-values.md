@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review
+State: waiting on jobs 261221-150117-919ad5 261221-150121-ddd589 261221-150125-89035c 261221-150129-709263 261221-150133-3cf058 261221-150137-1079d4 261221-150142-f90370 261221-150146-9fca54 261221-150150-f7862c 261221-150155-aae371
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,12 +30,15 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read probe 261221-143801-25a0eb whole (`.scratch/probe/mutant-*.log`, one per patch): each of
-   the nine must print MUTANT KILLED by test_release_config_effective with a row value line.
-2. Round: State "ready for review"; `campaign verify rc5-operator-values --for A4`; per family
-   `campaign job submit --quest rc5-operator-values --for A8 --fails-without -- bash
-   tests/release/compat/mutant.sh tests/release/compat/mutants/<patch>.patch
-   test_release_config_effective`; State "waiting on jobs <ids>"; `campaign wait` in background.
+1. Read each job's log whole (`/Users/kronuz/.scratch/campaign/jobs/<id>/a1/log`): A4 suite
+   261221-150117-919ad5 (must pass); A8 fails-without (each must print MUTANT KILLED with a value
+   line, env_dropped's second FAIL, config_key_renamed's load refusal): config_key_renamed
+   261221-150121-ddd589, ignored_application_keys 150125-89035c, flag_dropped 150129-709263,
+   ignored_authority_flag 150133-3cf058, ignored_system 150137-1079d4, ignored_mapping_bytes
+   150142-f90370, env_dropped 150146-9fca54, ignored_reader_env 150150-f7862c,
+   ignored_runtime_dir 150155-aae371.
+2. Paste `campaign brief`'s Evidence table, write the Result; the lead pushes (not pushed) and
+   launches the correctness and design reviews.
 
 ## Blocked on
 
@@ -53,8 +56,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A4 | <pending: campaign verify --for A4> |
-| A8 | <pending: fails-without per family> |
+| A4 | suite 261221-150117-919ad5 (pending) at b45ee559: test_release_config_effective (HEAD loads PREV's corpus, every key, defaults and row by value; coverage of loader key tables, flags and variables), test_release_config_strict (PREV refuses a HEAD-only key, naming it), test_release_cli_flags (flag and variable subsets, STOP_AT/STOP_SIGNAL excluded), test_release_operator (locations, precedence, detent get golden, --status); goldens `tests/release/fixtures/release-1/config-effective.txt`, `operator/detent-get.txt` |
+| A8 | fails-without, `mutant.sh PATCH test_release_config_effective` (pending): renamed key config_key_renamed 261221-150121-ddd589, ignored_application_keys 150125-89035c; flag flag_dropped 150129-709263, ignored_authority_flag 150133-3cf058, ignored_system 150137-1079d4, ignored_mapping_bytes 150142-f90370; env env_dropped 150146-9fca54, ignored_reader_env 150150-f7862c, ignored_runtime_dir 150155-aae371. Probe 261221-143801-25a0eb (unversioned) killed all nine |
 
 Messages: msg-1 (DEPENDENCY_UPGRADES.md feature level): removed in 47fee678, present tense, the
 two mentions (replicated-commands row and the pinned libraries' version fields).
