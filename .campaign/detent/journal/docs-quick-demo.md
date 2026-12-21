@@ -1,6 +1,6 @@
 # docs-quick-demo: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/docs-quick-demo.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Rewrote `site/src/content/docs/quickstart.md`: "Installing and Running" (Homebrew, RPM, source build as the alternative, a `--version` check of the three programs), then certificates from plain `openssl` (CA block, leaf block with subjectAltName DNS:localhost, one day), then the unchanged identity, authority, publish, agent and read sections.
+- `tests/docs/e2e_exceptions.txt`: `quickstart#1` split into #1 brew, #2 dnf, #3 clone and build. Block validation prints [].
+- openssl commands tried by hand with OpenSSL 4.1 and macOS LibreSSL 3.3.6: both sign a leaf that `openssl verify` accepts.
 
 ## Next
 
-1. <step>
+1. Submit `campaign verify docs-quick-demo --for A2 --for A3`; when green, paste the brief's table below and write Result.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing. Note for the lead: the repository's root `QUICKSTART.md` is a second copy of the old guide (clone, build, `tls_certificates.cmake`); outside this quest's file set.
 
 ## Evidence
 
@@ -43,4 +45,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. Working directory stays `build/quickstart`: `reference/http-api.md` and `reference/http-api/health.md` assertion blocks carry `ca: build/quickstart/certs/ca.pem` and are outside the file set; next.md's `cd ../.. && rm -rf build/quickstart` stays correct. Package users create `build/quickstart` in any scratch directory.
+2. The leaf certificate keeps `extendedKeyUsage=serverAuth,clientAuth` as the old fixture's leaf did.
+3. A `--version` block is the runnable check of the install (asserted), so the install route needs no exception beyond the three package/build blocks.
