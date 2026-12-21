@@ -16861,6 +16861,26 @@
       "by": "campaign",
       "closed": "its to-do is done",
       "id": "msg-1447"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T14:59:20",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T14:59:20",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1449",
+      "items": {
+        "rc5-release-candidate": "rc5-release-candidate (until rc5-freeze, rc5-docs met: `campaign set rc5-release-candidate status=active`)"
+      },
+      "settles": {
+        "start": [
+          "rc5-release-candidate"
+        ]
+      },
+      "text": "rc5-docs landed: unlocks rc5-release-candidate (until rc5-freeze, rc5-docs met: `campaign set rc5-release-candidate status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -55024,7 +55044,9 @@
           "verdict": "CHANGES"
         }
       },
-      "after": [],
+      "after": [
+        "rc5-operator-values"
+      ],
       "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
       "branch": "quest/detent/rc5-release-candidate",
       "checks": [],
@@ -55043,18 +55065,12 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
-      "parked": "2026-12-15T17:25:28",
       "provides": [],
-      "reason": "waits on rc5-freeze and rc5-docs (D1 split written; 3 of 5 landed)",
       "repo": ".",
       "risk": "critical",
-      "status": "blocked",
+      "status": "active",
       "title": "RC-5: the composed release candidate",
-      "until": [
-        "rc5-freeze",
-        "rc5-docs"
-      ],
-      "updated": "2026-12-15T17:25:28",
+      "updated": "2026-12-21T15:00:17",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
