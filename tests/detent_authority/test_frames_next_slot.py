@@ -127,11 +127,13 @@ class Authority:
             threading.Thread(target=self.pause, args=(lapse,), daemon=True).start()
         return s
 
-    def pause(self, seconds: float) -> None:
+    def pause(self, cycles: float) -> None:
         time.sleep(0.3)
-        os.kill(self.child.pid, signal.SIGSTOP)
-        time.sleep(seconds)
-        os.kill(self.child.pid, signal.SIGCONT)
+        for _ in range(int(cycles)):
+            os.kill(self.child.pid, signal.SIGSTOP)
+            time.sleep(1.2)
+            os.kill(self.child.pid, signal.SIGCONT)
+            time.sleep(0.15)
 
     def health(self) -> dict[str, Any]:
         status, _, body = self.call("/health", None, 5)
