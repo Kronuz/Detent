@@ -53332,8 +53332,44 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-21T14:59:08",
+          "ci": {
+            "commit": "2e97aeade069df83a70827a1575be33b3e4e5020",
+            "runs": [
+              50891964906,
+              50891965528
+            ]
+          },
+          "commit": "60dcabfb8fe2d08a1ce516f8104d253f90cb8b15",
+          "criteria": {
+            "A1": "`docs/PRODUCTION_CONTRACT.md`: Topology, Staleness, Capacity profile, Writes and retries, Restore and audit, upgrade order (Detent:8c119ae9)",
+            "A2": "`docs/USAGE.md` (install: brew and RPM) and `site/src/content/docs/reference/limits.md`: \"## Measured\", each number with its job or commit",
+            "A3": "`site/src/content/docs/operations/upgrading.md` quotes the Order and Two steps paragraphs and the authority refusal text",
+            "A4": "261221-143358-c557ac"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "95d4d919c2c5f36c7342c7774d8fb20ef09a0ed8",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261221-144151-245eae",
+              "level": "light",
+              "seconds": 855.2,
+              "state": "done",
+              "what": "rc5-docs check suite at 95d4d919c2c5"
+            }
+          ],
+          "final": true,
+          "from": "c6f03562245fb68240a848fc315d75eecb357262",
+          "reason": "",
+          "tested": "95d4d919c2c5f36c7342c7774d8fb20ef09a0ed8"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "rc5-freeze"
@@ -53341,10 +53377,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Release 1 product contract, usage, services, install, upgrading, security and limits pages",
-      "updated": "2026-12-21T14:41:43",
-      "worktree": "../Detent-wt/detent/rc5-docs"
+      "updated": "2026-12-21T14:59:20",
+      "worktree": ""
     },
     "rc5-freeze": {
       "accepted": {
