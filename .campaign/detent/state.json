@@ -32040,6 +32040,8 @@
     "docs-quick-demo": {
       "accepted": {},
       "after": [],
+      "base": "5d1a6fb8a60c2359617a47368bf4e93432b0c412",
+      "branch": "quest/detent/docs-quick-demo",
       "checks": [
         {
           "cmd": "bash -c 'python3 -I tests/docs/check_docs.py && cd site && npm ci && npm run build && cd .. && python3 -I tests/docs/check_links.py site/dist'",
@@ -32071,9 +32073,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Docs site Quick-start in Xapiand's quick-demo style: install, run, publish, read",
-      "updated": "2026-12-21T15:33:38"
+      "updated": "2026-12-21T15:34:19",
+      "worktree": "../Detent-wt/detent/docs-quick-demo"
     },
     "docs-site-architecture": {
       "accepted": {},
