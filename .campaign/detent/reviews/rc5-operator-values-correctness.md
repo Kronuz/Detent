@@ -12,12 +12,13 @@ not pass, and reads it pending until then. A job still running is never a gap, n
 re-check after an APPROVE covers the diff since that APPROVE's commit; a new class outside the diff is
 a new quest or a hunt row, not a CHANGES.
 
-The mechanism holds where it looks. Each finished fails-without job (seven of nine) is killed by a
-value line (config_key_renamed by the strict loader's refusal), `--later` lets no renamed flag or
-variable through, and the three mains keep main's argument checks, order and refusals. Two gaps block, both inputs release 1 honors
-that no test freezes: inputs read outside the lists coverage enumerates (TMP, TEMP and TEMPDIR beside
-TMPDIR; `-vvv` and a repeated `-v`; NO_COLOR), and system mode, where only the runtime and agent-state
-directories are frozen (not the configuration location, not the publisher account).
+The mechanism holds where it looks. Each of the nine fails-without jobs is killed by a value line
+(config_key_renamed by the strict loader's refusal), `--later` lets no renamed flag or variable
+through, and the three mains keep main's argument checks, order and refusals. Two gaps block, both
+inputs release 1 honors that no test freezes: inputs read outside the lists coverage enumerates
+(TMP, TEMP and TEMPDIR beside TMPDIR; `-vvv` and a repeated `-v`; NO_COLOR), and system mode, where
+only the runtime and agent-state directories are frozen (not the configuration location, not the
+publisher account).
 
 ## Evidence I relied on
 
@@ -29,14 +30,14 @@ directories are frozen (not the configuration location, not the publisher accoun
   261221-150133-3cf058 (`process.reactors: 3 became 4`), ignored_system 261221-150137-1079d4
   (`process.system: true became false`), ignored_mapping_bytes 261221-150142-f90370
   (`process.mapping_bytes: 536870912 became 0`), env_dropped 261221-150146-9fca54 (the coverage line
-  first, then `process.port: 40023 became @PORT@`). Key, flag and variable families are each represented, and
-  the ignored-but-accepted shape is in each of flag (ignored_authority_flag, ignored_system,
-  ignored_mapping_bytes), variable (ignored_reader_env, ignored_runtime_dir) and key
-  (ignored_application_keys).
+  first, then `process.port: 40023 became @PORT@`), ignored_reader_env 261221-150150-f7862c
+  (`process.reader.strings: 16777216 became 67108864`), ignored_runtime_dir 261221-150155-aae371
+  (`process.runtime_dir: @ROOT@/authority-run became @ROOT@/run/detent`). Key, flag and variable
+  families are each represented, and the ignored-but-accepted shape is in each of flag
+  (ignored_authority_flag, ignored_system, ignored_mapping_bytes), variable (ignored_reader_env,
+  ignored_runtime_dir) and key (ignored_application_keys).
 - Suite 261221-150117-919ad5 at b45ee559: 256 tests, 100% passed (test_local_trusted_paths skipped),
   the release tests and the daemons' tests among them: the evidence for risk 5 beyond my reading.
-- Still running when this was written, so not a gap: ignored_reader_env 261221-150150-f7862c and
-  ignored_runtime_dir 261221-150155-aae371.
 - A4's `--status` golden is rc5-freeze's `status` in release-1/state.json (each daemon's lines by
   shape, exit code and JSON keys), compared by the fixture legs.
 
