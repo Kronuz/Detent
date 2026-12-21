@@ -53302,8 +53302,8 @@
     "rc5-freeze": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-17T09:21:18",
-          "base": "79de9ea68f17fc4c6d52db6c7d682703d4250d12",
+          "at": "2026-12-21T12:55:35",
+          "base": "42492b73efbab5638f4ebb9733ce50229487c0ee",
           "blobs": {
             ".github/workflows/bottles.yml": "100644:1d3e2d5d0ee61abf6e68cabfd4bcd3996a3dec9b",
             "docs/DEPENDENCY_UPGRADES.md": "100644:22f6f0221d4a56bfc0b3ad79a079f1faca1c16c7",
@@ -53353,8 +53353,8 @@
             "tests/release/compat/mutants/default_limit_raised.patch": "100644:dc9a49710e4f581d9af829943396bb1220c29a1c",
             "tests/release/compat/mutants/default_relay_clients_raised.patch": "100644:ee3c86d6211bbd62df2adf1c9c5432faf588c1ff",
             "tests/release/compat/mutants/dtdist01_order.patch": "100644:d55167611f06be42f8ba230bd698dc01eac86181",
-            "tests/release/compat/mutants/env_dropped.patch": "100644:d97af9ea450889cc1f3511ae46f4ce1736a70e7c",
-            "tests/release/compat/mutants/flag_dropped.patch": "100644:47e557648ee16120a7b13e6f1ebd07f42944e71a",
+            "tests/release/compat/mutants/env_dropped.patch": "100644:5b5391b90b1003fd872f543ee8c0778027d9c9bd",
+            "tests/release/compat/mutants/flag_dropped.patch": "100644:a52daf5a83828346f10d282ea51eb46d34ebc89e",
             "tests/release/compat/mutants/reader_override_value.patch": "100644:2ab96794a209893543ac455879073b9a2ee7d70d",
             "tests/release/compat/mutants/reader_unversioned.patch": "100644:15160fa14ee1ca08b602845221f5c3cccc6745a6",
             "tests/release/compat/mutants/relay_layout_order.patch": "100644:2b854073cc06b0e24bb17e7277cf43e6dc4266a7",
@@ -53413,8 +53413,8 @@
             "tests/release/tap/push.sh": "100755:017ab6d02200743bd77c25618ad3036b95eb3721"
           },
           "by": "review",
-          "commit": "cd0f806321ef0e47c731e085b978f5b868a741e4",
-          "criteria": "6f428b3b325679f2",
+          "commit": "460487c03763d244c9b1807f7bf46ec0405163b1",
+          "criteria": "790b7f39f0c35f09",
           "diffs": {
             "": "0f0d5bc8e4c27bea",
             ".github/workflows/bottles.yml": "5b06754508669869",
@@ -53521,11 +53521,23 @@
             "tests/release/services/lifecycle.sh": "22ca9b40551c37fd",
             "tests/release/tap/push.sh": "9606a9b2793907ce"
           },
-          "findings": {},
+          "findings": {
+            "B1": {
+              "deferred": {
+                "carrier": [
+                  "quest rc5-operator-values"
+                ],
+                "decision": "D236"
+              },
+              "jobs": [],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
           "note": "",
-          "review": "4c24c5fbea575a5b86c35eccbef9dc8c72f889cc",
-          "reviewed": "faf147187bc08b204a8bcb99e8fd7303ea04a275",
-          "verdict": "APPROVE"
+          "review": "8318e5a8417e0ecd6c556852e07650c44447b83a",
+          "reviewed": "25445570ee05d192e2b186911bc86faefcbadee6",
+          "verdict": "CHANGES"
         }
       },
       "after": [
@@ -53619,7 +53631,7 @@
       "risk": "critical",
       "status": "review",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-21T11:45:25",
+      "updated": "2026-12-21T12:55:35",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
