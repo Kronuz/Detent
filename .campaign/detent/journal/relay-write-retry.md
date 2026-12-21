@@ -1,6 +1,6 @@
 # relay-write-retry: journal
 
-State: waiting on jobs 261217-104810-d1890c 261217-104819-a30231 261217-104823-28f888
+State: waiting on jobs 261221-110817-f2b87c (done) and CI at the pushed head
 Quest: .campaign/detent/quests/relay-write-retry.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,7 +34,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261217-104819-a30231 (passes at fix 6a86dd15); fails-without 261221-110817-f2b87c at mutant e4773ca5 (fix reverted, branch mutant-tmp, not pushed): "FAIL ... no_change" |
+| A2 | journal Doing: caller sweep with file:line |
+| A3 | 261221-110817-f2b87c (the mutant restores step*7+salt) |
+| A4 | 261217-104823-28f888 |
+| A5 | CI at the pushed head (run named below) |
 
 ## Result
 
@@ -45,3 +49,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
+
+- Cancelled (superseded or built before the mutant-commit form): 261217-103331-77204d 261217-104338-b07c65 261217-104810-d1890c 261217-105155-a6e8df 261217-103337-959ed6 261217-104401-55f53a.
