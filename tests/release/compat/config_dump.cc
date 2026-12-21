@@ -324,7 +324,7 @@ void managed(const std::filesystem::path &file, const std::filesystem::path &dir
 }
 
 // The publisher UID a managed read trusts; a name this host cannot resolve prints as such.
-std::string publisher(const detent_agent::process::Settings &p, const std::vector<std::string> &args) {
+std::string publisher_text(const detent_agent::process::Settings &p, const std::vector<std::string> &args) {
 	try {
 		return std::to_string(detent_agent::process::publisher(p, args));
 	} catch (const std::exception &) {
@@ -332,14 +332,16 @@ std::string publisher(const detent_agent::process::Settings &p, const std::vecto
 	}
 }
 
+struct Owner final : allocators::RetirementNode {};
+
 // The reader's owner limit, by what its retirement domain admits (none without reader_* settings).
 std::string reader_owners(const detent::local::ViewLimits &limits) {
 	if (!limits.retirement_domain)
 		return "none";
-	std::vector<allocators::RetirementHandle<char>> owners;
+	std::vector<allocators::RetirementHandle<Owner>> owners;
 	try {
 		while (owners.size() < (std::size_t(1) << 22))
-			owners.push_back(limits.retirement_domain->make<char>('\0'));
+			owners.push_back(limits.retirement_domain->make<Owner>());
 	} catch (const allocators::ResourcePressure &pressure) {
 		if (std::string_view(pressure.what()) != "retirement owner pressure")
 			return std::string("refused: ") + pressure.what();
@@ -363,7 +365,7 @@ void agent(const std::string &file, const std::vector<std::string> &extra) {
 		detent_agent::process::shutdown_timeout(p, args).value_or(detent_agent::ManagedSettings{}.shutdown_timeout));
 	const bool prepared = detent_agent::process::prepared_reader(p, args);
 	put("process.reader_validation", prepared ? "prepared" : "full");
-	put("process.publisher_uid", publisher(p, args));
+	put("process.publisher_uid", publisher_text(p, args));
 	const detent_agent::ReaderCapacity capacity(
 		[&](const std::string &flag, const char *env) { return detent_agent::process::setting(p, args, flag, env); },
 		prepared);
@@ -393,7 +395,7 @@ void get(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.runtime_dir", detent_agent::process::runtime_dir(p));
 	put("process.managed", p.managed);
 	put("process.generation_dir", p.generation_dir);
-	put("process.publisher_uid", publisher(p, args));
+	put("process.publisher_uid", publisher_text(p, args));
 	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p, args));
 }
 

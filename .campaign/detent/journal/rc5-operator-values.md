@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: working (code committed at 0485c9d3, first build queued: job 261221-132456-7f787e)
+State: working (code builds; print mode passes; record probe 261221-143045-695d6d pending)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -58,6 +58,37 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+
+## Resume (for a fresh contributor)
+
+- Iteration probes are unversioned jobs, never evidence: `.scratch/probe/build.sh print` (configure,
+  build dumper + 4 binaries in `.scratch/build`, print to `.scratch/probe/print.txt`) and
+  `.scratch/probe/record.sh` (full build, `config_dump.sh --record` into
+  release-1/config-effective.txt, operator.sh --record into release-1/operator, then the release
+  ctests except fixtures_mutated; logs in `.scratch/probe/`). Submit with
+  `campaign job submit --quest rc5-operator-values --unversioned --cwd <worktree> --minutes 40 -- bash <script>`.
+- Done: print mode passes at the working tree (job 261221-142850-888f75: 951 lines, 375 row lines,
+  coverage clean, no host path leaks). Fixes since 0485c9d3 (committed with this entry): dumper
+  `publisher_text` (ADL ambiguity), owner probe uses `struct Owner : RetirementNode`, row values for
+  retained_state.*, image_bytes, replacement_bytes raised (full corpus is at the floor), compression
+  row on minimal/managed.json, SITE lines refreshed (computed names keep their old lines).
+- Pending: job 261221-143045-695d6d (record + release ctests). Read its log whole
+  (`/Users/kronuz/.scratch/campaign/jobs/261221-143045-695d6d/a1/log`, then `.scratch/probe/ctest.log`
+  and `operator-record.log`). If green: inspect `git diff tests/release/fixtures/release-1` (the
+  operator golden gains the overridden/--switch/--hash cases), commit goldens.
+- Then the probe-before-gate (D232): as unversioned jobs, `tests/release/compat/mutant.sh PATCH
+  test_release_config_effective` per patch in tests/release/compat/mutants/ (flag_dropped,
+  env_dropped, config_key_renamed, ignored_system, ignored_mapping_bytes, ignored_runtime_dir,
+  ignored_application_keys, ignored_authority_flag, ignored_reader_env); each must print killed by
+  the row's value line. Read each log whole.
+- Then the round: commit State "ready for review"; `campaign job submit --quest rc5-operator-values
+  --for A8 --fails-without <patch> -- <test>` per family (renamed key: config_key_renamed; flag:
+  flag_dropped + ignored_authority_flag + ignored_system + ignored_mapping_bytes; env: env_dropped +
+  ignored_reader_env + ignored_runtime_dir); `campaign verify rc5-operator-values --for A4`; commit
+  State "waiting on jobs <ids>"; push the branch; `campaign wait` in background.
+- Open: cross_version's effective() now passes `--later` (PREV is head at release 1, so head vs
+  head). The A4 "PREV's loader refuses a key only HEAD has" and flag/env subset clauses are the
+  existing config_strict/cli_flags tests; cite them in Evidence.
 
 ## Rulings I made
 

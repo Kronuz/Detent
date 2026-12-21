@@ -14,17 +14,17 @@
 # @TLS2@ a second CA and leaf, @USER_CONFIG@ and @USER_STATE@ the platform's directories under HOME.
 
 # detent-authority: process flags (process::parse), variables, then the file's keys.
-authority/--system | minimal/detent-authority.json | --system | process.system process.runtime_dir | src/detent_authority/main.cc:97
-authority/--daemonize | full/detent-authority.json | --daemonize | process.daemonize | src/detent_authority/main.cc:99
-authority/--status | full/detent-authority.json | --status | process.status | src/detent_authority/main.cc:101
-authority/--port | full/detent-authority.json | --port 40022 | process.port | src/detent_authority/main.cc:105
-authority/--reactors | full/detent-authority.json | --reactors 3 | process.reactors | src/detent_authority/main.cc:105
-authority/--runtime-dir | full/detent-authority.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_authority/main.cc:105
-authority/--max-clients | full/detent-authority.json | --max-clients 512 | process.max_clients | src/detent_authority/main.cc:106
-authority/--max-in-flight | full/detent-authority.json | --max-in-flight 512 | process.max_in_flight | src/detent_authority/main.cc:106
-authority/--idle-timeout-ms | full/detent-authority.json | --idle-timeout-ms 70000 | process.idle_timeout_ms | src/detent_authority/main.cc:106
-authority/--shutdown-timeout-ms | full/detent-authority.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_authority/main.cc:107
-authority/--upstream-ca | full/detent-authority.json | --upstream-ca @TLS2@/ca.pem | process.upstream_ca | src/detent_authority/main.cc:107
+authority/--system | minimal/detent-authority.json | --system | process.system process.runtime_dir | src/detent_authority/main.cc:65
+authority/--daemonize | full/detent-authority.json | --daemonize | process.daemonize | src/detent_authority/main.cc:65
+authority/--status | full/detent-authority.json | --status | process.status | src/detent_authority/main.cc:65
+authority/--port | full/detent-authority.json | --port 40022 | process.port | src/detent_authority/main.cc:125
+authority/--reactors | full/detent-authority.json | --reactors 3 | process.reactors | src/detent_authority/main.cc:126
+authority/--runtime-dir | full/detent-authority.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_authority/main.cc:79
+authority/--max-clients | full/detent-authority.json | --max-clients 512 | process.max_clients | src/detent_authority/main.cc:127
+authority/--max-in-flight | full/detent-authority.json | --max-in-flight 512 | process.max_in_flight | src/detent_authority/main.cc:83
+authority/--idle-timeout-ms | full/detent-authority.json | --idle-timeout-ms 70000 | process.idle_timeout_ms | src/detent_authority/main.cc:84
+authority/--shutdown-timeout-ms | full/detent-authority.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_authority/main.cc:85
+authority/--upstream-ca | full/detent-authority.json | --upstream-ca @TLS2@/ca.pem | process.upstream_ca | src/detent_authority/main.cc:86
 authority/--log-level | full/detent-authority.json | --log-level debug | process.log_level | src/detent_cli/logging.cc:17
 authority/--log-level-equals | full/detent-authority.json | --log-level=warning | process.log_level | src/detent_cli/logging.cc:20
 authority/--verbosity | full/detent-authority.json | --verbosity 1 | process.log_level | src/detent_cli/logging.cc:17
@@ -34,31 +34,31 @@ authority/--color-equals | full/detent-authority.json | --color=256 | process.co
 authority/--no-color | minimal/detent-authority.json | --no-color | process.color | src/detent_cli/logging.cc:15
 authority/-v | full/detent-authority.json | -v | process.log_level | src/detent_cli/logging.cc:13
 authority/-vv | full/detent-authority.json | -vv | process.log_level | src/detent_cli/logging.cc:13
-authority/env:DETENT_AUTHORITY_RUNTIME_DIR | full/detent-authority.json | env:DETENT_AUTHORITY_RUNTIME_DIR=@ROOT@/env-run | process.runtime_dir | src/detent_authority/main.cc:84
-authority/env:DETENT_AUTHORITY_PORT | full/detent-authority.json | env:DETENT_AUTHORITY_PORT=40023 | process.port | src/detent_authority/main.cc:85
-authority/env:DETENT_AUTHORITY_REACTORS | full/detent-authority.json | env:DETENT_AUTHORITY_REACTORS=2 | process.reactors | src/detent_authority/main.cc:86
-authority/precedence:--port | full/detent-authority.json | env:DETENT_AUTHORITY_PORT=40023 --port 40024 | process.port | src/detent_authority/main.cc:83
-authority/precedence:--runtime-dir | full/detent-authority.json | env:DETENT_AUTHORITY_RUNTIME_DIR=@ROOT@/env-run --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_authority/main.cc:83
-authority/precedence:--reactors | full/detent-authority.json | env:DETENT_AUTHORITY_REACTORS=2 --reactors 3 | process.reactors | src/detent_authority/main.cc:83
+authority/env:DETENT_AUTHORITY_RUNTIME_DIR | full/detent-authority.json | env:DETENT_AUTHORITY_RUNTIME_DIR=@ROOT@/env-run | process.runtime_dir | src/detent_authority/main.cc:69
+authority/env:DETENT_AUTHORITY_PORT | full/detent-authority.json | env:DETENT_AUTHORITY_PORT=40023 | process.port | src/detent_authority/main.cc:70
+authority/env:DETENT_AUTHORITY_REACTORS | full/detent-authority.json | env:DETENT_AUTHORITY_REACTORS=2 | process.reactors | src/detent_authority/main.cc:71
+authority/precedence:--port | full/detent-authority.json | env:DETENT_AUTHORITY_PORT=40023 --port 40024 | process.port | src/detent_authority/main.cc:70
+authority/precedence:--runtime-dir | full/detent-authority.json | env:DETENT_AUTHORITY_RUNTIME_DIR=@ROOT@/env-run --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_authority/main.cc:69
+authority/precedence:--reactors | full/detent-authority.json | env:DETENT_AUTHORITY_REACTORS=2 --reactors 3 | process.reactors | src/detent_authority/main.cc:71
 authority/env:XDG_CONFIG_HOME | full/detent-authority.json | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-authority.json:@ROOT@/xdg/detent | process.config | src/detent_cli/config.cc:18
 authority/env:HOME | full/detent-authority.json | env:HOME=@ROOT@/home2 place:full/detent-authority.json:@ROOT@/home2/@USER_CONFIG@ | process.config | src/detent_cli/config.cc:21
 authority/env:XDG_RUNTIME_DIR | minimal/detent-authority.json | env:XDG_RUNTIME_DIR=@ROOT@/run2 | process.runtime_dir | src/detent_cli/config.cc:39
-authority/env:TMPDIR | minimal/detent-authority.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:44
-authority/key:log_level | full/detent-authority.json | key:detent-authority.json:log_level="debug" | process.log_level | src/detent_authority/main.cc:67
-authority/key:verbosity | full/detent-authority.json | key:detent-authority.json:verbosity=2 | process.log_level | src/detent_authority/main.cc:68
-authority/key:color | full/detent-authority.json | key:detent-authority.json:color="always" | process.color | src/detent_authority/main.cc:69
-authority/key:runtime_dir | full/detent-authority.json | key:detent-authority.json:runtime_dir="@ROOT@/key-run" | process.runtime_dir | src/detent_authority/main.cc:70
-authority/key:port | full/detent-authority.json | key:detent-authority.json:port=40025 | process.port | src/detent_authority/main.cc:71
-authority/key:reactors | full/detent-authority.json | key:detent-authority.json:reactors=5 | process.reactors | src/detent_authority/main.cc:72
-authority/key:max_clients | full/detent-authority.json | key:detent-authority.json:max_clients=256 | process.max_clients | src/detent_authority/main.cc:73
-authority/key:max_in_flight | full/detent-authority.json | key:detent-authority.json:max_in_flight=256 | process.max_in_flight | src/detent_authority/main.cc:74
-authority/key:idle_timeout_ms | full/detent-authority.json | key:detent-authority.json:idle_timeout_ms=65000 | process.idle_timeout_ms | src/detent_authority/main.cc:75
-authority/key:shutdown_timeout_ms | full/detent-authority.json | key:detent-authority.json:shutdown_timeout_ms=25000 | process.shutdown_timeout_ms | src/detent_authority/main.cc:76
-authority/key:upstream_ca | full/detent-authority.json | key:detent-authority.json:upstream_ca="@TLS@/leaf.pem" | process.upstream_ca | src/detent_authority/main.cc:77
-authority/key:cluster | full/detent-authority.json | key:detent-authority.json:cluster="c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1" | cluster | src/detent_authority/service_options.cc:269
-authority/key:group | full/detent-authority.json | key:detent-authority.json:group="c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2" | group | src/detent_authority/service_options.cc:269
-authority/key:epoch | full/detent-authority.json | key:detent-authority.json:epoch="c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3" | epoch | src/detent_authority/service_options.cc:269
-authority/key:directory | full/detent-authority.json | key:detent-authority.json:directory="@ROOT@/state/authority2" | directory | src/detent_authority/service_options.cc:276
+authority/env:TMPDIR | minimal/detent-authority.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:39
+authority/key:log_level | full/detent-authority.json | key:detent-authority.json:log_level="debug" | process.log_level | src/detent_authority/main.cc:76
+authority/key:verbosity | full/detent-authority.json | key:detent-authority.json:verbosity=2 | process.log_level | src/detent_authority/main.cc:77
+authority/key:color | full/detent-authority.json | key:detent-authority.json:color="always" | process.color | src/detent_authority/main.cc:78
+authority/key:runtime_dir | full/detent-authority.json | key:detent-authority.json:runtime_dir="@ROOT@/key-run" | process.runtime_dir | src/detent_authority/main.cc:79
+authority/key:port | full/detent-authority.json | key:detent-authority.json:port=40025 | process.port | src/detent_authority/main.cc:80
+authority/key:reactors | full/detent-authority.json | key:detent-authority.json:reactors=5 | process.reactors | src/detent_authority/main.cc:81
+authority/key:max_clients | full/detent-authority.json | key:detent-authority.json:max_clients=256 | process.max_clients | src/detent_authority/main.cc:82
+authority/key:max_in_flight | full/detent-authority.json | key:detent-authority.json:max_in_flight=256 | process.max_in_flight | src/detent_authority/main.cc:83
+authority/key:idle_timeout_ms | full/detent-authority.json | key:detent-authority.json:idle_timeout_ms=65000 | process.idle_timeout_ms | src/detent_authority/main.cc:84
+authority/key:shutdown_timeout_ms | full/detent-authority.json | key:detent-authority.json:shutdown_timeout_ms=25000 | process.shutdown_timeout_ms | src/detent_authority/main.cc:85
+authority/key:upstream_ca | full/detent-authority.json | key:detent-authority.json:upstream_ca="@TLS@/leaf.pem" | process.upstream_ca | src/detent_authority/main.cc:86
+authority/key:cluster | full/detent-authority.json | key:detent-authority.json:cluster="c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1" | cluster | src/detent_authority/service_options.cc:236
+authority/key:group | full/detent-authority.json | key:detent-authority.json:group="c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2" | group | src/detent_authority/service_options.cc:236
+authority/key:epoch | full/detent-authority.json | key:detent-authority.json:epoch="c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3" | epoch | src/detent_authority/service_options.cc:237
+authority/key:directory | full/detent-authority.json | key:detent-authority.json:directory="@ROOT@/state/authority2" | directory | src/detent_authority/service_options.cc:242
 authority/key:secrets | full/detent-authority.json | key:detent-authority.json:secrets="@ROWS@/authority-secrets.json" | credentials.rows.token | src/detent_authority/service_options.cc:323
 authority/key:node | full/detent-authority-voter.json | key:detent-authority-voter.json:node=2 | node peers.listen | src/detent_authority/service_options.cc:257
 authority/key:voters[].id | full/detent-authority-voter.json | key:detent-authority-voter.json:voters[2].id=5 | voters voters.5.address | src/detent_authority/service_options.cc:269
@@ -73,49 +73,49 @@ authority/key:publisher_tls.key | full/detent-authority.json | key:detent-author
 authority/key:publisher_tls.ca | full/detent-authority.json | key:detent-authority.json:publisher_tls.ca="@TLS2@/ca.pem" | publisher_tls.ca | src/detent_authority/service_options.cc:247
 authority/key:publisher_bind | full/detent-authority.json | key:detent-authority.json:publisher_bind="127.0.0.2" | publisher_bind | src/detent_authority/service_options.cc:63
 authority/key:publisher_name | full/detent-authority.json | key:detent-authority.json:publisher_name="detent.example" | publisher_name | src/detent_authority/service_options.cc:65
-authority/key:storage_backend | full/detent-authority.json | key:detent-authority.json:storage_backend="fallback" | storage_backend | src/detent_authority/service_options.cc:234
+authority/key:storage_backend | full/detent-authority.json | key:detent-authority.json:storage_backend="fallback" | storage_backend | src/detent_authority/service_options.cc:230
 authority/key:application_limits.keys | full/detent-authority.json | key:detent-authority.json:application_limits.keys=400000 | application_limits.keys | src/detent_authority/service_options.cc:92
 authority/key:application_limits.namespaces | full/detent-authority.json | key:detent-authority.json:application_limits.namespaces=2048 | application_limits.namespaces | src/detent_authority/service_options.cc:92
 authority/key:application_limits.producers | full/detent-authority.json | key:detent-authority.json:application_limits.producers=512 | application_limits.producers | src/detent_authority/service_options.cc:92
 authority/key:application_limits.mutations | full/detent-authority.json | key:detent-authority.json:application_limits.mutations=64 | application_limits.mutations | src/detent_authority/service_options.cc:92
 authority/key:application_limits.request_bytes | full/detent-authority.json | key:detent-authority.json:application_limits.request_bytes=131072 | application_limits.request_bytes | src/detent_authority/service_options.cc:92
-authority/key:application_limits.state_bytes | full/detent-authority.json | key:detent-authority.json:application_limits.state_bytes=67108864 | application_limits.state_bytes | src/detent_authority/service_options.cc:92
-authority/key:application_limits.image_bytes | full/detent-authority.json | key:detent-authority.json:application_limits.image_bytes=134217728 | application_limits.image_bytes | src/detent_authority/service_options.cc:92
-authority/key:application_limits.definition_bytes | full/detent-authority.json | key:detent-authority.json:application_limits.definition_bytes=8192 | application_limits.definition_bytes | src/detent_authority/service_options.cc:92
-authority/key:application_limits.overrides | full/detent-authority.json | key:detent-authority.json:application_limits.overrides=128 | application_limits.overrides | src/detent_authority/service_options.cc:92
-authority/key:application_limits.results | full/detent-authority.json | key:detent-authority.json:application_limits.results=128 | application_limits.results | src/detent_authority/service_options.cc:92
+authority/key:application_limits.state_bytes | full/detent-authority.json | key:detent-authority.json:application_limits.state_bytes=67108864 | application_limits.state_bytes | src/detent_authority/service_options.cc:93
+authority/key:application_limits.image_bytes | full/detent-authority.json | key:detent-authority.json:application_limits.image_bytes=402653184 | application_limits.image_bytes | src/detent_authority/service_options.cc:93
+authority/key:application_limits.definition_bytes | full/detent-authority.json | key:detent-authority.json:application_limits.definition_bytes=8192 | application_limits.definition_bytes | src/detent_authority/service_options.cc:93
+authority/key:application_limits.overrides | full/detent-authority.json | key:detent-authority.json:application_limits.overrides=128 | application_limits.overrides | src/detent_authority/service_options.cc:93
+authority/key:application_limits.results | full/detent-authority.json | key:detent-authority.json:application_limits.results=128 | application_limits.results | src/detent_authority/service_options.cc:93
 authority/key:application_limits.layout.seal_transactions | full/detent-authority.json | key:detent-authority.json:application_limits.layout.seal_transactions=1024 | application_limits.layout.seal_transactions | src/detent_authority/service_options.cc:115
 authority/key:application_limits.layout.seal_bytes | full/detent-authority.json | key:detent-authority.json:application_limits.layout.seal_bytes=4194304 | application_limits.layout.seal_bytes | src/detent_authority/service_options.cc:115
 authority/key:application_limits.layout.period | full/detent-authority.json | key:detent-authority.json:application_limits.layout.period=32 | application_limits.layout.period | src/detent_authority/service_options.cc:115
 authority/key:application_limits.layout.carry_bytes | full/detent-authority.json | key:detent-authority.json:application_limits.layout.carry_bytes=2048 | application_limits.layout.carry_bytes | src/detent_authority/service_options.cc:115
 authority/key:application_limits.layout.carry_count | full/detent-authority.json | key:detent-authority.json:application_limits.layout.carry_count=3 | application_limits.layout.carry_count | src/detent_authority/service_options.cc:115
 authority/key:application_limits.layout.ratio | full/detent-authority.json | key:detent-authority.json:application_limits.layout.ratio=3 | application_limits.layout.ratio | src/detent_authority/service_options.cc:115
-authority/key:application_limits.layout.alpha_num | full/detent-authority.json | key:detent-authority.json:application_limits.layout.alpha_num=2 | application_limits.layout.alpha_num | src/detent_authority/service_options.cc:115
-authority/key:application_limits.layout.alpha_den | full/detent-authority.json | key:detent-authority.json:application_limits.layout.alpha_den=16 | application_limits.layout.alpha_den | src/detent_authority/service_options.cc:115
-authority/key:application_limits.layout.cap | full/detent-authority.json | key:detent-authority.json:application_limits.layout.cap=3 | application_limits.layout.cap | src/detent_authority/service_options.cc:115
-authority/key:retained_state.command_bytes | full/detent-authority.json | key:detent-authority.json:retained_state.command_bytes=524288 | retained_state.command_bytes | src/detent_authority/service_options.cc:134
-authority/key:retained_state.log_bytes | full/detent-authority.json | key:detent-authority.json:retained_state.log_bytes=33554432 | retained_state.log_bytes | src/detent_authority/service_options.cc:134
-authority/key:retained_state.log_entries | full/detent-authority.json | key:detent-authority.json:retained_state.log_entries=32768 | retained_state.log_entries | src/detent_authority/service_options.cc:134
-authority/key:retained_state.batch_bytes | full/detent-authority.json | key:detent-authority.json:retained_state.batch_bytes=1048576 | retained_state.batch_bytes | src/detent_authority/service_options.cc:134
-authority/key:retained_state.batch_entries | full/detent-authority.json | key:detent-authority.json:retained_state.batch_entries=128 | retained_state.batch_entries | src/detent_authority/service_options.cc:134
+authority/key:application_limits.layout.alpha_num | full/detent-authority.json | key:detent-authority.json:application_limits.layout.alpha_num=2 | application_limits.layout.alpha_num | src/detent_authority/service_options.cc:116
+authority/key:application_limits.layout.alpha_den | full/detent-authority.json | key:detent-authority.json:application_limits.layout.alpha_den=16 | application_limits.layout.alpha_den | src/detent_authority/service_options.cc:116
+authority/key:application_limits.layout.cap | full/detent-authority.json | key:detent-authority.json:application_limits.layout.cap=3 | application_limits.layout.cap | src/detent_authority/service_options.cc:116
+authority/key:retained_state.command_bytes | full/detent-authority.json | key:detent-authority.json:retained_state.command_bytes=2097152 | retained_state.command_bytes | src/detent_authority/service_options.cc:134
+authority/key:retained_state.log_bytes | full/detent-authority.json | key:detent-authority.json:retained_state.log_bytes=134217728 | retained_state.log_bytes | src/detent_authority/service_options.cc:134
+authority/key:retained_state.log_entries | full/detent-authority.json | key:detent-authority.json:retained_state.log_entries=131072 | retained_state.log_entries | src/detent_authority/service_options.cc:134
+authority/key:retained_state.batch_bytes | full/detent-authority.json | key:detent-authority.json:retained_state.batch_bytes=4194304 | retained_state.batch_bytes | src/detent_authority/service_options.cc:134
+authority/key:retained_state.batch_entries | full/detent-authority.json | key:detent-authority.json:retained_state.batch_entries=512 | retained_state.batch_entries | src/detent_authority/service_options.cc:134
 authority/key:journal_limits.hard_bytes | full/detent-authority.json | key:detent-authority.json:journal_limits.hard_bytes=536870912 | journal_limits.hard_bytes | src/detent_authority/service_options.cc:151
 authority/key:journal_limits.hard_entries | full/detent-authority.json | key:detent-authority.json:journal_limits.hard_entries=32768 | journal_limits.hard_entries | src/detent_authority/service_options.cc:151
 authority/key:journal_limits.control_bytes | full/detent-authority.json | key:detent-authority.json:journal_limits.control_bytes=4194304 | journal_limits.control_bytes | src/detent_authority/service_options.cc:151
 authority/key:journal_limits.control_entries | full/detent-authority.json | key:detent-authority.json:journal_limits.control_entries=4 | journal_limits.control_entries | src/detent_authority/service_options.cc:151
-authority/key:journal_limits.replacement_bytes | full/detent-authority.json | key:detent-authority.json:journal_limits.replacement_bytes=268435456 | journal_limits.replacement_bytes | src/detent_authority/service_options.cc:151
-authority/key:journal_limits.replacement_entries | full/detent-authority.json | key:detent-authority.json:journal_limits.replacement_entries=5 | journal_limits.replacement_entries | src/detent_authority/service_options.cc:151
-authority/key:subscription_limits.sessions | full/detent-authority.json | key:detent-authority.json:subscription_limits.sessions=512 | subscription_limits.sessions | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.per_principal | full/detent-authority.json | key:detent-authority.json:subscription_limits.per_principal=128 | subscription_limits.per_principal | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.idle_ms | full/detent-authority.json | key:detent-authority.json:subscription_limits.idle_ms=30000 | subscription_limits.idle_ms | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.maximum_ms | full/detent-authority.json | key:detent-authority.json:subscription_limits.maximum_ms=300000 | subscription_limits.maximum_ms | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.opens | full/detent-authority.json | key:detent-authority.json:subscription_limits.opens=8 | subscription_limits.opens | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.polls | full/detent-authority.json | key:detent-authority.json:subscription_limits.polls=128 | subscription_limits.polls | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.closes | full/detent-authority.json | key:detent-authority.json:subscription_limits.closes=8 | subscription_limits.closes | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.per_principal_controls | full/detent-authority.json | key:detent-authority.json:subscription_limits.per_principal_controls=4 | subscription_limits.per_principal_controls | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.per_principal_polls | full/detent-authority.json | key:detent-authority.json:subscription_limits.per_principal_polls=128 | subscription_limits.per_principal_polls | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.open_bytes | full/detent-authority.json | key:detent-authority.json:subscription_limits.open_bytes=131072 | subscription_limits.open_bytes | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.control_bytes | full/detent-authority.json | key:detent-authority.json:subscription_limits.control_bytes=2048 | subscription_limits.control_bytes | src/detent_authority/service_options.cc:166
-authority/key:subscription_limits.wait_ms | full/detent-authority.json | key:detent-authority.json:subscription_limits.wait_ms=15000 | subscription_limits.wait_ms | src/detent_authority/service_options.cc:166
+authority/key:journal_limits.replacement_bytes | full/detent-authority.json | key:detent-authority.json:journal_limits.replacement_bytes=805306368 | journal_limits.replacement_bytes | src/detent_authority/service_options.cc:152
+authority/key:journal_limits.replacement_entries | full/detent-authority.json | key:detent-authority.json:journal_limits.replacement_entries=5 | journal_limits.replacement_entries | src/detent_authority/service_options.cc:152
+authority/key:subscription_limits.sessions | full/detent-authority.json | key:detent-authority.json:subscription_limits.sessions=512 | subscription_limits.sessions | src/detent_authority/service_options.cc:167
+authority/key:subscription_limits.per_principal | full/detent-authority.json | key:detent-authority.json:subscription_limits.per_principal=128 | subscription_limits.per_principal | src/detent_authority/service_options.cc:167
+authority/key:subscription_limits.idle_ms | full/detent-authority.json | key:detent-authority.json:subscription_limits.idle_ms=30000 | subscription_limits.idle_ms | src/detent_authority/service_options.cc:167
+authority/key:subscription_limits.maximum_ms | full/detent-authority.json | key:detent-authority.json:subscription_limits.maximum_ms=300000 | subscription_limits.maximum_ms | src/detent_authority/service_options.cc:167
+authority/key:subscription_limits.opens | full/detent-authority.json | key:detent-authority.json:subscription_limits.opens=8 | subscription_limits.opens | src/detent_authority/service_options.cc:167
+authority/key:subscription_limits.polls | full/detent-authority.json | key:detent-authority.json:subscription_limits.polls=128 | subscription_limits.polls | src/detent_authority/service_options.cc:167
+authority/key:subscription_limits.closes | full/detent-authority.json | key:detent-authority.json:subscription_limits.closes=8 | subscription_limits.closes | src/detent_authority/service_options.cc:167
+authority/key:subscription_limits.per_principal_controls | full/detent-authority.json | key:detent-authority.json:subscription_limits.per_principal_controls=4 | subscription_limits.per_principal_controls | src/detent_authority/service_options.cc:168
+authority/key:subscription_limits.per_principal_polls | full/detent-authority.json | key:detent-authority.json:subscription_limits.per_principal_polls=128 | subscription_limits.per_principal_polls | src/detent_authority/service_options.cc:168
+authority/key:subscription_limits.open_bytes | full/detent-authority.json | key:detent-authority.json:subscription_limits.open_bytes=131072 | subscription_limits.open_bytes | src/detent_authority/service_options.cc:168
+authority/key:subscription_limits.control_bytes | full/detent-authority.json | key:detent-authority.json:subscription_limits.control_bytes=2048 | subscription_limits.control_bytes | src/detent_authority/service_options.cc:168
+authority/key:subscription_limits.wait_ms | full/detent-authority.json | key:detent-authority.json:subscription_limits.wait_ms=15000 | subscription_limits.wait_ms | src/detent_authority/service_options.cc:168
 authority/key:delivery_limits.heap_bytes | full/detent-authority.json | key:detent-authority.json:delivery_limits.heap_bytes=67108864 | delivery_limits.heap_bytes | src/detent_authority/service_options.cc:198
 authority/key:delivery_limits.wire_bytes | full/detent-authority.json | key:detent-authority.json:delivery_limits.wire_bytes=134217728 | delivery_limits.wire_bytes | src/detent_authority/service_options.cc:198
 authority/key:delivery_limits.namespaces | full/detent-authority.json | key:detent-authority.json:delivery_limits.namespaces=2048 | delivery_limits.namespaces | src/detent_authority/service_options.cc:198
@@ -130,14 +130,14 @@ authority/key:credentials[].policy_epoch | full/detent-authority.json | key:auth
 authority/key:credentials[].publish | full/detent-authority.json | key:authority-secrets.json:credentials[0].publish=false | credentials.writer.publish | src/detent_authority/service_options.cc:339
 
 # detent-relay: process flags (process::parse), variables, then the file's keys.
-relay/--system | minimal/detent-relay.json | --system | process.system process.runtime_dir | src/detent_relay/main.cc:70
-relay/--daemonize | full/detent-relay.json | --daemonize | process.daemonize | src/detent_relay/main.cc:72
-relay/--status | full/detent-relay.json | --status | process.status | src/detent_relay/main.cc:74
-relay/--runtime-dir | full/detent-relay.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_relay/main.cc:76
-relay/--max-clients | full/detent-relay.json | --max-clients 512 | process.max_clients | src/detent_relay/main.cc:76
-relay/--max-in-flight | full/detent-relay.json | --max-in-flight 512 | process.max_in_flight | src/detent_relay/main.cc:77
-relay/--idle-timeout-ms | full/detent-relay.json | --idle-timeout-ms 70000 | process.idle_timeout_ms | src/detent_relay/main.cc:77
-relay/--shutdown-timeout-ms | full/detent-relay.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_relay/main.cc:77
+relay/--system | minimal/detent-relay.json | --system | process.system process.runtime_dir | src/detent_relay/main.cc:53
+relay/--daemonize | full/detent-relay.json | --daemonize | process.daemonize | src/detent_relay/main.cc:53
+relay/--status | full/detent-relay.json | --status | process.status | src/detent_relay/main.cc:53
+relay/--runtime-dir | full/detent-relay.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_relay/main.cc:62
+relay/--max-clients | full/detent-relay.json | --max-clients 512 | process.max_clients | src/detent_relay/main.cc:63
+relay/--max-in-flight | full/detent-relay.json | --max-in-flight 512 | process.max_in_flight | src/detent_relay/main.cc:64
+relay/--idle-timeout-ms | full/detent-relay.json | --idle-timeout-ms 70000 | process.idle_timeout_ms | src/detent_relay/main.cc:65
+relay/--shutdown-timeout-ms | full/detent-relay.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_relay/main.cc:66
 relay/--log-level | full/detent-relay.json | --log-level debug | process.log_level | src/detent_cli/logging.cc:17
 relay/--log-level-equals | full/detent-relay.json | --log-level=warning | process.log_level | src/detent_cli/logging.cc:20
 relay/--verbosity | full/detent-relay.json | --verbosity 1 | process.log_level | src/detent_cli/logging.cc:17
@@ -150,24 +150,24 @@ relay/-vv | full/detent-relay.json | -vv | process.log_level | src/detent_cli/lo
 relay/env:XDG_CONFIG_HOME | full/detent-relay.json | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-relay.json:@ROOT@/xdg/detent | process.config | src/detent_cli/config.cc:18
 relay/env:HOME | full/detent-relay.json | env:HOME=@ROOT@/home2 place:full/detent-relay.json:@ROOT@/home2/@USER_CONFIG@ | process.config | src/detent_cli/config.cc:21
 relay/env:XDG_RUNTIME_DIR | minimal/detent-relay.json | env:XDG_RUNTIME_DIR=@ROOT@/run2 | process.runtime_dir | src/detent_cli/config.cc:39
-relay/env:TMPDIR | minimal/detent-relay.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:44
-relay/key:log_level | full/detent-relay.json | key:detent-relay.json:log_level="debug" | process.log_level | src/detent_relay/main.cc:55
-relay/key:verbosity | full/detent-relay.json | key:detent-relay.json:verbosity=2 | process.log_level | src/detent_relay/main.cc:56
-relay/key:color | full/detent-relay.json | key:detent-relay.json:color="always" | process.color | src/detent_relay/main.cc:57
-relay/key:runtime_dir | full/detent-relay.json | key:detent-relay.json:runtime_dir="@ROOT@/key-run" | process.runtime_dir | src/detent_relay/main.cc:58
-relay/key:max_clients | full/detent-relay.json | key:detent-relay.json:max_clients=256 | process.max_clients max_clients | src/detent_relay/main.cc:59
-relay/key:max_in_flight | full/detent-relay.json | key:detent-relay.json:max_in_flight=256 | process.max_in_flight | src/detent_relay/main.cc:60
-relay/key:idle_timeout_ms | full/detent-relay.json | key:detent-relay.json:idle_timeout_ms=65000 | process.idle_timeout_ms | src/detent_relay/main.cc:61
-relay/key:shutdown_timeout_ms | full/detent-relay.json | key:detent-relay.json:shutdown_timeout_ms=25000 | process.shutdown_timeout_ms | src/detent_relay/main.cc:62
-relay/key:address | full/detent-relay.json | key:detent-relay.json:address="127.0.0.2" | endpoint | src/detent_relay/configuration.cc:140
-relay/key:port | full/detent-relay.json | key:detent-relay.json:port=40032 | endpoint | src/detent_relay/configuration.cc:141
-relay/key:hostname | full/detent-relay.json | key:detent-relay.json:hostname="relay.example" | hostname | src/detent_relay/configuration.cc:143
-relay/key:certificate+private_key | full/detent-relay.json | key:detent-relay.json:certificate="@TLS2@/leaf.pem" key:detent-relay.json:private_key="@TLS2@/leaf.key" | tls.certificate tls.key | src/detent_relay/configuration.cc:227
-relay/key:ca | full/detent-relay.json | key:detent-relay.json:ca="@TLS2@/ca.pem" | ca tls.ca | src/detent_relay/configuration.cc:146
+relay/env:TMPDIR | minimal/detent-relay.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:39
+relay/key:log_level | full/detent-relay.json | key:detent-relay.json:log_level="debug" | process.log_level | src/detent_relay/main.cc:59
+relay/key:verbosity | full/detent-relay.json | key:detent-relay.json:verbosity=2 | process.log_level | src/detent_relay/main.cc:60
+relay/key:color | full/detent-relay.json | key:detent-relay.json:color="always" | process.color | src/detent_relay/main.cc:61
+relay/key:runtime_dir | full/detent-relay.json | key:detent-relay.json:runtime_dir="@ROOT@/key-run" | process.runtime_dir | src/detent_relay/main.cc:62
+relay/key:max_clients | full/detent-relay.json | key:detent-relay.json:max_clients=256 | process.max_clients max_clients | src/detent_relay/main.cc:63
+relay/key:max_in_flight | full/detent-relay.json | key:detent-relay.json:max_in_flight=256 | process.max_in_flight | src/detent_relay/main.cc:64
+relay/key:idle_timeout_ms | full/detent-relay.json | key:detent-relay.json:idle_timeout_ms=65000 | process.idle_timeout_ms | src/detent_relay/main.cc:65
+relay/key:shutdown_timeout_ms | full/detent-relay.json | key:detent-relay.json:shutdown_timeout_ms=25000 | process.shutdown_timeout_ms | src/detent_relay/main.cc:66
+relay/key:address | full/detent-relay.json | key:detent-relay.json:address="127.0.0.2" | endpoint | src/detent_relay/configuration.cc:135
+relay/key:port | full/detent-relay.json | key:detent-relay.json:port=40032 | endpoint | src/detent_relay/configuration.cc:136
+relay/key:hostname | full/detent-relay.json | key:detent-relay.json:hostname="relay.example" | hostname | src/detent_relay/configuration.cc:138
+relay/key:certificate+private_key | full/detent-relay.json | key:detent-relay.json:certificate="@TLS2@/leaf.pem" key:detent-relay.json:private_key="@TLS2@/leaf.key" | tls.certificate tls.key | src/detent_relay/configuration.cc:231
+relay/key:ca | full/detent-relay.json | key:detent-relay.json:ca="@TLS2@/ca.pem" | ca tls.ca | src/detent_relay/configuration.cc:140
 relay/key:secrets | full/detent-relay.json | key:detent-relay.json:secrets="@ROWS@/relay-secrets.json" | secrets.upstream_token | src/detent_relay/configuration.cc:178
 relay/key:control_bytes | full/detent-relay.json | key:detent-relay.json:control_bytes=33554432 | control_bytes | src/detent_relay/configuration.cc:171
-relay/key:baseline_bytes | full/detent-relay.json | key:detent-relay.json:baseline_bytes=8388608 | baseline_bytes | src/detent_relay/configuration.cc:173
-relay/key:heap_bytes | full/detent-relay.json | key:detent-relay.json:heap_bytes=200000000 | heap_bytes | src/detent_relay/configuration.cc:189
+relay/key:baseline_bytes | full/detent-relay.json | key:detent-relay.json:baseline_bytes=8388608 | baseline_bytes | src/detent_relay/configuration.cc:172
+relay/key:heap_bytes | full/detent-relay.json | key:detent-relay.json:heap_bytes=200000000 | heap_bytes | src/detent_relay/configuration.cc:190
 relay/key:service_limits.opens | full/detent-relay.json | key:detent-relay.json:service_limits.opens=8 | service_limits.opens | src/detent_relay/configuration.cc:159
 relay/key:service_limits.polls | full/detent-relay.json | key:detent-relay.json:service_limits.polls=320 | service_limits.polls | src/detent_relay/configuration.cc:159
 relay/key:service_limits.closes | full/detent-relay.json | key:detent-relay.json:service_limits.closes=8 | service_limits.closes | src/detent_relay/configuration.cc:159
@@ -177,13 +177,13 @@ relay/key:mirror.namespaces | full/detent-relay.json | key:detent-relay.json:mir
 relay/key:mirror.upstreams[].address | full/detent-relay.json | key:detent-relay.json:mirror.upstreams[0].address="127.0.0.2" | mirror.upstreams | src/detent_relay/configuration.cc:110
 relay/key:mirror.upstreams[].port | full/detent-relay.json | key:detent-relay.json:mirror.upstreams[0].port=40033 | mirror.upstreams | src/detent_relay/configuration.cc:110
 relay/key:mirror.hostname | full/detent-relay.json | key:detent-relay.json:mirror.hostname="upstream.example" | mirror.hostname | src/detent_relay/configuration.cc:85
-relay/key:mirror.ca | full/detent-relay.json | key:detent-relay.json:mirror.ca="@TLS2@/ca.pem" | mirror.tls.ca | src/detent_relay/configuration.cc:126
+relay/key:mirror.ca | full/detent-relay.json | key:detent-relay.json:mirror.ca="@TLS2@/ca.pem" | mirror.tls.ca | src/detent_relay/configuration.cc:127
 relay/key:mirror.interval_ms | full/detent-relay.json | key:detent-relay.json:mirror.interval_ms=200 | mirror.interval_ms | src/detent_relay/configuration.cc:85
-relay/key:mirror.reconnect_maximum_ms | full/detent-relay.json | key:detent-relay.json:mirror.reconnect_maximum_ms=2000 | mirror.reconnect_maximum_ms | src/detent_relay/configuration.cc:85
-relay/key:mirror.timeout_ms | full/detent-relay.json | key:detent-relay.json:mirror.timeout_ms=20000 | mirror.timeout_ms | src/detent_relay/configuration.cc:85
-relay/key:mirror.compression | full/detent-relay.json | key:detent-relay.json:mirror.compression=true | mirror.compression | src/detent_relay/configuration.cc:85
-relay/key:mirror.sessions | full/detent-relay.json | key:detent-relay.json:mirror.sessions=512 | mirror.sessions | src/detent_relay/configuration.cc:85
-relay/key:mirror.answer_bytes | full/detent-relay.json | key:detent-relay.json:mirror.answer_bytes=33554432 | mirror.answer_bytes | src/detent_relay/configuration.cc:85
+relay/key:mirror.reconnect_maximum_ms | full/detent-relay.json | key:detent-relay.json:mirror.reconnect_maximum_ms=2000 | mirror.reconnect_maximum_ms | src/detent_relay/configuration.cc:86
+relay/key:mirror.timeout_ms | full/detent-relay.json | key:detent-relay.json:mirror.timeout_ms=20000 | mirror.timeout_ms | src/detent_relay/configuration.cc:86
+relay/key:mirror.compression | full/detent-relay.json | key:detent-relay.json:mirror.compression=true | mirror.compression | src/detent_relay/configuration.cc:86
+relay/key:mirror.sessions | full/detent-relay.json | key:detent-relay.json:mirror.sessions=512 | mirror.sessions | src/detent_relay/configuration.cc:86
+relay/key:mirror.answer_bytes | full/detent-relay.json | key:detent-relay.json:mirror.answer_bytes=33554432 | mirror.answer_bytes | src/detent_relay/configuration.cc:86
 relay/key:upstream_token | full/detent-relay.json | key:relay-secrets.json:upstream_token="row1token0123456789abcdef0123456789abcdef" | secrets.upstream_token | src/detent_relay/configuration.cc:181
 relay/key:credentials[].token | full/detent-relay.json | key:relay-secrets.json:credentials[0].token="row2token0123456789abcdef0123456789abcdef" | credentials.0.token_sha256 | src/detent_relay/configuration.cc:201
 relay/key:credentials[].principal | full/detent-relay.json | key:relay-secrets.json:credentials[0].principal="reader2" | credentials.0.principal | src/detent_relay/configuration.cc:201
@@ -192,51 +192,51 @@ relay/key:credentials[].namespaces | full/detent-relay.json | key:relay-secrets.
 
 # The managed file (detent_delivery::load_managed_options): keys only; the agent reads it.
 managed/key:cluster | full/managed.json | key:managed.json:cluster="c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5" | cluster | src/detent_delivery/configuration.cc:66
-managed/key:namespaces | full/managed.json | key:managed.json:namespaces=["app","svc"] | namespaces | src/detent_delivery/configuration.cc:66
-managed/key:token | full/managed.json | key:managed.json:token="row3token0123456789abcdef0123456789abcdef" | token | src/detent_delivery/configuration.cc:66
-managed/key:address | full/managed.json | key:managed.json:address="127.0.0.2" | endpoint | src/detent_delivery/configuration.cc:66
-managed/key:port | full/managed.json | key:managed.json:port=40034 | endpoint | src/detent_delivery/configuration.cc:66
-managed/key:hostname | full/managed.json | key:managed.json:hostname="authority.example" | hostname | src/detent_delivery/configuration.cc:66
-managed/key:ca | full/managed.json | key:managed.json:ca="@TLS2@/ca.pem" | tls.ca | src/detent_delivery/configuration.cc:66
-managed/key:heap_bytes | full/managed.json | key:managed.json:heap_bytes=33554432 | heap_bytes | src/detent_delivery/configuration.cc:66
-managed/key:mapping_bytes | full/managed.json | key:managed.json:mapping_bytes=268435456 | mapping_bytes | src/detent_delivery/configuration.cc:66
-managed/key:residency_bytes | full/managed.json | key:managed.json:residency_bytes=134217728 | residency_bytes | src/detent_delivery/configuration.cc:66
-managed/key:residency_files | full/managed.json | key:managed.json:residency_files=8000 | residency_files | src/detent_delivery/configuration.cc:66
-managed/key:artifact_mode | full/managed.json | key:managed.json:artifact_mode=416 | artifact_mode | src/detent_delivery/configuration.cc:66
-managed/key:disk_bytes | full/managed.json | key:managed.json:disk_bytes=536870912 | disk_bytes | src/detent_delivery/configuration.cc:66
-managed/key:disk_entries | full/managed.json | key:managed.json:disk_entries=2048 | disk_entries | src/detent_delivery/configuration.cc:66
-managed/key:disk_generations | full/managed.json | key:managed.json:disk_generations=512 | disk_generations | src/detent_delivery/configuration.cc:66
-managed/key:retry_interval_ms | full/managed.json | key:managed.json:retry_interval_ms=300 | retry_interval_ms | src/detent_delivery/configuration.cc:66
-managed/key:reconnect_maximum_ms | full/managed.json | key:managed.json:reconnect_maximum_ms=2000 | reconnect_maximum_ms | src/detent_delivery/configuration.cc:66
-managed/key:compaction_interval_ms | full/managed.json | key:managed.json:compaction_interval_ms=30000 | compaction_interval_ms | src/detent_delivery/configuration.cc:66
-managed/key:scrub_bytes_per_second | full/managed.json | key:managed.json:scrub_bytes_per_second=2097152 | scrub_bytes_per_second | src/detent_delivery/configuration.cc:66
-managed/key:timeout_ms | full/managed.json | key:managed.json:timeout_ms=30000 | timeout_ms | src/detent_delivery/configuration.cc:66
-managed/key:compression | full/managed.json | key:managed.json:compression=true | compression | src/detent_delivery/configuration.cc:66
+managed/key:namespaces | full/managed.json | key:managed.json:namespaces=["app","svc"] | namespaces | src/detent_delivery/configuration.cc:67
+managed/key:token | full/managed.json | key:managed.json:token="row3token0123456789abcdef0123456789abcdef" | token | src/detent_delivery/configuration.cc:68
+managed/key:address | full/managed.json | key:managed.json:address="127.0.0.2" | endpoint | src/detent_delivery/configuration.cc:69
+managed/key:port | full/managed.json | key:managed.json:port=40034 | endpoint | src/detent_delivery/configuration.cc:72
+managed/key:hostname | full/managed.json | key:managed.json:hostname="authority.example" | hostname | src/detent_delivery/configuration.cc:73
+managed/key:ca | full/managed.json | key:managed.json:ca="@TLS2@/ca.pem" | tls.ca | src/detent_delivery/configuration.cc:74
+managed/key:heap_bytes | full/managed.json | key:managed.json:heap_bytes=33554432 | heap_bytes | src/detent_delivery/configuration.cc:75
+managed/key:mapping_bytes | full/managed.json | key:managed.json:mapping_bytes=268435456 | mapping_bytes | src/detent_delivery/configuration.cc:76
+managed/key:residency_bytes | full/managed.json | key:managed.json:residency_bytes=134217728 | residency_bytes | src/detent_delivery/configuration.cc:77
+managed/key:residency_files | full/managed.json | key:managed.json:residency_files=8000 | residency_files | src/detent_delivery/configuration.cc:78
+managed/key:artifact_mode | full/managed.json | key:managed.json:artifact_mode=416 | artifact_mode | src/detent_delivery/configuration.cc:79
+managed/key:disk_bytes | full/managed.json | key:managed.json:disk_bytes=536870912 | disk_bytes | src/detent_delivery/configuration.cc:80
+managed/key:disk_entries | full/managed.json | key:managed.json:disk_entries=2048 | disk_entries | src/detent_delivery/configuration.cc:81
+managed/key:disk_generations | full/managed.json | key:managed.json:disk_generations=512 | disk_generations | src/detent_delivery/configuration.cc:82
+managed/key:retry_interval_ms | full/managed.json | key:managed.json:retry_interval_ms=300 | retry_interval_ms | src/detent_delivery/configuration.cc:83
+managed/key:reconnect_maximum_ms | full/managed.json | key:managed.json:reconnect_maximum_ms=2000 | reconnect_maximum_ms | src/detent_delivery/configuration.cc:84
+managed/key:compaction_interval_ms | full/managed.json | key:managed.json:compaction_interval_ms=30000 | compaction_interval_ms | src/detent_delivery/configuration.cc:85
+managed/key:scrub_bytes_per_second | full/managed.json | key:managed.json:scrub_bytes_per_second=2097152 | scrub_bytes_per_second | src/detent_delivery/configuration.cc:86
+managed/key:timeout_ms | full/managed.json | key:managed.json:timeout_ms=30000 | timeout_ms | src/detent_delivery/configuration.cc:87
+managed/key:compression | minimal/managed.json | key:managed.json:compression=false | compression | src/detent_delivery/configuration.cc:88
 managed/key:image_limits.records | full/managed.json | key:managed.json:image_limits.records=50000 | image_limits.records | src/detent_delivery/configuration.cc:175
 managed/key:image_limits.namespaces | full/managed.json | key:managed.json:image_limits.namespaces=32 | image_limits.namespaces | src/detent_delivery/configuration.cc:175
 managed/key:image_limits.wire_bytes | full/managed.json | key:managed.json:image_limits.wire_bytes=8388608 | image_limits.wire_bytes | src/detent_delivery/configuration.cc:175
 managed/key:image_limits.string_bytes | full/managed.json | key:managed.json:image_limits.string_bytes=8388608 | image_limits.string_bytes | src/detent_delivery/configuration.cc:175
 managed/key:image_limits.decoded_bytes | full/managed.json | key:managed.json:image_limits.decoded_bytes=16777216 | image_limits.decoded_bytes | src/detent_delivery/configuration.cc:175
-managed/key:image_limits.image_bytes | full/managed.json | key:managed.json:image_limits.image_bytes=33554432 | image_limits.image_bytes | src/detent_delivery/configuration.cc:175
-managed/key:image_limits.pages | full/managed.json | key:managed.json:image_limits.pages=32768 | image_limits.pages | src/detent_delivery/configuration.cc:175
-managed/key:image_limits.segments | full/managed.json | key:managed.json:image_limits.segments=32768 | image_limits.segments | src/detent_delivery/configuration.cc:175
-managed/key:image_limits.overrides | full/managed.json | key:managed.json:image_limits.overrides=128 | image_limits.overrides | src/detent_delivery/configuration.cc:175
-managed/key:image_limits.definition_bytes | full/managed.json | key:managed.json:image_limits.definition_bytes=8192 | image_limits.definition_bytes | src/detent_delivery/configuration.cc:175
+managed/key:image_limits.image_bytes | full/managed.json | key:managed.json:image_limits.image_bytes=33554432 | image_limits.image_bytes | src/detent_delivery/configuration.cc:176
+managed/key:image_limits.pages | full/managed.json | key:managed.json:image_limits.pages=32768 | image_limits.pages | src/detent_delivery/configuration.cc:176
+managed/key:image_limits.segments | full/managed.json | key:managed.json:image_limits.segments=32768 | image_limits.segments | src/detent_delivery/configuration.cc:176
+managed/key:image_limits.overrides | full/managed.json | key:managed.json:image_limits.overrides=128 | image_limits.overrides | src/detent_delivery/configuration.cc:176
+managed/key:image_limits.definition_bytes | full/managed.json | key:managed.json:image_limits.definition_bytes=8192 | image_limits.definition_bytes | src/detent_delivery/configuration.cc:176
 managed/key:authority_endpoints[].address | full/managed-pool.json | key:managed-pool.json:authority_endpoints[0].address="127.0.0.2" | authority_endpoints endpoint | src/detent_delivery/configuration.cc:130
 managed/key:authority_endpoints[].port | full/managed-pool.json | key:managed-pool.json:authority_endpoints[0].port=40035 | authority_endpoints endpoint | src/detent_delivery/configuration.cc:130
-managed/key:quorum_refresh_ms | full/managed-pool.json | key:managed-pool.json:quorum_refresh_ms=20000 | quorum_refresh_ms | src/detent_delivery/configuration.cc:138
+managed/key:quorum_refresh_ms | full/managed-pool.json | key:managed-pool.json:quorum_refresh_ms=20000 | quorum_refresh_ms | src/detent_delivery/configuration.cc:137
 
 # detent-agent: flags (process::check_args), variables (process::load, ReaderCapacity), then keys.
-agent/--system | minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:59
-agent/--daemonize | full/detent-agent.json | --daemonize | process.daemonize | src/detent_agent/main.cc:165
-agent/--status | full/detent-agent.json | --status | process.status | src/detent_agent/main.cc:450
-agent/--initialize-managed | full/detent-agent.json | --initialize-managed | process.initialize_managed | src/detent_agent/main.cc:183
-agent/--runtime-dir | full/detent-agent.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:64
-agent/--managed | full/detent-agent.json | --managed @ROWS@/managed.json | process.managed | src/detent_agent/main.cc:65
-agent/--generation-dir | full/detent-agent.json | --generation-dir @ROOT@/flag-state | process.generation_dir | src/detent_agent/main.cc:66
-agent/--publisher-user | full/detent-agent.json | --publisher-user 4242 | process.publisher_uid | src/detent_agent/main.cc:204
-agent/--reader-validation | full/detent-agent.json | --reader-validation full | process.reader_validation | src/detent_agent/main.cc:78
-agent/--shutdown-timeout-ms | full/detent-agent.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_agent/main.cc:87
+agent/--system | minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:33
+agent/--daemonize | full/detent-agent.json | --daemonize | process.daemonize | src/detent_agent/main.cc:33
+agent/--status | full/detent-agent.json | --status | process.status | src/detent_agent/main.cc:33
+agent/--initialize-managed | full/detent-agent.json | --initialize-managed | process.initialize_managed | src/detent_agent/main.cc:33
+agent/--runtime-dir | full/detent-agent.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:42
+agent/--managed | full/detent-agent.json | --managed @ROWS@/managed.json | process.managed | src/detent_agent/main.cc:43
+agent/--generation-dir | full/detent-agent.json | --generation-dir @ROOT@/flag-state | process.generation_dir | src/detent_agent/main.cc:43
+agent/--publisher-user | full/detent-agent.json | --publisher-user 4242 | process.publisher_uid | src/detent_agent/main.cc:159
+agent/--reader-validation | full/detent-agent.json | --reader-validation full | process.reader_validation | src/detent_agent/main.cc:105
+agent/--shutdown-timeout-ms | full/detent-agent.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_agent/main.cc:35
 agent/--reader-records | full/detent-agent.json | --reader-records 500000 | process.reader.records | src/detent_agent/reader_capacity.cc:28
 agent/--reader-namespaces | full/detent-agent.json | --reader-namespaces 2048 | process.reader.namespaces | src/detent_agent/reader_capacity.cc:28
 agent/--reader-overrides | full/detent-agent.json | --reader-overrides 128 | process.reader.overrides | src/detent_agent/reader_capacity.cc:28
@@ -256,9 +256,9 @@ agent/--color-equals | full/detent-agent.json | --color=256 | process.color proc
 agent/--no-color | minimal/detent-agent.json | --no-color | process.color | src/detent_cli/logging.cc:15
 agent/-v | full/detent-agent.json | -v | process.log_level | src/detent_cli/logging.cc:13
 agent/-vv | full/detent-agent.json | -vv | process.log_level | src/detent_cli/logging.cc:13
-agent/env:DETENT_RUNTIME_DIR | full/detent-agent.json | env:DETENT_RUNTIME_DIR=@ROOT@/env-run | process.runtime_dir | src/detent_agent/main.cc:64
-agent/env:DETENT_MANAGED_CONFIG | full/detent-agent.json | env:DETENT_MANAGED_CONFIG=@ROWS@/managed-env.json | process.managed | src/detent_agent/main.cc:65
-agent/env:DETENT_GENERATION_DIR | full/detent-agent.json | env:DETENT_GENERATION_DIR=@ROOT@/env-state | process.generation_dir | src/detent_agent/main.cc:66
+agent/env:DETENT_RUNTIME_DIR | full/detent-agent.json | env:DETENT_RUNTIME_DIR=@ROOT@/env-run | process.runtime_dir | src/detent_agent/main.cc:37
+agent/env:DETENT_MANAGED_CONFIG | full/detent-agent.json | env:DETENT_MANAGED_CONFIG=@ROWS@/managed-env.json | process.managed | src/detent_agent/main.cc:38
+agent/env:DETENT_GENERATION_DIR | full/detent-agent.json | env:DETENT_GENERATION_DIR=@ROOT@/env-state | process.generation_dir | src/detent_agent/main.cc:39
 agent/env:DETENT_READER_RECORDS | full/detent-agent.json | env:DETENT_READER_RECORDS=600000 | process.reader.records | src/detent_agent/reader_capacity.cc:25
 agent/env:DETENT_READER_NAMESPACES | full/detent-agent.json | env:DETENT_READER_NAMESPACES=1024 | process.reader.namespaces | src/detent_agent/reader_capacity.cc:25
 agent/env:DETENT_READER_OVERRIDES | full/detent-agent.json | env:DETENT_READER_OVERRIDES=64 | process.reader.overrides | src/detent_agent/reader_capacity.cc:25
@@ -269,14 +269,14 @@ agent/env:DETENT_READER_SEGMENTS | full/detent-agent.json | env:DETENT_READER_SE
 agent/env:DETENT_READER_HEAP_BYTES | full/detent-agent.json | env:DETENT_READER_HEAP_BYTES=2097152 | process.reader.heap_bytes | src/detent_agent/reader_capacity.cc:25
 agent/env:DETENT_READER_MAPPING_BYTES | full/detent-agent.json | env:DETENT_READER_MAPPING_BYTES=134217728 | process.reader.mapping_bytes | src/detent_agent/reader_capacity.cc:25
 agent/env:DETENT_READER_OWNERS | full/detent-agent.json | env:DETENT_READER_OWNERS=4096 | process.reader.owners | src/detent_agent/reader_capacity.cc:25
-agent/precedence:--runtime-dir | full/detent-agent.json | env:DETENT_RUNTIME_DIR=@ROOT@/env-run --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:48
+agent/precedence:--runtime-dir | full/detent-agent.json | env:DETENT_RUNTIME_DIR=@ROOT@/env-run --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:37
 agent/precedence:--reader-records | full/detent-agent.json | env:DETENT_READER_RECORDS=600000 --reader-records 500000 | process.reader.records | src/detent_agent/main.cc:48
 agent/env:XDG_CONFIG_HOME | none:agent | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-agent.json:@ROOT@/xdg/detent | process.runtime_dir | src/detent_cli/config.cc:18
 agent/env:HOME | none:agent | env:HOME=@ROOT@/home2 place:full/detent-agent.json:@ROOT@/home2/@USER_CONFIG@ | process.runtime_dir | src/detent_cli/config.cc:21
 agent/env:XDG_RUNTIME_DIR | minimal/detent-agent.json | env:XDG_RUNTIME_DIR=@ROOT@/run2 | process.runtime_dir | src/detent_cli/config.cc:39
-agent/env:TMPDIR | minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:44
+agent/env:TMPDIR | minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:39
 agent/env:XDG_STATE_HOME | minimal/detent-agent.json | env:XDG_STATE_HOME=@ROOT@/state2 | process.generation_dir | src/detent_cli/config.cc:55
-agent/env:HOME-state | minimal/detent-agent.json | env:XDG_STATE_HOME= env:HOME=@ROOT@/home2 | process.generation_dir | src/detent_cli/config.cc:58
+agent/env:HOME-state | minimal/detent-agent.json | env:XDG_STATE_HOME= env:HOME=@ROOT@/home2 | process.generation_dir | src/detent_cli/config.cc:55
 agent/key:log_level | full/detent-agent.json | key:detent-agent.json:log_level="debug" | process.log_level | src/detent_agent/config.cc:48
 agent/key:verbosity | full/detent-agent.json | key:detent-agent.json:verbosity=2 | process.log_level | src/detent_agent/config.cc:49
 agent/key:color | full/detent-agent.json | key:detent-agent.json:color="always" | process.color | src/detent_agent/config.cc:50
@@ -299,23 +299,23 @@ agent/key:reader_owners | full/detent-agent.json | key:detent-agent.json:reader_
 
 # detent get: its settings (process::check_get_args, process::load, process::mapping_bytes); the
 # per-read --hash, --switch and --default are lookups, held by operator.sh's detent-get golden.
-get/--system | get:minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:59
-get/--runtime-dir | get:full/detent-agent.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:64
-get/--managed | get:full/detent-agent.json | --managed @ROWS@/managed.json | process.managed | src/detent_agent/main.cc:65
-get/--generation-dir | get:full/detent-agent.json | --generation-dir @ROOT@/flag-state | process.generation_dir | src/detent_agent/main.cc:66
-get/--publisher-user | get:full/detent-agent.json | --publisher-user 4242 | process.publisher_uid | src/detent_agent/main.cc:311
-get/--reader-mapping-bytes | get:full/detent-agent.json | --reader-mapping-bytes 268435456 | process.mapping_bytes | src/detent_agent/main.cc:287
-get/env:DETENT_RUNTIME_DIR | get:full/detent-agent.json | env:DETENT_RUNTIME_DIR=@ROOT@/env-run | process.runtime_dir | src/detent_agent/main.cc:64
-get/env:DETENT_MANAGED_CONFIG | get:full/detent-agent.json | env:DETENT_MANAGED_CONFIG=@ROWS@/managed-env.json | process.managed | src/detent_agent/main.cc:65
-get/env:DETENT_GENERATION_DIR | get:full/detent-agent.json | env:DETENT_GENERATION_DIR=@ROOT@/env-state | process.generation_dir | src/detent_agent/main.cc:66
-get/env:DETENT_READER_MAPPING_BYTES | get:full/detent-agent.json | env:DETENT_READER_MAPPING_BYTES=134217728 | process.mapping_bytes | src/detent_agent/main.cc:287
-get/precedence:--generation-dir | get:full/detent-agent.json | env:DETENT_GENERATION_DIR=@ROOT@/env-state --generation-dir @ROOT@/flag-state | process.generation_dir | src/detent_agent/main.cc:48
+get/--system | get:minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:33
+get/--runtime-dir | get:full/detent-agent.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:42
+get/--managed | get:full/detent-agent.json | --managed @ROWS@/managed.json | process.managed | src/detent_agent/main.cc:43
+get/--generation-dir | get:full/detent-agent.json | --generation-dir @ROOT@/flag-state | process.generation_dir | src/detent_agent/main.cc:43
+get/--publisher-user | get:full/detent-agent.json | --publisher-user 4242 | process.publisher_uid | src/detent_agent/main.cc:159
+get/--reader-mapping-bytes | get:full/detent-agent.json | --reader-mapping-bytes 268435456 | process.mapping_bytes | src/detent_agent/main.cc:44
+get/env:DETENT_RUNTIME_DIR | get:full/detent-agent.json | env:DETENT_RUNTIME_DIR=@ROOT@/env-run | process.runtime_dir | src/detent_agent/main.cc:37
+get/env:DETENT_MANAGED_CONFIG | get:full/detent-agent.json | env:DETENT_MANAGED_CONFIG=@ROWS@/managed-env.json | process.managed | src/detent_agent/main.cc:38
+get/env:DETENT_GENERATION_DIR | get:full/detent-agent.json | env:DETENT_GENERATION_DIR=@ROOT@/env-state | process.generation_dir | src/detent_agent/main.cc:39
+get/env:DETENT_READER_MAPPING_BYTES | get:full/detent-agent.json | env:DETENT_READER_MAPPING_BYTES=134217728 | process.mapping_bytes | src/detent_agent/main.cc:44
+get/precedence:--generation-dir | get:full/detent-agent.json | env:DETENT_GENERATION_DIR=@ROOT@/env-state --generation-dir @ROOT@/flag-state | process.generation_dir | src/detent_agent/main.cc:39
 get/env:XDG_CONFIG_HOME | none:get | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-agent.json:@ROOT@/xdg/detent | process.runtime_dir | src/detent_cli/config.cc:18
 get/env:HOME | none:get | env:HOME=@ROOT@/home2 place:full/detent-agent.json:@ROOT@/home2/@USER_CONFIG@ | process.runtime_dir | src/detent_cli/config.cc:21
 get/env:XDG_RUNTIME_DIR | get:minimal/detent-agent.json | env:XDG_RUNTIME_DIR=@ROOT@/run2 | process.runtime_dir | src/detent_cli/config.cc:39
-get/env:TMPDIR | get:minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:44
+get/env:TMPDIR | get:minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:39
 get/env:XDG_STATE_HOME | get:minimal/detent-agent.json | env:XDG_STATE_HOME=@ROOT@/state2 | process.generation_dir | src/detent_cli/config.cc:55
-get/env:HOME-state | get:minimal/detent-agent.json | env:XDG_STATE_HOME= env:HOME=@ROOT@/home2 | process.generation_dir | src/detent_cli/config.cc:58
+get/env:HOME-state | get:minimal/detent-agent.json | env:XDG_STATE_HOME= env:HOME=@ROOT@/home2 | process.generation_dir | src/detent_cli/config.cc:55
 get/key:runtime_dir | get:full/detent-agent.json | key:detent-agent.json:runtime_dir="@ROOT@/key-run" | process.runtime_dir | src/detent_agent/config.cc:51
 get/key:managed_path | get:full/detent-agent.json | key:detent-agent.json:managed_path="@ROWS@/managed-key.json" | process.managed | src/detent_agent/config.cc:52
 get/key:generation_dir | get:full/detent-agent.json | key:detent-agent.json:generation_dir="@ROOT@/key-state" | process.generation_dir | src/detent_agent/config.cc:54
