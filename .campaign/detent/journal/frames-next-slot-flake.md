@@ -1,6 +1,6 @@
 # frames-next-slot-flake: journal
 
-State: working
+State: waiting on jobs 261221-164100-b5affa
 Quest: .campaign/detent/quests/frames-next-slot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Read the cause: service_runtime.cc:679-685 `unleased` refuses a gated Next 503 not_ready; the frames loop refuses a
+  parked/new Next at once when `lease_held_until() <= lease_clock.ceil()` (:1416-1419), and `held_back` (:687) does at the
+  idle answer. So S2's wait_ms 0 ask is refused when the member's read lease has lapsed (slow build starves renewal): the
+  authority is correct; the test's `retry` (:140) only handles source_not_leader (Open) and never covers the measured step.
+  /health reports `lease_ms`, `lease_refusals`, `lease_waits`.
+- Probe commit e69e64c0: env FRAMES_NEXT_SLOT_LAPSE=<s> SIGSTOPs the authority with S2's ask sent, to lapse the lease on
+  demand. Job 261221-164100-b5affa runs it at LAPSE 0,0,3,3 and prints lease_ms before the ask.
 
 ## Next
 
-1. <step>
+1. Read the probe's log (/Users/kronuz/.scratch/campaign/jobs/261221-164100-b5affa/a1/log); fix the test: wait for lease before the ask, re-ask on a gate refusal; A1 fails-without; A2 50 runs at LAPSE.
 
 ## Blocked on
 
