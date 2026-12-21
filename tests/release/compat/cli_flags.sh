@@ -2,7 +2,7 @@
 # D5's CLI rule (D210): a release may add flags and never removes or renames one. For each of detent,
 # detent-agent, detent-authority and detent-relay: every flag PREV's --help names, HEAD's --help names
 # too; both print one --version line "<binary> <MAJOR.MINOR.PATCH> (<commit>)" and exit 0; and the
-# exit codes of --help, an unknown flag and --status with no daemon are PREV's.
+# exit codes of --help, -h (and detent's `help`), an unknown flag and --status with no daemon are PREV's.
 #   cli_flags.sh PREV HEAD_BINDIR     PREV: a directory of binaries, or of a release's goldens
 #   cli_flags.sh --record GOLDEN_DIR BINDIR   writes BINDIR's goldens: <binary>.flags, <binary>.exits
 # Bash 3.2 compatible. Prints PASS or FAIL lines; exits 1 on any FAIL.
@@ -50,8 +50,8 @@ version_line() { # BINARY NAME
 }
 
 cases_of() { # BINARY: the exit-code cases, one per line
-	printf '%s\n' --help --no-such-flag
-	[ "$1" = detent ] || printf '%s\n' --status
+	printf '%s\n' --help -h --no-such-flag
+	if [ "$1" = detent ]; then printf '%s\n' help; else printf '%s\n' --status; fi
 }
 if [ -n "$record" ]; then
 	for binary in $binaries; do

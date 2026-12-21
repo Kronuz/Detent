@@ -7,7 +7,8 @@
 # ROLE`), every key of the corpus and every key the loaders' field lists accept, or exclude it below
 # with a reason.
 #
-# ID | BASE | INPUTS | KEYS | SITE (the parser that reads it)
+# ID | BASE | INPUTS | KEYS | SITE (the parser that reads it); KEYS `-`: accepted, changes nothing
+# (the row's dump equals its base's).
 # INPUTS: `--flag [VALUE]` an argument; `env:NAME=VALUE` a variable (empty unsets it);
 # `key:FILE:PATH=JSON` FILE's PATH (a.b, a[0].b) set to JSON; `place:SET/FILE:DIR` the rendered file
 # copied into DIR and no --config passed. @NAME@ is config_dump.sh's value: @ROWS@ the rows/ files,
@@ -34,6 +35,9 @@ authority/--color-equals | full/detent-authority.json | --color=256 | process.co
 authority/--no-color | minimal/detent-authority.json | --no-color | process.color | src/detent_cli/logging.cc:15
 authority/-v | full/detent-authority.json | -v | process.log_level | src/detent_cli/logging.cc:13
 authority/-vv | full/detent-authority.json | -vv | process.log_level | src/detent_cli/logging.cc:13
+authority/-vvv | full/detent-authority.json | -vvv | process.log_level | src/detent_cli/logging.cc:31
+authority/-v-repeated | full/detent-authority.json | -v -v | process.log_level | src/detent_cli/logging.cc:31
+authority/env:NO_COLOR | minimal/detent-authority.json | env:NO_COLOR=1 | process.color_terminal | term_color::colorize (the pinned logger)
 authority/env:DETENT_AUTHORITY_RUNTIME_DIR | full/detent-authority.json | env:DETENT_AUTHORITY_RUNTIME_DIR=@ROOT@/env-run | process.runtime_dir | src/detent_authority/main.cc:69
 authority/env:DETENT_AUTHORITY_PORT | full/detent-authority.json | env:DETENT_AUTHORITY_PORT=40023 | process.port | src/detent_authority/main.cc:70
 authority/env:DETENT_AUTHORITY_REACTORS | full/detent-authority.json | env:DETENT_AUTHORITY_REACTORS=2 | process.reactors | src/detent_authority/main.cc:71
@@ -43,7 +47,11 @@ authority/precedence:--reactors | full/detent-authority.json | env:DETENT_AUTHOR
 authority/env:XDG_CONFIG_HOME | full/detent-authority.json | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-authority.json:@ROOT@/xdg/detent | process.config | src/detent_cli/config.cc:18
 authority/env:HOME | full/detent-authority.json | env:HOME=@ROOT@/home2 place:full/detent-authority.json:@ROOT@/home2/@USER_CONFIG@ | process.config | src/detent_cli/config.cc:21
 authority/env:XDG_RUNTIME_DIR | minimal/detent-authority.json | env:XDG_RUNTIME_DIR=@ROOT@/run2 | process.runtime_dir | src/detent_cli/config.cc:39
-authority/env:TMPDIR | minimal/detent-authority.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:39
+authority/env:TMPDIR | minimal/detent-authority.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+authority/env:TMP | minimal/detent-authority.json | env:XDG_RUNTIME_DIR= env:TMP=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+authority/env:TEMP | minimal/detent-authority.json | env:XDG_RUNTIME_DIR= env:TEMP=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+authority/env:TEMPDIR | minimal/detent-authority.json | env:XDG_RUNTIME_DIR= env:TEMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+authority/precedence:TMPDIR | minimal/detent-authority.json | env:XDG_RUNTIME_DIR= env:TMP=@ROOT@/tmp env:TMPDIR=@ROOT@/rows | process.runtime_dir | src/detent_cli/config.cc:27
 authority/key:log_level | full/detent-authority.json | key:detent-authority.json:log_level="debug" | process.log_level | src/detent_authority/main.cc:76
 authority/key:verbosity | full/detent-authority.json | key:detent-authority.json:verbosity=2 | process.log_level | src/detent_authority/main.cc:77
 authority/key:color | full/detent-authority.json | key:detent-authority.json:color="always" | process.color | src/detent_authority/main.cc:78
@@ -147,10 +155,17 @@ relay/--color-equals | full/detent-relay.json | --color=256 | process.color proc
 relay/--no-color | minimal/detent-relay.json | --no-color | process.color | src/detent_cli/logging.cc:15
 relay/-v | full/detent-relay.json | -v | process.log_level | src/detent_cli/logging.cc:13
 relay/-vv | full/detent-relay.json | -vv | process.log_level | src/detent_cli/logging.cc:13
+relay/-vvv | full/detent-relay.json | -vvv | process.log_level | src/detent_cli/logging.cc:31
+relay/-v-repeated | full/detent-relay.json | -v -v | process.log_level | src/detent_cli/logging.cc:31
+relay/env:NO_COLOR | minimal/detent-relay.json | env:NO_COLOR=1 | process.color_terminal | term_color::colorize (the pinned logger)
 relay/env:XDG_CONFIG_HOME | full/detent-relay.json | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-relay.json:@ROOT@/xdg/detent | process.config | src/detent_cli/config.cc:18
 relay/env:HOME | full/detent-relay.json | env:HOME=@ROOT@/home2 place:full/detent-relay.json:@ROOT@/home2/@USER_CONFIG@ | process.config | src/detent_cli/config.cc:21
 relay/env:XDG_RUNTIME_DIR | minimal/detent-relay.json | env:XDG_RUNTIME_DIR=@ROOT@/run2 | process.runtime_dir | src/detent_cli/config.cc:39
-relay/env:TMPDIR | minimal/detent-relay.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:39
+relay/env:TMPDIR | minimal/detent-relay.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+relay/env:TMP | minimal/detent-relay.json | env:XDG_RUNTIME_DIR= env:TMP=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+relay/env:TEMP | minimal/detent-relay.json | env:XDG_RUNTIME_DIR= env:TEMP=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+relay/env:TEMPDIR | minimal/detent-relay.json | env:XDG_RUNTIME_DIR= env:TEMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+relay/precedence:TMPDIR | minimal/detent-relay.json | env:XDG_RUNTIME_DIR= env:TMP=@ROOT@/tmp env:TMPDIR=@ROOT@/rows | process.runtime_dir | src/detent_cli/config.cc:27
 relay/key:log_level | full/detent-relay.json | key:detent-relay.json:log_level="debug" | process.log_level | src/detent_relay/main.cc:59
 relay/key:verbosity | full/detent-relay.json | key:detent-relay.json:verbosity=2 | process.log_level | src/detent_relay/main.cc:60
 relay/key:color | full/detent-relay.json | key:detent-relay.json:color="always" | process.color | src/detent_relay/main.cc:61
@@ -228,6 +243,8 @@ managed/key:quorum_refresh_ms | full/managed-pool.json | key:managed-pool.json:q
 
 # detent-agent: flags (process::check_args), variables (process::load, ReaderCapacity), then keys.
 agent/--system | minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:33
+agent/--system-config | none:agent | place:minimal/detent-agent.json:@ROOT@/home/@USER_CONFIG@ --system | process.system process.system_publisher | src/detent_cli/config.cc:123 src/detent_agent/config.cc:18
+agent/--quiet | full/detent-agent.json | --quiet | - | src/detent_agent/main.cc:33
 agent/--daemonize | full/detent-agent.json | --daemonize | process.daemonize | src/detent_agent/main.cc:33
 agent/--status | full/detent-agent.json | --status | process.status | src/detent_agent/main.cc:33
 agent/--initialize-managed | full/detent-agent.json | --initialize-managed | process.initialize_managed | src/detent_agent/main.cc:33
@@ -256,6 +273,9 @@ agent/--color-equals | full/detent-agent.json | --color=256 | process.color proc
 agent/--no-color | minimal/detent-agent.json | --no-color | process.color | src/detent_cli/logging.cc:15
 agent/-v | full/detent-agent.json | -v | process.log_level | src/detent_cli/logging.cc:13
 agent/-vv | full/detent-agent.json | -vv | process.log_level | src/detent_cli/logging.cc:13
+agent/-vvv | full/detent-agent.json | -vvv | process.log_level | src/detent_cli/logging.cc:31
+agent/-v-repeated | full/detent-agent.json | -v -v | process.log_level | src/detent_cli/logging.cc:31
+agent/env:NO_COLOR | minimal/detent-agent.json | env:NO_COLOR=1 | process.color_terminal | term_color::colorize (the pinned logger)
 agent/env:DETENT_RUNTIME_DIR | full/detent-agent.json | env:DETENT_RUNTIME_DIR=@ROOT@/env-run | process.runtime_dir | src/detent_agent/main.cc:37
 agent/env:DETENT_MANAGED_CONFIG | full/detent-agent.json | env:DETENT_MANAGED_CONFIG=@ROWS@/managed-env.json | process.managed | src/detent_agent/main.cc:38
 agent/env:DETENT_GENERATION_DIR | full/detent-agent.json | env:DETENT_GENERATION_DIR=@ROOT@/env-state | process.generation_dir | src/detent_agent/main.cc:39
@@ -274,7 +294,11 @@ agent/precedence:--reader-records | full/detent-agent.json | env:DETENT_READER_R
 agent/env:XDG_CONFIG_HOME | none:agent | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-agent.json:@ROOT@/xdg/detent | process.runtime_dir | src/detent_cli/config.cc:18
 agent/env:HOME | none:agent | env:HOME=@ROOT@/home2 place:full/detent-agent.json:@ROOT@/home2/@USER_CONFIG@ | process.runtime_dir | src/detent_cli/config.cc:21
 agent/env:XDG_RUNTIME_DIR | minimal/detent-agent.json | env:XDG_RUNTIME_DIR=@ROOT@/run2 | process.runtime_dir | src/detent_cli/config.cc:39
-agent/env:TMPDIR | minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:39
+agent/env:TMPDIR | minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+agent/env:TMP | minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMP=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+agent/env:TEMP | minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TEMP=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+agent/env:TEMPDIR | minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TEMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+agent/precedence:TMPDIR | minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMP=@ROOT@/tmp env:TMPDIR=@ROOT@/rows | process.runtime_dir | src/detent_cli/config.cc:27
 agent/env:XDG_STATE_HOME | minimal/detent-agent.json | env:XDG_STATE_HOME=@ROOT@/state2 | process.generation_dir | src/detent_cli/config.cc:55
 agent/env:HOME-state | minimal/detent-agent.json | env:XDG_STATE_HOME= env:HOME=@ROOT@/home2 | process.generation_dir | src/detent_cli/config.cc:55
 agent/key:log_level | full/detent-agent.json | key:detent-agent.json:log_level="debug" | process.log_level | src/detent_agent/config.cc:48
@@ -300,6 +324,8 @@ agent/key:reader_owners | full/detent-agent.json | key:detent-agent.json:reader_
 # detent get: its settings (process::check_get_args, process::load, process::mapping_bytes); the
 # per-read --hash, --switch and --default are lookups, held by operator.sh's detent-get golden.
 get/--system | get:minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:33
+get/--system-config | none:get | place:minimal/detent-agent.json:@ROOT@/home/@USER_CONFIG@ --system | process.system process.system_publisher | src/detent_cli/config.cc:123 src/detent_agent/config.cc:18
+get/--reader-validation | get:full/detent-agent.json | --reader-validation prepared | - | src/detent_agent/main.cc:105
 get/--runtime-dir | get:full/detent-agent.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:42
 get/--managed | get:full/detent-agent.json | --managed @ROWS@/managed.json | process.managed | src/detent_agent/main.cc:43
 get/--generation-dir | get:full/detent-agent.json | --generation-dir @ROOT@/flag-state | process.generation_dir | src/detent_agent/main.cc:43
@@ -313,7 +339,11 @@ get/precedence:--generation-dir | get:full/detent-agent.json | env:DETENT_GENERA
 get/env:XDG_CONFIG_HOME | none:get | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-agent.json:@ROOT@/xdg/detent | process.runtime_dir | src/detent_cli/config.cc:18
 get/env:HOME | none:get | env:HOME=@ROOT@/home2 place:full/detent-agent.json:@ROOT@/home2/@USER_CONFIG@ | process.runtime_dir | src/detent_cli/config.cc:21
 get/env:XDG_RUNTIME_DIR | get:minimal/detent-agent.json | env:XDG_RUNTIME_DIR=@ROOT@/run2 | process.runtime_dir | src/detent_cli/config.cc:39
-get/env:TMPDIR | get:minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:39
+get/env:TMPDIR | get:minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+get/env:TMP | get:minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMP=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+get/env:TEMP | get:minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TEMP=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+get/env:TEMPDIR | get:minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TEMPDIR=@ROOT@/tmp | process.runtime_dir | src/detent_cli/config.cc:27
+get/precedence:TMPDIR | get:minimal/detent-agent.json | env:XDG_RUNTIME_DIR= env:TMP=@ROOT@/tmp env:TMPDIR=@ROOT@/rows | process.runtime_dir | src/detent_cli/config.cc:27
 get/env:XDG_STATE_HOME | get:minimal/detent-agent.json | env:XDG_STATE_HOME=@ROOT@/state2 | process.generation_dir | src/detent_cli/config.cc:55
 get/env:HOME-state | get:minimal/detent-agent.json | env:XDG_STATE_HOME= env:HOME=@ROOT@/home2 | process.generation_dir | src/detent_cli/config.cc:55
 get/key:runtime_dir | get:full/detent-agent.json | key:detent-agent.json:runtime_dir="@ROOT@/key-run" | process.runtime_dir | src/detent_agent/config.cc:51
@@ -339,12 +369,10 @@ exclude agent flag --config: as authority's --config
 exclude agent flag --help: as authority's --help
 exclude agent flag -h: as --help
 exclude agent flag --version: as authority's --version
-exclude agent flag --quiet: accepted and without effect: detent get passes it to the agent it starts (launch_agent)
 exclude get flag --config: as authority's --config
-exclude get flag --help: as authority's --help (also -h and `help`)
+exclude get flag --help: as authority's --help (cli_flags.sh holds --help, -h and `help`)
 exclude get flag -h: as --help
 exclude get flag --version: as authority's --version
-exclude get flag --reader-validation: detent get accepts only its default, prepared, and refuses any other value (check_get_args)
 exclude get flag --hash: a lookup, not a setting: operator.sh's detent-get golden reads one knob with and without it
 exclude get flag --switch: a lookup, as --hash
 exclude get flag --default: a lookup, as --hash

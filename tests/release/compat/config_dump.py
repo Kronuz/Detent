@@ -1,6 +1,8 @@
 """A4's effective configuration and operator inputs, by value (config_dump.sh runs it).
 
-config_dump.py MODE DUMPER CORPUS ROOT GOLDEN SRC NAME=VALUE...
+config_dump.py MODE DUMPER CORPUS ROOT GOLDEN HEAD_CORPUS NAME=VALUE...
+config_dump.py carry PREV_CORPUS HEAD_CORPUS
+config_dump.py placeholders NAME=VALUE... -- VALUE...
 
 ROOT holds the rendered corpus (full/, minimal/, rows/). Every dump set (each corpus file through
 its loader, detent get's settings, and each role with no file) and every row of CORPUS/inputs.txt
@@ -9,10 +11,14 @@ runs through DUMPER; the run's values are written back as their @NAME@ placehold
           `<absent>` for a line it removes); `record` writes them to GOLDEN instead
   check   every line of GOLDEN holds: a set's line unchanged, a row's dump equal to its base's
           lines overlaid with the row's
-  later   check, for a later release's DUMPER: its inputs the table does not name are new, not gaps
-Every mode but `later` requires each row's KEYS to differ from its base and its role's minimal dump,
-and the table to name each input the dumper lists, each leaf key of the corpus and each key the
-loaders' field lists accept (or exclude it, with a reason).
+  later   check, for a later release's DUMPER: its inputs the table does not name are new, not gaps;
+          and `carry`: HEAD_CORPUS keeps CORPUS's rows, exclusions and corpus keys
+  carry   HEAD_CORPUS's table holds each row of PREV_CORPUS's (ID, BASE, INPUTS, KEYS among its own),
+          each exclusion (as one, or as a row naming its input) and each key of each corpus file
+Every mode but `later` requires each row's KEYS to differ from its base and its role's minimal dump
+(KEYS `-`: the row's dump equals its base's), and the table to name each input the dumper lists or
+the parsers report (input_observer), each leaf key of the corpus and each key a loader's list accepts,
+or exclude it with a reason; an exclusion must name such an input.
 """
 
 from __future__ import annotations
@@ -44,7 +50,7 @@ MINIMAL = {
     "agent": "minimal/detent-agent.json",
     "get": "get:minimal/detent-agent.json",
 }
-# Each loader's corpus files and the sources whose field lists name its keys.
+# Each loader's corpus files.
 LOADER_OF = {
     "detent-authority.json": "authority",
     "detent-authority-voter.json": "authority",
@@ -56,12 +62,8 @@ LOADER_OF = {
     "detent-agent.json": "agent",
     "detent-agent-pool.json": "agent",
 }
-SOURCES = {
-    "authority": ["src/detent_authority/service_options.cc", "src/detent_authority/main.cc"],
-    "relay": ["src/detent_relay/configuration.cc", "src/detent_relay/main.cc"],
-    "managed": ["src/detent_delivery/configuration.cc"],
-    "agent": ["src/detent_agent/config.cc", "src/detent_agent/reader_capacity.hh"],
-}
+KEYED = {"process.publisher_uid": "UID", "process.system_publisher": "SYSTEM_PUBLISHER"}
+KEY_ROLE = {"get": "agent"}  # whose corpus a role's key exclusions name
 ABSENT = "<absent>"
 Lines = dict[str, str]
 
@@ -82,6 +84,9 @@ class Row:
             raise SystemExit(f"FAIL config-effective: setup: inputs.txt: row id {self.id} holds '=' or ': '")
         self.tokens = inputs.split()
         self.keys = keys.split()
+        self.unchanged = self.keys == ["-"]  # accepted, changes nothing: the dump equals its base's
+        if self.unchanged:
+            self.keys = []
         self.role = role_of(self.base)
 
 
@@ -117,18 +122,29 @@ class Dumper:
     def __init__(self, path: str, root: Path, values: list[tuple[str, str]]) -> None:
         self.path, self.root = path, root
         self.rendering = dict(values)
+        # The values masked by key only: a number or a name another line may hold on some host.
+        self.keyed = {key: self.rendering.get(name) for key, name in KEYED.items()}
+        self.observed: dict[str, list[tuple[str, str, list[str], list[str]]]] = {}
         pairs = values + [(n + "_SHA256", hashlib.sha256(v.encode()).hexdigest()) for n, v in values if n.endswith("_TOKEN")]
-        # Numbers and the system directories are replaced only as a whole value, any other text anywhere.
+        # Other numbers as a whole value; the system paths as a whole value or a leading directory; any
+        # other text anywhere.
+        pairs = [(n, v) for n, v in pairs if n not in KEYED.values()]
         whole = [(v, n) for n, v in pairs if v.isdigit() or n.startswith("SYSTEM_")]
         self.whole = dict(whole)
+        self.prefixes = [(v + "/", n) for v, n in whole if n.startswith("SYSTEM_")]
         self.texts = sorted(((v, n) for n, v in pairs if v and (v, n) not in whole), key=lambda p: -len(p[0]))
 
     def render(self, text: str) -> str:
         return re.sub(r"@([A-Z0-9_]+)@", lambda m: self.rendering[m[1]], text)
 
-    def placeholders(self, value: str) -> str:
+    def placeholders(self, value: str, key: str = "") -> str:
+        if key in KEYED:
+            return f"@{KEYED[key]}@" if value == self.keyed[key] else value
         if value in self.whole:
             return f"@{self.whole[value]}@"
+        for prefix, name in self.prefixes:
+            if value.startswith(prefix):
+                return f"@{name}@/" + value[len(prefix):]
         for text, name in self.texts:
             value = value.replace(text, f"@{name}@")
         return value
@@ -152,8 +168,12 @@ class Dumper:
             return None, done.stderr.strip() or f"exit {done.returncode}"
         lines: Lines = {}
         for line in done.stdout.splitlines():
+            if line.startswith("observe\t"):
+                kind, scope, accepted, present = (line.split("\t") + ["", ""])[1:5]
+                self.observed.setdefault(role, []).append((kind, scope, accepted.split(","), present.split(",")))
+                continue
             key, _, value = line.partition("=")
-            lines[key] = self.placeholders(value)
+            lines[key] = self.placeholders(value, key)
         return lines, ""
 
     def inputs(self, role: str) -> set[tuple[str, str]]:
@@ -228,13 +248,23 @@ def run_row(dumper: Dumper, row: Row) -> tuple[Lines | None, str]:
 
 def row_lines(row: Row, dump: Lines, base: Lines) -> Lines:
     """The row's KEYS and every line its dump changes from its base's; <absent> for a removed one."""
+    if row.unchanged:
+        return {"-": "unchanged"}
     out = {k: v for k, v in dump.items() if k in row.keys or base.get(k) != v}
     out.update({k: ABSENT for k in base if k not in dump})
     return out
 
 
 def check_row_changes(row: Row, dump: Lines, sets: dict[str, Lines]) -> None:
-    """Each KEYS line differs from the base's and the role's minimal dump: no row is checked by name."""
+    """Each KEYS line differs from the base's and the role's minimal dump: no row is checked by name.
+    A KEYS `-` row's dump is its base's, line for line."""
+    if row.unchanged:
+        base = sets.get(row.base, {})
+        for key in sorted(set(base) | set(dump)):
+            if dump.get(key, ABSENT) != base.get(key, ABSENT):
+                fail(f"row {row.id} ({' '.join(row.tokens)}): accepted with no effect, yet {key}: "
+                     f"{base.get(key, ABSENT)} became {dump.get(key, ABSENT)}")
+        return
     references = [row.base] + ([MINIMAL[row.role]] if MINIMAL[row.role] != row.base else [])
     for key in row.keys:
         if key not in dump or dump[key] == ABSENT:
@@ -276,49 +306,80 @@ def template(path: Path) -> Any:
     return json.loads(re.sub(r"(?<!\")@[A-Z0-9_]+@(?!\")", "0", path.read_text(encoding="utf-8")))
 
 
-def source_keys(src: Path, source: str) -> set[str]:
-    """The keys a loader source accepts: its `fields(..., {...})` lists, its process schema's
-    `{"key", {"--flag", ...}}` entries and reader_capacity.hh's reader_fields (as reader_*)."""
-    text = (src / source).read_text(encoding="utf-8")
-    names: set[str] = set()
-    for call in re.finditer(r"\bfields\([^{;]*\{([^}]*)\}", text):
-        names |= set(re.findall(r'"([a-z][a-z0-9_]*)"', call[1]))
-    names |= set(re.findall(r'\{"([a-z][a-z0-9_]*)",\s*\{"--', text))
-    for listing in re.finditer(r"reader_fields\[\]\{([^}]*)\}", text):
-        names |= {"reader_" + n for n in re.findall(r'"([a-z][a-z0-9_]*)"', listing[1])}
-    return names
-
-
-def coverage(dumper: Dumper, corpus: Path, src: Path, rows: list[Row], excluded: dict[tuple[str, str, str], str]) -> int:
+def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple[str, str, str], str]) -> int:
+    """The table against the parsers' own lists: `inputs ROLE` and what each run's parsers reported."""
     covered = 0
+    listed: dict[str, set[tuple[str, str]]] = {}
     for role in ("authority", "relay", "agent", "get"):
+        listed[role] = dumper.inputs(role) | {(kind, name) for kind, _, accepted, _ in dumper.observed.get(role, [])
+                                               if kind in ("flag", "env") for name in accepted}
         named = {f for row in rows if row.role == role for f in flags_of(row)}
-        for kind, name in sorted(dumper.inputs(role)):
+        for kind, name in sorted(listed[role]):
             if (kind, name) not in named and (role, kind, name) not in excluded:
                 fail(f"coverage: {role}'s {kind} {name} has no row in inputs.txt and no exclusion")
             covered += 1
     rows_keys = {(LOADER_OF[t[4:].split(":", 1)[0]], re.sub(r"\[\d+\]", "[]", t[4:].split(":", 1)[1].split("=", 1)[0]))
                  for row in rows for t in row.tokens if t.startswith("key:")}
-    corpus_names: dict[str, set[str]] = {}
+    leaves: dict[str, set[str]] = {}
     for path in sorted(corpus.glob("*.json")):
         loader = LOADER_OF.get(path.name)
         if loader is None:
             fail(f"coverage: {path.name} has no loader in config_dump.py")
             continue
-        document = template(path)
-        corpus_names.setdefault(loader, set()).update(key_names(document))
-        for leaf in leaf_paths(document):
+        for leaf in leaf_paths(template(path)):
+            leaves.setdefault(loader, set()).add(leaf)
             if (loader, leaf) not in rows_keys and (loader, "key", leaf) not in excluded:
                 fail(f"coverage: {path.name}'s key {leaf} has no row in inputs.txt and no exclusion")
             covered += 1
-    for loader, sources in SOURCES.items():
-        for source in sources:
-            names = source_keys(src, source)
-            if len(names) < 3:
-                fail(f"coverage: {source}: no field list found")
-            for name in sorted(names - corpus_names.get(loader, set())):
-                fail(f"coverage: {source} accepts {name}, which no corpus file of the {loader} holds")
+    # Each list a loader runs on (by its names: one object kind each), against the members the corpus gave it.
+    lists: dict[tuple[str, tuple[str, ...]], tuple[str, set[str]]] = {}
+    for role in ("authority", "relay", "managed", "agent"):
+        for kind, scope, accepted, present in dumper.observed.get(role, []):
+            if kind == "key":
+                entry = lists.setdefault((role, tuple(sorted(accepted))), (scope, set()))
+                entry[1].update(present)
+        if not any(r == role for r, _ in lists):
+            fail(f"coverage: the {role} loader reported no key list")
+    for (role, accepted), (scope, present) in sorted(lists.items()):
+        for name in sorted(set(accepted) - present):
+            fail(f"coverage: the {role} loader's list at {scope or '(top level)'} accepts {name}, which no corpus file holds")
+    for (role, kind, name), reason in sorted(excluded.items()):
+        known = (kind, name) in listed.get(role, set()) if kind != "key" else \
+            name in leaves.get(KEY_ROLE.get(role, role), set())
+        if not known:
+            fail(f"coverage: exclude {role} {kind} {name} names no input the {role} parsers accept ({reason})")
     return covered
+
+
+def carry(prev: Path, head: Path) -> None:
+    """HEAD's table and corpus keep PREV's: each row, each exclusion, each corpus key (D9, release to release)."""
+    prev_rows, prev_excluded = read_table(prev / "inputs.txt")
+    head_rows, head_excluded = read_table(head / "inputs.txt")
+    by_id = {row.id: row for row in head_rows}
+    for row in prev_rows:
+        now = by_id.get(row.id)
+        if now is None:
+            fail(f"carry: row {row.id} ({' '.join(row.tokens)}) is gone from HEAD's inputs.txt")
+        elif (now.base, now.tokens, now.unchanged) != (row.base, row.tokens, row.unchanged) or not set(row.keys) <= set(now.keys):
+            fail(f"carry: row {row.id} changed: {row.base} | {' '.join(row.tokens)} | {' '.join(row.keys) or '-'} became "
+                 f"{now.base} | {' '.join(now.tokens)} | {' '.join(now.keys) or '-'}")
+    for (role, kind, name) in sorted(prev_excluded):
+        held = (role, kind, name) in head_excluded or any(
+            row.role == role and ((kind, name) in flags_of(row) or
+                                  (kind == "key" and any(t.startswith("key:") and t.split(":", 2)[2].split("=", 1)[0] == name
+                                                         for t in row.tokens)))
+            for row in head_rows)
+        if not held:
+            fail(f"carry: exclude {role} {kind} {name} is gone from HEAD's inputs.txt, and no row names it")
+    for path in sorted(prev.glob("**/*.json")):
+        relative = path.relative_to(prev)
+        other = head / relative
+        if not other.is_file():
+            fail(f"carry: corpus file {relative} is gone from HEAD")
+            continue
+        missing = set(leaf_paths(template(path))) - set(leaf_paths(template(other)))
+        for leaf in sorted(missing):
+            fail(f"carry: corpus file {relative} lost key {leaf}")
 
 
 def read_golden(path: Path) -> tuple[dict[str, Lines], dict[str, Lines]]:
@@ -333,10 +394,25 @@ def read_golden(path: Path) -> tuple[dict[str, Lines], dict[str, Lines]]:
 
 
 def main(argv: list[str]) -> int:
-    mode, dumper_path, corpus, root, golden, src = argv[:6]
+    if argv[0] == "carry":
+        carry(Path(argv[1]), Path(argv[2]))
+        print("\n".join(failures) if failures else f"PASS config-effective: {argv[2]} keeps {argv[1]}'s table and corpus")
+        return 1 if failures else 0
+    if argv[0] == "placeholders":  # NAME=VALUE... -- [KEY=]VALUE...: each value as a dump line writes it back
+        split = argv.index("--")
+        dumper = Dumper("", Path("."), [tuple(a.split("=", 1)) for a in argv[1:split]])  # type: ignore[misc]
+        for item in argv[split + 1:]:
+            key, _, value = item.rpartition("=")
+            print(f"{item} -> {dumper.placeholders(value, key)}")
+        return 0
+    mode, dumper_path, corpus, root, golden, head_corpus = argv[:6]
     values = [tuple(a.split("=", 1)) for a in argv[6:]]
     dumper = Dumper(dumper_path, Path(root), values)  # type: ignore[arg-type]
     rows, excluded = read_table(Path(corpus) / "inputs.txt")
+    if mode == "later":
+        if not head_corpus:
+            raise SystemExit("FAIL config-effective: setup: --later needs HEAD's corpus")
+        carry(Path(corpus), Path(head_corpus))
 
     now: dict[str, Lines] = {}
     for name, role, file in dump_sets(dumper.root):
@@ -345,8 +421,6 @@ def main(argv: list[str]) -> int:
             print(f"FAIL config-effective: {name} does not load: {error}")
             return 1
         now[name] = lines
-
-    covered = 0 if mode == "later" else coverage(dumper, Path(corpus), Path(src), rows, excluded)
 
     if mode in ("print", "record"):
         out: list[str] = [f"{name}: {k}={v}" for name, lines in now.items() for k, v in lines.items()]
@@ -357,6 +431,7 @@ def main(argv: list[str]) -> int:
                 continue
             check_row_changes(row, dump, now)
             out += [f"row/{row.id}: {k}={v}" for k, v in row_lines(row, dump, now[row.base]).items()]
+        covered = coverage(dumper, Path(corpus), rows, excluded)
         if failures:
             print("\n".join(failures))
             return 1
@@ -389,11 +464,17 @@ def main(argv: list[str]) -> int:
         if recorded is None:
             fail(f"row {row.id} is not recorded in {golden}")
             continue
-        check_row_changes(row, {**then.get(row.base, {}), **recorded}, then)
+        if row.unchanged != (recorded == {"-": "unchanged"}):
+            fail(f"row {row.id}: KEYS and its recorded lines disagree on `-`")
+            continue
         dump, error = run_row(dumper, row)
         if dump is None:
             fail(f"row {row.id} ({' '.join(row.tokens)}) does not load: {error}")
             continue
+        if row.unchanged:
+            check_row_changes(row, dump, now)
+            continue
+        check_row_changes(row, {**then.get(row.base, {}), **recorded}, then)
         expected = {**then.get(row.base, {}), **recorded}
         for key, value in expected.items():
             if value == ABSENT:
@@ -403,6 +484,7 @@ def main(argv: list[str]) -> int:
                 fail(f"row {row.id} ({' '.join(row.tokens)}): {key}: dropped (was {value})")
             elif dump[key] != value:
                 fail(f"row {row.id} ({' '.join(row.tokens)}): {key}: {value} became {dump[key]}")
+    covered = 0 if mode == "later" else coverage(dumper, Path(corpus), rows, excluded)
     if failures:
         print("\n".join(failures))
         return 1

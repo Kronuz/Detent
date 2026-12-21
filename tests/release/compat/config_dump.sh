@@ -7,18 +7,22 @@
 # identity, certificates and tokens are written back as their @NAME@ placeholders (config_dump.py).
 # Without GOLDEN it prints them; with GOLDEN every recorded line must hold (a later release may add
 # keys, never change or drop one); --record writes GOLDEN; --later checks a later release's DUMPER,
-# whose inputs the table does not name yet are new, not gaps. Runs no daemon.
-#   config_dump.sh [--record | --later] DUMPER CORPUS [GOLDEN]
+# whose inputs the table does not name yet are new, not gaps, and requires HEAD_CORPUS (the later
+# release's) to keep CORPUS's rows, exclusions and keys. Runs no daemon.
+#   config_dump.sh [--record] DUMPER CORPUS [GOLDEN]
+#   config_dump.sh --later DUMPER CORPUS GOLDEN HEAD_CORPUS
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../services/lib.sh"
 LEG='config-effective'
-usage="usage: config_dump.sh [--record | --later] DUMPER CORPUS [GOLDEN]"
+usage="usage: config_dump.sh [--record] DUMPER CORPUS [GOLDEN] | --later DUMPER CORPUS GOLDEN HEAD_CORPUS"
 mode=print
 case ${1:-} in --record) mode=record && shift ;; --later) mode=later && shift ;; esac
 dumper=$(cd "$(dirname "${1:?$usage}")" && pwd)/${1##*/}
 corpus=$(cd "${2:?$usage}" && pwd)
 golden=${3:-}
+head_corpus=${4:-}
+[ "$mode" != later ] || head_corpus=$(cd "${head_corpus:?$usage}" && pwd)
 if [ -n "$golden" ] && [ "$mode" = print ]; then mode=check; fi
 [ -n "$golden" ] || [ "$mode" = print ] || fail "setup: $usage"
 python=${PYTHON:-python3}
@@ -36,8 +40,11 @@ sha256() { openssl dgst -sha256 | sed 's/^.*= *//'; }
 spki() { openssl x509 -in "$1" -noout -pubkey | openssl pkey -pubin -outform der | sha256; }
 der() { openssl x509 -in "$1" -outform der | sha256; }
 case $(uname -s) in
-Darwin) user_config="Library/Application Support/Detent" user_state="Library/Application Support/Detent/state" ;;
-*) user_config=.config/detent user_state=.local/state/detent ;;
+Darwin) user_config="Library/Application Support/Detent" user_state="Library/Application Support/Detent/state"
+	system_config="/Library/Application Support/Detent" system_publisher=_detent ;;
+FreeBSD) user_config=.config/detent user_state=.local/state/detent system_config=/usr/local/etc/detent \
+	system_publisher=detent ;;
+*) user_config=.config/detent user_state=.local/state/detent system_config=/etc/detent system_publisher=detent ;;
 esac
 case $(uname -s) in
 Linux) system_run=/run/detent system_agent_state=/var/lib/detent-agent ;;
@@ -49,7 +56,7 @@ values=("ROOT=$root" "TLS=$TLS" "TLS2=$root/tls2" "ROWS=$root/rows" "PORT=40001"
 	"CA_SHA256=$(der "$TLS/ca.pem")" "LEAF_SHA256=$(der "$TLS/leaf.pem")" "CA2_SHA256=$(der "$root/tls2/ca.pem")"
 	"LEAF2_SHA256=$(der "$root/tls2/leaf.pem")" "UID=$(id -u)" "RUNTIME_LEAF=detent-$(id -u)"
 	"USER_CONFIG=$user_config" "USER_STATE=$user_state" "SYSTEM_RUN=$system_run"
-	"SYSTEM_AGENT_STATE=$system_agent_state" "CLUSTER=$CLUSTER" "GROUP=$GROUP" "EPOCH=$EPOCH"
+	"SYSTEM_AGENT_STATE=$system_agent_state" "SYSTEM_CONFIG=$system_config" "SYSTEM_PUBLISHER=$system_publisher" "CLUSTER=$CLUSTER" "GROUP=$GROUP" "EPOCH=$EPOCH"
 	"WRITER_TOKEN=$WRITER_TOKEN" "READER_TOKEN=$READER_TOKEN" "RELAY_TOKEN=$RELAY_TOKEN")
 render() { # SRC OUT: the templates filled, each file private; the minimal ones name the full set's secrets
 	"$python" -I "$here/corpus.py" render "$1" "$2" "${values[@]}" "CONFIG=$2" "FULL=$root/full" ||
@@ -59,5 +66,5 @@ render() { # SRC OUT: the templates filled, each file private; the minimal ones 
 render "$corpus" "$root/full"
 [ ! -d "$corpus/minimal" ] || render "$corpus/minimal" "$root/minimal"
 [ ! -d "$corpus/rows" ] || render "$corpus/rows" "$root/rows"
-"$python" -I "$here/config_dump.py" "$mode" "$dumper" "$corpus" "$root" "$golden" "$here/../../.." "${values[@]}" \
+"$python" -I "$here/config_dump.py" "$mode" "$dumper" "$corpus" "$root" "$golden" "$head_corpus" "${values[@]}" \
 	"CONFIG=$root/full" "CONFIG=$root/minimal"

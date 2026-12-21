@@ -1,5 +1,6 @@
 #include "config.hh"
 #include "reader_capacity.hh"
+#include "detent/json_fields_internal.hh"
 
 #include <algorithm>
 #include <charconv>
@@ -18,6 +19,8 @@ std::uint32_t publisher_uid(std::optional<std::string> user, bool system) {
 #else
 		user = "detent";
 #endif
+		const std::string_view account[]{*user};
+		detent::internal::observe_inputs("value", "system publisher", account);
 	}
 	if (user->empty() || user->size() > 255 || user->find('\0') != std::string::npos)
 		throw std::invalid_argument("invalid publisher user");

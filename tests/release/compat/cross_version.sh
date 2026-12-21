@@ -219,7 +219,7 @@ optional config_strict.sh "configuration: PREV refuses keys only HEAD has" "$pre
 effective() {
 	"$compat/config_dump.sh" "$prev_bin/release_config_dump" "$prev/tests/release/fixtures/config" >"$root/prev-effective.txt" &&
 		"$compat/config_dump.sh" --later "$head_bin/release_config_dump" "$prev/tests/release/fixtures/config" \
-			"$root/prev-effective.txt"
+			"$root/prev-effective.txt" "$head/tests/release/fixtures/config"
 }
 if [ -x "$compat/config_dump.sh" ] && [ -x "$prev_bin/release_config_dump" ]; then
 	run "configuration: HEAD's effective values on PREV's corpus are PREV's" effective

@@ -107,6 +107,13 @@ add_test(NAME test_release_record_guard COMMAND bash ${PROJECT_SOURCE_DIR}/tests
 set_tests_properties(test_release_comparators test_release_record_guard PROPERTIES TIMEOUT 120
                      WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
+# config_dump.py's own checks: placeholders deterministic for any UID, and a later corpus keeps release 1's.
+add_test(NAME test_release_config_selftest
+         COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_selftest.sh
+                 ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config
+                 ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt)
+set_tests_properties(test_release_config_selftest PROPERTIES TIMEOUT 120 WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+
 # A4's configuration dumper: each loader's parsed configuration and each operator input's effective value,
 # for config_dump.sh.
 if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET detent::delivery_config)

@@ -2,7 +2,12 @@
 // the configuration it parsed from a file, flags and the environment, one `key=value` line per
 // setting, defaults included. The daemons' process settings (`process.` keys) come from each
 // main.cc's own process namespace, the code the binary runs, compiled here without the rest of
-// main.cc; `inputs ROLE` lists the flags and variables that namespace reads.
+// main.cc; `inputs ROLE` lists the flags and variables that namespace reads. Every run also prints
+// what the parsers report through detent::internal::input_observer: `observe<TAB>KIND<TAB>SCOPE<TAB>
+// ACCEPTED<TAB>PRESENT` for each list a parser runs on (keys, logging flags, location variables), and
+// the defaults they choose as `process.` lines (config_path, system_publisher). The command line, key
+// names and value formats are release 1's frozen surface: a later release's dumper runs under PREV's
+// config_dump.py (cross_version.sh).
 //   release_config_dump authority|relay|agent|get FILE|- [ARGS...]   (- passes no --config)
 //   release_config_dump managed FILE GENERATION_DIR
 //   release_config_dump inputs authority|relay|agent|get
@@ -24,12 +29,15 @@
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
 
+#include <collapse.hh>
+
 #include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -79,10 +87,39 @@ template <class List> std::string joined(const List &list) {
 		out += (out.empty() ? "" : ",") + show(item);
 	return out;
 }
+// What the pinned logger makes of the mode on a terminal (term_color::colorize, which reads NO_COLOR).
+bool colors_terminal(LogColorMode mode) {
+	const auto m = mode == LogColorMode::always  ? term_color::mode::always
+				   : mode == LogColorMode::never ? term_color::mode::never
+												 : term_color::mode::automatic;
+	return term_color::colorize(m, true);
+}
 void put_logging(const detent_logging::Settings &logging) {
 	put("process.log_level", logging.level);
 	put("process.color", logging.color);
 	put("process.color_depth", logging.color_depth);
+	put("process.color_terminal", colors_terminal(logging.color));
+}
+
+// The parsers' reports (detent::internal::input_observer): lists printed as they come, chosen values
+// kept for the role's `process.` lines.
+std::string g_role;
+std::map<std::string, std::string, std::less<>> g_values;
+void observed(std::string_view kind, std::string_view scope, std::span<const std::string_view> accepted,
+			  std::span<const std::string_view> present) {
+	if (kind == "value") {
+		g_values[std::string(scope)] = accepted.empty() ? std::string() : std::string(accepted.front());
+		return;
+	}
+	if (g_role == "get" && scope == "logging") // the get role compiles the agent's flavor; detent has no logging
+		return;
+	std::cout << "observe\t" << kind << '\t' << scope << '\t';
+	for (std::size_t i = 0; i != accepted.size(); ++i)
+		std::cout << (i ? "," : "") << accepted[i];
+	std::cout << '\t';
+	for (std::size_t i = 0; i != present.size(); ++i)
+		std::cout << (i ? "," : "") << present[i];
+	std::cout << '\n';
 }
 
 void put_tls(const std::string &key, const reactor::tls::Options &tls) {
@@ -324,9 +361,11 @@ void managed(const std::filesystem::path &file, const std::filesystem::path &dir
 }
 
 // The publisher UID a managed read trusts; a name this host cannot resolve prints as such.
+// The system account's UID is the host's: it prints as `account` (system_publisher names it).
 std::string publisher_text(const detent_agent::process::Settings &p, const std::vector<std::string> &args) {
 	try {
-		return std::to_string(detent_agent::process::publisher(p, args));
+		const auto uid = detent_agent::process::publisher(p, args);
+		return g_values.contains("system publisher") ? "account" : std::to_string(uid);
 	} catch (const std::exception &) {
 		return "unresolved";
 	}
@@ -399,11 +438,6 @@ void get(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p, args));
 }
 
-// detent_logging::parse's flags (src/detent_cli/logging.cc), which every daemon reads first: each
-// value flag also as FLAG=VALUE, and -v, -vv.
-constexpr std::string_view kLoggingFlags[]{"--log-level", "--log-level=", "--verbosity", "--verbosity=", "--color",
-										   "--color=", "--no-color", "-v", "-vv"};
-
 template <class List> void list(const char *kind, const List &items) {
 	for (const auto &item : items)
 		std::cout << kind << ' ' << item << '\n';
@@ -412,12 +446,12 @@ template <class List> void list(const char *kind, const List &items) {
 int inputs(const std::string &role) {
 	if (role == "authority") {
 		namespace p = detent::authority::process;
-		list("flag", p::kModeFlags), list("flag", p::kValueFlags), list("flag", kLoggingFlags);
+		list("flag", p::kModeFlags), list("flag", p::kValueFlags);
 		for (const auto &[flag, variable] : p::kVariables)
 			std::cout << "env " << variable << '\n';
 	} else if (role == "relay") {
 		namespace p = detent::relay::process;
-		list("flag", p::kModeFlags), list("flag", p::kValueFlags), list("flag", kLoggingFlags);
+		list("flag", p::kModeFlags), list("flag", p::kValueFlags);
 	} else if (role == "agent" || role == "get") {
 		namespace p = detent_agent::process;
 		for (const auto &[flag, variable] : p::kVariables)
@@ -428,7 +462,7 @@ int inputs(const std::string &role) {
 			std::cout << "env " << p::kGetMappingBytes.second << '\n';
 			return 0;
 		}
-		list("flag", p::kModeFlags), list("flag", p::kValueFlags), list("flag", kLoggingFlags);
+		list("flag", p::kModeFlags), list("flag", p::kValueFlags);
 		for (const auto field : detent_agent::reader_fields) { // ReaderCapacity's names for each field
 			std::string flag = "--reader-" + std::string(field), variable = "DETENT_READER_" + std::string(field);
 			std::replace(flag.begin(), flag.end(), '_', '-');
@@ -445,6 +479,8 @@ int inputs(const std::string &role) {
 int main(int argc, char **argv) {
 	const std::string role = argc > 2 ? argv[1] : "";
 	const std::vector<std::string> args(argv + std::min(argc, 3), argv + argc);
+	g_role = role;
+	detent::internal::input_observer = observed;
 	try {
 		if (role == "inputs" && argc == 3 && inputs(argv[2]) == 0)
 			return 0;
@@ -467,5 +503,9 @@ int main(int argc, char **argv) {
 		std::cerr << "release_config_dump " << role << ": " << error.what() << '\n';
 		return 1;
 	}
+	if (const auto path = g_values.find("config path"); path != g_values.end())
+		put("process.config_path", path->second);
+	if (const auto account = g_values.find("system publisher"); account != g_values.end())
+		put("process.system_publisher", account->second);
 	return 0;
 }

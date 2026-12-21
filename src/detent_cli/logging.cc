@@ -1,25 +1,41 @@
 #include "logging.hh"
+#include "../../include/detent/json_fields_internal.hh" // detent_logging links no detent target
 #include <algorithm>
 #include <charconv>
+#include <iterator>
 #include <stdexcept>
 
 namespace detent_logging {
+namespace {
+// The flags parse runs on: each value flag as `FLAG VALUE` or `FLAG=VALUE`, --no-color, and -v, -vv,
+// -vvv... (each v one level, two at most). The observer lists each spelling through the clamp.
+constexpr std::string_view kValueFlags[]{"--log-level", "--verbosity", "--color"};
+constexpr std::string_view kSpellings[]{"--log-level", "--log-level=", "--verbosity", "--verbosity=", "--color",
+	"--color=", "--no-color", "-v", "-vv", "-vvv"};
+static_assert(std::size(kSpellings) == 2 * std::size(kValueFlags) + 4);
+bool verbose_flag(const std::string& arg) {
+	return arg.size() >= 2 && arg[0] == '-' && arg.find_first_not_of('v', 1) == std::string::npos;
+}
+} // namespace
+
 Settings parse(std::vector<std::string>& args, const detent_cli::Config& config) {
+	detent::internal::observe_inputs("flag", "logging", kSpellings);
 	auto values = config;
 	std::vector<std::string> remaining;
 	unsigned verbose = 0;
 	for (std::size_t i = 0; i < args.size(); ++i) {
 		auto arg = args[i];
-		if (arg.size() >= 2 && arg[0] == '-' && arg.find_first_not_of('v', 1) == std::string::npos) {
+		const auto equal = arg.find('=');
+		const auto* flag = std::find(std::begin(kValueFlags), std::end(kValueFlags), std::string_view(arg).substr(0, equal));
+		if (verbose_flag(arg)) {
 			verbose = std::min<unsigned>(2, verbose + std::min<std::size_t>(2, arg.size() - 1));
 		} else if (arg == "--no-color") {
 			values["--color"] = "never";
-		} else if (arg == "--log-level" || arg == "--color" || arg == "--verbosity") {
+		} else if (flag != std::end(kValueFlags) && equal == std::string::npos) {
 			if (++i >= args.size() || args[i].starts_with('-')) throw std::invalid_argument(arg + " requires a value");
 			values[arg] = args[i];
-		} else if (arg.starts_with("--log-level=") || arg.starts_with("--color=") || arg.starts_with("--verbosity=")) {
-			auto equal = arg.find('=');
-			values[arg.substr(0, equal)] = arg.substr(equal + 1);
+		} else if (flag != std::end(kValueFlags)) {
+			values[std::string(*flag)] = arg.substr(equal + 1);
 		} else {
 			remaining.push_back(arg);
 		}
