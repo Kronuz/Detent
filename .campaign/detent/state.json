@@ -53373,6 +53373,34 @@
       "title": "Quick-start on the loopback authority and managed agent",
       "updated": "2026-11-08T15:38:08"
     },
+    "quickstart-zero-config": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "test -s docs/design/quickstart-zero-config.md",
+          "level": "none",
+          "minutes": 5,
+          "name": "docs"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/design/quickstart-zero-config.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
+      "updated": "2026-12-21T17:14:41"
+    },
     "rc1-integration": {
       "accepted": {},
       "after": [],
