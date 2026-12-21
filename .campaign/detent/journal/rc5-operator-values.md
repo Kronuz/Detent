@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: working (goldens recorded; mutant probe 261221-143801-25a0eb running)
+State: ready for review
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -114,6 +114,10 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   key file the loader keeps only inside a context is checked by value.
 - The agent has no config-path output (detent_agent::load_config drops it, outside the file set):
   its location rows use base `none:agent` and place a file.
+- A8 families: renamed key = config_key_renamed (refusal: a strict loader can only show a rename
+  as refusing PREV's key) + ignored_application_keys (key read under no name: a value line);
+  flag = flag_dropped, ignored_authority_flag, ignored_system, ignored_mapping_bytes; env =
+  env_dropped, ignored_reader_env, ignored_runtime_dir. All nine run as fails-without.
 - Mutants regenerated in their shapes: env_dropped (variable renamed in kVariables),
   ignored_system (accepted into a dummy), ignored_mapping_bytes (read under another name); new
   ignored_authority_flag (--reactors dropped by the loop, key still read) and ignored_reader_env
