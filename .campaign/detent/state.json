@@ -54156,10 +54156,84 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-21T12:56:08",
+          "ci": {
+            "commit": "460487c03763d244c9b1807f7bf46ec0405163b1",
+            "runs": [
+              50868068202
+            ]
+          },
+          "commit": "4fb67e1f186ed419d565a39616afe057af656f55",
+          "criteria": {
+            "A1": "261221-122033-f71f36; fails without: 261221-124057-6ecabc",
+            "A2": "261221-122040-ff8e27; fails without: 261217-060959-da652d, 261217-065855-f3fa66",
+            "A3": "261221-122040-adb966; fails without: 261216-183030-147333, 261216-183034-baa4c8, 261216-183037-d64091, 261216-183041-fb47c0, 261216-184726-b2ef08, 261217-102031-091bc2, 261217-102031-ffa765, 261217-102031-21df9e, 261217-102032-57b8df, 261217-102032-ef2c30, 261217-103318-322ffa",
+            "A5": "[manual] the lead (2026-12-16) dispatched bottles.yml on quest/detent/rc5-freeze at 14c8f986 with tap_dry_run=true: run 49933203855 passed; tests/release/tap/push.sh printed \"HOMEBREW_TAP_TOKEN expires: never (no expiration reported)\" and \"can push Kronuz/homebrew-tap master (dry run: nothing pushed)\". Repeat at D10's candidate step.",
+            "A6": "261221-122040-adb966; fails without: 261217-061004-0244cc",
+            "A7": "[decision] D228 (PLAN.md, the owner, msg-2): release 1 carries no group feature level, so there is none to freeze or check"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "460487c03763d244c9b1807f7bf46ec0405163b1",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261221-122033-f71f36",
+              "level": "light",
+              "seconds": 746.1,
+              "state": "done",
+              "what": "rc5-freeze check suite at 460487c03763"
+            }
+          ],
+          "final": true,
+          "from": "719b20da062fc05a4e09cb7340d2ff4ad76dda8c",
+          "reason": "",
+          "tested": "460487c03763d244c9b1807f7bf46ec0405163b1"
+        }
+      ],
       "lenses": [
         "correctness",
         "design"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-17T02:09:35",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "4fb67e1f186e",
+          "at": "2026-12-17T02:09:35",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead on A2's peer-listener names: option (b). New quest peers-refusal-names (consensus) makes Peers name each refused hello (received magic and DTHL0001) with a version-refusal count; once it lands and Detent pins it, peers.sh greps the voter's log for the names. Until then prove the rest of A1/A2; keep the peer-name part of A2 open in the journal as waiting on peers-refusal-names. A6/A7 stay on D228."
+        },
+        {
+          "announced": {
+            "at": "2026-12-17T04:36:22",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "4fb67e1f186e",
+          "at": "2026-12-17T04:36:22",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "Owner decided D228 (PLAN.md): release 1 carries no group feature level (A7: cite D228); libdetent_reader takes SOVERSION 1 with the macOS compatibility version, asserted by test_reader_abi or clean_install.sh (A6: build it, with a test that fails on the unversioned name). D231 confirms D229. Next round also owes N4's fails-without."
+        },
+        {
+          "announced": {
+            "at": "2026-12-17T06:10:45",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "4fb67e1f186e",
+          "at": "2026-12-17T06:10:45",
+          "by": "lead",
+          "id": "msg-3",
+          "text": "Lead ruling on A2's 121-byte hello: accepted. A 121-byte hello with DTHL0001's magic is no version's hello: Peers reads 120 bytes, and 'peer listener: invalid peer hello' is its exact name; a later major's longer hello carries its own magic (DTHL0002) and is named as such. peers.sh checks both exact texts; the decoder test names the length. Record this under the quest's rulings."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [
@@ -54177,9 +54251,9 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "review",
+      "status": "landed",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-21T12:55:44",
+      "updated": "2026-12-21T12:56:09",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
