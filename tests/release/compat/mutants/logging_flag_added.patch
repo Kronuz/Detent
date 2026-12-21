@@ -10,5 +10,5 @@
 -	"--color=", "--no-color", "-v", "-vv", "-vvv"};
 +	"--color=", "--log-format", "--log-format=", "--no-color", "-v", "-vv", "-vvv"};
  static_assert(std::size(kSpellings) == 2 * std::size(kValueFlags) + 4);
- bool verbose_flag(const std::string& arg) {
- 	return arg.size() >= 2 && arg[0] == '-' && arg.find_first_not_of('v', 1) == std::string::npos;
+ // The environment the pinned logger reads: term_color's NO_COLOR, COLORTERM and TERM, the timestamp's
+ // TZ, iTerm2 detection's TERM_PROGRAM and LC_TERMINAL. The release tests match it to their getenv calls.

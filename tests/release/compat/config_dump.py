@@ -18,7 +18,9 @@ runs through DUMPER; the run's values are written back as their @NAME@ placehold
 Every mode but `later` requires each row's KEYS to differ from its base and its role's minimal dump
 (KEYS `-`: the row's dump equals its base's), and the table to name each input the dumper lists or
 the parsers report (input_observer), each leaf key of the corpus and each key a loader's list accepts,
-or exclude it with a reason; an exclusion must name such an input.
+or exclude it with a reason; an exclusion must name such an input. `check` and `record` also match each
+daemon's logging variable list to the getenv calls in LOGGER_SOURCES (the pinned logger's and term_color's
+source directories, os.pathsep-separated). Dumps run with TZ=UTC0 unless a row sets it.
 """
 
 from __future__ import annotations
@@ -161,6 +163,7 @@ class Dumper:
             "HOME": str(self.root / "home"),
             "XDG_RUNTIME_DIR": str(self.root / "run"),
             "XDG_STATE_HOME": str(self.root / "state"),
+            "TZ": "UTC0",  # the logger's timestamps in one zone on every host
         }
         environment.update(env)
         done = subprocess.run(command, env=environment, capture_output=True, text=True, check=False)
@@ -351,6 +354,28 @@ def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple
     return covered
 
 
+def logger_environment(dumper: Dumper) -> None:
+    """Each daemon's `env logging` list against the getenv calls of the pinned logger's sources."""
+    sources = [Path(d) for d in os.environ.get("LOGGER_SOURCES", "").split(os.pathsep) if d]
+    if not sources:
+        fail("coverage: LOGGER_SOURCES names no logger source directory (tests/CMakeLists.txt sets it)")
+        return
+    read: set[str] = set()
+    for directory in sources:
+        for path in sorted(directory.iterdir()):
+            if path.suffix in (".h", ".hh", ".cc"):
+                read |= set(re.findall(r'getenv\("(\w+)"\)', path.read_text(encoding="utf-8")))
+    if not read:
+        fail(f"coverage: no getenv call in {os.pathsep.join(map(str, sources))}")
+    for role in ("authority", "relay", "agent"):
+        listed = {name for kind, scope, accepted, _ in dumper.observed.get(role, [])
+                  if kind == "env" and scope == "logging" for name in accepted}
+        for name in sorted(read - listed):
+            fail(f"coverage: the pinned logger reads {name}, which {role}'s logging list does not name")
+        for name in sorted(listed - read):
+            fail(f"coverage: {role}'s logging list names {name}, which the pinned logger does not read")
+
+
 def carry(prev: Path, head: Path) -> None:
     """HEAD's table and corpus keep PREV's: each row, each exclusion, each corpus key (D9, release to release)."""
     prev_rows, prev_excluded = read_table(prev / "inputs.txt")
@@ -432,6 +457,8 @@ def main(argv: list[str]) -> int:
             check_row_changes(row, dump, now)
             out += [f"row/{row.id}: {k}={v}" for k, v in row_lines(row, dump, now[row.base]).items()]
         covered = coverage(dumper, Path(corpus), rows, excluded)
+        if mode == "record":
+            logger_environment(dumper)
         if failures:
             print("\n".join(failures))
             return 1
@@ -485,6 +512,8 @@ def main(argv: list[str]) -> int:
             elif dump[key] != value:
                 fail(f"row {row.id} ({' '.join(row.tokens)}): {key}: {value} became {dump[key]}")
     covered = 0 if mode == "later" else coverage(dumper, Path(corpus), rows, excluded)
+    if mode == "check":
+        logger_environment(dumper)
     if failures:
         print("\n".join(failures))
         return 1

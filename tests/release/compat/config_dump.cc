@@ -19,6 +19,7 @@
 #include "detent_agent/reader_capacity.hh"
 #include "detent_delivery/configuration.hh"
 #include "detent_relay/configuration.hh"
+#include "detent/json_fields_internal.hh"
 
 #define DETENT_PROCESS_SETTINGS_ONLY 1
 #include "detent_agent/main.cc"
@@ -87,18 +88,29 @@ template <class List> std::string joined(const List &list) {
 		out += (out.empty() ? "" : ",") + show(item);
 	return out;
 }
-// What the pinned logger makes of the mode on a terminal (term_color::colorize, which reads NO_COLOR).
-bool colors_terminal(LogColorMode mode) {
-	const auto m = mode == LogColorMode::always  ? term_color::mode::always
-				   : mode == LogColorMode::never ? term_color::mode::never
-												 : term_color::mode::automatic;
-	return term_color::colorize(m, true);
+// What the pinned logger makes of the settings on a terminal: term_color's policy (NO_COLOR gates
+// the mode, COLORTERM and TERM pick the automatic tier) and a fixed instant's timestamp (TZ).
+term_color::policy terminal_policy(const detent_logging::Settings &logging) {
+	const auto m = logging.color == LogColorMode::always  ? term_color::mode::always
+				   : logging.color == LogColorMode::never ? term_color::mode::never
+														  : term_color::mode::automatic;
+	const auto t = logging.color_depth == LogColorDepth::ansi16	   ? term_color::target::ansi16
+				   : logging.color_depth == LogColorDepth::ansi256	   ? term_color::target::ansi256
+				   : logging.color_depth == LogColorDepth::truecolor ? term_color::target::truecolor
+				   : logging.color_depth == LogColorDepth::stacked   ? term_color::target::stacked
+																	   : term_color::target::automatic;
+	return term_color::resolve(m, t, true);
 }
 void put_logging(const detent_logging::Settings &logging) {
+	const auto policy = terminal_policy(logging);
 	put("process.log_level", logging.level);
 	put("process.color", logging.color);
 	put("process.color_depth", logging.color_depth);
-	put("process.color_terminal", colors_terminal(logging.color));
+	put("process.color_terminal", policy.color);
+	put("process.color_tier", policy.stacked ? std::string("stacked") : std::to_string(static_cast<int>(policy.tier)));
+	auto stamp = logger_detail::default_timestamp(std::chrono::system_clock::from_time_t(1000000000));
+	stamp.erase(stamp.find_last_not_of(' ') + 1); // the formatter's trailing separator
+	put("process.log_timestamp", stamp);
 }
 
 // The parsers' reports (detent::internal::input_observer): lists printed as they come, chosen values

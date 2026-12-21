@@ -127,8 +127,11 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_dump.sh $<TARGET_FILE:release_config_dump>
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt)
+  FetchContent_GetProperties(detent_logger)
+  FetchContent_GetProperties(term_color)
   set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 600
-                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+                       ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
 endif()
 
 # tests/ctest_mutant.sh's verdicts: a test that did not run is no kill.

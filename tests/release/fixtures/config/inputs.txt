@@ -26,18 +26,23 @@ authority/--max-in-flight | full/detent-authority.json | --max-in-flight 512 | p
 authority/--idle-timeout-ms | full/detent-authority.json | --idle-timeout-ms 70000 | process.idle_timeout_ms | src/detent_authority/main.cc:84
 authority/--shutdown-timeout-ms | full/detent-authority.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_authority/main.cc:85
 authority/--upstream-ca | full/detent-authority.json | --upstream-ca @TLS2@/ca.pem | process.upstream_ca | src/detent_authority/main.cc:86
-authority/--log-level | full/detent-authority.json | --log-level debug | process.log_level | src/detent_cli/logging.cc:17
-authority/--log-level-equals | full/detent-authority.json | --log-level=warning | process.log_level | src/detent_cli/logging.cc:20
-authority/--verbosity | full/detent-authority.json | --verbosity 1 | process.log_level | src/detent_cli/logging.cc:17
-authority/--verbosity-equals | full/detent-authority.json | --verbosity=1 | process.log_level | src/detent_cli/logging.cc:20
-authority/--color | full/detent-authority.json | --color always | process.color | src/detent_cli/logging.cc:17
-authority/--color-equals | full/detent-authority.json | --color=256 | process.color process.color_depth | src/detent_cli/logging.cc:20
-authority/--no-color | minimal/detent-authority.json | --no-color | process.color | src/detent_cli/logging.cc:15
-authority/-v | full/detent-authority.json | -v | process.log_level | src/detent_cli/logging.cc:13
-authority/-vv | full/detent-authority.json | -vv | process.log_level | src/detent_cli/logging.cc:13
-authority/-vvv | full/detent-authority.json | -vvv | process.log_level | src/detent_cli/logging.cc:31
-authority/-v-repeated | full/detent-authority.json | -v -v | process.log_level | src/detent_cli/logging.cc:31
+authority/--log-level | full/detent-authority.json | --log-level debug | process.log_level | src/detent_cli/logging.cc:40
+authority/--log-level-equals | full/detent-authority.json | --log-level=warning | process.log_level | src/detent_cli/logging.cc:42
+authority/--verbosity | full/detent-authority.json | --verbosity 1 | process.log_level | src/detent_cli/logging.cc:40
+authority/--verbosity-equals | full/detent-authority.json | --verbosity=1 | process.log_level | src/detent_cli/logging.cc:42
+authority/--color | full/detent-authority.json | --color always | process.color | src/detent_cli/logging.cc:40
+authority/--color-equals | full/detent-authority.json | --color=256 | process.color process.color_depth | src/detent_cli/logging.cc:42
+authority/--no-color | minimal/detent-authority.json | --no-color | process.color | src/detent_cli/logging.cc:36
+authority/-v | full/detent-authority.json | -v | process.log_level | src/detent_cli/logging.cc:35
+authority/-vv | full/detent-authority.json | -vv | process.log_level | src/detent_cli/logging.cc:35
+authority/-vvv | full/detent-authority.json | -vvv | process.log_level | src/detent_cli/logging.cc:35
+authority/-v-repeated | full/detent-authority.json | -v -v | process.log_level | src/detent_cli/logging.cc:35
 authority/env:NO_COLOR | minimal/detent-authority.json | env:NO_COLOR=1 | process.color_terminal | term_color::colorize (the pinned logger)
+authority/env:COLORTERM | minimal/detent-authority.json | env:COLORTERM=truecolor | process.color_tier | term_color::detect_depth (the pinned logger)
+authority/env:TERM | minimal/detent-authority.json | env:TERM=xterm-256color | process.color_tier | term_color::detect_depth (the pinned logger)
+authority/env:TZ | full/detent-authority.json | env:TZ=EST5 | process.log_timestamp | logger_timestamp.cc local_tm (the pinned logger)
+authority/env:TERM_PROGRAM | minimal/detent-authority.json | env:TERM_PROGRAM=iTerm.app | - | logger.cc detect_iterm2, off: src/detent_cli/logging.cc:83 sets iterm2 false
+authority/env:LC_TERMINAL | minimal/detent-authority.json | env:LC_TERMINAL=iTerm2 | - | logger.cc detect_iterm2, as TERM_PROGRAM
 authority/env:DETENT_AUTHORITY_RUNTIME_DIR | full/detent-authority.json | env:DETENT_AUTHORITY_RUNTIME_DIR=@ROOT@/env-run | process.runtime_dir | src/detent_authority/main.cc:69
 authority/env:DETENT_AUTHORITY_PORT | full/detent-authority.json | env:DETENT_AUTHORITY_PORT=40023 | process.port | src/detent_authority/main.cc:70
 authority/env:DETENT_AUTHORITY_REACTORS | full/detent-authority.json | env:DETENT_AUTHORITY_REACTORS=2 | process.reactors | src/detent_authority/main.cc:71
@@ -146,18 +151,23 @@ relay/--max-clients | full/detent-relay.json | --max-clients 512 | process.max_c
 relay/--max-in-flight | full/detent-relay.json | --max-in-flight 512 | process.max_in_flight | src/detent_relay/main.cc:64
 relay/--idle-timeout-ms | full/detent-relay.json | --idle-timeout-ms 70000 | process.idle_timeout_ms | src/detent_relay/main.cc:65
 relay/--shutdown-timeout-ms | full/detent-relay.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_relay/main.cc:66
-relay/--log-level | full/detent-relay.json | --log-level debug | process.log_level | src/detent_cli/logging.cc:17
-relay/--log-level-equals | full/detent-relay.json | --log-level=warning | process.log_level | src/detent_cli/logging.cc:20
-relay/--verbosity | full/detent-relay.json | --verbosity 1 | process.log_level | src/detent_cli/logging.cc:17
-relay/--verbosity-equals | full/detent-relay.json | --verbosity=1 | process.log_level | src/detent_cli/logging.cc:20
-relay/--color | full/detent-relay.json | --color always | process.color | src/detent_cli/logging.cc:17
-relay/--color-equals | full/detent-relay.json | --color=256 | process.color process.color_depth | src/detent_cli/logging.cc:20
-relay/--no-color | minimal/detent-relay.json | --no-color | process.color | src/detent_cli/logging.cc:15
-relay/-v | full/detent-relay.json | -v | process.log_level | src/detent_cli/logging.cc:13
-relay/-vv | full/detent-relay.json | -vv | process.log_level | src/detent_cli/logging.cc:13
-relay/-vvv | full/detent-relay.json | -vvv | process.log_level | src/detent_cli/logging.cc:31
-relay/-v-repeated | full/detent-relay.json | -v -v | process.log_level | src/detent_cli/logging.cc:31
+relay/--log-level | full/detent-relay.json | --log-level debug | process.log_level | src/detent_cli/logging.cc:40
+relay/--log-level-equals | full/detent-relay.json | --log-level=warning | process.log_level | src/detent_cli/logging.cc:42
+relay/--verbosity | full/detent-relay.json | --verbosity 1 | process.log_level | src/detent_cli/logging.cc:40
+relay/--verbosity-equals | full/detent-relay.json | --verbosity=1 | process.log_level | src/detent_cli/logging.cc:42
+relay/--color | full/detent-relay.json | --color always | process.color | src/detent_cli/logging.cc:40
+relay/--color-equals | full/detent-relay.json | --color=256 | process.color process.color_depth | src/detent_cli/logging.cc:42
+relay/--no-color | minimal/detent-relay.json | --no-color | process.color | src/detent_cli/logging.cc:36
+relay/-v | full/detent-relay.json | -v | process.log_level | src/detent_cli/logging.cc:35
+relay/-vv | full/detent-relay.json | -vv | process.log_level | src/detent_cli/logging.cc:35
+relay/-vvv | full/detent-relay.json | -vvv | process.log_level | src/detent_cli/logging.cc:35
+relay/-v-repeated | full/detent-relay.json | -v -v | process.log_level | src/detent_cli/logging.cc:35
 relay/env:NO_COLOR | minimal/detent-relay.json | env:NO_COLOR=1 | process.color_terminal | term_color::colorize (the pinned logger)
+relay/env:COLORTERM | minimal/detent-relay.json | env:COLORTERM=truecolor | process.color_tier | term_color::detect_depth (the pinned logger)
+relay/env:TERM | minimal/detent-relay.json | env:TERM=xterm-256color | process.color_tier | term_color::detect_depth (the pinned logger)
+relay/env:TZ | full/detent-relay.json | env:TZ=EST5 | process.log_timestamp | logger_timestamp.cc local_tm (the pinned logger)
+relay/env:TERM_PROGRAM | minimal/detent-relay.json | env:TERM_PROGRAM=iTerm.app | - | logger.cc detect_iterm2, off: src/detent_cli/logging.cc:83 sets iterm2 false
+relay/env:LC_TERMINAL | minimal/detent-relay.json | env:LC_TERMINAL=iTerm2 | - | logger.cc detect_iterm2, as TERM_PROGRAM
 relay/env:XDG_CONFIG_HOME | full/detent-relay.json | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-relay.json:@ROOT@/xdg/detent | process.config | src/detent_cli/config.cc:18
 relay/env:HOME | full/detent-relay.json | env:HOME=@ROOT@/home2 place:full/detent-relay.json:@ROOT@/home2/@USER_CONFIG@ | process.config | src/detent_cli/config.cc:21
 relay/env:XDG_RUNTIME_DIR | minimal/detent-relay.json | env:XDG_RUNTIME_DIR=@ROOT@/run2 | process.runtime_dir | src/detent_cli/config.cc:39
@@ -264,18 +274,23 @@ agent/--reader-segments | full/detent-agent.json | --reader-segments 32768 | pro
 agent/--reader-heap-bytes | full/detent-agent.json | --reader-heap-bytes 4194304 | process.reader.heap_bytes | src/detent_agent/reader_capacity.cc:28
 agent/--reader-mapping-bytes | full/detent-agent.json | --reader-mapping-bytes 268435456 | process.reader.mapping_bytes | src/detent_agent/reader_capacity.cc:28
 agent/--reader-owners | full/detent-agent.json | --reader-owners 8192 | process.reader.owners | src/detent_agent/reader_capacity.cc:28
-agent/--log-level | full/detent-agent.json | --log-level debug | process.log_level | src/detent_cli/logging.cc:17
-agent/--log-level-equals | full/detent-agent.json | --log-level=warning | process.log_level | src/detent_cli/logging.cc:20
-agent/--verbosity | full/detent-agent.json | --verbosity 1 | process.log_level | src/detent_cli/logging.cc:17
-agent/--verbosity-equals | full/detent-agent.json | --verbosity=1 | process.log_level | src/detent_cli/logging.cc:20
-agent/--color | full/detent-agent.json | --color always | process.color | src/detent_cli/logging.cc:17
-agent/--color-equals | full/detent-agent.json | --color=256 | process.color process.color_depth | src/detent_cli/logging.cc:20
-agent/--no-color | minimal/detent-agent.json | --no-color | process.color | src/detent_cli/logging.cc:15
-agent/-v | full/detent-agent.json | -v | process.log_level | src/detent_cli/logging.cc:13
-agent/-vv | full/detent-agent.json | -vv | process.log_level | src/detent_cli/logging.cc:13
-agent/-vvv | full/detent-agent.json | -vvv | process.log_level | src/detent_cli/logging.cc:31
-agent/-v-repeated | full/detent-agent.json | -v -v | process.log_level | src/detent_cli/logging.cc:31
+agent/--log-level | full/detent-agent.json | --log-level debug | process.log_level | src/detent_cli/logging.cc:40
+agent/--log-level-equals | full/detent-agent.json | --log-level=warning | process.log_level | src/detent_cli/logging.cc:42
+agent/--verbosity | full/detent-agent.json | --verbosity 1 | process.log_level | src/detent_cli/logging.cc:40
+agent/--verbosity-equals | full/detent-agent.json | --verbosity=1 | process.log_level | src/detent_cli/logging.cc:42
+agent/--color | full/detent-agent.json | --color always | process.color | src/detent_cli/logging.cc:40
+agent/--color-equals | full/detent-agent.json | --color=256 | process.color process.color_depth | src/detent_cli/logging.cc:42
+agent/--no-color | minimal/detent-agent.json | --no-color | process.color | src/detent_cli/logging.cc:36
+agent/-v | full/detent-agent.json | -v | process.log_level | src/detent_cli/logging.cc:35
+agent/-vv | full/detent-agent.json | -vv | process.log_level | src/detent_cli/logging.cc:35
+agent/-vvv | full/detent-agent.json | -vvv | process.log_level | src/detent_cli/logging.cc:35
+agent/-v-repeated | full/detent-agent.json | -v -v | process.log_level | src/detent_cli/logging.cc:35
 agent/env:NO_COLOR | minimal/detent-agent.json | env:NO_COLOR=1 | process.color_terminal | term_color::colorize (the pinned logger)
+agent/env:COLORTERM | minimal/detent-agent.json | env:COLORTERM=truecolor | process.color_tier | term_color::detect_depth (the pinned logger)
+agent/env:TERM | minimal/detent-agent.json | env:TERM=xterm-256color | process.color_tier | term_color::detect_depth (the pinned logger)
+agent/env:TZ | full/detent-agent.json | env:TZ=EST5 | process.log_timestamp | logger_timestamp.cc local_tm (the pinned logger)
+agent/env:TERM_PROGRAM | minimal/detent-agent.json | env:TERM_PROGRAM=iTerm.app | - | logger.cc detect_iterm2, off: src/detent_cli/logging.cc:83 sets iterm2 false
+agent/env:LC_TERMINAL | minimal/detent-agent.json | env:LC_TERMINAL=iTerm2 | - | logger.cc detect_iterm2, as TERM_PROGRAM
 agent/env:DETENT_RUNTIME_DIR | full/detent-agent.json | env:DETENT_RUNTIME_DIR=@ROOT@/env-run | process.runtime_dir | src/detent_agent/main.cc:37
 agent/env:DETENT_MANAGED_CONFIG | full/detent-agent.json | env:DETENT_MANAGED_CONFIG=@ROWS@/managed-env.json | process.managed | src/detent_agent/main.cc:38
 agent/env:DETENT_GENERATION_DIR | full/detent-agent.json | env:DETENT_GENERATION_DIR=@ROOT@/env-state | process.generation_dir | src/detent_agent/main.cc:39
@@ -352,27 +367,15 @@ get/key:generation_dir | get:full/detent-agent.json | key:detent-agent.json:gene
 get/key:publisher_user | get:full/detent-agent.json | key:detent-agent.json:publisher_user="4243" | process.publisher_uid | src/detent_agent/config.cc:55
 get/key:reader_mapping_bytes | get:full/detent-agent.json | key:detent-agent.json:reader_mapping_bytes=67108864 | process.mapping_bytes | src/detent_agent/config.cc:61
 
-# Inputs no dump row checks, each with its reason.
+# Inputs no dump row checks, each with its reason; each names an input the parsers list. Outside the
+# lists: --help, -h, --version and detent's `help` exit before any setting is read (cli_flags.sh holds
+# their exit codes); --workers and DETENT_AUTHORITY_WORKERS are refused by name (operator.sh,
+# cli_flags_removed); DETENT_AUTHORITY_STOP_AT and _STOP_SIGNAL are test hooks compiled only into
+# the test twin (D235).
 exclude authority flag --config: every row's dump is of the file --config names; the env:XDG_CONFIG_HOME and env:HOME rows show where a run without it looks
-exclude authority flag --help: prints the usage and exits before any setting is read; cli_flags.sh holds its exit code
-exclude authority flag -h: as --help
-exclude authority flag --version: prints the version line and exits; cli_flags.sh holds it
-exclude authority flag --workers: removed; refused by name (operator.sh, cli_flags.sh)
-exclude authority env DETENT_AUTHORITY_WORKERS: removed; refused by name (operator.sh)
-exclude authority env DETENT_AUTHORITY_STOP_AT: a test hook, compiled only into the test twin (D235)
-exclude authority env DETENT_AUTHORITY_STOP_SIGNAL: a test hook, as DETENT_AUTHORITY_STOP_AT
 exclude relay flag --config: as authority's --config
-exclude relay flag --help: as authority's --help
-exclude relay flag -h: as --help
-exclude relay flag --version: as authority's --version
 exclude agent flag --config: as authority's --config
-exclude agent flag --help: as authority's --help
-exclude agent flag -h: as --help
-exclude agent flag --version: as authority's --version
 exclude get flag --config: as authority's --config
-exclude get flag --help: as authority's --help (cli_flags.sh holds --help, -h and `help`)
-exclude get flag -h: as --help
-exclude get flag --version: as authority's --version
 exclude get flag --hash: a lookup, not a setting: operator.sh's detent-get golden reads one knob with and without it
 exclude get flag --switch: a lookup, as --hash
 exclude get flag --default: a lookup, as --hash

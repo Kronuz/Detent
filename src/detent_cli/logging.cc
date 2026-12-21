@@ -13,6 +13,9 @@ constexpr std::string_view kValueFlags[]{"--log-level", "--verbosity", "--color"
 constexpr std::string_view kSpellings[]{"--log-level", "--log-level=", "--verbosity", "--verbosity=", "--color",
 	"--color=", "--no-color", "-v", "-vv", "-vvv"};
 static_assert(std::size(kSpellings) == 2 * std::size(kValueFlags) + 4);
+// The environment the pinned logger reads: term_color's NO_COLOR, COLORTERM and TERM, the timestamp's
+// TZ, iTerm2 detection's TERM_PROGRAM and LC_TERMINAL. The release tests match it to their getenv calls.
+constexpr std::string_view kLoggerVariables[]{"NO_COLOR", "COLORTERM", "TERM", "TZ", "TERM_PROGRAM", "LC_TERMINAL"};
 bool verbose_flag(const std::string& arg) {
 	return arg.size() >= 2 && arg[0] == '-' && arg.find_first_not_of('v', 1) == std::string::npos;
 }
@@ -20,6 +23,7 @@ bool verbose_flag(const std::string& arg) {
 
 Settings parse(std::vector<std::string>& args, const detent_cli::Config& config) {
 	detent::internal::observe_inputs("flag", "logging", kSpellings);
+	detent::internal::observe_inputs("env", "logging", kLoggerVariables);
 	auto values = config;
 	std::vector<std::string> remaining;
 	unsigned verbose = 0;
