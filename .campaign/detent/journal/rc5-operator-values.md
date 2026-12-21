@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: fixing C-F1 C-F2 C-F3 D-F1 D-F2 D-F3 (fix round 1)
+State: ready for review at 4e8b61e8 (fix round 1)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -27,15 +27,18 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   reads CORPUS/inputs.txt, dumps each row, requires each KEYS line to differ from the BASE dump
   and the role's minimal dump, records `row/ID: key=value` lines in config-effective.txt
   (`--record`), and checks HEAD's row dump against PREV's base overlaid with the row's lines.
+- Fix round 1 (9b02d9ac and the working tree): observer lists, TMP/TEMP/TEMPDIR, -vvv, system mode,
+  carry, UID by key; then D236's logger environment (logging.cc kLoggerVariables, LOGGER_SOURCES
+  match, rows for all six per daemon), stale exclusions of unlisted inputs dropped, SITE lines refreshed.
+- Committed 6747dd8a (logger environment, goldens; record probe 261221-164324-c9df3c recorded
+  them, probe 261221-164558-eb2181 passed config_effective at that tree and killed
+  logger_variable_unlisted); merged main 4e8b61e8 (site docs and tests/docs only).
 
 ## Next
 
-1. Read probe 261221-160008-9bf076 (build + print at a3e68a0c, `.scratch/probe/print.txt`): fix
-   build errors and coverage FAILs (which flags/env each role now reports; add rows or reasoned
-   exclusions), then re-record goldens with `.scratch/probe/record.sh` (config-effective.txt and
-   release-1/cli via `cli_flags.sh --record`, for the -h/help cases).
-2. Probe each new mutant (unversioned, `mutant.sh PATCH TEST`), then the round: commit, State "ready
-   for review", A4 suite, the nine A8 fails-without and one per class test (table below).
+1. Submit the round at 4e8b61e8: `campaign verify --for A4`; nine A8 fails-without; one fails-without
+   per class mutant in the table below. Then State "waiting on jobs".
+2. When they pass: `campaign accept` correctness and design with the suite job; Result.
 
 ## Fix round 1 (reviews at b45ee559: correctness C-F1..F5, design D-F1..F3, N1..N5)
 
@@ -47,7 +50,7 @@ Classes, invariant and sites; each site's value-checking test and the mutant tha
 | | logging flags (logging.cc kSpellings) | rows -vvv, -v -v per daemon role | logging_flag_added (P4a), verbose_not_repeated |
 | | location variables (config.cc lists) | rows env:TMP/TEMP/TEMPDIR + TMPDIR precedence per role | location_variable_added (P4b), tmp_fallbacks |
 | | process schema keys (detent_cli::load_config) | coverage, through the same observer | (as P3a) |
-| | NO_COLOR (pinned logger) | rows env:NO_COLOR, `process.color_terminal` | none: Detent does not read it (ruling) |
+| | the pinned logger's environment (logging.cc kLoggerVariables = the logger's and term_color's getenv calls, LOGGER_SOURCES) | rows per daemon: NO_COLOR (`process.color_terminal`), COLORTERM, TERM (`process.color_tier`), TZ (`process.log_timestamp`), TERM_PROGRAM, LC_TERMINAL (KEYS `-`) | logger_variable_unlisted |
 | 2. every accepted input checked (D-F2, C-F2) | exclusions name an accepted input | coverage: `exclude ... names no input` | excluded_flag_dropped |
 | | agent --quiet | row KEYS `-` (dump equals base) | quiet_refused |
 | | get --reader-validation prepared | row KEYS `-` | get_validation_refused |
@@ -62,7 +65,7 @@ scope (D235); owner's call. D-N2 (stops at the parse): not folded, the outcome s
 folded (config_dump.cc header). D-N4: the get role skips the logging scope's reports; the flavor
 difference stays (one TU cannot compile main.cc twice). D-N5: not folded (cosmetic).
 C notes: `exclude get key` now checked (names an agent corpus leaf); TMPDIR SITE fixed; TZ, TERM,
-COLORTERM, TERM_PROGRAM, LC_TERMINAL: the logger's, not listed (ruling below).
+COLORTERM, TERM_PROGRAM, LC_TERMINAL: listed and rowed (ruling below).
 
 ## Blocked on
 
@@ -94,34 +97,19 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Resume (for a fresh contributor)
 
-- Iteration probes are unversioned jobs, never evidence: `.scratch/probe/build.sh print` (configure,
-  build dumper + 4 binaries in `.scratch/build`, print to `.scratch/probe/print.txt`) and
-  `.scratch/probe/record.sh` (full build, `config_dump.sh --record` into
-  release-1/config-effective.txt, operator.sh --record into release-1/operator, then the release
-  ctests except fixtures_mutated; logs in `.scratch/probe/`). Submit with
-  `campaign job submit --quest rc5-operator-values --unversioned --cwd <worktree> --minutes 40 -- bash <script>`.
-- Done: print mode passes at the working tree (job 261221-142850-888f75: 951 lines, 375 row lines,
-  coverage clean, no host path leaks). Fixes since 0485c9d3 (committed with this entry): dumper
-  `publisher_text` (ADL ambiguity), owner probe uses `struct Owner : RetirementNode`, row values for
-  retained_state.*, image_bytes, replacement_bytes raised (full corpus is at the floor), compression
-  row on minimal/managed.json, SITE lines refreshed (computed names keep their old lines).
-- Pending: job 261221-143045-695d6d (record + release ctests). Read its log whole
-  (`/Users/kronuz/.scratch/campaign/jobs/261221-143045-695d6d/a1/log`, then `.scratch/probe/ctest.log`
-  and `operator-record.log`). If green: inspect `git diff tests/release/fixtures/release-1` (the
-  operator golden gains the overridden/--switch/--hash cases), commit goldens.
-- Then the probe-before-gate (D232): as unversioned jobs, `tests/release/compat/mutant.sh PATCH
-  test_release_config_effective` per patch in tests/release/compat/mutants/ (flag_dropped,
-  env_dropped, config_key_renamed, ignored_system, ignored_mapping_bytes, ignored_runtime_dir,
-  ignored_application_keys, ignored_authority_flag, ignored_reader_env); each must print killed by
-  the row's value line. Read each log whole.
-- Then the round: commit State "ready for review"; `campaign job submit --quest rc5-operator-values
-  --for A8 --fails-without <patch> -- <test>` per family (renamed key: config_key_renamed; flag:
-  flag_dropped + ignored_authority_flag + ignored_system + ignored_mapping_bytes; env: env_dropped +
-  ignored_reader_env + ignored_runtime_dir); `campaign verify rc5-operator-values --for A4`; commit
-  State "waiting on jobs <ids>"; push the branch; `campaign wait` in background.
-- Open: cross_version's effective() now passes `--later` (PREV is head at release 1, so head vs
-  head). The A4 "PREV's loader refuses a key only HEAD has" and flag/env subset clauses are the
-  existing config_strict/cli_flags tests; cite them in Evidence.
+- Probes are unversioned jobs, never evidence (`campaign job submit --quest rc5-operator-values
+  --unversioned --cwd <worktree> --minutes 40 -- bash <script>`): `.scratch/probe/build.sh [print]
+  [ctest:NAME]` (configure, build dumper + 4 binaries in `.scratch/build`), `.scratch/probe/record.sh`
+  (records config-effective.txt with LOGGER_SOURCES, cli, operator goldens, then the release ctests),
+  `.scratch/probe/round.sh`. mutant.sh applies its patch in the worktree: commit nothing while one runs.
+- Fix round 1 code is in the working tree through the logger-environment rows; record probe
+  261221-164324-c9df3c passed (342 rows, 350 inputs named, 12/12 release ctests). Probe
+  261221-164558-eb2181: timestamp trim (golden edited by hand to match) + logger_variable_unlisted kill.
+- The round's jobs are listed under Next; A8 commands: `campaign job submit --quest rc5-operator-values
+  --for A8 --fails-without -- bash tests/release/compat/mutant.sh tests/release/compat/mutants/P.patch
+  test_release_config_effective` for the nine (config_key_renamed, ignored_application_keys,
+  flag_dropped, ignored_authority_flag, ignored_system, ignored_mapping_bytes, env_dropped,
+  ignored_reader_env, ignored_runtime_dir).
 
 ## Rulings I made
 
@@ -137,8 +125,17 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - Carry: option (a), the one table at HEAD is the one place to add an input; PREV's config_dump.py
   `--later` requires HEAD's table and corpus to keep each PREV row (ID, BASE, INPUTS, KEYS a subset),
   exclusion (or a row naming its input) and corpus key. cross_version.sh passes HEAD's corpus.
-- NO_COLOR, TERM, COLORTERM, TERM_PROGRAM, LC_TERMINAL, TZ are the pinned logger's reads: NO_COLOR
-  gets rows through term_color::colorize; the terminal conventions get no row (no doc lists them).
+- D236 (every variable the shipped binaries honor): the pinned logger's six reads are Detent inputs.
+  logging.cc lists them (kLoggerVariables, observed as `env logging`); config_dump.py check/record
+  matches that list to the getenv calls in the logger's and term_color's top-level sources
+  (LOGGER_SOURCES, set by tests/CMakeLists.txt from FetchContent), so an upgrade reading another
+  fails. The dumper resolves term_color's policy as the logger does (`resolve(mode, target, true)`):
+  NO_COLOR -> `process.color_terminal`, COLORTERM/TERM -> `process.color_tier`; TZ ->
+  `process.log_timestamp` (logger_detail::default_timestamp at 1e9 s; dumps run with TZ=UTC0, the
+  row sets EST5, both POSIX, no tzdata). TERM_PROGRAM and LC_TERMINAL change nothing: Detent sets
+  `Logging::config.iterm2 = false` (logging.cc:83); rows with KEYS `-` prove they are accepted.
+  Limit: the dumper calls term_color and the timestamp formatter itself, so a term_color or logger
+  upgrade that changes their effect fails, but a Session that stopped passing the mode does not.
 - `process.publisher_uid` and `process.system_publisher` are masked by key; the system account's
   UID prints as `account` (host-dependent).
 
@@ -146,18 +143,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   config_dump.sh on PREV's corpus, so PREV's rows and PREV's dumper make the reference and HEAD's
   dumper is checked against it with no new cross_version case (`--later` marks HEAD's extra
   inputs as new, not gaps).
-- Coverage of the role loaders' keys: no loader exposes its `fields()` lists (service_options.cc,
-  relay and delivery configuration.cc are outside the file set), so config_dump.py reads them from
-  the sources (F10's "checked against their key tables"), and each must be a corpus key; each
-  corpus leaf needs a row. Flags and variables come from the process namespaces' own lists through
-  `release_config_dump inputs`; detent_logging's flags are a list in the dumper (logging.cc is
-  outside the file set).
 - Agent dump drops the raw file values (`--flag=` lines) for effective ones; adds the mode flags,
   publisher UID, reader heap, mapping and owner limits (owners by what the retirement domain
   admits). TLS contexts dump by digest (certificate, SPKI, trusted CAs), so a ca, certificate or
   key file the loader keeps only inside a context is checked by value.
-- The agent has no config-path output (detent_agent::load_config drops it, outside the file set):
-  its location rows use base `none:agent` and place a file.
+- The agent's config path comes from the observer's `config path` value (`process.config_path`).
 - A8 families: renamed key = config_key_renamed (refusal: a strict loader can only show a rename
   as refusing PREV's key) + ignored_application_keys (key read under no name: a value line);
   flag = flag_dropped, ignored_authority_flag, ignored_system, ignored_mapping_bytes; env =
