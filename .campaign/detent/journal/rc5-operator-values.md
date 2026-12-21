@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review at 4e8b61e8 (fix round 1)
+State: waiting on jobs 261221-172621-9f97d1 261221-172624-fb9552..261221-172741-ce6255 (fix round 1 at 3dec6c78)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,21 +12,6 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Input table (the first artifact): `tests/release/fixtures/config/inputs.txt`, one row per
-  input of detent, detent-agent, detent-authority, detent-relay and the managed file: ID, BASE
-  dump set, INPUTS (flag, `env:`, `key:`, `place:`), the dump KEYS it changes, and the parser
-  site file:line. Built from the parsers (main.cc process namespaces, logging.cc, config.cc
-  location functions, reader_capacity.cc, the loaders' `fields()` lists), not `--help`.
-  Exclusions are `exclude ROLE KIND NAME: reason` lines at its end (--config, --help/-h,
-  --version, removed --workers/DETENT_AUTHORITY_WORKERS, the STOP_AT/STOP_SIGNAL hooks,
-  agent --quiet, get's --hash/--switch/--default lookups and --reader-validation, the
-  detent-agent keys detent get never reads).
-- Mechanism (0485c9d3, unbuilt): each process namespace exposes the flag and variable lists its
-  parser runs on; `release_config_dump ROLE FILE|- [ARGS...]` dumps flags, variables and keys
-  (roles authority, relay, managed, agent, get) and `inputs ROLE` lists them; config_dump.sh
-  reads CORPUS/inputs.txt, dumps each row, requires each KEYS line to differ from the BASE dump
-  and the role's minimal dump, records `row/ID: key=value` lines in config-effective.txt
-  (`--record`), and checks HEAD's row dump against PREV's base overlaid with the row's lines.
 - Fix round 1 (9b02d9ac and the working tree): observer lists, TMP/TEMP/TEMPDIR, -vvv, system mode,
   carry, UID by key; then D236's logger environment (logging.cc kLoggerVariables, LOGGER_SOURCES
   match, rows for all six per daemon), stale exclusions of unlisted inputs dropped, SITE lines refreshed.
@@ -36,8 +21,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit the round at 4e8b61e8: `campaign verify --for A4`; nine A8 fails-without; one fails-without
-   per class mutant in the table below. Then State "waiting on jobs".
+1. Read the round's jobs (Evidence; full logs under ~/.scratch/campaign/jobs/<id>/a1/log). A
+   mutant with NO VERDICT or a survivor: fix and resubmit that one.
 2. When they pass: `campaign accept` correctness and design with the suite job; Result.
 
 ## Fix round 1 (reviews at b45ee559: correctness C-F1..F5, design D-F1..F3, N1..N5)
@@ -83,8 +68,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A4 | suite 261221-150117-919ad5 (pending) at b45ee559: test_release_config_effective (HEAD loads PREV's corpus, every key, defaults and row by value; coverage of loader key tables, flags and variables), test_release_config_strict (PREV refuses a HEAD-only key, naming it), test_release_cli_flags (flag and variable subsets, STOP_AT/STOP_SIGNAL excluded), test_release_operator (locations, precedence, detent get golden, --status); goldens `tests/release/fixtures/release-1/config-effective.txt`, `operator/detent-get.txt` |
-| A8 | fails-without, `mutant.sh PATCH test_release_config_effective` (pending): renamed key config_key_renamed 261221-150121-ddd589, ignored_application_keys 150125-89035c; flag flag_dropped 150129-709263, ignored_authority_flag 150133-3cf058, ignored_system 150137-1079d4, ignored_mapping_bytes 150142-f90370; env env_dropped 150146-9fca54, ignored_reader_env 150150-f7862c, ignored_runtime_dir 150155-aae371. Probe 261221-143801-25a0eb (unversioned) killed all nine |
+| A4 | suite 261221-172621-9f97d1 (pending) at 3dec6c78: test_release_config_effective (HEAD loads PREV's corpus, every key, defaults and row by value; coverage from the parsers' own lists, logger environment matched to LOGGER_SOURCES), test_release_config_selftest (carry, UID placeholders), test_release_config_strict, test_release_cli_flags, test_release_operator; goldens `tests/release/fixtures/release-1/config-effective.txt`, `cli/*.exits`, `operator/detent-get.txt` |
+| A8 | fails-without at 3dec6c78 (pending), `mutant.sh PATCH test_release_config_effective`: config_key_renamed 261221-172624-fb9552, ignored_application_keys 172627-29ea69, flag_dropped 172630-3552cd, ignored_authority_flag 172633-863dcf, ignored_system 172637-ad5a94, ignored_mapping_bytes 172640-c47e1d, env_dropped 172644-f06138, ignored_reader_env 172647-f442ce, ignored_runtime_dir 172650-59480d; class mutants: loader_key_shared_name 172654-9e4f3b, logging_flag_added 172658-4a48fb, verbose_not_repeated 172703-dbd1dc, location_variable_added 172707-9fe9aa, tmp_fallbacks 172711-1d032b, logger_variable_unlisted 172715-d5176e, excluded_flag_dropped 172718-67475b, quiet_refused 172723-feec46, get_validation_refused 172727-47262e, system_dir 172730-105f21, system_publisher 172734-bb75f5; `test_release_config_selftest`: carry_disabled 172737-e5306f, uid_whole 172741-ce6255 |
+
+Examined, superseded at b45ee559: suite 261221-150117-919ad5 and its nine A8 jobs (passed, other code).
 
 Messages: msg-1 (DEPENDENCY_UPGRADES.md feature level): removed in 47fee678, present tense, the
 two mentions (replicated-commands row and the pinned libraries' version fields).
