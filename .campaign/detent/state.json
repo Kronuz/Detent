@@ -16840,6 +16840,21 @@
         ]
       },
       "text": "rc5-freeze landed: unlocks rc5-docs; frees tests/detent_reader/test_reader_abi.c, tests/detent_reader/CMakeLists.txt, tests/release/**, tests/CMakeLists.txt, src/detent_relay/layout.cc, include/detent_relay/layout.hh, src/detent_relay/mirror.cc, tests/detent_relay/test_relay_mirror.cc, docs/RELAY.md, src/detent_authority/service_runtime.cc, docs/mechanisms/format-refusal.md, tests/detent_authority/test_format_refusal.cc, docs/DEPENDENCY_UPGRADES.md, .github/workflows/bottles.yml, src/detent_reader/CMakeLists.txt, tests/detent_cli/**, src/detent_authority/main.cc, src/detent_relay/main.cc, src/detent_agent/main.cc, tests/ctest_mutant.sh, src/detent_cli/config.cc, tests/detent_agent/test_agent_cli.cmake for rc5-operator-values"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T12:56:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T12:56:13",
+      "by": "campaign",
+      "closed": "started both: rc5-operator-values (opus high) and rc5-docs (sonnet medium)",
+      "id": "msg-1446",
+      "settles": {
+        "todo": "a2be41d6"
+      },
+      "text": "to do, critical path first:\ntodo: start rc5-docs (launchable; new): `campaign start rc5-docs`, or park it with a reason\ntodo: start rc5-operator-values (launchable; new): `campaign start rc5-operator-values`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
