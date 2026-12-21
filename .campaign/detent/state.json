@@ -32097,17 +32097,66 @@
         "docs/dev/docs-e2e.md",
         "tests/docs/check_docs.py"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-21T16:12:47",
+          "ci": {
+            "commit": "5e8c3699d134f087050246cec5f4b6e2d0e7bd78",
+            "runs": [
+              50908921362
+            ]
+          },
+          "commit": "dc1d8c4597074a1ccb572e886c20d3492e888bea",
+          "criteria": {
+            "A1": "`site/src/content/docs/quickstart.md`: \"## Installing and Running\" (Homebrew, RPM, then \"Building from Source\" as the alternative); read by the contributor at bc0a5b1c",
+            "A2": "261221-154815-d0133d (the e2e check); 261221-154815-d0133d (e2e, passed at bc0a5b1c: 25 blocks run, 0 failed, 44 excepted, 0 page errors; quickstart#4-#13 and the later pages PASS; log read whole)",
+            "A3": "261221-154815-e77784 (the docs check), 261221-154815-e77784, 261221-154815-d0133d",
+            "A4": "CI green at 5e8c3699d134"
+          },
+          "evidence": [
+            {
+              "cmd": "bash -c 'python3 -I tests/docs/check_docs.py && cd site && npm ci && npm run build && cd .. && python3 -I tests/docs/check_links.py site/dist'",
+              "commit": "bc0a5b1c313eaa3feea7a765122b91a2bc0a1866",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261221-154815-e77784",
+              "level": "light",
+              "seconds": 32.9,
+              "state": "done",
+              "what": "docs-quick-demo check docs at bc0a5b1c313e"
+            },
+            {
+              "cmd": "python3 -I tests/docs/run_e2e.py --fresh-build",
+              "commit": "bc0a5b1c313eaa3feea7a765122b91a2bc0a1866",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261221-154815-d0133d",
+              "level": "light",
+              "seconds": 236.9,
+              "state": "done",
+              "what": "docs-quick-demo check e2e at bc0a5b1c313e"
+            }
+          ],
+          "final": true,
+          "from": "8ad152500fb6839b226fec10f76c5bfea50724aa",
+          "reason": "",
+          "tested": "5cf7f0881e2323dee234a3e071f7dbfeacd8d6f5",
+          "waived": {
+            "261221-154153-98dcaa": "superseded: failed at 439ebd0a on the leaf's missing authorityKeyIdentifier in site/src/content/docs/quickstart.md; fixed in bc0a5b1c, where e2e 261221-154815-d0133d passed (25 blocks, 0 failed); the tool counts the page as outside the check's code, so the fix did not clear it"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Docs site Quick-start in Xapiand's quick-demo style: install, run, publish, read",
-      "updated": "2026-12-21T15:46:15",
-      "worktree": "../Detent-wt/detent/docs-quick-demo"
+      "updated": "2026-12-21T16:12:56",
+      "worktree": ""
     },
     "docs-site-architecture": {
       "accepted": {},
