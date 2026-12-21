@@ -32037,6 +32037,44 @@
       "updated": "2026-11-11T15:23:53",
       "worktree": ""
     },
+    "docs-quick-demo": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "bash -c 'python3 -I tests/docs/check_docs.py && cd site && npm ci && npm run build && cd .. && python3 -I tests/docs/check_links.py site/dist'",
+          "level": "light",
+          "minutes": 20,
+          "name": "docs"
+        },
+        {
+          "cmd": "python3 -I tests/docs/run_e2e.py --fresh-build",
+          "level": "light",
+          "minutes": 60,
+          "name": "e2e"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "site/src/content/docs/quickstart.md",
+        "site/src/content/docs/next.md",
+        "site/src/content/docs/welcome.md",
+        "site/src/content/docs/index.mdx",
+        "tests/docs/e2e_exceptions.txt",
+        "tests/docs/run_e2e.py",
+        "docs/dev/docs-e2e.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "Docs site Quick-start in Xapiand's quick-demo style: install, run, publish, read",
+      "updated": "2026-12-21T15:33:38"
+    },
     "docs-site-architecture": {
       "accepted": {},
       "after": [],
