@@ -53394,7 +53394,7 @@
       "lenses": [
         "correctness"
       ],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
       "off_release": "design runs now; whether it lands before the v1.0.0 tag is the owner's (A5, D238)",
       "provides": [],
@@ -53402,7 +53402,7 @@
       "risk": "high",
       "status": "active",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-21T17:14:50",
+      "updated": "2026-12-21T17:19:19",
       "worktree": "../Detent-wt/detent/quickstart-zero-config"
     },
     "rc1-integration": {
