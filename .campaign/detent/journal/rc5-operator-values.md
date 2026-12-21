@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: working (code builds; print mode passes; record probe 261221-143045-695d6d pending)
+State: working (goldens recorded; mutant probe 261221-143801-25a0eb running)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,10 +30,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Build (job 261221-132456-7f787e, unversioned, `.scratch/probe/build.sh print`); fix the
-   table's values the self-check refuses.
-2. Record config-effective.txt (`config_dump.sh --record`) and operator/detent-get.txt.
-5. Probe (D232): plain run and every mutant as jobs, logs read whole; then gates.
+1. Read probe 261221-143801-25a0eb whole (`.scratch/probe/mutant-*.log`, one per patch): each of
+   the nine must print MUTANT KILLED by test_release_config_effective with a row value line.
+2. Round: State "ready for review"; `campaign verify rc5-operator-values --for A4`; per family
+   `campaign job submit --quest rc5-operator-values --for A8 --fails-without -- bash
+   tests/release/compat/mutant.sh tests/release/compat/mutants/<patch>.patch
+   test_release_config_effective`; State "waiting on jobs <ids>"; `campaign wait` in background.
 
 ## Blocked on
 
@@ -51,7 +53,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A4 | <pending: campaign verify --for A4> |
+| A8 | <pending: fails-without per family> |
+
+Messages: msg-1 (DEPENDENCY_UPGRADES.md feature level): removed in 47fee678, present tense, the
+two mentions (replicated-commands row and the pinned libraries' version fields).
 
 ## Result
 
