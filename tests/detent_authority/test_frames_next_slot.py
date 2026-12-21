@@ -129,9 +129,12 @@ class Authority:
             os.kill(self.child.pid, signal.SIGCONT)
         return s
 
-    def lease_ms(self) -> int:
+    def health(self) -> dict[str, Any]:
         status, _, body = self.call("/health", None, 5)
-        return int(json.loads(body)["lease_ms"]) if status == 200 else 0
+        return json.loads(body) if status == 200 else {}
+
+    def lease_ms(self) -> int:
+        return int(self.health().get("lease_ms", 0))
 
     @staticmethod
     def drain(s: ssl.SSLSocket, timeout: float) -> bytes:
@@ -253,6 +256,8 @@ def run(authority: Authority) -> None:
             f"S2's next (wait_ms 0, never looked at) got {status} after {time.monotonic() - asked:.3f} s "
             f"while S1 streamed: {body[:100]!r}"
         )
+    health = authority.health()
+    print({k: health.get(k) for k in ("lease_ms", "lease_refusals", "lease_waits", "frames_held_back")}, flush=True)
     status1, _, body1 = parse(authority.drain(held, 60))
     assert status1 == 200 and len(body1) >= 10_000_000, f"S1 did not drain the full copy: {status1} {len(body1)}"
     status2, headers2, body2 = parse(authority.drain(probe, 30))
