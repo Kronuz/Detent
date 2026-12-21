@@ -53412,9 +53412,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "active",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-21T17:28:21",
+      "updated": "2026-12-21T17:55:51",
       "worktree": "../Detent-wt/detent/quickstart-zero-config"
     },
     "rc1-integration": {
