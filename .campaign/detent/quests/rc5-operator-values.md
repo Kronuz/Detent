@@ -1,11 +1,11 @@
-# rc5-operator-values: Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback (split from rc5-freeze)
+# rc5-operator-values: Release 1's operator inputs by effective value: every flag, variable and key (split from rc5-freeze)
 
 Risk: critical. The lead writes this quest; contributors read it and never edit it. Its machine state
 (status, branch, checks, reviews) is in `state.json`: `campaign status rc5-operator-values`.
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Every operator input release 1 accepts (each CLI flag of detent, detent-agent, detent-authority and detent-relay, each environment variable they read, each configuration key) is frozen by its effective value: HEAD, given PREV's input, produces the same parsed configuration PREV did, so an input that is renamed, dropped or silently ignored fails a test by value. tests/release/compat/config_dump.cc takes flags and environment beside the configuration file; a table built from the parsers (not `--help`) holds one non-default row per input, and each row changes the dump at PREV. This replaces the reverted by-value flag check (Detent rc5-freeze:25445570, re-review B1) and closes the config-effective gap probe 261221-112239-e86933 found (flag_dropped and an ignored application_limits.keys survived).
 
 ## Acceptance criteria
 
@@ -28,19 +28,18 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes rc5-freeze's release-1 fixtures and goldens (tests/release/fixtures/release-1/) and its D9 harness; adds goldens beside them under the same `--record` guard.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-21, D235): split from rc5-freeze by the architecture review at Detent:41e0a20c; starts when rc5-freeze lands (file sets overlap) and lands before the v1.0.0 tag.
+- Table first: the journal's first artifact is the input table (binary, input, parser site file:line, non-default value, the dump line it changes at PREV); code follows it.
+- Owner to confirm (D235): "by value" is D210's "never removes" read as "never stops honoring".
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+One contributor: implementation, opus, high (critical risk).
