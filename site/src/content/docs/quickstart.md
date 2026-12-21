@@ -79,7 +79,8 @@ guide works in:
 mkdir -p build/quickstart/certs && cd build/quickstart
 openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 1 -subj /CN=Detent-Quickstart-CA \
   -keyout certs/ca.key -out certs/ca.pem \
-  -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign
+  -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign \
+  -addext subjectKeyIdentifier=hash
 ```
 
 <!-- e2e:begin
@@ -94,7 +95,7 @@ The authority refuses a key that others can read, so the last command locks it:
 ```sh
 openssl req -new -newkey rsa:2048 -nodes -sha256 -subj /CN=localhost \
   -keyout certs/authority-key.pem -out certs/authority.csr
-printf 'subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth,clientAuth\n' > certs/leaf.ext
+printf 'subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth,clientAuth\nauthorityKeyIdentifier=keyid\n' > certs/leaf.ext
 openssl x509 -req -sha256 -days 1 -in certs/authority.csr -CA certs/ca.pem -CAkey certs/ca.key \
   -CAcreateserial -extfile certs/leaf.ext -out certs/authority.pem
 chmod 600 certs/authority-key.pem

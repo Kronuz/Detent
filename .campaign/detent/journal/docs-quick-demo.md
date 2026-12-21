@@ -1,6 +1,6 @@
 # docs-quick-demo: journal
 
-State: waiting on jobs 261221-154152-57a1f4 261221-154153-98dcaa
+State: ready for review
 Quest: .campaign/detent/quests/docs-quick-demo.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,6 +15,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Rewrote `site/src/content/docs/quickstart.md`: "Installing and Running" (Homebrew, RPM, source build as the alternative, a `--version` check of the three programs), then certificates from plain `openssl` (CA block, leaf block with subjectAltName DNS:localhost, one day), then the unchanged identity, authority, publish, agent and read sections.
 - `tests/docs/e2e_exceptions.txt`: `quickstart#1` split into #1 brew, #2 dnf, #3 clone and build. Block validation prints [].
 - Docs job 261221-153955-100c76 failed (`chmod`/`077` outside the permissions table, quickstart.md:99,107): fixed by naming the key `certs/authority-key.pem` (the READS row's file name) and listing its `chmod` line in RULE_LINES; `check_docs.py` now prints 0 unlisted. The e2e job 261221-153956-d8ee26 was cancelled as superseded.
+- e2e job 261221-154153-98dcaa failed at reference/http-api#1 and health#1: Python's strict TLS refused the leaf ('Missing Authority Key Identifier'). Fixed: CA gets subjectKeyIdentifier=hash, leaf gets authorityKeyIdentifier=keyid; a strict Python client handshake against both OpenSSL 4.1 and LibreSSL certs passes.
 - openssl commands tried by hand with OpenSSL 4.1 and macOS LibreSSL 3.3.6: both sign a leaf that `openssl verify` accepts.
 
 ## Next
