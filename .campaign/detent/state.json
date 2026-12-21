@@ -16855,6 +16855,12 @@
         "todo": "a2be41d6"
       },
       "text": "to do, critical path first:\ntodo: start rc5-docs (launchable; new): `campaign start rc5-docs`, or park it with a reason\ntodo: start rc5-operator-values (launchable; new): `campaign start rc5-operator-values`, or park it with a reason"
+    },
+    {
+      "at": "2026-12-21T14:25:38",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-1447"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -53295,7 +53301,8 @@
         "site/src/content/docs/operations/security.md",
         "site/src/content/docs/operations/services.md",
         "site/src/content/docs/reference/limits.md",
-        "site/src/content/docs/reference/configuration.md"
+        "site/src/content/docs/reference/configuration.md",
+        "tests/docs/e2e_exceptions.txt"
       ],
       "history": [
         {
@@ -53336,7 +53343,7 @@
       "risk": "normal",
       "status": "active",
       "title": "Release 1 product contract, usage, services, install, upgrading, security and limits pages",
-      "updated": "2026-12-21T12:56:24",
+      "updated": "2026-12-21T14:41:43",
       "worktree": "../Detent-wt/detent/rc5-docs"
     },
     "rc5-freeze": {
