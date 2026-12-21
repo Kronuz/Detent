@@ -7,7 +7,14 @@ Detailed examples for two deployment shapes, then the durable authority profile:
 
 Both read what a managed `detent-agent` publishes; [managed authority delivery](#managed-authority-delivery) provisions it.
 
-Build once before any scenario:
+Install release 1 with Homebrew or the RPM, or build from source:
+
+```sh
+brew install Kronuz/tap/detent          # macOS: bottles, service templates under $(brew --prefix)/share/detent/
+sudo dnf install ./detent-1.0.0-*.rpm   # Linux: the portable RPM from the release's assets
+```
+
+Both install `detent`, `detent-agent`, `detent-authority` and `detent-relay`; each prints `<binary> <MAJOR.MINOR.PATCH> (<commit>)` for `--version`. The RPM creates the `detent` account, installs the systemd units and `/etc/detent` configuration (agent configuration, authority and relay samples), and starts nothing before you configure it. See [installation](../site/src/content/docs/installation.md) for details and for building from source. The scenarios below use a source build. Build once before any scenario:
 
 ```sh
 cmake -B build
@@ -142,6 +149,8 @@ kill -TERM "$(./build/src/detent-agent --status --managed managed.json | awk '/^
 ```
 
 ## Where to go next
+
+- [Limits](../site/src/content/docs/reference/limits.md): every bound and the measured numbers, each with its source.
 
 - [`README.md`](../README.md): architecture, dependencies, bindings, benchmarks, test coverage, and production-readiness notes.
 - [`design/knob-model.md`](design/knob-model.md): the knob model: names, groups, overrides, rollout, evaluation and the JSON formats.

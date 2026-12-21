@@ -35,6 +35,20 @@ Never put secrets in knobs.
 5. **Managed agents** verify the authority's certificate chain and hostname,
    and keep their token in a private file that readers never open.
 
+## Data at Rest
+
+Detent does not encrypt data at rest. The authority's journal and history, the
+relay's mirror, the agent's generations and the knobs inside them are stored
+in the clear and protected by file ownership and permissions alone. Use
+disk or volume encryption where that matters, and keep secrets out of knobs.
+
+## Voter Membership
+
+The voter set is static: every voter's configuration lists all voters, each with
+an `id`, an IP `host`, a `port` and the `spki_sha256` pin of its key. Adding,
+removing or re-addressing a voter means provisioning a new group, not changing
+one in place.
+
 ## Reporting a Vulnerability
 
 Please report security issues privately through

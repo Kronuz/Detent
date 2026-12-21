@@ -16818,6 +16818,90 @@
         "todo": "32a0341d"
       },
       "text": "to do, critical path first:\ntodo: converge relay-write-retry (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge relay-write-retry --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge relay-write-retry --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T12:56:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T12:56:09",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1445",
+      "items": {
+        "rc5-docs": "rc5-docs",
+        "rc5-operator-values": "frees tests/detent_reader/test_reader_abi.c, tests/detent_reader/CMakeLists.txt, tests/release/**, tests/CMakeLists.txt, src/detent_relay/layout.cc, include/detent_relay/layout.hh, src/detent_relay/mirror.cc, tests/detent_relay/test_relay_mirror.cc, docs/RELAY.md, src/detent_authority/service_runtime.cc, docs/mechanisms/format-refusal.md, tests/detent_authority/test_format_refusal.cc, docs/DEPENDENCY_UPGRADES.md, .github/workflows/bottles.yml, src/detent_reader/CMakeLists.txt, tests/detent_cli/**, src/detent_authority/main.cc, src/detent_relay/main.cc, src/detent_agent/main.cc, tests/ctest_mutant.sh, src/detent_cli/config.cc, tests/detent_agent/test_agent_cli.cmake for rc5-operator-values"
+      },
+      "settles": {
+        "start": [
+          "rc5-docs",
+          "rc5-operator-values"
+        ]
+      },
+      "text": "rc5-freeze landed: unlocks rc5-docs; frees tests/detent_reader/test_reader_abi.c, tests/detent_reader/CMakeLists.txt, tests/release/**, tests/CMakeLists.txt, src/detent_relay/layout.cc, include/detent_relay/layout.hh, src/detent_relay/mirror.cc, tests/detent_relay/test_relay_mirror.cc, docs/RELAY.md, src/detent_authority/service_runtime.cc, docs/mechanisms/format-refusal.md, tests/detent_authority/test_format_refusal.cc, docs/DEPENDENCY_UPGRADES.md, .github/workflows/bottles.yml, src/detent_reader/CMakeLists.txt, tests/detent_cli/**, src/detent_authority/main.cc, src/detent_relay/main.cc, src/detent_agent/main.cc, tests/ctest_mutant.sh, src/detent_cli/config.cc, tests/detent_agent/test_agent_cli.cmake for rc5-operator-values"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T12:56:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T12:56:13",
+      "by": "campaign",
+      "closed": "started both: rc5-operator-values (opus high) and rc5-docs (sonnet medium)",
+      "id": "msg-1446",
+      "settles": {
+        "todo": "a2be41d6"
+      },
+      "text": "to do, critical path first:\ntodo: start rc5-docs (launchable; new): `campaign start rc5-docs`, or park it with a reason\ntodo: start rc5-operator-values (launchable; new): `campaign start rc5-operator-values`, or park it with a reason"
+    },
+    {
+      "at": "2026-12-21T14:25:38",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-1447"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T14:59:20",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T14:59:20",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1449",
+      "items": {
+        "rc5-release-candidate": "rc5-release-candidate (until rc5-freeze, rc5-docs met: `campaign set rc5-release-candidate status=active`)"
+      },
+      "settles": {
+        "start": [
+          "rc5-release-candidate"
+        ]
+      },
+      "text": "rc5-docs landed: unlocks rc5-release-candidate (until rc5-freeze, rc5-docs met: `campaign set rc5-release-candidate status=active`)"
+    },
+    {
+      "at": "2026-12-21T14:57:06",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1448"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T15:02:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T15:02:42",
+      "by": "campaign",
+      "closed": "done: rc5-docs landed (60dcabfb); rc5-release-candidate answered by msg-2 and its journal waits on rc5-operator-values",
+      "id": "msg-1450",
+      "settles": {
+        "todo": "b9011646"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-release-candidate (its journal waits on the lead: blocked on lead: split ready (docs/design/release-candidate.md D1 final; the lead writes the five quests and opens the before-tag ones); it asks: The lead: the split (D1). Owner action before the tag (D10 step 4): add `HOMEBREW_TAP_TOKEN` to Kronuz/Detent (absent; Xapiand has it).; new): `campaign status rc5-release-candidate`, answer it (`campaign message rc5-release-candidate TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -31952,6 +32036,48 @@
       "title": "Docs E2E harness: pages run as tests, docs check, link check, CI",
       "updated": "2026-11-11T15:23:53",
       "worktree": ""
+    },
+    "docs-quick-demo": {
+      "accepted": {},
+      "after": [],
+      "base": "5d1a6fb8a60c2359617a47368bf4e93432b0c412",
+      "branch": "quest/detent/docs-quick-demo",
+      "checks": [
+        {
+          "cmd": "bash -c 'python3 -I tests/docs/check_docs.py && cd site && npm ci && npm run build && cd .. && python3 -I tests/docs/check_links.py site/dist'",
+          "level": "light",
+          "minutes": 20,
+          "name": "docs"
+        },
+        {
+          "cmd": "python3 -I tests/docs/run_e2e.py --fresh-build",
+          "level": "light",
+          "minutes": 60,
+          "name": "e2e"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "site/src/content/docs/quickstart.md",
+        "site/src/content/docs/next.md",
+        "site/src/content/docs/welcome.md",
+        "site/src/content/docs/index.mdx",
+        "tests/docs/e2e_exceptions.txt",
+        "tests/docs/run_e2e.py",
+        "docs/dev/docs-e2e.md",
+        "tests/docs/check_docs.py"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "active",
+      "title": "Docs site Quick-start in Xapiand's quick-demo style: install, run, publish, read",
+      "updated": "2026-12-21T15:46:15",
+      "worktree": "../Detent-wt/detent/docs-quick-demo"
     },
     "docs-site-architecture": {
       "accepted": {},
@@ -53238,6 +53364,8 @@
     "rc5-docs": {
       "accepted": {},
       "after": [],
+      "base": "7767b380637df76fbd28a5bb61f0fe1ae6202c99",
+      "branch": "quest/detent/rc5-docs",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -53256,7 +53384,8 @@
         "site/src/content/docs/operations/security.md",
         "site/src/content/docs/operations/services.md",
         "site/src/content/docs/reference/limits.md",
-        "site/src/content/docs/reference/configuration.md"
+        "site/src/content/docs/reference/configuration.md",
+        "tests/docs/e2e_exceptions.txt"
       ],
       "history": [
         {
@@ -53286,8 +53415,44 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-21T14:59:08",
+          "ci": {
+            "commit": "2e97aeade069df83a70827a1575be33b3e4e5020",
+            "runs": [
+              50891964906,
+              50891965528
+            ]
+          },
+          "commit": "60dcabfb8fe2d08a1ce516f8104d253f90cb8b15",
+          "criteria": {
+            "A1": "`docs/PRODUCTION_CONTRACT.md`: Topology, Staleness, Capacity profile, Writes and retries, Restore and audit, upgrade order (Detent:8c119ae9)",
+            "A2": "`docs/USAGE.md` (install: brew and RPM) and `site/src/content/docs/reference/limits.md`: \"## Measured\", each number with its job or commit",
+            "A3": "`site/src/content/docs/operations/upgrading.md` quotes the Order and Two steps paragraphs and the authority refusal text",
+            "A4": "261221-143358-c557ac"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "95d4d919c2c5f36c7342c7774d8fb20ef09a0ed8",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261221-144151-245eae",
+              "level": "light",
+              "seconds": 855.2,
+              "state": "done",
+              "what": "rc5-docs check suite at 95d4d919c2c5"
+            }
+          ],
+          "final": true,
+          "from": "c6f03562245fb68240a848fc315d75eecb357262",
+          "reason": "",
+          "tested": "95d4d919c2c5f36c7342c7774d8fb20ef09a0ed8"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "rc5-freeze"
@@ -53295,9 +53460,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "landed",
       "title": "Release 1 product contract, usage, services, install, upgrading, security and limits pages",
-      "updated": "2026-12-16T04:32:02"
+      "updated": "2026-12-21T14:59:20",
+      "worktree": ""
     },
     "rc5-freeze": {
       "accepted": {
@@ -54517,6 +54683,8 @@
     "rc5-operator-values": {
       "accepted": {},
       "after": [],
+      "base": "f23e19ae492e739edb5365d71eb929ce516ef360",
+      "branch": "quest/detent/rc5-operator-values",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -54548,7 +54716,10 @@
         "src/detent_agent/main.cc",
         "tests/ctest_mutant.sh",
         "src/detent_cli/config.cc",
-        "tests/detent_agent/test_agent_cli.cmake"
+        "tests/detent_agent/test_agent_cli.cmake",
+        "src/detent_agent/config.cc",
+        "src/detent_cli/logging.cc",
+        "include/detent/json_fields_internal.hh"
       ],
       "landed": [],
       "lenses": [
@@ -54560,9 +54731,10 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "planned",
+      "status": "active",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-21T11:45:59"
+      "updated": "2026-12-21T15:46:54",
+      "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
       "accepted": {
@@ -54938,7 +55110,10 @@
           "verdict": "CHANGES"
         }
       },
-      "after": [],
+      "after": [
+        "rc5-operator-values",
+        "docs-quick-demo"
+      ],
       "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
       "branch": "quest/detent/rc5-release-candidate",
       "checks": [],
@@ -54957,18 +55132,12 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
-      "parked": "2026-12-15T17:25:28",
       "provides": [],
-      "reason": "waits on rc5-freeze and rc5-docs (D1 split written; 3 of 5 landed)",
       "repo": ".",
       "risk": "critical",
-      "status": "blocked",
+      "status": "active",
       "title": "RC-5: the composed release candidate",
-      "until": [
-        "rc5-freeze",
-        "rc5-docs"
-      ],
-      "updated": "2026-12-15T17:25:28",
+      "updated": "2026-12-21T15:34:07",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
