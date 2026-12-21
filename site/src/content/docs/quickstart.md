@@ -2,16 +2,34 @@
 title: "Quick-start"
 ---
 
-This guide builds Detent, starts a durable authority and a managed agent on
+This guide installs Detent, starts a durable authority and a managed agent on
 your own machine, publishes a knob and reads it from the shell. The authority
-listens only on 127.0.0.1. **DON'T PANIC**, it takes just a few minutes.
+listens only on 127.0.0.1. **DON'T PANIC**, it takes a few minutes.
 
 Run the commands in order, in one terminal. The next pages continue in the
 same shell, with the same helpers and variables.
 
 ---
 
-## Building
+## Installing and Running
+
+### Using Homebrew under macOS
+
+```sh
+brew install Kronuz/tap/detent
+```
+
+### Using the RPM under Linux
+
+Each release attaches a portable RPM per architecture:
+
+```sh
+sudo dnf install ./detent-<version>-1.x86_64.rpm
+```
+
+### Building from Source
+
+Without a package, build the programs from a clone and put them on your `PATH`:
 
 ```sh
 git clone https://github.com/Kronuz/Detent.git
@@ -21,29 +39,71 @@ cmake --build build -j 4
 export PATH="$PWD/build/src:$PATH"
 ```
 
-This builds the three programs the guide uses, in `build/src`: `detent-authority`, the
-authority; `detent-agent`, the managed agent; and `detent`, the shell reader.
 The [Installation](/Detent/installation/) section covers compiler requirements,
 build options and platform notes.
+
+### The programs
+
+Every route installs the three programs the guide runs: `detent-authority`, the
+authority; `detent-agent`, the managed agent; and `detent`, the shell reader.
+Ask each for its version:
+
+```sh
+detent-authority --version
+detent-agent --version
+detent --version
+# detent-authority 1.0.0 (3f9a1c2)
+# detent-agent 1.0.0 (3f9a1c2)
+# detent 1.0.0 (3f9a1c2)
+```
+
+<!-- e2e:begin
+stdout-matches: ^detent-authority \d+\.\d+\.\d+ \(
+stdout-matches: ^detent-agent \d+\.\d+\.\d+ \(
+stdout-matches: ^detent \d+\.\d+\.\d+ \(
+e2e:end -->
+
+The packages also install service units for systemd and launchd. The guide
+starts nothing through them: it runs the daemons from your shell, in a scratch
+directory.
 
 ---
 
 ## Certificates and Credentials
 
 The agent verifies the authority's TLS certificate, so the authority needs one.
-The repository's test fixture makes a throwaway CA and `localhost` leaf
-certificates with OpenSSL, valid for one day. Work in `build/quickstart`:
+Make a throwaway CA, valid for one day, in `build/quickstart`, the directory the
+guide works in:
 
 ```sh
-mkdir -p build/quickstart && cd build/quickstart
-OPENSSL_CONF=../../tests/detent_authority/tls_ambient.cnf \
-  cmake -DOUTPUT="$PWD/certs" -DOPENSSL=openssl \
-  -P ../../tests/detent_authority/tls_certificates.cmake
+mkdir -p build/quickstart/certs && cd build/quickstart
+openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 1 -subj /CN=Detent-Quickstart-CA \
+  -keyout certs/ca.key -out certs/ca.pem \
+  -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign \
+  -addext subjectKeyIdentifier=hash
 ```
 
 <!-- e2e:begin
 stdout:
-run: test -f certs/ca.pem && test -f certs/one.pem && test -f certs/one.key && test "$(basename "$PWD")" = quickstart
+run: test -f certs/ca.pem && test -f certs/ca.key && test "$(basename "$PWD")" = quickstart
+e2e:end -->
+
+Then issue the authority's certificate: a key and request for `localhost`, signed
+by the CA, with a `subjectAltName` naming `localhost`, the name the agent checks.
+The authority refuses a key that others can read, so the last command locks it:
+
+```sh
+openssl req -new -newkey rsa:2048 -nodes -sha256 -subj /CN=localhost \
+  -keyout certs/authority-key.pem -out certs/authority.csr
+printf 'subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth,clientAuth\nauthorityKeyIdentifier=keyid\n' > certs/leaf.ext
+openssl x509 -req -sha256 -days 1 -in certs/authority.csr -CA certs/ca.pem -CAkey certs/ca.key \
+  -CAcreateserial -extfile certs/leaf.ext -out certs/authority.pem
+chmod 600 certs/authority-key.pem
+```
+
+<!-- e2e:begin
+stdout:
+run: test -s certs/authority-key.pem && openssl verify -CAfile certs/ca.pem certs/authority.pem
 e2e:end -->
 
 Then pick an authority identity and two tokens: one for the publisher, one for
@@ -87,7 +147,7 @@ cat > detent-authority.json <<EOF
   $IDENTITY,
   "directory": "authority-data",
   "publisher_tls": {
-    "certificate": "certs/one.pem", "key": "certs/one.key", "ca": "certs/ca.pem"
+    "certificate": "certs/authority.pem", "key": "certs/authority-key.pem", "ca": "certs/ca.pem"
   },
   "secrets": "authority-secrets.json"
 }
