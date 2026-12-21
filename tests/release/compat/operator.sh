@@ -84,8 +84,16 @@ done
 # The agent and `detent get`: the file, DETENT_GENERATION_DIR over the file, the flag over both.
 agent=("$bin/detent-agent" --config "$config/detent-agent.json")
 publish "$config" "$port" 42
+# A knob each per-read flag changes: its default 1, the employees switch 7, a full rollout 9 for any hash.
+ramp='{"key":"svc:ramp","value":{"default":1,"overrides":{"employees":7},"rollout_pct":100,"rollout_value":9}}'
+sequence=$(($(cat "$config/sequence") + 1))
+api "$config" "$port" transactions "\"generation\":1,\"sequence\":$sequence,\"namespace\":\"$NAMESPACE\",\"operations\":[$ramp]" |
+	grep '"status":"applied"' >/dev/null || fail "publish: svc:ramp was not applied"
+echo "$sequence" >"$config/sequence"
 clean "${agent[@]}" --initialize-managed --daemonize >"$root/agent.txt" 2>&1 || fail "agent: start: $(cat "$root/agent.txt")"
 wait_until "$READY_SECONDS" "agent: detent get reads 42" reads 42 --config "$config/detent-agent.json"
+ramp_reads() { [ "$("$DETENT" get svc:ramp --config "$config/detent-agent.json" 2>/dev/null)" = 1 ]; }
+wait_until "$READY_SECONDS" "agent: detent get reads svc:ramp" ramp_reads
 printf '{"generation_dir":"%s","runtime_dir":"%s"}\n' "$root/agent-state" "$root/agent-run" >"$config/get.json"
 chmod 0600 "$config/get.json"
 check_get() { # WHAT EXPECTED ARGS...
@@ -120,10 +128,15 @@ wait_until "$READY_SECONDS" "agent: DETENT_MANAGED_CONFIG's agent publishes 42" 
 pass "agent: DETENT_MANAGED_CONFIG starts the agent it names"
 stop_status clean "${envagent[@]}" "$bin/detent-agent" --status
 
-# `detent get`'s output and exit codes, against the golden file.
+# `detent get`'s output and exit codes, against the golden file. Each per-read flag's case must print
+# what its case without the flag does not: --default against "missing", --switch and --hash against
+# "overridden".
 cases="value|$KNOB
 missing|svc:absent
 missing with --default|svc:absent --default 5
+overridden|svc:ramp
+overridden with --switch|svc:ramp --switch employees
+overridden with --hash|svc:ramp --hash user-1
 invalid name|Bad!Name
 other namespace|other:knob
 no name|
@@ -139,6 +152,13 @@ while IFS='|' read -r label args; do
 	printf '%s | exit %s | stdout %s | stderr %s\n' "$label" "$status" "$out" \
 		"$(sed "s|$root|<root>|g" "$root/stderr" | tr '\n' ' ' | sed 's/ *$//')" >>"$root/detent-get.txt"
 done <<<"$cases"
+answer() { grep "^$1 | " "$root/detent-get.txt" | sed 's/^[^|]*| //'; }
+for pair in "missing with --default|missing" "overridden with --switch|overridden" "overridden with --hash|overridden"; do
+	with=${pair%%|*} without=${pair#*|}
+	[ "$(answer "$with")" != "$(answer "$without")" ] ||
+		fail "get: '$with' prints what '$without' does: $(answer "$with")"
+	pass "get: '$with' changes the answer: $(answer "$with")"
+done
 if [ "$record" = --record ]; then
 	mkdir -p "$golden"
 	cp "$root/detent-get.txt" "$golden/detent-get.txt"

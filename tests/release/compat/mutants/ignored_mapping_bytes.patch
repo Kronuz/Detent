@@ -1,0 +1,11 @@
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -162,7 +162,7 @@
+ // detent get's byte cap on the reader's mapped packs and bitmaps: --reader-mapping-bytes, its
+ // variable or reader_mapping_bytes in the config; 0 (unset) is the core's 512 MiB.
+ inline std::uint64_t mapping_bytes(const Settings& settings, const std::vector<std::string>& args) {
+-	const auto text = setting(settings, args, kGetMappingBytes.first, kGetMappingBytes.second);
++	const auto text = setting(settings, args, "--reader-map-bytes", kGetMappingBytes.second);
+ 	if (!text)
+ 		return 0;
+ 	std::uint64_t value = 0;

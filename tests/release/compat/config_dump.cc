@@ -1,8 +1,11 @@
 // A4's test-only configuration dumper (tests/release/compat/README.md): links each loader and prints
-// the configuration it parsed, one `key=value` line per configuration key, defaults included. The
-// daemons' process settings (`process.` keys) come from each main.cc's own process namespace, the
-// code the binary runs, compiled here without the rest of main.cc.
-//   release_config_dump authority FILE | relay FILE | managed FILE GENERATION_DIR | agent FILE
+// the configuration it parsed from a file, flags and the environment, one `key=value` line per
+// setting, defaults included. The daemons' process settings (`process.` keys) come from each
+// main.cc's own process namespace, the code the binary runs, compiled here without the rest of
+// main.cc; `inputs ROLE` lists the flags and variables that namespace reads.
+//   release_config_dump authority|relay|agent|get FILE|- [ARGS...]   (- passes no --config)
+//   release_config_dump managed FILE GENERATION_DIR
+//   release_config_dump inputs authority|relay|agent|get
 // service.hh comes first: node.hh's SHA256 member must precede OpenSSL's SHA256 function.
 #include "detent_authority/service.hh"
 
@@ -17,13 +20,19 @@
 #include "detent_authority/main.cc"
 #include "detent_relay/main.cc"
 
+#include <openssl/evp.h>
+#include <openssl/ssl.h>
+#include <openssl/x509.h>
+
+#include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
 #include <optional>
-#include <sstream>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <vector>
 
@@ -32,6 +41,16 @@ template <class T> struct is_duration : std::false_type {};
 template <class R, class P> struct is_duration<std::chrono::duration<R, P>> : std::true_type {};
 template <class T> struct is_optional : std::false_type {};
 template <class T> struct is_optional<std::optional<T>> : std::true_type {};
+
+std::string hex(const unsigned char *data, std::size_t size) {
+	std::string out;
+	for (std::size_t i = 0; i != size; ++i) {
+		char digits[3];
+		std::snprintf(digits, sizeof digits, "%02x", static_cast<unsigned>(data[i]));
+		out += digits;
+	}
+	return out;
+}
 
 template <class T> std::string show(const T &value) {
 	if constexpr (std::is_same_v<T, bool>)
@@ -48,15 +67,9 @@ template <class T> std::string show(const T &value) {
 		return value.to_string();
 	else if constexpr (std::is_same_v<T, asio::ip::tcp::endpoint>)
 		return value.address().to_string() + ":" + std::to_string(value.port());
-	else if constexpr (requires { value.size(); value.data(); } && !std::is_convertible_v<T, std::string>) {
-		std::string out; // a byte array: hex
-		for (const auto byte : value) {
-			char digits[3];
-			std::snprintf(digits, sizeof digits, "%02x", static_cast<unsigned>(static_cast<unsigned char>(byte)));
-			out += digits;
-		}
-		return out;
-	} else
+	else if constexpr (requires { value.size(); value.data(); } && !std::is_convertible_v<T, std::string>)
+		return hex(reinterpret_cast<const unsigned char *>(value.data()), value.size()); // a byte array
+	else
 		return std::string(value);
 }
 template <class T> void put(const std::string &key, const T &value) { std::cout << key << '=' << show(value) << '\n'; }
@@ -78,8 +91,55 @@ void put_tls(const std::string &key, const reactor::tls::Options &tls) {
 	put(key + ".ca", tls.certificate_authority);
 }
 
-void authority(const std::filesystem::path &file) {
-	const auto p = detent::authority::process::parse({"--config", file.string()});
+// A TLS context by what it holds: the SHA-256 of its certificate's DER, of its key's public key
+// (the SPKI pin) and of each certificate its store trusts, sorted.
+std::string certificate_sha256(X509 *certificate) {
+	unsigned char digest[EVP_MAX_MD_SIZE];
+	unsigned size = 0;
+	X509_digest(certificate, EVP_sha256(), digest, &size);
+	return hex(digest, size);
+}
+void put_context(const std::string &key, const std::shared_ptr<asio::ssl::context> &context) {
+	SSL_CTX *native = context ? context->native_handle() : nullptr;
+	X509 *certificate = native ? SSL_CTX_get0_certificate(native) : nullptr;
+	put(key + ".certificate", certificate ? certificate_sha256(certificate) : "none");
+	std::string spki = "none";
+	if (EVP_PKEY *private_key = native ? SSL_CTX_get0_privatekey(native) : nullptr) {
+		unsigned char *der = nullptr;
+		const int size = i2d_PUBKEY(private_key, &der);
+		unsigned char digest[EVP_MAX_MD_SIZE];
+		unsigned digest_size = 0;
+		EVP_Digest(der, static_cast<std::size_t>(size), digest, &digest_size, EVP_sha256(), nullptr);
+		OPENSSL_free(der);
+		spki = hex(digest, digest_size);
+	}
+	put(key + ".key", spki);
+	std::vector<std::string> trusted;
+	if (native) {
+		const auto *objects = X509_STORE_get0_objects(SSL_CTX_get_cert_store(native));
+		for (int i = 0; i < sk_X509_OBJECT_num(objects); ++i)
+			if (X509 *ca = X509_OBJECT_get0_X509(sk_X509_OBJECT_value(objects, i)))
+				trusted.push_back(certificate_sha256(ca));
+	}
+	std::sort(trusted.begin(), trusted.end());
+	put(key + ".ca", trusted.empty() ? std::string("none") : joined(trusted));
+}
+
+// FILE and ARGS as the binary's arguments: `--config FILE` first, none for `-`.
+std::vector<std::string> arguments(const std::string &file, const std::vector<std::string> &args) {
+	std::vector<std::string> out;
+	if (file != "-")
+		out = {"--config", file};
+	out.insert(out.end(), args.begin(), args.end());
+	return out;
+}
+
+void authority(const std::string &file, const std::vector<std::string> &args) {
+	const auto p = detent::authority::process::parse(arguments(file, args));
+	put("process.config", p.configuration);
+	put("process.system", p.system);
+	put("process.daemonize", p.detach);
+	put("process.status", p.status);
 	put_logging(p.logging);
 	put("process.runtime_dir", p.runtime_dir);
 	put("process.port", p.port);
@@ -89,7 +149,7 @@ void authority(const std::filesystem::path &file) {
 	put("process.idle_timeout_ms", p.idle_timeout);
 	put("process.shutdown_timeout_ms", p.shutdown_timeout);
 	put("process.upstream_ca", p.upstream_ca);
-	const auto o = detent::authority::load_service_options(file);
+	const auto o = detent::authority::load_service_options(p.configuration);
 	const auto &node = o.node;
 	put("cluster", node.context.cluster);
 	put("group", node.context.group);
@@ -175,8 +235,12 @@ void authority(const std::filesystem::path &file) {
 	}
 }
 
-void relay(const std::filesystem::path &file) {
-	const auto p = detent::relay::process::parse({"--config", file.string()});
+void relay(const std::string &file, const std::vector<std::string> &args) {
+	const auto p = detent::relay::process::parse(arguments(file, args));
+	put("process.config", p.host.configuration);
+	put("process.system", p.system);
+	put("process.daemonize", p.host.detach);
+	put("process.status", p.status);
 	put_logging(p.logging);
 	put("process.runtime_dir", p.runtime_dir);
 	put("process.reactors", p.host.reactors);
@@ -184,10 +248,11 @@ void relay(const std::filesystem::path &file) {
 	put("process.max_in_flight", p.host.max_in_flight);
 	put("process.idle_timeout_ms", p.host.idle_timeout);
 	put("process.shutdown_timeout_ms", p.host.shutdown_timeout);
-	const auto o = detent::relay::load_host_options(file);
+	const auto o = detent::relay::load_host_options(p.host.configuration);
 	put("endpoint", o.endpoint);
 	put("hostname", o.hostname);
 	put("ca", o.certificate_authority);
+	put_context("tls", o.tls_context);
 	put("control_bytes", o.control_bytes);
 	put("baseline_bytes", o.baseline_bytes);
 	put("heap_bytes", o.heap_bytes);
@@ -207,9 +272,12 @@ void relay(const std::filesystem::path &file) {
 	put("mirror.hostname", mirror.upstream.hostname);
 	put("mirror.timeout_ms", mirror.upstream.timeout);
 	put("mirror.compression", mirror.upstream.compression);
+	put_context("mirror.tls", mirror.upstream.tls);
 	put("secrets.upstream_token", mirror.upstream.token);
-	for (const auto &c : o.credentials) {
-		const auto key = "credentials." + show(c.principal.identity); // the token's hash is the run's
+	for (std::size_t i = 0; i != o.credentials.size(); ++i) { // in the loader's order, by token hash
+		const auto &c = o.credentials[i];
+		const auto key = "credentials." + std::to_string(i);
+		put(key + ".principal", c.principal.identity);
 		put(key + ".token_sha256", c.token_hash);
 		put(key + ".policy_epoch", c.principal.policy_epoch);
 		for (const auto &name : mirror.service.namespaces)
@@ -228,6 +296,7 @@ void managed(const std::filesystem::path &file, const std::filesystem::path &dir
 	put("authority_endpoints", joined(c.authority_endpoints));
 	put("quorum_refresh_ms", c.quorum_refresh);
 	put("hostname", c.source.hostname);
+	put_context("tls", c.source.tls_context);
 	put("heap_bytes", o.heap_bytes);
 	put("mapping_bytes", o.mapping_bytes);
 	put("residency_bytes", o.disk.residency_cap.bytes);
@@ -254,11 +323,38 @@ void managed(const std::filesystem::path &file, const std::filesystem::path &dir
 	put("image_limits.segments", c.view_limits.segments);
 }
 
-void agent(const std::filesystem::path &file) {
-	std::vector<std::string> args{"--config", file.string()};
+// The publisher UID a managed read trusts; a name this host cannot resolve prints as such.
+std::string publisher(const detent_agent::process::Settings &p, const std::vector<std::string> &args) {
+	try {
+		return std::to_string(detent_agent::process::publisher(p, args));
+	} catch (const std::exception &) {
+		return "unresolved";
+	}
+}
+
+// The reader's owner limit, by what its retirement domain admits (none without reader_* settings).
+std::string reader_owners(const detent::local::ViewLimits &limits) {
+	if (!limits.retirement_domain)
+		return "none";
+	std::vector<allocators::RetirementHandle<char>> owners;
+	try {
+		while (owners.size() < (std::size_t(1) << 22))
+			owners.push_back(limits.retirement_domain->make<char>('\0'));
+	} catch (const allocators::ResourcePressure &pressure) {
+		if (std::string_view(pressure.what()) != "retirement owner pressure")
+			return std::string("refused: ") + pressure.what();
+	}
+	return std::to_string(owners.size());
+}
+
+void agent(const std::string &file, const std::vector<std::string> &extra) {
+	auto args = arguments(file, extra);
 	const auto p = detent_agent::process::load(args);
-	for (const auto &[flag, value] : p.config)
-		put(flag, value);
+	detent_agent::process::check_args(args);
+	put("process.system", p.system);
+	put("process.daemonize", p.daemonize);
+	put("process.status", p.status);
+	put("process.initialize_managed", p.initialize_managed);
 	put_logging(p.logging);
 	put("process.runtime_dir", detent_agent::process::runtime_dir(p));
 	put("process.managed", p.managed);
@@ -267,6 +363,7 @@ void agent(const std::filesystem::path &file) {
 		detent_agent::process::shutdown_timeout(p, args).value_or(detent_agent::ManagedSettings{}.shutdown_timeout));
 	const bool prepared = detent_agent::process::prepared_reader(p, args);
 	put("process.reader_validation", prepared ? "prepared" : "full");
+	put("process.publisher_uid", publisher(p, args));
 	const detent_agent::ReaderCapacity capacity(
 		[&](const std::string &flag, const char *env) { return detent_agent::process::setting(p, args, flag, env); },
 		prepared);
@@ -278,22 +375,90 @@ void agent(const std::filesystem::path &file) {
 	put("process.reader.overrides", limits.overrides);
 	put("process.reader.pages", limits.pages);
 	put("process.reader.segments", limits.segments);
+	put("process.reader.heap_bytes", limits.retirement_domain
+										 ? std::to_string(limits.retirement_domain->storage_account()->limit())
+										 : std::string("none"));
+	put("process.reader.mapping_bytes",
+		limits.mapping_account ? std::to_string(limits.mapping_account->limit()) : std::string("none"));
+	put("process.reader.owners", reader_owners(limits));
+}
+
+// detent get's settings: its arguments after a knob name, checked as detent checks them.
+void get(const std::string &file, const std::vector<std::string> &extra) {
+	auto args = arguments(file, extra);
+	args.insert(args.begin(), "svc:feature");
+	detent_agent::process::check_get_args(args);
+	const auto p = detent_agent::process::load(args);
+	put("process.system", p.system);
+	put("process.runtime_dir", detent_agent::process::runtime_dir(p));
+	put("process.managed", p.managed);
+	put("process.generation_dir", p.generation_dir);
+	put("process.publisher_uid", publisher(p, args));
+	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p, args));
+}
+
+// detent_logging::parse's flags (src/detent_cli/logging.cc), which every daemon reads first: each
+// value flag also as FLAG=VALUE, and -v, -vv.
+constexpr std::string_view kLoggingFlags[]{"--log-level", "--log-level=", "--verbosity", "--verbosity=", "--color",
+										   "--color=", "--no-color", "-v", "-vv"};
+
+template <class List> void list(const char *kind, const List &items) {
+	for (const auto &item : items)
+		std::cout << kind << ' ' << item << '\n';
+}
+
+int inputs(const std::string &role) {
+	if (role == "authority") {
+		namespace p = detent::authority::process;
+		list("flag", p::kModeFlags), list("flag", p::kValueFlags), list("flag", kLoggingFlags);
+		for (const auto &[flag, variable] : p::kVariables)
+			std::cout << "env " << variable << '\n';
+	} else if (role == "relay") {
+		namespace p = detent::relay::process;
+		list("flag", p::kModeFlags), list("flag", p::kValueFlags), list("flag", kLoggingFlags);
+	} else if (role == "agent" || role == "get") {
+		namespace p = detent_agent::process;
+		for (const auto &[flag, variable] : p::kVariables)
+			std::cout << "env " << variable << '\n';
+		if (role == "get") {
+			std::cout << "flag --system\n";
+			list("flag", p::kGetValueFlags);
+			std::cout << "env " << p::kGetMappingBytes.second << '\n';
+			return 0;
+		}
+		list("flag", p::kModeFlags), list("flag", p::kValueFlags), list("flag", kLoggingFlags);
+		for (const auto field : detent_agent::reader_fields) { // ReaderCapacity's names for each field
+			std::string flag = "--reader-" + std::string(field), variable = "DETENT_READER_" + std::string(field);
+			std::replace(flag.begin(), flag.end(), '_', '-');
+			std::transform(variable.begin(), variable.end(), variable.begin(),
+						   [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+			std::cout << "flag " << flag << "\nenv " << variable << '\n';
+		}
+	} else
+		return 2;
+	return 0;
 }
 } // namespace
 
 int main(int argc, char **argv) {
 	const std::string role = argc > 2 ? argv[1] : "";
+	const std::vector<std::string> args(argv + std::min(argc, 3), argv + argc);
 	try {
-		if (role == "authority" && argc == 3)
-			authority(argv[2]);
-		else if (role == "relay" && argc == 3)
-			relay(argv[2]);
+		if (role == "inputs" && argc == 3 && inputs(argv[2]) == 0)
+			return 0;
+		if (role == "authority")
+			authority(argv[2], args);
+		else if (role == "relay")
+			relay(argv[2], args);
 		else if (role == "managed" && argc == 4)
 			managed(argv[2], argv[3]);
-		else if (role == "agent" && argc == 3)
-			agent(argv[2]);
+		else if (role == "agent")
+			agent(argv[2], args);
+		else if (role == "get")
+			get(argv[2], args);
 		else {
-			std::cerr << "usage: release_config_dump authority FILE | relay FILE | managed FILE GENERATION_DIR | agent FILE\n";
+			std::cerr << "usage: release_config_dump authority|relay|agent|get FILE|- [ARGS...] | managed FILE "
+						 "GENERATION_DIR | inputs ROLE\n";
 			return 2;
 		}
 	} catch (const std::exception &error) {

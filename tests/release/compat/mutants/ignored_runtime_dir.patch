@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/main.cc b/src/detent_authority/main.cc
+index 68e238c..7cc21d3 100644
+--- a/src/detent_authority/main.cc
++++ b/src/detent_authority/main.cc
+@@ -126,7 +126,7 @@ inline Settings parse(std::vector<std::string> args) {
+ 	if (settings.system && settings.detach) throw usage_error("system services must run in the foreground");
+ 	if (settings.status && settings.detach) throw usage_error("--status and --daemonize are mutually exclusive");
+ 	if (!settings.status && settings.configuration.empty()) throw usage_error("no configuration file: pass --config FILE or create detent-authority.json");
+-	auto runtime = value("--runtime-dir");
++	auto runtime = value("--runtime-directory");
+ 	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(settings.system);
+ 	settings.upstream_ca = value("--upstream-ca");
+ 	return settings;

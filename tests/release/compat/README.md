@@ -26,7 +26,14 @@ tests/release/compat/make_fixtures.sh --record BINDIR tests/release/fixtures/rel
 ```
 
 Without `--record`, `make_fixtures.sh` refuses any OUT under `tests/release/fixtures/`: the committed
-set is a release's frozen bytes, and the ctests read it only.
+set is a release's frozen bytes, and the ctests read it only. The configuration and operator goldens
+are written the same way, each by its script's `--record`:
+
+```sh
+tests/release/compat/config_dump.sh --record BUILD/tests/release_config_dump tests/release/fixtures/config \
+    tests/release/fixtures/release-1/config-effective.txt
+tests/release/compat/operator.sh BINDIR tests/release/fixtures/release-1/operator --record
+```
 
 `BINDIR` holds `detent`, `detent-agent`, `detent-authority` and `detent-relay`. The run brings up one
 authority voter, one relay mirroring it and one managed agent following the relay (a relay consumer
@@ -47,9 +54,9 @@ state and stops all three with SIGTERM. A build keeps the fixtures of the previo
 | `cross_version.sh PREV HEAD` | D9's cross-version job, below |
 | `prev_mutant.sh PATCH HEAD` | The job's fails-without: PREV is HEAD with PATCH and its fixtures re-recorded; forward and backward must each run and fail naming a comparison (exit 1); 0 when either passes; 126, no verdict, when the mutant does not build or record or a case did not run to a verdict |
 | `config_corpus.sh BINDIR CORPUS [KEYS_OF]`, `config_strict.sh BINDIR CORPUS` | The daemons start on the rendered corpus (`tests/release/fixtures/config/`); each loader refuses an unknown key in each object, naming it (`unknown field "x_unknown_field"`, the process loader's included) |
-| `config_dump.sh DUMPER CORPUS [GOLDEN]` | A4's effective configuration: `release_config_dump` (`config_dump.cc`, test-only, links each loader) prints what the authority, relay, managed and agent loaders parsed from the corpus and from `minimal/` (required keys only, so every default shows), the run's paths, identity and tokens as `@NAME@`; with GOLDEN each recorded line must hold (`test_release_config_effective` against `release-1/config-effective.txt`; cross_version.sh compares PREV's dumper with HEAD's on PREV's corpus). The daemons' process settings (log level, runtime directory, port, reactors, client limits, timeouts, the agent's reader limits) are the `process.` keys, from the process namespace each `main.cc` opens with and its binary calls; the dumper runs in a clean environment with its default directories under the run's root |
+| `config_dump.sh [--record \| --later] DUMPER CORPUS [GOLDEN]` | A4's effective configuration and operator inputs, by value: `release_config_dump` (`config_dump.cc`, test-only, links each loader and compiles each binary's `process` namespace) prints what the authority, relay, managed, agent and `detent get` loaders parsed from the corpus, from `minimal/` (required keys only, so every default shows) and with no file, the run's paths, identity, certificates (by SHA-256) and tokens as `@NAME@`. Then each row of the corpus's `inputs.txt`, one per flag, environment variable and key of release 1 (built from the parsers, not `--help`), runs with its input set to a value that is not its default; the row's dump keys must differ from its base's and its role's minimal dump, so no input is checked by name only. The table must name every input `release_config_dump inputs ROLE` lists, every leaf key of the corpus and every key the loaders' field lists accept, or exclude it with a reason. `--record GOLDEN` writes the lines (`row/ID: key=value` for a row's keys and each line it changes); with GOLDEN each recorded line must hold, a row's dump equal to its base's lines overlaid with the row's (`test_release_config_effective` against `release-1/config-effective.txt`); `--later` is cross_version.sh's HEAD dumper on PREV's corpus, table and dump, where HEAD's inputs PREV does not name are new |
 | `cli_flags.sh PREV HEAD_BINDIR`, `cli_flags.sh --record GOLDEN BINDIR` | PREV's flags, `--version` line and exit codes held by HEAD; PREV is a bindir or a golden (`release-1/cli/`) |
-| `operator.sh BINDIR GOLDEN [--record]` | Environment variables, file locations, flags over environment over file, `detent get`'s golden (`release-1/operator/`) |
+| `operator.sh BINDIR GOLDEN [--record]` | Environment variables, file locations, flags over environment over file, `detent get`'s golden (`release-1/operator/`): its output and exit codes, and its per-read `--default`, `--switch` and `--hash`, each of which must change the answer |
 | `peers.sh PREV_BIN HEAD_BIN` | Two HEAD voters and one PREV voter commit the same entries |
 | `ctest_mutant_check.sh` | `tests/ctest_mutant.sh`'s verdicts on a small project of its own (`test_ctest_mutant`): killed only by a test that ran and failed; a test not built, a failed fixture setup, setup-only FAIL lines or no such test give no verdict (126) |
 | `mutant.sh PATCH TEST` | One frozen-family mutant (`mutants/`) and the ctest that must kill it: builds the four binaries and each target TEST's command names (its executable, or a tool a script is given; TEST's own when ctest lists no command); killed (exit 1) only when ctest reports TEST Failed and its output holds a FAIL line that is not a harness `setup:` one; 0 when TEST passes; 126, no verdict, otherwise (Not Run, a crash, a timeout, no such test, no build) |

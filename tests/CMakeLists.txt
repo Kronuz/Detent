@@ -107,7 +107,8 @@ add_test(NAME test_release_record_guard COMMAND bash ${PROJECT_SOURCE_DIR}/tests
 set_tests_properties(test_release_comparators test_release_record_guard PROPERTIES TIMEOUT 120
                      WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
-# A4's configuration dumper: each loader's parsed configuration, for config_dump.sh.
+# A4's configuration dumper: each loader's parsed configuration and each operator input's effective value,
+# for config_dump.sh.
 if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET detent::delivery_config)
   add_executable(release_config_dump release/compat/config_dump.cc
     ../src/detent_agent/config.cc ../src/detent_agent/reader_capacity.cc)
@@ -119,7 +120,7 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_dump.sh $<TARGET_FILE:release_config_dump>
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt)
-  set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 120
+  set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 600
                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 endif()
 

@@ -6,6 +6,7 @@
 #include "detent_relay/configuration.hh"
 #include "host.hh"
 
+#include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <cstdint>
@@ -13,6 +14,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <utility>
 #include <vector>
@@ -40,41 +42,46 @@ inline std::chrono::milliseconds duration_ms(const std::string &field, const std
 }
 
 struct Settings {
-	HostSettings host; // configuration is the file found, empty for none
+	HostSettings host; // configuration is the file found, empty for none; detach is --daemonize
 	detent_logging::Settings logging;
 	bool system = false, status = false, max_clients_explicit = false;
 	std::filesystem::path runtime_dir;
 };
 
+// The inputs parse reads besides detent_logging's: the mode flags, the flags with a value and the
+// file's process fields. A4's dumper lists them.
+inline constexpr std::string_view kModeFlags[]{"--system", "--daemonize", "--status"};
+inline constexpr std::string_view kValueFlags[]{"--config", "--runtime-dir", "--max-clients", "--max-in-flight",
+												"--idle-timeout-ms", "--shutdown-timeout-ms"};
+inline const detent_cli::ConfigSchema &schema() {
+	using enum detent_cli::FieldKind;
+	static const detent_cli::ConfigSchema fields{
+		{"log_level", {"--log-level", String}},
+		{"verbosity", {"--verbosity", NonnegativeInt}},
+		{"color", {"--color", String}},
+		{"runtime_dir", {"--runtime-dir", Path}},
+		{"max_clients", {"--max-clients", PositiveInt}},
+		{"max_in_flight", {"--max-in-flight", NonnegativeInt}},
+		{"idle_timeout_ms", {"--idle-timeout-ms", NonnegativeInt}},
+		{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
+	};
+	return fields;
+}
+
 // Flags override the file's process fields.
 inline Settings parse(std::vector<std::string> args) {
-	using enum detent_cli::FieldKind;
 	// One file holds process and role settings; load_config reads the process ones, load_host_options the role's.
-	auto file = detent_cli::load_config(args, "detent-relay.json",
-										{
-											{"log_level", {"--log-level", String}},
-											{"verbosity", {"--verbosity", NonnegativeInt}},
-											{"color", {"--color", String}},
-											{"runtime_dir", {"--runtime-dir", Path}},
-											{"max_clients", {"--max-clients", PositiveInt}},
-											{"max_in_flight", {"--max-in-flight", NonnegativeInt}},
-											{"idle_timeout_ms", {"--idle-timeout-ms", NonnegativeInt}},
-											{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
-										},
-										true);
+	auto file = detent_cli::load_config(args, "detent-relay.json", schema(), true);
 	Settings settings;
 	auto values = std::move(file.values);
 	settings.logging = detent_logging::parse(args, values);
+	bool *const modes[]{&settings.system, &settings.host.detach, &settings.status};
+	static_assert(sizeof modes / sizeof *modes == std::size(kModeFlags));
 	for (std::size_t index = 0; index < args.size(); ++index) {
 		const auto &arg = args[index];
-		if (arg == "--system")
-			settings.system = true;
-		else if (arg == "--daemonize")
-			settings.host.detach = true;
-		else if (arg == "--status")
-			settings.status = true;
-		else if (arg == "--config" || arg == "--runtime-dir" || arg == "--max-clients" ||
-				 arg == "--max-in-flight" || arg == "--idle-timeout-ms" || arg == "--shutdown-timeout-ms") {
+		if (const auto mode = std::find(std::begin(kModeFlags), std::end(kModeFlags), arg); mode != std::end(kModeFlags))
+			*modes[mode - std::begin(kModeFlags)] = true;
+		else if (std::find(std::begin(kValueFlags), std::end(kValueFlags), arg) != std::end(kValueFlags)) {
 			if (++index == args.size() || args[index].starts_with("--"))
 				throw usage_error(arg + " requires a value");
 			if (arg != "--config")
