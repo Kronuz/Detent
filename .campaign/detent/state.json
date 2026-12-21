@@ -53376,6 +53376,8 @@
     "quickstart-zero-config": {
       "accepted": {},
       "after": [],
+      "base": "3c2cdb6aee1f1c2b27b9ff312a782ae14b00bac8",
+      "branch": "quest/detent/quickstart-zero-config",
       "checks": [
         {
           "cmd": "test -s docs/design/quickstart-zero-config.md",
@@ -53394,12 +53396,14 @@
       ],
       "milestone": "",
       "needs": [],
+      "off_release": "design runs now; whether it lands before the v1.0.0 tag is the owner's (A5, D238)",
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-21T17:14:41"
+      "updated": "2026-12-21T17:14:50",
+      "worktree": "../Detent-wt/detent/quickstart-zero-config"
     },
     "rc1-integration": {
       "accepted": {},
