@@ -54517,6 +54517,8 @@
     "rc5-operator-values": {
       "accepted": {},
       "after": [],
+      "base": "f23e19ae492e739edb5365d71eb929ce516ef360",
+      "branch": "quest/detent/rc5-operator-values",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -54560,9 +54562,10 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "planned",
+      "status": "active",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-21T11:45:59"
+      "updated": "2026-12-21T12:56:21",
+      "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
       "accepted": {
