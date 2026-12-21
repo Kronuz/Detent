@@ -1,6 +1,6 @@
 # rc5-docs: journal
 
-State: waiting on jobs 261221-130251-6be51a
+State: ready for review
 Quest: .campaign/detent/quests/rc5-docs.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
