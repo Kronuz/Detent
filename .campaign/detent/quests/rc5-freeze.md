@@ -45,10 +45,13 @@ has a fails-without that shows it can fail.
     forward and backward cases each fail, naming their comparison.
 - A3 One killed mutant per frozen family (--fails-without): an authority encoder's field order, an
   agent-store field, the relay layout, `DTDIST01`'s field order, an offset in
-  `detent_open_options`, a renamed configuration key, a dropped flag, a dropped environment
-  variable, and a raised default limit (the peer fingerprint); and revert jobs that fail the relay's
-  refuse-once-and-rebuild test and the authority refusal text's test.
-- A4 Operator surfaces by value: HEAD loads PREV's configuration corpus with the same effective
+  `detent_open_options`, and a raised default limit (the peer fingerprint); and revert jobs that
+  fail the relay's refuse-once-and-rebuild test and the authority refusal text's test. The operator
+  families (a renamed configuration key, a dropped flag, a dropped environment variable) are A8.
+- A8 One killed mutant per operator family (--fails-without), each killed through an effective-value
+  check: a renamed configuration key, a dropped or ignored flag, a dropped or ignored environment
+  variable (D235: split to rc5-operator-values).
+- A4 (D235: split to rc5-operator-values) Operator surfaces by value: HEAD loads PREV's configuration corpus with the same effective
   value for every PREV key, defaults included; PREV's loader refuses a key only HEAD has, naming it;
   the corpus covers every key the loaders' key tables accept; PREV's CLI flags and each binary's
   environment variables are subsets of HEAD's (`DETENT_AUTHORITY_STOP_AT` and
