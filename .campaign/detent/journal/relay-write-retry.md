@@ -36,7 +36,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261217-104819-a30231 (passes at fix 6a86dd15); fails-without 261221-110817-f2b87c at mutant e4773ca5 (fix reverted, branch mutant-tmp, not pushed): "FAIL ... no_change" |
 | A2 | 261221-121849-f1c28d (every churn caller goes through churn_operations; the model replays the read-lease salts); caller sweep with file:line in Doing |
-| A3 | fails-without 261221-121848-c3a5b4 at mutant e4773ca5 (restores step*7+salt): FAIL no_change |
+| A3 | 261221-121949-54677c passes at the fix; fails-without 261221-121848-c3a5b4 at mutant e4773ca5 (restores step*7+salt): FAIL no_change |
 | A4 | 261217-104823-28f888 |
 | A5 | CI at the pushed head (run named below) |
 
