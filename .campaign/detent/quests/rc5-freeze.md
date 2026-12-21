@@ -48,16 +48,6 @@ has a fails-without that shows it can fail.
   `detent_open_options`, and a raised default limit (the peer fingerprint); and revert jobs that
   fail the relay's refuse-once-and-rebuild test and the authority refusal text's test. The operator
   families (a renamed configuration key, a dropped flag, a dropped environment variable) are A8.
-- A8 One killed mutant per operator family (--fails-without), each killed through an effective-value
-  check: a renamed configuration key, a dropped or ignored flag, a dropped or ignored environment
-  variable (D235: split to rc5-operator-values).
-- A4 (D235: split to rc5-operator-values) Operator surfaces by value: HEAD loads PREV's configuration corpus with the same effective
-  value for every PREV key, defaults included; PREV's loader refuses a key only HEAD has, naming it;
-  the corpus covers every key the loaders' key tables accept; PREV's CLI flags and each binary's
-  environment variables are subsets of HEAD's (`DETENT_AUTHORITY_STOP_AT` and
-  `DETENT_AUTHORITY_STOP_SIGNAL` excluded by name as test hooks); the configuration file locations
-  and precedence (flags over environment over file); `detent get`'s output and exit codes; a
-  `--status` golden.
 - A5 [manual] D227: a dry run proves HOMEBREW_TAP_TOKEN can push to Kronuz/homebrew-tap, through
   the same push command the publish step runs (a shared script or a dry-run input), by
   workflow_dispatch, with the token kept out of URLs and logs; the journal row names the run and the
@@ -102,6 +92,8 @@ rc5-services and rc5-freeze assert it. Route prefixes live in one constant per s
 Lead, 2026-12-16 (converge): extended by 2 rounds: D229.
 
 Lead, 2026-12-17 (converge): extended by 1 rounds: D232.
+
+Lead, 2026-12-21 (converge): split A4, A8 into rc5-operator-values.
 
 ## May land early
 

@@ -16,9 +16,9 @@
       "extend": 2
     },
     "rc5-freeze": {
-      "at": 1797520949.863575,
+      "at": 1797875116.5570009,
       "base": {
-        "correctness": 1,
+        "correctness": 3,
         "design": 1
       },
       "decisions": [
@@ -32,10 +32,15 @@
           "at": "2026-12-17T07:22:30",
           "was": "converge rc5-freeze: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-freeze-architecture.md (templates/architecture.md), which the decision cites",
           "what": "extended by 1 rounds: D232"
+        },
+        {
+          "architecture": "41e0a20c232c59e9fa06143a5a76d527d179306c",
+          "at": "2026-12-21T11:45:25",
+          "was": "converge rc5-freeze: 2 correctness review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-freeze-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "split A4, A8 into rc5-operator-values"
         }
       ],
-      "evidence": 12,
-      "extend": 1
+      "evidence": 13
     },
     "reader-shared-chain-flake": {
       "at": 1797383069.656139,
@@ -53599,7 +53604,7 @@
       "risk": "critical",
       "status": "review",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-17T09:21:18",
+      "updated": "2026-12-21T11:45:25",
       "worktree": "../Detent-wt/detent/rc5-freeze"
     },
     "rc5-install": {
@@ -53859,6 +53864,56 @@
       "title": "Clean install per profile, pinned dependencies, --version and library version exports",
       "updated": "2026-12-15T07:15:21",
       "worktree": "../Detent-wt/detent/rc5-install"
+    },
+    "rc5-operator-values": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_reader/test_reader_abi.c",
+        "tests/detent_reader/CMakeLists.txt",
+        "tests/release/**",
+        "tests/CMakeLists.txt",
+        "src/detent_relay/layout.cc",
+        "include/detent_relay/layout.hh",
+        "src/detent_relay/mirror.cc",
+        "tests/detent_relay/test_relay_mirror.cc",
+        "docs/RELAY.md",
+        "src/detent_authority/service_runtime.cc",
+        "docs/mechanisms/format-refusal.md",
+        "tests/detent_authority/test_format_refusal.cc",
+        "docs/DEPENDENCY_UPGRADES.md",
+        ".github/workflows/bottles.yml",
+        "src/detent_reader/CMakeLists.txt",
+        "tests/detent_cli/**",
+        "src/detent_authority/main.cc",
+        "src/detent_relay/main.cc",
+        "src/detent_agent/main.cc",
+        "tests/ctest_mutant.sh",
+        "src/detent_cli/config.cc",
+        "tests/detent_agent/test_agent_cli.cmake"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness",
+        "design"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "critical",
+      "status": "planned",
+      "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback (split from rc5-freeze)",
+      "updated": "2026-12-21T11:45:25"
     },
     "rc5-platforms": {
       "accepted": {
