@@ -5,32 +5,38 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A design (`docs/design/quickstart-zero-config.md`) for the shortest real first run of Detent: after
+installing a package, a reader starts an authority and an agent, publishes a knob and reads it in
+two or three commands, hands-free, using the same programs, files and defaults a real single-host
+deployment uses (D238). No demo mode and no fake path: whatever the first run does is what
+production does, with production then adding voters, real certificates and its own credentials.
+Today the same run takes about five steps (docs-quick-demo, Detent:dc1d8c45): a CA and leaf via
+openssl, an identity, two tokens, `detent-authority.json`, `authority-secrets.json` and
+`managed.json`, then curl with a bearer token and the identity in every body.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 [artifact] The design names the commands of the first run and, for each, what it creates and where, the defaults it takes, and why each default is safe for production (file modes, TLS, credential scope, listen address): `docs/design/quickstart-zero-config.md`: "## First run"
+- A2 [artifact] What changes in each program, as additive behavior under D209 (an invocation release 1 refuses or that has no flag yet), with the current refusal it replaces at `file:line` (for example `src/detent_authority/main.cc:128`), and the implementation quests it splits into, each with its file set: `docs/design/quickstart-zero-config.md`: "## Changes"
+- A3 [artifact] The security case: what the first run generates (identity, TLS key and certificate, credentials), who can read it, how an agent on the same host obtains its credential without a network secret, and what an operator must replace before a second host joins: `docs/design/quickstart-zero-config.md`: "## Security"
+- A4 [artifact] The resulting Quick-start, block by block, as the site page would show it: `docs/design/quickstart-zero-config.md`: "## Quick-start"
+- A5 [decision] Whether it lands before the v1.0.0 tag or as v1.1: a Decisions row (the owner's).
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes the release 1 CLI and configuration surface (D3, D236): every change is an addition.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+1. D238 (owner): no demo subcommand; the Quick-start teaches the real way to use Detent in two or
+   three hands-free commands.
+2. Design only: no code in this quest. One design review (lens `design`, with the security
+   questions) before any implementation quest starts.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
