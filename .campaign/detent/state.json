@@ -57234,18 +57234,67 @@
         "tests/detent_relay/CMakeLists.txt"
       ],
       "hunt": "test_relay_read_lease stopped()",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-21T12:20:04",
+          "ci": {
+            "commit": "61a4b033e51c9ccf9942fe03cb7ec147071532f4",
+            "runs": [
+              50854442606
+            ]
+          },
+          "commit": "96c8abf850852abfabfdfff66cae7c7702ebd106",
+          "criteria": {
+            "A1": "261221-121949-54677c; fails without: 261221-110817-f2b87c",
+            "A2": "261221-121949-54677c; fails without: 261221-110817-f2b87c",
+            "A3": "261221-121949-54677c; fails without: 261221-110817-f2b87c, 261221-121848-c3a5b4",
+            "A4": "261217-104823-28f888",
+            "A5": "CI green at 61a4b033e51c"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "6a86dd153ebb4ef535fedfdac20aa0c730f2d302",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261217-104823-28f888",
+              "level": "light",
+              "seconds": 1196.2,
+              "state": "done",
+              "what": "relay-write-retry check suite at 6a86dd153ebb"
+            }
+          ],
+          "final": true,
+          "from": "0bf5baddf0f8b345ef988066d4c06c80ad91edf8",
+          "reason": "",
+          "tested": "416555a2d22210da87680de24a7de2c8376b1862"
+        }
+      ],
       "lenses": [],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-17T10:29:43",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "96c8abf85085",
+          "at": "2026-12-17T10:29:43",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead: option A. Your finding holds (CI logged behind() 'under 101 writes', so salt 301 hit k1=301 before stopped()). The quest file is rewritten for the churn value collision (Detent:cfb57c56); implement it."
+        }
+      ],
       "milestone": "Release (D193)",
       "needs": [],
       "off_release": "D234: rc5-freeze's CI is red on this harness defect",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Relay test harness: churn writes never repeat a value, so applied is always expected",
-      "updated": "2026-12-17T10:42:50",
-      "worktree": "../Detent-wt/detent/relay-write-retry"
+      "updated": "2026-12-21T12:20:09",
+      "worktree": ""
     },
     "release-compat-sketch": {
       "accepted": {},
