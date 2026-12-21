@@ -16803,6 +16803,21 @@
         "todo": "cb1f6bbd"
       },
       "text": "to do, critical path first:\ntodo: converge rc5-freeze (2 correctness review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-freeze --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-freeze-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge rc5-freeze --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T12:20:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T12:20:00",
+      "by": "campaign",
+      "closed": "relay-write-retry landed at 416555a2; the evidence rounds were tagging, not new mechanism",
+      "id": "msg-1444",
+      "settles": {
+        "todo": "32a0341d"
+      },
+      "text": "to do, critical path first:\ntodo: converge relay-write-retry (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge relay-write-retry --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge relay-write-retry --ruling TEXT`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
