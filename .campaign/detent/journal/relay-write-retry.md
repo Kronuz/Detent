@@ -1,6 +1,6 @@
 # relay-write-retry: journal
 
-State: waiting on jobs 261221-110817-f2b87c (done) and CI at the pushed head
+State: waiting on CI run 50854442606 (push of the head); jobs 261221-110817-f2b87c, 261217-104819-a30231, 261217-104823-28f888 passed
 Quest: .campaign/detent/quests/relay-write-retry.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
