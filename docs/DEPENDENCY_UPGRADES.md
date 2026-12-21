@@ -22,7 +22,7 @@ parses the bytes:
 | Stored formats (agent store, relay mirror, authority, history) | the component that opens them, and the SDK for the agent store | the component that writes them | a one-release rollback reads what K+1 wrote |
 | Requests (session, transactions, knob JSON, layouts and file requests) | the server | the client or producer | K's servers accept the new field; K+1's clients send it. Under the order above a K+1 agent meets a K relay or voter, which accepts it |
 | Responses | the client | the server | K's clients accept the new shape; K+1's servers send it |
-| Replicated commands and images | every voter | the leader | K applies a K+1 command to the state K+1 reaches, or the command waits for the group's feature level, which a leader raises only when every voter advertises it |
+| Replicated commands and images | every voter | the leader | K applies a K+1 command to the state K+1 reaches; voters of two releases never share a group, since the hello refuses a mixed one (below) |
 | Formats a pinned library owns (journal, consensus, strata, http) | the library at Detent's pin | the same | below |
 
 The SDK and the agent stay within one release: K+1's SDK reads K's layout, and the agent changes
@@ -42,7 +42,7 @@ mixed group refuses at the hello, naming both version ranges, and never commits 
 steps inside the library (K's pin recovers the new bytes, K+1's pin writes them), or bumps the
 authority's `storage_format`, so the older release refuses at the stamp, which runs before the
 journal opens ([format refusal](mechanisms/format-refusal.md)). The libraries' own version fields
-(the journal's turn-log version, consensus's hello range and group feature level) refuse a newer
+(the journal's turn-log version and consensus's hello range) refuse a newer
 format as unsupported, never as damage. Release 1's journal is already one-barrier, so no rollback
 onto an older recovery rule truncates acknowledged batches. `detent-on-drivers` moves the voters to
 the host journal layout in two releases: K reads the per-group and the host layout and writes
