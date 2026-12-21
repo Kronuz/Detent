@@ -1,212 +1,248 @@
 # rc5-freeze review: architecture
 
-Commit: Detent:7c230385
-Verdict: Extend 1 round under a rule; delete, revert and split nothing. No class in the harness's code is open; 5 of the 12 blocking rows since D229 were code the previous fix round wrote and nobody ran. So a round's gates come only after a whole passing run, at the same code, of every case its diff touches (round 11's form: probe 7c577c, then the gates), and fix rounds carry blocking findings only.
-Date: 2026-12-17
+Commit: 1f1b7f65
+Verdict: Split, not extend: revert 25445570, and move A4 with A3's three operator families into rc5-operator-values, a before-tag Release quest. It checks every PREV operator input (flag, environment variable, configuration key) by its effective value through the existing dumper, from one table whose every row must change the dump at PREV. A1, A2, a restated A3, and A5-A7 land at faf14718's code.
+Date: 2026-12-21
 
-The lead's reading holds in part. The gate failures were distinct defects in tests/release/compat,
-and several gates went in unprobed. But they were not independent. Since D229, every failed gate was
-code the previous fix round wrote and nobody ran: five rows, in rounds 9 and 10. Round 10's two were
-already present at round 9, hidden because a failed case prints one line that shows neither side.
-R2-R4 are a different kind: leniency that every gate passes and that only a byte mutation finds.
-Each is now closed in one place, with a suite test built from the reviewer's mutations. At this
-commit no invariant of the harness is open. New mechanism would itself be code that has never run,
-and it would ship in the tag, since cross_version.sh runs PREV's scripts. Round 11 already has the
-form that ends the loop. Probe 261217-064823-7c577c ran the whole D9 at cb87f425: 458 lines, 405
-PASS, no FAIL, SKIP or traceback. 7c230385 differs from cb87f425 only in the journal. The gates were
-submitted after the probe.
+The lead's leaning holds in substance: split, not extend. It needs three amendments.
 
-Read: the quest file (A1-A7 and its rulings), reviews/rc5-freeze-design.md (462fc142, F1-F11),
-reviews/rc5-freeze-correctness.md (823ee4d7, R1-R4, N1-N4), the journal and its history at
-Detent:d8191bd5, PLAN D224-D231, `git log main..HEAD` (76 commits), and every rc5-freeze job's spec.
-Also read: the logs of the failed gates (7eb168, 426073, 896fd0, cf90f0, d784f1, and the cancelled
-51c7a3), probe 7c577c whole, cross_version.sh, peers.sh, prev_mutant.sh, check_fixtures.sh,
-fixtures_mutated.sh and transcript.py's files check. I ran no probe of my own: each claim rests on a
-job log or a file:line. A status snapshot is at
-.scratch/detent/review-rc5-freeze-architecture/status.json.
+1. Revert 25445570 instead of landing it.
+2. Widen the split from CLI flags to every operator input. The configuration-key clause has the same
+   gap, and environment variables share the mechanism. Probe e86933 shows the key gap:
+   test_release_config_effective lets a key that is accepted and ignored at its corpus default
+   survive, and kills one whose value is not the default.
+3. Take A3's operator families with A4, and restate A3 so it stops claiming a dropped flag its
+   suite no longer kills.
+
+Since D232 the harness's own classes (V, S, W) have stayed closed. The loop is one new class: an
+operator input that HEAD accepts and then ignores. It surfaced when flag_dropped was regenerated in
+a new shape. Each strengthening of cli_flags.sh moves the break, because the script watches
+binaries from outside, with no daemon running. The oracle that can see effective values already
+exists: config_dump.cc compiles each binary's own parse. Today it reads only `--config FILE`, and
+it is fed a corpus whose optional values are mostly the defaults.
+
+1f1b7f65 is the quest head; its code is Detent:25445570's. Read: the quest file,
+reviews/rc5-freeze-design.md (462fc142, F1-F11), every round of reviews/rc5-freeze-correctness.md
+(1776e57e CHANGES at 823ee4d7, ec982ce0 APPROVE at faf14718, 57a26dd9 CHANGES B1 at 25445570), the
+previous architecture review (Detent:618a22f8), the journal at 1f1b7f65, PLAN D210 and D228-D234,
+`git log main..HEAD` (85 commits) and the diffs of 851b0c88, a84d3755 and 25445570. Also read:
+cli_flags.sh, config_dump.cc and .sh, cross_version.sh, operator.sh, the four `process` namespaces
+in main.cc, reader_capacity.cc, docs/USAGE.md, the configuration corpus and
+release-1/config-effective.txt, the logs of 2a374c and 9b30f1, and the specs of 49f5f3, 0227e7 and
+9bff31. Probe 261221-112239-e86933 is my own (section 2).
 
 ## 1. The blocking rows
 
-A row is a failed gate's cause or a review's blocking finding. The classes:
-
-- V: a verdict taken from something other than its check running (D229's class).
-- S: an expected side that the subject wrote, or that no check ever reads.
-- W: an equality wider than the frozen bytes.
+Rounds 0-11 are in Detent:618a22f8's table: 32 rows, all `this branch`, in classes V (a verdict not
+taken from its check running), S (an expected side the subject wrote) and W (an equality wider than
+the frozen bytes). The rows since D232:
 
 | Round (head) | Introduced by the previous fix | Same class, new site | New | Proof gap | Already on main |
 |---|---|---|---|---|---|
-| 0, design review (462fc142) | 0 | 0 | 0 | 9: F1-F9, criteria that could not prove their rows | 0 |
-| 1 (45db88d3; CI 6b843aa7) | 0 | 0 | 4: ctest "Not Run" counted as a kill (f96d45 60c589 522d02, V); a mutant that did not build (12423d); test_reader_abi's C link under ASan; the peers certificates on macOS CI | 1: agent_store_field survived because its check compared agent.tar with its own recording (40c461, S) | 0 |
-| 2 (b00b971c) | 1: mutant.sh's ctest listing missed FIXTURES_REQUIRED tests (301b3a b365f0 ce49d0 89fcc2) | 0 | 0 | 0 | 0 |
-| 2b (8fd6e41b) | 1: ctest's json-v1 omits an unbuilt test's command (de8b61 c7c11e b045c0 edbf92) | 0 | 0 | 0 | 0 |
-| 3 (80c30cb1; CI 49948183399) | 0 | 1: a self-test that never ran counted as a kill (459fdb, exit 127, V) | 2: the dumper did not compile (4ceecb); peers.sh's second look raced (linux-clang) | 0 | 0 |
-| 4 (78d85df7) | 0 | 1: a pipe into `grep -q` under pipefail, round 1's mechanism, in ctest_mutant.sh (e911cd, V) | 0 | 0 | 0 |
-| 5 (e84c2f8e) | 0 | 0 | 0 | 0 | 0 |
-| D229, extend 2 | | | | | |
-| 6 (6849a9fe) | 0 | 0 | 0 | 0 | 0 |
-| 7 (f7780b8c) | 0 | 1: prev_mutant.sh credited a daemon-start line as the named comparison (fb0e48, V) | 1: cross_version.sh ran its cases on an empty PREV (7eb168) | 1: the gate's command single-quoted `$JOB_REF_PREV`, so the variable reached the script unexpanded; the command had never run (7eb168) | 0 |
-| 8 (823ee4d7), correctness review | 0 | 0 | 2: R2, a comparator wider than the bytes (W); R4, a record guard by path text (W) | 2: R1, the bindings' tests not run; R3, the history files never read (S) | 0 |
-| 9 (2346f601) | 3: R3's fix compared served files with the directories HEAD rewrote (426073, 896fd0; S). R1's fix read `Python3_EXECUTABLE`, but FindPython3 caches `_Python3_EXECUTABLE` (cf90f0). N3's per-voter /read, which followers answer with source_not_leader (426073, 896fd0, cf90f0) | 0 | 0 | 0 | 0 |
-| 10 (d894df99) | 2, both written in round 9, each hidden behind a round-9 row: `python -I` drops PYTHONPATH (d784f1); BSD `seq -s,` ends the list with a comma, so /read's body was not JSON (d784f1; test_release_peers in 51c7a3, at 40 s) | 0 | 0 | 0 | 0 |
-| 11 (7c230385) | pending: 70bc52, 001306, f10e70 and f3fa66 are queued; probe 7c577c at the same code passed every case | | | | |
+| 11, gates (7c230385) | 0 | 0 | 0 | 0 | 0 |
+| 11, CI (fdc8fd56, d8191bd5) | 1: Release install failed on all four platforms. Round 10's SOVERSION (09362e82) installs two names the manifests lacked (run 50072229037); fixed at faf14718 | 0 | 0 | 0 | 1: test_relay_read_lease on macOS arm64, from the harness's resend (D234, relay-write-retry) |
+| correctness re-review (faf14718) | 0 | 0 | 0 | 0 | 0 (APPROVE) |
+| A3 rerun (ff9035c8) | 0 | 0 | 1: flag_dropped, regenerated as "accepted, read into nothing", survives the `--help` check (2a374c). Class I: an operator input accepted and ignored | 0 | 0 |
+| correctness re-review (25445570) | 0 | 1, B1: three more inputs of 2a374c's shape survive 25445570's check (49f5f3, 0227e7, 9bff31) | 0 | 0 | 0 |
+| this review (1f1b7f65) | 0 | 1: a configuration key accepted and ignored at its corpus default survives test_release_config_effective (e86933: flag_dropped and ignored_application_keys) | 0 | 0 | 0 |
 
-Totals:
-
-| Rounds | Introduced by the previous fix | Same class, new site | New | Proof gap | Already on main | All |
-|---|---|---|---|---|---|---|
-| 6-11, since D229 | 5 | 1 | 3 | 3 | 0 | 12 |
-| 0-5 | 2 | 2 | 6 | 10 | 0 | 20 |
-
-Every row is `this branch`. Since round 8, every failed gate was round 9's code:
-
-1. R3's fix (blocking): one row.
-2. R1's fix (blocking): two rows. One of them, `-I`, is in the consumer program, which also carries
-   N4, a non-blocking note.
-3. N3, a note the review marked "Optionally": two rows.
-
-All five would have shown before a gate. Three were in the suite's own release ctests
-(test_release_peers, 40 s; test_release_fixtures_mutated, 100 s). Two were in one local D9 run of
-about 450 s, the time 7c577c took.
+Since D232 there are 5 rows. Four are this branch's, and none is V, S or W. Three are class I, and
+2a374c opened the class, which is why B1 has no Regression round. The fourth, the manifest, was
+fixed in one step. D232's rule held: 25445570 ran whole as probes (a31bcb, 9b30f1) before any gate.
 
 ## 2. The invariant the current shape cannot hold
 
-Every line a gate runs has already run once at that code.
+An operator input that release 1 accepts (a flag, an environment variable, a configuration key) has
+the same effective value at HEAD.
 
-The harness's own invariants hold at 7c230385, each in one place:
+Each check sees an input only where that input's value changes what the check observes:
 
-- V: in the runners' verdicts. ctest_mutant.sh has its own test, test_ctest_mutant. mutant.sh and
-  prev_mutant.sh are shown only by kills read whole (3e1f0f); neither has a test of its own.
-- W: in compare_fixtures.py's `identical` and `loads`, tested by test_release_comparators (c1, c2,
-  c5, c6 and a duplicate field).
-- S: in A2's PREV-sourced data, and in transcript.py's files check. That check loops over every file
-  every layout lists (transcript.py:519-520) and compares each with the committed archives. Its test
-  is test_release_fixtures_mutated (fixtures_mutated.sh:41-42).
+1. **CLI flags.** cli_flags.sh watches each binary from outside, with no daemon running. At
+   faf14718 it compared `--help` text. At 25445570 it adds `accepts()` (the parser does not call
+   the flag unknown) and `parsed()`: `FLAG @bogus@` and `FLAG 1` must print differently under
+   `--status` or `get k` (cli_flags.sh:69-80).
+   - A value the binary applies after that point is invisible to that output. `cmd_get` throws
+     "no source configured" before it reads five of detent's flags
+     (src/detent_agent/main.cc:301-303).
+   - Under `--status`, the daemons' --runtime-dir, --upstream-ca and --color change nothing.
+   - For a no-value flag, the `.parsed` entry is the next word, echoed back by the
+     unknown-argument error.
+   - So each strengthening kills the mutant it was written for and moves the break to the next
+     invisible input: 2a374c survived, 9b30f1 was killed, and then 49f5f3, 0227e7 and 9bff31
+     survived test_release_cli_flags.
+2. **Configuration keys.** config_dump.cc does see effective values. It compiles each daemon's
+   `process::parse` and the agent's `process::load` (config_dump.cc:15-18) and needs no daemon. But
+   it passes only `--config FILE` (config_dump.cc:82, 179, 258), and the corpus mostly sets optional
+   keys to their defaults.
+   - Compared with the minimal file's dump, only 5 of detent-authority.json's 85 dumped lines
+     differ, 6 of detent-relay.json's 34 and 15 of managed.json's 31
+     (release-1/config-effective.txt).
+     The equal lines include the required keys that both files set.
+   - For example, every `application_limits` value in fixtures/config/detent-authority.json is the
+     default. The relay's `idle_timeout_ms` is 75000 in both the full and the minimal dump.
+   - So A4's "same effective value for every PREV key" holds for these keys by name (the strict
+     loader) and by their default, not by value.
+   - Probe e86933 runs three mutants through `mutant.sh PATCH test_release_config_effective`.
+     flag_dropped (the relay's key and flag read into nothing) and ignored_application_keys
+     (`set("keys", ...)` deleted; the key is still accepted) are expected to survive.
+     ignored_runtime_dir (0227e7's patch; the corpus's runtime_dir is not the default) is expected
+     to be killed.
+   - Result, read whole: all three as expected. flag_dropped and ignored_application_keys survived.
+     ignored_runtime_dir was killed: `FAIL config-effective: full/detent-authority.json:
+     process.runtime_dir: @ROOT@/authority-run became @ROOT@/run/detent`.
+   - So B1's authority probe already dies in the suite, through its key and not its flag. The
+     dumper is the right oracle. What it lacks is flags, variables, and values that are not the
+     defaults.
+3. **Environment variables.** operator.sh exercises eight variables release 1 reads, and one removed
+   name's refusal (operator.sh:46-120). reader_capacity.cc builds a flag and a variable for each of
+   ten reader fields (reader_capacity.cc:24-28), and docs/USAGE.md:217 documents both.
+   - Two of those ten variables are exercised.
+   - None of detent-agent's ten `--reader-<field>` flags is in its `--help`, so none is in
+     cli_flags.sh's set (release-1/cli/detent-agent.flags). Only detent's --reader-mapping-bytes is.
+   - The set of inputs is hand-picked or comes from `--help` text, not from the parsers.
 
-What the shape cannot hold is the line above:
-
-1. D9-only code runs only in a queued job.
-   - tests/CMakeLists.txt:60-136 registers fourteen release tests, and no workflow runs
-     tests/release/compat.
-   - cross_version.sh (its consumer, bindings and round-trip cases), fixture_roundtrip.sh,
-     prev_mutant.sh and mutant.sh run only as whole campaign jobs.
-   - cross_version.sh runs every case in turn (cross_version.sh:20-32), with no way to pick one,
-     for about 450 s.
-   - The job waits behind other campaigns' queues. Round 11's gates, submitted at 06:58, were behind
-     about 40 jobs at 07:09, and the treadmill counts 27 job-hours waited in 24 h.
-2. A failed case prints one line that shows neither side. peers.sh's settle discards agreed's output
-   (peers.sh:138) and says only "(not within 30 s)" (peers.sh:139). Rounds 9 and 10 failed on that
-   same line for different causes. The round-10 cause was written without a run (journal, Doing:
-   "round 10's causes were wrong, never probed").
-3. So each fix moved the break one layer down:
-   - Round 9's R1 fix failed at the interpreter lookup ("line 127: : command not found", cf90f0)
-     before Python ran. Round 10's fix of that lookup reached the `-I` behind it.
-   - Round 9's N3 fix carried two defects behind one line. Round 10 found the second.
+So an outside look at a binary that has no daemon cannot hold the invariant. The dumper can, given
+inputs whose values differ from the defaults.
 
 ## 3. The design that ends it
 
-**Deletion first.** Nothing is deleted or reverted. Every case passes at the probe, and every piece
-answers A2's text or a blocking finding, with one exception: the Python and Rust consumer programs
-(tests/release/install/consumer.py and rust-consumer/). A2 names only consumer.c and the bindings'
-tests. The programs carry R1's "values compared" and N4's check of which library loaded. They caused
-one of the five rows (`-I`) and they pass now. Deleting them costs a code round, and it drops the
-binding paths that N4's fails-without (f3fa66) shows can fail. Keep them.
+**Deletion first: revert 25445570.** It adds cli_flags.sh's `accepts()` and `parsed()` and the four
+release-1/cli/*.parsed goldens.
 
-**The skill's three questions:**
+1. Its PASS line, "checks the N values PREV checks" (cli_flags.sh:138), is the claim B1 shows false.
+2. It would ship in release 1's tree, and 1.1's D9 runs that tree's scripts (cross_version.sh:15,
+   227).
+3. The design below supersedes both of its halves. A row whose flag HEAD calls unknown fails its
+   dump, and so does a row whose value HEAD ignores. Landing it now means two mechanisms for one
+   invariant until the next quest deletes it.
+4. The revert costs one commit and no new code. cli_flags.sh returns to faf14718's version, which the
+   correctness lens approved and CI ran. flag_dropped then survives rc5-freeze's checks again,
+   test_release_cli_flags (2a374c) and test_release_config_effective (e86933). That is why the
+   dropped-flag family moves with A4 (section 4).
 
-1. Is the class this quest's? Yes: tests/release/** is in its file set, and no row is on main.
-2. Does an existing mechanism already hold the invariant? Yes: the treadmill's own instruction,
-   "iterate in its worktree under `quiet light` and submit one round per State ready for review".
-3. What does reverting the introducing fix cost? Reverting round 9's fixes reopens R1 and R3, which
-   block. Reverting N3 and N4 costs a code round for code that passes.
+**Keep:**
 
-**The lead's three candidates:**
+- The regenerated patches (851b0c88, a84d3755). env_dropped is killed (322ffa), and flag_dropped
+  becomes the new quest's first fails-without.
+- The rest of A4's code. It lands with rc5-freeze, and its tests stay in the suite and in D9. It
+  holds what it shows:
+  - strictness (config_strict.sh; config_key_renamed killed by ef2c30);
+  - the defaults (155a28);
+  - the locations and two precedence chains;
+  - `detent get`'s golden.
 
-1. One tested library for the comparisons and the process steps. The comparisons already are one
-   library (compare_fixtures.py, with test_release_comparators). Rewriting the ~2,000 lines of driver
-   shell now is new code that has never run, which is the loop's own cause. It would also ship in
-   the tag, because cross_version.sh runs PREV's scripts (cross_version.sh:15). Not before the tag.
-2. A self-test of every script on CI's platforms. The fourteen release tests already run on CI's
-   seven jobs, and the suite caught three of the five rows (426073 at round 9, 51c7a3 at round 10).
-   The rest is D9, which needs one more build, with Python and Rust, per run. Running it on every
-   platform at every push costs more than one run per round. Not now; release-platforms.yml at the
-   candidate is the place for it.
-3. Probe before gate. Yes. It is the existing rule, and round 11 shows its form.
+**No new oracle: extend the dumper to the other two input kinds.**
 
-**The rule, for the rest of the quest:**
+1. Each role takes trailing arguments (`authority FILE [ARGS...]` runs
+   `process::parse({"--config", FILE, ARGS...})`) and reads the environment config_dump.sh gives it.
+   A `get` role prints `detent get`'s settings. That means moving `validate_get_args` and
+   `mapping_bytes` into the `process` namespace the dumper compiles; today they sit outside it
+   (src/detent_agent/main.cc:220-298).
+   - This follows the lead's 2026-12-16 ruling: a schema lives in one function the binary and the
+     dumper both call.
+   - A flag's value and its key's already meet in one map in the daemons (relay main.cc:53-65 and
+     76-81; authority main.cc:83-89 for the environment). So one dumper call shows a flag, a
+     variable or a key.
+2. **The table comes first; the design review reads it before code.** It holds one row per PREV
+   operator input:
+   - every flag each parser accepts, documented or not (the ten `--reader-<field>` flags, and the
+     no-value mode flags, which the dump can print as booleans);
+   - every environment variable the binaries read;
+   - every key of the key tables.
 
-1. Submit a round's `--for` gates only after every case its diff touches has run whole and passed at
-   the same code, in the worktree under `quiet light` or as a probe job. The State `ready for
-   review` commit names that run. When a step fails, fix it and run it again locally; the gate is
-   never the next try.
-2. A fix round carries the blocking findings and the fix each one names, nothing else. Non-blocking
-   notes go to hunt rows or to a follow-up.
-3. When round 11 fails in a D9-only case, split A2 instead of extending again (section 4).
+   Each row has a value that is valid and not the default, and the dump keys it sets. Exclusions
+   go by name, each with a reason: `--help`, `-h`, `--version`; DETENT_AUTHORITY_STOP_AT and
+   _SIGNAL; `--quiet`, which `detent get` passes to the detent-agent beside it. Precedence rows give
+   two sources different values. Coverage comes from the parsers' own accepted lists, which the
+   `process` namespaces expose to the dumper; `--help` text is not the source.
+3. **Each row checks itself.**
+   - At PREV, the row's dump must differ from the minimal dump in the row's keys. A row that cannot
+     change the dump fails, so no row is checked by name only.
+   - At HEAD, the row's dump must equal PREV's: the committed golden at release 1, and PREV's
+     dumper in D9, as cross_version.sh:219-220 already compares.
+4. `detent get`'s per-read flags (--hash, --switch, --default) are lookups, not settings. They are
+   rows in operator.sh's detent-get golden (release-1/operator/detent-get.txt), on a store with a
+   switch and a hash override, and each value must change the printed answer.
 
-**Optional, the owner's call:** settle could print the last disagreement when its deadline passes:
-each voter's committed index, revision and knob count, and the leader's /read answer. 1.1's D9 runs
-release 1's peers.sh (cross_version.sh:15), so whichever version of this line release 1 has is the
-one 1.1's D9 runs. The change is one line, but it is new code, so rule 1 applies.
+**The tests that prove it:** one fails-without per input kind and binary, each in the "accepted and
+ignored" shape:
 
-**The tests that prove it:** round 11's gates at the probe's code: 70bc52 (D9), 001306 (the suite),
-f10e70 (the plain run, with test_reader_soname) and f3fa66 (N4's consumer fails-without). Standing
-beside them are da652d (the storage fails-without: done, exit 1), 0244cc (A6, reader_unversioned.patch)
-and 428742.
+- flag_dropped (the relay's flag and key) and ignored_application_keys (an authority key at its
+  default; this review's scratch). Both survive today's suite check (e86933);
+- ignored_mapping_bytes (detent) and ignored_system (the relay, a no-value flag), both from the
+  correctness review's scratch;
+- an authority flag whose value the argument loop drops while its key is still read.
+  ignored_runtime_dir's patch is not this case: it dies today through its key (e86933);
+- one reader variable operator.sh does not set, for example DETENT_READER_STRING_BYTES.
+
+Each must be killed by the new check. The re-recorded corpus and config-effective.txt are release
+1's, recorded before any tag.
 
 ## 4. What lands now and what splits
 
-**Lands:** the whole quest, at Detent:7c230385's code, once round 11 passes.
+**The split.** Before the split, the lead restates A3 in the quest file:
 
-1. A1-A4 and A6 rest on 001306, 70bc52 and f10e70. A5 and A7 are met.
-2. Round 11 is missing one evidence job. A1's fails-without 261217-040947-25a181 (record_guard.sh
-   run with 823ee4d7's make_fixtures.sh) is void, because the merge of main changed files of the
-   quest's set: docs/DEPENDENCY_UPGRADES.md, src/detent_authority/main.cc,
-   src/detent_reader/CMakeLists.txt and tests/detent_reader/CMakeLists.txt (`campaign status`).
-   Resubmit its command at 7c230385 with `--ref BASE=Detent@823ee4d7 --for A1 --fails-without`.
-   Fails-without jobs at the head the item opened at still run.
-3. The correctness lens. The diff since 823ee4d7 is 24 files and +623 lines. It adds mechanism the
-   review never saw: the binding consumers, D230's refused-hello log in main.cc, SOVERSION and
-   reader_soname.cmake. So it goes back to the reviewer instead of `--confirm` alone.
-   The journal's table also swaps two jobs (journal lines 59, 83, 90 and 91; the jobs' spec.json):
-   - A6's fails-without is 0244cc (reader_unversioned.patch), not 29a869.
-   - N4's was 29a869 (reader_override_value.patch), which was cancelled and replaced by f3fa66; it
-     is not 0244cc.
+- **A3:** the byte, wire, ABI and peer families, and the two revert jobs.
+- **A8:** one killed mutant per operator input kind (a renamed configuration key, a dropped flag, a
+  dropped environment variable), in both shapes: removed or renamed, and accepted and ignored.
 
-   Check the table before any `--confirm`.
-4. The design lens: F1-F9 are confirmed by the restated criteria and round 11's jobs, through
-   `accept design --confirm`. An extend asks for no design re-review; a ruling would.
+Then: `campaign converge rc5-freeze --split rc5-operator-values --criteria A4,A8`.
 
-**Splits:** nothing now.
+**Why A3's flag family moves.** At the reverted head, neither test_release_cli_flags (2a374c) nor
+test_release_config_effective (e86933) kills flag_dropped. The renamed key and the dropped variable
+are killed (ef2c30, 322ffa), but by A4's tests, which the new quest rewrites. So the whole operator
+family goes with A4.
 
-1. A2 cannot move past the tag. cross_version.sh takes PREV's scripts (cross_version.sh:15), and it
-   SKIPs, without failing, any case whose script PREV lacks (cross_version.sh:33-37). An A2 landed
-   after the tag would therefore run nothing at 1.1.
-2. A split quest before the tag would be critical risk, so it would need its own design and
-   correctness reviews: more than the one round left.
-3. A2 passes at the probe.
+**What lands now.** rc5-freeze lands A1, A2, the restated A3, and A5-A7 at faf14718's code, plus
+851b0c88, a84d3755 and the revert, once:
 
-If round 11 fails in a D9-only case (consumer, bindings, round trip, or a fails-without):
+1. relay-write-retry lands and rc5-freeze merges main (D234);
+2. the landing head's suite, plain run and D9 pass (`--inputs cmake/dependencies.json`), with A3's
+   kills holding or rerun;
+3. CI is green on every platform, macOS arm64 included;
+4. correctness: an owner's row defers B1 to rc5-operator-values (`campaign accept rc5-freeze
+   correctness --deferred B1=<row>`), and N9-N11 go with it. The revert restores files the lens
+   approved at faf14718; use `--fix-scope` if the tool asks;
+5. design: the journal's accept command cites 2a374c as "flag_dropped killed" under F8 and F9
+   (journal lines 57, 106-107 and 120-121). Its log reads "MUTANT SURVIVED". Drop it. F8's A4 part
+   and F9's dropped flag go with the split, under the same owner's row.
 
-- Split A2 into a quest that lands before the tag, with an owner's row deferring R1 to it:
-  `--split rc5-cross-version --criteria A2`.
-- A1 and A3-A7 land at the current code.
-- A failure in a suite test gets one fix round under rule 1.
+**rc5-operator-values.** It is a Release quest that lands before the tag.
+
+- cross_version.sh runs PREV's compat scripts (cross_version.sh:15) and SKIPs a case whose script
+  PREV lacks (:33-37). So a check landed after the tag first guards 1.1 to 1.2, not 1.0 to 1.1.
+- Risk is critical, because it freezes release-1 surfaces and ships in the tag. That means one
+  design review of the table before code, then one correctness review.
+- It needs rc5-freeze, whose harness it extends. rc5-release-candidate, whose A8 is the owner's
+  tag, adds it to its needs.
+- The split does not delay the tag. rc5-release-candidate is blocked on three adoption quests
+  (state.json), and rc5-docs, which waits only on rc5-freeze, is unblocked by this split.
+
+**The owner's call.** D210's words are "a check holds PREV's CLI flags a subset of HEAD's": names
+only. "By effective value" for flags and variables, and non-default values for keys, go beyond
+D210's text and grow the release's scope. The owner confirms the split, as D231 and D233 confirmed
+the earlier converge decisions.
+
+The alternative is to keep D210's letter for 1.0 and file "by value" after the tag. That leaves 1.0
+to 1.1's D9 blind to an ignored input. I recommend against it.
 
 ## 5. Process causes
 
 | Cause | Evidence | Change that stops it |
 |---|---|---|
-| Unprobed gates | 7eb168's command had never run. Round 9's journal lists local runs of the comparators and the record guard only (history:181-182), not of test_release_peers, test_release_fixtures_mutated or D9, all three of which failed. Round 10 wrote its causes without a run, and they were incomplete | Rule 1, with the run named in the State commit; the lead reads that run before the gates |
-| Failure lines that show neither side | settle (peers.sh:138-139): rounds 9 and 10 failed on the same line for different causes | A cause is written only after the failing case has run locally; optionally, settle prints the disagreement |
-| Non-blocking notes fixed in fix rounds | N3 ("Optionally compare each voter's /read answers") became two of the five rows in rounds 9-10; N1, N2 and N4 went into the same round | Rule 2 |
-| Contributors over budget | Rounds 2, 3, 4 and 7 began with a fresh contributor (history:22, 60, 75, 117). Round 2's sweep named the verdict class but not its mechanism, a pipe into `grep -q` under pipefail (history:24). Its second site surfaced in round 4 (e911cd), after another handoff | A sweep names the exact construct, greps the whole harness for it and lists the sites in the journal (round 4's sweep, history:100-102, is the form). A fresh contributor starts from that list and from rule 1's local run |
-| A decision that called a class closed on a spurious job | D229 (18:51) cited 459fdb as the proof that V was closed. The journal had called 459fdb spurious at 78d85df7 (18:30); the real proof was b2ef08, in round 5. prev_mutant.sh had no test of its verdict, and V recurred there at round 7 (fb0e48) | A decision that calls a class closed cites, for each site, a job read whole after the journal's newest entry |
-| Reviews before evidence | Not a cause. The correctness review ran at 823ee4d7 after its four gates passed (f56f8f, 3e1f0f, 144424, 8a0b96); the design review comes before code by design | None |
-| Queue wait on every first run | Each gate round waits hours: 27 job-hours in 24 h, and round 11's gates queued behind about 40 jobs | Rule 1 moves each first run off the queue. Superseded gates are cancelled at once, as 51c7a3, dfb537 and 29a869 were |
+| A regenerated mutant changed its family's shape, and nothing recorded it | flag_dropped at 851b0c88^ removed --idle-timeout-ms from `--help`, the parser and the read. a84d3755 keeps `--help` and the parser and only renames the read. 851b0c88 says "the same surface as before" | A regenerated mutant keeps its shape. A new shape is a criterion change, recorded, with its class named |
+| A fix aimed at one mutant instead of its class | 25445570 made flag_dropped fail through output differences. The next round found three survivors of the same shape (49f5f3, 0227e7, 9bff31) | A surviving mutant names its class: the invariant, the input kinds, the sites. The fix is a site table, design-checked before code, and each row checks itself |
+| Mutants run against one test | `mutant.sh PATCH TEST` takes one test. 2a374c and the three B1 probes ran only test_release_cli_flags, so nobody asked how far config_effective reaches. e86933 shows that it kills one of B1's three probes and neither default-valued key | A class sweep runs each site's mutant against all of the surface's tests (`-R '^test_release_'`) |
+| A by-value check whose inputs are the defaults passed two reviews | config-effective: 5 of 85, 6 of 34 and 15 of 31 dumped lines differ from the minimal dump. F10 asked for "the same effective values"; correctness APPROVED faf14718 | A by-value row must change what it observes at PREV, so the row is its own fails-without |
+| A survived job cited as a kill | The journal lists 2a374c as killed (lines 57, 106-107, 120-121); its log reads "MUTANT SURVIVED" | Cite a mutant job by its verdict line, read whole |
+| Not a cause: unprobed gates, red CI | D232's rule held (a31bcb and 9b30f1 at the same code). The red CI is main's harness (D234) | None |
 
 ## Notes
 
-- At 07:09 round 11's gates were queued, not running.
-- This file is not committed: the reviewer rules forbid commits. The lead commits it with
-  `git commit -m M -- .campaign/detent/reviews/rc5-freeze-architecture.md`.
-- I ran as a subagent of the lead, not in a session titled `detent · reviewer rc5-freeze
+- B1's hunt row (Detent:43c011c5) closes with the split.
+- Probe scripts are in `.scratch/detent/review-rc5-freeze-architecture/`: `reach.sh` and
+  `ignored_application_keys.patch`. Rerun with `campaign job submit --quest rc5-freeze --commit
+  1f1b7f65 --level light --minutes 40 -- bash <dir>/reach.sh 'PATCH|TEST|EXPECT' ...`, where
+  EXPECT is `killed` or `survived`.
+- I ran as a subagent of the lead, not as a session titled `detent · reviewer rc5-freeze
   architecture`.
