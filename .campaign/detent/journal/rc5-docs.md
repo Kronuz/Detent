@@ -39,7 +39,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A1 | `docs/PRODUCTION_CONTRACT.md`: Topology, Staleness, Capacity profile, Writes and retries, Restore and audit, upgrade order (Detent:8c119ae9) |
 | A2 | `docs/USAGE.md` (install: brew and RPM) and `site/src/content/docs/reference/limits.md`: "## Measured", each number with its job or commit |
 | A3 | `site/src/content/docs/operations/upgrading.md` quotes the Order and Two steps paragraphs and the authority refusal text |
-| A4 | docs build job, CI on the pushed branch job 261221-130251-6be51a at Detent:ed5657a4; CI on the pushed branch |
+| A4 | docs build job, CI on the pushed branch job 261221-143358-c557ac at Detent:7cb4be2e; CI on the pushed branch |
 
 ## Result
 
