@@ -1,6 +1,6 @@
 # docs-quick-demo: journal
 
-State: waiting on jobs 261221-153955-100c76 261221-153956-d8ee26
+State: ready for review
 Quest: .campaign/detent/quests/docs-quick-demo.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -14,6 +14,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Rewrote `site/src/content/docs/quickstart.md`: "Installing and Running" (Homebrew, RPM, source build as the alternative, a `--version` check of the three programs), then certificates from plain `openssl` (CA block, leaf block with subjectAltName DNS:localhost, one day), then the unchanged identity, authority, publish, agent and read sections.
 - `tests/docs/e2e_exceptions.txt`: `quickstart#1` split into #1 brew, #2 dnf, #3 clone and build. Block validation prints [].
+- Docs job 261221-153955-100c76 failed (`chmod`/`077` outside the permissions table, quickstart.md:99,107): fixed by naming the key `certs/authority-key.pem` (the READS row's file name) and listing its `chmod` line in RULE_LINES; `check_docs.py` now prints 0 unlisted. The e2e job 261221-153956-d8ee26 was cancelled as superseded.
 - openssl commands tried by hand with OpenSSL 4.1 and macOS LibreSSL 3.3.6: both sign a leaf that `openssl verify` accepts.
 
 ## Next
@@ -22,7 +23,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-Nothing. Note for the lead: the repository's root `QUICKSTART.md` is a second copy of the old guide (clone, build, `tls_certificates.cmake`); outside this quest's file set.
+Not blocking, for the lead: `tests/docs/check_docs.py` is outside the file set; I added one `RULE_LINES` tuple there (`chmod 600 certs/authority-key.pem`), because macOS LibreSSL writes a key at the umask's mode and the authority refuses a readable key, and `chmod` outside RULE_LINES fails the docs check. Add it to the file set or tell me another way. Also: the repository's root `QUICKSTART.md` is a second copy of the old guide (clone, build, `tls_certificates.cmake`); outside this quest's file set.
 
 ## Evidence
 

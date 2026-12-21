@@ -88,23 +88,22 @@ run: test -f certs/ca.pem && test -f certs/ca.key && test "$(basename "$PWD")" =
 e2e:end -->
 
 Then issue the authority's certificate: a key and request for `localhost`, signed
-by the CA, with a `subjectAltName` naming `localhost`, the name the agent checks:
+by the CA, with a `subjectAltName` naming `localhost`, the name the agent checks.
+The authority refuses a key that others can read, so the last command locks it:
 
 ```sh
 openssl req -new -newkey rsa:2048 -nodes -sha256 -subj /CN=localhost \
-  -keyout certs/one.key -out certs/one.csr
+  -keyout certs/authority-key.pem -out certs/authority.csr
 printf 'subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth,clientAuth\n' > certs/leaf.ext
-openssl x509 -req -sha256 -days 1 -in certs/one.csr -CA certs/ca.pem -CAkey certs/ca.key \
-  -CAcreateserial -extfile certs/leaf.ext -out certs/one.pem
-chmod 600 certs/*.key
+openssl x509 -req -sha256 -days 1 -in certs/authority.csr -CA certs/ca.pem -CAkey certs/ca.key \
+  -CAcreateserial -extfile certs/leaf.ext -out certs/authority.pem
+chmod 600 certs/authority-key.pem
 ```
 
 <!-- e2e:begin
 stdout:
-run: test -f certs/one.pem && test -s certs/one.key && openssl verify -CAfile certs/ca.pem certs/one.pem
+run: test -s certs/authority-key.pem && openssl verify -CAfile certs/ca.pem certs/authority.pem
 e2e:end -->
-
-The authority refuses a private key that others can read, hence the `chmod`.
 
 Then pick an authority identity and two tokens: one for the publisher, one for
 the agent. Identities are 32 hexadecimal characters; tokens are at least 32
@@ -147,7 +146,7 @@ cat > detent-authority.json <<EOF
   $IDENTITY,
   "directory": "authority-data",
   "publisher_tls": {
-    "certificate": "certs/one.pem", "key": "certs/one.key", "ca": "certs/ca.pem"
+    "certificate": "certs/authority.pem", "key": "certs/authority-key.pem", "ca": "certs/ca.pem"
   },
   "secrets": "authority-secrets.json"
 }
