@@ -1,6 +1,6 @@
 # rc5-freeze: journal
 
-State: waiting on probes 261217-104510-a31bcb (plain cli_flags) and 261217-104513-9b30f1 (flag_dropped against it) at 25445570; 2a374c survived (cli_flags.sh read --help only)
+State: ready for review (D235 split: 25445570 reverted at 30a9b61d, A4 and A8 moved to rc5-operator-values; main merged with relay-write-retry; gates at this head)
 Quest: .campaign/detent/quests/rc5-freeze.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
