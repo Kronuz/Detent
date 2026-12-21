@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import signal
 import socket
 import ssl
 import subprocess
@@ -28,6 +29,8 @@ CTX = {"cluster": "63" + "00" * 15, "group": "67" + "00" * 15, "epoch": "65" + "
 TOKEN = "0123456789abcdef0123456789abcdef"
 SEAL = 18446744073709551615
 STALL_SECONDS = 3
+# Seconds the authority is stopped with S2's ask already sent: its read lease lapses, as under a slow build.
+LAPSE_SECONDS = float(os.environ.get("FRAMES_NEXT_SLOT_LAPSE", "0"))
 
 
 def dechunk(body: bytes) -> bytes:
@@ -99,13 +102,17 @@ class Authority:
             self.child.kill()
         self.log.close()
 
-    def send(self, path: str, body: dict[str, Any] | None, small_window: bool = False) -> ssl.SSLSocket:
+    def send(
+        self, path: str, body: dict[str, Any] | None, small_window: bool = False, lapse: float = 0
+    ) -> ssl.SSLSocket:
         raw = socket.socket()
         if small_window:
             raw.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 65536)
         raw.settimeout(10)
         raw.connect(("127.0.0.1", self.port))
         s = self.context.wrap_socket(raw, server_hostname="localhost")
+        if lapse:
+            os.kill(self.child.pid, signal.SIGSTOP)
         if body is None:
             s.sendall(f"GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".encode())
         else:
@@ -117,7 +124,14 @@ class Authority:
                 ).encode()
                 + data
             )
+        if lapse:
+            time.sleep(lapse)
+            os.kill(self.child.pid, signal.SIGCONT)
         return s
+
+    def lease_ms(self) -> int:
+        status, _, body = self.call("/health", None, 5)
+        return int(json.loads(body)["lease_ms"]) if status == 200 else 0
 
     @staticmethod
     def drain(s: ssl.SSLSocket, timeout: float) -> bytes:
@@ -225,7 +239,8 @@ def run(authority: Authority) -> None:
     held = authority.send(next_path, next_body(s1, [["big"]], 0), small_window=True)
     time.sleep(1.5)  # S1's answer streams into buffers its reader does not drain.
     asked = time.monotonic()
-    probe = authority.send(next_path, next_body(s2, [["small"]], 0))
+    print("lease before ask", authority.lease_ms(), flush=True)
+    probe = authority.send(next_path, next_body(s2, [["small"]], 0), lapse=LAPSE_SECONDS)
     # A TLS socket turns readable on session tickets alone: wait on application bytes instead.
     probe.settimeout(STALL_SECONDS)
     try:
