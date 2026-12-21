@@ -16881,6 +16881,12 @@
         ]
       },
       "text": "rc5-docs landed: unlocks rc5-release-candidate (until rc5-freeze, rc5-docs met: `campaign set rc5-release-candidate status=active`)"
+    },
+    {
+      "at": "2026-12-21T14:57:06",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1448"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -54665,9 +54671,9 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "active",
+      "status": "review",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-21T12:56:21",
+      "updated": "2026-12-21T15:03:08",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
