@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Founding's lifecycle model (docs/design/quickstart-zero-config.md, "Founding lifecycle").
 
-Founding writes every file it creates into its staging directory `C/.founding`, under an exclusive
-flock on that directory, renames it onto `C/founded` with one rename(2), and syncs `C`. The model
-runs that over a filesystem whose directory operations (create, rename, unlink) become durable only
-at the directory's sync, with `C` and `S` on different mounts (systemd binds `ReadWritePaths` and
-`StateDirectory` separately), and checks:
+Founding writes every file it creates into its staging directory `S/.founding`, under an exclusive
+flock on that directory, renames it onto `S/founded` with one rename(2), and syncs `S`; it never
+writes the configuration directory `C`. The model runs that over a filesystem whose directory
+operations (create, rename, unlink) become durable only at the directory's sync, with `C`, `S` and
+the runtime directory `R` on different mounts (under systemd's `ProtectSystem=strict`, `/etc` is
+read-only and `StateDirectory` and `RuntimeDirectory` are mounts of their own), `C` and the root
+read-only to the service account in system mode, and checks:
 
   kill      a start killed after any operation, its operations kept but unsynced; a restart killed
             after any operation; a restart to the end.
@@ -14,13 +16,14 @@ at the directory's sync, with `C` and `S` on different mounts (systemd binds `Re
   two       two first starts: every choice of who moves for the first 8 steps (alternating after),
             with no kill or the first killed at every fourth step.
   late      a second start whose three unlocked reads fall at any three steps of a first founding.
-  hosts     every operator-state host of design rounds 2 and 3 (twelve, the four `.new` names among
-            them), `C/founded` as an operator's file, link, non-empty directory or empty directory,
-            leftover staging directories, the RPM's samples, and system mode without `C`.
+  hosts     every operator-state host of design rounds 2 to 4 (twelve, the four `.new` names among
+            them), `S/founded` as an operator's file, link, non-empty directory or empty directory,
+            leftover staging directories, the RPM's samples, and system mode without `C` or `S`.
   operator  every crash state of a first founding (kill and power), plus an operator's file at each
-            name of `C` and of `C/founded` it lacks, then a start.
+            name of `C`, of `S` and of `S/founded` it lacks, then a start.
 
-Invariants: a start ends running or refused naming one entry. Running, `C/founded` holds exactly the
+Invariants: a start ends running or refused naming one entry; founding writes nothing under `C`
+(not even `C` itself). Running, `S/founded` holds exactly the
 founded names of one founding (an operator's later file aside), no staging entry is left, the store
 `S/authority` is that founding's, every client file a living reader saw holds the committed values,
 and the authority serves only once its configuration is durable. Refused, every entry is as it was
@@ -37,8 +40,8 @@ import random
 import sys
 from collections.abc import Generator, Iterator
 
-C, S = "C", "S"
-T, G = f"{C}/founded", f"{C}/.founding"
+C, S, R = "C", "S", "R"  # configuration, state and runtime directories
+T, G = f"{S}/founded", f"{S}/.founding"
 AUTH = f"{S}/authority"
 HAND_MAIN = f"{C}/detent-authority.json"  # release 1's hand-written main file
 IDENTITY = ("ca.key", "node.key", "ca.pem", "node.pem")
@@ -51,18 +54,30 @@ CONFIG = (
 FOUNDED = frozenset(CONFIG) | {"tls"} | {f"tls/{n}" for n in IDENTITY}
 MAIN = f"{T}/detent-authority.json"
 CLIENT = (f"{T}/managed.json", f"{T}/producer.json")
+
 OPERATOR = ("operator", "prod")
 ABLATIONS = [
     "none",
     "lock",  # no flock on the staging directory
-    "lastsync",  # no sync of C after the rename
-    "runsync",  # a start running from C/founded does not sync C first
-    "readorder",  # the unlocked reads with C/founded first
-    "inplace",  # no rename: founding writes into C/founded itself
-    "elsewhere",  # the staging directory in S, renamed across to C/founded
-    "nonempty",  # a non-empty C/founded admitted
+    "lastsync",  # no sync of S after the rename
+    "runsync",  # a start running from S/founded does not sync S first
+    "readorder",  # the unlocked reads with S/founded first
+    "inplace",  # no rename: founding writes into S/founded itself
+    "elsewhere",  # the staging directory in R, renamed across to S/founded
+    "nonempty",  # a non-empty S/founded admitted
     "cleanup",  # a leftover staging directory not emptied
+    "inconfig",  # revision 4: staged in C/.founding, renamed onto C/founded
 ]
+
+
+def set_layout(ablate: str) -> None:
+    """The founded and staging names: in `S`, or in `C` under the `inconfig` ablation (revision 4)."""
+    global T, G, MAIN, CLIENT
+    home = C if ablate == "inconfig" else S
+    T, G = f"{home}/founded", f"{home}/.founding"
+    MAIN = f"{T}/detent-authority.json"
+    CLIENT = (f"{T}/managed.json", f"{T}/producer.json")
+
 
 _inodes = itertools.count(1)
 
@@ -95,7 +110,7 @@ def is_dir(value: object) -> bool:
 
 
 def mount(path: str) -> str:
-    for m in (C, S):
+    for m in (C, S, R):
         if under(path, m):
             return m
     return ""
@@ -127,8 +142,10 @@ class FS:
         }
         self.durable = dict(self.entries)
         self.pending: dict[str, list[Op]] = {}
-        self.seen: dict[str, set[object]] = {n: set() for n in CLIENT}
+        self.seen: dict[str, set[object]] = {}
         self.violations: list[str] = []
+        # directories the account cannot change
+        self.readonly: frozenset[str] = frozenset()
         self.observe()
 
     def clone(self) -> FS:
@@ -137,23 +154,40 @@ class FS:
         other.pending = {d: list(ops) for d, ops in self.pending.items()}
         other.seen = {n: set(v) for n, v in self.seen.items()}
         other.violations = list(self.violations)
+        other.readonly = self.readonly
         return other
 
     def observe(self) -> None:  # a reader may open a client file at any moment
         for name in CLIENT:
             if name in self.entries:
-                self.seen[name].add(self.entries[name])
+                self.seen.setdefault(name, set()).add(self.entries[name])
 
     def children(self, directory: str) -> list[str]:
         return sorted(p for p in self.entries if p.startswith(directory + "/"))
 
     def record(self, directory: str, op: Op) -> None:
+        kind, path, arg = op
+        for name in (path, str(arg)) if kind == "rename" else (path,):
+            if under(name, C):
+                self.violations.append("founding wrote " + name)
         self.pending.setdefault(directory, []).append(op)
         self.observe()
+
+    def writable(self, *paths: str) -> None:
+        if any(parent(p) in self.readonly for p in paths):
+            raise FsError("EACCES")
+
+    def place(self, path: str, value: object) -> None:
+        """An operator's durable entry, its missing ancestors created: not founding's write."""
+        for d in ancestors(path)[1:]:
+            if d not in self.entries:
+                self.entries[d] = self.durable[d] = ("dir", next(_inodes))
+        self.entries[path] = self.durable[path] = value
 
     def put(self, path: str, value: object) -> None:
         if not is_dir(self.entries.get(parent(path))):
             raise FsError("ENOENT")
+        self.writable(path)
         self.entries[path] = value
         self.record(parent(path), ("put", path, value))
 
@@ -163,6 +197,7 @@ class FS:
     def remove(self, path: str) -> None:
         if self.children(path):
             raise FsError("ENOTEMPTY")
+        self.writable(path)
         self.entries.pop(path, None)
         self.record(parent(path), ("remove", path, None))
 
@@ -170,6 +205,7 @@ class FS:
         """rename(2): replaces an absent name, a file by a file, or an empty directory by one."""
         if src not in self.entries or not is_dir(self.entries.get(parent(dst))):
             raise FsError("ENOENT")
+        self.writable(src, dst)
         if mount(src) != mount(dst):
             raise FsError("EXDEV")
         old = self.entries.get(dst)
@@ -213,6 +249,7 @@ class FS:
             }
             after = FS({})
             after.entries, after.durable = dict(state), dict(state)
+            after.readonly = self.readonly
             after.violations = list(
                 self.violations
             )  # readers die with the host; what served stays
@@ -262,7 +299,7 @@ def publish(fs: FS, directory: str, files: list[tuple[str, object]]) -> Step:
 
 
 def table(fs: FS, system: bool, ablate: str) -> Step:
-    """D1's rows: S/authority, then the hand-written main file, then C/founded, in that order."""
+    """D1's rows: S/authority, then the hand-written main file, then S/founded, in that order."""
     reads = ["authority", "hand", "target"]
     if ablate == "readorder":
         reads.reverse()
@@ -287,15 +324,13 @@ def table(fs: FS, system: bool, ablate: str) -> Step:
             return "refused " + T
         if kids:
             return "refused " + kids[0]
-    if system:
-        for d in (C, S):  # the package's
-            if not is_dir(fs.entries.get(d)):
-                return "refused " + d
+    if system and not is_dir(fs.entries.get(parent(T))):  # the package's
+        return "refused " + parent(T)
     return "found"
 
 
 def serve(fs: FS) -> Step:
-    """The release 1 path from C/founded's main file: it opens S/authority and writes there."""
+    """The release 1 path from S/founded's main file: it opens S/authority and writes there."""
     main = fs.entries[MAIN]
     if fs.durable.get(MAIN) != main or any(
         a not in fs.durable for a in ancestors(MAIN)
@@ -330,16 +365,17 @@ def found(
         return "run"
     if row == "founded":
         if ablate != "runsync":
-            fs.sync(C)
-            yield "sync " + C
+            fs.sync(parent(T))
+            yield "sync " + parent(T)
         return (yield from serve(fs))
     if row != "found":
         return row
-    stage = {"inplace": T, "elsewhere": f"{S}/.founding"}.get(ablate, G)
+    stage = {"inplace": T, "elsewhere": f"{R}/.founding"}.get(ablate, G)
     held: int | None = None
     try:
-        if not system:
+        if ablate == "inconfig":  # revision 4 created C in user mode
             yield from mkdir_synced(fs, C)
+        if not system:
             yield from mkdir_synced(fs, S)
         while (
             True
@@ -367,8 +403,8 @@ def found(
             if row == "hand":
                 return "run"
             if row == "founded":
-                fs.sync(C)
-                yield "sync " + C
+                fs.sync(parent(T))
+                yield "sync " + parent(T)
                 return (yield from serve(fs))
             return row
         if ablate != "cleanup":
@@ -386,8 +422,8 @@ def found(
             fs.rename(stage, T)
             yield "rename onto " + T
         if ablate != "lastsync":
-            fs.sync(C)
-            yield "sync " + C
+            fs.sync(parent(T))
+            yield "sync " + parent(T)
         if held is not None:
             locks.pop(held, None)
             held = None
@@ -452,7 +488,8 @@ def check(fs: FS, outcome: str) -> list[str]:
     if log is not None and log[1] != committed:  # type: ignore[index]
         bad.append("S/authority holds another founding's store")
     for name in CLIENT:
-        stale = {v for v in fs.seen[name] if v != OPERATOR and v[1] != committed}  # type: ignore[index]
+        seen = fs.seen.get(name, set())
+        stale = {v for v in seen if v != OPERATOR and v[1] != committed}  # type: ignore[index]
         if stale:
             bad.append(f"stale client {name.rsplit('/', 1)[1]}")
     return bad
@@ -578,7 +615,7 @@ def scenario_late(initial: FS, ablate: str) -> tuple[int, list[str]]:
     return runs, failures
 
 
-BASE = {"": "dir", C: "dir"}
+BASE = {"": "dir", C: "dir", S: "dir", R: "dir"}
 P_NAMES = [
     f"{C}/{n}"
     for n in (
@@ -604,12 +641,13 @@ T_NAMES = [
         "tls/ca.key",
     )
 ]
+S_NAMES = [f"{S}/agent/owner.lock", f"{S}/producer/0123", f"{S}/detent-authority.json"]
 AGENT_STORE = {S: "dir", f"{S}/agent": "dir", f"{S}/agent/owner.lock": "x"}
 
 # name: (entries, expected outcome, system mode); "run" means founded cleanly.
 HOSTS: dict[str, tuple[dict[str, object], str, bool]] = {
     "lost configuration": (
-        {**BASE, S: "dir", AUTH: "dir", f"{AUTH}/log": "x"},
+        {**BASE, AUTH: "dir", f"{AUTH}/log": "x"},
         "refused " + AUTH,
         False,
     ),
@@ -624,7 +662,6 @@ HOSTS: dict[str, tuple[dict[str, object], str, bool]] = {
             **BASE,
             f"{C}/managed.json": OPERATOR,
             f"{C}/detent-agent.json": OPERATOR,
-            S: "dir",
         },
         "run",
         True,
@@ -681,19 +718,23 @@ HOSTS: dict[str, tuple[dict[str, object], str, bool]] = {
     "RPM host: the package's samples": (
         {
             **BASE,
-            S: "dir",
             f"{C}/detent-authority.json.sample": OPERATOR,
             f"{C}/detent-relay.json.sample": OPERATOR,
         },
         "run",
         True,
     ),
-    "system mode without C": ({"": "dir", S: "dir"}, "refused " + C, True),
+    "system mode without C": ({"": "dir", S: "dir", R: "dir"}, "run", True),
+    "system mode without S": ({"": "dir", C: "dir", R: "dir"}, "refused " + S, True),
+    "user mode without C": ({"": "dir", S: "dir", R: "dir"}, "run", False),
 }
 
 
 def outcome_on(initial: FS, ablate: str, system: bool) -> tuple[FS, str]:
     fs = initial.clone()
+    if system:
+        # root's, and read-only under ProtectSystem=strict
+        fs.readonly = frozenset({"", C})
     return fs, run_to_end(found(fs, {}, "a", ablate, itertools.count(), system))
 
 
@@ -739,19 +780,16 @@ def scenario_hosts(ablate: str) -> tuple[int, list[str]]:
 def scenario_operator(ablate: str) -> tuple[int, list[str]]:
     """Each crash state of a first founding, plus an operator's file at each name it lacks."""
     runs, failures = 0, []
-    fresh = FS({"": "dir"})
+    fresh = FS({"": "dir", R: "dir"})
     for power in (False, True):
         for k in range(steps_of(fresh, ablate) + 1):
             _, states = crash_states(fresh, ablate, k, power)
             for state in states:
-                for name in P_NAMES + T_NAMES:
+                for name in P_NAMES + S_NAMES + T_NAMES:
                     if name in state.entries:
                         continue
                     before = state.clone()
-                    for d in ancestors(name)[1:]:
-                        if d not in before.entries:
-                            before.mkdir(d)
-                    before.put(name, OPERATOR)
+                    before.place(name, OPERATOR)
                     founded_before = MAIN in before.entries
                     if under(name, T) and not founded_before:
                         kids = before.children(T)
@@ -771,10 +809,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--ablate", choices=ABLATIONS, default=None)
     args = parser.parse_args()
-    fresh = FS({"": "dir"})
-    agent_only = FS({"": "dir", **AGENT_STORE})
+    fresh = FS({"": "dir", R: "dir"})
+    agent_only = FS({"": "dir", R: "dir", **AGENT_STORE})
     status = 0
     for ablate in [args.ablate] if args.ablate else ABLATIONS:
+        set_layout(ablate)
         total, failures = 0, []
         for name, initial in (("fresh", fresh), ("agent store present", agent_only)):
             for power in (False, True):
