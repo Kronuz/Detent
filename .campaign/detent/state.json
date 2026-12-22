@@ -19458,6 +19458,44 @@
       "updated": "2026-11-18T05:31:59",
       "worktree": "../Detent-wt/detent/ci-test-flakes"
     },
+    "cli-set": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "detent:state-door"
+      ],
+      "files": [
+        "src/detent_agent/main.cc",
+        "src/detent_agent/producer.hh",
+        "src/detent_agent/producer.cc",
+        "src/CMakeLists.txt",
+        "tests/detent_agent/test_set*",
+        "tests/detent_agent/CMakeLists.txt",
+        ".github/workflows/rpm.yml"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "agent-default-source"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "detent set: the producer command, its state file through the door",
+      "updated": "2026-12-22T00:33:58"
+    },
     "client-local-source": {
       "accepted": {},
       "after": [],
