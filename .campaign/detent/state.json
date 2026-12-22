@@ -37149,20 +37149,53 @@
         "docs/**"
       ],
       "hunt": "A shorter hello from a later major",
-      "journal": "../Detent-wt/detent/hunt-hello-refusal",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-22T17:34:57",
+          "ci_skipped": "GitHub hosted macOS arm64 capacity: ci/macos-arm64 was not acquired by a runner (consensus run 51175096629); every other leg green at bc89f1a; the hello tests passed on this macOS host (suite 261222-153109-330629, A2 261222-173245-039931)",
+          "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+          "criteria": {
+            "A1": "261222-153109-330629",
+            "A2": "261222-153109-330629, 261222-173245-039931; fails without: 261222-145727-67ae03, 261222-150627-c3dfc9, 261222-164601-15169b, 261222-164603-ebaf04, 261222-164605-715302",
+            "A3": "261222-153109-330629",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-153109-330629",
+              "level": "light",
+              "seconds": 1014.8,
+              "state": "done",
+              "what": "hunt-hello-refusal check suite at bc89f1af74a2"
+            }
+          ],
+          "final": true,
+          "from": "7c5113401a5407b8882f626ee55f2bcc71525996",
+          "reason": "",
+          "tested": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+          "waived": {
+            "261222-173006-f7a588": "the lead's own job: its ctest regex matched three peers_wake tests whose binary it never built (Not Run); the other 9 passed, and 261222-173245-039931 reran them without peers_wake and passed 9 of 9"
+          }
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "consensus hello: a later major's short hello and disjoint ranges refuse by name",
-      "updated": "2026-12-22T17:25:52",
-      "worktree": "../consensus-wt/detent/hunt-hello-refusal"
+      "updated": "2026-12-22T17:35:07",
+      "worktree": ""
     },
     "hunt-https-broken-pipe": {
       "accepted": {},
