@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review (round 5: correctness r4 F1, F2, F4; design r6 N1, N2 at Detent:428f5859)
+State: waiting on jobs 261222-094603-cdc058 261222-094605-dd7dd3 261222-094607-f02b93 261222-094610-83ebcd 261222-094612-a46b56 261222-094614-2b0a29 261222-094616-fa56ea 261222-094618-217931 261222-094620-453e93 261222-094622-ace622 261222-094624-16875c 261222-094626-d934bd 261222-094628-173b82 261222-094630-357ed9 261222-094633-b45c2f
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,6 +19,15 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   directory and `--publisher-user 0` fail it (untrusted): get exits before the read. Probe
   261222-094311-e5474d re-recorded the goldens (13 and 3 cases) and passed 7 of 7 release ctests,
   test_release_harness_selftest included.
+
+- Round 5 jobs at 384b458d (code 428f5859): suite 261222-094603-cdc058 (--for A4,A8); mutant_selftest.sh
+  261222-094605-dd7dd3 (A8, V0-V2); fails-without (A8) by test_release_operator: get_starts_on_failed_read
+  -094607-f02b93, launch_sibling_canonical -094610-83ebcd, launch_argv_order -094612-a46b56,
+  launch_child_chdir -094614-2b0a29, launch_child_umask -094616-fa56ea, launch_child_fd_leak
+  -094618-217931; by test_release_harness_selftest: setup_wrapped_operator -094620-453e93,
+  setup_wrapped_operator_store -094622-ace622, setup_wrapped_selftest -094624-16875c, setup_count_line
+  -094626-d934bd, setup_named_first -094628-173b82, setup_cli_unmarked -094630-357ed9,
+  scratch_root_cdpath -094633-b45c2f.
 
 ## Next
 
