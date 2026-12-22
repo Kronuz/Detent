@@ -53547,7 +53547,63 @@
       "updated": "2026-11-08T15:38:08"
     },
     "quickstart-zero-config": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-21T21:39:47",
+          "base": "3c2cdb6aee1f1c2b27b9ff312a782ae14b00bac8",
+          "blobs": {
+            "docs/design/quickstart-zero-config-model.py": "100755:8644de6043ce25d24cb2f284c34975fc70c17e8a",
+            "docs/design/quickstart-zero-config.md": "100644:5657bb94ce3fa539530e2959c276fc7ac738c267"
+          },
+          "by": "review",
+          "commit": "8e3dbceaf4a85f63024320af7908896ef834f6c1",
+          "criteria": "8714614a2ae5993a",
+          "diffs": {
+            "docs/design/quickstart-zero-config-model.py": "5a21561678c097f8",
+            "docs/design/quickstart-zero-config.md": "2fde35c9e9023862"
+          },
+          "findings": {
+            "B10": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'set -o pipefail; /usr/local/bin/python3 -I docs/design/quickstart-zero-config-model.py'",
+                  "commit": "98abcff0204db9eb7f6c1090302ca02b5363e533",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261221-211453-97cdfe",
+                  "level": "light",
+                  "seconds": 441.0,
+                  "state": "done",
+                  "what": "bash -c 'set -o pipefail; /usr/local/bin/python3 -I docs/des at 98abcff0204d"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "B9": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'set -o pipefail; /usr/local/bin/python3 -I docs/design/quickstart-zero-config-model.py'",
+                  "commit": "98abcff0204db9eb7f6c1090302ca02b5363e533",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261221-211453-97cdfe",
+                  "level": "light",
+                  "seconds": 441.0,
+                  "state": "done",
+                  "what": "bash -c 'set -o pipefail; /usr/local/bin/python3 -I docs/des at 98abcff0204d"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "b3f7997ee464de845b695d85ca020894c70dae58",
+          "reviewed": "",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "3c2cdb6aee1f1c2b27b9ff312a782ae14b00bac8",
       "branch": "quest/detent/quickstart-zero-config",
@@ -53566,7 +53622,8 @@
       ],
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "design"
       ],
       "milestone": "Release (D193)",
       "needs": [],
@@ -53576,7 +53633,7 @@
       "risk": "high",
       "status": "review",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-21T19:06:59",
+      "updated": "2026-12-21T21:39:47",
       "worktree": "../Detent-wt/detent/quickstart-zero-config"
     },
     "rc1-integration": {
