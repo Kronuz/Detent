@@ -1,6 +1,6 @@
 # rc5-operator-values review: correctness
 
-Commit: f5285d1e3fc4a865f25ccffb70d488241ed43bf4
+Commit: 7bf4341173399fb217a2bc57cf310426f3a87f97
 Verdict: CHANGES
 Date: 2026-12-22
 
@@ -12,124 +12,129 @@ not pass, and reads it pending until then. A job still running is never a gap, n
 re-check after an APPROVE covers the diff since that APPROVE's commit; a new class outside the diff is
 a new quest or a hunt row, not a CHANGES.
 
-Round 3, a re-review of round 2's F1-F7 under ruling D242. Round 2's seven findings are closed (table
-below). One new blocking finding, F1: a symlinked working directory breaks the golden through the
-relative-argv0 launch row this round added.
+A re-review of correctness r3 F1 (f5285d1e..7bf43411), and of the mechanism the fix rounds added:
+launch.sh and its recorder, the scratch roots, managed_run. r3 F1 is closed (table below), and
+managed_run changes nothing the shipped agent does. Two new blocking findings, each shown by a run.
+F1: a launch.sh setup failure reads as a killed mutant (risk 3). F2: the launch cases leave three of
+get's start decisions unfrozen (risk 1). F2's class is r2 F4's, so it opens the converge item.
 
 ## Evidence I relied on
 
-- Suite 261221-230654-425b34 at Detent:87cffd62, whose code is the head's (`git diff Detent:87cffd62 Detent:f5285d1e`
-  changes the journal and one line of docs/mechanisms/operator-input-freeze.md): 258 of 258,
-  RelWithDebInfo -O2 -g with asserts live. It runs test_release_config_effective,
-  test_release_config_selftest, test_release_dumper_hermetic (`nm -u` lists no getpw*/getgr*; each
-  role refuses to run without RELEASE_DUMP_ROOT) and test_reader_capacity (Host::live's production
-  locations).
-- The 30 `--fails-without --for A8` mutant jobs, 261221-215218-b0ce5f to 261221-215351-929ed7, at
-  Detent:b9dde87c. Outside .campaign and docs, Detent:b9dde87c..Detent:f5285d1e touches only tests/detent_agent/CMakeLists.txt,
-  test_reader_capacity.cc and test_frames_next_slot.py (from main), and none of the three tests reads
-  them. I read the FAIL lines in every log. Each mutant is MUTANT KILLED by the test its family names:
-  27 by test_release_config_effective, carry_disabled and minimal_key_added by
-  test_release_config_selftest, and dump_root_default by test_release_dumper_hermetic.
-- account_probe 261221-230700-06544a: the golden holds with and without the system publisher
-  account (621 values, 350 inputs).
-- carry_default 261221-230704-1daa13: D7 refuses a 1.1 that writes mirror.interval_ms into minimal/,
-  and a 1.2 default change shows as `minimal/detent-relay.json: mirror.interval_ms: 250 became 500`.
-- behavior 261221-230527-cb5ab3 at Detent:fb5e9e99, whose code is the head's. Part A, main's logging.cc in
-  the head's dumper, is identical over 48 vectors. Part B, main's and the head's dumper and
-  `detent-agent --status`, is identical over 25 environments for the runtime directory and the config
-  location. What it leaves out is F2.
-- CI run 50978038704 at Detent:1cdc65d7, whose code is the head's: every job passed except macos-arm64,
-  which was cancelled because no hosted runner was acquired. freebsd-x86_64 and headers were
-  skipped. Docs run 50981542014 at Detent:f5285d1e passed.
+- Suite 261222-064609-37ee82 at Detent:36c2bae1: 258 of 258, RelWithDebInfo -O2 -g. Its code is
+  Detent:c1e9fefb plus the nine round-4 patches; Detent:36c2bae1..7bf43411 changes only the journal.
+  It runs test_release_operator (launch.sh's seven and three cases, the get golden),
+  test_release_config_selftest (the golden check and the launch cases from a symlinked start
+  directory), test_release_config_effective and test_release_dumper_hermetic.
+- CI run 51061176337 at Detent:a07636eb, whose code is the head's. Linux x86_64 gcc and clang, arm64
+  gcc, asan-ubsan, tsan and macos-x86_64 passed, each running test_release_operator and
+  test_release_config_selftest, so the macOS-recorded launch goldens hold on Linux. macos-arm64 and
+  bindings-macos-15 were cancelled (no runner acquired); freebsd-x86_64 and headers were skipped.
+- The round-3 mutant jobs (261222-034147-9e1f2c to 261222-034318-949615) and round 4's nine
+  (261222-064416-8aef46 to 261222-064540-0a0854). I read every verdict line: each is MUTANT KILLED on
+  a value line (a launch record that differs, a config-effective line, the dumper's `_execvp _fork`
+  imports), none on a wrapper line (F1). launch.sh, launch_recorder.c, operator.sh,
+  config_selftest.sh, corpus_env.sh, scratch.sh and src/detent_agent are unchanged since those
+  commits. scratch_root_logical (261222-034147-9e1f2c) dies on "the launch cases from the symlinked
+  start directory".
+- Differential 261222-062113-670186 at Detent:1a94cb93 against main Detent:d0558c38 (main's src and
+  tests are the same at Detent:da619911), log read whole. A: 207 of 207 vectors identical (13 exit 0,
+  194 nonzero, 16 starts of the stand-in), among them the agent's no-source runs, `--daemonize`,
+  `--system` and `--system --daemonize`. B: 38 of 39; the one difference is D245's
+  `process.shutdown_timeout_ms=35000` on `agent agent-plain.json`.
+- Design probe 261222-045208-992f88 at Detent:54e4bf87: operator.sh passes from a symlinked start
+  directory (seven and three launch cases, ten get cases) and fails under scratch_root_logical.
+  Detent:54e4bf87..7bf43411 changes none of src/, operator.sh, launch.sh, corpus_env.sh or
+  tests/release/services.
 
 ## What I checked myself
 
-Scripts live in /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-rc5-operator-values-correctness-r3/.
+Scripts live in /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-rc5-operator-values-correctness/r4/.
+Every job ran at the head on macOS x86_64; I read each log whole.
 
-- **Risk 1, hermetic.** hermetic.sh, job 261222-000251-e91a3a (exit 1, from H2), runs
-  test_release_config_effective's command (`config_dump.sh DUMPER CORPUS GOLDEN`) four ways:
-  - H0, a plain cwd: PASS.
-  - H1, a hostile parent environment, PASS. It sets umask 002; HOME and the XDG config, state and
-    runtime variables; the TMP family; DETENT_RUNTIME_DIR, DETENT_MANAGED_CONFIG,
-    DETENT_GENERATION_DIR, DETENT_READER_* and DETENT_AUTHORITY_*; NO_COLOR, TERM, COLORTERM and
-    TERM_PROGRAM; TZ=Asia/Kolkata; and a de_DE.UTF-8 locale. Every user location holds a malformed
-    detent-*.json, and PATH starts with a detent-agent that records any start. It never started.
-  - H2, the cwd reached through a symlink: FAIL. This is F1.
-  - H2c, the same cwd, with PWD not naming it (the way ctest starts the test): PASS.
-
-  By reading, the injected root reaches every location row. Each `--system` row's runtime, config
-  and agent-state line is `@SYSTEM_RUN@`, `@SYSTEM_CONFIG@` or `@SYSTEM_AGENT_STATE@`, and src/
-  holds no literal system path.
-- **Risk 2, behavior.** differential.sh with vectors.txt, job 261222-000253-b4bb47 (exit 0), builds
-  main Detent:5fe8ac56's four binaries from main's tree and compares them with the head's. No vector starts
-  a daemon.
-  - A: 207 of 207 vectors are identical in exit code, stdout, stderr and the stand-in agent's record
-    (argv[0], arguments, DETENT_*, PATH, HOME, XDG_*, TMPDIR). The vectors cover the parse errors,
-    mode combinations, environments and config locations of the authority (56), the relay (33), the
-    agent (58, `--status` and no-source runs) and get (38). They also cover 22 agent starts: by
-    path, relative path, `./path`, bare name through PATH and PATH order, alone, from the
-    environment, from a config, and under `--system`. 16 of them recorded a start.
-  - B: the process lines of main's and the head's dumpers, which come from the binaries' parse
-    functions, are identical over 39 cases. These cover the agent's generation directory over
-    XDG_STATE_HOME, HOME, DETENT_* and relative file paths (17 of them under the root), and the
-    authority's and relay's runtime directory, port and reactors over files, DETENT_AUTHORITY_* and
-    the TMP family.
-
-  By reading against main: launch_plan and start equal main's launch_agent (src/detent_agent/main.cc:
-  180-227 against main's 250-282). publisher_uid and the default directory functions equal main's
-  once host.root is "/" and host.uid is geteuid. The parse refactors keep main's check order. Error
-  and usage texts are unchanged.
-- **Risk 3, mutants.** mutants.sh, job 261222-000252-28591b (exit 0), runs two sharper mutants
-  through mutant.sh. Each is killed only through its value line:
-  - system_publisher_known.patch makes the system publisher the other platform's name, which the
-    dumper's host resolves. It dies on `process.system_publisher: @SYSTEM_PUBLISHER@ became detent`
-    in both --system-config rows.
-  - launch_drops_detent_env.patch unsets DETENT_GENERATION_DIR, DETENT_RUNTIME_DIR and
-    DETENT_MANAGED_CONFIG in the child before execvp. It dies on `row get/launch-env …:
-    process.launch.env.DETENT_GENERATION_DIR: dropped (was @ROOT@/env-state)`.
-
-  Of the round's 30, 28 die on their family's own line. That is a value, coverage, carry or
-  hermetic line, or, by design, a `does not load` line: KEYS `-` rows, launch rows, and the strict
-  load of a renamed key. Two die on a harness load failure instead (notes).
-- **Risk 4, D7.** carry_all.py, job 261222-000254-0fd0f3 (exit 0), runs 23 carry cases and all
-  come out as expected. Each of the four minimal/ files is refused when it gains a top-level,
-  nested or list-element key, loses a key, renames one, turns a scalar into an object, or is
-  removed. full/ and rows/ may gain keys but not lose one. Two info cases pass: an added empty
-  object, and an added element of a scalar list.
+- **r3 F1's class, every root is physical.** All 13 roots under tests/release come from scratch_root
+  (tests/release/services/scratch.sh:6-9, `pwd -P`). r3 F1's own site, the dumper's relative-argv0
+  row, went with D244: config_dump.py runs no launch. The selftest runs config_dump.sh's golden
+  check and launch.sh's cases from `$scratch/link` (config_selftest.sh:73-89), and operator.sh passes
+  the same way in the design probe. Closed.
+- **Risk 1, the launch record.** By reading launch.sh and both goldens: the root and the argv uid are
+  normalized (launch.sh:52), environment lines are sorted under LC_ALL=C (:74, :78), argv keeps exec's
+  order (:73), and stdout and stderr are separate files (:59). Every case reads only files under the
+  root: each passes `--config` or puts the user file under its HOME or XDG_CONFIG_HOME, and
+  no-start-system's generation_dir is the file's (src/detent_agent/main.cc:133-134). Neither golden
+  holds a host path, uid or time, and CI's Linux jobs pass them. Against get's start, though,
+  main.cc:399 starts on `DETENT_UNAVAILABLE` alone, and the ten cases read unavailable (six), found,
+  missing, `--system` and no managed source. Two probes:
+  - launch_mutants.sh, job 261222-083227-36474a (exit 1), runs three mutants through mutant.sh
+    against test_release_operator. M1 launch_argv_order dies on the record's diff. M2
+    get_starts_on_failed_read and M3 launch_sibling_canonical survive (`test_release_operator
+    passes`). Then each binary runs beside launch_recorder.c:
+    - d1, `get Bad!Name` with a managed source. The head gives `ERR invalid_name` and starts
+      nothing. M2 starts `<root>/real/detent-agent` and adds `detent: managed agent startup:
+      detent-agent startup failed`.
+    - d2, argv[0] `<root>/linked/detent`, a symlink to `../real/detent`. The head starts
+      `<root>/linked/detent-agent`; M3 starts `<root>/real/detent-agent`.
+  - launch_cwd.sh, job 261222-084317-edae16 (exit 1). M4 launch_child_chdir survives
+    test_release_operator. Under the head's detent, a stand-in runs in `<root>` and finds the
+    forwarded `--config get.json`. Under M4's, it runs in `/` and does not.
+- **Risk 2, managed_run.** By reading the diff (main.cc:229-256 and 326-342 against main's run_agent):
+  the same checks, in main's order, with main's messages. managed_run copies the file and directory
+  before run_daemon, run_managed's loader still reads the file inside the daemon, and generation_dir
+  is set whenever managed is (main.cc:133-134). managed_paths.sh compares main's (Detent:da619911) and
+  the head's detent-agent over 19 vectors the differential lacks. They are a malformed, absent and
+  unknown-key managed file by flag, variable and config file; the same with `--initialize-managed`,
+  `--system`, `--daemonize` and bad timeouts; and a loadable file on an empty store, ExistingManaged
+  against FreshEmpty, each under a 10 s alarm.
+  - Job 261222-083229-e2b7d7: 17 of 19 identical. The other two differ only in how many
+    `managed delivery failures N` retry lines fit before the alarm, in opposite directions (main 7,
+    head 6; then main 6, head 7).
+  - Rerun 261222-085657-388ca2, dropping retry lines past the third: 19 of 19 identical. That covers
+    exit codes, messages and the trees each run leaves: FreshEmpty's `g/change` and `g/owner.lock`, and
+    `--system`'s 755/644 modes against 700/600. The one difference by reading is in a build without the
+    managed agent (notes).
+- **Risk 3, failure modes.** launch.sh's own checks hold: setup lines at :28, :31, :107 and :120, an
+  empty golden differs at :121, `set -euo pipefail` and lib.sh's ERR trap. An empty config-effective
+  golden fails ("row X is not recorded"). Its callers are F1. verdicts.sh, job 261222-083226-a847eb
+  (exit 1), runs a comment-only patch through mutant.sh. The control against test_release_operator
+  survives. With CC=false, test_release_operator and test_release_config_selftest both give MUTANT
+  KILLED, exit 1, where the contract is no verdict (126). C1, scratch_root with `CDPATH=.` exported,
+  prints two lines (F4); by hand under /bin/bash 3.2 the same.
+- **Risk 4, portability.** By reading every changed script: POSIX tools only. sed's `\(…\)` and
+  `-i.bak`, `mktemp -d TEMPLATE`, `pwd -P`, `LC_ALL=C sort`, and `nm -u | awk '{print $NF}'`, which
+  reads GNU's `U fork@GLIBC_…` and macOS's `_fork` alike. No `\S`, `grep -P`, `readlink -f`, `sort -V`
+  or bare `sed -i`; lib.sh's mode_owner tries `stat -c`, then `stat -f`. CI's Linux and macOS x86_64
+  jobs pass.
 
 ## Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F1 | yes | defect | this branch | The golden check fails when config_dump.sh starts in a directory whose logical path goes through a symlink. ROOT is `$PWD`'s logical path (tests/release/compat/config_dump.sh:32), and the dumper runs with cwd ROOT (config_dump.py:172). For row get/launch-sibling-relative (inputs.txt:378), the dumper resolves argv0 `bin/detent` with std::filesystem::absolute, which uses the physical getcwd (src/detent_agent/main.cc:193). The three recorded `@ROOT@/bin/detent-agent` values (config-effective.txt:1096-1098) then print a physical path that no placeholder matches. Bash keeps an inherited PWD that names its cwd, so tests/release/compat/README.md:33's documented invocation fails from such a directory. Examples are macOS /tmp and /var, FreeBSD's default /home → /usr/home, and `cd build/tests && ctest` through one of them. A `--record` run there writes the raw path (config_dump.py:143-153). ctest started from the build root passes: its PWD names another directory, so bash takes the physical one (H2c). | 261222-000251-e91a3a H2: `process.launch.program: @ROOT@/bin/detent-agent became …/out/real/.scratch/config-effective.QcoB3E/bin/detent-agent`, and the same for `.argv` and `.started`. H0, H1 and H2c pass. | Make ROOT physical once in config_dump.sh: `root=$(cd "$(mktemp -d "$PWD/.scratch/config-effective.XXXXXX")" && pwd -P)`. cross_version.sh needs no change, because it only passes its cwd on. Fails-without: a config_selftest.sh case (or a ctest) that runs `config_dump.sh DUMPER CORPUS GOLDEN` after `ln -s real link; cd link` and expects PASS (hermetic.sh's H2). | placeholders are deterministic on every host (r1 F3, r2 F1, F2, F7: opens the converge item) | r2's fix round: D5's relative-argv0 row (Detent:c5e74e26) |
-| F2 | no | gap | this branch | The evidence the docs cite for "no behavior change" covers less than they say. behavior.sh B's agent file is `{}`, so all 19 of its `process.generation_dir` lines are `none`, and it runs no authority, relay or get. The docs (operator-input-freeze.md:79-81 and :116) say it compares generation directories and the binaries. The claim itself holds: differential.sh shows it. | 261221-230527-cb5ab3 out/config-head.txt (19 of 19 lines `none`); 261222-000253-b4bb47 (207 of 207 vectors, 39 of 39 dumper cases, 17 generation directories) | Cite 261222-000253-b4bb47 at :79-81 and :116 (differential.sh and vectors.txt are in the probe directory), or rerun it as the quest's own job. | the shipped programs behave as main's (r2 F6) | "" |
+| F1 | yes | defect | this branch | A launch.sh setup failure reads as a killed mutant. launch.sh marks a harness failure `FAIL launch: setup: …`: no detent (:28), a recorder that does not compile (:31), a missing store (:107) or golden (:120). mutant.sh:63 skips such lines. operator.sh:23 and :118, though, follow any launch.sh failure with `FAIL operator: launch: detent get's agent start`. config_selftest.sh:83 prints `FAIL config-selftest: the launch cases from the symlinked start directory …: exit 1: FAIL launch: setup: …`, and its count lines (:89, and :71 after :43's missing golden) add another. mutant.sh takes the first FAIL line that is not a setup one. So a mutant whose launch cases never ran is MUTANT KILLED, exit 1, which a `--fails-without` job counts as a pass. On a host without cc, every test_release_operator and test_release_config_selftest mutant dies this way. | verdicts.sh, job 261222-083226-a847eb: the control survives; with CC=false a comment-only patch is `MUTANT KILLED … by test_release_operator: FAIL operator: launch: detent get's agent start` (after `FAIL launch: setup: launch_recorder.c does not compile`) and `MUTANT KILLED … by test_release_config_selftest: FAIL config-selftest: the launch cases from the symlinked start directory …`; operator.sh:23,118; config_selftest.sh:43,71,83,89; mutant.sh:63 | Let launch.sh's own line be the verdict: operator.sh exits 1 on a launch.sh failure without a FAIL line of its own, and symlinked() prints the child's FAIL lines as they are and counts the failure. The count lines lose their FAIL prefix, or carry `setup:` when every failure did. Test: a ctest, or a ctest_mutant_check.sh case, that runs operator.sh and config_selftest.sh with CC=false and passes only when every FAIL line they print is a setup one. At this commit it fails on operator.sh:23's line (V1). | a mutant dies on a value line, never on a harness failure | r3's fix round (D244, Detent:d4189512) |
+| F2 | yes | gap | this branch | The launch cases leave three of get's start decisions unfrozen, so a release that changes one passes every test. (a) The start condition. get starts only on `DETENT_UNAVAILABLE` (src/detent_agent/main.cc:399). The ten cases read unavailable, found, missing, `--system` or no managed source (launch.sh:88-111), so a get that also starts on another failed read, such as an invalid name with a managed source, passes. (b) The sibling of a symlinked or dotted argv[0]. launch_plan takes `std::filesystem::absolute`'s parent (main.cc:193-195, D244's absolute()). Every case's argv[0] is a regular file under a physical root (launch.sh:38, 88-103), so `canonical()` or `lexically_normal()` gives the same record. (c) The agent's working directory. The stand-in records argv and environ only (launch_recorder.c:14-17), and every forwarded path is absolute. So a child that changes directory before exec passes, and with it a forwarded relative `--config` that no longer resolves. | Job 261222-083227-36474a: get_starts_on_failed_read and launch_sibling_canonical `MUTANT SURVIVED … test_release_operator passes`. d1: the head gives `ERR invalid_name: Bad!Name` and starts nothing; M2 starts `<root>/real/detent-agent`. d2: the head starts `<root>/linked/detent-agent`, M3 `<root>/real/detent-agent`. Job 261222-084317-edae16: launch_child_chdir survives; the agent runs in `/` and the forwarded `--config get.json` no longer resolves. main.cc:193-195, 399; launch.sh:38, 88-111; launch_recorder.c:14-17 | Cases: a managed read of an invalid name, and of each other status such a read returns, records `started no`. argv[0] as a symlink into another directory and as `./bin/detent`, with a stand-in beside each, records the lexical sibling. The stand-in writes its cwd, and one case forwards a relative path. Fails-without: get_starts_on_failed_read.patch, launch_sibling_canonical.patch and launch_child_chdir.patch (probe directory), each killed by test_release_operator. | every honored operator input has a by-value row: get's agent start (r1 F1, r2 F4; opens the converge item) | "" |
+| F3 | no | defect | main | Harness errors also read as kills. lib.sh's ERR trap prints `FAIL <leg>: harness: <file>:<line>: <command> exited N` for a command that fails outside a check (tests/release/services/lib.sh:27-31). mutant.sh:63 skips only `setup:` lines, and prev_mutant.sh:58 skips only those and daemon-start lines. Hunt candidate. | lib.sh:27-31; mutant.sh:63; prev_mutant.sh:58 | Treat `harness:` lines as `setup:` ones in both verdicts. | a mutant dies on a value line, never on a harness failure | "" |
+| F4 | no | nit | this branch | scratch_root's `cd "$made"` takes a relative path, so bash searches CDPATH. With CDPATH exported and holding `.`, cd prints the directory, every root is two lines, and every tests/release script fails, loudly. | 261222-083226-a847eb C1: 2 lines with `CDPATH=.`, 1 without; by hand under /bin/bash 3.2 the same, and 1 with `CDPATH=/nonexistent`; tests/release/services/scratch.sh:8 | `cd "./$made"`: a leading `.` skips CDPATH. | placeholders are deterministic on every host (r3 F1) | r3's fix round (Detent:d4189512) |
 
-### Findings carried from the second round
+### Findings carried from the third round
 
 | Finding | Status | Evidence |
 |---|---|---|
-| r2 F1 host account | Closed by D4. The dumper's host knows `_detent`/`detent` (60124) and detent-row-user (60125) and throws for any other name (config_dump.cc:122-140). The dumper imports no getpw* or getgr*. | account_probe 261221-230700-06544a; corpus_uid_host 261221-215342-cf73ef; dump_root_default 261221-215351-929ed7 |
-| r2 F2 host /etc | Closed by D4. Every system location is built on host.root (src/detent_cli/config.cc:40-98), and the dumper's root is $RELEASE_DUMP_ROOT, which it requires. test_reader_capacity pins Host::live's locations. | system_dir 261221-215318-262668; dump_root_default 261221-215351-929ed7; H1 261222-000251-e91a3a |
-| r2 F3 `--system` location of the authority and relay | Closed by rows authority/--system-location and relay/--system-location (inputs.txt:20,149). | authority_system_location 261221-215323-33cf23; relay_system_location 261221-215325-30a986 |
-| r2 F4 get's agent start | Closed by the launch rows (inputs.txt:377-380) and D5, whose plan equals main's launch_agent. The relative-argv0 row is F1's site. | get_launch_no_path 261221-215328-7d0516; launch_drops_generation_dir 261221-215331-f484e2; launch_sibling_ignored 261221-215334-e32dcd; start_scrubs_environment 261221-215336-535a0e; launch_drops_detent_env 261222-000252-28591b; 16 starts identical to main's in 261222-000253-b4bb47 |
-| r2 F5 minimal/ keys | Closed by D7 on all four minimal/ files. | minimal_key_added 261221-215348-23cd4c; carry_default 261221-230704-1daa13; carry_all 261222-000254-0fd0f3 |
-| r2 F6 temp_directory | Closed by the D6 revert (config.cc:54). | behavior 261221-230527-cb5ab3 B; differential 261222-000253-b4bb47 B |
-| r2 F7 UID collision | Closed. The golden holds no `@UID@`, and publisher_uid prints the dumper host's numbers (60123-60125) or the rows' (4242, 4243). | corpus_uid_host 261221-215342-cf73ef |
+| r3 F1 symlinked start directory | Closed. Every tests/release root is scratch_root's physical path. The dumper's relative-argv0 row is gone (D244). The golden check and the launch cases pass from a symlinked start directory in the selftest, and operator.sh does in the design probe. | 261222-064609-37ee82; CI 51061176337; scratch_root_logical 261222-034147-9e1f2c; 261222-045208-992f88 |
+| r3 F2 behavior evidence in the docs | Closed in part. docs/mechanisms/operator-input-freeze.md:124-127 cites differential.sh, rerun at the round's head. The D6 row (:229) still credits behavior.sh with the generation directories, which it prints as `none`. | 261222-062113-670186; 261221-230527-cb5ab3 |
 
 Notes, one line each:
 
-- system_publisher (261221-215320-de4c60, `cannot resolve publisher user: _detentd`) and start_scrubs_environment (261221-215336-535a0e, the stand-in loses $RELEASE_DUMP_STARTED) die on a load failure; their twins in 261222-000252-28591b show the value lines catch them, and could replace them as exact witnesses.
-- A8's own three families (a renamed key, a flag, a variable) die on value lines; the rename dies through HEAD's strict load of PREV's file.
-- D7 compares leaf paths and `leaf_paths({})` is empty (config_dump.py:323-328), so a minimal/ file that gains `"k": {}` passes carry (261222-000254-0fd0f3, info case); that hides a default only where a field's absence and `{}` differ.
-- default_state_dir's system branch (src/detent_cli/config.cc:58-63) has no production caller.
+- config_selftest.sh:24's import list (fork, vfork, execv*, posix_spawn*) misses system, popen and execl*, so a dumper that runs a shell still passes "starts no process".
+- launch_recorder.c:11 truncates its record, so a get that starts the agent twice records one start; append mode with a line per start would show it.
+- In a build without the managed agent, a bad `--shutdown-timeout-ms` is now refused before "managed agent support is disabled" (main.cc:328 before :340, as the journal's round 3 R4 says). Release 1 ships the agent.
+- The selftest's symlinked checks run only when release_config_dump and test_release_bindir exist (tests/CMakeLists.txt:137-140), and print nothing otherwise. Every suite and CI build has both.
+- operator.sh from a symlinked start directory is shown by a probe (261222-045208-992f88), not by a committed test. scratch_root's single definition and the killed scratch_root_logical carry it.
 - This review ran as a subagent, not in a session titled `detent · reviewer rc5-operator-values correctness`.
 
 ## Not run
 
-- My probes on Linux or FreeBSD: they ran on macOS x86_64 only. F1's FreeBSD trigger
-  (/home → /usr/home) is by reading.
-- CI macos-arm64 at the head's code (cancelled for capacity). freebsd-x86_64 and headers were
-  skipped. A rerun is the land gate's.
-- D9 (cross_version.sh against a tag), the daemons' run paths beyond the suite's own tests, and
-  `--version`.
-- A `--record` run from a symlinked cwd: F1's record consequence is by reading.
+- My probes on Linux or FreeBSD: every job ran on macOS x86_64. CI ran the launch cases on Linux,
+  not FreeBSD, which it skips, nor macOS arm64, cancelled for capacity.
+- A status other than invalid_name in F2(a): the probe shows one; whether untrusted, source_failure
+  or invalid_argument reach main.cc:399 with a managed source, or throw earlier, is the fix's case
+  table to settle.
+- D9 (cross_version.sh against a tag), and the daemons' run paths beyond the suite's own tests and
+  managed_paths.sh's 10 s runs.
