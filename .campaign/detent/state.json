@@ -17135,6 +17135,21 @@
         "todo": "ac583a26"
       },
       "text": "to do, critical path first:\ntodo: resume consensus-founding (its journal waits on jobs 261222-025441-3e0dde, 261222-025443-748768, 261222-025446-b77d28, 261222-025449-fbbc4f, 261222-025705-6cfce6 and 261222-025451-419bbf, which passed 3 min ago; new): `campaign status consensus-founding`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T08:29:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T08:29:24",
+      "by": "campaign",
+      "closed": "the fix adds mechanism the correctness review never saw (launch recorder, fixture helpers); correctness r4 at max reviews it, then accept with --confirm",
+      "id": "msg-1463",
+      "settles": {
+        "todo": "41cdd742"
+      },
+      "text": "to do, critical path first:\ntodo: finish rc5-operator-values (nothing moved it for 62 min: ready for review (round 4, D245 R1-R4: every job passed at 36c2bae1; awaiting the design re-review); to land: correctness review not accepted: verdict CHANGES; fix what blocks, a test each, then `campaign accept rc5-operator-values correctness --confirm FINDING=JOB ...` (the suite job); new): `campaign accept rc5-operator-values correctness --confirm FINDING=JOB ...`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
