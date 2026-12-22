@@ -17200,6 +17200,18 @@
         "todo": "589b519b"
       },
       "text": "to do, critical path first:\ntodo: answer state-door (its journal waits on the lead: blocked on lead: file set (msg-1466, msg-1467); it asks: msg-1466 (lead): extend the file set by src/CMakeLists.txt and src/detent_local/CMakeLists.txt (directory.cc into a small library detent_cli can link: today it is only in detent_local_publication, which needs completion), tests/CMakeLists.txt (add_subdirectory), and A3's files: tests/release/** and\u2026; new): `campaign status state-door`, answer it (`campaign message state-door TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T11:59:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T11:59:42",
+      "by": "state-door contributor",
+      "closed": "file set extended at Detent:a54b1bd0",
+      "id": "msg-1466",
+      "text": "state-door needs its file set extended (it blocks the build, not the code): (1) src/detent_local/CMakeLists.txt and src/CMakeLists.txt: directory.cc is compiled only into detent_local_publication (needs completion), and detent_cli (config.cc, the door) is built without completion for detent-reader; I split directory.cc into a small detent_local_directory library that both link. (2) tests/CMakeLists.txt: add_subdirectory(detent_cli) for tests/detent_cli/. (3) For A3: the files that hold the new exits' rows, and where are 'the candidate goldens'? C3a adds two exits of a detent-authority start with no main file: root gets release 1's 64 plus R1's remedy line; a non-root caller whose S is present but not its own gets EX_CONFIG (78) naming S and the reason (D1's row 5; B10's S at 0000 and HOME unset stay 64). No new input and no new getenv/geteuid door (the door compares with Host::uid). The dumper has no no-config authority row, so these are exit rows (cli/operator goldens), not inputs.txt rows; tests/release/fixtures/release-1 is frozen. I propose tests/release/** and docs/mechanisms/operator-input-freeze.md join the file set, plus docs/mechanisms/state-door.md (new). Recommendation: extend by (1)-(3); I continue the code inside the set meanwhile."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
