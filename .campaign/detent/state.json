@@ -55106,7 +55106,8 @@
         "tests/detent_agent/test_private_config.cc",
         "src/CMakeLists.txt",
         "src/detent_cli/host.cc",
-        "src/detent_cli/host.hh"
+        "src/detent_cli/host.hh",
+        "tests/detent_authority/CMakeLists.txt"
       ],
       "landed": [],
       "lenses": [
@@ -55120,7 +55121,7 @@
       "risk": "critical",
       "status": "review",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-21T21:14:09",
+      "updated": "2026-12-21T21:40:40",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
