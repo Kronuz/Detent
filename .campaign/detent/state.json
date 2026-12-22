@@ -18734,12 +18734,17 @@
         "src/detent_authority/main.cc",
         "src/detent_authority/CMakeLists.txt",
         "src/detent_cli/config.cc",
+        "src/detent_cli/config.hh",
         "cmake/dependencies.json",
         "tests/detent_authority/test_founding*",
         "tests/detent_authority/CMakeLists.txt",
         ".github/workflows/rpm.yml",
         "tests/release/**",
-        "docs/mechanisms/operator-input-freeze.md"
+        "docs/mechanisms/operator-input-freeze.md",
+        "docs/mechanisms/authority-founding.md",
+        "tests/detent_cli/test_state_door.cc",
+        "tests/detent_cli/test_state_door_container.sh",
+        "tests/detent_cli/test_state_door_mutant_root_line.patch"
       ],
       "landed": [],
       "lenses": [
@@ -18755,7 +18760,7 @@
       "risk": "high",
       "status": "active",
       "title": "Authority founding by directory state through the door: one rename onto S/founded",
-      "updated": "2026-12-22T17:28:45",
+      "updated": "2026-12-22T17:32:15",
       "worktree": "../Detent-wt/detent/authority-founding"
     },
     "authority-native-sync-timing": {
