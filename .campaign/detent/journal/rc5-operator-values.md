@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review
+State: waiting on jobs 261221-230654-425b34 261221-230657-c692ae 261221-230700-06544a 261221-230704-1daa13 261221-230527-cb5ab3
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
