@@ -53596,11 +53596,27 @@
           "weakened": [
             "risk high -> low"
           ]
+        },
+        {
+          "at": "2026-12-21T21:41:16",
+          "lenses": [
+            [
+              "correctness",
+              "design"
+            ],
+            [
+              "design"
+            ]
+          ],
+          "reason": "low-risk design document: the design lens is its review; code reviews belong to C1-C7",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
         }
       ],
       "landed": [],
       "lenses": [
-        "correctness",
         "design"
       ],
       "milestone": "Release (D193)",
@@ -53611,7 +53627,7 @@
       "risk": "low",
       "status": "review",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-21T21:40:55",
+      "updated": "2026-12-21T21:41:16",
       "worktree": "../Detent-wt/detent/quickstart-zero-config"
     },
     "rc1-integration": {
