@@ -135,6 +135,11 @@ if(DETENT_BUILD_AUTHORITY)
   set_tests_properties(test_authority_daemon_stop PROPERTIES TIMEOUT 90)
   add_test(NAME test_authority_daemon_sigterm COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_daemon_sigterm.sh $<TARGET_FILE:detent-authority>)
   set_tests_properties(test_authority_daemon_sigterm PROPERTIES TIMEOUT 90)
+  # Founding by directory state (docs/mechanisms/authority-founding.md): a fresh HOME per case, the
+  # twin's kills and holds; its container half is test_founding_container.sh in rpm.yml.
+  add_test(NAME test_founding COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_founding.py
+    $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-authority-stop-hooked>)
+  set_tests_properties(test_founding PROPERTIES TIMEOUT 600)
 endif()
 
 # D175 and D179 at the one private-file reader, header only.

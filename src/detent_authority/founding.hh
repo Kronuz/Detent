@@ -1,0 +1,45 @@
+#pragma once
+// Founding an authority of one by directory state (design docs/design/quickstart-zero-config.md D1,
+// D2, D7, "Founding lifecycle"; docs/mechanisms/authority-founding.md): a start with no main file
+// stages S/.founding through the state door's descriptor and publishes it by one rename onto
+// S/founded. It never writes the configuration directory.
+#include "../detent_cli/host.hh"
+
+#include <chrono>
+#include <filesystem>
+#include <functional>
+#include <string>
+
+namespace detent::authority::founding {
+
+// The names founding owns in S, and the main file the lookup's last candidate reads.
+inline constexpr char kFounded[] = "founded", kStaging[] = ".founding", kMain[] = "detent-authority.json";
+
+// The founded CA's lifetime, and the leaf's (D7). A leaf as long as its CA ends at the CA's notAfter.
+inline constexpr std::chrono::seconds kCaLifetime = std::chrono::hours(24 * 3652);
+inline constexpr std::chrono::seconds kLeafLifetime = kCaLifetime;
+
+// What a start with no main file does (D1's rows).
+struct Start {
+	enum class Answer { run, no_configuration, root };
+	Answer answer = Answer::run;
+	std::filesystem::path main;  // run: the main file to run from
+	std::string founded;         // the cluster's hex when this start founded, else empty
+};
+
+// A test seam called at each named step; the stop-hooked twin stops or holds there.
+using Hook = void (*)(const char* phase);
+
+// D1's rows and the founding lifecycle for a start whose parse found no main file, in user mode or
+// under --system. `lookup` is the configuration lookup (process::parse's), made again here: an empty
+// path when it finds no main file. Answers root (R1) and no_configuration (S cannot be located or
+// searched) for release 1's refusal; throws detent_cli::config_error naming the entry for every
+// other refusal and for a failed founding, which leaves no S/.founding.
+Start start(const detent_cli::Host& host, bool system, const std::function<std::filesystem::path()>& lookup,
+	Hook hook = nullptr);
+
+// A start whose parse found `main`: when it is S/founded's, S is synced before it runs, since the
+// rename that published it may not be durable yet. Any other main file reads nothing in S.
+void settle(const detent_cli::Host& host, bool system, const std::filesystem::path& main);
+
+} // namespace detent::authority::founding
