@@ -5,7 +5,7 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+First confirmed at consensus main (later commits such as consensus:40833e6 and consensus:45d84b6 changed refusal counting; the rows may already be closed). Where still true: a shorter hello from a later major is refused by name at once instead of waiting out the handshake deadline, and a dialer facing disjoint wire ranges counts a `version_refused` and names the refusal instead of seeing only a closed connection. The wire bytes of every hello release 1 sends stay identical.
 
 ## Acceptance criteria
 
@@ -14,23 +14,23 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 (a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
 (CI green at the landed commit) when no job can show it.
 
-- A1 <criterion>: <evidence>
+- A1 Each row confirmed or ruled out at consensus main with a job (a test that shows the behavior at main), recorded in the journal; a row already fixed is closed with the commit that fixed it.
+- A2 For each row still true, a test that fails without the fix (`--fails-without`), checking the refusal's name and counter by value, tagged `--for A2`.
+- A3 The suite passes: the suite check.
+- A4 [ci] CI is green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D152: a test's check is never loosened. Any change to bytes on the wire goes back to the lead before code (a protocol change).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Tests and internal code.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.

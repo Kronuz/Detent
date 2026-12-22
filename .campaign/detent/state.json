@@ -17271,6 +17271,21 @@
         "todo": "17a1c085"
       },
       "text": "to do, critical path first:\ntodo: review state-door (its journal says waiting on jobs 261222-134249-39cefd 261222-134258-1422a7 261222-134300-b7bde5 261222-134309-213eb3; then launch its security review; new): `campaign set state-door status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T15:26:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T15:26:32",
+      "by": "campaign",
+      "closed": "state-door's 7 jobs read (all passed); its contributor stopped (context over the resume limit); a fresh security reviewer re-reviews the fix round at 1fe0aea7",
+      "id": "msg-1472",
+      "settles": {
+        "todo": "82726769"
+      },
+      "text": "to do, critical path first:\ntodo: resume state-door (its journal waits on jobs 261222-145605-d84dbf, 261222-145609-514b07, 261222-145613-375162, 261222-145617-7eb2ec, 261222-145621-a20401, 261222-145656-c4e411 and 261222-145701-03518d, which passed 0 min ago; new): `campaign status state-door`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -36934,6 +36949,8 @@
     "hunt-hello-refusal": {
       "accepted": {},
       "after": [],
+      "base": "7c5113401a5407b8882f626ee55f2bcc71525996",
+      "branch": "quest/detent/hunt-hello-refusal",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -36950,6 +36967,7 @@
         "docs/**"
       ],
       "hunt": "A shorter hello from a later major",
+      "journal": "../Detent-wt/detent/hunt-hello-refusal",
       "landed": [],
       "lenses": [],
       "milestone": "Release (D193)",
@@ -36957,9 +36975,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "review",
       "title": "consensus hello: a later major's short hello and disjoint ranges refuse by name",
-      "updated": "2026-12-22T14:42:10"
+      "updated": "2026-12-22T15:07:12",
+      "worktree": "../consensus-wt/detent/hunt-hello-refusal"
     },
     "hunt-https-broken-pipe": {
       "accepted": {},
@@ -37184,6 +37203,66 @@
       "status": "landed",
       "title": "linux-tsan test_authority_snapshot_catchup: /v2/read never succeeds after the catch-up",
       "updated": "2026-12-22T02:15:36",
+      "worktree": ""
+    },
+    "hunt-unprefixed-guard": {
+      "accepted": {},
+      "after": [],
+      "base": "7fa318734a9c43444c984a84a118f2ce1e194a8f",
+      "branch": "quest/detent/hunt-unprefixed-guard",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/docs/check_unprefixed.py",
+        "tests/docs/CMakeLists.txt"
+      ],
+      "hunt": "test_unprefixed_api is a weak regression guard",
+      "landed": [
+        {
+          "at": "2026-12-22T15:14:56",
+          "ci_skipped": "GitHub hosted macOS arm64 runners unavailable all day: ci/macos-arm64 never acquired a runner and bindings-macos-15 was cancelled; every other leg green at 7c8f3251 (run 51166714849); suite 261222-144757-bccb1c and guard 261222-144752-4a8ef4 passed",
+          "commit": "d4f0803cbc3f5fae83e205941f1c8b5ef46c7303",
+          "criteria": {
+            "A1": "261222-144752-4a8ef4",
+            "A2": "261222-144757-bccb1c",
+            "A3": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "f067e23cb86303eb0f12a2ebaaf9971bf3a7a204",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-144757-bccb1c",
+              "level": "light",
+              "seconds": 1332.9,
+              "state": "done",
+              "what": "hunt-unprefixed-guard check suite at f067e23cb863"
+            }
+          ],
+          "final": true,
+          "from": "8668ea33542c330fb582a9fc57675840d52d0791",
+          "reason": "",
+          "tested": "7c8f3251505637358d0ed11967f2c1abe05eaebc"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "landed",
+      "title": "test_unprefixed_api catches every unprefixed API spelling",
+      "updated": "2026-12-22T15:15:24",
       "worktree": ""
     },
     "install-no-rpm-tooling": {
@@ -62858,7 +62937,76 @@
       "worktree": ""
     },
     "state-door": {
-      "accepted": {},
+      "accepted": {
+        "security": {
+          "at": "2026-12-22T15:32:43",
+          "base": "7cdfacaf05359d1ca3a3e39b0c75b77408955aac",
+          "blobs": {
+            ".github/workflows/rpm.yml": "100644:e5e5ccb10952cdeea46c6d2111dd5de40ad52e3e",
+            "docs/mechanisms/operator-input-freeze.md": "100644:3064923102d98c913873dd83455b36d31ea5b001",
+            "docs/mechanisms/state-door.md": "100644:c15263657399a0456147e2f0d7661a60b0b0d79f",
+            "include/detent_local/directory.hh": "100644:7399b330130477e6049c5f9ef8b8ad893e8c3680",
+            "src/CMakeLists.txt": "100644:db72aba89a46186a46e067806d232157da898e6a",
+            "src/detent_authority/main.cc": "100644:1bc149c13b3865b03b1b5905b2dc1c065e16040c",
+            "src/detent_cli/config.cc": "100644:4d9fb11f3f94a23563a3dff876438358d6796b1c",
+            "src/detent_cli/config.hh": "100644:add0fe0c402be7e1981ea8e0494dec50e872b849",
+            "src/detent_cli/descriptors.hh": "100644:010cdc2f698f308a15b9121ca332916bf875bb8a",
+            "src/detent_local/CMakeLists.txt": "100644:80be858e51c60c074a7b198378c6df1227e1f4e2",
+            "src/detent_local/directory.cc": "100644:d419710ed54acc5a22a7e791a080f525ea401af8",
+            "tests/CMakeLists.txt": "100644:543d5eafe0387f93a3baf09e0bf01f9f6274b67d",
+            "tests/detent_cli/CMakeLists.txt": "100644:e7c1275351af617d84576f4ff89a7e7547141ca6",
+            "tests/detent_cli/test_state_door.cc": "100644:e20d8893f75f23d118ac0ae4782d66705b8a20cb",
+            "tests/detent_cli/test_state_door_container.sh": "100644:fa19df495a36126da2c36211ef00d0ad40b86b7b",
+            "tests/detent_cli/test_state_door_mutant_follow.patch": "100644:cc76c9c2630d3973b2bf8d0f373e25a55f9860bf",
+            "tests/detent_cli/test_state_door_mutant_no_acl.patch": "100644:3592aed9454436b351d964c2f5da1bc6c27425a8",
+            "tests/detent_cli/test_state_door_mutant_no_directory.patch": "100644:8ccff8a1cfabd0898c32ccf6d1a58848f0a4a527",
+            "tests/detent_cli/test_state_door_mutant_no_fstat.patch": "100644:76e9c67549ce36ee6e4d93ad24b700bc12d2d8a0",
+            "tests/detent_cli/test_state_door_mutant_no_mode.patch": "100644:a47089e6bd2e8814dafd31efcf3089f26091bc52",
+            "tests/detent_cli/test_state_door_mutant_no_owner.patch": "100644:234f09117095166879f2839c2407970c0bacb254",
+            "tests/detent_cli/test_state_door_mutant_provision_root.patch": "100644:e0155a23364516e97f0822083d32ca953c5806b6",
+            "tests/detent_cli/test_state_door_mutant_root_line.patch": "100644:4fbef9de1994253b4f4d623744b830346b410a81",
+            "tests/detent_cli/test_state_door_mutant_system_unchecked.patch": "100644:42b51e32f013c42db68dff16b62aa46ad8e1c745",
+            "tests/detent_cli/test_state_door_mutant_throwing_locate.patch": "100644:f549bd8efe8080a6025f43896666d1090ef0b396",
+            "tests/detent_cli/test_state_door_mutant_umask_open.patch": "100644:4655fcafd8c61f3bf53e0b159fc4d0d93aed6ea0"
+          },
+          "by": "review",
+          "commit": "1fe0aea7b778bfb6ec2dc388fca0dd1f065c3390",
+          "criteria": "4fca6653e69cf04d",
+          "diffs": {
+            ".github/workflows/rpm.yml": "e8003ee9784e6dd8",
+            "docs/mechanisms/operator-input-freeze.md": "66fab9c8236102a0",
+            "docs/mechanisms/state-door.md": "7b5f0f3c4ed0bfab",
+            "include/detent_local/directory.hh": "31ca91417f484e8b",
+            "src/CMakeLists.txt": "64458faae047d6f3",
+            "src/detent_authority/main.cc": "ace9209deed24fa2",
+            "src/detent_cli/config.cc": "b53b0c29f70566e7",
+            "src/detent_cli/config.hh": "5dec039310ba59ea",
+            "src/detent_cli/descriptors.hh": "b0e27ccea118d880",
+            "src/detent_local/CMakeLists.txt": "b717be46f9a0f7ce",
+            "src/detent_local/directory.cc": "eefda5d3db0aee8e",
+            "tests/CMakeLists.txt": "e6ce6e5ec58c1ef1",
+            "tests/detent_cli/CMakeLists.txt": "1a16126d29c7402d",
+            "tests/detent_cli/test_state_door.cc": "096ef2f79d0b3b90",
+            "tests/detent_cli/test_state_door_container.sh": "e3557dae9cdf272e",
+            "tests/detent_cli/test_state_door_mutant_follow.patch": "98c06ec0d112d95b",
+            "tests/detent_cli/test_state_door_mutant_no_acl.patch": "ce12dbb0f907d935",
+            "tests/detent_cli/test_state_door_mutant_no_directory.patch": "d571913b197faa5b",
+            "tests/detent_cli/test_state_door_mutant_no_fstat.patch": "6b7c9a2a1e15f67e",
+            "tests/detent_cli/test_state_door_mutant_no_mode.patch": "59731f54b058e221",
+            "tests/detent_cli/test_state_door_mutant_no_owner.patch": "f8b60cf8593d5411",
+            "tests/detent_cli/test_state_door_mutant_provision_root.patch": "b359148633fb2eae",
+            "tests/detent_cli/test_state_door_mutant_root_line.patch": "7f035acbd652d207",
+            "tests/detent_cli/test_state_door_mutant_system_unchecked.patch": "98a9780801d1f474",
+            "tests/detent_cli/test_state_door_mutant_throwing_locate.patch": "5367b188757d357a",
+            "tests/detent_cli/test_state_door_mutant_umask_open.patch": "f93ba99c79510836"
+          },
+          "findings": {},
+          "note": "",
+          "review": "6549a5661b4bbe155c514cdb1098becf663bfb4c",
+          "reviewed": "1fe0aea7b778bfb6ec2dc388fca0dd1f065c3390",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "03c7cf53204a05497cfcbefbfb2800b57ca609f3",
       "branch": "quest/detent/state-door",
@@ -62902,7 +63050,7 @@
       "risk": "high",
       "status": "review",
       "title": "The state-directory door: one way to S, R1 refuses root, R2 checks the descriptor",
-      "updated": "2026-12-22T14:31:36",
+      "updated": "2026-12-22T15:32:43",
       "worktree": "../Detent-wt/detent/state-door"
     },
     "strata-close-flush-both-devices": {

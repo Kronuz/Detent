@@ -1,93 +1,121 @@
 # state-door review: security
 
-Commit: b91a7000b14685e6e92d2fe9f42ae2c97bf115ec
-Verdict: CHANGES
+Commit: 1fe0aea7b778bfb6ec2dc388fca0dd1f065c3390
+Verdict: APPROVE
 Date: 2026-12-22
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
 blocking finding's fix and its test pass the suite at the fixed commit; with only nits, an APPROVE.
 REJECT: the approach is wrong; the quest is re-planned.
 
-Code reviewed at Detent:0f47e5fb (b91a7000 and e9cb3f41 change only the journal).
+This re-review covers the fix round. The code is Detent:04a507dd; the three commits after it
+change only the journal. The earlier review was CHANGES at b91a7000, with F1 blocking.
 
 ## Evidence I relied on
 
-- Suite 261222-134249-39cefd and plain test 261222-134258-1422a7 at e9cb3f41 (same code): passed.
-- The 9 fails-without jobs at 23c4e361 (config.cc, main.cc and the test unchanged since). I read each
-  log: every one ends `MUTANT KILLED` on FAIL lines of the check it names. no_fstat
-  (261222-124459-7f9573) fails `other 0777`, `other 0755`, `writable 0770/0702`; no_owner
-  (261222-124502-4bb385) the owner reasons and `system other`; no_mode (261222-124504-05ccfb) the
-  writable cases and `system writable`; follow (261222-124506-9c92b1) `link: read/start`;
-  no_directory (261222-124508-d1850b) `file: read/start`; system_unchecked (261222-124510-7f8b77)
-  `system other/writable: provisioning`; provision_root (261222-124512-fae204) `root: provisioning`
-  and `created nothing` (it made `detent;`); throwing_locate (261222-124515-7c0dbd) an uncaught
-  exception; root_line (261222-124517-7f05d5) the three root starts.
-- RPM run 51152400864 at b91a7000, job `State door (rocky-8, root and a second user)` 157997323870:
-  success. Its log (kept at `.scratch/detent/review-state-door-security/ci-state-door.log`) shows 36
-  PASS lines and no FAIL. `docker run` has no `--user`, so the script runs as root. The R1 cases run
-  as root; the R2, B10 and N36 cases run as `bob` through `runuser`, beside `alice`'s S.
-- CI run 51152401765 fails only on `macos-arm64` and `bindings-macos-15` being cancelled, as at
-  main's 39ef3502. That is the lead's A4 question, not this lens's.
+I read each log whole at `/Users/kronuz/.scratch/campaign/jobs/<id>/a1/log`.
+
+- Suite 261222-145605-d84dbf and plain test 261222-145609-514b07, at the head's code: passed.
+- no_acl, 261222-145613-375162: `MUTANT KILLED`. It fails acl A (provisioning, then read, start
+  and provisioning of the S it created), acl B, inherit-only, owner and system, each wanting
+  `an access control list grants beyond its mode`.
+- umask_open, 261222-145617-7eb2ec: `MUTANT KILLED`. It fails umask 0477 and 0777 with
+  `open managed directory component: Permission denied`, and leaves `a` at 0300 or 0000 with the
+  rest absent. That is the old F2 behavior.
+- no_fstat, 261222-145621-a20401, regenerated: `MUTANT KILLED` on the owner, mode, system and ACL
+  cases.
+- Census 261222-145656-c4e411 and release build 261222-145701-03518d: passed.
+- RPM run 51167948502 at 1fe0aea7, job `State door (rocky-8, root and a second user)`
+  158036633968: success, with 43 PASS lines and no FAIL. The log is kept at
+  `.scratch/detent/review-state-door-security/ci-state-door-1fe0aea7.log`. The new sections pass:
+  1. `R2 by POSIX ACL`: alice's named rwx entry reads 0770 and is refused. Under a mask without
+     write, alice cannot write. Below alice's default entry, bob's S comes out 0700 with an empty
+     mask, and alice cannot write in it.
+  2. `umask 0777`: each new component is 700.
+- CI run 51167949110 at 1fe0aea7: every Linux leg (gcc, clang, arm64, asan-ubsan) passed. The
+  macOS legs and tsan were cancelled, and freebsd-x86_64 was skipped (ci.yml `freebsd: false`).
+  That is the lead's A4 question, not this lens's.
 
 ## What I checked myself
 
-- Probe 261222-143626-e9a036 (`.scratch/detent/review-state-door-security/probe_acl_umask.sh`; it
-  builds test_state_door at b91a7000 and drives `probe read|provision`). Cases A and B are F1. Case
-  C, under umasks 0022, 0077 and 0277, created S and both missing ancestors at 0700; under 0477 and
-  0777 provisioning fails and leaves a residue (F2).
-- Risk 1, TOCTOU. Every R2 decision is made on a descriptor: `not_own` uses `fstat`
-  (config.cc:98-107). The read opens with `O_NOFOLLOW|O_DIRECTORY` (config.cc:140). Provisioning
-  walks with `mkdirat`/`openat` relative to the parent and puts `O_NOFOLLOW` on the final
-  component (directory.cc:86-90); `open_directory` does the same (directory.cc:140). The
-  path-based calls after an open are these:
-  1. `lstat` in `entry_reason` (config.cc:115), reached from config.cc:142 and config.cc:161. At
-     config.cc:142 its answer decides absent against foreign (config.cc:143), not only the message
-     (F3).
-  2. `verify_name` reopens by path (directory.cc:59), only to compare identity.
+1. F1, macOS. `not_own` (config.cc:108) calls `acceptable_acl(descriptor, DenialsAllowed)` on
+   the opened descriptor, after the owner and mode checks. Both read and provisioning go through
+   it, and so does `--system`'s `open_directory`. The check is made on the descriptor, so there
+   is no TOCTOU.
+   - On macOS (config_trust_internal.hh:25-45), `acl_get_fd_np(fd, ACL_TYPE_EXTENDED)` returns
+     no ACL with ENOENT, which is accepted. Any other error is refused, and so is any entry whose
+     tag is not `ACL_EXTENDED_DENY`. The tag is the same for inherited, explicit and inherit-only
+     entries, so cases A and B and inherit-only are all refused. The no_acl job shows each one.
+     Deny entries pass, and the `acl deny` case reads `own`.
+   - An iteration error other than the end-of-list EINVAL, or a failing `acl_free`, is refused.
+     So F1 fails closed when the ACL cannot be read.
+2. F1, FreeBSD (:46-57). It reads the NFSv4 ACL, else POSIX.1e, and accepts only a trivial ACL.
+   No ACL is accepted only when it reports EOPNOTSUPP and `fpathconf` says neither kind is
+   supported, so it fails closed. An unknown platform's branch returns false (:63-66): it fails
+   closed, and every S is foreign. macOS and FreeBSD use `<sys/acl.h>`, which ships with the
+   system, so there is no build-time fallback that opens.
+3. F1, Linux (:58-62). It returns true. That is sound for POSIX ACLs: with named entries, the
+   group bits are the mask, and the mode check (config.cc:103) refuses any mask with write. The
+   container cases show this as a second user, beside the unit test's setfacl cases. For Linux
+   NFSv4, see F4.
+4. Mutant coverage by platform:
+   1. macOS: killed by local jobs (no_acl, no_fstat).
+   2. Linux: the ACL call is a no-op there. The mode check's mutants (round 1's no_mode and
+      no_fstat) are macOS jobs. The Linux behavior is proven by CI legs: rpm.yml's rocky-8
+      container job and ci.yml's Linux suites.
+   3. FreeBSD: no test of the door runs. It is proven only by composition: the call site is live
+      (killed on macOS), and the shared predicate's FreeBSD answers are proven by
+      release-platforms.yml's `freebsd-acl-ufs` and `freebsd-acl-zfs` legs. Both are green in
+      runs 49962253830 and 49706687884 for the store. Those runs do not trigger on this branch,
+      because config_trust_internal.hh is unchanged.
+5. F2 (directory.cc:89-98). The retry runs only on a component this call created
+   (`created && errno == EACCES`). It sets `mode` with `fchmodat(..., AT_SYMLINK_NOFOLLOW)`,
+   reopens with the same flags, and `fchmod`s again on the descriptor.
+   - `mode` is validated on entry (directory.cc:67-69: no 022 bits, owner rwx). With the door's
+     argument of 0700, no ancestor gets more than 0700, which is within D243: no ancestor rule,
+     and S has no group or other write. A pre-existing component is never touched.
+   - The unit test runs each umask from 0022 to 0777, checking every created component at 0700
+     and a read after. The container passes umask 0777 on rocky-8.
+   - Journal ruling 14 expects rocky 8's glibc 2.28 to answer ENOTSUP. The CI run shows rocky:8
+     succeeding, so its glibc evidently has the no-follow `fchmodat` (my inference). A libc
+     without it still fails closed and leaves the old residue (F2's note).
+6. F3. config.cc:114-116 now says that the `lstat` decides absent against foreign, and that a
+   swap changes only the refusal. That is true. `entry_reason` is reached only after a failed
+   open (config.cc:146, on ELOOP, EMLINK or ENOTDIR) or a provisioning exception (config.cc:164),
+   and neither path uses a descriptor. The docs (state-door.md) say the same.
+7. New holes in 04a507dd:
+   - The added `fchmodat` never follows a link.
+   - A hostile parent owner who swaps in another directory between `mkdirat` and the reopen
+     gets EPERM on a directory that is not the caller's. A swap to a directory of the caller's
+     is the window that existed before (mkdirat to openat), and it is still caught by the
+     identity check at directory.cc:131-134 and by R2 on S.
+   - R1 is unchanged: root is refused before any creation. The retry cannot fire for root,
+     whose open does not fail with EACCES.
+   - The ACL check only adds refusals.
+   - No new path-based decision.
 
-  `ProvisionedDirectory` exposes no path, so the door hands on nothing a consumer could reuse by
-  name. No write redirects.
-- Risk 2, ancestors. The hunt row is not closed by this quest. Journal ruling 7 says so, and the
-  design, R2's last sentence, rules that no ancestor enters the argument. What remains reachable:
-  1. Release 1's `--initialize-managed` walk (managed_host.cc:237). That is C5's.
-  2. Through the door, a hostile parent cannot get a link or another user's S accepted: the
-     container and unit cases cover both.
-  3. A hostile parent can make the S the caller creates writable by others through an inherited
-     ACL (F1, case A). That is the one way an ancestor defeats a check made on the descriptor.
-- Risk 3, R1. Root is refused before any read of S at main.cc:140. Provisioning refuses root after
-  locate and before any creation (config.cc:156); the unit test shows `<absent>`, and the container
-  checks `root provisioning, HOME alice's` and `beside a root-owned S`. `read_state_dir` and
-  `provision_state_dir` have no other caller (grep of src). `default_agent_state_dir` and
-  `provision_directory` at agent main.cc:134 and managed_host.cc:237 are release 1's D4 path
-  (C5's).
-- Risk 4, modes. A pre-existing S owned by another user that the caller can open reads foreign,
-  naming the owner. One the caller cannot open (another user's 0700, or 0000) reads absent, and
-  provisioning refuses it naming S with the open's error (container `bob's provisioning --system ...
-  0700`; unit `0000`). An S with group or other write is refused, naming its mode. Under --system
-  nothing is created and the package's mode is kept.
+No new probe was needed: the passing jobs and CI legs above answer each named risk.
 
 ## Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F1 | yes | defect | this branch | R2's "no group or other write" checks mode bits only (config.cc:102). On macOS an extended ACL grants write without touching them. Two cases show it. A: the door's provisioning creates S inside a parent whose inheritable ACE grants `everyone` `add_file,add_subdirectory,delete_child`. S inherits the ACE at mode 0700, and both provisioning and the read answer `own`. B: the caller's S at 0700 with an explicit ACE of that kind reads `own`, although the door refuses the same caller's 0770 S. Case A is the hostile-ancestor case D243 relies on R2 to defeat: another user who owns or pre-creates S's parent (for example `XDG_STATE_HOME=/srv/states/x`) gets write inside the caller's S, and so into what founding (C3b) will write there. On Linux, POSIX ACLs are covered: the mask is the group bits, and provisioning's 0700 masks inherited named entries. That is from acl(5), not run. FreeBSD NFSv4 ACLs behave like macOS (not run). | probe 261222-143626-e9a036: `OBSERVE A provision: own`; `A S: drwx------+ ... group:everyone inherited allow list,add_file,search,add_subdirectory,delete_child,...`; `OBSERVE B read: own` | In `not_own`, on the descriptor (`acl_get_fd_np(fd, ACL_TYPE_EXTENDED)` on macOS, the NFSv4 type on FreeBSD), read an allow ACE granting any write right (add_file, add_subdirectory, delete_child, write_data/append, writesecurity, chown) to anyone but the owner as foreign, naming S (`... access control list grants write`). Leave deny ACEs such as macOS's default `everyone deny delete` alone. Alternatively, strip inherited ACEs from an S that provisioning created, before the check (the owner's call). Test: cases A and B in test_state_door on macOS, refused naming S, each failing without the ACL check (a mutant that drops it). | R2: S writable only by its owner | "" |
-| F2 | no | defect | main | Provisioning under a umask that clears owner read (0477, 0777) fails with `open managed directory component: Permission denied`. It leaves the first missing ancestor at `d-wx------` or `d---------`, so later reads find S absent until someone fixes it by hand. This happens because `openat` (directory.cc:89) runs before `fchmod` (directory.cc:111). It fails closed, and umasks 0022, 0077 and 0277 give 0700 everywhere. It belongs to release 1's `provision_directory`: a hunt candidate. | probe 261222-143626-e9a036, cases C0477 and C0777 | `fchmodat` or `fchmod` through an `O_PATH`/search-only open before the read open, or a `umask(0)` window around `mkdirat` | provisioning modes independent of umask | "" |
-| F3 | no | nit | this branch | After a failed open, `entry_reason`'s path `lstat` (config.cc:115) decides absent against foreign (config.cc:143), although its comment (config.cc:110-112) says it decides nothing. If the link or file is swapped between the open and the `lstat`, a start can exit 64 instead of 78. It writes nothing either way, and provisioning re-checks on its descriptor. | config.cc:140-145 | Correct the comment, or decide foreign from the open's errno (ELOOP/EMLINK on the final component, ENOTDIR from `O_DIRECTORY`) and use `lstat` only for the message | R2 decided on the descriptor | "" |
+| F1 | no (closed) | defect | this branch | Closed. R2 refuses an S with any extended allow entry on macOS: inherited, explicit, inherit-only, or the owner's. On FreeBSD it refuses any non-trivial ACL. Linux POSIX entries are bounded by the mode check through the mask. The check is made on the descriptor and fails closed on a read error or an unknown platform. | no_acl 261222-145613-375162 (killed, cases A, B, inherit-only, owner, system); suite 261222-145605-d84dbf; RPM 51167948502 `R2 by POSIX ACL` | (landed in 04a507dd) | R2: S writable only by its owner | "" |
+| F2 | no (closed where `fchmodat` no-follow exists) | defect | main | Fixed. Provisioning under umask 0477 or 0777 now creates every component at 0700 and leaves no residue, on macOS and on rocky-8. A libc whose `fchmodat` lacks AT_SYMLINK_NOFOLLOW still fails closed with the old 0300/0000 residue. No ancestor widens beyond `mode` (0700). | umask_open 261222-145617-7eb2ec (killed); RPM 51167948502 `umask 0777` | Optional: remove the created component (`unlinkat(..., AT_REMOVEDIR)`) when the `fchmodat` fails, so no libc leaves a residue | provisioning modes independent of umask | "" |
+| F3 | no (closed) | nit | this branch | Closed. The comment now states what the `lstat` decides (absent against foreign, the refusal only). | config.cc:114-116 | (landed) | R2 decided on the descriptor | "" |
+| F4 | no | gap | main | `acceptable_acl` on Linux does not read `system.nfs4_acl` for directories (config_trust_internal.hh:58-62), unlike `no_extended_acl` for files (:124-132, D208). On an NFSv4-mounted home whose server keeps native ACLs, a named allow-write entry need not appear in the mode bits, so S could read `own`. knfsd maps NFSv4 ACLs to POSIX ones, whose mask the mode check reads. Not run: there is no native-ACL NFS server here. The predicate is shared with the store's directories, so it is a hunt candidate for the one predicate, not this quest's. | config_trust_internal.hh:58-62 beside :124-132 | In the Linux branch, refuse a non-trivial `system.nfs4_acl` via `trivial_nfs4_acl`, the way files do; the `linux-nfs4` leg proves it | R2: S writable only by its owner | "" |
 
 Non-blocking notes:
 
-- The `no_fstat` mutant drops the whole of `not_own`, which covers "the first failing without R2's
-  fstat". There is no separate mutant for dropping only provisioning's call to it (config.cc:166),
-  but the `other 0777: provisioning` assertion would catch that.
-- The hunt row on `provision_directory`'s unchecked walk stays open (C5's); F2 is a second row for
-  the same function.
-- `Host::uid == 0` is the only root test. A non-root process holding CAP_DAC_OVERRIDE or
-  CAP_FOWNER passes R1. That is outside D243's words; I note it only.
+- Journal ruling 14 says rocky 8's glibc answers ENOTSUP, but the rocky:8 container passes umask
+  0777. The ruling's text is stale, not the code.
+- FreeBSD's R2-by-ACL for the door has no door test. It rests on the shared predicate's
+  `freebsd-acl-*` legs (green for the store) and the macOS kill of the call site.
+- The hunt row on `provision_directory`'s unchecked ancestor walk stays C5's (unchanged).
 
 ## Not run
 
-- Linux POSIX default-ACL inheritance into a door-created S. I argued from acl(5) that the mask is
-  bounded by mode 0700 and the fchmod; a rockylinux container case with `setfacl -d -m u:alice:rwx`
-  on S's parent would show it.
-- FreeBSD NFSv4 ACLs (no host; CI's freebsd job is skipped).
-- A race harness for F3's window.
+- FreeBSD: no host, the CI leg is skipped, and release-platforms.yml does not trigger on this
+  branch.
+- Linux NFSv4 against a server with native ACLs (F4).
+- A libc without no-follow `fchmodat` (the F2 fallback path).
