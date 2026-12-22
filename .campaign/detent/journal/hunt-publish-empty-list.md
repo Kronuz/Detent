@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit A1 fails-without, A3 suite; wait.
+1. Suite 261222-125220-234a0b and plain test 261222-125302-febe95 still running at 7c51134 (suite budget 90 min): next agent runs `campaign wait --quest hunt-publish-empty-list`, pastes brief table, then done.
 
 ## Blocked on
 
@@ -33,7 +33,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending jobs |
+| A1 | fails-without 261222-125216-363824 (mutant e05555f: exit 139, SIGSEGV on the empty list); plain pass 261222-125302-febe95 (queued) |
 | A2 | sweep table below; founding_test publish_refuses |
 | A3 | pending suite job |
 | A4 | CI at landing |
