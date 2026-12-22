@@ -54922,7 +54922,18 @@
         "src/detent_agent/config.cc",
         "src/detent_cli/logging.cc",
         "include/detent/json_fields_internal.hh",
-        "docs/mechanisms/operator-input-freeze.md"
+        "docs/mechanisms/operator-input-freeze.md",
+        "src/detent_cli/config.hh",
+        "src/detent_cli/logging.hh",
+        "src/detent_agent/config.hh",
+        "src/detent_agent/reader_capacity.hh",
+        "src/detent_agent/reader_capacity.cc",
+        "src/detent_relay/host.hh",
+        "src/detent_relay/host.cc",
+        "src/detent_agent/managed_host.hh",
+        "src/detent_agent/managed_host.cc",
+        "tests/detent_agent/test_reader_capacity.cc",
+        "tests/detent_agent/test_private_config.cc"
       ],
       "landed": [],
       "lenses": [
@@ -54934,9 +54945,9 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "active",
+      "status": "review",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-21T18:27:32",
+      "updated": "2026-12-21T18:49:17",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
