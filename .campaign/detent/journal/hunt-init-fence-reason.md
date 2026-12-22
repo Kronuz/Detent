@@ -1,6 +1,6 @@
 # hunt-init-fence-reason: journal
 
-State: ready for review
+State: waiting on jobs 261222-130610-363acc 261222-130614-0f6151 261222-130617-270f3c
 Quest: .campaign/detent/quests/hunt-init-fence-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
