@@ -1,6 +1,6 @@
 # authority-founding: journal
 
-State: ready for review
+State: waiting on jobs 261222-174400-faf635 261222-174413-b802ed 261222-174416-46184c 261222-174419-5a07b8 261222-174422-61799f 261222-174424-5f26a6 261222-174427-2f46b2 261222-174430-f3d358 261222-174433-65795f 261222-174436-e5e5c6 261222-174438-3ec2fd 261222-174441-47a58f
 Quest: .campaign/detent/quests/authority-founding.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -64,9 +64,9 @@ Nothing. D249 ruled N1 (the ten-year leaf, D7's) and grew the file set (msg-1475
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <no evidence yet> |
-| A2 | <no evidence yet> |
-| A3 | <no evidence yet> |
+| A1 | plain test_founding 261222-174413-b802ed; fails-without door_unchecked 261222-174416-46184c, founded_nonempty 261222-174419-5a07b8, in_place 261222-174422-61799f, link_followed 261222-174424-5f26a6, lost_ignored 261222-174427-2f46b2, parse_lookup 261222-174430-f3d358, read_order 261222-174433-65795f, test_state_door root_line 261222-174436-e5e5c6; the container half: rpm.yml's founding job (CI at the head) |
+| A2 | suite 261222-174400-faf635 |
+| A3 | census against main's baseline 261222-172839-dadf55: 261222-174438-3ec2fd; release goldens 261222-174441-47a58f; operator-input-freeze.md's founding rows at 55dae7d2 |
 | A4 | CI at the landed commit |
 
 ## Result
