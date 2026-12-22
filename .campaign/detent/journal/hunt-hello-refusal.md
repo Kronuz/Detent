@@ -49,3 +49,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 <Decisions inside the quest's scope, so the reviewer can check them.>
 
 - Row 2 fix at consensus:14d4682 (links.h adopt writes a refusing reply on WireVersionRefused; hello.md Refusals updated).
+
+Row 2 jobs at consensus:14d4682: A2 fails-without 261222-150627-c3dfc9 (links.h reply reverted); A3 suite 261222-150641-acd752. Earlier suite 261222-150221-779841 is superseded.
