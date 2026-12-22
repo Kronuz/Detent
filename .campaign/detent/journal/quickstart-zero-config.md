@@ -9,27 +9,49 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 1 design written: docs/design/quickstart-zero-config.md (D1-D6, First run, Changes C1-C6,
-  Contracts, Security, Shared with Xapiand, Quick-start, Q1-Q3). Read at Detent fc5fb2bd, Xapiand
-  d440bd8a8, consensus 514f0086, pki 4fc07ef. No probes run: every claim is a cited line.
+- Round 2: the design review's CHANGES (`.campaign/detent/reviews/quickstart-zero-config-design.md`,
+  B1-B6, N1-N8) folded into `docs/design/quickstart-zero-config.md` revision 2, with the founding
+  model `docs/design/quickstart-zero-config-model.py`. Owner answers D238-D241 folded (D240 into D1,
+  "Founding lifecycle", "System founding").
 
 ## Next
 
-1. Design review (lens `design`, with the security questions); fold findings by id.
+1. Design re-review (lens `design`, with the security questions) of revision 2.
+
+## Findings folded
+
+| Finding | Class | Section of the design | Settled by |
+|---|---|---|---|
+| B1 founding lock | founding lifecycle | "Founding lifecycle" (flock on `S/founding.lock`, the loser re-reads) | model job MODELJOB: two starts, every schedule, either killed; `--ablate lock` fails (mixed foundings) |
+| B2 crash model | founding lifecycle | "Founding lifecycle" (write order, seed, main file last as commit, state table: resume or redo, never refused but a lost configuration); D1 keyed on `S/authority` | model job MODELJOB: kill at each step then a killed restart; power loss with any unsynced subset; ablations `seed`, `order`, `lastsync`, `cleanup` each fail |
+| B3 system founding | system founding | D1, "System founding" (per-platform owners, units drop `--config`, `ReadWritePaths`, `RestartPreventExitStatus=78`, `sudo -u detent`, security delta, lost options) | C3's RPM-container test, C7's package e2e (text round: no runtime here, macOS host) |
+| B4 certificate lifetime | certificate lifetime | D7 (leaf lives to the CA's notAfter, nothing renews while running, the reason), Contracts, Security step 3, Shared (no `pki check`) | text: no mechanism to model |
+| B5 default managed path | default managed path additive | D3 (only when neither managed file nor generation directory is named and `C/managed.json` exists; system under `--system`, no fallback) | probe 261221-174422-69d1d2 cases B, C, E (the reviewer's) fix the release 1 behavior kept; C5's four tests |
+| B6 packaging | packaging one layout | C7 in Changes (formula runs the agent on the founded layout, units, RPM, package e2e), Quick-start step 6 (reboot, unsupervised agent) | C7's package e2e job |
+| N1 read-started agent | text | "First run", last paragraph | probe 261221-174422-69d1d2 cases C, D |
+| N2 split complete | text | Changes: C4 after C5, pin bumps in C2/C3, rc5-operator-values rows, C6's documents, C7, all before the tag | text |
+| N3 one mechanism | text | D5 (control.sock row), D6 (consensus, not pki, and why), C1 (one SPIFFE prefix builder), C2 check, Shared table | text |
+| N4 producer session | text | Contracts, `detent set`: exit 1 and the remedy; C4 check | text |
+| N5 founding placement | text | D1 (`run`, not `process::parse`; `--status` never founds; explicit absent `--config` refused) | C3 tests |
+| N6 long hostname | text | First run (fixed principal `agent`) | text |
+| N7 secrets placement | text | Security; Quick-start step 2 | text |
+| N8 system configuration fallback | main defect | not in the design: hunt candidate below | hunt row for the lead |
+
+Not folded: none.
+
+## Hunt candidates
+
+- N8 (main, pre-existing): on an RPM host a user-mode `detent get NAME` with no user
+  `detent-agent.json` reads `/etc/detent/detent-agent.json` (`src/detent_cli/config.cc:99-102`),
+  inherits its `managed_path` with `system=false` (`src/detent_agent/main.cc:65-68,323`), and starts a
+  private agent that cannot open the service's `0600` managed file; the read fails with a startup
+  error instead of pointing at `--system`. Class: system configuration fallback.
 
 ## Blocked on
 
-The owner: Q1 (founding under --system), Q2 (`detent set` name), Q3 (founded producer grant `*`),
-in the design's "Questions for the owner". Each has a recommendation; none blocks the review.
+Nothing.
 
 ## Evidence
-
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
@@ -39,27 +61,31 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
 | A5 | D239 (owner): a must for v1.0.0, before the tag |
 
-No jobs examined or run this round.
-
-Messages: D239 relay (owner input): done, "## Shared with Xapiand" maps every first-run piece onto
-consensus (Issuer, Joined::save, pin 514f0086 containing Xapiand's f6bc2785 and a02f17ee) and pki
-(Consumer::detent, identity form, check); Xapiand's CA creation is local (identity.cc:232), so C1
-moves it into consensus with C2 for Xapiand, no Detent copy. msg-1453 (Xapiand lead): done, ca.pem
-is a one-entry bundle from the start (reactor_tls.h:315-320 loads every certificate), so
-cert-ca-replace changes nothing frozen; renewal at 2/3 named, C3 inherits consensus's call.
+Jobs: MODELJOB (founding model, `python3 -I docs/design/quickstart-zero-config-model.py`: the
+design holds, each ablation fails). Examined: the reviewer's probe 261221-174422-69d1d2.
 
 ## Result
 
-Design only: `docs/design/quickstart-zero-config.md`. First run: `detent-authority --daemonize`,
-`detent set NAME DEFINITION`, `detent get NAME`. Implementation quests C1-C6 in its Changes.
+Design only: `docs/design/quickstart-zero-config.md` revision 2 and its model
+`docs/design/quickstart-zero-config-model.py`. First run: `detent-authority --daemonize`, `detent
+set NAME DEFINITION`, `detent get NAME`, in user mode or as a system service. Implementation quests
+C1-C7 in its Changes.
 
 ## Rulings I made
 
-- Founding by directory state, user mode only in v1.0.0 (D1; Q1 asks about --system).
-- Founding writes the operator's configuration files, then takes release 1's load path (D2).
-- Agent credential via `C/managed.json` default path; empty or absent generation dir initializes
-  (D3, D4), one rule with the authority and Xapiand.
-- Producer command in the `detent` binary, gated on a measured `detent get` wall time (D5, C4).
-- CA creation goes to consensus beside Issuer (C1), not pki: pki is the offline toolkit and signs
-  nothing at 4fc07ef; consensus already signs online.
+- The founding model lives at `docs/design/quickstart-zero-config-model.py`, beside the design, as
+  `dense-distribution-model.py` does: outside the quest's listed file set, the design's own
+  companion; the lead may move it.
+- Founding resumes from a seed (`S/identity/founding.json`) rather than redoing: a redo after a kill
+  between the client files' rename and the main file's would hand a reader that already started an
+  agent tokens and a CA the authority never uses (the model's `seed` ablation).
+- An explicit `--config` naming an absent file stays refused (release 1): the units drop `--config`
+  instead, so a mistyped path never founds.
+- Under `--system` founding creates neither `C` nor `S`: the package does, owned by the account
+  (`/etc/detent` becomes `detent` `0755`); the operator acts as the account (`sudo -u detent`).
+- The founded leaf lives to its CA's notAfter (D7), so no renewal or TLS reload is needed before
+  the tag; online renewal is a later consensus quest lifting Xapiand's `renewal_times`.
+- Homebrew's one service supervises the agent: a stopped agent serves stale values silently, a
+  stopped authority fails `detent set` loudly (exit 75).
+- The founded agent principal is the fixed `agent` (N6).
 - Session title: this run is a subagent, not a `claude -n` session.
