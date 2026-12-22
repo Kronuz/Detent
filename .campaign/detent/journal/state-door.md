@@ -1,6 +1,6 @@
 # state-door: journal
 
-State: blocked on lead: file set (msg-1466, msg-1467)
+State: working
 Quest: .campaign/detent/quests/state-door.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -46,6 +46,13 @@ One entry (a `-` bullet) per step, newest last; the live part stays under about 
   sdk configure (tests on, managed/authority/relay off) fails at main's tests/detent_relay:131
   (pre-existing; msg-1467), so the rpm.yml probe builds with ci.yml's agent configuration.
 
+- msg-1466, msg-1467: answered by the lead (Detent:a54b1bd0): the set gains src/CMakeLists.txt,
+  src/detent_local/CMakeLists.txt, tests/CMakeLists.txt, tests/release/**, the freeze doc and
+  docs/mechanisms/state-door.md. Missing still: src/detent_cli/descriptors.hh (config_error's
+  move), asked in msg-1469. Merged main (80beb695). Freeze doc: the door's rows added (census of
+  consumers, door census). test_state_door skips as root (77, stated): root's cases are the
+  container's.
+
 ## Next
 
 1. When the file set is extended: commit the code (worktree, uncommitted), State "ready for
@@ -57,7 +64,8 @@ One entry (a `-` bullet) per step, newest last; the live part stays under about 
 
 ## Blocked on
 
-msg-1466 (lead): extend the file set by src/CMakeLists.txt and src/detent_local/CMakeLists.txt
+msg-1469 (lead): src/detent_cli/descriptors.hh into the file set; the commit waits on it.
+Done (msg-1466, msg-1467): extend the file set by src/CMakeLists.txt and src/detent_local/CMakeLists.txt
 (directory.cc into a small library detent_cli can link: today it is only in
 detent_local_publication, which needs completion), tests/CMakeLists.txt (add_subdirectory), and
 A3's files: tests/release/** and docs/mechanisms/operator-input-freeze.md, plus
@@ -99,3 +107,10 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 7. Hunt row `provision_directory` unchecked walk: the door's R2 on the returned descriptor covers
    `S`; the ancestor walk is unchanged by D243 ("no ancestor enters the argument"); release 1's
    `S/agent` by full path is C5's to move behind the door. Not closed here.
+8. A3: the quest adds no operator input with a dump line (the authority reads the state location
+   only on its no-file refusal; every dumper authority row has a file), so inputs.txt is
+   unchanged; the two new exits are rows of the freeze doc's census of consumers and door census,
+   held by test_state_door and rpm.yml's state-door job. Release 1's goldens are frozen; no
+   "candidate golden" file exists in tests/release, so none is written (msg-1466 asked).
+9. C3a's `symlink_status(p, ec)` presence inside `S` has no caller here; C3b's candidate lookup
+   owns it.
