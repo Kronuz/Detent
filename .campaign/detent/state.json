@@ -61467,6 +61467,44 @@
       "updated": "2026-11-12T03:44:48",
       "worktree": ""
     },
+    "state-door": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_cli/config.hh",
+        "src/detent_cli/config.cc",
+        "include/detent_local/directory.hh",
+        "src/detent_local/directory.cc",
+        "src/detent_authority/main.cc",
+        "tests/detent_cli/**",
+        ".github/workflows/rpm.yml"
+      ],
+      "landed": [],
+      "lenses": [
+        "security"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "rc5-operator-values"
+      ],
+      "provides": [
+        "detent:state-door"
+      ],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "The state-directory door: one way to S, R1 refuses root, R2 checks the descriptor",
+      "updated": "2026-12-22T00:33:51"
+    },
     "strata-close-flush-both-devices": {
       "accepted": {
         "correctness": {
