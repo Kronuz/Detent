@@ -1,6 +1,6 @@
 # frames-next-slot-flake: journal
 
-State: blocked on lead: exclusive jobs cap at 10 minutes to count; A1/A2 cannot run as ruled
+State: ready for review
 Quest: .campaign/detent/quests/frames-next-slot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -54,7 +54,10 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-A1/A2 as ruled (`--level exclusive --minutes 30`): `campaign job submit` refuses it ("an exclusive (or strict) job lasts at
+Nothing now. Lead ruled option 1: A1/A2 as light `--cpus 8` jobs, 2 streams + 6 loops, same condition; if the base does not
+fail there, report the count and stop (no more load).
+
+Superseded block: A1/A2 as ruled (`--level exclusive --minutes 30`): `campaign job submit` refuses it ("an exclusive (or strict) job lasts at
 most 10 minutes"), and `--long` defers the job so it proves no criterion before landing. One TSan run takes 60-120 s
 (probe 6, A1 log), so 50 runs need 50-100 min sequential, or about 25-50 min at 2 streams: no 10-minute job holds them.
 The load that reproduces the failure is also 16 busy loops on 16 CPUs (oversubscribed); the plain build never failed
