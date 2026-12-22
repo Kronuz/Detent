@@ -1,7 +1,9 @@
+diff --git a/src/detent_agent/config.cc b/src/detent_agent/config.cc
+index 431d6792..d7c8a6b3 100644
 --- a/src/detent_agent/config.cc
 +++ b/src/detent_agent/config.cc
-@@ -15,9 +15,9 @@
- 	if (!user && !system) return ::geteuid();
+@@ -12,9 +12,9 @@ std::uint32_t publisher_uid(const detent_cli::Host& host, std::optional<std::str
+ 	if (!user && !system) return host.uid;
  	if (!user) {
  #ifdef __APPLE__
 -		user = "_detent";

@@ -1,0 +1,13 @@
+diff --git a/tests/release/compat/config_dump.cc b/tests/release/compat/config_dump.cc
+index 9845f617..63780b19 100644
+--- a/tests/release/compat/config_dump.cc
++++ b/tests/release/compat/config_dump.cc
+@@ -125,7 +125,7 @@ std::map<std::string, std::string, std::less<>> g_values;
+ detent_cli::Host dump_host() {
+ 	const char *root = std::getenv("RELEASE_DUMP_ROOT"), *argv0 = std::getenv("RELEASE_DUMP_ARGV0");
+ 	if (!root || !*root)
+-		throw std::runtime_error("RELEASE_DUMP_ROOT is unset");
++		root = "/"; // mutant: the host root
+ 	return {root, 60123, [](const std::string &name) -> std::uint32_t {
+ 		if (name == "_detent" || name == "detent")
+ 			return 60124;
