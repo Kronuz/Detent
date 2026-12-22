@@ -42,3 +42,5 @@ Change: `settled`'s failure carries the refusal count and the last three (status
 ## Round 2 jobs
 
 A2 261222-010216-7b4c6c (`--settled-failure`), A2 fails-without 261222-010220-b1bc58 (base message, no refusals), A3 suite via `campaign verify` (see `campaign brief`).
+
+Round 3 (port fix, head 9f830925): A2 261222-012133-1aab5c, A2 fails-without 261222-012137-9ce9b0, A3 suite 261222-012141-ef0004. Supersedes round 2 ids (suite 261222-010224-0482a8 failed test_support_ports at the released port).
