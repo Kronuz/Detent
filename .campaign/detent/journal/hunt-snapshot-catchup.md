@@ -34,3 +34,7 @@ Not reproduced; a diagnostic landed instead. Target: test_multivoter.py:300, the
 Ruled out: slow TSan builds and plain CPU oversubscription (up to 32 loops on 16 CPUs) as the trigger; the 100-200 ms unconfirmed-lease window (voter-read-freshness.md) as the whole story, since 10 s is far past it. Remaining hypothesis: a CI-only condition (ctest parallelism, 2-4 vCPU runner), unshown.
 
 Change: `settled`'s failure carries the refusal count and the last three (status, body); `--settled-failure` checks it with a read aimed at a closed port. The hunt row stays open until the next CI sighting: a counted `not_ready`/`source_not_leader` means frames-next-slot-flake's retry; anything else points to production code.
+
+## Round 2 jobs
+
+A2 261222-010216-7b4c6c (`--settled-failure`), A2 fails-without 261222-010220-b1bc58 (base message, no refusals), A3 suite via `campaign verify` (see `campaign brief`).
