@@ -1,6 +1,6 @@
 # quickstart-zero-config review: design
 
-Commit: fd398ad2c41378419a893ce93553e30a6fb2c0a2
+Commit: 6b3037085c78f78ee14b0536c26a32506a5c3b13
 Verdict: CHANGES
 Date: 2026-12-21
 
@@ -12,181 +12,233 @@ not pass, and reads it pending until then. A job still running is never a gap, n
 re-check after an APPROVE covers the diff since that APPROVE's commit; a new class outside the diff is
 a new quest or a hunt row, not a CHANGES.
 
-This is the check of revision 3's fix for B7 (design and model at 012d50a5, journal at fd398ad2)
-against the CHANGES at e30438ee. It applies the lead's ruling: founding never replaces a file it
-did not write. It founds only when the configuration directory holds no main file, no seed and no
-client file; otherwise it refuses `EX_CONFIG` naming the file, before any step.
-`git diff e30438ee..fd398ad2` touches only the design, its model and the journal. B1-B6 stay
-closed. B7 is closed at the sites round 2 named: the four hosts are refused with every byte kept,
-and the unlocked reads' order with the locked recheck is sound. Two more sites of the class remain,
-both shown by probe 261221-192722-604cd9:
+This round re-reviews the whole founding mechanism in revision 5. The design and model are at
+6b303708; the branch head ee9efd05 changes only the journal. It follows a third round on one
+mechanism: founding never touches an operator's or another role's files. Revision 5 applies three
+rulings by the lead:
 
-1. B7, the list. Consensus's publish stages each file as `<name>.new` and deletes any file of that
-   name first. Founding therefore deletes an operator's `managed.json.new` (or one of the other
-   three), and D1's list omits those four names.
-2. B8, the resume row. It renames over an operator's file written after a killed or failed founding.
+1. Refuse rather than overwrite (round 2).
+2. Publish with one rename of a staging directory onto an absent or empty target, with no resume
+   (round 3).
+3. Found in `S/founded` and never write `C` (round 4's service-owned `/etc/detent` was refused).
 
-Both belong to this lens's class "founding lifecycle", now in its third round, so the converge item
-stays open. The two tables below answer every file and every state for one ruling. N9-N16 are
-placed in the split as round 2 said. N17 and N18 are notes.
+I reviewed the lifecycle as a whole: every path it writes, every state and event, and every reader
+of what it writes. I read `git diff fd398ad2..6b303708`, the design and model whole, and the code
+each cites.
+
+**The write protocol holds.** No path writes, renames or removes a name that another role or an
+operator owns. That covers `C`, `S`, consensus's and completion's internals, and every service
+manager (table 1). B7 and B8 close by construction: consensus's `.new` names exist only inside
+founding's own staging directory, and nothing resumes. N17 has its C3 check, and N18 is closed.
+
+**Two blocking findings remain, with one root.** `S` is `0700` and the account's. Rounds 4 and 5
+moved D3's gate and the lookup's new candidate inside it, and the design reasons only about callers
+that own `S`.
+
+1. B9: under `--system`, `detent get NAME --system` is the documented system read. Once C7 drops
+   the RPM's public `detent-agent.json`, every local user except the account and root loses it.
+   D3's gate is a file in `/var/lib/detent`, which those users cannot search.
+2. B10: `--status` reads the lookup's new candidate, though D1 says only invocations release 1
+   refuses read it. The design does not say what a caller reads there when it cannot search or
+   locate `S`, and release 1's idiom throws in that case.
+
+B9's invariant is B5's (D3 is additive) and B10's is N10's (founding only where release 1
+refuses), so each opens a converge item. Both came in with round 4's `0700` founded directory, and
+round 5 kept them. N19 to N24 are non-blocking.
 
 ## Evidence I relied on
 
-- Model job 261221-190421-f4bed3 (at 012d50a5, exit 0, 29 s). The design ran 94,648 runs (82,251 of
-  them late-start read placements) with 0 failures, and 8/8 hosts were refused naming the file with
-  every entry unchanged. Each ablation fails: lock 32,401, seed 1,766, order 866, lastsync 14,
-  cleanup 11,723, guard (7/8 hosts founded over), readorder 75,144. The model is byte-identical at
-  fd398ad2 (`012d50a5..fd398ad2` changes the design's line 140 and the journal), so the job stands
-  for this head. Its hosts include round 2's four probe hosts (`quickstart-zero-config-model.py:447-463`:
-  user agent host, the same with its store, system agent host, producer host), so round 2's probe
-  261221-184737-8e6432 is superseded.
-- Round 1's probe 261221-174422-69d1d2 (cases A-E): no code changed, so its release 1 results hold.
+- Model job 261221-201217-aa137e, at 6b303708: still queued when this was written. The journal's
+  local run of the same file gives 28,864 runs with 0 failures, hosts 27/27, operator states
+  38,266/38,266, and every ablation failing.
+- Round 1's probe 261221-174422-69d1d2 (cases A-E: release 1's read-started agent). No code has
+  changed since, so its results hold, and D3 and C5 still cite it.
+- The earlier model jobs (261221-182509-903e66, 261221-190421-f4bed3, 261221-195911-c3678d) and
+  probe 261221-192722-604cd9 tested designs that revisions 4 and 5 replaced, so they are superseded.
 
 ## What I checked myself
 
-Probe job 261221-192722-604cd9 ran at fd398ad2: exit 0 in 182 s, `PROBE pass`. Its script is
-`.scratch/detent/review-quickstart-zero-config-design-b7/founding_b7_sites.py`. It loads the model
-from the job's checkout, so rerun it on a fix. Job 261221-192358-28444c was an earlier run of the
-same probe that failed in the probe itself (part 1, the lock ablation): two unlocked starts racing
-on one staged name raised instead of failing as consensus does. The fix models consensus's failure
-path; the run above supersedes it.
+The scripts are in `.scratch/detent/review-quickstart-zero-config-design-r4/`; rerun them on a fix.
 
-0. **Copy.** `found` and `precheck` are copied with two switches. With both off, the copy's whole
-   run (every scenario and ablation) prints the model's output line for line.
-1. **Staged names.** The probe's publish and rename(2) do what consensus's do, run through that
-   copy. Stage removes `<name>.new`, then creates it exclusively (`admission_join.h:405-413` at
-   514f0086). Each rename moves it over the name (`:445`). A failure removes every `<name>.new`, and
-   the start exits (`:448-452`). The design's suite still holds under it: 97,180 runs, 0 failures,
-   8/8 hosts, each ablation failing. So the model's crash results stand, and the refinement is
-   faithful. Then four hosts, each a `C` holding only an operator's `<name>.new` for one of the four
-   names founding publishes in `C`. On each the design founds and the operator's file is gone. The
-   model's own publish keeps it, so the model cannot see this site.
-2. **Staged guard.** The four `.new` names are added to the guard: 97,180 runs, 0 failures, 12/12
-   hosts refused with every entry unchanged, and every ablation still fails (readorder 100,444).
-   No crash, power or concurrency path meets founding's own `.new` without its seed.
-3. **Resume.** Every state a killed or powered-off first founding leaves with the seed and no main
-   file, plus an operator's file at one of `C`'s three names that the state lacks: 12 states. The
-   design resumes and replaces the operator's file in all 12. The model's own `check` reports a
-   stale client in the 8 states where that file is `managed.json` or `producer.json`.
-4. **Resume check, with part 2's fix.** With the seed present, each of `C`'s three files present
-   must hold the seed's values, else the start is refused naming it. The whole suite holds (97,180
-   runs, 0 failures, 12/12 hosts), every ablation still fails, and all 108 states of part 3 (more
-   under consensus's staging) are refused naming the file, every entry unchanged.
+1. **Probe 261221-202950-ca0465** (`unsearchable_state.sh`, `exists_probe.cc`): still queued. It
+   builds `S/founded/{managed.json,detent-authority.json}` and clears `S`'s mode bits. A non-root
+   owner of a mode-`0000` directory is then denied search, as every other user is on a `0700`
+   directory. The probe then reads D3's gate and the lookup's candidate with release 1's idiom
+   (`std::filesystem::exists`, `config.cc:101,128`), with `exists(p, ec)` and with
+   `symlink_status(p, ec)`, and with a control at `0700` as the owner.
+2. **Probe 261221-202952-462907** (`model_reasons.py`): still queued. It loads the model from the
+   job's checkout and runs the model's own scenarios for each ablation. It tallies every failure by
+   scenario and normalized reason (the model prints two examples per kind), and prints the reason
+   the design claims beside them.
 
-I read the following, at fd398ad2 unless named:
+I read these, at 6b303708 unless another commit is named:
 
-- `git diff e30438ee..fd398ad2` whole, and the design and model whole.
-- Consensus `admission_join.h:385-456,770-806` at 514f0086.
-- `src/detent_cli/config.cc:17-180`, `include/detent/config_trust_internal.hh:138-176`,
-  `src/detent_delivery/configuration.cc:48-57`, `src/detent_authority/service_options.cc:47-53`.
-- `src/detent_authority/main.cc:55-133,376-380`.
-- The RPM's `cpack.cmake`, `config/*` and scriptlets; the three systemd units; the formula.
-- Every `.new`, `identity` and config- or state-directory path in `src`, `include`, `site`, `docs`
-  and `packaging`.
+- `git diff fd398ad2..6b303708` whole; the design and the model whole; the journal at ee9efd05.
+- `src/detent_cli/config.cc:1-182`; `src/detent_authority/main.cc:55-133,316-360,455-478`.
+- `src/detent_agent/main.cc:25-96,160-200,250-282,297-340,415-433`;
+  `src/detent_agent/config.cc:13-67`.
+- `src/detent_authority/service_options.cc:48-81,240-252,315-345`;
+  `src/detent_authority/service_runtime.cc:256-292,919-990`;
+  `include/detent/config_trust_internal.hh:138-176`.
+- `src/detent_delivery/configuration.cc:48-60,115-150`; `src/detent_local/directory.cc:60-138`;
+  `src/detent_local/disk_store.cc:482-494`; `src/detent_agent/managed_host.cc:228-240`.
+- `src/CMakeLists.txt:100-125`; `src/detent_authority/CMakeLists.txt`;
+  `tests/detent_authority/CMakeLists.txt`; `cmake/dependencies.json:188-193`.
+- Every packaging file: the three systemd units, the four plists, the three rc.d scripts, the RPM's
+  `cpack.cmake`, `config/*` and scriptlets, and the formula.
+- File Permissions (`site/src/content/docs/reference/configuration.md:161-188`), `services.md`,
+  `shell-and-agent.md:105-127` and `docs/SERVICES.md:25-55`.
+- The release 1 fixtures: `cli/*.exits`, `operator/detent-get.txt`, `compat/operator.sh:128-150`,
+  `compat/cli_flags.sh:34-35` and `compat/config_dump.cc:1-120`.
+- In other repositories:
+  - consensus `admission_join.h:385-460,660-806` at 514f0086;
+  - completion `posix.h:60-115,410-460` at 9289796;
+  - reactor `reactor_tls.h:310-322,340-390` at f3775667;
+  - Xapiand `identity.h:50-65,118-130` and `identity.cc:225-280,350-395` at 0bb3ca326.
 
-## Every file founding writes, against what else is there
+### 1. Every path founding writes, against who else writes there (risk 1)
 
-| Directory | Founding writes or removes | Release 1, its packages and docs put there | D1's guard |
+| Where | Founding creates, renames or removes | Who else writes there | Overlap |
 |---|---|---|---|
-| `C` | `detent-authority.json`, `authority-secrets.json`, `managed.json`, `producer.json` (step 3's renames) | the three main files the lookup reads (`config.cc:90-102`); `managed.json` (the RPM's `detent-agent.json`); `authority-secrets.json`, `relay-secrets.json`, `tls/*` (the RPM's samples); the two `.sample` files | complete for these: every name founding writes or the lookup reads. The samples stay outside it, so a fresh RPM install founds. |
-| `C` | each of the four as `<name>.new`: stage removes it, then creates it (`admission_join.h:405-413`); a failure removes all four (`:448-452`) | nothing (no `.new` anywhere in `src`, `site`, `docs` or `packaging`); an operator's or a tool's draft before an `mv` | missing: B7 |
-| `S` | `identity/` (five files and their `.new`), `founding.lock` | `agent/` (`config.cc:78-80`); `authority/` (the RPM sample's `directory`); `producer/` (C4) | `S/authority` by its row. `identity/` is founding's alone: no release 1 program, package or page writes there (the samples put TLS files in `C/tls`). |
+| `C`, every platform and mode | Nothing. In macOS user mode `S` is `C/state`, so `C` and `C/state` are created when absent, as release 1's agent already creates them (`directory.cc:73-129`) | The operator's main, managed, secrets and TLS files; the RPM's `detent-agent.json` and samples (`cpack.cmake:24-25,52-55`) | None (N23 is about the preamble's wording) |
+| `S` | `S` and its missing ancestors (user mode); `S/.founding`; `S/founded`, as a rename target only when it is absent or an empty directory | `S/authority` and `S/authority.history` (`service_runtime.cc:923-929`); `S/agent` (`config.cc:78-80`); `S/producer` (C4) | None. `.founding` and `founded` are founding's alone, and a non-empty `S/founded` is refused |
+| `S/.founding` and `S/.founding/tls` | The eight files and their `.new` names: consensus's `stage` removes, creates and writes (`admission_join.h:405-425`); `publish` renames, and its failure path removes the staged names (`:431-456`). Also a leftover's entries | Nobody | None |
+| Completion's and consensus's internals | No lock file: `lock_owner` in directory mode flocks the directory's descriptor only (`posix.h:430-445`). Opening a `PosixIO` creates nothing, and refuses a link, a foreign owner, and a group- or other-writable directory (`posix.h:94-113`) | | None |
+| systemd, launchd, rc.d, brew services | Nothing at run time; C7 edits the templates | The packages | None |
 
-## Every state and event of the lifecycle
+The protocol's one gap is the principal: a root start under `--system` writes these names as root,
+inside the account's `S` (N21).
 
-| State at a start | Event | The design at fd398ad2 | Holds |
+### 2. Every state and event of the lifecycle
+
+| State at a start | Event | Revision 5 | Holds |
 |---|---|---|---|
-| main file found (user else system) | a start | runs, as release 1 | yes |
-| no main file, `--config` names it | a start | refused, as release 1 | yes |
-| no main file, `S/authority` holds an entry | a start | refused (lost configuration), nothing written | yes (model hosts) |
-| nothing | a start; a kill or power loss at any step; two starts; a late start's four reads | founds; resumes; one founding's files, no stale client | yes (job 261221-190421-f4bed3) |
-| no seed, a name of D1's list in `C` | a start | refused naming it, every byte kept | yes (model hosts) |
-| no seed, only `<name>.new` in `C` | a start | founds and deletes it | no: B7 (probe part 1) |
-| seed, `C` absent or partial | a start | resumes from the seed | yes |
-| seed, `C` absent or partial | an operator writes one of `C`'s three files, then a start | resumes and renames over it | no: B8 (probe part 3) |
-| main file and seed | a start | unlinks the seed, runs | yes |
-| a dangling link at the main file or a guarded name | a start | reads as absent, founds over the link | nit: N18 |
+| A main file in `C` (user, else system) | Start | Runs from it, as release 1 | Yes |
+| `--config` names an absent file | Start | Refused, as release 1 | Yes |
+| `S/founded` holds the main file, its rename synced or not | Start | Syncs `S`, runs | Yes (model: kill, power, `runsync`) |
+| `S/authority` holds an entry, and there is no founded main file | Start | Refused naming `S/authority`; nothing written | Yes (model host) |
+| Nothing; `S` alone; `S/agent` or `S/producer` | A start; a kill or power loss at every step; two starts; a late start's three reads | Founds one founding's files, with no staging entry and no stale client | Pending job 261221-201217-aa137e (the journal's local run: 0 failures) |
+| A leftover `S/.founding`, any part of it | Start | Emptied, then founds | Yes (model hosts, kill) |
+| `S/founded` is a file, a link, or holds entries without the main file | Start | Refused naming it; nothing written | Yes (model hosts) |
+| `S/founded` is an empty directory | Start | Founds onto it | Yes (model host) |
+| `C` holds any role's file or any of the four `.new` names | Start | Founds; `C` byte-identical | Yes (model hosts and invariant) |
+| Any crash state, plus an operator's file at a name in `C`, `S` or `S/founded` | Start | Founds, or refuses naming the file; the file is kept | Yes (model operator states) |
+| `--system`, `S` absent | Start | Refused naming `S` | Yes (model host) |
+| `--system`, `C` absent or read-only | Start | Founds | Yes (model hosts) |
+| `--system`, run as root | Start | Founds a root-owned `S/founded` in the account's `S`; the unit then cannot open it | Not answered: N21 |
+| `S/authority.history` holds files and `S/authority` is absent | Start | Founds beside the old history | Not answered: N22 |
+| Any | `--status` | Never founds | Yes (C3 check) |
+| Founded, `--system` | A local user's `detent get NAME --system` or `detent-agent --status --system` | No source; no generation line | No: B9 |
+| `--system`, no main file in `C` | `detent-authority --status --system` by a user who cannot search `S` | Unspecified; release 1's idiom throws | No: B10 |
+| `HOME` unset, `XDG_CONFIG_HOME` set | `detent-authority --status` | Locating `S` throws (`config.cc:65`) | No: B10 |
 
-**The unlocked reads and the locked recheck are sound.** Founding writes in this order: the seed
-(durable before step 3), then `C`'s files, then the main file. It never deletes the main file, and
-it unlinks the seed only after the main file. Only a committed authority writes `S/authority`, so a
-main file precedes any entry there. A start reads `C`'s files, then `S/authority`, then the seed,
-then the main file. If it sees a founding's own file in `C`, it later sees that founding's seed, or
-its main file. If it sees an entry in `S/authority`, it later sees the main file. The order among
-`C`'s names does not matter; only all of them must come before the seed. That holds with the four
-`.new` names too, which a founding creates only after its seed is durable (probe part 2).
+**The locked recheck and the order of the unlocked reads are sound.** Only an authority serving
+from a durable `S/founded` writes `S/authority`, and the founded row comes before the `S/authority`
+row. A start therefore reads `S/authority`, then the main file, then `S/founded`, and never refuses
+beside a completing founding. The flock moves with the inode on the rename. A waiter that wakes on
+the old inode finds that `lstat` no longer matches `fstat`, and starts again at step 3.
 
-Under the lock, no other founding writes. A committed authority's write follows its main file, and
-the recheck reads the main file first. So only an external write between the reads and the lock
-can refuse there. The late scenario places a second start's four reads at every four steps of a
-first founding (82,251 placements) and never refuses, and the readorder ablation fails. The order's
-one risk is in C3 (N17).
+### 3. Who reads the founded files (risk 3)
 
-**Model fidelity.** The model has the real sequence in these respects:
+| Reader | Runs as | Needs | Gets it |
+|---|---|---|---|
+| Authority unit, launchd job, rc.d script | The account | `S/founded/*` | Yes |
+| Agent unit (`detent-agent.service:7`), launchd job (`org.detent.detent-agent.plist:36-37`), rc.d script (`detent_agent:12`) | The account | `S/founded/managed.json` and `tls/ca.pem` | Yes |
+| `sudo -u detent detent set --system` and `sudo -u detent detent-authority --status --system` | The account | `producer.json` and the main file | Yes |
+| `detent get NAME --system` by an application or a login user | Its own account | D3's gate in `S`, which defaults the generation directory | No: B9 |
+| `detent-agent --status --system` by any local user (`services.md:20-22`) | Its own account | The same | No generation line: B9 |
+| User mode, every platform | The user | Its own `S` | Yes |
 
-1. Consensus's publish order: stage and sync every file, rename each, and sync the directory before
-   the last.
-2. A lock held from the table read to the last write.
-3. Kills that keep every operation, and power losses that lose any subset of each directory's
-   unsynced operations.
-4. The precheck's order.
-5. Round 2's four hosts.
+Every mode is within File Permissions except the certificates' (N19):
 
-It misses two things:
+- `S/founded` and `tls/` are `0700`.
+- Every secret is `0600`, which `secret_file` admits (`config_trust_internal.hh:154-156`).
+- The founded main file is `0600` and the account's, which the main-file row admits.
 
-1. The staged `<name>.new` entries and publish's failure path (model `:122-135`: a staged file is
-   no entry), so it cannot see B7's remaining site.
-2. An operator's write between a killed founding and its restart, so it cannot see B8.
+In macOS user mode `S` lies inside `C`, so `C/state/founded` holds secrets inside `C`. Security says
+so, and the lookup reads there only through its new candidate.
 
-Probe part 1 shows that adding the staging changes no crash result.
+### 4. The model (risk 2)
 
-## N9-N16 in the split
+Probe 261221-202952-462907 gives each ablation's failure reasons, against what the design claims;
+it is pending.
 
-- **N9** is in C7: the RPM ships without `detent-agent.json` (design 167-171, 232), and C7's check
-  runs with no `/etc/detent/detent-agent.json` (245). The lookup's fallback is kept, and the design
-  notes that a kept file would also block system founding.
-- **N11** is in C1 (equal notAfter, 239) and C3 (`node.pem`'s notAfter equals `ca.pem`'s, 241).
-- **N12** is in C3. D7 warns at start through `seconds_to_expiry` against `expiry_warning`, for
-  founded and hand-written certificates alike (90-95). The warning is in C3's scope (228) and
-  checks (241) and in the Shared table (303). Its call site, after the publisher context is built
-  (`main.cc:376-380`), is inside C3's file set.
-- **N16** is in Contracts: validity is founding's default, not frozen (253-255). D7 binds the later
-  renewal quest to keep the leaf of a host without `ca.key` (96-98, 103-105).
-- **N5, N10, N13, N14 and N15** are folded as the journal maps them. C3's checks (241) gain
-  `--status` and the explicit absent `--config`. D1 has user-else-system (24-27). The launchd and
-  rc.d loop is described (171-173, 330-331). Step 6 gives one mode per platform (326-331). The
-  model paragraph and docstring are fixed (140-144, model 11-12).
+The model follows the code paths C3 builds, step for step:
+
+1. The three unlocked reads.
+2. Creating `S` and syncing its parent.
+3. Opening the staging directory, taking the flock, and checking the inode.
+4. The locked re-read.
+5. Emptying a leftover.
+6. Consensus's publish order: stage, sync before the last rename, and sync after it.
+7. The rename and the sync of `S`.
+8. The release 1 path's store creation, with its parent sync.
+
+Its publish never creates `<name>.new` over a leftover, as consensus's `stage` would, but step 5
+has already emptied the directory, so the two agree. Several things are not modelled:
+
+- I/O failures. The state a failure leaves is a kill's, which step 5 handles.
+- `PosixIO`'s ownership refusal.
+- `S/authority.history`.
+- Who can search `S`. This is the gap that matters: it is why the model cannot see B9 or B10.
+
+Its `inconfig` ablation fails with `EACCES` where a strict unit gives `EROFS`. Either way founding
+in `C` fails.
+
+### 5. The split (risk 5)
+
+Only C1 crosses into consensus:
+
+- `found_ca` and `found_node`, the prefix builder, and a public `publish`, moved from Xapiand's
+  `make_ca` and `found_cluster` (`identity.cc:232-273,357-389` at 0bb3ca326).
+- Optional SANs for `Issuer` (`admission_join.h:740-745`).
+
+C2 is Xapiand adopting C1. Detent uses completion's `lock_owner` (directory mode), reactor's
+`seconds_to_expiry` (`reactor_tls.h:378-385`) and http's `client_tls` as they are. That is D239's
+one mechanism, with Detent's staging rename on top by the lead's round 3 ruling.
+
+The order holds: C1, C3, C5, C4, C7, C6, with C2 after C1. B9's fix lands in C5 (the shared load,
+`main.cc:57-70`) and C7's e2e; B10's lands in C3 (`config.cc`). N17's test is among C3's checks
+(design 353). The file sets omit some build and CI files the changes need (N20).
 
 ## Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| B1 | no | gap | this branch | Closed: the founding lock and the loser's re-read. | design 115-116; job 261221-190421-f4bed3 (lock ablation 32,401) | C3's two-start hook test (design 241) | founding lifecycle | |
-| B2 | no | gap | this branch | Closed: the write order, the seed, the main file last as the commit, the state table. | design 118-133; job 261221-190421-f4bed3 (kill, power, killed restart; seed, order, lastsync, cleanup ablations) | C3's kill-at-each-write and `S/agent` tests (design 241) | founding lifecycle | |
-| B3 | no | gap | this branch | Closed: system founding per platform, the units' changes, the operator's commands, the security delta. | design 155-183 | C3's RPM-container founding; C7's package e2e | system founding | |
-| B4 | no | gap | this branch | Closed by round 1's second option, an interim under D239; its check is N11, its warning N12, its contract N16. | design 88-105, 239-241, 253-255 | | certificate lifetime | |
-| B5 | no | defect | this branch | Closed: D3 is additive. | design 57-67; probe 261221-174422-69d1d2 | C5's checks | default managed path additive | |
-| B6 | no | gap | this branch | Closed; the RPM's own file was N9, now closed. | design 232, 245, 326-334 | C7's package e2e | packaging one layout | |
-| B7 | yes | defect | this branch | Closed at round 2's four hosts, which job 261221-190421-f4bed3 refuses intact. Still open for the list: consensus's publish stages every file as `<name>.new`, removing any file of that name first, and on a failure removes all of them. Founding therefore deletes an operator's `detent-authority.json.new`, `authority-secrets.json.new`, `managed.json.new` or `producer.json.new`, for example a draft written before an `mv`. D1's list, "every name founding writes", omits these four names, so the guard admits them. The model's publish creates no staged entry, so the model cannot see it. | probe 261221-192722-604cd9 part 1 (each of the four `.new` hosts founded over, the file gone; the model's publish keeps it); consensus `admission_join.h:405-413,448-452`; design 27-29, 41-43; model 122-135 | D1's list gains the four `.new` names, refused like the others when there is no seed. With the seed present they are founding's own staging (a killed stage may leave a partial one, which stage removes). The model stages as consensus does (the probe's `stage_like_consensus`), and its hosts gain the four. Probe part 2 shows the fix holds: 97,180 runs, 0 failures, 12/12 hosts, each ablation failing. C3 test: a `C` holding only each `.new` name in turn exits `EX_CONFIG` naming it, the file byte-identical. The alternative, C1's public `publish` staging under a name no operator writes, is no simpler. | founding lifecycle | round 2's fix (B2: the configuration as one consensus publish in `C`); round 3's list |
-| B8 | yes | defect | this branch | The resume row admits any of `C`'s files (design 35), so a resumed founding renames over a file an operator wrote after a founding was killed or failed past the seed. Nothing removes the seed after a step-3 failure (EACCES or EROFS on a `C` the account cannot write, ENOSPC). An enabled unit retries every 2 s. So an operator who then writes `managed.json`, to make the host an agent host or to write the configuration by hand, has it replaced at the next start: B7's harm, against design 41-43's "keeps every byte". An `XDG_CONFIG_HOME` change between the two starts points the resume at another `C` the same way. | probe 261221-192722-604cd9 part 3 (12 of 12 states replaced; a stale client in 8); design 35, 41-43, 127-133; `packaging/systemd/detent-authority.service:18-19` | With the seed present, each of `authority-secrets.json`, `managed.json` and `producer.json` that is present must hold the bytes founding renders from the seed, else the start is refused `EX_CONFIG` naming the first. Publish writes whole files, so founding's own always match. The files are read at the "`C`'s other files" read and compared after the seed read, so the order stands. Probe part 4 shows the fix holds with B7's: 97,180 runs, 0 failures, every ablation failing, all 108 states refused intact. Add these states to the model. C3 test: a start stopped after the seed (`DETENT_AUTHORITY_STOP_AT`), an operator's `managed.json` written (each of the three in turn), then a start exits `EX_CONFIG` naming it, the file byte-identical; the kill-at-each-write test still ends running. | founding lifecycle | round 2's fix (B2's seed and resume row) |
-| N1 | no | gap | this branch | Closed in round 2: concurrent first reads, the 180 s wait, `--system` reads start nothing. | design 214-217 | | read-started agent | |
-| N2 | no | gap | this branch | Closed in round 2: the order and every Detent artifact before the tag. | design 221-235 | | split complete | |
-| N3 | no | gap | this branch | Closed in round 2: consensus, not pki; one prefix builder; `control.sock`. | design 74-86, 226-227 | | one mechanism with Xapiand | |
-| N4 | no | gap | this branch | Closed in round 2: `fenced_session` exits 1 naming the remedy. | design 262-264 | | producer session recovery | |
-| N5 | no | nit | this branch | Closed: C3 checks that `--status` never founds and that an explicit absent `--config` stays refused. | design 241 | | founding lifecycle | |
-| N6 | no | nit | this branch | Closed in round 2: the fixed principal `agent`. | design 205, 214 | | founded credentials valid | |
-| N7 | no | nit | this branch | Closed in round 2: `C` holds secrets. | design 274, 321 | | secrets placement | |
-| N8 | no | defect | main | A hunt candidate in the journal: the lookup's system fallback; N9's fix takes it off the Quick-start's RPM path. | journal "Hunt candidates" | hunt row for the lead | system configuration fallback | |
-| N9 | no | gap | this branch | Closed: C7 drops the RPM's `detent-agent.json`; the lookup's fallback stays. | design 167-171, 232, 245 | C7's user-mode RPM e2e | packaging one layout | |
-| N10 | no | gap | this branch | Closed: the main file is the lookup's, user else system; founding only where `main.cc:128` refuses. | design 24-27, 241 | C3 check | founding additive | |
-| N11 | no | gap | this branch | Closed: checks for equal notAfters. | design 239, 241 | C1, C3 tests | certificate lifetime | |
-| N12 | no | defect | this branch | Closed: the start-time warning for every `publisher_tls` certificate, in C3. | design 90-95, 228, 241, 303; `main.cc:376-380` | C3 test | certificate lifetime | |
-| N13 | no | gap | this branch | Closed: the launchd and rc.d restart loop is stated. | design 171-173, 330-331 | | system founding | |
-| N14 | no | gap | this branch | Closed: one mode per platform for both daemons. | design 326-331 | | packaging one layout | |
-| N15 | no | nit | this branch | Closed: the model's schedules are stated as run. | design 140-144; model 11-12 | | founding lifecycle | |
-| N16 | no | gap | this branch | Closed: validity is founding's default, not a contract; the renewal quest keeps a host without `ca.key`. | design 96-98, 103-105, 253-255 | | certificate lifetime | |
-| N17 | no | gap | this branch | The unlocked reads' order has no C3 test, and the natural code reads in the failing order. `process::parse` looks up the main file (`main.cc:66`, `config.cc:128`) before `run`, so taking parse's result as the main-file read puts it first. That is the model's readorder ablation: a start beside a completing founding refuses naming `authority-secrets.json`. | job 261221-190421-f4bed3 (readorder 75,144); design 46, 109-113, 241 | The precheck looks the main file up again after the seed, never using parse's result. C3 check: a start held at a hook after its lookup while a first start founds to the end, then released, runs. | founding lifecycle | round 3's fix |
-| N18 | no | nit | this branch | Presence is release 1's `std::filesystem::exists`, which follows links. A dangling link at the main file or at a guarded name reads as absent, and founding renames over the link. Release 1 opens every main, managed and secrets file `O_NOFOLLOW`, so no link there ever served; only the link is lost. | `config.cc:101,128`; `config_trust_internal.hh:151`; `configuration.cc:54`; `service_options.cc:51` | D1's "holds" means an entry by `symlink_status`, a dangling link included, for the main file and every listed name; fold it into B7's fix. C3 test: a dangling `managed.json` is refused, the link kept. | founding lifecycle | |
+| B9 | yes | defect | this branch | Under `--system`, D3's gate is `/var/lib/detent/founded/managed.json` (`/var/db/detent/...` off Linux). It sits inside the authority's state directory, which is `0700` and the account's (`detent-authority.service:7,15-16`; `rc.d/detent_authority:16`; File Permissions, `configuration.md:173,178`). No local user except the account and root can search it. For them D3 never applies, so `managed` stays unset and the generation directory gets no default (`src/detent_agent/main.cc:65-68`). `detent get NAME --system` then exits 1 with "no source configured" (`main.cc:302-303`), and `detent-agent --status --system` loses its generation line (`main.cc:198`). Release 1's package gives every local reader that default through its public `detent-agent.json` (`0644`, root's; `cpack.cmake:24,53`; `config/detent-agent.json` names `managed_path`). File Permissions says "every local reader reads it" (`configuration.md:170`). C7 drops that file (design 267-270, 343). On a founded RPM, launchd or rc.d host, the documented system read (`services.md:60,112-119`; `shell-and-agent.md:116-122`; `docs/SERVICES.md:35,52`) therefore fails for every application account. D3 argues only for the agent (design 83-84), and C7's container e2e, run as root, would pass. | Probe 261221-202950-ca0465 (D3's gate under an unsearchable `S`); the lines cited | Options, recommended first. (a) Under `--system`, with nothing named, the generation directory defaults to the system agent's own: `default_agent_state_dir(true)` (`config.cc:78-86`), made `0755` by `detent-agent.service:15-16` and `rc.d/detent_agent:19`. No gate applies, because a `--system` read never starts an agent and needs nothing else. An absent agent gets the documented answer, "start it through its manager" (`docs/SERVICES.md:52`). D3's managed default stays the agent's, read as the account. Release 1 refuses that invocation, so the change is additive, and the frozen user-mode "no source" row (`operator/detent-get.txt:7`) is untouched. (b) Keep the RPM's public file, naming `managed_path` `/var/lib/detent/founded/managed.json`. That is release 1's mechanism, but N9 returns: a user-mode read inherits the file (`config.cc:99-102`). (c) The owner restricts system reads to the account and root. That is a Decisions row, not a fix. Tests: in C5, `detent get NAME --system` and `detent-agent --status --system`, run by a caller that cannot search `S`, read the system agent's generation; a non-root owner with `S` at `0000` stands in for that caller, as the probe does. In C7, the page's system-mode blocks run as an unprivileged user in the RPM container. | default managed path additive | Round 4's fix (D3's gate in the `0700` founded directory), kept by round 5 |
+| B10 | yes | gap | this branch | D1 says the lookup's last candidate, `S/founded/detent-authority.json`, is "read only where release 1 refuses today (`main.cc:128` ...), so every release 1 invocation keeps its file" (design 34-36). D1 also says `--status` "finds a founded authority by the same lookup" (53-54). But `main.cc:128` exempts `--status` (`!settings.status &&`), which with no main file answers from defaults (`main.cc:325-337`). So `--status` reads the candidate where release 1 answers. The design does not say what a caller reads there when it cannot reach `S`. Release 1's lookup idiom, `std::filesystem::exists` (`config.cc:101,128`), throws there in two reachable cases. (1) `detent-authority --status --system` by a user who cannot search the `0700` `S`, with no main file in `C` (the authority runs with `--config` elsewhere, or not at all). The probe shows `exists` throwing `EACCES` there. (2) `--status` with an absolute `XDG_CONFIG_HOME`, no `XDG_STATE_HOME` and `HOME` unset. Release 1's lookup needs only `XDG_CONFIG_HOME` (`config.cc:17-20`), but locating `S` throws (`config.cc:55-65`). The exception exits 1 with a filesystem error (`main.cc:474-476`). Release 1 answers there: it probes over plain HTTP from defaults and prints its status, exiting 0 when that probe is answered (`main.cc:325-337`). | Probe 261221-202950-ca0465 (the candidate under an unsearchable `S`); the lines cited | In D1, every invocation that finds no main file reads the candidate, `--status` included; "release 1 refuses" becomes "release 1 finds no main file". Presence is tested by `symlink_status(p, ec)`. A state directory that the caller cannot locate or search reads as no candidate, so those invocations do what release 1 does; a start in that state is refused, since it cannot found there. C3 tests: `--status --system` with `S` unsearchable, and `--status` with `XDG_CONFIG_HOME` set and `HOME` unset, each give release 1's exit and output. | founding additive | Round 4's candidate (`C/founded`, `0700`) for case 1; round 5's move into `S` for case 2 |
+| B1 | no | gap | this branch | Closed: the flock on `S/.founding`, the inode check, and the locked re-read. | Design 163-168; the model's `lock` ablation | C3's two-start hook test (design 353) | founding lifecycle | |
+| B2 | no | gap | this branch | Closed: one rename commits, and the crash table answers every state. | Design 147, 175-186; the model's kill and power scenarios | C3's kill-at-each-write test | founding lifecycle | |
+| B3 | no | gap | this branch | Closed: system founding per platform. B9 and N21 are new sites in system mode. | Design 230-293 | C3's RPM container; C7's e2e | system founding | |
+| B4 | no | gap | this branch | Closed: D7 and its checks (N11, N12, N16). | Design 112-129, 351-353, 365-367 | | certificate lifetime | |
+| B5 | no | defect | this branch | Closed for user mode. B9 is its class under `--system`. | Design 78-91; probe 261221-174422-69d1d2 | C5's checks | default managed path additive | |
+| B6 | no | gap | this branch | Closed: C7 and the package e2e. | Design 343, 357 | C7's e2e | packaging one layout | |
+| B7 | no | defect | this branch | Closed by construction. Consensus stages its `.new` names only in founding's own `S/.founding` (`admission_join.h:405-413,448-452`), and `C` is never written. The model's hosts put the four `.new` names in `C`, and they stay byte-identical. | Design 133-152; the model's `HOSTS` (27) | C3's check: a `C` holding the four `.new` names founds, and `C` is byte-identical | founding lifecycle | |
+| B8 | no | defect | this branch | Closed by construction: nothing resumes. Every crash state plus an operator's file at each name of `C`, `S` and `S/founded` either founds or refuses naming the file, and the file is kept. | Design 180-186; the model's `scenario_operator` | C3's leftover and operator-file checks | founding lifecycle | |
+| N1 | no | gap | this branch | Closed in round 2: concurrent first reads, the 180 s wait, and `--system` reads that start nothing. | Design 325-328 | | read-started agent | |
+| N2 | no | gap | this branch | Closed: the order, and every Detent artifact before the tag. | Design 345-347 | | split complete | |
+| N3 | no | gap | this branch | Closed: consensus, not pki; one prefix builder; `control.sock`. | Design 98-110, 337 | | one mechanism with Xapiand | |
+| N4 | no | gap | this branch | Closed: `fenced_session` exits 1 naming the remedy. | Design 376-379 | | producer session recovery | |
+| N5 | no | nit | this branch | Closed: C3 checks that `--status` never founds and that an explicit absent `--config` stays refused. | Design 353 | | founding lifecycle | |
+| N6 | no | nit | this branch | Closed: the fixed principal `agent`. | Design 315, 325 | | founded credentials valid | |
+| N7 | no | nit | this branch | Closed: the founded directory holds secrets, and on macOS it sits inside `C`. | Design 389-390 | | secrets placement | |
+| N8 | no | defect | main | A hunt candidate in the journal, unchanged: the lookup's fallback to the system file. | Journal "Hunt candidates" | Hunt row for the lead | system configuration fallback | |
+| N9 | no | gap | this branch | Closed for user mode: C7 drops the RPM's `detent-agent.json`. Under `--system`, that removal causes B9. | Design 267-270 | C7's user-mode RPM e2e | packaging one layout | |
+| N10 | no | gap | this branch | Closed for starts. B10 is its class for `--status`. | Design 33-36 | C3's checks | founding additive | |
+| N11 | no | gap | this branch | Closed: checks that the notAfters are equal. | Design 351, 353 | C1 and C3 tests | certificate lifetime | |
+| N12 | no | defect | this branch | Closed: C3's start-time expiry warning. | Design 115-119, 353 | C3 test | certificate lifetime | |
+| N13 | no | gap | this branch | Closed: the launchd and rc.d restart loop. | Design 272-274, 451 | | system founding | |
+| N14 | no | gap | this branch | Closed: one mode per platform. | Design 446-451 | | packaging one layout | |
+| N15 | no | nit | this branch | Closed: the model's scenarios are stated as they run. | Design 210-228; model 12-23 | | founding lifecycle | |
+| N16 | no | gap | this branch | Closed: validity is founding's default, not a contract. | Design 120-129, 365-367 | | certificate lifetime | |
+| N17 | no | gap | this branch | Closed: step 1 makes the lookup again, and C3 tests a start held after `process::parse`'s lookup. | Design 156-160, 353 | C3's read-order test | founding lifecycle | |
+| N18 | no | nit | this branch | Closed. Presence is by `lstat`, so a link at `S/founded` is refused (design 47). `PosixIO` opens `S/.founding` with `O_NOFOLLOW` (`posix.h:94-104`). | Design 47; `posix.h:94-104` | C3's dangling-link check | founding lifecycle | |
+| N19 | no | defect | this branch | The path table and C7's File Permissions row give `ca.pem` and `node.pem` mode `0644` (design 143, 282). Step 6 publishes the four identity files in one consensus `publish` through one `PosixIO` (design 170-171), and a `PosixIO` creates every file at its single artifact mode (`posix.h:78-89`). At `0644`, `stage` refuses the keys (`admission_join.h:415-416`). Xapiand's identity, the mechanism D239 reuses, is all `0600` (`Joined::save`, `admission_join.h:801-803`; Xapiand `identity.cc:380-383`). | The lines cited | Make the certificates `0600`, as Xapiand's are. `S/founded/tls` is `0700`, so `0644` exposes nothing more. The alternative is two publishes through two IOs. C3's `stat` mode check follows the text. | founded file modes | |
+| N20 | no | gap | this branch | The file sets omit build and CI files the changes need. CMake lists sources and tests explicitly. C3's `founding.{hh,cc}` need `src/detent_authority/CMakeLists.txt` or `src/CMakeLists.txt:124-125`, and its `test_founding*` need `tests/detent_authority/CMakeLists.txt`. C4's `test_set*` need `tests/detent_agent/CMakeLists.txt`. C3's RPM-container check and C7's "a CI job" need a named workflow (`.github/workflows/rpm.yml` or `release-services.yml`). | `src/detent_authority/CMakeLists.txt:1-30`; `tests/detent_authority/CMakeLists.txt:1-25`; design 339-343 | Name those files in C3, C4 and C7. | split complete | |
+| N21 | no | defect | this branch | Under `--system`, nothing checks that founding runs as `S`'s owner. A root start (`sudo detent-authority --system`) passes every row, because a `PosixIO` admits a directory root owns (`posix.h:109-112`). It founds a root-owned `S/founded` (`0700`) inside the account's `S` and serves as root. Afterwards the unit, as `detent`, cannot search that directory: the lookup throws, and the unit exits 1 every 2 s (`detent-authority.service:18-19`). systemd's `StateDirectory` ownership fix-up does not reach it, because `S` itself stays the account's. Release 1 already has this hazard for a root run's store (`service_runtime.cc:926-929`), so that half is a hunt candidate. | The lines cited; reasoned, not run | Under `--system`, founding requires the effective user to own `S`. Otherwise it is refused with `EX_CONFIG` naming `S`'s owner, before any write. C3 test: a start whose effective user does not own `S` writes nothing. | system founding principal | |
+| N22 | no | gap | this branch | D1's lost-configuration row reads only `S/authority`. When `S/authority.history` holds files and `S/authority` is absent, founding goes ahead, and the release 1 path attaches the old history to the new store (`service_runtime.cc:946,985-988`). No crash leaves that state: release 1 creates both directories and syncs `S` before it writes either (`:923-944`). Only a partial removal does, and the design's own undo removes both (design 64-65). | The lines cited | The row reads both names. One C3 test. | lost configuration | |
+| N23 | no | nit | this branch | The lifecycle preamble says founding creates nothing in `C`, "not `C` itself" (design 134). In macOS user mode `S` is `C/state` (`config.cc:59-60`), so founding creates `C` when it is absent. Yet D1 says "that one directory" (design 50-51), and C3's check says "only `C/state`" (353). Release 1's agent does the same through `provision_directory`, which creates every missing ancestor at the store's mode and syncs each parent (`directory.cc:73-129`). | The lines cited | State this in the preamble. C3 creates `S` through `provision_directory`, release 1's one way, rather than a new mkdir and parent sync. | founding lifecycle | |
+| N24 | no | nit | this branch | C7 runs the brew service's agent with no `--config` (design 343). launchd does not hand the shell's `XDG_*` variables to it. So when the shell sets `XDG_STATE_HOME`, founding goes where the service never looks. The service then repeats "no source configured" under `keep_alive` (`detent.rb:57-62`), and `detent get` starts its own agent. | The lines cited | C7's caveats say so, or the service names the state directory. | packaging one layout | |
 
 Blocking: yes or no. Kind: defect (wrong behavior), gap (unproven claim or missing test), nit. A
 failing probe is blocking until root-caused to a finding whose fix has a fails-without test. A
@@ -199,14 +251,17 @@ there.
 
 ## Not run
 
-- Nothing is built, and the tests B7, B8, N17 and N18 name are C3's. The staging in my probe is a
-  transliteration of consensus's publish (`admission_join.h:405-456`), not a run of it. The deletion
-  of an existing `<name>.new` is consensus's stated contract (`:406`, "over a failed save's
-  leftover").
-- An I/O failure is not an event in the model or my probe. Its state (the seed durable, `C` partial,
-  the staged files removed) is a kill's, which probe part 3 covers.
-- systemd, launchd and rc.d were not run, so `Restart`, `ReadWritePaths` and the restart loop rest on
-  the unit files (C7's e2e runs them).
-- `campaign status` shows no CI run and no docs check at fd398ad2. The diff is design-only and was
-  not examined further.
+- These jobs were still queued at 20:51, when this round ended, behind the host's light holds:
+  - the model job 261221-201217-aa137e;
+  - probes 261221-202950-ca0465 and 261221-202952-462907.
+
+  B9 and B10 stand on the lines they cite. The next round reads these three results first: a
+  failing probe is blocking until it is root-caused, and A3 waits on the model job.
+- Nothing is built. Every test named belongs to C3, C5 or C7.
+- The probe stands in for another account with a non-root owner at mode `0000`; it never runs as a
+  second account. It runs release 1's idiom, not C3's code, which is not written yet.
+- N21 is reasoned from the unit, `posix.h` and the lookup; I did not run it as root.
+- systemd, launchd, rc.d and brew services were not run. Neither was rename or flock on a directory
+  under Linux: C3's check runs them on Linux CI.
+- `campaign status` shows no CI run and no docs check at ee9efd05. The diff is design-only.
 - Session title: this is a subagent run, not a `claude -n` session.
