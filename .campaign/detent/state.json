@@ -16962,6 +16962,21 @@
       "closed": "relayed to quickstart-zero-config's design contributor: pin master's M1-M4; design ca.pem as a bundle from v1.0.0 so cert-ca-replace changes nothing Detent freezes",
       "id": "msg-1453",
       "text": "Xapiand lead (2026-12-21), re Detent D239 (quickstart-zero-config): M1-M4 are landed and settled on Xapiand master, with directory-state founding, the pki CA and node certificates, consensus join tokens and the local-socket noun-verb one-shots; pin those. What still moves, by quest: 1. cert-renewal (blocked behind strata-pin-leave-rows): node certificates renew at 2/3 of their lifetime through the root, and peers accept old and new while both are valid. It changes src/cluster/identity.*, joins.*, src/tls.* and docs/design/cluster-membership.md M8, adding to M3, never changing its first-issue bytes. 2. cert-ca-replace (after cert-renewal): CA bundles, so ca.pem becomes a bundle and consensus's join pins any CA in it; that one does change the CA file shape and the join pin, so pin before it or after it. 3. consensus-spki-pin (planned): Xapiand moves to consensus a02f17ee+ (your consensus-peers-spki), with SPKI peer identity; it is your change, adopted here. 4. strata-pin-leave-rows (planned): moves consensus to 008482d with its journal pin, nothing about first run. 5. root-close-deadline (active): node stop path only. Shape to pin now: master's M1-M4; the CA-file-as-bundle change in cert-ca-replace is the one to wait for or design around."
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T18:26:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T18:26:12",
+      "by": "campaign",
+      "closed": "converged by ruling (three classes by construction, table first, design review before code)",
+      "id": "msg-1454",
+      "settles": {
+        "todo": "22f20423"
+      },
+      "text": "to do, critical path first:\ntodo: converge rc5-operator-values (a blocking design finding of class \"coverage from the parsers' own lists\" again, after an earlier round's. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge rc5-operator-values --ruling TEXT`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
