@@ -16992,6 +16992,21 @@
         "todo": "1fe38f27"
       },
       "text": "to do, critical path first:\ntodo: review rc5-operator-values (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set rc5-operator-values status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T19:23:52",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T19:23:52",
+      "by": "campaign",
+      "closed": "resumed frames-next-slot-flake contributor with A1/A2/A3 results; A2 split into three light jobs",
+      "id": "msg-1456",
+      "settles": {
+        "todo": "f87bf260"
+      },
+      "text": "to do, critical path first:\ntodo: resume frames-next-slot-flake (its journal waits on jobs 261221-182919-54f12d, 261221-182923-ba62f0 and 261221-182926-ac2789, which ended (done, timeout) 1 min ago; new): `campaign status frames-next-slot-flake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
