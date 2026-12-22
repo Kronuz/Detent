@@ -17347,6 +17347,18 @@
       "closed": "ruled in D248 (Detent:0fa9379e)",
       "id": "msg-1477",
       "text": "agent-default-source: one more file: src/CMakeLists.txt line 94, detent_managed_agent gains 'PRIVATE detent_cli' (managed_host.cc now calls the door's provision_state_dir for D4; test_managed_readiness links detent_managed_agent alone and fails to link without it). Free now (state-door landed; cli-set is only planned)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T16:49:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T16:49:54",
+      "by": "authority-founding",
+      "closed": "ruled in D249 (Detent:HEAD): ten-year leaf; file set extended",
+      "id": "msg-1475",
+      "text": "authority-founding: please extend the file set by src/detent_cli/config.hh (one shared name for S/founded between config.cc's candidate and founding.cc), docs/mechanisms/authority-founding.md (new how-it-works note), and A3's docs/mechanisms/operator-input-freeze.md and tests/release/** (as state-door needed). Also N1: the verifier list and the leaf-lifetime question are in the journal's Blocked on (recommendation: D7's ten years; coded behind kLeafLifetime). Code inside the set goes on meanwhile."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
