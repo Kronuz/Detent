@@ -5,7 +5,7 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus transport `publish` (include/consensus/transport/admission_join.h:414-439) refuses an empty file list and a bad file name by `std::system_error` as its contract says, instead of crashing (SIGSEGV on an empty list) or throwing `std::invalid_argument`; no write leaves the directory in either case.
 
 ## Acceptance criteria
 
@@ -14,23 +14,24 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 (a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
 (CI green at the landed commit) when no job can show it.
 
-- A1 <criterion>: <evidence>
+- A1 An empty list refuses with `std::system_error` and writes nothing; a bad name (empty, `.`, `..`, a slash, a NUL) refuses with `std::system_error` and writes nothing: tests in test/transport checking the exception type and the directory's contents, each with a `--fails-without` job at the current code, tagged `--for A1`.
+- A2 The class is swept: every entry of the publish/stage path that validates caller input is listed in the journal with its error type, each matching the contract: the journal's table, tests tagged `--for A1`.
+- A3 The suite passes: the suite check.
+- A4 [ci] CI is green at the landed commit.
+- A5 [artifact] CHANGELOG.md records the refusal change.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D152: a test's check is never loosened. consensus-founding (landed consensus:e2f9550) made publish public; Xapiand's membership_root.cc uses it, so the contract's error type is what callers already catch.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Tests and internal code; nothing waits on a review.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.

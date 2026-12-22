@@ -5,7 +5,7 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Authority storage initialization keeps a Fenced outcome's reason: the init loop at src/detent_authority/service_runtime.cc:1036-1048 checks the fence before it discards network actions, so a fence already drained still reaches the startup error with its reason, as freebsd-storage-policy made replay and the leader wait do.
 
 ## Acceptance criteria
 
@@ -14,23 +14,23 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 (a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
 (CI green at the landed commit) when no job can show it.
 
-- A1 <criterion>: <evidence>
+- A1 A fence drained during storage initialization fails startup naming its reason: a new test in tests/detent_authority, with a `--fails-without` job at the current order (the discard before the check), tagged `--for A1`.
+- A2 The class is swept: every loop in service_runtime.cc that drains actions before a fence check is listed in the journal with file:line, and each such site has a test or is shown not to drop a reason: the journal's table, each test tagged `--for A1`.
+- A3 The suite passes: the suite check.
+- A4 [ci] CI is green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D152: a test's check is never loosened. Lead: the fix keeps the outcome's existing reason text; no new operator input or exit.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Tests and internal code; nothing waits on a review.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
