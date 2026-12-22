@@ -51707,6 +51707,48 @@
       "updated": "2026-11-20T17:45:29",
       "worktree": ""
     },
+    "operator-input-doors": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_cli/**",
+        "src/detent_agent/main.cc",
+        "src/detent_agent/config.cc",
+        "src/detent_agent/config.hh",
+        "src/detent_authority/main.cc",
+        "src/detent_relay/main.cc",
+        "include/detent/json_fields_internal.hh",
+        "tests/detent_cli/**",
+        "tests/release/**",
+        "tests/CMakeLists.txt",
+        "docs/mechanisms/operator-input-freeze.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [
+        "rc5-operator-values"
+      ],
+      "provides": [
+        "detent:operator-inputs"
+      ],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
+      "updated": "2026-12-21T21:05:29"
+    },
     "pack-scrub-hash-count": {
       "accepted": {},
       "after": [],
