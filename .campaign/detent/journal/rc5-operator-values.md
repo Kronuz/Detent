@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: waiting on jobs 261222-064609-37ee82 261222-064416-8aef46 261222-064423-98f784 261222-064431-2700ce 261222-064442-a66f42 261222-064454-1f14a1 261222-064506-2a5103 261222-064517-913513 261222-064529-987f81 261222-064540-0a0854 261222-064627-3d4fe8 261222-064628-643c5c 261222-064629-65f9f6 261222-064630-30cac8
+State: ready for review (round 4, D245 R1-R4: every job passed at 36c2bae1; awaiting the design re-review)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,24 +30,20 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read every job's log whole when they end: suite 261222-064609-37ee82 (A4, A8); the nine mutants (A8,
-   `--fails-without`, each must die on a value line); the A4 reruns at 36c2bae1 behavior.sh
-   261222-064627-3d4fe8 (MAIN 5fe8ac56), build 261222-064628-643c5c, account_probe 261222-064629-65f9f6,
-   carry_default 261222-064630-30cac8. Then paste brief's Evidence table and the lead's design re-review.
+1. The lead's design re-review of round 4 (brief's converge item); fold its findings by id.
 
-Pending at 36c2bae1 (code c1e9fefb, patches bcdf11d6):
-- managed_run_default_settings against test_release_config_effective: 261222-064416-8aef46
-- managed_settings_ignores_daemonize against test_release_config_effective: 261222-064423-98f784
-- authority_max_clients_implicit against test_release_config_effective: 261222-064431-2700ce
-- relay_max_clients_implicit against test_release_config_effective: 261222-064442-a66f42
-- managed_view_records_copy against test_release_config_effective: 261222-064454-1f14a1
-- managed_view_namespaces_copy against test_release_config_effective: 261222-064506-2a5103
-- managed_view_strings_copy against test_release_config_effective: 261222-064517-913513
-- managed_view_overrides_copy against test_release_config_effective: 261222-064529-987f81
-- authority_configuration_group_copy against test_release_config_effective: 261222-064540-0a0854
-
-Differential 261222-062113-670186 (A4 by reading, not by tag): part A 207 of 207; part B's one difference
-is D245's expected one (the entry above).
+Round 4 examined at 36c2bae1 (code c1e9fefb, patches bcdf11d6), every log grepped whole: suite
+261222-064609-37ee82 258/258; behavior.sh 261222-064627-3d4fe8, account_probe 261222-064629-65f9f6,
+carry_default 261222-064630-30cac8 exit 0; 9 of 9 MUTANT KILLED on value lines:
+managed_run_default_settings 261222-064416-8aef46 (`process.shutdown_timeout_ms: 30000 became 35000`),
+managed_settings_ignores_daemonize 261222-064423-98f784 (`process.detach: true became false`),
+authority_ and relay_max_clients_implicit 261222-064431-2700ce, -064442-a66f42
+(`process.max_clients_explicit: true became false`), managed_view_records/namespaces/strings/overrides_copy
+261222-064454-1f14a1, -064506-2a5103, -064517-913513, -064529-987f81 (`view_limits.*` lines),
+authority_configuration_group_copy 261222-064540-0a0854 (`configuration: @GROUP@ became @CLUSTER@`).
+Differential 261222-062113-670186 at 1a94cb93 (same dumper code): A 207/207; B 38/39, the one
+difference D245's expected `-process.shutdown_timeout_ms=35000` on `agent agent-plain.json` (exit 1 by
+the script's rule; cited by reading, not by tag). The round-4 table is in the history file (trimmed).
 
 ## Blocked on
 
@@ -61,8 +57,8 @@ fails-without result that still holds.
 
 | Criterion | Evidence |
 |---|---|
-| A4 | 261222-034134-9a4b40, 261222-034329-1794db |
-| A8 | 261222-034134-9a4b40; fails without: 261221-150121-ddd589, 261221-150125-89035c, 261221-150129-709263, 261221-150133-3cf058, 261221-150137-1079d4, 261221-150142-f90370, 261221-150146-9fca54, 261221-150150-f7862c, 261221-172624-fb9552, 261221-172627-29ea69, 261221-172630-3552cd, 261221-172633-863dcf, 261221-172637-ad5a94, 261221-172640-c47e1d, 261221-172644-f06138, 261221-172647-f442ce, 261221-172654-9e4f3b, 261221-172658-4a48fb, 261221-172703-dbd1dc, 261221-172707-9fe9aa, 261221-172715-d5176e, 261221-172718-67475b, 261221-172727-47262e, 261221-172737-e5306f, 261221-215218-b0ce5f, 261221-215221-6b0a5f, 261221-215225-dc92f2, 261221-215229-00b136, 261221-215233-e5f997, 261221-215237-f1e618, 261221-215242-e28738, 261221-215246-0828d9, 261221-215249-569c38, 261221-215253-40c28b, 261221-215256-42be17, 261221-215300-35fe82, 261221-215304-54cef0, 261221-215307-d35c39, 261221-215310-9ecfa5, 261221-215312-611dea, 261221-215315-5b3a28, 261221-215318-262668, 261221-215320-de4c60, 261221-215323-33cf23, 261221-215325-30a986, 261221-215342-cf73ef, 261221-215345-8bb04b, 261221-215348-23cd4c, 261221-215351-929ed7, 261222-034147-9e1f2c, 261222-034152-2e4dbb, 261222-034156-0eeef7, 261222-034201-af7f03, 261222-034206-fa9890, 261222-034210-849bcf, 261222-034215-a591e8, 261222-034219-ba5ccf, 261222-034224-4accfb, 261222-034228-d90ebb, 261222-034232-f19a26, 261222-034237-1cb019, 261222-034241-2e4721, 261222-034246-12ffba, 261222-034250-19f10f, 261222-034255-a7f1a6, 261222-034259-62ed41, 261222-034304-bc4548, 261222-034308-e9ee5c, 261222-034313-51f7ab, 261222-034318-949615 |
+| A4 | 261222-064609-37ee82, 261222-064627-3d4fe8, 261222-064629-65f9f6, 261222-064630-30cac8 |
+| A8 | 261222-064609-37ee82; fails without: 261221-150121-ddd589, 261221-150125-89035c, 261221-150129-709263, 261221-150133-3cf058, 261221-150137-1079d4, 261221-150142-f90370, 261221-150146-9fca54, 261221-150150-f7862c, 261221-172624-fb9552, 261221-172627-29ea69, 261221-172630-3552cd, 261221-172633-863dcf, 261221-172637-ad5a94, 261221-172640-c47e1d, 261221-172644-f06138, 261221-172647-f442ce, 261221-172654-9e4f3b, 261221-172658-4a48fb, 261221-172703-dbd1dc, 261221-172707-9fe9aa, 261221-172715-d5176e, 261221-172718-67475b, 261221-172727-47262e, 261221-172737-e5306f, 261221-215218-b0ce5f, 261221-215221-6b0a5f, 261221-215225-dc92f2, 261221-215229-00b136, 261221-215233-e5f997, 261221-215237-f1e618, 261221-215242-e28738, 261221-215246-0828d9, 261221-215249-569c38, 261221-215253-40c28b, 261221-215256-42be17, 261221-215300-35fe82, 261221-215304-54cef0, 261221-215307-d35c39, 261221-215310-9ecfa5, 261221-215312-611dea, 261221-215315-5b3a28, 261221-215318-262668, 261221-215320-de4c60, 261221-215323-33cf23, 261221-215325-30a986, 261221-215342-cf73ef, 261221-215345-8bb04b, 261221-215348-23cd4c, 261221-215351-929ed7, 261222-034147-9e1f2c, 261222-034152-2e4dbb, 261222-034156-0eeef7, 261222-034201-af7f03, 261222-034206-fa9890, 261222-034210-849bcf, 261222-034215-a591e8, 261222-034219-ba5ccf, 261222-034224-4accfb, 261222-034228-d90ebb, 261222-034232-f19a26, 261222-034237-1cb019, 261222-034241-2e4721, 261222-034246-12ffba, 261222-034250-19f10f, 261222-034255-a7f1a6, 261222-034259-62ed41, 261222-034304-bc4548, 261222-034308-e9ee5c, 261222-034313-51f7ab, 261222-034318-949615, 261222-064416-8aef46, 261222-064423-98f784, 261222-064431-2700ce, 261222-064442-a66f42, 261222-064454-1f14a1, 261222-064506-2a5103, 261222-064517-913513, 261222-064529-987f81, 261222-064540-0a0854 |
 
 Round 2's examined jobs: the history file (round 2 follow-up).
 
@@ -71,20 +67,14 @@ two mentions (replicated-commands row and the pinned libraries' version fields).
 
 ## Result
 
-Round 3 (D244, architecture review 68de23ef sections 3.1-3.4):
-- R1: `scratch_root` (tests/release/services/scratch.sh, `pwd -P`) replaces the twelve logical-path
-  sites; config_selftest runs the golden check and launch.sh from a symlinked start directory.
-- R2: the dump half of D5 is gone (dumper launch, 36 golden lines, `exec:`); get/--reader-validation is
-  a `-` row; get's PATH is an exclusion naming operator/detent-launch.txt; the dumper import check
-  refuses fork/vfork/execv*/posix_spawn*.
-- R3: tests/release/compat/launch.sh + launch_recorder.c record the shipped detent's launch whole
-  (started, argv, whole env) under `env -i`; goldens operator/detent-launch.txt (7 cases) and
-  detent-launch-store.txt (3); run by test_release_operator.
-- R4: `managed_run`/`managed_settings` (src/detent_agent/main.cc) feed run_agent and the dumper; rows
-  managed/--system (artifact_mode=420) and managed/--initialize-managed (open_mode=0).
-- R5: docs/mechanisms/operator-input-freeze.md Boundary rewritten, the dumper's derivations table, the
-  census of main's consumers with Held-by filled.
-Open: design re-review; main's glue and run(configure(...)) stay operator-input-doors A5's.
+Round 4 (D245, architecture r3 76e42429 section 4): R1 the dumper's agent role reads
+`managed_run(p, args).settings` (`process.detach`, `process.shutdown_timeout_ms`, or
+`process.managed_run=refused: ...`), its own `managed_settings` call gone; R2
+`process.max_clients_explicit` for the authority and relay, rows `--max-clients:minimal`; R3
+`view_limits.records/.namespaces/.strings/.overrides` and the authority's `configuration` as lines; R4
+docs/mechanisms/operator-input-freeze.md: the Boundary over fields, the census of fields, D3, the
+consumers' rows (run_managed's own loader call held by nothing: design r5 N1). Open: design re-review;
+the compile-checked printing is operator-input-doors A5's.
 
 ## Resume (for a fresh contributor)
 
