@@ -1,6 +1,6 @@
 # state-door: journal
 
-State: waiting on jobs 261222-134249-39cefd 261222-134258-1422a7 261222-134300-b7bde5 261222-134309-213eb3
+State: ready for review
 Quest: .campaign/detent/quests/state-door.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -75,7 +75,8 @@ One entry (a `-` bullet) per step, newest last; the live part stays under about 
 
 ## Next
 
-1. When the file set is extended: commit the code (worktree, uncommitted), State "ready for
+1. The lead: security review; A4 waits on CI's macOS jobs (see Result). Done below this line:
+   when the file set is extended: commit the code (worktree, uncommitted), State "ready for
    review", then jobs: `campaign verify state-door --for A2`; `--for A1` the plain test
    (`tests/ctest_mutant.sh - test_state_door`) and one `--for A1 --fails-without` per mutant
    (`tests/ctest_mutant.sh tests/detent_cli/test_state_door_mutant_<m>.patch test_state_door`);
@@ -102,13 +103,38 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261222-134258-1422a7; fails without: 261222-124459-7f9573, 261222-124502-4bb385, 261222-124504-05ccfb, 261222-124506-9c92b1, 261222-124508-d1850b, 261222-124510-7f8b77, 261222-124512-fae204, 261222-124515-7c0dbd, 261222-124517-7f05d5 |
+| A2 | 261222-134249-39cefd |
+| A3 | 261222-134300-b7bde5, 261222-134309-213eb3 |
+| A4 | <CI at b91a7000b146: failed: CI (failure)>: only macos-arm64 and bindings-macos-15, cancelled, as at main's 39ef3502 (run 51126699585); RPM run 51152400864 green, its state-door job 34 PASS, 0 FAIL |
+
+Examined beside the table: round 1's A1 plain 261222-124447-609f57, census 261222-124519-264c7f,
+release 261222-124521-513e93 and suite 261222-124444-b49d31 (passed at e3cd6ebf, superseded by
+the fix round); census baselines at main 261222-122015-0f7799 and 261222-122016-fe1be6 (the latter
+fails at main: doors.sh's line-number expectation is stale, msg-1467); iteration jobs
+261222-120426-7e37df, 261222-120848-6dead7 (sweep script bug, no verdict), 261222-121318-6db5b3,
+261222-121459-52b458 (sdk configure fails at main's tests/detent_relay:131). Messages: msg-1466,
+msg-1467, msg-1469 answered by the lead's file-set extensions (Detent:a54b1bd0 and after).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+The state directory's door (C3a), at e9cb3f41 (merged with main at c0016aad):
+- src/detent_cli/config.{hh,cc}: `locate_state_dir` (never throws), `read_state_dir` (own with a
+  descriptor, absent, or foreign with the reason, decided on the O_NOFOLLOW|O_DIRECTORY descriptor:
+  owner `Host::uid`, no group or other write), `provision_state_dir` (R1, then
+  `provision_directory` in user mode or `open_directory` under --system, then R2 on the returned
+  descriptor; `config_error` naming S), `kRootRemedy`; `config_error` moved here from descriptors.hh.
+- include/detent_local/directory.hh, directory.cc: `descriptor()`, `open_directory`; directory.cc
+  now its own library `detent_local_directory`.
+- src/detent_authority/main.cc: the no-file start refusal gives root 64 plus R1's line, and an S
+  that opens and is not the caller's own 78 naming it; otherwise release 1's 64.
+- Tests: tests/detent_cli/test_state_door (checks 1-13, 9 mutants each killed), 
+  test_state_door_container.sh in rpm.yml's new state-door job (34 checks as root and as a second
+  login user, green in run 51152400864). Suite 260/260, release goldens 15/15, census equal to
+  main's (imports per object; own env reads per file).
+- Docs: docs/mechanisms/state-door.md (new); operator-input-freeze.md gains the door's rows.
+- Open: CI's macOS jobs cancel at main too (lead's); doors.sh's stale expectation (msg-1467);
+  the tests-on sdk configure failure at main (msg-1467); the hunt row stays open for C5 (ruling 7).
 
 ## Rulings I made
 
