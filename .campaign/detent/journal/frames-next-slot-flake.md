@@ -94,7 +94,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261221-192530-efd160 (fails-without: the base test at ce43bbb1's load, 2 streams + 6 loops, failed 2 of 8 runs: S2 `not_ready` while S1 streamed, and `outcome_unknown` in setup; cause service_runtime.cc:603-614, :1330-1331) |
+| A1 | 261221-192530-efd160, 261221-192533-a387b1 (fails-without at the base, and the fixed test under the same load;: the base test at ce43bbb1's load, 2 streams + 6 loops, failed 2 of 8 runs: S2 `not_ready` while S1 streamed, and `outcome_unknown` in setup; cause service_runtime.cc:603-614, :1330-1331) |
 | A2 | 261221-192533-a387b1, 261221-192537-5b73d6, 261221-192541-e918dd (fixed test, 54 of 54 runs under the same load) |
 | A3 | 261221-192545-29dd99 |
 | A4 | CI green at the landed commit |
