@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: waiting on jobs 261222-034134-9a4b40 261222-034147-9e1f2c 261222-034152-2e4dbb 261222-034156-0eeef7 261222-034201-af7f03 261222-034206-fa9890 261222-034210-849bcf 261222-034215-a591e8 261222-034219-ba5ccf 261222-034224-4accfb 261222-034228-d90ebb 261222-034232-f19a26 261222-034237-1cb019 261222-034241-2e4721 261222-034246-12ffba 261222-034250-19f10f 261222-034255-a7f1a6 261222-034259-62ed41 261222-034304-bc4548 261222-034308-e9ee5c 261222-034313-51f7ab 261222-034318-949615 261222-034329-1794db
+State: ready for review (round 3, R1-R5 under D244: all 23 jobs passed at f759e47a; awaiting the design re-review)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -48,32 +48,16 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read every job's log whole when they end: the suite 261222-034134-9a4b40 (A4,A8), the 21 mutants
-   (A8, `--fails-without`), differential 261222-034329-1794db (A4: 207 vectors and the dumpers' 39 cases
-   equal main's). Then the lead's design re-review of the round.
+1. The lead's design re-review of round 3 (brief's converge item); fold its findings by id.
 
-Pending at f759e47a (code d4189512, mutants eb27bc5a, main 54d1f583 merged):
-- scratch_root_logical against test_release_config_selftest: 261222-034147-9e1f2c
-- dumper_starts against test_release_dumper_hermetic: 261222-034152-2e4dbb
-- get_validation_refused against test_release_config_effective: 261222-034156-0eeef7
-- get_launch_no_path against test_release_operator: 261222-034201-af7f03
-- launch_drops_generation_dir against test_release_operator: 261222-034206-fa9890
-- launch_sibling_ignored against test_release_operator: 261222-034210-849bcf
-- start_scrubs_environment against test_release_operator: 261222-034215-a591e8
-- launch_reader_validation_dropped against test_release_operator: 261222-034219-ba5ccf
-- get_never_starts against test_release_operator: 261222-034224-4accfb
-- start_unsets_locations against test_release_operator: 261222-034228-d90ebb
-- start_unsets_managed_config against test_release_operator: 261222-034232-f19a26
-- start_drops_generation_dir against test_release_operator: 261222-034237-1cb019
-- get_starts_under_system against test_release_operator: 261222-034241-2e4721
-- get_starts_without_managed against test_release_operator: 261222-034246-12ffba
-- get_starts_with_value against test_release_operator: 261222-034250-19f10f
-- get_starts_on_missing against test_release_operator: 261222-034255-a7f1a6
-- managed_system_default against test_release_config_effective: 261222-034259-62ed41
-- managed_run_ignores_system against test_release_config_effective: 261222-034304-bc4548
-- managed_run_ignores_initialize against test_release_config_effective: 261222-034308-e9ee5c
-- managed_run_other_directory against test_release_config_effective: 261222-034313-51f7ab
-- managed_settings_drops_timeout against test_release_config_effective: 261222-034318-949615
+Round 3 examined at f759e47a (code d4189512, mutants eb27bc5a, main 54d1f583 merged), every log
+grepped whole: suite 261222-034134-9a4b40 258/258 passed; differential 261222-034329-1794db "A: 207 of
+207 vectors identical", "B: 39 of 39 identical"; 21 of 21 mutants MUTANT KILLED on a record or value
+line (operator mutants: "the record of detent get's agent start differs"; managed rows:
+`artifact_mode: 420 became 384`, `open_mode: 0 became 1`, `directory: .../state/detent/agent became
+.../state/detent`, `process.shutdown_timeout_ms: 30000 became ...`; scratch_root_logical: the launch
+cases from the symlinked start directory; dumper_starts: "the dumper imports _execvp _fork").
+Ids: the Evidence row's A8 fails-without list (the 261222-0341/0342/0343 ones).
 
 ## Blocked on
 
@@ -87,8 +71,8 @@ fails-without result that still holds.
 
 | Criterion | Evidence |
 |---|---|
-| A4 | 261221-230654-425b34, 261221-230527-cb5ab3 (passed at fb5e9e9972c4; ignores docs-only docs/mechanisms/operator-input-freeze.md), 261221-230700-06544a, 261221-230704-1daa13 |
-| A8 | 261221-230654-425b34; fails without: 261221-150121-ddd589, 261221-150125-89035c, 261221-150129-709263, 261221-150133-3cf058, 261221-150137-1079d4, 261221-150142-f90370, 261221-150146-9fca54, 261221-150150-f7862c, 261221-172624-fb9552, 261221-172627-29ea69, 261221-172630-3552cd, 261221-172633-863dcf, 261221-172637-ad5a94, 261221-172640-c47e1d, 261221-172644-f06138, 261221-172647-f442ce, 261221-172654-9e4f3b, 261221-172658-4a48fb, 261221-172703-dbd1dc, 261221-172707-9fe9aa, 261221-172715-d5176e, 261221-172718-67475b, 261221-172727-47262e, 261221-172737-e5306f, 261221-215218-b0ce5f, 261221-215221-6b0a5f, 261221-215225-dc92f2, 261221-215229-00b136, 261221-215233-e5f997, 261221-215237-f1e618, 261221-215242-e28738, 261221-215246-0828d9, 261221-215249-569c38, 261221-215253-40c28b, 261221-215256-42be17, 261221-215300-35fe82, 261221-215304-54cef0, 261221-215307-d35c39, 261221-215310-9ecfa5, 261221-215312-611dea, 261221-215315-5b3a28, 261221-215318-262668, 261221-215320-de4c60, 261221-215323-33cf23, 261221-215325-30a986, 261221-215328-7d0516, 261221-215331-f484e2, 261221-215334-e32dcd, 261221-215336-535a0e, 261221-215339-484f33, 261221-215342-cf73ef, 261221-215345-8bb04b, 261221-215348-23cd4c, 261221-215351-929ed7 |
+| A4 | 261222-034134-9a4b40, 261222-034329-1794db |
+| A8 | 261222-034134-9a4b40; fails without: 261221-150121-ddd589, 261221-150125-89035c, 261221-150129-709263, 261221-150133-3cf058, 261221-150137-1079d4, 261221-150142-f90370, 261221-150146-9fca54, 261221-150150-f7862c, 261221-172624-fb9552, 261221-172627-29ea69, 261221-172630-3552cd, 261221-172633-863dcf, 261221-172637-ad5a94, 261221-172640-c47e1d, 261221-172644-f06138, 261221-172647-f442ce, 261221-172654-9e4f3b, 261221-172658-4a48fb, 261221-172703-dbd1dc, 261221-172707-9fe9aa, 261221-172715-d5176e, 261221-172718-67475b, 261221-172727-47262e, 261221-172737-e5306f, 261221-215218-b0ce5f, 261221-215221-6b0a5f, 261221-215225-dc92f2, 261221-215229-00b136, 261221-215233-e5f997, 261221-215237-f1e618, 261221-215242-e28738, 261221-215246-0828d9, 261221-215249-569c38, 261221-215253-40c28b, 261221-215256-42be17, 261221-215300-35fe82, 261221-215304-54cef0, 261221-215307-d35c39, 261221-215310-9ecfa5, 261221-215312-611dea, 261221-215315-5b3a28, 261221-215318-262668, 261221-215320-de4c60, 261221-215323-33cf23, 261221-215325-30a986, 261221-215342-cf73ef, 261221-215345-8bb04b, 261221-215348-23cd4c, 261221-215351-929ed7, 261222-034147-9e1f2c, 261222-034152-2e4dbb, 261222-034156-0eeef7, 261222-034201-af7f03, 261222-034206-fa9890, 261222-034210-849bcf, 261222-034215-a591e8, 261222-034219-ba5ccf, 261222-034224-4accfb, 261222-034228-d90ebb, 261222-034232-f19a26, 261222-034237-1cb019, 261222-034241-2e4721, 261222-034246-12ffba, 261222-034250-19f10f, 261222-034255-a7f1a6, 261222-034259-62ed41, 261222-034304-bc4548, 261222-034308-e9ee5c, 261222-034313-51f7ab, 261222-034318-949615 |
 
 Round 2's examined jobs: the history file (round 2 follow-up).
 
@@ -97,8 +81,20 @@ two mentions (replicated-commands row and the pinned libraries' version fields).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect, the jobs behind it, what it leaves
-open. The mechanism is docs/mechanisms/operator-input-freeze.md.>
+Round 3 (D244, architecture review 68de23ef sections 3.1-3.4):
+- R1: `scratch_root` (tests/release/services/scratch.sh, `pwd -P`) replaces the twelve logical-path
+  sites; config_selftest runs the golden check and launch.sh from a symlinked start directory.
+- R2: the dump half of D5 is gone (dumper launch, 36 golden lines, `exec:`); get/--reader-validation is
+  a `-` row; get's PATH is an exclusion naming operator/detent-launch.txt; the dumper import check
+  refuses fork/vfork/execv*/posix_spawn*.
+- R3: tests/release/compat/launch.sh + launch_recorder.c record the shipped detent's launch whole
+  (started, argv, whole env) under `env -i`; goldens operator/detent-launch.txt (7 cases) and
+  detent-launch-store.txt (3); run by test_release_operator.
+- R4: `managed_run`/`managed_settings` (src/detent_agent/main.cc) feed run_agent and the dumper; rows
+  managed/--system (artifact_mode=420) and managed/--initialize-managed (open_mode=0).
+- R5: docs/mechanisms/operator-input-freeze.md Boundary rewritten, the dumper's derivations table, the
+  census of main's consumers with Held-by filled.
+Open: design re-review; main's glue and run(configure(...)) stay operator-input-doors A5's.
 
 ## Resume (for a fresh contributor)
 
