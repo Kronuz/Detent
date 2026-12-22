@@ -36636,11 +36636,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "nothing found: 100 plain repeats, 320 runs under load and a 100 ms stall past request_timeout all passed on macOS x86_64 (jobs 261222-004539-210663, 261222-005250-d71e25, 261222-005544-7d51bb); the CI log is gone (run 4968069646 returns 404); the hunt row stays open with the five uncaught asio::write sites (test_transport_https.cc:82,85,94,237,257)",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "dropped",
       "title": "macos-x86_64 test_authority_transport_https aborts on an uncaught write: Broken pipe",
-      "updated": "2026-12-22T00:42:02",
+      "updated": "2026-12-22T01:04:16",
       "worktree": "../Detent-wt/detent/hunt-https-broken-pipe"
     },
     "hunt-snapshot-catchup": {
