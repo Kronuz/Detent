@@ -357,10 +357,10 @@ def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple
     return covered
 
 
-def logger_environment(dumper: Dumper) -> None:
-    """Each daemon's `env logging` list against the getenv calls of the pinned logger's sources."""
+def logger_reads() -> set[str]:
+    """The getenv names of the pinned logger's sources: LOGGER_SOURCES, a harness input
+    (tests/CMakeLists.txt sets it), so each failure here is a setup one."""
     sources = [Path(d) for d in os.environ.get("LOGGER_SOURCES", "").split(os.pathsep) if d]
-    # The sources are a harness input (tests/CMakeLists.txt sets them): each failure here is setup.
     if not sources:
         raise SystemExit("FAIL config-effective: setup: LOGGER_SOURCES names no logger source directory")
     read: set[str] = set()
@@ -372,6 +372,11 @@ def logger_environment(dumper: Dumper) -> None:
                 read |= set(re.findall(r'getenv\("(\w+)"\)', path.read_text(encoding="utf-8")))
     if not read:
         raise SystemExit(f"FAIL config-effective: setup: no getenv call in LOGGER_SOURCES {os.pathsep.join(map(str, sources))}")
+    return read
+
+
+def logger_environment(dumper: Dumper, read: set[str]) -> None:
+    """Each daemon's `env logging` list against the getenv calls of the pinned logger's sources."""
     for role in ("authority", "relay", "agent"):
         listed = {name for kind, scope, accepted, _ in dumper.observed.get(role, [])
                   if kind == "env" and scope == "logging" for name in accepted}
@@ -439,6 +444,7 @@ def main(argv: list[str]) -> int:
             print(f"{item} -> {dumper.placeholders(value, key)}")
         return 0
     mode, dumper_path, corpus, root, golden, head_corpus = argv[:6]
+    logger = logger_reads() if mode in ("check", "record") else set()  # a setup failure, before any dump
     values = [tuple(a.split("=", 1)) for a in argv[6:]]
     dumper = Dumper(dumper_path, Path(root), values)  # type: ignore[arg-type]
     rows, excluded = read_table(Path(corpus) / "inputs.txt")
@@ -466,7 +472,7 @@ def main(argv: list[str]) -> int:
             out += [f"row/{row.id}: {k}={v}" for k, v in row_lines(row, dump, now[row.base]).items()]
         covered = coverage(dumper, Path(corpus), rows, excluded)
         if mode == "record":
-            logger_environment(dumper)
+            logger_environment(dumper, logger)
         if failures:
             print("\n".join(failures))
             return 1
@@ -521,7 +527,7 @@ def main(argv: list[str]) -> int:
                 fail(f"row {row.id} ({' '.join(row.tokens)}): {key}: {value} became {dump[key]}")
     covered = 0 if mode == "later" else coverage(dumper, Path(corpus), rows, excluded)
     if mode == "check":
-        logger_environment(dumper)
+        logger_environment(dumper, logger)
     if failures:
         print("\n".join(failures))
         return 1

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # shellcheck source-path=SCRIPTDIR
 # The release harness's own verdicts. A setup failure is never a kill: each script mutant.sh scores,
-# run so its setup fails (no C compiler for launch.sh's recorder, a missing golden or binary), prints
-# FAIL lines that are all setup ones, and fail_verdict (verdict.sh, mutant.sh's rule) reads any setup
-# line as no verdict. scratch_root prints one physical path with CDPATH exported. With GOLDEN_DIR,
+# run so its setup fails (no C compiler for launch.sh's recorder, a missing golden or binary, no
+# logger sources, a carry edit that matches nothing), prints FAIL lines that are all setup ones, and
+# fail_verdict (verdict.sh, mutant.sh's rule) reads any setup line as no verdict. scratch_root prints one physical path with CDPATH exported. With GOLDEN_DIR,
 # CORPUS, DUMPER and BINDIR the scripts run whole; without them, the rule and scratch_root only.
 #   harness_selftest.sh [GOLDEN_DIR CORPUS DUMPER BINDIR]
 set -uo pipefail
@@ -75,6 +75,10 @@ if [ $# -ge 4 ]; then
 	rm "$root/corpus-noop/detent-authority.json.bak"
 	setup_only "config_selftest.sh with a carry edit that matches nothing" -- "$here/config_selftest.sh" \
 		"$root/corpus-noop" "$golden/config-effective.txt"
+	for sources in "" "$root/absent" "$here/mutants"; do
+		setup_only "config_dump.sh with LOGGER_SOURCES='${sources#"$root"/}'" "LOGGER_SOURCES=$sources" -- \
+			"$here/config_dump.sh" "$dumper" "$corpus" "$golden/config-effective.txt"
+	done
 	mkdir "$root/empty-bin"
 	setup_only "cli_flags.sh without binaries" -- "$here/cli_flags.sh" "$golden/cli" "$root/empty-bin"
 fi
