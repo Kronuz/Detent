@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review (round 3 at eb27bc5a: R1-R5; code d4189512, mutants eb27bc5a)
+State: ready for review (round 3: R1-R5; code d4189512, mutants eb27bc5a, main merged after them)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
