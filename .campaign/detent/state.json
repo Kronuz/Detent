@@ -66,10 +66,10 @@
       "evidence": 13
     },
     "rc5-operator-values": {
-      "at": 1797926380.8980951,
+      "at": 1797941369.165923,
       "base": {
         "correctness": 4,
-        "design": 4
+        "design": 5
       },
       "decisions": [
         {
@@ -88,11 +88,17 @@
           "at": "2026-12-22T01:59:41",
           "was": "converge rc5-operator-values: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept rc5-operator-values design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-operator-values-architecture.md (templates/architecture.md), which the decision cites",
           "what": "ruling: D244 (Detent:424df19b) on architecture r2 (Detent:68de23ef): revert the dumper's launch, the dump holds the parse and the shipped binary's record holds A4's acts; one bounded round R1-R5 (review section 4) before the tag; main's 56 glue lines split to operator-input-doors as run(configure(host,args)); the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "76e4242946f8d31443f90cba5bb32aa1143149cb",
+          "at": "2026-12-22T06:09:30",
+          "was": "converge rc5-operator-values: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept rc5-operator-values design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-operator-values-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: D245 (fabb7628) on architecture r3 (Detent:76e42429): the boundary is over fields; the dumper's own managed_settings call is deleted, every input-written field of main's results gets a dump line (managed_run settings incl. detach, max_clients_explicit, five loader copies), the rest is in the doc's field census; one bounded round R1-R4; whole-struct compile check goes to operator-input-doors A5; the count resets after a design-lens APPROVE reviewed after it"
         }
       ],
-      "evidence": 5,
+      "evidence": 6,
       "ruling": {
-        "text": "D244 (Detent:424df19b) on architecture r2 (Detent:68de23ef): revert the dumper's launch, the dump holds the parse and the shipped binary's record holds A4's acts; one bounded round R1-R5 (review section 4) before the tag; main's 56 glue lines split to operator-input-doors as run(configure(host,args))"
+        "text": "D245 (fabb7628) on architecture r3 (Detent:76e42429): the boundary is over fields; the dumper's own managed_settings call is deleted, every input-written field of main's results gets a dump line (managed_run settings incl. detach, max_clients_explicit, five loader copies), the rest is in the doc's field census; one bounded round R1-R4; whole-struct compile check goes to operator-input-doors A5"
       }
     },
     "reader-shared-chain-flake": {
@@ -55678,7 +55684,7 @@
       "risk": "critical",
       "status": "review",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-22T01:59:41",
+      "updated": "2026-12-22T06:09:30",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {

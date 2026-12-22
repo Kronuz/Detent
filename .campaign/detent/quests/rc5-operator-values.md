@@ -41,6 +41,8 @@ Lead, 2026-12-21 (converge): ruling: Per the architecture review at Detent:de35b
 
 Lead, 2026-12-22 (converge): ruling: D244 (Detent:424df19b) on architecture r2 (Detent:68de23ef): revert the dumper's launch, the dump holds the parse and the shipped binary's record holds A4's acts; one bounded round R1-R5 (review section 4) before the tag; main's 56 glue lines split to operator-input-doors as run(configure(host,args)); the count resets after a design-lens APPROVE reviewed after it.
 
+Lead, 2026-12-22 (converge): ruling: D245 (fabb7628) on architecture r3 (Detent:76e42429): the boundary is over fields; the dumper's own managed_settings call is deleted, every input-written field of main's results gets a dump line (managed_run settings incl. detach, max_clients_explicit, five loader copies), the rest is in the doc's field census; one bounded round R1-R4; whole-struct compile check goes to operator-input-doors A5; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 None.
