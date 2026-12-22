@@ -124,3 +124,22 @@ link, fixed in 3b3f8933); census 261221-214725-258809, 261221-214731-55da8c (abo
   rows managed/--system and managed/--initialize-managed; the doc's Boundary, D3, D5, the dumper's own
   derivations, the census of consumers; README rows. Mutant patches come from
   .scratch/detent/rc5-operator-values/mkmutants3.py (and mkmutants.py for the five re-pointed) after commit.
+- Round 4 (D245, Detent:fabb7628; architecture r3 Detent:76e42429, section 4 R1-R4; design r5
+  Detent:adfce090 CHANGES). Main merged (5dbfecd0, campaign files only). Round 3 moved to the history
+  file. The architect's probes 261222-054405-51250c, -054406-5f4f4e, -054716-d43cb4: still queued, no
+  log at the start (never rerun); the round's own mutant jobs decide R3.
+
+| Row | Sites | Test | Mutants (each a `--fails-without` job, A8) |
+|---|---|---|---|
+| R1 agent role reads managed_run | config_dump.cc agent role: its `managed_settings(p, args)` call goes; `managed_run(p, args)` once, `process.shutdown_timeout_ms` and new `process.detach` from `.settings`; its refusal (none:agent, no managed source) printed as `process.managed_run=refused: <main's message>` in place of the two; `process.daemonize` stays load's | test_release_config_effective: agent/--daemonize KEYS gain `process.detach`; agent/--shutdown-timeout-ms and agent/key:shutdown_timeout_ms keep theirs; none:agent rows that place a managed file gain both lines; differential.sh rerun (A 207/207; B differs only on `agent agent-plain.json` with no DETENT_MANAGED_CONFIG) | managed_run_default_settings, managed_settings_ignores_daemonize (design r5's r5/patches/); managed_settings_drops_timeout stays killed |
+| R2 max_clients_explicit | config_dump.cc authority and relay roles: `process.max_clients_explicit`; inputs.txt rows authority/--max-clients:minimal and relay/--max-clients:minimal on the minimal bases, KEYS `process.max_clients process.max_clients_explicit` | test_release_config_effective (full bases print true, minimal false) | authority_max_clients_implicit, relay_max_clients_implicit (r5/patches/) |
+| R3 loader copies | config_dump.cc managed role: `view_limits.records`, `.namespaces`, `.strings`, `.overrides` (configuration.cc:186-189); authority role: `configuration` (node.configuration.configuration, service_options.cc:239); KEYS of managed/key:image_limits.records, .namespaces, .string_bytes, .overrides and authority/key:group gain them | test_release_config_effective | managed_view_records_copy, managed_view_namespaces_copy, managed_view_strings_copy, managed_view_overrides_copy, authority_configuration_group_copy (architecture r3's patches/) |
+| R4 doc | operator-input-freeze.md: the Boundary over fields (3.3), the census of fields (3.2) beside the census of consumers, D3's agent-role sentence, consumers' rows (run_managed's own loader call: design r5 N1) | the docs check; the design re-review counts fields | none |
+
+  Class (design r5 F1, F2; architecture r3 section 2), one line: every field of what main's own calls
+  return (`parse`, `load`, `managed_run`, the three loaders) is a dump line read from that value, or is
+  outside by one of four criteria the doc states. Sites: ManagedRun.settings (detach, shutdown_timeout:
+  R1), authority and relay Settings.max_clients_explicit (R2), ManagedOptions view_limits' four copies
+  and ServiceOptions node.configuration.configuration (R3); every other field is in the doc's census (R4).
+
+
