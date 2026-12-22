@@ -9,14 +9,35 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 1 code at consensus:7f580f5: `include/consensus/transport/founding.h` (new), `admission_join.h`
-  (public `IdentityFile`/`publish`, `SubjectAltNames`, `join_detail::sign_leaf` shared by `Issuer` and
-  `found_node`), `test/transport/founding_test.cc` (43 checks, passing locally), two mutants in
-  `test/transport/admission_mutants.py`, `docs/mechanisms/founding.md`, `admission.md` touched.
+- Round 2 (correctness F1) at consensus:e2f9550: `join_detail::host_name` checks each DNS name
+  label by label (RFC 1123: 1-63 LDH, no `-` at either end, no empty label or final dot, 253 in
+  all); the class sweep adds `join_detail::uri_text` (prefix) and `ca_name` (found_ca's CN);
+  founding_test value-checks every site; mutants `dns-characters-only`, `prefix-any-text`,
+  `ca-name-unchecked`; CHANGELOG entry for the founding API, public `publish`/`IdentityFile`, the
+  name rules. Docs: founding.md "Names" table (also N4, N5, N6 as doc lines).
 
 ## Next
 
-1. Correctness review (the lead launches it). Branch pushed at consensus:7f580f5.
+1. Submit round 2 evidence (founding_test, three fails-without, `campaign verify`), then wait.
+
+## F1 class sweep
+
+Invariant: every caller text signed into a certificate (SAN or CN) is a well-formed host name, a
+valid IP, URI text or a bounded printable name, or the call throws `std::invalid_argument` before
+signing. Sites (founding_test check, mutant):
+
+| Site | Caller input -> field | Check | Test (value) | Mutant |
+|---|---|---|---|---|
+| `Issuer` ctor | `SubjectAltNames::dns` -> dNSName | `host_name` | "Issuer: refuses each malformed host name"; "takes a 253-character name and a 63-character label" (SAN by value) | `dns-characters-only` |
+| `found_node` | `SubjectAltNames::dns` -> dNSName | `host_name` | "found_node: refuses each malformed host name"; "takes a 63-character label and a 253-character name" (SAN by value) | `dns-characters-only` |
+| `Issuer`, `found_node` | `SubjectAltNames::ip` -> iPAddress | `a2i_IPADDRESS`, no NUL (unchanged, sound per review) | existing refusals (300.0.0.1, localhost, NUL, 1.2.3); SAN octets by value | (existing) |
+| `Issuer` ctor | `prefix` -> URI `<prefix><node>` | `uri_text` (was: nonempty) | "Issuer: refuses a prefix that is not URI text" (space, tab, NUL, UTF-8, empty) | `prefix-any-text` |
+| `found_node` | `prefix` -> URI | `uri_text` (was: nonempty) | "found_node: refuses a prefix that is not URI text" | `prefix-any-text` |
+| `found_ca` | `common_name` -> CA CN | `ca_name`: 1-31 printable ASCII (was: none; 32+ threw runtime_error at signing, NUL truncated, UTF-8 re-encoded as Latin-1) | "found_ca: refuses an empty name, one of 32, a control, a NUL, non-ASCII"; "a 31-character name, its CN 64 characters" (CN by value) | `ca-name-unchecked` |
+| `sign_leaf` | leaf CN `node <id>` | a number, no caller text | "not a CA, CN node 1" | n/a |
+
+Local probe (`.scratch/consensus-founding/mutants/probe.sh`): each mutant fails exactly its two
+(DNS, prefix) or one (CA name) checks; the fixed build passes all.
 
 ## Blocked on
 
