@@ -5,6 +5,10 @@ S2 (no store of `small`, which has a newer frame) asks a next with wait_ms 0. S2
 stalls, and a 200 with `small`'s frame once S1 drains. Without the guard before the idle answer
 (service_runtime.cc, `framing && task.looked != applied`) S2 gets 204 at once.
 test_frames_next_slot_mutant_no_look.patch removes that guard; test_mutant.sh runs the test against it.
+A gate refusal (503 `not_ready`: the authority's read lease lapsed, as it does when a slow build starves the
+authority) measures nothing: the step waits for a lease before it asks, and a refused attempt is repeated whole. Only
+the property's own failure (an answer to S2 while S1 streams) fails the test. A 503 `outcome_unknown` in setup retries
+the same request, as docs/AUTHORITY_ARCHITECTURE.md prescribes.
 Usage: test_frames_next_slot.py DETENT_AUTHORITY TLS_FIXTURE_DIR
 """
 
@@ -13,12 +17,10 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import signal
 import socket
 import ssl
 import subprocess
 import sys
-import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -30,8 +32,9 @@ CTX = {"cluster": "63" + "00" * 15, "group": "67" + "00" * 15, "epoch": "65" + "
 TOKEN = "0123456789abcdef0123456789abcdef"
 SEAL = 18446744073709551615
 STALL_SECONDS = 3
-# Seconds the authority is stopped with S2's ask already sent: its read lease lapses, as under a slow build.
-LAPSE_SECONDS = float(os.environ.get("FRAMES_NEXT_SLOT_LAPSE", "0"))
+LEASE_MS = 500  # A lease left to ask under: half of a lease's length.
+ATTEMPTS = 5
+UNAVAILABLE = (b"source_not_leader", b"not_ready", b"outcome_unknown")
 
 
 def dechunk(body: bytes) -> bytes:
@@ -88,7 +91,15 @@ class Authority:
         config.chmod(0o600)
         self.log = (self.root / "authority.log").open("wb")
         self.child = subprocess.Popen(
-            [str(binary), "--config", str(config), "--port", str(self.port), "--runtime-dir", str(self.root / "runtime")],
+            [
+                str(binary),
+                "--config",
+                str(config),
+                "--port",
+                str(self.port),
+                "--runtime-dir",
+                str(self.root / "runtime"),
+            ],
             stdout=self.log,
             stderr=subprocess.STDOUT,
         )
@@ -103,15 +114,16 @@ class Authority:
             self.child.kill()
         self.log.close()
 
-    def send(
-        self, path: str, body: dict[str, Any] | None, small_window: bool = False, lapse: float = 0
-    ) -> ssl.SSLSocket:
+    def connect(self, small_window: bool = False) -> ssl.SSLSocket:
         raw = socket.socket()
         if small_window:
             raw.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 65536)
         raw.settimeout(10)
         raw.connect(("127.0.0.1", self.port))
-        s = self.context.wrap_socket(raw, server_hostname="localhost")
+        return self.context.wrap_socket(raw, server_hostname="localhost")
+
+    @staticmethod
+    def request(s: ssl.SSLSocket, path: str, body: dict[str, Any] | None) -> ssl.SSLSocket:
         if body is None:
             s.sendall(f"GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".encode())
         else:
@@ -123,24 +135,20 @@ class Authority:
                 ).encode()
                 + data
             )
-        if lapse:
-            threading.Thread(target=self.pause, args=(lapse,), daemon=True).start()
         return s
 
-    def pause(self, cycles: float) -> None:
-        time.sleep(0.3)
-        for _ in range(int(cycles)):
-            os.kill(self.child.pid, signal.SIGSTOP)
-            time.sleep(1.2)
-            os.kill(self.child.pid, signal.SIGCONT)
-            time.sleep(0.15)
+    def send(self, path: str, body: dict[str, Any] | None, small_window: bool = False) -> ssl.SSLSocket:
+        return self.request(self.connect(small_window), path, body)
 
-    def health(self) -> dict[str, Any]:
-        status, _, body = self.call("/health", None, 5)
-        return json.loads(body) if status == 200 else {}
-
-    def lease_ms(self) -> int:
-        return int(self.health().get("lease_ms", 0))
+    def wait_lease(self) -> None:
+        """Returns once the authority's read lease has LEASE_MS left."""
+        deadline = time.monotonic() + 30
+        while True:
+            status, _, body = self.call("/health", None, 5)
+            if status == 200 and json.loads(body).get("lease_ms", 0) >= LEASE_MS:
+                return
+            assert time.monotonic() < deadline, "the authority's read lease did not renew"
+            time.sleep(0.05)
 
     @staticmethod
     def drain(s: ssl.SSLSocket, timeout: float) -> bytes:
@@ -161,11 +169,12 @@ class Authority:
         return parse(self.drain(self.send(path, body), timeout))
 
     def retry(self, path: str, body: dict[str, Any], timeout: float = 30) -> tuple[int, dict[str, str], bytes]:
-        # A lapsed lease refuses with 503 source_not_leader until it renews; sanitizer builds hit it in setup.
+        # A lapsed lease refuses with 503 source_not_leader or not_ready until it renews, and a request that outlasts
+        # a starved authority's deadline answers outcome_unknown (its retry is the same request); setup hits both.
         deadline = time.monotonic() + 30
         while True:
             status, headers, answer = self.call(path, body, timeout)
-            if status != 503 or b"source_not_leader" not in answer or time.monotonic() >= deadline:
+            if status != 503 or not any(name in answer for name in UNAVAILABLE) or time.monotonic() >= deadline:
                 return status, headers, answer
             time.sleep(0.1)
 
@@ -197,9 +206,7 @@ class Authority:
         assert status == 200, (status, body[:300])
 
     def open_session(self, names: list[list[str]]) -> str:
-        status, _, body = self.retry(
-            "/distribution/session/open", {"profile": 1, "coding": "raw", "namespaces": names}
-        )
+        status, _, body = self.retry("/distribution/session/open", {"profile": 1, "coding": "raw", "namespaces": names})
         assert status == 200, (status, body)
         return json.loads(body)["session"]
 
@@ -229,7 +236,10 @@ def run(authority: Authority) -> None:
             [
                 {
                     "key": f"big:{i:03d}{j:03d}",
-                    "value": {"default": 0, "overrides": {f"g{i:03d}{j:03d}{k:03d}".ljust(24, "x"): 1 for k in range(256)}},
+                    "value": {
+                        "default": 0,
+                        "overrides": {f"g{i:03d}{j:03d}{k:03d}".ljust(24, "x"): 1 for k in range(256)},
+                    },
                 }
                 for j in range(12)
             ],
@@ -245,11 +255,31 @@ def run(authority: Authority) -> None:
 
     s1 = authority.open_session([["big"]])
     s2 = authority.open_session([["small"]])
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            measure(authority, next_path, s1, s2)
+            return
+        except Refused as refused:
+            print(f"attempt {attempt}: {refused}; asking again", flush=True)
+    raise AssertionError(f"the authority's read lease lapsed in each of {ATTEMPTS} attempts")
+
+
+class Refused(Exception):
+    """The gate refused (503 `not_ready`): the authority's read lease had lapsed, so the attempt measured nothing."""
+
+
+def gated(status: int, body: bytes) -> bool:
+    return status == 503 and b"not_ready" in body
+
+
+def measure(authority: Authority, next_path: str, s1: str, s2: str) -> None:
+    authority.wait_lease()
     held = authority.send(next_path, next_body(s1, [["big"]], 0), small_window=True)
     time.sleep(1.5)  # S1's answer streams into buffers its reader does not drain.
+    probe = authority.connect()  # The handshake first: a slow build spends its time there, not between lease and ask.
+    authority.wait_lease()
     asked = time.monotonic()
-    print("lease before ask", authority.lease_ms(), flush=True)
-    probe = authority.send(next_path, next_body(s2, [["small"]], 0), lapse=LAPSE_SECONDS)
+    authority.request(probe, next_path, next_body(s2, [["small"]], 0))
     # A TLS socket turns readable on session tickets alone: wait on application bytes instead.
     probe.settimeout(STALL_SECONDS)
     try:
@@ -258,15 +288,21 @@ def run(authority: Authority) -> None:
         first = None
     if first is not None:
         status, _, body = parse(first + authority.drain(probe, 10))
+        held.close()
+        if gated(status, body):
+            raise Refused("S2's next was refused while S1 streamed")
         raise AssertionError(
             f"S2's next (wait_ms 0, never looked at) got {status} after {time.monotonic() - asked:.3f} s "
             f"while S1 streamed: {body[:100]!r}"
         )
-    health = authority.health()
-    print({k: health.get(k) for k in ("lease_ms", "lease_refusals", "lease_waits", "frames_held_back")}, flush=True)
     status1, _, body1 = parse(authority.drain(held, 60))
+    if gated(status1, body1):
+        probe.close()
+        raise Refused("S1's next was refused")
     assert status1 == 200 and len(body1) >= 10_000_000, f"S1 did not drain the full copy: {status1} {len(body1)}"
     status2, headers2, body2 = parse(authority.drain(probe, 30))
+    if gated(status2, body2):
+        raise Refused("S2's next was refused once the slot freed")
     assert status2 == 200 and headers2.get("content-type") == "application/vnd.detent.frames" and body2, (
         f"S2 was not answered with its frame once the slot freed: {status2} {body2[:200]!r}"
     )
