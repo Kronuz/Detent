@@ -1,6 +1,6 @@
 # hunt-https-broken-pipe: journal
 
-State: working
+State: ready for review (nothing found; no code change)
 Quest: .campaign/detent/quests/hunt-https-broken-pipe.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- CI log of run 4968069646 is not retrievable (gh: 404 for Kronuz/Detent), so the throwing write is unidentified.
+- Target exists at main: throwing asio::write at tests/detent_authority/test_transport_https.cc:82,85,94,237,257 (uncaught in main -> abort); 237 and 257 race a server that closes (request_timeout 40ms; 503 reject).
+- Exp1 plain: job 261222-004539-210663, 100 repeats, all pass (0.29-0.32 s each).
+- Exp2 load (6 busy loops + 8 workers x 40 = 320 runs, --cpus 4): job 261222-005250-d71e25, 0 failures.
+- Exp3 stall 100 ms (> request_timeout 40 ms) before the :237 prefix write: job 261222-005544-7d51bb, 20/20 pass; one write into a closed peer succeeds on this host. Probe reverted.
 
 ## Next
 
-1. <step>
+1. Lead: decide whether to harden :237/:94/:257 with the error_code overload (reads still assert the close) without a reproduction, or close as unreproduced pending the CI log.
 
 ## Blocked on
 
