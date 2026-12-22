@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review (round 3: R1-R5; code d4189512, mutants eb27bc5a, main merged after them)
+State: waiting on jobs 261222-034134-9a4b40 261222-034147-9e1f2c 261222-034152-2e4dbb 261222-034156-0eeef7 261222-034201-af7f03 261222-034206-fa9890 261222-034210-849bcf 261222-034215-a591e8 261222-034219-ba5ccf 261222-034224-4accfb 261222-034228-d90ebb 261222-034232-f19a26 261222-034237-1cb019 261222-034241-2e4721 261222-034246-12ffba 261222-034250-19f10f 261222-034255-a7f1a6 261222-034259-62ed41 261222-034304-bc4548 261222-034308-e9ee5c 261222-034313-51f7ab 261222-034318-949615 261222-034329-1794db
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -48,7 +48,32 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Code R1-R5 in order R2, R4, R1, R3, R5; one probe job builds and runs the release ctests and records the goldens.
+1. Read every job's log whole when they end: the suite 261222-034134-9a4b40 (A4,A8), the 21 mutants
+   (A8, `--fails-without`), differential 261222-034329-1794db (A4: 207 vectors and the dumpers' 39 cases
+   equal main's). Then the lead's design re-review of the round.
+
+Pending at f759e47a (code d4189512, mutants eb27bc5a, main 54d1f583 merged):
+- scratch_root_logical against test_release_config_selftest: 261222-034147-9e1f2c
+- dumper_starts against test_release_dumper_hermetic: 261222-034152-2e4dbb
+- get_validation_refused against test_release_config_effective: 261222-034156-0eeef7
+- get_launch_no_path against test_release_operator: 261222-034201-af7f03
+- launch_drops_generation_dir against test_release_operator: 261222-034206-fa9890
+- launch_sibling_ignored against test_release_operator: 261222-034210-849bcf
+- start_scrubs_environment against test_release_operator: 261222-034215-a591e8
+- launch_reader_validation_dropped against test_release_operator: 261222-034219-ba5ccf
+- get_never_starts against test_release_operator: 261222-034224-4accfb
+- start_unsets_locations against test_release_operator: 261222-034228-d90ebb
+- start_unsets_managed_config against test_release_operator: 261222-034232-f19a26
+- start_drops_generation_dir against test_release_operator: 261222-034237-1cb019
+- get_starts_under_system against test_release_operator: 261222-034241-2e4721
+- get_starts_without_managed against test_release_operator: 261222-034246-12ffba
+- get_starts_with_value against test_release_operator: 261222-034250-19f10f
+- get_starts_on_missing against test_release_operator: 261222-034255-a7f1a6
+- managed_system_default against test_release_config_effective: 261222-034259-62ed41
+- managed_run_ignores_system against test_release_config_effective: 261222-034304-bc4548
+- managed_run_ignores_initialize against test_release_config_effective: 261222-034308-e9ee5c
+- managed_run_other_directory against test_release_config_effective: 261222-034313-51f7ab
+- managed_settings_drops_timeout against test_release_config_effective: 261222-034318-949615
 
 ## Blocked on
 
