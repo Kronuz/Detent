@@ -1,6 +1,6 @@
 # hunt-snapshot-catchup: journal
 
-State: ready for review
+State: ready for review (round 2)
 Quest: .campaign/detent/quests/hunt-snapshot-catchup.md (the lead's; never edit it)
 
 ## Doing
