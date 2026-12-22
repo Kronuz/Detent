@@ -17271,6 +17271,21 @@
         "todo": "17a1c085"
       },
       "text": "to do, critical path first:\ntodo: review state-door (its journal says waiting on jobs 261222-134249-39cefd 261222-134258-1422a7 261222-134300-b7bde5 261222-134309-213eb3; then launch its security review; new): `campaign set state-door status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T15:26:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T15:26:32",
+      "by": "campaign",
+      "closed": "state-door's 7 jobs read (all passed); its contributor stopped (context over the resume limit); a fresh security reviewer re-reviews the fix round at 1fe0aea7",
+      "id": "msg-1472",
+      "settles": {
+        "todo": "82726769"
+      },
+      "text": "to do, critical path first:\ntodo: resume state-door (its journal waits on jobs 261222-145605-d84dbf, 261222-145609-514b07, 261222-145613-375162, 261222-145617-7eb2ec, 261222-145621-a20401, 261222-145656-c4e411 and 261222-145701-03518d, which passed 0 min ago; new): `campaign status state-door`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
