@@ -1,0 +1,17 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 98db0ca0..acee3673 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -207,8 +207,10 @@ inline LaunchPlan launch_plan(const detent_cli::Host& host, const std::vector<st
+ // Runs PLAN in a child that inherits this process's environment and waits for it to exit 0.
+ inline void start(LaunchPlan plan) {
+ 	std::vector<char *> argv;
+-	for (auto &arg : plan.argv)
+-		argv.push_back(arg.data());
++	for (std::size_t i = 0; i < plan.argv.size(); ++i) { // mutant: start drops --generation-dir VALUE
++		if (plan.argv[i] == "--generation-dir") { ++i; continue; }
++		argv.push_back(plan.argv[i].data());
++	}
+ 	argv.push_back(nullptr);
+ 	auto child = ::fork();
+ 	if (child < 0)

@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 98db0ca0..89b3848b 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -250,7 +250,7 @@ inline ManagedRun managed_run(const Settings& settings, const std::vector<std::s
+ 	if (!settings.managed)
+ 		throw std::runtime_error("no source configured; pass --managed PRIVATE_CONFIG or set managed_path");
+ 	return {*settings.managed, *settings.generation_dir,
+-			settings.initialize_managed ? detent::local::StoreOpenMode::FreshEmpty
++			false ? detent::local::StoreOpenMode::FreshEmpty // mutant: --initialize-managed ignored
+ 										: detent::local::StoreOpenMode::ExistingManaged,
+ 			settings.system, managed_settings(settings, args)};
+ }

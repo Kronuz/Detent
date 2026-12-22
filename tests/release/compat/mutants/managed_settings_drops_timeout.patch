@@ -1,0 +1,14 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 98db0ca0..37ab092b 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -232,8 +232,7 @@ inline void start(LaunchPlan plan) {
+ inline ManagedSettings managed_settings(const Settings& settings, const std::vector<std::string>& args) {
+ 	ManagedSettings daemon;
+ 	daemon.detach = settings.daemonize;
+-	if (const auto timeout = shutdown_timeout(settings, args))
+-		daemon.shutdown_timeout = *timeout;
++	(void)args; // mutant: the shutdown timeout is dropped
+ 	return daemon;
+ }
+ 

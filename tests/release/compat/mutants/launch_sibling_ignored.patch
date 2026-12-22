@@ -1,8 +1,8 @@
 diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
-index 9b505255..f888ce20 100644
+index 98db0ca0..8d8c1de9 100644
 --- a/src/detent_agent/main.cc
 +++ b/src/detent_agent/main.cc
-@@ -189,9 +189,8 @@ struct LaunchPlan {
+@@ -190,9 +190,8 @@ struct LaunchPlan {
  inline LaunchPlan launch_plan(const detent_cli::Host& host, const std::vector<std::string>& args) {
  	const std::filesystem::path& executable = host.executable;
  	LaunchPlan plan;

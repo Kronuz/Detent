@@ -1,8 +1,8 @@
 diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
-index 9b505255..88c371f7 100644
+index 98db0ca0..bf75ff08 100644
 --- a/src/detent_agent/main.cc
 +++ b/src/detent_agent/main.cc
-@@ -13,6 +13,7 @@
+@@ -14,6 +14,7 @@
  
  #include <sys/wait.h>
  #include <unistd.h>
@@ -10,7 +10,7 @@ index 9b505255..88c371f7 100644
  
  #include <algorithm>
  #include <cerrno>
-@@ -213,6 +214,8 @@ inline void start(LaunchPlan plan) {
+@@ -214,6 +215,8 @@ inline void start(LaunchPlan plan) {
  	if (child < 0)
  		throw std::runtime_error("cannot launch detent-agent");
  	if (child == 0) {
