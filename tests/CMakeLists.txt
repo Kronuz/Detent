@@ -15,6 +15,7 @@ endif()
 
 add_subdirectory(detent)
 add_subdirectory(detent_agent)
+add_subdirectory(detent_cli)
 if(TARGET detent::owner_loop)
   add_subdirectory(detent_owner)
 endif()

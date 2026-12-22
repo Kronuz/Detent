@@ -4,8 +4,13 @@
 
 #include <filesystem>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <vector>
+
+namespace detent::local {
+class ProvisionedDirectory; // detent_local/directory.hh
+}
 
 namespace detent_cli {
 
@@ -21,8 +26,54 @@ std::filesystem::path user_config_dir();
 // The system locations are under host.root; the per-user runtime leaf is `detent-<host.uid>`.
 std::filesystem::path system_config_dir(const Host& host);
 std::filesystem::path default_runtime_dir(const Host& host, bool system = false);
+// Throws `cannot locate state directory: HOME is unset` where locate_state_dir finds none.
 std::filesystem::path default_state_dir(const Host& host, bool system = false);
 std::filesystem::path default_agent_state_dir(const Host& host, bool system = false);
+// A condition of the environment the operator must change (exit EX_CONFIG), not a bad option value.
+struct config_error : std::runtime_error {
+	using std::runtime_error::runtime_error;
+};
+
+// The state directory S's one door (docs/mechanisms/state-door.md; design D1, R1, R2). S is used
+// only when it opens as the caller's own: O_NOFOLLOW | O_DIRECTORY, then on that descriptor
+// host.uid the owner and no group or other write.
+// R1's remedy, the line beside a refusal where root would found or create S.
+inline constexpr char kRootRemedy[] =
+	"not as root: run as your own user, or start the system service, which runs as its account";
+// S's location; empty when user mode has neither XDG_STATE_HOME nor HOME. Never throws.
+std::filesystem::path locate_state_dir(const Host& host, bool system = false);
+// A read of S. Never throws: an S that cannot be located, opened or searched is absent; one that
+// opens and is not the caller's own is foreign, with the reason. Only an own S has a descriptor.
+class StateDirectory {
+  public:
+	enum class Standing { own, absent, foreign };
+	StateDirectory(const StateDirectory&) = delete;
+	StateDirectory& operator=(const StateDirectory&) = delete;
+	StateDirectory(StateDirectory&&) noexcept;
+	~StateDirectory();
+	const std::filesystem::path& path() const noexcept { return path_; }
+	Standing standing() const noexcept { return standing_; }
+	bool own() const noexcept { return standing_ == Standing::own; }
+	bool foreign() const noexcept { return standing_ == Standing::foreign; }
+	int descriptor() const noexcept { return descriptor_; } // -1 unless own
+	const std::string& reason() const noexcept { return reason_; } // a foreign S's
+	std::string refusal() const; // `state directory PATH is not the caller's own: REASON`
+
+  private:
+	friend StateDirectory read_state_dir(const Host&, bool);
+	StateDirectory(std::filesystem::path, Standing, int, std::string);
+	std::filesystem::path path_;
+	Standing standing_;
+	int descriptor_;
+	std::string reason_;
+};
+StateDirectory read_state_dir(const Host& host, bool system = false);
+// The one way to create or open S for writing. User mode creates S `0700` with its missing
+// ancestors (detent::local::provision_directory); --system opens the package's S and creates
+// nothing. The returned descriptor passed R2. Throws config_error naming S and the reason: root
+// (R1), S not located, not opened, or not the caller's own; nothing is created inside S.
+detent::local::ProvisionedDirectory provision_state_dir(const Host& host, bool system = false);
+
 // Options a program no longer has. A flag, an environment variable or a config field that names
 // one fails with an error that says so, instead of "unknown argument".
 void reject_removed_options(const std::string& program, const std::vector<std::string>& args);

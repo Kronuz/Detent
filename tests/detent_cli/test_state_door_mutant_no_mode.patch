@@ -1,0 +1,11 @@
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -99,7 +99,7 @@
+ 	struct stat status{};
+ 	if (::fstat(descriptor, &status)) return std::string("cannot inspect: ") + std::strerror(errno);
+ 	if (status.st_uid != uid) return "owned by uid " + std::to_string(status.st_uid) + ", not " + std::to_string(uid);
+-	if (status.st_mode & 022) {
++	if (false) {
+ 		char mode[8];
+ 		std::snprintf(mode, sizeof mode, "%04o", unsigned(status.st_mode & 07777));
+ 		return std::string("group- or other-writable (mode ") + mode + ")";

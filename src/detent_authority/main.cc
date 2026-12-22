@@ -133,7 +133,15 @@ inline Settings parse(const detent_cli::Host& host, std::vector<std::string> arg
 	if (auto v = value("--shutdown-timeout-ms")) settings.shutdown_timeout = duration_ms("shutdown_timeout_ms", *v, 1);
 	if (settings.system && settings.detach) throw usage_error("system services must run in the foreground");
 	if (settings.status && settings.detach) throw usage_error("--status and --daemonize are mutually exclusive");
-	if (!settings.status && settings.configuration.empty()) throw usage_error("no configuration file: pass --config FILE or create detent-authority.json");
+	if (!settings.status && settings.configuration.empty()) {
+		const std::string none = "no configuration file: pass --config FILE or create detent-authority.json";
+		// Where a start would found: root first, before any read in S (R1), then an S that opens and is not
+		// the caller's own (R2); docs/mechanisms/state-door.md.
+		if (host.uid == 0) throw usage_error(none + "\ndetent-authority: " + detent_cli::kRootRemedy);
+		if (const auto state = detent_cli::read_state_dir(host, settings.system); state.foreign())
+			throw detent_cli::config_error(state.refusal());
+		throw usage_error(none);
+	}
 	auto runtime = value("--runtime-dir");
 	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(host, settings.system);
 	settings.upstream_ca = value("--upstream-ca");

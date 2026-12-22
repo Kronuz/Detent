@@ -3,13 +3,22 @@
 #include "detent/config_trust_internal.hh"
 #include "detent/json_fields_internal.hh"
 #include "detent/json_schema_internal.hh"
+#include "detent_local/directory.hh"
 #include <rapidjson/document.h>
 
 #include <algorithm>
+#include <cerrno>
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <fcntl.h>
 #include <filesystem>
 #include <stdexcept>
 #include <string_view>
+#include <sys/stat.h>
+#include <system_error>
+#include <unistd.h>
+#include <utility>
 
 namespace detent_cli {
 
@@ -54,7 +63,7 @@ std::filesystem::path default_runtime_dir(const Host& host, bool system) {
 	return std::filesystem::temp_directory_path() / ("detent-" + std::to_string(host.uid));
 }
 
-std::filesystem::path default_state_dir(const Host& host, bool system) {
+std::filesystem::path locate_state_dir(const Host& host, bool system) {
 	if (system) {
 #ifdef __linux__
 		return host.root / "var/lib/detent";
@@ -73,7 +82,89 @@ std::filesystem::path default_state_dir(const Host& host, bool system) {
 		return std::filesystem::path(home) / ".local" / "state" / "detent";
 #endif
 	}
-	throw std::runtime_error("cannot locate state directory: HOME is unset");
+	return {};
+}
+
+std::filesystem::path default_state_dir(const Host& host, bool system) {
+	auto path = locate_state_dir(host, system);
+	if (path.empty()) throw std::runtime_error("cannot locate state directory: HOME is unset");
+	return path;
+}
+
+namespace {
+
+// R2 on a directory's descriptor (opened O_DIRECTORY): the caller its owner, no group or other
+// write. Empty when it holds.
+std::string not_own(int descriptor, std::uint32_t uid) {
+	struct stat status{};
+	if (::fstat(descriptor, &status)) return std::string("cannot inspect: ") + std::strerror(errno);
+	if (status.st_uid != uid) return "owned by uid " + std::to_string(status.st_uid) + ", not " + std::to_string(uid);
+	if (status.st_mode & 022) {
+		char mode[8];
+		std::snprintf(mode, sizeof mode, "%04o", unsigned(status.st_mode & 07777));
+		return std::string("group- or other-writable (mode ") + mode + ")";
+	}
+	return {};
+}
+
+// Why S itself did not open, from its own entry: a link or a non-directory is S's; empty when the
+// failure is the path's (absent, an ancestor, not searchable). Names a reason, decides nothing:
+// R2 is decided on a descriptor.
+std::string entry_reason(const std::filesystem::path& path) {
+	struct stat entry{};
+	if (::lstat(path.c_str(), &entry)) return {};
+	if (S_ISLNK(entry.st_mode)) return "a symbolic link";
+	if (!S_ISDIR(entry.st_mode)) return "not a directory";
+	return {};
+}
+
+std::string refusal_of(const std::filesystem::path& path, const std::string& reason) {
+	return "state directory " + path.string() + " is not the caller's own: " + reason;
+}
+
+} // namespace
+
+StateDirectory::StateDirectory(std::filesystem::path path, Standing standing, int descriptor, std::string reason)
+	: path_(std::move(path)), standing_(standing), descriptor_(descriptor), reason_(std::move(reason)) {}
+StateDirectory::StateDirectory(StateDirectory&& other) noexcept
+	: path_(std::move(other.path_)), standing_(other.standing_), descriptor_(std::exchange(other.descriptor_, -1)),
+	  reason_(std::move(other.reason_)) {}
+StateDirectory::~StateDirectory() {
+	if (descriptor_ >= 0) ::close(descriptor_);
+}
+std::string StateDirectory::refusal() const { return refusal_of(path_, reason_); }
+
+StateDirectory read_state_dir(const Host& host, bool system) {
+	auto path = locate_state_dir(host, system);
+	if (path.empty()) return {std::move(path), StateDirectory::Standing::absent, -1, {}};
+	const int descriptor = ::open(path.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+	if (descriptor < 0) {
+		auto reason = (errno == ELOOP || errno == EMLINK || errno == ENOTDIR) ? entry_reason(path) : std::string();
+		const auto standing = reason.empty() ? StateDirectory::Standing::absent : StateDirectory::Standing::foreign;
+		return {std::move(path), standing, -1, std::move(reason)};
+	}
+	if (auto reason = not_own(descriptor, host.uid); !reason.empty()) {
+		::close(descriptor);
+		return {std::move(path), StateDirectory::Standing::foreign, -1, std::move(reason)};
+	}
+	return {std::move(path), StateDirectory::Standing::own, descriptor, {}};
+}
+
+detent::local::ProvisionedDirectory provision_state_dir(const Host& host, bool system) {
+	const auto path = locate_state_dir(host, system);
+	if (path.empty()) throw config_error("cannot locate state directory: HOME is unset");
+	if (host.uid == 0) throw config_error("state directory " + path.string() + ": " + kRootRemedy);
+	auto opened = [&] {
+		try {
+			return system ? detent::local::open_directory(path) : detent::local::provision_directory(path, 0700);
+		} catch (const std::exception& error) {
+			auto reason = entry_reason(path);
+			if (!reason.empty()) throw config_error(refusal_of(path, reason));
+			throw config_error("state directory " + path.string() + ": " + error.what());
+		}
+	}();
+	if (auto reason = not_own(opened.descriptor(), host.uid); !reason.empty()) throw config_error(refusal_of(path, reason));
+	return opened;
 }
 
 std::filesystem::path system_config_dir(const Host& host) {

@@ -136,4 +136,11 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 ProvisionedDirectory provision_directory(const std::filesystem::path &path, unsigned mode) {
 	return detail::DirectoryProvisioning::run(path, mode, synchronize);
 }
+ProvisionedDirectory open_directory(const std::filesystem::path &path) {
+	File opened{::open(path.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)};
+	if (opened.descriptor < 0)
+		failure("open directory");
+	const auto identity = identity_of(inspect(opened.descriptor));
+	return ProvisionedDirectory(std::exchange(opened.descriptor, -1), path, identity);
+}
 } // namespace detent::local

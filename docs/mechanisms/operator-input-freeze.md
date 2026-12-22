@@ -203,6 +203,7 @@ by nothing is operator-input-doors' (`run(configure(host, args))`), not a gap in
 | each program's `ProcessLock` | the pid file and its lock, by `--system` | the directory by operator.sh's pid-file and `--status` cases; the lock's permission bits by nothing found |
 | authority's HTTP limits and stop timing | `min(kShutdownGrace, shutdown_timeout)` | nothing found: operator-input-doors |
 | each program's `detent_logging::Session` | the logging session from the parsed settings | the dump restates the logger's reading (`put_logging`); the session's copy by nothing found |
+| authority `process::parse`'s no-file refusal (docs/mechanisms/state-door.md) | the effective UID and the state directory's entry, owner and mode: root gets release 1's 64 with R1's line; an `S` that opens and is not the caller's own exits 78 naming it; otherwise release 1's 64 | test_state_door (ctest) and rpm.yml's state-door job, as root and as a second login user; no dump line: every authority row has a file |
 | agent `run_agent` and `main`'s refusals | `--system` with `--daemonize`, `--status` with `--daemonize` | the cli goldens (cli_flags.sh's exit codes), not line by line |
 
 ## Census of fields
@@ -254,6 +255,7 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 | `getpwnam_r` | `Host::live` (host.cc, detent_cli_host: the programs only) | `--publisher-user`, `publisher_user`, the system account | agent/--publisher-user, agent/--system-config |
 | `geteuid` | `Host::live` (host.cc) | the runtime leaf, the publisher default | every runtime_dir line (`detent-60123`) |
 | `geteuid` | ownership refusals: config_trust_internal.hh (config files), agent_store.cc (generation files, the store directory), relay host.cc (runtime directory), mirror.cc (mirror directory) | none: compared with a file's owner, never a value | no row: a refusal, not a dumped value |
+| `open`, `fstat`, `lstat` | detent_cli config.cc's state door (`read_state_dir`, `provision_state_dir`) | the state directory's entry, owner and mode, compared with `Host::uid`; its location through the `getenv` row above | no row: the authority reads it only on the no-file refusal (census of consumers); test_state_door and rpm.yml's state-door job hold its exits |
 | argv | each main() | every flag | the per-program flag rows |
 | files | `load_config`, the role loaders | each key; the config locations | key rows; */--system-location, */user-location |
 

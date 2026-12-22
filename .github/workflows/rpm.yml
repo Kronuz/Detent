@@ -27,6 +27,12 @@ on:
       - packaging/rpm/**
       - packaging/systemd/**
       - .github/workflows/rpm.yml
+      # The state directory's door, whose principal checks run in the container (state-door job).
+      - src/detent_cli/config.*
+      - src/detent_local/directory.cc
+      - include/detent_local/directory.hh
+      - src/detent_authority/main.cc
+      - tests/detent_cli/**
 
 permissions:
   contents: write
@@ -123,9 +129,37 @@ jobs:
           rpm_file="$(basename dist/detent-*.rpm)"
           docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" "${IMAGE}" sh /w/packaging/rpm/smoke-test.sh "/w/dist/${rpm_file}"
 
+  # The state directory's door (docs/mechanisms/state-door.md) as root and as a second login user,
+  # which no other job can be: the installed detent-authority and test_state_door's probe, built
+  # static here (ci.yml's agent configuration) so it runs on the container's glibc.
+  state-door:
+    name: State door (rocky-8, root and a second user)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Build test_state_door
+        env: { CC: clang, CXX: clang++ }
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-static \
+            -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF \
+            -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF
+          cmake --build build --parallel 4 --target test_state_door
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-x86_64
+          path: dist
+      - name: Root and a second login user in rockylinux:8
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
+            bash /w/tests/detent_cli/test_state_door_container.sh /w/build/tests/detent_cli/test_state_door \
+            "/w/dist/${rpm_file}"
+
   release:
     name: Check the version and publish
-    needs: test
+    needs: [test, state-door]
     if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
