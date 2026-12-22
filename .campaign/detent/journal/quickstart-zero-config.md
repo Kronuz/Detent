@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: ready for review (revision 5, design and model at 6b303708, job 261221-201217-aa137e)
+State: ready for review (revision 6, design and model at 98abcff0, jobs 261221-211453-97cdfe 261221-211455-d69fcf)
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -57,17 +57,25 @@ it in `S`; `rm -r S/founded S/authority S/authority.history` undoes it (D1).
 |---|---|
 | A1 | `docs/design/quickstart-zero-config.md`: "## First run" |
 | A2 | `docs/design/quickstart-zero-config.md`: "## Changes" |
-| A3 | `docs/design/quickstart-zero-config.md`: "## Security"; model job 261221-201217-aa137e |
+| A3 | `docs/design/quickstart-zero-config.md`: "## Security", "## Readers of the state directory"; model job 261221-211453-97cdfe |
 | A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
 | A5 | D239 (owner): a must for v1.0.0, before the tag |
 
-Jobs, round 5: 261221-201217-aa137e, the model at 6b303708 (a probe: `--for A3` is refused, A3
-being an [artifact] criterion). Local run before it (nice 19): the design 28,864 runs, 0 failures,
-hosts 27/27, operator states 38,266/38,266; each ablation fails: lock 51,098 (ENOENT), lastsync
-27,463 (served unsynced), runsync 83, readorder 2,970 (refused `S/authority`), inplace 18,576
-(partial `S/founded` refused), elsewhere 46,718 (EXDEV, staging in the runtime directory), nonempty
-(8 hosts, 402 states: ENOTDIR/ENOTEMPTY instead of a refusal), cleanup (1 host: stray published),
-inconfig (26 hosts: EACCES under `--system`, "founding wrote C" in user mode).
+Jobs, round 6, at 98abcff0: 261221-211453-97cdfe, the model (a probe; A3 is [artifact]);
+261221-211455-d69fcf, the reviewer's B9/B10 probe rerun by its script, unchanged (same command as
+261221-202950-ca0465, which passed at 6b303708; its 462907 sibling was cancelled by the new model
+job). Local run of the model at 98abcff0 (nice 19, 7 min 25 s): the design 33,697 runs, 0
+failures, hosts 54/54, operator states 76,762/76,762, readers 162/162; each ablation fails: lock
+53,537 (ENOENT), lastsync 32,244 (served unsynced), runsync 133, readorder 3,102 (refused
+`S/authority`), inplace 19,704 (partial `S/founded`), elsewhere 50,067 (EXDEV), nonempty (9 hosts,
+403 states: ENOTDIR/ENOTEMPTY), cleanup (2 hosts: stray published, both layouts), inconfig
+(1,328,694; 28 hosts: "founding wrote C"), history (2 hosts: founds beside the old history),
+certmode (12,372: EPERM, `stage` refuses the keys), owner (2 hosts: root founds, the unit gets
+EACCES; 10 reader cases: the private reader's refusal), b9 (4 reader cases: another user's `--system`
+get refuses "no source"), b10 (72 reader cases: EACCES, cannot locate). Local probe run: under `S` at
+`0000`, `exists(p)` throws EACCES; `symlink_status(p, ec)` gives type `none`, ec 13, no throw.
+
+Round 5: 261221-201217-aa137e (model at 6b303708) and probe 261221-202950-ca0465 passed.
 
 macOS rename/flock probe (macOS 15.8.1, APFS, Python, scratch): flock on a directory descriptor
 works and refuses a second (EAGAIN); rename onto an empty directory succeeds with the lock moving
