@@ -17007,6 +17007,21 @@
         "todo": "f87bf260"
       },
       "text": "to do, critical path first:\ntodo: resume frames-next-slot-flake (its journal waits on jobs 261221-182919-54f12d, 261221-182923-ba62f0 and 261221-182926-ac2789, which ended (done, timeout) 1 min ago; new): `campaign status frames-next-slot-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T20:58:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T20:58:22",
+      "by": "campaign",
+      "closed": "flake jobs read: A1 fails-without, A2 54/54, A3 suite; journal filled at 16631b76",
+      "id": "msg-1457",
+      "settles": {
+        "todo": "a02dbf65"
+      },
+      "text": "to do, critical path first:\ntodo: resume frames-next-slot-flake (its journal waits on jobs 261221-192530-efd160, 261221-192533-a387b1, 261221-192537-5b73d6, 261221-192541-e918dd and 261221-192545-29dd99, which passed 2 min ago; new): `campaign status frames-next-slot-flake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
