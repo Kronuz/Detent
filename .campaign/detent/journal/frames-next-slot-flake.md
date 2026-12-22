@@ -1,6 +1,6 @@
 # frames-next-slot-flake: journal
 
-State: waiting on jobs 261221-180904-c9092e 261221-181745-247e66 261221-181749-c2b015
+State: working
 Quest: .campaign/detent/quests/frames-next-slot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,9 +31,26 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   to S2 while S1 streams fails. `retry` also retries not_ready and outcome_unknown (the documented same-request retry,
   docs/AUTHORITY_ARCHITECTURE.md:101).
 
+- D152 check (the retry is not a loosening). A refusal of S2 under a lapsed lease is not the property: the property is that
+  the idle answer is deferred while S1 frames (service_runtime.cc:1409-1410, `framing && task.looked != applied`, then
+  held_back at :1412). A 503 `not_ready` is the Answer gate's refusal of any read once the member's lease ended
+  (voter-read-freshness.md, "Answer gate"): lease_gate :603-614 (Ended, counts `lease_refusals`), held_back :687-691, a
+  trailing task at :703, and a Next not yet at its poll deadline at :1416-1419 ("a new one at once"); that last branch has no
+  `framing` guard and is where S2 (admitted a moment after the loop's `now`) is refused. Each site counts
+  `lease_refusals` (:612, :702, :1418), reported by /health (:882). The refusal carries no frame and no position, so it
+  answers nothing about S2's slot; the mutant (guard removed) answers 204 in any attempt whose lease stands, and the retry
+  repeats until one does (5 attempts, then the test fails). Tightened d(next commit): a `not_ready` counts as a lapse only when
+  `lease_refusals` rose since the attempt's own wait_lease; a refusal the authority did not count (a ready authority
+  refusing) fails the test, and any 200/204 or other answer to S2 while S1 streams fails as before.
+- A1 job 261221-180904-c9092e failed with "shows no failed test": my script printed `run 1: FAIL: ...`; the tool reads a line
+  starting `FAIL`. The test did fail (503 outcome_unknown in setup, the macOS sighting). The not_ready sighting itself is in
+  probe 6's log (261221-175121-1bf76b, TSan, 16 busy loops): `FAIL: frames next slot: S2's next (wait_ms 0, never looked at)
+  got 503 after 2.908 s while S1 streamed: {"error":"not_ready"}` at the base test. A load generator is never a light
+  job: A1 and A2 resubmitted `--level exclusive` with `.scratch/frames-load.sh` (FAIL lines first).
+
 ## Next
 
-1. A1: base test under load fails (fails-without, TSan, /Users/kronuz/.scratch/frames-loop2.sh); A2: fixed test 50x under the same load; A3 verify.
+1. A1 exclusive (base test under load fails), A2 exclusive (fixed test x50 under at most 8 loops), A3 suite.
 
 ## Blocked on
 

@@ -6,8 +6,9 @@ stalls, and a 200 with `small`'s frame once S1 drains. Without the guard before 
 (service_runtime.cc, `framing && task.looked != applied`) S2 gets 204 at once.
 test_frames_next_slot_mutant_no_look.patch removes that guard; test_mutant.sh runs the test against it.
 A gate refusal (503 `not_ready`: the authority's read lease lapsed, as it does when a slow build starves the
-authority) measures nothing: the step waits for a lease before it asks, and a refused attempt is repeated whole. Only
-the property's own failure (an answer to S2 while S1 streams) fails the test. A 503 `outcome_unknown` in setup retries
+authority) measures nothing: the step waits for a lease before it asks, and a refused attempt is repeated whole only
+when /health's `lease_refusals` rose (the authority itself counted a lapsed-lease refusal); a refusal it did not count
+fails. Any other answer to S2 while S1 streams fails. A 503 `outcome_unknown` in setup retries
 the same request, as docs/AUTHORITY_ARCHITECTURE.md prescribes.
 Usage: test_frames_next_slot.py DETENT_AUTHORITY TLS_FIXTURE_DIR
 """
@@ -140,6 +141,11 @@ class Authority:
     def send(self, path: str, body: dict[str, Any] | None, small_window: bool = False) -> ssl.SSLSocket:
         return self.request(self.connect(small_window), path, body)
 
+    def lease_refusals(self) -> int:
+        status, _, body = self.call("/health", None, 10)
+        assert status == 200, (status, body)
+        return int(json.loads(body)["lease_refusals"])
+
     def wait_lease(self) -> None:
         """Returns once the authority's read lease has LEASE_MS left."""
         deadline = time.monotonic() + 30
@@ -268,12 +274,17 @@ class Refused(Exception):
     """The gate refused (503 `not_ready`): the authority's read lease had lapsed, so the attempt measured nothing."""
 
 
-def gated(status: int, body: bytes) -> bool:
-    return status == 503 and b"not_ready" in body
+def gated(authority: Authority, counted: int, status: int, body: bytes) -> bool:
+    """Whether a 503 `not_ready` is the authority's counted lease refusal; one it did not count is a failure."""
+    if status != 503 or b"not_ready" not in body:
+        return False
+    assert authority.lease_refusals() > counted, "not_ready refused while the authority counted no lapsed lease"
+    return True
 
 
 def measure(authority: Authority, next_path: str, s1: str, s2: str) -> None:
     authority.wait_lease()
+    counted = authority.lease_refusals()
     held = authority.send(next_path, next_body(s1, [["big"]], 0), small_window=True)
     time.sleep(1.5)  # S1's answer streams into buffers its reader does not drain.
     probe = authority.connect()  # The handshake first: a slow build spends its time there, not between lease and ask.
@@ -289,19 +300,19 @@ def measure(authority: Authority, next_path: str, s1: str, s2: str) -> None:
     if first is not None:
         status, _, body = parse(first + authority.drain(probe, 10))
         held.close()
-        if gated(status, body):
+        if gated(authority, counted, status, body):
             raise Refused("S2's next was refused while S1 streamed")
         raise AssertionError(
             f"S2's next (wait_ms 0, never looked at) got {status} after {time.monotonic() - asked:.3f} s "
             f"while S1 streamed: {body[:100]!r}"
         )
     status1, _, body1 = parse(authority.drain(held, 60))
-    if gated(status1, body1):
+    if gated(authority, counted, status1, body1):
         probe.close()
         raise Refused("S1's next was refused")
     assert status1 == 200 and len(body1) >= 10_000_000, f"S1 did not drain the full copy: {status1} {len(body1)}"
     status2, headers2, body2 = parse(authority.drain(probe, 30))
-    if gated(status2, body2):
+    if gated(authority, counted, status2, body2):
         raise Refused("S2's next was refused once the slot freed")
     assert status2 == 200 and headers2.get("content-type") == "application/vnd.detent.frames" and body2, (
         f"S2 was not answered with its frame once the slot freed: {status2} {body2[:200]!r}"
