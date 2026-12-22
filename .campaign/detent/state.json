@@ -18402,6 +18402,48 @@
       "updated": "2026-12-06T23:24:43",
       "worktree": ""
     },
+    "authority-founding": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "consensus:founding",
+        "detent:state-door"
+      ],
+      "files": [
+        "src/detent_authority/founding.hh",
+        "src/detent_authority/founding.cc",
+        "src/detent_authority/main.cc",
+        "src/detent_authority/CMakeLists.txt",
+        "src/detent_cli/config.cc",
+        "cmake/dependencies.json",
+        "tests/detent_authority/test_founding*",
+        "tests/detent_authority/CMakeLists.txt",
+        ".github/workflows/rpm.yml"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "state-door",
+        "consensus-founding"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "Authority founding by directory state through the door: one rename onto S/founded",
+      "updated": "2026-12-22T00:33:53"
+    },
     "authority-native-sync-timing": {
       "accepted": {},
       "after": [
