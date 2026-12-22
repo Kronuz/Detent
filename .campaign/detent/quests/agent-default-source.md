@@ -17,7 +17,7 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 - A1 The C5 checks in the design's table, each a test, including the planted-S check at D4's creation and the census `tests/detent_agent/test_state_census.py` failing with main.cc:67-68 as release 1 has it: jobs tagged `--for A1`, with `--fails-without` jobs for the census and the planted-S check.
 - A2 Lead ruling on review N35 (keeps D209 additive): the identity check applies when D4 creates the store; an existing S/agent that release 1 serves stays served under a linked or group-writable S. A test pins both: a job tagged `--for A2`.
 - A3 The suite passes and the release 1 'no source' golden is unchanged: the suite check.
-- - A4 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A4`.
+- A4 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A4`.
 - A5 [ci] CI is green at the landed commit.
 
 ## Contracts
