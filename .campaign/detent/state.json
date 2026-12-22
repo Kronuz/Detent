@@ -17212,6 +17212,18 @@
       "closed": "file set extended at Detent:a54b1bd0",
       "id": "msg-1466",
       "text": "state-door needs its file set extended (it blocks the build, not the code): (1) src/detent_local/CMakeLists.txt and src/CMakeLists.txt: directory.cc is compiled only into detent_local_publication (needs completion), and detent_cli (config.cc, the door) is built without completion for detent-reader; I split directory.cc into a small detent_local_directory library that both link. (2) tests/CMakeLists.txt: add_subdirectory(detent_cli) for tests/detent_cli/. (3) For A3: the files that hold the new exits' rows, and where are 'the candidate goldens'? C3a adds two exits of a detent-authority start with no main file: root gets release 1's 64 plus R1's remedy line; a non-root caller whose S is present but not its own gets EX_CONFIG (78) naming S and the reason (D1's row 5; B10's S at 0000 and HOME unset stay 64). No new input and no new getenv/geteuid door (the door compares with Host::uid). The dumper has no no-config authority row, so these are exit rows (cli/operator goldens), not inputs.txt rows; tests/release/fixtures/release-1 is frozen. I propose tests/release/** and docs/mechanisms/operator-input-freeze.md join the file set, plus docs/mechanisms/state-door.md (new). Recommendation: extend by (1)-(3); I continue the code inside the set meanwhile."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T12:19:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T12:19:29",
+      "by": "state-door contributor",
+      "closed": "file set extended (descriptors.hh added)",
+      "id": "msg-1467",
+      "text": "state-door, addendum to msg-1466: the code and tests are done and green in the worktree (test_state_door passes; all 9 mutants killed, each dropping one check), uncommitted only because they need files outside the set. Exact list: src/CMakeLists.txt (1 line: detent_cli links detent::local_directory), src/detent_local/CMakeLists.txt (directory.cc moves from detent_local_publication into a new detent_local_directory library), tests/CMakeLists.txt (add_subdirectory(detent_cli)), src/detent_cli/descriptors.hh (config_error moves to config.hh, since config.cc throws it and descriptors.hh pulls reactor.h, which the reader-only build lacks; descriptors.hh includes config.hh), docs/mechanisms/state-door.md (new), and for A3 tests/release/** and docs/mechanisms/operator-input-freeze.md. Two findings for you: (a) doors.sh's B-own-env expectation hardcodes config.cc and main.cc line numbers already stale at main (main's config.cc getenv lines are 27,30,49,66,69,140; doors.sh wants 28,40,43,62,79,82,151), so the census job fails at main and at any head; I will compare main's and the head's OWN-ENV lists by file and count unless you say otherwise. (b) Pre-existing on main: configuring with DETENT_BUILD_TESTS=ON and MANAGED_AGENT, AUTHORITY, RELAY all OFF fails (tests/detent_relay/CMakeLists.txt:131 links hashes::hashes, absent); my rpm.yml job builds its probe on the runner with ci.yml's agent configuration instead."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
