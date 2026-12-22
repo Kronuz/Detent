@@ -1,6 +1,6 @@
 # hunt-publish-empty-list: journal
 
-State: waiting on jobs 261222-125216-363824 261222-125302-febe95 261222-125220-234a0b (suite)
+State: ready for review (all jobs passed; A4 CI pending)
 Quest: .campaign/detent/quests/hunt-publish-empty-list.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Suite 261222-125220-234a0b and plain test 261222-125302-febe95 still running at 7c51134 (suite budget 90 min): next agent runs `campaign wait --quest hunt-publish-empty-list`, pastes brief table, then done.
+1. Lead: check CI at 7c51134, land.
 
 ## Blocked on
 
@@ -33,9 +33,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | fails-without 261222-125216-363824 (mutant e05555f: exit 139, SIGSEGV on the empty list); plain pass 261222-125302-febe95 (queued) |
+| A1 | fails-without 261222-125216-363824 (mutant e05555f: exit 139, SIGSEGV on the empty list); plain pass 261222-125302-febe95 (exit 0) |
 | A2 | sweep table below; founding_test publish_refuses |
-| A3 | pending suite job |
+| A3 | suite 261222-125220-234a0b exit 0 |
 | A4 | CI at landing |
 | A5 | CHANGELOG.md, 2026-12-22 Fixed entry |
 
