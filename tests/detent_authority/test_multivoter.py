@@ -7,7 +7,6 @@ import json
 import os
 import re
 import shutil
-import socket
 import ssl
 import subprocess
 import sys
@@ -92,9 +91,7 @@ def settled(
 
 def check_settled_failure() -> None:
     """A read aimed at a port nobody serves exhausts `settled`; its failure names the refusals."""
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        port = probe.getsockname()[1]
+    (port,) = lease_ports(1)
     context = ssl.create_default_context()
     try:
         settled(

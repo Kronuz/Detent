@@ -1,6 +1,6 @@
 # hunt-snapshot-catchup: journal
 
-State: ready for review (round 2)
+State: ready for review (round 3)
 Quest: .campaign/detent/quests/hunt-snapshot-catchup.md (the lead's; never edit it)
 
 ## Doing
@@ -20,7 +20,11 @@ Nothing.
 
 ## Evidence
 
-A1: no reproduction (jobs above); A2: n/a; A3/A4 not run (diagnostic only).
+| Criterion | Evidence |
+|---|---|
+| A1 | path: `.campaign/detent/journal/hunt-snapshot-catchup.md`, "## Result" |
+| A2 | see Round 2 jobs below |
+| A3 | suite via `campaign verify`, see Round 2 jobs |
 
 ## Result
 
