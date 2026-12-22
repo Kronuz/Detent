@@ -27,29 +27,32 @@ ServiceOptions options(const std::filesystem::path &directory) {
 }
 } // namespace
 
-int main(int argc, char **argv) {
+// Under these limits (bytes) the format stamp is written and the first journal write fails.
+int main() {
 	const auto root = std::filesystem::current_path() / ".scratch" / ("authority-init-fence-" + std::to_string(::getpid()));
-	std::filesystem::remove_all(root);
-	std::filesystem::create_directories(root);
 	std::signal(SIGXFSZ, SIG_IGN);
-	const rlim_t limit = argc > 1 ? std::stoul(argv[1]) : 0;
-	rlimit before{};
-	getrlimit(RLIMIT_FSIZE, &before);
-	rlimit capped{limit, before.rlim_max};
-	setrlimit(RLIMIT_FSIZE, &capped);
-	std::string error;
-	try {
-		Service service(options(root / "state"));
-	} catch (const std::exception &caught) {
-		error = caught.what();
+	const std::string want = "authority storage initialization fenced: storage fenced outside worker";
+	int status = 0;
+	for (const rlim_t limit : {64, 100}) {
+		std::filesystem::remove_all(root);
+		std::filesystem::create_directories(root);
+		rlimit before{};
+		getrlimit(RLIMIT_FSIZE, &before);
+		rlimit capped{limit, before.rlim_max};
+		setrlimit(RLIMIT_FSIZE, &capped);
+		std::string error;
+		try {
+			Service service(options(root / "state"));
+		} catch (const std::exception &caught) {
+			error = caught.what();
+		}
+		setrlimit(RLIMIT_FSIZE, &before);
+		std::cout << "limit " << limit << ": " << (error.empty() ? "started" : error) << '\n';
+		if (error != want) {
+			std::cerr << "init fence: limit " << limit << ": want \"" << want << "\"\n";
+			status = 1;
+		}
 	}
-	setrlimit(RLIMIT_FSIZE, &before);
 	std::filesystem::remove_all(root);
-	std::cout << "limit " << limit << ": " << (error.empty() ? "started" : error) << '\n';
-	const std::string want = "authority storage initialization fenced: ";
-	if (error.compare(0, want.size(), want) != 0 || error.size() == want.size()) {
-		std::cerr << "init fence: want an error \"" << want << "<reason>\"\n";
-		return 1;
-	}
-	return 0;
+	return status;
 }
