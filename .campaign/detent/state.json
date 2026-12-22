@@ -17185,6 +17185,21 @@
         ]
       },
       "text": "rc5-operator-values landed: unlocks state-door"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T12:21:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T12:21:08",
+      "by": "campaign",
+      "closed": "state-door file set extended; msg-1466/1467 closed",
+      "id": "msg-1468",
+      "settles": {
+        "todo": "589b519b"
+      },
+      "text": "to do, critical path first:\ntodo: answer state-door (its journal waits on the lead: blocked on lead: file set (msg-1466, msg-1467); it asks: msg-1466 (lead): extend the file set by src/CMakeLists.txt and src/detent_local/CMakeLists.txt (directory.cc into a small library detent_cli can link: today it is only in detent_local_publication, which needs completion), tests/CMakeLists.txt (add_subdirectory), and A3's files: tests/release/** and\u2026; new): `campaign status state-door`, answer it (`campaign message state-door TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -62601,7 +62616,13 @@
         "src/detent_local/directory.cc",
         "src/detent_authority/main.cc",
         "tests/detent_cli/**",
-        ".github/workflows/rpm.yml"
+        ".github/workflows/rpm.yml",
+        "src/CMakeLists.txt",
+        "src/detent_local/CMakeLists.txt",
+        "tests/CMakeLists.txt",
+        "tests/release/**",
+        "docs/mechanisms/operator-input-freeze.md",
+        "docs/mechanisms/state-door.md"
       ],
       "landed": [],
       "lenses": [
@@ -62618,7 +62639,7 @@
       "risk": "high",
       "status": "active",
       "title": "The state-directory door: one way to S, R1 refuses root, R2 checks the descriptor",
-      "updated": "2026-12-22T11:45:14",
+      "updated": "2026-12-22T12:22:12",
       "worktree": "../Detent-wt/detent/state-door"
     },
     "strata-close-flush-both-devices": {
