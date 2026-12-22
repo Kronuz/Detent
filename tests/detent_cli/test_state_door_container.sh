@@ -15,7 +15,8 @@ setup() { echo "setup: $*"; exit 2; }
 
 dnf install -y findutils shadow-utils util-linux >/dev/null || setup "tools"
 dnf install -y "$rpm" >/dev/null || setup "install $rpm"
-install -m 0755 "$probe_binary" /usr/local/bin/test_state_door || setup "install test_state_door"
+door=/usr/local/bin/test_state_door
+install -m 0755 "$probe_binary" "$door" || setup "install test_state_door"
 authority=$(command -v detent-authority) || setup "detent-authority is not installed"
 
 useradd -m alice && useradd -m bob || setup "login users"
@@ -92,11 +93,11 @@ expect "root --system start beside a root-owned S" 64 "$none"$'\n'"$remedy" "/va
 	root HOME=/root "$authority" --system
 probe "root provisioning beside a root-owned S" \
 	"config: state directory /var/lib/detent: ${remedy#detent-authority: }" "/var/lib/detent" -- \
-	root HOME=/root test_state_door probe provision --system
+	root HOME=/root "$door" probe provision --system
 chown detent:detent /var/lib/detent
 probe "root provisioning, HOME alice's" \
 	"config: state directory /home/alice/.local/state/detent: ${remedy#detent-authority: }" "/home/alice" -- \
-	root HOME=/home/alice test_state_door probe provision
+	root HOME=/home/alice "$door" probe provision
 status_check "root --status --system" -- root HOME=/root "$authority" --status --system
 
 echo "== R2: a second login user, S not the caller's own"
@@ -105,9 +106,9 @@ reset() { rm -rf "$s" /home/bob/target; }
 foreign() { # NAME REASON: bob's start, read and provisioning beside the S the caller set up
 	local reason="state directory $s is not the caller's own: $2"
 	expect "$1: start" 78 "detent-authority: $reason" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$authority"
-	probe "$1: read" "foreign: $2" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states test_state_door probe read
+	probe "$1: read" "foreign: $2" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$door" probe read
 	probe "$1: provisioning" "config: $reason" "/srv/states" -- \
-		bob HOME=/home/bob XDG_STATE_HOME=/srv/states test_state_door probe provision
+		bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$door" probe provision
 }
 reset; runuser -u alice -- mkdir -m 0777 "$s" && chmod 0777 "$s"
 foreign "S alice's at 0777" "owned by uid $alice, not $bob"
@@ -123,7 +124,7 @@ echo "== B10: release 1's answers where S cannot be searched or located"
 reset; runuser -u bob -- mkdir -m 0000 "$s"
 expect "S bob's at 0000: start" 64 "$none" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$authority"
 status_check "S bob's at 0000: --status" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$authority" --status
-probe "S bob's at 0000: read" "absent" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states test_state_door probe read
+probe "S bob's at 0000: read" "absent" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$door" probe read
 expect "HOME and XDG_STATE_HOME unset: start" 64 "$none" "/home/bob" -- bob XDG_CONFIG_HOME=/home/bob/.config "$authority"
 status_check "HOME and XDG_STATE_HOME unset: --status" -- bob XDG_CONFIG_HOME=/home/bob/.config "$authority" --status
 status_check "a login user's --status --system" -- bob HOME=/home/bob "$authority" --status --system
@@ -131,13 +132,13 @@ status_check "a login user's --status --system" -- bob HOME=/home/bob "$authorit
 echo "== N36: --system, the package's S the account's"
 probe "bob's provisioning --system, S the account's at 0700" \
 	"config: state directory /var/lib/detent: open directory: Permission denied" "/var/lib/detent" -- \
-	bob HOME=/home/bob test_state_door probe provision --system
+	bob HOME=/home/bob "$door" probe provision --system
 expect "bob's --system start, S the account's at 0700" 64 "$none" "/var/lib/detent" -- bob HOME=/home/bob "$authority" --system
 chmod 0755 /var/lib/detent
 detent=$(id -u detent)
 probe "bob's provisioning --system, S the account's at 0755" \
 	"config: state directory /var/lib/detent is not the caller's own: owned by uid $detent, not $bob" "/var/lib/detent" -- \
-	bob HOME=/home/bob test_state_door probe provision --system
+	bob HOME=/home/bob "$door" probe provision --system
 expect "bob's --system start, S the account's at 0755" 78 \
 	"detent-authority: state directory /var/lib/detent is not the caller's own: owned by uid $detent, not $bob" \
 	"/var/lib/detent" -- bob HOME=/home/bob "$authority" --system
@@ -145,9 +146,9 @@ chmod 0700 /var/lib/detent
 
 echo "== The pass path: the caller's own S"
 reset
-probe "bob's provisioning, S absent" "own" "/home/alice" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states test_state_door probe provision
+probe "bob's provisioning, S absent" "own" "/home/alice" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$door" probe provision
 [ "$(stat -c '%u %a %F' "$s")" = "$bob 700 directory" ] && pass "provisioning created S 0700, bob's" ||
 	fail "provisioning made S $(stat -c '%u %a %F' "$s")"
-probe "bob's read of his S" "own" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states test_state_door probe read
+probe "bob's read of his S" "own" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$door" probe read
 expect "bob's start beside his S" 64 "$none" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$authority"
 exit $status
