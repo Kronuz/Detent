@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: waiting on jobs 261222-062002-cfa4f4 261222-062009-8bd39c 261222-062014-0212bf 261222-062020-63bdfd 261222-062025-ec030e 261222-062030-a9bcad 261222-062035-e00f55 261222-062040-5a0067 261222-062045-44812f 261222-062050-186987 261222-062113-670186
+State: ready for review (round 4: mutant patches committed at bcdf11d6; resubmitting the nine)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -37,6 +37,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   authority sets `configuration=@GROUP@`; the managed sets the four `view_limits.*`; rows
   agent/env:XDG_CONFIG_HOME and agent/env:HOME gained both managed_run lines. The nine mutants are the
   reviewers' patches, copied as is (each applies at c1e9fefb).
+
+- Round 4 jobs at 1a94cb93: suite 261222-062002-cfa4f4 passed; the nine mutants 261222-062009-8bd39c ..
+  -062050-186987 gave NO VERDICT (exit 126, "can't open patch"): the patches were not in c1e9fefb (the
+  add ran against the home's paths). Committed in bcdf11d6; the nine are resubmitted. Differential
+  261222-062113-670186 (MAIN=d0558c38), read whole: "A: 207 of 207 vectors identical"; "B: 38 of 39
+  identical", the one difference `DIFFERENT B agent agent-plain.json []` with only
+  `-out: process.shutdown_timeout_ms=35000` (main's dumper printed it, main's binary never computes it:
+  D245's expected change); exit 1 by the script's rule on any difference.
 
 ## Next
 
