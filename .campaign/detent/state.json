@@ -16,21 +16,26 @@
       "extend": 2
     },
     "quickstart-zero-config": {
-      "at": 1797910854.2803981,
+      "at": 1797916092.169676,
       "base": {
-        "correctness": 0,
-        "design": 4
+        "design": 5
       },
       "decisions": [
         {
           "at": "2026-12-21T21:40:55",
           "was": "converge quickstart-zero-config: 4 design review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge quickstart-zero-config --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
           "what": "ruling: The class (founding touching a name it does not own, and a reader reaching into a directory it cannot search) is ended by design, not by guards: founding stages S/.founding and publishes it by one rename onto an absent or empty S/founded, never writing C; every program reaches S through one helper that reads an unlocatable, unsearchable or foreign-owned S as absent; under --system get defaults to the agent's 0755 store. Revision 6 (98abcff0) holds it; model job 261221-211453-97cdfe: 33,697 runs, 0 failures, 76,762/76,762 operator states, 162/162 readers, all 14 ablations fail (b9, b10 included). The whole-mechanism re-review at max (0a516138) found the write protocol holds.; the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "cd66f8f0b2874c15c190948ebaaecdadb13c35aa",
+          "at": "2026-12-21T23:08:13",
+          "was": "converge quickstart-zero-config: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept quickstart-zero-config design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge quickstart-zero-config --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/quickstart-zero-config-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: D243, per the architecture review at Detent:cd66f8f0 (option b): delete ruling 5's ancestor-owner rule and root's rows; R1 no start founds as root in either mode and nothing creates the default S implicitly as root (release 1's refusal at authority main.cc:128 plus a remedy line); R2 every program uses S only when it opens as the caller's own (one helper, O_NOFOLLOW|O_DIRECTORY, fstat: owner is the effective user, no group or other write), and founding checks the descriptor provision_directory returns before its first write, with mkdir/rename/sync relative to it. Rulings 2 and 3 (one rename, founding in S never writing C), B9's default and B10's non-throwing read stay. Revision 8; model job 261221-224612-c955c2 holds (33,697 runs, 0 failures), root admitted fails (261221-225958-3517bb). C3 splits into state-door and authority-founding.; the count resets after a design-lens APPROVE reviewed after it"
         }
       ],
       "evidence": 0,
       "ruling": {
-        "text": "The class (founding touching a name it does not own, and a reader reaching into a directory it cannot search) is ended by design, not by guards: founding stages S/.founding and publishes it by one rename onto an absent or empty S/founded, never writing C; every program reaches S through one helper that reads an unlocatable, unsearchable or foreign-owned S as absent; under --system get defaults to the agent's 0755 store. Revision 6 (98abcff0) holds it; model job 261221-211453-97cdfe: 33,697 runs, 0 failures, 76,762/76,762 operator states, 162/162 readers, all 14 ablations fail (b9, b10 included). The whole-mechanism re-review at max (0a516138) found the write protocol holds."
+        "text": "D243, per the architecture review at Detent:cd66f8f0 (option b): delete ruling 5's ancestor-owner rule and root's rows; R1 no start founds as root in either mode and nothing creates the default S implicitly as root (release 1's refusal at authority main.cc:128 plus a remedy line); R2 every program uses S only when it opens as the caller's own (one helper, O_NOFOLLOW|O_DIRECTORY, fstat: owner is the effective user, no group or other write), and founding checks the descriptor provision_directory returns before its first write, with mkdir/rename/sync relative to it. Rulings 2 and 3 (one rename, founding in S never writing C), B9's default and B10's non-throwing read stay. Revision 8; model job 261221-224612-c955c2 holds (33,697 runs, 0 failures), root admitted fails (261221-225958-3517bb). C3 splits into state-door and authority-founding."
       }
     },
     "rc5-freeze": {
@@ -61,10 +66,10 @@
       "evidence": 13
     },
     "rc5-operator-values": {
-      "at": 1797908712.6298308,
+      "at": 1797926380.8980951,
       "base": {
-        "correctness": 2,
-        "design": 3
+        "correctness": 4,
+        "design": 4
       },
       "decisions": [
         {
@@ -77,11 +82,17 @@
           "at": "2026-12-21T21:05:13",
           "was": "converge rc5-operator-values: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept rc5-operator-values design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-operator-values-architecture.md (templates/architecture.md), which the decision cites",
           "what": "ruling: Per the architecture review at Detent:de35bb27: delete the structural lint (R1-R12, inputs_structure.py, its S mutants) before it is written and move the registry (D1, D2, D8) out of this quest. This quest lands Detent:3dec6c78's code plus one table-first round: D4 host seam (Host::live outside the dumper; nm -u of the dumper lists no getpw*), the */--system-location rows, D5 launch as a value including its environment (r3 F3) and absolute(), D7 carry on equal leaf paths, D6 temp_directory reverted, and the door census (imports.sh, doors.sh) at the landing head with a row per own read. A8 gets its family mutants --for A8. r3 F1/F2 are superseded; closure against later readers (opaque Args by the compiler, one environment door and an import list per image by the linker) splits to operator-input-doors. The design re-review reads the revised document's D3-D7 and the launch environment.; the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "68de23ef80ee8805976c641fe1ad9a329a0904f6",
+          "at": "2026-12-22T01:59:41",
+          "was": "converge rc5-operator-values: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept rc5-operator-values design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-operator-values-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: D244 (Detent:424df19b) on architecture r2 (Detent:68de23ef): revert the dumper's launch, the dump holds the parse and the shipped binary's record holds A4's acts; one bounded round R1-R5 (review section 4) before the tag; main's 56 glue lines split to operator-input-doors as run(configure(host,args)); the count resets after a design-lens APPROVE reviewed after it"
         }
       ],
-      "evidence": 2,
+      "evidence": 5,
       "ruling": {
-        "text": "Per the architecture review at Detent:de35bb27: delete the structural lint (R1-R12, inputs_structure.py, its S mutants) before it is written and move the registry (D1, D2, D8) out of this quest. This quest lands Detent:3dec6c78's code plus one table-first round: D4 host seam (Host::live outside the dumper; nm -u of the dumper lists no getpw*), the */--system-location rows, D5 launch as a value including its environment (r3 F3) and absolute(), D7 carry on equal leaf paths, D6 temp_directory reverted, and the door census (imports.sh, doors.sh) at the landing head with a row per own read. A8 gets its family mutants --for A8. r3 F1/F2 are superseded; closure against later readers (opaque Args by the compiler, one environment door and an import list per image by the linker) splits to operator-input-doors. The design re-review reads the revised document's D3-D7 and the launch environment."
+        "text": "D244 (Detent:424df19b) on architecture r2 (Detent:68de23ef): revert the dumper's launch, the dump holds the parse and the shipped binary's record holds A4's acts; one bounded round R1-R5 (review section 4) before the tag; main's 56 glue lines split to operator-input-doors as run(configure(host,args))"
       }
     },
     "reader-shared-chain-flake": {
@@ -17076,6 +17087,33 @@
         "todo": "4d0eef5e"
       },
       "text": "to do, critical path first:\ntodo: converge quickstart-zero-config (its ruling waits for a design-lens APPROVE reviewed after it (`accept quickstart-zero-config design` and land wait for it), and a blocking design finding of class \"s is the caller's (founding principal)\" again, after an earlier round's (new rounds refused). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge quickstart-zero-config --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/quickstart-zero-config-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge quickstart-zero-config --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T00:36:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T00:36:00",
+      "by": "lead",
+      "closed": "Xapiand planned C2 as consensus-founding-adopt after detent:consensus-founding; lead tells them when it lands",
+      "id": "msg-1460",
+      "text": "Xapiand planned C2 as quest consensus-founding-adopt, after detent:consensus-founding (Xapiand:.campaign/xapiand/quests/consensus-founding-adopt.md): it deletes identity.cc's founding copies, calls founding.h, bumps the consensus pin, and checks the CA's and leaf's fields equal before and after. Tell me when consensus-founding lands."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T01:32:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T01:32:15",
+      "by": "campaign",
+      "closed": "consensus-founding set to review; suite rerun 261222-013233-d21119 after a 30 min timeout; reviewer launched",
+      "id": "msg-1461",
+      "settles": {
+        "todo": "d2024088"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-founding (its journal says waiting on jobs 261222-005054-d39989 261222-005059-4b56d8 261222-005104-bf7d2a 261222-005108-069642; then launch its correctness review; new): `campaign set consensus-founding status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -17180,6 +17218,43 @@
       "status": "landed",
       "title": "Actors documentation",
       "updated": "2026-11-08T15:38:08"
+    },
+    "agent-default-source": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "detent:state-door"
+      ],
+      "files": [
+        "src/detent_agent/main.cc",
+        "src/detent_agent/managed_host.cc",
+        "src/detent_agent/managed_host.hh",
+        "src/detent_local/disk_store.cc",
+        "tests/detent_agent/**",
+        ".github/workflows/rpm.yml"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "state-door"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "The agent's default source: S/founded/managed.json, the --system default, D4's store through the door, the state census",
+      "updated": "2026-12-22T00:33:56"
     },
     "agent-no-tree-builds": {
       "accepted": {
@@ -18397,6 +18472,48 @@
       "updated": "2026-12-06T23:24:43",
       "worktree": ""
     },
+    "authority-founding": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "consensus:founding",
+        "detent:state-door"
+      ],
+      "files": [
+        "src/detent_authority/founding.hh",
+        "src/detent_authority/founding.cc",
+        "src/detent_authority/main.cc",
+        "src/detent_authority/CMakeLists.txt",
+        "src/detent_cli/config.cc",
+        "cmake/dependencies.json",
+        "tests/detent_authority/test_founding*",
+        "tests/detent_authority/CMakeLists.txt",
+        ".github/workflows/rpm.yml"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "state-door",
+        "consensus-founding"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "Authority founding by directory state through the door: one rename onto S/founded",
+      "updated": "2026-12-22T00:33:53"
+    },
     "authority-native-sync-timing": {
       "accepted": {},
       "after": [
@@ -19373,6 +19490,44 @@
       "title": "Three CI test flakes: managed relay, writer failover, authority admission",
       "updated": "2026-11-18T05:31:59",
       "worktree": "../Detent-wt/detent/ci-test-flakes"
+    },
+    "cli-set": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "detent:state-door"
+      ],
+      "files": [
+        "src/detent_agent/main.cc",
+        "src/detent_agent/producer.hh",
+        "src/detent_agent/producer.cc",
+        "src/CMakeLists.txt",
+        "tests/detent_agent/test_set*",
+        "tests/detent_agent/CMakeLists.txt",
+        ".github/workflows/rpm.yml"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "agent-default-source"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "detent set: the producer command, its state file through the door",
+      "updated": "2026-12-22T00:33:58"
     },
     "client-local-source": {
       "accepted": {},
@@ -23887,6 +24042,45 @@
       "title": "A follower asks its leader to confirm a read index (ReadIndex forwarding)",
       "updated": "2026-11-24T07:39:43",
       "worktree": ""
+    },
+    "consensus-founding": {
+      "accepted": {},
+      "after": [],
+      "base": "514f00863ab129199a3602b463dd546a39d7e7bb",
+      "branch": "quest/detent/consensus-founding",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/founding.h",
+        "include/consensus/transport/admission_join.h",
+        "src/**",
+        "tests/**",
+        "docs/**",
+        "CMakeLists.txt"
+      ],
+      "journal": "../Detent-wt/detent/consensus-founding",
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [
+        "consensus:founding"
+      ],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "review",
+      "title": "Founding primitives in consensus: found_ca, found_node, the SPIFFE prefix builder, public publish, Issuer SANs",
+      "updated": "2026-12-22T01:33:05",
+      "worktree": "../consensus-wt/detent/consensus-founding"
     },
     "consensus-full-window-stall": {
       "accepted": {
@@ -36439,6 +36633,67 @@
       "title": "Attribute and cut TLS small-reply CPU at one connection and the close path",
       "updated": "2026-11-17T08:34:07",
       "worktree": ""
+    },
+    "hunt-https-broken-pipe": {
+      "accepted": {},
+      "after": [],
+      "base": "07cf166214fea2d6ccdfddc6f1cf613224c54afc",
+      "branch": "quest/detent/hunt-https-broken-pipe",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_transport_https.cc"
+      ],
+      "hunt": "macos-x86_64 `test_authority_transport_https`",
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "reason": "nothing found: 100 plain repeats, 320 runs under load and a 100 ms stall past request_timeout all passed on macOS x86_64 (jobs 261222-004539-210663, 261222-005250-d71e25, 261222-005544-7d51bb); the CI log is gone (run 4968069646 returns 404); the hunt row stays open with the five uncaught asio::write sites (test_transport_https.cc:82,85,94,237,257)",
+      "repo": ".",
+      "risk": "normal",
+      "status": "dropped",
+      "title": "macos-x86_64 test_authority_transport_https aborts on an uncaught write: Broken pipe",
+      "updated": "2026-12-22T01:04:16",
+      "worktree": "../Detent-wt/detent/hunt-https-broken-pipe"
+    },
+    "hunt-snapshot-catchup": {
+      "accepted": {},
+      "after": [],
+      "base": "053f126c31b42123dbb8e3d56bd34dd636148af6",
+      "branch": "quest/detent/hunt-snapshot-catchup",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_multivoter.py"
+      ],
+      "hunt": "linux-tsan `test_authority_snapshot_catchup`",
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "active",
+      "title": "linux-tsan test_authority_snapshot_catchup: /v2/read never succeeds after the catch-up",
+      "updated": "2026-12-22T00:42:09",
+      "worktree": "../Detent-wt/detent/hunt-snapshot-catchup"
     },
     "install-no-rpm-tooling": {
       "accepted": {},
@@ -51890,6 +52145,39 @@
       "updated": "2026-11-19T15:22:46",
       "worktree": ""
     },
+    "packaging-first-run": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "packaging/**",
+        "site/src/content/docs/reference/configuration.md",
+        "tests/docs/run_e2e.py",
+        ".github/workflows/rpm.yml",
+        ".github/workflows/bottles.yml"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [
+        "authority-founding",
+        "agent-default-source"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "Packaging for the first run: system founding layout, RPM without detent-agent.json, formula service, package e2e",
+      "updated": "2026-12-22T00:34:00"
+    },
     "paged-decode-one-shape": {
       "accepted": {},
       "after": [],
@@ -53594,8 +53882,63 @@
       "title": "Quick-start on the loopback authority and managed agent",
       "updated": "2026-11-08T15:38:08"
     },
-    "quickstart-zero-config": {
+    "quickstart-page": {
       "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "site/src/content/docs/**",
+        "QUICKSTART.md",
+        "README.md",
+        "docs/SERVICES.md",
+        "docs/PRODUCTION_CONTRACT.md",
+        "tests/docs/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [
+        "packaging-first-run",
+        "cli-set"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "The hands-free Quick-start page and its references",
+      "updated": "2026-12-22T00:34:02"
+    },
+    "quickstart-zero-config": {
+      "accepted": {
+        "design": {
+          "at": "2026-12-22T00:25:42",
+          "base": "58b5ddde9f032ddf043d631444dcb529e1491703",
+          "blobs": {
+            "docs/design/quickstart-zero-config-model.py": "100755:b431121e31966d967f05539c7ff4613741651264",
+            "docs/design/quickstart-zero-config.md": "100644:ca0d90f2f0d1e239992a65be936d3f31cedc5d57"
+          },
+          "by": "review",
+          "commit": "987e06bf44ba53ef66855bdc72026b046f5c5062",
+          "criteria": "8714614a2ae5993a",
+          "diffs": {
+            "docs/design/quickstart-zero-config-model.py": "fe1aad309c4d549c",
+            "docs/design/quickstart-zero-config.md": "71b79fc4058a885a"
+          },
+          "findings": {},
+          "note": "",
+          "review": "a4f5d5223bac741711ef48eec29bf6998c141a57",
+          "reviewed": "",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "3c2cdb6aee1f1c2b27b9ff312a782ae14b00bac8",
       "branch": "quest/detent/quickstart-zero-config",
@@ -53645,20 +53988,51 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-22T00:33:06",
+          "ci_skipped": "since CI went green at baeae03e (run 50965374018) the branch changed only docs/design and .campaign, which ci.yml's paths-ignore skips, so no CI run exists or would run for this head",
+          "commit": "62d011b47c2b58815e7107b1717af54de0865794",
+          "criteria": {
+            "A1": "`docs/design/quickstart-zero-config.md`: \"## First run\"",
+            "A2": "`docs/design/quickstart-zero-config.md`: \"## Changes\"",
+            "A3": "`docs/design/quickstart-zero-config.md`: \"## Security\", \"## Readers and creators of the state directory\"; model job 261221-235715-a7913e (revision 9)",
+            "A4": "`docs/design/quickstart-zero-config.md`: \"## Quick-start\"",
+            "A5": "D239 (owner): a must for v1.0.0, before the tag"
+          },
+          "evidence": [
+            {
+              "cmd": "test -s docs/design/quickstart-zero-config.md",
+              "commit": "987e06bf44ba53ef66855bdc72026b046f5c5062",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-002635-64d56c",
+              "level": "none",
+              "seconds": 2.9,
+              "state": "done",
+              "what": "quickstart-zero-config check docs at 987e06bf44ba"
+            }
+          ],
+          "final": true,
+          "from": "3cdaa36d18c32e0661a8ef90363f3bc0ecb7aa01",
+          "reason": "",
+          "tested": "987e06bf44ba53ef66855bdc72026b046f5c5062"
+        }
+      ],
       "lenses": [
         "design"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "off_release": "design runs now; whether it lands before the v1.0.0 tag is the owner's (A5, D238)",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "review",
+      "status": "landed",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-21T21:41:16",
-      "worktree": "../Detent-wt/detent/quickstart-zero-config"
+      "updated": "2026-12-22T00:33:09",
+      "worktree": ""
     },
     "rc1-integration": {
       "accepted": {},
@@ -55146,7 +55520,7 @@
       "risk": "critical",
       "status": "review",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-21T21:58:37",
+      "updated": "2026-12-22T01:59:41",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
@@ -55554,10 +55928,15 @@
       "title": "RC-5: the composed release candidate",
       "until": [
         "rc5-operator-values",
-        "frames-next-slot-flake",
-        "quickstart-zero-config"
+        "consensus-founding",
+        "state-door",
+        "authority-founding",
+        "agent-default-source",
+        "cli-set",
+        "packaging-first-run",
+        "quickstart-page"
       ],
-      "updated": "2026-12-21T17:19:12",
+      "updated": "2026-12-22T00:34:47",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
@@ -61374,6 +61753,44 @@
       "title": "Stash on its own shape: fire-and-forget, wide horizon, before retirement",
       "updated": "2026-11-12T03:44:48",
       "worktree": ""
+    },
+    "state-door": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_cli/config.hh",
+        "src/detent_cli/config.cc",
+        "include/detent_local/directory.hh",
+        "src/detent_local/directory.cc",
+        "src/detent_authority/main.cc",
+        "tests/detent_cli/**",
+        ".github/workflows/rpm.yml"
+      ],
+      "landed": [],
+      "lenses": [
+        "security"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "rc5-operator-values"
+      ],
+      "provides": [
+        "detent:state-door"
+      ],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "The state-directory door: one way to S, R1 refuses root, R2 checks the descriptor",
+      "updated": "2026-12-22T00:33:51"
     },
     "strata-close-flush-both-devices": {
       "accepted": {
