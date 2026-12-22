@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review (design round: docs/mechanisms/operator-input-freeze.md at ae7ed922, lens design)
+State: working (round 2: table committed, code next)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,66 +12,26 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Converge (ruling 2026-12-21): design round, no code. ae7ed922 docs/mechanisms/operator-input-freeze.md:
-  D1-D8 (registry of Input entries per program, regions in main.cc/config.cc/logging.cc/agent
-  config.cc; the dumper calls each program's load and role loaders; Host{root, uid, account,
-  executable}; launch as a value through libc's execvp and a stand-in; temp_directory_path back;
-  carry freezes minimal/ keys; SITE by entry), the site table (58 sites: shared 20, authority 10,
-  relay 8, detent-agent 12, detent 8, each with entry, row, mutant), rules R1-R12 of
-  test_release_inputs_structure, the lifecycle table, findings map, Q1-Q2. Census probe
-  261221-184606-35e024 (.scratch/census/census.py): 11 getenv, 92 flag-literal lines, 30 loader
-  lines, 9 system paths in src/include; 7 dependency getenv (logger 3, term_color 4).
+- Round 2 (D242, architecture review de35bb27 sections 3-4): table first. The revised
+  docs/mechanisms/operator-input-freeze.md drops D1, D2, D8, the structural test and its S mutants,
+  keeps D3 (parse/load take a Host), D4-D7, the launch environment, and carries the door census
+  table and the fix table ("Fixes and what each ends": fix, what it ends, the job that proves it).
 
 ## Next
 
-1. Design review (lens design) of docs/mechanisms/operator-input-freeze.md at ae7ed922; the lead
-   extends the file set (Blocked on) before code.
-2. After an APPROVE: code in the doc's "First buildable steps" order, table first in inputs.txt.
-
-## Fix round 1 (reviews at b45ee559: correctness C-F1..F5, design D-F1..F3, N1..N5)
-
-Classes, invariant and sites; each site's value-checking test and the mutant that reintroduces it:
-
-| Class (invariant) | Site | Test (value) | Mutant (fails-without) |
-|---|---|---|---|
-| 1. coverage from the parsers' own lists (D-F3, C-F1) | loader key lists (fields(), every loader) | coverage: every listed key in the corpus | loader_key_shared_name (P3a) |
-| | logging flags (logging.cc kSpellings) | rows -vvv, -v -v per daemon role | logging_flag_added (P4a), verbose_not_repeated |
-| | location variables (config.cc lists) | rows env:TMP/TEMP/TEMPDIR + TMPDIR precedence per role | location_variable_added (P4b), tmp_fallbacks |
-| | process schema keys (detent_cli::load_config) | coverage, through the same observer | (as P3a) |
-| | the pinned logger's environment (logging.cc kLoggerVariables = the logger's and term_color's getenv calls, LOGGER_SOURCES) | rows per daemon: NO_COLOR (`process.color_terminal`), COLORTERM, TERM (`process.color_tier`), TZ (`process.log_timestamp`), TERM_PROGRAM, LC_TERMINAL (KEYS `-`) | logger_variable_unlisted |
-| 2. every accepted input checked (D-F2, C-F2) | exclusions name an accepted input | coverage: `exclude ... names no input` | excluded_flag_dropped |
-| | agent --quiet | row KEYS `-` (dump equals base) | quiet_refused |
-| | get --reader-validation prepared | row KEYS `-` | get_validation_refused |
-| | -h, detent help | cli_flags.sh exit cases | (record) |
-| | system config location | `process.config_path` in every dump; agent/get --system-config | system_dir |
-| | system publisher default | `process.system_publisher` (agent/get --system-config) | system_publisher |
-| 3. freeze carried release to release (D-F1) | rows, exclusions, corpus keys | config_selftest.sh carry cases; --later runs carry | carry_disabled |
-| placeholders deterministic on every host (C-F3) | UID | config_selftest.sh UIDs 0,500,501,1000,1001,2002 | uid_whole |
-
-Non-blocking: C-F4 folded (class 2). C-F5, D-N1 (value domains): not folded, the quest's per-input
-scope (D235); owner's call. D-N2 (stops at the parse): not folded, the outcome says parsed. D-N3
-folded (config_dump.cc header). D-N4: the get role skips the logging scope's reports; the flavor
-difference stays (one TU cannot compile main.cc twice). D-N5: not folded (cosmetic).
-C notes: `exclude get key` now checked (names an agent corpus leaf); TMPDIR SITE fixed; TZ, TERM,
-COLORTERM, TERM_PROGRAM, LC_TERMINAL: listed and rowed (ruling below).
+1. D6 revert, D7 carry (equal minimal/ leaf paths, selftest case minimal_key_added).
+2. D4 Host seam (config.hh `Host`, `Host::live` under `#ifndef DETENT_PROCESS_SETTINGS_ONLY`; the
+   dumper defines the macro first; RELEASE_DUMP_ROOT; uid 60123; account table); golden re-record;
+   config_selftest case dumper_no_getpw (`nm -u`); drop UID placeholder and the uid_whole case.
+3. Rows */--system-location (r2's authority_system_location.patch in
+   .scratch/detent/review-rc5-operator-values-correctness-r2/ in the home) and their mutants.
+4. D5 launch_plan/start, argv0:/exec: tokens, the stand-in, env lines; four mutants.
+5. Census rerun (architect's imports.sh, doors.sh), suite --for A4, account_probe, carry_default,
+   behavior.sh, all mutants --for A8 --fails-without.
 
 ## Blocked on
 
-Lead: the code round needs files outside the file set (`campaign get rc5-operator-values files`):
-1. src/detent_cli/config.hh: `Input`, `Host`, `environment`, the location and `load_config`
-   signatures on Host.
-2. src/detent_cli/logging.hh: logging's entries and `configure(settings)`.
-3. src/detent_agent/config.hh: `publisher_uid` on Host's account resolver and UID.
-4. src/detent_agent/reader_capacity.hh, reader_capacity.cc: ReaderCapacity reads by field index;
-   `is_reader_option` and the names move to the registry (R3).
-5. src/detent_relay/host.hh, host.cc: HostSettings carries the registry's role loader; host.cc:140
-   calls it (R5).
-6. src/detent_agent/managed_host.hh, managed_host.cc: run_managed takes the registry's loader;
-   managed_host.cc:210 calls it (R5).
-7. tests/detent_agent/test_reader_capacity.cc, tests/detent_agent/test_private_config.cc: their
-   calls follow 3-4 and the Host parameter.
-Recommendation: extend the set with these ten; the alternative (leave host.cc, managed_host.cc and
-ReaderCapacity as they are) keeps design F3 (e) and the reader-name copy open.
+Nothing.
 
 ## Evidence
 
