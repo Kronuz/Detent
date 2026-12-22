@@ -20,16 +20,23 @@ read-only to the service account in system mode, and checks:
             them), `S/founded` as an operator's file, link, non-empty directory or empty directory,
             leftover staging directories, the RPM's samples, system mode without `C` or `S`, and
             `S/authority.history` without `S/authority` (N22).
-  principal root's `--system` start beside the account's `S` (N21), then the unit's start.
+  principal root's `--system` start beside the account's `S` (N21), then the unit's start; root's
+            user-mode start with the account's `HOME` and no `S`, in both layouts (B11), then the
+            account's.
   operator  every crash state of a first founding (kill and power), plus an operator's file at each
             name of `C`, of `S` and of `S/founded` it lacks, then a start.
   macOS     kill, power, hosts and operator again with macOS's user layout, `S` = `C/state`
             (`config.cc:59-60`), created by release 1's `provision_directory` (N23).
   readers   every program that reads `S` or `S/founded` (authority start and `--status`, the agent,
             `detent get`, `detent-agent --status`, `detent set`), by `S`'s owner, another local
-            user and root, in each mode, `HOME` set or not, against release 1 (B9, B10).
+            user and root, in each mode, `HOME` set or not, against release 1 (B9, B10). An oracle
+            of the design's answers; its authority start is checked against the lifecycle's
+            `found()` for the callers this filesystem expresses (`S`'s owner, and root, who searches
+            every directory), on a fresh and a founded host, in both layouts.
 
-Invariants: a start ends running or refused naming one entry; founding writes nothing under `C`
+Invariants: every directory founding creates or reads as the caller's is owned by the effective
+user, at the path or at its nearest existing ancestor (B11); a start ends running or refused naming
+one entry; founding writes nothing under `C`
 (macOS user mode: nothing but `C` itself and `S` within it, `provision_directory`'s). Running,
 `S/founded` holds exactly the founded names of one founding (an operator's later file aside), each
 `0600`, no staging entry is left, the store `S/authority` is that founding's, every client file a
@@ -77,6 +84,7 @@ ABLATIONS = [
     "history",  # N22: the lost-configuration row reads S/authority alone
     "certmode",  # N19: the certificates at 0644 through the identity's one PosixIO
     "owner",  # N21: S read and founded by a caller that does not own it
+    "ancestor",  # B11: an absent S provisioned under a nearest ancestor another user owns
     "b9",  # under --system, the generation directory defaults only behind D3's gate in S
     "b10",  # release 1's idiom: an unlocatable or unsearchable S throws
 ]
@@ -330,10 +338,30 @@ def publish(
 
 
 def table(fs: FS, system: bool, ablate: str) -> Step:
-    """D1's rows: S's owner, the store's two names, the hand-written main file, then S/founded."""
+    """D1's rows: S's owner (an absent S in user mode: its nearest existing ancestor's), the store's
+    two names, the hand-written main file, then S/founded. A main file wins over every S row."""
     state = fs.entries.get(S)
-    if is_dir(state) and state[2] != fs.euid and ablate != "owner":  # type: ignore[index]
-        return f"refused {S} owned by {state[2]}"  # type: ignore[index]
+    at = (
+        S
+        if state is not None
+        else next(a for a in reversed(ancestors(S)) if a in fs.entries)
+    )
+    held = fs.entries.get(at)
+    refusal = None
+    if state is not None and not is_dir(state):
+        refusal = "refused " + S  # N25: a link or a file at S, never followed
+    elif at == S and held[2] != fs.euid and ablate != "owner":  # type: ignore[index]
+        refusal = f"refused {S} owned by {held[2]}"  # type: ignore[index]
+    elif (
+        at != S
+        and not system
+        and is_dir(held)
+        and held[2] != fs.euid  # type: ignore[index]
+        and ablate != "ancestor"
+    ):  # provision_directory would create S beneath another user's directory
+        refusal = f"refused {at or 'HOME'} owned by {held[2]}"  # type: ignore[index]
+    if refusal is not None:  # no read in S, and nothing written
+        return "hand" if HAND_MAIN in fs.entries else refusal
     reads = ["authority", "hand", "target"]
     if ablate == "readorder":
         reads.reverse()
@@ -755,6 +783,8 @@ def layout_hosts() -> None:
                 "producer.json.new",
             )
         },
+        "S is a link": ({**BASE, S: ("link", "/elsewhere")}, "refused " + S, False),
+        "S is a file": ({**BASE, S: OPERATOR}, "refused " + S, False),
         "founded is an operator's file": ({**BASE, F: OPERATOR}, "refused " + F, False),
         "founded is a link": (
             {**BASE, F: ("link", "/elsewhere")},
@@ -872,22 +902,47 @@ def scenario_hosts(ablate: str) -> tuple[int, list[str]]:
 
 
 def scenario_principal(ablate: str) -> tuple[int, list[str]]:
-    """N21: root's `--system` start beside the account's `S` writes nothing; the unit then founds."""
-    before = FS(BASE)
-    before.readonly = frozenset({"", C})
-    fs = before.clone()
-    fs.euid = "root"
-    outcome = run_to_end(found(fs, {}, "r", ablate, itertools.count(), True))
-    failures = [
-        f"host root start under --system: {why}"
-        for why in judge(before, fs, outcome, f"refused {S} owned by {ACCOUNT}", [])
-    ]
-    fs.euid = ACCOUNT
-    outcome = run_to_end(found(fs, {}, "a", ablate, itertools.count(), True))
-    failures += [
-        f"host the unit's start after root's: {why}" for why in check(fs, outcome)
-    ]
-    return 2, failures
+    """Root's start writes nothing in a directory it does not own, then the owner's start founds:
+    under `--system` beside the account's `S` (N21, the first layout), and in user mode with the
+    account's `HOME` (or `XDG_STATE_HOME`, one directory alike) and no `S` (B11), in both layouts,
+    on macOS with and without `C`."""
+    hosts: list[tuple[str, dict[str, object], bool, str]] = []
+    if not MACOS:
+        hosts.append(("--system beside the account's S", BASE, True, S))
+    hosts.append(
+        ("user mode, the account's HOME, no S", {"": "dir", R: "dir"}, False, "HOME")
+    )
+    if MACOS:
+        hosts.append(
+            (
+                "user mode, the account's C, no S",
+                {"": "dir", C: "dir", R: "dir"},
+                False,
+                C,
+            )
+        )
+    runs, failures = 0, []
+    for name, entries, system, owned in hosts:
+        before = FS(entries)
+        if system:
+            before.readonly = frozenset({"", C})
+        fs = before.clone()
+        fs.euid = "root"
+        outcome = run_to_end(found(fs, {}, "r", ablate, itertools.count(), system))
+        failures += [
+            f"host root start, {name}: {why}"
+            for why in judge(
+                before, fs, outcome, f"refused {owned} owned by {ACCOUNT}", []
+            )
+        ]
+        fs.euid = ACCOUNT
+        outcome = run_to_end(found(fs, {}, "a", ablate, itertools.count(), system))
+        failures += [
+            f"host the owner's start after root's, {name}: {why}"
+            for why in check(fs, outcome)
+        ]
+        runs += 2
+    return runs, failures
 
 
 def scenario_operator(ablate: str) -> tuple[int, list[str]]:
@@ -983,8 +1038,8 @@ def design_read(
             return own("run founded")
         if view == "mine":
             return "found"
-        if view == "foreign":
-            return f"refused S owned by {ACCOUNT}"  # N21
+        if view == "foreign":  # N21; B11: an absent user S, its nearest ancestor, HOME
+            return f"refused {S if system or host == 'founded' else 'HOME'} owned by {ACCOUNT}"
         return "refused no configuration file"
     if read == "authority --status":
         if host == "hand":
@@ -1050,6 +1105,45 @@ def scenario_readers(ablate: str) -> tuple[int, list[str]]:
                 failures.append(
                     f"readers system {caller} founded: {read}: {answer}, not {account}"
                 )
+    runs_l, bad_l = lifecycle_starts(ablate)
+    return runs + runs_l, failures + bad_l
+
+
+def lifecycle_starts(ablate: str) -> tuple[int, list[str]]:
+    """The oracle's authority start equals the lifecycle's `found()` (B11) for S's owner and root,
+    on a fresh and a founded host, under --system (the first layout) and in user mode (both)."""
+    runs, failures = 0, []
+    for macos in (False, True):
+        set_layout(ablate, macos)
+        for system in (False,) if macos else (True, False):
+            mode = "system" if system else "user home"
+            base = FS(BASE if system else {"": "dir", R: "dir"})
+            if system:
+                base.readonly = frozenset({"", C})
+            founded = base.clone()
+            run_to_end(found(founded, {}, "o", ablate, itertools.count(), system))
+            for host, initial in (("fresh", base), ("founded", founded)):
+                for caller, euid in (("owner", ACCOUNT), ("root", "root")):
+                    want = design_read(
+                        "authority start", system, caller, "home", host, ablate
+                    )
+                    fs = initial.clone()
+                    fs.euid = euid
+                    got = run_to_end(
+                        found(fs, {}, "s", ablate, itertools.count(), system)
+                    )
+                    same = (
+                        want in ("found", "run founded")
+                        if got == "run"
+                        else got == want
+                    )
+                    runs += 1
+                    if not same:
+                        where = "macOS " if macos else ""
+                        failures.append(
+                            f"readers {where}{mode} {caller} {host}: authority start: "
+                            f"lifecycle {got}, design {want}"
+                        )
     return runs, failures
 
 
@@ -1084,7 +1178,7 @@ def main() -> int:
                 runs, bad = scenario_late(fresh, ablate)
                 total += runs
                 failures += [f"fresh: {b}" for b in bad]
-            scenarios = [scenario_hosts] + ([] if macos else [scenario_principal])
+            scenarios = [scenario_hosts, scenario_principal]
             for scenario in scenarios:
                 runs, bad = scenario(ablate)
                 hosts += runs
