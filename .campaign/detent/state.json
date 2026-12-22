@@ -17451,7 +17451,9 @@
         "src/detent_agent/managed_host.cc",
         "src/detent_agent/managed_host.hh",
         "src/detent_local/disk_store.cc",
-        "tests/detent_agent/**"
+        "tests/detent_agent/**",
+        "src/CMakeLists.txt",
+        "docs/mechanisms/agent-store.md"
       ],
       "landed": [],
       "lenses": [
@@ -17466,7 +17468,7 @@
       "risk": "high",
       "status": "active",
       "title": "The agent's default source: S/founded/managed.json, the --system default, D4's store through the door, the state census",
-      "updated": "2026-12-22T16:31:28",
+      "updated": "2026-12-22T17:28:40",
       "worktree": "../Detent-wt/detent/agent-default-source"
     },
     "agent-no-tree-builds": {
