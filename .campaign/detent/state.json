@@ -36999,18 +36999,49 @@
         "CHANGELOG.md"
       ],
       "hunt": "consensus transport `publish` with an empty file list",
-      "journal": "../Detent-wt/detent/hunt-publish-empty-list",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-22T13:45:12",
+          "ci_skipped": "consensus CI run 51141582259 at consensus:7c51134: 9 of 10 jobs green incl. macos-x86_64, tsan, asan-ubsan; ci/macos-arm64 was never given a GitHub-hosted runner (capacity, all day); reruns on main",
+          "commit": "7c5113401a5407b8882f626ee55f2bcc71525996",
+          "criteria": {
+            "A1": "261222-125302-febe95; fails without: 261222-125216-363824",
+            "A2": "261222-125302-febe95; fails without: 261222-125216-363824",
+            "A3": "261222-125220-234a0b",
+            "A4": "CI waived by --no-ci",
+            "A5": "CHANGELOG.md, 2026-12-22 Fixed entry"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "7c5113401a5407b8882f626ee55f2bcc71525996",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-125220-234a0b",
+              "level": "light",
+              "seconds": 1726.3,
+              "state": "done",
+              "what": "hunt-publish-empty-list check suite at 7c5113401a54"
+            }
+          ],
+          "final": true,
+          "from": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+          "reason": "",
+          "tested": "7c5113401a5407b8882f626ee55f2bcc71525996"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "consensus publish: an empty list and a bad name refuse by system_error",
-      "updated": "2026-12-22T12:43:56",
-      "worktree": "../consensus-wt/detent/hunt-publish-empty-list"
+      "updated": "2026-12-22T13:45:17",
+      "worktree": ""
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
