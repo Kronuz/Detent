@@ -1,6 +1,6 @@
 # state-door: journal
 
-State: working
+State: blocked on lead: file set (msg-1466, msg-1467)
 Quest: .campaign/detent/quests/state-door.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,10 +34,26 @@ One entry (a `-` bullet) per step, newest last; the live part stays under about 
 | 11 | `--status --system` as a login user and as root: release 1's | same | C `status-system-*` | none (pins) |
 | 12 | N36: provisioning `--system` as a login user, the package's `S` the account's: refused naming `S`, nothing created | config.cc provisioning, system branch | T `system_foreign`; C `bob-system` | `r2_system_unchecked` (system branch skips `own()`) |
 | 13 | provisioning in user mode, `S` absent: created 0700, descriptor handed back, `S` own; as root: refused with R1's line, nothing created | provisioning | T `provision_creates`, `provision_root`; C `root-provision` | `r1_provision_root` |
+- Code written, in the worktree (uncommitted: it needs the out-of-set CMake and descriptors.hh
+  edits). The door in src/detent_cli/config.{hh,cc}: `locate_state_dir`, `read_state_dir`
+  (`StateDirectory`: own, absent, foreign + reason), `provision_state_dir`; `kRootRemedy`;
+  `config_error` moved into config.hh. directory.hh: `descriptor()`, `open_directory`. main.cc
+  parse: R1 then R2 at release 1's refusal. tests/detent_cli/test_state_door.cc (checks 1-13 with
+  a `Host` uid standing in for another user, root as uid 0), 9 mutant patches,
+  test_state_door_container.sh, rpm.yml job `state-door` (probe built static on the runner).
+  docs/mechanisms/state-door.md. Iteration jobs (unversioned, not evidence): 261222-120426-7e37df
+  test passes; 261222-121318-6db5b3 and the sweep: all 9 mutants killed, unmutated passes. The
+  sdk configure (tests on, managed/authority/relay off) fails at main's tests/detent_relay:131
+  (pre-existing; msg-1467), so the rpm.yml probe builds with ci.yml's agent configuration.
+
 ## Next
 
-1. Write the door (config.{hh,cc}), `ProvisionedDirectory::descriptor()` and `open_directory`, R1 in
-   main.cc, test_state_door and its mutants; then the container script and rpm.yml's job.
+1. When the file set is extended: commit the code (worktree, uncommitted), State "ready for
+   review", then jobs: `campaign verify state-door --for A2`; `--for A1` the plain test
+   (`tests/ctest_mutant.sh - test_state_door`) and one `--for A1 --fails-without` per mutant
+   (`tests/ctest_mutant.sh tests/detent_cli/test_state_door_mutant_<m>.patch test_state_door`);
+   A3: census (imports.sh, doors.sh) at main and at the head, compared by file and count; push for
+   rpm.yml's state-door job (A1's container half, A4).
 
 ## Blocked on
 
@@ -68,4 +84,18 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. The door compares with `Host::uid` (the effective UID main built, D4's seam), not a new
+   `geteuid` call: no new census door, and tests stand in another user by a `Host` uid.
+2. R2's start refusal sits at release 1's refusal site in `process::parse` (main.cc:128), after
+   R1; C3b moves D1's rows into `run` with founding. The dumper never reaches it (no no-file
+   authority row; its uid 60123 is not root).
+3. `--system` provisioning opens the package's `S` with the new `open_directory` (creates nothing)
+   so both modes hand back one type, `ProvisionedDirectory`.
+4. An `S` that exists and cannot be opened (`0000`, EACCES) reads absent (B10's row 4) and its
+   provisioning is refused with the open's error; a link or a file is named from `lstat` after the
+   open failed (names the refusal only; the descriptor decides).
+5. R1 also guards the provisioning call, both modes: a root-owned package `S` passes R2 for root.
+6. `not_own` checks owner and mode only: both opens are `O_DIRECTORY`, so `S_ISDIR` is dead code.
+7. Hunt row `provision_directory` unchecked walk: the door's R2 on the returned descriptor covers
+   `S`; the ancestor walk is unchanged by D243 ("no ancestor enters the argument"); release 1's
+   `S/agent` by full path is C5's to move behind the door. Not closed here.
