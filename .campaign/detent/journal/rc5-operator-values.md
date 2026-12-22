@@ -73,7 +73,9 @@ V0-V6 261222-111505-ade51e (A8); fails-without (A8): launch_child_stderr 261222-
 get_exit_failed_start 261222-111510-beab46 (test_release_operator); setup_logger_sources_coverage
 261222-111512-490605, setup_logger_sources_no_getenv_value 261222-111515-6d92f9 and
 setup_carry_noop_unchecked 261222-111517-07f193 (test_release_harness_selftest).
-r5's probes, still queued: 261222-103655-57069e, 261222-103656-c54ca3, 261222-104916-4e9391.
+r5's probes 261222-103655-57069e, -103656-c54ca3, -104916-4e9391: cancelled by the tool, unrun ("head
+moved to a6e1752b"), as I had not cited them before the code commit; not rerun (the lead's call).
+This round's jobs cover S5 (V3) and M6 (launch_child_stderr); M5, M7-M9 and D1 are D246's outside.
 
 Round 2's examined jobs: the history file (round 2 follow-up).
 
