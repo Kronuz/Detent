@@ -1,6 +1,6 @@
 # hunt-unprefixed-guard: journal
 
-State: ready for review
+State: waiting on jobs 261222-144752-4a8ef4 261222-144757-bccb1c
 Quest: .campaign/detent/quests/hunt-unprefixed-guard.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,7 +34,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | job 261222-144752-4a8ef4 (12 of 12 fixtures refused, tree 0 matches); miss at main shown by probe job 261216-142845-0896fb (10 of 12 missed) |
+| A2 | verify 261222-144757-bccb1c |
 
 ## Result
 
