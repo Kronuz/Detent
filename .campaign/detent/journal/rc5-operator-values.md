@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review (round 4: mutant patches committed at bcdf11d6; resubmitting the nine)
+State: waiting on jobs 261222-064609-37ee82 261222-064416-8aef46 261222-064423-98f784 261222-064431-2700ce 261222-064442-a66f42 261222-064454-1f14a1 261222-064506-2a5103 261222-064517-913513 261222-064529-987f81 261222-064540-0a0854 261222-064627-3d4fe8 261222-064628-643c5c 261222-064629-65f9f6 261222-064630-30cac8
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -48,24 +48,24 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read every job's log whole when they end: suite 261222-062002-cfa4f4 (A4), the nine mutants (A8,
-   `--fails-without`, each must die on a value line), differential 261222-062113-670186 (MAIN=d0558c38;
-   no `--for`: part A 207 of 207, part B one difference, `agent agent-plain.json` with no
-   DETENT_MANAGED_CONFIG). Then the lead's design re-review.
+1. Read every job's log whole when they end: suite 261222-064609-37ee82 (A4, A8); the nine mutants (A8,
+   `--fails-without`, each must die on a value line); the A4 reruns at 36c2bae1 behavior.sh
+   261222-064627-3d4fe8 (MAIN 5fe8ac56), build 261222-064628-643c5c, account_probe 261222-064629-65f9f6,
+   carry_default 261222-064630-30cac8. Then paste brief's Evidence table and the lead's design re-review.
 
-Pending at 1a94cb93 (code c1e9fefb, main d0558c38 merged):
-- managed_run_default_settings against test_release_config_effective: 261222-062009-8bd39c
-- managed_settings_ignores_daemonize against test_release_config_effective: 261222-062014-0212bf
-- authority_max_clients_implicit against test_release_config_effective: 261222-062020-63bdfd
-- relay_max_clients_implicit against test_release_config_effective: 261222-062025-ec030e
-- managed_view_records_copy against test_release_config_effective: 261222-062030-a9bcad
-- managed_view_namespaces_copy against test_release_config_effective: 261222-062035-e00f55
-- managed_view_strings_copy against test_release_config_effective: 261222-062040-5a0067
-- managed_view_overrides_copy against test_release_config_effective: 261222-062045-44812f
-- authority_configuration_group_copy against test_release_config_effective: 261222-062050-186987
+Pending at 36c2bae1 (code c1e9fefb, patches bcdf11d6):
+- managed_run_default_settings against test_release_config_effective: 261222-064416-8aef46
+- managed_settings_ignores_daemonize against test_release_config_effective: 261222-064423-98f784
+- authority_max_clients_implicit against test_release_config_effective: 261222-064431-2700ce
+- relay_max_clients_implicit against test_release_config_effective: 261222-064442-a66f42
+- managed_view_records_copy against test_release_config_effective: 261222-064454-1f14a1
+- managed_view_namespaces_copy against test_release_config_effective: 261222-064506-2a5103
+- managed_view_strings_copy against test_release_config_effective: 261222-064517-913513
+- managed_view_overrides_copy against test_release_config_effective: 261222-064529-987f81
+- authority_configuration_group_copy against test_release_config_effective: 261222-064540-0a0854
 
-Round 3 (examined at f759e47a): suite 258/258, differential 207/207 and 39/39, 21 of 21 mutants killed;
-its ids are in the Evidence row.
+Differential 261222-062113-670186 (A4 by reading, not by tag): part A 207 of 207; part B's one difference
+is D245's expected one (the entry above).
 
 ## Blocked on
 
