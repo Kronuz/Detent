@@ -89,6 +89,7 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 | Door | Reader (own objects) | Inputs | Rows |
 |---|---|---|---|
 | `getenv` | detent_cli config.cc | XDG_CONFIG_HOME, HOME, XDG_STATE_HOME, XDG_RUNTIME_DIR | */env:* |
+| `getenv` | detent_cli config.cc `reject_removed_options` | DETENT_AUTHORITY_WORKERS (removed: refused by name) | operator.sh's refusal case; inputs.txt's exclusion |
 | `getenv` | authority main.cc | DETENT_AUTHORITY_RUNTIME_DIR, _PORT, _REACTORS; _STOP_AT, _STOP_SIGNAL (test hooks, excluded by name) | authority/env:* |
 | `getenv` | agent main.cc | DETENT_RUNTIME_DIR, DETENT_MANAGED_CONFIG, DETENT_GENERATION_DIR, DETENT_READER_MAPPING_BYTES, DETENT_READER_* (reader_capacity.cc) | agent/env:*, get/env:* |
 | `getenv` (pinned logger) | logger.cc, logger_timestamp.cc, term_color | NO_COLOR, COLORTERM, TERM, TZ, TERM_PROGRAM, LC_TERMINAL | */env:* (LOGGER_SOURCES match) |
@@ -96,7 +97,8 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 | `execvp` | agent main.cc (detent) | PATH, argv[0], forwarded flags, the environment | get/launch-* |
 | `absolute` (cwd) | agent main.cc, config.cc | the cwd under a relative argv[0] or path | get/launch-sibling-relative |
 | `getpwnam_r` | `Host::live` (host.cc, detent_cli_host: the programs only) | `--publisher-user`, `publisher_user`, the system account | agent/--publisher-user, agent/--system-config |
-| `geteuid` | `Host::live`; trust checks elsewhere | the runtime leaf, the publisher default | every runtime_dir line (`detent-60123`) |
+| `geteuid` | `Host::live` (host.cc) | the runtime leaf, the publisher default | every runtime_dir line (`detent-60123`) |
+| `geteuid` | ownership refusals: config_trust_internal.hh (config files), agent_store.cc (generation files, the store directory), relay host.cc (runtime directory), mirror.cc (mirror directory) | none: compared with a file's owner, never a value | no row: a refusal, not a dumped value |
 | argv | each main() | every flag | the per-program flag rows |
 | files | `load_config`, the role loaders | each key; the config locations | key rows; */--system-location, */user-location |
 
@@ -112,7 +114,7 @@ Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unseten
 | D5 launch as a value, its environment, `absolute()` | correctness r2 F4; design r3 F3, N1 | mutants get_launch_no_path, launch_drops_generation_dir, launch_sibling_ignored, start_scrubs_environment |
 | D7 carry on equal minimal/ leaf paths | correctness r2 F5 | config_selftest.sh case `minimal_key_added`; r2's carry_default.sh |
 | D6 `temp_directory()` reverted | correctness r2 F6; design N7 | `git diff main -- src/detent_cli/config.cc` keeps `temp_directory_path`; r2's behavior.sh |
-| Door census at the head | the table names every door open today | imports.sh and doors.sh rerun; each own read above has a row |
+| Door census at the head | the table names every door open today | imports.sh 261221-214725-258809 and doors.sh 261221-214731-55da8c at 11a4b0a2: own reads getenv 10 (main's six in config.cc, D6's TMP-family loop gone), execvp 1, geteuid 6, getpwnam_r 1, each with a row above; doors.sh's B-own-env expectation is the architect's eleven, which counted that loop |
 | A8 family mutants `--for A8` | A8 had no cited job | the nine family mutants as `--fails-without` |
 | Every target compiling a program's `main.cc` links `detent_cli_host` (detent-agent, detent-reader, detent-relay, detent-authority, detent-authority-stop-hooked); release_config_dump does not | `Host::live` undefined at the stop-hooked twin's link | the suite builds and runs test_authority_daemon_stop; test_release_dumper_hermetic |
 | The dumper refuses to run without `RELEASE_DUMP_ROOT` | a dump that would read the host's own system files at `/` | test_release_dumper_hermetic's four role cases; mutant dump_root_default |
