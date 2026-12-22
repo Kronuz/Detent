@@ -1,6 +1,6 @@
 # frames-next-slot-flake: journal
 
-State: waiting on jobs 261221-192530-efd160 261221-192533-a387b1 261221-192537-5b73d6 261221-192541-e918dd 261221-192545-29dd99
+State: ready for review
 Quest: .campaign/detent/quests/frames-next-slot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -94,7 +94,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261221-192530-efd160 (fails-without: the base test at ce43bbb1's load, 2 streams + 6 loops, failed 2 of 8 runs: S2 `not_ready` while S1 streamed, and `outcome_unknown` in setup; cause service_runtime.cc:603-614, :1330-1331) |
+| A2 | 261221-192533-a387b1, 261221-192537-5b73d6, 261221-192541-e918dd (fixed test, 54 of 54 runs under the same load) |
+| A3 | 261221-192545-29dd99 |
+| A4 | CI green at the landed commit |
+
+Also examined: 261221-182919-54f12d (round 1 base, failed on outcome_unknown, which round 2's fix covers), 261221-182923-ba62f0 (round 1 A2, timed out at 30 min with 31 ok, 0 fail; invalid, split into the three A2 jobs).
 
 ## Result
 
@@ -104,9 +109,7 @@ request past its task deadline answers outcome_unknown (:1330-1331); the base te
 accepted nothing else. The base failed on outcome_unknown in setup (A1 round 2) and on not_ready for S2 while S1 streamed
 (probe 6 at 16 loops). Fix (test only): wait for lease_ms before each ask, retry both refusals in setup, and repeat the
 measured attempt whole on a counted not_ready or an outcome_unknown; any other answer to S2 while S1 streams fails.
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Measured: the base fails 2 of 8 runs under 2 TSan streams and 6 busy loops (A1); the fixed test passes 54 of 54 there (A2) and the suite 256 of 256 (A3). Test-only change in tests/; no product code or docs changed. Open: nothing.
 
 ## Rulings I made
 
