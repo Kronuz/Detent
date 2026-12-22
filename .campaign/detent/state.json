@@ -18768,7 +18768,8 @@
         "docs/mechanisms/authority-founding.md",
         "tests/detent_cli/test_state_door.cc",
         "tests/detent_cli/test_state_door_container.sh",
-        "tests/detent_cli/test_state_door_mutant_root_line.patch"
+        "tests/detent_cli/test_state_door_mutant_root_line.patch",
+        "docs/mechanisms/state-door.md"
       ],
       "landed": [],
       "lenses": [
@@ -18784,7 +18785,7 @@
       "risk": "high",
       "status": "active",
       "title": "Authority founding by directory state through the door: one rename onto S/founded",
-      "updated": "2026-12-22T17:32:15",
+      "updated": "2026-12-22T17:59:24",
       "worktree": "../Detent-wt/detent/authority-founding"
     },
     "authority-native-sync-timing": {
