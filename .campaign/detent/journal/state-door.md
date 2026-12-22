@@ -1,6 +1,6 @@
 # state-door: journal
 
-State: ready for review
+State: waiting on jobs 261222-134249-39cefd 261222-134258-1422a7 261222-134300-b7bde5 261222-134309-213eb3
 Quest: .campaign/detent/quests/state-door.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -60,6 +60,18 @@ One entry (a `-` bullet) per step, newest last; the live part stays under about 
   261222-124515-7c0dbd, root_line 261222-124517-7f05d5; A3 census against main's
   (261222-122015-0f7799, 261222-122016-fe1be6 at c1794e45) 261222-124519-264c7f; A3 release
   goldens 261222-124521-513e93. Branch pushed for CI (rpm.yml state-door job: A1's container half, A4).
+
+- Round 1 results at e3cd6ebf (all read whole): suite 260/260 passed (1 skip, test_local_trusted_paths);
+  plain test passed; all 9 fails-without `MUTANT KILLED`; census PASS (imports equal main's, own env
+  reads 1 agent main, 3 authority main, 6 config.cc as main's, no other probe unexpected); release
+  goldens 15/15. CI at 2de7ea99: rpm.yml state-door job ran every start case green (R1 four, R2 four
+  with 78, B10, N36 starts) but each probe call failed: the closed env's PATH lacks /usr/local/bin;
+  check-docs refused mode digits in state-door.md. Fixed at 0f47e5fb (absolute probe path; doc
+  reworded, check_docs clean locally). CI's macos-arm64 and bindings-macos-15 cancelled, the same at
+  main's 39ef3502 (run 51126699585): pre-existing, the lead's.
+- Fix-round jobs at e9cb3f41: suite 261222-134249-39cefd, plain test 261222-134258-1422a7, census
+  261222-134300-b7bde5, release goldens 261222-134309-213eb3; the 9 fails-without hold (config.cc and
+  main.cc unchanged). Pushed for CI.
 
 ## Next
 
