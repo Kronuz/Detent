@@ -1,11 +1,11 @@
 # A real first run in three commands
 
-- Status: revision 2, 2026-12-21, for review (lens `design`, with the security questions). Nothing
+- Status: revision 3, 2026-12-21, for review (lens `design`, with the security questions). Nothing
   is built. Read at Detent `fc5fb2bd`, Xapiand master `0bb3ca326` (cert-renewal at `7b442816a`),
   consensus `514f0086` (Detent's pin), reactor `f3775667`, http `2c2e6880`, pki `4fc07ef`.
 - Owner input: D238, D239, D240, D241 ("Owner answers").
 - Model: `docs/design/quickstart-zero-config-model.py`, the founding lifecycle against every kill,
-  power loss and schedule of two starts ("Founding lifecycle").
+  power loss, two starts and every host it refuses ("Founding lifecycle").
 
 ## Abstract
 
@@ -18,16 +18,29 @@ real single-host deployment.
 ## Decisions
 
 **D1. Founding is decided by directory state, never by a flag**, in user mode and under
-`--system` (D240), as Xapiand's M1-M2 (an empty data directory founds). `C` is the configuration
-directory the lookup uses (`src/detent_cli/config.cc:90-102`: the user one, or the system one under
-`--system`), `S` the state directory (`config.cc:47-66`), and the authority directory `S/authority`.
+`--system` (D240), as Xapiand's M1-M2 (an empty data directory founds), and **founding never
+replaces a file it did not write.** `C` is the directory founding writes: the user configuration
+directory, or the system one under `--system`; `S` the state directory (`config.cc:47-66`), and
+the authority directory `S/authority`. The main file is the one the lookup finds
+(`src/detent_cli/config.cc:90-102`): in user mode the user's, else the system's; under `--system`
+the system's. Release 1 runs from a system main file a user-mode start finds, so founding runs only
+where it refuses today (`main.cc:128`): no main file in either directory. `C`'s other files are
+every name founding writes or release 1 reads there: `authority-secrets.json`, `managed.json`,
+`producer.json`, `detent-agent.json`, `detent-relay.json`. The seed is founding's own
+(`S/identity/founding.json`, "Founding lifecycle").
 
-| Main file `C/detent-authority.json` | `S/authority` | What a start does |
-|---|---|---|
-| present | any | runs from it, exactly as release 1 |
-| absent, not named | absent or empty | founds ("Founding lifecycle"), warns `founded authority <cluster>`, runs |
-| absent, not named | holds an entry | refused `EX_CONFIG`, naming it: restore the configuration or empty the directory |
-| absent, named by `--config` | any | refused as release 1 (`config.cc:126-138`): a mistyped path never founds |
+| Main file | Seed | `S/authority` | `C`'s other files | What a start does |
+|---|---|---|---|---|
+| found | any | any | any | runs from it, exactly as release 1 |
+| none, not named | present | absent or empty | any | resumes founding from the seed ("Founding lifecycle"), runs |
+| none, not named | absent | absent or empty | none | founds, warns `founded authority <cluster>`, runs |
+| none, not named | absent | absent or empty | one or more | refused `EX_CONFIG`, naming the first: founding did not write it; write `detent-authority.json`, or move the file |
+| none, not named | any | holds an entry | any | refused `EX_CONFIG`, naming it: restore the configuration or empty the directory |
+| none, named by `--config` | any | any | any | refused as release 1 (`config.cc:126-138`): a mistyped path never founds |
+
+A refused start writes nothing, `S` and the lock included: it reads the refusal rows before step 1
+("Founding lifecycle"). On an agent, relay or producer host whose `C` holds that role's files, an
+authority unit started by mistake exits `EX_CONFIG` naming the file, which keeps every byte.
 
 `--status` never founds (`cli/detent-authority.exits` freezes `--status 1` under an empty `HOME`).
 Founding runs in `run`, before `load_service_options`, never in `process::parse`, which the
@@ -74,18 +87,33 @@ the HTTPS client in the `detent` binary, measured (C4).
 
 **D7. The founded leaf lives as long as its CA, ten years, and nothing renews while running.** Its
 key sits beside `ca.key`, same owner and mode, so a longer leaf adds no exposure the CA key lacks,
-and every verifier (the local agents, `detent set`) trusts the CA, not the leaf. Reactor warns 14
-days before expiry (`reactor_tls.h:345`). Nothing in Detent reads `ca.key` after founding. Lost:
-renewing at 2/3 while running, which needs an http context reload (`http_asio/response.h:88`
-holds one context), a timer, and Xapiand's M8 rule moved from its blocked `cert-renewal` branch
-into consensus: three libraries before the tag for a leaf the CA key already outranks. Online
-renewal arrives with issued leaves for routable names (Security, step 1), as a consensus quest
-lifting `cluster::renewal_times` (Xapiand cert-renewal `identity.h:124-127`) for both.
+and every verifier (the local agents, `detent set`) trusts the CA, not the leaf. CA and leaf expire
+together, so the authority warns: at start, when its `publisher_tls` certificate's
+`reactor::tls::seconds_to_expiry` is under `expiry_warning` (14 days, `reactor_tls.h:344-385`), it
+logs `certificate <path> expires in <days> days`, for a founded certificate and a hand-written one
+alike (C3: one call after the context is built; reactor offers the helper and Detent calls it
+nowhere today). A warning while running needs a timer, which M8's 5/6 rule brings with renewal.
+Nothing in Detent reads `ca.key` after founding. The ten years are founding's default, not a
+contract: a release may found shorter leaves, and a later renewal (Xapiand's M8, which reads the
+lifetime from the certificate) renews this one at 2/3 of its life through the same files and names.
+Lost: renewing at 2/3 while running, which needs an http context reload (`http_asio/response.h:88`
+holds one context), a timer, and Xapiand's M8 rule moved from its blocked `cert-renewal` branch into
+consensus: three libraries before the tag for a leaf the CA key already outranks. Online renewal
+arrives with issued leaves for routable names (Security, step 1), as a consensus quest lifting
+`cluster::renewal_times` (Xapiand cert-renewal `identity.h:124-127`) for both; M8 renews with the CA
+key online, so that quest keeps the leaf of a host without `ca.key` (Security, step 3) and warns as
+above.
 
 ## Founding lifecycle
 
-Founding holds an exclusive `flock` on `S/founding.lock` (`0600`) from its first read of the
-table to its last write; a second start blocks there, then reads the table again. Writes, in order:
+First, with no lock and before any write, a start reads the refusal rows in a fixed order: `C`'s
+other files, `S/authority`, the seed, then the main file, and refuses on D1's rows. Founding writes
+the seed, then `C`'s files, then the main file, then unlinks the seed, and only a committed
+authority writes `S/authority`; read in that order, a founding's own file is never seen without its
+seed or its main file, so a concurrent founding never makes a start refuse.
+
+Founding then holds an exclusive `flock` on `S/founding.lock` (`0600`) from its read of the table to
+its last write; a second start blocks there, then reads the whole table again. Writes, in order:
 
 1. Before the lock: `S` and, in user mode, `C`, each `0700` when created, synced into its parent. Under
    `--system` founding creates neither: an absent one is refused, naming it (the package's).
@@ -104,13 +132,25 @@ table to its last write; a second start blocks there, then reads the table again
 | main file | runs (release 1) |
 | no main file, `S/authority` holds an entry | refused: a configuration lost after commit, since only a committed authority writes there |
 
-`S/agent` and `S/producer` never block founding: the table keys on `S/authority` only. Model job
-261221-182509-903e66: every kill point, then a killed restart, then a restart; power loss with any subset
-of each directory's unsynced operations lost; two first starts, every schedule, either killed.
-Every scenario ends running, with one founding's files, no seed and no stale client value; the
-only refusal is the lost configuration. Without the lock two foundings mix; without the seed a
+No crash leaves one of `C`'s files without the seed or the main file: `C`'s files are written only
+once the seed is durable, and the seed is unlinked only once the main file is. So the refusal of a
+file founding did not write never meets founding's own. `S/agent` and `S/producer` never block
+founding: the table keys on `S/authority`, and the other rows on `C`.
+
+The model (job MODELJOB) checks: every kill point, then a killed restart, then a restart; power
+loss with any subset of each directory's unsynced operations lost; two first starts, every choice
+of who moves for the first eight steps (alternating after), unkilled or the first killed at every
+fourth step, the exhaustive kill scenario and the lock covering the rest; a second start whose four
+unlocked reads fall at any four steps of a first founding; and eight hosts the table refuses (a
+lost configuration; `C` holding an operator's `managed.json`, with and without `S/agent`; a system
+agent host's `managed.json` beside root's `detent-agent.json`; `producer.json`;
+`detent-agent.json` alone; `detent-relay.json`; `authority-secrets.json`). Every scenario ends
+running, with one founding's files, no seed and no stale client value; every host is refused
+naming its file, every entry as it was. Without the lock two foundings mix; without the seed a
 resumed founding hands readers new tokens; with the main file not last, or without the directory
-sync before it, a start loads a partial set; without the unlink a secret copy stays.
+sync before it, a start loads a partial set; without the unlink a secret copy stays; without the
+row for `C`'s files founding replaces an operator's file; with the reads in another order a start
+beside a founding refuses.
 
 ## System founding
 
@@ -121,14 +161,20 @@ sync before it, a start loads a partial set; without the unlink a secret copy st
 | `S`, `0700` | `/var/lib/detent`: `StateDirectory` | `/var/db/detent`: `org.detent.prepare-runtime` | `/var/db/detent`: `start_precmd` (today) |
 | Unit change | drop `--config`; `ReadWritePaths=/etc/detent` (authority only); `RestartPreventExitStatus=78` | drop `--config` | drop `--config` |
 
-C7 makes each change; today prepare-runtime creates `/var/run/detent` only. The units' `--config` names the file the `--system` lookup already finds (`config.cc:99`); kept,
-it is refused before founding (D1). Founded files are the account's, at the user-mode modes, which
-File Permissions already admits (main file `0600` owned by the service account). The RPM's
-`detent-agent.json` names `/etc/detent/managed.json`, the file founding writes, so the system agent
-needs no change. The operator acts as the account: `sudo -u detent detent set --system NAME DEF`
-(state in `S/producer`), `sudo -u detent detent-authority --status --system`, and edits as it, or as
-root keeping owner and mode. Plain `sudo` is refused: the private reader admits files owned by
-root or the effective user only (`config_trust_internal.hh:154-156`).
+C7 makes each change; today prepare-runtime creates `/var/run/detent` only. The units' `--config`
+names the file the `--system` lookup already finds (`config.cc:99`); kept, it is refused before
+founding (D1). Founded files are the account's, at the user-mode modes, which File Permissions
+already admits (main file `0600` owned by the service account). C7 drops the RPM's
+`detent-agent.json` (`packaging/rpm/config/`, `cpack.cmake:24-25,53`): under `--system` D3's default
+reads `/etc/detent/managed.json` without it; kept, D1 would refuse to found beside it, and a
+user-mode read with no user `detent-agent.json` would inherit its `managed_path` through the
+lookup's fallback, which stays (release 1's, D236). On launchd (`KeepAlive`) and rc.d (`daemon -r`)
+a refused start is restarted, so its refusal repeats in the log until the operator acts; the page
+says so, while systemd stops on it (`RestartPreventExitStatus=78`). The operator acts as the
+account: `sudo -u detent detent set --system NAME DEF` (state in `S/producer`), `sudo -u detent
+detent-authority --status --system`, and edits as it, or as root keeping owner and mode. Plain
+`sudo` is refused: the private reader admits files owned by root or the effective user only
+(`config_trust_internal.hh:154-156`).
 
 Security delta: the account can now replace the root-owned `detent-agent.json` in its directory;
 the system agent runs as that account, so it gains no privilege. Lost: a root `ExecStartPre=+`
@@ -179,32 +225,34 @@ inputs and exits to rc5-operator-values' by-value table and the candidate golden
 |---|---|---|---|
 | C1 | consensus: `found_ca(cluster, common_name, valid)`, `found_node(ca, ca_key, prefix, node, sans, valid)`, the SPIFFE prefix builder (Xapiand `identity.h:59`) and `publish` made public, moved from Xapiand `identity.cc:232-273,357-389`; `Issuer` takes optional DNS and IP SANs | none: Detent has no CA code; the `Issuer` leaf has a URI SAN only (`admission_join.h:742-743`) | `consensus-founding` (consensus), M: `include/consensus/transport/founding.h` (new), `admission_join.h`, tests, mechanism note |
 | C2 | Xapiand calls C1; its pin bumped | none | `xapiand-founding-adopt` (Xapiand lead), S: `src/cluster/identity.{h,cc}`, `cmake` pin |
-| C3 | founding (D1, D2, lifecycle, system founding); consensus pin bumped to C1 (`cmake/dependencies.json:189-191`) | `src/detent_authority/main.cc:128` "no configuration file" | `authority-founding`, L: `src/detent_authority/founding.{hh,cc}` (new), `main.cc`, `cmake/dependencies.json`, `tests/detent_authority/test_founding*` |
+| C3 | founding (D1, D2, lifecycle, system founding); the expiry warning (D7, a log line); consensus pin bumped to C1 (`cmake/dependencies.json:189-191`) | `src/detent_authority/main.cc:128` "no configuration file" | `authority-founding`, L: `src/detent_authority/founding.{hh,cc}` (new), `main.cc`, `cmake/dependencies.json`, `tests/detent_authority/test_founding*` |
 | C4 | `detent set` (D5), its state file, `producer_path`, `DETENT_PRODUCER_CONFIG`; links `http::client_tls` | `src/detent_agent/main.cc:425-426` "unknown command" | `cli-set`, M: `main.cc`, `src/detent_agent/producer.{hh,cc}` (new), `src/CMakeLists.txt:113-118`, `tests/detent_agent/test_set*` |
 | C5 | D3's default in the shared load; D4 | `main.cc:168,303` "no source configured"; `src/detent_local/disk_store.cc:489-490` "managed store is missing" | `agent-default-source`, S: `main.cc:57-70`, `src/detent_agent/managed_host.cc:234-237`, `disk_store.cc:487-490`, tests |
 | C6 | The page, Next Steps' stop block, File Permissions rows (`producer.json`, `S/identity/*`, founded owners), configuration and CLI references, root `QUICKSTART.md` and `README.md`, `docs/SERVICES.md`, `docs/PRODUCTION_CONTRACT.md` | none | `quickstart-page`, M: those files, the e2e blocks |
-| C7 | Packaging: the system founding table; the formula's service runs `detent-agent` with no `--config` (D3 finds `C/managed.json`) and its caveats give the three commands; a package e2e | none | `packaging-first-run`, M: `packaging/**`, `tests/docs/run_e2e.py` (`--installed PREFIX`), a CI job |
+| C7 | Packaging: the system founding table; the RPM without `detent-agent.json`; the formula's service runs `detent-agent` with no `--config` (D3 finds `C/managed.json`) and its caveats give the three commands; a package e2e | none | `packaging-first-run`, M: `packaging/**`, `tests/docs/run_e2e.py` (`--installed PREFIX`), a CI job |
 
 Order: C1; C3 and C5 in parallel; C4 after C3 and C5 (it edits C5's load and founds in its
 tests); C7 after C3 and C5; C6 last. C2 after C1. All seven land before the tag (D239).
 
 | Quest | Its checks |
 |---|---|
-| C1 | a founded CA and leaf verify; each SAN and the backdate present |
+| C1 | a founded CA and leaf verify; each SAN and the backdate present; `found_node` given the CA's notAfter gives the leaf the same notAfter |
 | C2 | Xapiand's founding tests unchanged; the CA's and leaf's fields equal before and after |
-| C3 | a fresh `HOME` founds, a second start runs from it; two starts held at a hook between the table read and the first write found once, every client token accepted; a kill at each write (`DETENT_AUTHORITY_STOP_AT`), then a restart, ends running; `S/agent` alone does not block; a lost configuration exits `EX_CONFIG` naming `S/authority`; every mode by `stat`; system founding as an unprivileged account in an RPM container, every owner and mode |
+| C3 | a fresh `HOME` founds, a second start runs from it; two starts held at a hook between the table read and the first write found once, every client token accepted; a kill at each write (`DETENT_AUTHORITY_STOP_AT`), then a restart, ends running; `S/agent` alone does not block; a lost configuration exits `EX_CONFIG` naming `S/authority`; a `C` holding only an operator's `managed.json` (and each other name of D1's list in turn) exits `EX_CONFIG` naming it, in user mode and as the account in the RPM container, the file byte-identical and `S` not created; a user-mode start with only a system main file runs from it, as release 1; `--status` never founds; an explicit absent `--config` stays refused; the founded `node.pem`'s notAfter equals `ca.pem`'s; a configuration whose certificate expires within 14 days logs the warning; every mode by `stat`; system founding as an unprivileged account in an RPM container, every owner and mode |
 | C4 | `set` then `get` reads 25; a kill after the request persists retries the same sequence, applied once; a removed `S/producer` exits 1 naming the remedy; `detent get`'s wall time before and after, `quiet exclusive` |
 | C5 | `--generation-dir P` with `C/managed.json` present starts nothing and answers at once; neither named starts the agent; the "no source" golden unchanged; `--status` with and without the file |
 | C6 | the page's e2e blocks |
-| C7 | the page's blocks against the installed RPM (rockylinux 8 container, user and system mode) and the formula's bottle on macOS |
+| C7 | the page's blocks against the installed RPM (rockylinux 8 container, user and system mode, no `/etc/detent/detent-agent.json`) and the formula's bottle on macOS |
 
 ## Contracts
 
 - **Founded identity.** `cluster`, `group`, `epoch`: 16 bytes each from `RAND_bytes`, nonzero.
-  CA: P-256, ten years, `CN=Detent authority <cluster hex>`, `ca.pem` a bundle of one. Leaf:
-  P-256, valid to the CA's `notAfter`, backdated as `Issuer` does (min(1 h, L/12)), URI
+  CA: P-256, `CN=Detent authority <cluster hex>`, `ca.pem` a bundle of one. Leaf: P-256,
+  backdated as `Issuer` does (min(1 h, L/12)), URI
   `spiffe://<cluster hex>/detent/node/1` from C1's builder, DNS `localhost`, IP `127.0.0.1` and
-  `::1`, EKU serverAuth and clientAuth.
+  `::1`, EKU serverAuth and clientAuth. Validity is not frozen: founding's default is ten years
+  for the CA and the leaf to the CA's `notAfter` (D7), which a release may shorten or a renewal
+  replace through the same files.
 - **Tokens.** 32 bytes from `RAND_bytes`, hex (64 characters, within release 1's 32-128).
 - **Seed.** `S/identity/founding.json`, internal to founding and removed at its end; not a format.
 - **`detent set`.** Under an exclusive lock on its state file: a request left in flight is sent
@@ -252,7 +300,7 @@ a socket before TLS verifies the authority's chain against `ca.pem` and the name
 | Cluster id | 16 random bytes, nonzero | `found_cluster`, `identity.cc:360-362` |
 | CA, leaf, SPIFFE prefix | consensus `found_ca`, `found_node`, prefix builder (C1) | the same after C2 |
 | Identity files, crash-whole | consensus `Joined::save`'s files and `publish` | the same files |
-| Expiry warning | reactor's, 14 days (`reactor_tls.h:345`) | the same, plus M8's 5/6 warning |
+| Expiry warning | reactor's `seconds_to_expiry` against `expiry_warning`, 14 days, called by the authority (D7) | the same constant, plus M8's 5/6 warning |
 | Credentials | release 1's bearer tokens | join tokens (M4) |
 | Local commands | the publisher API (D5) | `control.sock` one-shot commands |
 
@@ -276,9 +324,12 @@ The page, block by block:
 5. `detent set search:max_results '{"default":100}'`, `sleep 1`, `detent get search:max_results`
    prints `100`.
 6. "Running it for real": the same files serve one host in production under a service manager:
-   `sudo systemctl enable --now detent-authority detent-agent` (RPM, founding as `detent`) or
-   `brew services start detent` (the agent; the authority by `--daemonize` or the launchd
-   templates). Unsupervised, an agent stopped by a reboot is not restarted by reads: `detent get`
+   one mode per platform for both daemons: system mode by `sudo systemctl enable --now
+   detent-authority detent-agent` (RPM, founding as `detent`) or both launchd templates (founding
+   as `_detent`); or user mode on macOS, `brew services start detent` for the agent and
+   `detent-authority --daemonize` for the authority, which a reboot stops. On launchd and rc.d a
+   refused start repeats its refusal in the log until the operator acts. Unsupervised, an agent
+   stopped by a reboot is not restarted by reads: `detent get`
    answers from its last generation (release 1, `main.cc:321-323`). Security lists what a second
    host needs.
 

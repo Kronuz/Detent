@@ -3,17 +3,22 @@
 
 Runs the founding protocol over a model filesystem whose directory operations (create, rename,
 unlink, mkdir) become durable only at the directory's sync, as consensus's publish assumes, and
-checks it against every crash point and every schedule of two first starts:
+checks it against every crash point, two first starts, and every host it must refuse:
 
   kill   a process killed after any operation, its pending operations kept; then a restart, also
          killed after any operation, then a restart to the end.
   power  a crash after any operation, with any subset of each directory's unsynced operations lost.
-  two    two first starts, every schedule, and each killed at any point while the other runs.
+  two    two first starts: every choice of who moves for the first 8 steps (alternating after),
+         with no kill or the first start killed at every fourth step.
+  late   a second start whose four unlocked reads fall at any four steps of a first founding.
+  hosts  every host the table refuses: a lost configuration, and each file founding did not write
+         in `C` (an agent's or producer's client file, an agent or relay main file, secrets).
 
-Invariants after every scenario: the last start runs (never refused, and its configuration loads:
-main, secrets, client files and identity name one founding); no seed is left; every client file a
-reader could see at any moment holds the committed values. Each design choice is also removed in
-turn (`--ablate`) to show the check that fails without it. Exits 0 when the design holds and each
+Invariants: after every scenario the last start runs (never refused, and its configuration loads:
+main, secrets, client files and identity name one founding), no seed is left, and every client
+file a reader could see at any moment holds the committed values; each refusal host is refused
+naming its file, with every entry as it was. Each design choice is also removed in turn
+(`--ablate`) to show the check that fails without it. Exits 0 when the design holds and each
 ablation breaks it. Stdlib only; run with `python3 -I`.
 """
 
@@ -32,6 +37,19 @@ MAIN, SECRETS, MANAGED, PRODUCER = (
 SEED = f"{ID}/founding.json"
 IDENTITY = [f"{ID}/{n}" for n in ("ca.key", "node.key", "ca.pem", "node.pem")]
 CLIENT = (MANAGED, PRODUCER)
+AGENT_MAIN, RELAY_MAIN = f"{C}/detent-agent.json", f"{C}/detent-relay.json"
+# Every name founding writes in C or release 1 reads there, the main file aside.
+GUARD = (SECRETS, MANAGED, PRODUCER, AGENT_MAIN, RELAY_MAIN)
+ABLATIONS = [
+    "none",
+    "lock",
+    "seed",
+    "order",
+    "lastsync",
+    "cleanup",
+    "guard",
+    "readorder",
+]
 
 
 def parent(path: str) -> str:
@@ -131,8 +149,58 @@ class Lock:
         self.holder: str | None = None
 
 
+def authority_entry(fs: FS) -> bool:
+    return any(p.startswith(AUTH + "/") for p in fs.entries)
+
+
+def refusal(
+    main: bool, seed: bool, authority: bool, files: list[str], ablate: str
+) -> str | None:
+    """The table's refusal rows: a lost configuration, or a file in C no founding wrote."""
+    if main:
+        return None
+    if authority:
+        return "refused " + AUTH
+    if files and not seed and ablate != "guard":
+        return "refused " + files[0]
+    return None
+
+
+def precheck(fs: FS, ablate: str) -> Generator[str, None, str | None]:
+    """The refusal rows before step 1, unlocked: C's files, S/authority, the seed, the main file.
+
+    Founding writes the seed, then C's files, then the main file, then unlinks the seed, and only a
+    committed authority writes S/authority; read in this order, a founding's own file is never
+    seen without its seed or main file, so a concurrent founding never causes a refusal.
+    """
+    reads = ["files", "authority", "seed", "main"]
+    if (
+        ablate == "readorder"
+    ):  # the main file first: a founding can finish between the reads
+        reads.reverse()
+    seen: dict[str, object] = {}
+    for read in reads:
+        if read == "files":
+            seen[read] = [n for n in GUARD if n in fs.entries]
+        elif read == "authority":
+            seen[read] = authority_entry(fs)
+        elif read == "seed":
+            seen[read] = SEED in fs.entries
+        else:
+            seen[read] = MAIN in fs.entries
+        yield "read " + read
+    files = seen["files"]
+    assert isinstance(files, list)
+    return refusal(
+        bool(seen["main"]), bool(seen["seed"]), bool(seen["authority"]), files, ablate
+    )
+
+
 def found(fs: FS, lock: Lock, who: str, ablate: str, counter: Iterator[int]) -> Step:
     """One start of detent-authority with no configuration named (the design's table)."""
+    refused = yield from precheck(fs, ablate)
+    if refused is not None:  # before step 1: nothing written
+        return refused
     yield from mkdir(fs, S)
     yield from mkdir(fs, C)
     try:  # a process's flock goes with it, at any point
@@ -150,8 +218,15 @@ def found(fs: FS, lock: Lock, who: str, ablate: str, counter: Iterator[int]) -> 
                 fs.sync(ID)
                 yield "sync identity"
             return "run"
-        if any(p.startswith(AUTH + "/") for p in fs.entries):
-            return "refused"
+        refused = refusal(
+            False,
+            SEED in fs.entries,
+            authority_entry(fs),
+            [n for n in GUARD if n in fs.entries],
+            ablate,
+        )
+        if refused is not None:  # the table again, under the lock
+            return refused
         if seed is None:
             vid = f"{who}{next(counter)}"
             yield from mkdir(fs, ID)
@@ -334,13 +409,85 @@ def scenario_two(
     return runs, failures
 
 
+def scenario_late(initial: dict[str, object], ablate: str) -> tuple[int, list[str]]:
+    """A second start whose four unlocked reads fall at any four steps of a first founding."""
+    runs, failures = 0, []
+    n = steps_of(initial, ablate)
+    for at in itertools.combinations_with_replacement(range(n + 1), 4):
+        fs, lock, counter = FS(initial), Lock(), itertools.count()
+        first = found(fs, lock, "a", ablate, counter)
+        second = found(fs, lock, "b", ablate, counter)
+        moved, first_outcome, second_outcome = 0, None, None
+        for step in at:
+            while moved < step and first_outcome is None:
+                try:
+                    next(first)
+                except StopIteration as stop:
+                    first_outcome = stop.value
+                moved += 1
+            next(second)  # one read of the precheck
+        if first_outcome is None:
+            first_outcome = run_to_end(first)
+        second_outcome = run_to_end(second)
+        runs += 1
+        for who, result in (("first", first_outcome), ("second", second_outcome)):
+            if result != "run":
+                failures.append(f"late reads at {at}: {who} {result}")
+        for why in check(fs, second_outcome):
+            failures.append(f"late reads at {at}: {why}")
+    return runs, failures
+
+
+OPERATOR = ("operator", "prod")
+HOSTS: dict[str, tuple[dict[str, object], str]] = {
+    "lost configuration": (
+        {"": "dir", S: "dir", AUTH: "dir", f"{AUTH}/log": "x", C: "dir"},
+        AUTH,
+    ),
+    "user agent host": ({"": "dir", C: "dir", MANAGED: OPERATOR}, MANAGED),
+    "user agent host with its store": (
+        {
+            "": "dir",
+            C: "dir",
+            MANAGED: OPERATOR,
+            S: "dir",
+            f"{S}/agent": "dir",
+            f"{S}/agent/owner.lock": "x",
+        },
+        MANAGED,
+    ),
+    "system agent host": (
+        {"": "dir", C: "dir", MANAGED: OPERATOR, AGENT_MAIN: "root's", S: "dir"},
+        MANAGED,
+    ),
+    "producer host": ({"": "dir", C: "dir", PRODUCER: OPERATOR}, PRODUCER),
+    "agent main file only": ({"": "dir", C: "dir", AGENT_MAIN: "root's"}, AGENT_MAIN),
+    "relay host": ({"": "dir", C: "dir", RELAY_MAIN: OPERATOR}, RELAY_MAIN),
+    "secrets only": ({"": "dir", C: "dir", SECRETS: OPERATOR}, SECRETS),
+}
+
+
+def scenario_hosts(ablate: str) -> tuple[int, list[str]]:
+    """Each refusal host: refused naming its file, every entry as it was, nothing pending."""
+    failures = []
+    for name, (initial, named) in HOSTS.items():
+        fs = FS(initial)
+        outcome = run_to_end(found(fs, Lock(), "a", ablate, itertools.count()))
+        if outcome != "refused " + named:
+            failures.append(f"host {name}: {outcome}, not refused naming {named}")
+        changed = sorted(
+            n
+            for n in set(initial) | set(fs.entries)
+            if initial.get(n) != fs.entries.get(n)
+        )
+        if changed or fs.pending:
+            failures.append(f"host {name}: wrote {changed}")
+    return len(HOSTS), failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument(
-        "--ablate",
-        choices=["none", "lock", "seed", "order", "lastsync", "cleanup"],
-        default=None,
-    )
+    parser.add_argument("--ablate", choices=ABLATIONS, default=None)
     args = parser.parse_args()
     fresh = {"": "dir"}
     agent_only = {
@@ -349,12 +496,7 @@ def main() -> int:
         f"{S}/agent": "dir",
         f"{S}/agent/owner.lock": "x",
     }
-    lost = {"": "dir", S: "dir", AUTH: "dir", f"{AUTH}/log": "x", C: "dir"}
-    ablations = (
-        [args.ablate]
-        if args.ablate
-        else ["none", "lock", "seed", "order", "lastsync", "cleanup"]
-    )
+    ablations = [args.ablate] if args.ablate else ABLATIONS
     status = 0
     for ablate in ablations:
         total, failures = 0, []
@@ -366,18 +508,20 @@ def main() -> int:
             runs, bad = scenario_two(initial, ablate, sample=800)
             total += runs
             failures += [f"{name}: {b}" for b in bad]
-        lost_outcome = run_to_end(
-            found(FS(lost), Lock(), "a", ablate, itertools.count())
-        )
-        refused_ok = lost_outcome == "refused"
-        holds = not failures and refused_ok
+        if ablate in ("none", "readorder"):  # the unlocked reads' race; the rest write
+            runs, bad = scenario_late(fresh, ablate)
+            total += runs
+            failures += [f"fresh: {b}" for b in bad]
+        hosts, refusals = scenario_hosts(ablate)
+        holds = not failures and not refusals
         kinds = sorted(
             {f.split(": ", 2)[-1].split(" [")[0].split(":")[0] for f in failures}
+            | {f.split(": ", 1)[1].split(",")[0].split(" [")[0] for f in refusals}
         )
         print(
-            f"{ablate:9} runs {total:7}  failures {len(failures):6}  lost-config refused {refused_ok}  kinds {kinds}"
+            f"{ablate:9} runs {total:7}  failures {len(failures):6}  hosts refused intact {hosts - len({f.split(':')[0] for f in refusals})}/{hosts}  kinds {kinds}"
         )
-        for line in failures[:3]:
+        for line in (failures + refusals)[:3]:
             print("   e.g.", line)
         expected = ablate == "none"
         if holds != expected:
