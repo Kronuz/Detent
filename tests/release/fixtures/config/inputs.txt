@@ -24,6 +24,7 @@ authority/--port | full/detent-authority.json | --port 40022 | process.port | sr
 authority/--reactors | full/detent-authority.json | --reactors 3 | process.reactors | src/detent_authority/main.cc:126
 authority/--runtime-dir | full/detent-authority.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_authority/main.cc:79
 authority/--max-clients | full/detent-authority.json | --max-clients 512 | process.max_clients | src/detent_authority/main.cc:127
+authority/--max-clients:minimal | minimal/detent-authority.json | --max-clients 512 | process.max_clients process.max_clients_explicit | src/detent_authority/main.cc:129
 authority/--max-in-flight | full/detent-authority.json | --max-in-flight 512 | process.max_in_flight | src/detent_authority/main.cc:83
 authority/--idle-timeout-ms | full/detent-authority.json | --idle-timeout-ms 70000 | process.idle_timeout_ms | src/detent_authority/main.cc:84
 authority/--shutdown-timeout-ms | full/detent-authority.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_authority/main.cc:85
@@ -71,7 +72,7 @@ authority/key:idle_timeout_ms | full/detent-authority.json | key:detent-authorit
 authority/key:shutdown_timeout_ms | full/detent-authority.json | key:detent-authority.json:shutdown_timeout_ms=25000 | process.shutdown_timeout_ms | src/detent_authority/main.cc:85
 authority/key:upstream_ca | full/detent-authority.json | key:detent-authority.json:upstream_ca="@TLS@/leaf.pem" | process.upstream_ca | src/detent_authority/main.cc:86
 authority/key:cluster | full/detent-authority.json | key:detent-authority.json:cluster="c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1" | cluster | src/detent_authority/service_options.cc:236
-authority/key:group | full/detent-authority.json | key:detent-authority.json:group="c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2" | group | src/detent_authority/service_options.cc:236
+authority/key:group | full/detent-authority.json | key:detent-authority.json:group="c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2" | group configuration | src/detent_authority/service_options.cc:236
 authority/key:epoch | full/detent-authority.json | key:detent-authority.json:epoch="c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3" | epoch | src/detent_authority/service_options.cc:237
 authority/key:directory | full/detent-authority.json | key:detent-authority.json:directory="@ROOT@/state/authority2" | directory | src/detent_authority/service_options.cc:242
 authority/key:secrets | full/detent-authority.json | key:detent-authority.json:secrets="@ROWS@/authority-secrets.json" | credentials.rows.token | src/detent_authority/service_options.cc:323
@@ -151,6 +152,7 @@ relay/--daemonize | full/detent-relay.json | --daemonize | process.daemonize | s
 relay/--status | full/detent-relay.json | --status | process.status | src/detent_relay/main.cc:53
 relay/--runtime-dir | full/detent-relay.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_relay/main.cc:62
 relay/--max-clients | full/detent-relay.json | --max-clients 512 | process.max_clients | src/detent_relay/main.cc:63
+relay/--max-clients:minimal | minimal/detent-relay.json | --max-clients 512 | process.max_clients process.max_clients_explicit | src/detent_relay/main.cc:100
 relay/--max-in-flight | full/detent-relay.json | --max-in-flight 512 | process.max_in_flight | src/detent_relay/main.cc:64
 relay/--idle-timeout-ms | full/detent-relay.json | --idle-timeout-ms 70000 | process.idle_timeout_ms | src/detent_relay/main.cc:65
 relay/--shutdown-timeout-ms | full/detent-relay.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_relay/main.cc:66
@@ -242,15 +244,15 @@ managed/key:compaction_interval_ms | full/managed.json | key:managed.json:compac
 managed/key:scrub_bytes_per_second | full/managed.json | key:managed.json:scrub_bytes_per_second=2097152 | scrub_bytes_per_second | src/detent_delivery/configuration.cc:86
 managed/key:timeout_ms | full/managed.json | key:managed.json:timeout_ms=30000 | timeout_ms | src/detent_delivery/configuration.cc:87
 managed/key:compression | minimal/managed.json | key:managed.json:compression=false | compression | src/detent_delivery/configuration.cc:88
-managed/key:image_limits.records | full/managed.json | key:managed.json:image_limits.records=50000 | image_limits.records | src/detent_delivery/configuration.cc:175
-managed/key:image_limits.namespaces | full/managed.json | key:managed.json:image_limits.namespaces=32 | image_limits.namespaces | src/detent_delivery/configuration.cc:175
+managed/key:image_limits.records | full/managed.json | key:managed.json:image_limits.records=50000 | image_limits.records view_limits.records | src/detent_delivery/configuration.cc:175
+managed/key:image_limits.namespaces | full/managed.json | key:managed.json:image_limits.namespaces=32 | image_limits.namespaces view_limits.namespaces | src/detent_delivery/configuration.cc:175
 managed/key:image_limits.wire_bytes | full/managed.json | key:managed.json:image_limits.wire_bytes=8388608 | image_limits.wire_bytes | src/detent_delivery/configuration.cc:175
-managed/key:image_limits.string_bytes | full/managed.json | key:managed.json:image_limits.string_bytes=8388608 | image_limits.string_bytes | src/detent_delivery/configuration.cc:175
+managed/key:image_limits.string_bytes | full/managed.json | key:managed.json:image_limits.string_bytes=8388608 | image_limits.string_bytes view_limits.strings | src/detent_delivery/configuration.cc:175
 managed/key:image_limits.decoded_bytes | full/managed.json | key:managed.json:image_limits.decoded_bytes=16777216 | image_limits.decoded_bytes | src/detent_delivery/configuration.cc:175
 managed/key:image_limits.image_bytes | full/managed.json | key:managed.json:image_limits.image_bytes=33554432 | image_limits.image_bytes | src/detent_delivery/configuration.cc:176
 managed/key:image_limits.pages | full/managed.json | key:managed.json:image_limits.pages=32768 | image_limits.pages | src/detent_delivery/configuration.cc:176
 managed/key:image_limits.segments | full/managed.json | key:managed.json:image_limits.segments=32768 | image_limits.segments | src/detent_delivery/configuration.cc:176
-managed/key:image_limits.overrides | full/managed.json | key:managed.json:image_limits.overrides=128 | image_limits.overrides | src/detent_delivery/configuration.cc:176
+managed/key:image_limits.overrides | full/managed.json | key:managed.json:image_limits.overrides=128 | image_limits.overrides view_limits.overrides | src/detent_delivery/configuration.cc:176
 managed/key:image_limits.definition_bytes | full/managed.json | key:managed.json:image_limits.definition_bytes=8192 | image_limits.definition_bytes | src/detent_delivery/configuration.cc:176
 managed/key:authority_endpoints[].address | full/managed-pool.json | key:managed-pool.json:authority_endpoints[0].address="127.0.0.2" | authority_endpoints endpoint | src/detent_delivery/configuration.cc:130
 managed/key:authority_endpoints[].port | full/managed-pool.json | key:managed-pool.json:authority_endpoints[0].port=40035 | authority_endpoints endpoint | src/detent_delivery/configuration.cc:130
@@ -262,7 +264,7 @@ managed/--initialize-managed | full/managed.json | --initialize-managed | open_m
 agent/--system | minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:33
 agent/--system-config | none:agent | place:minimal/detent-agent.json:@ROOT@/home/@USER_CONFIG@ --system | process.system process.system_publisher | src/detent_cli/config.cc:123 src/detent_agent/config.cc:18
 agent/--quiet | full/detent-agent.json | --quiet | - | src/detent_agent/main.cc:33
-agent/--daemonize | full/detent-agent.json | --daemonize | process.daemonize | src/detent_agent/main.cc:33
+agent/--daemonize | full/detent-agent.json | --daemonize | process.daemonize process.detach | src/detent_agent/main.cc:33
 agent/--status | full/detent-agent.json | --status | process.status | src/detent_agent/main.cc:33
 agent/--initialize-managed | full/detent-agent.json | --initialize-managed | process.initialize_managed | src/detent_agent/main.cc:33
 agent/--runtime-dir | full/detent-agent.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:42

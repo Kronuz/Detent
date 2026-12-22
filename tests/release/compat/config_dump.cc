@@ -211,6 +211,7 @@ void authority(const std::string &file, const std::vector<std::string> &args) {
 	put("process.port", p.port);
 	put("process.reactors", p.reactors);
 	put("process.max_clients", p.max_clients);
+	put("process.max_clients_explicit", p.max_clients_explicit);
 	put("process.max_in_flight", p.max_in_flight);
 	put("process.idle_timeout_ms", p.idle_timeout);
 	put("process.shutdown_timeout_ms", p.shutdown_timeout);
@@ -219,6 +220,7 @@ void authority(const std::string &file, const std::vector<std::string> &args) {
 	const auto &node = o.node;
 	put("cluster", node.context.cluster);
 	put("group", node.context.group);
+	put("configuration", node.configuration.configuration);
 	put("epoch", node.context.epoch);
 	put("directory", o.directory);
 	put("node", node.configuration.local);
@@ -311,6 +313,7 @@ void relay(const std::string &file, const std::vector<std::string> &args) {
 	put("process.runtime_dir", p.runtime_dir);
 	put("process.reactors", p.host.reactors);
 	put("process.max_clients", p.host.max_clients);
+	put("process.max_clients_explicit", p.max_clients_explicit);
 	put("process.max_in_flight", p.host.max_in_flight);
 	put("process.idle_timeout_ms", p.host.idle_timeout);
 	put("process.shutdown_timeout_ms", p.host.shutdown_timeout);
@@ -394,6 +397,10 @@ void managed(const std::string &file, const std::vector<std::string> &extra) {
 	put("image_limits.image_bytes", c.view_limits.bytes);
 	put("image_limits.pages", c.view_limits.pages);
 	put("image_limits.segments", c.view_limits.segments);
+	put("view_limits.records", c.view_limits.records);
+	put("view_limits.namespaces", c.view_limits.namespaces);
+	put("view_limits.strings", c.view_limits.strings);
+	put("view_limits.overrides", c.view_limits.overrides);
 }
 
 
@@ -427,7 +434,17 @@ void agent(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.runtime_dir", detent_agent::process::runtime_dir(host, p));
 	put("process.managed", p.managed);
 	put("process.generation_dir", p.generation_dir);
-	put("process.shutdown_timeout_ms", detent_agent::process::managed_settings(p, args).shutdown_timeout);
+	// What run_agent hands run_managed. Without a managed source main refuses here, and the role prints
+	// that refusal in place of the two lines; any other refusal fails the row, as main fails.
+	try {
+		const auto run = detent_agent::process::managed_run(p, args);
+		put("process.detach", run.settings.detach);
+		put("process.shutdown_timeout_ms", run.settings.shutdown_timeout);
+	} catch (const std::runtime_error &refused) {
+		if (p.managed)
+			throw;
+		put("process.managed_run", std::string("refused: ") + refused.what());
+	}
 	const bool prepared = detent_agent::process::prepared_reader(p, args);
 	put("process.reader_validation", prepared ? "prepared" : "full");
 	put("process.publisher_uid", detent_agent::process::publisher(host, p, args));

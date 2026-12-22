@@ -27,9 +27,15 @@ call names it. Two holders, each with its own kind of line:
   `main` and the libraries do with a parsed value beyond those acts: the census of consumers below, and
   operator-input-doors.
 
-A mutant is in the freeze when it changes what a `process` function or a loader returns for an input
-PREV could give, or an act the record names. A mutant of a line that only uses such a value is a row of
-the census, noted and not blocking. Value domains stay one value per input (correctness r1 F5, design
+The boundary is over fields, closed by the census of fields below (PLAN D245):
+
+- **In the freeze**: a field that `parse`, `load`, `managed_run` or a loader writes for an input PREV
+  could give, each a dump line read from that very value, and an act the record names.
+- **Outside**: a field none of them writes (a constant: no input reaches it), and the census's other
+  three criteria (run code's, entropy, held through another line).
+- **The census decides which.** A new site is a field the census lacks, and counting a struct's
+  definition finds it. A mutant of a line that only uses such a value is a row of the census of
+  consumers, noted and not blocking. Value domains stay one value per input (correctness r1 F5, design
 N1: the owner's call).
 
 ## Decisions
@@ -42,9 +48,11 @@ N1: the owner's call).
   it and hands its result to `run_managed`; the dumper's managed role parses detent-agent's own
   arguments (`managed - --managed FILE [ARGS...]`) with `process::load`, calls it, and passes its
   result to `load_managed_options`, printing the loader's `directory` and `open_mode` beside its
-  options. The agent role prints the shutdown timeout through `process::managed_settings`, the part
-  of `managed_run` that builds `ManagedSettings`. Nothing else of the loaders
-  changes: the role loaders stay where the runtime calls them, and the dumper's `inputs ROLE` stays
+  options. The agent role calls `managed_run(p, args)` once, as `run_agent` does, and prints its
+  `settings` (`process.detach`, `process.shutdown_timeout_ms`); without a managed source `main`
+  refuses there, and the role prints that refusal (`process.managed_run=refused: ...`) in place of
+  both lines. `process.daemonize` stays load's field, which `main`'s own refusals read. Nothing else
+  of the loaders changes: the role loaders stay where the runtime calls them, and the dumper's `inputs ROLE` stays
   the flag and variable list coverage reads (the registry that replaces it is operator-input-doors').
 - **D4 Hermetic dump: one host seam.** `detent_cli::Host{root, uid, account, executable}` in
   host.hh: `root` prefixes every system location (`root / "etc/detent"`), `uid` is the effective
@@ -140,8 +148,9 @@ by nothing is operator-input-doors' (`run(configure(host, args))`), not a gap in
 |---|---|---|
 | agent `cmd_get`'s start | the launch and its condition (unavailable, not `--system`, a managed source) | launch.sh's record (D5) |
 | agent `cmd_get` after a start that succeeds | the read that waits for the first generation | nothing: D239's quests (the record's stand-in fails on purpose) |
-| agent `run_agent`'s `run_managed` call | the file, directory, open mode and `--system` | `managed_run` (D3): the dump's managed rows; the open mode also operator.sh's `--initialize-managed` starts |
-| agent `run_agent`'s `ManagedSettings` | detach and the shutdown timeout | `managed_run` (D3): agent/--shutdown-timeout-ms, agent/key:shutdown_timeout_ms |
+| agent `run_agent`'s `run_managed` call | the file, directory, open mode and `--system`, which `managed_run` returns | the values by `managed_run` (D3): the dump's managed rows; the open mode also operator.sh's `--initialize-managed` starts |
+| managed_host.cc's own `load_managed_options` call inside `run_managed` | the four arguments, handed on to the loader | nothing: run code outside the namespace the dumper compiles (design r5 N1); operator-input-doors |
+| agent `run_agent`'s `run_daemon` and the stop bound | `managed_run`'s `settings.detach` and `settings.shutdown_timeout` | the agent role's `process.detach` and `process.shutdown_timeout_ms`, read from `managed_run(p, args).settings`: agent/--daemonize, agent/--shutdown-timeout-ms, agent/key:shutdown_timeout_ms |
 | managed_host.cc's provisioning under `--system` | the store directory's permission bits | nothing found: operator-input-doors |
 | agent `cmd_get`'s reader | the directory, the publisher, the mapped bytes | operator.sh's get cases and detent-get.txt (directory, bytes); the publisher by the dump's `process.publisher_uid` |
 | agent `cmd_status` | the reader's capacity and publisher | operator.sh's `--status` cases |
@@ -152,6 +161,34 @@ by nothing is operator-input-doors' (`run(configure(host, args))`), not a gap in
 | authority's HTTP limits and stop timing | `min(kShutdownGrace, shutdown_timeout)` | nothing found: operator-input-doors |
 | each program's `detent_logging::Session` | the logging session from the parsed settings | the dump restates the logger's reading (`put_logging`); the session's copy by nothing found |
 | agent `run_agent` and `main`'s refusals | `--system` with `--daemonize`, `--status` with `--daemonize` | the cli goldens (cli_flags.sh's exit codes), not line by line |
+
+## Census of fields
+
+Each struct that `main`'s own calls return, its fields from its definition and each loader's writes
+from its body (architecture r3, Detent:76e42429, section 3.2). Every field is a dump line read from
+that value or is outside by one of four criteria:
+
+1. **A constant**: `parse`, `load` and the loaders never write it, so no input reaches it.
+2. **Run code's**: code the census of consumers lists fills it after the load, or rebuilds it from a
+   printed field.
+3. **Entropy**: host state.
+4. **Held through another line**: the loader refuses any value other than a printed one, or a printed
+   result depends on it.
+
+| Root (main's call) | Printed | Outside, by criterion |
+|---|---|---|
+| authority `process::parse` (main.cc:51-61: 14 members, logging's 3: 16 values) | all 16, `process.max_clients_explicit` included | none |
+| relay `process::parse` (main.cc:44-49: 6 fields; `HostSettings`, host.hh:10-16: 7; logging's 3: 14 values) | all 14, `process.max_clients_explicit` included | none |
+| agent `process::load` (main.cc:53-60: 9 members, logging's 3: 11 values) | 10 | 4: `config`, which only the namespace reads (`setting`, `load`), whose results are lines |
+| agent `process::managed_run` (main.cc:242-247: 5 fields; `ManagedSettings`, config.hh:11-14: 2) | `settings.detach`, `settings.shutdown_timeout` (the agent role) | 4: `configuration`, `directory`, `mode` and `system`, through the managed role's loader call (mutants managed_run_ignores_system, managed_run_ignores_initialize, managed_run_other_directory) |
+| `load_service_options`: `ServiceOptions` (service.hh:36-58), `NodeOptions` (node.hh:13-30), consensus's `FixedConfiguration` and `Timing` (consensus types.h:43-48, :113-123), `PeerOptions`, `Credential` and the limit structs | every field the loader writes, `node.configuration.configuration` as `configuration` included | 1: `requests`, `queued_bytes`, `reply_bytes`, `seal_after`, `timeout`, `waiters`; `Timing`'s `snapshot_timeout`, `quiesce` and `lease_drift`; `storage`'s two scalars beside its three printed pools (the loader writes only the pools). 2: `Credential::grants`, which Service rebuilds from the printed namespaces (service.cc:79); `peers->refused`, `main`'s hook. 4: `node.configuration.cluster`, which `validate_node_options` refuses unless it equals the printed `context.cluster` (node.cc:93) |
+| `load_host_options`: `HostOptions` (configuration.hh:14-25), `MirrorServiceOptions`, `HttpUpstreamOptions`, `ConfiguredCredential` | every field the loader writes | 1: `mirror.service.idle` and `.maximum_wait_ms`, `mirror.upstream.maximum_bytes` and `.range_bytes`. 4: each credential's grants, printed as `allows` for each mirrored namespace |
+| `load_managed_options`: `ManagedOptions` (configuration.hh:5-10), `CoordinatorOptions`, `ClientOptions`, `ViewLimits`, `DiskStoreOptions` | every field the loader writes, `view_limits.records`, `.namespaces`, `.strings` and `.overrides` included | 1: `source.request_bytes` and `source.connections`. 2: `view_limits.retirement_domain` and `.mapping_account`, `disk.recovery_limits`, `disk.residency` and `source.scheduler` (managed_host.cc's `run_managed`). 3: `coordinator.reconnect_seed` (`RAND_bytes`) |
+
+The agent's other `process` results are printed whole: `runtime_dir`, `prepared_reader`, `publisher`,
+`mapping_bytes` and `ReaderCapacity`'s nine limits. Printing that the compiler checks against each
+struct (a field without its dump line fails to compile) is operator-input-doors A5's, for `configure`'s
+result and every loader struct at once.
 
 ## Door census at the head
 
@@ -186,6 +223,7 @@ Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unseten
 | authority/ and relay/--system-location rows, a user and a system file under the root | correctness r2 F3 | mutants authority_system_location, relay_system_location |
 | D5 the launch recorded from the shipped detent (launch.sh), the dumper's launch removed | correctness r2 F4; design r3 F3, N1; design r4 F1 (start checked only in four rows, with two variables kept), F2 (whether get starts is held by nothing) | test_release_operator; mutants get_launch_no_path, launch_drops_generation_dir, launch_sibling_ignored, start_scrubs_environment, launch_reader_validation_dropped, start_unsets_locations, start_unsets_managed_config, start_drops_generation_dir, get_never_starts, get_starts_under_system, get_starts_without_managed, get_starts_with_value, get_starts_on_missing; dumper_starts (test_release_dumper_hermetic) |
 | D3's `managed_run`: the managed loader through `run_agent`'s call | design r4 F3, r3 N11 (`--system` never reached the dumped loader) | rows managed/--system (the artifact default under `--system`) and managed/--initialize-managed (`open_mode`); mutants managed_system_default, managed_run_ignores_system, managed_run_ignores_initialize, managed_run_other_directory, managed_settings_drops_timeout; differential.sh at the head |
+| The agent role reads `managed_run(p, args).settings` (its own `managed_settings` call gone); `process.max_clients_explicit` for the authority and relay; the loaders' copies `view_limits.records`, `.namespaces`, `.strings`, `.overrides` and `configuration` as lines; the census of fields | design r5 F1 (detach and the timeout read beside `managed_run`), F2 (`max_clients_explicit` printed nowhere); architecture r3's five copies | rows agent/--daemonize (`process.detach`), authority/ and relay/--max-clients:minimal, the four managed/key:image_limits rows and authority/key:group keyed on the copies; mutants managed_run_default_settings, managed_settings_ignores_daemonize, authority_max_clients_implicit, relay_max_clients_implicit, managed_view_records_copy, managed_view_namespaces_copy, managed_view_strings_copy, managed_view_overrides_copy, authority_configuration_group_copy |
 | `scratch_root` (tests/release/services/scratch.sh): every harness root by its physical path, the twelve `mktemp` sites of tests/release | correctness r3 F1 (a symlinked start directory changed the golden) | test_release_config_selftest runs the golden check and the launch cases from a symlinked start directory; mutant scratch_root_logical |
 | D7 carry on equal minimal/ leaf paths | correctness r2 F5 | config_selftest.sh case `minimal_key_added`; carry_default.sh (cross_version.sh's effective()): a 1.1 corpus adding `mirror.interval_ms` to minimal/ is refused, and a 1.2 whose default became 500 ms shows as `minimal/detent-relay.json: mirror.interval_ms: 250 became 500` with or without that key |
 | D6 `temp_directory()` reverted | correctness r2 F6; design N7 | behavior.sh: main's dumper and detent-agent, built from main's tree, print the head's runtime and generation directories and `--status` answers over 25 environments (TMPDIR, TMP, TEMP, TEMPDIR each chosen by value), and main's logging.cc the head's levels over 48 argument vectors |
@@ -203,8 +241,11 @@ and the shell stand-in (D244). Design r3 N7 and N9 fall with the rules; r3 N11 i
 ## Derived values the dump adds
 
 Beside round 1's lines: `process.config_path` (every role), `process.publisher_uid` as the UID the
-seam resolved (60123, 60124, 60125, or the numeric value given), and the managed role's `directory`
-and `open_mode`, the loader's own fields.
+seam resolved (60123, 60124, 60125, or the numeric value given), the managed role's `directory`
+and `open_mode`, the loader's own fields, and its `view_limits.*` copies; the agent role's
+`process.detach` and `process.shutdown_timeout_ms` from `managed_run`, or `process.managed_run` with
+`main`'s refusal; the authority's and relay's `process.max_clients_explicit`; the authority's
+`configuration`, the consensus configuration's copy of the group.
 
 Row tokens (release 1's grammar, frozen with the table, design N6): `place:SET/FILE:DIR` (DIR under
 `@ROOT@/system` for a system file).
