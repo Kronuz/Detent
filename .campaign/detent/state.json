@@ -36991,7 +36991,100 @@
       "worktree": "../Detent-wt/detent/hunt-frames-service-invariant"
     },
     "hunt-hello-refusal": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-22T17:25:52",
+          "base": "7c5113401a5407b8882f626ee55f2bcc71525996",
+          "blobs": {
+            "docs/mechanisms/hello.md": "100644:3ae3111f7782fed2fb103f80ec1b8f0c2744a76e",
+            "include/consensus/transport/connection.h": "100644:9e7a122573c2dbb5acdeb669014cf30f51ba4cee",
+            "include/consensus/transport/hello.h": "100644:90234fe4a778c0cf66a769849dbecb5179227e8f",
+            "include/consensus/transport/links.h": "100644:f9d0f27c0b6e5f6508b04b7af2e129b1e2af998f",
+            "include/consensus/transport/session.h": "100644:4843baded2028481501e32172e8a0889858e53d6",
+            "test/transport/connection_test.cc": "100644:d0142372bf070f4e3876f3dda1b3cf89d788e520",
+            "test/transport/hello_test.cc": "100644:52e841e7c2c106cb077f3c137147a6127b2db203",
+            "test/transport/node_hello_test.cc": "100644:2478086cf0a206d96a52893ac987b13aaa8de86f",
+            "test/transport/peers_test.cc": "100644:fc031671cd6e126e5953d46653ffc095a328b75d"
+          },
+          "by": "review",
+          "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+          "criteria": "9a0f225d2bd0e2b6",
+          "diffs": {
+            "docs/mechanisms/hello.md": "823246801e8ff6a0",
+            "include/consensus/transport/connection.h": "db9ef35ceb335068",
+            "include/consensus/transport/hello.h": "aaea3cdb8b7c6e37",
+            "include/consensus/transport/links.h": "0c6976d5ee5892e9",
+            "include/consensus/transport/session.h": "88b174adda654bae",
+            "test/transport/connection_test.cc": "2b28d3aeacf1a5f3",
+            "test/transport/hello_test.cc": "789433c168f193fd",
+            "test/transport/node_hello_test.cc": "9b49dd587863d169",
+            "test/transport/peers_test.cc": "5a3a78fa756e66b7"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-hello-refusal-fixes/f1.sh",
+                  "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "261222-164601-15169b",
+                  "level": "light",
+                  "seconds": 48.3,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-h at bc89f1af74a2"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-hello-refusal-fixes/f2.sh",
+                  "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261222-164603-ebaf04",
+                  "level": "light",
+                  "seconds": 21.9,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-h at bc89f1af74a2"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-hello-refusal-fixes/f3.sh",
+                  "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "261222-164605-715302",
+                  "level": "light",
+                  "seconds": 90.6,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-h at bc89f1af74a2"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "test/transport/connection_test.cc"
+            ],
+            "reason": "bc89f1a adds only tests (connection_test short_later_major, hello_test's Links acceptor case and its diagnostics) and hello.md prose for F1, F6 and F7; no code beyond 210b9d4, which the review saw"
+          },
+          "note": "",
+          "review": "33e2c2e8ddcae7cf531643b6b7176c731af7c8cc",
+          "reviewed": "210b9d4454f143ee4e6e547c775cc6fc454c8ccb",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "7c5113401a5407b8882f626ee55f2bcc71525996",
       "branch": "quest/detent/hunt-hello-refusal",
@@ -37013,7 +37106,9 @@
       "hunt": "A shorter hello from a later major",
       "journal": "../Detent-wt/detent/hunt-hello-refusal",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
@@ -37021,7 +37116,7 @@
       "risk": "normal",
       "status": "review",
       "title": "consensus hello: a later major's short hello and disjoint ranges refuse by name",
-      "updated": "2026-12-22T15:07:12",
+      "updated": "2026-12-22T17:25:52",
       "worktree": "../consensus-wt/detent/hunt-hello-refusal"
     },
     "hunt-https-broken-pipe": {
