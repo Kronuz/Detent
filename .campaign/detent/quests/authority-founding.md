@@ -34,3 +34,5 @@ Tests and internal code behind them; nothing user-visible before the review.
 ## Tasks
 
 None planned; one contributor.
+
+Lead, 2026-12-22: consensus-founding correctness r1 N1 (Detent:3a0dd919, job 261222-024224-b987a6): Apple's native verifier refuses the ten-year founded leaf (D7) as server and client ("exceeds maximum temporal validity period"); a one-year leaf passes. Detent's own verifiers are OpenSSL. Before C3b codes D7's default, the lead rules the leaf lifetime; the contributor lists every verifier a founded leaf meets on macOS in its journal first.
