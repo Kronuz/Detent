@@ -36926,6 +36926,8 @@
     "hunt-init-fence-reason": {
       "accepted": {},
       "after": [],
+      "base": "beb4e006c3f2a8322aa7a288f82049e675223fad",
+      "branch": "quest/detent/hunt-init-fence-reason",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -36947,9 +36949,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Authority storage initialization keeps a fence's reason",
-      "updated": "2026-12-22T12:43:19"
+      "updated": "2026-12-22T12:43:52",
+      "worktree": "../Detent-wt/detent/hunt-init-fence-reason"
     },
     "hunt-publish-empty-list": {
       "accepted": {},
