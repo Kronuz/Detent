@@ -42,6 +42,24 @@
       ],
       "evidence": 13
     },
+    "rc5-operator-values": {
+      "at": 1797899215.642878,
+      "base": {
+        "correctness": 2,
+        "design": 2
+      },
+      "decisions": [
+        {
+          "at": "2026-12-21T18:26:57",
+          "was": "converge rc5-operator-values: a blocking design finding of class \"coverage from the parsers' own lists\" again, after an earlier round's. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: Three classes end by construction, table first. (1) Coverage: each program reads every operator input (flag, environment variable, configuration key, logger variable, location) through one registry, the same lists its parser uses; the dumper calls the program's own loader function (no hand copy of main's calls), and a structural test refuses any getenv, argv parse or loader call outside the registry files; each site gets a mutant. (2) Hermetic dump: system locations, the system publisher account and the host's own system files reach the dumper only through an injected root and account resolver, so no golden depends on the host (C-F3 class: UIDs, accounts, /etc files). (3) Every derived value is dumped: each default, location (authority and relay --system included) and the get agent launch (PATH lookup, sibling binary, forwarded flags: PATH is an honored variable under D236) is an effective value in the dump, and the carry rule freezes minimal/ keys as well as rows, so a default cannot move behind a new minimal key. No production behavior change: temp_directory keeps main's refusal of empty TMP-family values (C-F6 reverted). The contributor writes the lifecycle and site table first (every input reader by file:line, its registry, its test, its mutant), a design review approves it, then the code.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 2,
+      "ruling": {
+        "text": "Three classes end by construction, table first. (1) Coverage: each program reads every operator input (flag, environment variable, configuration key, logger variable, location) through one registry, the same lists its parser uses; the dumper calls the program's own loader function (no hand copy of main's calls), and a structural test refuses any getenv, argv parse or loader call outside the registry files; each site gets a mutant. (2) Hermetic dump: system locations, the system publisher account and the host's own system files reach the dumper only through an injected root and account resolver, so no golden depends on the host (C-F3 class: UIDs, accounts, /etc files). (3) Every derived value is dumped: each default, location (authority and relay --system included) and the get agent launch (PATH lookup, sibling binary, forwarded flags: PATH is an honored variable under D236) is an effective value in the dump, and the carry rule freezes minimal/ keys as well as rows, so a default cannot move behind a new minimal key. No production behavior change: temp_directory keeps main's refusal of empty TMP-family values (C-F6 reverted). The contributor writes the lifecycle and site table first (every input reader by file:line, its registry, its test, its mutant), a design review approves it, then the code."
+      }
+    },
     "reader-shared-chain-flake": {
       "at": 1797383069.656139,
       "base": {
@@ -54887,7 +54905,7 @@
       "risk": "critical",
       "status": "review",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-21T17:29:15",
+      "updated": "2026-12-21T18:26:57",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
