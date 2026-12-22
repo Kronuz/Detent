@@ -1,6 +1,6 @@
 # hunt-init-fence-reason: journal
 
-State: waiting on jobs 261222-130610-363acc 261222-130614-0f6151 261222-130617-270f3c
+State: waiting on jobs 261222-132418-2b2a5d 261222-132424-4f6b9e
 Quest: .campaign/detent/quests/hunt-init-fence-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -14,6 +14,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Fix committed (51f34ab5): init loop keeps the drained actions and passes them to fence_reason (service_runtime.cc:1034). New test tests/detent_authority/test_init_fence.cc (Service under RLIMIT_FSIZE); probing which limit reaches the init-loop fence deterministically.
 - Probes 261222-125237-76c07b / 261222-130530-712e98: RLIMIT_FSIZE 64 and 100 reach "initialization fenced: storage fenced outside worker"; 34/40 fail earlier (journal write), >=150 start. Test pins 64 and 100. Mutant patch tests/detent_authority/test_init_fence_mutant_discard.patch reverts the fix.
+- A1 mutant 261222-130614-0f6151 exit 1 (fails without the fix: holds). Suite 261222-130617-270f3c failed only test_system_agent_build_sites (relay pages count, unrelated); probe at base 261222-132418-2b2a5d; suite rerun 261222-132424-4f6b9e.
 - A2 sweep (service_runtime.cc, loops that take actions): see table under Evidence.
 
 ## Next
