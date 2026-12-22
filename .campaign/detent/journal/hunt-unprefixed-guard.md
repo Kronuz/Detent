@@ -1,6 +1,6 @@
 # hunt-unprefixed-guard: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-unprefixed-guard.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Widened tests/docs/check_unprefixed.py: piece/built path rules, `version` key near a session-body key (window 160), FIXTURES (the 12 probe spellings) embedded and self-tested on every run (so test_unprefixed_api needs no CMake change).
+- Tree: 4 legit refusal-test lines exempted by exact text (EXEMPT): test_service.cc `{"/v1","/v2"}`, test_relay_service.py `("/v1","/v2")`, and `removed = ",\"version\":2"` in test_frames_service.cc and test_session_request.cc. They assert the removed prefix/field is refused. No real unprefixed spelling on main; no product code touched.
 
 ## Next
 
-1. <step>
+1. Wait on the A1/A2 jobs.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing. (Lead may prefer rewriting the 4 exempt test lines, outside my file set.)
 
 ## Evidence
 
