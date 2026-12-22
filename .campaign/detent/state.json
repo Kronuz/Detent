@@ -55830,10 +55830,15 @@
       "title": "RC-5: the composed release candidate",
       "until": [
         "rc5-operator-values",
-        "frames-next-slot-flake",
-        "quickstart-zero-config"
+        "consensus-founding",
+        "state-door",
+        "authority-founding",
+        "agent-default-source",
+        "cli-set",
+        "packaging-first-run",
+        "quickstart-page"
       ],
-      "updated": "2026-12-21T17:19:12",
+      "updated": "2026-12-22T00:34:47",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
