@@ -140,6 +140,8 @@ if(DETENT_BUILD_AUTHORITY)
   add_test(NAME test_founding COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_founding.py
     $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-authority-stop-hooked>)
   set_tests_properties(test_founding PROPERTIES TIMEOUT 600)
+  # The binaries the test runs, as one target of its name (tests/ctest_mutant.sh builds TARGET).
+  add_custom_target(test_founding DEPENDS detent-authority detent-authority-stop-hooked)
 endif()
 
 # D175 and D179 at the one private-file reader, header only.
