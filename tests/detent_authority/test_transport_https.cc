@@ -233,6 +233,8 @@ int main(int argc, char **argv) {
 		slow.next_layer().connect(timed_endpoint);
 		slow.handshake(asio::ssl::stream_base::client);
 		const auto started = std::chrono::steady_clock::now();
+		// A stalled client outlives the request deadline: the server may close before the write.
+		std::this_thread::sleep_for(100ms);
 		if (!prefix.empty()) {
 			asio::write(slow, asio::buffer(prefix));
 		}
