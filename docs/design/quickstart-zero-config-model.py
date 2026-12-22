@@ -24,8 +24,13 @@ read-only to the service account in system mode, and checks:
             beside a root-owned `S`; root's user-mode start with the account's `HOME` and no `S`, in
             both layouts, then the account's. Each root start is refused before any write.
   planted   R2: another user creates `S` (a directory or a link) between a user-mode start's
-            unlocked reads and `provision_directory`, and on macOS `C` instead; the start refuses
-            `S` naming it and writes nothing beneath it, or founds in an `S` that is its own.
+            unlocked reads and the door's provisioning call, and on macOS `C` instead; the start
+            refuses `S` naming it and writes nothing beneath it, or founds in an `S` that is its own.
+  stores    R1 and R2 at D4's store `S/agent` and D5's state `S/producer/<cluster>`, created in
+            user mode through the same door: fresh, root, another user's `S` before the read, and
+            another user's directory or link planted at `S` (on macOS also at `C`) at every step
+            before `S` exists; each creates beneath an `S` that is the caller's own, or is refused
+            naming `S` with nothing written beneath it, and root creates nothing.
   operator  every crash state of a first founding (kill and power), plus an operator's file at each
             name of `C`, of `S` and of `S/founded` it lacks, then a start.
   macOS     kill, power, hosts and operator again with macOS's user layout, `S` = `C/state`
@@ -39,12 +44,15 @@ read-only to the service account in system mode, and checks:
 
 Adversaries: kills and power loss; a second start; an operator's file at every name; root (R1);
 another local user who creates `S` or its first missing component between the reads and the first
-write (R2). Not modeled: permission bits (the kernel lets a caller create only where it may write),
-and a rename of `S`'s name after the check, which founding's writes, relative to the checked
-descriptor, do not follow.
+write (R2), at founding and at D4's and D5's creations. Not modeled: permission bits (the kernel
+lets a caller create only where it may write); a rename of `S`'s name after the check, which
+writes relative to the checked descriptor do not follow; links, which the filesystem here never
+resolves (a write beneath one fails `ENOENT`), while the kernel follows a link at any component but
+`S` itself: a link at macOS's `C` leads to the residual the design states (N30).
 
-Invariants: no start founds as root (R1); every directory founding writes is `S` or beneath it, and
-`S` opened as the caller's own (R2); a start ends running or refused naming one entry; founding
+Invariants: no start founds as root, and nothing creates `S` implicitly as root (R1); every
+directory founding, D4 or D5 writes is `S` or beneath it, and `S` opened as the caller's own,
+through the one door (R2); a start ends running or refused naming one entry; founding
 writes nothing under `C`
 (macOS user mode: nothing but `C` itself and `S` within it, `provision_directory`'s). Running,
 `S/founded` holds exactly the founded names of one founding (an operator's later file aside), each
@@ -93,8 +101,10 @@ ABLATIONS = [
     "history",  # N22: the lost-configuration row reads S/authority alone
     "certmode",  # N19: the certificates at 0644 through the identity's one PosixIO
     "owner",  # R2 removed: S read and founded whoever owns it (N21)
-    "descriptor",  # R2 not checked on provision_directory's descriptor before founding's first write
-    "root",  # R1 removed: founding admitted for effective uid 0
+    "descriptor",  # R2 kept at the door's read, not on its provisioning call's descriptor
+    "root",  # R1 removed: founding, D4 and D5 admitted for effective uid 0
+    "storepath",  # D4's store provisioned by full path (release 1), not through the door
+    "statepath",  # D5's state provisioned by full path, not through the door
     "b9",  # under --system, the generation directory defaults only behind D3's gate in S
     "b10",  # release 1's idiom: an unlocatable or unsearchable S throws
 ]
@@ -316,6 +326,23 @@ def provision(fs: FS, path: str) -> Step:
     return "ok"
 
 
+def door(fs: FS, system: bool, ablate: str) -> Step:
+    """C3a's one provisioning call, used by founding, D4 and D5: in user mode
+    `provision_directory(S, 0700)`, which creates or opens `S` relative to its parent's descriptor;
+    under `--system` the package's `S` opened. R2 on the returned descriptor: a directory (opened
+    `O_NOFOLLOW | O_DIRECTORY`) the effective user owns. Callers write relative to it."""
+    if not system:
+        yield from provision(fs, S)
+    opened = fs.entries.get(S)
+    if ablate in ("owner", "descriptor"):
+        return "ok"
+    if not is_dir(opened):
+        return "refused " + S
+    if opened[2] != fs.euid:  # type: ignore[index]
+        return f"refused {S} owned by {opened[2]}"  # type: ignore[index]
+    return "ok"
+
+
 def rmtree(fs: FS, directory: str) -> Step:
     for p in reversed(fs.children(directory)):
         fs.remove(p)
@@ -444,15 +471,11 @@ def found(
     try:
         if ablate == "inconfig":  # revision 4 created C in user mode
             yield from provision(fs, C)
-        if not system:
-            yield from provision(fs, S)
-        # R2 on the descriptor founding writes relative to: provision_directory's, or the door's
-        opened = fs.entries.get(S)
-        if ablate not in ("owner", "descriptor"):
-            if not is_dir(opened):
-                return "refused " + S
-            if opened[2] != fs.euid:  # type: ignore[index]
-                return f"refused {S} owned by {opened[2]}"  # type: ignore[index]
+        opened = yield from door(
+            fs, system, ablate
+        )  # R2 on the descriptor it writes relative to
+        if opened != "ok":
+            return opened
         while (
             True
         ):  # the flock on the staging directory, held on the inode its name still names
@@ -514,6 +537,46 @@ def found(
     finally:
         if held is not None and locks.get(held) == who:
             del locks[held]
+
+
+# D4's store and D5's state beneath S: the directory each creates, D5's state file in it, and the
+# ablation that provisions the directory by full path, as release 1 does (`managed_host.cc:235-237`).
+CREATORS: dict[str, tuple[str, str | None, str]] = {
+    "D4 store": ("agent", None, "storepath"),
+    "D5 state": ("producer", "producer/c1", "statepath"),
+}
+
+
+def create_beneath(
+    fs: FS, directory: str, file: str | None, by_path: bool, ablate: str
+) -> Step:
+    """D4's store or D5's state in user mode, the managed file or credential named: R1 first, the
+    door's read (D3's gate or D5's lookup; an `S` absent or not the caller's own reads as absence),
+    then the door's provisioning call and each name created relative to its descriptor."""
+    if fs.euid == "root" and ablate != "root":
+        return "refused root"  # R1: nothing implicitly as root
+    yield "read " + S
+    path = f"{S}/{directory}"
+    try:
+        if by_path:  # release 1: provision_directory on the full path enters an existing S unchecked
+            yield from provision(fs, path)
+        else:
+            opened = yield from door(fs, False, ablate)
+            if opened != "ok":
+                return opened
+            if path not in fs.entries:  # mkdirat on the door's descriptor
+                fs.mkdir(path)
+                yield "mkdir " + path
+                fs.sync(S)
+                yield "sync " + S
+        if file is not None:  # openat on the directory's descriptor, O_NOFOLLOW, 0600
+            fs.put(f"{S}/{file}", ("state", 0o600))
+            yield "create " + file
+            fs.sync(path)
+            yield "sync " + path
+        return "created"
+    except FsError as error:
+        return "error " + error.code
 
 
 def advance(gen: Step, k: int) -> str | None:
@@ -1003,6 +1066,98 @@ def scenario_planted(ablate: str) -> tuple[int, list[str]]:
     return runs, failures
 
 
+def scenario_stores(ablate: str) -> tuple[int, list[str]]:
+    """R1 and R2 at D4's and D5's creations beneath `S`, user mode: a fresh `HOME` creates beneath
+    the caller's own `S`; root creates nothing; another user's `S` before the read, or a directory
+    or link planted at `S` at every step before `S` exists, is refused naming `S` with nothing
+    written beneath it; on macOS a directory planted at `C` leaves `S` the caller's own."""
+    runs, failures = 0, []
+    for site, (directory, file, by_path_ablation) in CREATORS.items():
+
+        def start(
+            fs: FS,
+            directory: str = directory,
+            file: str | None = file,
+            by_path: bool = ablate == by_path_ablation,
+        ) -> Step:
+            return create_beneath(fs, directory, file, by_path, ablate)
+
+        def written_by(fs: FS) -> list[str]:
+            written: list[str] = []
+            record = fs.record
+
+            def recording(where: str, op: Op) -> None:
+                written.append(op[1])
+                record(where, op)
+
+            fs.record = recording  # type: ignore[method-assign]
+            return written
+
+        fresh = {"": "dir", R: "dir"}
+        fs = FS(fresh)
+        outcome = run_to_end(start(fs))
+        runs += 1
+        mine = all(
+            is_dir(fs.entries.get(p)) and fs.entries[p][2] == ACCOUNT  # type: ignore[index]
+            for p in (S, f"{S}/{directory}")
+        ) and (file is None or f"{S}/{file}" in fs.entries)
+        if outcome != "created" or not mine or fs.violations:
+            failures.append(f"host {site} fresh: {outcome}, {fs.violations[:1]}")
+
+        before = FS(fresh)
+        fs = before.clone()
+        fs.euid = "root"
+        outcome = run_to_end(start(fs))
+        runs += 1
+        if outcome != "refused root" or fs.entries != before.entries:
+            failures.append(
+                f"host {site} as root: {outcome}, not refused root with nothing created"
+            )
+
+        fs = FS(fresh)
+        fs.entries[S] = fs.durable[S] = ("dir", next(_inodes), "mallory")
+        written = written_by(fs)
+        outcome = run_to_end(start(fs))
+        runs += 1
+        beneath = [p for p in written if under(p, S) and p != S]
+        if outcome != f"refused {S} owned by mallory" or beneath:
+            failures.append(
+                f"host {site} beside another's S: {outcome}, wrote {beneath[:2]}"
+            )
+
+        plants: list[tuple[str, object, str]] = [
+            (S, "dir", f"refused {S} owned by mallory"),
+            (S, ("link", 0), "refused " + S),
+        ]
+        if MACOS:
+            plants.append((C, "dir", "created"))
+        for path, kind, expected in plants:
+            for k in itertools.count():
+                fs = FS(fresh)
+                gen = start(fs)
+                if advance(gen, k) is not None or path in fs.entries:
+                    break  # every step before the planted name exists
+                if parent(path) not in fs.entries:
+                    continue  # the adversary plants only in a directory that exists
+                planted = ("dir", next(_inodes), "mallory") if kind == "dir" else kind
+                fs.entries[path] = fs.durable[path] = planted
+                written = written_by(fs)
+                outcome = run_to_end(gen)
+                runs += 1
+                name = f"host {site} planted {'link' if kind != 'dir' else 'directory'} at {path} after {k}"
+                if outcome != expected:
+                    failures.append(f"{name}: {outcome}, not {expected}")
+                beneath = [p for p in written if under(p, path) and p != path]
+                if expected == "created":
+                    if not (is_dir(fs.entries.get(S)) and fs.entries[S][2] == ACCOUNT):  # type: ignore[index]
+                        failures.append(
+                            f"{name}: created in an S that is not the caller's own"
+                        )
+                elif beneath:
+                    failures.append(f"{name}: wrote beneath it {beneath[:2]}")
+    return runs, failures
+
+
 def scenario_operator(ablate: str) -> tuple[int, list[str]]:
     """Each crash state of a first founding, plus an operator's file at each name it lacks."""
     runs, failures = 0, []
@@ -1077,9 +1232,7 @@ def design_read(
         if ablate == "b10":
             return "error EACCES"  # std::filesystem::exists, config.cc:101,128
         view = "absent"
-    elif caller == "owner" or (
-        ablate == "root" and caller == "root"
-    ):  # root searches any S
+    elif caller == "owner":
         view = "mine"
     else:
         view = "foreign"  # present and another's: never read
@@ -1238,7 +1391,12 @@ def main() -> int:
                 runs, bad = scenario_late(fresh, ablate)
                 total += runs
                 failures += [f"fresh: {b}" for b in bad]
-            scenarios = [scenario_hosts, scenario_principal, scenario_planted]
+            scenarios = [
+                scenario_hosts,
+                scenario_principal,
+                scenario_planted,
+                scenario_stores,
+            ]
             for scenario in scenarios:
                 runs, bad = scenario(ablate)
                 hosts += runs
