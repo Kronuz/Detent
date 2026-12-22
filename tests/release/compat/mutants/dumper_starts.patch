@@ -1,0 +1,13 @@
+diff --git a/tests/release/compat/config_dump.cc b/tests/release/compat/config_dump.cc
+index 2ee75cd4..29f14bfa 100644
+--- a/tests/release/compat/config_dump.cc
++++ b/tests/release/compat/config_dump.cc
+@@ -463,6 +463,8 @@ void get(const std::string &file, const std::vector<std::string> &extra) {
+ 	put("process.generation_dir", p.generation_dir);
+ 	put("process.publisher_uid", detent_agent::process::publisher(host, p, args));
+ 	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p, args));
++	if (std::getenv("RELEASE_DUMP_STARTED")) // mutant: the dumper starts the agent a read would
++		detent_agent::process::start(detent_agent::process::launch_plan(host, args));
+ }
+ 
+ template <class List> void list(const char *kind, const List &items) {

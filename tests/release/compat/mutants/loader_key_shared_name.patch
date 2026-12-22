@@ -1,0 +1,11 @@
+--- a/src/detent_authority/service_options.cc
++++ b/src/detent_authority/service_options.cc
+@@ -165,7 +165,7 @@
+ 		const auto &limits = field(d, "subscription_limits");
+ 		fields(limits,
+ 			   {"sessions", "per_principal", "idle_ms", "maximum_ms", "opens", "polls", "closes",
+-				"per_principal_controls", "per_principal_polls", "open_bytes", "control_bytes", "wait_ms"});
++				"per_principal_controls", "per_principal_polls", "open_bytes", "control_bytes", "wait_ms", "namespaces"});
+ 		auto count = [&](const char *key, std::size_t &target, std::size_t maximum) {
+ 			if (!limits.HasMember(key))
+ 				return;

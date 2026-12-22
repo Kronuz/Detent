@@ -1,0 +1,12 @@
+diff --git a/src/detent_authority/service_options.cc b/src/detent_authority/service_options.cc
+index 633575b..0267d66 100644
+--- a/src/detent_authority/service_options.cc
++++ b/src/detent_authority/service_options.cc
+@@ -99,7 +99,6 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
+ 			target = static_cast<std::size_t>(value);
+ 		};
+ 		auto &application = o.node.application;
+-		set("keys", application.keys);
+ 		set("namespaces", application.namespaces);
+ 		set("producers", application.producers);
+ 		set("mutations", application.mutations);

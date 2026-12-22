@@ -8,14 +8,14 @@
 # did not run to a verdict).
 #   prev_mutant.sh PATCH HEAD [storage|consumer]
 set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/../services/scratch.sh"
 usage="usage: prev_mutant.sh PATCH HEAD [storage|consumer]"
 patch=$(cd "$(dirname "${1:?$usage}")" 2>/dev/null && pwd)/${1##*/}
 [ -f "$patch" ] || { echo "NO VERDICT: prev-mutant: PATCH '$1' is not a file"; exit 126; }
 head=$(cd "${2:?$usage}" 2>/dev/null && pwd) || { echo "NO VERDICT: prev-mutant: HEAD '$2' is not a directory"; exit 126; }
 cases=${3:-storage}
 case $cases in storage | consumer) ;; *) echo "NO VERDICT: prev-mutant: CASES '$cases': $usage"; exit 126 ;; esac
-mkdir -p .scratch
-root=$(mktemp -d "$PWD/.scratch/prev-mutant.XXXXXX")
+root=$(scratch_root prev-mutant)
 prev=$root/prev
 no_verdict() {
 	echo "NO VERDICT: prev-mutant: $1 (kept $root)"

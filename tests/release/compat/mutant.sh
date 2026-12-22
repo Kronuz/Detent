@@ -1,13 +1,14 @@
 #!/bin/bash
 # A release-freeze mutant (tests/release/compat/mutants/): applies PATCH, builds the four binaries and
 # the executable TEST's ctest command names, and runs TEST through ctest (with its fixtures). The
-# mutant is killed only when TEST ran and failed: ctest reports it Failed and its output holds a FAIL
-# line that is not a harness "setup:" one. Exits 1 when killed, 0 when TEST passes (it survives), and
-# 126 with no verdict: the patch does not apply, ctest has no TEST, a target does not build, or TEST
-# did not run or failed without a FAIL line (Not Run, a crash, a timeout). Builds RelWithDebInfo -O2 -g
-# (D224).
+# mutant is killed only when TEST ran whole and failed: ctest reports it Failed and its output holds a
+# FAIL line and no harness "setup:" one (verdict.sh). Exits 1 when killed, 0 when TEST passes (it
+# survives), and 126 with no verdict: the patch does not apply, ctest has no TEST, a target does not
+# build, TEST failed on a setup line (a recorder that does not build, a missing fixture), or it did not
+# run or failed without a FAIL line (Not Run, a crash, a timeout). Builds RelWithDebInfo -O2 -g (D224).
 #   tests/release/compat/mutant.sh PATCH TEST
 set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/verdict.sh"
 test $# -eq 2 || { echo "NO VERDICT: usage: $0 PATCH TEST"; exit 126; }
 patch=$1
 name=$2
@@ -60,11 +61,14 @@ case $result in
 	exit 0
 	;;
 *"***Failed"*)
-	named=$(grep '^FAIL' <<<"$own" | grep -v -E '^FAIL ([^ ]+: )?setup: ' | head -n 1)
-	if [ -n "$named" ]; then
-		echo "MUTANT KILLED: $patch by $name: $named"
+	verdict=$(fail_verdict <<<"$own")
+	case $verdict in
+	"setup "*) no_verdict "$name failed on a harness setup line: ${verdict#setup }" ;;
+	"named "*)
+		echo "MUTANT KILLED: $patch by $name: ${verdict#named }"
 		exit 1
-	fi
+		;;
+	esac
 	no_verdict "$name failed without a FAIL line"
 	;;
 esac

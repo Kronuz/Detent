@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 98db0ca0..e0d50ed6 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -252,7 +252,7 @@ inline ManagedRun managed_run(const Settings& settings, const std::vector<std::s
+ 	return {*settings.managed, *settings.generation_dir,
+ 			settings.initialize_managed ? detent::local::StoreOpenMode::FreshEmpty
+ 										: detent::local::StoreOpenMode::ExistingManaged,
+-			settings.system, managed_settings(settings, args)};
++			false, managed_settings(settings, args)}; // mutant: --system does not reach the loader
+ }
+ #endif
+ } // namespace detent_agent::process

@@ -1,0 +1,12 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -231,7 +231,7 @@
+ // The daemon's settings: detach and the shutdown timeout.
+ inline ManagedSettings managed_settings(const Settings& settings, const std::vector<std::string>& args) {
+ 	ManagedSettings daemon;
+-	daemon.detach = settings.daemonize;
++	daemon.detach = false; // mutant: --daemonize does not reach run_daemon
+ 	if (const auto timeout = shutdown_timeout(settings, args))
+ 		daemon.shutdown_timeout = *timeout;
+ 	return daemon;

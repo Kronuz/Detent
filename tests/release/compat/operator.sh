@@ -3,9 +3,11 @@
 # Release 1's operator surfaces, by value (A4): each environment variable a binary reads (the test
 # hooks DETENT_AUTHORITY_STOP_AT and DETENT_AUTHORITY_STOP_SIGNAL excluded by name), the configuration
 # file locations, the precedence flags over environment over file, the removed names' refusals, and
-# `detent get`'s output and exit codes against GOLDEN/detent-get.txt. Run from PREV's checkout against
-# HEAD's binaries, every variable and case PREV knows must hold at HEAD: PREV's set is a subset.
-#   operator.sh BINDIR GOLDEN_DIR [--record]   (--record writes GOLDEN_DIR/detent-get.txt instead)
+# `detent get`'s output and exit codes against GOLDEN/detent-get.txt, and the agent get starts
+# (launch.sh: GOLDEN/detent-launch.txt, and beside the published store GOLDEN/detent-launch-store.txt).
+# Run from PREV's checkout against HEAD's binaries, every variable and case PREV knows must hold at
+# HEAD: PREV's set is a subset.
+#   operator.sh BINDIR GOLDEN_DIR [--record]   (--record writes GOLDEN_DIR's goldens instead)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../services/lib.sh"
@@ -17,6 +19,9 @@ corpus_setup operator "${1:?usage: operator.sh BINDIR GOLDEN_DIR [--record]}"
 write_authority_config "$config" "$root/state" "$TLS" "$port"
 write_agent_config "$config" "$TLS" "$port" ",\"generation_dir\":\"$root/agent-state\",\"runtime_dir\":\"$root/agent-run\""
 chmod 0600 "$config/detent-authority.json" "$config/detent-agent.json"
+# The agent detent get starts, with no store: the record of what crosses exec. launch.sh's own FAIL
+# line is the verdict, a setup one included.
+bash "$here/launch.sh" "$bin" "$golden/detent-launch.txt" ${record:+"$record"} || exit 1
 authority=("$bin/detent-authority" --config "$config/detent-authority.json" --runtime-dir "$root/authority-run")
 empty=$root/home
 mkdir -p "$empty"
@@ -84,8 +89,16 @@ done
 # The agent and `detent get`: the file, DETENT_GENERATION_DIR over the file, the flag over both.
 agent=("$bin/detent-agent" --config "$config/detent-agent.json")
 publish "$config" "$port" 42
+# A knob each per-read flag changes: its default 1, the employees switch 7, a full rollout 9 for any hash.
+ramp='{"key":"svc:ramp","value":{"default":1,"overrides":{"employees":7},"rollout_pct":100,"rollout_value":9}}'
+sequence=$(($(cat "$config/sequence") + 1))
+api "$config" "$port" transactions "\"generation\":1,\"sequence\":$sequence,\"namespace\":\"$NAMESPACE\",\"operations\":[$ramp]" |
+	grep '"status":"applied"' >/dev/null || fail "publish: svc:ramp was not applied"
+echo "$sequence" >"$config/sequence"
 clean "${agent[@]}" --initialize-managed --daemonize >"$root/agent.txt" 2>&1 || fail "agent: start: $(cat "$root/agent.txt")"
 wait_until "$READY_SECONDS" "agent: detent get reads 42" reads 42 --config "$config/detent-agent.json"
+ramp_reads() { [ "$("$DETENT" get svc:ramp --config "$config/detent-agent.json" 2>/dev/null)" = 1 ]; }
+wait_until "$READY_SECONDS" "agent: detent get reads svc:ramp" ramp_reads
 printf '{"generation_dir":"%s","runtime_dir":"%s"}\n' "$root/agent-state" "$root/agent-run" >"$config/get.json"
 chmod 0600 "$config/get.json"
 check_get() { # WHAT EXPECTED ARGS...
@@ -99,6 +112,12 @@ check_get "the file's generation_dir" 42 "$DETENT" get "$KNOB" --config "$config
 check_get "DETENT_GENERATION_DIR over the file's" "" DETENT_GENERATION_DIR="$root/nowhere" "$DETENT" get "$KNOB" --config "$config/get.json"
 check_get "DETENT_GENERATION_DIR with no file" 42 DETENT_GENERATION_DIR="$root/agent-state" "$DETENT" get "$KNOB"
 check_get "--generation-dir over DETENT_GENERATION_DIR" 42 DETENT_GENERATION_DIR="$root/nowhere" "$DETENT" get "$KNOB" --generation-dir "$root/agent-state"
+# The agent detent get starts beside the published store, with a managed source set.
+printf '{"managed_path":"%s","generation_dir":"%s","runtime_dir":"%s"}\n' "$config/managed.json" "$root/agent-state" \
+	"$root/agent-run" >"$config/launch-store.json"
+chmod 0600 "$config/launch-store.json"
+bash "$here/launch.sh" "$bin" "$golden/detent-launch-store.txt" ${record:+"$record"} --store "$config/launch-store.json" "$KNOB" ||
+	exit 1
 check_get "DETENT_READER_MAPPING_BYTES below the floor" "" DETENT_READER_MAPPING_BYTES=4096 "$DETENT" get "$KNOB" --config "$config/get.json"
 out=$(clean DETENT_READER_MAPPING_BYTES=4096 "$DETENT" get "$KNOB" --config "$config/get.json" 2>&1) || true
 grep -q 'invalid_argument' <<<"$out" || fail "get: DETENT_READER_MAPPING_BYTES=4096 is not refused as invalid_argument: $out"
@@ -120,10 +139,15 @@ wait_until "$READY_SECONDS" "agent: DETENT_MANAGED_CONFIG's agent publishes 42" 
 pass "agent: DETENT_MANAGED_CONFIG starts the agent it names"
 stop_status clean "${envagent[@]}" "$bin/detent-agent" --status
 
-# `detent get`'s output and exit codes, against the golden file.
+# `detent get`'s output and exit codes, against the golden file. Each per-read flag's case must print
+# what its case without the flag does not: --default against "missing", --switch and --hash against
+# "overridden".
 cases="value|$KNOB
 missing|svc:absent
 missing with --default|svc:absent --default 5
+overridden|svc:ramp
+overridden with --switch|svc:ramp --switch employees
+overridden with --hash|svc:ramp --hash user-1
 invalid name|Bad!Name
 other namespace|other:knob
 no name|
@@ -139,6 +163,13 @@ while IFS='|' read -r label args; do
 	printf '%s | exit %s | stdout %s | stderr %s\n' "$label" "$status" "$out" \
 		"$(sed "s|$root|<root>|g" "$root/stderr" | tr '\n' ' ' | sed 's/ *$//')" >>"$root/detent-get.txt"
 done <<<"$cases"
+answer() { grep "^$1 | " "$root/detent-get.txt" | sed 's/^[^|]*| //'; }
+for pair in "missing with --default|missing" "overridden with --switch|overridden" "overridden with --hash|overridden"; do
+	with=${pair%%|*} without=${pair#*|}
+	[ "$(answer "$with")" != "$(answer "$without")" ] ||
+		fail "get: '$with' prints what '$without' does: $(answer "$with")"
+	pass "get: '$with' changes the answer: $(answer "$with")"
+done
 if [ "$record" = --record ]; then
 	mkdir -p "$golden"
 	cp "$root/detent-get.txt" "$golden/detent-get.txt"

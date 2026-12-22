@@ -1,0 +1,8 @@
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -1,4 +1,5 @@
+ // Shared CLI entry point for detent-agent lifecycle and detent reads.
++// mutant_selftest.sh's control: a comment, no code change.
+ // DETENT_READER excludes daemon and HTTP code from the reader binary.
+ //
+ // Configuration: flags override environment variables, then detent-agent.json.

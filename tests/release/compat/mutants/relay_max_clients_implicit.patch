@@ -1,0 +1,12 @@
+diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -97,7 +97,7 @@
+ 	auto &host = settings.host;
+ 	if (const auto v = value("--max-clients")) {
+ 		host.max_clients = unsigned_value("max_clients", *v, 1, 65536);
+-		settings.max_clients_explicit = true;
++		settings.max_clients_explicit = false; // mutant: an explicit max_clients shrinks like the default
+ 	} else
+ 		host.max_clients = HostOptions{}.connections; // the role's default
+ 	if (const auto v = value("--max-in-flight"))

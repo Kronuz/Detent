@@ -7,14 +7,23 @@
 
 #include <algorithm>
 #include <cstdlib>
-#include <unistd.h>
 #include <filesystem>
 #include <stdexcept>
 #include <string_view>
 
 namespace detent_cli {
 
+namespace {
+// The variables each location reads (A4's dumper lists them through the input observer).
+constexpr std::string_view kConfigVariables[]{"XDG_CONFIG_HOME", "HOME"};
+constexpr std::string_view kStateVariables[]{"XDG_STATE_HOME", "HOME"};
+// XDG_RUNTIME_DIR, then std::filesystem::temp_directory_path's order (libc++ and libstdc++).
+constexpr std::string_view kRuntimeVariables[]{"XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP", "TEMPDIR"};
+
+} // namespace
+
 std::filesystem::path user_config_dir() {
+	detent::internal::observe_inputs("env", "config location", kConfigVariables);
 	if (const char* xdg = std::getenv("XDG_CONFIG_HOME"); xdg && *xdg && std::filesystem::path(xdg).is_absolute()) {
 		return std::filesystem::path(xdg) / "detent";
 	}
@@ -28,30 +37,32 @@ std::filesystem::path user_config_dir() {
 	throw std::runtime_error("cannot locate user config directory: HOME is unset");
 }
 
-std::filesystem::path default_runtime_dir(bool system) {
+std::filesystem::path default_runtime_dir(const Host& host, bool system) {
 	if (system) {
 #ifdef __linux__
-		return "/run/detent";
+		return host.root / "run/detent";
 #else
-		return "/var/run/detent";
+		return host.root / "var/run/detent";
 #endif
 	}
+	detent::internal::observe_inputs("env", "runtime location", kRuntimeVariables);
 	if (const char* xdg = std::getenv("XDG_RUNTIME_DIR"); xdg && *xdg && std::filesystem::path(xdg).is_absolute()) {
 		return std::filesystem::path(xdg) / "detent";
 	}
 	// A private per-user temporary directory is the portable fallback when
 	// no session manager supplies XDG_RUNTIME_DIR. Honor TMPDIR on all OSes.
-	return std::filesystem::temp_directory_path() / ("detent-" + std::to_string(::geteuid()));
+	return std::filesystem::temp_directory_path() / ("detent-" + std::to_string(host.uid));
 }
 
-std::filesystem::path default_state_dir(bool system) {
+std::filesystem::path default_state_dir(const Host& host, bool system) {
 	if (system) {
 #ifdef __linux__
-		return "/var/lib/detent";
+		return host.root / "var/lib/detent";
 #else
-		return "/var/db/detent";
+		return host.root / "var/db/detent";
 #endif
 	}
+	detent::internal::observe_inputs("env", "state location", kStateVariables);
 	if (const char* xdg = std::getenv("XDG_STATE_HOME"); xdg && *xdg && std::filesystem::path(xdg).is_absolute()) {
 		return std::filesystem::path(xdg) / "detent";
 	}
@@ -65,29 +76,30 @@ std::filesystem::path default_state_dir(bool system) {
 	throw std::runtime_error("cannot locate state directory: HOME is unset");
 }
 
-std::filesystem::path system_config_dir() {
+std::filesystem::path system_config_dir(const Host& host) {
 #ifdef __APPLE__
-	return "/Library/Application Support/Detent";
+	return host.root / "Library/Application Support/Detent";
 #elif defined(__FreeBSD__)
-	return "/usr/local/etc/detent";
+	return host.root / "usr/local/etc/detent";
 #else
-	return "/etc/detent";
+	return host.root / "etc/detent";
 #endif
 }
 
-std::filesystem::path default_agent_state_dir(bool system) {
+std::filesystem::path default_agent_state_dir(const Host& host, bool system) {
 	if (!system)
-		return default_state_dir(false) / "agent";
+		return default_state_dir(host, false) / "agent";
 #ifdef __linux__
-	return "/var/lib/detent-agent";
+	return host.root / "var/lib/detent-agent";
 #else
-	return "/var/db/detent-agent";
+	return host.root / "var/db/detent-agent";
 #endif
 }
 
 namespace {
 
-std::filesystem::path config_path(const std::vector<std::string>& args, const std::string& filename, bool& explicit_path) {
+std::filesystem::path config_path(const Host& host, const std::vector<std::string>& args, const std::string& filename,
+	bool& explicit_path) {
 	for (std::size_t i = 0; i < args.size(); ++i) {
 		if (args[i] != "--config") continue;
 		if (i + 1 == args.size() || args[i + 1].starts_with("--")) {
@@ -96,10 +108,19 @@ std::filesystem::path config_path(const std::vector<std::string>& args, const st
 		explicit_path = true;
 		return args[i + 1];
 	}
-	if (std::find(args.begin(), args.end(), "--system") != args.end()) return system_config_dir() / filename;
+	if (std::find(args.begin(), args.end(), "--system") != args.end()) return system_config_dir(host) / filename;
 	auto user_path = user_config_dir() / filename;
 	if (std::filesystem::exists(user_path)) return user_path;
-	return system_config_dir() / filename;
+	return system_config_dir(host) / filename;
+}
+
+std::filesystem::path searched_path(const Host& host, const std::vector<std::string>& args, const std::string& filename,
+	bool& explicit_path) {
+	auto path = config_path(host, args, filename, explicit_path);
+	const std::string text = path.string();
+	const std::string_view searched[]{text};
+	detent::internal::observe_inputs("value", "config path", searched);
+	return path;
 }
 
 } // namespace
@@ -121,10 +142,10 @@ void reject_removed_options(const std::string& program, const std::vector<std::s
 	}
 }
 
-ConfigFile load_config(const std::vector<std::string>& args, const std::string& filename, const ConfigSchema& schema,
-	bool role_fields) {
+ConfigFile load_config(const Host& host, const std::vector<std::string>& args, const std::string& filename,
+	const ConfigSchema& schema, bool role_fields) {
 	bool explicit_path = false;
-	auto path = config_path(args, filename, explicit_path);
+	auto path = searched_path(host, args, filename, explicit_path);
 	if (!explicit_path && !std::filesystem::exists(path)) return {};
 	auto fail = [&](const std::string& message) -> void {
 		throw std::runtime_error("config " + path.string() + ": " + message);
@@ -142,6 +163,13 @@ ConfigFile load_config(const std::vector<std::string>& args, const std::string& 
 	doc.Parse<rapidjson::kParseIterativeFlag | rapidjson::kParseValidateEncodingFlag>(bytes.data(), bytes.size());
 	if (doc.HasParseError() || !doc.IsObject()) fail("expected a JSON object");
 
+	if (detent::internal::input_observer) [[unlikely]] {
+		std::vector<std::string_view> accepted, present;
+		for (const auto& [key, field] : schema) accepted.push_back(key);
+		for (auto it = doc.MemberBegin(); it != doc.MemberEnd(); ++it)
+			present.emplace_back(it->name.GetString(), it->name.GetStringLength());
+		detent::internal::input_observer("key", filename, accepted, present);
+	}
 	Config settings;
 	for (auto it = doc.MemberBegin(); it != doc.MemberEnd(); ++it) {
 		std::string key(it->name.GetString(), it->name.GetStringLength());

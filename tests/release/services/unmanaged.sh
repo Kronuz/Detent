@@ -15,8 +15,7 @@ for binary in detent detent-agent detent-authority detent-relay; do
 done
 ACCOUNT=$(id -un)
 
-mkdir -p .scratch
-root=$(mktemp -d "$PWD/.scratch/services-unmanaged.XXXXXX")
+root=$(scratch_root services-unmanaged)
 holder=
 cleanup() {
 	local pid

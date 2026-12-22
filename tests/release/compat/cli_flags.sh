@@ -2,11 +2,12 @@
 # D5's CLI rule (D210): a release may add flags and never removes or renames one. For each of detent,
 # detent-agent, detent-authority and detent-relay: every flag PREV's --help names, HEAD's --help names
 # too; both print one --version line "<binary> <MAJOR.MINOR.PATCH> (<commit>)" and exit 0; and the
-# exit codes of --help, an unknown flag and --status with no daemon are PREV's.
+# exit codes of --help, -h (and detent's `help`), an unknown flag and --status with no daemon are PREV's.
 #   cli_flags.sh PREV HEAD_BINDIR     PREV: a directory of binaries, or of a release's goldens
 #   cli_flags.sh --record GOLDEN_DIR BINDIR   writes BINDIR's goldens: <binary>.flags, <binary>.exits
 # Bash 3.2 compatible. Prints PASS or FAIL lines; exits 1 on any FAIL.
 set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/../services/scratch.sh"
 binaries='detent detent-agent detent-authority detent-relay'
 record=
 if [ "${1:-}" = --record ]; then
@@ -22,8 +23,7 @@ failures=0
 fail() { printf 'FAIL cli: %s\n' "$*"; failures=$((failures + 1)); }
 pass() { printf 'PASS cli: %s\n' "$*"; }
 
-mkdir -p .scratch
-scratch=$(mktemp -d "$PWD/.scratch/cli-flags.XXXXXX")
+scratch=$(scratch_root cli-flags)
 trap 'rm -rf "$scratch"' EXIT
 
 flags() { # BINARY: the flags its --help names, one per line, sorted
@@ -50,8 +50,8 @@ version_line() { # BINARY NAME
 }
 
 cases_of() { # BINARY: the exit-code cases, one per line
-	printf '%s\n' --help --no-such-flag
-	[ "$1" = detent ] || printf '%s\n' --status
+	printf '%s\n' --help -h --no-such-flag
+	if [ "$1" = detent ]; then printf '%s\n' help; else printf '%s\n' --status; fi
 }
 if [ -n "$record" ]; then
 	for binary in $binaries; do
@@ -73,12 +73,12 @@ prev_exit() { # BINARY ARGS: PREV's exit status for ARGS
 }
 
 for binary in $binaries; do
-	[ -x "$head/$binary" ] || { fail "$head/$binary is missing"; continue; }
+	[ -x "$head/$binary" ] || { fail "setup: $head/$binary is missing"; continue; }
 	if [ "$golden" = 1 ]; then
-		[ -f "$prev/$binary.flags" ] || { fail "$prev/$binary.flags is missing"; continue; }
+		[ -f "$prev/$binary.flags" ] || { fail "setup: $prev/$binary.flags is missing"; continue; }
 		cp "$prev/$binary.flags" "$scratch/$binary.prev"
 	else
-		[ -x "$prev/$binary" ] || { fail "$prev/$binary is missing"; continue; }
+		[ -x "$prev/$binary" ] || { fail "setup: $prev/$binary is missing"; continue; }
 		flags "$prev/$binary" >"$scratch/$binary.prev"
 	fi
 	flags "$head/$binary" >"$scratch/$binary.head"
@@ -105,7 +105,7 @@ for binary in $binaries; do
 done
 
 if [ "$failures" -ne 0 ]; then
-	printf 'FAIL cli: %d checks\n' "$failures"
+	printf 'cli: %d checks failed\n' "$failures"
 	exit 1
 fi
 pass "CLI flags, --version and exit codes hold PREV's"

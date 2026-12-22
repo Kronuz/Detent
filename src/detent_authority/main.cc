@@ -10,6 +10,7 @@
 #include "../detent_cli/config.hh"
 #include "../detent_cli/logging.hh"
 
+#include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <cstddef>
@@ -19,6 +20,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <utility>
 #include <vector>
@@ -58,12 +60,19 @@ struct Settings {
 	std::optional<std::string> upstream_ca;
 };
 
-// Flags override DETENT_AUTHORITY_* variables, which override the file's process fields.
-inline Settings parse(std::vector<std::string> args) {
-	detent_cli::reject_removed_options("detent-authority", args);
+// The inputs parse reads besides detent_logging's: the mode flags, the flags with a value, the
+// variables (each a flag's) and the file's process fields. A4's dumper lists them.
+inline constexpr std::string_view kModeFlags[]{"--system", "--daemonize", "--status"};
+inline constexpr std::string_view kValueFlags[]{"--config", "--port", "--reactors", "--runtime-dir", "--max-clients",
+	"--max-in-flight", "--idle-timeout-ms", "--shutdown-timeout-ms", "--upstream-ca"};
+inline constexpr std::pair<const char*, const char*> kVariables[]{
+	{"--runtime-dir", "DETENT_AUTHORITY_RUNTIME_DIR"},
+	{"--port", "DETENT_AUTHORITY_PORT"},
+	{"--reactors", "DETENT_AUTHORITY_REACTORS"},
+};
+inline const detent_cli::ConfigSchema& schema() {
 	using enum detent_cli::FieldKind;
-	// One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
-	auto file = detent_cli::load_config(args, "detent-authority.json", {
+	static const detent_cli::ConfigSchema fields{
 		{"log_level", {"--log-level", String}},
 		{"verbosity", {"--verbosity", NonnegativeInt}},
 		{"color", {"--color", String}},
@@ -75,18 +84,24 @@ inline Settings parse(std::vector<std::string> args) {
 		{"idle_timeout_ms", {"--idle-timeout-ms", NonnegativeInt}},
 		{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
 		{"upstream_ca", {"--upstream-ca", Path}},
-	}, true);
+	};
+	return fields;
+}
+
+// Flags override DETENT_AUTHORITY_* variables, which override the file's process fields.
+inline Settings parse(const detent_cli::Host& host, std::vector<std::string> args) {
+	detent_cli::reject_removed_options("detent-authority", args);
+	// One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
+	auto file = detent_cli::load_config(host, args, "detent-authority.json", schema(), true);
 	Settings settings;
 	settings.configuration = file.path;
 	auto values = std::move(file.values);
 	settings.logging = detent_logging::parse(args, values);
-	for (const auto& [flag, env] : {
-		std::pair{"--runtime-dir", "DETENT_AUTHORITY_RUNTIME_DIR"},
-		std::pair{"--port", "DETENT_AUTHORITY_PORT"},
-		std::pair{"--reactors", "DETENT_AUTHORITY_REACTORS"},
-	}) {
+	for (const auto& [flag, env] : kVariables) {
 		if (const char* value = std::getenv(env); value && *value) values[flag] = value;
 	}
+	bool* const modes[]{&settings.system, &settings.detach, &settings.status};
+	static_assert(sizeof modes / sizeof *modes == std::size(kModeFlags));
 	std::size_t i = 0;
 	auto next = [&](const std::string& flag) {
 		if (i == args.size() || args[i].starts_with("--")) throw usage_error(flag + " requires a value");
@@ -94,18 +109,11 @@ inline Settings parse(std::vector<std::string> args) {
 	};
 	while (i < args.size()) {
 		auto arg = args[i++];
-		if (arg == "--system") {
-			settings.system = true;
-		} else if (arg == "--daemonize") {
-			settings.detach = true;
-		} else if (arg == "--status") {
-			settings.status = true;
-		} else if (arg == "--config") {
-			(void)next(arg); // already loaded above
-		} else if (arg == "--port" || arg == "--reactors" || arg == "--runtime-dir" ||
-			arg == "--max-clients" || arg == "--max-in-flight" || arg == "--idle-timeout-ms" ||
-			arg == "--shutdown-timeout-ms" || arg == "--upstream-ca") {
-			values[arg] = next(arg);
+		if (const auto mode = std::find(std::begin(kModeFlags), std::end(kModeFlags), arg); mode != std::end(kModeFlags)) {
+			*modes[mode - std::begin(kModeFlags)] = true;
+		} else if (std::find(std::begin(kValueFlags), std::end(kValueFlags), arg) != std::end(kValueFlags)) {
+			auto value = next(arg);
+			if (arg != "--config") values[arg] = std::move(value); // --config is loaded above
 		} else {
 			throw usage_error("unknown argument: " + arg);
 		}
@@ -127,7 +135,7 @@ inline Settings parse(std::vector<std::string> args) {
 	if (settings.status && settings.detach) throw usage_error("--status and --daemonize are mutually exclusive");
 	if (!settings.status && settings.configuration.empty()) throw usage_error("no configuration file: pass --config FILE or create detent-authority.json");
 	auto runtime = value("--runtime-dir");
-	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(settings.system);
+	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(host, settings.system);
 	settings.upstream_ca = value("--upstream-ca");
 	return settings;
 }
@@ -315,8 +323,8 @@ struct LeaderComponent {
 	std::string name() const { return "leader"; }
 };
 
-int run(const std::vector<std::string>& args) {
-	const auto settings = detent::authority::process::parse(args);
+int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
+	const auto settings = detent::authority::process::parse(host, args);
 	const auto port = settings.port;
 	const auto reactors = settings.reactors;
 	const auto detach = settings.detach;
@@ -464,7 +472,7 @@ int main(int argc, char** argv) {
 		}
 	}
 	try {
-		return run(args);
+		return run(detent_cli::Host::live(argv[0]), args);
 	} catch (const usage_error& e) {
 		std::fprintf(stderr, "detent-authority: %s\n", e.what());
 		return EX_USAGE;

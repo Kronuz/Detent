@@ -1,0 +1,11 @@
+diff --git a/tests/release/services/scratch.sh b/tests/release/services/scratch.sh
+index 01e1a7c8..bc5476f4 100644
+--- a/tests/release/services/scratch.sh
++++ b/tests/release/services/scratch.sh
+@@ -5,5 +5,5 @@
+ # refuses (`detent_open: untrusted`) or prints resolved. Sourced; no other side effect.
+ scratch_root() {
+ 	local made
+-	mkdir -p .scratch && made=$(mktemp -d ".scratch/$1.XXXXXX") && (cd "$made" && pwd -P)
++	mkdir -p .scratch && made=$(mktemp -d ".scratch/$1.XXXXXX") && printf '%s\n' "$PWD/$made" # mutant: the shell's logical path
+ }

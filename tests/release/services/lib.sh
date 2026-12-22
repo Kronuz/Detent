@@ -3,6 +3,9 @@
 # Sourced, not run. Bash 3.2 compatible (macOS /bin/bash). Every failed check prints one
 # "FAIL <what>" line and exits 1; every passed one prints "PASS <what>".
 
+# shellcheck source=scratch.sh
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"
+
 # The HTTP routes this harness calls, the one place it names them (api-unprefixed drops the prefixes).
 ROUTES='health=/health open=/open transactions=/transactions read=/read'
 

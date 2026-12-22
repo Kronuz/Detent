@@ -1,0 +1,328 @@
+# Operator-input freeze
+
+Release 1 freezes every operator input of detent-authority, detent-relay, detent-agent and detent
+by its effective value (PLAN D235, D236): a later release given release 1's flags, variables and
+files produces the same parsed configuration and the same acts release 1 names. This note is the
+converged design (PLAN D242 and D244, the architecture reviews at Detent:de35bb27 and Detent:68de23ef):
+today's table made complete and proved so by a door census, a dump no host state reaches, the parse
+through `main`'s own calls, and the launch recorded from the shipped binary. Closure against readers a
+later edit adds (an opaque argument type, one environment door, an import list per image) and `main`'s
+use of the parsed values (`run(configure(host, args))`) are quest operator-input-doors, not this one.
+
+## Boundary
+
+One derivation: every line of the freeze is what the shipped program's own call yields, named as that
+call names it. Two holders, each with its own kind of line:
+
+- **The dump holds the parse**: what `process::load` or `parse` and the loaders return, each through a
+  call `main` also makes, with no argument of the dumper's own beyond the four the table below names
+  (D3, D4).
+- **The shipped binary's record holds an act**: a launch, a refusal, a location that is found, a line
+  printed. Release 1 freezes the acts A4 and the rulings name: locations and precedence, `detent get`'s
+  output and exit codes, `--status`, and the launch: whether get starts the agent, the program, the
+  arguments, the environment, and get's answer when the start fails (D5).
+- **Neither holds** host capacity (RLIMIT_NOFILE through `fit_clients`, CPU features, CPU count), runtime
+  state (a running pid, a store's contents), the platform libraries' own inputs that Detent neither
+  reads nor documents (OpenSSL's OPENSSL_CONF and SSL_CERT_*, libc's locale and resolver; Q1), or what
+  `main` and the libraries do with a parsed value beyond those acts: the census of consumers below, and
+  operator-input-doors.
+
+The boundary is over fields, closed by the census of fields below (PLAN D245):
+
+- **In the freeze**: a field that `parse`, `load`, `managed_run` or a loader writes for an input PREV
+  could give, each a dump line read from that very value, and an act the record names.
+- **Outside**: a field none of them writes (a constant: no input reaches it), and the census's other
+  three criteria (run code's, entropy, held through another line).
+- **The census decides which.** A new site is a field the census lacks, and counting a struct's
+  definition finds it. A mutant of a line that only uses such a value is a row of the census of
+  consumers, noted and not blocking. Value domains stay one value per input (correctness r1 F5, design
+N1: the owner's call).
+
+## Decisions
+
+- **D3 One parse per program, called with a Host.** Each program's `process::parse` (authority,
+  relay) and `process::load` (detent-agent, detent) take the `detent_cli::Host` its main() built,
+  and the dumper calls the same function with its own. The managed loader's arguments come from one
+  function, `process::managed_run(settings, args)`: the managed file, the store directory, its open
+  mode, `--system` and the daemon's `ManagedSettings` (detach, shutdown timeout). `run_agent` calls
+  it and hands its result to `run_managed`; the dumper's managed role parses detent-agent's own
+  arguments (`managed - --managed FILE [ARGS...]`) with `process::load`, calls it, and passes its
+  result to `load_managed_options`, printing the loader's `directory` and `open_mode` beside its
+  options. The agent role calls `managed_run(p, args)` once, as `run_agent` does, and prints its
+  `settings` (`process.detach`, `process.shutdown_timeout_ms`); without a managed source `main`
+  refuses there, and the role prints that refusal (`process.managed_run=refused: ...`) in place of
+  both lines. `process.daemonize` stays load's field, which `main`'s own refusals read. Nothing else
+  of the loaders changes: the role loaders stay where the runtime calls them, and the dumper's `inputs ROLE` stays
+  the flag and variable list coverage reads (the registry that replaces it is operator-input-doors').
+- **D4 Hermetic dump: one host seam.** `detent_cli::Host{root, uid, account, executable}` in
+  host.hh: `root` prefixes every system location (`root / "etc/detent"`), `uid` is the effective
+  UID (the runtime leaf `detent-UID`, the publisher default), `account(name)` resolves a user name to
+  its UID or throws `cannot resolve publisher user: NAME`, `executable` is argv[0] (the sibling
+  detent get starts). `Host::live(argv0)` (root `/`, `::geteuid()`, agent config.cc's getpwnam_r loop moved
+  as is) is host.cc's, its own library `detent_cli_host`, which the four programs link and
+  release_config_dump does not: what the dumper links, not a define, keeps it off the host, and its
+  imports list no `getpw*` or `getgr*` (`nm -u`, test_release_dumper_hermetic). The dumper's Host: root
+  `$RELEASE_DUMP_ROOT` (config_dump.py sets `ROOT/system`), uid 60123, an account table (the system
+  publisher `_detent` and `detent` 60124, `detent-row-user` 60125, every other name unresolved),
+  executable `detent`, which no dump reads. No row value is 60123, 60124 or 60125, so the UID
+  placeholder and the `account`/`unresolved` masks go; `process.system_publisher` stays keyed, as it
+  is the platform's name (`_detent` on macOS), not the host's.
+- **D5 The launch is recorded from the shipped detent.** `launch_plan(host, args)` in detent-agent's
+  process namespace returns the program (`absolute(dirname(executable))/detent-agent` when argv[0] has
+  a directory, else the bare `detent-agent` for execvp's PATH lookup) and its arguments (`--daemonize
+  --quiet`, then get's arguments except `--hash`, `--switch`, `--default` and their values);
+  `start(plan)` is the fork, execvp and wait moved as is, the child inheriting the whole environment.
+  The dumper calls neither: it starts no process (its imports list no `fork`, `execv*` or
+  `posix_spawn*`, test_release_dumper_hermetic). tests/release/compat/launch.sh runs the shipped
+  `detent get` under a closed environment (`env -i`, a PATH naming only directories under the root)
+  beside a compiled stand-in `detent-agent` (launch_recorder.c, built by the script, as cross_version.sh
+  builds PREV's consumer.c) that appends one start to its record, then fails its start as an agent
+  does: one line on its stderr (`detent-agent: launch_recorder: startup failed`) and exit 3, so get
+  does not wait. The record freezes D244's acts and nothing wider (D246), each by value in a case:
+  1. Whether get starts the agent (`started yes` or `started no`; a second start is a second
+     `start` line).
+  2. The program: the file that runs, from the platform's own record of the image, resolved
+     (`_NSGetExecutablePath`, `KERN_PROC_PATHNAME`, `/proc/self/exe`, never argv[0]).
+  3. argv.
+  4. The whole environment, sorted bytewise: no filter, no list of names (a shell stand-in adds
+     `PWD`, `SHLVL` and `_`).
+  5. The working directory.
+  6. get's answer when the start fails: its exit, stdout and stderr, with the stand-in's startup
+     error as get passes it on (every starting case).
+
+  The rest of the process state an exec carries is runtime state outside the freeze: the signal mask
+  and dispositions, the session and process group, resource limits, the nice value, the umask, and
+  which file each descriptor is. The record also prints the umask and the kind of each descriptor
+  below 64, and the goldens hold those lines, but the freeze claims only the list above. Each case
+  runs from the root under launch.sh's own umask, with only descriptors 0-2 open and stdin
+  `/dev/null`, so the printed fields are the case's, not the host's. operator.sh runs it twice,
+  against `operator/detent-launch.txt` and, beside the store it publishes,
+  `operator/detent-launch-store.txt`; in D9 the script, the stand-in and the goldens are PREV's and
+  only `detent` is HEAD's.
+
+| Case | Holds |
+|---|---|
+| sibling-every-flag | argv[0] with a directory starts its sibling by absolute path; every flag get takes but `--hash`, `--switch`, `--default` reaches the agent, in order |
+| sibling-relative-default | a relative argv[0] resolves from the cwd; `--default` is not forwarded and answers the failed start |
+| path-bare | a bare argv[0] starts `detent-agent` by execvp's PATH lookup |
+| environment | the managed source and directories from `DETENT_*`, the file from `XDG_CONFIG_HOME`, and `CANARY`, a variable no list names, reach the agent |
+| file-under-home | `managed_path` in the user file `HOME` locates starts the agent |
+| no-start-system, no-start-no-managed | a system read, and a read with no managed source, start nothing |
+| sibling-symlinked | argv[0] through a symlink into another directory starts the sibling in the symlink's directory, not the target's |
+| sibling-dotted | a dotted argv[0] keeps its dot: `absolute()`, neither `canonical()` nor `lexically_normal()` |
+| forwarded-relative-config | a relative `--config` reaches the agent as written, in get's working directory |
+| every starting case | get's answer to a failed start: its exit, stdout and stderr, the stand-in's startup error on stderr as get passes it on |
+| no-start-invalid-name | a read of an invalid name, with a managed source, starts nothing |
+| no-start-invalid-argument, no-start-untrusted | an open the reader refuses (a mapping cap below its floor; a world-writable generation directory) starts nothing |
+| store-value, store-missing, store-other-namespace | beside the published store with a managed source set: a read that finds its value, or the store without the knob, starts nothing; a namespace with no generation starts the agent |
+
+  The record does not hold the read after a start that succeeds (the stand-in fails on purpose): that
+  path needs an agent that publishes, and goes with D239's quests.
+
+  The inputs of get's start decision (main.cc `cmd_get`: the read's status is `DETENT_UNAVAILABLE`, not
+  `--system`, a managed source) and of each launch field, each with its case or why it is outside:
+
+| Input | Values | Case, or outside |
+|---|---|---|
+| the read's result | an open the reader refuses: `invalid_argument`, `untrusted` | no-start-invalid-argument, no-start-untrusted (get exits before any read) |
+| | an open refused as `source_failure` (`selected` without `change`), `no_memory`, `io` | outside: the same refusal path as the two above, before the read; `no_memory` and `io` need a failing host |
+| | a read: `ok`, `missing`, `unavailable`, `invalid_name` | store-value, store-missing, store-other-namespace and every starting case, no-start-invalid-name |
+| | a read: `not_opened` | outside: get opens the reader with its name's own namespace, so the read never names another |
+| | a read: `source_failure`, `untrusted`, `no_memory`, `io` (a published namespace whose generation fails to attach) | outside: they need a damaged generation or a failing host; each is a status other than `unavailable`, like `invalid_name`, which no-start-invalid-name holds |
+| `--system` | set, unset | no-start-system; every other case |
+| the managed source | `--managed`, `managed_path` in `--config`, in the user file under `XDG_CONFIG_HOME` or `HOME`, `DETENT_MANAGED_CONFIG`; none | sibling-every-flag, environment, file-under-home, no-start-no-managed |
+| argv[0] | bare, relative, absolute, symlinked, dotted | path-bare, sibling-relative-default, sibling-every-flag, sibling-symlinked, sibling-dotted |
+| `PATH` | the lookup of a bare argv[0] | path-bare (a PATH of the root's directories only) |
+| get's flags | each one get takes; `--hash`, `--switch`, `--default` not forwarded | sibling-every-flag, sibling-relative-default |
+| the environment | `DETENT_*`, `XDG_*`, `HOME`, `TMPDIR`, a variable no list names | environment (whole, by `CANARY`) |
+| the working directory | the root; a relative path forwarded | every case's `cwd` line; forwarded-relative-config |
+| the umask, the descriptors | inherited from get's parent | outside the freeze (D246); every case's `umask` and `fd` lines print them |
+
+- **D6 temp_directory back to the library.** config.cc's runtime fallback calls
+  `std::filesystem::temp_directory_path()` again, as main does: the first set TMP-family variable
+  wins, an empty one is refused. The TMP-family reports stay (`kRuntimeVariables`): they name the
+  library's order, which the rows freeze. No row pins the empty value's refusal (Q2).
+- **D7 Carry freezes minimal/ keys.** carry() requires each PREV `minimal/` file's leaf paths to
+  equal HEAD's, not to be a subset. minimal/ holds required keys only and a release cannot add a
+  required key (HEAD's load of PREV's corpus would fail), so equality costs nothing and keeps every
+  default visible in a minimal dump (correctness r2 F5).
+
+Design r2 F3's five sites (lists reported beside their readers: config.cc's location lists, logging
+spellings, the agent's and authority's flag and variable arrays) stay as they are: their lists agree
+with their readers today, which the census below checks. A reader a later edit adds is
+operator-input-doors'.
+
+## The host seam in production
+
+| Call | Before | After | Production value |
+|---|---|---|---|
+| system config, runtime, state, agent state dirs | literals in config.cc | `host.root / literal` | `/` / `etc/detent` = `/etc/detent` (each platform's) |
+| runtime leaf `detent-<uid>` | `::geteuid()` in config.cc | `host.uid` | `::geteuid()`, once in main() |
+| publisher default (no user, not system) | `::geteuid()` in agent config.cc | `host.uid` | the same |
+| publisher by name | getpwnam_r in agent config.cc | `host.account(name)` | the same loop and message |
+| sibling agent | `g_executable` | `host.executable` | argv[0] |
+| `run_managed`'s arguments | in `run_agent` | `process::managed_run(settings, args)` | the same file, directory, open mode, `--system`, detach and shutdown timeout |
+
+The order of each program's checks and loads stays main's. "No behavior change" is shown by main's
+and HEAD's binaries on the same argument vectors and environments: correctness r3's differential.sh
+(207 vectors through the four binaries, the stand-in agent's record among them, and the dumpers' process
+lines), rerun at the round's head.
+
+## The dumper's own derivations
+
+Every product call of release_config_dump takes the host, the row's arguments or a field of the parse
+result, except these, read from all of config_dump.cc:
+
+| Site | The dumper's own | Why it stays |
+|---|---|---|
+| `terminal_policy`, `put_logging` | the pinned logger's mapping of color mode and depth, restated from logger.cc, and `true` for a terminal | `term_color::resolve` and the timestamp are the library's own calls; the two enum mappings are a copy until the logger exports them |
+| `dump_host` | the host | D4's seam |
+| `inputs` | `--system` and `PATH` as literals, the `reader_*` names built from `reader_fields` | D242 moved the registry out; `PATH` is an exclusion that names the launch record |
+| `get` | the knob name get's arguments start with | a fixed row input |
+
+## Census of main's consumers
+
+Each line of the three `main.cc` that names a parsed setting or calls a `process` function outside the
+namespace the dumper compiles (the architect's consumers.sh: 23 in the agent's, 17 in the authority's,
+12 in the relay's at this round's head), by what it does with the value and what holds it. A line held
+by nothing is operator-input-doors' (`run(configure(host, args))`), not a gap in this freeze.
+
+| Consumer | What it does with the parsed value | Held by |
+|---|---|---|
+| agent `cmd_get`'s start | the launch and its condition (unavailable, not `--system`, a managed source) | launch.sh's record (D5) |
+| agent `cmd_get` after a start that succeeds | the read that waits for the first generation | nothing: D239's quests (the record's stand-in fails on purpose) |
+| agent `run_agent`'s `run_managed` call | the file, directory, open mode and `--system`, which `managed_run` returns | the values by `managed_run` (D3): the dump's managed rows; the open mode also operator.sh's `--initialize-managed` starts |
+| managed_host.cc's own `load_managed_options` call inside `run_managed` | the four arguments, handed on to the loader | nothing: run code outside the namespace the dumper compiles (design r5 N1); operator-input-doors |
+| agent `run_agent`'s `run_daemon` and the stop bound | `managed_run`'s `settings.detach` and `settings.shutdown_timeout` | the agent role's `process.detach` and `process.shutdown_timeout_ms`, read from `managed_run(p, args).settings`: agent/--daemonize, agent/--shutdown-timeout-ms, agent/key:shutdown_timeout_ms |
+| managed_host.cc's provisioning under `--system` | the store directory's permission bits | nothing found: operator-input-doors |
+| agent `cmd_get`'s reader | the directory, the publisher, the mapped bytes | operator.sh's get cases and detent-get.txt (directory, bytes); the publisher by the dump's `process.publisher_uid` |
+| agent `cmd_status` | the reader's capacity and publisher | operator.sh's `--status` cases |
+| authority `run`, relay `run_host` | the loader on the parsed configuration path | the dump, by `main`'s argument |
+| authority and relay `--status` | the target and the probe | operator.sh's authority and agent `--status` cases |
+| authority and relay `fit_clients` | the client limit against RLIMIT_NOFILE | outside: host capacity |
+| each program's `ProcessLock` | the pid file and its lock, by `--system` | the directory by operator.sh's pid-file and `--status` cases; the lock's permission bits by nothing found |
+| authority's HTTP limits and stop timing | `min(kShutdownGrace, shutdown_timeout)` | nothing found: operator-input-doors |
+| each program's `detent_logging::Session` | the logging session from the parsed settings | the dump restates the logger's reading (`put_logging`); the session's copy by nothing found |
+| agent `run_agent` and `main`'s refusals | `--system` with `--daemonize`, `--status` with `--daemonize` | the cli goldens (cli_flags.sh's exit codes), not line by line |
+
+## Census of fields
+
+Each struct that `main`'s own calls return, its fields from its definition and each loader's writes
+from its body (architecture r3, Detent:76e42429, section 3.2). Every field is a dump line read from
+that value or is outside by one of four criteria:
+
+1. **A constant**: `parse`, `load` and the loaders never write it, so no input reaches it.
+2. **Run code's**: code the census of consumers lists fills it after the load, or rebuilds it from a
+   printed field.
+3. **Entropy**: host state.
+4. **Held through another line**: the loader refuses any value other than a printed one, or a printed
+   result depends on it.
+
+| Root (main's call) | Printed | Outside, by criterion |
+|---|---|---|
+| authority `process::parse` (main.cc:51-61: 14 members, logging's 3: 16 values) | all 16, `process.max_clients_explicit` included | none |
+| relay `process::parse` (main.cc:44-49: 6 fields; `HostSettings`, host.hh:10-16: 7; logging's 3: 14 values) | all 14, `process.max_clients_explicit` included | none |
+| agent `process::load` (main.cc:53-60: 9 members, logging's 3: 11 values) | 10 | 4: `config`, which only the namespace reads (`setting`, `load`), whose results are lines |
+| get `process::load` (the DETENT_READER flavor of the same body) | `system`, `managed`, `generation_dir`, `runtime_dir` (the get role) | 4: `daemonize`, `status` and `initialize_managed`, false: check_get_args refuses their flags (main.cc:98-116); `config`, as for the agent |
+| get `process::launch_plan` (main.cc:185-205: `LaunchPlan`'s `program` and `argv`) | none in the dump | 4: both, held whole by launch.sh's record (D5): `argv[0]` is `program`, and the stand-in's `start` line names the file that runs |
+| agent `process::managed_run` (main.cc:242-247: 5 fields; `ManagedSettings`, config.hh:11-14: 2) | `settings.detach`, `settings.shutdown_timeout` (the agent role) | 4: `configuration`, `directory`, `mode` and `system`, through the managed role's loader call (mutants managed_run_ignores_system, managed_run_ignores_initialize, managed_run_other_directory) |
+| `load_service_options`: `ServiceOptions` (service.hh:36-58), `NodeOptions` (node.hh:13-30), consensus's `FixedConfiguration` and `Timing` (consensus types.h:43-48, :113-123), `PeerOptions`, `Credential` and the limit structs | every field the loader writes, `node.configuration.configuration` as `configuration` included | 1: `requests`, `queued_bytes`, `reply_bytes`, `seal_after`, `timeout`, `waiters`; `Timing`'s `snapshot_timeout`, `quiesce` and `lease_drift`; `storage`'s two scalars beside its three printed pools (the loader writes only the pools); `delivery` but `bytes` and `namespaces`: `string_bytes`, `records`, `overrides_per_definition`, `definition_bytes`, `storage_bytes`, `storage_page_bytes`, `storage_allocate`, `storage_release`, `storage_account`; `consensus`'s `voters` (the loader reads it as a bound), `command_bytes`, `control_entries`, `rpc_bytes`, `rpc_entries`, `reads`, `uncommitted_entries`, `members`; `scheduling`'s `foreground_burst`, `scan_entries`, `async_appends`, `follower_batch_bytes`, `follower_batch_entries`, and `flow`'s `pipeline`, `window_bytes`, `frame_bytes`; PeerOptions but `tls`, `listen`, `addresses`, `pins` and `fetch_bytes`: `incoming_bytes`, `outgoing_bytes`, `queued_messages`, `handshakes`, `pipeline_frames`, `window_bytes`, `deadline`, `resolve_deadline`, `stagger`, `resolver`, `fetches`, `fetch_deadline`; tls::Options' `system_roots` and `strict`, of `peer_tls` and `publisher_tls`. 2: `Credential::grants`, which Service rebuilds from the printed namespaces (service.cc:79); `peers->refused`, `main`'s hook; `peers`' `reader`, `wake` and `clock` and `scheduling.async_storage` (service_runtime.cc:951-975); `application.layout.log_entries` and `.log_bytes`, which node.cc:346-347 fills from the printed consensus limits. 4: `node.configuration.cluster`, which `validate_node_options` refuses unless it equals the printed `context.cluster` (node.cc:93) |
+| `load_host_options`: `HostOptions` (configuration.hh:14-25), `MirrorServiceOptions`, `HttpUpstreamOptions`, `ConfiguredCredential` | every field the loader writes | 1: `mirror.service.idle` and `.maximum_wait_ms`, `mirror.upstream.maximum_bytes` and `.range_bytes`. 4: each credential's grants, printed as `allows` for each mirrored namespace |
+| `load_managed_options`: `ManagedOptions` (configuration.hh:5-10), `CoordinatorOptions`, `ClientOptions`, `ViewLimits`, `DiskStoreOptions` | every field the loader writes, `view_limits.records`, `.namespaces`, `.strings` and `.overrides` included | 1: `source.request_bytes` and `source.connections`; `source.limits.storage_page_bytes`, `.storage_allocate` and `.storage_release`. 2: `source.limits.storage_account` (coordinator.cc:1197); `view_limits.retirement_domain` and `.mapping_account`, `disk.recovery_limits`, `disk.residency` and `source.scheduler` (managed_host.cc's `run_managed`). 3: `coordinator.reconnect_seed` (`RAND_bytes`) |
+
+The agent's other `process` results are printed whole: `runtime_dir`, `prepared_reader`, `publisher`,
+`mapping_bytes` and `ReaderCapacity`'s nine limits. Printing that the compiler checks against each
+struct (a field without its dump line fails to compile) is operator-input-doors A5's, for `configure`'s
+result and every loader struct at once.
+
+## Door census at the head
+
+Every door through which a shipped image reads operator input, from the images' own imports (the
+architect's imports.sh, `nm -u` per object of the four images and the dumper) and the compiler's
+census of own code (doors.sh), both rerun at the round's head. Each own read has a row.
+
+| Door | Reader (own objects) | Inputs | Rows |
+|---|---|---|---|
+| `getenv` | detent_cli config.cc | XDG_CONFIG_HOME, HOME, XDG_STATE_HOME, XDG_RUNTIME_DIR | */env:* |
+| `getenv` | detent_cli config.cc `reject_removed_options` | DETENT_AUTHORITY_WORKERS (removed: refused by name) | operator.sh's refusal case; inputs.txt's exclusion |
+| `getenv` | authority main.cc | DETENT_AUTHORITY_RUNTIME_DIR, _PORT, _REACTORS; _STOP_AT, _STOP_SIGNAL (test hooks, excluded by name) | authority/env:* |
+| `getenv` | agent main.cc | DETENT_RUNTIME_DIR, DETENT_MANAGED_CONFIG, DETENT_GENERATION_DIR, DETENT_READER_MAPPING_BYTES, DETENT_READER_* (reader_capacity.cc) | agent/env:*, get/env:* |
+| `getenv` (pinned logger) | logger.cc, logger_timestamp.cc, term_color | NO_COLOR, COLORTERM, TERM, TZ, TERM_PROGRAM, LC_TERMINAL | */env:* (LOGGER_SOURCES match) |
+| `temp_directory_path` | detent_cli config.cc | TMPDIR, TMP, TEMP, TEMPDIR | */env:TMPDIR... |
+| `execvp` | agent main.cc (detent) | PATH, argv[0], forwarded flags, the environment, the cwd, the umask, the descriptors | launch.sh's record (D5) |
+| `absolute` (cwd) | agent main.cc, config.cc | the cwd under a relative argv[0] or path | launch.sh's sibling-relative-default, sibling-dotted, forwarded-relative-config |
+| `getpwnam_r` | `Host::live` (host.cc, detent_cli_host: the programs only) | `--publisher-user`, `publisher_user`, the system account | agent/--publisher-user, agent/--system-config |
+| `geteuid` | `Host::live` (host.cc) | the runtime leaf, the publisher default | every runtime_dir line (`detent-60123`) |
+| `geteuid` | ownership refusals: config_trust_internal.hh (config files), agent_store.cc (generation files, the store directory), relay host.cc (runtime directory), mirror.cc (mirror directory) | none: compared with a file's owner, never a value | no row: a refusal, not a dumped value |
+| argv | each main() | every flag | the per-program flag rows |
+| files | `load_config`, the role loaders | each key; the config locations | key rows; */--system-location, */user-location |
+
+Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unsetenv`, `environ`,
+`setlocale`, `SSL_CTX_set_default_verify_paths` (dormant), `getaddrinfo` (no name resolved).
+
+## Fixes and what each ends
+
+| Fix | Ends | Proof (job) |
+|---|---|---|
+| D4 host seam | correctness r2 F1 (golden by host account), F2 (host system file), F7 (UID collisions); design r3 N2 | the golden passes with and without the system account (r2's account_probe.sh); `nm -u` lists no `getpw*` (test_release_dumper_hermetic); rows agent/ and get/--publisher-user-name (60125); mutant system_publisher |
+| authority/ and relay/--system-location rows, a user and a system file under the root | correctness r2 F3 | mutants authority_system_location, relay_system_location |
+| D5 the launch recorded from the shipped detent (launch.sh), the dumper's launch removed | correctness r2 F4; design r3 F3, N1; design r4 F1 (start checked only in four rows, with two variables kept), F2 (whether get starts is held by nothing) | test_release_operator; mutants get_launch_no_path, launch_drops_generation_dir, launch_sibling_ignored, start_scrubs_environment, launch_reader_validation_dropped, start_unsets_locations, start_unsets_managed_config, start_drops_generation_dir, get_never_starts, get_starts_under_system, get_starts_without_managed, get_starts_with_value, get_starts_on_missing; dumper_starts (test_release_dumper_hermetic) |
+| D3's `managed_run`: the managed loader through `run_agent`'s call | design r4 F3, r3 N11 (`--system` never reached the dumped loader) | rows managed/--system (the artifact default under `--system`) and managed/--initialize-managed (`open_mode`); mutants managed_system_default, managed_run_ignores_system, managed_run_ignores_initialize, managed_run_other_directory, managed_settings_drops_timeout; differential.sh at the head |
+| The agent role reads `managed_run(p, args).settings` (its own `managed_settings` call gone); `process.max_clients_explicit` for the authority and relay; the loaders' copies `view_limits.records`, `.namespaces`, `.strings`, `.overrides` and `configuration` as lines; the census of fields | design r5 F1 (detach and the timeout read beside `managed_run`), F2 (`max_clients_explicit` printed nowhere); architecture r3's five copies | rows agent/--daemonize (`process.detach`), authority/ and relay/--max-clients:minimal, the four managed/key:image_limits rows and authority/key:group keyed on the copies; mutants managed_run_default_settings, managed_settings_ignores_daemonize, authority_max_clients_implicit, relay_max_clients_implicit, managed_view_records_copy, managed_view_namespaces_copy, managed_view_strings_copy, managed_view_overrides_copy, authority_configuration_group_copy |
+| `scratch_root` (tests/release/services/scratch.sh): every harness root by its physical path, the twelve `mktemp` sites of tests/release | correctness r3 F1 (a symlinked start directory changed the golden) | test_release_config_selftest runs the golden check and the launch cases from a symlinked start directory; mutant scratch_root_logical |
+| D7 carry on equal minimal/ leaf paths | correctness r2 F5 | config_selftest.sh case `minimal_key_added`; carry_default.sh (cross_version.sh's effective()): a 1.1 corpus adding `mirror.interval_ms` to minimal/ is refused, and a 1.2 whose default became 500 ms shows as `minimal/detent-relay.json: mirror.interval_ms: 250 became 500` with or without that key |
+| D6 `temp_directory()` reverted | correctness r2 F6; design N7 | behavior.sh: main's dumper and detent-agent, built from main's tree, print the head's runtime and generation directories and `--status` answers over 25 environments (TMPDIR, TMP, TEMP, TEMPDIR each chosen by value), and main's logging.cc the head's levels over 48 argument vectors |
+| Door census at the head | the table names every door open today | imports.sh 261221-214725-258809 and doors.sh 261221-214731-55da8c at 11a4b0a2: own reads getenv 10 (main's six in config.cc, D6's TMP-family loop gone), execvp 1, geteuid 6, getpwnam_r 1, each with a row above; doors.sh's B-own-env expectation is the architect's eleven, which counted that loop |
+| A8 family mutants `--for A8` | A8 had no cited job | the nine family mutants as `--fails-without` |
+| Every target compiling a program's `main.cc` links `detent_cli_host` (detent-agent, detent-reader, detent-relay, detent-authority, detent-authority-stop-hooked); release_config_dump does not | `Host::live` undefined at the stop-hooked twin's link | the suite builds and runs test_authority_daemon_stop; test_release_dumper_hermetic |
+| The dumper refuses to run without `RELEASE_DUMP_ROOT` | a dump that would read the host's own system files at `/` | test_release_dumper_hermetic's four role cases; mutant dump_root_default |
+| The corpus's `@UID@` renders as 60123, the dumper host's UID | a golden that changes with the recording account | the golden with and without the publisher account; mutant corpus_uid_host |
+| get/--reader-validation is a KEYS `-` row: accepted, changing nothing of get's own; its forwarding is launch.sh's sibling-every-flag | a row keyed by a value get no longer prints (the flag is the agent's, forwarded) | mutants get_validation_refused (the row does not load), launch_reader_validation_dropped (the record) |
+
+Superseded by the architecture reviews: design r3 F1 and F2 (rules over text), the structural test,
+the registry (D1, D2, D8) and its S mutants; the dump's launch rows, their `argv0:` and `exec:` tokens
+and the shell stand-in (D244). Design r3 N7 and N9 fall with the rules; r3 N11 is D3's `managed_run`.
+
+## Derived values the dump adds
+
+Beside round 1's lines: `process.config_path` (every role), `process.publisher_uid` as the UID the
+seam resolved (60123, 60124, 60125, or the numeric value given), the managed role's `directory`
+and `open_mode`, the loader's own fields, and its `view_limits.*` copies; the agent role's
+`process.detach` and `process.shutdown_timeout_ms` from `managed_run`, or `process.managed_run` with
+`main`'s refusal; the authority's and relay's `process.max_clients_explicit`; the authority's
+`configuration`, the consensus configuration's copy of the group.
+
+Row tokens (release 1's grammar, frozen with the table, design N6): `place:SET/FILE:DIR` (DIR under
+`@ROOT@/system` for a system file).
+
+## Lifecycle of an input
+
+| State, event | Edit | Checks that watch it | What the dump answers |
+|---|---|---|---|
+| absent; an input added (release N) | reader, a row, `--record` | coverage demands the row (from `inputs ROLE` and the parsers' reports); the row must change its KEYS | the row's KEYS lines |
+| listed in N; N+1 drops its reader | code | the row's dump returns to base (E at N+1, D9's PREV check) | `KEY: VALUE became BASE` |
+| listed; N+1 renames it | new reader beside the old | carry needs the old row; the old row keeps changing the dump (D9) | both rows' lines |
+| listed; removed (a major release only, D210) | refusal | cli_flags_removed and operator's refusal cases, carried by D9 | the refusal text |
+| any; a default moves | code | the minimal/ dump line; D7 keeps minimal/ keys equal, so the default stays visible | `minimal/F: KEY: OLD became NEW` |
+| any; a derived value (location, logger, a loader argument) changes | code | its `process.*` or loader line (E, D9) | the line |
+| any; the launch changes (whether, program, arguments, environment) | code | launch.sh's record against PREV's golden (operator.sh, D9) | the case's lines |
+| a release is tagged | goldens and corpus at the tag; the door census at the tag (rc5-release-candidate) | D9 runs PREV's config_dump.sh on PREV's corpus against HEAD's dumper, and carry(PREV, HEAD) | PREV's lines |
+
+The chain is transitive: each release's D9 checks its predecessor, so release 1's rows hold for the
+life of release 1. A reader added without a row is caught by the census at the next tag, and by
+construction once operator-input-doors lands.
+
+## Checks for the criteria
+
+- A4: the suite at the round's commit (test_release_config_effective, _config_selftest,
+  _config_strict, _operator, _cli_flags and the rest), the golden with and without the system
+  account (account_probe.sh), carry_default.sh, the door census, and differential.sh.
+- A8: the nine family mutants and the fixes' mutants as `--fails-without` jobs, each killed on a
+  value or coverage line, never a setup line.
+
+## Open questions
+
+- Q1 Platform libraries' own inputs: outside, by the criterion of whose contract the variable is
+  (architecture review section 3), one PLAN row; the owner's call.
+- Q2 The empty TMP-family value: refused by the library. No row (a later release may accept it,
+  which honors more), with the value domains.

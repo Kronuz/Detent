@@ -107,7 +107,8 @@ add_test(NAME test_release_record_guard COMMAND bash ${PROJECT_SOURCE_DIR}/tests
 set_tests_properties(test_release_comparators test_release_record_guard PROPERTIES TIMEOUT 120
                      WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
-# A4's configuration dumper: each loader's parsed configuration, for config_dump.sh.
+# A4's configuration dumper: each loader's parsed configuration and each operator input's effective value,
+# for config_dump.sh.
 if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET detent::delivery_config)
   add_executable(release_config_dump release/compat/config_dump.cc
     ../src/detent_agent/config.cc ../src/detent_agent/reader_capacity.cc)
@@ -115,12 +116,51 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
     "${PROJECT_SOURCE_DIR}/src/detent_authority")
   target_link_libraries(release_config_dump PRIVATE detent_authority_service detent::relay_config
     detent::delivery_config detent_cli detent_logging detent::local_view)
+  # D4: no object of the dumper resolves a user account (Host::live is the mains' only), and no
+  # dump runs without RELEASE_DUMP_ROOT.
+  add_test(NAME test_release_dumper_hermetic
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_selftest.sh dumper $<TARGET_FILE:release_config_dump>)
+  set_tests_properties(test_release_dumper_hermetic PROPERTIES TIMEOUT 60)
   add_test(NAME test_release_config_effective
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_dump.sh $<TARGET_FILE:release_config_dump>
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt)
-  set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 120
-                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+  FetchContent_GetProperties(detent_logger)
+  FetchContent_GetProperties(term_color)
+  set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 600
+                       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+                       ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
+endif()
+
+# config_dump.py's own checks: a later corpus keeps release 1's table and corpus. With the dumper and the
+# release binaries, the golden check and the launch cases from a symlinked start directory.
+set(release_selftest_with)
+if(TARGET release_config_dump AND TEST test_release_bindir)
+  set(release_selftest_with $<TARGET_FILE:release_config_dump> ${release_bin})
+endif()
+add_test(NAME test_release_config_selftest
+         COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_selftest.sh
+                 ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config
+                 ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt ${release_selftest_with})
+set_tests_properties(test_release_config_selftest PROPERTIES TIMEOUT 600 WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+if(release_selftest_with)
+  set_tests_properties(test_release_config_selftest PROPERTIES FIXTURES_REQUIRED release_bin
+                       ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
+endif()
+
+# The release harness's own verdicts: a setup failure is never a kill (verdict.sh, mutant.sh's rule),
+# shown on each script mutant.sh scores when the release binaries and the dumper are built; and
+# scratch_root under an exported CDPATH.
+set(release_harness_with)
+if(release_selftest_with)
+  set(release_harness_with ${release_golden} ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config ${release_selftest_with})
+endif()
+add_test(NAME test_release_harness_selftest
+         COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/harness_selftest.sh ${release_harness_with})
+set_tests_properties(test_release_harness_selftest PROPERTIES TIMEOUT 900 WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+if(release_selftest_with)
+  set_tests_properties(test_release_harness_selftest PROPERTIES FIXTURES_REQUIRED release_bin
+                       ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
 endif()
 
 # tests/ctest_mutant.sh's verdicts: a test that did not run is no kill.

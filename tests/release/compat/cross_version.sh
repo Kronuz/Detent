@@ -9,13 +9,13 @@
 #     bash -c 'tests/release/compat/cross_version.sh "$JOB_REF_PREV" .' 
 # Bash 3.2 compatible. Prints PASS, SKIP and FAIL lines; exits 1 when any case fails.
 set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/../services/scratch.sh"
 usage="usage: cross_version.sh PREV HEAD"
 prev=$(cd "${1:?$usage}" 2>/dev/null && pwd) || { echo "FAIL cross-version: setup: PREV '$1' is not a directory"; exit 2; }
 head=$(cd "${2:?$usage}" 2>/dev/null && pwd) || { echo "FAIL cross-version: setup: HEAD '$2' is not a directory"; exit 2; }
 compat=$prev/tests/release/compat
 fixtures=$prev/tests/release/fixtures/release-1
-mkdir -p .scratch
-root=$(mktemp -d "$PWD/.scratch/cross-version.XXXXXX")
+root=$(scratch_root cross-version)
 failures=0
 run() { # WHAT CMD...: one case; its own lines go to the log, its verdict here
 	local what=$1 status=0
@@ -214,10 +214,12 @@ optional config_corpus.sh "configuration: HEAD loads PREV's corpus" "$head_bin" 
 optional config_corpus.sh "configuration: PREV loads HEAD's corpus restricted to PREV's keys" \
 	"$prev_bin" "$head/tests/release/fixtures/config" "$prev/tests/release/fixtures/config"
 optional config_strict.sh "configuration: PREV refuses keys only HEAD has" "$prev_bin" "$head/tests/release/fixtures/config"
-# HEAD's loaders on PREV's corpus give the values PREV's loaders give, defaults included (A4).
+# HEAD's loaders on PREV's corpus and PREV's operator inputs (its inputs.txt rows) give the values
+# PREV's loaders give, defaults included (A4).
 effective() {
 	"$compat/config_dump.sh" "$prev_bin/release_config_dump" "$prev/tests/release/fixtures/config" >"$root/prev-effective.txt" &&
-		"$compat/config_dump.sh" "$head_bin/release_config_dump" "$prev/tests/release/fixtures/config" "$root/prev-effective.txt"
+		"$compat/config_dump.sh" --later "$head_bin/release_config_dump" "$prev/tests/release/fixtures/config" \
+			"$root/prev-effective.txt" "$head/tests/release/fixtures/config"
 }
 if [ -x "$compat/config_dump.sh" ] && [ -x "$prev_bin/release_config_dump" ]; then
 	run "configuration: HEAD's effective values on PREV's corpus are PREV's" effective

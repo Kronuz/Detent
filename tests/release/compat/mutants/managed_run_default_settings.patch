@@ -1,0 +1,12 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -252,7 +252,7 @@
+ 	return {*settings.managed, *settings.generation_dir,
+ 			settings.initialize_managed ? detent::local::StoreOpenMode::FreshEmpty
+ 										: detent::local::StoreOpenMode::ExistingManaged,
+-			settings.system, managed_settings(settings, args)};
++			settings.system, ManagedSettings{settings.daemonize}}; // mutant: run_managed gets the default shutdown timeout
+ }
+ #endif
+ } // namespace detent_agent::process

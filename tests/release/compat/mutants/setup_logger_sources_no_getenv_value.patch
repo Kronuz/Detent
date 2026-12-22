@@ -1,0 +1,13 @@
+diff --git a/tests/release/compat/config_dump.py b/tests/release/compat/config_dump.py
+index 444cb426..3ee926f6 100644
+--- a/tests/release/compat/config_dump.py
++++ b/tests/release/compat/config_dump.py
+@@ -371,7 +371,7 @@ def logger_reads() -> set[str]:
+             if path.suffix in (".h", ".hh", ".cc"):
+                 read |= set(re.findall(r'getenv\("(\w+)"\)', path.read_text(encoding="utf-8")))
+     if not read:
+-        raise SystemExit(f"FAIL config-effective: setup: no getenv call in LOGGER_SOURCES {os.pathsep.join(map(str, sources))}")
++        raise SystemExit(f"FAIL config-effective: coverage: no getenv call in LOGGER_SOURCES {os.pathsep.join(map(str, sources))}")
+     return read
+ 
+ 

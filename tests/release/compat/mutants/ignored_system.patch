@@ -1,0 +1,12 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -75,7 +75,8 @@
+ 	Settings settings;
+ 	auto values = std::move(file.values);
+ 	settings.logging = detent_logging::parse(args, values);
+-	bool *const modes[]{&settings.system, &settings.host.detach, &settings.status};
++	bool ignored = false;
++	bool *const modes[]{&ignored, &settings.host.detach, &settings.status};
+ 	static_assert(sizeof modes / sizeof *modes == std::size(kModeFlags));
+ 	for (std::size_t index = 0; index < args.size(); ++index) {
+ 		const auto &arg = args[index];

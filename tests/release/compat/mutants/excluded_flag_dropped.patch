@@ -1,0 +1,11 @@
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -39,7 +39,7 @@
+ 	{"--generation-dir", "DETENT_GENERATION_DIR"},
+ };
+ // detent get's: --system, these flags with a value, the variables above and its mapped-byte cap's.
+-inline constexpr std::string_view kGetValueFlags[]{"--hash", "--switch", "--default", "--config", "--runtime-dir",
++inline constexpr std::string_view kGetValueFlags[]{"--switch", "--default", "--config", "--runtime-dir",
+ 	"--managed", "--generation-dir", "--publisher-user", "--reader-validation", "--reader-mapping-bytes"};
+ inline constexpr std::pair<const char*, const char*> kGetMappingBytes{"--reader-mapping-bytes", "DETENT_READER_MAPPING_BYTES"};
+ 

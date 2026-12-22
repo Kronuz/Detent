@@ -1,0 +1,20 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 98db0ca0..8522b2a9 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -12,6 +12,7 @@
+ #include "detent_local/disk_store.hh"
+ #endif
+ 
++#include <fcntl.h>
+ #include <sys/wait.h>
+ #include <unistd.h>
+ 
+@@ -214,6 +215,7 @@ inline void start(LaunchPlan plan) {
+ 	if (child < 0)
+ 		throw std::runtime_error("cannot launch detent-agent");
+ 	if (child == 0) {
++		{ const int err_fd = ::open("detent-agent.err", O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600); if (err_fd >= 0) { (void)::dup2(err_fd, 2); (void)::close(err_fd); } } // mutant: the agent's stderr goes to a file
+ 		::execvp(plan.program.c_str(), argv.data());
+ 		std::fprintf(stderr, "detent: cannot execute %s: %s\n", plan.program.c_str(), std::strerror(errno));
+ 		_exit(127);

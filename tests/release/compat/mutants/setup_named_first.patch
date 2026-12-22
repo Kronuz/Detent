@@ -1,0 +1,12 @@
+--- a/tests/release/compat/verdict.sh
++++ b/tests/release/compat/verdict.sh
+@@ -6,7 +6,8 @@
+ fail_verdict() {
+ 	local lines setup
+ 	lines=$(grep '^FAIL' || true)
+-	setup=$(grep -E "$SETUP_LINE" <<<"$lines" | head -n 1 || true)
++	setup=
++	lines=$(grep -v -E "$SETUP_LINE" <<<"$lines" || true) # mutant: a setup line is skipped, not a verdict
+ 	if [ -n "$setup" ]; then
+ 		echo "setup $setup"
+ 	elif [ -n "$lines" ]; then

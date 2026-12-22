@@ -1,0 +1,13 @@
+diff --git a/tests/release/fixtures/config/detent-authority.json b/tests/release/fixtures/config/detent-authority.json
+index 4dd812c3..1e27d7e8 100644
+--- a/tests/release/fixtures/config/detent-authority.json
++++ b/tests/release/fixtures/config/detent-authority.json
+@@ -7,7 +7,7 @@
+   "publisher_name": "localhost",
+   "storage_backend": "auto",
+   "application_limits": {
+-    "keys": 500000, "namespaces": 4096, "producers": 1024, "mutations": 128, "request_bytes": 262144,
++    "keys":  500000, "namespaces": 4096, "producers": 1024, "mutations": 128, "request_bytes": 262144,
+     "state_bytes": 134217728, "image_bytes": 268435456, "definition_bytes": 16384, "overrides": 256,
+     "results": 256,
+     "layout": {"seal_transactions": 2048, "seal_bytes": 8388608, "period": 64, "carry_bytes": 4096,

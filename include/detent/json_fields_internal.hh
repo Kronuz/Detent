@@ -7,14 +7,29 @@
 #include <algorithm>
 #include <bitset>
 #include <initializer_list>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace detent::internal {
 
 inline constexpr std::size_t field_name_cap = 64;
 inline constexpr std::size_t field_list_cap = 128;
+
+// A test-only seam (A4's dumper, tests/release/compat/config_dump.cc): each parser reports the list
+// it runs on, `kind` "key", "flag" or "env" under `scope`, with the names present, and "value" for a
+// default it chose. Null in every binary: one pointer test per parse.
+using InputObserver = void (*)(std::string_view kind, std::string_view scope,
+							   std::span<const std::string_view> accepted, std::span<const std::string_view> present);
+inline InputObserver input_observer = nullptr;
+
+inline void observe_inputs(std::string_view kind, std::string_view scope, std::span<const std::string_view> accepted,
+						   std::span<const std::string_view> present = {}) {
+	if (input_observer) [[unlikely]]
+		input_observer(kind, scope, accepted, present);
+}
 
 // `name` in quotes: `"` and `\` backslash-escaped, control bytes as `\xNN`, at most 64 bytes then `...`.
 [[nodiscard]] inline std::string quoted_field(std::string_view name) {
@@ -63,6 +78,13 @@ void fields(const Value &object, std::string_view prefix, std::initializer_list<
 		refuse_field(prefix, "expected object");
 	if (allowed.size() + also.size() > field_list_cap)
 		throw std::logic_error("too many allowed fields");
+	if (input_observer) [[unlikely]] {
+		std::vector<std::string_view> accepted(allowed), present;
+		accepted.insert(accepted.end(), also.begin(), also.end());
+		for (auto member = object.MemberBegin(); member != object.MemberEnd(); ++member)
+			present.emplace_back(member->name.GetString(), member->name.GetStringLength());
+		input_observer("key", prefix, accepted, present);
+	}
 	std::bitset<field_list_cap> seen;
 	for (auto member = object.MemberBegin(); member != object.MemberEnd(); ++member) {
 		std::string_view name(member->name.GetString(), member->name.GetStringLength());

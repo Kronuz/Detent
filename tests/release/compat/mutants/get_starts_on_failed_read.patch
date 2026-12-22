@@ -1,0 +1,11 @@
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -396,7 +396,7 @@
+ 	};
+ 	auto found = read();
+ 	// A durable selected generation remains useful with the daemon stopped.
+-	if (found.status == DETENT_UNAVAILABLE && !g_settings.system && g_settings.managed) {
++	if (found.status != DETENT_OK && found.status != DETENT_MISSING && !g_settings.system && g_settings.managed) { // mutant: any failed read but a missing knob starts the agent
+ 		try {
+ 			detent_agent::process::start(detent_agent::process::launch_plan(g_host, args));
+ 			const auto deadline = std::chrono::steady_clock::now() + detent_agent::managed_startup_timeout;
