@@ -54918,9 +54918,9 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "review",
+      "status": "active",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-21T18:26:57",
+      "updated": "2026-12-21T18:27:18",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
