@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review (round 4, D245: R1-R4 coded at c1e9fefb; jobs next)
+State: waiting on jobs 261222-062002-cfa4f4 261222-062009-8bd39c 261222-062014-0212bf 261222-062020-63bdfd 261222-062025-ec030e 261222-062030-a9bcad 261222-062035-e00f55 261222-062040-5a0067 261222-062045-44812f 261222-062050-186987 261222-062113-670186
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -40,16 +40,24 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. The lead's design re-review of round 3 (brief's converge item); fold its findings by id.
+1. Read every job's log whole when they end: suite 261222-062002-cfa4f4 (A4), the nine mutants (A8,
+   `--fails-without`, each must die on a value line), differential 261222-062113-670186 (MAIN=d0558c38;
+   no `--for`: part A 207 of 207, part B one difference, `agent agent-plain.json` with no
+   DETENT_MANAGED_CONFIG). Then the lead's design re-review.
 
-Round 3 examined at f759e47a (code d4189512, mutants eb27bc5a, main 54d1f583 merged), every log
-grepped whole: suite 261222-034134-9a4b40 258/258 passed; differential 261222-034329-1794db "A: 207 of
-207 vectors identical", "B: 39 of 39 identical"; 21 of 21 mutants MUTANT KILLED on a record or value
-line (operator mutants: "the record of detent get's agent start differs"; managed rows:
-`artifact_mode: 420 became 384`, `open_mode: 0 became 1`, `directory: .../state/detent/agent became
-.../state/detent`, `process.shutdown_timeout_ms: 30000 became ...`; scratch_root_logical: the launch
-cases from the symlinked start directory; dumper_starts: "the dumper imports _execvp _fork").
-Ids: the Evidence row's A8 fails-without list (the 261222-0341/0342/0343 ones).
+Pending at 1a94cb93 (code c1e9fefb, main d0558c38 merged):
+- managed_run_default_settings against test_release_config_effective: 261222-062009-8bd39c
+- managed_settings_ignores_daemonize against test_release_config_effective: 261222-062014-0212bf
+- authority_max_clients_implicit against test_release_config_effective: 261222-062020-63bdfd
+- relay_max_clients_implicit against test_release_config_effective: 261222-062025-ec030e
+- managed_view_records_copy against test_release_config_effective: 261222-062030-a9bcad
+- managed_view_namespaces_copy against test_release_config_effective: 261222-062035-e00f55
+- managed_view_strings_copy against test_release_config_effective: 261222-062040-5a0067
+- managed_view_overrides_copy against test_release_config_effective: 261222-062045-44812f
+- authority_configuration_group_copy against test_release_config_effective: 261222-062050-186987
+
+Round 3 (examined at f759e47a): suite 258/258, differential 207/207 and 39/39, 21 of 21 mutants killed;
+its ids are in the Evidence row.
 
 ## Blocked on
 
