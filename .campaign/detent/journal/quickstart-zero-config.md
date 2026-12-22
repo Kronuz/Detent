@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: ready for review (design at 775fa666, model at d50ca886)
+State: ready for review (design and model at 012d50a5, job 261221-190421-f4bed3)
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,6 +9,10 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
+- Round 3: the fix check's CHANGES (B7 blocking, N9-N16) and the lead's ruling (founding never
+  replaces a file it did not write) folded into revision 3 at 012d50a5: D1's table, "Founding
+  lifecycle" (unlocked refusal reads before step 1), the model's guard, late-start scenario and
+  eight refusal hosts.
 - Round 2: the design review's CHANGES (`.campaign/detent/reviews/quickstart-zero-config-design.md`,
   B1-B6, N1-N8) folded into `docs/design/quickstart-zero-config.md` revision 2, with the founding
   model `docs/design/quickstart-zero-config-model.py`. Owner answers D238-D241 folded (D240 into D1,
@@ -16,7 +20,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Design re-review (lens `design`, with the security questions) of revision 2.
+1. Design re-check (lens `design`) of revision 3: B7's fix and N9-N16.
 
 ## Findings folded
 
@@ -37,7 +41,24 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 | N7 secrets placement | text | Security; Quick-start step 2 | text |
 | N8 system configuration fallback | main defect | not in the design: hunt candidate below | hunt row for the lead |
 
-Not folded: none.
+Round 3 (review at e30438ee):
+
+| Finding | Class | Section of the design | Settled by |
+|---|---|---|---|
+| B7 founding over an operator's file | founding lifecycle | D1 (the guard row, `C`'s other files named, "a refused start writes nothing"), "Founding lifecycle" (the unlocked reads before step 1 and their order; no crash state holds `C`'s files without seed or main), C3's checks | model job 261221-190421-f4bed3: hosts scenario, eight hosts refused naming the file, every entry unchanged (the review's four, plus `detent-agent.json` alone, `detent-relay.json`, secrets, lost configuration); `--ablate guard` fails (founds, writes); late scenario (82,251 read placements) never refuses beside a founding; `--ablate readorder` fails (refuses) |
+| B7 class sweep | founding lifecycle | sites: the refusal under the lock (same rows, `refusal()` shared), the resume row (seed present admits `C`'s files), the lost-configuration row (now before any write), the user-mode lookup's system main file (N10) | model: one `refusal()` serves both reads; kill/power/two scenarios hold with the guard |
+| N9 RPM `detent-agent.json` | packaging one layout | "System founding" (C7 drops it; kept, D1 would refuse and user reads inherit it); Changes C7 and its check | C7's user-mode RPM e2e |
+| N10 user-else-system main file | founding additive | D1 (the main file is the lookup's; founding only where `main.cc:128` refuses; writes the user `C`) | C3 check |
+| N11 notAfter check | certificate lifetime | Changes checks C1, C3 | C1, C3 tests |
+| N12 expiry warning | certificate lifetime | D7 (at start, `seconds_to_expiry` under `expiry_warning`, any `publisher_tls` certificate), C3 scope and check, Shared table | C3 test with a short-lived hand-written certificate |
+| N13 launchd/rc.d restart loop | system founding | "System founding", Quick-start step 6 (the refusal repeats in the log) | text |
+| N14 one mode per platform | packaging one layout | Quick-start step 6 | text |
+| N15 model's schedules overstated | founding lifecycle | "Founding lifecycle", the model paragraph; the model's docstring | text |
+| N16 validity not frozen | certificate lifetime | Contracts (founding's default, a release may shorten), D7 (renewal quest keeps a host without `ca.key`) | text |
+| N5 C3 checks | founding lifecycle | Changes C3 (`--status` never founds; explicit absent `--config` refused) | C3 tests |
+
+Not folded: N8 (main, pre-existing: the lookup's system fallback; hunt row below, and C7's N9 fix
+removes it from the Quick-start's RPM path). N1-N4, N6, N7 were closed in round 2.
 
 ## Hunt candidates
 
@@ -61,7 +82,13 @@ Nothing.
 | A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
 | A5 | D239 (owner): a must for v1.0.0, before the tag |
 
-Jobs: 261221-182509-903e66 at d50ca886, passed (exit 0, 15 s): the design 10,837 runs, 0 failures, the
+Jobs, round 3: 261221-190421-f4bed3 at 012d50a5 (the model as committed): passed (exit 0, 29 s): the design 94,648 runs (82,251 of them the
+late-start reads), 0 failures, 8/8 refusal hosts refused naming the file with every entry
+unchanged; each ablation fails: lock 32,401, seed 1,766, order 866, lastsync 14, cleanup 11,723,
+guard (7/8 hosts founded over, files written), readorder 75,144 (a start beside a founding refuses).
+Supersedes the reviewer's probe 261221-184737-8e6432 (its four hosts are among the eight).
+
+Jobs, round 2: 261221-182509-903e66 at d50ca886, passed (exit 0, 15 s): the design 10,837 runs, 0 failures, the
 lost configuration the only refusal; ablations fail as expected: lock 32,435 (mixed foundings,
 stale clients), seed 1,570 (stale clients), order 746 and lastsync 14 (partial load), cleanup
 10,195 (seed left). Examined: the reviewer's probe 261221-174422-69d1d2.
@@ -90,4 +117,12 @@ C1-C7 in its Changes.
 - Homebrew's one service supervises the agent: a stopped agent serves stale values silently, a
   stopped authority fails `detent set` loudly (exit 75).
 - The founded agent principal is the fixed `agent` (N6).
+- `C`'s guarded names are every name founding writes there plus every name release 1 reads there
+  (`detent-agent.json`, `detent-relay.json`), per the lead's ruling; `S` (macOS `C/state`) and
+  `founding.lock` are not among them.
+- The refusal rows are read once more before step 1, unlocked, in the order `C`'s files,
+  `S/authority`, seed, main file, so a refused start writes nothing (not even `S` or the lock);
+  that order is the only one a concurrent founding cannot trip (the model's `readorder` ablation).
+- The expiry warning is at start only, on every `publisher_tls` certificate (one path for founded
+  and hand-written); a running-time warning needs a timer, which M8 brings.
 - Session title: this run is a subagent, not a `claude -n` session.

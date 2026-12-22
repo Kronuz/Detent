@@ -137,7 +137,7 @@ once the seed is durable, and the seed is unlinked only once the main file is. S
 file founding did not write never meets founding's own. `S/agent` and `S/producer` never block
 founding: the table keys on `S/authority`, and the other rows on `C`.
 
-The model (job MODELJOB) checks: every kill point, then a killed restart, then a restart; power
+The model (job 261221-190421-f4bed3) checks: every kill point, then a killed restart, then a restart; power
 loss with any subset of each directory's unsynced operations lost; two first starts, every choice
 of who moves for the first eight steps (alternating after), unkilled or the first killed at every
 fourth step, the exhaustive kill scenario and the lock covering the rest; a second start whose four
