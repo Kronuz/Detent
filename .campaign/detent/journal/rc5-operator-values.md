@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review (round 5 at 428f5859: r4 F1, F2, F4 and design r6 N1, N2; every job passed)
+State: ready for review (round 6 at b447a46b: correctness r5 F1-F3 by D246)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,43 +12,46 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Round 5 done: the seven harness mutants MUTANT KILLED by test_release_harness_selftest, each on its
-  site's case: setup_wrapped_operator and _store (`not: FAIL operator: launch: ...`),
-  setup_wrapped_selftest (`not: FAIL config-selftest: ...`), setup_count_line (`not: FAIL
-  config-selftest: 1 checks`), setup_named_first (`fail_verdict: a setup line after a value line:
-  'named ...'`), setup_cli_unmarked (`not: FAIL cli: ... is missing`), scratch_root_cdpath (two lines).
-  brief's A4 row now names the suite only: round 4's behavior.sh, account_probe and carry_default
-  (src unchanged since c1e9fefb) are not rerun; its A8 row names this round's 15 jobs only.
+- Round 6 (correctness r5 CHANGES, D246): r5's probes 261222-103655-57069e, -103656-c54ca3 and
+  -104916-4e9391 were still queued at the round's start (behind exclusive holds); they stand, read
+  when they end. Code a6e1752b, 7d70fa04, b447a46b: F1, F2, F3 below; F4 skipped (the lead's hunt row).
 
 ## Next
 
-1. The lead's correctness and design re-review of round 5 (428f5859); fold findings by id.
+1. Read round 6's jobs and r5's three probes whole; then the lead's re-review.
 
-F1's class, "a mutant is killed only by a FAIL on a value or record line; a setup failure gives no
-verdict". Sites, each with its test (test_release_harness_selftest = H; mutant_selftest.sh = V):
-mutant.sh:63's rule, now verdict.sh `fail_verdict` (H's fail_verdict cases; mutant setup_named_first;
-V1, V2); operator.sh:23 (H "operator.sh's first launch"; setup_wrapped_operator); operator.sh:118 (H
-"beside the store", CC that compiles once; setup_wrapped_operator_store); config_selftest.sh:83
-symlinked (H "config_selftest.sh's launch cases"; setup_wrapped_selftest); config_selftest.sh:71 and
-:89 count lines and :43 golden (H "a missing golden"; setup_count_line); cli_flags.sh:76/78/81
-unmarked missing binaries and :108 count line (H "cli_flags.sh without binaries"; setup_cli_unmarked);
-launch.sh's own :28/:31/:107/:120 setup lines (H "launch.sh without a C compiler"). The scripts
-mutant.sh scores for this quest: test_release_operator, _config_selftest, _config_effective,
-_dumper_hermetic, _config_strict, _cli_flags (job list). config_dump.sh/.py, config_strict.sh and
-corpus_env.sh mark every setup failure `setup:` and print no wrapper or count line: no change.
-Outside: prev_mutant.sh:58 skips setup lines like the old rule (cross_version's own scorer, not
-mutant.sh's) and lib.sh's `harness:` lines (F3): the lead's hunt rows.
+F1's class, "a mutant is killed only by a FAIL on a value or record line; a precondition failure gives
+no verdict". Round 6's sweep of the scored scripts (operator.sh, launch.sh, config_selftest.sh,
+config_dump.sh/.py, config_strict.sh, cli_flags.sh, corpus_env.sh, harness_selftest.sh), sites and
+tests (V = mutant_selftest.sh, H = test_release_harness_selftest):
+- config_dump.py:365 LOGGER_SOURCES empty: was `coverage:`, now `setup:`, checked before any dump
+  (V3; H "LOGGER_SOURCES=''"; mutant setup_logger_sources_coverage).
+- config_dump.py:369 a LOGGER_SOURCES entry not a directory: was a traceback (no FAIL, 126 already),
+  now `setup:` (V4; H "LOGGER_SOURCES='absent'").
+- config_dump.py:374 no getenv call in LOGGER_SOURCES: was `coverage:`, now `setup:` (V5; H
+  "LOGGER_SOURCES=<mutants dir>"; mutant setup_logger_sources_no_getenv_value).
+- config_dump.sh's last line: lib.sh's ERR trap added a `harness:` line after config_dump.py's FAIL
+  lines; it now passes the exit through (setup failures print setup lines only).
+- config_selftest.sh carry_case: an edit that matches nothing in the corpus made the carry case's
+  expected refusal fail as a value line; now `setup: carry NAME: the edit changes nothing` (V6, H
+  "a carry edit that matches nothing"; mutant setup_carry_noop_unchecked).
+- Checked, no change: launch.sh:67's `exit 125` (unreachable: the case's redirections into R open
+  first); config_dump.py's read_golden/read_table on a missing file (traceback, no FAIL: 126);
+  config_dump.py's coverage/carry/row lines (each a value of the dumper or of PREV's table).
+- Outside (main's, F4 / r4 F3, the lead's hunt rows): cli_flags.sh:69, operator.sh:178,
+  config_strict.sh:37, lib.sh:27-31's ERR-trap `harness:` lines (launch.sh and config_dump.sh inherit
+  them).
+Round 5's sites: the history file.
 
-F2's class, "every field of the exec get makes, and every input of its start decision, has a case or
-a doc row". The recorder writes the file that runs (the platform's image path, resolved), argv,
-cwd, umask, descriptors below 64 with kinds, the sorted environment, one `start` per exec (appended:
-r4's note on a second start). get sets none of cwd, umask or descriptors (start() is fork+execvp; the
-reader opens O_CLOEXEC), so the record shows the inherited ones: launch_case fixes umask 0027 and
-closes 3-63. The inputs' table is operator-input-freeze.md D5 ("The inputs of get's start
-decision"): each read result class, argv[0] bare/relative/absolute/symlinked/dotted, PATH, flags,
-variables, cwd, umask, descriptors. Mutants (each test_release_operator): get_starts_on_failed_read,
-launch_sibling_canonical, launch_argv_order (r4's, as is), launch_child_chdir (r4's M4),
-launch_child_umask, launch_child_fd_leak.
+F2 (D246): launch_recorder.c fails its start with `detent-agent: launch_recorder: startup failed
+(exit 3)` on its stderr; every starting case (8 in detent-launch.txt, 1 in -store) now holds get's
+answer whole: exit, stdout, stderr with that line. Mutants (test_release_operator):
+launch_child_stderr (r5 M6, fd 2 onto ./detent-agent.err; survived at 428f5859 by r5's reading) and
+get_exit_failed_start (exit 2 after an unavailable managed read).
+
+F3 (D246): operator-input-freeze.md D5 lists the six frozen acts, names signal mask and dispositions,
+session and process group, resource limits, nice, umask and descriptor identities as outside; the
+inputs table stays (its umask/descriptor row says "outside the freeze").
 
 ## Blocked on
 
@@ -72,13 +75,12 @@ two mentions (replicated-commands row and the pinned libraries' version fields).
 
 ## Result
 
-Round 5 (428f5859): F1 verdict.sh's `fail_verdict` (any setup line is no verdict), sourced by
-mutant.sh; wrappers in operator.sh and config_selftest.sh print the child's lines; count lines lose
-FAIL; cli_flags.sh marks setup. Tests: test_release_harness_selftest (ctest) and mutant_selftest.sh
-(V0-V2, a job). F2 launch_recorder.c records each exec whole (image, argv, cwd, umask, descriptors,
-sorted environment, a `start` per exec); launch.sh's 13 + 3 cases and the inputs table in
-docs/mechanisms/operator-input-freeze.md D5. F4 `CDPATH='' cd` in scratch_root. N1, N2: census rows.
-Earlier rounds: the history file.
+Round 6 (b447a46b): F1 config_dump.py's LOGGER_SOURCES failures are setup lines, checked first;
+config_dump.sh passes its exit through; config_selftest.sh's carry refuses a no-op edit as setup.
+Tests: mutant_selftest.sh V3-V6, harness_selftest's four new cases, three harness mutants. F2
+launch_recorder.c's stderr line in every starting case of the operator goldens; mutants
+launch_child_stderr, get_exit_failed_start. F3 docs/mechanisms/operator-input-freeze.md D5's frozen
+list (D246). Round 5 and earlier: the history file.
 
 ## Resume (for a fresh contributor)
 
@@ -89,6 +91,14 @@ Earlier rounds: the history file.
 - Mutant patches come from `.scratch/detent/rc5-operator-values/mkmutants.py` on a clean tree.
 
 ## Rulings I made
+
+- Round 6 F2: the stand-in writes its line to stderr only (D246 freezes get's answer with the agent's
+  error); stdout and stdin identity are descriptor identities, outside the freeze. The goldens were
+  edited by rule (the line first among each starting case's stderr lines: the stand-in writes before
+  get's waitpid returns); the suite checks them.
+- Round 6 F1: V3-V6 are patches (tests/CMakeLists.txt's LOGGER_SOURCES; a corpus whitespace edit),
+  since ctest's ENVIRONMENT overrides mutant_selftest's variables. harness_selftest gains only the
+  carry case (cheap); config_dump.sh's whole run is left to V3-V5.
 
 - Round 5 F1: one rule in one place: verdict.sh's `fail_verdict`, which mutant.sh sources and the
   harness selftest uses to judge each case. A wrapper prints a child's FAIL lines as they are and
@@ -119,41 +129,4 @@ Earlier rounds: the history file.
 - Round 4: differential.sh runs without `--for`: its part B must now differ on `agent agent-plain.json`
   with no DETENT_MANAGED_CONFIG (D245 expects it), so the script exits 1 by its own rule; the log is read
   for exactly that one difference and part A's 207 of 207.
-
-- Round 3 R1: `scratch_root` lives in tests/release/services/scratch.sh, which lib.sh sources; the eight
-  sites whose scripts do not source lib.sh source scratch.sh alone (lib.sh installs `set -E`, an ERR
-  trap and its own fail/pass). One function, one place.
-- Round 3 R3: the cases are launch.sh's, which operator.sh runs (so D9 runs them through cross_version.sh's
-  operator.sh line): seven with no store, three with `--store`, two goldens. `env -i` sets argv[0] (no
-  perl: FreeBSD's base has none); a 30 s watchdog ends a get that would wait for a generation.
-- Round 3 R4: `managed_run` holds run_agent's `!managed` refusal (its precondition) and calls
-  `managed_settings` (detach, shutdown timeout); `--system` with `--daemonize` stays in run_agent, so the
-  checks run in main's order. (Its second half, the agent role's own `managed_settings` call keeping
-  none:agent's shutdown line, is overruled by D245: round 4 R1.) In a build without the managed
-  agent, a bad shutdown timeout is now refused before "managed agent support is disabled" (an error text
-  in a build release 1 does not ship).
-
-- Follow-up: test_reader_capacity's link is a shape change (one way to get Host::live), not a behavior
-  fix: the suite building and running it is its test; no new check (the structural lint is deleted).
-- Follow-up: the r2 probes the evidence cites run from the quest's copies in
-  .scratch/detent/rc5-operator-values/ (build.sh, carry_default.sh, behavior.sh); account_probe.sh is the
-  reviewer's, unchanged.
-
-- Round 2: the dumper refuses to run without RELEASE_DUMP_ROOT (a root `/` would read the host's
-  system files); test_release_dumper_hermetic runs each role without it (mutant dump_root_default).
-  Dumps run with PATH=/usr/bin:/bin and cwd ROOT, so launch lines are host-independent.
-- Round 2: the corpus's @UID@ renders as 60123, the dumper host's UID (mutant corpus_uid_host).
-- Round 2: get/--reader-validation keys process.launch.argv: get forwards the flag to the agent it
-  starts (mutants get_validation_refused, launch_reader_validation_dropped).
-- Round 2: tmp_fallbacks.patch and uid_whole.patch deleted: the code they mutated is gone (D6's
-  hand loop; D4 removes the UID placeholder). minimal_key_added.patch is D7's mutant.
-- Round 2 (lead's ruling): `Host::live` is host.cc's, library `detent_cli_host`, linked by every
-  target compiling a program's main.cc and not by release_config_dump; the struct is host.hh's.
-- Round 2: the stand-in writes `/usr/bin/env` whole; the dumper keeps the DETENT_* and PATH lines.
-- Round 2: the dumper's command line is release 1's frozen surface, so its Host and argv[0] arrive as
-  RELEASE_DUMP_ROOT and RELEASE_DUMP_ARGV0 (set by config_dump.py), not new arguments.
-- Round 2: `process.system_publisher` stays keyed (`_detent` on macOS, `detent` elsewhere).
-- Round 1, standing: one coverage mechanism, `detent::internal::input_observer`
-  (json_fields_internal.hh); the table lives in the corpus (`tests/release/fixtures/config/inputs.txt`)
-  and D9 runs PREV's config_dump.sh on PREV's corpus; carry option (a); the pinned logger's six reads
-  are inputs (LOGGER_SOURCES match); TLS contexts dump by digest; A8 families as in the fix table.
+- Rounds 1-3: the history file.

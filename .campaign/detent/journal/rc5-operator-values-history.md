@@ -188,4 +188,74 @@ link, fixed in 3b3f8933); census 261221-214725-258809, 261221-214731-55da8c (abo
   launch_child_umask (`umask 0077`), launch_child_fd_leak (`fd 3 character`). The seven harness
   mutants wait behind another campaign's strict hold.
 
+## Rulings of rounds 1-3 (moved from the journal in round 6)
+
+- Round 3 R1: `scratch_root` lives in tests/release/services/scratch.sh, which lib.sh sources; the eight
+  sites whose scripts do not source lib.sh source scratch.sh alone (lib.sh installs `set -E`, an ERR
+  trap and its own fail/pass). One function, one place.
+- Round 3 R3: the cases are launch.sh's, which operator.sh runs (so D9 runs them through cross_version.sh's
+  operator.sh line): seven with no store, three with `--store`, two goldens. `env -i` sets argv[0] (no
+  perl: FreeBSD's base has none); a 30 s watchdog ends a get that would wait for a generation.
+- Round 3 R4: `managed_run` holds run_agent's `!managed` refusal (its precondition) and calls
+  `managed_settings` (detach, shutdown timeout); `--system` with `--daemonize` stays in run_agent, so the
+  checks run in main's order. (Its second half, the agent role's own `managed_settings` call keeping
+  none:agent's shutdown line, is overruled by D245: round 4 R1.) In a build without the managed
+  agent, a bad shutdown timeout is now refused before "managed agent support is disabled" (an error text
+  in a build release 1 does not ship).
+
+- Follow-up: test_reader_capacity's link is a shape change (one way to get Host::live), not a behavior
+  fix: the suite building and running it is its test; no new check (the structural lint is deleted).
+- Follow-up: the r2 probes the evidence cites run from the quest's copies in
+  .scratch/detent/rc5-operator-values/ (build.sh, carry_default.sh, behavior.sh); account_probe.sh is the
+  reviewer's, unchanged.
+
+- Round 2: the dumper refuses to run without RELEASE_DUMP_ROOT (a root `/` would read the host's
+  system files); test_release_dumper_hermetic runs each role without it (mutant dump_root_default).
+  Dumps run with PATH=/usr/bin:/bin and cwd ROOT, so launch lines are host-independent.
+- Round 2: the corpus's @UID@ renders as 60123, the dumper host's UID (mutant corpus_uid_host).
+- Round 2: get/--reader-validation keys process.launch.argv: get forwards the flag to the agent it
+  starts (mutants get_validation_refused, launch_reader_validation_dropped).
+- Round 2: tmp_fallbacks.patch and uid_whole.patch deleted: the code they mutated is gone (D6's
+  hand loop; D4 removes the UID placeholder). minimal_key_added.patch is D7's mutant.
+- Round 2 (lead's ruling): `Host::live` is host.cc's, library `detent_cli_host`, linked by every
+  target compiling a program's main.cc and not by release_config_dump; the struct is host.hh's.
+- Round 2: the stand-in writes `/usr/bin/env` whole; the dumper keeps the DETENT_* and PATH lines.
+- Round 2: the dumper's command line is release 1's frozen surface, so its Host and argv[0] arrive as
+  RELEASE_DUMP_ROOT and RELEASE_DUMP_ARGV0 (set by config_dump.py), not new arguments.
+- Round 2: `process.system_publisher` stays keyed (`_detent` on macOS, `detent` elsewhere).
+- Round 1, standing: one coverage mechanism, `detent::internal::input_observer`
+  (json_fields_internal.hh); the table lives in the corpus (`tests/release/fixtures/config/inputs.txt`)
+  and D9 runs PREV's config_dump.sh on PREV's corpus; carry option (a); the pinned logger's six reads
+  are inputs (LOGGER_SOURCES match); TLS contexts dump by digest; A8 families as in the fix table.
+
+## Round 5's Next and class lists (moved in round 6)
+
+
+1. The lead's correctness and design re-review of round 5 (428f5859); fold findings by id.
+
+F1's class, "a mutant is killed only by a FAIL on a value or record line; a setup failure gives no
+verdict". Sites, each with its test (test_release_harness_selftest = H; mutant_selftest.sh = V):
+mutant.sh:63's rule, now verdict.sh `fail_verdict` (H's fail_verdict cases; mutant setup_named_first;
+V1, V2); operator.sh:23 (H "operator.sh's first launch"; setup_wrapped_operator); operator.sh:118 (H
+"beside the store", CC that compiles once; setup_wrapped_operator_store); config_selftest.sh:83
+symlinked (H "config_selftest.sh's launch cases"; setup_wrapped_selftest); config_selftest.sh:71 and
+:89 count lines and :43 golden (H "a missing golden"; setup_count_line); cli_flags.sh:76/78/81
+unmarked missing binaries and :108 count line (H "cli_flags.sh without binaries"; setup_cli_unmarked);
+launch.sh's own :28/:31/:107/:120 setup lines (H "launch.sh without a C compiler"). The scripts
+mutant.sh scores for this quest: test_release_operator, _config_selftest, _config_effective,
+_dumper_hermetic, _config_strict, _cli_flags (job list). config_dump.sh/.py, config_strict.sh and
+corpus_env.sh mark every setup failure `setup:` and print no wrapper or count line: no change.
+Outside: prev_mutant.sh:58 skips setup lines like the old rule (cross_version's own scorer, not
+mutant.sh's) and lib.sh's `harness:` lines (F3): the lead's hunt rows.
+
+F2's class, "every field of the exec get makes, and every input of its start decision, has a case or
+a doc row". The recorder writes the file that runs (the platform's image path, resolved), argv,
+cwd, umask, descriptors below 64 with kinds, the sorted environment, one `start` per exec (appended:
+r4's note on a second start). get sets none of cwd, umask or descriptors (start() is fork+execvp; the
+reader opens O_CLOEXEC), so the record shows the inherited ones: launch_case fixes umask 0027 and
+closes 3-63. The inputs' table is operator-input-freeze.md D5 ("The inputs of get's start
+decision"): each read result class, argv[0] bare/relative/absolute/symlinked/dotted, PATH, flags,
+variables, cwd, umask, descriptors. Mutants (each test_release_operator): get_starts_on_failed_read,
+launch_sibling_canonical, launch_argv_order (r4's, as is), launch_child_chdir (r4's M4),
+launch_child_umask, launch_child_fd_leak.
 
