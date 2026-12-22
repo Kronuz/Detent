@@ -24064,7 +24064,8 @@
         "tests/**",
         "test/**",
         "docs/**",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "CHANGELOG.md"
       ],
       "history": [
         {
@@ -24106,7 +24107,7 @@
       "risk": "high",
       "status": "review",
       "title": "Founding primitives in consensus: found_ca, found_node, the SPIFFE prefix builder, public publish, Issuer SANs",
-      "updated": "2026-12-22T02:42:21",
+      "updated": "2026-12-22T02:44:21",
       "worktree": "../consensus-wt/detent/consensus-founding"
     },
     "consensus-full-window-stall": {
