@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: ready for review (design and model at 012d50a5, job 261221-190421-f4bed3)
+State: ready for review (revision 4, design and model at the commit after fd398ad2; job in Evidence)
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,56 +9,43 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 3: the fix check's CHANGES (B7 blocking, N9-N16) and the lead's ruling (founding never
-  replaces a file it did not write) folded into revision 3 at 012d50a5: D1's table, "Founding
-  lifecycle" (unlocked refusal reads before step 1), the model's guard, late-start scenario and
-  eight refusal hosts.
-- Round 2: the design review's CHANGES (`.campaign/detent/reviews/quickstart-zero-config-design.md`,
-  B1-B6, N1-N8) folded into `docs/design/quickstart-zero-config.md` revision 2, with the founding
-  model `docs/design/quickstart-zero-config-model.py`. Owner answers D238-D241 folded (D240 into D1,
-  "Founding lifecycle", "System founding").
+- Round 4: the lead's ruling (below) folded into revision 4: D1 (one name, `C/founded`, one rename
+  of `C/.founding`; the lookup's last candidate), "Founding lifecycle" (path table, steps, crash
+  table, rename semantics), "System founding" (packaging facts, the subdirectory choice), D2/D3/D5
+  paths, C1/C3/C5/C7 and the checks, the model rewritten.
+- Rounds 2-3: the design review's B1-B6, N1-N8 and the fix check's B7, N9-N16 (history in git:
+  fd398ad2 and earlier).
 
 ## Next
 
-1. Design re-check (lens `design`) of revision 3: B7's fix and N9-N16.
+1. Whole-mechanism design re-review (lens `design`, at max) of revision 4.
 
-## Findings folded
+## Lead ruling, round 4 (third round on one mechanism)
 
-| Finding | Class | Section of the design | Settled by |
-|---|---|---|---|
-| B1 founding lock | founding lifecycle | "Founding lifecycle" (flock on `S/founding.lock`, the loser re-reads) | model job 261221-182509-903e66: two starts, every schedule, either killed; `--ablate lock` fails (mixed foundings) |
-| B2 crash model | founding lifecycle | "Founding lifecycle" (write order, seed, main file last as commit, state table: resume or redo, never refused but a lost configuration); D1 keyed on `S/authority` | model job 261221-182509-903e66: kill at each step then a killed restart; power loss with any unsynced subset; ablations `seed`, `order`, `lastsync`, `cleanup` each fail |
-| B3 system founding | system founding | D1, "System founding" (per-platform owners, units drop `--config`, `ReadWritePaths`, `RestartPreventExitStatus=78`, `sudo -u detent`, security delta, lost options) | C3's RPM-container test, C7's package e2e (text round: no runtime here, macOS host) |
-| B4 certificate lifetime | certificate lifetime | D7 (leaf lives to the CA's notAfter, nothing renews while running, the reason), Contracts, Security step 3, Shared (no `pki check`) | text: no mechanism to model |
-| B5 default managed path | default managed path additive | D3 (only when neither managed file nor generation directory is named and `C/managed.json` exists; system under `--system`, no fallback) | probe 261221-174422-69d1d2 cases B, C, E (the reviewer's) fix the release 1 behavior kept; C5's four tests |
-| B6 packaging | packaging one layout | C7 in Changes (formula runs the agent on the founded layout, units, RPM, package e2e), Quick-start step 6 (reboot, unsupervised agent) | C7's package e2e job |
-| N1 read-started agent | text | "First run", last paragraph | probe 261221-174422-69d1d2 cases C, D |
-| N2 split complete | text | Changes: C4 after C5, pin bumps in C2/C3, rc5-operator-values rows, C6's documents, C7, all before the tag | text |
-| N3 one mechanism | text | D5 (control.sock row), D6 (consensus, not pki, and why), C1 (one SPIFFE prefix builder), C2 check, Shared table | text |
-| N4 producer session | text | Contracts, `detent set`: exit 1 and the remedy; C4 check | text |
-| N5 founding placement | text | D1 (`run`, not `process::parse`; `--status` never founds; explicit absent `--config` refused) | C3 tests |
-| N6 long hostname | text | First run (fixed principal `agent`) | text |
-| N7 secrets placement | text | Security; Quick-start step 2 | text |
-| N8 system configuration fallback | main defect | not in the design: hunt candidate below | hunt row for the lead |
+Founding publishes with a single directory rename: a staging directory of its own beside the
+target, every file written there (consensus's `.new` included), renamed onto the target, which must
+be absent or an empty directory; anything else refuses `EX_CONFIG` and writes nothing. No resume
+row: a killed founding's staging directory is founding's own, and the next founding removes it and
+starts over. The per-name guards and the resume row are deleted (B8 and N18 go with them).
 
-Round 3 (review at e30438ee):
+## Findings folded, round 4 (review at fd398ad2)
 
 | Finding | Class | Section of the design | Settled by |
 |---|---|---|---|
-| B7 founding over an operator's file | founding lifecycle | D1 (the guard row, `C`'s other files named, "a refused start writes nothing"), "Founding lifecycle" (the unlocked reads before step 1 and their order; no crash state holds `C`'s files without seed or main), C3's checks | model job 261221-190421-f4bed3: hosts scenario, eight hosts refused naming the file, every entry unchanged (the review's four, plus `detent-agent.json` alone, `detent-relay.json`, secrets, lost configuration); `--ablate guard` fails (founds, writes); late scenario (82,251 read placements) never refuses beside a founding; `--ablate readorder` fails (refuses) |
-| B7 class sweep | founding lifecycle | sites: the refusal under the lock (same rows, `refusal()` shared), the resume row (seed present admits `C`'s files), the lost-configuration row (now before any write), the user-mode lookup's system main file (N10) | model: one `refusal()` serves both reads; kill/power/two scenarios hold with the guard |
-| N9 RPM `detent-agent.json` | packaging one layout | "System founding" (C7 drops it; kept, D1 would refuse and user reads inherit it); Changes C7 and its check | C7's user-mode RPM e2e |
-| N10 user-else-system main file | founding additive | D1 (the main file is the lookup's; founding only where `main.cc:128` refuses; writes the user `C`) | C3 check |
-| N11 notAfter check | certificate lifetime | Changes checks C1, C3 | C1, C3 tests |
-| N12 expiry warning | certificate lifetime | D7 (at start, `seconds_to_expiry` under `expiry_warning`, any `publisher_tls` certificate), C3 scope and check, Shared table | C3 test with a short-lived hand-written certificate |
-| N13 launchd/rc.d restart loop | system founding | "System founding", Quick-start step 6 (the refusal repeats in the log) | text |
-| N14 one mode per platform | packaging one layout | Quick-start step 6 | text |
-| N15 model's schedules overstated | founding lifecycle | "Founding lifecycle", the model paragraph; the model's docstring | text |
-| N16 validity not frozen | certificate lifetime | Contracts (founding's default, a release may shorten), D7 (renewal quest keeps a host without `ca.key`) | text |
-| N5 C3 checks | founding lifecycle | Changes C3 (`--status` never founds; explicit absent `--config` refused) | C3 tests |
+| B7 consensus's `.new` in `C` | founding never touches an operator's file | D1 (one name written, `C/founded`); "Founding lifecycle" path table: every `.new` lives in `C/.founding` or `C/.founding/tls` | model hosts: the four `.new` names in `C` found cleanly, each byte-identical; operator scenario |
+| B8 resume over an operator's later file | same | no resume row: a leftover `C/.founding` is emptied, `C/founded` is renamed only onto absent or empty | model operator scenario: every crash state plus an operator's file at each name of `C` and `C/founded` |
+| N17 read order untested | founding lifecycle | "Founding lifecycle" step 1 (lookup made again after `S/authority`); C3's check | model `readorder` ablation fails (late scenario); C3 test |
+| N18 dangling link | same | D1: presence by `lstat`; a link at `C/founded` refused | model host "founded is a link"; C3 test |
+| (item 2) `--system` | system founding | "System founding": packaging facts with file:line; founding owns `C/founded` | text; C7's RPM e2e |
+| (item 3) rename(2) | founding lifecycle | "Founding lifecycle", rename paragraph | macOS probe (below); C3 on Linux CI |
+| (model) unsynced `C` after a killed start | founding lifecycle | step 2: the parent of `C` and `S` synced also when present | found by the model's first run (148 failures), fixed; `runsync`/`lastsync` ablations |
 
-Not folded: N8 (main, pre-existing: the lookup's system fallback; hunt row below, and C7's N9 fix
-removes it from the Quick-start's RPM path). N1-N4, N6, N7 were closed in round 2.
+Class sweep (one name written): sites are every path founding touches, listed in the design's path
+table; each lives in `C/.founding`, `C/founded`, or is `C`/`S` created when absent. The model's
+operator scenario checks every name of `C` and `C/founded` against every crash state.
+
+Not folded: N8 (main, pre-existing; hunt row below). Rounds 2-3 closed B1-B6, N1-N7, N9-N16; their
+"Settled by" mapped to the seed and guard model, now replaced by the rename model.
 
 ## Hunt candidates
 
@@ -70,7 +57,10 @@ removes it from the Quick-start's RPM path). N1-N4, N6, N7 were closed in round 
 
 ## Blocked on
 
-Nothing.
+Nothing. For the lead's attention, two consequences of the subdirectory choice (item 2), recorded
+under Rulings: a start by mistake on an agent, relay or producer host now founds into `C/founded`
+beside that role's files instead of refusing (D1, Lost); and `/etc/detent` becomes `detent` `0755`
+(as in round 2), so the account can replace the root-owned samples and a hand-written main file.
 
 ## Evidence
 
@@ -78,24 +68,29 @@ Nothing.
 |---|---|
 | A1 | `docs/design/quickstart-zero-config.md`: "## First run" |
 | A2 | `docs/design/quickstart-zero-config.md`: "## Changes" |
-| A3 | `docs/design/quickstart-zero-config.md`: "## Security" |
+| A3 | `docs/design/quickstart-zero-config.md`: "## Security"; model job (round 4, below) |
 | A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
 | A5 | D239 (owner): a must for v1.0.0, before the tag |
 
-Jobs, round 3: 261221-190421-f4bed3 at 012d50a5 (the model as committed): passed (exit 0, 29 s): the design 94,648 runs (82,251 of them the
-late-start reads), 0 failures, 8/8 refusal hosts refused naming the file with every entry
-unchanged; each ablation fails: lock 32,401, seed 1,766, order 866, lastsync 14, cleanup 11,723,
-guard (7/8 hosts founded over, files written), readorder 75,144 (a start beside a founding refuses).
-Supersedes the reviewer's probe 261221-184737-8e6432 (its four hosts are among the eight).
+Jobs, round 4: the model job `--for A3` at the revision 4 commit (id recorded in the next commit).
+Local run before it (nice 19, 3 min 54 s): the design 31,294 runs, 0 failures, hosts 25/25,
+operator states 31,954/31,954; each ablation fails: lock 52,579 (ENOENT, mixed), lastsync 30,022
+(served unsynced), runsync 93, readorder 3,290 (refused `S/authority` beside a founding), inplace
+19,310 (partial `C/founded` refused), elsewhere 51,518 (EXDEV), nonempty (8 hosts, 426 states:
+ENOTDIR/ENOTEMPTY instead of a refusal), cleanup (1 host: stray published).
 
-Jobs, round 2: 261221-182509-903e66 at d50ca886, passed (exit 0, 15 s): the design 10,837 runs, 0 failures, the
-lost configuration the only refusal; ablations fail as expected: lock 32,435 (mixed foundings,
-stale clients), seed 1,570 (stale clients), order 746 and lastsync 14 (partial load), cleanup
-10,195 (seed left). Examined: the reviewer's probe 261221-174422-69d1d2.
+macOS rename/flock probe (macOS 15.8.1, APFS, Python, scratch): flock on a directory descriptor
+works and refuses a second (EAGAIN); rename onto an empty directory succeeds with the lock moving
+with the inode; onto a non-empty one ENOTEMPTY, target unchanged. Linux not run here (docker
+broken): C3's test runs it on Linux CI.
+
+Earlier rounds: 261221-190421-f4bed3 (round 3 model), 261221-182509-903e66 (round 2 model), probe
+261221-174422-69d1d2 (D3 cases, still valid at `C/founded/managed.json`). Reviewer's
+261221-192358-28444c failed and was superseded by its rerun 261221-192722-604cd9 (passed).
 
 ## Result
 
-Design only: `docs/design/quickstart-zero-config.md` revision 2 and its model
+Design only: `docs/design/quickstart-zero-config.md` revision 4 and its model
 `docs/design/quickstart-zero-config-model.py`. First run: `detent-authority --daemonize`, `detent
 set NAME DEFINITION`, `detent get NAME`, in user mode or as a system service. Implementation quests
 C1-C7 in its Changes.
@@ -103,26 +98,23 @@ C1-C7 in its Changes.
 ## Rulings I made
 
 - The founding model lives at `docs/design/quickstart-zero-config-model.py`, beside the design, as
-  `dense-distribution-model.py` does: outside the quest's listed file set, the design's own
-  companion; the lead may move it.
-- Founding resumes from a seed (`S/identity/founding.json`) rather than redoing: a redo after a kill
-  between the client files' rename and the main file's would hand a reader that already started an
-  agent tokens and a CA the authority never uses (the model's `seed` ablation).
-- An explicit `--config` naming an absent file stays refused (release 1): the units drop `--config`
-  instead, so a mistyped path never founds.
-- Under `--system` founding creates neither `C` nor `S`: the package does, owned by the account
-  (`/etc/detent` becomes `detent` `0755`); the operator acts as the account (`sudo -u detent`).
-- The founded leaf lives to its CA's notAfter (D7), so no renewal or TLS reload is needed before
-  the tag; online renewal is a later consensus quest lifting Xapiand's `renewal_times`.
-- Homebrew's one service supervises the agent: a stopped agent serves stale values silently, a
-  stopped authority fails `detent set` loudly (exit 75).
-- The founded agent principal is the fixed `agent` (N6).
-- `C`'s guarded names are every name founding writes there plus every name release 1 reads there
-  (`detent-agent.json`, `detent-relay.json`), per the lead's ruling; `S` (macOS `C/state`) and
-  `founding.lock` are not among them.
-- The refusal rows are read once more before step 1, unlocked, in the order `C`'s files,
-  `S/authority`, seed, main file, so a refused start writes nothing (not even `S` or the lock);
-  that order is the only one a concurrent founding cannot trip (the model's `readorder` ablation).
-- The expiry warning is at start only, on every `publisher_tls` certificate (one path for founded
-  and hand-written); a running-time warning needs a timer, which M8 brings.
+  `dense-distribution-model.py` does: outside the quest's listed file set; the lead may move it.
+- Founding's target is the subdirectory `C/founded` in both modes, not `C`: under `--system` the
+  rename writes `C`'s parent (`/etc`), root's, so shipping nothing cannot found; one shape in both
+  modes keeps every default in one place. The lookup gains `C/founded/detent-authority.json` as its
+  last candidate, read only where release 1 refuses.
+- The staging directory has one fixed name, `C/.founding`, and the flock on its descriptor
+  (completion's `lock_owner`, directory mode) is founding's lock; after locking, the name must still
+  name the locked inode, else another start renamed it and this one starts again.
+- The identity moves from `S/identity` into `C/founded/tls` (the RPM sample's layout), so one
+  rename commits everything; the seed is gone (nothing resumes).
+- Founded files name each other relative to the main file (release 1 resolves them so), so the
+  staged bytes are final before the rename.
+- A start running from `C/founded` syncs `C` first, and founding syncs `C`'s and `S`'s parents even
+  when they exist: a killed start may have left either unsynced (the model's first run found it).
+- On a failed write or rename founding removes `C/.founding` (no secret left behind); a kill leaves
+  it for the next start to empty.
+- The founded leaf lives to its CA's notAfter (D7); Homebrew's service supervises the agent; the
+  agent principal is the fixed `agent`; an explicit absent `--config` stays refused; under
+  `--system` founding creates neither `C` nor `S` (rounds 2-3, kept).
 - Session title: this run is a subagent, not a `claude -n` session.
