@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review (round 3, R1-R5 under D244: all 23 jobs passed at f759e47a; awaiting the design re-review)
+State: working (round 4, D245: R1-R4, table first)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,39 +12,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Round 3 (D244, Detent:424df19b; architecture r2 Detent:68de23ef, sections 3.1-3.4 and 4). Main merged
-  (04cecf3f, docs only). The R4 prototype 261222-011852-853c35 is still queued (no log); R4 is proven by
-  this round's own jobs. Open findings it closes: design r4 F1-F3, correctness r3 F1.
+- Round 4 (D245, Detent:fabb7628; architecture r3 Detent:76e42429, section 4 R1-R4; design r5
+  Detent:adfce090 CHANGES). Main merged (5dbfecd0, campaign files only). Round 3 moved to the history
+  file. The architect's probes 261222-054405-51250c, -054406-5f4f4e, -054716-d43cb4: still queued, no
+  log at the start (never rerun); the round's own mutant jobs decide R3.
 
-| Row | Sites | Test | Mutants (each a `--fails-without` job) |
+| Row | Sites | Test | Mutants (each a `--fails-without` job, A8) |
 |---|---|---|---|
-| R1 root helper | `scratch_root NAME` in tests/release/services/scratch.sh (sourced by lib.sh and the scripts that do not source lib.sh); the 12 `mktemp -d "$PWD/.scratch/..."`: compat/ config_selftest, cross_version, record_guard, ctest_mutant_check, comparators_check, prev_mutant, cli_flags, corpus_env, fixtures_mutated, fixture_lib, config_dump; services/unmanaged | test_release_config_selftest gains DUMPER BINDIR: from `ln -s real link; cd link` it runs config_dump.sh's golden check and launch.sh's seven cases, each must PASS | scratch_root_logical (killed by the launch cases) |
-| R2 dump half of D5 out | config_dump.cc get's launch block, `RELEASE_DUMP_ARGV0`; config_dump.py STAND_IN, `argv0:`/`exec:`; inputs.txt's 4 launch rows; get/--reader-validation KEYS `-`; `exclude get env PATH` naming the record; the 36 golden lines | test_release_config_effective; test_release_dumper_hermetic's import check gains fork and execv | dumper_starts (the get role runs start(plan); killed by dumper_hermetic); get_validation_refused (its row, by reading) |
-| R3 launch record | compat/launch.sh (seven cases; `--store CONFIG KNOB` the three store cases), compat/launch_recorder.c (compiled by the script), goldens operator/detent-launch.txt and detent-launch-store.txt; operator.sh runs both | test_release_operator (D9: cross_version.sh:231 runs PREV's operator.sh) | re-pointed: get_launch_no_path, launch_drops_generation_dir, launch_sibling_ignored, start_scrubs_environment, launch_reader_validation_dropped; new: get_never_starts, start_unsets_locations, start_unsets_managed_config, start_drops_generation_dir, get_starts_under_system, get_starts_without_managed, get_starts_with_value, get_starts_on_missing |
-| R4 managed run | `process::managed_run(settings, args)` (main.cc, ifndef DETENT_READER): file, directory, open mode, `--system`, ManagedSettings (moved to config.hh); run_agent calls it; the dumper's managed role takes `- --managed FILE [ARGS]`, parses with `process::load`, prints `directory` and `open_mode`; the agent role's shutdown timeout through its part `managed_settings` | test_release_config_effective: rows managed/--system (artifact_mode=420) and managed/--initialize-managed (open_mode); correctness r3's differential.sh rerun at the head (207 vectors equal main's) | managed_system_default; managed_run_ignores_system, managed_run_ignores_initialize, managed_run_other_directory, managed_settings_drops_timeout |
-| R5 doc | docs/mechanisms/operator-input-freeze.md: Boundary per 3.4, 3.2's table, the consumers' census with its last column | the docs check | none |
+| R1 agent role reads managed_run | config_dump.cc agent role: its `managed_settings(p, args)` call goes; `managed_run(p, args)` once, `process.shutdown_timeout_ms` and new `process.detach` from `.settings`; its refusal (none:agent, no managed source) printed as `process.managed_run=refused: <main's message>` in place of the two; `process.daemonize` stays load's | test_release_config_effective: agent/--daemonize KEYS gain `process.detach`; agent/--shutdown-timeout-ms and agent/key:shutdown_timeout_ms keep theirs; none:agent rows that place a managed file gain both lines; differential.sh rerun (A 207/207; B differs only on `agent agent-plain.json` with no DETENT_MANAGED_CONFIG) | managed_run_default_settings, managed_settings_ignores_daemonize (design r5's r5/patches/); managed_settings_drops_timeout stays killed |
+| R2 max_clients_explicit | config_dump.cc authority and relay roles: `process.max_clients_explicit`; inputs.txt rows authority/--max-clients:minimal and relay/--max-clients:minimal on the minimal bases, KEYS `process.max_clients process.max_clients_explicit` | test_release_config_effective (full bases print true, minimal false) | authority_max_clients_implicit, relay_max_clients_implicit (r5/patches/) |
+| R3 loader copies | config_dump.cc managed role: `view_limits.records`, `.namespaces`, `.strings`, `.overrides` (configuration.cc:186-189); authority role: `configuration` (node.configuration.configuration, service_options.cc:239); KEYS of managed/key:image_limits.records, .namespaces, .string_bytes, .overrides and authority/key:group gain them | test_release_config_effective | managed_view_records_copy, managed_view_namespaces_copy, managed_view_strings_copy, managed_view_overrides_copy, authority_configuration_group_copy (architecture r3's patches/) |
+| R4 doc | operator-input-freeze.md: the Boundary over fields (3.3), the census of fields (3.2) beside the census of consumers, D3's agent-role sentence, consumers' rows (run_managed's own loader call: design r5 N1) | the docs check; the design re-review counts fields | none |
 
-  Classes (one line each) and their sites:
-  - design r4 F1/F2 (class: every accepted input has a check that holds it; site: the launch): the
-    record holds start whole (argv, environment, started or not) on the shipped binary; F1's sites are
-    argv (sibling-every-flag), environment (environment, file-under-home), program (path-bare,
-    sibling-relative-default); F2's are the condition's three terms (no-start-system,
-    no-start-no-managed, store cases).
-  - design r4 F3 (class: every parsed value main passes on is the dump's through main's own call;
-    sites: run_managed's four arguments and ManagedSettings): R4's function, a mutant per argument.
-  - correctness r3 F1 (class: placeholders are deterministic on every host; sites: every harness root
-    handed to a shipped binary or a golden, the 12 mktemp sites): R1's helper.
-
-- Coded R1-R5 (d4189512; mutants eb27bc5a). Probe 261222-021536-d930f2: the managed/--system row on
-  full/managed.json did not change artifact_mode (full sets 384); the row's base is minimal/. Probe
-  261222-033611-348933 recorded the goldens (config-effective: 36 lines out, 13 in; detent-launch.txt 7
-  cases, detent-launch-store.txt 3; detent-get.txt unchanged) and passed 13 of 13 release ctests. Was: scratch.sh
-  and the 12 sites; the dumper's launch out, its import check with fork/execv*/posix_spawn* and the managed
-  role's root refusal; launch.sh, launch_recorder.c, operator.sh's two calls; managed_settings and
-  managed_run in main.cc (ManagedSettings moved to config.hh), the managed role on `- --managed FILE`,
-  rows managed/--system and managed/--initialize-managed; the doc's Boundary, D3, D5, the dumper's own
-  derivations, the census of consumers; README rows. Mutant patches come from
-  .scratch/detent/rc5-operator-values/mkmutants3.py (and mkmutants.py for the five re-pointed) after commit.
+  Class (design r5 F1, F2; architecture r3 section 2), one line: every field of what main's own calls
+  return (`parse`, `load`, `managed_run`, the three loaders) is a dump line read from that value, or is
+  outside by one of four criteria the doc states. Sites: ManagedRun.settings (detach, shutdown_timeout:
+  R1), authority and relay Settings.max_clients_explicit (R2), ManagedOptions view_limits' four copies
+  and ServiceOptions node.configuration.configuration (R3); every other field is in the doc's census (R4).
 
 ## Next
 
@@ -114,8 +98,8 @@ Open: design re-review; main's glue and run(configure(...)) stay operator-input-
   perl: FreeBSD's base has none); a 30 s watchdog ends a get that would wait for a generation.
 - Round 3 R4: `managed_run` holds run_agent's `!managed` refusal (its precondition) and calls
   `managed_settings` (detach, shutdown timeout); `--system` with `--daemonize` stays in run_agent, so the
-  checks run in main's order. The agent role prints the shutdown line through `managed_settings`, so
-  none:agent keeps its line and differential.sh's part B is unchanged. In a build without the managed
+  checks run in main's order. (Its second half, the agent role's own `managed_settings` call keeping
+  none:agent's shutdown line, is overruled by D245: round 4 R1.) In a build without the managed
   agent, a bad shutdown timeout is now refused before "managed agent support is disabled" (an error text
   in a build release 1 does not ship).
 
