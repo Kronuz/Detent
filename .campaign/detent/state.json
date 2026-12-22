@@ -17286,6 +17286,28 @@
         "todo": "82726769"
       },
       "text": "to do, critical path first:\ntodo: resume state-door (its journal waits on jobs 261222-145605-d84dbf, 261222-145609-514b07, 261222-145613-375162, 261222-145617-7eb2ec, 261222-145621-a20401, 261222-145656-c4e411 and 261222-145701-03518d, which passed 0 min ago; new): `campaign status state-door`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T16:29:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T16:29:15",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1473",
+      "items": {
+        "agent-default-source": "agent-default-source",
+        "authority-founding": "authority-founding"
+      },
+      "settles": {
+        "start": [
+          "agent-default-source",
+          "authority-founding"
+        ]
+      },
+      "text": "state-door landed: unlocks agent-default-source; authority-founding"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -18651,6 +18673,8 @@
     "authority-founding": {
       "accepted": {},
       "after": [],
+      "base": "3cfd507857b2067a0cfd4c8b7c5fd721f081bc58",
+      "branch": "quest/detent/authority-founding",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -18686,9 +18710,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Authority founding by directory state through the door: one rename onto S/founded",
-      "updated": "2026-12-22T00:33:53"
+      "updated": "2026-12-22T16:31:32",
+      "worktree": "../Detent-wt/detent/authority-founding"
     },
     "authority-native-sync-timing": {
       "accepted": {},
