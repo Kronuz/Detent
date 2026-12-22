@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: waiting on jobs 261222-111503-5cb9dd 261222-111505-ade51e 261222-111508-ca1eab 261222-111510-beab46 261222-111512-490605 261222-111515-6d92f9 261222-111517-07f193
+State: ready for review (round 6 at b447a46b: correctness r5 F1-F3 by D246; every job passed)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read round 6's jobs and r5's three probes whole; then the lead's re-review.
+1. The lead's correctness re-review of round 6 (b447a46b); fold findings by id.
 
 F1's class, "a mutant is killed only by a FAIL on a value or record line; a precondition failure gives
 no verdict". Round 6's sweep of the scored scripts (operator.sh, launch.sh, config_selftest.sh,
@@ -65,10 +65,10 @@ fails-without result that still holds.
 
 | Criterion | Evidence |
 |---|---|
-| A4 | 261222-094603-cdc058 |
-| A8 | 261222-094603-cdc058, 261222-094605-dd7dd3; fails without: 261222-094607-f02b93, 261222-094610-83ebcd, 261222-094612-a46b56, 261222-094614-2b0a29, 261222-094616-fa56ea, 261222-094618-217931, 261222-094620-453e93, 261222-094622-ace622, 261222-094624-16875c, 261222-094626-d934bd, 261222-094628-173b82, 261222-094630-357ed9, 261222-094633-b45c2f |
+| A4 | 261222-111503-5cb9dd |
+| A8 | 261222-111503-5cb9dd, 261222-111505-ade51e; fails without: 261222-094607-f02b93, 261222-094610-83ebcd, 261222-094612-a46b56, 261222-094614-2b0a29, 261222-094616-fa56ea, 261222-094618-217931, 261222-094620-453e93, 261222-094622-ace622, 261222-094624-16875c, 261222-094626-d934bd, 261222-094628-173b82, 261222-094630-357ed9, 261222-094633-b45c2f, 261222-111508-ca1eab, 261222-111510-beab46, 261222-111512-490605, 261222-111515-6d92f9, 261222-111517-07f193 |
 
-Round 6, pending at 65a9dac9 (code b447a46b): suite 261222-111503-5cb9dd (A4); mutant_selftest.sh
+Round 6 at 65a9dac9 (code b447a46b), each read: suite 259 of 259; V0 survives, V1-V6 each 126 on its own setup line; launch_child_stderr killed on the missing stand-in line, get_exit_failed_start on `exit 2`, the three harness mutants each on its own H case. Jobs: suite 261222-111503-5cb9dd (A4); mutant_selftest.sh
 V0-V6 261222-111505-ade51e (A8); fails-without (A8): launch_child_stderr 261222-111508-ca1eab and
 get_exit_failed_start 261222-111510-beab46 (test_release_operator); setup_logger_sources_coverage
 261222-111512-490605, setup_logger_sources_no_getenv_value 261222-111515-6d92f9 and
