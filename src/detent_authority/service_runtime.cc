@@ -79,9 +79,12 @@ std::optional<std::string> fenced_reason(kronuz::consensus::Actions &actions) {
 }
 // `what` and the reason a fenced worker reports once, after its other actions. A store that an IO
 // failure fenced has no reason until the worker's next turn reports it, so that turn runs here.
-std::string fence_reason(Node &node, std::string what) {
+// `drained` are actions the caller already took from the node, which may hold the Fenced.
+std::string fence_reason(Node &node, std::string what, kronuz::consensus::Actions drained = {}) {
 	auto actions = node.take_network_actions();
-	auto reason = fenced_reason(actions);
+	auto reason = fenced_reason(drained);
+	if (!reason)
+		reason = fenced_reason(actions);
 	if (!reason)
 		node.worker().run_one({0, 0});
 	for (unsigned turn = 0; !reason && turn < 3; ++turn) {
@@ -1028,9 +1031,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				CommandWorkBudget budget;
 				node.service({0, election_delay()}, budget);
 				dispatch(owned_node);
-				node.take_network_actions();
+				auto drained = node.take_network_actions();
 				if (node.worker().fenced()) {
-					throw std::runtime_error(fence_reason(node, "authority storage initialization fenced"));
+					throw std::runtime_error(
+						fence_reason(node, "authority storage initialization fenced", std::move(drained)));
 				}
 				// Once ready, the I/O in flight is not this step's to wait on.
 				if (!node.worker().ready() && idle(budget))
