@@ -53671,20 +53671,51 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-22T00:33:06",
+          "ci_skipped": "since CI went green at baeae03e (run 50965374018) the branch changed only docs/design and .campaign, which ci.yml's paths-ignore skips, so no CI run exists or would run for this head",
+          "commit": "62d011b47c2b58815e7107b1717af54de0865794",
+          "criteria": {
+            "A1": "`docs/design/quickstart-zero-config.md`: \"## First run\"",
+            "A2": "`docs/design/quickstart-zero-config.md`: \"## Changes\"",
+            "A3": "`docs/design/quickstart-zero-config.md`: \"## Security\", \"## Readers and creators of the state directory\"; model job 261221-235715-a7913e (revision 9)",
+            "A4": "`docs/design/quickstart-zero-config.md`: \"## Quick-start\"",
+            "A5": "D239 (owner): a must for v1.0.0, before the tag"
+          },
+          "evidence": [
+            {
+              "cmd": "test -s docs/design/quickstart-zero-config.md",
+              "commit": "987e06bf44ba53ef66855bdc72026b046f5c5062",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-002635-64d56c",
+              "level": "none",
+              "seconds": 2.9,
+              "state": "done",
+              "what": "quickstart-zero-config check docs at 987e06bf44ba"
+            }
+          ],
+          "final": true,
+          "from": "3cdaa36d18c32e0661a8ef90363f3bc0ecb7aa01",
+          "reason": "",
+          "tested": "987e06bf44ba53ef66855bdc72026b046f5c5062"
+        }
+      ],
       "lenses": [
         "design"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "off_release": "design runs now; whether it lands before the v1.0.0 tag is the owner's (A5, D238)",
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "review",
+      "status": "landed",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-22T00:25:42",
-      "worktree": "../Detent-wt/detent/quickstart-zero-config"
+      "updated": "2026-12-22T00:33:09",
+      "worktree": ""
     },
     "rc1-integration": {
       "accepted": {},
