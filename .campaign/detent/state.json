@@ -62601,7 +62601,13 @@
         "src/detent_local/directory.cc",
         "src/detent_authority/main.cc",
         "tests/detent_cli/**",
-        ".github/workflows/rpm.yml"
+        ".github/workflows/rpm.yml",
+        "src/CMakeLists.txt",
+        "src/detent_local/CMakeLists.txt",
+        "tests/CMakeLists.txt",
+        "tests/release/**",
+        "docs/mechanisms/operator-input-freeze.md",
+        "docs/mechanisms/state-door.md"
       ],
       "landed": [],
       "lenses": [
@@ -62618,7 +62624,7 @@
       "risk": "high",
       "status": "active",
       "title": "The state-directory door: one way to S, R1 refuses root, R2 checks the descriptor",
-      "updated": "2026-12-22T11:45:14",
+      "updated": "2026-12-22T12:22:12",
       "worktree": "../Detent-wt/detent/state-door"
     },
     "strata-close-flush-both-devices": {
