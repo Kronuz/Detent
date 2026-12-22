@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review (round 6 at b447a46b: correctness r5 F1-F3 by D246)
+State: waiting on jobs 261222-111503-5cb9dd 261222-111505-ade51e 261222-111508-ca1eab 261222-111510-beab46 261222-111512-490605 261222-111515-6d92f9 261222-111517-07f193
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -67,6 +67,13 @@ fails-without result that still holds.
 |---|---|
 | A4 | 261222-094603-cdc058 |
 | A8 | 261222-094603-cdc058, 261222-094605-dd7dd3; fails without: 261222-094607-f02b93, 261222-094610-83ebcd, 261222-094612-a46b56, 261222-094614-2b0a29, 261222-094616-fa56ea, 261222-094618-217931, 261222-094620-453e93, 261222-094622-ace622, 261222-094624-16875c, 261222-094626-d934bd, 261222-094628-173b82, 261222-094630-357ed9, 261222-094633-b45c2f |
+
+Round 6, pending at 65a9dac9 (code b447a46b): suite 261222-111503-5cb9dd (A4); mutant_selftest.sh
+V0-V6 261222-111505-ade51e (A8); fails-without (A8): launch_child_stderr 261222-111508-ca1eab and
+get_exit_failed_start 261222-111510-beab46 (test_release_operator); setup_logger_sources_coverage
+261222-111512-490605, setup_logger_sources_no_getenv_value 261222-111515-6d92f9 and
+setup_carry_noop_unchecked 261222-111517-07f193 (test_release_harness_selftest).
+r5's probes, still queued: 261222-103655-57069e, 261222-103656-c54ca3, 261222-104916-4e9391.
 
 Round 2's examined jobs: the history file (round 2 follow-up).
 

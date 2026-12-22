@@ -259,3 +259,11 @@ variables, cwd, umask, descriptors. Mutants (each test_release_operator): get_st
 launch_sibling_canonical, launch_argv_order (r4's, as is), launch_child_chdir (r4's M4),
 launch_child_umask, launch_child_fd_leak.
 
+## Round 5's Result (moved in round 6)
+
+Round 5 (428f5859): F1 verdict.sh's `fail_verdict` (any setup line is no verdict), sourced by
+mutant.sh; wrappers in operator.sh and config_selftest.sh print the child's lines; count lines lose
+FAIL; cli_flags.sh marks setup. Tests: test_release_harness_selftest (ctest) and mutant_selftest.sh
+(V0-V2, a job). F2 launch_recorder.c records each exec whole (image, argv, cwd, umask, descriptors,
+sorted environment, a `start` per exec); launch.sh's 13 + 3 cases and the inputs table in
+docs/mechanisms/operator-input-freeze.md D5. F4 `CDPATH='' cd` in scratch_root. N1, N2: census rows.
