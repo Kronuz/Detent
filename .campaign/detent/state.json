@@ -37209,17 +37209,46 @@
         "tests/docs/CMakeLists.txt"
       ],
       "hunt": "test_unprefixed_api is a weak regression guard",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-22T15:14:56",
+          "ci_skipped": "GitHub hosted macOS arm64 runners unavailable all day: ci/macos-arm64 never acquired a runner and bindings-macos-15 was cancelled; every other leg green at 7c8f3251 (run 51166714849); suite 261222-144757-bccb1c and guard 261222-144752-4a8ef4 passed",
+          "commit": "d4f0803cbc3f5fae83e205941f1c8b5ef46c7303",
+          "criteria": {
+            "A1": "261222-144752-4a8ef4",
+            "A2": "261222-144757-bccb1c",
+            "A3": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "f067e23cb86303eb0f12a2ebaaf9971bf3a7a204",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-144757-bccb1c",
+              "level": "light",
+              "seconds": 1332.9,
+              "state": "done",
+              "what": "hunt-unprefixed-guard check suite at f067e23cb863"
+            }
+          ],
+          "final": true,
+          "from": "8668ea33542c330fb582a9fc57675840d52d0791",
+          "reason": "",
+          "tested": "7c8f3251505637358d0ed11967f2c1abe05eaebc"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "test_unprefixed_api catches every unprefixed API spelling",
-      "updated": "2026-12-22T14:42:42",
-      "worktree": "../Detent-wt/detent/hunt-unprefixed-guard"
+      "updated": "2026-12-22T15:15:24",
+      "worktree": ""
     },
     "install-no-rpm-tooling": {
       "accepted": {},
