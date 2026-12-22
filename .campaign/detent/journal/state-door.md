@@ -1,6 +1,6 @@
 # state-door: journal
 
-State: ready for review
+State: waiting on jobs 261222-124444-b49d31 261222-124447-609f57 261222-124459-7f9573 261222-124502-4bb385 261222-124504-05ccfb 261222-124506-9c92b1 261222-124508-d1850b 261222-124510-7f8b77 261222-124512-fae204 261222-124515-7c0dbd 261222-124517-7f05d5 261222-124519-264c7f 261222-124521-513e93
 Quest: .campaign/detent/quests/state-door.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -52,6 +52,14 @@ One entry (a `-` bullet) per step, newest last; the live part stays under about 
   move), asked in msg-1469. Merged main (80beb695). Freeze doc: the door's rows added (census of
   consumers, door census). test_state_door skips as root (77, stated): root's cases are the
   container's.
+
+- Round 1 jobs at e3cd6ebf: A2 suite 261222-124444-b49d31; A1 plain test 261222-124447-609f57;
+  A1 fails-without, one per mutant: no_fstat 261222-124459-7f9573, no_owner 261222-124502-4bb385,
+  no_mode 261222-124504-05ccfb, follow 261222-124506-9c92b1, no_directory 261222-124508-d1850b,
+  system_unchecked 261222-124510-7f8b77, provision_root 261222-124512-fae204, throwing_locate
+  261222-124515-7c0dbd, root_line 261222-124517-7f05d5; A3 census against main's
+  (261222-122015-0f7799, 261222-122016-fe1be6 at c1794e45) 261222-124519-264c7f; A3 release
+  goldens 261222-124521-513e93. Branch pushed for CI (rpm.yml state-door job: A1's container half, A4).
 
 ## Next
 
