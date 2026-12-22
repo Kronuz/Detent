@@ -18,18 +18,28 @@ read-only to the service account in system mode, and checks:
   late      a second start whose three unlocked reads fall at any three steps of a first founding.
   hosts     every operator-state host of design rounds 2 to 4 (twelve, the four `.new` names among
             them), `S/founded` as an operator's file, link, non-empty directory or empty directory,
-            leftover staging directories, the RPM's samples, and system mode without `C` or `S`.
+            leftover staging directories, the RPM's samples, system mode without `C` or `S`, and
+            `S/authority.history` without `S/authority` (N22).
+  principal root's `--system` start beside the account's `S` (N21), then the unit's start.
   operator  every crash state of a first founding (kill and power), plus an operator's file at each
             name of `C`, of `S` and of `S/founded` it lacks, then a start.
+  macOS     kill, power, hosts and operator again with macOS's user layout, `S` = `C/state`
+            (`config.cc:59-60`), created by release 1's `provision_directory` (N23).
+  readers   every program that reads `S` or `S/founded` (authority start and `--status`, the agent,
+            `detent get`, `detent-agent --status`, `detent set`), by `S`'s owner, another local
+            user and root, in each mode, `HOME` set or not, against release 1 (B9, B10).
 
 Invariants: a start ends running or refused naming one entry; founding writes nothing under `C`
-(not even `C` itself). Running, `S/founded` holds exactly the
-founded names of one founding (an operator's later file aside), no staging entry is left, the store
-`S/authority` is that founding's, every client file a living reader saw holds the committed values,
-and the authority serves only once its configuration is durable. Refused, every entry is as it was
-and nothing was written. An operator's file is never changed. Each design choice is removed in turn
-(`--ablate`) to show the check that fails without it. Exits 0 when the design holds and every
-ablation breaks it. Stdlib only; run with `python3 -I`.
+(macOS user mode: nothing but `C` itself and `S` within it, `provision_directory`'s). Running,
+`S/founded` holds exactly the founded names of one founding (an operator's later file aside), each
+`0600`, no staging entry is left, the store `S/authority` is that founding's, every client file a
+living reader saw holds the committed values, and the authority serves only once its configuration
+is durable. Refused, every entry is as it was and nothing was written. An operator's file is never
+changed. Readers: a reader outside `S`'s owner never needs `S`, an unreachable `S` is absence and
+never an error, every answer release 1 gives on a host it can have is kept, and only `S`'s owner
+founds or reads the founded files. Each design choice is removed in turn (`--ablate`) to show the
+check that fails without it. Exits 0 when the design holds and every ablation breaks it. Stdlib
+only; run with `python3 -I`.
 """
 
 from __future__ import annotations
@@ -40,9 +50,7 @@ import random
 import sys
 from collections.abc import Generator, Iterator
 
-C, S, R = "C", "S", "R"  # configuration, state and runtime directories
-T, G = f"{S}/founded", f"{S}/.founding"
-AUTH = f"{S}/authority"
+C, R = "C", "R"  # configuration and runtime directories
 HAND_MAIN = f"{C}/detent-authority.json"  # release 1's hand-written main file
 IDENTITY = ("ca.key", "node.key", "ca.pem", "node.pem")
 CONFIG = (
@@ -52,8 +60,7 @@ CONFIG = (
     "detent-authority.json",
 )
 FOUNDED = frozenset(CONFIG) | {"tls"} | {f"tls/{n}" for n in IDENTITY}
-MAIN = f"{T}/detent-authority.json"
-CLIENT = (f"{T}/managed.json", f"{T}/producer.json")
+ACCOUNT = "account"  # S's owner: the user, or the service account under --system
 
 OPERATOR = ("operator", "prod")
 ABLATIONS = [
@@ -67,16 +74,31 @@ ABLATIONS = [
     "nonempty",  # a non-empty S/founded admitted
     "cleanup",  # a leftover staging directory not emptied
     "inconfig",  # revision 4: staged in C/.founding, renamed onto C/founded
+    "history",  # N22: the lost-configuration row reads S/authority alone
+    "certmode",  # N19: the certificates at 0644 through the identity's one PosixIO
+    "owner",  # N21: S read and founded by a caller that does not own it
+    "b9",  # under --system, the generation directory defaults only behind D3's gate in S
+    "b10",  # release 1's idiom: an unlocatable or unsearchable S throws
 ]
 
+# The layout: S, the founded and staging names, the store; set by set_layout.
+S, T, G, AUTH, HIST, MAIN = "S", "", "", "", "", ""
+CLIENT: tuple[str, ...] = ()
+MACOS = False
 
-def set_layout(ablate: str) -> None:
-    """The founded and staging names: in `S`, or in `C` under the `inconfig` ablation (revision 4)."""
-    global T, G, MAIN, CLIENT
+
+def set_layout(ablate: str, macos: bool = False) -> None:
+    """`S` beside `C`, or macOS user mode's `C/state`; founded and staging names in `S`, or in `C`
+    under the `inconfig` ablation (revision 4)."""
+    global S, T, G, AUTH, HIST, MAIN, CLIENT, MACOS
+    MACOS = macos
+    S = f"{C}/state" if macos else "S"
     home = C if ablate == "inconfig" else S
     T, G = f"{home}/founded", f"{home}/.founding"
+    AUTH, HIST = f"{S}/authority", f"{S}/authority.history"
     MAIN = f"{T}/detent-authority.json"
     CLIENT = (f"{T}/managed.json", f"{T}/producer.json")
+    layout_hosts()
 
 
 _inodes = itertools.count(1)
@@ -138,7 +160,8 @@ class FS:
 
     def __init__(self, entries: dict[str, object]) -> None:
         self.entries = {
-            p: (("dir", next(_inodes)) if v == "dir" else v) for p, v in entries.items()
+            p: (("dir", next(_inodes), ACCOUNT) if v == "dir" else v)
+            for p, v in entries.items()
         }
         self.durable = dict(self.entries)
         self.pending: dict[str, list[Op]] = {}
@@ -146,6 +169,7 @@ class FS:
         self.violations: list[str] = []
         # directories the account cannot change
         self.readonly: frozenset[str] = frozenset()
+        self.euid = ACCOUNT  # the starting process's effective user
         self.observe()
 
     def clone(self) -> FS:
@@ -155,6 +179,7 @@ class FS:
         other.seen = {n: set(v) for n, v in self.seen.items()}
         other.violations = list(self.violations)
         other.readonly = self.readonly
+        other.euid = self.euid
         return other
 
     def observe(self) -> None:  # a reader may open a client file at any moment
@@ -168,7 +193,9 @@ class FS:
     def record(self, directory: str, op: Op) -> None:
         kind, path, arg = op
         for name in (path, str(arg)) if kind == "rename" else (path,):
-            if under(name, C):
+            # macOS user mode: provision_directory creates C and S = C/state when absent
+            mine = MACOS and (under(name, S) or (kind == "put" and name == C))
+            if under(name, C) and not mine:
                 self.violations.append("founding wrote " + name)
         self.pending.setdefault(directory, []).append(op)
         self.observe()
@@ -181,7 +208,7 @@ class FS:
         """An operator's durable entry, its missing ancestors created: not founding's write."""
         for d in ancestors(path)[1:]:
             if d not in self.entries:
-                self.entries[d] = self.durable[d] = ("dir", next(_inodes))
+                self.entries[d] = self.durable[d] = ("dir", next(_inodes), ACCOUNT)
         self.entries[path] = self.durable[path] = value
 
     def put(self, path: str, value: object) -> None:
@@ -192,7 +219,7 @@ class FS:
         self.record(parent(path), ("put", path, value))
 
     def mkdir(self, path: str) -> None:
-        self.put(path, ("dir", next(_inodes)))
+        self.put(path, ("dir", next(_inodes), self.euid))
 
     def remove(self, path: str) -> None:
         if self.children(path):
@@ -249,7 +276,7 @@ class FS:
             }
             after = FS({})
             after.entries, after.durable = dict(state), dict(state)
-            after.readonly = self.readonly
+            after.readonly, after.euid = self.readonly, self.euid
             after.violations = list(
                 self.violations
             )  # readers die with the host; what served stays
@@ -259,13 +286,15 @@ class FS:
 Step = Generator[str, None, str]
 
 
-def mkdir_synced(fs: FS, path: str) -> Step:
-    """Creates `path` if absent and syncs its parent either way: a killed start's mkdir is unsynced."""
-    if path not in fs.entries:
-        fs.mkdir(path)
-        yield "mkdir " + path
-    fs.sync(parent(path))
-    yield "sync " + parent(path)
+def provision(fs: FS, path: str) -> Step:
+    """release 1's provision_directory (`directory.cc:65-133`): each missing component of `path`
+    created, each parent synced either way, since a killed start's mkdir may be unsynced."""
+    for d in [*ancestors(path)[1:], path]:
+        if d not in fs.entries:
+            fs.mkdir(d)
+            yield "mkdir " + d
+        fs.sync(parent(d))
+        yield "sync " + parent(d)
     return "ok"
 
 
@@ -279,13 +308,15 @@ def rmtree(fs: FS, directory: str) -> Step:
     return "ok"
 
 
-def publish(fs: FS, directory: str, files: list[tuple[str, object]]) -> Step:
-    """consensus join_detail::publish: stage each `<name>.new`, rename each, the last after a sync."""
-    for (
-        path,
-        value,
-    ) in files:  # stage removes a leftover `.new`, then creates it exclusively
-        fs.put(path + ".new", value)
+def publish(
+    fs: FS, directory: str, files: list[tuple[str, tuple[str, str]]], mode: int
+) -> Step:
+    """consensus join_detail::publish through one PosixIO, every file at its one `mode`: stage
+    each `<name>.new`, rename each, the last after a sync."""
+    for path, value in files:  # stage removes a leftover `.new`, creates it exclusively
+        if path.endswith(".key") and mode & 0o077:
+            raise FsError("EPERM")  # stage refuses a key at group or other access
+        fs.put(path + ".new", (*value, mode))
         yield "stage " + path
     for i, (path, _) in enumerate(files):
         if i and i + 1 == len(files):
@@ -299,18 +330,25 @@ def publish(fs: FS, directory: str, files: list[tuple[str, object]]) -> Step:
 
 
 def table(fs: FS, system: bool, ablate: str) -> Step:
-    """D1's rows: S/authority, then the hand-written main file, then S/founded, in that order."""
+    """D1's rows: S's owner, the store's two names, the hand-written main file, then S/founded."""
+    state = fs.entries.get(S)
+    if is_dir(state) and state[2] != fs.euid and ablate != "owner":  # type: ignore[index]
+        return f"refused {S} owned by {state[2]}"  # type: ignore[index]
     reads = ["authority", "hand", "target"]
     if ablate == "readorder":
         reads.reverse()
+    store = (AUTH,) if ablate == "history" else (AUTH, HIST)
     seen: dict[str, object] = {}
     for read in reads:
         if read == "authority":
-            seen[read] = any(p.startswith(AUTH + "/") for p in fs.entries)
+            seen[read] = next((d for d in store if fs.children(d)), None)
         elif read == "hand":
             seen[read] = HAND_MAIN in fs.entries
         else:
-            seen[read] = (fs.entries.get(T), fs.children(T))
+            target = fs.entries.get(T)
+            if is_dir(target) and target[2] != fs.euid and fs.euid != "root":  # type: ignore[index]
+                return "error EACCES"  # another's 0700 directory
+            seen[read] = (target, fs.children(T))
         yield "read " + read
     if seen["hand"]:
         return "hand"
@@ -318,7 +356,7 @@ def table(fs: FS, system: bool, ablate: str) -> Step:
     if MAIN in kids:
         return "founded"
     if seen["authority"]:
-        return "refused " + AUTH
+        return f"refused {seen['authority']}"
     if target is not None and ablate != "nonempty":
         if not is_dir(target):
             return "refused " + T
@@ -336,9 +374,13 @@ def serve(fs: FS) -> Step:
         a not in fs.durable for a in ancestors(MAIN)
     ):
         fs.violations.append("served a configuration a power loss can lose")
-    if AUTH not in fs.entries:
-        fs.mkdir(AUTH)
-        yield "mkdir " + AUTH
+    if (
+        AUTH not in fs.entries or HIST not in fs.entries
+    ):  # both, then S synced, then either written
+        for d in (AUTH, HIST):
+            if d not in fs.entries:
+                fs.mkdir(d)
+                yield "mkdir " + d
         fs.sync(S)
         yield "sync " + S
     if f"{AUTH}/log" not in fs.entries:
@@ -374,9 +416,9 @@ def found(
     held: int | None = None
     try:
         if ablate == "inconfig":  # revision 4 created C in user mode
-            yield from mkdir_synced(fs, C)
+            yield from provision(fs, C)
         if not system:
-            yield from mkdir_synced(fs, S)
+            yield from provision(fs, S)
         while (
             True
         ):  # the flock on the staging directory, held on the inode its name still names
@@ -416,8 +458,13 @@ def found(
         if tls not in fs.entries:
             fs.mkdir(tls)
             yield "mkdir " + tls
-        yield from publish(fs, tls, [(f"{tls}/{n}", (n, vid)) for n in IDENTITY])
-        yield from publish(fs, stage, [(f"{stage}/{n}", (n, vid)) for n in CONFIG])
+        certificates = 0o644 if ablate == "certmode" else 0o600
+        yield from publish(
+            fs, tls, [(f"{tls}/{n}", (n, vid)) for n in IDENTITY], certificates
+        )
+        yield from publish(
+            fs, stage, [(f"{stage}/{n}", (n, vid)) for n in CONFIG], 0o600
+        )
         if stage != T:
             fs.rename(stage, T)
             yield "rename onto " + T
@@ -474,6 +521,11 @@ def check(fs: FS, outcome: str) -> list[str]:
             "load: files of different foundings or missing "
             + repr(sorted(map(str, vids)))
         )
+    if any(
+        isinstance(v, tuple) and not is_dir(v) and len(v) > 2 and v[2] != 0o600
+        for v in values
+    ):
+        bad.append("a founded file not 0600")
     extra = [
         p
         for p in fs.children(T)
@@ -615,119 +667,156 @@ def scenario_late(initial: FS, ablate: str) -> tuple[int, list[str]]:
     return runs, failures
 
 
-BASE = {"": "dir", C: "dir", S: "dir", R: "dir"}
-P_NAMES = [
-    f"{C}/{n}"
-    for n in (
-        "managed.json",
-        "producer.json",
-        "authority-secrets.json",
-        "detent-agent.json",
-        "detent-relay.json",
-        "detent-authority.json.new",
-        "authority-secrets.json.new",
-        "managed.json.new",
-        "producer.json.new",
-    )
-]
-T_NAMES = [
-    f"{T}/{n}"
-    for n in (
-        "detent-authority.json.new",
-        "authority-secrets.json",
-        "managed.json",
-        "producer.json",
-        "managed.json.new",
-        "tls/ca.key",
-    )
-]
-S_NAMES = [f"{S}/agent/owner.lock", f"{S}/producer/0123", f"{S}/detent-authority.json"]
-AGENT_STORE = {S: "dir", f"{S}/agent": "dir", f"{S}/agent/owner.lock": "x"}
+BASE: dict[str, object] = {}
+P_NAMES: list[str] = []
+T_NAMES: list[str] = []
+S_NAMES: list[str] = []
+AGENT_STORE: dict[str, object] = {}
+HOSTS: dict[str, tuple[dict[str, object], str, bool]] = {}
 
-# name: (entries, expected outcome, system mode); "run" means founded cleanly.
-HOSTS: dict[str, tuple[dict[str, object], str, bool]] = {
-    "lost configuration": (
-        {**BASE, AUTH: "dir", f"{AUTH}/log": "x"},
-        "refused " + AUTH,
-        False,
-    ),
-    "user agent host": ({**BASE, f"{C}/managed.json": OPERATOR}, "run", False),
-    "user agent host with its store": (
-        {**BASE, f"{C}/managed.json": OPERATOR, **AGENT_STORE},
-        "run",
-        False,
-    ),
-    "system agent host": (
-        {
-            **BASE,
-            f"{C}/managed.json": OPERATOR,
-            f"{C}/detent-agent.json": OPERATOR,
-        },
-        "run",
-        True,
-    ),
-    "producer host": ({**BASE, f"{C}/producer.json": OPERATOR}, "run", False),
-    "agent main file only": (
-        {**BASE, f"{C}/detent-agent.json": OPERATOR},
-        "run",
-        False,
-    ),
-    "relay host": ({**BASE, f"{C}/detent-relay.json": OPERATOR}, "run", False),
-    "secrets only": ({**BASE, f"{C}/authority-secrets.json": OPERATOR}, "run", False),
-    **{
-        f"operator's {n}": ({**BASE, f"{C}/{n}": OPERATOR}, "run", False)
+
+def layout_hosts() -> None:
+    """The operator-state names and hosts of the current layout, D1's names in `S`."""
+    global BASE, P_NAMES, T_NAMES, S_NAMES, AGENT_STORE, HOSTS
+    F, ST = f"{S}/founded", f"{S}/.founding"
+    BASE = {"": "dir", C: "dir", S: "dir", R: "dir"}
+    P_NAMES = [
+        f"{C}/{n}"
         for n in (
+            "managed.json",
+            "producer.json",
+            "authority-secrets.json",
+            "detent-agent.json",
+            "detent-relay.json",
             "detent-authority.json.new",
             "authority-secrets.json.new",
             "managed.json.new",
             "producer.json.new",
         )
-    },
-    "founded is an operator's file": ({**BASE, T: OPERATOR}, "refused " + T, False),
-    "founded is a link": ({**BASE, T: ("link", "/elsewhere")}, "refused " + T, False),
-    **{
-        f"founded holds an operator's {n[len(T) + 1 :]}": (
+    ]
+    T_NAMES = [
+        f"{F}/{n}"
+        for n in (
+            "detent-authority.json.new",
+            "authority-secrets.json",
+            "managed.json",
+            "producer.json",
+            "managed.json.new",
+            "tls/ca.key",
+        )
+    ]
+    S_NAMES = [
+        f"{S}/agent/owner.lock",
+        f"{S}/producer/0123",
+        f"{S}/detent-authority.json",
+    ]
+    AGENT_STORE = {S: "dir", f"{S}/agent": "dir", f"{S}/agent/owner.lock": "x"}
+
+    # name: (entries, expected outcome, system mode); "run" means founded cleanly.
+    HOSTS = {
+        "lost configuration": (
+            {**BASE, AUTH: "dir", f"{AUTH}/log": "x"},
+            "refused " + AUTH,
+            False,
+        ),
+        "user agent host": ({**BASE, f"{C}/managed.json": OPERATOR}, "run", False),
+        "user agent host with its store": (
+            {**BASE, f"{C}/managed.json": OPERATOR, **AGENT_STORE},
+            "run",
+            False,
+        ),
+        "system agent host": (
             {
                 **BASE,
-                T: "dir",
-                **({f"{T}/tls": "dir"} if "/tls/" in n else {}),
-                n: OPERATOR,
+                f"{C}/managed.json": OPERATOR,
+                f"{C}/detent-agent.json": OPERATOR,
             },
-            "refused " + (f"{T}/tls" if "/tls/" in n else n),
+            "run",
+            True,
+        ),
+        "producer host": ({**BASE, f"{C}/producer.json": OPERATOR}, "run", False),
+        "agent main file only": (
+            {**BASE, f"{C}/detent-agent.json": OPERATOR},
+            "run",
             False,
-        )
-        for n in T_NAMES
-    },
-    "founded is an empty directory": ({**BASE, T: "dir"}, "run", False),
-    "leftover staging with a foreign entry": (
-        {**BASE, G: "dir", f"{G}/stray": ("stray", "old")},
-        "run",
-        False,
-    ),
-    "leftover staging with .new files": (
-        {
-            **BASE,
-            G: "dir",
-            f"{G}/managed.json.new": ("managed.json", "old"),
-            f"{G}/tls": "dir",
-            f"{G}/tls/ca.key.new": ("ca.key", "old"),
+        ),
+        "relay host": ({**BASE, f"{C}/detent-relay.json": OPERATOR}, "run", False),
+        "secrets only": (
+            {**BASE, f"{C}/authority-secrets.json": OPERATOR},
+            "run",
+            False,
+        ),
+        **{
+            f"operator's {n}": ({**BASE, f"{C}/{n}": OPERATOR}, "run", False)
+            for n in (
+                "detent-authority.json.new",
+                "authority-secrets.json.new",
+                "managed.json.new",
+                "producer.json.new",
+            )
         },
-        "run",
-        False,
-    ),
-    "RPM host: the package's samples": (
-        {
-            **BASE,
-            f"{C}/detent-authority.json.sample": OPERATOR,
-            f"{C}/detent-relay.json.sample": OPERATOR,
+        "founded is an operator's file": ({**BASE, F: OPERATOR}, "refused " + F, False),
+        "founded is a link": (
+            {**BASE, F: ("link", "/elsewhere")},
+            "refused " + F,
+            False,
+        ),
+        **{
+            f"founded holds an operator's {n[len(F) + 1 :]}": (
+                {
+                    **BASE,
+                    F: "dir",
+                    **({f"{F}/tls": "dir"} if "/tls/" in n else {}),
+                    n: OPERATOR,
+                },
+                "refused " + (f"{F}/tls" if "/tls/" in n else n),
+                False,
+            )
+            for n in T_NAMES
         },
-        "run",
-        True,
-    ),
-    "system mode without C": ({"": "dir", S: "dir", R: "dir"}, "run", True),
-    "system mode without S": ({"": "dir", C: "dir", R: "dir"}, "refused " + S, True),
-    "user mode without C": ({"": "dir", S: "dir", R: "dir"}, "run", False),
-}
+        "founded is an empty directory": ({**BASE, F: "dir"}, "run", False),
+        "leftover staging with a foreign entry": (
+            {**BASE, ST: "dir", f"{ST}/stray": ("stray", "old")},
+            "run",
+            False,
+        ),
+        "leftover staging with .new files": (
+            {
+                **BASE,
+                ST: "dir",
+                f"{ST}/managed.json.new": ("managed.json", "old"),
+                f"{ST}/tls": "dir",
+                f"{ST}/tls/ca.key.new": ("ca.key", "old"),
+            },
+            "run",
+            False,
+        ),
+        "RPM host: the package's samples": (
+            {
+                **BASE,
+                f"{C}/detent-authority.json.sample": OPERATOR,
+                f"{C}/detent-relay.json.sample": OPERATOR,
+            },
+            "run",
+            True,
+        ),
+        "system mode without C": ({"": "dir", S: "dir", R: "dir"}, "run", True),
+        "system mode without S": (
+            {"": "dir", C: "dir", R: "dir"},
+            "refused " + S,
+            True,
+        ),
+        "user mode without C": (
+            {"": "dir", R: "dir"} if MACOS else {"": "dir", S: "dir", R: "dir"},
+            "run",
+            False,
+        ),
+        "history without its store": (
+            {**BASE, HIST: "dir", f"{HIST}/0": "x"},
+            "refused " + HIST,
+            False,
+        ),
+    }
 
 
 def outcome_on(initial: FS, ablate: str, system: bool) -> tuple[FS, str]:
@@ -766,15 +855,39 @@ def judge(
 
 
 def scenario_hosts(ablate: str) -> tuple[int, list[str]]:
-    failures = []
+    failures, runs = [], 0
     for name, (entries, expected, system) in HOSTS.items():
+        if (
+            system and MACOS
+        ):  # macOS system mode is /var/db/detent, beside C: the first layout
+            continue
         before = FS(entries)
         fs, outcome = outcome_on(before, ablate, system)
         guard = [p for p, v in entries.items() if v == OPERATOR]
+        runs += 1
         failures += [
             f"host {name}: {why}" for why in judge(before, fs, outcome, expected, guard)
         ]
-    return len(HOSTS), failures
+    return runs, failures
+
+
+def scenario_principal(ablate: str) -> tuple[int, list[str]]:
+    """N21: root's `--system` start beside the account's `S` writes nothing; the unit then founds."""
+    before = FS(BASE)
+    before.readonly = frozenset({"", C})
+    fs = before.clone()
+    fs.euid = "root"
+    outcome = run_to_end(found(fs, {}, "r", ablate, itertools.count(), True))
+    failures = [
+        f"host root start under --system: {why}"
+        for why in judge(before, fs, outcome, f"refused {S} owned by {ACCOUNT}", [])
+    ]
+    fs.euid = ACCOUNT
+    outcome = run_to_end(found(fs, {}, "a", ablate, itertools.count(), True))
+    failures += [
+        f"host the unit's start after root's: {why}" for why in check(fs, outcome)
+    ]
+    return 2, failures
 
 
 def scenario_operator(ablate: str) -> tuple[int, list[str]]:
@@ -805,37 +918,190 @@ def scenario_operator(ablate: str) -> tuple[int, list[str]]:
     return runs, failures
 
 
+# Readers of S (B9, B10). The callers: S's owner (the user, or the service account under
+# --system), another local user, root. A caller locates S (user mode needs XDG_STATE_HOME or HOME,
+# config.cc:55-65), lstats it, and reads in it only when it owns it; anything else is absence.
+CALLERS = ("owner", "other", "root")
+READS = (
+    "authority start",
+    "authority --status",
+    "agent run",
+    "detent get",
+    "agent --status",
+    "detent set",
+)
+
+
+def release1(read: str, hand: bool) -> str:
+    """Release 1 with nothing named and no `detent-agent.json` (C7 drops the RPM's)."""
+    return {
+        "authority start": "run C"
+        if hand
+        else "refused no configuration file",  # main.cc:128
+        "authority --status": "status C"
+        if hand
+        else "status defaults",  # main.cc:325-337
+        "agent run": "refused no source",  # agent main.cc:168
+        "detent get": "refused no source",  # agent main.cc:302-303
+        "agent --status": "status",  # agent main.cc:192-215, no generation line
+        "detent set": "refused unknown command",  # agent main.cc:425-426
+    }[read]
+
+
+def design_read(
+    read: str, system: bool, caller: str, env: str, host: str, ablate: str
+) -> str:
+    """The design's answer (D1, D3, D5): S is the caller's only when it locates and owns it."""
+    if (
+        not system and env == "nohome"
+    ):  # XDG_CONFIG_HOME set; HOME, XDG_STATE_HOME unset
+        if ablate == "b10":
+            return "error cannot locate state directory"  # config.cc:65
+        view = "absent"
+    elif (
+        not system and caller == "other"
+    ):  # another user's HOME: lstat of S fails EACCES
+        if ablate == "b10":
+            return "error EACCES"  # std::filesystem::exists, config.cc:101,128
+        view = "absent"
+    elif caller == "owner" or (
+        ablate == "owner" and caller == "root"
+    ):  # root searches any S
+        view = "mine"
+    else:
+        view = "foreign"  # present and another's: never read
+    founded = host == "founded" and view == "mine"
+
+    # the private reader admits files the caller or root owns (config_trust_internal.hh:154-156)
+    def own(answer: str) -> str:
+        return answer if caller == "owner" else "error private configuration ownership"
+
+    if read == "authority start":
+        if host == "hand":
+            return "run C"
+        if founded:
+            return own("run founded")
+        if view == "mine":
+            return "found"
+        if view == "foreign":
+            return f"refused S owned by {ACCOUNT}"  # N21
+        return "refused no configuration file"
+    if read == "authority --status":
+        if host == "hand":
+            return "status C"
+        return own("status founded") if founded else "status defaults"
+    managed = founded  # D3's gate, S/founded/managed.json
+    generation = managed or (system and ablate != "b9")  # B9: the system agent's store
+    if read == "agent run":
+        return own("run managed") if managed else "refused no source"
+    if read == "detent get":
+        return "read agent store" if generation else "refused no source"
+    if read == "agent --status":
+        return "status +generation" if generation else "status"
+    return own("set applied") if founded else "refused no producer credential"
+
+
+def scenario_readers(ablate: str) -> tuple[int, list[str]]:
+    runs, failures = 0, []
+    got: dict[tuple[str, str, str, str], str] = {}
+    for mode, env in (("system", ""), ("user", "home"), ("user", "nohome")):
+        for caller in CALLERS:
+            for host in ("founded", "fresh", "hand"):
+                for read in READS:
+                    answer = design_read(
+                        read, mode == "system", caller, env, host, ablate
+                    )
+                    got[(f"{mode} {env}".strip(), caller, host, read)] = answer
+                    was = release1(read, host == "hand")
+                    case = f"readers {f'{mode} {env}'.strip()} {caller} {host}: {read}"
+                    runs += 1
+                    if answer.startswith("error"):  # an unreachable S is absence
+                        failures.append(f"{case}: {answer}")
+                    # a host release 1 can have, or one whose founding the caller cannot see
+                    kept = host != "founded" or caller != "owner"
+                    if (
+                        kept
+                        and not was.startswith("refused")
+                        and answer.split(" +")[0] != was
+                    ):
+                        failures.append(f"{case}: {answer}, release 1 {was}")
+                    if caller != "owner" and answer in ("found", "run founded"):
+                        failures.append(
+                            f"{case}: {answer} by a caller that does not own S"
+                        )
+    owner = {
+        "authority start": "run founded",
+        "authority --status": "status founded",
+        "agent run": "run managed",
+        "detent get": "read agent store",
+        "agent --status": "status +generation",
+        "detent set": "set applied",
+    }
+    for mode in ("system", "user home"):
+        for read, want in owner.items():
+            if got[(mode, "owner", "founded", read)] != want:
+                failures.append(f"readers {mode} owner founded: {read}: not {want}")
+        if got[(mode, "owner", "fresh", "authority start")] != "found":
+            failures.append(f"readers {mode} owner fresh: does not found")
+    for caller in ("other", "root"):  # B9: a reader outside the account never needs S
+        for read in ("detent get", "agent --status"):
+            answer, account = got[("system", caller, "founded", read)], owner[read]
+            if answer != account:
+                failures.append(
+                    f"readers system {caller} founded: {read}: {answer}, not {account}"
+                )
+    return runs, failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--ablate", choices=ABLATIONS, default=None)
     args = parser.parse_args()
-    fresh = FS({"": "dir", R: "dir"})
-    agent_only = FS({"": "dir", R: "dir", **AGENT_STORE})
     status = 0
     for ablate in [args.ablate] if args.ablate else ABLATIONS:
-        set_layout(ablate)
-        total, failures = 0, []
-        for name, initial in (("fresh", fresh), ("agent store present", agent_only)):
-            for power in (False, True):
-                runs, bad = scenario_kill(initial, ablate, power)
+        total, failures, hosts, host_bad, states, op_bad = 0, [], 0, [], 0, []
+        for macos in (False, True):
+            set_layout(ablate, macos)
+            where = "macOS user mode: " if macos else ""
+            fresh = FS({"": "dir", R: "dir"})
+            initials = [("fresh", fresh)]
+            if (
+                not macos
+            ):  # macOS's C/state needs C: its agent store is the fresh host's
+                initials.append(
+                    ("agent store present", FS({"": "dir", R: "dir", **AGENT_STORE}))
+                )
+            for name, initial in initials:
+                for power in (False, True):
+                    runs, bad = scenario_kill(initial, ablate, power)
+                    total += runs
+                    failures += [f"{where}{name}: {b}" for b in bad]
+                if not macos:  # the flock's interleavings do not depend on where S lies
+                    runs, bad = scenario_two(initial, ablate, sample=800)
+                    total += runs
+                    failures += [f"{name}: {b}" for b in bad]
+            if not macos:
+                runs, bad = scenario_late(fresh, ablate)
                 total += runs
-                failures += [f"{name}: {b}" for b in bad]
-            runs, bad = scenario_two(initial, ablate, sample=800)
-            total += runs
-            failures += [f"{name}: {b}" for b in bad]
-        runs, bad = scenario_late(fresh, ablate)
-        total += runs
-        failures += [f"fresh: {b}" for b in bad]
-        hosts, host_bad = scenario_hosts(ablate)
-        states, op_bad = scenario_operator(ablate)
-        holds = not failures and not host_bad and not op_bad
+                failures += [f"fresh: {b}" for b in bad]
+            scenarios = [scenario_hosts] + ([] if macos else [scenario_principal])
+            for scenario in scenarios:
+                runs, bad = scenario(ablate)
+                hosts += runs
+                host_bad += [where + b for b in bad]
+            runs, bad = scenario_operator(ablate)
+            states += runs
+            op_bad += [where + b for b in bad]
+        readers, reader_bad = scenario_readers(ablate)
+        holds = not failures and not host_bad and not op_bad and not reader_bad
         hosts_ok = hosts - len({f.split(":")[0] for f in host_bad})
         op_ok = states - len({f.split(": ")[0] for f in op_bad})
+        readers_ok = readers - len({f.rsplit(": ", 1)[0] for f in reader_bad})
         print(
             f"{ablate:9} runs {total:7}  failures {len(failures):6}  hosts {hosts_ok}/{hosts}"
-            f"  operator states {op_ok}/{states}"
+            f"  operator states {op_ok}/{states}  readers {readers_ok}/{readers}"
         )
-        for line in failures[:2] + host_bad[:2] + op_bad[:2]:
+        for line in failures[:2] + host_bad[:2] + op_bad[:2] + reader_bad[:2]:
             print("   e.g.", line)
         expected = ablate == "none"
         if holds != expected:

@@ -9,36 +9,34 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 5: the lead's ruling (below) folded into revision 5: D1 (one name, `S/founded`, one rename
-  of `S/.founding`; never writes `C`; lookup's last candidate `S/founded/detent-authority.json`), D2
-  rewritten (the founded main file is a configuration file that lives in `S`), D3/D5 defaults in
-  `S/founded`, "Founding lifecycle" (path table, steps, crash table, systemd mounts), "System
-  founding" (`C` unchanged; D240 check; File Permissions rows C7 changes; security), C1/C3/C5/C6/C7
-  and their checks, Contracts, Security, Quick-start; the model.
-- Round 4 and earlier: history in git (6b3c918f, fd398ad2 and before).
+- Round 6 (revision 6): the r4 re-review's B9, B10 and N19-N24 folded in; the write protocol kept
+  unchanged (B7, B8, N17, N18 closed). Root of B9 and B10: `S` is `0700` and its owner's, and D3's
+  gate and the lookup candidate sat inside it.
+- Round 5 and earlier: history in git (6b303708, 6b3c918f and before).
 
 ## Next
 
-1. Whole-mechanism design re-review (lens `design`, at max) of revision 5.
+1. The lead confirms revision 6 (`campaign accept --confirm`; no new review round).
 
-## Lead ruling, round 5
+## Round 6: findings folded in
 
-Founding stages `S/.founding` and renames it onto `S/founded` (`S` the role's state directory, the
-unit's `StateDirectory`); it never writes `C`, which keeps the package's owner and modes. Lookup's
-last candidate, D3's managed file and the producer credential move to `S/founded`. D2's "Lost:
-running from the state directory alone" rewritten. Revision 4's consequence 1 accepted.
+Class (B9, B10, swept together): "a reader outside the account never needs `S`, and an
+unreachable `S` is absence, never an error". Sites: every read of `S` or `S/founded` by any
+program and role, listed with file:line and the test that pins each in its split, in the design's
+new "Readers of the state directory" (12 rows: the candidate at a start and at `--status`, the found
+candidate's `ca.pem`, D1's rows, staging, the release 1 path, D3's gate, the `--system` generation
+default, the agent's managed file, D5's producer file and state, `S/agent`, the brew service's `S`).
 
-| Item of the ruling | Section of the design | Settled by |
-|---|---|---|
-| founding in `S`, one rename | D1; "Founding lifecycle" path table and steps | model: every scenario of rounds 2-4 passes in `S` |
-| never writes `C` | D1; lifecycle preamble; Security | model invariant: any op under `C` (even creating `C`) is a violation; `C` and the root read-only to the account in system mode; C3/C7 checks (`C` byte-identical, read-only `C` founds) |
-| lookup, D3, D5 in `S/founded` | D1, D3 (the authority's `S` under `--system`, the agent unit reads it as `detent`), D5 | text; C3, C5 checks |
-| D2 rewritten | D2 | text |
-| D240 still holds | "System founding": edit in place as the account, or copy the main file into `C` (`0640 root:detent`, names made absolute) | text; C3 check (a copy in `C` wins) |
-| systemd | lifecycle rename paragraph; system founding table (no `ReadWritePaths`) | C7 check: unit with `ProtectSystem=strict`, no `ReadWritePaths` |
-| File Permissions rows | "System founding", File Permissions paragraph; C7 file set gains `configuration.md` | text |
-| splits | Changes C1, C3, C5, C6, C7 and checks | text |
-| ablation writing `C` | model `inconfig` (revision 4's shape) | fails: `EACCES` on every system host, "founding wrote C" in user mode |
+| Finding | Fix (design section) | Model | Test in its split |
+|---|---|---|---|
+| B9 | D3: under `--system`, nothing named, the generation directory defaults to `default_agent_state_dir(true)` (`0755`, `detent-agent.service:15-16`, `rc.d/detent_agent:19`; C7 makes launchd's), no gate in `S`; additive over `main.cc:302-303` and `:198` | readers: every caller's `--system` get and status equal the account's; ablation `b9` fails | C5: `detent get NAME --system --default 7` prints 7, `--status --system` gains the line; C7: system blocks as an unprivileged login user |
+| B10 | D1: the candidate read wherever no main file is found, `--status` included; `S` is the caller's only when located without throwing, `lstat`ed, owned by the effective user; inside, `symlink_status(p, ec)`; anything else is absence | readers: no answer is an error, release 1's answers kept; ablation `b10` fails (HOME-less `--status`, a read in another's HOME) | C3: start and `--status` with the user `S` at `0000` and with `HOME` unset give release 1's exit and output; container: `--status --system` as a login user and as root |
+| N19 | certificates `0600` (path table, File Permissions row, Security) | publish through one IO at one mode, `stage` refuses a key at `0644`; every founded file checked `0600`; ablation `certmode` fails | C3: every mode by `stat` |
+| N20 | C3 gains `src/detent_authority/CMakeLists.txt`, `tests/detent_authority/CMakeLists.txt`, `.github/workflows/rpm.yml`; C4 and C5 `tests/detent_agent/CMakeLists.txt`; C7 `rpm.yml`, `bottles.yml` | text | |
+| N21 | D1 row: an `S` another user owns (root's start among them) refused `EX_CONFIG` naming the owner, before any read in it | principal host: root's start writes nothing, the unit's then founds; ablation `owner` fails (root founds, the unit gets `EACCES`; readers: root's `--status` meets the private reader) | C3: container root start exits 78 naming `detent`, `S` byte-identical |
+| N22 | D1 row reads `S/authority` and `S/authority.history` | host "history without its store"; `serve` creates both then syncs `S`; ablation `history` fails | C3: each name alone exits `EX_CONFIG` naming it |
+| N23 | lifecycle preamble and step 2: `S` made by `provision_directory` (`directory.cc:65-133`), which creates `C` and `C/state` on macOS | `provision` step; kill, power, hosts and operator again in macOS's layout (`S` = `C/state`), invariant admits only `C` and `S` there | C3: macOS fresh `HOME` creates `C` and `C/state` alone |
+| N24 | C7 caveat: the brew service's `S` ignores the shell's `XDG_STATE_HOME` | text (not founding behavior) | C7: bottle e2e with `XDG_STATE_HOME` unset |
 
 ## Hunt candidates
 
@@ -88,6 +86,20 @@ set NAME DEFINITION`, `detent get NAME`, in user mode or as a system service. Im
 C1-C7 in its Changes.
 
 ## Rulings I made
+
+- Round 6: one rule reaches `S` for every program: located without throwing, `lstat`ed, owned by
+  the effective user, `symlink_status(p, ec)` inside; anything else is absence. It covers B10's two
+  cases, N21's root start, and a site the review did not list: root's `--status --system` on a
+  founded host would read the account's candidate and meet the private reader's ownership refusal
+  (`config_trust_internal.hh:154-156`) where release 1 answers from defaults.
+- Round 6: a start beside an `S` another user owns is refused `EX_CONFIG` naming the owner (N21's
+  fix); an `S` that cannot be located or searched keeps release 1's refusal (`main.cc:128`, 64).
+  Both are refusals where release 1 refuses.
+- Round 6: the reviewer's probe (`unsearchable_state.sh`) is descriptive and exits 0 on any
+  result, so it is rerun unchanged: its `symlink_status(p, ec)` line (type `none`, `ec` 13, no
+  throw) is the fix's primitive. Local run at 21:2x gave exactly that.
+- Round 6: macOS's layout reruns kill, power, hosts and operator, not two and late: the flock's
+  interleavings do not depend on where `S` lies. N20 and N24 are text, not founding behavior.
 
 - The founding model lives at `docs/design/quickstart-zero-config-model.py`, beside the design, as
   `dense-distribution-model.py` does: outside the quest's listed file set; the lead may move it.
