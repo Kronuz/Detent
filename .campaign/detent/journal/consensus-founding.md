@@ -1,6 +1,6 @@
 # consensus-founding: journal
 
-State: waiting on jobs 261222-013233-d21119
+State: ready for review
 Quest: .campaign/detent/quests/consensus-founding.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Read the round's jobs; then a correctness reviewer (the lead's).
+1. Correctness review (the lead launches it). Branch pushed at consensus:7f580f5.
 
 ## Blocked on
 
@@ -34,7 +34,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261222-005054-d39989 (founding_test at 7f580f5, passed, 43 ok); fails-without 261222-005059-4b56d8 (mutant `alt-names-uri-only`, consensus:ba2e6dd: 2 FAIL lines), 261222-005104-bf7d2a (mutant `founded-leaf-a-year`, consensus:cb685d0: 3 FAIL lines) |
-| A2 | 261222-013233-d21119 (every `consensus_transport_*`, admission and TLS test at 7f580f5, pending) |
+| A2 | 261222-013233-d21119 (every `consensus_transport_*`, admission and TLS test at 7f580f5: 97/97 passed, admission_nodes issue/save/short included) |
 | A3 | [artifact] `docs/mechanisms/founding.md` (consensus:7f580f5): the API table and its callers (Xapiand C2, Detent C3b, Issuer) |
 
 Examined: suite 261222-005108-069642 timed out at its 30-minute cap (quiet exit 124) at 106/212 tests,
@@ -44,9 +44,13 @@ A2 is proven by the transport half instead.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Founding is public in consensus (`include/consensus/transport/founding.h`, consensus:7f580f5):
+`fresh_identity`, `identity_hex`, `node_prefix(cluster, application)`, `found_ca`, `found_node`,
+`not_after`, `certificate_pem`/`key_pem`; `IdentityFile`/`publish` public; `Issuer` takes optional
+`SubjectAltNames`, its leaf signed by `join_detail::sign_leaf`, shared with `found_node`. Xapiand's
+`make_ca` and the Issuer's node 1 leaf match `found_ca`/`found_node` field for field (founding_test
+`xapiand`). How it works: `docs/mechanisms/founding.md`. Open: the suite check cannot fit 30 minutes
+(see Evidence); the `join_detail` using-declarations wait on Xapiand's membership_root.cc.
 
 ## Rulings I made
 
