@@ -36939,7 +36939,8 @@
       "consumes": [],
       "files": [
         "src/detent_authority/service_runtime.cc",
-        "tests/detent_authority/**"
+        "tests/detent_authority/test_init_fence*.cc",
+        "tests/detent_authority/CMakeLists.txt"
       ],
       "hunt": "Authority storage initialization drops a fence",
       "landed": [],
@@ -36951,7 +36952,7 @@
       "risk": "normal",
       "status": "active",
       "title": "Authority storage initialization keeps a fence's reason",
-      "updated": "2026-12-22T12:43:52",
+      "updated": "2026-12-22T12:44:05",
       "worktree": "../Detent-wt/detent/hunt-init-fence-reason"
     },
     "hunt-publish-empty-list": {
