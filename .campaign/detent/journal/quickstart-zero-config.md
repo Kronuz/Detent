@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: ready for review (revision 8 at 4745921e; model 261221-232302-08e7af, docs 261221-232315-9cc05c)
+State: ready for review (revision 9 at b7e484a6; model job 261221-235715-a7913e)
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,45 +9,36 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 8 (revision 8): D243 from the architecture review (main's cd66f8f0, sections 3 and 4).
-  Write protocol unchanged.
-- Round 7 and earlier: history in git (e630d0d7, fece7fc9 and before).
+- Round 9 (revision 9): B12 per the lead's ruling (the door owns provisioning).
+- Round 8 and earlier: history in git (4745921e, e630d0d7 and before).
 
 ## Next
 
-1. One design-lens check of the diff from e630d0d7, after the model job at this head is done
-   (review section 4, item 4).
+1. One design-lens check of the diff from a0aaa5b6, after model job 261221-235715-a7913e.
 
-## Round 8: D243 folded in
+## Round 9: B12 folded in
 
-Invariant (the review's name, reused): "whoever founds owns the place: every directory founding
-writes is the effective user's own, as a fact about the directory it writes, for every caller the
-program admits". Deleted: ruling 5 (ancestor-owner rule) and its sites: D1's invariant paragraph,
-the ancestor row, the founding row's ancestor clause, the `/tmp` sentence, the lifecycle preamble,
-`S` row and steps 1-2, the readers' ancestor row and header, the model's `at` inference and
-`ancestor` ablation, the model sentences, C3's `test_founding_root`. Root's two rows became one R1
-row; rows 69-70 became one R2 row ("does not open as the caller's own").
+Class (invariant): `S` is used only as the caller's own, at every creator, through one door call.
+Sites: founding (C3b), D4's store `S/agent` (C5), D5's state `S/producer/<cluster>` (C4).
 
-| Rule | Sites (design) | Model | Test in its split |
+| Site | Design | Model | Test in its split |
 |---|---|---|---|
-| R1: no start founds as root; nothing creates the default `S` implicitly as root | D1 (R1 paragraph, root row), lifecycle step 1, System founding (plain `sudo`), Readers (start row, D5 row, `S/agent` row), D4, D5, Security ("Who founds"), Quick-start block 2, Q1 | `table` refuses `euid == root` first; principal: root's `--system` start beside the account's `S` and beside a root-owned `S`, root's user-mode start (both layouts, macOS with and without `C`); `design_read` root answers "refused root"; ablation `root` fails (hosts 65/70, readers 163/174) | C3a: as root in the container, `HOME`/`XDG_STATE_HOME` a login user's with no `S`, `--system` beside the account's and a root-owned `S`; C5: root `detent get NAME --managed M` creates nothing, `managed store is missing`; C4: root `detent set` with `DETENT_PRODUCER_CONFIG` creates nothing |
-| R2: `S` used only when it opens as the caller's own (`O_NOFOLLOW \| O_DIRECTORY`, `fstat`: owner = euid, no group/other write); founding re-checks `provision_directory`'s descriptor before its first write, writes relative to it | D1 (R2 paragraph, R2 row), lifecycle preamble, `S` row, steps 2-3, Readers (header, door row, provision row), D3, D4, D5, `--status` | `table` door; `found` checks the descriptor after `provision`; new scenario `planted` (mallory creates `S` dir or link between the unlocked reads and `provision_directory`; macOS: `C` instead, residual run with `S` the caller's own); ablations `owner` (door removed) and `descriptor` (door kept, provision's descriptor unchecked) fail (hosts 67/70 each) | C3a: second login user, `S` another's `0777`, the caller's `0770`, a link, a file; the census; C3b: `XDG_STATE_HOME` in a `1777` directory, a start held between steps 1 and 2 while another user creates `S` |
+| The door's provisioning call | R2 paragraph, D1 absent-`S` paragraph, lifecycle `S` row and step 2, Readers and creators (new provisioning row), C3a | `door()`, used by `found()` and `create_beneath()`; `owner`, `descriptor` fail at all three sites | C3a: the call beside the four bad `S`s as a second login user |
+| Founding | Readers and creators (founding row) | `planted` (unchanged) | C3b's planted-`S` check (unchanged) |
+| D4 | D4, Readers and creators (D4 row), C5 row and checks | `stores` D4 cases; `storepath` fails (hosts 96/102) | C5: planted-`S` check, swapped name of an existing store, root creates nothing |
+| D5 | D5, Readers and creators (D5 creation row), C4 row and checks | `stores` D5 cases; `statepath` fails (hosts 96/102) | C4: planted-`S` check, root creates nothing |
+| Census | R2 paragraph, provisioning row, C5 | (static) | C5: `tests/detent_agent/test_state_census.py`, no exceptions; fails with `main.cc:67-68` as release 1 |
 
-C3 split (review section 4): C3a `state-door` (S, high risk, security lens) after
-rc5-operator-values; C3b `authority-founding` (L, high risk) after C1 and C3a; C5 after C3a, beside
-C3b. Changes' order line and table updated.
+Review items: B12 (above); N29 (`root` ablation now removes R1 alone: readers 168/174, all six
+lifecycle-start lines, no R2 removal in the oracle; hosts 95/102 include D4's and D5's root
+creations); N30 (model docstring: links not resolved, residual named); N31 (`rpm.yml` in C4's and
+C5's sets; C5's `rpm.yml` job after C3b's or rebased onto it); N32 ("each such read", the start
+the exception); N33 (Security residual: an older `S` put back); N34 not taken (owner's call, optional).
 
-For the lead (outside my file set):
-
-1. Hunt row for main (review section 4), for `.campaign/detent/hunt.md`: `provision_directory`
-   enters an existing component with no owner check and follows a link at any component but the
-   last (`src/detent_local/directory.cc:86-90`); release 1 reaches it through
-   `--initialize-managed` (`src/detent_agent/managed_host.cc:235-237`). Class: unchecked walk.
-2. Quest file contract line (review section 4, item 3): "every change is an addition" should read
-   "additive on hosts release 1 can have".
-3. Two failed jobs in no journal before this round: 261221-221105-e6eea9 (round 6's
-   `ancestor_race.py`, fails at revision 7: the finding D243 ends; revision 8 deletes the rule it
-   probes) and 261221-224512-31588b (the architect's probe defect, rerun as 261221-224553-6e0a10).
+For the lead (outside my file set), still open from round 8: the hunt row for
+`provision_directory`'s unchecked walk (`directory.cc:86-90`, reached through
+`--initialize-managed` at `managed_host.cc:235-237`; D4 now removes that path for the default user
+store); the quest contract wording "additive on hosts release 1 can have".
 
 ## Hunt candidates
 
@@ -68,31 +59,22 @@ it in `S`; `rm -r S/founded S/authority S/authority.history` undoes it (D1).
 |---|---|
 | A1 | `docs/design/quickstart-zero-config.md`: "## First run" |
 | A2 | `docs/design/quickstart-zero-config.md`: "## Changes" |
-| A3 | `docs/design/quickstart-zero-config.md`: "## Security", "## Readers of the state directory"; model job 261221-232302-08e7af (revision 8) |
+| A3 | `docs/design/quickstart-zero-config.md`: "## Security", "## Readers and creators of the state directory"; model job 261221-235715-a7913e (revision 9) |
 | A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
 | A5 | D239 (owner): a must for v1.0.0, before the tag |
 
-Jobs, round 8: 261221-232302-08e7af, the model at revision 8 (a probe; A3 is [artifact]); 261221-232315-9cc05c, the docs
-check. Local runs (nice 19, before the job): `--ablate none` 33,697 runs, 0 failures, hosts 70/70,
-operator states 76,762/76,762, readers 174/174; `root` fails (hosts 65/70, readers 163/174: root's
-`--system` start beside a root-owned `S` runs, root's user-mode start founds); `owner` fails (hosts
-67/70: planted `S` founds, writes beneath it); `descriptor` fails (hosts 67/70: writes
-`S/.founding` inside the planted `S`, planted link `ENOENT`). The architect's diff
-(`.scratch/detent/quickstart-zero-config-architecture/principal_by_construction.py`) is folded in;
-its Part 2 patches revision 7's text and no longer applies to this model.
+Round 9 job: 261221-235715-a7913e, the model at b7e484a6 (a probe; A3 is [artifact]). Local runs
+(nice 19, scratch `.scratch/detent/quickstart-zero-config/`): `none` 33,697 runs, 0 failures,
+hosts 102/102, operator states 76,762/76,762, readers 174/174; `storepath` and `statepath` hosts
+96/102 (store or state written inside another user's `S`); `root` hosts 95/102, readers 168/174;
+`owner`, `descriptor` hosts 89/102. Other ablations not rerun locally: the job runs all 19.
 
-Round 7, at e630d0d7: 261221-220403-13dfad (model), 261221-220404-6a6f9e, 261221-220407-4f7c37.
-Round 6: 261221-211453-97cdfe (model at 98abcff0) and probe 261221-211455-d69fcf.
-Round 5: 261221-201217-aa137e (model at 6b303708) and probe 261221-202950-ca0465 passed.
-
-macOS rename/flock probe (macOS 15.8.1, APFS, Python, scratch): flock on a directory descriptor
-works and refuses a second (EAGAIN); rename onto an empty directory succeeds with the lock moving
-with the inode; onto a non-empty one ENOTEMPTY, target unchanged. Linux not run here (docker
-broken): C3's test runs it on Linux CI.
-
-Earlier rounds: 261221-195911-c3678d (round 4 model), 261221-190421-f4bed3 (round 3 model),
-261221-182509-903e66 (round 2 model), probe 261221-174422-69d1d2 (D3 cases: release 1 behavior, independent of the default's path). Reviewer's
-261221-192358-28444c failed and was superseded by its rerun 261221-192722-604cd9 (passed).
+Earlier rounds: round 8 261221-232302-08e7af, 261221-232315-9cc05c; round 7 261221-220403-13dfad;
+round 6 261221-211453-97cdfe, 261221-211455-d69fcf; round 5 261221-201217-aa137e,
+261221-202950-ca0465; rounds 2-4 261221-182509-903e66, 261221-190421-f4bed3, 261221-195911-c3678d;
+probe 261221-174422-69d1d2. macOS rename/flock probe (APFS): flock on a directory descriptor
+refuses a second; rename onto an empty directory moves the lock with the inode; onto a non-empty
+one `ENOTEMPTY`. Linux: C3b's test.
 
 ## Result
 
@@ -102,6 +84,16 @@ set NAME DEFINITION`, `detent get NAME`, in user mode or as a system service. Im
 C1, C2, C3a, C3b, C4-C7 in its Changes.
 
 ## Rulings I made
+
+- Round 9: the census lands in C5, not C3a: `main.cc:67-68` is the one caller outside the door
+  today and C5 routes it through, so the census holds with no exceptions from its first commit and
+  binds C3b and C4 when they land after.
+- Round 9: the door hands its checked descriptor out, so `ProvisionedDirectory` gains a
+  `descriptor()` accessor; `include/detent_local/directory.hh` joins C3a's set.
+- Round 9: D4 keeps release 1's store identity check and extends it to an existing store, so a
+  name swapped after the door's check is refused; a named `--generation-dir` and the `--system`
+  store (not beneath `S`) keep release 1's provisioning.
+- Round 9: two ablations (`storepath`, `statepath`), one per site, so each is shown load-bearing.
 
 - Round 8: R2 has two sites, the door and founding's check of `provision_directory`'s
   descriptor; the model ablates each (`owner`, `descriptor`), so the second is shown load-bearing
@@ -127,12 +119,6 @@ C1, C2, C3a, C3b, C4-C7 in its Changes.
 - Round 6: a start beside an `S` another user owns is refused `EX_CONFIG` naming the owner (N21's
   fix); an `S` that cannot be located or searched keeps release 1's refusal (`main.cc:128`, 64).
   Both are refusals where release 1 refuses.
-- Round 6: the reviewer's probe (`unsearchable_state.sh`) is descriptive and exits 0 on any
-  result, so it is rerun unchanged: its `symlink_status(p, ec)` line (type `none`, `ec` 13, no
-  throw) is the fix's primitive. Local run at 21:2x gave exactly that.
-- Round 6: macOS's layout reruns kill, power, hosts and operator, not two and late: the flock's
-  interleavings do not depend on where `S` lies. N20 and N24 are text, not founding behavior.
-
 - The founding model lives at `docs/design/quickstart-zero-config-model.py`, beside the design, as
   `dense-distribution-model.py` does: outside the quest's listed file set; the lead may move it.
 - Founding's target is `S/founded` in both modes (lead ruling, round 5); not `S` itself: the rename
@@ -145,8 +131,6 @@ C1, C2, C3a, C3b, C4-C7 in its Changes.
   it readable.
 - File Permissions' row changes go to C7 (`configuration.md` joins its file set); C6 edits that file
   after C7.
-- The model's `elsewhere` ablation now stages in the runtime directory (another mount); `inconfig`
-  is revision 4's whole shape.
 - The staging directory has one fixed name, `S/.founding`, and the flock on its descriptor
   (completion's `lock_owner`, directory mode) is founding's lock; after locking, the name must still
   name the locked inode, else another start renamed it and this one starts again.
