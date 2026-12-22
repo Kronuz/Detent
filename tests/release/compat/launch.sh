@@ -4,10 +4,12 @@
 # docs/mechanisms/operator-input-freeze.md). Each case runs BINDIR's detent under a closed environment
 # (`env -i`, a PATH naming only directories under the root, so no installed detent-agent is reachable)
 # beside a compiled stand-in detent-agent (launch_recorder.c, built here) and records get's exit,
-# stdout and stderr, whether the stand-in ran, its argv and its whole environment: no filter, no list
-# of names. Starts no daemon. Run from PREV's checkout against HEAD's detent (operator.sh, which
+# stdout and stderr, and each start of the stand-in with every field of its exec: the file that runs,
+# argv, the working directory, the umask, the open descriptors and the whole environment, no filter
+# and no list of names. Each case runs from the cwd R with umask 0027 and only descriptors 0-2 open.
+# Starts no daemon. Run from PREV's checkout against HEAD's detent (operator.sh, which
 # cross_version.sh runs), PREV's golden must hold whole.
-#   launch.sh BINDIR GOLDEN [--record]                       the seven cases with no store
+#   launch.sh BINDIR GOLDEN [--record]                       the thirteen cases with no store
 #   launch.sh BINDIR GOLDEN [--record] --store CONFIG KNOB   three beside CONFIG's published store:
 #                                                            KNOB, a missing knob, another namespace
 # --record writes GOLDEN instead. Bash 3.2 compatible.
@@ -31,17 +33,22 @@ trap 'rm -rf "$R"' EXIT
 ${CC:-cc} -std=c11 -Wall -Werror -o "$R/recorder" "$here/launch_recorder.c" || fail "setup: launch_recorder.c does not compile"
 uid=$(id -u)
 case $(uname -s) in Darwin) user_config="Library/Application Support/Detent" ;; *) user_config=.config/detent ;; esac
-mkdir -m 0700 "$R/bin" "$R/pathbin" "$R/nopath" "$R/home" "$R/home-file" "$R/xdg" "$R/xdg/detent" "$R/run" "$R/state" \
-	"$R/gen" "$R/tmp"
+mkdir -m 0700 "$R/bin" "$R/pathbin" "$R/real" "$R/linked" "$R/nopath" "$R/home" "$R/home-file" "$R/xdg" \
+	"$R/xdg/detent" "$R/run" "$R/state" "$R/gen" "$R/tmp"
 mkdir -p "$R/home-file/$user_config" && chmod 0700 "$R/home-file/$user_config"
-for dir in bin pathbin; do
-	cp "$bin/detent" "$R/$dir/detent"
+mkdir -m 0777 "$R/open" && chmod 0777 "$R/open"
+# A stand-in beside each detent; linked/detent is a symlink to ../real/detent, each with its own.
+for dir in bin pathbin real linked; do
+	[ "$dir" = linked ] || cp "$bin/detent" "$R/$dir/detent"
 	cp "$R/recorder" "$R/$dir/detent-agent"
-	chmod 0755 "$R/$dir/detent" "$R/$dir/detent-agent"
+	chmod 0755 "$R/$dir/detent-agent"
+	[ "$dir" = linked ] || chmod 0755 "$R/$dir/detent"
 done
+ln -s ../real/detent "$R/linked/detent"
 private() { printf '%s\n' "$2" >"$1" && chmod 0600 "$1"; }
 private "$R/get.json" "{\"managed_path\": \"$R/m.json\", \"generation_dir\": \"$R/gen\", \"runtime_dir\": \"$R/rd\"}"
 private "$R/gen-only.json" "{\"generation_dir\": \"$R/gen\"}"
+private "$R/open.json" "{\"managed_path\": \"$R/m.json\", \"generation_dir\": \"$R/open\"}"
 private "$R/xdg/detent/detent-agent.json" '{}'
 private "$R/home-file/$user_config/detent-agent.json" "{\"managed_path\": \"$R/m.json\", \"generation_dir\": \"$R/gen\"}"
 # Every case's environment; CANARY is a variable no list of Detent's names.
@@ -56,7 +63,15 @@ launch_case() { # ID "ENV WORDS" PROGRAM ARGS...: one case from the cwd R, appen
 	for word in $2; do envlist+=("$word"); done
 	shift 2
 	rm -f "$R/record" "$R/launch-record.orphan"
-	(cd "$R" && exec /usr/bin/env -i "${envlist[@]}" "$@") >"$R/stdout" 2>"$R/stderr" </dev/null &
+	(
+		cd "$R" && umask 0027 || exit 125
+		fd=3
+		while [ "$fd" -lt 64 ]; do
+			eval "exec $fd>&-" || true
+			fd=$((fd + 1))
+		done
+		exec /usr/bin/env -i "${envlist[@]}" "$@"
+	) >"$R/stdout" 2>"$R/stderr" </dev/null &
 	pid=$!
 	(sleep 30 && kill -KILL "$pid") >/dev/null 2>&1 & # a get that waits for a generation ends here
 	watchdog=$!
@@ -70,12 +85,10 @@ launch_case() { # ID "ENV WORDS" PROGRAM ARGS...: one case from the cwd R, appen
 		sed 's/^/stderr /' "$R/stderr"
 		if [ -f "$R/record" ]; then
 			echo "started yes"
-			grep '^argv' "$R/record" || true
-			grep '^env ' "$R/record" | LC_ALL=C sort || true
+			cat "$R/record"
 		elif [ -f "$R/launch-record.orphan" ]; then
 			echo "started yes, without LAUNCH_RECORD in its environment"
-			grep '^argv' "$R/launch-record.orphan" || true
-			grep '^env ' "$R/launch-record.orphan" | LC_ALL=C sort || true
+			cat "$R/launch-record.orphan"
 		else
 			echo "started no"
 		fi
@@ -101,6 +114,18 @@ if [ -z "$store" ]; then
 	# A system read starts nothing; nor does a read with no managed source.
 	launch_case no-start-system "" "$R/bin/detent" get svc:knob --system --config "$R/get.json" --publisher-user "$uid"
 	launch_case no-start-no-managed "" "$R/bin/detent" get svc:knob --config "$R/gen-only.json"
+	# argv[0] through a symlink starts the sibling in the symlink's directory, not the target's; a
+	# dotted argv[0] keeps its dot (absolute(), not canonical() nor lexically_normal()).
+	launch_case sibling-symlinked "" "$R/linked/detent" get svc:knob --config "$R/get.json"
+	launch_case sibling-dotted "" ./bin/detent get svc:knob --config "$R/get.json"
+	# A relative path reaches the agent as written, in get's working directory.
+	launch_case forwarded-relative-config "" "$R/bin/detent" get svc:knob --config get.json
+	# get starts only on an unavailable read: a read of an invalid name, and an open the reader
+	# refuses (a mapping cap below its floor, an untrusted generation directory), start nothing.
+	launch_case no-start-invalid-name "" "$R/bin/detent" get 'Bad!Name' --config "$R/get.json"
+	launch_case no-start-invalid-argument "DETENT_READER_MAPPING_BYTES=4096" "$R/bin/detent" get svc:knob \
+		--config "$R/get.json"
+	launch_case no-start-untrusted "" "$R/bin/detent" get svc:knob --config "$R/open.json"
 else
 	# Beside a published store, with a managed source set: a read that finds its value or finds the
 	# store without the knob starts nothing; one for a namespace with no generation starts the agent.

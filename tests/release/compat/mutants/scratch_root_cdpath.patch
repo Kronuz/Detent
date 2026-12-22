@@ -1,0 +1,9 @@
+--- a/tests/release/services/scratch.sh
++++ b/tests/release/services/scratch.sh
+@@ -6,5 +6,5 @@
+ # no other side effect.
+ scratch_root() {
+ 	local made
+-	mkdir -p .scratch && made=$(mktemp -d ".scratch/$1.XXXXXX") && (CDPATH='' cd "$made" && pwd -P)
++	mkdir -p .scratch && made=$(mktemp -d ".scratch/$1.XXXXXX") && (cd "$made" && pwd -P)
+ }

@@ -19,8 +19,9 @@ corpus_setup operator "${1:?usage: operator.sh BINDIR GOLDEN_DIR [--record]}"
 write_authority_config "$config" "$root/state" "$TLS" "$port"
 write_agent_config "$config" "$TLS" "$port" ",\"generation_dir\":\"$root/agent-state\",\"runtime_dir\":\"$root/agent-run\""
 chmod 0600 "$config/detent-authority.json" "$config/detent-agent.json"
-# The agent detent get starts, with no store: the record of what crosses exec.
-bash "$here/launch.sh" "$bin" "$golden/detent-launch.txt" ${record:+"$record"} || fail "launch: detent get's agent start"
+# The agent detent get starts, with no store: the record of what crosses exec. launch.sh's own FAIL
+# line is the verdict, a setup one included.
+bash "$here/launch.sh" "$bin" "$golden/detent-launch.txt" ${record:+"$record"} || exit 1
 authority=("$bin/detent-authority" --config "$config/detent-authority.json" --runtime-dir "$root/authority-run")
 empty=$root/home
 mkdir -p "$empty"
@@ -116,7 +117,7 @@ printf '{"managed_path":"%s","generation_dir":"%s","runtime_dir":"%s"}\n' "$conf
 	"$root/agent-run" >"$config/launch-store.json"
 chmod 0600 "$config/launch-store.json"
 bash "$here/launch.sh" "$bin" "$golden/detent-launch-store.txt" ${record:+"$record"} --store "$config/launch-store.json" "$KNOB" ||
-	fail "launch: detent get's agent start beside the store"
+	exit 1
 check_get "DETENT_READER_MAPPING_BYTES below the floor" "" DETENT_READER_MAPPING_BYTES=4096 "$DETENT" get "$KNOB" --config "$config/get.json"
 out=$(clean DETENT_READER_MAPPING_BYTES=4096 "$DETENT" get "$KNOB" --config "$config/get.json" 2>&1) || true
 grep -q 'invalid_argument' <<<"$out" || fail "get: DETENT_READER_MAPPING_BYTES=4096 is not refused as invalid_argument: $out"

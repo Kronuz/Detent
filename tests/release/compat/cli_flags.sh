@@ -73,12 +73,12 @@ prev_exit() { # BINARY ARGS: PREV's exit status for ARGS
 }
 
 for binary in $binaries; do
-	[ -x "$head/$binary" ] || { fail "$head/$binary is missing"; continue; }
+	[ -x "$head/$binary" ] || { fail "setup: $head/$binary is missing"; continue; }
 	if [ "$golden" = 1 ]; then
-		[ -f "$prev/$binary.flags" ] || { fail "$prev/$binary.flags is missing"; continue; }
+		[ -f "$prev/$binary.flags" ] || { fail "setup: $prev/$binary.flags is missing"; continue; }
 		cp "$prev/$binary.flags" "$scratch/$binary.prev"
 	else
-		[ -x "$prev/$binary" ] || { fail "$prev/$binary is missing"; continue; }
+		[ -x "$prev/$binary" ] || { fail "setup: $prev/$binary is missing"; continue; }
 		flags "$prev/$binary" >"$scratch/$binary.prev"
 	fi
 	flags "$head/$binary" >"$scratch/$binary.head"
@@ -105,7 +105,7 @@ for binary in $binaries; do
 done
 
 if [ "$failures" -ne 0 ]; then
-	printf 'FAIL cli: %d checks\n' "$failures"
+	printf 'cli: %d checks failed\n' "$failures"
 	exit 1
 fi
 pass "CLI flags, --version and exit codes hold PREV's"

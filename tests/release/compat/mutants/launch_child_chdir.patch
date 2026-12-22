@@ -1,0 +1,10 @@
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -214,6 +214,7 @@
+ 	if (child < 0)
+ 		throw std::runtime_error("cannot launch detent-agent");
+ 	if (child == 0) {
++		if (::chdir("/") != 0) _exit(126);
+ 		::execvp(plan.program.c_str(), argv.data());
+ 		std::fprintf(stderr, "detent: cannot execute %s: %s\n", plan.program.c_str(), std::strerror(errno));
+ 		_exit(127);

@@ -68,23 +68,25 @@ carry_case "a row's input changed" "row authority/--port changed" sed -i.bak 's/
 carry_case "a corpus key dropped" "lost key application_limits.keys" sed -i.bak 's/"keys": 500000, //' detent-authority.json
 carry_case "a minimal/ key added" "minimal/detent-relay.json gained key mirror.interval_ms" sed -i.bak \
 	's/"mirror": {/"mirror": { "interval_ms": 250,/' minimal/detent-relay.json
-[ "$failures" = 0 ] || { echo "FAIL config-selftest: $failures checks"; exit 1; }
+[ "$failures" = 0 ] || { echo "config-selftest: $failures checks failed"; exit 1; }
 pass "carry"
 if [ -n "$dumper" ]; then
 	mkdir "$scratch/real"
 	ln -s real "$scratch/link"
-	symlinked() { # WHAT SCRIPT ARGS...: SCRIPT run from $scratch/link passes
+	symlinked() { # WHAT SCRIPT ARGS...: SCRIPT run from $scratch/link passes; else its own FAIL lines
 		local what=$1 out status=0
 		shift
 		out=$(cd "$scratch/link" && bash "$@" 2>&1) || status=$?
 		if [ "$status" = 0 ]; then
 			pass "$what from the symlinked start directory $scratch/link"
 		else
-			fail "$what from the symlinked start directory $scratch/link: exit $status: $(printf '%s\n' "$out" | grep -E '^FAIL' | head -n 5)"
+			echo "config-selftest: $what from the symlinked start directory $scratch/link: exit $status"
+			printf '%s\n' "$out" | grep -E '^FAIL' || printf '%s\n' "$out" | tail -n 5 | sed 's/^/  /'
+			failures=$((failures + 1))
 		fi
 	}
 	symlinked "the golden check" "$here/config_dump.sh" "$dumper" "$corpus" "$golden"
 	symlinked "the launch cases" "$here/launch.sh" "${bin:?usage: config_selftest.sh CORPUS GOLDEN DUMPER BINDIR}" \
 		"$(dirname "$golden")/operator/detent-launch.txt"
-	[ "$failures" = 0 ] || { echo "FAIL config-selftest: $failures checks"; exit 1; }
+	[ "$failures" = 0 ] || { echo "config-selftest: $failures checks failed"; exit 1; }
 fi

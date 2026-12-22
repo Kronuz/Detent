@@ -1,0 +1,11 @@
+--- a/tests/release/compat/config_selftest.sh
++++ b/tests/release/compat/config_selftest.sh
+@@ -68,7 +68,7 @@
+ carry_case "a corpus key dropped" "lost key application_limits.keys" sed -i.bak 's/"keys": 500000, //' detent-authority.json
+ carry_case "a minimal/ key added" "minimal/detent-relay.json gained key mirror.interval_ms" sed -i.bak \
+ 	's/"mirror": {/"mirror": { "interval_ms": 250,/' minimal/detent-relay.json
+-[ "$failures" = 0 ] || { echo "config-selftest: $failures checks failed"; exit 1; }
++[ "$failures" = 0 ] || { echo "FAIL config-selftest: $failures checks"; exit 1; }
+ pass "carry"
+ if [ -n "$dumper" ]; then
+ 	mkdir "$scratch/real"

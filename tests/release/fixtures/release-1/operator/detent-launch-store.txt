@@ -11,11 +11,17 @@ exit 1
 stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: other:knob (no durable local generation available)
 started yes
+start <root>/bin/detent-agent
 argv[0]=<root>/bin/detent-agent
 argv[1]=--daemonize
 argv[2]=--quiet
 argv[3]=--config
 argv[4]=<root>/store.json
+cwd <root>
+umask 0027
+fd 0 character
+fd 1 file
+fd 2 file
 env CANARY=kept
 env HOME=<root>/home
 env LAUNCH_RECORD=<root>/record

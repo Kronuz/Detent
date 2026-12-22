@@ -148,6 +148,21 @@ if(release_selftest_with)
                        ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
 endif()
 
+# The release harness's own verdicts: a setup failure is never a kill (verdict.sh, mutant.sh's rule),
+# shown on each script mutant.sh scores when the release binaries and the dumper are built; and
+# scratch_root under an exported CDPATH.
+set(release_harness_with)
+if(release_selftest_with)
+  set(release_harness_with ${release_golden} ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config ${release_selftest_with})
+endif()
+add_test(NAME test_release_harness_selftest
+         COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/harness_selftest.sh ${release_harness_with})
+set_tests_properties(test_release_harness_selftest PROPERTIES TIMEOUT 900 WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+if(release_selftest_with)
+  set_tests_properties(test_release_harness_selftest PROPERTIES FIXTURES_REQUIRED release_bin
+                       ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
+endif()
+
 # tests/ctest_mutant.sh's verdicts: a test that did not run is no kill.
 add_test(NAME test_ctest_mutant COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/ctest_mutant_check.sh)
 set_tests_properties(test_ctest_mutant PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77

@@ -76,10 +76,17 @@ N1: the owner's call).
   `posix_spawn*`, test_release_dumper_hermetic). tests/release/compat/launch.sh runs the shipped
   `detent get` under a closed environment (`env -i`, a PATH naming only directories under the root)
   beside a compiled stand-in `detent-agent` (launch_recorder.c, built by the script, as cross_version.sh
-  builds PREV's consumer.c) that writes its argv and its environment as exec passed them and exits 3,
-  so get does not wait. Each case records get's exit, stdout and stderr, whether the stand-in ran, its
-  argv and its whole environment: no filter, no list of names (a shell stand-in adds `PWD`, `SHLVL`
-  and `_`). operator.sh runs it twice, against `operator/detent-launch.txt` and, beside the store it
+  builds PREV's consumer.c) that appends one start to its record and exits 3, so get does not wait.
+  A start holds every field of the exec the kernel takes from its parent: the file that runs (the
+  platform's own record of the image, resolved: `_NSGetExecutablePath`, `KERN_PROC_PATHNAME`,
+  `/proc/self/exe`, never argv[0]), argv, the working directory, the umask, the open descriptors
+  below 64 with their kinds, and the whole environment, sorted bytewise: no filter, no list of names
+  (a shell stand-in adds `PWD`, `SHLVL` and `_`). Each case runs from the root under launch.sh's own umask, with
+  only descriptors 0-2 open, so the fields are the case's, not the host's; a second start would show as a
+  second `start` line. get sets none of the cwd, the umask or the descriptors itself (`start` is fork
+  and execvp; the reader opens with `O_CLOEXEC`): the record shows they reach the agent unchanged.
+  Each case records get's exit, stdout and stderr, and whether the stand-in ran. operator.sh runs it
+  twice, against `operator/detent-launch.txt` and, beside the store it
   publishes, `operator/detent-launch-store.txt`; in D9 the script, the stand-in and the goldens are
   PREV's and only `detent` is HEAD's.
 
@@ -91,10 +98,35 @@ N1: the owner's call).
 | environment | the managed source and directories from `DETENT_*`, the file from `XDG_CONFIG_HOME`, and `CANARY`, a variable no list names, reach the agent |
 | file-under-home | `managed_path` in the user file `HOME` locates starts the agent |
 | no-start-system, no-start-no-managed | a system read, and a read with no managed source, start nothing |
+| sibling-symlinked | argv[0] through a symlink into another directory starts the sibling in the symlink's directory, not the target's |
+| sibling-dotted | a dotted argv[0] keeps its dot: `absolute()`, neither `canonical()` nor `lexically_normal()` |
+| forwarded-relative-config | a relative `--config` reaches the agent as written, in get's working directory |
+| no-start-invalid-name | a read of an invalid name, with a managed source, starts nothing |
+| no-start-invalid-argument, no-start-untrusted | an open the reader refuses (a mapping cap below its floor; a world-writable generation directory) starts nothing |
 | store-value, store-missing, store-other-namespace | beside the published store with a managed source set: a read that finds its value, or the store without the knob, starts nothing; a namespace with no generation starts the agent |
 
   The record does not hold the read after a start that succeeds (the stand-in fails on purpose): that
   path needs an agent that publishes, and goes with D239's quests.
+
+  The inputs of get's start decision (main.cc `cmd_get`: the read's status is `DETENT_UNAVAILABLE`, not
+  `--system`, a managed source) and of each launch field, each with its case or why it is outside:
+
+| Input | Values | Case, or outside |
+|---|---|---|
+| the read's result | an open the reader refuses: `invalid_argument`, `untrusted` | no-start-invalid-argument, no-start-untrusted (get exits before any read) |
+| | an open refused as `source_failure` (`selected` without `change`), `no_memory`, `io` | outside: the same refusal path as the two above, before the read; `no_memory` and `io` need a failing host |
+| | a read: `ok`, `missing`, `unavailable`, `invalid_name` | store-value, store-missing, store-other-namespace and every starting case, no-start-invalid-name |
+| | a read: `not_opened` | outside: get opens the reader with its name's own namespace, so the read never names another |
+| | a read: `source_failure`, `untrusted`, `no_memory`, `io` (a published namespace whose generation fails to attach) | outside: they need a damaged generation or a failing host; each is a status other than `unavailable`, like `invalid_name`, which no-start-invalid-name holds |
+| `--system` | set, unset | no-start-system; every other case |
+| the managed source | `--managed`, `managed_path` in `--config`, in the user file under `XDG_CONFIG_HOME` or `HOME`, `DETENT_MANAGED_CONFIG`; none | sibling-every-flag, environment, file-under-home, no-start-no-managed |
+| argv[0] | bare, relative, absolute, symlinked, dotted | path-bare, sibling-relative-default, sibling-every-flag, sibling-symlinked, sibling-dotted |
+| `PATH` | the lookup of a bare argv[0] | path-bare (a PATH of the root's directories only) |
+| get's flags | each one get takes; `--hash`, `--switch`, `--default` not forwarded | sibling-every-flag, sibling-relative-default |
+| the environment | `DETENT_*`, `XDG_*`, `HOME`, `TMPDIR`, a variable no list names | environment (whole, by `CANARY`) |
+| the working directory | the root; a relative path forwarded | every case's `cwd` line; forwarded-relative-config |
+| the umask, the descriptors | inherited from get's parent | every case's `umask` and `fd` lines |
+
 - **D6 temp_directory back to the library.** config.cc's runtime fallback calls
   `std::filesystem::temp_directory_path()` again, as main does: the first set TMP-family variable
   wins, an empty one is refused. The TMP-family reports stay (`kRuntimeVariables`): they name the
@@ -180,10 +212,12 @@ that value or is outside by one of four criteria:
 | authority `process::parse` (main.cc:51-61: 14 members, logging's 3: 16 values) | all 16, `process.max_clients_explicit` included | none |
 | relay `process::parse` (main.cc:44-49: 6 fields; `HostSettings`, host.hh:10-16: 7; logging's 3: 14 values) | all 14, `process.max_clients_explicit` included | none |
 | agent `process::load` (main.cc:53-60: 9 members, logging's 3: 11 values) | 10 | 4: `config`, which only the namespace reads (`setting`, `load`), whose results are lines |
+| get `process::load` (the DETENT_READER flavor of the same body) | `system`, `managed`, `generation_dir`, `runtime_dir` (the get role) | 4: `daemonize`, `status` and `initialize_managed`, false: check_get_args refuses their flags (main.cc:98-116); `config`, as for the agent |
+| get `process::launch_plan` (main.cc:185-205: `LaunchPlan`'s `program` and `argv`) | none in the dump | 4: both, held whole by launch.sh's record (D5): `argv[0]` is `program`, and the stand-in's `start` line names the file that runs |
 | agent `process::managed_run` (main.cc:242-247: 5 fields; `ManagedSettings`, config.hh:11-14: 2) | `settings.detach`, `settings.shutdown_timeout` (the agent role) | 4: `configuration`, `directory`, `mode` and `system`, through the managed role's loader call (mutants managed_run_ignores_system, managed_run_ignores_initialize, managed_run_other_directory) |
-| `load_service_options`: `ServiceOptions` (service.hh:36-58), `NodeOptions` (node.hh:13-30), consensus's `FixedConfiguration` and `Timing` (consensus types.h:43-48, :113-123), `PeerOptions`, `Credential` and the limit structs | every field the loader writes, `node.configuration.configuration` as `configuration` included | 1: `requests`, `queued_bytes`, `reply_bytes`, `seal_after`, `timeout`, `waiters`; `Timing`'s `snapshot_timeout`, `quiesce` and `lease_drift`; `storage`'s two scalars beside its three printed pools (the loader writes only the pools). 2: `Credential::grants`, which Service rebuilds from the printed namespaces (service.cc:79); `peers->refused`, `main`'s hook. 4: `node.configuration.cluster`, which `validate_node_options` refuses unless it equals the printed `context.cluster` (node.cc:93) |
+| `load_service_options`: `ServiceOptions` (service.hh:36-58), `NodeOptions` (node.hh:13-30), consensus's `FixedConfiguration` and `Timing` (consensus types.h:43-48, :113-123), `PeerOptions`, `Credential` and the limit structs | every field the loader writes, `node.configuration.configuration` as `configuration` included | 1: `requests`, `queued_bytes`, `reply_bytes`, `seal_after`, `timeout`, `waiters`; `Timing`'s `snapshot_timeout`, `quiesce` and `lease_drift`; `storage`'s two scalars beside its three printed pools (the loader writes only the pools); `delivery` but `bytes` and `namespaces`: `string_bytes`, `records`, `overrides_per_definition`, `definition_bytes`, `storage_bytes`, `storage_page_bytes`, `storage_allocate`, `storage_release`, `storage_account`; `consensus`'s `voters` (the loader reads it as a bound), `command_bytes`, `control_entries`, `rpc_bytes`, `rpc_entries`, `reads`, `uncommitted_entries`, `members`; `scheduling`'s `foreground_burst`, `scan_entries`, `async_appends`, `follower_batch_bytes`, `follower_batch_entries`, and `flow`'s `pipeline`, `window_bytes`, `frame_bytes`; PeerOptions but `tls`, `listen`, `addresses`, `pins` and `fetch_bytes`: `incoming_bytes`, `outgoing_bytes`, `queued_messages`, `handshakes`, `pipeline_frames`, `window_bytes`, `deadline`, `resolve_deadline`, `stagger`, `resolver`, `fetches`, `fetch_deadline`; tls::Options' `system_roots` and `strict`, of `peer_tls` and `publisher_tls`. 2: `Credential::grants`, which Service rebuilds from the printed namespaces (service.cc:79); `peers->refused`, `main`'s hook; `peers`' `reader`, `wake` and `clock` and `scheduling.async_storage` (service_runtime.cc:951-975); `application.layout.log_entries` and `.log_bytes`, which node.cc:346-347 fills from the printed consensus limits. 4: `node.configuration.cluster`, which `validate_node_options` refuses unless it equals the printed `context.cluster` (node.cc:93) |
 | `load_host_options`: `HostOptions` (configuration.hh:14-25), `MirrorServiceOptions`, `HttpUpstreamOptions`, `ConfiguredCredential` | every field the loader writes | 1: `mirror.service.idle` and `.maximum_wait_ms`, `mirror.upstream.maximum_bytes` and `.range_bytes`. 4: each credential's grants, printed as `allows` for each mirrored namespace |
-| `load_managed_options`: `ManagedOptions` (configuration.hh:5-10), `CoordinatorOptions`, `ClientOptions`, `ViewLimits`, `DiskStoreOptions` | every field the loader writes, `view_limits.records`, `.namespaces`, `.strings` and `.overrides` included | 1: `source.request_bytes` and `source.connections`. 2: `view_limits.retirement_domain` and `.mapping_account`, `disk.recovery_limits`, `disk.residency` and `source.scheduler` (managed_host.cc's `run_managed`). 3: `coordinator.reconnect_seed` (`RAND_bytes`) |
+| `load_managed_options`: `ManagedOptions` (configuration.hh:5-10), `CoordinatorOptions`, `ClientOptions`, `ViewLimits`, `DiskStoreOptions` | every field the loader writes, `view_limits.records`, `.namespaces`, `.strings` and `.overrides` included | 1: `source.request_bytes` and `source.connections`; `source.limits.storage_page_bytes`, `.storage_allocate` and `.storage_release`. 2: `source.limits.storage_account` (coordinator.cc:1197); `view_limits.retirement_domain` and `.mapping_account`, `disk.recovery_limits`, `disk.residency` and `source.scheduler` (managed_host.cc's `run_managed`). 3: `coordinator.reconnect_seed` (`RAND_bytes`) |
 
 The agent's other `process` results are printed whole: `runtime_dir`, `prepared_reader`, `publisher`,
 `mapping_bytes` and `ReaderCapacity`'s nine limits. Printing that the compiler checks against each
@@ -204,8 +238,8 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 | `getenv` | agent main.cc | DETENT_RUNTIME_DIR, DETENT_MANAGED_CONFIG, DETENT_GENERATION_DIR, DETENT_READER_MAPPING_BYTES, DETENT_READER_* (reader_capacity.cc) | agent/env:*, get/env:* |
 | `getenv` (pinned logger) | logger.cc, logger_timestamp.cc, term_color | NO_COLOR, COLORTERM, TERM, TZ, TERM_PROGRAM, LC_TERMINAL | */env:* (LOGGER_SOURCES match) |
 | `temp_directory_path` | detent_cli config.cc | TMPDIR, TMP, TEMP, TEMPDIR | */env:TMPDIR... |
-| `execvp` | agent main.cc (detent) | PATH, argv[0], forwarded flags, the environment | launch.sh's record (D5) |
-| `absolute` (cwd) | agent main.cc, config.cc | the cwd under a relative argv[0] or path | launch.sh's sibling-relative-default |
+| `execvp` | agent main.cc (detent) | PATH, argv[0], forwarded flags, the environment, the cwd, the umask, the descriptors | launch.sh's record (D5) |
+| `absolute` (cwd) | agent main.cc, config.cc | the cwd under a relative argv[0] or path | launch.sh's sibling-relative-default, sibling-dotted, forwarded-relative-config |
 | `getpwnam_r` | `Host::live` (host.cc, detent_cli_host: the programs only) | `--publisher-user`, `publisher_user`, the system account | agent/--publisher-user, agent/--system-config |
 | `geteuid` | `Host::live` (host.cc) | the runtime leaf, the publisher default | every runtime_dir line (`detent-60123`) |
 | `geteuid` | ownership refusals: config_trust_internal.hh (config files), agent_store.cc (generation files, the store directory), relay host.cc (runtime directory), mirror.cc (mirror directory) | none: compared with a file's owner, never a value | no row: a refusal, not a dumped value |
