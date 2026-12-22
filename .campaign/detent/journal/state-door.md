@@ -1,6 +1,6 @@
 # state-door: journal
 
-State: waiting on jobs 261222-124444-b49d31 261222-124447-609f57 261222-124459-7f9573 261222-124502-4bb385 261222-124504-05ccfb 261222-124506-9c92b1 261222-124508-d1850b 261222-124510-7f8b77 261222-124512-fae204 261222-124515-7c0dbd 261222-124517-7f05d5 261222-124519-264c7f 261222-124521-513e93
+State: ready for review
 Quest: .campaign/detent/quests/state-door.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
