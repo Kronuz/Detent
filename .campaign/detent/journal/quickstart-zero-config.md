@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: ready for review
+State: waiting on jobs 261221-182509-903e66
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,8 +22,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 | Finding | Class | Section of the design | Settled by |
 |---|---|---|---|
-| B1 founding lock | founding lifecycle | "Founding lifecycle" (flock on `S/founding.lock`, the loser re-reads) | model job MODELJOB: two starts, every schedule, either killed; `--ablate lock` fails (mixed foundings) |
-| B2 crash model | founding lifecycle | "Founding lifecycle" (write order, seed, main file last as commit, state table: resume or redo, never refused but a lost configuration); D1 keyed on `S/authority` | model job MODELJOB: kill at each step then a killed restart; power loss with any unsynced subset; ablations `seed`, `order`, `lastsync`, `cleanup` each fail |
+| B1 founding lock | founding lifecycle | "Founding lifecycle" (flock on `S/founding.lock`, the loser re-reads) | model job 261221-182509-903e66: two starts, every schedule, either killed; `--ablate lock` fails (mixed foundings) |
+| B2 crash model | founding lifecycle | "Founding lifecycle" (write order, seed, main file last as commit, state table: resume or redo, never refused but a lost configuration); D1 keyed on `S/authority` | model job 261221-182509-903e66: kill at each step then a killed restart; power loss with any unsynced subset; ablations `seed`, `order`, `lastsync`, `cleanup` each fail |
 | B3 system founding | system founding | D1, "System founding" (per-platform owners, units drop `--config`, `ReadWritePaths`, `RestartPreventExitStatus=78`, `sudo -u detent`, security delta, lost options) | C3's RPM-container test, C7's package e2e (text round: no runtime here, macOS host) |
 | B4 certificate lifetime | certificate lifetime | D7 (leaf lives to the CA's notAfter, nothing renews while running, the reason), Contracts, Security step 3, Shared (no `pki check`) | text: no mechanism to model |
 | B5 default managed path | default managed path additive | D3 (only when neither managed file nor generation directory is named and `C/managed.json` exists; system under `--system`, no fallback) | probe 261221-174422-69d1d2 cases B, C, E (the reviewer's) fix the release 1 behavior kept; C5's four tests |
@@ -61,7 +61,7 @@ Nothing.
 | A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
 | A5 | D239 (owner): a must for v1.0.0, before the tag |
 
-Jobs: MODELJOB (founding model, `python3 -I docs/design/quickstart-zero-config-model.py`: the
+Jobs: 261221-182509-903e66 (founding model, `python3 -I docs/design/quickstart-zero-config-model.py`: the
 design holds, each ablation fails). Examined: the reviewer's probe 261221-174422-69d1d2.
 
 ## Result

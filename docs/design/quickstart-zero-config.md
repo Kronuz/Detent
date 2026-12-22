@@ -105,7 +105,7 @@ table to its last write; a second start blocks there, then reads the table again
 | no main file, `S/authority` holds an entry | refused: a configuration lost after commit, since only a committed authority writes there |
 
 `S/agent` and `S/producer` never block founding: the table keys on `S/authority` only. Model job
-`<model-job>`: every kill point, then a killed restart, then a restart; power loss with any subset
+261221-182509-903e66: every kill point, then a killed restart, then a restart; power loss with any subset
 of each directory's unsynced operations lost; two first starts, every schedule, either killed.
 Every scenario ends running, with one founding's files, no seed and no stale client value; the
 only refusal is the lost configuration. Without the lock two foundings mix; without the seed a
