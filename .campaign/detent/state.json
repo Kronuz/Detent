@@ -17165,6 +17165,26 @@
         "todo": "4b7ceefd"
       },
       "text": "to do, critical path first:\ntodo: finish rc5-operator-values (nothing moved it for 2 h: ready for review (round 4, D245 R1-R4: every job passed at 36c2bae1; awaiting the design re-review); to land: correctness review not accepted: verdict CHANGES; fix what blocks, a test each, then `campaign accept rc5-operator-values correctness --confirm FINDING=JOB ...` (the suite job); hunt candidates (Introduced main): F3: a hunt.md row each; new): `campaign accept rc5-operator-values correctness --confirm FINDING=JOB ...`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T11:44:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T11:44:15",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1465",
+      "items": {
+        "state-door": "state-door"
+      },
+      "settles": {
+        "start": [
+          "state-door"
+        ]
+      },
+      "text": "rc5-operator-values landed: unlocks state-door"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -62563,6 +62583,8 @@
     "state-door": {
       "accepted": {},
       "after": [],
+      "base": "03c7cf53204a05497cfcbefbfb2800b57ca609f3",
+      "branch": "quest/detent/state-door",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -62594,9 +62616,10 @@
       ],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "The state-directory door: one way to S, R1 refuses root, R2 checks the descriptor",
-      "updated": "2026-12-22T00:33:51"
+      "updated": "2026-12-22T11:45:14",
+      "worktree": "../Detent-wt/detent/state-door"
     },
     "strata-close-flush-both-devices": {
       "accepted": {

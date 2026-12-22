@@ -16,7 +16,7 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 
 - A1 The C3b checks in the design's table, each a test (fresh HOME, concurrent starts, a kill at each write then restart, leftovers, C untouched byte for byte, refusals naming the entry, the read order N17, --status never founds, modes by stat, rename onto empty and ENOTEMPTY on Linux and macOS, system founding as an unprivileged account in the RPM container, the planted-S window): jobs tagged `--for A1`, with `--fails-without` jobs for the rename, the descriptor check and the refusal rows.
 - A2 The suite passes: the suite check.
-- - A3 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A3`.
+- A3 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A3`.
 - A4 [ci] CI is green at the landed commit, rpm.yml's founding job included.
 
 ## Contracts
