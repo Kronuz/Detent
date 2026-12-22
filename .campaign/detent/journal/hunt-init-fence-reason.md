@@ -1,6 +1,6 @@
 # hunt-init-fence-reason: journal
 
-State: working
+State: waiting on jobs 261222-125237-76c07b (probe of the test's limit)
 Quest: .campaign/detent/quests/hunt-init-fence-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Fix committed (51f34ab5): init loop keeps the drained actions and passes them to fence_reason (service_runtime.cc:1034). New test tests/detent_authority/test_init_fence.cc (Service under RLIMIT_FSIZE); probing which limit reaches the init-loop fence deterministically.
+- A2 sweep (service_runtime.cc, loops that take actions): see table under Evidence.
 
 ## Next
 
-1. <step>
+1. Pick the limit the probe shows reaches "initialization fenced: <reason>"; hardcode it; run the test plus a --fails-without at 3eba3f9d (base) for A1; verify A3.
 
 ## Blocked on
 
@@ -33,7 +34,16 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A2 | sweep below |
+
+A2 sweep, loops that drain actions (file src/detent_authority/service_runtime.cc):
+
+| Site | Drains before the fence check? | Verdict |
+|---|---|---|
+| :1034 init loop (take_network_actions) | yes (discarded) | the defect; fixed, covered by test_authority_init_fence |
+| :1055 and :1069 replay loop and its post-check | no drain in the loop; fence_reason sees the queued Fenced | keeps the reason (freebsd-storage-policy) |
+| :1140 running service loop | drains, but stores Fenced's reason in worker_fence before the check at :1231 | keeps the reason |
+| :82 fence_reason | takes actions itself, then runs the worker turn | keeps the reason |
 
 ## Result
 
