@@ -37,6 +37,7 @@
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <map>
 #include <optional>
@@ -117,6 +118,22 @@ void put_logging(const detent_logging::Settings &logging) {
 // kept for the role's `process.` lines.
 std::string g_role;
 std::map<std::string, std::string, std::less<>> g_values;
+
+// D4: the dumper's host. Its system locations are under $RELEASE_DUMP_ROOT, its effective UID is 60123, it
+// knows the system publisher (60124) and detent-row-user (60125), and its argv[0] is $RELEASE_DUMP_ARGV0
+// (`detent` unset). No row value is one of these UIDs; nothing here reads the host's own state.
+detent_cli::Host dump_host() {
+	const char *root = std::getenv("RELEASE_DUMP_ROOT"), *argv0 = std::getenv("RELEASE_DUMP_ARGV0");
+	if (!root || !*root)
+		throw std::runtime_error("RELEASE_DUMP_ROOT is unset");
+	return {root, 60123, [](const std::string &name) -> std::uint32_t {
+		if (name == "_detent" || name == "detent")
+			return 60124;
+		if (name == "detent-row-user")
+			return 60125;
+		throw std::runtime_error("cannot resolve publisher user: " + name);
+	}, argv0 && *argv0 ? argv0 : "detent"};
+}
 void observed(std::string_view kind, std::string_view scope, std::span<const std::string_view> accepted,
 			  std::span<const std::string_view> present) {
 	if (kind == "value") {
@@ -184,7 +201,7 @@ std::vector<std::string> arguments(const std::string &file, const std::vector<st
 }
 
 void authority(const std::string &file, const std::vector<std::string> &args) {
-	const auto p = detent::authority::process::parse(arguments(file, args));
+	const auto p = detent::authority::process::parse(dump_host(), arguments(file, args));
 	put("process.config", p.configuration);
 	put("process.system", p.system);
 	put("process.daemonize", p.detach);
@@ -285,7 +302,7 @@ void authority(const std::string &file, const std::vector<std::string> &args) {
 }
 
 void relay(const std::string &file, const std::vector<std::string> &args) {
-	const auto p = detent::relay::process::parse(arguments(file, args));
+	const auto p = detent::relay::process::parse(dump_host(), arguments(file, args));
 	put("process.config", p.host.configuration);
 	put("process.system", p.system);
 	put("process.daemonize", p.host.detach);
@@ -372,16 +389,6 @@ void managed(const std::filesystem::path &file, const std::filesystem::path &dir
 	put("image_limits.segments", c.view_limits.segments);
 }
 
-// The publisher UID a managed read trusts; a name this host cannot resolve prints as such.
-// The system account's UID is the host's: it prints as `account` (system_publisher names it).
-std::string publisher_text(const detent_agent::process::Settings &p, const std::vector<std::string> &args) {
-	try {
-		const auto uid = detent_agent::process::publisher(p, args);
-		return g_values.contains("system publisher") ? "account" : std::to_string(uid);
-	} catch (const std::exception &) {
-		return "unresolved";
-	}
-}
 
 struct Owner final : allocators::RetirementNode {};
 
@@ -402,21 +409,22 @@ std::string reader_owners(const detent::local::ViewLimits &limits) {
 
 void agent(const std::string &file, const std::vector<std::string> &extra) {
 	auto args = arguments(file, extra);
-	const auto p = detent_agent::process::load(args);
+	const auto host = dump_host();
+	const auto p = detent_agent::process::load(host, args);
 	detent_agent::process::check_args(args);
 	put("process.system", p.system);
 	put("process.daemonize", p.daemonize);
 	put("process.status", p.status);
 	put("process.initialize_managed", p.initialize_managed);
 	put_logging(p.logging);
-	put("process.runtime_dir", detent_agent::process::runtime_dir(p));
+	put("process.runtime_dir", detent_agent::process::runtime_dir(host, p));
 	put("process.managed", p.managed);
 	put("process.generation_dir", p.generation_dir);
 	put("process.shutdown_timeout_ms",
 		detent_agent::process::shutdown_timeout(p, args).value_or(detent_agent::ManagedSettings{}.shutdown_timeout));
 	const bool prepared = detent_agent::process::prepared_reader(p, args);
 	put("process.reader_validation", prepared ? "prepared" : "full");
-	put("process.publisher_uid", publisher_text(p, args));
+	put("process.publisher_uid", detent_agent::process::publisher(host, p, args));
 	const detent_agent::ReaderCapacity capacity(
 		[&](const std::string &flag, const char *env) { return detent_agent::process::setting(p, args, flag, env); },
 		prepared);
@@ -441,13 +449,33 @@ void get(const std::string &file, const std::vector<std::string> &extra) {
 	auto args = arguments(file, extra);
 	args.insert(args.begin(), "svc:feature");
 	detent_agent::process::check_get_args(args);
-	const auto p = detent_agent::process::load(args);
+	const auto host = dump_host();
+	const auto p = detent_agent::process::load(host, args);
 	put("process.system", p.system);
-	put("process.runtime_dir", detent_agent::process::runtime_dir(p));
+	put("process.runtime_dir", detent_agent::process::runtime_dir(host, p));
 	put("process.managed", p.managed);
 	put("process.generation_dir", p.generation_dir);
-	put("process.publisher_uid", publisher_text(p, args));
+	put("process.publisher_uid", detent_agent::process::publisher(host, p, args));
 	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p, args));
+	// D5: the agent a read would start. With $RELEASE_DUMP_STARTED (a row's `exec:`), start it: the
+	// stand-in config_dump.py places writes its $0, its arguments and its environment there.
+	const auto plan = detent_agent::process::launch_plan(host, args);
+	put("process.launch.program", plan.program);
+	put("process.launch.argv", joined(plan.argv));
+	const char *started = std::getenv("RELEASE_DUMP_STARTED");
+	if (!started || !*started)
+		return;
+	detent_agent::process::start(plan);
+	std::ifstream record(started);
+	std::map<std::string, std::string> environment;
+	for (std::string line; std::getline(record, line);) {
+		if (line.starts_with("started=") || line.starts_with("started_argv="))
+			put("process.launch." + line.substr(0, line.find('=')), line.substr(line.find('=') + 1));
+		else if (line.starts_with("env.DETENT_") || line.starts_with("env.PATH="))
+			environment.emplace(line.substr(0, line.find('=')), line.substr(line.find('=') + 1));
+	}
+	for (const auto &[name, value] : environment)
+		put("process.launch." + name, value);
 }
 
 template <class List> void list(const char *kind, const List &items) {
@@ -472,6 +500,7 @@ int inputs(const std::string &role) {
 			std::cout << "flag --system\n";
 			list("flag", p::kGetValueFlags);
 			std::cout << "env " << p::kGetMappingBytes.second << '\n';
+			std::cout << "env PATH\n"; // execvp's lookup of the agent it starts (launch_plan)
 			return 0;
 		}
 		list("flag", p::kModeFlags), list("flag", p::kValueFlags);

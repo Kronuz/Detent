@@ -4,15 +4,12 @@
 
 #include <algorithm>
 #include <charconv>
-#include <cerrno>
-#include <pwd.h>
-#include <unistd.h>
 #include <stdexcept>
 
 namespace detent_agent {
 
-std::uint32_t publisher_uid(std::optional<std::string> user, bool system) {
-	if (!user && !system) return ::geteuid();
+std::uint32_t publisher_uid(const detent_cli::Host& host, std::optional<std::string> user, bool system) {
+	if (!user && !system) return host.uid;
 	if (!user) {
 #ifdef __APPLE__
 		user = "_detent";
@@ -31,20 +28,10 @@ std::uint32_t publisher_uid(std::optional<std::string> user, bool system) {
 			throw std::invalid_argument("publisher UID exceeds supported width");
 		return id;
 	}
-	const auto suggested = ::sysconf(_SC_GETPW_R_SIZE_MAX);
-	constexpr std::size_t maximum = 1024 * 1024;
-	std::vector<char> buffer(std::clamp<std::size_t>(suggested > 0 ? suggested : 1024, 1024, maximum));
-	for (;;) {
-		struct passwd entry{}, *result = nullptr;
-		const int error = ::getpwnam_r(user->c_str(), &entry, buffer.data(), buffer.size(), &result);
-		if (!error && result) return result->pw_uid;
-		if (error != ERANGE || buffer.size() == maximum)
-			throw std::runtime_error("cannot resolve publisher user: " + *user);
-		buffer.resize(std::min(maximum, buffer.size() * 2));
-	}
+	return host.account(*user);
 }
 
-Config load_config(const std::vector<std::string>& args) {
+Config load_config(const detent_cli::Host& host, const std::vector<std::string>& args) {
 	using enum detent_cli::FieldKind;
 	detent_cli::ConfigSchema schema =
 										{
@@ -64,7 +51,7 @@ Config load_config(const std::vector<std::string>& args) {
 		schema.emplace("reader_" + std::string(field), detent_cli::ConfigField{
 			"--reader-" + suffix, field == "overrides" ? NonnegativeUint64 : PositiveUint64});
 	}
-	auto file = detent_cli::load_config(args, "detent-agent.json", schema);
+	auto file = detent_cli::load_config(host, args, "detent-agent.json", schema);
 	auto& settings = file.values;
 	return std::move(settings);
 }

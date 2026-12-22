@@ -41,25 +41,28 @@ spki() { openssl x509 -in "$1" -noout -pubkey | openssl pkey -pubin -outform der
 der() { openssl x509 -in "$1" -outform der | sha256; }
 case $(uname -s) in
 Darwin) user_config="Library/Application Support/Detent" user_state="Library/Application Support/Detent/state"
-	system_config="/Library/Application Support/Detent" system_publisher=_detent ;;
-FreeBSD) user_config=.config/detent user_state=.local/state/detent system_config=/usr/local/etc/detent \
+	system_config="Library/Application Support/Detent" system_publisher=_detent ;;
+FreeBSD) user_config=.config/detent user_state=.local/state/detent system_config=usr/local/etc/detent \
 	system_publisher=detent ;;
-*) user_config=.config/detent user_state=.local/state/detent system_config=/etc/detent system_publisher=detent ;;
+*) user_config=.config/detent user_state=.local/state/detent system_config=etc/detent system_publisher=detent ;;
 esac
 case $(uname -s) in
-Linux) system_run=/run/detent system_agent_state=/var/lib/detent-agent ;;
-*) system_run=/var/run/detent system_agent_state=/var/db/detent-agent ;;
+Linux) system_run=run/detent system_agent_state=var/lib/detent-agent ;;
+*) system_run=var/run/detent system_agent_state=var/db/detent-agent ;;
 esac
+# The dumper's host (D4): its system locations under $root/system, its UID 60123 (config_dump.cc).
+system=$root/system
 # Ports no daemon binds, distinct from every value the corpus and the rows hold.
 values=("ROOT=$root" "TLS=$TLS" "TLS2=$root/tls2" "ROWS=$root/rows" "PORT=40001" "RELAY_PORT=40002"
 	"VOTER_PORT=40003" "PEER_PORT=40004" "SPKI=$(spki "$TLS/leaf.pem")" "SPKI2=$(spki "$root/tls2/leaf.pem")"
 	"CA_SHA256=$(der "$TLS/ca.pem")" "LEAF_SHA256=$(der "$TLS/leaf.pem")" "CA2_SHA256=$(der "$root/tls2/ca.pem")"
-	"LEAF2_SHA256=$(der "$root/tls2/leaf.pem")" "UID=$(id -u)" "RUNTIME_LEAF=detent-$(id -u)"
-	"USER_CONFIG=$user_config" "USER_STATE=$user_state" "SYSTEM_RUN=$system_run"
-	"SYSTEM_AGENT_STATE=$system_agent_state" "SYSTEM_CONFIG=$system_config" "SYSTEM_PUBLISHER=$system_publisher" "CLUSTER=$CLUSTER" "GROUP=$GROUP" "EPOCH=$EPOCH"
+	"LEAF2_SHA256=$(der "$root/tls2/leaf.pem")"
+	"USER_CONFIG=$user_config" "USER_STATE=$user_state" "SYSTEM_RUN=$system/$system_run"
+	"SYSTEM_AGENT_STATE=$system/$system_agent_state" "SYSTEM_CONFIG=$system/$system_config" "SYSTEM_PUBLISHER=$system_publisher" "CLUSTER=$CLUSTER" "GROUP=$GROUP" "EPOCH=$EPOCH"
 	"WRITER_TOKEN=$WRITER_TOKEN" "READER_TOKEN=$READER_TOKEN" "RELAY_TOKEN=$RELAY_TOKEN")
 render() { # SRC OUT: the templates filled, each file private; the minimal ones name the full set's secrets
-	"$python" -I "$here/corpus.py" render "$1" "$2" "${values[@]}" "CONFIG=$2" "FULL=$root/full" ||
+	# The corpus's publisher_user is the dumper host's UID (60123), printed as itself.
+	"$python" -I "$here/corpus.py" render "$1" "$2" "${values[@]}" "UID=60123" "CONFIG=$2" "FULL=$root/full" ||
 		fail "setup: render $1"
 	chmod 0600 "$2"/*.json
 }

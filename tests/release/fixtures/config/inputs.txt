@@ -12,10 +12,12 @@
 # INPUTS: `--flag [VALUE]` an argument; `env:NAME=VALUE` a variable (empty unsets it);
 # `key:FILE:PATH=JSON` FILE's PATH (a.b, a[0].b) set to JSON; `place:SET/FILE:DIR` the rendered file
 # copied into DIR and no --config passed. @NAME@ is config_dump.sh's value: @ROWS@ the rows/ files,
-# @TLS2@ a second CA and leaf, @USER_CONFIG@ and @USER_STATE@ the platform's directories under HOME.
+# @TLS2@ a second CA and leaf, @USER_CONFIG@ and @USER_STATE@ the platform's directories under HOME,
+# @SYSTEM_CONFIG@ the system one under the dumper's host root (@ROOT@/system).
 
 # detent-authority: process flags (process::parse), variables, then the file's keys.
 authority/--system | minimal/detent-authority.json | --system | process.system process.runtime_dir | src/detent_authority/main.cc:65
+authority/--system-location | minimal/detent-authority.json | place:minimal/detent-authority.json:@ROOT@/home/@USER_CONFIG@ place:minimal/detent-authority.json:@SYSTEM_CONFIG@ --system | process.config_path | src/detent_cli/config.cc:111
 authority/--daemonize | full/detent-authority.json | --daemonize | process.daemonize | src/detent_authority/main.cc:65
 authority/--status | full/detent-authority.json | --status | process.status | src/detent_authority/main.cc:65
 authority/--port | full/detent-authority.json | --port 40022 | process.port | src/detent_authority/main.cc:125
@@ -144,6 +146,7 @@ authority/key:credentials[].publish | full/detent-authority.json | key:authority
 
 # detent-relay: process flags (process::parse), variables, then the file's keys.
 relay/--system | minimal/detent-relay.json | --system | process.system process.runtime_dir | src/detent_relay/main.cc:53
+relay/--system-location | minimal/detent-relay.json | place:minimal/detent-relay.json:@ROOT@/home/@USER_CONFIG@ place:minimal/detent-relay.json:@SYSTEM_CONFIG@ --system | process.config_path | src/detent_cli/config.cc:111
 relay/--daemonize | full/detent-relay.json | --daemonize | process.daemonize | src/detent_relay/main.cc:53
 relay/--status | full/detent-relay.json | --status | process.status | src/detent_relay/main.cc:53
 relay/--runtime-dir | full/detent-relay.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_relay/main.cc:62
@@ -262,6 +265,7 @@ agent/--runtime-dir | full/detent-agent.json | --runtime-dir @ROOT@/flag-run | p
 agent/--managed | full/detent-agent.json | --managed @ROWS@/managed.json | process.managed | src/detent_agent/main.cc:43
 agent/--generation-dir | full/detent-agent.json | --generation-dir @ROOT@/flag-state | process.generation_dir | src/detent_agent/main.cc:43
 agent/--publisher-user | full/detent-agent.json | --publisher-user 4242 | process.publisher_uid | src/detent_agent/main.cc:159
+agent/--publisher-user-name | full/detent-agent.json | --publisher-user detent-row-user | process.publisher_uid | src/detent_agent/config.cc:31
 agent/--reader-validation | full/detent-agent.json | --reader-validation full | process.reader_validation | src/detent_agent/main.cc:105
 agent/--shutdown-timeout-ms | full/detent-agent.json | --shutdown-timeout-ms 30000 | process.shutdown_timeout_ms | src/detent_agent/main.cc:35
 agent/--reader-records | full/detent-agent.json | --reader-records 500000 | process.reader.records | src/detent_agent/reader_capacity.cc:28
@@ -340,7 +344,7 @@ agent/key:reader_owners | full/detent-agent.json | key:detent-agent.json:reader_
 # per-read --hash, --switch and --default are lookups, held by operator.sh's detent-get golden.
 get/--system | get:minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:33
 get/--system-config | none:get | place:minimal/detent-agent.json:@ROOT@/home/@USER_CONFIG@ --system | process.system process.system_publisher | src/detent_cli/config.cc:123 src/detent_agent/config.cc:18
-get/--reader-validation | get:full/detent-agent.json | --reader-validation prepared | - | src/detent_agent/main.cc:105
+get/--reader-validation | get:full/detent-agent.json | --reader-validation prepared | process.launch.argv | src/detent_agent/main.cc:105
 get/--runtime-dir | get:full/detent-agent.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:42
 get/--managed | get:full/detent-agent.json | --managed @ROWS@/managed.json | process.managed | src/detent_agent/main.cc:43
 get/--generation-dir | get:full/detent-agent.json | --generation-dir @ROOT@/flag-state | process.generation_dir | src/detent_agent/main.cc:43
@@ -366,6 +370,14 @@ get/key:managed_path | get:full/detent-agent.json | key:detent-agent.json:manage
 get/key:generation_dir | get:full/detent-agent.json | key:detent-agent.json:generation_dir="@ROOT@/key-state" | process.generation_dir | src/detent_agent/config.cc:54
 get/key:publisher_user | get:full/detent-agent.json | key:detent-agent.json:publisher_user="4243" | process.publisher_uid | src/detent_agent/config.cc:55
 get/key:reader_mapping_bytes | get:full/detent-agent.json | key:detent-agent.json:reader_mapping_bytes=67108864 | process.mapping_bytes | src/detent_agent/config.cc:61
+get/--publisher-user-name | get:full/detent-agent.json | --publisher-user detent-row-user | process.publisher_uid | src/detent_agent/config.cc:31
+# The agent detent get starts (launch_plan, start): `argv0:` sets detent's argv[0], `exec:` starts the plan
+# against config_dump.py's stand-in @ROOT@/bin/detent-agent, which records its $0, arguments and DETENT_*
+# and PATH variables.
+get/launch-sibling | get:full/detent-agent.json | argv0:@ROOT@/bin/detent exec: | process.launch.program process.launch.started | src/detent_agent/main.cc:189
+get/launch-sibling-relative | get:full/detent-agent.json | argv0:bin/detent exec: | process.launch.program process.launch.started | src/detent_agent/main.cc:189
+get/launch-path | get:full/detent-agent.json | env:PATH=@ROOT@/bin:/usr/bin:/bin exec: | process.launch.started process.launch.env.PATH | src/detent_agent/main.cc:216
+get/launch-env | get:full/detent-agent.json | argv0:@ROOT@/bin/detent env:DETENT_GENERATION_DIR=@ROOT@/env-state exec: | process.launch.env.DETENT_GENERATION_DIR | src/detent_agent/main.cc:216
 
 # Inputs no dump row checks, each with its reason; each names an input the parsers list. Outside the
 # lists: --help, -h, --version and detent's `help` exit before any setting is read (cli_flags.sh holds

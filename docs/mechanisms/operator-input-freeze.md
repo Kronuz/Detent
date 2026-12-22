@@ -28,13 +28,13 @@ domains stay one value per input (correctness r1 F5, design N1: the owner's call
   loaders stay where the runtime calls them, and the dumper's `inputs ROLE` stays the flag and
   variable list coverage reads (the registry that replaces it is operator-input-doors').
 - **D4 Hermetic dump: one host seam.** `detent_cli::Host{root, uid, account, executable}` in
-  config.hh: `root` prefixes every system location (`root / "etc/detent"`), `uid` is the effective
+  host.hh: `root` prefixes every system location (`root / "etc/detent"`), `uid` is the effective
   UID (the runtime leaf `detent-UID`, the publisher default), `account(name)` resolves a user name to
   its UID or throws `cannot resolve publisher user: NAME`, `executable` is argv[0] (the launch's
   sibling). `Host::live(argv0)` (root `/`, `::geteuid()`, agent config.cc's getpwnam_r loop moved
-  as is) is defined in config.hh only when `DETENT_PROCESS_SETTINGS_ONLY` is undefined; the dumper
-  defines it before its first include, so it cannot name `Host::live` and links no `getpw*`
-  (`nm -u release_config_dump`, checked by config_selftest.sh). The dumper's Host: root
+  as is) is host.cc's, its own library `detent_cli_host`, which the four programs link and
+  release_config_dump does not: what the dumper links, not a define, keeps it off the host, and its
+  imports list no `getpw*` or `getgr*` (`nm -u`, test_release_dumper_hermetic). The dumper's Host: root
   `$RELEASE_DUMP_ROOT` (config_dump.py sets `ROOT/system`), uid 60123, an account table (the system
   publisher `_detent` and `detent` 60124, `detent-row-user` 60125, every other name unresolved),
   executable `$RELEASE_DUMP_ARGV0` or `detent`. No row value is 60123, 60124 or 60125, so the UID
@@ -95,7 +95,7 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 | `temp_directory_path` | detent_cli config.cc | TMPDIR, TMP, TEMP, TEMPDIR | */env:TMPDIR... |
 | `execvp` | agent main.cc (detent) | PATH, argv[0], forwarded flags, the environment | get/launch-* |
 | `absolute` (cwd) | agent main.cc, config.cc | the cwd under a relative argv[0] or path | get/launch-sibling-relative |
-| `getpwnam_r` | `Host::live` (config.hh, mains only) | `--publisher-user`, `publisher_user`, the system account | agent/--publisher-user, agent/--system-config |
+| `getpwnam_r` | `Host::live` (host.cc, detent_cli_host: the programs only) | `--publisher-user`, `publisher_user`, the system account | agent/--publisher-user, agent/--system-config |
 | `geteuid` | `Host::live`; trust checks elsewhere | the runtime leaf, the publisher default | every runtime_dir line (`detent-60123`) |
 | argv | each main() | every flag | the per-program flag rows |
 | files | `load_config`, the role loaders | each key; the config locations | key rows; */--system-location, */user-location |
@@ -107,8 +107,8 @@ Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unseten
 
 | Fix | Ends | Proof (job) |
 |---|---|---|
-| D4 host seam | correctness r2 F1 (golden by host account), F2 (host system file), F7 (UID collisions); design r3 N2 | the golden passes with and without the system account (r2's account_probe.sh); `nm -u` lists no `getpw*` (config_selftest.sh case `dumper_no_getpw`); mutant system_publisher |
-| `*/--system-location` rows, user and system file under the root | correctness r2 F3 | mutants authority_system_location, relay_system_location |
+| D4 host seam | correctness r2 F1 (golden by host account), F2 (host system file), F7 (UID collisions); design r3 N2 | the golden passes with and without the system account (r2's account_probe.sh); `nm -u` lists no `getpw*` (test_release_dumper_hermetic); rows agent/ and get/--publisher-user-name (60125); mutant system_publisher |
+| authority/ and relay/--system-location rows, a user and a system file under the root | correctness r2 F3 | mutants authority_system_location, relay_system_location |
 | D5 launch as a value, its environment, `absolute()` | correctness r2 F4; design r3 F3, N1 | mutants get_launch_no_path, launch_drops_generation_dir, launch_sibling_ignored, start_scrubs_environment |
 | D7 carry on equal minimal/ leaf paths | correctness r2 F5 | config_selftest.sh case `minimal_key_added`; r2's carry_default.sh |
 | D6 `temp_directory()` reverted | correctness r2 F6; design N7 | `git diff main -- src/detent_cli/config.cc` keeps `temp_directory_path`; r2's behavior.sh |

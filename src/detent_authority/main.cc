@@ -89,10 +89,10 @@ inline const detent_cli::ConfigSchema& schema() {
 }
 
 // Flags override DETENT_AUTHORITY_* variables, which override the file's process fields.
-inline Settings parse(std::vector<std::string> args) {
+inline Settings parse(const detent_cli::Host& host, std::vector<std::string> args) {
 	detent_cli::reject_removed_options("detent-authority", args);
 	// One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
-	auto file = detent_cli::load_config(args, "detent-authority.json", schema(), true);
+	auto file = detent_cli::load_config(host, args, "detent-authority.json", schema(), true);
 	Settings settings;
 	settings.configuration = file.path;
 	auto values = std::move(file.values);
@@ -135,7 +135,7 @@ inline Settings parse(std::vector<std::string> args) {
 	if (settings.status && settings.detach) throw usage_error("--status and --daemonize are mutually exclusive");
 	if (!settings.status && settings.configuration.empty()) throw usage_error("no configuration file: pass --config FILE or create detent-authority.json");
 	auto runtime = value("--runtime-dir");
-	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(settings.system);
+	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(host, settings.system);
 	settings.upstream_ca = value("--upstream-ca");
 	return settings;
 }
@@ -323,8 +323,8 @@ struct LeaderComponent {
 	std::string name() const { return "leader"; }
 };
 
-int run(const std::vector<std::string>& args) {
-	const auto settings = detent::authority::process::parse(args);
+int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
+	const auto settings = detent::authority::process::parse(host, args);
 	const auto port = settings.port;
 	const auto reactors = settings.reactors;
 	const auto detach = settings.detach;
@@ -472,7 +472,7 @@ int main(int argc, char** argv) {
 		}
 	}
 	try {
-		return run(args);
+		return run(detent_cli::Host::live(argv[0]), args);
 	} catch (const usage_error& e) {
 		std::fprintf(stderr, "detent-authority: %s\n", e.what());
 		return EX_USAGE;

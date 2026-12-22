@@ -69,9 +69,9 @@ inline const detent_cli::ConfigSchema &schema() {
 }
 
 // Flags override the file's process fields.
-inline Settings parse(std::vector<std::string> args) {
+inline Settings parse(const detent_cli::Host &machine, std::vector<std::string> args) {
 	// One file holds process and role settings; load_config reads the process ones, load_host_options the role's.
-	auto file = detent_cli::load_config(args, "detent-relay.json", schema(), true);
+	auto file = detent_cli::load_config(machine, args, "detent-relay.json", schema(), true);
 	Settings settings;
 	auto values = std::move(file.values);
 	settings.logging = detent_logging::parse(args, values);
@@ -114,7 +114,7 @@ inline Settings parse(std::vector<std::string> args) {
 		throw usage_error("no relay configuration: pass --config FILE or create detent-relay.json");
 	host.configuration = file.path;
 	settings.runtime_dir = value("--runtime-dir") ? std::filesystem::path(*value("--runtime-dir"))
-												   : detent_cli::default_runtime_dir(settings.system);
+												   : detent_cli::default_runtime_dir(machine, settings.system);
 	return settings;
 }
 } // namespace detent::relay::process
@@ -156,8 +156,8 @@ const char *kUsage =
 	"(5 s) later, not at the bound. A third flushes and dies.\n"
 	"Flags override the configuration.\n";
 
-int run(const std::vector<std::string> &args) {
-	auto process = detent::relay::process::parse(args);
+int run(const detent_cli::Host &host, const std::vector<std::string> &args) {
+	auto process = detent::relay::process::parse(host, args);
 	auto &settings = process.host;
 	const bool detach = settings.detach;
 	const auto &directory = process.runtime_dir;
@@ -215,7 +215,7 @@ int main(int argc, char **argv) {
 		}
 	}
 	try {
-		return run(args);
+		return run(detent_cli::Host::live(argv[0]), args);
 	} catch (const usage_error &error) {
 		std::fprintf(stderr, "detent-relay: %s\n", error.what());
 		return EX_USAGE;

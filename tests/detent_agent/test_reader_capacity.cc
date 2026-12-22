@@ -1,5 +1,7 @@
 #include "../../src/detent_agent/config.hh"
 #include "../../src/detent_agent/reader_capacity.hh"
+// Host::live is detent_cli_host's, which this test's target does not link: compiled here.
+#include "../../src/detent_cli/host.cc"
 #include <cassert>
 #include <fstream>
 #include <sys/stat.h>
@@ -22,19 +24,58 @@ int main(int argc, char **argv) {
 		std::ofstream file(path); file << value; file.close();
 		assert(::chmod(path.c_str(), 0644) == 0);
 	};
-	auto load = [&] { return detent_agent::load_config({"--config", path.string()}); };
+	auto load = [&] { return detent_agent::load_config(detent_cli::Host::live(argv[0]), {"--config", path.string()}); };
 	auto refused = [&](auto &&call) {
 		bool rejected = false;
 		try { call(); } catch (const std::exception &) { rejected = true; }
 		assert(rejected);
 	};
-	assert(detent_agent::publisher_uid({}, false) == ::geteuid());
-	assert(detent_agent::publisher_uid(std::to_string(::geteuid()), true) == ::geteuid());
+	// D4: the live Host is this host's; every location and the publisher read only the Host.
+	const auto host = detent_cli::Host::live(argv[0]);
+	assert(host.root == "/" && host.uid == ::geteuid() && host.executable == argv[0]);
+	assert(detent_agent::publisher_uid(host, {}, false) == ::geteuid());
+	assert(detent_agent::publisher_uid(host, std::to_string(::geteuid()), true) == ::geteuid());
 	const auto account = ::getpwuid(::geteuid());
-	assert(account && detent_agent::publisher_uid(std::string(account->pw_name), true) == ::geteuid());
-	refused([&] { detent_agent::publisher_uid("4294967296", false); });
-	refused([&] { detent_agent::publisher_uid("4294967295", false); });
-	refused([&] { detent_agent::publisher_uid("", false); });
+	assert(account && detent_agent::publisher_uid(host, std::string(account->pw_name), true) == ::geteuid());
+	auto message = [&](auto &&call) {
+		try { call(); } catch (const std::exception &error) { return std::string(error.what()); }
+		return std::string("accepted");
+	};
+	assert(message([&] { host.account("detent-no-such-user-4242"); }) ==
+		   "cannot resolve publisher user: detent-no-such-user-4242");
+	refused([&] { detent_agent::publisher_uid(host, "4294967296", false); });
+	refused([&] { detent_agent::publisher_uid(host, "4294967295", false); });
+	refused([&] { detent_agent::publisher_uid(host, "", false); });
+#ifdef __APPLE__
+	assert(detent_cli::system_config_dir(host) == "/Library/Application Support/Detent");
+#elif defined(__FreeBSD__)
+	assert(detent_cli::system_config_dir(host) == "/usr/local/etc/detent");
+#else
+	assert(detent_cli::system_config_dir(host) == "/etc/detent");
+#endif
+#ifdef __linux__
+	assert(detent_cli::default_runtime_dir(host, true) == "/run/detent");
+	assert(detent_cli::default_state_dir(host, true) == "/var/lib/detent");
+	assert(detent_cli::default_agent_state_dir(host, true) == "/var/lib/detent-agent");
+#else
+	assert(detent_cli::default_runtime_dir(host, true) == "/var/run/detent");
+	assert(detent_cli::default_state_dir(host, true) == "/var/db/detent");
+	assert(detent_cli::default_agent_state_dir(host, true) == "/var/db/detent-agent");
+#endif
+	const detent_cli::Host fake{root / "host", 60123, [](const std::string &name) -> std::uint32_t {
+		if (name == "row-user") return 60125;
+		throw std::runtime_error("cannot resolve publisher user: " + name);
+	}, "detent"};
+	assert(detent_agent::publisher_uid(fake, {}, false) == 60123);
+	assert(detent_agent::publisher_uid(fake, "row-user", false) == 60125);
+	assert(detent_agent::publisher_uid(fake, "4242", false) == 4242);
+	assert(message([&] { detent_agent::publisher_uid(fake, "other", false); }) == "cannot resolve publisher user: other");
+	for (const auto &path : {detent_cli::system_config_dir(fake), detent_cli::default_runtime_dir(fake, true),
+							 detent_cli::default_state_dir(fake, true), detent_cli::default_agent_state_dir(fake, true)})
+		assert(path.string().starts_with((root / "host").string() + "/"));
+	::unsetenv("XDG_RUNTIME_DIR");
+	::setenv("TMPDIR", root.c_str(), 1);
+	assert(detent_cli::default_runtime_dir(fake) == std::filesystem::temp_directory_path() / "detent-60123");
 	write("{\"publisher_user\":0,\"reader_validation\":\"prepared\"}");
 	assert(load().at("--publisher-user") == "0");
 	assert(::chmod(path.c_str(), 0664) == 0);
@@ -89,9 +130,9 @@ int main(int argc, char **argv) {
 	write(R"({"reader_overrides":0})"); assert(load().at("--reader-overrides") == "0");
 	const auto link = root / "link.json";
 	std::filesystem::create_symlink(path.filename(), link);
-	refused([&] { detent_agent::load_config({"--config", link.string()}); });
+	refused([&] { detent_agent::load_config(detent_cli::Host::live(argv[0]), {"--config", link.string()}); });
 	write(R"({"verbosity":1})");
-	refused([&] { detent_agent::load_config({"--config", link.string()}); });
+	refused([&] { detent_agent::load_config(detent_cli::Host::live(argv[0]), {"--config", link.string()}); });
 	assert(load().at("--verbosity") == "1");
 	for (const auto value : {"4294967296", "-1", "18446744073709551616"})
 		refused([&] {

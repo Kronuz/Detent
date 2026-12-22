@@ -65,7 +65,7 @@ LOADER_OF = {
     "detent-agent.json": "agent",
     "detent-agent-pool.json": "agent",
 }
-KEYED = {"process.publisher_uid": "UID", "process.system_publisher": "SYSTEM_PUBLISHER"}
+KEYED = {"process.system_publisher": "SYSTEM_PUBLISHER"}
 KEY_ROLE = {"get": "agent"}  # whose corpus a role's key exclusions name
 ABSENT = "<absent>"
 Lines = dict[str, str]
@@ -158,16 +158,18 @@ class Dumper:
             command += [str(file), str(self.root / "agent-state")]
         else:
             command += [str(file) if file else "-", *args]
-        # A clean environment: no DETENT_* variable, and the default directories under ROOT.
+        # A clean environment: no DETENT_* variable, the default directories under ROOT and the dumper's
+        # host (D4) rooted at ROOT/system; the cwd is ROOT (a relative argv[0] or path resolves under it).
         environment = {
-            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "RELEASE_DUMP_ROOT": str(self.root / "system"),
+            "PATH": "/usr/bin:/bin",  # one value on every host: a launch prints it
             "HOME": str(self.root / "home"),
             "XDG_RUNTIME_DIR": str(self.root / "run"),
             "XDG_STATE_HOME": str(self.root / "state"),
             "TZ": "UTC0",  # the logger's timestamps in one zone on every host
         }
         environment.update(env)
-        done = subprocess.run(command, env=environment, capture_output=True, text=True, check=False)
+        done = subprocess.run(command, env=environment, cwd=self.root, capture_output=True, text=True, check=False)
         if done.returncode != 0:
             return None, done.stderr.strip() or f"exit {done.returncode}"
         lines: Lines = {}
@@ -209,6 +211,30 @@ def set_path(document: Any, path: str, value: Any) -> None:
         document[last] = value
 
 
+STAND_IN = """#!/bin/sh
+# detent get's agent stand-in (config_dump.py's exec: rows): records how detent started it.
+{
+	printf 'started=%s\\nstarted_argv=' "$0"
+	sep=
+	for arg in "$@"; do printf '%s%s' "$sep" "$arg"; sep=,; done
+	printf '\\n'
+	/usr/bin/env | while IFS= read -r line; do printf 'env.%s\\n' "$line"; done
+} >"$RELEASE_DUMP_STARTED"
+"""
+
+
+def stand_in(root: Path) -> Path:
+    """ROOT/bin/detent-agent, the stand-in; returns the file it records to (absent until a start)."""
+    script = root / "bin" / "detent-agent"
+    if not script.exists():
+        script.parent.mkdir(mode=0o700, exist_ok=True)
+        script.write_text(STAND_IN, encoding="utf-8")
+        script.chmod(0o700)
+    record = root / "started.txt"
+    record.unlink(missing_ok=True)
+    return record
+
+
 def run_row(dumper: Dumper, row: Row) -> tuple[Lines | None, str]:
     root = dumper.root
     file = None if row.base.startswith("none:") else root / row.base.removeprefix("get:")
@@ -226,6 +252,10 @@ def run_row(dumper: Dumper, row: Row) -> tuple[Lines | None, str]:
             if file is None:
                 raise SystemExit(f"FAIL config-effective: setup: row {row.id}: a key edit needs a corpus base")
             edits.append((file.parent / name, path, json.loads(dumper.render(value))))
+        elif token.startswith("argv0:"):
+            env["RELEASE_DUMP_ARGV0"] = dumper.render(token[6:])
+        elif token == "exec:":
+            env["RELEASE_DUMP_STARTED"] = str(stand_in(root))
         elif token.startswith("place:"):
             source, directory = token[6:].split(":", 1)
             placed.append(Path(dumper.render(directory)) / Path(source).name)
@@ -248,6 +278,7 @@ def run_row(dumper: Dumper, row: Row) -> tuple[Lines | None, str]:
             path.chmod(0o600)
         for path in placed:
             path.unlink()
+        (root / "started.txt").unlink(missing_ok=True)
 
 
 def row_lines(row: Row, dump: Lines, base: Lines) -> Lines:
