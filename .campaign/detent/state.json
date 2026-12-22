@@ -18713,7 +18713,9 @@
         "cmake/dependencies.json",
         "tests/detent_authority/test_founding*",
         "tests/detent_authority/CMakeLists.txt",
-        ".github/workflows/rpm.yml"
+        ".github/workflows/rpm.yml",
+        "tests/release/**",
+        "docs/mechanisms/operator-input-freeze.md"
       ],
       "landed": [],
       "lenses": [
@@ -18729,7 +18731,7 @@
       "risk": "high",
       "status": "active",
       "title": "Authority founding by directory state through the door: one rename onto S/founded",
-      "updated": "2026-12-22T16:31:32",
+      "updated": "2026-12-22T17:28:45",
       "worktree": "../Detent-wt/detent/authority-founding"
     },
     "authority-native-sync-timing": {
