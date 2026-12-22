@@ -68,5 +68,8 @@ render() { # SRC OUT: the templates filled, each file private; the minimal ones 
 render "$corpus" "$root/full"
 [ ! -d "$corpus/minimal" ] || render "$corpus/minimal" "$root/minimal"
 [ ! -d "$corpus/rows" ] || render "$corpus/rows" "$root/rows"
+# config_dump.py prints its own FAIL lines; its exit is this script's, with no harness line after them.
+status=0
 "$python" -I "$here/config_dump.py" "$mode" "$dumper" "$corpus" "$root" "$golden" "$head_corpus" "${values[@]}" \
-	"CONFIG=$root/full" "CONFIG=$root/minimal"
+	"CONFIG=$root/full" "CONFIG=$root/minimal" || status=$?
+exit "$status"
