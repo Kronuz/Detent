@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: ready for review (revision 7 at e630d0d7; model 261221-220403-13dfad, probe 261221-220404-6a6f9e, ablation probe 261221-220407-4f7c37)
+State: working (revision 8, D243)
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,32 +9,45 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 7 (revision 7): design check r5's B11 folded in by the lead's ruling, N25 and N26 folded,
-  N27 and N28 answered below. Write protocol unchanged.
-- Round 6 and earlier: history in git (98abcff0, 6b303708 and before; round 6's table in this
-  journal at baeae03e).
+- Round 8 (revision 8): D243 from the architecture review (main's cd66f8f0, sections 3 and 4).
+  Write protocol unchanged.
+- Round 7 and earlier: history in git (e630d0d7, fece7fc9 and before).
 
 ## Next
 
-1. The design lens re-checks revision 7 (the converge ruling's design-lens APPROVE).
+1. One design-lens check of the diff from e630d0d7, after the model job at this head is done
+   (review section 4, item 4).
 
-## Round 7: findings folded in
+## Round 8: D243 folded in
 
-Class (B11, the lead's ruling): "every directory founding creates or reads as the caller's is
-owned by the effective user, at the path or at its nearest existing ancestor". Sites: D1's rows
-(an existing `S`: N21's row; an absent user `S`: the new ancestor row; `S` as a link or a file:
-N25's row), the lifecycle preamble, its `S` row and steps 1 and 2 (`provision_directory`), and the
-readers table's new row, `S`'s nearest existing ancestor (the read the r5 review found missing).
-Under `--system` founding creates no `S` (an absent one is refused), so the ancestor half is user
-mode's only; `S/.founding`, `S/founded` and `S/authority*` sit beneath the checked `S`.
+Invariant (the review's name, reused): "whoever founds owns the place: every directory founding
+writes is the effective user's own, as a fact about the directory it writes, for every caller the
+program admits". Deleted: ruling 5 (ancestor-owner rule) and its sites: D1's invariant paragraph,
+the ancestor row, the founding row's ancestor clause, the `/tmp` sentence, the lifecycle preamble,
+`S` row and steps 1-2, the readers' ancestor row and header, the model's `at` inference and
+`ancestor` ablation, the model sentences, C3's `test_founding_root`. Root's two rows became one R1
+row; rows 69-70 became one R2 row ("does not open as the caller's own").
 
-| Finding | Fix (design section) | Model | Test in its split |
+| Rule | Sites (design) | Model | Test in its split |
 |---|---|---|---|
-| B11 | D1: the invariant; a row "absent in user mode, its nearest existing ancestor another user's: refused `EX_CONFIG` naming it and its owner, before any write"; the founding row needs the caller's ancestor; lifecycle `S` row, steps 1-2; readers row | `table` applies the ancestor rule (`stat`-like: the nearest existing entry); principal gains root's user-mode start under the account's `HOME` and no `S` (Linux; macOS without and with `C`), then the account's; readers' authority start checked against `found()` for owner and root, fresh and founded, `--system` and both user layouts (12 cases); ablation `ancestor` fails | C3 `test_founding_root`, as root in `rpm.yml`'s rockylinux 8 container job: `HOME`, and separately `XDG_STATE_HOME`, naming a login user's directory, no `S`: exit 78 naming it and the user, entry for entry as before, then that user's start founds |
-| N25 | D1 row: `S` a link or a file (`lstat`) refused `EX_CONFIG` naming `S`, never followed | hosts "S is a link", "S is a file", both layouts | C3: each exits `EX_CONFIG` naming `S`, nothing written |
-| N26 | option (a): System founding says root's `--status --system` on a founded host prints `not reachable` while serving; C6's and C7's pages give `sudo -u detent detent-authority --status --system` | text | C6/C7 page blocks |
-| N27 | readers' authority start now cross-checked against the lifecycle's `found()` for the callers the model's filesystem expresses (owner, root); the rest stays an oracle, said in the docstring; C3 and C5's tests carry the proof for "other" | `lifecycle_starts` | |
-| N28 | text: macOS's `S` is `C/state` only without `XDG_STATE_HOME` (D1, First run) | | |
+| R1: no start founds as root; nothing creates the default `S` implicitly as root | D1 (R1 paragraph, root row), lifecycle step 1, System founding (plain `sudo`), Readers (start row, D5 row, `S/agent` row), D4, D5, Security ("Who founds"), Quick-start block 2, Q1 | `table` refuses `euid == root` first; principal: root's `--system` start beside the account's `S` and beside a root-owned `S`, root's user-mode start (both layouts, macOS with and without `C`); `design_read` root answers "refused root"; ablation `root` fails (hosts 65/70, readers 163/174) | C3a: as root in the container, `HOME`/`XDG_STATE_HOME` a login user's with no `S`, `--system` beside the account's and a root-owned `S`; C5: root `detent get NAME --managed M` creates nothing, `managed store is missing`; C4: root `detent set` with `DETENT_PRODUCER_CONFIG` creates nothing |
+| R2: `S` used only when it opens as the caller's own (`O_NOFOLLOW \| O_DIRECTORY`, `fstat`: owner = euid, no group/other write); founding re-checks `provision_directory`'s descriptor before its first write, writes relative to it | D1 (R2 paragraph, R2 row), lifecycle preamble, `S` row, steps 2-3, Readers (header, door row, provision row), D3, D4, D5, `--status` | `table` door; `found` checks the descriptor after `provision`; new scenario `planted` (mallory creates `S` dir or link between the unlocked reads and `provision_directory`; macOS: `C` instead, residual run with `S` the caller's own); ablations `owner` (door removed) and `descriptor` (door kept, provision's descriptor unchecked) fail (hosts 67/70 each) | C3a: second login user, `S` another's `0777`, the caller's `0770`, a link, a file; the census; C3b: `XDG_STATE_HOME` in a `1777` directory, a start held between steps 1 and 2 while another user creates `S` |
+
+C3 split (review section 4): C3a `state-door` (S, high risk, security lens) after
+rc5-operator-values; C3b `authority-founding` (L, high risk) after C1 and C3a; C5 after C3a, beside
+C3b. Changes' order line and table updated.
+
+For the lead (outside my file set):
+
+1. Hunt row for main (review section 4), for `.campaign/detent/hunt.md`: `provision_directory`
+   enters an existing component with no owner check and follows a link at any component but the
+   last (`src/detent_local/directory.cc:86-90`); release 1 reaches it through
+   `--initialize-managed` (`src/detent_agent/managed_host.cc:235-237`). Class: unchecked walk.
+2. Quest file contract line (review section 4, item 3): "every change is an addition" should read
+   "additive on hosts release 1 can have".
+3. Two failed jobs in no journal before this round: 261221-221105-e6eea9 (round 6's
+   `ancestor_race.py`, fails at revision 7: the finding D243 ends; revision 8 deletes the rule it
+   probes) and 261221-224512-31588b (the architect's probe defect, rerun as 261221-224553-6e0a10).
 
 ## Hunt candidates
 
@@ -55,22 +68,20 @@ it in `S`; `rm -r S/founded S/authority S/authority.history` undoes it (D1).
 |---|---|
 | A1 | `docs/design/quickstart-zero-config.md`: "## First run" |
 | A2 | `docs/design/quickstart-zero-config.md`: "## Changes" |
-| A3 | `docs/design/quickstart-zero-config.md`: "## Security", "## Readers of the state directory"; model job 261221-220403-13dfad |
+| A3 | `docs/design/quickstart-zero-config.md`: "## Security", "## Readers of the state directory"; model job MODELJOB (revision 8) |
 | A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
 | A5 | D239 (owner): a must for v1.0.0, before the tag |
 
-Jobs, round 7, at e630d0d7: 261221-220403-13dfad, the model (a probe; A3 is [artifact]);
-261221-220404-6a6f9e, the reviewer's B11 probe (`root_user_mode.py`), the same command as
-261221-214746-1a9645, unchanged: it is not written to fail on the fix (it fails only when root's
-start runs and leaves a root-owned `S` under the account's directory); 261221-220407-4f7c37, the
-reviewer's `ablation_reasons.py` rerun (descriptive, lists no `ancestor`). Local runs at
-e630d0d7 (nice 19): `--ablate none` 33,697 runs, 0 failures, hosts 64/64, operator states
-76,762/76,762, readers 174/174; `ancestor` fails: 3 host lines (root's user-mode start runs, the
-account's next is "refused S owned by root") and 2 reader lines ("lifecycle run, design refused
-HOME owned by account", Linux and macOS); `owner` still fails (2 hosts, 12 reader lines). The B11
-probe locally: `PROBE pass`, root "refused HOME owned by account" in both layouts, the account's
-start then runs, the oracle agrees.
+Jobs, round 8: MODELJOB, the model at revision 8 (a probe; A3 is [artifact]); DOCSJOB, the docs
+check. Local runs (nice 19, before the job): `--ablate none` 33,697 runs, 0 failures, hosts 70/70,
+operator states 76,762/76,762, readers 174/174; `root` fails (hosts 65/70, readers 163/174: root's
+`--system` start beside a root-owned `S` runs, root's user-mode start founds); `owner` fails (hosts
+67/70: planted `S` founds, writes beneath it); `descriptor` fails (hosts 67/70: writes
+`S/.founding` inside the planted `S`, planted link `ENOENT`). The architect's diff
+(`.scratch/detent/quickstart-zero-config-architecture/principal_by_construction.py`) is folded in;
+its Part 2 patches revision 7's text and no longer applies to this model.
 
+Round 7, at e630d0d7: 261221-220403-13dfad (model), 261221-220404-6a6f9e, 261221-220407-4f7c37.
 Round 6: 261221-211453-97cdfe (model at 98abcff0) and probe 261221-211455-d69fcf.
 Round 5: 261221-201217-aa137e (model at 6b303708) and probe 261221-202950-ca0465 passed.
 
@@ -85,21 +96,24 @@ Earlier rounds: 261221-195911-c3678d (round 4 model), 261221-190421-f4bed3 (roun
 
 ## Result
 
-Design only: `docs/design/quickstart-zero-config.md` revision 7 and its model
+Design only: `docs/design/quickstart-zero-config.md` revision 8 and its model
 `docs/design/quickstart-zero-config-model.py`. First run: `detent-authority --daemonize`, `detent
 set NAME DEFINITION`, `detent get NAME`, in user mode or as a system service. Implementation quests
-C1-C7 in its Changes.
+C1, C2, C3a, C3b, C4-C7 in its Changes.
 
 ## Rulings I made
 
-- Round 7: the ancestor is `stat`ed (links followed), `S` itself `lstat`ed: `provision_directory`
-  follows existing components and opens the final one and every one it creates `O_NOFOLLOW`
-  (`directory.cc:86-90`), so FreeBSD's `/home` link keeps working. Considered and not adopted: also
-  requiring no group or other write on the ancestor (closes a `/tmp` planted-link race for root's
-  `XDG_STATE_HOME` under `/tmp`, but refuses a group-writable `HOME`; the race gives the planter no
-  read of root's `0700` files). The lead may tighten it.
-- Round 7: a user `S` under another user's directory (`/tmp` among them) is refused until the caller
-  creates `S`; the message names the ancestor. A refusal where release 1 refuses (64 becomes 78).
+- Round 8: R2 has two sites, the door and founding's check of `provision_directory`'s
+  descriptor; the model ablates each (`owner`, `descriptor`), so the second is shown load-bearing
+  on its own. The planted scenario also plants a link at `S` (refused naming `S`, not `ENOENT`).
+- Round 8: R1 refuses root at every `S` row of a start, a root-owned `S/founded` included; root's
+  `--status` follows R2 (release 1's answer unless `S` opens as root's own). D4 initializes nothing
+  implicitly as root in either mode; `--initialize-managed` stays root's way.
+- Round 8: the model has no directory mode bits; R2's "no group or other write" is pinned by C3a's
+  `0770`/`0777` container tests, said in the model paragraph and docstring (adversaries listed).
+- Round 8: the review's owner question is Q1 in "Owner answers", D243's option 1 recommended.
+- Round 8: C3's split is labeled C3a (`state-door`) and C3b (`authority-founding`), so the other
+  rows keep their numbers; R1's remedy line goes in `src/detent_authority/main.cc` (C3a's set).
 - Round 7 (N25): `S` as a link or a file is refused `EX_CONFIG` naming `S`, not followed, as
   `S/founded`'s link is; reads treat it as absence (release 1's answer). Not the link-following
   option: one rule for both names.

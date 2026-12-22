@@ -1,12 +1,14 @@
 # A real first run in three commands
 
-- Status: revision 7, 2026-12-21, for review (lens `design`, with the security questions). Nothing
+- Status: revision 8, 2026-12-21, for review (lens `design`, with the security questions). Nothing
   is built. Read at Detent `fc5fb2bd`, Xapiand master `0bb3ca326` (cert-renewal at `7b442816a`),
   consensus `514f0086` (Detent's pin), completion `9289796`, reactor `f3775667`, http `2c2e6880`,
   pki `4fc07ef`.
 - Owner input: D238, D239, D240, D241 ("Owner answers"). Lead rulings: founding publishes with one
   directory rename onto a target that is absent or empty, and has no resume (round 4); it founds in
-  the state directory and never writes the configuration directory (round 5).
+  the state directory and never writes the configuration directory (round 5); D243, from the
+  architecture review (Detent `cd66f8f0`): founding never runs as root (R1), and every program uses
+  `S` only when it opens as the caller's own (R2); the ancestor-owner rule is gone.
 - Model: `docs/design/quickstart-zero-config-model.py`, the founding lifecycle against every kill,
   power loss, two starts, every operator-state host and crash state ("Founding lifecycle"), and
   every reader of `S` by every caller against release 1 ("Readers of the state directory").
@@ -38,56 +40,57 @@ either directory, `--status` included (`main.cc:128` refuses a start there; `--s
 defaults, `main.cc:325-337`); the agent's and relay's lookups are unchanged, and the configuration
 dumper names `--config` (`compat/config_dump.cc:82,179`).
 
-**Every directory founding creates or reads as the caller's is owned by the effective user, at
-the path or at its nearest existing ancestor** (the invariant of "Readers of the state directory"):
-an `S` that exists is the caller's only when the caller locates it and owns it, and an absent one
-(user mode) only when its nearest existing ancestor, `stat`ed as `provision_directory` follows
-existing components (`directory.cc:86-90`), is the effective user's. That ancestor's owner is the
-only user besides root who can change what lies beneath it, so nothing another user can change
-sits between the check and `provision_directory`, which then creates every missing component as the
-caller. Locating `S` throws today when user mode has neither `XDG_STATE_HOME` nor
-`HOME` (`config.cc:55-65`), and release 1's presence test, `std::filesystem::exists`
-(`config.cc:101,128`), throws on a directory the caller cannot search: under an `S` at `0000`, the
-probe in the journal gets `exists(p)` throwing `EACCES`, while `symlink_status(p, ec)` returns type
-`none` with `ec` 13 and throws nothing. C3's one helper locates `S` without throwing, `lstat`s it,
-and requires a directory whose owner is the effective user; inside it, presence is
-`symlink_status(p, ec)`, where only a `regular` or `directory` type with no error is present. An
-`S` that cannot be located, whose `lstat` fails other than `ENOENT`, that cannot be searched, or
-that another user owns, is absent for every read: no candidate, no default, no error, so each such
-invocation gives release 1's answer. Root is no exception: a root start or `--status`
-beside the account's `S` reads nothing there, since the private reader would refuse the account's
-files (`config_trust_internal.hh:154-156`) and a root founding would leave the unit a root-owned
-`S/founded` it cannot search; nor does root found under a user's `HOME` or `XDG_STATE_HOME`
-(`sudo -E`), which would leave that user a root-owned `S` (on macOS a root-owned `C`, after which
-every user-mode lookup throws `EACCES`, `config.cc:101`) (B11).
+**R1. No start founds as root, in either mode, and nothing creates the default `S` implicitly as
+root.** Where a start would found, root gets release 1's refusal (`main.cc:128`, `no configuration
+file`, exit 64) and one line naming the remedy: run as the user, or start the system service, which
+founds as its account. `--initialize-managed` keeps its meaning (D4). Every caller R1 admits is one
+the kernel stops: what it creates is its own and lies where it may write. Xapiand refuses root the
+same way before it creates anything (Xapiand `src/main.cc:511-516`, per the architecture review).
+
+**R2. `S` is used, by every program, only when it opens as the caller's own.** One function (C3a,
+`config.cc`) locates `S` without throwing, opens it `O_NOFOLLOW | O_DIRECTORY`, and requires on that
+descriptor (`fstat`) the effective user as owner and no group or other write: completion's
+`PosixIO` rule, which release 1's agent store already opens through (`disk_store.cc:480`). Founding
+makes the same check on the descriptor `provision_directory` returns (`directory.cc:131-134`) before
+its first write, and its `mkdir`, `rename` and sync are relative to that descriptor, so a name
+changed after the check redirects nothing. Locating `S` throws today when user mode has neither
+`XDG_STATE_HOME` nor `HOME` (`config.cc:55-65`), and release 1's presence test,
+`std::filesystem::exists` (`config.cc:101,128`), throws on a directory the caller cannot search:
+under an `S` at `0000`, the probe in the journal gets `exists(p)` throwing `EACCES`, while
+`symlink_status(p, ec)` returns type `none` with `ec` 13 and throws nothing. Inside an `S` that
+passes, presence is `symlink_status(p, ec)`, where only a `regular` or `directory` type with no
+error is present. An `S` that cannot be located or searched, or that does not open as the caller's
+own, is absent for every read: no candidate, no default, no error, so each such invocation gives
+release 1's answer. Root's `--status` or start beside the account's `S` reads nothing there, which
+the private reader would refuse anyway (`config_trust_internal.hh:154-156`). R2 checks the directory
+that is written, not a name, and founding writes nowhere else (rulings 2 and 3): no ancestor enters
+the argument.
 
 | Main file in `C` | `S` | `S/authority`, `S/authority.history` | `S/founded` | What a start does |
 |---|---|---|---|---|
 | found | any | any | any | runs from it, exactly as release 1 |
 | named by `--config`, absent | any | any | any | refused as release 1 (`config.cc:126-138`): a mistyped path never founds |
-| none | cannot be located, its `lstat` fails other than `ENOENT`, or it cannot be searched | | | refused as release 1, `no configuration file` (`main.cc:128`): it cannot found there |
-| none | a link or a file (`lstat`) | | | refused `EX_CONFIG` naming `S`, not a directory: never followed, as `provision_directory` opens it `O_NOFOLLOW` (N25) |
-| none | another user's (root's start beside the account's `S` among them) | | | refused `EX_CONFIG` naming `S` and its owner, before any read in it (N21) |
-| none | absent in user mode, its nearest existing ancestor another user's (root's start under a user's `HOME` or `XDG_STATE_HOME` among them) | | | refused `EX_CONFIG` naming that ancestor and its owner, before any write (B11) |
-| none | the caller's | any | holds `detent-authority.json` | syncs `S`, runs from it |
-| none | the caller's | either holds an entry | anything else | refused `EX_CONFIG` naming the first that does: a lost configuration; restore it or remove both |
-| none | the caller's, or absent in user mode with the caller's nearest existing ancestor | both absent or empty | absent, or an empty directory | founds ("Founding lifecycle"), warns `founded authority <cluster> in S/founded`, runs |
-| none | the caller's | both absent or empty | anything else: a file, a link, a directory with entries but no main file | refused `EX_CONFIG` naming `S/founded` or its first entry |
+| none, the effective user root | any | any | any | refused as release 1, `no configuration file` (`main.cc:128`), with R1's line, before any read in `S` |
+| none | cannot be located or cannot be searched | | | refused as release 1, `no configuration file` (`main.cc:128`): it cannot found there |
+| none | does not open as the caller's own: a link, a file, another user's, or group- or other-writable (R2) | | | refused `EX_CONFIG` naming `S` and the reason, before any read in it (N21, N25) |
+| none | the caller's own | any | holds `detent-authority.json` | syncs `S`, runs from it |
+| none | the caller's own | either holds an entry | anything else | refused `EX_CONFIG` naming the first that does: a lost configuration; restore it or remove both |
+| none | the caller's own, or absent in user mode | both absent or empty | absent, or an empty directory | founds ("Founding lifecycle"), warns `founded authority <cluster> in S/founded`, runs |
+| none | the caller's own | both absent or empty | anything else: a file, a link, a directory with entries but no main file | refused `EX_CONFIG` naming `S/founded` or its first entry |
 
 Presence of `S/founded` is by `lstat`: a link there is an entry and refused, never followed. A
 main file found, or named and absent, decides before any `S` row (rows 1 and 2). A refused start
-writes nothing: the rows are read before any write. A user `S` under a directory another user owns,
-`/tmp` among them, is refused until the caller creates `S` itself (`mkdir -m 0700`), which the
-message names. Under `--system` an absent `S` is
-refused, naming it (the package's); `C` may be absent, since founding needs nothing there. In user
-mode an absent `S` beneath the caller's nearest existing ancestor is created by release 1's
-`provision_directory` (`directory.cc:65-133`), which creates each missing ancestor and syncs each writable parent, existing ones included. On macOS
-release 1 puts `S` inside `C` (`config.cc:59-60`), so that creates `C` when absent and `C/state`;
-under `--system` the two are disjoint on every platform.
+writes nothing: the rows are read before any write. Under `--system` an absent `S` is refused,
+naming it (the package's); `C` may be absent, since founding needs nothing there. In user mode an
+absent `S` is created, by a caller R1 admits, by release 1's `provision_directory`
+(`directory.cc:65-134`), which creates each missing ancestor and syncs each writable parent,
+existing ones included, and whose descriptor R2 then checks. On macOS release 1 puts `S` inside
+`C` (`config.cc:59-60`), so that creates `C` when absent and `C/state`; under `--system` the two
+are disjoint on every platform.
 
 `--status` never founds (`cli/detent-authority.exits` freezes `--status 1` under an empty `HOME`)
-and finds a founded authority by the same lookup when `S` is the caller's: `sudo -u detent
-detent-authority --status --system` reports the founded authority, and every other caller gets
+and finds a founded authority by the same lookup when `S` opens as the caller's own (R2): `sudo -u
+detent detent-authority --status --system` reports the founded authority, and every other caller gets
 release 1's answer from defaults. Founding runs in `run`, before
 `load_service_options`, never in `process::parse`, which the configuration dumper links
 (`src/detent_authority/main.cc:8-9`). Lost: a `--initialize` flag (a second step and a second shape
@@ -115,7 +118,7 @@ its data directory (D236 freezes the file as their source).
 **D3. The agent's default managed file is `S/founded/managed.json`, strictly additive.** It applies
 only when no managed file is named (`--managed`, `DETENT_MANAGED_CONFIG`, `managed_path`), no
 generation directory is named (`--generation-dir`, `DETENT_GENERATION_DIR`, `generation_dir`), and
-`S/founded/managed.json` is present in an `S` that is the caller's (D1's rule), where `S` is the
+`S/founded/managed.json` is present in an `S` that opens as the caller's own (R2), where `S` is the
 user state directory, or under `--system` the authority's (`/var/lib/detent`, not the agent's own
 `/var/lib/detent-agent`, `config.cc:78-86`), with no user-to-system fallback. The system agent runs
 as the same account (`detent-agent.service:7`), and `ProtectSystem=strict` leaves `/var/lib/detent`
@@ -145,14 +148,23 @@ writer's token); enrollment over the network (a secret on the wire).
 
 **D4. An empty or absent generation directory initializes**, the authority's and Xapiand's rule:
 a directory holding anything without `owner.lock` is refused as today; `--initialize-managed`
-keeps its meaning (D236). Lost: `detent get` passing `--initialize-managed` (a rule one caller
-knows).
+keeps its meaning (D236). Release 1 refuses an absent store, `managed store is missing: initialize
+it first` (`src/detent_local/disk_store.cc:490-491`); D4 turns that into the store's
+`provision_directory` (`src/detent_agent/managed_host.cc:235-237`). The default store, `S/agent`
+(`src/detent_agent/main.cc:67-68`, `config.cc:78-80`), lies beneath `S` and is reached through R2:
+it initializes only when `S` opens as the caller's own, or is absent in user mode and created by a
+caller R1 admits, and its `agent` is created relative to that descriptor. As root D4 initializes
+nothing implicitly, in either mode: with a managed file named and no store it gives release 1's
+answer (R1), whoever owns the `HOME` it names, and `--initialize-managed` stays root's way. Lost: `detent get` passing `--initialize-managed` (a rule one caller knows).
 
 **D5. `detent set NAME DEFINITION` is the producer command** (D241). It reads the producer
 credential from a private file (`S/founded/producer.json`, or `producer_path` in
-`detent-agent.json`, or `DETENT_PRODUCER_CONFIG`, by D3's rule) and keeps the production contract's
-retry rule itself. With none, in an `S` that is not the caller's included, it exits 1 naming the
-three and, under `--system`, `sudo -u` the account; it never reports a filesystem error. Lost: curl (five fields of identity and session per request); `detent-authority
+`detent-agent.json`, or `DETENT_PRODUCER_CONFIG`) and keeps the production contract's retry rule
+itself. Its state, `S/producer/<cluster>`, lies beneath `S` whichever source names the credential,
+and is reached through R2 as D4's store is: as root it creates nothing and exits 1 with R1's line,
+a named credential included. With no credential, in an `S` that does not open as the caller's own
+included, it exits 1 naming the three and, under `--system`, `sudo -u` the account; it never
+reports a filesystem error. Lost: curl (five fields of identity and session per request); `detent-authority
 set` (the producer is not the authority's role, ACTORS.md); a local control socket as Xapiand's
 one-shot commands use (`control.sock`, `0600` in `0700`, peer uid checked): the publisher API is the
 producer's production path, and its trust boundary is the same account, through a `0600` file. Its
@@ -169,7 +181,7 @@ and every verifier (the local agents, `detent set`) trusts the CA, not the leaf.
 together, so the authority warns: at start, when its `publisher_tls` certificate's
 `reactor::tls::seconds_to_expiry` is under `expiry_warning` (14 days, `reactor_tls.h:344-385`), it
 logs `certificate <path> expires in <days> days`, for a founded certificate and a hand-written one
-alike (C3: one call after the context is built; reactor offers the helper and Detent calls it
+alike (C3b: one call after the context is built; reactor offers the helper and Detent calls it
 nowhere today). A warning while running needs a timer, which M8's 5/6 rule brings with renewal.
 Nothing in Detent reads `ca.key` after founding. The ten years are founding's default, not a
 contract: a release may found shorter leaves, and a later renewal (Xapiand's M8, which reads the
@@ -185,14 +197,14 @@ above.
 ## Founding lifecycle
 
 Every path founding creates, renames or deletes, consensus's and completion's internals included;
-each is created beneath a directory the effective user owns (D1's invariant). Nothing in `C` is
-among them, except on macOS user mode, where `S` is `C/state` and
+each lies in `S` or beneath it, written relative to `S`'s descriptor once R2 has checked it.
+Nothing in `C` is among them, except on macOS user mode, where `S` is `C/state` and
 `provision_directory` creates `C` when absent and `C/state` (release 1's agent does the same); no
 file in `C` is ever written (the model's invariant).
 
 | Path | Operation | Lives in | Mode | Step |
 |---|---|---|---|---|
-| `S` | created if absent (user mode), only beneath a nearest existing ancestor the effective user owns, by release 1's `provision_directory`: each missing ancestor, each writable parent synced either way | `~/.local/state`; macOS `C` (`C/state`) | `0700` | 2 |
+| `S` | created if absent (user mode, never as root, R1) by release 1's `provision_directory`: each missing ancestor, each writable parent synced either way; its returned descriptor checked by R2 | `~/.local/state`; macOS `C` (`C/state`) | `0700` | 2 |
 | `S/.founding` | created, or a leftover reused; flocked; emptied; renamed; removed when the table answers otherwise under the lock or a write fails | `S` | `0700` | 3-8 |
 | the lock | `flock` on `S/.founding`'s descriptor: completion's `lock_owner` in directory mode, no file (`completion/posix.h:429-445`) | (none) | | 3 |
 | a leftover's entries | removed, deepest first: only a killed founding writes there | `S/.founding` | | 5 |
@@ -210,20 +222,23 @@ round 4's: `C/.founding` and `C/founded`.
 
 A start, in order:
 
-1. With no lock and before any write, it reads D1's rows: `S`'s type and owner (absent in user
-   mode: its nearest existing ancestor's owner), `S/authority` and
-   `S/authority.history`, then the lookup's main file, then `S/founded` (`lstat`, then its
-   entries), and refuses or runs on them. The lookup is
-   made again here, never taken from `process::parse`'s (N17): only an authority serving from a
+1. With no lock and before any write, it reads D1's rows: the effective user (R1), `S` through R2's
+   door (absent in user mode allowed), `S/authority` and `S/authority.history`, then the lookup's
+   main file, then `S/founded` (`lstat`, then its entries), and refuses or runs on them. The lookup
+   is made again here, never taken from `process::parse`'s (N17): only an authority serving from a
    durable `S/founded` writes `S/authority`, so a start that sees an entry there later sees the main
    file, and a start beside a completing founding never refuses.
-2. In user mode it calls `provision_directory(S, 0700)`, beneath the ancestor step 1 found the
-   caller's, which creates `S` and its missing ancestors and syncs each writable parent either way (a killed start's mkdir may be unsynced).
-   Under `--system` `S` is the package's.
-3. It opens `S/.founding`, creating it when absent, and takes the flock; a held lock is retried
-   every 100 ms. Holding it, it checks that the name still names the locked inode (`fstat` against
-   `lstat`); if not, another start has renamed that directory onto `S/founded`, and it starts again
-   at step 3.
+2. In user mode it calls `provision_directory(S, 0700)`, which creates `S` and its missing
+   ancestors and syncs each writable parent either way (a killed start's mkdir may be unsynced);
+   under `--system` it opens the package's `S` through the door. Before any write it checks R2 on
+   that descriptor: a directory the effective user owns, with no group or other write; otherwise
+   it refuses `EX_CONFIG` naming `S` and writes nothing in it. Every later step names its paths in
+   `S` relative to this descriptor (`openat`, `mkdirat`, `renameat`, `fsync`), and the `PosixIO`s
+   of steps 6 and 7 check their own directories' descriptors by completion's rule.
+3. It opens `S/.founding` relative to `S`'s descriptor, creating it when absent, and takes the
+   flock; a held lock is retried every 100 ms. Holding it, it checks that the name still names the
+   locked inode (`fstat` against `lstat`); if not, another start has renamed that directory onto
+   `S/founded`, and it starts again at step 3.
 4. It reads the table again. `S/founded` founded meanwhile: it removes `S/.founding`, syncs `S`,
    runs. A refusal row (an operator's write since step 1): it removes `S/.founding` and refuses.
 5. It empties `S/.founding`: a staging directory left by a killed founding is founding's own.
@@ -257,7 +272,7 @@ newpath will find it missing"); a target with entries fails `ENOTEMPTY` (or `EEX
 non-directory target `ENOTDIR`, another mount `EXDEV` "even if the same filesystem is mounted on
 both", a mount point `EBUSY`. macOS `rename(2)` gives the same results. ext4, XFS and APFS journal a
 rename as one metadata transaction; it is durable once the parent is synced, which step 8 does.
-Measured here on macOS 15.8.1, APFS (C3 repeats it on Linux CI): a directory renamed onto an empty
+Measured here on macOS 15.8.1, APFS (C3b repeats it on Linux CI): a directory renamed onto an empty
 one, its flock held, the lock moving with the inode; onto a non-empty one, `ENOTEMPTY` with the
 target unchanged. The staging directory sits beside the target, so both are on one mount by
 construction: `EXDEV` cannot arise. Under systemd, `ProtectSystem=strict` leaves `/etc` read-only
@@ -277,8 +292,10 @@ an operator's file, a link, an empty directory, or holding each of six operator 
 staging directories; the RPM's samples; system mode without `C`, which founds, or without `S`; user
 mode without `C`; `S/authority.history` without `S/authority`), system mode with `C` and the root
 read-only to the account; `S` as a link or a file (N25); root's `--system` start beside the
-account's `S`, then the unit's, and root's user-mode start with the account's `HOME` and no `S`, in
-both layouts and on macOS with and without `C`, then the account's (B11); every
+account's `S`, then the unit's, and beside a root-owned `S`, and root's user-mode start with the
+account's `HOME` and no `S`, in both layouts and on macOS with and without `C`, then the account's
+(R1); another user creating `S`, as a directory or a link, between a start's unlocked reads and
+`provision_directory`, and on macOS creating `C` instead (R2); every
 crash state of a first founding plus an operator's file at each name of `C`, `S` and `S/founded` it
 lacks; and the kill, power, host and operator scenarios again in macOS's user layout (`S` =
 `C/state`, made by `provision_directory`). Every scenario ends running from one founding's files,
@@ -291,10 +308,14 @@ non-empty `S/founded` fails `ENOTEMPTY` where a refusal belongs; without the syn
 a running start's sync, the authority serves a configuration a power loss can lose; with the reads
 in another order a start beside a founding refuses; without emptying a leftover its stray entry is
 published; reading `S/authority` alone founds beside an old history; certificates at `0644` through
-the identity's one `PosixIO` make `stage` refuse the keys; without the owner rule root founds a
-`S/founded` the unit then cannot search (`EACCES`); without the ancestor rule root's user-mode start
-founds a root-owned `S` in the account's `HOME`, and the account's own start is refused naming root
-(B11). Its readers scenario is in "Readers of the state
+the identity's one `PosixIO` make `stage` refuse the keys; admitting root (ablation `root`), root's
+user-mode start founds a root-owned `S` in the account's `HOME` and the account's own start is
+refused naming root, and root's `--system` start beside a root-owned `S` founds there; without R2
+(`owner`), or with R2 at the door but not on `provision_directory`'s descriptor (`descriptor`), a
+start beside another user's planted `S` writes `S/.founding` inside it (`owner` then founds there),
+and a planted link fails `ENOENT` where a refusal naming `S` belongs. The model has no permission
+bits, so the kernel's part (an unprivileged caller creates only where it may write) and the group
+and other write bits are C3a's container tests. Its readers scenario is in "Readers of the state
 directory".
 
 ## System founding
@@ -345,9 +366,9 @@ founding (D1). On launchd (`KeepAlive`) and rc.d (`daemon -r`) a refused start i
 refusal repeats in the log until the operator acts; the page says so, while systemd stops on it
 (`RestartPreventExitStatus=78`). The operator acts as the account: `sudo -u detent detent set
 --system NAME DEF` (state in `S/producer`), `sudo -u detent detent-authority --status --system`, and
-edits as it, or as root keeping owner and mode. Plain `sudo` finds `S` not its own (D1): a start
-is refused naming `S`'s owner, `detent set` exits 1 naming `sudo -u detent`, and `--status` answers
-as release 1, from defaults: on a founded host, whose authority serves HTTPS, that plain-HTTP probe
+edits as it, or as root keeping owner and mode. Plain `sudo` runs as root: a start gets release 1's
+refusal with R1's line, `detent set` exits 1 naming `sudo -u detent`, and `--status` finds `S` not
+its own (R2) and answers as release 1, from defaults: on a founded host, whose authority serves HTTPS, that plain-HTTP probe
 prints `not reachable` and exits 1 while it serves (`main.cc:335-336`), so C6's and C7's pages give
 `sudo -u detent detent-authority --status --system` as the one status command (N26); the private reader would refuse the account's files anyway, since it
 admits files owned by root or the effective user only (`config_trust_internal.hh:154-156`).
@@ -371,27 +392,28 @@ would share one identity).
 
 ## Readers of the state directory
 
-**Every directory founding creates or reads as the caller's is owned by the effective user, at
-the path or at its nearest existing ancestor; a reader outside `S`'s owner never needs `S`, and an
-unreachable `S` is absence, never an error.** `S` is `0700` and its owner's, so another local user cannot search it, and root reading it
-would meet the private reader's ownership rule. D1's helper (C3, `config.cc`) is the one way any
-program reaches `S` or `S/founded`: an `S` it cannot locate, `lstat` or search, or that is not the
-effective user's, reads as absent. Every read, by every program and role:
+**No start founds as root (R1); `S` is used only when it opens as the caller's own (R2); a reader
+outside `S`'s owner never needs `S`, and an unreachable `S` is absence, never an error.** `S` is
+`0700` and its owner's, so another local user cannot search it, and root reading it would meet the
+private reader's ownership rule. D1's door (C3a, `config.cc`) is the one way any program reaches `S`
+or `S/founded`: an `S` it cannot locate or search, or that does not open as the caller's own, reads
+as absent. Every read, by every program and role:
 
-| Read | Program and caller | Where | When `S` is not the caller's | Pinned by |
+| Read | Program and caller | Where | When `S` is not the caller's own | Pinned by |
 |---|---|---|---|---|
-| The lookup's candidate, `S/founded/detent-authority.json` | `detent-authority` start, any caller | `config_path`, `config.cc:90-103` (C3); D1 | release 1's refusal, `no configuration file` (exit 64); an `S` another user owns is refused `EX_CONFIG` naming its owner (N21) | C3: a start with the user `S` at `0000` (a non-root owner, standing in for another user, as probe 261221-202950-ca0465 does) and a start with `XDG_CONFIG_HOME` set and `HOME` and `XDG_STATE_HOME` unset each exit 64 with release 1's message and write nothing; in the RPM container `sudo detent-authority --system` exits 78 naming `detent`, `/var/lib/detent` byte-identical |
-| The same candidate | `detent-authority --status`, any caller | `main.cc:128,325-337`; D1 | release 1's answer, from defaults | C3: `--status` with the user `S` at `0000`, and with `XDG_CONFIG_HOME` set and `HOME` unset, each give release 1's output and exit (B10); in the RPM container `--status --system` as a login user and as root, each as release 1 |
-| The found candidate and its `tls/ca.pem` | `--status` by `S`'s owner | `main.cc:328`; `service_options.cc:71-79` | never reached | C3: `--status` finds a founded authority (the account, in the container) |
-| D1's rows: `S`'s owner, `S/authority`, `S/authority.history`, `S/founded` | a start by `S`'s owner | "Founding lifecycle", step 1 (`founding.cc`, C3) | never reached | C3: a lost configuration with each of the two names exits `EX_CONFIG` naming it (N22); the `S/founded` rows |
-| `S`'s nearest existing ancestor, when `S` is absent in user mode: `stat`ed, then written by `provision_directory` | a start, any caller | "Founding lifecycle", steps 1 and 2; `directory.cc:65-133` | refused `EX_CONFIG` naming the ancestor and its owner, before any write (B11) | C3: `test_founding_root`, as root in the RPM container, with `HOME`, and separately `XDG_STATE_HOME`, naming a directory a login user owns and no `S`: exits 78 naming it and the user, that directory entry for entry as before |
-| `S/.founding`, steps 3 to 8 | a start by `S`'s owner | "Founding lifecycle" | never reached | C3: the two-start, kill and leftover checks |
-| The release 1 path: the founded main, secrets and key files, and the store `S/authority` | the authority, as `S`'s owner | `service_options.cc:61,243-250,324`; `service_runtime.cc:922-944` | never reached | C3: a fresh `HOME` founds and a second start runs from it; C7: the authority unit founds and serves |
+| The lookup's candidate, `S/founded/detent-authority.json` | `detent-authority` start, any caller | `config_path`, `config.cc:90-103` (C3a); D1 | release 1's refusal, `no configuration file` (exit 64); root gets it with R1's line; an `S` that is present and not the caller's own is refused `EX_CONFIG` naming it and the reason (N21, N25) | C3a: a start with the user `S` at `0000` (a non-root owner, standing in for another user, as probe 261221-202950-ca0465 does) and a start with `XDG_CONFIG_HOME` set and `HOME` and `XDG_STATE_HOME` unset each exit 64 with release 1's message and write nothing; in the RPM container, as root, a start with `HOME`, and separately `XDG_STATE_HOME`, a login user's and no `S`, and `--system` starts beside the account's `S` and beside a root-owned one, each exit as release 1 with R1's line, every directory entry for entry as before |
+| The same candidate | `detent-authority --status`, any caller | `main.cc:128,325-337`; D1 | release 1's answer, from defaults | C3a: `--status` with the user `S` at `0000`, and with `XDG_CONFIG_HOME` set and `HOME` unset, each give release 1's output and exit (B10); in the RPM container `--status --system` as a login user and as root, each as release 1 |
+| `S` itself, through the door: `O_NOFOLLOW \| O_DIRECTORY`, then `fstat` | every program below | `config.cc` (C3a) | absent for reads; a start refuses as in D1's rows | C3a, as a second login user in the container: `S` another user's at `0777`, `S` the caller's at `0770`, `S` a link, `S` a file: each refused naming `S` and the reason, nothing created inside (the first fails without the `fstat`); a census test: every call of `default_state_dir` and `default_agent_state_dir` outside the door is on a list of release 1's sites |
+| The found candidate and its `tls/ca.pem` | `--status` by `S`'s owner | `main.cc:328`; `service_options.cc:71-79` | never reached | C3b: `--status` finds a founded authority (the account, in the container) |
+| D1's rows: R1, R2, `S/authority`, `S/authority.history`, `S/founded` | a start by `S`'s owner | "Founding lifecycle", step 1 (`founding.cc`, C3b) | never reached | C3b: a lost configuration with each of the two names exits `EX_CONFIG` naming it (N22); the `S/founded` rows |
+| `provision_directory`'s descriptor of `S`, checked by R2 before the first write | a start in user mode, any caller R1 admits | "Founding lifecycle", step 2; `directory.cc:65-134` | refused `EX_CONFIG` naming `S`, nothing written in it | C3b: with `XDG_STATE_HOME` naming a `1777` directory, a start held at a hook between steps 1 and 2 while a second login user creates `S` there (`0777`) exits `EX_CONFIG` naming `S` and its owner, `S` entry for entry as before |
+| `S/.founding`, steps 3 to 8 | a start by `S`'s owner | "Founding lifecycle" | never reached | C3b: the two-start, kill and leftover checks |
+| The release 1 path: the founded main, secrets and key files, and the store `S/authority` | the authority, as `S`'s owner | `service_options.cc:61,243-250,324`; `service_runtime.cc:922-944` | never reached | C3b: a fresh `HOME` founds and a second start runs from it; C7: the authority unit founds and serves |
 | D3's gate, `S/founded/managed.json` | `process::load` of `detent-agent`, `detent get` and `detent-agent --status`, any caller | `src/detent_agent/main.cc:57-70` (C5); D3 | no managed default: release 1's answers | C5: `detent get NAME` with `XDG_CONFIG_HOME` set and `HOME` unset, and with the user `S` at `0000`, each print the frozen "no source" line and exit 1 |
 | The system generation default, the agent's store (not `S`) | `detent get NAME --system` and `detent-agent --status --system`, every local user | `main.cc:65-68` (C5); D3 | `S` is never read | C5: with nothing named, `detent get NAME --system --default 7` prints `7` and exits 0 where release 1 exits 1 "no source configured", and `--status --system` prints the generation line, run by a CI user, for whom the system `S` is absent or another's; C7: the page's system blocks as an unprivileged login user in the RPM container read the agent's generation (B9) |
 | The agent's managed file and its `tls/ca.pem` | the agent daemon, as `S`'s owner | `managed_host.cc:228-240`; `configuration.cc:145-146` | never reached | C5: neither named starts the agent from it; C7: the agent unit reads `/var/lib/detent/founded/managed.json` |
-| D5's `S/founded/producer.json` and the state `S/producer/<cluster>` | `detent set`, any caller | D5, `producer.cc` (C4) | exit 1 naming the three sources and, under `--system`, `sudo -u` the account; nothing written | C4: `detent set` with `HOME` unset and with the user `S` at `0000` each exit 1 naming them, with no filesystem error; in the RPM container `detent set --system` as a login user exits 1 naming `sudo -u detent` |
-| The user agent's store, `S/agent` | the agent and `detent get` in user mode, once a managed file is set | `config.cc:78-80`; `main.cc:67-68` | never reached through D3: its default is set only from an `S` that is the caller's | release 1's tests; C5's `--generation-dir` check |
+| D5's `S/founded/producer.json` and the state `S/producer/<cluster>` | `detent set`, any caller | D5, `producer.cc` (C4) | exit 1 naming the three sources and, under `--system`, `sudo -u` the account; as root, R1's line; nothing written | C4: `detent set` with `HOME` unset and with the user `S` at `0000` each exit 1 naming them, with no filesystem error; in the RPM container `detent set --system` as a login user exits 1 naming `sudo -u detent`; as root, with a login user's `HOME`, no `S` and a credential named by `DETENT_PRODUCER_CONFIG`, it exits 1 with R1's line and creates nothing |
+| The user agent's store, `S/agent`, initialized by D4 | the agent and `detent get` in user mode, once a managed file is set | `config.cc:78-80`; `main.cc:67-68`; `managed_host.cc:235-237` | never reached through D3; D4 initializes it only through R2, and never as root | release 1's tests; C5: the `--generation-dir` check, and as root `detent get NAME --managed M` with a login user's `HOME` and no `S` creates nothing and gives release 1's answer, `managed store is missing` |
 | The brew service's `S` | `detent-agent` under `brew services`, the user | `packaging/homebrew/detent.rb:57-62` (C7) | launchd passes the service no `XDG_*` variable, so its `S` is `~/Library/Application Support/Detent/state` whatever the shell sets (N24) | C7: the caveats say so; the bottle e2e runs the page's blocks with `XDG_STATE_HOME` unset |
 
 The configuration dumper names `--config` (`compat/config_dump.cc:82,179`) and reads no `S`. The
@@ -399,15 +421,16 @@ model's readers scenario runs each program above by `S`'s owner, another local u
 system mode and in user mode with `HOME` set or unset, on a founded, a fresh and a hand-written host
 (162 cases), and checks its authority start against the lifecycle's `found()` for `S`'s owner and
 root on a fresh and a founded host, under `--system` and in both user layouts (12 cases): no answer
-is an error, the oracle and the lifecycle agree, every answer release 1 gives on a host it can have is kept,
-only `S`'s owner founds or reads the founded files, the owner's founded host runs, publishes and
-reads, and under `--system` every caller's `detent get` and `detent-agent --status` equal the
-account's. Removed, each choice fails: without the `--system` generation default another user's
-`detent get NAME --system` refuses "no source" where the account's reads (B9); with release 1's
-throwing idiom a `HOME`-less `--status` and a read in another user's `HOME` exit with a filesystem
-error (B10); without the owner rule root's `--status --system` meets the private reader's refusal
-and root's start founds (N21); without the ancestor rule root's user-mode start founds in the
-account's `HOME`, where the oracle refuses (B11).
+is an error, the oracle and the lifecycle agree, every answer release 1 gives on a host it can have
+is kept, only `S`'s owner founds or reads the founded files, the owner's founded host runs,
+publishes and reads, and under `--system` every caller's `detent get` and `detent-agent --status`
+equal the account's. Removed, each choice fails: without the `--system` generation default another
+user's `detent get NAME --system` refuses "no source" where the account's reads (B9); with release
+1's throwing idiom a `HOME`-less `--status` and a read in another user's `HOME` exit with a
+filesystem error (B10); admitting root, root's `--status --system` meets the private reader's
+refusal and root's start founds (ablation `root`). The readers scenario is an oracle of this table
+for callers the model's filesystem cannot express (another user's start); C3a's and C5's container
+tests carry those.
 
 ## First run
 
@@ -453,24 +476,28 @@ inputs and exits to rc5-operator-values' by-value table and the candidate golden
 |---|---|---|---|
 | C1 | consensus: `found_ca(cluster, common_name, valid)`, `found_node(ca, ca_key, prefix, node, sans, valid)`, the SPIFFE prefix builder (Xapiand `identity.h:59`) and `publish` made public, moved from Xapiand `identity.cc:232-273,357-389`; `Issuer` takes optional DNS and IP SANs. `publish` and `Joined::save` already write through an IO bound to one directory (`admission_join.h:427-430`): founding hands them `S/.founding/tls` and `S/.founding`, so the rulings add nothing here, and completion's `lock_owner` (directory mode) is the flock, unchanged | none: Detent has no CA code; the `Issuer` leaf has a URI SAN only (`admission_join.h:742-743`) | `consensus-founding` (consensus), M: `include/consensus/transport/founding.h` (new), `admission_join.h`, tests, mechanism note |
 | C2 | Xapiand calls C1; its pin bumped | none | `xapiand-founding-adopt` (Xapiand lead), S: `src/cluster/identity.{h,cc}`, `cmake` pin |
-| C3 | founding (D1, D2, lifecycle, system founding); the lookup's `S/founded` candidate and the one helper reaching `S` (`config.cc`: located without throwing, owned by the effective user, `symlink_status(p, ec)` inside; "Readers of the state directory"); `S` made by `provision_directory`; the expiry warning (D7, a log line); consensus pin bumped to C1 (`cmake/dependencies.json:189-191`) | `src/detent_authority/main.cc:128` "no configuration file" | `authority-founding`, L: `src/detent_authority/founding.{hh,cc}` (new), `main.cc`, `src/detent_authority/CMakeLists.txt`, `src/detent_cli/config.{hh,cc}`, `cmake/dependencies.json`, `tests/detent_authority/test_founding*`, `tests/detent_authority/CMakeLists.txt`, `.github/workflows/rpm.yml` (the founding job in the rockylinux 8 container) |
+| C3a | The door (R1, R2): one function in `config.cc` that locates `S` without throwing, opens it `O_NOFOLLOW | O_DIRECTORY` and requires on the descriptor the effective user as owner and no group or other write, `symlink_status(p, ec)` inside, an `S` that fails any of it absent for reads ("Readers of the state directory"); R1's refusal of root where a start would found, as release 1's with the remedy line; the census of `default_state_dir` and `default_agent_state_dir` callers | `src/detent_authority/main.cc:128` "no configuration file" (kept, with one line for root) | `state-door`, S, high risk (security lens): `src/detent_cli/config.{hh,cc}`, `src/detent_authority/main.cc`, `tests/detent_cli/test_state_door*`, `tests/detent_cli/CMakeLists.txt`, `.github/workflows/rpm.yml` (the door's principal job in the rockylinux 8 container) |
+| C3b | founding (D1, D2, lifecycle, system founding) through C3a's door, every write relative to the descriptor `provision_directory` returns once R2 has checked it; the lookup's `S/founded` candidate; the expiry warning (D7, a log line); consensus pin bumped to C1 (`cmake/dependencies.json:189-191`) | `src/detent_authority/main.cc:128` "no configuration file" | `authority-founding`, L, high risk: `src/detent_authority/founding.{hh,cc}` (new), `main.cc`, `src/detent_authority/CMakeLists.txt`, `src/detent_cli/config.cc` (the candidate), `cmake/dependencies.json`, `tests/detent_authority/test_founding*`, `tests/detent_authority/CMakeLists.txt`, `.github/workflows/rpm.yml` (the founding job in the rockylinux 8 container) |
 | C4 | `detent set` (D5), its state file, `producer_path`, `DETENT_PRODUCER_CONFIG`; links `http::client_tls` | `src/detent_agent/main.cc:425-426` "unknown command" | `cli-set`, M: `main.cc`, `src/detent_agent/producer.{hh,cc}` (new), `src/CMakeLists.txt:113-118`, `tests/detent_agent/test_set*`, `tests/detent_agent/CMakeLists.txt` |
-| C5 | D3's default in the shared load, through C3's helper; under `--system` the generation directory's default, the system agent's store (D3, B9); D4 | `main.cc:168,302-303` "no source configured"; `src/detent_local/disk_store.cc:489-490` "managed store is missing" | `agent-default-source`, S: `main.cc:57-70`, `src/detent_agent/managed_host.cc:234-237`, `disk_store.cc:487-490`, tests, `tests/detent_agent/CMakeLists.txt` |
+| C5 | D3's default in the shared load, through C3a's door; under `--system` the generation directory's default, the system agent's store (D3, B9); D4, reaching the default store through the door and never as root | `main.cc:168,302-303` "no source configured"; `src/detent_local/disk_store.cc:490-491` "managed store is missing" | `agent-default-source`, S: `main.cc:57-70`, `src/detent_agent/managed_host.cc:235-237`, `disk_store.cc:487-491`, tests, `tests/detent_agent/CMakeLists.txt` |
 | C6 | The page (its status command is `sudo -u detent detent-authority --status --system` under `--system`, N26), Next Steps' stop block, configuration and CLI references, root `QUICKSTART.md` and `README.md`, `docs/SERVICES.md`, `docs/PRODUCTION_CONTRACT.md` | none | `quickstart-page`, M: those files, the e2e blocks |
 | C7 | Packaging: the system founding table (`C` and its files unchanged, `cpack.cmake:52-55`; no `ReadWritePaths`; `prepare-runtime` creates `/var/db/detent`, `0700`, and `/var/db/detent-agent`, `0755`); the RPM without `detent-agent.json`, its samples kept; the formula's service runs `detent-agent` with no `--config` (D3 finds `S/founded/managed.json`) and its caveats give the three commands and say that the service's state directory is `~/Library/Application Support/Detent/state` whatever `XDG_STATE_HOME` the shell sets (launchd passes it none, N24); File Permissions' rows ("System founding"); a package e2e | none | `packaging-first-run`, M: `packaging/**`, `site/src/content/docs/reference/configuration.md` (File Permissions), `tests/docs/run_e2e.py` (`--installed PREFIX`), `.github/workflows/rpm.yml` (the package e2e job), `.github/workflows/bottles.yml` (the bottle's) |
 
-Order: C1; C3; C5 after C3 (it uses C3's helper in `config.cc`); C4 after C5 (it edits C5's load and
-founds in its tests); C7 after C3 and C5; C6 last (it edits `configuration.md` after C7). C2 after
-C1. All seven land before the tag (D239).
+Order: C1 when this design lands, C2 after C1; C3a after rc5-operator-values, which holds
+`src/detent_cli/config.{hh,cc}`, `src/CMakeLists.txt` and the tests' lists now; C3b after C1 and
+C3a; C5 after C3a (it uses the door), beside C3b; C4 after C5 (it edits C5's load and founds in its
+tests); C7 after C3b and C5; C6 last (it edits `configuration.md` after C7). All eight land before
+the tag (D239).
 
 | Quest | Its checks |
 |---|---|
 | C1 | a founded CA and leaf verify; each SAN and the backdate present; `found_node` given the CA's notAfter gives the leaf the same notAfter |
 | C2 | Xapiand's founding tests unchanged; the CA's and leaf's fields equal before and after |
-| C3 | a fresh `HOME` founds, a second start runs from it; two starts held at a hook between the table read and the lock found once, every client token accepted; a kill at each write (`DETENT_AUTHORITY_STOP_AT`), then a restart, ends running with no `S/.founding` entry; a leftover `S/.founding` holding a stray file and a partial `.new` is emptied and `S/founded` holds exactly the founded names; a `C` holding each of `managed.json`, `producer.json`, `authority-secrets.json`, `detent-agent.json`, `detent-relay.json` and the four `.new` names founds, and `C` is entry for entry and byte for byte as before, nothing added; a fresh `HOME` founds with no `C` created (Linux), or with `C` and `C/state` alone created through `provision_directory` (macOS); a read-only `C` (`0555`) founds; `S` as a link or a file exits `EX_CONFIG` naming `S`, nothing written (N25); `S/founded` as a file, a dangling link, or holding one operator file exits `EX_CONFIG` naming it, byte-identical, with no `S/.founding` left; an empty `S/founded` founds; a lost configuration exits `EX_CONFIG` naming `S/authority`, and with only `S/authority.history` holding files naming it (N22); the read order (N17): a start held at a hook after `process::parse`'s lookup while a first start founds and serves, then released, runs from `S/founded`; `S/agent` and `S/producer` alone do not block; a user-mode start with only a system main file runs from it, as release 1; a main file copied into `C` with absolute names wins over `S/founded`'s; `--status` never founds and finds a founded authority; an explicit absent `--config` stays refused; the founded `node.pem`'s notAfter equals `ca.pem`'s; a configuration whose certificate expires within 14 days logs the warning; every mode by `stat`; the rename onto an empty `S/founded` with the staging descriptor flocked, and `ENOTEMPTY` onto a non-empty one, on Linux and macOS; system founding as an unprivileged account in an RPM container beside the samples, `/etc/detent` root-owned, every owner and mode, the certificates `0600`; the reads of "Readers of the state directory" pinned to C3: a start and `--status` with the user `S` at `0000` and with `HOME` unset each give release 1's exit and output, and in the container a root start (`EX_CONFIG` naming `detent`, `S` byte-identical, N21) and `--status --system` as a login user and as root (release 1's answer); `test_founding_root`, run as root in `rpm.yml`'s rockylinux 8 container job: a start with `HOME`, and separately `XDG_STATE_HOME`, naming a directory a login user owns and no `S` exits 78 naming that directory and the user, which is entry for entry as before, and that user's own start then founds (B11) |
-| C4 | `set` then `get` reads 25; a kill after the request persists retries the same sequence, applied once; a removed `S/producer` exits 1 naming the remedy; `detent set` with `HOME` unset and with the user `S` at `0000` exits 1 naming the three sources, no filesystem error, nothing written; in the container `detent set --system` as a login user exits 1 naming `sudo -u detent`; `detent get`'s wall time before and after, `quiet exclusive` |
-| C5 | `--generation-dir P` with `S/founded/managed.json` present starts nothing and answers at once; neither named starts the agent; the "no source" golden unchanged; `--status` with and without the file; `detent get NAME` with `HOME` unset and with the user `S` at `0000` print the "no source" line and exit 1; under `--system` with nothing named, `detent get NAME --system --default 7` prints `7` and `detent-agent --status --system` prints the generation line, where release 1 refuses (B9) |
-| C6 | the page's e2e blocks |
+| C3a | as root in `rpm.yml`'s rockylinux 8 container: a start with `HOME`, and separately `XDG_STATE_HOME`, a login user's and no `S`, and `--system` starts beside the account's `S` and beside a root-owned one, each exit as release 1 (64, `no configuration file`) with R1's line, every directory entry for entry as before; as a second login user there: `S` another user's at `0777`, `S` the caller's at `0770`, `S` a link, `S` a file, each refused naming `S` and the reason with nothing created inside, the first failing without R2's `fstat`; B10's cases: a start and `--status` with the user `S` at `0000` and with `HOME` unset each give release 1's exit and output, and `--status --system` as a login user and as root gives release 1's answer; the census: every call of `default_state_dir` and `default_agent_state_dir` outside the door is on a list of release 1's sites, so a later program cannot reach `S` around it |
+| C3b | a fresh `HOME` founds, a second start runs from it; two starts held at a hook between the table read and the lock found once, every client token accepted; a kill at each write (`DETENT_AUTHORITY_STOP_AT`), then a restart, ends running with no `S/.founding` entry; a leftover `S/.founding` holding a stray file and a partial `.new` is emptied and `S/founded` holds exactly the founded names; a `C` holding each of `managed.json`, `producer.json`, `authority-secrets.json`, `detent-agent.json`, `detent-relay.json` and the four `.new` names founds, and `C` is entry for entry and byte for byte as before, nothing added; a fresh `HOME` founds with no `C` created (Linux), or with `C` and `C/state` alone created through `provision_directory` (macOS); a read-only `C` (`0555`) founds; `S/founded` as a file, a dangling link, or holding one operator file exits `EX_CONFIG` naming it, byte-identical, with no `S/.founding` left; an empty `S/founded` founds; a lost configuration exits `EX_CONFIG` naming `S/authority`, and with only `S/authority.history` holding files naming it (N22); the read order (N17): a start held at a hook after `process::parse`'s lookup while a first start founds and serves, then released, runs from `S/founded`; `S/agent` and `S/producer` alone do not block; a user-mode start with only a system main file runs from it, as release 1; a main file copied into `C` with absolute names wins over `S/founded`'s; `--status` never founds and finds a founded authority; an explicit absent `--config` stays refused; the founded `node.pem`'s notAfter equals `ca.pem`'s; a configuration whose certificate expires within 14 days logs the warning; every mode by `stat`; the rename onto an empty `S/founded` with the staging descriptor flocked, and `ENOTEMPTY` onto a non-empty one, on Linux and macOS; system founding as an unprivileged account in an RPM container beside the samples, `/etc/detent` root-owned, every owner and mode, the certificates `0600`; R2 on `provision_directory`'s descriptor: with `XDG_STATE_HOME` naming a `1777` directory, a start held at a hook between steps 1 and 2 while a second login user creates `S` there exits `EX_CONFIG` naming `S` and its owner, `S` entry for entry as before |
+| C4 | `set` then `get` reads 25; a kill after the request persists retries the same sequence, applied once; a removed `S/producer` exits 1 naming the remedy; `detent set` with `HOME` unset and with the user `S` at `0000` exits 1 naming the three sources, no filesystem error, nothing written; in the container `detent set --system` as a login user exits 1 naming `sudo -u detent`, and as root, with a login user's `HOME`, no `S` and a credential named by `DETENT_PRODUCER_CONFIG`, it exits 1 with R1's line and creates nothing; `detent get`'s wall time before and after, `quiet exclusive` |
+| C5 | `--generation-dir P` with `S/founded/managed.json` present starts nothing and answers at once; neither named starts the agent; the "no source" golden unchanged; `--status` with and without the file; `detent get NAME` with `HOME` unset and with the user `S` at `0000` print the "no source" line and exit 1; under `--system` with nothing named, `detent get NAME --system --default 7` prints `7` and `detent-agent --status --system` prints the generation line, where release 1 refuses (B9); as root in the container, `detent get NAME --managed M` with a login user's `HOME` and no `S` creates nothing and gives release 1's answer, `managed store is missing` (R1, D4) |
+| C6 | the page's e2e blocks; the page says in one line that founding does not run as root, with the remedy |
 | C7 | the page's blocks against the installed RPM (rockylinux 8 container, user and system mode, no `/etc/detent/detent-agent.json`; the authority unit with `ProtectSystem=strict` and no `ReadWritePaths`; `/etc/detent` and its files byte-identical, `root` `0755`, after founding; the agent unit reads `/var/lib/detent/founded/managed.json`; the system-mode blocks, `detent get NAME --system` and `detent-agent --status --system`, run as an unprivileged login user and read the agent's generation, B9) and the formula's bottle on macOS, its blocks run with `XDG_STATE_HOME` unset |
 
 ## Contracts
@@ -509,6 +536,16 @@ removes it, and a killed one's is emptied by the next start. `S/founded` holds s
 inside `C`, at `C/state/founded`): keep it out of a dotfile repository. Founding writes nothing in
 `C`: under `--system` `/etc/detent` and its files stay root's, so the service account gains no
 write on a file another role or root reads.
+
+**Who founds.** Founding runs only as the user or the service account, never as root (R1), and
+writes only in an `S` that opens as its own, checked on the descriptor it writes relative to (R2).
+Every caller R1 admits is one the kernel stops, so what it creates is its own. Costs: a root shell
+(`sudo detent-authority`, a container with no user) gets release 1's refusal and R1's remedy line.
+Outside the invariant, and stated: a caller whose `HOME` or `XDG_STATE_HOME` has an ancestor another
+user may write lets that user move `S` away, so the next start refuses or founds anew; that user
+cannot read or change a founded file, and a planted `S` is refused on its descriptor (R2), a planted
+main file by the private reader (`config_trust_internal.hh:154-156`). An unprivileged caller's
+`XDG_STATE_HOME` under `/tmp` founds.
 
 **Scope.** The agent's credential is `publish: false` (403 on every write) under its own
 principal. Both grant `*` (D241): one operator owns every namespace on a host of one. The
@@ -558,7 +595,8 @@ The page, block by block:
    ~/.local/state/detent/founded`. One paragraph: it found nothing, so it founded an authority of
    one on 127.0.0.1 port 8317 with HTTPS and wrote its configuration, credentials and certificates
    at File Permissions' modes; that directory holds secrets; the next start runs from them, and a
-   main file the operator writes in `~/.config/detent` takes over.
+   main file the operator writes in `~/.config/detent` takes over. As root it refuses, naming the
+   remedy: run as the user, or start the system service.
 3. `detent set search:max_results '{"default":25}'`, printing `applied revision=1`.
 4. `detent get search:max_results`, which starts the agent, printing `25`.
 5. `detent set search:max_results '{"default":100}'`, `sleep 1`, `detent get search:max_results`
@@ -587,3 +625,13 @@ only for a tutorial reset.
 
 Making `detent get` restart a stopped agent would change release 1's read rule; it is not
 proposed.
+
+**Q1 (owner): may founding refuse root outright, as `xapiand` does without `--uid`?** The lead's
+D243 adopts option 1; the owner may overturn it.
+
+1. Yes (recommended, D243). One rule in both modes; a refusal can become an acceptance after the
+   tag as an addition (D209), while admitting root now could not be withdrawn.
+2. Root founds only in an `S` that already opens as root's own (one `mkdir -m 0700` first), in user
+   mode only. It holds by R2, adds a root row to D1's table, and can be added later.
+3. Founding as root as revision 7 had it: it needs a checked walk inside `provision_directory`, a
+   new mechanism in a function release 1's store shares, and the same rule in D4 and D5.

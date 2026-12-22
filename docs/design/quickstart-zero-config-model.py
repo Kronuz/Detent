@@ -20,9 +20,12 @@ read-only to the service account in system mode, and checks:
             them), `S/founded` as an operator's file, link, non-empty directory or empty directory,
             leftover staging directories, the RPM's samples, system mode without `C` or `S`, and
             `S/authority.history` without `S/authority` (N22).
-  principal root's `--system` start beside the account's `S` (N21), then the unit's start; root's
-            user-mode start with the account's `HOME` and no `S`, in both layouts (B11), then the
-            account's.
+  principal R1: root's `--system` start beside the account's `S` (N21), then the unit's start, and
+            beside a root-owned `S`; root's user-mode start with the account's `HOME` and no `S`, in
+            both layouts, then the account's. Each root start is refused before any write.
+  planted   R2: another user creates `S` (a directory or a link) between a user-mode start's
+            unlocked reads and `provision_directory`, and on macOS `C` instead; the start refuses
+            `S` naming it and writes nothing beneath it, or founds in an `S` that is its own.
   operator  every crash state of a first founding (kill and power), plus an operator's file at each
             name of `C`, of `S` and of `S/founded` it lacks, then a start.
   macOS     kill, power, hosts and operator again with macOS's user layout, `S` = `C/state`
@@ -31,12 +34,18 @@ read-only to the service account in system mode, and checks:
             `detent get`, `detent-agent --status`, `detent set`), by `S`'s owner, another local
             user and root, in each mode, `HOME` set or not, against release 1 (B9, B10). An oracle
             of the design's answers; its authority start is checked against the lifecycle's
-            `found()` for the callers this filesystem expresses (`S`'s owner, and root, who searches
-            every directory), on a fresh and a founded host, in both layouts.
+            `found()` for the callers this filesystem expresses (`S`'s owner, and root), on a fresh
+            and a founded host, in both layouts.
 
-Invariants: every directory founding creates or reads as the caller's is owned by the effective
-user, at the path or at its nearest existing ancestor (B11); a start ends running or refused naming
-one entry; founding writes nothing under `C`
+Adversaries: kills and power loss; a second start; an operator's file at every name; root (R1);
+another local user who creates `S` or its first missing component between the reads and the first
+write (R2). Not modeled: permission bits (the kernel lets a caller create only where it may write),
+and a rename of `S`'s name after the check, which founding's writes, relative to the checked
+descriptor, do not follow.
+
+Invariants: no start founds as root (R1); every directory founding writes is `S` or beneath it, and
+`S` opened as the caller's own (R2); a start ends running or refused naming one entry; founding
+writes nothing under `C`
 (macOS user mode: nothing but `C` itself and `S` within it, `provision_directory`'s). Running,
 `S/founded` holds exactly the founded names of one founding (an operator's later file aside), each
 `0600`, no staging entry is left, the store `S/authority` is that founding's, every client file a
@@ -83,8 +92,9 @@ ABLATIONS = [
     "inconfig",  # revision 4: staged in C/.founding, renamed onto C/founded
     "history",  # N22: the lost-configuration row reads S/authority alone
     "certmode",  # N19: the certificates at 0644 through the identity's one PosixIO
-    "owner",  # N21: S read and founded by a caller that does not own it
-    "ancestor",  # B11: an absent S provisioned under a nearest ancestor another user owns
+    "owner",  # R2 removed: S read and founded whoever owns it (N21)
+    "descriptor",  # R2 not checked on provision_directory's descriptor before founding's first write
+    "root",  # R1 removed: founding admitted for effective uid 0
     "b9",  # under --system, the generation directory defaults only behind D3's gate in S
     "b10",  # release 1's idiom: an unlocatable or unsearchable S throws
 ]
@@ -338,28 +348,17 @@ def publish(
 
 
 def table(fs: FS, system: bool, ablate: str) -> Step:
-    """D1's rows: S's owner (an absent S in user mode: its nearest existing ancestor's), the store's
-    two names, the hand-written main file, then S/founded. A main file wins over every S row."""
+    """D1's rows: R1 (root never founds), R2 (S opens as the caller's own, or is absent in user
+    mode), the store's two names, the hand-written main file, then S/founded. A main file wins over
+    every S row."""
     state = fs.entries.get(S)
-    at = (
-        S
-        if state is not None
-        else next(a for a in reversed(ancestors(S)) if a in fs.entries)
-    )
-    held = fs.entries.get(at)
     refusal = None
-    if state is not None and not is_dir(state):
-        refusal = "refused " + S  # N25: a link or a file at S, never followed
-    elif at == S and held[2] != fs.euid and ablate != "owner":  # type: ignore[index]
-        refusal = f"refused {S} owned by {held[2]}"  # type: ignore[index]
-    elif (
-        at != S
-        and not system
-        and is_dir(held)
-        and held[2] != fs.euid  # type: ignore[index]
-        and ablate != "ancestor"
-    ):  # provision_directory would create S beneath another user's directory
-        refusal = f"refused {at or 'HOME'} owned by {held[2]}"  # type: ignore[index]
+    if fs.euid == "root" and ablate != "root":
+        refusal = "refused root"  # R1: release 1's refusal and the remedy line
+    elif state is not None and not is_dir(state):
+        refusal = "refused " + S  # R2: O_NOFOLLOW | O_DIRECTORY (N25)
+    elif state is not None and state[2] != fs.euid and ablate != "owner":  # type: ignore[index]
+        refusal = f"refused {S} owned by {state[2]}"  # type: ignore[index]  # R2: fstat
     if refusal is not None:  # no read in S, and nothing written
         return "hand" if HAND_MAIN in fs.entries else refusal
     reads = ["authority", "hand", "target"]
@@ -447,6 +446,13 @@ def found(
             yield from provision(fs, C)
         if not system:
             yield from provision(fs, S)
+        # R2 on the descriptor founding writes relative to: provision_directory's, or the door's
+        opened = fs.entries.get(S)
+        if ablate not in ("owner", "descriptor"):
+            if not is_dir(opened):
+                return "refused " + S
+            if opened[2] != fs.euid:  # type: ignore[index]
+                return f"refused {S} owned by {opened[2]}"  # type: ignore[index]
         while (
             True
         ):  # the flock on the staging directory, held on the inode its name still names
@@ -902,15 +908,16 @@ def scenario_hosts(ablate: str) -> tuple[int, list[str]]:
 
 
 def scenario_principal(ablate: str) -> tuple[int, list[str]]:
-    """Root's start writes nothing in a directory it does not own, then the owner's start founds:
-    under `--system` beside the account's `S` (N21, the first layout), and in user mode with the
-    account's `HOME` (or `XDG_STATE_HOME`, one directory alike) and no `S` (B11), in both layouts,
-    on macOS with and without `C`."""
-    hosts: list[tuple[str, dict[str, object], bool, str]] = []
+    """R1: root's start writes nothing, then the owner's start founds where it may: under
+    `--system` beside the account's `S` (N21) and beside a root-owned `S` (the first layout), and in
+    user mode with the account's `HOME` (or `XDG_STATE_HOME`, one directory alike) and no `S`, in
+    both layouts, on macOS with and without `C`."""
+    hosts: list[tuple[str, dict[str, object], bool, bool]] = []
     if not MACOS:
-        hosts.append(("--system beside the account's S", BASE, True, S))
+        hosts.append(("--system beside the account's S", BASE, True, True))
+        hosts.append(("--system beside a root-owned S", BASE, True, False))
     hosts.append(
-        ("user mode, the account's HOME, no S", {"": "dir", R: "dir"}, False, "HOME")
+        ("user mode, the account's HOME, no S", {"": "dir", R: "dir"}, False, True)
     )
     if MACOS:
         hosts.append(
@@ -918,30 +925,81 @@ def scenario_principal(ablate: str) -> tuple[int, list[str]]:
                 "user mode, the account's C, no S",
                 {"": "dir", C: "dir", R: "dir"},
                 False,
-                C,
+                True,
             )
         )
     runs, failures = 0, []
-    for name, entries, system, owned in hosts:
+    for name, entries, system, owners in hosts:
         before = FS(entries)
         if system:
             before.readonly = frozenset({"", C})
+        if not owners:  # rc.d's start_precmd before it hands S to the account
+            before.entries[S] = before.durable[S] = ("dir", next(_inodes), "root")
         fs = before.clone()
         fs.euid = "root"
         outcome = run_to_end(found(fs, {}, "r", ablate, itertools.count(), system))
         failures += [
             f"host root start, {name}: {why}"
-            for why in judge(
-                before, fs, outcome, f"refused {owned} owned by {ACCOUNT}", []
-            )
+            for why in judge(before, fs, outcome, "refused root", [])
         ]
+        runs += 1
+        if not owners:
+            continue
         fs.euid = ACCOUNT
         outcome = run_to_end(found(fs, {}, "a", ablate, itertools.count(), system))
         failures += [
             f"host the owner's start after root's, {name}: {why}"
             for why in check(fs, outcome)
         ]
-        runs += 2
+        runs += 1
+    return runs, failures
+
+
+def scenario_planted(ablate: str) -> tuple[int, list[str]]:
+    """R2's adversary: another user, `mallory`, creates a directory or a link after a user-mode
+    start's unlocked reads and before `provision_directory`, at `S` itself or (macOS) at its first
+    missing component `C`. At `S` the start is refused naming it and writes nothing beneath it; at
+    `C` (outside the invariant: a `HOME` the caller lets another user write) it founds, in an `S`
+    that is the caller's own. The model has no permission bits: the kernel decides who may plant."""
+    plants: list[tuple[str, object, str]] = [
+        (S, "dir", f"refused {S} owned by mallory"),
+        (S, ("link", 0), "refused " + S),
+    ]
+    if MACOS:
+        plants.append((C, "dir", "run"))
+    runs, failures = 0, []
+    for path, kind, expected in plants:
+        fs = FS({"": "dir", R: "dir", **({C: "dir"} if MACOS and path == S else {})})
+        gen = found(fs, {}, "a", ablate, itertools.count(), False)
+        outcome = advance(gen, 3)  # the table's three unlocked reads
+        name = f"host planted {'link' if kind != 'dir' else 'directory'} at {path}"
+        runs += 1
+        if outcome is not None:
+            failures.append(f"{name}: {outcome} before the plant")
+            continue
+        planted = ("dir", next(_inodes), "mallory") if kind == "dir" else kind
+        fs.entries[path] = fs.durable[path] = planted
+        written: list[str] = []
+        record = fs.record
+
+        def recording(
+            directory: str, op: Op, record=record, written: list[str] = written
+        ) -> None:
+            written.append(op[1])
+            record(directory, op)
+
+        fs.record = recording  # type: ignore[method-assign]
+        outcome = run_to_end(gen)
+        beneath = [p for p in written if under(p, path) and p != path]
+        if expected == "run":
+            failures += [f"{name}: {why}" for why in check(fs, outcome)]
+            if not (is_dir(fs.entries.get(S)) and fs.entries[S][2] == ACCOUNT):  # type: ignore[index]
+                failures.append(f"{name}: founded in an S that is not the caller's own")
+            continue
+        if outcome != expected:
+            failures.append(f"{name}: {outcome}, not {expected}")
+        if beneath:
+            failures.append(f"{name}: wrote beneath it {beneath[:2]}")
     return runs, failures
 
 
@@ -1020,7 +1078,7 @@ def design_read(
             return "error EACCES"  # std::filesystem::exists, config.cc:101,128
         view = "absent"
     elif caller == "owner" or (
-        ablate == "owner" and caller == "root"
+        ablate == "root" and caller == "root"
     ):  # root searches any S
         view = "mine"
     else:
@@ -1038,8 +1096,10 @@ def design_read(
             return own("run founded")
         if view == "mine":
             return "found"
-        if view == "foreign":  # N21; B11: an absent user S, its nearest ancestor, HOME
-            return f"refused {S if system or host == 'founded' else 'HOME'} owned by {ACCOUNT}"
+        if caller == "root":  # R1, before any read in S
+            return "refused root"
+        if view == "foreign":  # R2 (N21)
+            return f"refused {S} owned by {ACCOUNT}"
         return "refused no configuration file"
     if read == "authority --status":
         if host == "hand":
@@ -1110,7 +1170,7 @@ def scenario_readers(ablate: str) -> tuple[int, list[str]]:
 
 
 def lifecycle_starts(ablate: str) -> tuple[int, list[str]]:
-    """The oracle's authority start equals the lifecycle's `found()` (B11) for S's owner and root,
+    """The oracle's authority start equals the lifecycle's `found()` (R1, R2) for S's owner and root,
     on a fresh and a founded host, under --system (the first layout) and in user mode (both)."""
     runs, failures = 0, []
     for macos in (False, True):
@@ -1178,7 +1238,7 @@ def main() -> int:
                 runs, bad = scenario_late(fresh, ablate)
                 total += runs
                 failures += [f"fresh: {b}" for b in bad]
-            scenarios = [scenario_hosts, scenario_principal]
+            scenarios = [scenario_hosts, scenario_principal, scenario_planted]
             for scenario in scenarios:
                 runs, bad = scenario(ablate)
                 hosts += runs
