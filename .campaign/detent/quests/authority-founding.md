@@ -5,7 +5,7 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A detent-authority start that finds no configuration and an absent or empty S/founded founds an authority of one (C3b): it stages S/.founding through the door's descriptor and publishes it by one rename, never writing C; the lookup's S/founded candidate; the expiry warning; consensus pinned to consensus-founding.
 
 ## Acceptance criteria
 
@@ -14,23 +14,23 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 (a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
 (CI green at the landed commit) when no job can show it.
 
-- A1 <criterion>: <evidence>
+- A1 The C3b checks in the design's table, each a test (fresh HOME, concurrent starts, a kill at each write then restart, leftovers, C untouched byte for byte, refusals naming the entry, the read order N17, --status never founds, modes by stat, rename onto empty and ENOTEMPTY on Linux and macOS, system founding as an unprivileged account in the RPM container, the planted-S window): jobs tagged `--for A1`, with `--fails-without` jobs for the rename, the descriptor check and the refusal rows.
+- A2 The suite passes: the suite check.
+- - A3 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A3`.
+- A4 [ci] CI is green at the landed commit, rpm.yml's founding job included.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes consensus:founding and detent:state-door.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Design: docs/design/quickstart-zero-config.md (landed at Detent:62d011b4), Changes table and its checks; rulings D238-D243. The architecture review .campaign/detent/reviews/quickstart-zero-config-architecture.md (Detent:cd66f8f0) explains R1 and R2.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Tests and internal code behind them; nothing user-visible before the review.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None planned; one contributor.

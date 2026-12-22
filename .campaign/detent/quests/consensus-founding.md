@@ -5,7 +5,7 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Consensus exposes founding: `found_ca(cluster, common_name, valid)`, `found_node(ca, ca_key, prefix, node, sans, valid)`, the SPIFFE prefix builder and `publish` as public API in `include/consensus/transport/founding.h`, moved from Xapiand `identity.cc:232-273,357-389`, and `Issuer` takes optional DNS and IP SANs, so Detent and Xapiand found by one mechanism (D239).
 
 ## Acceptance criteria
 
@@ -14,23 +14,22 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 (a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
 (CI green at the landed commit) when no job can show it.
 
-- A1 <criterion>: <evidence>
+- A1 A founded CA and leaf verify; each SAN and the backdate are present; `found_node` given the CA's notAfter gives the leaf the same notAfter: unit tests, a job tagged `--for A1`.
+- A2 Existing admission and Issuer tests pass unchanged: the suite check.
+- A3 [artifact] A mechanism note in consensus docs names the API and its callers.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides consensus:founding (the C1 row's signatures). C2 (Xapiand adopting it) is the Xapiand lead's quest, messaged when this lands.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Design: docs/design/quickstart-zero-config.md (landed at Detent:62d011b4), Changes table and its checks; rulings D238-D243. The architecture review .campaign/detent/reviews/quickstart-zero-config-architecture.md (Detent:cd66f8f0) explains R1 and R2.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Tests and internal code behind them; nothing user-visible before the review.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None planned; one contributor.

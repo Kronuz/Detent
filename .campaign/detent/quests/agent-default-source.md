@@ -5,7 +5,7 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The agent and `detent get` find a source with nothing named (C5): D3's default S/founded/managed.json through the door; under --system the generation directory defaults to the system agent's 0755 store (B9); D4's default user store created or opened relative to the door's provisioning descriptor, never as root; the state census with no exceptions.
 
 ## Acceptance criteria
 
@@ -14,23 +14,24 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 (a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
 (CI green at the landed commit) when no job can show it.
 
-- A1 <criterion>: <evidence>
+- A1 The C5 checks in the design's table, each a test, including the planted-S check at D4's creation and the census `tests/detent_agent/test_state_census.py` failing with main.cc:67-68 as release 1 has it: jobs tagged `--for A1`, with `--fails-without` jobs for the census and the planted-S check.
+- A2 Lead ruling on review N35 (keeps D209 additive): the identity check applies when D4 creates the store; an existing S/agent that release 1 serves stays served under a linked or group-writable S. A test pins both: a job tagged `--for A2`.
+- A3 The suite passes and the release 1 'no source' golden is unchanged: the suite check.
+- - A4 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A4`.
+- A5 [ci] CI is green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes detent:state-door. Runs after state-door; rpm.yml is shared with authority-founding, so they land in order.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Design: docs/design/quickstart-zero-config.md (landed at Detent:62d011b4), Changes table and its checks; rulings D238-D243. The architecture review .campaign/detent/reviews/quickstart-zero-config-architecture.md (Detent:cd66f8f0) explains R1 and R2.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Tests and internal code behind them; nothing user-visible before the review.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None planned; one contributor.

@@ -5,7 +5,7 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`detent set` publishes a value (C4, D5, D241): its state file reached through the door's provisioning call and created relative to its descriptor, `producer_path` and `DETENT_PRODUCER_CONFIG`, exactly-once across kills, exits 0/1/75 as the Contracts section states.
 
 ## Acceptance criteria
 
@@ -14,23 +14,24 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 (a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
 (CI green at the landed commit) when no job can show it.
 
-- A1 <criterion>: <evidence>
+- A1 The C4 checks in the design's table, each a test (set then get reads 25, kill-retry applied once, removed S/producer, HOME unset, --system as a login user and as root, the planted-S check at D5's creation): jobs tagged `--for A1`, with `--fails-without` jobs for the retry and the planted-S check.
+- A2 `detent get`'s wall time before and after, `quiet exclusive`, with its spread: a job tagged `--for A2`.
+- A3 The suite passes: the suite check.
+- - A4 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A4`.
+- A5 [ci] CI is green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes detent:state-door.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Design: docs/design/quickstart-zero-config.md (landed at Detent:62d011b4), Changes table and its checks; rulings D238-D243. The architecture review .campaign/detent/reviews/quickstart-zero-config-architecture.md (Detent:cd66f8f0) explains R1 and R2.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Tests and internal code behind them; nothing user-visible before the review.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None planned; one contributor.

@@ -5,7 +5,7 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The packages support the first run (C7): the system founding layout (C unchanged, no ReadWritePaths, prepare-runtime creating the state directories), the RPM without detent-agent.json, the formula's service running detent-agent with no --config and caveats giving the three commands, the File Permissions rows, and a package e2e.
 
 ## Acceptance criteria
 
@@ -14,23 +14,22 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 (a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
 (CI green at the landed commit) when no job can show it.
 
-- A1 <criterion>: <evidence>
+- A1 The C7 checks in the design's table: the page's blocks against the installed RPM (rockylinux 8 container, user and system mode) and the bottle on macOS: CI jobs, `[ci]`.
+- A2 tests/docs/check_docs.py passes with the new File Permissions rows: the docs check.
+- A3 [ci] CI is green at the landed commit, rpm.yml's package e2e and bottles.yml included.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes the founded layout (design Contracts).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Design: docs/design/quickstart-zero-config.md (landed at Detent:62d011b4), Changes table and its checks; rulings D238-D243. The architecture review .campaign/detent/reviews/quickstart-zero-config-architecture.md (Detent:cd66f8f0) explains R1 and R2.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+Tests and internal code behind them; nothing user-visible before the review.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None planned; one contributor.
