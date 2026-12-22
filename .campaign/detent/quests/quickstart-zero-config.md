@@ -24,7 +24,7 @@ openssl, an identity, two tokens, `detent-authority.json`, `authority-secrets.js
 
 ## Contracts
 
-Consumes the release 1 CLI and configuration surface (D3, D236): every change is an addition.
+Consumes the release 1 CLI and configuration surface (D3, D236): every change is additive on hosts release 1 can have.
 
 ## Decisions
 
