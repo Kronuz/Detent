@@ -36,6 +36,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 1. Submitted at b9dde87c (ids in Evidence); pushed.
 2. When they end: read each log whole; a surviving mutant or a failed probe is a finding.
+3. Next round's doc edit (not made now: it would move the head past the round's jobs): in the fix
+   table, D7's proof cell cites carry_default.sh 261221-215201-bffdab as below; D6's cites the diff
+   check below, not behavior.sh (its part B cannot build main's config.cc against the Host seam).
 
 Mutants (`bash tests/release/compat/mutant.sh tests/release/compat/mutants/P.patch TEST`):
 - test_release_config_effective: config_key_renamed, ignored_application_keys, flag_dropped,
@@ -63,6 +66,15 @@ fails-without result that still holds.
 | A4 | (pending, at b9dde87c) suite 261221-215150-01baec; goldens `tests/release/fixtures/release-1/config-effective.txt` (1110 lines; publisher_uid 60123/60124/60125, launch lines under @ROOT@, PATH=/usr/bin:/bin), `cli/*.exits`, `operator/detent-get.txt`; account_probe.sh 261221-215159-8ce066 (the golden with and without the publisher account), carry_default.sh 261221-215201-bffdab, after r2 build.sh 261221-215158-d9025a; behavior.sh 261221-215203-c78459 (examined) |
 | A8 | (pending, at b9dde87c) `--fails-without`, mutant.sh PATCH test_release_config_effective: config_key_renamed 261221-215218-b0ce5f, ignored_application_keys 215221-6b0a5f, flag_dropped 215225-dc92f2, ignored_authority_flag 215229-00b136, ignored_system 215233-e5f997, ignored_mapping_bytes 215237-f1e618, env_dropped 215242-e28738, ignored_reader_env 215246-0828d9, ignored_runtime_dir 215249-569c38; loader_key_shared_name 215253-40c28b, logging_flag_added 215256-42be17, verbose_not_repeated 215300-35fe82, location_variable_added 215304-54cef0, logger_variable_unlisted 215307-d35c39, excluded_flag_dropped 215310-9ecfa5, quiet_refused 215312-611dea, get_validation_refused 215315-5b3a28, system_dir 215318-262668, system_publisher 215320-de4c60, authority_system_location 215323-33cf23, relay_system_location 215325-30a986, get_launch_no_path 215328-7d0516, launch_drops_generation_dir 215331-f484e2, launch_sibling_ignored 215334-e32dcd, start_scrubs_environment 215336-535a0e, launch_reader_validation_dropped 215339-484f33, corpus_uid_host 215342-cf73ef; test_release_config_selftest: carry_disabled 215345-8bb04b, minimal_key_added 215348-23cd4c; test_release_dumper_hermetic: dump_root_default 215351-929ed7 |
 
+Examined at b9dde87c: account_probe.sh 261221-215159-8ce066 passed (no-account and account-exists:
+621 effective values, 350 inputs, 0 new). carry_default.sh 261221-215201-bffdab exit 1, as D7
+designs: c1 (1.1 writes mirror.interval_ms 250 into minimal/) is refused, "minimal/detent-relay.json
+gained key mirror.interval_ms; minimal/ keeps PREV's keys", so c2's hidden default (1.2: 500) has
+no carried 1.1 to ride on; c3's control fails on the 250 -> 500 lines. The probe's EXPECT lines are
+r2's pre-D7 ones (c1 pass, c2 fail). behavior.sh 261221-215203-c78459 exit 125: part A identical
+(48 vectors); part B SETUP, main's config.cc does not link against D3/D4's Host signatures. D6 by
+inspection: `git diff main -- src/detent_cli/config.cc` keeps temp_directory_path; its only
+temp-related changes are geteuid -> host.uid and the reported kRuntimeVariables list.
 Examined: record probe 261221-214459-ad7b57 (passed: 13/13 release ctests, golden re-recorded);
 print probe 261221-213635-1bfe8c (passed); record probe 261221-213750-b6bb4a (failed: the stop-hooked
 link, fixed in 3b3f8933); census 261221-214725-258809, 261221-214731-55da8c (above). Review r2 probes
