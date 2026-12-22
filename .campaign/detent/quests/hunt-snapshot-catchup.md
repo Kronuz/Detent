@@ -5,7 +5,7 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The hunt row's failure (main CI 49729882607 attempt 1, linux-tsan, test_multivoter.py:300: `/v2/read` never succeeds after the snapshot catch-up) is explained with file:line and, if the cause is the test's, fixed.
 
 ## Acceptance criteria
 
@@ -14,23 +14,23 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 (a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
 (CI green at the landed commit) when no job can show it.
 
-- A1 <criterion>: <evidence>
+- A1 The cause, reproduced on demand at main or explained with file:line: a `--fails-without` job of the fixed test at the base, or the journal's file:line when no reproduction exists.
+- A2 The fixed test passes repeatedly under the condition that reproduced it: a job tagged `--for A2`.
+- A3 The suite passes: the suite check.
+- A4 [ci] CI is green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D152: a test's check is never loosened. A cause in production code (src/detent_authority, held by rc5-operator-values) is reported, not fixed here.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
