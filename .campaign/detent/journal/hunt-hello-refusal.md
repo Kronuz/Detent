@@ -1,6 +1,6 @@
 # hunt-hello-refusal: journal
 
-State: ready for review
+State: ready for review at consensus:210b9d4
 Quest: .campaign/detent/quests/hunt-hello-refusal.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
