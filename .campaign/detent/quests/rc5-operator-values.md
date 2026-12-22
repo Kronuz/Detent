@@ -39,6 +39,8 @@ Lead, 2026-12-21 (converge): ruling: Three classes end by construction, table fi
 
 Lead, 2026-12-21 (converge): ruling: Per the architecture review at Detent:de35bb27: delete the structural lint (R1-R12, inputs_structure.py, its S mutants) before it is written and move the registry (D1, D2, D8) out of this quest. This quest lands Detent:3dec6c78's code plus one table-first round: D4 host seam (Host::live outside the dumper; nm -u of the dumper lists no getpw*), the */--system-location rows, D5 launch as a value including its environment (r3 F3) and absolute(), D7 carry on equal leaf paths, D6 temp_directory reverted, and the door census (imports.sh, doors.sh) at the landing head with a row per own read. A8 gets its family mutants --for A8. r3 F1/F2 are superseded; closure against later readers (opaque Args by the compiler, one environment door and an import list per image by the linker) splits to operator-input-doors. The design re-review reads the revised document's D3-D7 and the launch environment.; the count resets after a design-lens APPROVE reviewed after it.
 
+Lead, 2026-12-22 (converge): ruling: D244 (Detent:424df19b) on architecture r2 (Detent:68de23ef): revert the dumper's launch, the dump holds the parse and the shipped binary's record holds A4's acts; one bounded round R1-R5 (review section 4) before the tag; main's 56 glue lines split to operator-input-doors as run(configure(host,args)); the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 None.
